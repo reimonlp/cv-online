@@ -6,10 +6,10 @@
 Feature: Delivery
 
   # Delivery 1
-  # Only public repository URLs are rendered as project links inside their cards (S5).
+  # Only public GitHub URLs are rendered as public links (S5).
   Scenario: Delivery 1
     Given I open the portfolio with no stored language
-    Then only github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate are rendered as links
+    Then only github.com/neurohogar, github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate are rendered as links
 
   # Delivery 2
   # Printing keeps every section expanded and hides controls (S7).

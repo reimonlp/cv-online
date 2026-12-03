@@ -32,6 +32,9 @@ test('renderPortfolio returns app root, sets layout single, and renders all sect
     assert.equal(link.getAttribute('href'), `#section-${target}`);
     assert.ok(document.querySelector(link.getAttribute('href')));
   }
+
+  const neurohogarLink = document.querySelector('#section-profile a[data-role="public-link"]');
+  assert.equal(neurohogarLink?.getAttribute('href'), 'https://github.com/neurohogar');
 });
 
 test('tech chips render in project cards, skill groups, and repair experience, but not cook experience', () => {

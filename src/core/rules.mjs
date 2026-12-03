@@ -7,6 +7,7 @@ export const CONTACT = {
 };
 
 export const PUBLIC_LINKS = [
+  'https://github.com/neurohogar',
   'https://github.com/neurohogar/tareas-hogar',
   'https://github.com/reimonlp/mate-tinta-disparate'
 ];

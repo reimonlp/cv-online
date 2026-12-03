@@ -36,9 +36,22 @@ function renderProfileSection(document, language, content) {
   const summary = translate(document, element(document, 'p', { class: 'profile-summary' }), language, 'profile');
   content.append(summary);
   const highlights = element(document, 'ul', { class: 'highlights' });
-  for (const key of PROFILE_HIGHLIGHTS) {
-    const badge = translate(document, element(document, 'li', { class: 'highlight-pill', 'data-mono': 'true' }), language, key);
-    highlights.append(badge);
+  for (const item of PROFILE_HIGHLIGHTS) {
+    if (item.url) {
+      const li = element(document, 'li');
+      const link = translate(document, element(document, 'a', {
+        href: item.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        class: 'highlight-pill highlight-link',
+        'data-role': 'public-link',
+        'data-mono': 'true'
+      }), language, item.key);
+      li.append(link);
+      highlights.append(li);
+    } else {
+      highlights.append(translate(document, element(document, 'li', { class: 'highlight-pill', 'data-mono': 'true' }), language, item.key));
+    }
   }
   content.append(highlights);
 }

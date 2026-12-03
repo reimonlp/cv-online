@@ -100,7 +100,7 @@ export const steps: StepDefinition[] = [
       if (html.includes(term)) throw new Error(`Forbidden ${term}`);
     }
   } },
-  { pattern: /^only github.com\/neurohogar\/tareas-hogar and github.com\/reimonlp\/mate-tinta-disparate are rendered as links$/, run: (w) => {
+  { pattern: /^only github.com\/neurohogar, github.com\/neurohogar\/tareas-hogar and github.com\/reimonlp\/mate-tinta-disparate are rendered as links$/, run: (w) => {
     const links = Array.from(w.document.querySelectorAll('a[data-role="public-link"]')).map((node) => node.getAttribute('href'));
     if (JSON.stringify(links) !== JSON.stringify(PUBLIC_LINKS)) throw new Error(`Links: ${links}`);
     for (const anchor of Array.from(w.document.querySelectorAll('a'))) {

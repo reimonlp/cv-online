@@ -21,7 +21,7 @@ The portfolio renders these sections in this order: header (name, role with spec
 - **R2** The selected language is stored locally and restored on the next visit.
 - **R3** The contact block shows contacto@reimon.dev and github.com/reimonlp only; the phone number 221 303-9396 is never rendered in the page or present in its DOM.
 - **R4** Every section is visible and expanded from the first render with no collapsible accordion controls hiding content; a quick-jump navigation bar links to the main sections.
-- **R5** Only publicly reachable repository URLs are rendered as project links: github.com/neurohogar/tareas-hogar (within the Tareas Hogar card) and github.com/reimonlp/mate-tinta-disparate (within the Mate, Tinta y Disparate card); private or internal projects are shown as text without a link.
+- **R5** Only publicly reachable GitHub URLs are rendered as public links: github.com/neurohogar (in the profile Neurohogar highlight), github.com/neurohogar/tareas-hogar (within the Tareas Hogar card) and github.com/reimonlp/mate-tinta-disparate (within the Mate, Tinta y Disparate card); private or internal projects are shown as text without a link.
 - **R6** The page contains no career fact that is absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, or a link to github.com/reimonlp/reibot.
 - **R7** A print stylesheet keeps all sections expanded, hides all interactive controls and prints the same content in A4 portrait.
 - **R8** The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts.

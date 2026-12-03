@@ -27,7 +27,7 @@ Manual flows through the browser only. No network inspection is required except 
 ## Flow 5 — Contact and links
 1. The contact block shows only `contacto@reimon.dev` and `github.com/reimonlp`.
 2. No phone number appears anywhere on the page.
-3. The only project repo links (`[data-role="public-link"]`) are `github.com/neurohogar/tareas-hogar` (inside the Tareas Hogar card) and `github.com/reimonlp/mate-tinta-disparate` (inside its card).
+3. The only public org/repo links (`[data-role="public-link"]`) are `github.com/neurohogar` (in the profile Neurohogar pill), `github.com/neurohogar/tareas-hogar` (inside the Tareas Hogar card) and `github.com/reimonlp/mate-tinta-disparate` (inside its card).
 4. No link to `github.com/reimonlp/reibot` or `indoor.reimon.dev` exists.
 5. The words "licenciado", any marital status and any health information are absent.
 

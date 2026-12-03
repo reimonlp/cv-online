@@ -62,6 +62,7 @@ flows.push(['Flow 5 — Contact and inline project links', () => {
   assert.ok(!text().includes('221 303-9396'));
   const links = [...document.querySelectorAll('a[data-role="public-link"]')].map((a) => a.getAttribute('href'));
   assert.deepEqual(links, [
+    'https://github.com/neurohogar',
     'https://github.com/neurohogar/tareas-hogar',
     'https://github.com/reimonlp/mate-tinta-disparate'
   ]);

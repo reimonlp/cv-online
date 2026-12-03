@@ -270,13 +270,25 @@ main {
 }
 
 .highlight-pill {
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
   border-radius: 999px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--accent);
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
+}
+
+.highlight-link {
+  color: var(--accent-2);
+}
+
+.highlight-link:hover {
+  border-color: var(--accent-2);
+  text-decoration: none;
 }
 
 /* Cards */

@@ -32,10 +32,10 @@ test('property: startsCollapsed is the exact complement of alwaysVisible', () =>
   }
 });
 
-test('property: only the two public repos and the profile GitHub are allowed links', () => {
-  const allowed = new Set(['https://github.com/neurohogar/tareas-hogar', 'https://github.com/reimonlp/mate-tinta-disparate', PROFILE.github]);
+test('property: only the public org/repos and the profile GitHub are allowed links', () => {
+  const allowed = new Set(['https://github.com/neurohogar', 'https://github.com/neurohogar/tareas-hogar', 'https://github.com/reimonlp/mate-tinta-disparate', PROFILE.github]);
   for (let i = 0; i < 20; i++) {
-    const url = i % 2 === 0 ? [...allowed][i % 3] : `https://example.com/${i}`;
+    const url = i % 2 === 0 ? [...allowed][i % allowed.size] : `https://example.com/${i}`;
     assert.equal(isAllowedExternalLink(url), allowed.has(url));
   }
 });

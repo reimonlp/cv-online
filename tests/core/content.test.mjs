@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FEATURED_PROJECTS, OTHER_PROJECTS, PROFILE, SECTIONS, SECTION_ORDER, SKILL_GROUPS } from '../../src/core/content.mjs';
+import { FEATURED_PROJECTS, OTHER_PROJECTS, PROFILE, PROFILE_HIGHLIGHTS, SECTIONS, SECTION_ORDER, SKILL_GROUPS } from '../../src/core/content.mjs';
 import { LANGUAGES, STRINGS } from '../../src/core/i18n.mjs';
 import { FORBIDDEN_TEXT } from '../../src/core/rules.mjs';
 
@@ -47,8 +47,9 @@ test('featured projects, other projects, and skill groups are structured cleanly
   assert.equal(FEATURED_PROJECTS.length, 3);
   assert.equal(OTHER_PROJECTS.length, 5);
   assert.equal(SKILL_GROUPS.length, 6);
-  const urls = [...FEATURED_PROJECTS, ...OTHER_PROJECTS].map((p) => p.url).filter(Boolean);
+  const urls = [...PROFILE_HIGHLIGHTS, ...FEATURED_PROJECTS, ...OTHER_PROJECTS].map((p) => p.url).filter(Boolean);
   assert.deepEqual(urls, [
+    'https://github.com/neurohogar',
     'https://github.com/neurohogar/tareas-hogar',
     'https://github.com/reimonlp/mate-tinta-disparate'
   ]);

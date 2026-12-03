@@ -12,14 +12,16 @@ test('contact has no phone number', () => {
   assert.equal(CONTACT.github, 'https://github.com/reimonlp');
 });
 
-test('only public repositories are allowed as links', () => {
+test('only public repositories and org are allowed as links', () => {
   assert.deepEqual(PUBLIC_LINKS, [
+    'https://github.com/neurohogar',
     'https://github.com/neurohogar/tareas-hogar',
     'https://github.com/reimonlp/mate-tinta-disparate'
   ]);
   assert.equal(isAllowedExternalLink(CONTACT.github), true);
   assert.equal(isAllowedExternalLink(PUBLIC_LINKS[0]), true);
   assert.equal(isAllowedExternalLink(PUBLIC_LINKS[1]), true);
+  assert.equal(isAllowedExternalLink(PUBLIC_LINKS[2]), true);
   assert.equal(isAllowedExternalLink('https://github.com/reimonlp/reibot'), false);
   assert.equal(isAllowedExternalLink('http://indoor.reimon.dev'), false);
 });

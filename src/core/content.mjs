@@ -4,7 +4,11 @@ export const PROFILE = {
   github: 'https://github.com/reimonlp'
 };
 
-export const PROFILE_HIGHLIGHTS = ['highlight.1', 'highlight.2', 'highlight.3'];
+export const PROFILE_HIGHLIGHTS = [
+  { key: 'highlight.1', url: null },
+  { key: 'highlight.2', url: null },
+  { key: 'highlight.3', url: 'https://github.com/neurohogar' }
+];
 
 export const FEATURED_PROJECTS = [
   {
@@ -136,7 +140,7 @@ export const QUICK_NAV_IDS = ['profile', 'featuredProjects', 'experience', 'skil
 
 export const SECTIONS = [
   { id: 'header', collapsible: false, keys: ['role', 'subtitle', 'city'] },
-  { id: 'profile', collapsible: false, keys: ['profile', ...PROFILE_HIGHLIGHTS] },
+  { id: 'profile', collapsible: false, keys: ['profile', ...PROFILE_HIGHLIGHTS.map((item) => item.key)] },
   {
     id: 'featuredProjects',
     collapsible: false,
