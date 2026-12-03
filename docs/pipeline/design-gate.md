@@ -1,0 +1,20 @@
+# Design gate
+
+Run this before an implementation role starts on a visual feature. The BDD gates check behavior; they do not judge whether the page is worth reading.
+
+## Steps
+
+1. **Frame the audience.** Write one sentence per reader (employers, hiring managers, developers) naming the visible element that should earn their attention in the first five seconds.
+   Completion: every audience has a sentence tied to a concrete on-screen element.
+2. **Compose the fold.** Describe the above-the-fold hierarchy and the scannable units (cards, chips, grouped skills). Every section renders expanded from the first paint; interaction stays limited to language, theme, print and quick jumps.
+   Completion: every fact the user asked to show appears in the initial render.
+3. **Render a sample.** Build the page and capture screenshots at desktop and mobile widths into `tmp/`.
+   Completion: both screenshots exist and were inspected before continuing.
+4. **Approve.** Show the screenshots and the one-sentence hierarchy to the user, then stop.
+   Completion: the user explicitly approved the visual direction; implementation starts after that.
+
+## Reference
+
+- Product rules: `docs/spec.md` R13–R16 (theme, hero, cards, print).
+- QA flows: `qa/online-cv.md`.
+- Existing behavior rules stay in `features/design.feature`; this gate adds the human judgment that behavior tests cannot supply.
