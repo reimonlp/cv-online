@@ -10,6 +10,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 ## Decisions
 
+- D1 (2026-12-03, user, via orchestrator): «Portfolio interactivo» → answer to the orchestrator's question about scope («¿Qué alcance debe tener el CV online en reimon.dev?»). The online CV is an interactive portfolio: collapsible sections, links to projects/GitHub and a more visual design, with the CV content as the centerpiece (chosen over a faithful static replica and over a minimal landing + PDF).
+
 ## Artifacts
 
 ### Traceability (@s ↔ test)
