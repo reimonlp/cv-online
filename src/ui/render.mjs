@@ -68,7 +68,7 @@ export function renderPortfolio(document, state) {
   app.append(header);
 
   const main = element(document, 'main', { 'data-role': 'main' });
-  for (const section of SECTIONS) {
+  for (const section of SECTIONS.filter((item) => item.id !== 'header')) {
     const expanded = state.printing || !section.collapsible || state.expanded.has(section.id);
     const node = element(document, 'section', {
       'data-section': section.id,

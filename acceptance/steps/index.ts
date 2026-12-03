@@ -95,7 +95,9 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^the sections are in the same order as in Spanish$/, run: (w) => {
     const ids = Array.from(w.document.querySelectorAll('section')).map((node) => node.getAttribute('data-section'));
-    if (JSON.stringify(ids) !== JSON.stringify(SECTION_ORDER)) throw new Error('Section order changed');
+    const expected = SECTION_ORDER.filter((id) => id !== 'header');
+    if (JSON.stringify(ids) !== JSON.stringify(expected)) throw new Error('Section order changed');
+    if (!w.document.querySelector('[data-section="header"]')) throw new Error('Header missing');
   } },
   { pattern: /^the contact block shows contact@reimon.dev and github.com\/reimonlp$/, run: (w) => {
     const email = w.document.querySelector('[data-role="contact-email"]');
