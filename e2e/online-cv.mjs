@@ -95,7 +95,7 @@ flows.push(['Flow 6 — Browser print', () => {
 flows.push(['Flow 7 — Static delivery', () => {
   assert.ok(existsSync('dist/index.html'));
   assert.ok(existsSync('dist/src/ui/render.mjs'));
-  assert.ok(existsSync('dist/assets/shots/germinator-ambiente.webp'));
+  assert.ok(existsSync('dist/assets/shots/germinator-mobile-ambiente.webp'));
   assert.equal(readFileSync('dist/CNAME', 'utf8').trim(), 'reimon.dev');
   assert.ok(!existsSync('dist/server.mjs'));
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
@@ -108,9 +108,10 @@ flows.push(['Flow 8 — Real project captures', () => {
   const germinator = document.querySelectorAll('[data-project="germinator"] .shot-frame img');
   const tareas = document.querySelectorAll('[data-project="tareas"] .shot-frame img');
   const nas = document.querySelectorAll('[data-project="nas"] .shot-frame img');
-  assert.equal(germinator.length, 2);
-  assert.equal(tareas.length, 1);
+  assert.equal(germinator.length, 3);
+  assert.equal(tareas.length, 2);
   assert.equal(nas.length, 1);
+  assert.equal(document.querySelectorAll('[data-device="mobile"]').length, 4);
   for (const image of document.querySelectorAll('.shot-frame img')) {
     const src = image.getAttribute('src') ?? '';
     assert.ok(src.startsWith('assets/shots/') && src.endsWith('.webp'), `Unexpected capture ${src}`);
@@ -118,8 +119,9 @@ flows.push(['Flow 8 — Real project captures', () => {
     assert.equal(image.getAttribute('loading'), 'lazy');
   }
   const captions = [...document.querySelectorAll('.shot-frame figcaption')].map((node) => node.textContent);
-  assert.ok(captions.includes('Panel ambiental en vivo'));
-  assert.ok(captions.includes('Tareas Hogar · interfaz real'));
+  assert.ok(captions.includes('Panel ambiental · móvil'));
+  assert.ok(captions.includes('Tareas pendientes · móvil'));
+  assert.ok(captions.includes('Vista de escritorio · cubeta de 27 alveolos'));
 }]);
 
 flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {

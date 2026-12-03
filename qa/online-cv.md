@@ -46,9 +46,9 @@ Manual flows through the browser only. No network inspection is required except 
 5. Opening `dist/index.html` from disk shows the full portfolio with working toggles and zero network requests.
 
 ## Flow 8 — Real project captures
-1. Germinator shows two framed real captures: the live environment dashboard and the 27-cell germination tray.
-2. Tareas Hogar shows its real interface preview; the NAS fan controller shows the 3D board render.
-3. Every capture has a translated caption ("CAPTURA REAL" / "REAL CAPTURE") and descriptive alt text in the active language.
+1. Mobile comes first: Germinator shows its live environment dashboard and plant management in mobile captures; Tareas Hogar shows the pending list and task editor in mobile captures.
+2. Desktop is also represented: Germinator shows the 27-cell tray desktop view and the NAS fan controller shows its 3D board render.
+3. Each frame is labelled "MÓVIL"/"MOBILE" or "DESKTOP", with a translated caption ("CAPTURA REAL" / "REAL CAPTURE") and descriptive alt text in the active language.
 4. Images load lazily from local `assets/shots/` files; no third-party host is contacted.
 
 ## Flow 9 — Contrast

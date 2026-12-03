@@ -655,12 +655,22 @@ main {
   box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.75);
 }
 
+.shot-frame[data-device="desktop"] {
+  grid-column: 1 / -1;
+}
+
 .shot-frame img {
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  padding: 5px;
+  background: var(--bg-deep);
   transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.shot-frame[data-device="desktop"] img {
+  aspect-ratio: 16 / 9;
 }
 
 .shot-frame:hover img {
@@ -670,7 +680,8 @@ main {
 .shot-frame figcaption {
   display: flex;
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
   padding: 9px 12px;
   border-top: 1px solid var(--border-subtle);
   background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
@@ -695,6 +706,28 @@ main {
 
 :root[lang="en"] .shot-frame figcaption::before {
   content: "REAL CAPTURE";
+}
+
+.shot-frame figcaption::after {
+  content: "MÓVIL";
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent-2);
+  background: var(--accent-2-soft);
+  border: 1px solid var(--accent-2-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+:root[lang="en"] .shot-frame figcaption::after {
+  content: "MOBILE";
+}
+
+.shot-frame[data-device="desktop"] figcaption::after {
+  content: "DESKTOP";
 }
 
 .chips {

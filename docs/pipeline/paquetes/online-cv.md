@@ -18,7 +18,7 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D7 (2026-12-03, user): «quiero q la web distribuya mi cv q construimos nosotros no el contenido de su web» → the site ships `cv.pdf` and `cv.html` unchanged in `dist/`, and the hero control downloads `cv.pdf`. Browser printing of the on-screen portfolio stays available through the print stylesheet but is no longer the distributed CV.
 
-- D8 (2026-12-03, user): «quisiera q incorporaramos capturas reales de los proyectos, quiero q lo hagamos con mucho estilo y elegancia» → real WebP captures of Germinator (environment dashboard, 27-cell tray), Tareas Hogar (interface preview) and the NAS fan controller (3D render) ship in `assets/shots/`, framed in their cards with translated captions, alt text and lazy loading. Turnero has no real capture available and stays without one.
+- D8 (2026-12-03, user): «quisiera q incorporaramos capturas reales de los proyectos, quiero q lo hagamos con mucho estilo y elegancia» → real WebP captures ship in `assets/shots/`. Mobile leads: Germinator environment + plant management and Tareas Hogar pending + task editor. Desktop is also shown: Germinator's 27-cell tray and the NAS fan controller 3D render. Frames carry device labels, translated captions, alt text and lazy loading. Turnero has no real capture available and stays without one.
 
 ## Specs
 

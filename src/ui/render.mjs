@@ -36,14 +36,16 @@ function renderScreenshots(document, language, container, shots, modifier) {
   if (!shots.length) return;
   const gallery = element(document, 'div', { class: `shot-gallery ${modifier}`, 'data-role': 'shot-gallery' });
   for (const shot of shots) {
-    const figure = element(document, 'figure', { class: 'shot-frame', 'data-role': 'shot-frame' });
+    const figure = element(document, 'figure', {
+      class: `shot-frame shot-${shot.device ?? 'desktop'}`,
+      'data-role': 'shot-frame',
+      'data-device': shot.device ?? 'desktop'
+    });
     figure.append(element(document, 'img', {
       src: shot.src,
       alt: t(language, shot.captionKey),
       loading: 'lazy',
-      decoding: 'async',
-      width: '1200',
-      height: '675'
+      decoding: 'async'
     }));
     figure.append(translate(document, element(document, 'figcaption'), language, shot.captionKey));
     gallery.append(figure);

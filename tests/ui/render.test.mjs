@@ -53,7 +53,7 @@ test('tech chips render in project cards, skill groups, and repair experience, b
 test('real project captures render with translated captions and local sources', () => {
   const { document } = setup();
   const frames = document.querySelectorAll('[data-role="shot-frame"]');
-  assert.equal(frames.length, 4);
+  assert.equal(frames.length, 6);
   for (const frame of frames) {
     const image = frame.querySelector('img');
     assert.ok(image?.getAttribute('src')?.startsWith('assets/shots/'));
@@ -61,9 +61,11 @@ test('real project captures render with translated captions and local sources', 
     assert.equal(image?.getAttribute('alt'), frame.querySelector('figcaption')?.textContent);
   }
   const germinator = document.querySelectorAll('[data-project="germinator"] [data-role="shot-frame"]');
-  assert.equal(germinator.length, 2);
-  assert.equal(document.querySelectorAll('[data-project="tareas"] [data-role="shot-frame"]').length, 1);
+  assert.equal(germinator.length, 3);
+  assert.equal(document.querySelectorAll('[data-project="tareas"] [data-role="shot-frame"]').length, 2);
   assert.equal(document.querySelectorAll('[data-project="nas"] [data-role="shot-frame"]').length, 1);
+  assert.equal(document.querySelectorAll('[data-device="mobile"]').length, 4);
+  assert.equal(document.querySelectorAll('[data-device="desktop"]').length, 2);
 });
 
 test('language and theme toggles work via click, Enter, and Space and fall back safely on invalid values', () => {

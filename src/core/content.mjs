@@ -20,8 +20,9 @@ export const FEATURED_PROJECTS = [
     stack: ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini AI', 'Python', 'JavaScript'],
     url: null,
     screenshots: [
-      { src: 'assets/shots/germinator-ambiente.webp', captionKey: 'shot.germinator.ambiente' },
-      { src: 'assets/shots/germinator-cultivos.webp', captionKey: 'shot.germinator.cultivos' }
+      { src: 'assets/shots/germinator-mobile-ambiente.webp', captionKey: 'shot.germinator.mobileAmbiente', device: 'mobile' },
+      { src: 'assets/shots/germinator-mobile-cultivos.webp', captionKey: 'shot.germinator.mobileCultivos', device: 'mobile' },
+      { src: 'assets/shots/germinator-desktop.webp', captionKey: 'shot.germinator.desktop', device: 'desktop' }
     ]
   },
   {
@@ -33,7 +34,8 @@ export const FEATURED_PROJECTS = [
     stack: ['SvelteKit', 'TypeScript', 'Firebase', 'PWA', 'BDD / Gherkin', 'Playwright', 'Mutation Testing'],
     url: 'https://github.com/neurohogar/tareas-hogar',
     screenshots: [
-      { src: 'assets/shots/tareas-hogar.webp', captionKey: 'shot.tareas.preview' }
+      { src: 'assets/shots/tareas-mobile-pendientes.webp', captionKey: 'shot.tareas.mobilePendientes', device: 'mobile' },
+      { src: 'assets/shots/tareas-mobile-editar.webp', captionKey: 'shot.tareas.mobileEditar', device: 'mobile' }
     ]
   },
   {
@@ -115,7 +117,7 @@ export const OTHER_PROJECTS = [
     descKey: 'other.nas.desc',
     stack: ['KiCad', 'SPICE', 'NE555', 'PWM'],
     url: null,
-    screenshot: { src: 'assets/shots/nas-controlador.webp', captionKey: 'shot.nas.render' }
+    screenshot: { src: 'assets/shots/nas-desktop.webp', captionKey: 'shot.nas.render', device: 'desktop' }
   },
   {
     id: 'mtyd',
