@@ -1,14 +1,22 @@
-import { renderPortfolio, toggleLanguage } from './ui/render.mjs';
+import { renderPortfolio, toggleLanguage, toggleTheme } from './ui/render.mjs';
 
-const stored = typeof localStorage === 'undefined' ? null : localStorage.getItem('cv-language');
-const state = { language: stored === 'en' ? 'en' : 'es', expanded: new Set(), printing: false };
+const storedLang = typeof localStorage === 'undefined' ? null : localStorage.getItem('cv-language');
+const storedTheme = typeof localStorage === 'undefined' ? null : localStorage.getItem('cv-theme');
+const state = {
+  language: storedLang === 'en' ? 'en' : 'es',
+  theme: storedTheme === 'light' ? 'light' : 'dark',
+  printing: false
+};
 
 renderPortfolio(document, state);
 
 document.addEventListener('click', (event) => {
-  const toggle = event.target.closest?.('[data-role="language-toggle"]');
-  if (toggle) {
-    toggleLanguage(document, state);
+  if (event.target.closest?.('[data-role="language-toggle"]')) {
     if (typeof localStorage !== 'undefined') localStorage.setItem('cv-language', state.language);
   }
+  if (event.target.closest?.('[data-role="theme-toggle"]')) {
+    if (typeof localStorage !== 'undefined') localStorage.setItem('cv-theme', state.theme);
+  }
 });
+
+export { toggleLanguage, toggleTheme };

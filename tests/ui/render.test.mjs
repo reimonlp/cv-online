@@ -1,0 +1,83 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { JSDOM } from 'jsdom';
+import { SECTION_ORDER } from '../../src/core/content.mjs';
+import { renderPortfolio, toggleLanguage, toggleTheme } from '../../src/ui/render.mjs';
+
+function setup(initialState = { language: 'es', theme: 'dark', printing: false }) {
+  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { pretendToBeVisual: true });
+  const { document } = dom.window;
+  let printCalls = 0;
+  dom.window.print = () => { printCalls += 1; };
+  const app = renderPortfolio(document, initialState);
+  return { dom, document, state: initialState, app, getPrintCalls: () => printCalls };
+}
+
+test('renderPortfolio returns app root, sets layout single, and renders all sections with content', () => {
+  const { document, app } = setup();
+  assert.equal(app, document.querySelector('#app'));
+  assert.equal(document.documentElement.dataset.layout, 'single');
+
+  for (const id of SECTION_ORDER.filter((s) => s !== 'header')) {
+    const section = document.querySelector(`#section-${id}[data-section="${id}"]`);
+    assert.ok(section, `missing section ${id}`);
+    assert.ok(section.classList.contains('cv-section'), `missing cv-section class for ${id}`);
+    assert.ok(section.classList.contains(`section-${id}`), `missing section-${id} class`);
+    const content = section.querySelector(`#content-${id}[data-role="content"]`);
+    assert.ok(content && content.children.length > 0, `empty content for ${id}`);
+  }
+
+  for (const link of document.querySelectorAll('[data-role="quick-nav"] a')) {
+    const target = link.getAttribute('data-nav-target');
+    assert.equal(link.getAttribute('href'), `#section-${target}`);
+    assert.ok(document.querySelector(link.getAttribute('href')));
+  }
+});
+
+test('tech chips render in project cards, skill groups, and repair experience, but not cook experience', () => {
+  const { document } = setup();
+  const germinatorChips = document.querySelectorAll('[data-project="germinator"] [data-role="tech-chips"] .chip');
+  assert.ok(germinatorChips.length > 0);
+
+  const repairChips = document.querySelectorAll('[data-experience="repair"] [data-role="tech-chips"] .chip');
+  assert.ok(repairChips.length > 0);
+
+  const cookChips = document.querySelectorAll('[data-experience="cook"] [data-role="tech-chips"]');
+  assert.equal(cookChips.length, 0);
+
+  const skillChips = document.querySelectorAll('[data-skill-group="languages"] [data-role="tech-chips"] .chip');
+  assert.ok(skillChips.length > 0);
+});
+
+test('language and theme toggles work via click, Enter, and Space and fall back safely on invalid values', () => {
+  const { dom, document, state, getPrintCalls } = setup({ language: 'fr', theme: 'sepia', printing: false });
+  assert.equal(state.language, 'es');
+  assert.equal(state.theme, 'dark');
+
+  const langBtn = () => document.querySelector('[data-role="language-toggle"]');
+  const themeBtn = () => document.querySelector('[data-role="theme-toggle"]');
+  assert.equal(themeBtn().textContent, 'Tema claro');
+  assert.equal(themeBtn().getAttribute('aria-label'), 'Cambiar a tema claro');
+
+  langBtn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+  assert.equal(state.language, 'en');
+  assert.equal(themeBtn().textContent, 'Light theme');
+  assert.equal(themeBtn().getAttribute('aria-label'), 'Switch to light theme');
+
+  themeBtn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  assert.equal(state.theme, 'light');
+  assert.equal(themeBtn().textContent, 'Dark theme');
+  assert.equal(themeBtn().getAttribute('aria-label'), 'Switch to dark theme');
+
+  themeBtn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+  assert.equal(state.theme, 'dark');
+
+  toggleLanguage(document, state);
+  assert.equal(state.language, 'es');
+  toggleTheme(document, state);
+  assert.equal(state.theme, 'light');
+  assert.equal(themeBtn().textContent, 'Tema oscuro');
+
+  document.querySelector('[data-role="print-button"]').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  assert.equal(getPrintCalls(), 1);
+});

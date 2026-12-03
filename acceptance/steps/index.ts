@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { PROFILE, SECTIONS, SECTION_ORDER } from '../../src/core/content.mjs';
+import { PROFILE, QUICK_NAV_IDS, SECTION_ORDER } from '../../src/core/content.mjs';
 import { STRINGS, t } from '../../src/core/i18n.mjs';
 import { BUILD, PRINT, PUBLIC_LINKS } from '../../src/core/rules.mjs';
 import { createWorld, type PortfolioWorld } from './world';
@@ -13,25 +13,10 @@ interface StepDefinition {
 
 const styles = () => readFileSync('src/ui/styles.css', 'utf8');
 const root = (world: PortfolioWorld) => world.document.documentElement;
-const labelToId = (label: string): string | undefined =>
-  SECTIONS.find((section) =>
-    t('es', `section.${section.id}`) === label || t('en', `section.${section.id}`) === label)?.id;
-const findSection = (world: PortfolioWorld, label: string): Element => {
-  const id = labelToId(label);
-  const node = id && world.document.querySelector(`[data-section="${id}"]`);
-  if (!node) throw new Error(`Unknown section: ${label}`);
-  return node;
-};
-const findControl = (world: PortfolioWorld, label: string): HTMLElement => {
-  const id = labelToId(label);
-  const node = id && world.document.querySelector(`[data-role="collapse"][data-target="${id}"]`);
-  if (!node) throw new Error(`Unknown control: ${label}`);
-  return node as HTMLElement;
-};
 const languageCode = (name: string) => (name === 'Spanish' ? 'es' : 'en');
 const reset = (world: PortfolioWorld, language: string) => {
   world.state.language = language;
-  world.state.expanded = new Set();
+  world.state.theme = 'dark';
   world.state.printing = false;
   world.focused = null;
   world.render();
@@ -46,18 +31,13 @@ export const steps: StepDefinition[] = [
     const button = w.document.querySelector('[data-role="language-toggle"]') as HTMLElement;
     button.dispatchEvent(new w.dom.window.MouseEvent('click', { bubbles: true }));
   } },
-  { pattern: /^I expand the section "([^"]+)"$/, run: (w, label) => {
-    const id = labelToId(label);
-    if (!id) throw new Error(`Unknown section: ${label}`);
-    w.state.expanded.add(id); w.render();
+  { pattern: /^I activate the theme toggle$/, run: (w) => {
+    const button = w.document.querySelector('[data-role="theme-toggle"]') as HTMLElement;
+    button.dispatchEvent(new w.dom.window.MouseEvent('click', { bubbles: true }));
   } },
-  { pattern: /^I collapse the section "([^"]+)"$/, run: (w, label) => {
-    const id = labelToId(label);
-    if (!id) throw new Error(`Unknown section: ${label}`);
-    w.state.expanded.delete(id); w.render();
-  } },
-  { pattern: /^I focus the control of the section "([^"]+)"$/, run: (w, label) => {
-    const control = findControl(w, label);
+  { pattern: /^I focus the language toggle$/, run: (w) => {
+    const control = w.document.querySelector('[data-role="language-toggle"]') as HTMLElement;
+    if (!control) throw new Error('Language toggle missing');
     control.focus();
     w.focused = control;
   } },
@@ -79,19 +59,17 @@ export const steps: StepDefinition[] = [
       if (node.textContent !== t(language, key)) throw new Error(`Bad translation for ${key}`);
     }
   } },
-  { pattern: /^the section "([^"]+)" is (expanded|collapsed)$/, run: (w, label, state) => {
-    const collapsed = findSection(w, label).getAttribute('data-collapsed');
-    if (collapsed !== String(state !== 'expanded')) throw new Error(`Section ${label} is ${collapsed}`);
-  } },
-  { pattern: /^every section except header and profile is collapsed$/, run: (w) => {
-    for (const section of SECTIONS.filter((s) => s.collapsible)) {
-      const node = w.document.querySelector(`[data-section="${section.id}"]`);
-      if (node?.getAttribute('data-collapsed') !== 'true') throw new Error(`${section.id} is expanded`);
+  { pattern: /^every section is visible and expanded without collapse controls$/, run: (w) => {
+    if (w.document.querySelectorAll('[data-role="collapse"]').length > 0) throw new Error('Collapse control present');
+    for (const section of Array.from(w.document.querySelectorAll('section'))) {
+      if (section.getAttribute('data-collapsed') !== 'false') throw new Error(`Section ${section.getAttribute('data-section')} is collapsed`);
     }
-    if (!w.document.querySelector('[data-section="header"]')) throw new Error('Header missing');
-    if (w.document.querySelector('[data-role="collapse"][data-target="header"]')) throw new Error('Header is collapsible');
-    const profile = w.document.querySelector('[data-section="profile"]');
-    if (profile?.getAttribute('data-collapsed') !== 'false') throw new Error('Profile is collapsed');
+  } },
+  { pattern: /^a quick-jump navigation bar links to the main sections$/, run: (w) => {
+    const nav = w.document.querySelector('[data-role="quick-nav"]');
+    if (!nav) throw new Error('Quick nav missing');
+    const targets = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('data-nav-target'));
+    if (JSON.stringify(targets) !== JSON.stringify(QUICK_NAV_IDS)) throw new Error(`Nav targets: ${targets}`);
   } },
   { pattern: /^the sections are in the same order as in Spanish$/, run: (w) => {
     const ids = Array.from(w.document.querySelectorAll('section')).map((node) => node.getAttribute('data-section'));
@@ -99,11 +77,13 @@ export const steps: StepDefinition[] = [
     if (JSON.stringify(ids) !== JSON.stringify(expected)) throw new Error('Section order changed');
     if (!w.document.querySelector('[data-section="header"]')) throw new Error('Header missing');
   } },
-  { pattern: /^the contact block shows contact@reimon.dev and github.com\/reimonlp$/, run: (w) => {
+  { pattern: /^the contact block shows contacto@reimon.dev and github.com\/reimonlp$/, run: (w) => {
     const email = w.document.querySelector('[data-role="contact-email"]');
     const github = w.document.querySelector('[data-role="contact-github"]');
-    if (email?.getAttribute('href') !== 'mailto:contact@reimon.dev') throw new Error('Email missing');
+    if (email?.getAttribute('href') !== 'mailto:contacto@reimon.dev') throw new Error('Email missing');
+    if (email?.textContent !== 'contacto@reimon.dev') throw new Error('Email text wrong');
     if (github?.textContent !== 'github.com/reimonlp') throw new Error('GitHub missing');
+    if (github?.getAttribute('href') !== 'https://github.com/reimonlp') throw new Error('GitHub href missing');
   } },
   { pattern: /^the phone number 221 303-9396 is not in the page DOM$/, run: (w) => {
     if (root(w).outerHTML.includes('221 303-9396')) throw new Error('Phone is in the DOM');
@@ -134,7 +114,7 @@ export const steps: StepDefinition[] = [
     }
   } },
   { pattern: /^all interactive controls are hidden$/, run: (w) => {
-    for (const node of Array.from(w.document.querySelectorAll('[data-role="collapse"], [data-role="language-toggle"]'))) {
+    for (const node of Array.from(w.document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="print-button"], [data-role="quick-nav"]'))) {
       if (!node.hasAttribute('hidden')) throw new Error('A control is visible');
     }
   } },
@@ -150,10 +130,11 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^every control is reachable with Tab and activatable with Enter or Space$/, run: (w) => {
     const controls = Array.from(w.document.querySelectorAll('button'));
-    if (controls.length === 0) throw new Error('No controls');
+    if (controls.length < 3) throw new Error('Missing expected controls');
     for (const control of controls) {
       if (control.getAttribute('type') !== 'button' || control.getAttribute('tabindex') === '-1') throw new Error('Control not reachable');
     }
+    if (!styles().includes('min-height: 44px')) throw new Error('Touch target below 44px');
   } },
   { pattern: /^the focused control shows a visible focus state$/, run: (w) => {
     if (!w.focused || w.document.activeElement !== w.focused) throw new Error('No visible focus');
@@ -165,13 +146,19 @@ export const steps: StepDefinition[] = [
       const [r, g, b] = parts.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const fg = luminance('#e6edf3');
-    const bg = luminance('#0d1117');
-    const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
-    if (ratio < 4.5) throw new Error(`Contrast ${ratio}`);
+    const ratio = (hexA: string, hexB: string) => {
+      const a = luminance(hexA);
+      const b = luminance(hexB);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    if (ratio('#eef3f8', '#0b0f14') < 7 || ratio('#a6b4c4', '#121821') < 4.5) throw new Error('Dark contrast below target');
+    if (ratio('#0f172a', '#f8fafc') < 7 || ratio('#475569', '#ffffff') < 4.5) throw new Error('Light contrast below target');
   } },
   { pattern: /^the screen background is dark$/, run: (w) => {
     if (root(w).dataset.theme !== 'dark') throw new Error('Theme is not dark');
+  } },
+  { pattern: /^the screen background is light$/, run: (w) => {
+    if (root(w).dataset.theme !== 'light') throw new Error('Theme is not light');
   } },
   { pattern: /^the accent color is green or cyan$/, run: () => {
     const css = styles();
@@ -181,18 +168,23 @@ export const steps: StepDefinition[] = [
     if (!w.document.querySelector('[data-mono]')) throw new Error('No technical data');
     if (!styles().includes('monospace')) throw new Error('No monospace rule');
   } },
-  { pattern: /^a fixed header at the top shows the name, the role and the language toggle$/, run: (w) => {
+  { pattern: /^a hero header at the top shows the name, the role with subtitle, the language toggle and the theme toggle$/, run: (w) => {
     const header = w.document.querySelector('[data-role="header"]');
     if (!header?.textContent?.includes(PROFILE.name)) throw new Error('Name missing');
     if (!header.querySelector('[data-role="role"]')) throw new Error('Role missing');
-    if (!header.querySelector('[data-role="language-toggle"]')) throw new Error('Toggle missing');
-    if (!styles().includes('position: sticky')) throw new Error('Header not fixed');
+    if (!header.querySelector('[data-role="subtitle"]')) throw new Error('Subtitle missing');
+    if (!header.querySelector('[data-role="language-toggle"]')) throw new Error('Language toggle missing');
+    if (!header.querySelector('[data-role="theme-toggle"]')) throw new Error('Theme toggle missing');
+    if (!header.querySelector('[data-role="print-button"]')) throw new Error('Print button missing');
   } },
-  { pattern: /^the sections are a single-column accordion$/, run: (w) => {
-    if (root(w).dataset.layout !== 'single') throw new Error('Not single column');
-    for (const section of SECTIONS.filter((s) => s.collapsible)) {
-      if (!w.document.querySelector(`[data-role="collapse"][data-target="${section.id}"]`)) throw new Error(`No control for ${section.id}`);
-    }
+  { pattern: /^skills are grouped by category and projects appear in scannable cards$/, run: (w) => {
+    const groups = w.document.querySelectorAll('[data-skill-group]');
+    if (groups.length < 6) throw new Error(`Expected 6 skill groups, got ${groups.length}`);
+    const cards = w.document.querySelectorAll('.project-card');
+    if (cards.length !== 3) throw new Error(`Expected 3 featured project cards, got ${cards.length}`);
+    const tareasLink = w.document.querySelector('[data-project="tareas"] a[data-role="public-link"]');
+    const mtydLink = w.document.querySelector('[data-project="mtyd"] a[data-role="public-link"]');
+    if (!tareasLink || !mtydLink) throw new Error('Public links must be inside their project cards');
   } },
   { pattern: /^the printed page has a light background and black text$/, run: () => {
     if (PRINT.background !== 'light' || PRINT.color !== 'black') throw new Error('Print theme is dark');

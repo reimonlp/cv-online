@@ -4,192 +4,751 @@
 <meta charset="utf-8">
 <title>CV — Ramón Ligorria</title>
 <style>
-  @page { size: A4; margin: 16mm 18mm; }
+  @page {
+    size: A4 portrait;
+    margin: 10mm 13mm;
+  }
 
-  body {
-    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
-    font-size: 10.5pt;
-    line-height: 1.34;
-    color: #111;
+  :root {
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #475569;
+    --accent: #0f766e;
+    --accent-soft: #f0fdfa;
+    --accent-border: #99f6e4;
+    --surface: #f8fafc;
+    --border: #cbd5e1;
+    --sans: "Carlito", "Liberation Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Liberation Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
     margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.1pt;
+    line-height: 1.32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  header {
-    text-align: center;
-    border-bottom: 1px solid #111;
-    padding-bottom: 4mm;
-    margin-bottom: 4mm;
+  .page {
+    width: 100%;
   }
+
+  .page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Header */
+  .cv-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4mm;
+    padding-bottom: 2.8mm;
+    border-bottom: 1.5pt solid var(--accent);
+    margin-bottom: 2.8mm;
+  }
+
+  .header-main {
+    flex: 1;
+    min-width: 0;
+  }
+
   h1 {
-    font-size: 18pt;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    margin: 0 0 2mm;
-  }
-  .role { font-size: 11pt; margin: 0 0 2mm; }
-  .contact { font-size: 9.5pt; margin: 0; }
-
-  h2 {
-    font-size: 10.5pt;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    border-bottom: .5pt solid #555;
-    padding-bottom: 1mm;
-    margin: 5mm 0 2.5mm;
-    break-after: avoid;
-    page-break-after: avoid;
+    margin: 0;
+    font-size: 19pt;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    color: var(--ink);
   }
 
-  .entry { margin-bottom: 3mm; page-break-inside: avoid; }
-  .entry-head {
+  .subtitle {
+    margin: 1mm 0 2mm;
+    font-size: 10.2pt;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .contact-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2mm 4mm;
+    font-size: 8.4pt;
+    color: var(--ink-soft);
+  }
+
+  .contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.1mm;
+    white-space: nowrap;
+  }
+
+  .contact-item.mono {
+    font-family: var(--mono);
+    font-size: 7.9pt;
+  }
+
+  .icon {
+    width: 3mm;
+    height: 3mm;
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+
+  .qr-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.4mm;
+    border: 0.6pt solid var(--border);
+    border-radius: 1.8mm;
+    background: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .qr-box svg {
+    width: 16.5mm;
+    height: 16.5mm;
+    display: block;
+  }
+
+  .qr-label {
+    margin-top: 0.8mm;
+    font-family: var(--mono);
+    font-size: 6.6pt;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  /* Running header on page 2 */
+  .page-2-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     gap: 6mm;
+    padding-bottom: 1.8mm;
+    margin-bottom: 3mm;
+    border-bottom: 0.8pt solid var(--border);
+    font-size: 8.2pt;
+    color: var(--muted);
   }
-  .org { font-weight: bold; }
-  .date { white-space: nowrap; font-size: 10pt; }
-  .sub { font-style: italic; }
-  ul { margin: 1mm 0 0; padding-left: 5mm; }
-  li { margin-bottom: .8mm; }
-  p { margin: 0 0 2mm; }
 
-  .todo {
-    color: #777;
-    font-style: italic;
+  .page-2-head strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* Section Headings */
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 2mm;
+    margin: 3mm 0 1.6mm;
+    font-size: 9.2pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 0.6pt;
+    background: var(--border);
+  }
+
+  .page-2-head + h2,
+  .cv-header + .profile-box + h2 {
+    margin-top: 2.5mm;
+  }
+
+  /* Profile */
+  .profile-box {
+    background: var(--surface);
+    border-left: 2.2pt solid var(--accent);
+    padding: 2mm 3mm;
+    border-radius: 0 1.5mm 1.5mm 0;
+    margin-bottom: 2.2mm;
+    font-size: 8.9pt;
+    color: var(--ink-soft);
+  }
+
+  .profile-box p {
+    margin: 0;
+  }
+
+  .profile-box strong {
+    color: var(--ink);
+  }
+
+  /* Entries & Cards */
+  .entry {
+    margin-bottom: 2.2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .card {
+    border: 0.6pt solid var(--border);
+    border-radius: 1.6mm;
+    padding: 2mm 2.6mm;
+    background: #ffffff;
+    margin-bottom: 2mm;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4mm;
+  }
+
+  .entry-title {
+    font-weight: 700;
+    font-size: 9.3pt;
+    color: var(--ink);
+  }
+
+  .date-badge {
+    font-family: var(--mono);
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 0.5pt solid var(--accent-border);
+    padding: 0.3mm 1.6mm;
+    border-radius: 1mm;
+    white-space: nowrap;
+  }
+
+  .entry-meta {
+    margin-top: 0.4mm;
+    font-size: 8.1pt;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .entry-meta .mono-link {
+    font-family: var(--mono);
+    font-size: 7.7pt;
+    color: var(--accent);
+  }
+
+  ul {
+    margin: 1mm 0 0;
+    padding-left: 4mm;
+  }
+
+  li {
+    margin-bottom: 0.6mm;
+    color: var(--ink-soft);
+  }
+
+  li strong {
+    color: var(--ink);
+  }
+
+  /* Chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm;
+    margin-top: 1.2mm;
+  }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 7.1pt;
+    line-height: 1.2;
+    color: var(--ink);
+    background: var(--surface);
+    border: 0.5pt solid var(--border);
+    padding: 0.4mm 1.3mm;
+    border-radius: 0.8mm;
+  }
+
+  /* Two-column grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.2mm;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2mm;
+  }
+
+  .skill-group {
+    border: 0.6pt solid var(--border);
+    border-radius: 1.5mm;
+    padding: 2mm 2.4mm;
+    background: var(--surface);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .skill-group h3 {
+    margin: 0 0 1.2mm;
+    font-size: 8.1pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+
+  .mini-card {
+    border: 0.6pt solid var(--border);
+    border-radius: 1.5mm;
+    padding: 2mm 2.4mm;
+    background: #ffffff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .page-2 h2 {
+    margin: 4.5mm 0 2.2mm;
+  }
+
+  .page-2 .skill-group,
+  .page-2 .mini-card {
+    padding: 2.6mm 3mm;
+  }
+
+  .page-2 .grid-2,
+  .page-2 .grid-3 {
+    gap: 2.8mm;
+  }
+
+  .page-2-footer {
+    margin-top: 5mm;
+    padding-top: 2.4mm;
+    border-top: 0.6pt solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.9pt;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .mini-card.span-2 {
+    grid-column: span 2;
+  }
+
+  .mini-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2mm;
+    font-weight: 700;
+    font-size: 8.9pt;
+    color: var(--ink);
+    margin-bottom: 0.8mm;
+  }
+
+  .mini-year {
+    font-family: var(--mono);
+    font-size: 7.6pt;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .mini-card p {
+    margin: 0;
+    font-size: 8.5pt;
+    color: var(--ink-soft);
+    line-height: 1.34;
+  }
+
+  .mini-card .mono-link {
+    display: inline-block;
+    margin-top: 0.8mm;
+    font-family: var(--mono);
+    font-size: 7.6pt;
+    color: var(--accent);
+  }
+
+  .compact-list {
+    margin: 0;
+    padding-left: 3.8mm;
+    font-size: 8.5pt;
+    color: var(--ink-soft);
+  }
+
+  .compact-list li {
+    margin-bottom: 0.8mm;
+  }
+
+  @media screen {
+    body {
+      background: #e2e8f0;
+      padding: 10mm 0;
+    }
+    .sheet {
+      width: 210mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 12mm 14mm;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.14);
+    }
   }
 
   @media print {
-    body { color: #000; }
+    body {
+      background: #ffffff;
+      padding: 0;
+    }
+    .sheet {
+      width: 100%;
+      padding: 0;
+      box-shadow: none;
+    }
   }
 </style>
 </head>
 <body>
+<div class="sheet">
 
-<header>
-  <h1>Ramón Ligorria</h1>
-  <p class="role">Asesor Informático</p>
-  <p class="contact">La Plata, Buenos Aires, Argentina &nbsp;·&nbsp; 221 303-9396 &nbsp;·&nbsp; contacto@reimon.dev</p>
-</header>
+  <!-- ==================== PÁGINA 1 ==================== -->
+  <div class="page">
+    <header class="cv-header">
+      <div class="header-main">
+        <h1>Ramón Ligorria</h1>
+        <p class="subtitle">Asesor Informático · Desarrollo Web, Sistemas Linux &amp; IoT</p>
+        <div class="contact-grid">
+          <span class="contact-item">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+            La Plata, Buenos Aires, Argentina
+          </span>
+          <span class="contact-item mono">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            221 303-9396
+          </span>
+          <span class="contact-item mono">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            contacto@reimon.dev
+          </span>
+          <span class="contact-item mono">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            reimon.dev
+          </span>
+          <span class="contact-item mono">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>
+            github.com/reimonlp
+          </span>
+        </div>
+      </div>
 
-<p>Asesor informático con más de dos décadas de práctica autodidacta en programación y experiencia en soporte técnico, redes y desarrollo de soluciones a medida. Integro hardware y software: sistemas IoT con ESP32 y asesoría con IA, aplicaciones web offline-first en React, SvelteKit y Firebase, y automatizaciones para entornos institucionales. Creé Neurohogar, organización de código abierto dedicada a herramientas basadas en evidencia para hogares neurodivergentes. Mi enfoque parte de escuchar al cliente y termina en una solución que funciona; sumo más de una década de atención al público y trabajo en equipo.</p>
+      <div class="qr-box" aria-label="Código QR a reimon.dev">
+        <svg viewBox="0 0 27 27" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="27" height="27" fill="#ffffff"/>
+          <path style="stroke:#0f172a" transform="translate(1,1.5)" d="M0,0h1M1,0h1M2,0h1M3,0h1M4,0h1M5,0h1M6,0h1M10,0h1M15,0h1M18,0h1M19,0h1M20,0h1M21,0h1M22,0h1M23,0h1M24,0h1M0,1h1M6,1h1M9,1h1M14,1h1M15,1h1M16,1h1M18,1h1M24,1h1M0,2h1M2,2h1M3,2h1M4,2h1M6,2h1M8,2h1M11,2h1M14,2h1M18,2h1M20,2h1M21,2h1M22,2h1M24,2h1M0,3h1M2,3h1M3,3h1M4,3h1M6,3h1M9,3h1M12,3h1M13,3h1M15,3h1M18,3h1M20,3h1M21,3h1M22,3h1M24,3h1M0,4h1M2,4h1M3,4h1M4,4h1M6,4h1M9,4h1M12,4h1M13,4h1M14,4h1M15,4h1M18,4h1M20,4h1M21,4h1M22,4h1M24,4h1M0,5h1M6,5h1M10,5h1M11,5h1M12,5h1M14,5h1M15,5h1M18,5h1M24,5h1M0,6h1M1,6h1M2,6h1M3,6h1M4,6h1M5,6h1M6,6h1M8,6h1M10,6h1M12,6h1M14,6h1M16,6h1M18,6h1M19,6h1M20,6h1M21,6h1M22,6h1M23,6h1M24,6h1M8,7h1M11,7h1M15,7h1M16,7h1M0,8h1M1,8h1M2,8h1M4,8h1M5,8h1M6,8h1M7,8h1M8,8h1M12,8h1M16,8h1M17,8h1M18,8h1M22,8h1M0,9h1M2,9h1M3,9h1M4,9h1M8,9h1M9,9h1M11,9h1M12,9h1M13,9h1M16,9h1M17,9h1M18,9h1M24,9h1M0,10h1M2,10h1M5,10h1M6,10h1M7,10h1M8,10h1M10,10h1M11,10h1M12,10h1M14,10h1M16,10h1M17,10h1M18,10h1M22,10h1M23,10h1M24,10h1M3,11h1M4,11h1M5,11h1M8,11h1M9,11h1M10,11h1M12,11h1M13,11h1M14,11h1M16,11h1M19,11h1M23,11h1M0,12h1M2,12h1M3,12h1M6,12h1M8,12h1M10,12h1M11,12h1M14,12h1M15,12h1M16,12h1M17,12h1M18,12h1M19,12h1M21,12h1M23,12h1M24,12h1M3,13h1M7,13h1M8,13h1M9,13h1M10,13h1M11,13h1M14,13h1M17,13h1M18,13h1M21,13h1M24,13h1M0,14h1M2,14h1M4,14h1M6,14h1M7,14h1M9,14h1M10,14h1M13,14h1M16,14h1M19,14h1M22,14h1M23,14h1M24,14h1M1,15h1M2,15h1M3,15h1M4,15h1M5,15h1M11,15h1M16,15h1M20,15h1M23,15h1M0,16h1M2,16h1M6,16h1M9,16h1M10,16h1M12,16h1M15,16h1M16,16h1M17,16h1M18,16h1M19,16h1M20,16h1M21,16h1M8,17h1M10,17h1M11,17h1M12,17h1M13,17h1M15,17h1M16,17h1M20,17h1M21,17h1M23,17h1M24,17h1M0,18h1M1,18h1M2,18h1M3,18h1M4,18h1M5,18h1M6,18h1M8,18h1M9,18h1M11,18h1M12,18h1M14,18h1M15,18h1M16,18h1M18,18h1M20,18h1M21,18h1M23,18h1M24,18h1M0,19h1M6,19h1M8,19h1M9,19h1M12,19h1M13,19h1M14,19h1M16,19h1M20,19h1M21,19h1M23,19h1M24,19h1M0,20h1M2,20h1M3,20h1M4,20h1M6,20h1M8,20h1M9,20h1M10,20h1M11,20h1M14,20h1M16,20h1M17,20h1M18,20h1M19,20h1M20,20h1M21,20h1M24,20h1M0,21h1M2,21h1M3,21h1M4,21h1M6,21h1M11,21h1M14,21h1M16,21h1M19,21h1M20,21h1M21,21h1M22,21h1M0,22h1M2,22h1M3,22h1M4,22h1M6,22h1M8,22h1M9,22h1M13,22h1M15,22h1M20,22h1M24,22h1M0,23h1M6,23h1M8,23h1M9,23h1M10,23h1M11,23h1M15,23h1M16,23h1M18,23h1M20,23h1M21,23h1M23,23h1M0,24h1M1,24h1M2,24h1M3,24h1M4,24h1M5,24h1M6,24h1M8,24h1M12,24h1M15,24h1M16,24h1M17,24h1M18,24h1M19,24h1M23,24h1M24,24h1"/>
+        </svg>
+        <span class="qr-label">reimon.dev</span>
+      </div>
+    </header>
 
-<h2>Experiencia</h2>
+    <div class="profile-box">
+      <p>Asesor informático con <strong>más de dos décadas de práctica autodidacta en programación</strong> y experiencia en soporte técnico, redes y desarrollo de soluciones a medida. Integro hardware y software: <strong>sistemas IoT con ESP32 y asesoría con IA</strong>, aplicaciones web <strong>offline-first en React, SvelteKit y Firebase</strong>, y automatizaciones para entornos institucionales. Creé <strong>Neurohogar</strong>, organización de código abierto dedicada a herramientas basadas en evidencia para hogares neurodivergentes. Mi enfoque parte de escuchar al cliente y termina en una solución que funciona; sumo más de una década de atención al público y trabajo en equipo.</p>
+    </div>
 
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Reparación y soporte técnico — Fotocopiadora, Facultad de Arquitectura, UNLP</span>
-    <span class="date">2022 – 2024</span>
+    <h2>Experiencia</h2>
+
+    <div class="card">
+      <div class="entry-head">
+        <span class="entry-title">Reparación y soporte técnico — Fotocopiadora, Facultad de Arquitectura, UNLP</span>
+        <span class="date-badge">2022 – 2024</span>
+      </div>
+      <div class="entry-meta">Técnico de soporte · La Plata</div>
+      <ul>
+        <li><strong>Infraestructura operativa:</strong> Mantuve 7 computadoras de la fotocopiadora: un servidor Samba con los archivos de impresión más frecuentes, dos puestos de impresión plotter y dos puestos de venta de librería.</li>
+        <li><strong>Soporte en producción:</strong> Atendí a estudiantes y personal docente, resolviendo fallas de hardware y software para sostener la continuidad operativa de los puestos de impresión y venta.</li>
+      </ul>
+      <div class="chips">
+        <span class="chip">Linux</span>
+        <span class="chip">Samba</span>
+        <span class="chip">Redes LAN</span>
+        <span class="chip">Plotters</span>
+        <span class="chip">Soporte HW/SW</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="entry-head">
+        <span class="entry-title">Cocinero y Barista — Restobar Friends (familiar)</span>
+        <span class="date-badge">2014 – 2022</span>
+      </div>
+      <div class="entry-meta">La Plata · Actividad iniciada en 2011 · Atención al cliente, proveedores y ejecución bajo presión</div>
+      <ul>
+        <li>Atendí al público y preparé café en el turno matutino, organizando las compras y la relación con proveedores.</li>
+        <li>Produje panificados y postres por la tarde mientras gestioné en forma individual los pedidos de minutas en horas pico.</li>
+      </ul>
+    </div>
+
+    <h2>Proyectos destacados</h2>
+
+    <div class="card">
+      <div class="entry-head">
+        <span class="entry-title">Germinator — sistema IoT de germinación (27 celdas)</span>
+        <span class="date-badge">2026</span>
+      </div>
+      <div class="entry-meta">Proyecto propio · Arquitectura distribuida Edge + IoT</div>
+      <ul>
+        <li><strong>Edge &amp; Firmware:</strong> Diseñé firmware en C++ (ESP32-C3, PlatformIO) para sensado y conmutación de relés, junto a un Moto E5 con Arch Linux ARM como gateway perimetral con visión computacional, timelapse y asesor de IA (Gemini).</li>
+        <li><strong>Telemetría y calidad:</strong> Integré monitoreo en vivo de temperatura, humedad y VPD, históricos, control térmico y de iluminación, y seguimiento de consumo; cubrí el ciclo con una suite de tests en Python y JavaScript.</li>
+      </ul>
+      <div class="chips">
+        <span class="chip">C++</span>
+        <span class="chip">ESP32-C3</span>
+        <span class="chip">PlatformIO</span>
+        <span class="chip">Arch Linux ARM</span>
+        <span class="chip">Gemini AI</span>
+        <span class="chip">Python</span>
+        <span class="chip">JavaScript</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="entry-head">
+        <span class="entry-title">Tareas Hogar — PWA de organización doméstica</span>
+        <span class="date-badge">2026</span>
+      </div>
+      <div class="entry-meta">Creador de Neurohogar · Código abierto (AGPL-3.0) · <span class="mono-link">github.com/neurohogar/tareas-hogar</span></div>
+      <ul>
+        <li><strong>Offline-first accesible:</strong> Desarrollé una aplicación web instalable y offline-first con SvelteKit, TypeScript y Firebase (Auth, Firestore y Hosting), con diseño basado en evidencia para personas con TDAH, autismo y altas capacidades.</li>
+        <li><strong>Pipeline de calidad:</strong> Implementé tareas recurrentes, franjas horarias, primer paso y versión mínima sin culpas; apliqué BDD, Gherkin, tests de mutación y Playwright.</li>
+      </ul>
+      <div class="chips">
+        <span class="chip">SvelteKit</span>
+        <span class="chip">TypeScript</span>
+        <span class="chip">Firebase</span>
+        <span class="chip">PWA</span>
+        <span class="chip">BDD / Gherkin</span>
+        <span class="chip">Playwright</span>
+        <span class="chip">Mutation Testing</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="entry-head">
+        <span class="entry-title">Sistema de turnos (turnero) — Fotocopiadora, Facultad de Derecho, UNLP</span>
+        <span class="date-badge">2023</span>
+      </div>
+      <div class="entry-meta">Diseño e implementación en producción · La Plata</div>
+      <ul>
+        <li><strong>Aplicación multi-puesto:</strong> Diseñé e implementé un sistema de gestión de turnos para más de 5 puestos de trabajo, con frontend en React, backend en JavaScript y MySQL y base de datos en servidor.</li>
+        <li><strong>Compatibilidad de hardware legacy:</strong> Contenericé con Docker un Ubuntu antiguo para conservar el driver de la impresora térmica existente y conecté el dispositivo mediante un bridge Java.</li>
+      </ul>
+      <div class="chips">
+        <span class="chip">React</span>
+        <span class="chip">JavaScript</span>
+        <span class="chip">MySQL</span>
+        <span class="chip">Docker</span>
+        <span class="chip">Java</span>
+        <span class="chip">Ubuntu</span>
+      </div>
+    </div>
   </div>
-  <div class="sub">Técnico de soporte · La Plata</div>
-  <ul>
-    <li>Mantuve 7 computadoras de la fotocopiadora: un servidor Samba con los archivos de impresión más frecuentes, dos puestos de impresión plotter y dos puestos de venta de librería.</li>
-    <li>Atendí a estudiantes y personal docente, resolviendo fallas de hardware y software para mantener operativos los puestos de impresión y venta.</li>
-  </ul>
-</div>
 
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Cocinero y Barista</span>
-    <span class="date">2014 – 2022</span>
+  <!-- ==================== PÁGINA 2 ==================== -->
+  <div class="page page-break page-2">
+    <div class="page-2-head">
+      <span><strong>Ramón Ligorria</strong> · Asesor Informático</span>
+      <span style="font-family: var(--mono);">contacto@reimon.dev · 221 303-9396 · Página 2/2</span>
+    </div>
+
+    <h2>Habilidades técnicas</h2>
+
+    <div class="grid-3">
+      <div class="skill-group">
+        <h3>Lenguajes</h3>
+        <div class="chips">
+          <span class="chip">Python</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">Java</span>
+          <span class="chip">PHP</span>
+          <span class="chip">C++</span>
+          <span class="chip">Clojure</span>
+          <span class="chip">HTML / CSS</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Web &amp; Frontend</h3>
+        <div class="chips">
+          <span class="chip">React</span>
+          <span class="chip">SvelteKit</span>
+          <span class="chip">Astro</span>
+          <span class="chip">PWA</span>
+          <span class="chip">Offline-first</span>
+          <span class="chip">FullCalendar</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Backend &amp; Datos</h3>
+        <div class="chips">
+          <span class="chip">Node.js</span>
+          <span class="chip">Express</span>
+          <span class="chip">Flask</span>
+          <span class="chip">MySQL</span>
+          <span class="chip">MongoDB</span>
+          <span class="chip">Firebase</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Sistemas &amp; Linux</h3>
+        <div class="chips">
+          <span class="chip">Linux</span>
+          <span class="chip">Arch Linux</span>
+          <span class="chip">Ubuntu</span>
+          <span class="chip">Docker</span>
+          <span class="chip">Nginx</span>
+          <span class="chip">Samba</span>
+          <span class="chip">Redes</span>
+          <span class="chip">Armado/Reparación PC</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Hardware &amp; IoT</h3>
+        <div class="chips">
+          <span class="chip">ESP32</span>
+          <span class="chip">Arduino</span>
+          <span class="chip">PlatformIO</span>
+          <span class="chip">KiCad</span>
+          <span class="chip">SPICE</span>
+          <span class="chip">Electrónica básica</span>
+        </div>
+      </div>
+
+      <div class="skill-group">
+        <h3>Calidad &amp; IA</h3>
+        <div class="chips">
+          <span class="chip">BDD / Gherkin</span>
+          <span class="chip">TDD</span>
+          <span class="chip">Mutation Testing</span>
+          <span class="chip">Playwright</span>
+          <span class="chip">Diseño asistido por IA</span>
+          <span class="chip">Prompt Eng. (Claude, Gemini)</span>
+        </div>
+      </div>
+    </div>
+
+    <h2>Otros proyectos técnicos</h2>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mini-title">
+          <span>bdd-pipeline — motor de pipeline BDD multi-rol</span>
+          <span class="mini-year">2026</span>
+        </div>
+        <p>Herramienta CLI en TypeScript y Clojure con gates deterministas, secuenciador de roles, runtime de aceptación Gherkin y mutation testing; integrada en Tareas Hogar.</p>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title">
+          <span>Controlador de ventiladores de NAS</span>
+          <span class="mini-year">2026</span>
+        </div>
+        <p>Diseño KiCad y simulación SPICE de un PWM ultrasónico con NE555 y failsafe por NTC; verificado con BDD, TDD y mutation testing.</p>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title">
+          <span>Mate, Tinta y Disparate</span>
+          <span class="mini-year">2026</span>
+        </div>
+        <p>Sitio en Astro con panel de administración, autenticación JWT y CMS basado en Git, desplegado con Docker y Nginx.</p>
+        <span class="mono-link">github.com/reimonlp/mate-tinta-disparate</span>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title">
+          <span>Curso Inicial 2022 — Informática, UNLP</span>
+          <span class="mini-year">2022</span>
+        </div>
+        <p>Aplicación web en Flask con FullCalendar para publicar los horarios de 16 comisiones del curso de ingreso.</p>
+      </div>
+
+      <div class="mini-card span-2">
+        <div class="mini-title">
+          <span>reiBOT — bot de WhatsApp para gestión de grupos estudiantiles (UNLP)</span>
+          <span class="mini-year">2023</span>
+        </div>
+        <p><strong>Franja Morada Informática · Facultad de Informática, UNLP:</strong> Bot en Node.js con whatsapp-web.js y Puppeteer para moderación, FAQ y gestión de grupos por materia con códigos de invitación y permisos; API REST con Express y persistencia en MongoDB.</p>
+      </div>
+    </div>
+
+    <h2>Educación y liderazgo</h2>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mini-title">
+          <span>Licenciatura en Informática — UNLP</span>
+          <span class="mini-year">2022 – 2023</span>
+        </div>
+        <p>Facultad de Informática, Universidad Nacional de La Plata. <strong>9 materias aprobadas</strong> · carrera en curso.</p>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title">
+          <span>Presidente — Centro de Estudiantes</span>
+          <span class="mini-year">2024</span>
+        </div>
+        <p>Facultad de Informática, UNLP. Coordinación institucional, representación estudiantil y gestión de iniciativas.</p>
+      </div>
+    </div>
+
+    <h2>Idiomas y formación complementaria</h2>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <div class="mini-title"><span>Idiomas</span></div>
+        <ul class="compact-list">
+          <li><strong>Español:</strong> Nativo.</li>
+          <li><strong>Inglés:</strong> Avanzado, oral y escrito.</li>
+          <li><strong>Francés:</strong> Básico, comprensión y conversación.</li>
+        </ul>
+      </div>
+
+      <div class="mini-card">
+        <div class="mini-title"><span>Formación complementaria</span></div>
+        <ul class="compact-list">
+          <li><strong>Taller de Lecto-comprensión y Traducción de Inglés (SI208):</strong> aprobado con 9 (2022).</li>
+          <li><strong>Chef profesional:</strong> 1 de 2 años cursados en IGA.</li>
+          <li><strong>Masajista profesional:</strong> credencial obtenida en 2018 (terapéutico y relajante).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="page-2-footer">
+      <span>Versión web bilingüe (ES/EN) · https://reimon.dev</span>
+      <span>GitHub · https://github.com/reimonlp</span>
+    </div>
   </div>
-  <div class="sub">Restobar Friends (familiar) · La Plata · Actividad iniciada en 2011</div>
-  <ul>
-    <li>Atendí al público y preparé café en el turno matutino, organizando las compras y la relación con proveedores.</li>
-    <li>Produje panificados y postres por la tarde mientras gestioné en forma individual los pedidos de minutas.</li>
-  </ul>
+
 </div>
-
-<h2>Proyectos destacados</h2>
-
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Sistema de turnos (turnero) — Fotocopiadora, Facultad de Derecho, UNLP</span>
-    <span class="date">2023</span>
-  </div>
-  <div class="sub">Diseño e implementación · La Plata</div>
-  <ul>
-    <li>Diseñé e implementé un sistema de gestión de turnos para más de 5 puestos de trabajo, con frontend en React, backend en JavaScript y MySQL y base de datos en servidor.</li>
-    <li>Contenericé con Docker un Ubuntu antiguo para conservar el driver de la impresora térmica existente y conecté el dispositivo mediante un bridge Java.</li>
-  </ul>
-</div>
-
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Germinator — sistema IoT de germinación (27 celdas)</span>
-    <span class="date">2026</span>
-  </div>
-  <ul>
-    <li>Diseñé una arquitectura distribuida con firmware en C++ (ESP32-C3, PlatformIO) para sensado y conmutación de relés, y un Moto E5 con Arch Linux ARM como gateway perimetral con visión computacional, timelapse y asesor de IA (Gemini).</li>
-    <li>Integré monitoreo en vivo con medición de temperatura, humedad y VPD, históricos, control térmico y de iluminación, y seguimiento de consumo; cubrí el ciclo con una suite de tests en Python y JavaScript.</li>
-  </ul>
-</div>
-
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Tareas Hogar — PWA de organización doméstica</span>
-    <span class="date">2026</span>
-  </div>
-  <div class="sub">Creé la organización Neurohogar · código abierto (AGPL-3.0) · github.com/neurohogar/tareas-hogar</div>
-  <ul>
-    <li>Desarrollé una aplicación web instalable y offline-first con SvelteKit, TypeScript y Firebase (Auth, Firestore y Hosting), con diseño basado en evidencia para personas con TDAH, autismo y altas capacidades.</li>
-    <li>Implementé tareas recurrentes, franjas horarias, primer paso y versión mínima sin culpas; apliqué BDD, Gherkin, tests de mutación y Playwright en un pipeline de calidad.</li>
-  </ul>
-</div>
-
-<h2>Liderazgo y actividades</h2>
-
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Presidente — Centro de Estudiantes, Facultad de Informática, UNLP</span>
-    <span class="date">2024</span>
-  </div>
-</div>
-
-<h2>Educación</h2>
-
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">Licenciatura en Informática — Facultad de Informática, UNLP</span>
-    <span class="date">2022 – 2023</span>
-  </div>
-  <div class="sub">9 materias aprobadas · carrera en curso</div>
-</div>
-
-<h2>Formación complementaria</h2>
-
-<p>Masajista profesional — credencial obtenida en 2018. Masaje terapéutico y relajante.</p>
-<p>Chef profesional — 1 de 2 años cursados en IGA.</p>
-<p>Taller de Lecto-comprensión y Traducción de Inglés (SI208) — examen aprobado con 9 (2022).</p>
-
-<h2>Proyectos académicos</h2>
-
-<div class="entry">
-  <div class="entry-head">
-    <span class="org">reiBOT — bot de WhatsApp para gestión de grupos estudiantiles</span>
-    <span class="date">2023</span>
-  </div>
-  <div class="sub">Franja Morada Informática · Facultad de Informática, UNLP</div>
-  <ul>
-    <li>Desarrollé un bot en Node.js con whatsapp-web.js y Puppeteer para moderación, FAQ y gestión de grupos por materia, con códigos de invitación y control de permisos.</li>
-    <li>Implementé una API REST con Express y persistencia en MongoDB para crear y actualizar grupos de comisiones.</li>
-  </ul>
-</div>
-
-<h2>Otros proyectos</h2>
-
-<p><strong>bdd-pipeline — motor de pipeline BDD multi-rol</strong> (2026): herramienta CLI en TypeScript y Clojure con gates deterministas, secuenciador de roles, runtime de aceptación Gherkin y mutation testing; integrada en Tareas Hogar.</p>
-<p><strong>Controlador de ventiladores de NAS</strong> (2026): diseño KiCad y simulación SPICE de un PWM ultrasónico con NE555 y failsafe por NTC; BDD, TDD y mutation testing.</p>
-<p><strong>Curso Inicial 2022 — Facultad de Informática, UNLP</strong> (2022): desarrollé una aplicación Flask con FullCalendar para publicar los horarios de 16 comisiones del curso de ingreso.</p>
-<p><strong>Mate, Tinta y Disparate</strong> (2026): desarrollé un sitio en Astro con panel de administración, autenticación JWT y CMS basado en Git, desplegado con Docker y Nginx.</p>
-
-<h2>Habilidades</h2>
-
-<p>Python, Node.js, JavaScript, TypeScript, React, SvelteKit, PHP, Flask, Astro, HTML, CSS, MySQL, MongoDB, Firebase, PWA, Linux, Arch Linux, Ubuntu, Samba, Express, Docker, Java, ESP32, Arduino, armado y reparación de PC, redes, electrónica básica, diseño de aplicaciones asistido por IA, prompt engineering (Claude, Gemini).</p>
-
-<h2>Idiomas</h2>
-
-<p>Español: nativo. &nbsp; Inglés: avanzado, oral y escrito. &nbsp; Francés: básico, comprensión y conversación.</p>
-
 </body>
 </html>

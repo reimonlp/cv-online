@@ -23,7 +23,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "a fixed header at the top shows the name, the role and the language toggle"
+      "text" : "a hero header at the top shows the name, the role with subtitle, the language toggle and the theme toggle"
     } ],
     "examples" : [ ]
   }, {
@@ -33,7 +33,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the sections are a single-column accordion"
+      "text" : "skills are grouped by category and projects appear in scannable cards"
     } ],
     "examples" : [ ]
   }, {
@@ -41,6 +41,12 @@
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the theme toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the screen background is light"
     }, {
       "keyword" : "When",
       "text" : "I print the portfolio"

@@ -1,6 +1,15 @@
-import { PROFILE, SECTIONS } from '../core/content.mjs';
+import {
+  EXPERIENCE_ITEMS,
+  FEATURED_PROJECTS,
+  OTHER_PROJECTS,
+  PROFILE,
+  PROFILE_HIGHLIGHTS,
+  QUICK_NAV_IDS,
+  SECTIONS,
+  SKILL_GROUPS
+} from '../core/content.mjs';
 import { DEFAULT_LANGUAGE, LANGUAGES, t } from '../core/i18n.mjs';
-import { CONTACT, LAYOUT, PUBLIC_LINKS, THEME } from '../core/rules.mjs';
+import { CONTACT, DEFAULT_THEME, LAYOUT, THEMES } from '../core/rules.mjs';
 
 function element(document, tag, attributes = {}, text) {
   const node = document.createElement(tag);
@@ -15,16 +24,142 @@ function translate(document, node, language, key) {
   return node;
 }
 
-function collapseControl(document, section, expanded) {
-  const button = element(document, 'button', {
-    type: 'button',
-    'data-role': 'collapse',
-    'data-target': section.id,
-    'aria-expanded': String(expanded),
-    'aria-controls': `content-${section.id}`,
-    'data-mono': 'true'
-  }, expanded ? '−' : '+');
-  return button;
+function chipList(document, items) {
+  const list = element(document, 'ul', { class: 'chips', 'data-role': 'tech-chips' });
+  for (const item of items) {
+    list.append(element(document, 'li', { class: 'chip', 'data-mono': 'true' }, item));
+  }
+  return list;
+}
+
+function renderProfileSection(document, language, content) {
+  const summary = translate(document, element(document, 'p', { class: 'profile-summary' }), language, 'profile');
+  content.append(summary);
+  const highlights = element(document, 'ul', { class: 'highlights' });
+  for (const key of PROFILE_HIGHLIGHTS) {
+    const badge = translate(document, element(document, 'li', { class: 'highlight-pill', 'data-mono': 'true' }), language, key);
+    highlights.append(badge);
+  }
+  content.append(highlights);
+}
+
+function renderFeaturedProjects(document, language, content) {
+  const stack = element(document, 'div', { class: 'card-stack' });
+  for (const project of FEATURED_PROJECTS) {
+    const card = element(document, 'article', { class: 'card project-card', 'data-project': project.id });
+    const head = element(document, 'div', { class: 'card-head' });
+    head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, project.titleKey));
+    head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, project.dateKey));
+    card.append(head);
+
+    card.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, project.metaKey));
+
+    const bullets = element(document, 'ul', { class: 'card-bullets' });
+    for (const bulletKey of project.bullets) {
+      bullets.append(translate(document, element(document, 'li'), language, bulletKey));
+    }
+    card.append(bullets);
+
+    const footer = element(document, 'div', { class: 'card-footer' });
+    footer.append(chipList(document, project.stack));
+    if (project.url) {
+      footer.append(element(document, 'a', {
+        href: project.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        class: 'repo-link',
+        'data-role': 'public-link',
+        'data-mono': 'true'
+      }, project.url.replace('https://', '')));
+    }
+    card.append(footer);
+    stack.append(card);
+  }
+  content.append(stack);
+}
+
+function renderExperience(document, language, content) {
+  const stack = element(document, 'div', { class: 'card-stack' });
+  for (const item of EXPERIENCE_ITEMS) {
+    const card = element(document, 'article', { class: 'card experience-card', 'data-experience': item.id });
+    const head = element(document, 'div', { class: 'card-head' });
+    head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, item.titleKey));
+    head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, item.dateKey));
+    card.append(head);
+
+    card.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, item.subKey));
+
+    const bullets = element(document, 'ul', { class: 'card-bullets' });
+    for (const bulletKey of item.bullets) {
+      bullets.append(translate(document, element(document, 'li'), language, bulletKey));
+    }
+    card.append(bullets);
+
+    if (item.stack.length > 0) {
+      card.append(chipList(document, item.stack));
+    }
+    stack.append(card);
+  }
+  content.append(stack);
+}
+
+function renderSkills(document, language, content) {
+  const grid = element(document, 'div', { class: 'skills-grid', 'data-role': 'skills-grid' });
+  for (const group of SKILL_GROUPS) {
+    const card = element(document, 'article', { class: 'card skill-group', 'data-skill-group': group.id });
+    card.append(translate(document, element(document, 'h3', { class: 'skill-group-title' }), language, group.labelKey));
+    card.append(chipList(document, group.items));
+    grid.append(card);
+  }
+  content.append(grid);
+}
+
+function renderOtherProjects(document, language, content) {
+  const grid = element(document, 'div', { class: 'two-col-grid' });
+  for (const project of OTHER_PROJECTS) {
+    const card = element(document, 'article', { class: 'card mini-card', 'data-project': project.id });
+    const head = element(document, 'div', { class: 'card-head' });
+    head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, project.titleKey));
+    head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, project.dateKey));
+    card.append(head);
+
+    if (project.subKey) {
+      card.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, project.subKey));
+    }
+    card.append(translate(document, element(document, 'p', { class: 'card-desc' }), language, project.descKey));
+    card.append(chipList(document, project.stack));
+
+    if (project.url) {
+      card.append(element(document, 'a', {
+        href: project.url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        class: 'repo-link',
+        'data-role': 'public-link',
+        'data-mono': 'true'
+      }, project.url.replace('https://', '')));
+    }
+    grid.append(card);
+  }
+  content.append(grid);
+}
+
+function renderFactCard(document, language, content, prefix) {
+  const card = element(document, 'article', { class: 'card compact-card' });
+  const head = element(document, 'div', { class: 'card-head' });
+  head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, `${prefix}.title`));
+  head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, `${prefix}.date`));
+  card.append(head);
+  card.append(translate(document, element(document, 'p', { class: 'card-desc' }), language, `${prefix}.desc`));
+  content.append(card);
+}
+
+function renderSimpleList(document, language, content, keys) {
+  const list = element(document, 'ul', { class: 'compact-list' });
+  for (const key of keys) {
+    list.append(translate(document, element(document, 'li'), language, key));
+  }
+  content.append(list);
 }
 
 export function renderPortfolio(document, state) {
@@ -32,83 +167,134 @@ export function renderPortfolio(document, state) {
   app.replaceChildren();
 
   const language = LANGUAGES.includes(state.language) ? state.language : DEFAULT_LANGUAGE;
+  const theme = THEMES.includes(state.theme) ? state.theme : DEFAULT_THEME;
   state.language = language;
+  state.theme = theme;
+
   const root = document.documentElement;
+  root.lang = language;
   root.dataset.language = language;
-  root.dataset.theme = THEME.background;
+  root.dataset.theme = theme;
   root.dataset.layout = LAYOUT.columns === 1 ? 'single' : 'multi';
   root.dataset.printing = String(Boolean(state.printing));
 
   const header = element(document, 'header', { class: 'site-header', 'data-section': 'header', 'data-role': 'header' });
-  header.append(element(document, 'h1', { 'data-role': 'name' }, PROFILE.name));
-  header.append(translate(document, element(document, 'p', { 'data-role': 'role' }), language, 'role'));
-  header.append(translate(document, element(document, 'p', { 'data-role': 'city' }), language, 'city'));
 
-  const contact = element(document, 'p', { 'data-role': 'contact' });
-  contact.append(element(document, 'a', { href: `mailto:${CONTACT.email}`, 'data-role': 'contact-email' }, CONTACT.email));
-  contact.append(document.createTextNode(' · '));
-  contact.append(element(document, 'span', { 'data-role': 'contact-github', 'data-mono': 'true' }, 'github.com/reimonlp'));
-  header.append(contact);
+  const topRow = element(document, 'div', { class: 'hero-top' });
+  const identity = element(document, 'div', { class: 'hero-identity' });
+  identity.append(element(document, 'h1', { 'data-role': 'name' }, PROFILE.name));
+  identity.append(translate(document, element(document, 'p', { class: 'hero-role', 'data-role': 'role' }), language, 'role'));
+  identity.append(translate(document, element(document, 'p', { class: 'hero-subtitle', 'data-role': 'subtitle' }), language, 'subtitle'));
+  identity.append(translate(document, element(document, 'p', { class: 'hero-city', 'data-role': 'city' }), language, 'city'));
+  topRow.append(identity);
 
-  const toggle = element(document, 'button', {
+  const actions = element(document, 'div', { class: 'hero-actions', 'data-role': 'controls' });
+  const langToggle = element(document, 'button', {
     type: 'button',
+    class: 'control-btn',
     'data-role': 'language-toggle',
     'aria-label': t(language, 'toggle.aria'),
     'data-mono': 'true'
   }, t(language, 'toggle'));
-  toggle.addEventListener('click', () => toggleLanguage(document, state));
-  toggle.addEventListener('keydown', (event) => {
+  langToggle.addEventListener('click', () => toggleLanguage(document, state));
+  langToggle.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       toggleLanguage(document, state);
     }
   });
-  if (state.printing) toggle.setAttribute('hidden', '');
-  header.append(toggle);
+
+  const themeKey = theme === 'dark' ? 'theme.toLight' : 'theme.toDark';
+  const themeAriaKey = theme === 'dark' ? 'theme.aria.toLight' : 'theme.aria.toDark';
+  const themeToggle = element(document, 'button', {
+    type: 'button',
+    class: 'control-btn',
+    'data-role': 'theme-toggle',
+    'aria-label': t(language, themeAriaKey),
+    'data-mono': 'true'
+  }, t(language, themeKey));
+  themeToggle.addEventListener('click', () => toggleTheme(document, state));
+  themeToggle.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      toggleTheme(document, state);
+    }
+  });
+
+  const printBtn = element(document, 'button', {
+    type: 'button',
+    class: 'control-btn control-btn-accent',
+    'data-role': 'print-button',
+    'aria-label': t(language, 'print.aria'),
+    'data-mono': 'true'
+  }, t(language, 'print.label'));
+  printBtn.addEventListener('click', () => {
+    document.defaultView?.print?.();
+  });
+
+  for (const btn of [langToggle, themeToggle, printBtn]) {
+    if (state.printing) btn.setAttribute('hidden', '');
+    actions.append(btn);
+  }
+  topRow.append(actions);
+  header.append(topRow);
+
+  const contact = element(document, 'div', { class: 'contact-bar', 'data-role': 'contact' });
+  contact.append(element(document, 'a', {
+    href: `mailto:${CONTACT.email}`,
+    class: 'contact-link',
+    'data-role': 'contact-email',
+    'data-mono': 'true'
+  }, CONTACT.email));
+  contact.append(element(document, 'a', {
+    href: CONTACT.github,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    class: 'contact-link',
+    'data-role': 'contact-github',
+    'data-mono': 'true'
+  }, 'github.com/reimonlp'));
+  header.append(contact);
+
+  const nav = element(document, 'nav', {
+    class: 'quick-nav',
+    'data-role': 'quick-nav',
+    'aria-label': t(language, 'nav.aria')
+  });
+  for (const id of QUICK_NAV_IDS) {
+    const link = translate(document, element(document, 'a', {
+      href: `#section-${id}`,
+      class: 'nav-pill',
+      'data-nav-target': id
+    }), language, `section.${id}`);
+    nav.append(link);
+  }
+  if (state.printing) nav.setAttribute('hidden', '');
+  header.append(nav);
+
   app.append(header);
 
   const main = element(document, 'main', { 'data-role': 'main' });
   for (const section of SECTIONS.filter((item) => item.id !== 'header')) {
-    const expanded = state.printing || !section.collapsible || state.expanded.has(section.id);
     const node = element(document, 'section', {
+      id: `section-${section.id}`,
+      class: `cv-section section-${section.id}`,
       'data-section': section.id,
-      'data-collapsed': String(!expanded)
+      'data-collapsed': 'false'
     });
-    node.append(translate(document, element(document, 'h2'), language, `section.${section.id}`));
-
-    if (section.collapsible) {
-      const button = collapseControl(document, section, expanded);
-      if (state.printing) button.setAttribute('hidden', '');
-      const flip = () => {
-        if (state.expanded.has(section.id)) state.expanded.delete(section.id);
-        else state.expanded.add(section.id);
-        renderPortfolio(document, state);
-        const next = document.querySelector(`[data-role="collapse"][data-target="${section.id}"]`);
-        next?.focus();
-      };
-      button.addEventListener('click', flip);
-      button.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          flip();
-        }
-      });
-      node.append(button);
-    }
+    node.append(translate(document, element(document, 'h2', { class: 'section-heading' }), language, `section.${section.id}`));
 
     const content = element(document, 'div', { 'data-role': 'content', id: `content-${section.id}` });
-    for (const key of section.keys) {
-      const paragraph = translate(document, element(document, 'p'), language, key);
-      if (key.includes('bullet') || key === 'skills' || key === 'languages' || key.endsWith('.meta')) {
-        paragraph.setAttribute('data-mono', 'true');
-      }
-      content.append(paragraph);
-    }
-    if (section.id === 'featuredProjects') {
-      for (const url of PUBLIC_LINKS) {
-        content.append(element(document, 'a', { href: url, 'data-role': 'public-link', 'data-mono': 'true' }, url.replace('https://', '')));
-      }
-    }
+    if (section.id === 'profile') renderProfileSection(document, language, content);
+    else if (section.id === 'featuredProjects') renderFeaturedProjects(document, language, content);
+    else if (section.id === 'experience') renderExperience(document, language, content);
+    else if (section.id === 'skills') renderSkills(document, language, content);
+    else if (section.id === 'otherProjects') renderOtherProjects(document, language, content);
+    else if (section.id === 'leadership') renderFactCard(document, language, content, 'leadership');
+    else if (section.id === 'education') renderFactCard(document, language, content, 'education');
+    else if (section.id === 'complementaryTraining') renderSimpleList(document, language, content, section.keys);
+    else if (section.id === 'languages') renderSimpleList(document, language, content, section.keys);
+
     node.append(content);
     main.append(node);
   }
@@ -120,4 +306,10 @@ export function toggleLanguage(document, state) {
   state.language = state.language === 'es' ? 'en' : 'es';
   renderPortfolio(document, state);
   document.querySelector('[data-role="language-toggle"]')?.focus();
+}
+
+export function toggleTheme(document, state) {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  renderPortfolio(document, state);
+  document.querySelector('[data-role="theme-toggle"]')?.focus();
 }

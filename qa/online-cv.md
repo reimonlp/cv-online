@@ -4,53 +4,44 @@ Manual flows through the browser only. No network inspection is required except 
 
 ## Flow 1 — First visit
 1. Open the site with a clean browser profile.
-2. The page is in Spanish: headings, labels and section names are Spanish.
-3. Header and profile are visible; every other section shows only its heading and a collapse control.
+2. The page is in Spanish: headings, role subtitle, labels and section names are Spanish.
+3. All sections (profile, featured projects, experience, categorized skills, other projects, leadership, education, complementary training, languages) are immediately visible and scannable with zero collapse buttons.
 
 ## Flow 2 — Language toggle
-1. Activate the language toggle in the header.
-2. Every visible string is in English, including section names and control labels.
+1. Activate the language toggle in the hero header.
+2. Every visible string is in English, including role subtitle, section names, skill categories and button labels.
 3. The sections appear in the same order as in Spanish.
 4. Reload: the page is still in English.
 5. Toggle back: the page is in Spanish and stays Spanish after a reload.
 
-## Flow 3 — Expand and collapse
-1. Expand **Proyectos destacados** with a click; its content appears under the heading.
-2. Collapse it; the content disappears and the heading remains.
-3. Repeat with every other collapsible section.
-4. Header and profile never show a collapse control.
+## Flow 3 — Theme toggle & Scannable structure
+1. Featured projects appear as rich cards with technology chips and inline public repository links.
+2. Technical skills are grouped in 6 category cards.
+3. Activate the theme toggle: the page switches cleanly from layered dark mode to light mode and persists across reload.
 
-## Flow 4 — Keyboard
-1. Press Tab repeatedly from the top of the page; the language toggle and every collapse control receive focus in reading order.
+## Flow 4 — Keyboard & Quick-jump navigation
+1. Press Tab repeatedly from the top of the page; the language toggle, theme toggle, print button, contact links and quick-jump navigation pills receive focus in reading order.
 2. A focused control shows a visible focus ring.
-3. Press Enter or Space on a collapse control; the section changes state without a pointer.
+3. Press Enter or Space on the language or theme toggle; the state switches without a pointer.
 
 ## Flow 5 — Contact and links
-1. The contact block shows only contact@reimon.dev and github.com/reimonlp.
+1. The contact block shows only `contacto@reimon.dev` and `github.com/reimonlp`.
 2. No phone number appears anywhere on the page.
-3. The only external links are github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate.
-4. No link to github.com/reimonlp/reibot or indoor.reimon.dev exists.
+3. The only project repo links (`[data-role="public-link"]`) are `github.com/neurohogar/tareas-hogar` (inside the Tareas Hogar card) and `github.com/reimonlp/mate-tinta-disparate` (inside its card).
+4. No link to `github.com/reimonlp/reibot` or `indoor.reimon.dev` exists.
 5. The words "licenciado", any marital status and any health information are absent.
 
 ## Flow 6 — Print
-1. With several sections collapsed, open the print preview.
-2. Every section is expanded in the preview.
-3. No toggle or collapse control is visible in the preview.
-4. The paper size is A4 portrait and all content fits the page.
+1. Open the print preview (or click the Print / PDF A4 button).
+2. Every section remains visible and expanded.
+3. Language toggle, theme toggle, print button and quick-jump nav are hidden in the preview.
+4. The paper size is A4 portrait with a light background and black/dark ink.
 
 ## Flow 7 — Static delivery
 1. Run `npm run build`.
 2. `dist/` contains the HTML, CSS and JavaScript of the site, with no backend files.
 3. `dist/CNAME` contains `reimon.dev`.
-4. Opening `dist/index.html` from disk shows the full portfolio with working language and collapse controls, with no network requests.
+4. Opening `dist/index.html` from disk shows the full portfolio with working toggles and zero network requests.
 
 ## Flow 8 — Contrast
-1. In Spanish and in English, body text and headings are clearly legible against the background.
-2. A contrast check reports at least 4.5 to 1 for every text/background pair.
-
-## Flow 9 — Visual design
-1. The screen background is dark, with a green and cyan accent.
-2. Technical data (skills, dates, technologies) uses a monospace face; the remaining text uses a sans-serif face.
-3. The header stays fixed at the top while scrolling and shows the name, the role and the language toggle.
-4. Below it the sections are a single-column accordion.
-5. The print preview uses a light background and black text regardless of the dark screen theme.
+1. In Spanish and English, and in both dark and light themes, primary text meets WCAG AAA (7:1) and secondary text exceeds 4.5:1.

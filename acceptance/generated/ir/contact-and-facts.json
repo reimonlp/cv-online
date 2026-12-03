@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the contact block shows contact@reimon.dev and github.com/reimonlp"
+      "text" : "the contact block shows contacto@reimon.dev and github.com/reimonlp"
     } ],
     "examples" : [ ]
   }, {

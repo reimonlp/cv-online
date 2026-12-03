@@ -1,19 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROFILE, SECTIONS, SECTION_ORDER } from '../../src/core/content.mjs';
+import { FEATURED_PROJECTS, OTHER_PROJECTS, PROFILE, SECTIONS, SECTION_ORDER, SKILL_GROUPS } from '../../src/core/content.mjs';
 import { LANGUAGES, STRINGS } from '../../src/core/i18n.mjs';
 import { FORBIDDEN_TEXT } from '../../src/core/rules.mjs';
 
-test('sections are in the specified order', () => {
+test('sections are in the engineering-first order', () => {
   assert.deepEqual(SECTION_ORDER, [
-    'header', 'profile', 'experience', 'featuredProjects', 'leadership',
-    'education', 'complementaryTraining', 'otherProjects', 'skills', 'languages'
+    'header', 'profile', 'featuredProjects', 'experience', 'skills',
+    'otherProjects', 'leadership', 'education', 'complementaryTraining', 'languages'
   ]);
 });
 
-test('header and profile are the only non-collapsible sections', () => {
-  assert.deepEqual(SECTIONS.filter((section) => !section.collapsible).map((section) => section.id), ['header', 'profile']);
-  assert.equal(SECTIONS.filter((section) => section.collapsible).length, 8);
+test('all sections start visible and non-collapsible', () => {
+  assert.equal(SECTIONS.every((section) => section.collapsible === false), true);
+  assert.equal(SECTIONS.length, 10);
 });
 
 test('every content key is translated in both languages', () => {
@@ -38,7 +38,18 @@ test('no visible string contains an excluded fact', () => {
 });
 
 test('profile data has no phone and uses the public contact', () => {
-  assert.equal(PROFILE.email, 'contact@reimon.dev');
+  assert.equal(PROFILE.email, 'contacto@reimon.dev');
   assert.equal(PROFILE.github, 'https://github.com/reimonlp');
   assert.equal('phone' in PROFILE, false);
+});
+
+test('featured projects, other projects, and skill groups are structured cleanly', () => {
+  assert.equal(FEATURED_PROJECTS.length, 3);
+  assert.equal(OTHER_PROJECTS.length, 5);
+  assert.equal(SKILL_GROUPS.length, 6);
+  const urls = [...FEATURED_PROJECTS, ...OTHER_PROJECTS].map((p) => p.url).filter(Boolean);
+  assert.deepEqual(urls, [
+    'https://github.com/neurohogar/tareas-hogar',
+    'https://github.com/reimonlp/mate-tinta-disparate'
+  ]);
 });

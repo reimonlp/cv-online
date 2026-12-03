@@ -2,52 +2,53 @@
 
 ## 1 Summary
 
-An interactive, static online CV and portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. It presents the verified career facts of `cv.html` and `cv.pdf`, adds collapsible project sections and public links, offers a Spanish and English toggle, and is keyboard accessible and printable.
+A scannable, static online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. It presents the verified career facts of `cv.html` and `cv.pdf` without click-to-reveal friction, prioritizes engineering projects and categorized skills, includes direct public repository links inside their project cards, offers Spanish/English and dark/light toggles, supports A4 printing, and meets WCAG 2.2 AAA readability and keyboard accessibility.
 
 ## 2 Glossary
 
 - **CV**: the verified career facts in `cv.html` and `cv.pdf`.
-- **Portfolio**: the online presentation of those facts with collapsible sections and public links.
-- **Toggle**: the control that switches every visible string between Spanish and English.
+- **Portfolio**: the scannable online technical presentation of those facts with zero collapsed sections and embedded project links.
+- **Toggle**: the controls that switch every visible string between Spanish and English or switch between dark and light screen themes.
 - **Public link**: a URL reachable without authentication; only public links may be rendered as anchors.
 
 ## 3 Content model
 
-The portfolio renders these sections in this order: header (name, role, city, email, GitHub), profile, experience, featured projects, leadership, education, complementary training, other projects, skills and languages. Each section carries only facts already present in the printable CV.
+The portfolio renders these sections in this order: header (name, role with specialization subtitle, city, email, GitHub, quick-jump navigation), profile, featured projects, experience, categorized skills, other projects, leadership, education, complementary training and languages. Each section carries only facts already present in the printable CV.
 
 ## 4 Rules
 
 - **R1** The page opens in Spanish and offers a toggle to English; every visible string has a translation in both languages and there is no third language.
 - **R2** The selected language is stored locally and restored on the next visit.
-- **R3** The contact block shows contact@reimon.dev and github.com/reimonlp only; the phone number 221 303-9396 is never rendered in the page or present in its DOM.
-- **R4** Every section except the header and profile is collapsible and starts collapsed; a visitor can expand or collapse any section with a pointer or with Enter or Space while the control has focus.
-- **R5** Only publicly reachable repository URLs are rendered as links: github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate; private or internal projects are shown as text without a link.
+- **R3** The contact block shows contacto@reimon.dev and github.com/reimonlp only; the phone number 221 303-9396 is never rendered in the page or present in its DOM.
+- **R4** Every section is visible and expanded from the first render with no collapsible accordion controls hiding content; a quick-jump navigation bar links to the main sections.
+- **R5** Only publicly reachable repository URLs are rendered as project links: github.com/neurohogar/tareas-hogar (within the Tareas Hogar card) and github.com/reimonlp/mate-tinta-disparate (within the Mate, Tinta y Disparate card); private or internal projects are shown as text without a link.
 - **R6** The page contains no career fact that is absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, or a link to github.com/reimonlp/reibot.
-- **R7** A print stylesheet expands every section, hides all interactive controls and prints the same content in A4 portrait.
+- **R7** A print stylesheet keeps all sections expanded, hides all interactive controls and prints the same content in A4 portrait.
 - **R8** The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts.
 - **R9** The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/.
-- **R10** Every control is reachable with Tab, activatable with Enter or Space, and shows a visible focus state.
-- **R11** Text contrast is at least 4.5 to 1 in both languages.
+- **R10** Every control is reachable with Tab, activatable with Enter or Space, has a minimum 44px touch target height and shows a visible focus state.
+- **R11** Text contrast is at least 4.5 to 1 (targeting 7:1 for primary body text) in both languages and themes.
 - **R12** The English translation keeps the same sections in the same order as the Spanish version.
-- **R13** The screen uses a dark background with a green and cyan accent; technical data uses a monospace face and the remaining text a sans-serif face.
-- **R14** A fixed header at the top of the screen holds the name, the role and the language toggle.
-- **R15** Below the fixed header the sections form a single-column accordion, each collapsible section showing its heading and control and revealing its content when expanded.
-- **R16** The printed output uses a light background and black text regardless of the dark screen theme.
+- **R13** The screen defaults to a layered dark editorial theme with green and cyan accents and offers a light theme toggle; technical data (dates, stack chips, URLs) uses a monospace face and body text uses a sans-serif face.
+- **R14** A hero header at the top of the screen holds the name, the role with specialization subtitle, city, contact links, language toggle, theme toggle and print control, followed by quick-jump navigation links.
+- **R15** Below the hero, sections present projects, experience and categorized skills in scannable cards and grids with technology chips, with zero collapsed sections.
+- **R16** The printed output uses a light background and black/dark ink regardless of the active screen theme.
 
 ## 5 States and interactions
 
 | State | Meaning |
 | --- | --- |
 | Spanish | Default language on first visit. |
-| English | Active after the toggle is used. |
-| Collapsed section | Content hidden, heading visible, control shows it can be expanded. |
-| Expanded section | Content visible, control shows it can be collapsed. |
-| Print | All sections expanded, controls hidden, A4 portrait layout. |
+| English | Active after the language toggle is used. |
+| Dark theme | Default layered dark editorial screen theme. |
+| Light theme | Active after the theme toggle is used. |
+| Visible | Every section is open and scannable from initial render. |
+| Print | All sections open, interactive controls hidden, A4 portrait light layout. |
 
 ## 6 Screens
 
-- **Portfolio page**: one screen, the sections of §3 in order, a language toggle in the header, and a collapse control on every collapsible section.
-- **Printed page**: the same sections, expanded, without the toggle or collapse controls.
+- **Portfolio page**: one scannable page with a non-blocking hero header, quick-jump navigation, and all sections of §3 visible in order.
+- **Printed page**: the same sections, without interactive controls or screen chrome, formatted for A4 portrait.
 
 ## 7 Delivery
 

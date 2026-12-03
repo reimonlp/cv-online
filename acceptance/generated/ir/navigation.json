@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "every section except header and profile is collapsed"
+      "text" : "every section is visible and expanded without collapse controls"
     } ],
     "examples" : [ ]
   }, {
@@ -16,17 +16,8 @@
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
     }, {
-      "keyword" : "When",
-      "text" : "I expand the section \"Featured projects\""
-    }, {
       "keyword" : "Then",
-      "text" : "the section \"Featured projects\" is expanded"
-    }, {
-      "keyword" : "When",
-      "text" : "I collapse the section \"Featured projects\""
-    }, {
-      "keyword" : "Then",
-      "text" : "the section \"Featured projects\" is collapsed"
+      "text" : "a quick-jump navigation bar links to the main sections"
     } ],
     "examples" : [ ]
   }, {
@@ -35,14 +26,17 @@
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
     }, {
+      "keyword" : "Then",
+      "text" : "every control is reachable with Tab and activatable with Enter or Space"
+    }, {
       "keyword" : "When",
-      "text" : "I focus the control of the section \"Featured projects\""
+      "text" : "I focus the language toggle"
     }, {
       "keyword" : "And",
       "text" : "I press Enter on the focused control"
     }, {
       "keyword" : "Then",
-      "text" : "the section \"Featured projects\" is expanded"
+      "text" : "the visible language is English"
     } ],
     "examples" : [ ]
   }, {
@@ -52,7 +46,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "When",
-      "text" : "I focus the control of the section \"Featured projects\""
+      "text" : "I focus the language toggle"
     }, {
       "keyword" : "Then",
       "text" : "the focused control shows a visible focus state"

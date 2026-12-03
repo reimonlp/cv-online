@@ -1,6 +1,6 @@
 # mutation-stamp: sha256=ba6025d775b305e94128db9b622401d3b39a9599f983c96a26207f58b57e331d
 # acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-03T18:43:50.138694047Z","feature_name":"Language","feature_path":"features/language.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:502d2661b248ff9dcb8f7ec63e1f089bbbf516249ef13e911488f31f98e4b9ae","scenarios":[]}
+# {"version":1,"tested_at":"2026-12-03T19:48:22.165149718Z","feature_name":"Language","feature_path":"features/language.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:502d2661b248ff9dcb8f7ec63e1f089bbbf516249ef13e911488f31f98e4b9ae","scenarios":[]}
 # acceptance-mutation-manifest-end
 
 Feature: Language

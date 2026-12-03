@@ -37,6 +37,9 @@ export const BUILD = {
   externalFonts: false
 };
 
+export const THEMES = ['dark', 'light'];
+export const DEFAULT_THEME = 'dark';
+
 export const THEME = {
   background: 'dark',
   accent: ['green', 'cyan'],
@@ -44,10 +47,10 @@ export const THEME = {
 };
 
 export const LAYOUT = {
-  fixedHeader: true,
+  fixedHeader: false,
   columns: 1,
-  accordion: true,
-  alwaysVisible: ['header', 'profile']
+  accordion: false,
+  alwaysVisible: [...SECTION_ORDER]
 };
 
 export function isAllowedExternalLink(url) {
