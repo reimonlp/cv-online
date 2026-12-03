@@ -20,6 +20,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D8 (2026-12-03, user): «quisiera q incorporaramos capturas reales de los proyectos, quiero q lo hagamos con mucho estilo y elegancia» → real WebP captures ship in `assets/shots/`. Mobile leads: Germinator environment + plant management and Tareas Hogar pending + task editor. Desktop is also shown: Germinator's 27-cell tray and the NAS fan controller 3D render. Frames carry device labels, translated captions, alt text and lazy loading. Turnero has no real capture available and stays without one.
 
+- D9 (2026-12-03, user): «tienen muy poca calidad las imagenes q capturaste y me gustaria q utlizaramos un diseño de singlepage con carruseles automaticos» → regenerate every capture from its native source at WebP quality 95 without downscaling, and convert the page to a one-column single-page flow whose featured section opens with an automatic CSS-only carousel (five slides, five-second cycle, pause on hover/focus, reduced-motion fallback showing all slides).
+
 ## Specs
 
 - **S1** (§4 R1): «The page opens in Spanish and offers a toggle to English; every visible string has a translation in both languages and there is no third language.»

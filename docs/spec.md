@@ -51,7 +51,7 @@ The portfolio renders these sections in this order: header (name, role with spec
 - **Portfolio page**: one scannable page with a non-blocking hero header, quick-jump navigation, and all sections of §3 visible in order.
 - **Printed page**: the same sections, without interactive controls or screen chrome, formatted for A4 portrait.
 - **CV download**: the `cv.pdf` generated from `cv.html`, served from the site root and identical to the file handed out in person.
-- **Project captures**: real mobile-first screenshots of Germinator and Tareas Hogar, plus desktop evidence (Germinator's 27-cell tray and the NAS controller render), framed in the relevant cards with device labels, translated captions and alt text. Turnero and private or internal work have no capture.
+- **Project showcase**: a single-page, one-column scroll whose featured section opens with an automatic carousel of five real captures (four mobile, one desktop) that rotates without clicks and pauses on hover or focus. The NAS controller render stays in its card. Turnero and private or internal work have no capture.
 
 ## 7 Delivery
 

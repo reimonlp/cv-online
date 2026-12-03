@@ -53,6 +53,53 @@ function renderScreenshots(document, language, container, shots, modifier) {
   container.append(gallery);
 }
 
+function renderShowcase(document, language, container) {
+  const shots = FEATURED_PROJECTS.flatMap((project) =>
+    (project.screenshots ?? []).map((shot) => ({ ...shot, titleKey: project.titleKey }))
+  );
+  const carousel = element(document, 'div', {
+    class: 'showcase-carousel',
+    'data-role': 'showcase',
+    'aria-label': t(language, 'showcase.aria')
+  });
+  const track = element(document, 'div', { class: 'showcase-track' });
+  shots.forEach((shot, index) => {
+    const slide = element(document, 'div', {
+      class: 'showcase-slide',
+      'data-role': 'showcase-slide',
+      'data-device': shot.device,
+      style: `--i:${index}`
+    });
+    slide.append(element(document, 'img', {
+      class: 'showcase-backdrop', src: shot.src, alt: '', 'aria-hidden': 'true'
+    }));
+    const figure = element(document, 'figure', { class: 'showcase-figure' });
+    figure.append(element(document, 'img', {
+      class: 'showcase-image',
+      src: shot.src,
+      alt: t(language, shot.captionKey),
+      loading: index === 0 ? 'eager' : 'lazy',
+      decoding: 'async'
+    }));
+    const caption = element(document, 'figcaption', { class: 'showcase-caption' });
+    caption.append(translate(document, element(document, 'span', { class: 'showcase-project' }), language, shot.titleKey));
+    caption.append(translate(document, element(document, 'span', { class: 'showcase-detail' }), language, shot.captionKey));
+    caption.append(element(document, 'span', { class: 'showcase-badge' },
+      shot.device === 'mobile' ? t(language, 'showcase.mobile') : t(language, 'showcase.desktop')));
+    figure.append(caption);
+    slide.append(figure);
+    track.append(slide);
+  });
+  carousel.append(track);
+
+  const pips = element(document, 'div', { class: 'showcase-pips', 'aria-hidden': 'true' });
+  for (let index = 0; index < shots.length; index += 1) {
+    pips.append(element(document, 'span', { class: 'showcase-pip', style: `--i:${index}` }));
+  }
+  carousel.append(pips);
+  container.append(carousel);
+}
+
 function renderProfileSection(document, language, content) {
   const summary = translate(document, element(document, 'p', { class: 'profile-summary' }), language, 'profile');
   content.append(summary);
@@ -93,7 +140,6 @@ function renderFeaturedProjects(document, language, content) {
       bullets.append(translate(document, element(document, 'li'), language, bulletKey));
     }
     card.append(bullets);
-    renderScreenshots(document, language, card, project.screenshots ?? [], 'shots-featured');
 
     const footer = element(document, 'div', { class: 'card-footer' });
     footer.append(chipList(document, project.stack));
@@ -320,7 +366,10 @@ export function renderPortfolio(document, state) {
 
     const content = element(document, 'div', { 'data-role': 'content', id: `content-${section.id}` });
     if (section.id === 'profile') renderProfileSection(document, language, content);
-    else if (section.id === 'featuredProjects') renderFeaturedProjects(document, language, content);
+    else if (section.id === 'featuredProjects') {
+      renderShowcase(document, language, content);
+      renderFeaturedProjects(document, language, content);
+    }
     else if (section.id === 'experience') renderExperience(document, language, content);
     else if (section.id === 'skills') renderSkills(document, language, content);
     else if (section.id === 'otherProjects') renderOtherProjects(document, language, content);

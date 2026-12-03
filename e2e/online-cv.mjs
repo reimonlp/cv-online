@@ -104,21 +104,18 @@ flows.push(['Flow 7 — Static delivery', () => {
   }
 }]);
 
-flows.push(['Flow 8 — Real project captures', () => {
-  const germinator = document.querySelectorAll('[data-project="germinator"] .shot-frame img');
-  const tareas = document.querySelectorAll('[data-project="tareas"] .shot-frame img');
-  const nas = document.querySelectorAll('[data-project="nas"] .shot-frame img');
-  assert.equal(germinator.length, 3);
-  assert.equal(tareas.length, 2);
-  assert.equal(nas.length, 1);
+flows.push(['Flow 8 — Automatic showcase captures', () => {
+  const slides = document.querySelectorAll('[data-role="showcase-slide"]');
+  assert.equal(slides.length, 5);
+  assert.equal(document.querySelectorAll('[data-role="showcase"] .showcase-pip').length, 5);
+  assert.equal(document.querySelectorAll('[data-project="nas"] .shot-frame img').length, 1);
   assert.equal(document.querySelectorAll('[data-device="mobile"]').length, 4);
-  for (const image of document.querySelectorAll('.shot-frame img')) {
+  for (const image of document.querySelectorAll('.showcase-image, .shot-frame img')) {
     const src = image.getAttribute('src') ?? '';
     assert.ok(src.startsWith('assets/shots/') && src.endsWith('.webp'), `Unexpected capture ${src}`);
     assert.ok(image.getAttribute('alt')?.trim().length > 0, 'Capture missing alt text');
-    assert.equal(image.getAttribute('loading'), 'lazy');
   }
-  const captions = [...document.querySelectorAll('.shot-frame figcaption')].map((node) => node.textContent);
+  const captions = [...document.querySelectorAll('.showcase-detail')].map((node) => node.textContent);
   assert.ok(captions.includes('Panel ambiental · móvil'));
   assert.ok(captions.includes('Tareas pendientes · móvil'));
   assert.ok(captions.includes('Vista de escritorio · cubeta de 27 alveolos'));

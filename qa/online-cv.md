@@ -45,11 +45,12 @@ Manual flows through the browser only. No network inspection is required except 
 4. `dist/cv.pdf` and `dist/cv.html` are byte-identical to the root CV files, so the site distributes the printable CV rather than a print of its own content.
 5. Opening `dist/index.html` from disk shows the full portfolio with working toggles and zero network requests.
 
-## Flow 8 — Real project captures
-1. Mobile comes first: Germinator shows its live environment dashboard and plant management in mobile captures; Tareas Hogar shows the pending list and task editor in mobile captures.
-2. Desktop is also represented: Germinator shows the 27-cell tray desktop view and the NAS fan controller shows its 3D board render.
-3. Each frame is labelled "MÓVIL"/"MOBILE" or "DESKTOP", with a translated caption ("CAPTURA REAL" / "REAL CAPTURE") and descriptive alt text in the active language.
-4. Images load lazily from local `assets/shots/` files; no third-party host is contacted.
+## Flow 8 — Automatic showcase captures
+1. The featured projects section opens with a wide automatic carousel: five real captures rotate every five seconds with no clicks required.
+2. Mobile leads the sequence: Germinator environment and plants, then Tareas Hogar pending list and task editor.
+3. Desktop is also represented by Germinator's 27-cell tray; the NAS fan controller keeps its 3D render in its card.
+4. Each slide shows the project name, a translated caption, descriptive alt text and a "MÓVIL"/"MOBILE" or "DESKTOP" badge.
+5. Hovering or focusing the carousel pauses it; reduced-motion users see all captures stacked without animation. Images are local WebP files at native resolution.
 
 ## Flow 9 — Contrast
 1. In Spanish and English, and in both dark and light themes, primary text meets WCAG AAA (7:1) and secondary text exceeds 4.5:1.

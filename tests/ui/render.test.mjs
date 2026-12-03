@@ -50,19 +50,18 @@ test('tech chips render in project cards, skill groups, and repair experience, b
   assert.ok(skillChips.length > 0);
 });
 
-test('real project captures render with translated captions and local sources', () => {
+test('real project captures render in an automatic showcase with local sources', () => {
   const { document } = setup();
-  const frames = document.querySelectorAll('[data-role="shot-frame"]');
-  assert.equal(frames.length, 6);
-  for (const frame of frames) {
-    const image = frame.querySelector('img');
+  const slides = document.querySelectorAll('[data-role="showcase-slide"]');
+  assert.equal(slides.length, 5);
+  for (const slide of slides) {
+    const image = slide.querySelector('.showcase-image');
     assert.ok(image?.getAttribute('src')?.startsWith('assets/shots/'));
-    assert.equal(image?.getAttribute('loading'), 'lazy');
-    assert.equal(image?.getAttribute('alt'), frame.querySelector('figcaption')?.textContent);
+    assert.ok(image?.getAttribute('alt')?.trim().length > 0);
+    assert.ok(slide.querySelector('.showcase-backdrop'));
+    assert.ok(slide.getAttribute('style')?.startsWith('--i:'));
   }
-  const germinator = document.querySelectorAll('[data-project="germinator"] [data-role="shot-frame"]');
-  assert.equal(germinator.length, 3);
-  assert.equal(document.querySelectorAll('[data-project="tareas"] [data-role="shot-frame"]').length, 2);
+  assert.equal(document.querySelectorAll('[data-project="germinator"] [data-role="shot-frame"]').length, 0);
   assert.equal(document.querySelectorAll('[data-project="nas"] [data-role="shot-frame"]').length, 1);
   assert.equal(document.querySelectorAll('[data-device="mobile"]').length, 4);
   assert.equal(document.querySelectorAll('[data-device="desktop"]').length, 2);
