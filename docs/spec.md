@@ -29,6 +29,10 @@ The portfolio renders these sections in this order: header (name, role, city, em
 - **R10** Every control is reachable with Tab, activatable with Enter or Space, and shows a visible focus state.
 - **R11** Text contrast is at least 4.5 to 1 in both languages.
 - **R12** The English translation keeps the same sections in the same order as the Spanish version.
+- **R13** The screen uses a dark background with a green and cyan accent; technical data uses a monospace face and the remaining text a sans-serif face.
+- **R14** A fixed header at the top of the screen holds the name, the role and the language toggle.
+- **R15** Below the fixed header the sections form a single-column accordion, each collapsible section showing its heading and control and revealing its content when expanded.
+- **R16** The printed output uses a light background and black text regardless of the dark screen theme.
 
 ## 5 States and interactions
 
