@@ -6,7 +6,8 @@
   "description": "Static interactive CV and portfolio for Ramon Ligorria",
   "scripts": {
     "test": "node --test tests/core/*.test.mjs && vitest run --project acceptance",
-    "build": "node src/ui/build.mjs"
+    "build": "node src/ui/build.mjs",
+    "check:arch": "node scripts/check-arch.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",
