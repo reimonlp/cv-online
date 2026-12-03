@@ -1,0 +1,72 @@
+{
+  "name" : "Navigation",
+  "scenarios" : [ {
+    "name" : "Navigation 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every section except header and profile is collapsed"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Navigation 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I expand the section \"Featured projects\""
+    }, {
+      "keyword" : "Then",
+      "text" : "the section \"Featured projects\" is expanded"
+    }, {
+      "keyword" : "When",
+      "text" : "I collapse the section \"Featured projects\""
+    }, {
+      "keyword" : "Then",
+      "text" : "the section \"Featured projects\" is collapsed"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Navigation 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I focus the control of the section \"Featured projects\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press Enter on the focused control"
+    }, {
+      "keyword" : "Then",
+      "text" : "the section \"Featured projects\" is expanded"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Navigation 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I focus the control of the section \"Featured projects\""
+    }, {
+      "keyword" : "Then",
+      "text" : "the focused control shows a visible focus state"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Navigation 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "text contrast is at least 4.5 to 1"
+    } ],
+    "examples" : [ ]
+  } ]
+}

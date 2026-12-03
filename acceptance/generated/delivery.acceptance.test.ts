@@ -1,0 +1,12 @@
+// Generado por acceptance/generator.ts. No editar.
+import { describe } from 'vitest';
+import { loadFeature, scenario } from './runtime';
+
+const feature = loadFeature(new URL("./ir/delivery.json", import.meta.url));
+
+describe("Delivery", () => {
+	scenario(feature, 0, "Delivery 1");
+	scenario(feature, 1, "Delivery 2");
+	scenario(feature, 2, "Delivery 3");
+	scenario(feature, 3, "Delivery 4");
+});

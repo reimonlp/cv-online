@@ -1,0 +1,59 @@
+{
+  "name" : "Language",
+  "scenarios" : [ {
+    "name" : "Language 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "every visible string is in Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Language 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is English"
+    }, {
+      "keyword" : "And",
+      "text" : "every visible string is in English"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Language 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I reload the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is English"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Language 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in Spanish"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the sections are in the same order as in Spanish"
+    } ],
+    "examples" : [ ]
+  } ]
+}

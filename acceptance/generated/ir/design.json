@@ -1,0 +1,53 @@
+{
+  "name" : "Design",
+  "scenarios" : [ {
+    "name" : "Design 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the screen background is dark"
+    }, {
+      "keyword" : "And",
+      "text" : "the accent color is green or cyan"
+    }, {
+      "keyword" : "And",
+      "text" : "technical data uses a monospace face"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "a fixed header at the top shows the name, the role and the language toggle"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the sections are a single-column accordion"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the printed page has a light background and black text"
+    } ],
+    "examples" : [ ]
+  } ]
+}

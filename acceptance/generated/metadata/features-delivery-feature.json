@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/delivery.feature",
+  "ir_path": "acceptance/generated/ir/delivery.json",
+  "implementation_hash": "sha256:2a3bd021d49f857427ddae308c8273713ad78cd25ab9371c0cf5bb568952c392",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/delivery.acceptance.test.ts"
+  ]
+}

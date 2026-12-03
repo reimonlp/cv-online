@@ -1,0 +1,53 @@
+{
+  "name" : "Delivery",
+  "scenarios" : [ {
+    "name" : "Delivery 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "only github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate are rendered as links"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Delivery 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "every section is expanded"
+    }, {
+      "keyword" : "And",
+      "text" : "all interactive controls are hidden"
+    }, {
+      "keyword" : "And",
+      "text" : "the printed page is A4 portrait"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Delivery 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page makes no runtime API call and loads no third-party script, analytics or external font"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Delivery 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ contains the static site and a CNAME for reimon.dev"
+    } ],
+    "examples" : [ ]
+  } ]
+}

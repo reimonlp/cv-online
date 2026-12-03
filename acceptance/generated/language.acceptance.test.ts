@@ -1,0 +1,12 @@
+// Generado por acceptance/generator.ts. No editar.
+import { describe } from 'vitest';
+import { loadFeature, scenario } from './runtime';
+
+const feature = loadFeature(new URL("./ir/language.json", import.meta.url));
+
+describe("Language", () => {
+	scenario(feature, 0, "Language 1");
+	scenario(feature, 1, "Language 2");
+	scenario(feature, 2, "Language 3");
+	scenario(feature, 3, "Language 4");
+});

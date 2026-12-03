@@ -5,6 +5,10 @@
   "type": "module",
   "description": "Static interactive CV and portfolio for Ramon Ligorria",
   "scripts": {
-    "test": "node --test tests/core/*.test.mjs"
+    "test": "node --test tests/core/*.test.mjs && vitest run --project acceptance"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
   }
 }

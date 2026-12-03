@@ -1,0 +1,44 @@
+{
+  "name" : "Contact and facts",
+  "scenarios" : [ {
+    "name" : "Contact and facts 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact block shows contact@reimon.dev and github.com/reimonlp"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Contact and facts 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the phone number 221 303-9396 is not in the page DOM"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Contact and facts 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page shows only facts present in cv.html"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Contact and facts 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page shows no marital status, no health information, no indoor.reimon.dev address, the word licenciado, nor a link to github.com/reimonlp/reibot"
+    } ],
+    "examples" : [ ]
+  } ]
+}
