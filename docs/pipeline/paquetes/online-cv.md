@@ -33,13 +33,41 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 ## Artifacts
 
+- Gherkin: `features/language.feature` (S1, S2, S12), `features/contact-and-facts.feature` (S3, S6), `features/navigation.feature` (S4, S10, S11), `features/delivery.feature` (S5, S7, S8, S9)
+- QA procedure: `qa/online-cv.md` (Flows 1–8)
+- New step shapes: "I open the portfolio with no stored language", "I open the portfolio in Spanish", "I have switched the portfolio to English", "I activate the language toggle", "I expand the section <name>", "I collapse the section <name>", "I focus the control of the section <name>", "I press Enter on the focused control", "I print the portfolio", "I build the portfolio"; Thens: "the visible language is <language>", "every visible string is in <language>", "the section <name> is <state>", "the sections are in the same order as in Spanish", "the contact block shows contact@reimon.dev and github.com/reimonlp", "the phone number 221 303-9396 is not in the page DOM", "the page shows only facts present in cv.html", "the page shows no marital status, no health information, no indoor.reimon.dev address, the word licenciado, nor a link to github.com/reimonlp/reibot", "only github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate are rendered as links", "every section is expanded", "all interactive controls are hidden", "the printed page is A4 portrait", "the page makes no runtime API call and loads no third-party script, analytics or external font", "dist/ contains the static site and a CNAME for reimon.dev", "every control is reachable with Tab and activatable with Enter or Space", "the focused control shows a visible focus state", "text contrast is at least 4.5 to 1".
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/language.acceptance.test.ts` — Language 1, Language 2
+- S2: `acceptance/generated/language.acceptance.test.ts` — Language 3
+- S3: `acceptance/generated/contact-and-facts.acceptance.test.ts` — Contact and facts 1, Contact and facts 2
+- S4: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 1, Navigation 2
+- S5: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 1
+- S6: `acceptance/generated/contact-and-facts.acceptance.test.ts` — Contact and facts 3, Contact and facts 4
+- S7: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 2
+- S8: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 3
+- S9: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 4
+- S10: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 3, Navigation 4
+- S11: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 5
+- S12: `acceptance/generated/language.acceptance.test.ts` — Language 4
+
 ## core
-Allowed edits:
+
+**Allowed edits**: `src/core/content.ts`, `src/core/content.test.ts`, `src/core/i18n.ts`, `src/core/i18n.test.ts`, `src/core/rules.ts`, `src/core/rules.test.ts`
+**Rules**: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12. `content.ts` holds the verified CV sections and public links; `i18n.ts` holds the Spanish and English strings and the section order; `rules.ts` holds contact, link, print and static-delivery rules. Pure functions, no DOM. Unit tests use `node:test`.
+**Reuses**: none; this is a new project.
+**Notes**: every fact in `content.ts` must be traceable to `cv.html`; the phone number and the private repo URL are absent from the data, not filtered at render time.
 
 ## acceptance
-Allowed edits:
+
+**Allowed edits**: `acceptance/steps/index.ts`, `acceptance/steps/world.ts`, `acceptance/equivalence.ts`, `acceptance/generated/`, `docs/pipeline/pendientes.txt`, `package.json`, `vitest.config.ts`
+**Features to connect**: `features/language.feature`, `features/contact-and-facts.feature`, `features/navigation.feature`, `features/delivery.feature` (all new, listed in `docs/pipeline/pendientes.txt`).
+**New steps**: every shape listed in Artifacts; each shape has one handler in `acceptance/steps/index.ts` and the state it needs in `acceptance/steps/world.ts`.
+**Notes**: the acceptance world renders the real UI into a DOM and drives the same controls a visitor uses; no assertion reaches into `src/core/`. Remove the four feature names from `docs/pipeline/pendientes.txt` once their generated acceptance tests pass. Generated files are disposable and rebuild with `bdd-pipeline generate`.
 
 ## ui
-Allowed edits:
+
+**Allowed edits**: `index.html`, `src/main.ts`, `src/ui/render.ts`, `src/ui/styles.css`
+**Visible behavior**: `qa/online-cv.md` (Flows 1–8)
+**Notes**: `index.html` is a minimal static shell; `render.ts` builds the sections from core data; `styles.css` holds both screen and `@media print` rules. No framework, no CDN, no external font. Keyboard support is native buttons with `aria-expanded`.
