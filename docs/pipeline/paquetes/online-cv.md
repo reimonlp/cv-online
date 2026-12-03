@@ -66,7 +66,7 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 ## core
 
-**Allowed edits**: `src/core/content.ts`, `src/core/content.test.ts`, `src/core/i18n.ts`, `src/core/i18n.test.ts`, `src/core/rules.ts`, `src/core/rules.test.ts`
+**Allowed edits**: `src/core/`, `tests/core/`, `package.json`
 **Rules**: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12. `content.ts` holds the verified CV sections and public links; `i18n.ts` holds the Spanish and English strings and the section order; `rules.ts` holds contact, link, print and static-delivery rules. Pure functions, no DOM. Unit tests use `node:test`.
 **Reuses**: none; this is a new project.
 **Notes**: every fact in `content.ts` must be traceable to `cv.html`; the phone number and the private repo URL are absent from the data, not filtered at render time.
