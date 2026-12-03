@@ -8,6 +8,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D2 (2026-12-03, user, via orchestrator): «Email y GitHub, sin teléfono (recomendado)» → answer to «¿Qué datos de contacto mostramos en la web pública?». The public site shows contact@reimon.dev and github.com/reimonlp; the phone 221 303-9396 is NOT shown on the web and stays only in the hand-delivered PDF.
 
+- D3 (2026-12-03, user, via orchestrator): «Español con toggle a inglés» → answer to «¿En qué idioma armamos la web?». The portfolio shows Spanish by default and offers a language toggle to a full English translation of the same content; no third language.
+
 ## Specs
 
 ## Decisions
