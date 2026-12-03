@@ -10,6 +10,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D3 (2026-12-03, user, via orchestrator): «Español con toggle a inglés» → answer to «¿En qué idioma armamos la web?». The portfolio shows Spanish by default and offers a language toggle to a full English translation of the same content; no third language.
 
+- D4 (2026-12-03, user, via orchestrator): «GitHub Pages» → answer to «¿Cómo publicamos el sitio en reimon.dev?». The site is a static build published from the repo via GitHub Pages with a CNAME for reimon.dev; no backend, no runtime secrets. NOTE: DNS for reimon.dev currently resolves to 2800:6c0:5::29ed, so the domain must be repointed to GitHub Pages at deploy time (out of scope of this feature's code).
+
 ## Specs
 
 ## Decisions
