@@ -85,7 +85,7 @@
 			"features"
 		],
 		"toolOwned": [],
-		"trailer": "^Co-Authored-By: (Claude .+ <noreply@anthropic\\\\.com>|Google Gemini .+ <noreply@google\\\\.com>)$",
+		"trailer": "^By [\\w-]+\\.$",
 		"failureLines": 60,
 		"vars": {
 			"testCommand": "npm test"
