@@ -95,6 +95,7 @@ flows.push(['Flow 6 — Browser print', () => {
 flows.push(['Flow 7 — Static delivery', () => {
   assert.ok(existsSync('dist/index.html'));
   assert.ok(existsSync('dist/src/ui/render.mjs'));
+  assert.ok(existsSync('dist/assets/shots/germinator-ambiente.webp'));
   assert.equal(readFileSync('dist/CNAME', 'utf8').trim(), 'reimon.dev');
   assert.ok(!existsSync('dist/server.mjs'));
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
@@ -103,7 +104,25 @@ flows.push(['Flow 7 — Static delivery', () => {
   }
 }]);
 
-flows.push(['Flow 8 — Contrast (WCAG AAA)', () => {
+flows.push(['Flow 8 — Real project captures', () => {
+  const germinator = document.querySelectorAll('[data-project="germinator"] .shot-frame img');
+  const tareas = document.querySelectorAll('[data-project="tareas"] .shot-frame img');
+  const nas = document.querySelectorAll('[data-project="nas"] .shot-frame img');
+  assert.equal(germinator.length, 2);
+  assert.equal(tareas.length, 1);
+  assert.equal(nas.length, 1);
+  for (const image of document.querySelectorAll('.shot-frame img')) {
+    const src = image.getAttribute('src') ?? '';
+    assert.ok(src.startsWith('assets/shots/') && src.endsWith('.webp'), `Unexpected capture ${src}`);
+    assert.ok(image.getAttribute('alt')?.trim().length > 0, 'Capture missing alt text');
+    assert.equal(image.getAttribute('loading'), 'lazy');
+  }
+  const captions = [...document.querySelectorAll('.shot-frame figcaption')].map((node) => node.textContent);
+  assert.ok(captions.includes('Panel ambiental en vivo'));
+  assert.ok(captions.includes('Tareas Hogar · interfaz real'));
+}]);
+
+flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {
   const lum = (hex) => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
       .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));

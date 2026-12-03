@@ -50,6 +50,22 @@ test('tech chips render in project cards, skill groups, and repair experience, b
   assert.ok(skillChips.length > 0);
 });
 
+test('real project captures render with translated captions and local sources', () => {
+  const { document } = setup();
+  const frames = document.querySelectorAll('[data-role="shot-frame"]');
+  assert.equal(frames.length, 4);
+  for (const frame of frames) {
+    const image = frame.querySelector('img');
+    assert.ok(image?.getAttribute('src')?.startsWith('assets/shots/'));
+    assert.equal(image?.getAttribute('loading'), 'lazy');
+    assert.equal(image?.getAttribute('alt'), frame.querySelector('figcaption')?.textContent);
+  }
+  const germinator = document.querySelectorAll('[data-project="germinator"] [data-role="shot-frame"]');
+  assert.equal(germinator.length, 2);
+  assert.equal(document.querySelectorAll('[data-project="tareas"] [data-role="shot-frame"]').length, 1);
+  assert.equal(document.querySelectorAll('[data-project="nas"] [data-role="shot-frame"]').length, 1);
+});
+
 test('language and theme toggles work via click, Enter, and Space and fall back safely on invalid values', () => {
   const { dom, document, state } = setup({ language: 'fr', theme: 'sepia', printing: false });
   assert.equal(state.language, 'es');

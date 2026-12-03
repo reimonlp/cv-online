@@ -51,10 +51,11 @@ The portfolio renders these sections in this order: header (name, role with spec
 - **Portfolio page**: one scannable page with a non-blocking hero header, quick-jump navigation, and all sections of §3 visible in order.
 - **Printed page**: the same sections, without interactive controls or screen chrome, formatted for A4 portrait.
 - **CV download**: the `cv.pdf` generated from `cv.html`, served from the site root and identical to the file handed out in person.
+- **Project captures**: real screenshots of Germinator and Tareas Hogar plus the NAS controller render, framed in the relevant cards with translated captions and alt text. Turnero and private or internal work have no capture.
 
 ## 7 Delivery
 
-The source lives in this repository. `npm run build` writes the static site to `dist/` and copies `cv.pdf` plus `cv.html` into it unchanged. GitHub Pages serves that directory with a CNAME for reimon.dev, so visitors download the same printable CV that is handed out in person. Browser printing (Ctrl+P) uses the print stylesheet for the on-screen portfolio; it is not the distributed CV. Publishing the domain's DNS to GitHub Pages is a manual step outside the code.
+The source lives in this repository. `npm run build` writes the static site to `dist/`, copies `cv.pdf` plus `cv.html` into it unchanged, and ships `assets/shots/` with the real project captures. GitHub Pages serves that directory with a CNAME for reimon.dev, so visitors download the same printable CV that is handed out in person. Browser printing (Ctrl+P) uses the print stylesheet for the on-screen portfolio; it is not the distributed CV. Publishing the domain's DNS to GitHub Pages is a manual step outside the code.
 
 ## 8 Verification criteria
 

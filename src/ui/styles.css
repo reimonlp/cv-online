@@ -624,6 +624,79 @@ main {
   border-top: 1px solid var(--border-subtle);
 }
 
+/* Real project captures */
+.shot-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.shots-featured:has(.shot-frame + .shot-frame) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shot-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--bg-deep);
+  box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.7);
+  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.shot-frame:hover {
+  border-color: var(--border-highlight);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 34px -18px rgba(0, 0, 0, 0.75);
+}
+
+.shot-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.shot-frame:hover img {
+  transform: scale(1.035);
+}
+
+.shot-frame figcaption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  color: var(--fg-muted);
+}
+
+.shot-frame figcaption::before {
+  content: "CAPTURA REAL";
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  padding: 2px 7px;
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+:root[lang="en"] .shot-frame figcaption::before {
+  content: "REAL CAPTURE";
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -850,6 +923,22 @@ main {
     padding: 26px 28px;
   }
 
+  .project-card:has(.shots-featured) {
+    grid-template-areas:
+      "head   head"
+      "meta   meta"
+      "body   footer"
+      "shots  shots";
+  }
+
+  .project-card .shots-featured {
+    grid-area: shots;
+    align-self: stretch;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
   .project-card .card-head {
     grid-area: head;
   }
@@ -953,7 +1042,8 @@ main {
   [data-role="language-toggle"],
   [data-role="theme-toggle"],
   [data-role="cv-download"],
-  [data-role="quick-nav"] {
+  [data-role="quick-nav"],
+  .shot-gallery {
     display: none !important;
   }
 

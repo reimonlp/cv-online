@@ -45,5 +45,11 @@ Manual flows through the browser only. No network inspection is required except 
 4. `dist/cv.pdf` and `dist/cv.html` are byte-identical to the root CV files, so the site distributes the printable CV rather than a print of its own content.
 5. Opening `dist/index.html` from disk shows the full portfolio with working toggles and zero network requests.
 
-## Flow 8 — Contrast
+## Flow 8 — Real project captures
+1. Germinator shows two framed real captures: the live environment dashboard and the 27-cell germination tray.
+2. Tareas Hogar shows its real interface preview; the NAS fan controller shows the 3D board render.
+3. Every capture has a translated caption ("CAPTURA REAL" / "REAL CAPTURE") and descriptive alt text in the active language.
+4. Images load lazily from local `assets/shots/` files; no third-party host is contacted.
+
+## Flow 9 — Contrast
 1. In Spanish and English, and in both dark and light themes, primary text meets WCAG AAA (7:1) and secondary text exceeds 4.5:1.

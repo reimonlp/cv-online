@@ -32,6 +32,25 @@ function chipList(document, items) {
   return list;
 }
 
+function renderScreenshots(document, language, container, shots, modifier) {
+  if (!shots.length) return;
+  const gallery = element(document, 'div', { class: `shot-gallery ${modifier}`, 'data-role': 'shot-gallery' });
+  for (const shot of shots) {
+    const figure = element(document, 'figure', { class: 'shot-frame', 'data-role': 'shot-frame' });
+    figure.append(element(document, 'img', {
+      src: shot.src,
+      alt: t(language, shot.captionKey),
+      loading: 'lazy',
+      decoding: 'async',
+      width: '1200',
+      height: '675'
+    }));
+    figure.append(translate(document, element(document, 'figcaption'), language, shot.captionKey));
+    gallery.append(figure);
+  }
+  container.append(gallery);
+}
+
 function renderProfileSection(document, language, content) {
   const summary = translate(document, element(document, 'p', { class: 'profile-summary' }), language, 'profile');
   content.append(summary);
@@ -72,6 +91,7 @@ function renderFeaturedProjects(document, language, content) {
       bullets.append(translate(document, element(document, 'li'), language, bulletKey));
     }
     card.append(bullets);
+    renderScreenshots(document, language, card, project.screenshots ?? [], 'shots-featured');
 
     const footer = element(document, 'div', { class: 'card-footer' });
     footer.append(chipList(document, project.stack));
@@ -140,6 +160,7 @@ function renderOtherProjects(document, language, content) {
       card.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, project.subKey));
     }
     card.append(translate(document, element(document, 'p', { class: 'card-desc' }), language, project.descKey));
+    renderScreenshots(document, language, card, project.screenshot ? [project.screenshot] : [], 'shots-mini');
     card.append(chipList(document, project.stack));
 
     if (project.url) {

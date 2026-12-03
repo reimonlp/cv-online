@@ -18,7 +18,11 @@ export const FEATURED_PROJECTS = [
     dateKey: 'project.germinator.date',
     bullets: ['project.germinator.bullet1', 'project.germinator.bullet2'],
     stack: ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini AI', 'Python', 'JavaScript'],
-    url: null
+    url: null,
+    screenshots: [
+      { src: 'assets/shots/germinator-ambiente.webp', captionKey: 'shot.germinator.ambiente' },
+      { src: 'assets/shots/germinator-cultivos.webp', captionKey: 'shot.germinator.cultivos' }
+    ]
   },
   {
     id: 'tareas',
@@ -27,7 +31,10 @@ export const FEATURED_PROJECTS = [
     dateKey: 'project.tareas.date',
     bullets: ['project.tareas.bullet1', 'project.tareas.bullet2'],
     stack: ['SvelteKit', 'TypeScript', 'Firebase', 'PWA', 'BDD / Gherkin', 'Playwright', 'Mutation Testing'],
-    url: 'https://github.com/neurohogar/tareas-hogar'
+    url: 'https://github.com/neurohogar/tareas-hogar',
+    screenshots: [
+      { src: 'assets/shots/tareas-hogar.webp', captionKey: 'shot.tareas.preview' }
+    ]
   },
   {
     id: 'turnero',
@@ -107,7 +114,8 @@ export const OTHER_PROJECTS = [
     dateKey: 'other.nas.date',
     descKey: 'other.nas.desc',
     stack: ['KiCad', 'SPICE', 'NE555', 'PWM'],
-    url: null
+    url: null,
+    screenshot: { src: 'assets/shots/nas-controlador.webp', captionKey: 'shot.nas.render' }
   },
   {
     id: 'mtyd',
@@ -144,7 +152,10 @@ export const SECTIONS = [
   {
     id: 'featuredProjects',
     collapsible: false,
-    keys: FEATURED_PROJECTS.flatMap((p) => [p.titleKey, p.metaKey, p.dateKey, ...p.bullets])
+    keys: FEATURED_PROJECTS.flatMap((p) => [
+      p.titleKey, p.metaKey, p.dateKey, ...p.bullets,
+      ...(p.screenshots ?? []).map((shot) => shot.captionKey)
+    ])
   },
   {
     id: 'experience',
@@ -159,7 +170,10 @@ export const SECTIONS = [
   {
     id: 'otherProjects',
     collapsible: false,
-    keys: OTHER_PROJECTS.flatMap((p) => (p.subKey ? [p.titleKey, p.dateKey, p.subKey, p.descKey] : [p.titleKey, p.dateKey, p.descKey]))
+    keys: OTHER_PROJECTS.flatMap((p) => [
+      ...(p.subKey ? [p.titleKey, p.dateKey, p.subKey, p.descKey] : [p.titleKey, p.dateKey, p.descKey]),
+      ...(p.screenshot ? [p.screenshot.captionKey] : [])
+    ])
   },
   { id: 'leadership', collapsible: false, keys: ['leadership.title', 'leadership.date', 'leadership.desc'] },
   { id: 'education', collapsible: false, keys: ['education.title', 'education.date', 'education.desc'] },
