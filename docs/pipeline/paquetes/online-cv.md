@@ -14,6 +14,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D5 (2026-12-03, user, via orchestrator): «Oscuro estilo dev» → answer to «¿Qué dirección visual querés para el portfolio?». The site uses a dark background, a green/cyan accent and a monospace face for technical data, with the sober CV content as the source of truth; the printable output stays A4 portrait.
 
+- D6 (2026-12-03, user, via orchestrator): «Hero + header fijo + acordeón (recomendado)» → answer to «¿Cómo disponemos las secciones en pantalla?». A fixed header holds the name, role and language toggle; below it the sections form a single-column accordion.
+
 ## Specs
 
 - **S1** (§4 R1): «The page opens in Spanish and offers a toggle to English; every visible string has a translation in both languages and there is no third language.»
