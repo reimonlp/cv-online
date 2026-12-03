@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { PROFILE, SECTIONS, SECTION_ORDER } from '../../src/core/content.mjs';
-import { LANGUAGES, STRINGS, t } from '../../src/core/i18n.mjs';
+import { STRINGS, t } from '../../src/core/i18n.mjs';
 import { BUILD, PRINT, PUBLIC_LINKS } from '../../src/core/rules.mjs';
 import { createWorld, type PortfolioWorld } from './world';
 
@@ -29,17 +29,18 @@ const findControl = (world: PortfolioWorld, label: string): HTMLElement => {
   return node as HTMLElement;
 };
 const languageCode = (name: string) => (name === 'Spanish' ? 'es' : 'en');
+const reset = (world: PortfolioWorld, language: string) => {
+  world.state.language = language;
+  world.state.expanded = new Set();
+  world.state.printing = false;
+  world.focused = null;
+  world.render();
+};
 
 export const steps: StepDefinition[] = [
-  { pattern: /^I open the portfolio with no stored language$/, run: (w) => {
-    w.state.language = 'es'; w.state.expanded = new Set(); w.state.printing = false; w.focused = null; w.render();
-  } },
-  { pattern: /^I open the portfolio in Spanish$/, run: (w) => {
-    w.state.language = 'es'; w.state.expanded = new Set(); w.state.printing = false; w.render();
-  } },
-  { pattern: /^I have switched the portfolio to English$/, run: (w) => {
-    w.state.language = 'en'; w.state.expanded = new Set(); w.state.printing = false; w.render();
-  } },
+  { pattern: /^I open the portfolio with no stored language$/, run: (w) => reset(w, 'es') },
+  { pattern: /^I open the portfolio in Spanish$/, run: (w) => reset(w, 'es') },
+  { pattern: /^I have switched the portfolio to English$/, run: (w) => reset(w, 'en') },
 
   { pattern: /^I activate the language toggle$/, run: (w) => {
     const button = w.document.querySelector('[data-role="language-toggle"]') as HTMLElement;
