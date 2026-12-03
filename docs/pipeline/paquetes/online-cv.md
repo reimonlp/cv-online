@@ -80,6 +80,6 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 ## ui
 
-**Allowed edits**: `index.html`, `src/main.ts`, `src/ui/render.ts`, `src/ui/styles.css`
+**Allowed edits**: `index.html`, `src/main.mjs`, `src/ui/`, `package.json`
 **Visible behavior**: `qa/online-cv.md` (Flows 1–8)
 **Notes**: `index.html` is a minimal static shell; `render.ts` builds the sections from core data; `styles.css` holds both screen and `@media print` rules. No framework, no CDN, no external font. Keyboard support is native buttons with `aria-expanded`.
