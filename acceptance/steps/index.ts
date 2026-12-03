@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PROFILE, QUICK_NAV_IDS, SECTION_ORDER } from '../../src/core/content.mjs';
 import { STRINGS, t } from '../../src/core/i18n.mjs';
-import { BUILD, PRINT, PUBLIC_LINKS } from '../../src/core/rules.mjs';
+import { BUILD, DELIVERY, PRINT, PUBLIC_LINKS } from '../../src/core/rules.mjs';
 import { createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
@@ -114,7 +114,7 @@ export const steps: StepDefinition[] = [
     }
   } },
   { pattern: /^all interactive controls are hidden$/, run: (w) => {
-    for (const node of Array.from(w.document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="print-button"], [data-role="quick-nav"]'))) {
+    for (const node of Array.from(w.document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="cv-download"], [data-role="quick-nav"]'))) {
       if (!node.hasAttribute('hidden')) throw new Error('A control is visible');
     }
   } },
@@ -127,13 +127,18 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^dist\/ contains the static site and a CNAME for reimon.dev$/, run: () => {
     if (BUILD.outputDir !== 'dist' || BUILD.cname !== 'reimon.dev') throw new Error('Bad build output');
+    if (DELIVERY.cvPdf !== 'cv.pdf' || DELIVERY.cvHtml !== 'cv.html') throw new Error('CV delivery files changed');
+    if (!readFileSync('src/ui/build.mjs', 'utf8').includes('DELIVERY.cvPdf')) throw new Error('Build does not ship the CV');
   } },
   { pattern: /^every control is reachable with Tab and activatable with Enter or Space$/, run: (w) => {
-    const controls = Array.from(w.document.querySelectorAll('button'));
+    const controls = Array.from(w.document.querySelectorAll('button, a.control-btn'));
     if (controls.length < 3) throw new Error('Missing expected controls');
     for (const control of controls) {
-      if (control.getAttribute('type') !== 'button' || control.getAttribute('tabindex') === '-1') throw new Error('Control not reachable');
+      if (control.tagName === 'BUTTON' && control.getAttribute('type') !== 'button') throw new Error('Control not activatable');
+      if (control.getAttribute('tabindex') === '-1') throw new Error('Control not reachable');
     }
+    const download = w.document.querySelector('[data-role="cv-download"]') as HTMLAnchorElement;
+    if (download?.getAttribute('href') !== DELIVERY.cvPdf || !download.hasAttribute('download')) throw new Error('CV download missing');
     if (!styles().includes('min-height: 44px')) throw new Error('Touch target below 44px');
   } },
   { pattern: /^the focused control shows a visible focus state$/, run: (w) => {
@@ -175,7 +180,8 @@ export const steps: StepDefinition[] = [
     if (!header.querySelector('[data-role="subtitle"]')) throw new Error('Subtitle missing');
     if (!header.querySelector('[data-role="language-toggle"]')) throw new Error('Language toggle missing');
     if (!header.querySelector('[data-role="theme-toggle"]')) throw new Error('Theme toggle missing');
-    if (!header.querySelector('[data-role="print-button"]')) throw new Error('Print button missing');
+    const download = header.querySelector('[data-role="cv-download"]') as HTMLAnchorElement;
+    if (!download || download.getAttribute('href') !== DELIVERY.cvPdf) throw new Error('CV download missing');
   } },
   { pattern: /^skills are grouped by category and projects appear in scannable cards$/, run: (w) => {
     const groups = w.document.querySelectorAll('[data-skill-group]');

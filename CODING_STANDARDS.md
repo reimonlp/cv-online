@@ -8,6 +8,8 @@
 
 `cv.html` is the only source for `cv.pdf`. After a content or CSS change, regenerate with `npm run build:cv` and never edit the PDF directly. Expected state: two A4 pages, no `[completar]` placeholders, extractable text and a QR pointing to `https://reimon.dev`. `npm run check:cv` enforces all four.
 
+`npm run build` copies `cv.pdf` and `cv.html` into `dist/` unchanged; the hero control downloads `cv.pdf`. The site distributes that file, never a browser print of its own content. `npm run check:cv` and QA Flow 7 verify the copies match the source.
+
 ## Visual work
 
 Visual features follow `docs/pipeline/design-gate.md` before any implementation role starts.

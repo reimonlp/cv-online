@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SECTION_ORDER } from '../../src/core/content.mjs';
 import {
-  BUILD, CONTACT, DEFAULT_THEME, FORBIDDEN_TEXT, LAYOUT, PRINT, PUBLIC_LINKS, THEME, THEMES,
+  BUILD, CONTACT, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, LAYOUT, PRINT, PUBLIC_LINKS, THEME, THEMES,
   hasForbiddenText, isAllowedExternalLink, sectionOrder, startsCollapsed
 } from '../../src/core/rules.mjs';
 
@@ -54,6 +54,10 @@ test('build is static with a CNAME and no runtime dependencies', () => {
     outputDir: 'dist', cname: 'reimon.dev', backend: false,
     runtimeFetch: false, thirdPartyScripts: false, analytics: false, externalFonts: false
   });
+});
+
+test('delivery ships the printable CV files', () => {
+  assert.deepEqual(DELIVERY, { cvPdf: 'cv.pdf', cvHtml: 'cv.html' });
 });
 
 test('theme and layout match the scannable visual direction', () => {

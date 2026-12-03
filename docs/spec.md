@@ -2,11 +2,12 @@
 
 ## 1 Summary
 
-A scannable, static online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. It presents the verified career facts of `cv.html` and `cv.pdf` without click-to-reveal friction, prioritizes engineering projects and categorized skills, includes direct public repository links inside their project cards, offers Spanish/English and dark/light toggles, supports A4 printing, and meets WCAG 2.2 AAA readability and keyboard accessibility.
+A scannable, static online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. It presents the verified career facts of `cv.html` and `cv.pdf` without click-to-reveal friction, prioritizes engineering projects and categorized skills, includes direct public repository links inside their project cards, offers Spanish/English and dark/light toggles, distributes the printable A4 CV for download, supports browser printing, and meets WCAG 2.2 AAA readability and keyboard accessibility.
 
 ## 2 Glossary
 
 - **CV**: the verified career facts in `cv.html` and `cv.pdf`.
+- **CV file**: `cv.pdf`, the two-page A4 document generated from `cv.html`; the site ships it unchanged for download.
 - **Portfolio**: the scannable online technical presentation of those facts with zero collapsed sections and embedded project links.
 - **Toggle**: the controls that switch every visible string between Spanish and English or switch between dark and light screen themes.
 - **Public link**: a URL reachable without authentication; only public links may be rendered as anchors.
@@ -25,12 +26,12 @@ The portfolio renders these sections in this order: header (name, role with spec
 - **R6** The page contains no career fact that is absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, or a link to github.com/reimonlp/reibot.
 - **R7** A print stylesheet keeps all sections expanded, hides all interactive controls and prints the same content in A4 portrait.
 - **R8** The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts.
-- **R9** The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/.
+- **R9** The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/. The build also copies cv.pdf and cv.html into dist/ unchanged, and the header link downloads cv.pdf.
 - **R10** Every control is reachable with Tab, activatable with Enter or Space, has a minimum 44px touch target height and shows a visible focus state.
 - **R11** Text contrast is at least 4.5 to 1 (targeting 7:1 for primary body text) in both languages and themes.
 - **R12** The English translation keeps the same sections in the same order as the Spanish version.
 - **R13** The screen defaults to a layered dark editorial theme with green and cyan accents and offers a light theme toggle; technical data (dates, stack chips, URLs) uses a monospace face and body text uses a sans-serif face.
-- **R14** A hero header at the top of the screen holds the name, the role with specialization subtitle, city, contact links, language toggle, theme toggle and print control, followed by quick-jump navigation links.
+- **R14** A hero header at the top of the screen holds the name, the role with specialization subtitle, city, contact links, language toggle, theme toggle and CV download link, followed by quick-jump navigation links.
 - **R15** Below the hero, sections present projects, experience and categorized skills in scannable cards and grids with technology chips, with zero collapsed sections.
 - **R16** The printed output uses a light background and black/dark ink regardless of the active screen theme.
 
@@ -49,10 +50,11 @@ The portfolio renders these sections in this order: header (name, role with spec
 
 - **Portfolio page**: one scannable page with a non-blocking hero header, quick-jump navigation, and all sections of §3 visible in order.
 - **Printed page**: the same sections, without interactive controls or screen chrome, formatted for A4 portrait.
+- **CV download**: the `cv.pdf` generated from `cv.html`, served from the site root and identical to the file handed out in person.
 
 ## 7 Delivery
 
-The source lives in this repository. `npm run build` writes the static site to `dist/`. GitHub Pages serves that directory with a CNAME for reimon.dev. Publishing the domain's DNS to GitHub Pages is a manual step outside the code.
+The source lives in this repository. `npm run build` writes the static site to `dist/` and copies `cv.pdf` plus `cv.html` into it unchanged. GitHub Pages serves that directory with a CNAME for reimon.dev, so visitors download the same printable CV that is handed out in person. Browser printing (Ctrl+P) uses the print stylesheet for the on-screen portfolio; it is not the distributed CV. Publishing the domain's DNS to GitHub Pages is a manual step outside the code.
 
 ## 8 Verification criteria
 

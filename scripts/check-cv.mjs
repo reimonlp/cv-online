@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { PROFILE } from '../src/core/content.mjs';
-import { CONTACT } from '../src/core/rules.mjs';
+import { CONTACT, DELIVERY } from '../src/core/rules.mjs';
 
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' });
 const trackedTextFiles = () => run('git', ['-c', 'core.quotepath=false', 'ls-files', '-z', '*.mjs', '*.ts', '*.md', '*.feature', '*.html'])
@@ -34,6 +34,16 @@ function checkPrintSource() {
   if (html.includes('[completar')) throw new Error('cv.html tiene campos [completar]');
 }
 
+function checkDistribution() {
+  if (!existsSync('dist/index.html')) return;
+  for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
+    if (!existsSync(`dist/${file}`)) throw new Error(`dist no contiene ${file}; corré npm run build`);
+  }
+  if (!readFileSync(`dist/${DELIVERY.cvPdf}`).equals(readFileSync(DELIVERY.cvPdf))) {
+    throw new Error('dist/cv.pdf no es el cv.pdf construido');
+  }
+}
+
 function checkPdf() {
   const info = run('pdfinfo', ['cv.pdf']);
   const pages = Number(info.match(/^Pages:\s+(\d+)/m)?.[1] ?? 0);
@@ -59,7 +69,8 @@ try {
   checkCanonicalFacts();
   checkPrintSource();
   checkPdf();
-  console.log('CV check OK: contacto canónico, cv.html sin pendientes y cv.pdf A4 de 2 hojas con QR válido');
+  checkDistribution();
+  console.log('CV check OK: contacto canónico, cv.html sin pendientes, cv.pdf A4 de 2 hojas con QR válido y entregado en dist/');
 } catch (error) {
   console.error(`CV check FAIL: ${error.message}`);
   process.exitCode = 1;

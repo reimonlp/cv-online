@@ -140,6 +140,7 @@ a:hover {
   border: 1px solid var(--border);
   border-radius: 8px;
   cursor: pointer;
+  text-decoration: none;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
@@ -521,7 +522,7 @@ main {
 
   [data-role="language-toggle"],
   [data-role="theme-toggle"],
-  [data-role="print-button"],
+  [data-role="cv-download"],
   [data-role="quick-nav"] {
     display: none !important;
   }

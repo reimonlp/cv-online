@@ -20,7 +20,7 @@ Manual flows through the browser only. No network inspection is required except 
 3. Activate the theme toggle: the page switches cleanly from layered dark mode to light mode and persists across reload.
 
 ## Flow 4 — Keyboard & Quick-jump navigation
-1. Press Tab repeatedly from the top of the page; the language toggle, theme toggle, print button, contact links and quick-jump navigation pills receive focus in reading order.
+1. Press Tab repeatedly from the top of the page; the language toggle, theme toggle, CV download link, contact links and quick-jump navigation pills receive focus in reading order.
 2. A focused control shows a visible focus ring.
 3. Press Enter or Space on the language or theme toggle; the state switches without a pointer.
 
@@ -31,17 +31,19 @@ Manual flows through the browser only. No network inspection is required except 
 4. No link to `github.com/reimonlp/reibot` or `indoor.reimon.dev` exists.
 5. The words "licenciado", any marital status and any health information are absent.
 
-## Flow 6 — Print
-1. Open the print preview (or click the Print / PDF A4 button).
-2. Every section remains visible and expanded.
-3. Language toggle, theme toggle, print button and quick-jump nav are hidden in the preview.
-4. The paper size is A4 portrait with a light background and black/dark ink.
+## Flow 6 — Browser print
+1. The header shows a "Descargar CV (PDF A4)" link pointing to `cv.pdf` with the `download` attribute; activating it saves the printable CV built from `cv.html`.
+2. Open the browser print preview with Ctrl+P for the on-screen portfolio.
+3. Every section remains visible and expanded.
+4. Language toggle, theme toggle, CV download link and quick-jump nav are hidden in the preview.
+5. The paper size is A4 portrait with a light background and black/dark ink.
 
 ## Flow 7 — Static delivery
 1. Run `npm run build`.
 2. `dist/` contains the HTML, CSS and JavaScript of the site, with no backend files.
 3. `dist/CNAME` contains `reimon.dev`.
-4. Opening `dist/index.html` from disk shows the full portfolio with working toggles and zero network requests.
+4. `dist/cv.pdf` and `dist/cv.html` are byte-identical to the root CV files, so the site distributes the printable CV rather than a print of its own content.
+5. Opening `dist/index.html` from disk shows the full portfolio with working toggles and zero network requests.
 
 ## Flow 8 — Contrast
 1. In Spanish and English, and in both dark and light themes, primary text meets WCAG AAA (7:1) and secondary text exceeds 4.5:1.

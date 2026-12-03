@@ -7,10 +7,8 @@ import { renderPortfolio, toggleLanguage, toggleTheme } from '../../src/ui/rende
 function setup(initialState = { language: 'es', theme: 'dark', printing: false }) {
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { pretendToBeVisual: true });
   const { document } = dom.window;
-  let printCalls = 0;
-  dom.window.print = () => { printCalls += 1; };
   const app = renderPortfolio(document, initialState);
-  return { dom, document, state: initialState, app, getPrintCalls: () => printCalls };
+  return { dom, document, state: initialState, app };
 }
 
 test('renderPortfolio returns app root, sets layout single, and renders all sections with content', () => {
@@ -53,7 +51,7 @@ test('tech chips render in project cards, skill groups, and repair experience, b
 });
 
 test('language and theme toggles work via click, Enter, and Space and fall back safely on invalid values', () => {
-  const { dom, document, state, getPrintCalls } = setup({ language: 'fr', theme: 'sepia', printing: false });
+  const { dom, document, state } = setup({ language: 'fr', theme: 'sepia', printing: false });
   assert.equal(state.language, 'es');
   assert.equal(state.theme, 'dark');
 
@@ -81,6 +79,8 @@ test('language and theme toggles work via click, Enter, and Space and fall back 
   assert.equal(state.theme, 'light');
   assert.equal(themeBtn().textContent, 'Tema oscuro');
 
-  document.querySelector('[data-role="print-button"]').dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  assert.equal(getPrintCalls(), 1);
+  const download = document.querySelector('[data-role="cv-download"]');
+  assert.equal(download?.getAttribute('href'), 'cv.pdf');
+  assert.ok(download?.hasAttribute('download'));
+  assert.equal(download?.textContent, 'Descargar CV (PDF A4)');
 });

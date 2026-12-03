@@ -9,7 +9,7 @@ import {
   SKILL_GROUPS
 } from '../core/content.mjs';
 import { DEFAULT_LANGUAGE, LANGUAGES, t } from '../core/i18n.mjs';
-import { CONTACT, DEFAULT_THEME, LAYOUT, THEMES } from '../core/rules.mjs';
+import { CONTACT, DEFAULT_THEME, DELIVERY, LAYOUT, THEMES } from '../core/rules.mjs';
 
 function element(document, tag, attributes = {}, text) {
   const node = document.createElement(tag);
@@ -234,18 +234,16 @@ export function renderPortfolio(document, state) {
     }
   });
 
-  const printBtn = element(document, 'button', {
-    type: 'button',
+  const cvDownload = element(document, 'a', {
+    href: DELIVERY.cvPdf,
+    download: DELIVERY.cvPdf,
     class: 'control-btn control-btn-accent',
-    'data-role': 'print-button',
-    'aria-label': t(language, 'print.aria'),
+    'data-role': 'cv-download',
+    'aria-label': t(language, 'cvDownload.aria'),
     'data-mono': 'true'
-  }, t(language, 'print.label'));
-  printBtn.addEventListener('click', () => {
-    document.defaultView?.print?.();
-  });
+  }, t(language, 'cvDownload.label'));
 
-  for (const btn of [langToggle, themeToggle, printBtn]) {
+  for (const btn of [langToggle, themeToggle, cvDownload]) {
     if (state.printing) btn.setAttribute('hidden', '');
     actions.append(btn);
   }

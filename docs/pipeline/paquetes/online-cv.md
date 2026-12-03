@@ -16,6 +16,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D6 (2026-12-03, user, via orchestrator): «Hero + header fijo + acordeón (recomendado)» → answer to «¿Cómo disponemos las secciones en pantalla?». A fixed header holds the name, role and language toggle; below it the sections form a single-column accordion.
 
+- D7 (2026-12-03, user): «quiero q la web distribuya mi cv q construimos nosotros no el contenido de su web» → the site ships `cv.pdf` and `cv.html` unchanged in `dist/`, and the hero control downloads `cv.pdf`. Browser printing of the on-screen portfolio stays available through the print stylesheet but is no longer the distributed CV.
+
 ## Specs
 
 - **S1** (§4 R1): «The page opens in Spanish and offers a toggle to English; every visible string has a translation in both languages and there is no third language.»
@@ -26,7 +28,7 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 - **S6** (§4 R6): «The page contains no career fact that is absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, or a link to github.com/reimonlp/reibot.»
 - **S7** (§4 R7): «A print stylesheet expands every section, hides all interactive controls and prints the same content in A4 portrait.»
 - **S8** (§4 R8): «The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts.»
-- **S9** (§4 R9): «The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/.»
+- **S9** (§4 R9): «The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/. The build also copies cv.pdf and cv.html into dist/ unchanged, and the header link downloads cv.pdf.»
 - **S10** (§4 R10): «Every control is reachable with Tab, activatable with Enter or Space, and shows a visible focus state.»
 - **S11** (§4 R11): «Text contrast is at least 4.5 to 1 in both languages.»
 - **S12** (§4 R12): «The English translation keeps the same sections in the same order as the Spanish version.»

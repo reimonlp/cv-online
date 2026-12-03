@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { DELIVERY } from '../src/core/rules.mjs';
 import { renderPortfolio, toggleLanguage, toggleTheme } from '../src/ui/render.mjs';
 
 const html = readFileSync('index.html', 'utf8');
@@ -21,6 +22,11 @@ flows.push(['Flow 1 — First visit (zero-click scannable)', () => {
   assert.equal(document.querySelectorAll('[data-role="collapse"]').length, 0);
   assert.equal(document.querySelectorAll('section[data-collapsed="true"]').length, 0);
   assert.equal(document.querySelectorAll('section[data-collapsed="false"]').length, 9);
+  const download = document.querySelector('[data-role="cv-download"]');
+  assert.equal(download?.getAttribute('href'), DELIVERY.cvPdf);
+  assert.ok(download?.hasAttribute('download'));
+  assert.equal(download?.textContent, 'Descargar CV (PDF A4)');
+  assert.equal(document.querySelector('[data-role="print-button"]'), null);
 }]);
 
 flows.push(['Flow 2 — Language toggle', () => {
@@ -30,6 +36,7 @@ flows.push(['Flow 2 — Language toggle', () => {
   assert.equal(document.documentElement.dataset.language, 'en');
   assert.ok(text().includes('IT Consultant'));
   assert.ok(text().includes('Web Development, Linux Systems & IoT'));
+  assert.equal(document.querySelector('[data-role="cv-download"]')?.textContent, 'Download CV (PDF A4)');
   localStorage.setItem('cv-language', state.language);
   assert.equal(localStorage.getItem('cv-language'), 'en');
   toggleLanguage(document, state);
@@ -71,12 +78,12 @@ flows.push(['Flow 5 — Contact and inline project links', () => {
   assert.ok(!text().toLowerCase().includes('licenciado'));
 }]);
 
-flows.push(['Flow 6 — Print', () => {
+flows.push(['Flow 6 — Browser print', () => {
   state.printing = true;
   renderPortfolio(document, state);
   assert.equal(document.documentElement.dataset.printing, 'true');
   for (const node of document.querySelectorAll('section')) assert.equal(node.getAttribute('data-collapsed'), 'false');
-  for (const node of document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="print-button"], [data-role="quick-nav"]')) {
+  for (const node of document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="cv-download"], [data-role="quick-nav"]')) {
     assert.ok(node.hasAttribute('hidden'));
   }
   const css = readFileSync('src/ui/styles.css', 'utf8');
@@ -90,6 +97,10 @@ flows.push(['Flow 7 — Static delivery', () => {
   assert.ok(existsSync('dist/src/ui/render.mjs'));
   assert.equal(readFileSync('dist/CNAME', 'utf8').trim(), 'reimon.dev');
   assert.ok(!existsSync('dist/server.mjs'));
+  for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
+    assert.ok(existsSync(`dist/${file}`), `${file} missing from dist`);
+    assert.ok(readFileSync(`dist/${file}`).equals(readFileSync(file)), `${file} differs from the source`);
+  }
 }]);
 
 flows.push(['Flow 8 — Contrast (WCAG AAA)', () => {

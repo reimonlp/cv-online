@@ -1,8 +1,11 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { BUILD, DELIVERY } from '../core/rules.mjs';
 
-rmSync('dist', { recursive: true, force: true });
-mkdirSync('dist/src', { recursive: true });
-cpSync('index.html', 'dist/index.html');
-cpSync('src', 'dist/src', { recursive: true });
-writeFileSync('dist/CNAME', 'reimon.dev\n');
-console.log('dist/ listo');
+rmSync(BUILD.outputDir, { recursive: true, force: true });
+mkdirSync(`${BUILD.outputDir}/src`, { recursive: true });
+cpSync('index.html', `${BUILD.outputDir}/index.html`);
+cpSync('src', `${BUILD.outputDir}/src`, { recursive: true });
+cpSync(DELIVERY.cvPdf, `${BUILD.outputDir}/${DELIVERY.cvPdf}`);
+cpSync(DELIVERY.cvHtml, `${BUILD.outputDir}/${DELIVERY.cvHtml}`);
+writeFileSync(`${BUILD.outputDir}/CNAME`, `${BUILD.cname}\n`);
+console.log(`${BUILD.outputDir}/ listo`);

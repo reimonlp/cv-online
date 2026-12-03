@@ -38,6 +38,11 @@ export const BUILD = {
   externalFonts: false
 };
 
+export const DELIVERY = {
+  cvPdf: 'cv.pdf',
+  cvHtml: 'cv.html'
+};
+
 export const THEMES = ['dark', 'light'];
 export const DEFAULT_THEME = 'dark';
 
