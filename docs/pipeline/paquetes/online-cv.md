@@ -12,6 +12,8 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D4 (2026-12-03, user, via orchestrator): «GitHub Pages» → answer to «¿Cómo publicamos el sitio en reimon.dev?». The site is a static build published from the repo via GitHub Pages with a CNAME for reimon.dev; no backend, no runtime secrets. NOTE: DNS for reimon.dev currently resolves to 2800:6c0:5::29ed, so the domain must be repointed to GitHub Pages at deploy time (out of scope of this feature's code).
 
+- D5 (2026-12-03, user, via orchestrator): «Oscuro estilo dev» → answer to «¿Qué dirección visual querés para el portfolio?». The site uses a dark background, a green/cyan accent and a monospace face for technical data, with the sober CV content as the source of truth; the printable output stays A4 portrait.
+
 ## Specs
 
 - **S1** (§4 R1): «The page opens in Spanish and offers a toggle to English; every visible string has a translation in both languages and there is no third language.»
