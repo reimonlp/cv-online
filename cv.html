@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CV — Ramón Ligorria</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+
+  body {
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+    font-size: 10.5pt;
+    line-height: 1.34;
+    color: #111;
+    margin: 0;
+  }
+
+  header {
+    text-align: center;
+    border-bottom: 1px solid #111;
+    padding-bottom: 4mm;
+    margin-bottom: 4mm;
+  }
+  h1 {
+    font-size: 18pt;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin: 0 0 2mm;
+  }
+  .role { font-size: 11pt; margin: 0 0 2mm; }
+  .contact { font-size: 9.5pt; margin: 0; }
+
+  h2 {
+    font-size: 10.5pt;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: .5pt solid #555;
+    padding-bottom: 1mm;
+    margin: 5mm 0 2.5mm;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .entry { margin-bottom: 3mm; page-break-inside: avoid; }
+  .entry-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6mm;
+  }
+  .org { font-weight: bold; }
+  .date { white-space: nowrap; font-size: 10pt; }
+  .sub { font-style: italic; }
+  ul { margin: 1mm 0 0; padding-left: 5mm; }
+  li { margin-bottom: .8mm; }
+  p { margin: 0 0 2mm; }
+
+  .todo {
+    color: #777;
+    font-style: italic;
+  }
+
+  @media print {
+    body { color: #000; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ramón Ligorria</h1>
+  <p class="role">Asesor Informático</p>
+  <p class="contact">La Plata, Buenos Aires, Argentina &nbsp;·&nbsp; 221 303-9396 &nbsp;·&nbsp; contacto@reimon.dev</p>
+</header>
+
+<p>Asesor informático con más de dos décadas de práctica autodidacta en programación y experiencia en soporte técnico, redes y desarrollo de soluciones a medida. Integro hardware y software: sistemas IoT con ESP32 y asesoría con IA, aplicaciones web offline-first en React, SvelteKit y Firebase, y automatizaciones para entornos institucionales. Creé Neurohogar, organización de código abierto dedicada a herramientas basadas en evidencia para hogares neurodivergentes. Mi enfoque parte de escuchar al cliente y termina en una solución que funciona; sumo más de una década de atención al público y trabajo en equipo.</p>
+
+<h2>Experiencia</h2>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Reparación y soporte técnico — Fotocopiadora, Facultad de Arquitectura, UNLP</span>
+    <span class="date">2022 – 2024</span>
+  </div>
+  <div class="sub">Técnico de soporte · La Plata</div>
+  <ul>
+    <li>Mantuve 7 computadoras de la fotocopiadora: un servidor Samba con los archivos de impresión más frecuentes, dos puestos de impresión plotter y dos puestos de venta de librería.</li>
+    <li>Atendí a estudiantes y personal docente, resolviendo fallas de hardware y software para mantener operativos los puestos de impresión y venta.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Cocinero y Barista</span>
+    <span class="date">2014 – 2022</span>
+  </div>
+  <div class="sub">Restobar Friends (familiar) · La Plata · Actividad iniciada en 2011</div>
+  <ul>
+    <li>Atendí al público y preparé café en el turno matutino, organizando las compras y la relación con proveedores.</li>
+    <li>Produje panificados y postres por la tarde mientras gestioné en forma individual los pedidos de minutas.</li>
+  </ul>
+</div>
+
+<h2>Proyectos destacados</h2>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Sistema de turnos (turnero) — Fotocopiadora, Facultad de Derecho, UNLP</span>
+    <span class="date">2023</span>
+  </div>
+  <div class="sub">Diseño e implementación · La Plata</div>
+  <ul>
+    <li>Diseñé e implementé un sistema de gestión de turnos para más de 5 puestos de trabajo, con frontend en React, backend en JavaScript y MySQL y base de datos en servidor.</li>
+    <li>Contenericé con Docker un Ubuntu antiguo para conservar el driver de la impresora térmica existente y conecté el dispositivo mediante un bridge Java.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Germinator — sistema IoT de germinación (27 celdas)</span>
+    <span class="date">2026</span>
+  </div>
+  <ul>
+    <li>Diseñé una arquitectura distribuida con firmware en C++ (ESP32-C3, PlatformIO) para sensado y conmutación de relés, y un Moto E5 con Arch Linux ARM como gateway perimetral con visión computacional, timelapse y asesor de IA (Gemini).</li>
+    <li>Integré monitoreo en vivo con medición de temperatura, humedad y VPD, históricos, control térmico y de iluminación, y seguimiento de consumo; cubrí el ciclo con una suite de tests en Python y JavaScript.</li>
+  </ul>
+</div>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Tareas Hogar — PWA de organización doméstica</span>
+    <span class="date">2026</span>
+  </div>
+  <div class="sub">Creé la organización Neurohogar · código abierto (AGPL-3.0) · github.com/neurohogar/tareas-hogar</div>
+  <ul>
+    <li>Desarrollé una aplicación web instalable y offline-first con SvelteKit, TypeScript y Firebase (Auth, Firestore y Hosting), con diseño basado en evidencia para personas con TDAH, autismo y altas capacidades.</li>
+    <li>Implementé tareas recurrentes, franjas horarias, primer paso y versión mínima sin culpas; apliqué BDD, Gherkin, tests de mutación y Playwright en un pipeline de calidad.</li>
+  </ul>
+</div>
+
+<h2>Liderazgo y actividades</h2>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Presidente — Centro de Estudiantes, Facultad de Informática, UNLP</span>
+    <span class="date">2024</span>
+  </div>
+</div>
+
+<h2>Educación</h2>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">Licenciatura en Informática — Facultad de Informática, UNLP</span>
+    <span class="date">2022 – 2023</span>
+  </div>
+  <div class="sub">9 materias aprobadas · carrera en curso</div>
+</div>
+
+<h2>Formación complementaria</h2>
+
+<p>Masajista profesional — credencial obtenida en 2018. Masaje terapéutico y relajante.</p>
+<p>Chef profesional — 1 de 2 años cursados en IGA.</p>
+<p>Taller de Lecto-comprensión y Traducción de Inglés (SI208) — examen aprobado con 9 (2022).</p>
+
+<h2>Proyectos académicos</h2>
+
+<div class="entry">
+  <div class="entry-head">
+    <span class="org">reiBOT — bot de WhatsApp para gestión de grupos estudiantiles</span>
+    <span class="date">2023</span>
+  </div>
+  <div class="sub">Franja Morada Informática · Facultad de Informática, UNLP</div>
+  <ul>
+    <li>Desarrollé un bot en Node.js con whatsapp-web.js y Puppeteer para moderación, FAQ y gestión de grupos por materia, con códigos de invitación y control de permisos.</li>
+    <li>Implementé una API REST con Express y persistencia en MongoDB para crear y actualizar grupos de comisiones.</li>
+  </ul>
+</div>
+
+<h2>Otros proyectos</h2>
+
+<p><strong>bdd-pipeline — motor de pipeline BDD multi-rol</strong> (2026): herramienta CLI en TypeScript y Clojure con gates deterministas, secuenciador de roles, runtime de aceptación Gherkin y mutation testing; integrada en Tareas Hogar.</p>
+<p><strong>Controlador de ventiladores de NAS</strong> (2026): diseño KiCad y simulación SPICE de un PWM ultrasónico con NE555 y failsafe por NTC; BDD, TDD y mutation testing.</p>
+<p><strong>Curso Inicial 2022 — Facultad de Informática, UNLP</strong> (2022): desarrollé una aplicación Flask con FullCalendar para publicar los horarios de 16 comisiones del curso de ingreso.</p>
+<p><strong>Mate, Tinta y Disparate</strong> (2026): desarrollé un sitio en Astro con panel de administración, autenticación JWT y CMS basado en Git, desplegado con Docker y Nginx.</p>
+
+<h2>Habilidades</h2>
+
+<p>Python, Node.js, JavaScript, TypeScript, React, SvelteKit, PHP, Flask, Astro, HTML, CSS, MySQL, MongoDB, Firebase, PWA, Linux, Arch Linux, Ubuntu, Samba, Express, Docker, Java, ESP32, Arduino, armado y reparación de PC, redes, electrónica básica, diseño de aplicaciones asistido por IA, prompt engineering (Claude, Gemini).</p>
+
+<h2>Idiomas</h2>
+
+<p>Español: nativo. &nbsp; Inglés: avanzado, oral y escrito. &nbsp; Francés: básico, comprensión y conversación.</p>
+
+</body>
+</html>
