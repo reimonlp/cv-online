@@ -41,7 +41,7 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 ## Artifacts
 
-- Gherkin: `features/language.feature` (S1, S2, S12), `features/contact-and-facts.feature` (S3, S6), `features/navigation.feature` (S4, S10, S11), `features/delivery.feature` (S5, S7, S8, S9)
+- Gherkin: `features/language.feature` (S1, S2, S12), `features/contact-and-facts.feature` (S3, S6), `features/navigation.feature` (S4, S10, S11), `features/delivery.feature` (S5, S7, S8, S9), `features/design.feature` (S13, S14, S15, S16)
 - QA procedure: `qa/online-cv.md` (Flows 1–8)
 - New step shapes: "I open the portfolio with no stored language", "I open the portfolio in Spanish", "I have switched the portfolio to English", "I activate the language toggle", "I expand the section <name>", "I collapse the section <name>", "I focus the control of the section <name>", "I press Enter on the focused control", "I print the portfolio", "I build the portfolio"; Thens: "the visible language is <language>", "every visible string is in <language>", "the section <name> is <state>", "the sections are in the same order as in Spanish", "the contact block shows contact@reimon.dev and github.com/reimonlp", "the phone number 221 303-9396 is not in the page DOM", "the page shows only facts present in cv.html", "the page shows no marital status, no health information, no indoor.reimon.dev address, the word licenciado, nor a link to github.com/reimonlp/reibot", "only github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate are rendered as links", "every section is expanded", "all interactive controls are hidden", "the printed page is A4 portrait", "the page makes no runtime API call and loads no third-party script, analytics or external font", "dist/ contains the static site and a CNAME for reimon.dev", "every control is reachable with Tab and activatable with Enter or Space", "the focused control shows a visible focus state", "text contrast is at least 4.5 to 1".
 
@@ -59,6 +59,10 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 - S10: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 3, Navigation 4
 - S11: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 5
 - S12: `acceptance/generated/language.acceptance.test.ts` — Language 4
+- S13: `acceptance/generated/design.acceptance.test.ts` — Design 1
+- S14: `acceptance/generated/design.acceptance.test.ts` — Design 2
+- S15: `acceptance/generated/design.acceptance.test.ts` — Design 3
+- S16: `acceptance/generated/design.acceptance.test.ts` — Design 4
 
 ## core
 
