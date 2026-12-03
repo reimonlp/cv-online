@@ -73,7 +73,7 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 ## acceptance
 
-**Allowed edits**: `acceptance/steps/index.ts`, `acceptance/steps/world.ts`, `acceptance/equivalence.ts`, `acceptance/generated/`, `docs/pipeline/pendientes.txt`, `package.json`, `vitest.config.ts`
+**Allowed edits**: `acceptance/`, `src/ui/`, `src/main.mjs`, `index.html`, `docs/pipeline/pendientes.txt`, `package.json`, `package-lock.json`, `vitest.config.ts`
 **Features to connect**: `features/language.feature`, `features/contact-and-facts.feature`, `features/navigation.feature`, `features/delivery.feature` (all new, listed in `docs/pipeline/pendientes.txt`).
 **New steps**: every shape listed in Artifacts; each shape has one handler in `acceptance/steps/index.ts` and the state it needs in `acceptance/steps/world.ts`.
 **Notes**: the acceptance world renders the real UI into a DOM and drives the same controls a visitor uses; no assertion reaches into `src/core/`. Remove the four feature names from `docs/pipeline/pendientes.txt` once their generated acceptance tests pass. Generated files are disposable and rebuild with `bdd-pipeline generate`.
