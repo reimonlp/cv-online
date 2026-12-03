@@ -47,3 +47,10 @@ Manual flows through the browser only. No network inspection is required except 
 ## Flow 8 — Contrast
 1. In Spanish and in English, body text and headings are clearly legible against the background.
 2. A contrast check reports at least 4.5 to 1 for every text/background pair.
+
+## Flow 9 — Visual design
+1. The screen background is dark, with a green and cyan accent.
+2. Technical data (skills, dates, technologies) uses a monospace face; the remaining text uses a sans-serif face.
+3. The header stays fixed at the top while scrolling and shows the name, the role and the language toggle.
+4. Below it the sections are a single-column accordion.
+5. The print preview uses a light background and black text regardless of the dark screen theme.
