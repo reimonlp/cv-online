@@ -25,6 +25,8 @@ jobs:
       - run: npm ci
       - run: npm run test:ci
       - run: npm run build
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils zbar-tools
+      - run: npm run check:cv
       - run: npm run qa
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
