@@ -14,7 +14,7 @@ body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sa
 .site-header p { margin: .15rem 0; }
 a { color: var(--accent-2); }
 button { font: inherit; color: var(--fg); background: transparent; border: 1px solid var(--accent); border-radius: 4px; padding: .25rem .6rem; cursor: pointer; }
-button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+button:focus, button:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 [data-mono] { font-family: var(--mono); }
 main { max-width: 52rem; margin: 0 auto; padding: 1rem 1.25rem 3rem; }
 section { border-bottom: 1px solid #30363d; padding: .75rem 0; }

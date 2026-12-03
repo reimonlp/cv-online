@@ -21,6 +21,7 @@ function collapseControl(document, section, expanded) {
     'data-role': 'collapse',
     'data-target': section.id,
     'aria-expanded': String(expanded),
+    'aria-controls': `content-${section.id}`,
     'data-mono': 'true'
   }, expanded ? '−' : '+');
   return button;
@@ -95,7 +96,7 @@ export function renderPortfolio(document, state) {
       node.append(button);
     }
 
-    const content = element(document, 'div', { 'data-role': 'content' });
+    const content = element(document, 'div', { 'data-role': 'content', id: `content-${section.id}` });
     for (const key of section.keys) {
       const paragraph = translate(document, element(document, 'p'), language, key);
       if (key.includes('bullet') || key === 'skills' || key === 'languages' || key.endsWith('.meta')) {
