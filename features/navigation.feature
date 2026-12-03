@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=804914faace52ed6a35424ed90b06832d86bc5efefd674373fc1e14fe46579aa
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-03T18:43:50.963007646Z","feature_name":"Navigation","feature_path":"features/navigation.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:f1274349bd894aefb43adb98d948aba311b16fb2d2398393b36870577615588a","scenarios":[]}
+# acceptance-mutation-manifest-end
+
 Feature: Navigation
 
   # Navigation 1

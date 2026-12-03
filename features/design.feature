@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=3792fcbc68dad2278636bc8051cae1db52afeaab27835ebd4713ee28e5786587
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-03T18:43:49.316978477Z","feature_name":"Design","feature_path":"features/design.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:6ffe71b627a0e06af0a8c965d285b0deb8ea244c45f4d2573ca4f5081947b141","scenarios":[]}
+# acceptance-mutation-manifest-end
+
 Feature: Design
 
   # Design 1

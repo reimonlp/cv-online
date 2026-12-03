@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node --test tests/core/*.test.mjs && vitest run --project acceptance",
     "build": "node src/ui/build.mjs",
-    "check:arch": "node scripts/check-arch.mjs"
+    "check:arch": "node scripts/check-arch.mjs",
+    "acceptance:mutate": "bdd-pipeline acceptance-mutate"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

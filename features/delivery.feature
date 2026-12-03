@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=754c148818fa5ada0c2a210882d45c5aea247749ad027cab035534009594aae0
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-03T18:43:48.466690687Z","feature_name":"Delivery","feature_path":"features/delivery.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:2a3bd021d49f857427ddae308c8273713ad78cd25ab9371c0cf5bb568952c392","scenarios":[]}
+# acceptance-mutation-manifest-end
+
 Feature: Delivery
 
   # Delivery 1
