@@ -397,15 +397,16 @@ a { color: inherit; }
 .feature { color: var(--ink); }
 .feature .kicker { color: var(--accent); }
 .feature .why { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.feature .why li { padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 12px; line-height: 1.35; color: var(--why-ink); }
+.feature .why li { padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 1.35; color: var(--why-ink); }
 .feature .why li::before { content: "· "; color: var(--accent); }
 .feature .chips li { padding: 2px 6px; border: 1px solid var(--chip-line); border-radius: 5px; font-size: 12px; color: var(--chip-ink); }
-.feature .note { margin: 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.feature .note { margin: 12px 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 /* Inline link: the padding grows the touch target to 44px without moving the text. */
 .feature .note a { display: inline-block; margin-block: -14px; padding-block: 14px; text-underline-offset: 3px; }
 
 @media (min-width: 960px) {
-  .feature .why li { font-size: 14px; }
+  .feature .why li { font-size: 15px; }
+  .feature .note { font-size: 14px; }
 }
 
 #neurohogar {
@@ -418,7 +419,7 @@ a { color: inherit; }
   --chip-ink: #d6efdd;
   background: linear-gradient(160deg, #0b221a 0%, #143a2c 45%, #2b5c45 100%);
 }
-#neurohogar .lead { max-width: 62ch; margin-bottom: 10px; font-size: 13px; line-height: 1.45; color: inherit; }
+#neurohogar .lead { max-width: 62ch; margin-bottom: 10px; font-size: 14px; line-height: 1.45; color: inherit; }
 #neurohogar .note { display: none; }
 
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
@@ -462,7 +463,7 @@ a { color: inherit; }
   #neurohogar { padding-top: 24px; padding-bottom: 16px; }
   #neurohogar h2 { margin-bottom: 6px; font-size: 44px; }
   #neurohogar .lead { font-size: 15px; }
-  #neurohogar .why li { padding-block: 2px; font-size: 13px; }
+  #neurohogar .why li { padding-block: 2px; font-size: 14px; }
   .strip img { max-height: 30vh; }
 }
 
@@ -631,13 +632,13 @@ a { color: inherit; }
 /* Each role: its agent id as a chip, then what it does. */
 .roles { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
 .roles li { display: contents; }
-.roles code { justify-self: start; padding: 1px 7px; border: 1px solid #8b9dff55; border-radius: 6px; background: #0a0c1ccc; color: #dfe4ff; font: 11px var(--font-mono); }
-.roles span { font-size: 12px; line-height: 1.35; color: #ffffffc4; }
-.loop .aside { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: #fffa; }
+.roles code { justify-self: start; padding: 1px 7px; border: 1px solid #8b9dff55; border-radius: 6px; background: #0a0c1ccc; color: #dfe4ff; font: 12px var(--font-mono); }
+.roles span { font-size: 13px; line-height: 1.35; color: #ffffffc4; }
+.loop .aside { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #fffa; }
 .loop > .approval { justify-self: start; padding: 4px 10px; border: 1px dashed #ffd166; border-radius: 8px; color: #ffe3a1; font: 600 12px var(--font-mono); }
 .loop > .approval::before { border-color: #ffd166; }
 .cycle { padding: 10px 12px; border: 1px solid #8b9dff40; border-radius: 12px; background: #0a0c1caa; }
-.cycle-title { margin: 0 0 8px; color: var(--c); font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+.cycle-title { margin: 0 0 8px; color: var(--c); font: 600 12px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
 .ring { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; font-size: 12px; }
 .ring-work, .ring-gate { position: relative; padding: 6px 8px; border: 2px solid var(--c); border-radius: 8px; text-align: center; font-weight: 600; }
 .ring-gate { border-color: #5be3a0; box-shadow: 0 0 18px #5be3a033; }
@@ -679,8 +680,8 @@ a { color: inherit; }
   .loop { gap: 16px; }
   .phase > b { font-size: 19px; }
   .roles code { font-size: 12px; }
-  .roles span { font-size: 14px; }
-  .loop .aside { font-size: 13px; }
+  .roles span { font-size: 15px; }
+  .loop .aside { font-size: 14px; }
   .ring { font-size: 14px; }
 }
 
@@ -691,25 +692,27 @@ a { color: inherit; }
 /* Phones: the roles keep what they do; the stack chips, the first note and the ring title give way. */
 @media (max-width: 719px) {
   #bdd-pipeline .chips, #bdd-pipeline .phase .aside, .cycle-title { display: none; }
-  .loop { gap: 10px; }
+  .loop { gap: 7px; }
   .roles { grid-template-columns: auto 1fr; gap: 3px 8px; }
-  .roles code { padding: 0 6px; font-size: 10.5px; }
-  .roles span { font-size: 11.5px; }
+  .roles code { padding: 0 6px; font-size: 11px; }
+  .roles span { font-size: 12px; }
+  .loop .aside { font-size: 11.5px; }
+  #proyectos .note { display: none; }
 }
 
 /* Short phones: the roles fold back into bare chips. */
 @media (max-width: 719px) and (max-height: 700px) {
-  #bdd-pipeline .lead { margin-bottom: 4px; font-size: 12.5px; line-height: 1.4; }
+  #bdd-pipeline .lead { margin-bottom: 4px; font-size: 13px; line-height: 1.4; }
   .loop { gap: 8px; }
   .phase > b { margin-bottom: 4px; font-size: 14px; }
   .roles { display: flex; flex-wrap: wrap; gap: 4px 3px; }
-  .roles code { padding: 1px 5px; font-size: 10px; }
+  .roles code { padding: 1px 5px; font-size: 11px; }
   .roles span { display: none; }
   .cycle { padding: 8px 9px; }
-  .ring { font-size: 11px; }
+  .ring { font-size: 12px; }
   .ring-no { margin: 0 14%; padding-top: 8px; }
   .ring-yes { margin-top: 6px; padding: 3px 8px; }
-  .loop .aside { margin-top: 5px; font-size: 10.5px; }
+  .loop .aside { margin-top: 5px; font-size: 12px; }
 }
 
 /* Fan controller: blueprint grid, spinning fan, PWM wave. */
@@ -799,7 +802,7 @@ a { color: inherit; }
 .chat li { position: relative; max-width: 86%; padding: 6px 9px 7px; border-radius: 8px; box-shadow: 0 1px 1px #0008; color: #e9edef; }
 .chat .bot { justify-self: start; border-top-left-radius: 0; background: #202c33; }
 .chat .student { justify-self: end; border-top-right-radius: 0; background: #005c4b; }
-.chat .time { float: right; margin: 7px 0 -4px 10px; font-size: 11px; color: #ffffffc4; }
+.chat .time { float: right; margin: 7px 0 -4px 10px; font-size: 12px; color: #ffffffc4; }
 .chat .student .time::after { content: " ✓✓"; color: #53bdeb; }
 .chat code { font: 13px var(--font-mono); }
 .chat blockquote { margin: 0 0 6px; padding: 5px 8px; border-left: 4px solid #06cf9c; border-radius: 6px; background: #ffffff12; font: 13px var(--font-mono); color: #ffffffc4; }
@@ -980,7 +983,7 @@ a { color: inherit; }
 .course-copy { align-self: center; padding: 18px; }
 .course .meta { margin: 0 0 5px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .course h3 { margin: 0 0 8px; font-size: 18px; }
-.course .detail { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.course .detail { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 
 @media (min-width: 720px) {
   .courses { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
