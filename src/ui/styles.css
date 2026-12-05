@@ -1184,6 +1184,13 @@ a { color: inherit; }
 
 /* ---------- Print: every panel on a light page, no controls ---------- */
 
+/* Short desktops (1280x720, 1024x768): the margins give way before the content does. */
+@media (min-width: 960px) and (max-height: 780px) {
+  .panel { padding-bottom: 24px; }
+  .work { padding-top: 48px; padding-bottom: 16px; }
+  .phone { max-width: 108px; }
+}
+
 @media print {
   @page { size: A4 portrait; margin: 12mm; }
 

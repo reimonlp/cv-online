@@ -7,8 +7,8 @@ export const DEFAULT_THEME = 'dark';
 // Where the browser remembers the visitor's choices between visits.
 export const STORAGE_KEYS = { language: 'cv-language', theme: 'cv-theme' };
 
-// Screens where every panel must fit one screen (R14).
-export const FIT_SIZES = ['360x640', '390x844', '768x1024', '1366x768', '1920x1080'];
+// Screens where every panel must fit one screen (R14): portrait phones, a tablet and common desktops.
+export const FIT_SIZES = ['360x640', '390x844', '768x1024', '1024x768', '1280x720', '1366x768', '1440x900', '1920x1080'];
 
 export const CONTACT = {
   email: PROFILE.email,

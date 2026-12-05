@@ -33,7 +33,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 1. On a 390x844 phone, every link and button measures at least 44 by 44 pixels, including the Tareas Hogar repository link.
 
 ## Flow 7 — One panel per screen
-1. At 360x640, 390x844, 768x1024, 1366x768 and 1920x1080, in Spanish and English, each panel fits the screen with no text cut and no sideways scroll.
+1. At every R14 size (360x640, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), in Spanish and English, each panel fits the screen with no text cut and no sideways scroll.
 2. On a landscape phone (844x390) panels may scroll vertically, never sideways.
 
 ## Flow 8 — Contrast
