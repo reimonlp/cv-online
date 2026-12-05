@@ -17,7 +17,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the phone number 221 303-9396 is not in the page DOM"
+      "text" : "no phone number is in the page DOM"
     } ],
     "examples" : [ ]
   }, {

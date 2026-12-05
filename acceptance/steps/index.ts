@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PROFILE, QUICK_NAV_IDS, SECTION_ORDER } from '../../src/core/content.mjs';
 import { STRINGS, t } from '../../src/core/i18n.mjs';
-import { BUILD, DELIVERY, PRINT, PUBLIC_LINKS } from '../../src/core/rules.mjs';
+import { BUILD, DELIVERY, PRINT, PUBLIC_LINKS, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
@@ -85,8 +85,8 @@ export const steps: StepDefinition[] = [
     if (github?.textContent !== 'github.com/reimonlp') throw new Error('GitHub missing');
     if (github?.getAttribute('href') !== 'https://github.com/reimonlp') throw new Error('GitHub href missing');
   } },
-  { pattern: /^the phone number 221 303-9396 is not in the page DOM$/, run: (w) => {
-    if (root(w).outerHTML.includes('221 303-9396')) throw new Error('Phone is in the DOM');
+  { pattern: /^no phone number is in the page DOM$/, run: (w) => {
+    if (hasPhoneNumber(root(w).textContent ?? '') || root(w).querySelector('a[href^="tel:"]')) throw new Error('Phone is in the DOM');
   } },
   { pattern: /^the page shows only facts present in cv.html$/, run: (w) => {
     for (const node of Array.from(w.document.querySelectorAll('[data-i18n]'))) {
@@ -96,7 +96,8 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^the page shows no marital status, no health information, no indoor.reimon.dev address, the word licenciado, nor a link to github.com\/reimonlp\/reibot$/, run: (w) => {
     const html = root(w).outerHTML.toLowerCase();
-    for (const term of ['221 303-9396', 'indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'casado', 'salud']) {
+    if (hasPhoneNumber(root(w).textContent ?? '')) throw new Error('Phone is in the DOM');
+    for (const term of ['indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'casado', 'salud']) {
       if (html.includes(term)) throw new Error(`Forbidden ${term}`);
     }
   } },

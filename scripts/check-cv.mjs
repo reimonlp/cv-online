@@ -1,6 +1,9 @@
 import { execFileSync } from 'node:child_process';
+import { hasPhoneNumber } from '../src/core/rules.mjs';
 import { existsSync, readFileSync } from 'node:fs';
-import { PROFILE } from '../src/core/content.mjs';
+import { JSDOM } from 'jsdom';
+import { EXPERIENCE_ITEMS, FEATURED_PROJECTS, PROFILE, SKILL_GROUPS } from '../src/core/content.mjs';
+import { t } from '../src/core/i18n.mjs';
 import { CONTACT, DELIVERY } from '../src/core/rules.mjs';
 
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' });
@@ -26,22 +29,57 @@ function checkCanonicalFacts() {
   }
 }
 
+// The print CV words a few things differently from the portfolio on purpose.
+const PRINT_CHIP_ALIASES = { 'AI-Assisted Design': 'Diseño asistido por IA' };
+const TURNERO_WORKPLACE = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
+const FORBIDDEN = ['[completar', 'indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'estado civil', 'sistema IoT de germinación (27 celdas)'];
+
+const normalize = (text) => text.replace(/\s+/g, ' ').trim();
+const es = (key) => t('es', key);
+
+function requiredFacts() {
+  const germinator = FEATURED_PROJECTS.find((project) => project.id === 'germinator');
+  const cook = EXPERIENCE_ITEMS.find((item) => item.id === 'cook');
+  return [
+    PROFILE.name,
+    PROFILE.email,
+    'github.com/neurohogar',
+    TURNERO_WORKPLACE,
+    ...EXPERIENCE_ITEMS.flatMap((item) => [es(item.titleKey), es(item.dateKey)]),
+    ...cook.bullets.map(es),
+    es(germinator.bullets[0]).split('. ')[0]
+  ];
+}
+
+function checkText(label, text) {
+  if (hasPhoneNumber(text)) throw new Error(`${label} contiene un número de teléfono`);
+  for (const fact of requiredFacts()) {
+    if (!text.includes(fact)) throw new Error(`${label} no contiene ${fact}`);
+  }
+  for (const forbidden of FORBIDDEN) {
+    if (text.toLowerCase().includes(forbidden.toLowerCase())) throw new Error(`${label} contiene ${forbidden}`);
+  }
+}
+
+// Every chip list in cv.html must match one list in content.mjs, and the reverse.
+function checkChips(document) {
+  const expected = [...EXPERIENCE_ITEMS, ...FEATURED_PROJECTS].map((entry) => entry.stack)
+    .concat(SKILL_GROUPS.map((group) => group.items))
+    .filter((list) => list.length > 0)
+    .map((list) => list.map((item) => PRINT_CHIP_ALIASES[item] ?? item).join(' | '));
+  const printed = [...document.querySelectorAll('.chips')]
+    .map((list) => [...list.querySelectorAll('.chip')].map((chip) => normalize(chip.textContent)).join(' | '));
+  const missing = expected.filter((list) => !printed.includes(list));
+  const extra = printed.filter((list) => !expected.includes(list));
+  if (missing.length || extra.length) {
+    throw new Error(`cv.html y content.mjs difieren en tecnologías\n  content.mjs: ${missing.join(' / ')}\n  cv.html: ${extra.join(' / ')}`);
+  }
+}
+
 function checkPrintSource() {
-  const html = readFileSync('cv.html', 'utf8');
-  const workplace = 'Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP';
-  const turneroWorkplace = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
-  const friendsPeriod = '2014 – 2016';
-  const friendsTasks = 'también resolví necesidades técnicas y colaboré con la música del local';
-  for (const fact of [PROFILE.name, PROFILE.email, 'github.com/neurohogar', workplace, turneroWorkplace, friendsPeriod, friendsTasks]) {
-    if (!html.includes(fact)) throw new Error(`cv.html no contiene ${fact}`);
-  }
-  const projectHistory = 'El primer prototipo fue un germinador de 27 celdas; después pasé a usar macetas húmedas cubiertas con film plástico.';
-  if (!html.includes(projectHistory)) throw new Error('cv.html no distingue el prototipo inicial del método posterior');
-  if (html.includes('[completar')) throw new Error('cv.html tiene campos [completar]');
-  if (html.includes('221 303-9396')) throw new Error('cv.html contiene el teléfono');
-  if (html.includes('sistema IoT de germinación (27 celdas)')) {
-    throw new Error('cv.html presenta el prototipo de 27 celdas como el sistema actual');
-  }
+  const { document } = new JSDOM(readFileSync('cv.html', 'utf8')).window;
+  checkText('cv.html', normalize(document.body.textContent));
+  checkChips(document);
 }
 
 function checkDistribution() {
@@ -63,18 +101,7 @@ function checkPdf() {
     throw new Error('cv.pdf no es A4 portrait');
   }
 
-  const text = run('pdftotext', ['cv.pdf', '-']).replace(/\s+/g, ' ');
-  const projectHistory = 'El primer prototipo fue un germinador de 27 celdas; después pasé a usar macetas húmedas cubiertas con film plástico.';
-  const workplace = 'Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP';
-  const turneroWorkplace = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
-  const friendsPeriod = '2014 – 2016';
-  const friendsTasks = 'también resolví necesidades técnicas y colaboré con la música del local';
-  for (const fact of [PROFILE.name, PROFILE.email, 'github.com/neurohogar', workplace, turneroWorkplace, projectHistory, friendsPeriod, friendsTasks]) {
-    if (!text.includes(fact)) throw new Error(`cv.pdf no contiene ${fact}`);
-  }
-  for (const forbidden of ['[completar', 'indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'estado civil', '221 303-9396']) {
-    if (text.toLowerCase().includes(forbidden.toLowerCase())) throw new Error(`cv.pdf contiene ${forbidden}`);
-  }
+  checkText('cv.pdf', normalize(run('pdftotext', ['cv.pdf', '-'])));
 
   const qr = run('zbarimg', ['--quiet', 'cv.pdf']);
   if (!qr.includes('QR-Code:https://reimon.dev')) throw new Error('el QR de cv.pdf no apunta a https://reimon.dev');

@@ -83,7 +83,7 @@ En lugar de fondo negro plano + texto + una línea gris:
 ## 5. Estrategia específica para "PDF e imprimir y presentar en mano" (`cv.html` / `cv.pdf`)
 
 Acá hay una tensión real que conviene resolver de raíz:
-- Hoy tenés **dos fuentes de verdad** separadas: `cv.html` (serif clásico, con tu teléfono `221 303-9396`, todo en español) y `src/` (`reimon.dev`, sin teléfono por privacidad pública en internet, bilingüe ES/EN).
+- Hoy tenés **dos fuentes de verdad** separadas: `cv.html` (serif clásico, con tu teléfono, todo en español) y `src/` (`reimon.dev`, sin teléfono por privacidad pública en internet, bilingüe ES/EN).
 - Para **entregar en mano** a un empleador local, el PDF impreso **necesita**:
   1. **Teléfono visible** (en mano la gente llama o manda WhatsApp).
   2. **Estética moderna, limpia y compacta** (dejar atrás el Times New Roman plano).

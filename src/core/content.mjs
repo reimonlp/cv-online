@@ -78,7 +78,7 @@ export const SKILL_GROUPS = [
   {
     id: 'languages',
     labelKey: 'skills.group.languages',
-    items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'PHP', 'C++', 'HTML / CSS']
+    items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'C++', 'HTML / CSS']
   },
   {
     id: 'web',
@@ -187,6 +187,11 @@ export const OTHER_PROJECTS = [
 
 export const QUICK_NAV_IDS = ['profile', 'featuredProjects', 'experience', 'skills', 'otherProjects', 'education'];
 
+const workflowKeys = ({ steps, ...workflow }) => [
+  ...Object.values(workflow),
+  ...steps.flatMap((step) => Object.values(step))
+];
+
 export const SECTIONS = [
   { id: 'header', collapsible: false, keys: ['role', 'subtitle', 'city'] },
   { id: 'profile', collapsible: false, keys: ['profile', ...PROFILE_HIGHLIGHTS.map((item) => item.key)] },
@@ -213,7 +218,8 @@ export const SECTIONS = [
     collapsible: false,
     keys: OTHER_PROJECTS.flatMap((p) => [
       ...(p.subKey ? [p.titleKey, p.dateKey, p.subKey, p.descKey] : [p.titleKey, p.dateKey, p.descKey]),
-      ...(p.screenshot ? [p.screenshot.captionKey] : [])
+      ...(p.screenshot ? [p.screenshot.captionKey] : []),
+      ...(p.workflow ? workflowKeys(p.workflow) : [])
     ])
   },
   { id: 'leadership', collapsible: false, keys: ['leadership.title', 'leadership.date', 'leadership.desc'] },

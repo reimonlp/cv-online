@@ -13,7 +13,6 @@ export const PUBLIC_LINKS = [
 ];
 
 export const FORBIDDEN_TEXT = [
-  '221 303-9396',
   'indoor.reimon.dev',
   'licenciado',
   'github.com/reimonlp/reibot'
@@ -67,8 +66,15 @@ export function startsCollapsed(sectionId) {
   return !LAYOUT.alwaysVisible.includes(sectionId);
 }
 
+// Matches any phone number by shape, so that no real number is ever written in the source.
+const PHONE_NUMBER = /\btel:|\+54[\d\s.-]{8,}\d|\b\d{2,4}[ .-]?\d{3,4}-\d{4}\b|\b\d{3} \d{3} \d{4}\b/i;
+
+export function hasPhoneNumber(text) {
+  return PHONE_NUMBER.test(text);
+}
+
 export function hasForbiddenText(text) {
-  return FORBIDDEN_TEXT.some((term) => text.includes(term));
+  return hasPhoneNumber(text) || FORBIDDEN_TEXT.some((term) => text.includes(term));
 }
 
 export function sectionOrder() {

@@ -15,7 +15,7 @@ Feature: Contact and facts
   # The phone number is absent from the rendered page (S3).
   Scenario: Contact and facts 2
     Given I open the portfolio with no stored language
-    Then the phone number 221 303-9396 is not in the page DOM
+    Then no phone number is in the page DOM
 
   # Contact and facts 3
   # No career fact outside the printable CV is shown (S6).

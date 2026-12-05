@@ -1125,6 +1125,98 @@ main {
   flex: 1;
 }
 
+/* bdd-pipeline workflow diagram */
+.bdd-achievement-card {
+  grid-column: 1 / -1;
+}
+
+.bdd-workflow {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.bdd-workflow h4,
+.bdd-workflow h5,
+.bdd-workflow p {
+  margin: 0;
+}
+
+.bdd-workflow h5 {
+  font-size: 0.92rem;
+}
+
+.bdd-workflow p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+.bdd-flow-steps,
+.bdd-flow-routes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.bdd-flow-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bdd-flow-step,
+.bdd-flow-decision,
+.bdd-flow-route {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.bdd-flow-number {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--accent);
+}
+
+.bdd-workflow .bdd-flow-why {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.bdd-flow-decision {
+  text-align: center;
+  border-color: var(--accent-border);
+}
+
+.bdd-flow-route-yes {
+  border-left: 3px solid var(--accent);
+}
+
+.bdd-flow-route-no {
+  border-left: 3px dashed var(--accent-2);
+}
+
+@media (min-width: 680px) {
+  .bdd-flow-steps,
+  .bdd-flow-routes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 960px) {
+  .bdd-flow-steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 /* Bottom Dossier Sections: Leadership, Education, Training, Languages */
 .compact-card {
   flex: 1;
@@ -1480,7 +1572,7 @@ main {
   }
 
   .experience-card .experience-copy {
-    padding: 0;
+    padding: 0 0 0 3mm;
   }
 
   .experience-card .card-title,
@@ -1509,8 +1601,12 @@ main {
     border-color: #000 !important;
   }
 
+  .project-card[data-project="turnero"] {
+    padding: 3mm 3.5mm;
+  }
+
   .project-card[data-project="turnero"] .project-copy {
-    padding: 0;
+    padding: 0 0 0 3mm;
   }
 
   .project-card[data-project="turnero"] .card-title,
@@ -1522,7 +1618,9 @@ main {
   }
 
   .project-card[data-project="turnero"] .date-badge,
-  .project-card[data-project="turnero"] .chip {
+  .project-card[data-project="turnero"] .chip,
+  .project-card[data-project="turnero"] .chip:last-child {
+    color: #000 !important;
     background: transparent;
     border-color: #555;
   }

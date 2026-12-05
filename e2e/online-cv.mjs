@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { hasPhoneNumber } from '../src/core/rules.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { DELIVERY } from '../src/core/rules.mjs';
@@ -68,7 +69,8 @@ flows.push(['Flow 5 — Contact and inline project links', () => {
   const gh = document.querySelector('[data-role="contact-github"]');
   assert.equal(gh?.textContent, 'github.com/reimonlp');
   assert.equal(gh?.getAttribute('href'), 'https://github.com/reimonlp');
-  assert.ok(!text().includes('221 303-9396'));
+  assert.ok(!hasPhoneNumber(text()));
+  assert.equal(document.querySelector('a[href^="tel:"]'), null);
   const links = [...document.querySelectorAll('a[data-role="public-link"]')].map((a) => a.getAttribute('href'));
   assert.deepEqual(links, [
     'https://github.com/neurohogar',
@@ -129,7 +131,7 @@ flows.push(['Flow 8 — Automatic showcase captures', () => {
   const captions = [...document.querySelectorAll('.showcase-detail')].map((node) => node.textContent);
   assert.ok(captions.includes('Panel ambiental · móvil'));
   assert.ok(captions.includes('Tareas pendientes · móvil'));
-  assert.ok(captions.includes('Prototipo inicial · bandeja de 27 celdas'));
+  assert.ok(captions.includes('Prototipo inicial'));
 }]);
 
 flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {
@@ -143,12 +145,25 @@ flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {
     const b = lum(hexB);
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   };
-  assert.ok(ratio('#eef3f8', '#0b0f14') >= 7);
-  assert.ok(ratio('#0f172a', '#f8fafc') >= 7);
-  assert.ok(ratio('#d986cf', '#211427') >= 4.5);
-  assert.ok(ratio('#e2b457', '#302614') >= 4.5);
-  assert.ok(ratio('#df8190', '#1b0d13') >= 4.5);
-  assert.ok(ratio('#ff454b', '#13090d') >= 4.5);
+  const css = `\n${readFileSync('src/ui/styles.css', 'utf8')}`;
+  const declared = (selector, property) => {
+    const start = css.indexOf(`\n${selector} {`);
+    assert.ok(start >= 0, `Missing CSS rule ${selector}`);
+    const block = css.slice(start, css.indexOf('}', start));
+    const value = block.match(new RegExp(`\\n\\s*${property}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+    assert.ok(value, `Missing hex ${property} in ${selector}`);
+    return value;
+  };
+  const contrast = (selector, foreground, background, minimum) => {
+    const value = ratio(declared(selector, foreground), declared(selector, background));
+    assert.ok(value >= minimum, `${selector} contrast ${value.toFixed(2)} < ${minimum}`);
+  };
+  contrast(':root', '--fg', '--bg', 7);
+  contrast(':root[data-theme="light"]', '--fg', '--bg', 7);
+  contrast('.project-card[data-project="turnero"]', '--turnero-accent', '--turnero-surface', 4.5);
+  contrast('.project-card[data-project="turnero"] .chip:last-child', 'color', 'background', 4.5);
+  contrast('.experience-card', '--experience-accent', '--experience-surface', 4.5);
+  contrast('.experience-card[data-experience="cook"]', '--experience-accent', '--experience-surface', 4.5);
 }]);
 
 for (const [name, check] of flows) {

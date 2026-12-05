@@ -50,7 +50,7 @@ Manual flows through the browser only. No network inspection is required except 
 ## Flow 8 — Automatic showcase captures
 1. The featured projects section opens with a wide automatic carousel: five real captures rotate every five seconds with no clicks required.
 2. Mobile leads the sequence: Germinator environment and plants, then Tareas Hogar pending list and task editor.
-3. Desktop also shows the initial 27-cell Germinator prototype; later, the process switched to damp pots covered with plastic wrap. The NAS fan controller keeps its 3D render in its card.
+3. Desktop also shows the initial Germinator prototype; germination now happens in damp pots covered with plastic wrap. The NAS fan controller keeps its 3D render in its card.
 4. Each slide shows the project name, a translated caption, descriptive alt text and a "MÓVIL"/"MOBILE" or "DESKTOP" badge.
 5. Hovering or focusing the carousel pauses it; reduced-motion users see all captures stacked without animation. Images are local WebP files at native resolution.
 

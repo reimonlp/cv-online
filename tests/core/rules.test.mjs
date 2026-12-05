@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SECTION_ORDER } from '../../src/core/content.mjs';
 import {
-  BUILD, CONTACT, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, LAYOUT, PRINT, PUBLIC_LINKS, THEME, THEMES,
+  BUILD, CONTACT, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, hasPhoneNumber, LAYOUT, PRINT, PUBLIC_LINKS, THEME, THEMES,
   hasForbiddenText, isAllowedExternalLink, sectionOrder, startsCollapsed
 } from '../../src/core/rules.mjs';
 
@@ -34,12 +34,22 @@ test('every known section starts expanded and visible', () => {
 });
 
 test('excluded facts are detected exactly', () => {
-  assert.equal(FORBIDDEN_TEXT.length, 4);
-  assert.equal(hasForbiddenText('Llamá al 221 303-9396'), true);
+  assert.equal(FORBIDDEN_TEXT.length, 3);
   assert.equal(hasForbiddenText('Abrí indoor.reimon.dev'), true);
   assert.equal(hasForbiddenText('Es licenciado'), true);
   assert.equal(hasForbiddenText('github.com/reimonlp/reibot'), true);
   assert.equal(hasForbiddenText('contacto@reimon.dev'), false);
+});
+
+test('any phone number is rejected, whoever it belongs to', () => {
+  // Fictitious 555-01xx numbers: the repository never spells a real one.
+  for (const phone of ['221 555-0100', '11 5555-0101', '2215550-0102', '+54 9 221 555 0103', 'href="tel:5550104"', '221 555 0105']) {
+    assert.equal(hasForbiddenText(`Llamá al ${phone}`), true, phone);
+    assert.equal(hasPhoneNumber(phone), true, phone);
+  }
+  for (const clean of ['2022 – 2023', '2014-2016', 'ESP32-C3', 'cv.pdf A4, 2 hojas', '1920x1080']) {
+    assert.equal(hasPhoneNumber(clean), false, clean);
+  }
 });
 
 test('print layout is A4 portrait with expanded sections and a light theme', () => {
