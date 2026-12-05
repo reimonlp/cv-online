@@ -25,7 +25,7 @@ function checkCanonicalFacts() {
 }
 
 const TURNERO_WORKPLACE = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
-const FORBIDDEN = [...FORBIDDEN_TEXT, '[completar', 'estado civil', 'PHP', 'Clojure', '27 celdas'];
+const FORBIDDEN = [...FORBIDDEN_TEXT, '[completar', 'estado civil', 'PHP', 'Clojure', '27 celdas', 'Mate, Tinta', 'mate-tinta-disparate'];
 
 const normalize = (text) => text.replace(/\s+/g, ' ').trim();
 
