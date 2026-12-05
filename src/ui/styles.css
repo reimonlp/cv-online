@@ -314,7 +314,8 @@ main:focus { outline: none; }
 
 #leadership { --work-accent: #c59bff; --work-copy: rgba(18, 14, 27, .9); --work-wash: rgba(10, 8, 15, .12); background: #100d18; }
 #leadership .work-photo { background: #100d18; }
-#leadership .work-photo img { filter: saturate(.92) contrast(1.02); }
+/* Zoomed in on the group, trimming the gate, stairs and pavement around it. */
+#leadership .work-photo img { filter: saturate(.92) contrast(1.02); scale: 1.2; transform-origin: 55% 50%; }
 
 /* Phones: the group photo on top, cropped to the faces, and the card starting below it.
    The right strip stays clear for the corner buttons and the progress dots. */
