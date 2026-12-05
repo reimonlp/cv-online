@@ -313,6 +313,12 @@ a { color: inherit; }
 #turnero .place { border-bottom: 2px solid #d9a64a; }
 #turnero .chips li:last-child { border-color: #806639; background: #302614; color: #e2b457; }
 #turnero .note { color: #d9a64a; }
+/* The three apps of the system, small enough to sit in the card; the viewer shows them whole. */
+.screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
+.screens figure { margin: 0; }
+.screens .zoom { display: block; width: 100%; }
+.screens img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid #806639; border-radius: 6px; }
+.screens figcaption { margin-top: 5px; font-size: 11px; letter-spacing: .04em; color: #e2b457; }
 
 #leadership { --work-accent: #c59bff; --work-copy: rgba(18, 14, 27, .9); --work-wash: rgba(10, 8, 15, .12); background: #100d18; }
 #leadership .work-photo { background: #100d18; }
@@ -1140,6 +1146,11 @@ a { color: inherit; }
   #proyectos .lead { font-size: 13px; }
   #proyectos .why li:nth-child(n + 3), #proyectos .chips, #proyectos .note, .phone-pips { display: none; }
   .phone { max-width: 92px; }
+
+  #turnero .work-copy { padding: 18px 20px; }
+  #turnero .lead { font-size: 13px; line-height: 1.45; }
+  #turnero .note, .screens figcaption { display: none; }
+  .screens { margin-top: 12px; }
 
   #reibot h2 { font-size: 44px; }
   #reibot .feats { columns: 2; margin-bottom: 8px; }

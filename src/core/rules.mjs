@@ -55,6 +55,8 @@ export const IMAGES = {
   'centro-estudiantes.webp': { width: 1200, variants: [800], sizes: PANEL_PHOTO },
   'fau-photocopy.webp': { width: 1280, variants: [800], sizes: PANEL_PHOTO },
   'friends-dance.webp': { width: 1400, variants: [800], sizes: PANEL_PHOTO },
+  ...Object.fromEntries([['turnero-monitor', 2880], ['turnero-puesto', 2560], ['turnero-config', 2560]].map(([name, width]) =>
+    [`${name}.webp`, { width, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
   'th-pending.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
   'th-panel.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
   'th-history.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },

@@ -25,6 +25,7 @@ const languageCode = (name: string): Language => (name === 'Spanish' ? 'es' : 'e
 const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
 // The app screenshots the viewer enlarges (R17): Tareas Hogar, Germinator and the intro course grid.
 const APP_SCREENSHOTS = [
+  ...panel('turnero').shots.map((shot) => ['turnero', shot.src]),
   ...panel('neurohogar').shots.map((shot) => ['neurohogar', shot.src]),
   ...panel('proyectos').shots.map((shot) => ['proyectos', shot.src]),
   ['curso-inicial', panel('curso-inicial').shots[0].src]

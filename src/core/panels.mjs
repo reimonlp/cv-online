@@ -67,7 +67,12 @@ export const PANELS = [
     ),
     stack: tech('React', 'JavaScript', 'MySQL', 'Docker', 'Ubuntu', 'Java'),
     note: t('Diseño e implementación en producción · La Plata', 'Designed and deployed to production · La Plata'),
-    photos: [site('turnero-ced.webp')]
+    photos: [site('turnero-ced.webp')],
+    shots: [
+      shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),
+      shot('turnero-puesto.webp', t('Puesto de atención con la cola de turnos en espera', 'Service desk with the queue of waiting tickets'), t('Puesto · cola', 'Desk · queue')),
+      shot('turnero-config.webp', t('Configuración de las colas que ofrece el totem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'))
+    ]
   },
   {
     id: 'neurohogar',

@@ -99,6 +99,8 @@ function work(document, panel, language) {
       h(document, 'p', { class: 'place' }, panel.place[language]),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
+      panel.shots && h(document, 'div', { class: 'screens' }, panel.shots.map((shot) =>
+        h(document, 'figure', {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language])))),
       panel.venture && h(document, 'div', { class: 'venture' },
         h(document, 'p', { class: 'eyebrow' }, panel.venture.label[language]),
         h(document, 'p', {}, panel.venture.text[language])),
