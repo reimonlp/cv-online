@@ -56,7 +56,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 
 ## 7 Delivery
 
-The source lives in this repository. `npm run build` writes the static site to `dist/`: `index.html`, `src/`, `assets/` (images in `assets/site/`, fonts in `assets/fonts/`), `cv.pdf`, `cv.html` and the CNAME. GitHub Pages serves that directory for reimon.dev. The page loads as an ES module, so it must be served over HTTP; opening `dist/index.html` from disk is not supported. Browser printing (Ctrl+P) is not the distributed CV. Publishing the domain's DNS to GitHub Pages is a manual step outside the code.
+The source lives in this repository. `npm run build` writes the static site to `dist/`: `index.html`, `src/`, `assets/` (images in `assets/site/`, fonts in `assets/fonts/`), `cv.pdf`, `cv.html` and the CNAME. GitHub Pages serves that directory for reimon.dev. The build stamps the stylesheet, the entry script and every module import with `?v=` plus ten hex characters of a hash of `index.html` and `src/`, because the CDN keeps CSS for hours while the page is fetched fresh; a deploy therefore never pairs new markup with an old stylesheet. The page loads as an ES module, so it must be served over HTTP; opening `dist/index.html` from disk is not supported. Browser printing (Ctrl+P) is not the distributed CV. Publishing the domain's DNS to GitHub Pages is a manual step outside the code.
 
 ## 8 Verification criteria
 
