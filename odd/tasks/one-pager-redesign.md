@@ -23,7 +23,7 @@ Assumption to confirm in review: public links are the ones the mockup shows. `cv
 ## Tasks
 
 - [x] T1 Assets and self-hosted fonts into `assets/` (S7), inline — assets/site (1.4 MB), assets/fonts, font CSS in tmp/fonts.css
-- [ ] T2 Content model and ES/EN strings (S1, S3, S4), inline
+- [x] T2 Content model and ES/EN strings (S1, S3, S4), inline — src/core/panels.mjs; RED: module missing, GREEN: unit tests
 - [ ] T3 Render panels, styles, themes, dots, accessibility (S1, S2, S3, S5, S6, S9), inline
 - [ ] T4 Head metadata and build (S7, S8), inline
 - [ ] T5 Spec, features, e2e, QA (S10), inline
@@ -34,3 +34,6 @@ Forecast: well over 400 authored lines.
 
 - L1 (2026-12-05) "vamos con la implementacion de la maqueta" (earlier: "mejor implementa la maqueta como nueva web"). Read as design-gate approval.
 - Pre-existing uncommitted changes (review fixes, PHP, 27 cells, phone guard) are on the branch; they must be committed apart from this work.
+- (2026-12-05) "si, y acordate de la deuda tecnica". Read as: leave no technical debt. CSS is rewritten clean (not the mockup's stacked overrides); T3 removes the old render, styles, and the content.mjs/i18n.mjs parts that panels.mjs replaces, and moves check-cv onto the single source. Assumption to confirm.
+- Open debt until T3: panels.mjs duplicates facts held in content.mjs/i18n.mjs and nothing renders it yet.
+- T2 EN strings are new translations, pending user review.
