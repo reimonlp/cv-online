@@ -28,17 +28,17 @@ test('technologies lists every stack, language and skill item once', () => {
   }
 });
 
-test('external links are the public repository and the course pages', () => {
+test('external links are the GitHub profile, the public repository and the course pages', () => {
   assert.deepEqual(externalLinks(), [
     panel('neurohogar').link,
-    ...panel('formacion').courses.map((course) => course.link).filter(Boolean)
+    ...panel('formacion').courses.map((course) => course.link).filter(Boolean),
+    PROFILE.github
   ]);
   for (const url of externalLinks()) assert.match(url, /^https:\/\//);
 });
 
-test('the contact panel has no GitHub profile and the profile has no phone', () => {
-  assert.deepEqual(Object.keys(PROFILE), ['name', 'email']);
-  const contacto = JSON.stringify(panel('contacto'));
-  assert.doesNotMatch(contacto, /github/i);
+test('the profile holds name, email and GitHub, with no phone', () => {
+  assert.deepEqual(Object.keys(PROFILE), ['name', 'email', 'github']);
+  assert.equal(PROFILE.github, 'https://github.com/reimonlp');
   assert.match(panel('contacto').lead.es, /^Unos 25 años en el mundo de las PC\. Integro hardware, software e IA, del cliente a la solución\.$/);
 });

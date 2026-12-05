@@ -8,7 +8,8 @@ const role = (id, does) => ({ id, does });
 
 export const PROFILE = {
   name: 'Ramón Ligorria',
-  email: 'contacto@reimon.dev'
+  email: 'contacto@reimon.dev',
+  github: 'https://github.com/reimonlp'
 };
 
 export const UI = {
@@ -333,7 +334,12 @@ export const PANELS = [
       'Around 25 years in the world of PCs. I bring hardware, software and AI together, from the client to the solution.'
     ),
     email: PROFILE.email,
-    location: t('La Plata, Buenos Aires, Argentina')
+    location: t('La Plata, Buenos Aires, Argentina'),
+    // Other ways in, beside the email: the public code and the printable CV.
+    channels: {
+      github: { label: t('GitHub'), detail: t('Código y proyectos', 'Code and projects') },
+      cv: { label: t('Descargar CV', 'Download CV') }
+    }
   }
 ];
 
@@ -359,7 +365,7 @@ export const PRINT_ALIASES = { 'Diseño con IA': 'Diseño asistido por IA', 'Rep
 
 // Every external URL the page links to.
 export function externalLinks() {
-  return [panel('neurohogar').link, ...panel('formacion').courses.map((course) => course.link).filter(Boolean)];
+  return [panel('neurohogar').link, ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
 }
 
 function collect(node) {

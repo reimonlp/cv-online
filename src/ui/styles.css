@@ -1053,6 +1053,30 @@ a { color: inherit; }
 .mail span { white-space: nowrap; }
 .mail:focus-visible { outline-color: #fff; }
 .location { margin: 20px 0 0; color: #9ea1a8; }
+
+/* Secondary ways in, under the email: outlined cards so the email stays the main action. */
+.channels { position: relative; display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.channels a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  column-gap: 12px;
+  height: 100%;
+  padding: 12px 16px;
+  border: 1px solid #ffffff2e;
+  border-radius: 14px;
+  background: #0a0c0e99;
+  backdrop-filter: blur(6px);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s, background-color .15s;
+}
+.channels a:hover { border-color: var(--accent); background: #0a0c0ecc; }
+.channels a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.channel-label { font: 700 16px / 1.2 var(--font-display); letter-spacing: -.01em; }
+.channel-address { grid-column: 1; font: 400 13px / 1.4 var(--font-mono); color: var(--accent); }
+.channel-detail { display: none; grid-column: 1; font-size: 13px; color: #9ea1a8; }
+.channel-arrow { grid-column: 2; grid-row: 1 / 4; align-self: center; font-size: 22px; color: var(--accent); }
 .contact .mark {
   position: absolute;
   right: 6%;
@@ -1068,8 +1092,19 @@ a { color: inherit; }
   .mail { gap: 16px; padding-inline: 22px; font-size: clamp(1.6rem, 6.4vw, 5rem); }
 }
 
+@media (min-width: 720px) {
+  .channels { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .channels a { padding: 18px 22px; }
+  .channel-label { font-size: 20px; }
+  .channel-address { font-size: 14px; }
+  .channel-detail { display: block; margin-top: 2px; }
+  .channel-arrow { font-size: 28px; }
+}
+
 @media (min-width: 960px) {
   .mail { padding: 34px 40px; }
+  .channels { gap: 18px; }
+  .channels a { padding: 22px 28px; }
 }
 
 :root[data-theme="light"] .contact {
@@ -1085,6 +1120,10 @@ a { color: inherit; }
 :root[data-theme="light"] .mail { background: #15161b; color: var(--accent); }
 :root[data-theme="light"] .mail:focus-visible { outline-color: #15161b; }
 :root[data-theme="light"] .contact .mark { color: #15161b; }
+:root[data-theme="light"] .channels a { border-color: #15161b33; background: #f6f5efb3; }
+:root[data-theme="light"] .channels a:hover { border-color: #15161b; }
+:root[data-theme="light"] :is(.channel-address, .channel-arrow) { color: #4d5a00; }
+:root[data-theme="light"] .channel-detail { color: #5a5f66; }
 
 /* ---------- Small phones (360x640): tighten so each panel fits one screen ---------- */
 

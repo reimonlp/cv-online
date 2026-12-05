@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "only the Tareas Hogar repository, the Facultad de Informática site and the Curso Inicial post are rendered as links"
+      "text" : "only the Tareas Hogar repository, the course pages and the GitHub profile are rendered as links, in page order"
     }, {
       "keyword" : "And",
       "text" : "every external link opens in a new tab without access to the opener"

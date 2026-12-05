@@ -1,6 +1,6 @@
-# mutation-stamp: sha256=fa7d336ee91c2c5cbf21119834d2119444c9c600c68c4c6ec53317880a8937f8
+# mutation-stamp: sha256=8c4da65886b9a0002c86c0d1dc2fd5f1a91b1eb4f2e26e4dd54faaf42807cf73
 # acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-05T05:42:17.163937238Z","feature_name":"Delivery","feature_path":"features/delivery.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:c73791dd32547486141273a9c6eaf8931a7c84dd0f87b91ce4cb6b62e7145e26","scenarios":[]}
+# {"version":1,"tested_at":"2026-12-05T18:04:06.346364891Z","feature_name":"Delivery","feature_path":"features/delivery.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:c73791dd32547486141273a9c6eaf8931a7c84dd0f87b91ce4cb6b62e7145e26","scenarios":[]}
 # acceptance-mutation-manifest-end
 
 Feature: Delivery
@@ -9,7 +9,7 @@ Feature: Delivery
   # Only public links are rendered, and they open in a new tab without the opener (R5).
   Scenario: Delivery 1
     Given I open the portfolio with no stored language
-    Then only the Tareas Hogar repository, the Facultad de Informática site and the Curso Inicial post are rendered as links
+    Then only the Tareas Hogar repository, the course pages and the GitHub profile are rendered as links, in page order
     And every external link opens in a new tab without access to the opener
 
   # Delivery 2

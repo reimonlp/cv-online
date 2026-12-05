@@ -32,7 +32,7 @@ const normalize = (text) => text.replace(/\s+/g, ' ').trim();
 // The printed CV must state the canonical facts and name every technology the web shows.
 function checkText(label, text) {
   if (hasPhoneNumber(text)) throw new Error(`${label} contiene un número de teléfono`);
-  for (const fact of [PROFILE.name, PROFILE.email, 'github.com/neurohogar', TURNERO_WORKPLACE]) {
+  for (const fact of [PROFILE.name, PROFILE.email, PROFILE.github.replace('https://', ''), 'github.com/neurohogar', TURNERO_WORKPLACE]) {
     if (!text.includes(fact)) throw new Error(`${label} no contiene ${fact}`);
   }
   const lower = text.toLowerCase();

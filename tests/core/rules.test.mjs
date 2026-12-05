@@ -9,15 +9,16 @@ test('contact is an email only, with no phone number', () => {
   assert.deepEqual(CONTACT, { email: 'contacto@reimon.dev', phone: null });
 });
 
-test('only the public repository, the faculty and the course post are allowed as links', () => {
+test('only the GitHub profile, the public repository, the faculty and the course posts are allowed as links', () => {
   assert.deepEqual(PUBLIC_LINKS, [
     'https://github.com/neurohogar/tareas-hogar',
     'https://www.info.unlp.edu.ar/',
     'https://igalaplata.com.ar/',
-    'https://www.instagram.com/aguasgrandes/'
+    'https://www.instagram.com/aguasgrandes/',
+    'https://github.com/reimonlp'
   ]);
   for (const url of PUBLIC_LINKS) assert.equal(isAllowedExternalLink(url), true, url);
-  for (const url of ['https://github.com/reimonlp', 'https://github.com/reimonlp/reibot', 'http://indoor.reimon.dev']) {
+  for (const url of ['https://github.com/reimonlp/reibot', 'http://indoor.reimon.dev']) {
     assert.equal(isAllowedExternalLink(url), false, url);
   }
 });

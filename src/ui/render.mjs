@@ -1,4 +1,4 @@
-import { PANELS, UI } from '../core/panels.mjs';
+import { PANELS, PROFILE, UI } from '../core/panels.mjs';
 import { CONTACT, DELIVERY, resolveLanguage, resolveTheme } from '../core/rules.mjs';
 import { ICONS, fanSvg, pwmWaveSvg } from './art.mjs';
 
@@ -265,7 +265,20 @@ function contact(document, panel, language) {
     h(document, 'a', { class: 'mail', href: `mailto:${CONTACT.email}`, 'data-role': 'contact-email' },
       h(document, 'span', {}, CONTACT.email), h(document, 'span', { 'aria-hidden': 'true' }, '→')),
     h(document, 'p', { class: 'location' }, panel.location[language]),
+    h(document, 'ul', { class: 'channels' },
+      channel(document, panel.channels.github, language, { href: PROFILE.github, target: '_blank', rel: 'noopener noreferrer', 'data-role': 'contact-github' },
+        PROFILE.github.replace('https://', ''), '↗'),
+      channel(document, panel.channels.cv, language, { href: DELIVERY.cvPdf, download: true, 'data-role': 'contact-cv' }, null, '↓')),
     h(document, 'span', { class: 'mark', 'aria-hidden': 'true' }, 'reimon'));
+}
+
+function channel(document, item, language, attributes, address, arrow) {
+  return h(document, 'li', {},
+    h(document, 'a', attributes,
+      h(document, 'span', { class: 'channel-label' }, item.label[language]),
+      address && h(document, 'span', { class: 'channel-address' }, address),
+      item.detail && h(document, 'span', { class: 'channel-detail' }, item.detail[language]),
+      h(document, 'span', { class: 'channel-arrow', 'aria-hidden': 'true' }, arrow)));
 }
 
 const RENDERERS = {

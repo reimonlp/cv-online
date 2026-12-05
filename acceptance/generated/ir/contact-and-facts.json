@@ -13,7 +13,10 @@
       "text" : "the contact panel shows contacto@reimon.dev and the location"
     }, {
       "keyword" : "And",
-      "text" : "the contact panel has no GitHub link"
+      "text" : "the contact panel links to https://github.com/reimonlp in a new tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact panel downloads cv.pdf"
     } ],
     "examples" : [ ]
   }, {

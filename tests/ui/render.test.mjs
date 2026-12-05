@@ -208,14 +208,26 @@ test('the hero states three facts and jumps to the projects and to email', () =>
   }
 });
 
-test('contact shows the email and location, with no GitHub or phone', () => {
+test('contact shows the email, location, GitHub and the CV download, with no phone', () => {
+  const contact = PANELS.find((panel) => panel.id === 'contacto');
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     const contacto = document.querySelector('#contacto');
     const mail = contacto.querySelector('[data-role="contact-email"]');
     assert.equal(mail.getAttribute('href'), `mailto:${PROFILE.email}`);
     assert.ok(contacto.querySelector('.location').textContent.trim());
-    assert.equal(contacto.querySelectorAll('a[href*="github"], a[href^="tel:"]').length, 0);
+    const github = contacto.querySelector('[data-role="contact-github"]');
+    assert.equal(github.getAttribute('href'), PROFILE.github);
+    assert.equal(github.getAttribute('target'), '_blank');
+    assert.equal(github.getAttribute('rel'), 'noopener noreferrer');
+    assert.ok(github.textContent.includes(contact.channels.github.label[language]));
+    assert.ok(github.textContent.includes('github.com/reimonlp'));
+    const cv = contacto.querySelector('[data-role="contact-cv"]');
+    assert.equal(cv.getAttribute('href'), 'cv.pdf');
+    assert.ok(cv.hasAttribute('download'));
+    assert.ok(cv.textContent.includes(contact.channels.cv.label[language]));
+    assert.equal(contacto.querySelectorAll('a[href*="github"]').length, 1);
+    assert.equal(contacto.querySelectorAll('a[href^="tel:"]').length, 0);
   }
 });
 

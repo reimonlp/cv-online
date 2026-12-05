@@ -187,8 +187,15 @@ export const steps: StepDefinition[] = [
     if (email.getAttribute('href') !== `mailto:${PROFILE.email}` || !email.textContent?.includes('contacto@reimon.dev')) fail('Email missing');
     if (contactPanel(w).querySelector('.location')?.textContent !== panel('contacto').location.es) fail('Location missing');
   } },
-  { pattern: /^the contact panel has no GitHub link$/, run: (w) => {
-    if (contactPanel(w).querySelector('a[href*="github"]')) fail('GitHub link in contact');
+  { pattern: /^the contact panel links to (\S+) in a new tab$/, run: (w, url) => {
+    if (url !== PROFILE.github) fail(`GitHub is ${PROFILE.github}, not ${url}`);
+    const links = [...contactPanel(w).querySelectorAll('a[href*="github"]')];
+    if (links.length !== 1 || links[0].getAttribute('href') !== url) fail('Contact needs exactly one GitHub link');
+    if (links[0].getAttribute('target') !== '_blank' || !links[0].getAttribute('rel')?.includes('noopener')) fail('GitHub link must open a new tab without the opener');
+  } },
+  { pattern: /^the contact panel downloads cv\.pdf$/, run: (w) => {
+    const download = contactPanel(w).querySelector('[data-role="contact-cv"]');
+    if (download?.getAttribute('href') !== 'cv.pdf' || !download.hasAttribute('download')) fail('Contact CV download missing');
   } },
   { pattern: /^no phone number is in the page DOM$/, run: (w) => {
     if (hasPhoneNumber(root(w).outerHTML) || w.document.querySelector('a[href^="tel:"]')) fail('Phone is in the DOM');
@@ -206,7 +213,7 @@ export const steps: StepDefinition[] = [
     }
   } },
 
-  { pattern: /^only the Tareas Hogar repository, the Facultad de Informática site and the Curso Inicial post are rendered as links$/, run: (w) => {
+  { pattern: /^only the Tareas Hogar repository, the course pages and the GitHub profile are rendered as links, in page order$/, run: (w) => {
     const links = Array.from(w.document.querySelectorAll('a[href^="http"]')).map((node) => node.getAttribute('href'));
     if (JSON.stringify(links) !== JSON.stringify(PUBLIC_LINKS)) fail(`Links: ${links}`);
   } },
