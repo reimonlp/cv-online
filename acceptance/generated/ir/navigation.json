@@ -17,13 +17,16 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page shows no progress dots"
+      "text" : "the page shows a progress bar hidden from assistive technology and no progress dots"
     }, {
       "keyword" : "When",
       "text" : "the seventh panel comes into view"
     }, {
       "keyword" : "Then",
       "text" : "the address ends with the seventh panel's name without a new history entry"
+    }, {
+      "keyword" : "And",
+      "text" : "the progress bar takes the colour of the seventh panel's label"
     }, {
       "keyword" : "When",
       "text" : "the first panel comes back into view"

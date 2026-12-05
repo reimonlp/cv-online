@@ -1,5 +1,5 @@
 import { STORAGE_KEYS as STORAGE } from './core/rules.mjs';
-import { openPanelFromAddress, renderPage, setActivePanel } from './ui/render.mjs';
+import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from './ui/render.mjs';
 
 const read = (key) => {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -23,13 +23,22 @@ function track() {
   document.querySelectorAll('main > section').forEach((section) => observer.observe(section));
 }
 
+let pending = false;
+addEventListener('scroll', () => {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; updateProgress(document); });
+}, { passive: true });
+
 renderPage(document, state);
 // Before tracking, so the first report (the hero) does not clear a shared panel address.
 openPanelFromAddress(document, state);
 track();
+updateProgress(document);
 
 document.addEventListener('portfolio:change', ({ detail }) => {
   write(STORAGE.language, detail.language);
   write(STORAGE.theme, detail.theme);
   track();
+  updateProgress(document);
 });

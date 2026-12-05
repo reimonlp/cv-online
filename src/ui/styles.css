@@ -53,6 +53,9 @@ a { color: inherit; }
 /* ---------- Page chrome ---------- */
 
 .corner-controls { position: fixed; top: 16px; right: 14px; z-index: 20; display: flex; gap: 8px; }
+/* Scroll progress: a hairline across the top that fills as the page is read, in the colour of the panel in view. */
+.progress { position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: var(--bar, var(--accent)); transform: scaleX(var(--progress, 0)); transform-origin: 0 50%; pointer-events: none; }
+:root[data-theme="light"] .progress { background: var(--bar, #4d5a00); }
 
 .icon-btn {
   display: grid;
@@ -1174,7 +1177,7 @@ a { color: inherit; }
   :root { color-scheme: light; }
   html { scroll-snap-type: none; }
   body { background: #fff; color: #111; }
-  .corner-controls, .controls, .art-bg, .ghost, .hero .portrait, .phone-set + .phone-set, .phone-pips, .contact .mark { display: none; }
+  .corner-controls, .progress, .controls, .art-bg, .ghost, .hero .portrait, .phone-set + .phone-set, .phone-pips, .contact .mark { display: none; }
   .panel::before, .panel::after { display: none; }
 
   /* Panels hard-code their screen palettes; on paper every panel turns into ink on white. */

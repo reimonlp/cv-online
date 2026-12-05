@@ -109,8 +109,16 @@ export const steps: StepDefinition[] = [
     if (ids.length !== 14 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
   } },
-  { pattern: /^the page shows no progress dots$/, run: (w) => {
-    if (w.document.querySelector('[data-role="progress"], .rail, .dot')) fail('Progress dots are rendered');
+  { pattern: /^the page shows a progress bar hidden from assistive technology and no progress dots$/, run: (w) => {
+    const bar = w.document.querySelector('[data-role="progress"]');
+    if (!bar || bar.getAttribute('aria-hidden') !== 'true') fail('No decorative progress bar');
+    if (w.document.querySelector('.rail, .dot')) fail('Progress dots are rendered');
+  } },
+  { pattern: /^the progress bar takes the colour of the seventh panel's label$/, run: (w) => {
+    const label = w.document.getElementById(PANELS[6].id).querySelector('.kicker, .eyebrow');
+    const colour = w.dom.window.getComputedStyle(label).color;
+    const bar = w.document.querySelector('[data-role="progress"]').style.getPropertyValue('--bar');
+    if (bar !== colour) fail(`Bar colour is "${bar}", label is "${colour}"`);
   } },
   { pattern: /^the address ends with the seventh panel's name without a new history entry$/, run: (w) => {
     const { location, history } = w.dom.window;

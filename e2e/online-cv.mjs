@@ -165,7 +165,9 @@ const page = {
   language: () => evaluate('document.documentElement.lang'),
   theme: () => evaluate('document.documentElement.dataset.theme'),
   focused: () => evaluate(`document.activeElement?.dataset.role ?? document.activeElement?.id ?? document.activeElement?.tagName`),
-  noDots: () => evaluate(`document.querySelector('[data-role="progress"], .rail, .dot') === null`)
+  noDots: () => evaluate(`document.querySelector('.rail, .dot') === null`),
+  // How full the top progress bar is drawn, from 0 to 1.
+  progress: () => evaluate(`new DOMMatrix(getComputedStyle(document.querySelector('[data-role="progress"]')).transform).a`)
 };
 
 // ---------- Flows ----------
@@ -234,6 +236,8 @@ flow('Flow 4 — Address follows the panel in view', async () => {
   for (const index of [6, PANELS.length - 1, 0]) {
     await scrollToPanel(index);
     assert.equal(await evaluate('location.href'), index === 0 ? `${ORIGIN}/` : `${ORIGIN}/#${PANELS[index].id}`, `address for panel ${index}`);
+    const expected = index / (PANELS.length - 1);
+    assert.ok(Math.abs(await page.progress() - expected) < 0.02, `progress bar for panel ${index}`);
   }
   assert.equal(await evaluate('history.length'), entries, 'scrolling adds history entries');
 

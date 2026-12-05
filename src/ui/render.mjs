@@ -349,6 +349,7 @@ export function renderPage(document, state) {
   const main = h(document, 'main', {},
     PANELS.map((panel) => RENDERERS[panel.id](document, panel, language)));
   app.replaceChildren(
+    h(document, 'div', { class: 'progress', 'data-role': 'progress', 'aria-hidden': 'true' }),
     cornerControls(document, state),
     main);
 
@@ -381,6 +382,25 @@ export function setActivePanel(document, state, index) {
   const { history, location } = document.defaultView;
   const address = new URL(index === 0 ? location.pathname + location.search : `#${PANELS[index].id}`, location.href);
   if (address.href !== location.href) history.replaceState(history.state, '', address);
+  paintProgress(document, index);
+}
+
+// Colours the progress bar like the label above the panel title, which each panel already tunes to stay
+// legible on its own background in both themes; panels without a label keep the theme accent.
+function paintProgress(document, index) {
+  const bar = document.querySelector('[data-role="progress"]');
+  const label = document.getElementById(PANELS[index].id)?.querySelector('.kicker, .eyebrow');
+  if (!bar) return;
+  if (label) bar.style.setProperty('--bar', document.defaultView.getComputedStyle(label).color);
+  else bar.style.removeProperty('--bar');
+}
+
+// Fills the top bar with how far the page has been scrolled, from 0 at the hero to 1 at the contact panel.
+export function updateProgress(document) {
+  const { scrollY, innerHeight } = document.defaultView;
+  const range = document.documentElement.scrollHeight - innerHeight;
+  const share = range > 0 ? Math.min(Math.max(scrollY / range, 0), 1) : 0;
+  document.querySelector('[data-role="progress"]')?.style.setProperty('--progress', share.toFixed(4));
 }
 
 // Opens on the panel the address names, e.g. reimon.dev/#formacion; any other hash is left alone.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
-import { openPanelFromAddress, renderPage, setActivePanel } from '../../src/ui/render.mjs';
+import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
 
 function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url });
@@ -101,11 +101,36 @@ test('there is no skip link: the language toggle is the first stop for Tab', () 
   assert.equal(document.querySelector('a[href], button, [tabindex]').dataset.role, 'language-toggle');
 });
 
-test('the page has no progress dots and still tracks the panel in view', () => {
+test('the page has a decorative progress bar instead of progress dots', () => {
+  const { document } = setup();
+  const bar = document.querySelector('[data-role="progress"]');
+  assert.equal(bar.getAttribute('aria-hidden'), 'true');
+  assert.equal(bar.textContent, '');
+  assert.equal(document.querySelector('.rail, .dot'), null);
+});
+
+test('the progress bar fills with how far the page has been scrolled', () => {
+  const { document } = setup();
+  const window = document.defaultView;
+  const bar = document.querySelector('[data-role="progress"]');
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+  Object.defineProperty(document.documentElement, 'scrollHeight', { value: 800 * 14, configurable: true });
+  for (const [scrollY, expected] of [[0, '0.0000'], [800 * 13 / 2, '0.5000'], [800 * 13, '1.0000'], [800 * 20, '1.0000'], [-40, '0.0000']]) {
+    Object.defineProperty(window, 'scrollY', { value: scrollY, configurable: true });
+    updateProgress(document);
+    assert.equal(bar.style.getPropertyValue('--progress'), expected, `scrollY ${scrollY}`);
+  }
+});
+
+test('the progress bar takes the colour of the label of the panel in view, or the theme accent without one', () => {
   const { document, state } = setup();
-  assert.equal(document.querySelector('[data-role="progress"], .rail, .dot'), null);
-  setActivePanel(document, state, 6);
-  assert.equal(state.panel, 6);
+  const bar = document.querySelector('[data-role="progress"]');
+  document.querySelector('#bdd-pipeline .kicker').style.color = 'rgb(1, 2, 3)';
+  setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'bdd-pipeline'));
+  assert.equal(state.panel, 3);
+  assert.equal(bar.style.getPropertyValue('--bar'), 'rgb(1, 2, 3)');
+  setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'conocimientos'));
+  assert.equal(bar.style.getPropertyValue('--bar'), '');
 });
 
 test('the address follows the panel in view without adding history entries', () => {

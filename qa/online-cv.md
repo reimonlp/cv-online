@@ -20,7 +20,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 2. Reload: the light theme is restored. Activate the moon button to return to dark.
 
 ## Flow 4 — Address follows the panel in view
-1. No column of dots or other progress indicator sits on the right edge.
+1. No column of dots sits on the right edge. A thin bar across the top is empty on the first panel, grows as you scroll, is full on the contact panel, and takes the colour of the label above each panel title.
 2. Scroll: the address bar ends with the name of the panel crossing the middle of the screen (`#formacion`); on the first panel it is plain `reimon.dev/`.
 3. After scrolling, Back leaves the page instead of stepping through the panels.
 4. Open `reimon.dev/#formacion` in a new tab: the page starts on the education panel.
