@@ -5,7 +5,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 ## Flow 1 — First visit
 1. Open the site with a clean browser profile.
 2. The page is in Spanish and dark, titled "Ramón Ligorria — Asesor Informático".
-3. Fifteen full-screen panels follow in order: hero, Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel, half each), reiBOT, Curso Inicial 2022, Centro de Estudiantes, FAU, Restobar Friends, vegan pizzas, skills, education, contact.
+3. Sixteen full-screen panels follow in order: hero, Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel, half each), reiBOT, Cinema CEFI, Curso Inicial 2022, Centro de Estudiantes, FAU, Restobar Friends, vegan pizzas, skills, education, contact.
 4. The hero shows the name, "Asesor Informático", "Desarrollo Web, Sistemas Linux & IoT" and a "Descargar CV" link that downloads `cv.pdf`.
 5. Every image loads.
 
@@ -41,7 +41,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P.
-2. All fifteen panels print as dark ink on white A4 portrait pages.
+2. All sixteen panels print as dark ink on white A4 portrait pages.
 3. The corner buttons and the hero portrait are not printed.
 4. Printing is not the distributed CV: the "Descargar CV" link is.
 

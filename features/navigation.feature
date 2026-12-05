@@ -6,10 +6,10 @@
 Feature: Navigation
 
   # Navigation 1
-  # Fifteen full-screen panels in order, with nothing collapsed (R4).
+  # Sixteen full-screen panels in order, with nothing collapsed (R4).
   Scenario: Navigation 1
     Given I open the portfolio with no stored language
-    Then the page shows the fifteen panels in order with nothing collapsed
+    Then the page shows the sixteen panels in order with nothing collapsed
 
   # Navigation 2
   # A top progress bar replaces the dots; the address names the panel in view without adding history entries (R4).

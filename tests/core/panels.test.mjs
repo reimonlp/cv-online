@@ -5,7 +5,7 @@ import { hasForbiddenText } from '../../src/core/rules.mjs';
 
 test('the one-pager has the approved panels in order', () => {
   assert.deepEqual(PANELS.map((panel) => panel.id), [
-    'hero', 'turnero', 'neurohogar', 'bdd-pipeline', 'proyectos', 'ventiladores', 'reibot',
+    'hero', 'turnero', 'neurohogar', 'bdd-pipeline', 'proyectos', 'ventiladores', 'reibot', 'cinema',
     'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas', 'conocimientos', 'formacion', 'contacto'
   ]);
 });

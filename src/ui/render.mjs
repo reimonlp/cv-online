@@ -272,6 +272,15 @@ function pizzaVenture(document, panel, language) {
   });
 }
 
+// The week's results projected on a screen between velvet curtains, the other pages below to enlarge.
+function cinema(document, panel, language) {
+  return art(document, panel, language, {
+    background: [h(document, 'i', { class: 'curtain' }), h(document, 'i', { class: 'curtain' }), h(document, 'i', { class: 'beam' })],
+    afterChips: screens(document, panel, language),
+    figure: h(document, 'div', { class: 'screen' }, zoomable(document, language, panel.app))
+  });
+}
+
 function skills(document, panel, language) {
   return section(document, panel, 'skills',
     heading(document, panel, language),
@@ -335,6 +344,7 @@ const RENDERERS = {
   proyectos: (document, panel, language) => feature(document, panel, language, phoneCarousel(document, panel, language)),
   ventiladores: nasAndFan,
   reibot,
+  cinema,
   'curso-inicial': introCourse,
   leadership: work,
   fau: work,

@@ -392,6 +392,7 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
     const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
     const expected = [...PANELS.find((p) => p.id === 'turnero').shots, ...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots,
+      ...PANELS.find((p) => p.id === 'cinema').shots, PANELS.find((p) => p.id === 'cinema').app,
       PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'pizzas').shots,
       PANELS.find((p) => p.id === 'pizzas').app].map((shot) => shot.src);
     assert.deepEqual(sources, expected, language);
@@ -437,5 +438,19 @@ test('archnas and the fan controller that cools it share one panel, half each', 
     assert.match(fan.querySelector('.lead').textContent, cooled, 'the board is the one that cools archnas');
     assert.ok(fan.querySelector('img.board'));
     assert.doesNotMatch(shared.textContent, /192\.168\./, 'no address of the home network');
+  }
+});
+
+test('Cinema CEFI follows reiBOT, projects the week\'s results and offers three more pages to enlarge', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const cinema = document.getElementById('cinema');
+    assert.equal(document.getElementById('reibot').nextElementSibling, cinema, 'both were built for Franja Morada');
+    assert.match(cinema.querySelector('.lead').textContent, /Google/);
+    assert.match(cinema.querySelector('.lead').textContent, /Trello/);
+    const projected = cinema.querySelector('.screen button.zoom img');
+    assert.match(projected.getAttribute('src'), /cine-resultados\.webp$/);
+    assert.equal(cinema.querySelectorAll('.screens button.zoom').length, 3);
+    assert.equal(cinema.querySelector('.art-bg').getAttribute('aria-hidden'), 'true', 'curtains and beam are decorative');
   }
 });

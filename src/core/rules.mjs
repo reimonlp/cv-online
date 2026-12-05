@@ -65,6 +65,9 @@ export const IMAGES = {
   'pyzza-receta.webp': { width: 2560, variants: [1000], sizes: '(max-width: 959px) 80vw, 560px' },
   ...Object.fromEntries(['recetas', 'preparaciones', 'ingredientes'].map((name) =>
     [`pyzza-${name}.webp`, { width: 2560, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
+  'cine-resultados.webp': { width: 2880, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
+  ...Object.fromEntries(['peliculas', 'pelicula', 'estadisticas'].map((name) =>
+    [`cine-${name}.webp`, { width: 2880, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
   'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'nas-desktop.webp': { width: 3808, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },

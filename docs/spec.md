@@ -2,7 +2,7 @@
 
 ## 1 Summary
 
-A static one-page online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. Fifteen full-screen panels present his projects, work and training, one per screen, with Spanish/English and dark/light toggles, and a download of the printable A4 CV. The page needs no backend, prints cleanly and meets WCAG 2.2 AA contrast and keyboard accessibility.
+A static one-page online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. Sixteen full-screen panels present his projects, work and training, one per screen, with Spanish/English and dark/light toggles, and a download of the printable A4 CV. The page needs no backend, prints cleanly and meets WCAG 2.2 AA contrast and keyboard accessibility.
 
 ## 2 Glossary
 
@@ -14,14 +14,14 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 
 ## 3 Content model
 
-`src/core/panels.mjs` holds every text in Spanish and English side by side. The page renders these panels in this order: hero (name, role, specialization, three facts — years with PCs, systems UNLP students used, open source — the CV download, jumps to the projects and to email, and a portrait photo), Turnero del CED (with its monitor, desk and settings screens), Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel split in two halves: the home NAS as its white mid tower, then the board that cools it; split by a glowing golden diagonal with a plus on it), reiBOT, Curso Inicial 2022, Centro de Estudiantes, FAU technical support, Restobar Friends, the vegan pizza venture (its Pyzza! costing app in a browser window, three app screens and two pizza polaroids), skills (programming languages, technology groups, spoken languages), education, and contact. Each panel carries only facts present in the printable CV, and every technology the page names also appears in `cv.html` and `cv.pdf`.
+`src/core/panels.mjs` holds every text in Spanish and English side by side. The page renders these panels in this order: hero (name, role, specialization, three facts — years with PCs, systems UNLP students used, open source — the CV download, jumps to the projects and to email, and a portrait photo), Turnero del CED (with its monitor, desk and settings screens), Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel split in two halves: the home NAS as its white mid tower, then the board that cools it; split by a glowing golden diagonal with a plus on it), reiBOT, Cinema CEFI (the weekly film vote, its results projected on a screen between curtains and three more pages to enlarge), Curso Inicial 2022, Centro de Estudiantes, FAU technical support, Restobar Friends, the vegan pizza venture (its Pyzza! costing app in a browser window, three app screens and two pizza polaroids), skills (programming languages, technology groups, spoken languages), education, and contact. Each panel carries only facts present in the printable CV, and every technology the page names also appears in `cv.html` and `cv.pdf`.
 
 ## 4 Rules
 
 - **R1** The page opens in Spanish and offers a toggle to English; every visible string, image description, page title and description has a translation in both languages, and there is no third language.
 - **R2** The selected language and theme are stored locally and restored on the next visit.
 - **R3** The contact panel shows the line "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.", the address contacto@reimon.dev, the location, a link to https://github.com/reimonlp and a download of cv.pdf; no phone number is ever rendered in the page or present in its DOM.
-- **R4** The page is one scroll of fifteen full-screen panels in the order of §3, with no collapsed content. A thin bar across the top fills with how far the page has been scrolled, empty on the first panel and full on the last; it takes the colour of the label above the title of the panel in view (the theme accent where a panel has none), and it is hidden from assistive technology and from print. The page shows no progress dots. The address names the panel in view (`#formacion`), replacing the entry instead of adding history, and the first panel is the bare address; opening an address with a panel name shows that panel.
+- **R4** The page is one scroll of sixteen full-screen panels in the order of §3, with no collapsed content. A thin bar across the top fills with how far the page has been scrolled, empty on the first panel and full on the last; it takes the colour of the label above the title of the panel in view (the theme accent where a panel has none), and it is hidden from assistive technology and from print. The page shows no progress dots. The address names the panel in view (`#formacion`), replacing the entry instead of adding history, and the first panel is the bare address; opening an address with a panel name shows that panel.
 - **R5** Only public links are rendered as anchors: github.com/reimonlp (contact), github.com/neurohogar/tareas-hogar (Tareas Hogar), github.com/reimonlp/nas-fan-controller (fan controller), github.com/reimonlp/ingreso_info_unlp (Curso Inicial 2022), www.info.unlp.edu.ar (Facultad de Informática) and the Curso Inicial post on Instagram. They open in a new tab without access to the opener. Private or internal projects are shown as text without a link; a project gains its repository link once that repository is public.
 - **R6** The page contains no career fact absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, a link to github.com/reimonlp/reibot, PHP, Clojure or a 27-cell germinator.
 - **R7** Browser printing keeps every panel, hides the toggles, the hero portrait and decorative artwork, and prints dark ink on a light background in A4 portrait.
@@ -49,7 +49,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 
 ## 6 Screens
 
-- **One-pager**: the fifteen panels of §3 in one vertical scroll that snaps to each panel, with the language and theme toggles in the top-right corner.
+- **One-pager**: the sixteen panels of §3 in one vertical scroll that snaps to each panel, with the language and theme toggles in the top-right corner.
 - **Printed page**: the same panels without controls or decorative artwork, dark ink on white, A4 portrait.
 - **CV download**: the `cv.pdf` generated from `cv.html`, served from the site root and identical to the file handed out in person.
 - **Link preview**: `assets/og-image.jpg`, a 1200x630 capture of the hero panel.

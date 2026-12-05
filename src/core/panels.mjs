@@ -224,6 +224,24 @@ export const PANELS = [
     shots: [shot('reibot-avatar.webp', t('Avatar de reiBOT', 'reiBOT avatar'))]
   },
   {
+    id: 'cinema',
+    eyebrow: t('Para Franja Morada, agrupación estudiantil · 2022', 'For Franja Morada, a student group · 2022'),
+    title: t('Cinema CEFI'),
+    highlight: t('CEFI'),
+    lead: t(
+      'Web para votar la película que se proyectaba cada miércoles en la Sala CEFI de la Facultad de Informática. Cada alumno entraba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana.',
+      "A site to vote for the film shown every Wednesday in the CEFI room of the Computer Science School. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium."
+    ),
+    stack: tech('Python', 'Flask', 'SQLite', 'Google OAuth'),
+    // The week's results, projected on the screen; the other pages sit below it to enlarge.
+    app: shot('cine-resultados.webp', t('Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior', "The week's results: each film's share and the podium of this week and the last")),
+    shots: [
+      shot('cine-peliculas.webp', t('Películas en votación, con sus pósters', 'Films up for the vote, with their posters'), t('Películas', 'Films')),
+      shot('cine-pelicula.webp', t('Una película: tráiler, sinopsis y botón para votarla', 'One film: trailer, synopsis and the button to vote for it'), t('Votar', 'Vote')),
+      shot('cine-estadisticas.webp', t('Votos y participantes de la semana, del mes y en total', 'Votes and voters this week, this month and overall'), t('Estadísticas', 'Stats'))
+    ]
+  },
+  {
     id: 'curso-inicial',
     eyebrow: t('Proyecto · UNLP · 2022', 'Project · UNLP · 2022'),
     title: t('Curso Inicial 2022', 'Intro Course 2022'),
