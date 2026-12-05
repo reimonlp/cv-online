@@ -578,52 +578,85 @@ a { color: inherit; }
 .term .prompt { color: #5be3a0; }
 .term .cursor { display: inline-block; width: 7px; height: 13px; margin-left: 5px; vertical-align: -2px; background: var(--c); }
 
-.flow { position: relative; display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.flow::before {
+/* The agentic loop: a lit spine through two phases of roles, my approval, the retry ring and the close. */
+.loop { position: relative; display: grid; gap: 12px; margin: 0; padding: 0 0 0 34px; list-style: none; }
+.loop::before {
   content: "";
   position: absolute;
-  top: 20px;
-  bottom: -14px;
-  left: 19px;
+  top: 12px;
+  bottom: 12px;
+  left: 11px;
   width: 2px;
-  background: linear-gradient(var(--c), #5be3a0);
+  background: linear-gradient(var(--c), #ffd166 22%, var(--c) 40%, #5be3a0);
   box-shadow: 0 0 14px var(--c);
 }
-.flow li { position: relative; display: grid; grid-template-columns: 40px 1fr; align-items: center; column-gap: 12px; }
-.flow .step {
-  display: grid;
-  place-items: center;
-  grid-row: span 2;
-  width: 40px;
-  height: 40px;
+.loop > li { position: relative; }
+.loop > li::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: -28px;
+  width: 10px;
+  height: 10px;
   border: 2px solid var(--c);
   border-radius: 50%;
   background: #0a0c1c;
-  box-shadow: 0 0 18px #8b9dff66;
-  font: 600 13px var(--font-mono);
 }
-.flow b { font: 600 15px var(--font-display); }
-.flow .detail { font-size: 12px; color: #fffa; }
-
-.gate { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 22px; margin-top: 20px; padding-left: 4px; }
-.diamond {
+.loop > .phase::before { display: none; }
+.loop .step {
+  position: absolute;
+  top: -3px;
+  left: -34px;
   display: grid;
   place-items: center;
-  grid-row: span 2;
-  width: 58px;
-  height: 58px;
-  margin: 8px;
-  border: 2px solid #5be3a0;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
   background: #0a0c1c;
-  box-shadow: 0 0 28px #5be3a055;
-  transform: rotate(45deg);
+  box-shadow: 0 0 14px #8b9dff66;
+  font: 600 11px var(--font-mono);
 }
-.diamond span { font: 600 12px var(--font-mono); text-align: center; transform: rotate(-45deg); }
-.gate p { margin: 0; padding: 6px 11px; border-radius: 8px; font-size: 12px; }
-.gate b { margin-right: 2px; }
-.gate .yes { background: #5be3a01f; color: #8ff0bf; }
-.gate .no { background: #ff6b6b1f; color: #ff9c9c; }
+.phase > b { display: block; margin-bottom: 6px; font: 600 15px var(--font-display); }
+/* Each role: its agent id as a chip, then what it does. */
+.roles { display: grid; grid-template-columns: 8rem 1fr; align-items: center; gap: 4px 10px; margin: 0; padding: 0; list-style: none; }
+.roles li { display: contents; }
+.roles code { justify-self: start; padding: 1px 7px; border: 1px solid #8b9dff55; border-radius: 6px; background: #0a0c1ccc; color: #dfe4ff; font: 11px var(--font-mono); }
+.roles span { font-size: 12px; line-height: 1.35; color: #ffffffc4; }
+.loop .aside { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: #fffa; }
+.loop > .approval { justify-self: start; padding: 4px 10px; border: 1px dashed #ffd166; border-radius: 8px; color: #ffe3a1; font: 600 12px var(--font-mono); }
+.loop > .approval::before { border-color: #ffd166; }
+.cycle { padding: 10px 12px; border: 1px solid #8b9dff40; border-radius: 12px; background: #0a0c1caa; }
+.cycle-title { margin: 0 0 8px; color: var(--c); font: 600 11px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+.ring { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; font-size: 12px; }
+.ring-work, .ring-gate { position: relative; padding: 6px 8px; border: 2px solid var(--c); border-radius: 8px; text-align: center; font-weight: 600; }
+.ring-gate { border-color: #5be3a0; box-shadow: 0 0 18px #5be3a033; }
+.ring-work::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -22px;
+  width: 18px;
+  height: 10px;
+  background: var(--c);
+  clip-path: polygon(0 40%, 60% 40%, 60% 0, 100% 50%, 60% 100%, 60% 60%, 0 60%);
+  transform: translateY(-50%);
+}
+.ring-no {
+  grid-column: 1 / -1;
+  position: relative;
+  margin: 0 22%;
+  padding: 10px 6px 4px;
+  border: 2px dashed #ff6b6b;
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  color: #ff9c9c;
+  text-align: center;
+}
+.ring-no::before { content: "▲"; position: absolute; top: -4px; left: -7px; color: #ff6b6b; font-size: 10px; line-height: 1; }
+.ring-yes { grid-column: 2; justify-self: end; margin-top: 8px; padding: 4px 9px; border-radius: 8px; background: #5be3a01f; color: #8ff0bf; }
+.loop > .done { color: #8ff0bf; font: 600 13px var(--font-mono); }
+.loop > .done::before { border-color: #5be3a0; }
 
 @media (min-width: 720px) {
   #bdd-pipeline h2 { font-size: 46px; }
@@ -633,15 +666,40 @@ a { color: inherit; }
 @media (min-width: 960px) {
   #bdd-pipeline h2 { font-size: 64px; }
   #bdd-pipeline .art-figure { padding-right: 40px; }
-  .flow { gap: 20px; }
-  .flow b { font-size: 20px; }
-  .flow .detail { font-size: 14px; }
-  .gate { margin-top: 30px; }
-  .gate p { font-size: 14px; }
+  .loop { gap: 16px; }
+  .phase > b { font-size: 19px; }
+  .roles code { font-size: 12px; }
+  .roles span { font-size: 14px; }
+  .loop .aside { font-size: 13px; }
+  .ring { font-size: 14px; }
 }
 
 @media (min-width: 720px) and (max-height: 600px) {
   .term { display: none; }
+}
+
+/* Phones: the roles keep what they do; the stack chips, the first note and the ring title give way. */
+@media (max-width: 719px) {
+  #bdd-pipeline .chips, #bdd-pipeline .phase .aside, .cycle-title { display: none; }
+  .loop { gap: 10px; }
+  .roles { grid-template-columns: auto 1fr; gap: 3px 8px; }
+  .roles code { padding: 0 6px; font-size: 10.5px; }
+  .roles span { font-size: 11.5px; }
+}
+
+/* Short phones: the roles fold back into bare chips. */
+@media (max-width: 719px) and (max-height: 700px) {
+  #bdd-pipeline .lead { margin-bottom: 4px; font-size: 12.5px; line-height: 1.4; }
+  .loop { gap: 8px; }
+  .phase > b { margin-bottom: 4px; font-size: 14px; }
+  .roles { display: flex; flex-wrap: wrap; gap: 4px 3px; }
+  .roles code { padding: 1px 5px; font-size: 10px; }
+  .roles span { display: none; }
+  .cycle { padding: 8px 9px; }
+  .ring { font-size: 11px; }
+  .ring-no { margin: 0 14%; padding-top: 8px; }
+  .ring-yes { margin-top: 6px; padding: 3px 8px; }
+  .loop .aside { margin-top: 5px; font-size: 10.5px; }
 }
 
 /* Fan controller: blueprint grid, spinning fan, PWM wave. */

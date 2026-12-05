@@ -29,6 +29,25 @@ test('renders every panel in order inside main, each labelled by its heading', (
   assert.equal(document.querySelectorAll('h1').length, 1);
 });
 
+test('the bdd-pipeline panel draws the agentic loop: ten roles with what each does, my approval and the retry ring', () => {
+  const roles = ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'acceptance', 'ui', 'cleaner', 'architect', 'hardener', 'qa'];
+  for (const [language, approval, retry, done] of [
+    ['es', 'Apruebo los escenarios', /reintenta con el error/, 'Auditoría C1–C7 y merge'],
+    ['en', 'I approve the scenarios', /retries with the error/, 'C1–C7 audit and merge']
+  ]) {
+    const loop = setup({ language, theme: 'dark', panel: 0 }).document.querySelector('#bdd-pipeline .loop');
+    const phases = [...loop.querySelectorAll(':scope > .phase')];
+    assert.deepEqual(phases.map((phase) => phase.querySelectorAll('.roles > li').length), [3, 7]);
+    assert.deepEqual([...loop.querySelectorAll('.roles code')].map((code) => code.textContent), roles);
+    for (const description of loop.querySelectorAll('.roles code + span')) assert.ok(description.textContent.trim());
+    assert.equal(loop.querySelector(':scope > .approval').textContent, approval);
+    assert.equal(loop.querySelector(':scope > .approval').previousElementSibling, phases[0]);
+    assert.match(loop.querySelector('.ring-no').textContent, retry);
+    assert.ok(loop.querySelector('.ring-work') && loop.querySelector('.ring-gate') && loop.querySelector('.ring-yes'));
+    assert.equal(loop.lastElementChild.textContent, done);
+  }
+});
+
 test('the Germinator panel leaves out the pots and the plastic wrap in both languages', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });

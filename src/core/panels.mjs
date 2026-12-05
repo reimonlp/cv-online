@@ -4,6 +4,7 @@ const t = (es, en = es) => ({ es, en });
 const site = (file) => `assets/site/${file}`;
 const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
 const tech = (...names) => names.map((name) => t(name));
+const role = (id, does) => ({ id, does });
 
 export const PROFILE = {
   name: 'Ramón Ligorria',
@@ -95,18 +96,36 @@ export const PANELS = [
     ),
     stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
     commands: ['bdd-pipeline gate <rol>', 'bdd-pipeline acceptance-mutate'],
-    steps: [
-      { title: t('Analizar', 'Analyse'), detail: t('Qué se pide y qué no.', 'What is asked and what is not.') },
-      { title: t('Especificar', 'Specify'), detail: t('Cada regla, un escenario Gherkin.', 'Each rule, a Gherkin scenario.') },
-      { title: t('Implementar', 'Implement'), detail: t('Cada rol toca solo sus archivos.', 'Each role touches only its own files.') },
-      { title: t('Probar', 'Test'), detail: t('Se corren los tests del rol.', "The role's tests run.") }
-    ],
-    gate: {
-      question: t('¿Pasan?', 'Pass?'),
-      yes: t('Sí', 'Yes'),
-      yesDetail: t('pasa al siguiente rol', 'on to the next role'),
-      no: t('No'),
-      noDetail: t('se corrige y se vuelve a probar', 'fix and test again')
+    // The real loop of the CLI: role names are its agent ids; the retry rules come from its orchestration guide.
+    loop: {
+      label: t('Cómo trabajan los agentes, de punta a punta', 'How the agents work, end to end'),
+      phases: [
+        { title: t('Especificar', 'Specify'), roles: [
+          role('analyst', t('Busca las decisiones pendientes.', 'Finds the open product decisions.')),
+          role('spec-writer', t('Escribe las reglas en el spec.', 'Writes the rules into the spec.')),
+          role('gherkin-writer', t('Convierte las reglas en escenarios.', 'Turns the rules into scenarios.'))
+        ],
+          note: t('Si un agente duda, me pregunta y anota la decisión.', 'If an agent is unsure, it asks me and records the decision.') },
+        { title: t('Implementar', 'Build'), roles: [
+          role('core', t('Implementa las reglas con TDD.', 'Implements the rules test-first.')),
+          role('acceptance', t('Corre los escenarios contra el core.', 'Runs the scenarios against the core.')),
+          role('ui', t('Conecta la interfaz.', 'Wires up the interface.')),
+          role('cleaner', t('Refactoriza: CRAP ≤ 10, sin duplicados.', 'Refactors: CRAP ≤ 10, no duplication.')),
+          role('architect', t('Cuida los límites entre módulos.', 'Guards the module boundaries.')),
+          role('hardener', t('Mata mutantes con tests nuevos.', 'Kills mutants with new tests.')),
+          role('qa', t('Prueba todo por la UI con Playwright.', 'Tests it all through the UI with Playwright.'))
+        ] }
+      ],
+      approval: t('Apruebo los escenarios', 'I approve the scenarios'),
+      cycle: {
+        title: t('Cada rol, en loop', 'Every role, in a loop'),
+        work: t('El agente trabaja', 'The agent works'),
+        gate: t('Gate: tests y reglas', 'Gate: tests and rules'),
+        yes: t('Pasa: sigue el próximo rol', 'Pass: next role starts'),
+        no: t('Falla: reintenta con el error', 'Fail: retries with the error'),
+        escalate: t('2.º reintento: un modelo más potente · 2 bloqueos: frena y me pregunta', '2nd retry: a stronger model · 2 blocks: it stops and asks me')
+      },
+      done: t('Auditoría C1–C7 y merge', 'C1–C7 audit and merge')
     }
   },
   {

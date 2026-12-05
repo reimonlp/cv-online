@@ -130,22 +130,37 @@ function art(document, panel, language, { background, beforeChips, afterChips, f
 
 const windowBar = (document) => h(document, 'div', { class: 'bar' }, h(document, 'i'), h(document, 'i'), h(document, 'i'));
 
+// The agentic loop: two phases of roles, a human approval between them, and the retry cycle every role runs.
+function agentLoop(document, loop, language) {
+  const { cycle } = loop;
+  const phase = ({ title, roles, note }, index) => h(document, 'li', { class: 'phase' },
+    h(document, 'b', {}, h(document, 'span', { class: 'step', 'aria-hidden': 'true' }, String(index + 1)), title[language]),
+    h(document, 'ol', { class: 'roles' }, roles.map(({ id, does }) =>
+      h(document, 'li', {}, h(document, 'code', {}, id), h(document, 'span', {}, does[language])))),
+    note && h(document, 'p', { class: 'aside' }, note[language]));
+  const [specify, build] = loop.phases;
+  return h(document, 'ol', { class: 'loop', 'aria-label': loop.label[language] },
+    phase(specify, 0),
+    h(document, 'li', { class: 'approval' }, loop.approval[language]),
+    phase(build, 1),
+    h(document, 'li', { class: 'cycle' },
+      h(document, 'p', { class: 'cycle-title' }, cycle.title[language]),
+      h(document, 'div', { class: 'ring' },
+        h(document, 'span', { class: 'ring-work' }, cycle.work[language]),
+        h(document, 'span', { class: 'ring-gate' }, cycle.gate[language]),
+        h(document, 'span', { class: 'ring-no' }, cycle.no[language]),
+        h(document, 'span', { class: 'ring-yes' }, cycle.yes[language])),
+      h(document, 'p', { class: 'aside' }, cycle.escalate[language])),
+    h(document, 'li', { class: 'done' }, loop.done[language]));
+}
+
 function bddPipeline(document, panel, language) {
-  const { gate } = panel;
   return art(document, panel, language, {
     background: h(document, 'span', { class: 'ghost' }, 'Given', h(document, 'br'), 'When', h(document, 'br'), 'Then'),
     afterChips: h(document, 'div', { class: 'term', 'aria-hidden': 'true' }, windowBar(document),
       panel.commands.map((command, index) => h(document, 'p', {}, h(document, 'span', { class: 'prompt' }, '$'), ` ${command}`,
         index === panel.commands.length - 1 && h(document, 'span', { class: 'cursor' })))),
-    figure: [
-      h(document, 'ol', { class: 'flow' }, panel.steps.map((step, index) =>
-        h(document, 'li', {}, h(document, 'span', { class: 'step', 'aria-hidden': 'true' }, String(index + 1)),
-          h(document, 'b', {}, step.title[language]), h(document, 'span', { class: 'detail' }, step.detail[language])))),
-      h(document, 'div', { class: 'gate' },
-        h(document, 'div', { class: 'diamond' }, h(document, 'span', {}, gate.question[language])),
-        h(document, 'p', { class: 'yes' }, h(document, 'b', {}, gate.yes[language]), ` ${gate.yesDetail[language]}`),
-        h(document, 'p', { class: 'no' }, h(document, 'b', {}, gate.no[language]), ` ${gate.noDetail[language]}`))
-    ]
+    figure: agentLoop(document, panel.loop, language)
   });
 }
 
