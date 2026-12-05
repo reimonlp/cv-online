@@ -22,9 +22,12 @@ test('renders every panel in order inside main, each labelled by its heading', (
   assert.deepEqual(ids(document), PANELS.map((panel) => panel.id));
   assert.equal(document.querySelectorAll('main').length, 1);
   for (const section of document.querySelectorAll('main > section')) {
-    const title = document.getElementById(section.getAttribute('aria-labelledby'));
-    assert.ok(title?.textContent.trim(), `untitled panel ${section.id}`);
-    assert.ok(section.contains(title));
+    // A panel shared by two projects is labelled by both titles.
+    for (const id of section.getAttribute('aria-labelledby').split(' ')) {
+      const title = document.getElementById(id);
+      assert.ok(title?.textContent.trim(), `untitled panel ${section.id}`);
+      assert.ok(section.contains(title));
+    }
   }
   assert.equal(document.querySelectorAll('h1').length, 1);
 });
@@ -411,4 +414,28 @@ test('a project with a public repository links to it from its panel, in a new ta
   }
   assert.ok(PANELS.find((p) => p.id === 'ventiladores').link, 'the fan controller repository is public');
   assert.ok(PANELS.find((p) => p.id === 'curso-inicial').link, 'the intro course repository is public');
+});
+
+test('archnas and the fan controller that cools it share one panel, half each', () => {
+  const expected = { es: /ventiladores de archnas/, en: /archnas's fans/ };
+  for (const [language, cooled] of Object.entries(expected)) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const shared = document.getElementById('ventiladores');
+    assert.equal(shared.getAttribute('aria-labelledby'), 'archnas-title ventiladores-title');
+    const [nas, fan] = shared.querySelectorAll('.half');
+    assert.equal(shared.querySelectorAll('.half').length, 2);
+    assert.equal(nas.querySelector('h2').textContent, 'archnas');
+    assert.match(nas.querySelector('.lead').textContent, /bcachefs/);
+    assert.match(nas.querySelector('.lead').textContent, /Tailscale/);
+    assert.equal(nas.querySelector('svg.tower').getAttribute('aria-hidden'), 'true', 'the white mid tower is decorative');
+    const seam = shared.querySelector('.seam');
+    assert.equal(seam.getAttribute('aria-hidden'), 'true');
+    assert.equal(seam.previousElementSibling, nas, 'the seam sits between the halves');
+    assert.equal(seam.querySelector('.plus').textContent, '+', 'archnas plus its controller');
+    assert.equal(seam.querySelectorAll('svg.bolt').length, 2, 'the diagonal drawn for side by side and stacked');
+    assert.equal(fan.querySelector('h2').id, 'ventiladores-title');
+    assert.match(fan.querySelector('.lead').textContent, cooled, 'the board is the one that cools archnas');
+    assert.ok(fan.querySelector('img.board'));
+    assert.doesNotMatch(shared.textContent, /192\.168\./, 'no address of the home network');
+  }
 });

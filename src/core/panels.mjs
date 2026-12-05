@@ -175,12 +175,23 @@ export const PANELS = [
   },
   {
     id: 'ventiladores',
+    // Half the panel is the home NAS; the other half, below or beside it, is the board that cools it.
+    nas: {
+      eyebrow: t('Infraestructura · 2026', 'Infrastructure · 2026'),
+      title: t('archnas'),
+      highlight: t('nas'),
+      lead: t(
+        'Mi NAS casero, armado con hardware viejo y Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; entro por Tailscale y comparto carpetas por NFS.',
+        'My home NAS, built from old hardware with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS.'
+      ),
+      stack: tech('Arch Linux', 'bcachefs', 'Docker', 'Tailscale', 'NFS')
+    },
     eyebrow: t('Hardware · 2026'),
     title: t('Controlador de ventiladores', 'Fan controller'),
     highlight: t('ventiladores', 'controller'),
     lead: t(
-      'Placa para un Arduino Nano que regula los ventiladores de un NAS con PWM a 25 kHz, fuera del rango audible, según la temperatura. El firmware en C++ los lleva al 100% si falla el sensor o se traba uno. La diseñé en KiCad, de una sola cara, y la armé.',
-      "A board for an Arduino Nano that drives a NAS's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls. I designed it in KiCad, single-sided, and built it."
+      'Placa para un Arduino Nano que regula los ventiladores de archnas con PWM a 25 kHz, fuera del rango audible, según la temperatura. El firmware en C++ los lleva al 100% si falla el sensor o se traba uno. La diseñé en KiCad, de una sola cara, y la armé.',
+      "A board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls. I designed it in KiCad, single-sided, and built it."
     ),
     stack: tech('KiCad', 'Arduino', 'C++', 'PWM'),
     link: 'https://github.com/reimonlp/nas-fan-controller',
@@ -378,7 +389,7 @@ export function panelStrings() {
 export function technologies() {
   const conocimientos = panel('conocimientos');
   return [...new Set([
-    ...PANELS.flatMap((item) => item.stack ?? []).map((name) => name.es),
+    ...PANELS.flatMap((item) => [...(item.nas?.stack ?? []), ...(item.stack ?? [])]).map((name) => name.es),
     ...conocimientos.languages.map((language) => language.name),
     ...conocimientos.groups.flatMap((group) => group.items).map((name) => name.es)
   ])];

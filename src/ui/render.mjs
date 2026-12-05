@@ -1,6 +1,6 @@
 import { PANELS, PROFILE, UI } from '../core/panels.mjs';
 import { CONTACT, DELIVERY, IMAGES, resolveLanguage, resolveTheme } from '../core/rules.mjs';
-import { ICONS, fanSvg, pwmWaveSvg } from './art.mjs';
+import { ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 
 // ---------- DOM helpers ----------
 
@@ -138,17 +138,22 @@ function phoneCarousel(document, panel, language) {
     h(document, 'div', { class: 'phone-pips', 'aria-hidden': 'true' }, sets.map(() => h(document, 'span'))));
 }
 
+// A project's label, title, text, technologies and repository; `id` names its title for the panel.
+function artCopy(document, item, language, id, { beforeChips, afterChips } = {}) {
+  return h(document, 'div', { class: 'art-copy' },
+    h(document, 'p', { class: 'kicker' }, item.eyebrow[language]),
+    h(document, 'h2', { id: `${id}-title` }, emphasised(document, item.title[language], item.highlight?.[language])),
+    h(document, 'p', { class: 'lead' }, item.lead[language]),
+    beforeChips,
+    chips(document, item.stack, language, UI.stack),
+    item.link && h(document, 'p', { class: 'repo' }, repoLink(document, item)),
+    afterChips);
+}
+
 function art(document, panel, language, { background, beforeChips, afterChips, figure }) {
   return section(document, panel, 'art',
     h(document, 'div', { class: 'art-bg', 'aria-hidden': 'true' }, background),
-    h(document, 'div', { class: 'art-copy' },
-      h(document, 'p', { class: 'kicker' }, panel.eyebrow[language]),
-      heading(document, panel, language),
-      h(document, 'p', { class: 'lead' }, panel.lead[language]),
-      beforeChips,
-      chips(document, panel.stack, language, UI.stack),
-      panel.link && h(document, 'p', { class: 'repo' }, repoLink(document, panel)),
-      afterChips),
+    artCopy(document, panel, language, panel.id, { beforeChips, afterChips }),
     h(document, 'div', { class: 'art-figure' }, figure));
 }
 
@@ -188,12 +193,23 @@ function bddPipeline(document, panel, language) {
   });
 }
 
-function fanController(document, panel, language) {
+// The home NAS and the fan controller built for it, half the panel each, split by a charged golden
+// diagonal with a plus on it: archnas plus the board that cools it.
+function nasAndFan(document, panel, language) {
+  const { nas } = panel;
   const [board] = panel.shots;
-  return art(document, panel, language, {
-    background: svg(document, pwmWaveSvg()),
-    figure: [svg(document, fanSvg()), image(document, board.src, board.alt[language], { class: 'board' })]
-  });
+  return h(document, 'section', { class: 'panel art duo', id: panel.id, 'aria-labelledby': `archnas-title ${panel.id}-title` },
+    h(document, 'div', { class: 'half half-nas' },
+      artCopy(document, nas, language, 'archnas'),
+      h(document, 'div', { class: 'art-figure' }, svg(document, towerSvg()))),
+    h(document, 'div', { class: 'seam', 'aria-hidden': 'true' },
+      svg(document, seamSvg('bolt-v', { width: 160, height: 100, across: 'x' })),
+      svg(document, seamSvg('bolt-h', { width: 100, height: 60, across: 'y' })),
+      h(document, 'span', { class: 'plus' }, '+')),
+    h(document, 'div', { class: 'half half-fan' },
+      h(document, 'div', { class: 'art-bg', 'aria-hidden': 'true' }, svg(document, pwmWaveSvg())),
+      artCopy(document, panel, language, panel.id),
+      h(document, 'div', { class: 'art-figure' }, svg(document, fanSvg()), image(document, board.src, board.alt[language], { class: 'board' }))));
 }
 
 // WhatsApp's own markup: *bold* and `monospace`, one line per row.
@@ -317,7 +333,7 @@ const RENDERERS = {
   neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language)),
   'bdd-pipeline': bddPipeline,
   proyectos: (document, panel, language) => feature(document, panel, language, phoneCarousel(document, panel, language)),
-  ventiladores: fanController,
+  ventiladores: nasAndFan,
   reibot,
   'curso-inicial': introCourse,
   leadership: work,

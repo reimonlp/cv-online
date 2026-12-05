@@ -719,9 +719,62 @@ a { color: inherit; }
   .loop .aside { margin-top: 5px; font-size: 12px; }
 }
 
-/* Fan controller: blueprint grid, spinning fan, PWM wave. */
-#ventiladores { --c: #46e0e8; background: radial-gradient(circle at 70% 55%, #0e4a58 0, transparent 60%), #04161d; }
-#ventiladores .art-bg {
+/* archnas and its fan controller: one panel split in two halves, the NAS in Arch's blue first and
+   the board on a blueprint grid second; stacked on phones, side by side from 960px. A charged golden
+   diagonal splits them (seamSvg), with a plus on it: the controller half is clipped along the same
+   line, which runs 60px down across the panel when stacked and 160px across it side by side. */
+.panel.duo { display: flex; flex-direction: column; gap: 0; padding: 0; }
+.duo .half {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  overflow: hidden;
+  padding: 22px;
+}
+.duo .half > .art-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.duo h2 { margin-bottom: 10px; font-size: clamp(30px, 9vw, 40px); }
+.duo .lead { margin-bottom: 10px; }
+
+.duo .half-nas {
+  --c: #4fb3e8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  align-items: end;
+  column-gap: 16px;
+  padding-top: 72px;
+  padding-bottom: 34px;
+  background: radial-gradient(circle at 85% 75%, #0f3550 0, transparent 60%), #050b12;
+}
+.half-nas h2 { font-family: var(--font-mono); letter-spacing: -.04em; }
+.half-nas .art-figure { width: 72px; }
+.tower { display: block; width: 100%; height: auto; filter: drop-shadow(0 22px 28px #000d); }
+.tower .shell { fill: url(#tower-shell); }
+.tower .bezel { fill: #efefec; stroke: #d2d3ce; stroke-width: 1.5; }
+.tower .cover { fill: #f8f8f6; stroke: #cfd0cb; stroke-width: 1.5; }
+.tower .groove { stroke: #dddeda; stroke-width: 1.5; }
+.tower .foot { fill: #1c1f24; }
+.tower .button { fill: #f4f4f1; stroke: #c3c4bf; stroke-width: 2; }
+.tower .glyph { fill: none; stroke: #9a9c96; stroke-width: 2.5; stroke-linecap: round; }
+.tower .slot { fill: #cbccc7; }
+.tower .power { fill: #3fd88a; }
+.tower .disk { fill: #e9a35a; animation: blink 1.1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+
+.duo .half-fan {
+  --c: #46e0e8;
+  z-index: 1;
+  margin-top: -30px;
+  padding-top: 54px;
+  padding-bottom: 26px;
+  clip-path: polygon(0 0, 100% 60px, 100% 100%, 0 100%);
+  background: radial-gradient(circle at 70% 55%, #0e4a58 0, transparent 60%), #04161d;
+}
+.half-fan .art-bg {
   background-image:
     linear-gradient(#46e0e814 1px, transparent 1px),
     linear-gradient(90deg, #46e0e814 1px, transparent 1px),
@@ -729,8 +782,86 @@ a { color: inherit; }
     linear-gradient(90deg, #46e0e80a 1px, transparent 1px);
   background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
 }
-#ventiladores h2 em { display: block; }
-#ventiladores .art-figure { position: relative; width: 100%; aspect-ratio: 1.35; }
+.half-fan h2 em { display: block; }
+.half-fan .art-figure { position: relative; width: 100%; max-width: 520px; margin: 0 auto; aspect-ratio: 2; }
+.half-fan .board { transform: scale(1.25); }
+
+.duo .seam { position: relative; z-index: 3; height: 0; pointer-events: none; }
+.bolt { position: absolute; overflow: visible; fill: none; filter: drop-shadow(0 0 3px #ffc21a) drop-shadow(0 0 10px #ff9d0099); }
+.bolt path { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+/* The beam surges, thicker and whiter for an instant; each bolt strikes on its own beat (--flash, --wait). */
+.bolt .beam { stroke: #ffd257; stroke-width: 3; animation: surge 1.9s steps(1, end) infinite; }
+@keyframes surge {
+  0% { stroke: #ffd257; stroke-width: 3; }
+  12% { stroke: #ffe9a0; stroke-width: 4; }
+  16% { stroke: #ffd257; stroke-width: 3; }
+  71% { stroke: #fff1c4; stroke-width: 4; }
+  74% { stroke: #ffd257; stroke-width: 3; }
+}
+.bolt .haze { stroke: #ffb800; stroke-width: 12; opacity: .08; animation: haze 1.9s steps(1, end) infinite; }
+@keyframes haze { 0% { opacity: .08; } 12% { opacity: .18; } 16% { opacity: .08; } 71% { opacity: .22; } 74% { opacity: .08; } }
+.bolt .arc { stroke: #fff4c9; stroke-width: 1.6; opacity: 0; animation: strike var(--flash, 1s) steps(1, end) var(--wait, 0s) infinite; }
+.bolt .fork { stroke-width: 1; }
+@keyframes strike { 0% { opacity: .85; } 6% { opacity: .2; } 9% { opacity: .75; } 16% { opacity: 0; } 50% { opacity: .6; } 55% { opacity: 0; } }
+.bolt-h { top: -30px; left: 0; width: 100%; height: 60px; }
+.bolt-v { display: none; top: 0; left: calc(50% - 80px); width: 160px; height: 100%; }
+.plus {
+  position: absolute;
+  top: 6px;
+  left: 60%;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid #ffd257;
+  border-radius: 50%;
+  background: #07090c;
+  box-shadow: 0 0 0 4px #07090c, 0 0 18px #ffb800aa, inset 0 0 12px #ffb80044;
+  color: #ffe08a;
+  font: 500 30px / 1 var(--font-display);
+  text-shadow: 0 0 8px #ffc21a;
+  transform: translate(-50%, -50%);
+  animation: jolt 1.9s steps(1, end) infinite;
+}
+/* The plus jolts on the beam's surges. */
+@keyframes jolt {
+  0% { translate: 0 0; }
+  12% { translate: 1px 0; box-shadow: 0 0 0 4px #07090c, 0 0 22px #ffd257cc, inset 0 0 12px #ffb80066; }
+  14% { translate: -1px 0; }
+  16% { translate: 0 0; }
+  71% { translate: 0 -1px; box-shadow: 0 0 0 4px #07090c, 0 0 24px #ffe9a0cc, inset 0 0 14px #ffb80077; }
+  74% { translate: 0 0; }
+}
+
+@media (max-width: 719px) {
+  .duo .half { gap: 14px; }
+  .duo .lead { font-size: 13px; line-height: 1.45; }
+  .half-fan .art-figure { max-width: 320px; aspect-ratio: 3; }
+}
+@media (min-width: 720px) {
+  .duo .half { padding-inline: clamp(40px, 6vw, 88px); }
+  .half-nas .art-figure { width: 120px; }
+}
+@media (min-width: 720px) and (max-width: 959px) {
+  .duo h2 { font-size: 44px; }
+  .duo .lead { font-size: 15px; }
+  .half-fan .art-figure { max-width: 440px; aspect-ratio: 2.8; }
+}
+@media (min-width: 960px), (min-width: 720px) and (max-height: 600px) {
+  .panel.duo { display: grid; grid-template-columns: 1fr 1fr; align-content: stretch; align-items: stretch; gap: 0; }
+  .duo .half { padding: 64px clamp(32px, 4vw, 64px) 32px; }
+  /* The tower stands against the seam, where the signal's pulses reach it. */
+  /* The NAS half runs under the controller half up to the far end of the diagonal. */
+  .duo .half-nas { align-items: center; margin-right: -80px; padding-right: 160px; }
+  .half-nas .art-figure { width: clamp(110px, 11vw, 170px); }
+  .duo .half-fan { margin: 0 0 0 -80px; padding-top: 64px; padding-left: calc(80px + clamp(32px, 4vw, 64px)); clip-path: polygon(0 0, 100% 0, 100% 100%, 160px 100%); }
+  .duo .seam { position: absolute; inset: 0; height: auto; }
+  .bolt-h { display: none; }
+  .bolt-v { display: block; }
+  .plus { top: 50%; left: 50%; }
+  .duo h2 { font-size: clamp(40px, 4.4vw, 60px); }
+  .duo .lead { font-size: 15px; }
+}
 
 .wave {
   position: absolute;
@@ -1170,6 +1301,14 @@ a { color: inherit; }
   .chat { gap: 4px; padding: 10px 10px 14px; }
   .chat li { padding: 4px 8px 5px; }
 
+  .duo .lead { font-size: 12px; line-height: 1.4; }
+  .half-fan .art-figure { display: none; }
+  .half-nas .art-figure { width: 56px; }
+  .duo h2 { margin-bottom: 6px; font-size: 28px; }
+  .duo .half { gap: 8px; }
+  .duo .half-nas { padding-bottom: 34px; }
+  .duo .half-fan { padding-top: 46px; }
+
   #pizzas .lead { font-size: 12px; line-height: 1.4; }
   #pizzas .screens { margin-top: 10px; }
   #pizzas .screens figcaption { display: none; }
@@ -1206,7 +1345,8 @@ a { color: inherit; }
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .fan, .phone-set, .phone-pips span::after { animation: none; }
+  .fan, .phone-set, .phone-pips span::after, .bolt path, .bolt .arc, .plus, .tower .disk { animation: none; }
+  .bolt .arc:first-of-type { opacity: .8; }
   .phone-set + .phone-set, .phone-pips { display: none; }
 }
 
@@ -1273,5 +1413,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   .phone-set { animation: none; }
   .fan { display: none; }
   .board { position: static; transform: none; filter: none; }
-  #ventiladores .art-figure { aspect-ratio: auto; max-width: 90mm; }
+  .half-fan .art-figure { aspect-ratio: auto; max-width: 90mm; }
+  .duo .half-fan { margin: 0; clip-path: none; }
+  .duo .seam { display: none; }
 }
