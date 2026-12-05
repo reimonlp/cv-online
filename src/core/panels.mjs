@@ -44,10 +44,10 @@ export const PANELS = [
     id: 'turnero',
     eyebrow: t('Proyecto · UNLP · 2023', 'Project · UNLP · 2023'),
     title: t('Turnero del CED', 'CED queue system'),
-    place: t('Fotocopiadora · Facultad de Derecho', 'Copy centre · Law School'),
+    place: t('Fotocopiadora del Centro de Estudiantes de Derecho', "Law Students' Union copy centre"),
     lead: t(
-      'Diseñé un sistema de turnos para más de cinco puestos con React, JavaScript y MySQL; mantuve la impresora térmica con Docker sobre Ubuntu y un bridge Java.',
-      'I designed a queue system for more than five stations with React, JavaScript and MySQL, and maintained the thermal printer with Docker on Ubuntu and a Java bridge.'
+      'Diseñé un sistema de turnos para más de cinco puestos de atención con React, JavaScript y MySQL. El driver de la impresora de tickets solo andaba en un Ubuntu viejo, así que lo corrí dentro de Docker y lo conecté con un bridge en Java.',
+      "I designed a queue system for more than five service desks with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I ran it inside Docker and connected it through a Java bridge."
     ),
     stack: tech('React', 'JavaScript', 'MySQL', 'Docker', 'Ubuntu', 'Java'),
     note: t('Diseño e implementación en producción · La Plata', 'Designed and deployed to production · La Plata'),
@@ -64,7 +64,7 @@ export const PANELS = [
     bullets: [
       t('Lo que importa ahora, primero: sin contadores, alertas rojas ni rachas que se rompen.', 'What matters now comes first: no counters, red alerts or streaks to break.'),
       t('Lo recurrente no se pierde: «¿cuándo limpié el baño?» tiene respuesta y vuelve sola.', 'Recurring chores are not lost: “when did I clean the bathroom?” has an answer and comes back by itself.'),
-      t('Empezar cuesta menos que leer el título: cada tarea muestra su primer paso concreto.', 'Starting costs less than reading the title: every task shows its first concrete step.'),
+      t('Empezar cuesta menos: cada tarea muestra su primer paso concreto, no solo el nombre.', 'Starting is easier: every task shows its first concrete step, not just its name.'),
       t('Hacer menos también cuenta: la versión mínima también se marca como hecha.', 'Doing less counts too: the minimum version can be marked as done.'),
       t('Sin culpa: lo atrasado se lee con fecha, no como reto.', 'No guilt: overdue items read as a date, not a scolding.')
     ],
@@ -90,34 +90,37 @@ export const PANELS = [
     title: t('bdd-pipeline'),
     highlight: t('pipeline'),
     lead: t(
-      'Diseñé y construí una CLI en TypeScript que convierte requisitos en cambios verificables mediante BDD, gates deterministas y mutation testing; integrada en Tareas Hogar.',
-      'I designed and built a TypeScript CLI that turns requirements into verifiable changes through BDD, deterministic gates and mutation testing; integrated into Tareas Hogar.'
+      'Diseñé y construí una CLI en TypeScript que ordena cada cambio en pasos fijos: primero el requisito escrito como escenario, después el código, y no se avanza hasta que los tests lo prueban. Integrada en Tareas Hogar.',
+      'I designed and built a TypeScript CLI that puts every change through fixed steps: first the requirement written as a scenario, then the code, and nothing moves on until the tests prove it. Integrated into Tareas Hogar.'
     ),
     stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
     commands: ['bdd-pipeline gate <rol>', 'bdd-pipeline acceptance-mutate'],
     steps: [
-      { title: t('Analizar', 'Analyse'), detail: t('Objetivo y límites claros.', 'Clear goal and limits.') },
-      { title: t('Especificar', 'Specify'), detail: t('Reglas hechas escenarios Gherkin.', 'Rules written as Gherkin scenarios.') },
-      { title: t('Implementar', 'Implement'), detail: t('Cada rol en sus superficies.', 'Each role in its own surfaces.') },
-      { title: t('Probar', 'Test'), detail: t('El gate del rol ejecuta los tests.', "The role's gate runs the tests.") }
+      { title: t('Analizar', 'Analyse'), detail: t('Qué se pide y qué no.', 'What is asked and what is not.') },
+      { title: t('Especificar', 'Specify'), detail: t('Cada regla, un escenario Gherkin.', 'Each rule, a Gherkin scenario.') },
+      { title: t('Implementar', 'Implement'), detail: t('Cada rol toca solo sus archivos.', 'Each role touches only its own files.') },
+      { title: t('Probar', 'Test'), detail: t('Se corren los tests del rol.', "The role's tests run.") }
     ],
     gate: {
-      question: t('¿Pasa el gate?', 'Gate passed?'),
+      question: t('¿Pasan?', 'Pass?'),
       yes: t('Sí', 'Yes'),
-      yesDetail: t('handoff al siguiente rol', 'handoff to the next role'),
+      yesDetail: t('pasa al siguiente rol', 'on to the next role'),
       no: t('No'),
-      noDetail: t('corregir y volver a probar', 'fix and test again')
+      noDetail: t('se corrige y se vuelve a probar', 'fix and test again')
     }
   },
   {
     id: 'proyectos',
     eyebrow: t('Proyectos · IoT', 'Projects · IoT'),
     title: t('Germinator'),
-    lead: t('Germinación en macetas húmedas cubiertas con film plástico.', 'Germination in damp pots covered with plastic wrap.'),
+    lead: t(
+      'Sistema IoT que mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
+      "An IoT system that monitors a germinator's climate and controls its heat and light from a phone."
+    ),
     bullets: [
-      t('Firmware C++ en ESP32-C3 (PlatformIO) para sensado y conmutación de relés.', 'C++ firmware on ESP32-C3 (PlatformIO) for sensing and relay switching.'),
-      t('Moto E5 con Arch Linux ARM como gateway: visión computacional, timelapse y asesor Gemini.', 'Moto E5 running Arch Linux ARM as gateway: computer vision, timelapse and a Gemini advisor.'),
-      t('Monitoreo en vivo de temperatura, humedad y VPD, históricos y control térmico y de iluminación.', 'Live temperature, humidity and VPD monitoring, history, and climate and lighting control.'),
+      t('Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.', 'ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.'),
+      t('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y consultas a la IA de Gemini.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and questions to Gemini AI.'),
+      t('Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial.', 'Temperature, humidity and VPD (how dry the air is for the plant), live and with history.'),
       t('Suite de tests en Python y JavaScript cubriendo el ciclo completo.', 'Python and JavaScript test suite covering the whole cycle.')
     ],
     stack: tech('C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'JavaScript'),
@@ -137,20 +140,20 @@ export const PANELS = [
     title: t('Controlador de ventiladores', 'Fan controller'),
     highlight: t('ventiladores', 'controller'),
     lead: t(
-      'Diseño KiCad y simulación SPICE de un PWM ultrasónico con NE555 y failsafe por NTC para un NAS; verificado con BDD, TDD y mutation testing.',
-      'KiCad design and SPICE simulation of an ultrasonic NE555 PWM with an NTC failsafe for a NAS; verified with BDD, TDD and mutation testing.'
+      'Circuito que regula los ventiladores de un NAS con una señal fuera del rango audible, para que no zumben, y un respaldo por temperatura si falla el control. Lo diseñé en KiCad y lo simulé en SPICE, con tests automáticos sobre las simulaciones; no llegué a construirlo por falta de materiales.',
+      "A circuit that drives a NAS's fans with a signal above the audible range, so they do not whine, plus a temperature fallback if the control fails. I designed it in KiCad and simulated it in SPICE, with automated tests on the simulations; I could not build it for lack of parts."
     ),
     stack: tech('KiCad', 'SPICE', 'NE555', 'PWM'),
     shots: [shot('nas-desktop.webp', t('Render 3D del controlador', '3D render of the controller'))]
   },
   {
     id: 'reibot',
-    eyebrow: t('Franja Morada Informática · 2023'),
+    eyebrow: t('Para Franja Morada, agrupación estudiantil · 2023', 'For Franja Morada, a student group · 2023'),
     title: t('reiBOT'),
     highlight: t('i'),
     lead: t(
-      'Bot de WhatsApp en Node.js con whatsapp-web.js y Puppeteer; API REST con Express y persistencia en MongoDB.',
-      'WhatsApp bot in Node.js with whatsapp-web.js and Puppeteer; REST API with Express and MongoDB persistence.'
+      'Bot de WhatsApp que administraba los grupos de estudiantes de la Facultad de Informática. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB.',
+      'WhatsApp bot that ran the student groups of the Computer Science School. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB.'
     ),
     bullets: [t('moderación', 'moderation'), t('FAQ'), t('grupos por materia', 'groups per subject'), t('códigos de invitación', 'invite codes'), t('permisos', 'permissions')],
     stack: tech('Node.js', 'Express', 'MongoDB', 'Puppeteer'),
@@ -204,10 +207,10 @@ export const PANELS = [
     id: 'friends',
     eyebrow: t('Experiencia · La Plata · 2014–2016', 'Experience · La Plata · 2014–2016'),
     title: t('Restobar Friends'),
-    place: t('Cocina · barra · atención · soporte · música', 'Kitchen · bar · service · support · music'),
+    place: t('Restobar familiar · cocina, barra, atención, música y soporte técnico', 'Family restobar · kitchen, bar, service, music and technical support'),
     lead: t(
-      'Un rol multifunción: atención al público, cocina y barra, soporte técnico y música, además de otras tareas según la necesidad del local.',
-      'A multi-purpose role: customer service, kitchen and bar, technical support and music, plus whatever else the venue needed.'
+      'El restobar de mi familia, donde hice de todo: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad.',
+      "My family's restobar, where I did a bit of everything: customer service, kitchen and bar, the venue's music, and technical support for computers, audio equipment and electrics."
     ),
     tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Soporte técnico', 'Technical support'), t('Música', 'Music')],
     tagsLabel: t('Áreas de trabajo', 'Areas of work'),
@@ -228,9 +231,9 @@ export const PANELS = [
     groups: [
       { title: t('Web'), items: tech('React', 'SvelteKit', 'Astro', 'PWA', 'Offline-first', 'FullCalendar') },
       { title: t('Datos', 'Data'), items: tech('Node.js', 'Express', 'Flask', 'MySQL', 'MongoDB', 'Firebase') },
-      { title: t('Sistemas', 'Systems'), items: [...tech('Linux', 'Arch', 'Ubuntu', 'Docker', 'Nginx', 'Samba'), t('Redes', 'Networking')] },
-      { title: t('Hardware'), items: [...tech('ESP32', 'Arduino', 'PlatformIO', 'KiCad', 'SPICE'), t('Electrónica', 'Electronics')] },
-      { title: t('Calidad e IA', 'Quality and AI'), items: tech('BDD / Gherkin', 'TDD', 'Mutation testing', 'Playwright', 'AI-assisted design', 'Prompt engineering') }
+      { title: t('Sistemas', 'Systems'), items: [...tech('Linux', 'Arch', 'Ubuntu', 'Docker', 'Nginx', 'Samba'), t('Redes', 'Networking'), t('Reparación de PC', 'PC repair')] },
+      { title: t('Hardware'), items: [...tech('ESP32', 'Arduino', 'PlatformIO', 'KiCad', 'SPICE'), t('Electrónica básica', 'Basic electronics')] },
+      { title: t('Calidad e IA', 'Quality and AI'), items: [...tech('BDD / Gherkin', 'TDD', 'Mutation testing', 'Playwright'), t('Diseño con IA', 'AI-assisted design'), t('Prompt engineering')] }
     ],
     spoken: [
       { name: t('Español', 'Spanish'), level: t('nativo', 'native') },
@@ -256,14 +259,16 @@ export const PANELS = [
         meta: t('Formación gastronómica · IGA', 'Culinary training · IGA'),
         title: t('Chef profesional', 'Professional chef'),
         detail: t('Un año cursado de los dos del programa.', 'One of the two years of the programme completed.'),
+        link: 'https://igalaplata.com.ar/',
+        linkLabel: t('Sitio de IGA La Plata', 'IGA La Plata website'),
         logo: shot('iga-logo.webp', t('Logo oficial de IGA La Plata', 'Official IGA La Plata logo'))
       },
       {
         meta: t('Aguas Grandes · 2018'),
         title: t('Masajista profesional', 'Professional massage therapist'),
         detail: t('Masaje terapéutico y relajante.', 'Therapeutic and relaxing massage.'),
-        link: 'https://www.instagram.com/p/Bzq4gmoFFeX/',
-        linkLabel: t('Publicación original de Aguas Grandes', 'Original Aguas Grandes post'),
+        link: 'https://www.instagram.com/aguasgrandes/',
+        linkLabel: t('Aguas Grandes en Instagram', 'Aguas Grandes on Instagram'),
         logo: shot('aguas-grandes.webp', t('Logo de Aguas Grandes, Espacio de Aprendizaje Terapéutico', 'Aguas Grandes therapeutic learning space logo'))
       }
     ]
@@ -299,7 +304,7 @@ export function technologies() {
 }
 
 // The printed CV words a few technologies differently from the web on purpose.
-export const PRINT_ALIASES = { 'AI-assisted design': 'Diseño asistido por IA', 'Prompt engineering': 'Prompt Eng.' };
+export const PRINT_ALIASES = { 'Diseño con IA': 'Diseño asistido por IA', 'Reparación de PC': 'Armado/Reparación PC', 'Prompt engineering': 'Prompt Eng.' };
 
 // Every external URL the page links to.
 export function externalLinks() {

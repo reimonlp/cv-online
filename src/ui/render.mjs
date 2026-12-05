@@ -86,7 +86,7 @@ function feature(document, panel, language, media) {
   return section(document, panel, 'feature',
     h(document, 'p', { class: 'kicker' }, panel.eyebrow[language]),
     heading(document, panel, language),
-    h(document, 'p', { class: 'lead' }, panel.lead[language]),
+    panel.lead && h(document, 'p', { class: 'lead' }, panel.lead[language]),
     h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     chips(document, panel.stack ?? panel.tags, language, panel.stack ? UI.stack : UI.features),
     h(document, 'p', { class: 'note' }, panel.note[language], link && [' · ', link]),

@@ -28,7 +28,7 @@ test('technologies lists every stack, language and skill item once', () => {
   }
 });
 
-test('external links are the public repository, the faculty and the course post', () => {
+test('external links are the public repository and the course pages', () => {
   assert.deepEqual(externalLinks(), [
     panel('neurohogar').link,
     ...panel('formacion').courses.map((course) => course.link).filter(Boolean)

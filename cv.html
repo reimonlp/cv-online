@@ -492,7 +492,7 @@
       <div class="entry-meta">La Plata · Actividad iniciada en 2011 · Atención al cliente, proveedores y ejecución bajo presión</div>
       <ul>
         <li>Atendí al público, preparé café y apoyé en la barra durante el turno matutino; organicé compras y proveedores.</li>
-        <li>Preparé panificados, postres y minutas en hora pico; también resolví necesidades técnicas y colaboré con la música del local.</li>
+        <li>Preparé panificados, postres y minutas en hora pico; también me ocupé del soporte técnico (computadoras, equipos de audio y electricidad) y colaboré con la música del local.</li>
       </ul>
     </div>
 
@@ -505,7 +505,7 @@
       </div>
       <div class="entry-meta">Proyecto propio · Arquitectura distribuida Edge + IoT</div>
       <ul>
-        <li><strong>Prototipado y firmware:</strong> La germinación se hace en macetas húmedas cubiertas con film plástico. Desarrollé firmware C++ para ESP32-C3 (PlatformIO) y un gateway Moto E5 (Arch Linux ARM) con sensado, relés, visión computacional, timelapse y asesor de IA (Gemini).</li>
+        <li><strong>Prototipado y firmware:</strong> Desarrollé firmware C++ para ESP32-C3 (PlatformIO) y un Moto E5 reciclado como gateway (Arch Linux ARM) con sensado, relés, visión computacional, timelapse y asesor de IA (Gemini).</li>
         <li><strong>Telemetría y calidad:</strong> Integré monitoreo en vivo de temperatura, humedad y VPD, históricos, control térmico y de iluminación, y seguimiento de consumo; cubrí el ciclo con una suite de tests en Python y JavaScript.</li>
       </ul>
       <div class="chips">
@@ -542,13 +542,13 @@
 
     <div class="card">
       <div class="entry-head">
-        <span class="entry-title">Sistema de turnos (turnero) — Fotocopiadora del CED, Facultad de Derecho, UNLP</span>
+        <span class="entry-title">Sistema de turnos (turnero) — Fotocopiadora del Centro de Estudiantes de Derecho (CED), UNLP</span>
         <span class="date-badge">2023</span>
       </div>
       <div class="entry-meta">Diseño e implementación en producción · La Plata</div>
       <ul>
-        <li><strong>Aplicación multi-puesto:</strong> Diseñé e implementé un sistema de gestión de turnos para más de 5 puestos de trabajo, con frontend en React, backend en JavaScript y MySQL y base de datos en servidor.</li>
-        <li><strong>Compatibilidad de hardware legacy:</strong> Contenericé con Docker un Ubuntu antiguo para conservar el driver de la impresora térmica existente y conecté el dispositivo mediante un bridge Java.</li>
+        <li><strong>Aplicación multi-puesto:</strong> Diseñé e implementé un sistema de gestión de turnos para más de 5 puestos de trabajo, con frontend en React, backend en JavaScript y base de datos MySQL.</li>
+        <li><strong>Compatibilidad de hardware legacy:</strong> Encapsulé en Docker un Ubuntu antiguo para conservar el driver de la impresora de tickets existente y conecté el dispositivo mediante un bridge Java.</li>
       </ul>
       <div class="chips">
         <span class="chip">React</span>
@@ -654,7 +654,7 @@
           <span>bdd-pipeline — motor de pipeline BDD multi-rol</span>
           <span class="mini-year">2026</span>
         </div>
-        <p>Diseñé y construí una CLI en TypeScript que convierte requisitos en cambios verificables mediante BDD, gates deterministas y mutation testing; integrada en Tareas Hogar.</p>
+        <p>Diseñé y construí una CLI en TypeScript que ordena cada cambio en pasos fijos: el requisito se escribe como escenario BDD, después el código, y no se avanza hasta que los tests (incluido mutation testing) lo prueban; integrada en Tareas Hogar.</p>
       </div>
 
       <div class="mini-card">
@@ -662,7 +662,7 @@
           <span>Controlador de ventiladores de NAS</span>
           <span class="mini-year">2026</span>
         </div>
-        <p>Diseño KiCad y simulación SPICE de un PWM ultrasónico con NE555 y failsafe por NTC; verificado con BDD, TDD y mutation testing.</p>
+        <p>Circuito que regula los ventiladores de un NAS con PWM ultrasónico (NE555), fuera del rango audible, y un respaldo por temperatura (NTC) si falla el control. Diseñado en KiCad y simulado en SPICE, con tests automáticos sobre las simulaciones; no llegó a construirse por falta de materiales.</p>
       </div>
 
       <div class="mini-card">

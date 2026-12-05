@@ -29,6 +29,15 @@ test('renders every panel in order inside main, each labelled by its heading', (
   assert.equal(document.querySelectorAll('h1').length, 1);
 });
 
+test('the Germinator panel leaves out the pots and the plastic wrap in both languages', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const germinator = document.getElementById('proyectos');
+    assert.ok(germinator.querySelector('h2'), 'the panel still renders');
+    assert.doesNotMatch(germinator.textContent, /maceta|film|pots|plastic wrap/i);
+  }
+});
+
 test('there is no skip link: the language toggle is the first stop for Tab', () => {
   const { document } = setup();
   assert.equal(document.querySelector('.skip-link, a[href="#main"]'), null);

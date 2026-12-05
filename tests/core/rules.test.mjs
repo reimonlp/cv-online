@@ -13,7 +13,8 @@ test('only the public repository, the faculty and the course post are allowed as
   assert.deepEqual(PUBLIC_LINKS, [
     'https://github.com/neurohogar/tareas-hogar',
     'https://www.info.unlp.edu.ar/',
-    'https://www.instagram.com/p/Bzq4gmoFFeX/'
+    'https://igalaplata.com.ar/',
+    'https://www.instagram.com/aguasgrandes/'
   ]);
   for (const url of PUBLIC_LINKS) assert.equal(isAllowedExternalLink(url), true, url);
   for (const url of ['https://github.com/reimonlp', 'https://github.com/reimonlp/reibot', 'http://indoor.reimon.dev']) {
