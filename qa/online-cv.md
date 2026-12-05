@@ -58,3 +58,9 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 ## Flow 12 — Title, link preview and favicon
 1. The tab shows the "r." favicon and the Spanish title.
 2. Sharing `https://reimon.dev` shows the 1200x630 hero preview with the title and description.
+
+## Flow 13 — Screenshot viewer
+1. Click a Tareas Hogar screenshot: a full-screen viewer opens with the full-size file, and focus sits on its × button.
+2. The wheel zooms in around the cursor; dragging moves the screenshot; 0 fits it back; the + button zooms in; a double click zooms to 2.5x.
+3. Escape closes it and focus returns to the screenshot. Enter on the focused screenshot opens it again; the + key zooms; the × button closes it.
+4. On a phone (390x844), tap the visible Germinator phone: a two-finger pinch zooms in, and a tap beside the screenshot closes the viewer.

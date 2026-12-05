@@ -1184,6 +1184,37 @@ a { color: inherit; }
 
 /* ---------- Print: every panel on a light page, no controls ---------- */
 
+/* ---------- Screenshot viewer ---------- */
+
+.zoom { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; font: inherit; color: inherit; cursor: zoom-in; }
+.zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.strip .zoom { width: auto; margin: 0 auto; }
+/* Each crossfading phone set takes clicks and focus only while it shows; hovering or focusing holds it still. */
+@keyframes reach-first { 0%, 47% { visibility: visible; } 48%, 95% { visibility: hidden; } 96%, 100% { visibility: visible; } }
+@keyframes reach-second { 0%, 47% { visibility: hidden; } 48%, 95% { visibility: visible; } 96%, 100% { visibility: hidden; } }
+.phone-set { animation: show-first 12s infinite, reach-first 12s infinite; }
+.phone-set + .phone-set { animation: show-second 12s infinite, reach-second 12s infinite; }
+.phones:is(:hover, :focus-within) :is(.phone-set, .phone-set + .phone-set) { animation-play-state: paused; }
+
+html:has(.viewer[open]) { overflow: hidden; }
+.viewer { width: 100vw; max-width: none; height: 100svh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; overflow: hidden; }
+.viewer::backdrop { background: #07080bf2; }
+.viewer-stage { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; cursor: zoom-in; user-select: none; }
+.viewer-stage[data-zoomed="true"] { cursor: grab; }
+.viewer-stage[data-zoomed="true"]:active { cursor: grabbing; }
+.viewer-image { max-width: calc(100vw - 32px); max-height: calc(100svh - 120px); border-radius: 10px; box-shadow: 0 30px 80px #000c; transform-origin: center; }
+.viewer-stage[data-animate="true"] .viewer-image { transition: transform .18s ease-out; }
+.viewer-tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; }
+.viewer-btn { width: 44px; height: 44px; border: 1px solid #ffffff2e; border-radius: 50%; background: #14161bcc; color: #fff; font-family: inherit; font-size: 24px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
+.viewer-btn:hover { border-color: #ffffff66; }
+.viewer-btn:focus-visible { outline: 3px solid #e8ff59; outline-offset: 2px; }
+.viewer-caption { position: absolute; bottom: 14px; left: 50%; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 7px 14px; border-radius: 12px; background: #07080bd9; font-size: 14px; text-align: center; translate: -50% 0; pointer-events: none; }
+.viewer-title { font-weight: 600; }
+.viewer-hint { color: #ffffffa6; }
+@media (prefers-reduced-motion: reduce) {
+  .viewer-stage[data-animate="true"] .viewer-image { transition: none; }
+}
+
 /* Short desktops (1280x720, 1024x768): the margins give way before the content does. */
 @media (min-width: 960px) and (max-height: 780px) {
   .panel { padding-bottom: 24px; }

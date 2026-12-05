@@ -1,5 +1,6 @@
 import { STORAGE_KEYS as STORAGE } from './core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from './ui/render.mjs';
+import { enableViewer } from './ui/viewer.mjs';
 
 const read = (key) => {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -31,6 +32,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 renderPage(document, state);
+enableViewer(document);
 // Before tracking, so the first report (the hero) does not clear a shared panel address.
 openPanelFromAddress(document, state);
 track();

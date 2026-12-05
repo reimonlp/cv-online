@@ -378,3 +378,19 @@ test('index.html states the Spanish title, description and link preview the mode
   assert.equal(document.querySelector('link[rel="icon"]').getAttribute('href'), './assets/icon.svg');
   assert.equal(document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), './assets/apple-touch-icon.png');
 });
+
+test('app screenshots are buttons that name what they enlarge, and photos are not', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
+    const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
+    const expected = [...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots,
+      PANELS.find((p) => p.id === 'curso-inicial').shots[0]].map((shot) => shot.src);
+    assert.deepEqual(sources, expected, language);
+    for (const button of buttons) {
+      assert.equal(button.getAttribute('type'), 'button');
+      assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${button.querySelector('img').alt}`);
+    }
+  }
+});
+

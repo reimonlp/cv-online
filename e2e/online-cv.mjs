@@ -112,7 +112,10 @@ async function reload() {
 const KEYS = {
   Tab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
   Enter: { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
-  Space: { key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ' }
+  Space: { key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ' },
+  Escape: { key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 },
+  Plus: { key: '+', code: 'Equal', windowsVirtualKeyCode: 187, text: '+' },
+  Zero: { key: '0', code: 'Digit0', windowsVirtualKeyCode: 48, text: '0' }
 };
 
 async function press(name) {
@@ -379,6 +382,88 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
     assert.equal(response.status, 200, url);
     assert.equal(response.headers.get('content-type'), type, url);
   }
+});
+
+flow('Flow 13 — Screenshot viewer', async () => {
+  const viewer = () => evaluate(`(() => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
+    const matrix = image ? new DOMMatrix(getComputedStyle(image).transform) : null;
+    return { open: Boolean(dialog?.open), src: image?.getAttribute('src'), natural: image?.naturalWidth, scale: matrix?.a ?? 1, x: matrix?.e ?? 0, y: matrix?.f ?? 0,
+      focus: document.activeElement?.dataset.role ?? document.activeElement?.tagName }; })()`);
+  const stage = () => evaluate(`(() => { const box = document.querySelector('[data-role="viewer-stage"]').getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
+  const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, ...extra });
+  const shot = '#neurohogar [data-role="zoom"]';
+  const full = panel('neurohogar').shots[0].src;
+
+  await open({ fresh: true, hash: '#neurohogar' });
+  await clickOn(shot);
+  await sleep(250);
+  let state = await viewer();
+  assert.equal(state.open, true, 'a click on a screenshot opens the viewer');
+  assert.equal(state.src, full, 'the viewer shows the full file');
+  assert.ok(state.natural > 1000, 'the full file is the large one');
+  assert.equal(state.focus, 'viewer-close');
+
+  const centre = await stage();
+  await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: centre.x, y: centre.y - 150, deltaX: 0, deltaY: -400 });
+  await sleep(200);
+  state = await viewer();
+  assert.ok(state.scale > 1.5, `the wheel zooms in (${state.scale})`);
+  const before = state.y;
+  await mouse('mousePressed', centre.x, centre.y);
+  await mouse('mouseMoved', centre.x, centre.y - 60, { buttons: 1 });
+  await mouse('mouseMoved', centre.x, centre.y - 120, { buttons: 1 });
+  await mouse('mouseReleased', centre.x, centre.y - 120);
+  await sleep(100);
+  assert.ok((await viewer()).y < before, 'dragging moves the screenshot');
+  await press('Zero');
+  await sleep(300);
+  assert.equal((await viewer()).scale, 1, '0 fits it back');
+  await clickOn('[data-role="viewer-zoom-in"]');
+  await sleep(300);
+  assert.ok((await viewer()).scale > 1, 'the + button zooms in');
+  await press('Zero');
+  for (const clickCount of [1, 2]) await mouse('mousePressed', centre.x, centre.y, { clickCount }), await mouse('mouseReleased', centre.x, centre.y, { clickCount });
+  await sleep(300);
+  assert.equal((await viewer()).scale, 2.5, 'a double click zooms to 2.5x');
+  await press('Escape');
+  await sleep(150);
+  state = await viewer();
+  assert.equal(state.open, false, 'Escape closes the viewer');
+  assert.equal(state.focus, 'zoom', 'focus returns to the screenshot');
+
+  // Keyboard: the screenshot is a button; Enter opens it and × closes it.
+  await press('Enter');
+  await sleep(250);
+  assert.equal((await viewer()).open, true, 'Enter opens the viewer');
+  await press('Plus');
+  await sleep(250);
+  assert.ok((await viewer()).scale > 1, 'the + key zooms in');
+  await clickOn('[data-role="viewer-close"]');
+  await sleep(150);
+  assert.equal((await viewer()).open, false, 'the × button closes the viewer');
+
+  // Phone: a pinch zooms, and a tap beside the screenshot closes it.
+  await open({ fresh: true, size: '390x844', hash: '#proyectos' });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
+  await clickOn('#proyectos .phone-set [data-role="zoom"]');
+  await sleep(250);
+  state = await viewer();
+  assert.equal(state.src, panel('proyectos').shots[0].src, 'the visible phone opens');
+  const middle = await stage();
+  const touch = (type, spread) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [
+    { x: middle.x - spread, y: middle.y, id: 1 }, { x: middle.x + spread, y: middle.y, id: 2 }] });
+  await touch('touchStart', 40);
+  for (const spread of [60, 90, 120]) await touch('touchMove', spread);
+  await touch('touchEnd', 120);
+  await sleep(200);
+  assert.ok((await viewer()).scale > 2, 'a pinch zooms in');
+  await press('Zero');
+  await sleep(250);
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 20, y: middle.y, id: 1 }] });
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(600);
+  assert.equal((await viewer()).open, false, 'a tap beside the screenshot closes the viewer');
+  await send('Emulation.setTouchEmulationEnabled', { enabled: false });
 });
 
 // ---------- Run ----------

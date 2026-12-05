@@ -34,6 +34,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R14** Each panel fits one screen on portrait phones (360x640, 390x844), tablets (768x1024) and desktops (1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), with no horizontal scroll; on landscape phones panels may scroll. `FIT_SIZES` in `src/core/rules.mjs` holds this list for the checks.
 - **R15** Images live in assets/ as optimized files, no wider than about twice the width they are shown at; large images (listed in `IMAGES` in `src/core/rules.mjs`) also ship narrower copies that `npm run images` writes, offered through `srcset` and `sizes`; the hero portrait is preloaded with the same candidates and fetched first, images below the hero load lazily, and the faculty logo swaps to a narrow version on small screens.
 - **R16** The page has a title, a description, a link preview image (Open Graph and Twitter) and a favicon.
+- **R17** Every screenshot of an app (Tareas Hogar, Germinator, the intro course grid) is a button labelled "Ampliar captura: <description>" that opens it in a full-screen viewer with its largest file. The viewer zooms from 1x to 4x with the wheel, a pinch, a double click or tap, its − and + buttons and the + - 0 keys; it pans by dragging or with the arrow keys and never lets the screenshot drift off screen; it closes with its × button, Escape or a tap beside the screenshot, and focus returns to the screenshot that opened it. Photos, logos and artwork are not enlarged.
 
 ## 5 States and interactions
 

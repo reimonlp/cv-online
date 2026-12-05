@@ -26,3 +26,17 @@ Feature: Design
   Scenario: Design 3
     Given I open the portfolio with no stored language
     Then the hero shows the name, the role, the specialization and the CV download
+
+  # Design 4
+  # Each app screenshot is a button that opens the viewer with its largest file; photos are not enlarged (R17).
+  Scenario: Design 4
+    Given I open the portfolio with no stored language
+    Then every app screenshot is a button labelled "Ampliar captura" followed by its description
+    And each one points to the largest file of its screenshot
+    And no photo, logo or artwork is a button that enlarges it
+
+  # Design 5
+  # The English page names the same buttons in English (R17).
+  Scenario: Design 5
+    Given I have switched the portfolio to English
+    Then every app screenshot is a button labelled "Enlarge screenshot" followed by its description

@@ -29,7 +29,14 @@ export const UI = {
   stack: t('Tecnologías', 'Technologies'),
   features: t('Funciones', 'Features'),
   languages: t('Lenguajes de programación', 'Programming languages'),
-  carousel: t('Capturas reales de la app móvil', 'Real captures of the mobile app')
+  carousel: t('Capturas reales de la app móvil', 'Real captures of the mobile app'),
+  viewer: {
+    open: t('Ampliar captura', 'Enlarge screenshot'),
+    zoomIn: t('Acercar', 'Zoom in'),
+    zoomOut: t('Alejar', 'Zoom out'),
+    close: t('Cerrar', 'Close'),
+    hint: t('Rueda, pellizco o doble toque para acercar · arrastrá para moverte', 'Wheel, pinch or double tap to zoom · drag to move')
+  }
 };
 
 export const PANELS = [

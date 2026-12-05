@@ -6,7 +6,7 @@ Run this before an implementation role starts on a visual feature. The BDD gates
 
 1. **Frame the audience.** Write one sentence per reader (employers, hiring managers, developers) naming the visible element that should earn their attention in the first five seconds.
    Completion: every audience has a sentence tied to a concrete on-screen element.
-2. **Compose the fold.** Describe the above-the-fold hierarchy and the scannable units (cards, chips, grouped skills). Every section renders expanded from the first paint; interaction stays limited to language, theme, print and quick jumps.
+2. **Compose the fold.** Describe the above-the-fold hierarchy and the scannable units (cards, chips, grouped skills). Every section renders expanded from the first paint; interaction stays limited to language, theme, print, quick jumps and the screenshot viewer (R17).
    Completion: every fact the user asked to show appears in the initial render.
 3. **Render a sample.** Build the page and capture screenshots at desktop and mobile widths into `tmp/`.
    Completion: both screenshots exist and were inspected before continuing.

@@ -32,6 +32,11 @@ function responsive(src) {
 const image = (document, src, alt = '', extra = {}) =>
   h(document, 'img', { src, alt, loading: 'lazy', decoding: 'async', ...responsive(src), ...extra });
 
+// A screenshot the viewer can enlarge: activating it opens the full file in ui/viewer.
+const zoomable = (document, language, shot) =>
+  h(document, 'button', { type: 'button', class: 'zoom', 'data-role': 'zoom', 'aria-label': `${UI.viewer.open[language]}: ${shot.alt[language]}` },
+    image(document, shot.src, shot.alt[language]));
+
 // A title with one emphasised fragment, e.g. "bdd-" + <em>pipeline</em>.
 function emphasised(document, title, highlight) {
   if (!highlight) return [title];
@@ -115,14 +120,14 @@ function feature(document, panel, language, media) {
 function screenshotStrip(document, panel, language) {
   return h(document, 'div', { class: 'strip' }, panel.shots.map((shot) =>
     h(document, 'figure', {},
-      image(document, shot.src, shot.alt[language]),
+      zoomable(document, language, shot),
       h(document, 'figcaption', {}, shot.caption[language]))));
 }
 
 // Two sets of three phones that cross-fade, so six captures fit one screen.
 function phoneCarousel(document, panel, language) {
   const phone = (shot) => h(document, 'figure', { class: 'phone' },
-    h(document, 'div', { class: 'device' }, image(document, shot.src, shot.alt[language])),
+    h(document, 'div', { class: 'device' }, zoomable(document, language, shot)),
     h(document, 'figcaption', {}, shot.caption[language]));
   const sets = [panel.shots.slice(0, 3), panel.shots.slice(3)];
   return h(document, 'div', { class: 'phones', role: 'group', 'aria-label': UI.carousel[language] },
@@ -230,7 +235,7 @@ function introCourse(document, panel, language) {
     beforeChips: h(document, 'p', { class: 'rotation' },
       h(document, 'span', {}, inPerson[language]), h(document, 'b', { 'aria-hidden': 'true' }, '⇄'), h(document, 'span', {}, online[language])),
     figure: [
-      h(document, 'div', { class: 'browser' }, windowBar(document), image(document, grid.src, grid.alt[language])),
+      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, grid)),
       image(document, seal.src, seal.alt[language], { class: 'seal' })
     ]
   });

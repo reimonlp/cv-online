@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
-import { BUILD, DELIVERY, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
+import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { setActivePanel } from '../../src/ui/render.mjs';
 import { createWorld, type PortfolioWorld } from './world';
 
@@ -23,6 +23,12 @@ const query = <T extends Element = HTMLElement>(w: PortfolioWorld, selector: str
   (w.document.querySelector(selector) as T | null) ?? fail(`Missing ${selector}`);
 const languageCode = (name: string): Language => (name === 'Spanish' ? 'es' : 'en');
 const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
+// The app screenshots the viewer enlarges (R17): Tareas Hogar, Germinator and the intro course grid.
+const APP_SCREENSHOTS = [
+  ...panel('neurohogar').shots.map((shot) => ['neurohogar', shot.src]),
+  ...panel('proyectos').shots.map((shot) => ['proyectos', shot.src]),
+  ['curso-inicial', panel('curso-inicial').shots[0].src]
+] as const;
 const sectionIds = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
 
 // Everything a visitor reads or hears: text, image descriptions, labels and the page title.
@@ -108,6 +114,28 @@ export const steps: StepDefinition[] = [
     const ids = sectionIds(w);
     if (ids.length !== 14 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
+  } },
+  { pattern: /^every app screenshot is a button labelled "([^"]+)" followed by its description$/, run: (w, label) => {
+    const shots = APP_SCREENSHOTS.map(([id, src]) => w.document.querySelector(`#${id} img[src="${src}"]`));
+    if (shots.some((shot) => !shot)) fail(`Missing screenshots: ${APP_SCREENSHOTS.filter((_, i) => !shots[i]).map(([, src]) => src)}`);
+    for (const shot of shots) {
+      const button = shot!.closest('button[data-role="zoom"]');
+      if (!button) fail(`${shot!.getAttribute('src')} is not a button`);
+      if (button!.getAttribute('aria-label') !== `${label}: ${shot!.getAttribute('alt')}`) fail(`Label is "${button!.getAttribute('aria-label')}"`);
+    }
+  } },
+  { pattern: /^each one points to the largest file of its screenshot$/, run: (w) => {
+    for (const button of Array.from(w.document.querySelectorAll('[data-role="zoom"] img'))) {
+      const src = button.getAttribute('src')!;
+      const entry = IMAGES[src.split('/').pop()!];
+      const widths = (button.getAttribute('srcset') ?? '').split(',').map((part) => Number(part.trim().split(' ')[1]?.replace('w', '')));
+      if (entry && Math.max(...widths) !== entry.width) fail(`${src} is not the widest file in its srcset`);
+    }
+  } },
+  { pattern: /^no photo, logo or artwork is a button that enlarges it$/, run: (w) => {
+    const zoomable = Array.from(w.document.querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src'));
+    const expected = APP_SCREENSHOTS.map(([, src]) => src);
+    if (JSON.stringify(zoomable.sort()) !== JSON.stringify([...expected].sort())) fail(`Enlargeable images: ${zoomable}`);
   } },
   { pattern: /^the page shows a progress bar hidden from assistive technology and no progress dots$/, run: (w) => {
     const bar = w.document.querySelector('[data-role="progress"]');

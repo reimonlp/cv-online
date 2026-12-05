@@ -42,5 +42,31 @@
       "text" : "the hero shows the name, the role, the specialization and the CV download"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Design 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every app screenshot is a button labelled \"Ampliar captura\" followed by its description"
+    }, {
+      "keyword" : "And",
+      "text" : "each one points to the largest file of its screenshot"
+    }, {
+      "keyword" : "And",
+      "text" : "no photo, logo or artwork is a button that enlarges it"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "Then",
+      "text" : "every app screenshot is a button labelled \"Enlarge screenshot\" followed by its description"
+    } ],
+    "examples" : [ ]
   } ]
 }
