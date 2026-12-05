@@ -2,44 +2,27 @@
 // DevTools protocol with real keys and clicks, and checks the flows of qa/online-cv.md.
 // Run `npm run build` first. Set CHROME_PATH to pick the browser binary.
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, join, resolve, sep } from 'node:path';
+import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
-import { BUILD, DELIVERY, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
+import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
+import { FIT_MEASURE, SETTLE, chromiumBinary, fitProblems, serve } from '../scripts/browser.mjs';
 
 const DIST = resolve(BUILD.outputDir);
-const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
-  '.woff2': 'font/woff2', '.pdf': 'application/pdf'
-};
-const FIT_SIZES = ['360x640', '390x844', '768x1024', '1366x768', '1920x1080'];
 
 assert.ok(existsSync(join(DIST, 'index.html')), 'dist/index.html missing; run npm run build first');
 
 // ---------- Static server ----------
 
-const server = createServer((request, response) => {
-  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
-  const file = resolve(DIST, `.${path.endsWith('/') ? `${path}index.html` : path}`);
-  if (!file.startsWith(DIST + sep) || !existsSync(file)) {
-    response.writeHead(404).end();
-    return;
-  }
-  response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
-});
-await new Promise((done) => server.listen(0, '127.0.0.1', done));
-const ORIGIN = `http://127.0.0.1:${server.address().port}`;
+const server = await serve(DIST);
+const ORIGIN = server.origin;
 
 // ---------- Browser ----------
 
-const candidates = [process.env.CHROME_PATH, 'chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'].filter(Boolean);
-const binary = candidates.find((name) => spawnSync(name, ['--version'], { stdio: 'ignore' }).status === 0);
-assert.ok(binary, `No Chromium found; tried ${candidates.join(', ')}`);
+const binary = chromiumBinary();
 
 const profile = mkdtempSync(join(tmpdir(), 'cv-qa-'));
 const browser = spawn(binary, [
@@ -102,12 +85,7 @@ async function viewport(size) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 720 });
 }
 
-// Loads every image and font now, so measurements do not change while they arrive.
-const settle = () => evaluate(`(async () => {
-  document.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; });
-  await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
-  await document.fonts.ready;
-})()`);
+const settle = () => evaluate(SETTLE);
 
 async function open({ size = '1440x900', fresh = false, hash = '' } = {}) {
   await viewport(size);
@@ -281,32 +259,13 @@ flow('Flow 6 — Touch targets', async () => {
 });
 
 flow('Flow 7 — One panel per screen', async () => {
-  const measure = `(() => [...document.querySelectorAll('main > section')].flatMap((section) => {
-    const box = section.getBoundingClientRect();
-    const cut = [...section.querySelectorAll('h1, h2, h3, p, li, figcaption, a, button')]
-      .filter((element) => !element.closest('[aria-hidden="true"]'))
-      .filter((element) => { const own = element.getBoundingClientRect();
-        return own.width && (own.right > innerWidth + 1 || own.left < -1 || own.bottom > box.bottom + 1 || own.top < box.top - 1); });
-    const problems = [];
-    if (box.height > innerHeight + 1) problems.push(section.id + ' is ' + Math.round(box.height) + 'px tall');
-    if (cut.length) problems.push(section.id + ' cuts ' + cut[0].textContent.trim().slice(0, 30));
-    // A group photo shows every face: the copy card never sits on top of it.
-    if (section.id === 'leadership') {
-      const copy = section.querySelector('.work-copy').getBoundingClientRect();
-      const photo = section.querySelector('.work-photo').getBoundingClientRect();
-      const overlap = Math.min(copy.right, photo.right) - Math.max(copy.left, photo.left) > 0
-        && Math.min(copy.bottom, photo.bottom) - Math.max(copy.top, photo.top) > 0;
-      if (overlap) problems.push('leadership copy covers the group photo');
-    }
-    return problems;
-  }).concat(document.documentElement.scrollWidth > innerWidth ? ['horizontal scroll'] : []))()`;
   await open({ fresh: true });
   for (const language of ['es', 'en']) {
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
     for (const size of FIT_SIZES) {
       await viewport(size);
       await settle();
-      assert.deepEqual(await evaluate(measure), [], `${size} ${language}`);
+      assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size} ${language}`);
     }
   }
   await viewport('844x390');

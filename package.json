@@ -5,10 +5,13 @@
   "type": "module",
   "description": "Static interactive CV and portfolio for Ramon Ligorria",
   "scripts": {
+    "pretest": "bdd-pipeline generate",
     "test": "node --test tests/core/*.test.mjs tests/ui/*.test.mjs && vitest run --project acceptance && npm run check:cv",
     "build": "node src/ui/build.mjs",
     "build:cv": "node scripts/build-cv.mjs",
     "shot": "node scripts/shot.mjs",
+    "fit": "node scripts/fit.mjs",
+    "compare": "node scripts/compare.mjs",
     "images": "node scripts/images.mjs",
     "check:arch": "node scripts/check-arch.mjs",
     "check:cv": "node scripts/check-cv.mjs",
