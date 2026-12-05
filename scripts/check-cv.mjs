@@ -28,10 +28,20 @@ function checkCanonicalFacts() {
 
 function checkPrintSource() {
   const html = readFileSync('cv.html', 'utf8');
-  for (const fact of [PROFILE.name, PROFILE.email, '221 303-9396', 'github.com/neurohogar']) {
+  const workplace = 'Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP';
+  const turneroWorkplace = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
+  const friendsPeriod = '2014 – 2016';
+  const friendsTasks = 'también resolví necesidades técnicas y colaboré con la música del local';
+  for (const fact of [PROFILE.name, PROFILE.email, 'github.com/neurohogar', workplace, turneroWorkplace, friendsPeriod, friendsTasks]) {
     if (!html.includes(fact)) throw new Error(`cv.html no contiene ${fact}`);
   }
+  const projectHistory = 'El primer prototipo fue un germinador de 27 celdas; después pasé a usar macetas húmedas cubiertas con film plástico.';
+  if (!html.includes(projectHistory)) throw new Error('cv.html no distingue el prototipo inicial del método posterior');
   if (html.includes('[completar')) throw new Error('cv.html tiene campos [completar]');
+  if (html.includes('221 303-9396')) throw new Error('cv.html contiene el teléfono');
+  if (html.includes('sistema IoT de germinación (27 celdas)')) {
+    throw new Error('cv.html presenta el prototipo de 27 celdas como el sistema actual');
+  }
 }
 
 function checkDistribution() {
@@ -53,11 +63,16 @@ function checkPdf() {
     throw new Error('cv.pdf no es A4 portrait');
   }
 
-  const text = run('pdftotext', ['cv.pdf', '-']);
-  for (const fact of [PROFILE.name, PROFILE.email, '221 303-9396', 'github.com/neurohogar']) {
+  const text = run('pdftotext', ['cv.pdf', '-']).replace(/\s+/g, ' ');
+  const projectHistory = 'El primer prototipo fue un germinador de 27 celdas; después pasé a usar macetas húmedas cubiertas con film plástico.';
+  const workplace = 'Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP';
+  const turneroWorkplace = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
+  const friendsPeriod = '2014 – 2016';
+  const friendsTasks = 'también resolví necesidades técnicas y colaboré con la música del local';
+  for (const fact of [PROFILE.name, PROFILE.email, 'github.com/neurohogar', workplace, turneroWorkplace, projectHistory, friendsPeriod, friendsTasks]) {
     if (!text.includes(fact)) throw new Error(`cv.pdf no contiene ${fact}`);
   }
-  for (const forbidden of ['[completar', 'indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'estado civil']) {
+  for (const forbidden of ['[completar', 'indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'estado civil', '221 303-9396']) {
     if (text.toLowerCase().includes(forbidden.toLowerCase())) throw new Error(`cv.pdf contiene ${forbidden}`);
   }
 
