@@ -323,7 +323,9 @@ a { color: inherit; }
 #fau { --work-accent: #df8190; --work-copy: #1b0d13; --work-wash: rgba(69, 15, 34, .2); background: #0a090b; }
 #fau .work-photo img { object-position: center 58%; }
 
-#friends { --work-accent: #ff454b; --work-copy: #13090d; --work-wash: rgba(58, 8, 15, .22); background: #080809; }
+/* Friends' own palette: pure red on pure black, with no red mixed into the card or the chips. */
+#friends { --work-accent: #ff454b; --work-copy: #000; --work-wash: rgba(0, 0, 0, .22); background: #000; }
+#friends .chips li { background: #000; }
 #friends .work-photo img { object-position: 47% center; }
 #friends .work-photo .detail {
   inset: auto 20px 16px auto;
