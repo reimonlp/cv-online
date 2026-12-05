@@ -55,6 +55,11 @@ export const IMAGES = {
   'centro-estudiantes.webp': { width: 1200, variants: [800], sizes: PANEL_PHOTO },
   'fau-photocopy.webp': { width: 1280, variants: [800], sizes: PANEL_PHOTO },
   'friends-dance.webp': { width: 1400, variants: [800], sizes: PANEL_PHOTO },
+  'th-pending.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
+  'th-panel.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
+  'th-history.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
+  ...Object.fromEntries(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) =>
+    [`${view}-mobile.webp`, { width: 1170, variants: [480], sizes: '(max-width: 719px) 28vw, 150px' }])),
   'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'nas-desktop.webp': { width: 1904, variants: [1000], sizes: '(max-width: 719px) 130vw, 70vw' },

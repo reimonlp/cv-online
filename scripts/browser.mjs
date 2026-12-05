@@ -88,9 +88,10 @@ export async function launch() {
         if (exceptionDetails) throw new Error(`${exceptionDetails.exception?.description ?? exceptionDetails.text}\n${expression}`);
         return result.value;
       },
-      viewport(size) {
+      // `scale` is device pixels per CSS pixel: 3 captures a phone screen at the detail of a modern phone.
+      viewport(size, scale = 1) {
         const [width, height] = size.split('x').map(Number);
-        return send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 720 });
+        return send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: width < 720 });
       },
       // Stores the visitor's choices before any page script runs, as if they had picked them earlier.
       async prefer({ theme, language } = {}) {
