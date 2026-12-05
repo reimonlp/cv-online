@@ -1,0 +1,75 @@
+# OpenSpec / SDD configuration for cv
+schema: spec-driven
+artifact_store: hybrid
+
+context: |
+  Tech stack: Node.js 22 (CI pin; local runtime v26.14.0), ESM static single-page CV, vanilla JS, jsdom, Vitest 5, Gherkin acceptance, GitHub Pages.
+  Architecture: src/core holds pure data and rules; src/ui renders DOM; scripts/check-arch.mjs enforces the dependency direction.
+  Content: src/core/content.mjs is canonical; cv.html produces cv.pdf; dist/ is the deployable output.
+  Testing: node:test units, Vitest "acceptance" project, jsdom QA flow; npm test is the workspace gate.
+  BDD: bdd-pipeline.config.json drives features/ -> acceptance/generated -> qa/online-cv.md.
+  Quality: no linter, type checker, formatter, or coverage provider is configured.
+  CI: .github/workflows/pages.yml runs test:ci, build, check:cv and qa before deployment.
+  Conventions: AGENTS.md and CODING_STANDARDS.md gate content and PDF changes.
+
+strict_tdd: true
+
+projects:
+  - path: "."
+    stack: "Node.js 22 ESM static site (vanilla JS, jsdom, Vitest 5, Gherkin acceptance, GitHub Pages)"
+    test_command: "npm test"
+    framework: "node:test + Vitest"
+    ci_test_command: "npm run test:ci"
+    test_layers:
+      unit: "node --test tests/core/*.test.mjs tests/ui/*.test.mjs"
+      integration: "vitest run --project acceptance"
+      e2e: "npm run qa"
+    coverage_command: null
+    quality_commands:
+      linter: null
+      type_checker: null
+      formatter: null
+    additional_checks:
+      - "npm run check:cv"
+      - "npm run check:arch"
+      - "npm run acceptance:mutate"
+      - "npm run build"
+      - "npm run build:cv"
+
+testing:
+  strict_tdd: true
+  detected: "2026-12-03"
+  workspace_test_command: "npm test"
+  workspace_build_command: "npm run build"
+  coverage_threshold: 0
+  notes:
+    - "npm test is the only explicit workspace-level command covering every in-scope project."
+    - "npm run test:ci is a portable core-only subset used by CI."
+    - "No workspace-wide coverage, lint, type-check or format command exists."
+
+rules:
+  proposal:
+    - "State scope, approach and rollback plan."
+    - "For visual features, confirm docs/pipeline/design-gate.md approval before implementation."
+  specs:
+    - "Use Given/When/Then scenarios."
+    - "Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)."
+  design:
+    - "Keep src/core free of DOM and IO; document boundary decisions with rationale."
+    - "Plan the check:cv gate for changes to contact data, cv.html or cv.pdf."
+  tasks:
+    - "Group by phase with hierarchical numbering."
+    - "Keep tasks completable in one session."
+  apply:
+    guidelines:
+      - "Follow existing ESM .mjs patterns in src/core and src/ui."
+      - "Read CODING_STANDARDS.md before changing contact data or cv.pdf."
+    tdd: true
+    test_command: "npm test"
+  verify:
+    test_command: "npm test"
+    build_command: "npm run build"
+    coverage_threshold: 0
+  archive:
+    - "Warn before merging destructive deltas."
+    - "Preserve artifact paths and Engram observation IDs in the archive report."

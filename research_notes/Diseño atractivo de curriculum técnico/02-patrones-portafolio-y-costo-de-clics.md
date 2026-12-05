@@ -20,7 +20,7 @@ Aplicado a un CV técnico:
 ## 3. Patrones que funcionan para portafolios y CVs técnicos
 
 1. **Pirámide invertida por tarjeta/entrada:**
-   - **Línea 1:** Qué es + contexto/fecha (ej. `Germinator — Sistema IoT de germinación (27 celdas)` · `2026`).
+   - **Línea 1:** Qué es + contexto/fecha (ej. `Germinator — Sistema IoT de germinación (prototipo inicial de 27 celdas; luego, macetas húmedas con film)` · `2026`).
    - **Línea 2 (gancho):** Qué problema resuelve o cuál fue el impacto en 1–2 líneas claras.
    - **Línea 3:** Detalle técnico clave (decisiones/arquitectura) + **chips de tecnologías** (`ESP32-C3`, `C++`, `Arch Linux ARM`, `Gemini`).
    - **Línea 4 (si aplica):** Link directo al repositorio público o demo.
