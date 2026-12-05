@@ -693,11 +693,12 @@ a { color: inherit; }
   .term { display: none; }
 }
 
-/* Phones: the roles keep what they do; the stack chips, the first note and the ring title give way. */
+/* Phones: the roles keep what they do; the stack chips, both notes and the ring title give way, so
+   the panel keeps room for a browser that wraps a role onto one more line. */
 @media (max-width: 719px) {
-  #bdd-pipeline .chips, #bdd-pipeline .phase .aside, .cycle-title { display: none; }
-  .loop { gap: 7px; }
-  .roles { grid-template-columns: auto 1fr; gap: 3px 8px; }
+  #bdd-pipeline .chips, #bdd-pipeline .aside, .cycle-title { display: none; }
+  .loop { gap: 5px; }
+  .roles { grid-template-columns: auto 1fr; gap: 2px 8px; }
   .roles code { padding: 0 6px; font-size: 11px; }
   .roles span { font-size: 12px; }
   .loop .aside { font-size: 11.5px; }
