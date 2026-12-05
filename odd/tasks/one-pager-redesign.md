@@ -1,0 +1,36 @@
+# One-pager redesign
+
+Objective: replace the current portfolio web with the approved mockup. Branch: `feat/portfolio-visuals`. Delivery: ask-on-risk, no publishing.
+Tests: `npm run build && npm test && npm run -s qa && npm run check:arch`.
+
+## Specs
+
+Visual source of truth: `tmp/build-paneles.py` + `tmp/fixes.css` over `tmp/fuentes.html`, producing `tmp/paneles.html` (dark) and `tmp/light.html`. `tmp/` is gitignored.
+
+- **S1** Panels, in order: hero, turnero, neurohogar (Tareas Hogar), bdd-pipeline, proyectos (Germinator), ventiladores, reibot, curso-inicial, leadership, fau, friends, conocimientos, formacion, contacto. Texts and images as in the mockup. "mate tinta y disparate dejemoslo afuera q ni siquiera esta online"; "el curso de ingles no me importa".
+- **S2** "no necesito q cada panel tenga un nombre ni q sean clickeables": side dots are only a progress indicator, with the right count and active state. This replaces the quick-jump navigation (old R4/R14).
+- **S3** Language toggle (Spanish default, stored; every visible string and alt text in both), theme toggle (dark default, light, stored) and "Descargar CV" (`cv.pdf`) work.
+- **S4** Contact: "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución." plus email and location; no GitHub link there, as shown in the mockup. No phone number, no PHP, no Clojure, no 27-cell reference.
+- **S5** Fits one screen per panel on portrait phones (360x640, 390x844), 768x1024 and desktop; landscape phones scroll.
+- **S6** Accessibility: `main`, skip link, visible focus, 44px targets, contrast at least 4.5:1.
+- **S7** Assets move from `tmp/` into `assets/`, lighter, lazy loaded. Fonts Space Grotesk, Inter, JetBrains Mono are self-hosted (R8). The faculty logo swaps by width with `<picture>`.
+- **S8** Page title, description, link preview and favicon.
+- **S9** Print keeps every panel, light background, no controls.
+- **S10** `docs/spec.md`, `features/`, acceptance IR and steps, unit tests, e2e and `qa/online-cv.md` match the new design.
+
+Assumption to confirm in review: public links are the ones the mockup shows. `cv.html`/`cv.pdf` content does not change.
+
+## Tasks
+
+- [x] T1 Assets and self-hosted fonts into `assets/` (S7), inline — assets/site (1.4 MB), assets/fonts, font CSS in tmp/fonts.css
+- [ ] T2 Content model and ES/EN strings (S1, S3, S4), inline
+- [ ] T3 Render panels, styles, themes, dots, accessibility (S1, S2, S3, S5, S6, S9), inline
+- [ ] T4 Head metadata and build (S7, S8), inline
+- [ ] T5 Spec, features, e2e, QA (S10), inline
+
+Forecast: well over 400 authored lines.
+
+## Log
+
+- L1 (2026-12-05) "vamos con la implementacion de la maqueta" (earlier: "mejor implementa la maqueta como nueva web"). Read as design-gate approval.
+- Pre-existing uncommitted changes (review fixes, PHP, 27 cells, phone guard) are on the branch; they must be committed apart from this work.
