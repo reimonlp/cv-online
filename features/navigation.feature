@@ -25,10 +25,10 @@ Feature: Navigation
     Then the address has no panel name
 
   # Navigation 3
-  # A skip link leads to the single main landmark (R10).
+  # One main landmark, and Tab starts at the corner controls (R10).
   Scenario: Navigation 3
     Given I open the portfolio with no stored language
-    Then the first focusable element is a skip link to the main landmark
+    Then the page has a single main landmark and Tab starts at the language toggle
 
   # Navigation 4
   # Every control is keyboard reachable and activatable (R10).

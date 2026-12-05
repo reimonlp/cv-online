@@ -200,7 +200,6 @@ flow('Flow 2 — Language toggle', async () => {
   assert.equal(await page.language(), 'en');
   assert.equal(await evaluate('document.title'), UI.title.en);
   assert.equal(await evaluate(`document.querySelector('meta[name="description"]').content`), UI.description.en);
-  assert.equal(await evaluate(`document.querySelector('.skip-link').textContent`), UI.skip.en);
   assert.equal(await evaluate(`document.querySelector('#turnero .work-copy h2').textContent`), panel('turnero').title.en);
   assert.equal(await page.focused(), 'language-toggle');
   assert.equal(await evaluate('scrollY'), scrolled, 'switching language moved the page');
@@ -253,14 +252,6 @@ flow('Flow 4 — Progress dots and address', async () => {
 flow('Flow 5 — Keyboard', async () => {
   await open({ fresh: true });
   await press('Tab');
-  const skip = await evaluate(`(() => { const link = document.activeElement; const box = link.getBoundingClientRect();
-    return { href: link.getAttribute('href'), visible: box.top >= 0 && box.bottom <= innerHeight && box.height >= 44 }; })()`);
-  assert.deepEqual(skip, { href: '#main', visible: true });
-  await press('Enter');
-  assert.equal(await page.focused(), 'main');
-  await reload();
-  await press('Tab');
-  await press('Tab');
   assert.equal(await page.focused(), 'language-toggle');
   const ring = await evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle + ' ' + style.outlineWidth; })()`);
   assert.equal(ring, 'solid 3px');
@@ -282,7 +273,7 @@ flow('Flow 6 — Touch targets', async () => {
   const small = [];
   for (let index = 0; index < PANELS.length; index++) {
     await scrollToPanel(index);
-    small.push(...await evaluate(`[...document.querySelectorAll('a[href]:not(.skip-link), button')]
+    small.push(...await evaluate(`[...document.querySelectorAll('a[href], button')]
       .map((control) => ({ control, box: control.getBoundingClientRect() }))
       .filter(({ box }) => box.width && box.bottom > 0 && box.top < innerHeight && (box.width < 44 || box.height < 44))
       .map(({ control, box }) => control.outerHTML.slice(0, 70) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height))`));
@@ -341,7 +332,7 @@ flow('Flow 8 — Contrast', async () => {
       }
       return layers.reverse().reduce((under, layer) => blend(layer, under), { r: 255, g: 255, b: 255, a: 1 });
     };
-    return [...document.querySelectorAll('main *, .skip-link')]
+    return [...document.querySelectorAll('main *')]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
       .filter((element) => !element.closest('[aria-hidden="true"]') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
@@ -368,7 +359,7 @@ flow('Flow 9 — Browser print', async () => {
   await open({ fresh: true });
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const printed = await evaluate(`({
-    hidden: ['.skip-link', '.corner-controls', '.rail', '.hero .portrait'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
+    hidden: ['.corner-controls', '.rail', '.hero .portrait'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
     paper: getComputedStyle(document.body).backgroundColor,
     ink: getComputedStyle(document.querySelector('#turnero h2')).color

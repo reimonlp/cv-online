@@ -49,27 +49,8 @@ a { color: inherit; }
 
 /* Two rings, dark inside and lime outside, stay visible on any panel. */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 0 2px var(--accent-ink); }
-main:focus { outline: none; }
 
 /* ---------- Page chrome ---------- */
-
-.skip-link {
-  position: fixed;
-  top: 16px;
-  left: 16px;
-  z-index: 30;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 700;
-  text-decoration: none;
-  transform: translateY(-200%);
-}
-.skip-link:focus { transform: none; }
 
 .corner-controls { position: fixed; top: 16px; right: 14px; z-index: 20; display: flex; gap: 8px; }
 
@@ -1023,7 +1004,7 @@ main:focus { outline: none; }
   :root { color-scheme: light; }
   html { scroll-snap-type: none; }
   body { background: #fff; color: #111; }
-  .skip-link, .corner-controls, .rail, .controls, .art-bg, .ghost, .hero .portrait, .phone-set + .phone-set, .phone-pips, .contact .mark { display: none; }
+  .corner-controls, .rail, .controls, .art-bg, .ghost, .hero .portrait, .phone-set + .phone-set, .phone-pips, .contact .mark { display: none; }
   .panel::before, .panel::after { display: none; }
 
   /* Panels hard-code their screen palettes; on paper every panel turns into ink on white. */

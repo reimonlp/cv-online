@@ -277,10 +277,9 @@ export function renderPage(document, state) {
   document.querySelector('meta[name="description"]')?.setAttribute('content', UI.description[language]);
 
   const app = document.querySelector('#app') ?? document.body;
-  const main = h(document, 'main', { id: 'main', tabindex: '-1' },
+  const main = h(document, 'main', {},
     PANELS.map((panel) => RENDERERS[panel.id](document, panel, language)));
   app.replaceChildren(
-    h(document, 'a', { class: 'skip-link', href: '#main' }, UI.skip[language]),
     cornerControls(document, state),
     progressRail(document, state.panel ?? 0),
     main);

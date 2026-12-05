@@ -21,7 +21,6 @@ test('renders every panel in order inside main, each labelled by its heading', (
   const { document } = setup();
   assert.deepEqual(ids(document), PANELS.map((panel) => panel.id));
   assert.equal(document.querySelectorAll('main').length, 1);
-  assert.equal(document.querySelector('main').id, 'main');
   for (const section of document.querySelectorAll('main > section')) {
     const title = document.getElementById(section.getAttribute('aria-labelledby'));
     assert.ok(title?.textContent.trim(), `untitled panel ${section.id}`);
@@ -30,11 +29,10 @@ test('renders every panel in order inside main, each labelled by its heading', (
   assert.equal(document.querySelectorAll('h1').length, 1);
 });
 
-test('the skip link targets main and comes first', () => {
+test('there is no skip link: the language toggle is the first stop for Tab', () => {
   const { document } = setup();
-  const first = document.querySelector('#app').firstElementChild;
-  assert.equal(first.getAttribute('href'), '#main');
-  assert.equal(first.textContent, UI.skip.es);
+  assert.equal(document.querySelector('.skip-link, a[href="#main"]'), null);
+  assert.equal(document.querySelector('a[href], button, [tabindex]').dataset.role, 'language-toggle');
 });
 
 test('the progress dots match the panels, mark only the active one and are not navigation', () => {
@@ -75,10 +73,10 @@ test('an address with a panel hash opens on that panel', () => {
 });
 
 test('an address with any other hash opens on the first panel and keeps its hash', () => {
-  const { document, state } = setup(undefined, 'https://reimon.dev/#main');
+  const { document, state } = setup(undefined, 'https://reimon.dev/#arriba');
   openPanelFromAddress(document, state);
   assert.equal(state.panel, 0);
-  assert.equal(document.defaultView.location.hash, '#main');
+  assert.equal(document.defaultView.location.hash, '#arriba');
 });
 
 test('the language button switches the whole page, keeps focus and announces the change', () => {
@@ -91,7 +89,6 @@ test('the language button switches the whole page, keeps focus and announces the
   button.click();
   assert.equal(state.language, 'en');
   assert.equal(document.documentElement.lang, 'en');
-  assert.equal(document.querySelector('.skip-link').textContent, UI.skip.en);
   assert.equal(document.activeElement, document.querySelector('[data-role="language-toggle"]'));
   assert.deepEqual(changes, [{ language: 'en', theme: 'dark' }]);
   assert.deepEqual(ids(document), PANELS.map((panel) => panel.id));

@@ -27,9 +27,8 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 5. The dots cannot be clicked or focused, and screen readers skip them.
 
 ## Flow 5 — Keyboard
-1. Press Tab once: a "Saltar al contenido" link appears at the top; Enter moves focus to the main content.
-2. Reload and press Tab twice: the language button shows a lime focus ring. Enter switches to English, Space switches back.
-3. Tab to the theme button: Enter switches to light, Space back to dark.
+1. Press Tab once: the language button shows a lime focus ring. Enter switches to English, Space switches back.
+2. Tab to the theme button: Enter switches to light, Space back to dark.
 
 ## Flow 6 — Touch targets
 1. On a 390x844 phone, every link and button measures at least 44 by 44 pixels, including the Tareas Hogar repository link.
@@ -44,7 +43,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P.
 2. All fourteen panels print as dark ink on white A4 portrait pages.
-3. The skip link, the corner buttons, the dots and the hero portrait are not printed.
+3. The corner buttons, the dots and the hero portrait are not printed.
 4. Printing is not the distributed CV: the "Descargar CV" link is.
 
 ## Flow 10 — Contact, facts and links

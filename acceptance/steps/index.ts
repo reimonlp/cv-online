@@ -97,7 +97,6 @@ export const steps: StepDefinition[] = [
       const leftover = pair[other];
       if (text.includes(leftover) && !strings.some((item) => item[active].includes(leftover))) fail(`Untranslated: ${leftover}`);
     }
-    if (query(w, '.skip-link').textContent !== UI.skip[active]) fail('Skip link not translated');
     const description = query(w, 'meta[name="description"]').getAttribute('content');
     if (description !== UI.description[active]) fail('Description not translated');
   } },
@@ -140,11 +139,10 @@ export const steps: StepDefinition[] = [
       .flatMap((dot, index) => (dot.classList.contains('active') ? [index] : []));
     if (JSON.stringify(active) !== '[6]') fail(`Active dots: ${active}`);
   } },
-  { pattern: /^the first focusable element is a skip link to the main landmark$/, run: (w) => {
-    const first = w.document.querySelector('a[href], button, [tabindex]:not([tabindex="-1"])');
-    if (first?.getAttribute('href') !== '#main') fail('The first focusable element is not the skip link');
-    const mains = w.document.querySelectorAll('main');
-    if (mains.length !== 1 || mains[0].id !== 'main') fail('There must be one main#main');
+  { pattern: /^the page has a single main landmark and Tab starts at the language toggle$/, run: (w) => {
+    if (w.document.querySelectorAll('main').length !== 1) fail('There must be one main landmark');
+    const first = w.document.querySelector('a[href], button, [tabindex]:not([tabindex="-1"])') as HTMLElement | null;
+    if (first?.dataset.role !== 'language-toggle') fail(`Tab starts at ${first?.outerHTML.slice(0, 60)}`);
   } },
   { pattern: /^every control is a native button or link reachable with Tab$/, run: (w) => {
     const controls = Array.from(app(w).querySelectorAll('button, a[href]'));
@@ -163,7 +161,7 @@ export const steps: StepDefinition[] = [
     const css = styles();
     const size = (selector: string, property: string) => Number(rule(css, selector).match(new RegExp(`\\n\\s*${property}:\\s*(\\d+)px`))?.[1] ?? 0);
     if (size('.icon-btn', 'width') < 44 || size('.icon-btn', 'height') < 44) fail('Toggles below 44px');
-    if (size('.btn', 'min-height') < 44 || size('.skip-link', 'min-height') < 44) fail('Links below 44px');
+    if (size('.btn', 'min-height') < 44) fail('Links below 44px');
   } },
   { pattern: /^text contrast is at least 4.5 to 1 in both themes$/, run: () => {
     const css = `\n${styles()}`;
@@ -222,7 +220,7 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^the toggles, the progress dots, the hero portrait and decorative artwork are hidden$/, run: () => {
     const hidden = printBlock().match(/\n\s*([^{}\n]+)\{\s*display:\s*none;\s*\}/)?.[1] ?? '';
-    for (const selector of ['.corner-controls', '.rail', '.skip-link', '.art-bg', '.hero .portrait']) {
+    for (const selector of ['.corner-controls', '.rail', '.art-bg', '.hero .portrait']) {
       if (!hidden.includes(selector)) fail(`${selector} is printed`);
     }
   } },

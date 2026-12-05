@@ -45,7 +45,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the first focusable element is a skip link to the main landmark"
+      "text" : "the page has a single main landmark and Tab starts at the language toggle"
     } ],
     "examples" : [ ]
   }, {

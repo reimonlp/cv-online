@@ -28,7 +28,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R7** Browser printing keeps every panel, hides the toggles, the progress dots, the hero portrait and decorative artwork, and prints dark ink on a light background in A4 portrait.
 - **R8** The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts. Space Grotesk, Inter and JetBrains Mono are self-hosted.
 - **R9** The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/. The build copies cv.pdf and cv.html into dist/ unchanged, and the hero "Descargar CV" link downloads cv.pdf.
-- **R10** The page has one `main` landmark and a skip link to it. Every control is reachable with Tab, activatable with Enter or Space, has a touch target of at least 44 by 44 pixels and shows a visible focus ring.
+- **R10** The page has one `main` landmark and no skip link: Tab starts at the corner controls. Every control is reachable with Tab, activatable with Enter or Space, has a touch target of at least 44 by 44 pixels and shows a visible focus ring.
 - **R11** Text contrast is at least 4.5 to 1 in both languages and themes.
 - **R12** The English version keeps the same panels in the same order as the Spanish version.
 - **R13** The screen defaults to a dark theme with a lime accent and offers a light theme; headings use Space Grotesk, body text Inter and technical data (stacks, commands, dates) JetBrains Mono.
