@@ -89,23 +89,20 @@ function hero(document, panel, language) {
 function work(document, panel, language) {
   const [photo] = panel.photos;
   return section(document, panel, 'work',
-    h(document, 'div', { class: 'work-photo', 'aria-hidden': 'true' },
-      image(document, photo),
-      panel.polaroids && h(document, 'div', { class: 'polaroids' }, panel.polaroids.map((polaroid) =>
-        h(document, 'figure', { class: 'polaroid' }, image(document, polaroid.src), h(document, 'figcaption', {}, polaroid.caption[language]))))),
+    h(document, 'div', { class: 'work-photo', 'aria-hidden': 'true' }, image(document, photo)),
     h(document, 'div', { class: 'work-copy' },
       h(document, 'p', { class: 'eyebrow' }, panel.eyebrow[language]),
       heading(document, panel, language),
       h(document, 'p', { class: 'place' }, panel.place[language]),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
-      panel.shots && h(document, 'div', { class: 'screens' }, panel.shots.map((shot) =>
-        h(document, 'figure', {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language])))),
-      panel.venture && h(document, 'div', { class: 'venture' },
-        h(document, 'p', { class: 'eyebrow' }, panel.venture.label[language]),
-        h(document, 'p', {}, panel.venture.text[language])),
+      panel.shots && screens(document, panel, language),
       h(document, 'p', { class: 'note' }, panel.note[language])));
 }
+
+// A row of small screenshots the viewer enlarges, each named under it.
+const screens = (document, panel, language) => h(document, 'div', { class: 'screens' }, panel.shots.map((shot) =>
+  h(document, 'figure', {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language]))));
 
 // A project's public repository, named by its address without the scheme.
 const repoLink = (document, panel) =>
@@ -248,6 +245,17 @@ function introCourse(document, panel, language) {
   });
 }
 
+function pizzaVenture(document, panel, language) {
+  return art(document, panel, language, {
+    afterChips: screens(document, panel, language),
+    figure: [
+      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, panel.app)),
+      h(document, 'div', { class: 'polaroids' }, panel.polaroids.map((polaroid) =>
+        h(document, 'figure', { class: 'polaroid' }, image(document, polaroid.src), h(document, 'figcaption', {}, polaroid.caption[language]))))
+    ]
+  });
+}
+
 function skills(document, panel, language) {
   return section(document, panel, 'skills',
     heading(document, panel, language),
@@ -315,6 +323,7 @@ const RENDERERS = {
   leadership: work,
   fau: work,
   friends: work,
+  pizzas: pizzaVenture,
   conocimientos: skills,
   formacion: education,
   contacto: contact

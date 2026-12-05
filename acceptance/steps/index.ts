@@ -28,7 +28,9 @@ const APP_SCREENSHOTS = [
   ...panel('turnero').shots.map((shot) => ['turnero', shot.src]),
   ...panel('neurohogar').shots.map((shot) => ['neurohogar', shot.src]),
   ...panel('proyectos').shots.map((shot) => ['proyectos', shot.src]),
-  ['curso-inicial', panel('curso-inicial').shots[0].src]
+  ['curso-inicial', panel('curso-inicial').shots[0].src],
+  ...panel('pizzas').shots.map((shot) => ['pizzas', shot.src]),
+  ['pizzas', panel('pizzas').app.src]
 ] as const;
 const sectionIds = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
 
@@ -112,9 +114,9 @@ export const steps: StepDefinition[] = [
     if (JSON.stringify(sectionIds(w)) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Order: ${sectionIds(w)}`);
   } },
 
-  { pattern: /^the page shows the fourteen panels in order with nothing collapsed$/, run: (w) => {
+  { pattern: /^the page shows the fifteen panels in order with nothing collapsed$/, run: (w) => {
     const ids = sectionIds(w);
-    if (ids.length !== 14 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
+    if (ids.length !== 15 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
   } },
   { pattern: /^every app screenshot is a button labelled "([^"]+)" followed by its description$/, run: (w, label) => {

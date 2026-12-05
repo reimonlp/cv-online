@@ -76,21 +76,25 @@ test('the reiBOT chat replays the bot\'s real group flow, in Spanish in both lan
   }
 });
 
-test('the Friends panel adds the vegan pizza venture and its pizzas as polaroids, in both languages', () => {
+test('the pizza venture shows its pricing app beside its pizzas, and Friends keeps only the restobar', () => {
   const expected = {
-    es: { label: /emprendimiento propio · 2018–2022/i, text: /Paparella/, captions: ['Brócoli y espinaca', 'Mi primera venta'] },
-    en: { label: /my own venture · 2018–2022/i, text: /Paparella/, captions: ['Broccoli and spinach', 'My first sale'] }
+    es: { kicker: /emprendimiento propio · La Plata · 2018–2022/i, captions: ['Brócoli y espinaca', 'Mi primera venta'], app: /Pyzza!/ },
+    en: { kicker: /my own venture · La Plata · 2018–2022/i, captions: ['Broccoli and spinach', 'My first sale'], app: /Pyzza!/ }
   };
   for (const [language, want] of Object.entries(expected)) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
-    const friends = document.getElementById('friends');
-    const venture = friends.querySelector('.work-copy .venture');
-    assert.match(venture.querySelector('.eyebrow').textContent, want.label);
-    assert.match(venture.textContent, want.text);
-    const polaroids = [...friends.querySelectorAll('.work-photo .polaroids .polaroid')];
+    const pizzas = document.getElementById('pizzas');
+    assert.match(pizzas.querySelector('.kicker').textContent, want.kicker);
+    assert.match(pizzas.querySelector('.lead').textContent, /Paparella/);
+    assert.match(pizzas.querySelector('.lead').textContent, want.app);
+    const polaroids = [...pizzas.querySelectorAll('.art-figure .polaroid')];
     assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('figcaption').textContent), want.captions);
     assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').getAttribute('src')),
       ['assets/site/pizza-paparella.webp', 'assets/site/pizza-primera-venta.webp']);
+    assert.ok(pizzas.querySelector('.art-figure .browser [data-role="zoom"] img[src="assets/site/pyzza-receta.webp"]'), 'the recipe costing opens in the viewer');
+    assert.equal(pizzas.querySelectorAll('.screens [data-role="zoom"]').length, 3);
+    const friends = document.getElementById('friends');
+    assert.equal(friends.querySelector('.venture, .polaroid'), null, 'the venture moved to its own panel');
     assert.equal(friends.querySelectorAll('.work-photo > img').length, 1, 'only the restobar photo fills the background');
   }
 });
@@ -385,7 +389,8 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
     const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
     const expected = [...PANELS.find((p) => p.id === 'turnero').shots, ...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots,
-      PANELS.find((p) => p.id === 'curso-inicial').shots[0]].map((shot) => shot.src);
+      PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'pizzas').shots,
+      PANELS.find((p) => p.id === 'pizzas').app].map((shot) => shot.src);
     assert.deepEqual(sources, expected, language);
     for (const button of buttons) {
       assert.equal(button.getAttribute('type'), 'button');

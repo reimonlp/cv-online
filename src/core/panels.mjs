@@ -268,16 +268,26 @@ export const PANELS = [
     ),
     tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Soporte técnico', 'Technical support'), t('Música', 'Music')],
     tagsLabel: t('Áreas de trabajo', 'Areas of work'),
-    // The vegan pizza venture continues the culinary path; its pizzas are the polaroids over the photo.
-    venture: {
-      label: t('Después · emprendimiento propio · 2018–2022', 'Then · my own venture · 2018–2022'),
-      text: t(
-        'Pizzas veganas con quesos vegetales de elaboración propia, como Paparella, a base de papa.',
-        'Vegan pizzas with plant-based cheeses I made myself, such as Paparella, made from potato.'
-      )
-    },
     note: t('Restobar Friends · La Plata'),
-    photos: [site('friends-dance.webp')],
+    photos: [site('friends-dance.webp')]
+  },
+  {
+    id: 'pizzas',
+    eyebrow: t('Emprendimiento propio · La Plata · 2018–2022', 'My own venture · La Plata · 2018–2022'),
+    title: t('Pizzas veganas', 'Vegan pizzas'),
+    highlight: t('veganas', 'Vegan'),
+    lead: t(
+      'Vendía pizzas veganas con quesos vegetales de elaboración propia, como Paparella, a base de papa. Para ponerles precio hice Pyzza!, una aplicación en Flask y MySQL que calcula el costo y el precio de venta de cada receta a partir de sus ingredientes, sus preparaciones, el gas del horno y la caja.',
+      'I sold vegan pizzas with plant-based cheeses I made myself, such as Paparella, made from potato. To price them I built Pyzza!, a Flask and MySQL app that works out the cost and sale price of each recipe from its ingredients, its preparations, the oven gas and the box.'
+    ),
+    stack: tech('Python', 'Flask', 'MySQL'),
+    // The costing of one recipe, in a browser window, with the venture's pizzas as polaroids over it.
+    app: shot('pyzza-receta.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price')),
+    shots: [
+      shot('pyzza-recetas.webp', t('Recetas con foto, ingredientes y precio de venta', 'Recipes with photo, ingredients and sale price'), t('Recetas', 'Recipes')),
+      shot('pyzza-preparaciones.webp', t('Preparaciones con su rendimiento y costo por unidad', 'Preparations with their yield and cost per unit'), t('Preparaciones', 'Preparations')),
+      shot('pyzza-ingredientes.webp', t('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), t('Ingredientes', 'Ingredients'))
+    ],
     polaroids: [
       { src: site('pizza-paparella.webp'), caption: t('Brócoli y espinaca', 'Broccoli and spinach') },
       { src: site('pizza-primera-venta.webp'), caption: t('Mi primera venta', 'My first sale') }

@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page shows the fourteen panels in order with nothing collapsed"
+      "text" : "the page shows the fifteen panels in order with nothing collapsed"
     } ],
     "examples" : [ ]
   }, {

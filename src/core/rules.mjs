@@ -62,6 +62,9 @@ export const IMAGES = {
   'th-history.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
   ...Object.fromEntries(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) =>
     [`${view}-mobile.webp`, { width: 1170, variants: [480], sizes: '(max-width: 719px) 28vw, 150px' }])),
+  'pyzza-receta.webp': { width: 2560, variants: [1000], sizes: '(max-width: 959px) 80vw, 560px' },
+  ...Object.fromEntries(['recetas', 'preparaciones', 'ingredientes'].map((name) =>
+    [`pyzza-${name}.webp`, { width: 2560, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
   'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'nas-desktop.webp': { width: 3808, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
