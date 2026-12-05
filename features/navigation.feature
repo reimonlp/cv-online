@@ -12,13 +12,17 @@ Feature: Navigation
     Then the page shows the fourteen panels in order with nothing collapsed
 
   # Navigation 2
-  # One progress dot per panel marks the panel in view; the dots are not navigation (R4).
+  # One progress dot per panel marks the panel in view; the dots are not navigation.
+  # The address names the panel in view without adding history entries (R4).
   Scenario: Navigation 2
     Given I open the portfolio with no stored language
     Then there is one progress dot per panel and only the first one is active
     And the progress dots are neither links nor buttons and are hidden from assistive technology
     When the seventh panel comes into view
     Then only the seventh progress dot is active
+    And the address ends with the seventh panel's name without a new history entry
+    When the first panel comes back into view
+    Then the address has no panel name
 
   # Navigation 3
   # A skip link leads to the single main landmark (R10).
@@ -48,3 +52,9 @@ Feature: Navigation
   Scenario: Navigation 6
     Given I open the portfolio with no stored language
     Then text contrast is at least 4.5 to 1 in both themes
+
+  # Navigation 7
+  # A shared address with a panel name opens on that panel (R4).
+  Scenario: Navigation 7
+    Given I open the portfolio at the address of the education panel
+    Then the education panel is in view and the address keeps its name

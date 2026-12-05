@@ -79,6 +79,8 @@ export const steps: StepDefinition[] = [
     control.click();
   } },
   { pattern: /^the seventh panel comes into view$/, run: (w) => setActivePanel(w.document, w.state, 6) },
+  { pattern: /^the first panel comes back into view$/, run: (w) => setActivePanel(w.document, w.state, 0) },
+  { pattern: /^I open the portfolio at the address of the education panel$/, run: (w) => w.open('https://reimon.dev/#formacion') },
   { pattern: /^I print the portfolio$/, run: () => { printBlock(); } },
 
   { pattern: /^the visible language is (Spanish|English)$/, run: (w, name) => {
@@ -118,6 +120,20 @@ export const steps: StepDefinition[] = [
     const rail = query(w, '[data-role="progress"]');
     if (rail.getAttribute('aria-hidden') !== 'true') fail('Dots are exposed to assistive technology');
     if (rail.querySelector('a, button, [tabindex], [role]')) fail('Dots are interactive');
+  } },
+  { pattern: /^the address ends with the seventh panel's name without a new history entry$/, run: (w) => {
+    const { location, history } = w.dom.window;
+    if (location.hash !== `#${PANELS[6].id}`) fail(`Address is ${location.href}`);
+    if (history.length !== 1) fail(`History has ${history.length} entries`);
+  } },
+  { pattern: /^the address has no panel name$/, run: (w) => {
+    if (w.dom.window.location.href !== 'https://reimon.dev/') fail(`Address is ${w.dom.window.location.href}`);
+  } },
+  { pattern: /^the education panel is in view and the address keeps its name$/, run: (w) => {
+    const index = PANELS.findIndex((item) => item.id === 'formacion');
+    const active = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot')).flatMap((dot, at) => (dot.classList.contains('active') ? [at] : []));
+    if (w.state.panel !== index || active.join() !== String(index)) fail(`Panel in view is ${w.state.panel}`);
+    if (w.dom.window.location.hash !== '#formacion') fail(`Address is ${w.dom.window.location.href}`);
   } },
   { pattern: /^only the seventh progress dot is active$/, run: (w) => {
     const active = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot'))

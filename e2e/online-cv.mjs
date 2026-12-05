@@ -109,11 +109,17 @@ const settle = () => evaluate(`(async () => {
   await document.fonts.ready;
 })()`);
 
-async function open({ size = '1440x900', fresh = false } = {}) {
+async function open({ size = '1440x900', fresh = false, hash = '' } = {}) {
   await viewport(size);
   if (fresh) await send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'local_storage' });
+  // Moving only the hash of the open page loads nothing, so leave it first.
+  if (hash) {
+    const left = once('Page.loadEventFired');
+    await send('Page.navigate', { url: 'about:blank' });
+    await left;
+  }
   const loaded = once('Page.loadEventFired');
-  await send('Page.navigate', { url: `${ORIGIN}/` });
+  await send('Page.navigate', { url: `${ORIGIN}/${hash}` });
   await loaded;
   await settle();
 }
@@ -222,15 +228,26 @@ flow('Flow 3 — Theme toggle', async () => {
   assert.equal(await page.theme(), 'dark');
 });
 
-flow('Flow 4 — Progress dots', async () => {
+flow('Flow 4 — Progress dots and address', async () => {
   await open({ fresh: true });
   assert.equal(await evaluate(`document.querySelectorAll('[data-role="progress"] .dot').length`), PANELS.length);
   assert.equal(await evaluate(`document.querySelector('[data-role="progress"]').getAttribute('aria-hidden')`), 'true');
   assert.equal(await evaluate(`document.querySelectorAll('[data-role="progress"] :is(a, button, [tabindex])').length`), 0);
-  for (const index of [0, 6, PANELS.length - 1]) {
+  const entries = await evaluate('history.length');
+  for (const index of [6, PANELS.length - 1, 0]) {
     await scrollToPanel(index);
     assert.deepEqual(await page.activeDots(), [index], `dot for panel ${index}`);
+    assert.equal(await evaluate('location.href'), index === 0 ? `${ORIGIN}/` : `${ORIGIN}/#${PANELS[index].id}`, `address for panel ${index}`);
   }
+  assert.equal(await evaluate('history.length'), entries, 'scrolling adds history entries');
+
+  // A shared address opens on its panel.
+  const education = PANELS.findIndex((panel) => panel.id === 'formacion');
+  await open({ hash: '#formacion' });
+  await sleep(250);
+  assert.deepEqual(await page.activeDots(), [education], 'shared address opens on its panel');
+  assert.equal(await evaluate(`Math.abs(document.getElementById('formacion').getBoundingClientRect().top) < 2`), true, 'education panel at the top');
+  assert.equal(await evaluate('location.hash'), '#formacion');
 });
 
 flow('Flow 5 — Keyboard', async () => {

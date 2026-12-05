@@ -307,10 +307,24 @@ export function toggleTheme(document, state) {
   emitChange(document, state);
 }
 
-// Marks the dot of the panel in view; the dots are a progress indicator, not navigation.
+// Marks the dot of the panel in view and shows that panel in the address, so a copied link opens on it.
+// The dots are a progress indicator, not navigation. The address is replaced, not pushed, so Back
+// leaves the page instead of stepping through every panel.
 export function setActivePanel(document, state, index) {
   state.panel = index;
   document.querySelectorAll('[data-role="progress"] .dot').forEach((dot, position) => {
     dot.classList.toggle('active', position === index);
   });
+  const { history, location } = document.defaultView;
+  const address = new URL(index === 0 ? location.pathname + location.search : `#${PANELS[index].id}`, location.href);
+  if (address.href !== location.href) history.replaceState(history.state, '', address);
+}
+
+// Opens on the panel the address names, e.g. reimon.dev/#formacion; any other hash is left alone.
+export function openPanelFromAddress(document, state) {
+  const id = decodeURIComponent(document.defaultView.location.hash.slice(1));
+  const index = PANELS.findIndex((panel) => panel.id === id);
+  if (index < 1) return;
+  document.getElementById(id).scrollIntoView?.({ block: 'start' });
+  setActivePanel(document, state, index);
 }

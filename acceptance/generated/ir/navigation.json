@@ -27,6 +27,15 @@
     }, {
       "keyword" : "Then",
       "text" : "only the seventh progress dot is active"
+    }, {
+      "keyword" : "And",
+      "text" : "the address ends with the seventh panel's name without a new history entry"
+    }, {
+      "keyword" : "When",
+      "text" : "the first panel comes back into view"
+    }, {
+      "keyword" : "Then",
+      "text" : "the address has no panel name"
     } ],
     "examples" : [ ]
   }, {
@@ -82,6 +91,16 @@
     }, {
       "keyword" : "Then",
       "text" : "text contrast is at least 4.5 to 1 in both themes"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Navigation 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio at the address of the education panel"
+    }, {
+      "keyword" : "Then",
+      "text" : "the education panel is in view and the address keeps its name"
     } ],
     "examples" : [ ]
   } ]

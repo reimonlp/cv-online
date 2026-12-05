@@ -22,7 +22,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R1** The page opens in Spanish and offers a toggle to English; every visible string, image description, page title and description has a translation in both languages, and there is no third language.
 - **R2** The selected language and theme are stored locally and restored on the next visit.
 - **R3** The contact panel shows the line "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.", the address contacto@reimon.dev and the location; it has no GitHub link, and no phone number is ever rendered in the page or present in its DOM.
-- **R4** The page is one scroll of fourteen full-screen panels in the order of §3, with no collapsed content. A column of progress dots, one per panel, marks the panel in view; the dots are hidden from assistive technology and are neither links nor buttons.
+- **R4** The page is one scroll of fourteen full-screen panels in the order of §3, with no collapsed content. A column of progress dots, one per panel, marks the panel in view; the dots are hidden from assistive technology and are neither links nor buttons. The address names the panel in view (`#formacion`), replacing the entry instead of adding history, and the first panel is the bare address; opening an address with a panel name shows that panel.
 - **R5** Only public links are rendered as anchors: github.com/neurohogar/tareas-hogar (Tareas Hogar), www.info.unlp.edu.ar (Facultad de Informática) and the Curso Inicial post on Instagram. They open in a new tab without access to the opener. Private or internal projects are shown as text without a link.
 - **R6** The page contains no career fact absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, a link to github.com/reimonlp/reibot, PHP, Clojure or a 27-cell germinator.
 - **R7** Browser printing keeps every panel, hides the toggles, the progress dots, the hero portrait and decorative artwork, and prints dark ink on a light background in A4 portrait.
@@ -44,7 +44,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 | English | Active after the language toggle is used. |
 | Dark theme | Default screen theme. |
 | Light theme | Active after the theme toggle is used. |
-| Panel in view | The progress dot of the panel crossing the middle of the screen is active. |
+| Panel in view | The progress dot of the panel crossing the middle of the screen is active and the address ends with its name (none for the first panel). |
 | Print | All panels, no controls, light A4 portrait layout. |
 
 ## 6 Screens

@@ -19,10 +19,12 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 1. Activate the sun button: the page switches to the light theme and the button offers to switch back to dark.
 2. Reload: the light theme is restored. Activate the moon button to return to dark.
 
-## Flow 4 — Progress dots
+## Flow 4 — Progress dots and address
 1. A column of fourteen dots sits on the right edge; the first one is lit.
-2. Scroll: the dot of the panel crossing the middle of the screen lights up.
-3. The dots cannot be clicked or focused, and screen readers skip them.
+2. Scroll: the dot of the panel crossing the middle of the screen lights up, and the address bar ends with that panel's name (`#formacion`); on the first panel it is plain `reimon.dev/`.
+3. After scrolling, Back leaves the page instead of stepping through the panels.
+4. Open `reimon.dev/#formacion` in a new tab: the page starts on the education panel with its dot lit.
+5. The dots cannot be clicked or focused, and screen readers skip them.
 
 ## Flow 5 — Keyboard
 1. Press Tab once: a "Saltar al contenido" link appears at the top; Enter moves focus to the main content.

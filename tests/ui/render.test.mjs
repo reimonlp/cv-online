@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
-import { renderPage, setActivePanel } from '../../src/ui/render.mjs';
+import { openPanelFromAddress, renderPage, setActivePanel } from '../../src/ui/render.mjs';
 
-function setup(state = { language: 'es', theme: 'dark', panel: 0 }) {
-  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>');
+function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
+  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url });
   const { document } = dom.window;
   const changes = [];
   document.addEventListener('portfolio:change', (event) => changes.push(event.detail));
@@ -49,6 +49,36 @@ test('the progress dots match the panels, mark only the active one and are not n
   setActivePanel(document, state, 6);
   assert.equal(state.panel, 6);
   assert.deepEqual([...rail.querySelectorAll('.dot.active')], [rail.querySelectorAll('.dot')[6]]);
+});
+
+test('the address follows the panel in view without adding history entries', () => {
+  const { document, state } = setup();
+  const { location, history } = document.defaultView;
+  const entries = history.length;
+  setActivePanel(document, state, 6);
+  assert.equal(location.hash, `#${PANELS[6].id}`);
+  setActivePanel(document, state, PANELS.length - 1);
+  assert.equal(location.hash, '#contacto');
+  // The first panel is the bare address.
+  setActivePanel(document, state, 0);
+  assert.equal(location.href, 'https://reimon.dev/');
+  assert.equal(history.length, entries);
+});
+
+test('an address with a panel hash opens on that panel', () => {
+  const index = PANELS.findIndex((panel) => panel.id === 'formacion');
+  const { document, state } = setup(undefined, 'https://reimon.dev/#formacion');
+  openPanelFromAddress(document, state);
+  assert.equal(state.panel, index);
+  assert.deepEqual([...document.querySelectorAll('.dot')].map((dot) => dot.classList.contains('active')), PANELS.map((_, at) => at === index));
+  assert.equal(document.defaultView.location.hash, '#formacion');
+});
+
+test('an address with any other hash opens on the first panel and keeps its hash', () => {
+  const { document, state } = setup(undefined, 'https://reimon.dev/#main');
+  openPanelFromAddress(document, state);
+  assert.equal(state.panel, 0);
+  assert.equal(document.defaultView.location.hash, '#main');
 });
 
 test('the language button switches the whole page, keeps focus and announces the change', () => {
