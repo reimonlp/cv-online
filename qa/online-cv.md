@@ -42,7 +42,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P.
 2. All fourteen panels print as dark ink on white A4 portrait pages.
-3. The skip link, the corner buttons, the dots and the hero collage are not printed.
+3. The skip link, the corner buttons, the dots and the hero portrait are not printed.
 4. Printing is not the distributed CV: the "Descargar CV" link is.
 
 ## Flow 10 — Contact, facts and links

@@ -15,7 +15,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 
 ## 3 Content model
 
-`src/core/panels.mjs` holds every text in Spanish and English side by side. The page renders these panels in this order: hero (name, role, specialization, CV download), Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, fan controller, reiBOT, Curso Inicial 2022, Centro de Estudiantes, FAU technical support, Restobar Friends, skills (programming languages, technology groups, spoken languages), education, and contact. Each panel carries only facts present in the printable CV, and every technology the page names also appears in `cv.html` and `cv.pdf`.
+`src/core/panels.mjs` holds every text in Spanish and English side by side. The page renders these panels in this order: hero (name, role, specialization, CV download and a portrait photo), Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, fan controller, reiBOT, Curso Inicial 2022, Centro de Estudiantes, FAU technical support, Restobar Friends, skills (programming languages, technology groups, spoken languages), education, and contact. Each panel carries only facts present in the printable CV, and every technology the page names also appears in `cv.html` and `cv.pdf`.
 
 ## 4 Rules
 
@@ -25,7 +25,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R4** The page is one scroll of fourteen full-screen panels in the order of §3, with no collapsed content. A column of progress dots, one per panel, marks the panel in view; the dots are hidden from assistive technology and are neither links nor buttons.
 - **R5** Only public links are rendered as anchors: github.com/neurohogar/tareas-hogar (Tareas Hogar), www.info.unlp.edu.ar (Facultad de Informática) and the Curso Inicial post on Instagram. They open in a new tab without access to the opener. Private or internal projects are shown as text without a link.
 - **R6** The page contains no career fact absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, a link to github.com/reimonlp/reibot, PHP, Clojure or a 27-cell germinator.
-- **R7** Browser printing keeps every panel, hides the toggles, the progress dots and decorative artwork, and prints dark ink on a light background in A4 portrait.
+- **R7** Browser printing keeps every panel, hides the toggles, the progress dots, the hero portrait and decorative artwork, and prints dark ink on a light background in A4 portrait.
 - **R8** The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts. Space Grotesk, Inter and JetBrains Mono are self-hosted.
 - **R9** The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/. The build copies cv.pdf and cv.html into dist/ unchanged, and the hero "Descargar CV" link downloads cv.pdf.
 - **R10** The page has one `main` landmark and a skip link to it. Every control is reachable with Tab, activatable with Enter or Space, has a touch target of at least 44 by 44 pixels and shows a visible focus ring.
@@ -33,7 +33,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R12** The English version keeps the same panels in the same order as the Spanish version.
 - **R13** The screen defaults to a dark theme with a lime accent and offers a light theme; headings use Space Grotesk, body text Inter and technical data (stacks, commands, dates) JetBrains Mono.
 - **R14** Each panel fits one screen on portrait phones (360x640, 390x844), tablets (768x1024) and desktops, with no horizontal scroll; on landscape phones panels may scroll.
-- **R15** Images live in assets/ as optimized files; images below the hero load lazily, and the faculty logo swaps to a narrow version on small screens.
+- **R15** Images live in assets/ as optimized files; the hero portrait is preloaded and fetched first, images below the hero load lazily, and the faculty logo swaps to a narrow version on small screens.
 - **R16** The page has a title, a description, a link preview image (Open Graph and Twitter) and a favicon.
 
 ## 5 States and interactions

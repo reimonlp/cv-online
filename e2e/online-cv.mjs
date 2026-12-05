@@ -343,7 +343,7 @@ flow('Flow 9 — Browser print', async () => {
   await open({ fresh: true });
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const printed = await evaluate(`({
-    hidden: ['.skip-link', '.corner-controls', '.rail', '.collage'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
+    hidden: ['.skip-link', '.corner-controls', '.rail', '.hero .portrait'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
     paper: getComputedStyle(document.body).backgroundColor,
     ink: getComputedStyle(document.querySelector('#turnero h2')).color

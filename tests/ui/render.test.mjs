@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
@@ -107,6 +108,25 @@ test('contact shows the email and location, with no GitHub or phone', () => {
     assert.ok(contacto.querySelector('.location').textContent.trim());
     assert.equal(contacto.querySelectorAll('a[href*="github"], a[href^="tel:"]').length, 0);
   }
+});
+
+test('the hero shows the portrait, described in the current language and fetched first', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const images = document.querySelectorAll('#hero img');
+    assert.equal(images.length, 1);
+    const [portrait] = images;
+    assert.equal(portrait.getAttribute('src'), 'assets/site/portrait.webp');
+    assert.equal(portrait.getAttribute('alt'), language === 'es' ? 'Foto de Ramón Ligorria' : 'Photo of Ramón Ligorria');
+    assert.equal(portrait.getAttribute('fetchpriority'), 'high');
+    assert.ok(Number(portrait.getAttribute('width')) > 0 && Number(portrait.getAttribute('height')) > 0, 'reserves its box');
+    assert.equal(portrait.closest('[aria-hidden="true"]'), null);
+  }
+});
+
+test('index.html preloads the hero portrait', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /<link rel="preload" href="\.\/assets\/site\/portrait\.webp" as="image" fetchpriority="high">/);
 });
 
 test('every image is named, captioned or hidden decoration, and only the hero loads eagerly', () => {

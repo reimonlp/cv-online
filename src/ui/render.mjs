@@ -55,8 +55,15 @@ function hero(document, panel, language) {
     h(document, 'p', { class: 'sub' }, panel.subtitle[language]),
     h(document, 'div', { class: 'controls' },
       h(document, 'a', { class: 'btn', href: DELIVERY.cvPdf, download: true, 'data-role': 'cv-download' }, panel.download[language])),
-    h(document, 'div', { class: 'collage', 'aria-hidden': 'true' },
-      panel.collage.map((src, index) => h(document, 'img', { class: `c${index + 1}`, src, alt: '', decoding: 'async' }))));
+    h(document, 'img', {
+      class: 'portrait',
+      src: panel.portrait.src,
+      alt: panel.portrait.alt[language],
+      width: panel.portrait.width,
+      height: panel.portrait.height,
+      fetchpriority: 'high',
+      decoding: 'async'
+    }));
 }
 
 function work(document, panel, language) {

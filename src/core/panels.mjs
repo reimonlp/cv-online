@@ -38,8 +38,8 @@ export const PANELS = [
     role: t('Asesor Informático', 'IT Consultant'),
     subtitle: t('Desarrollo Web, Sistemas Linux & IoT', 'Web Development, Linux Systems & IoT'),
     download: t('Descargar CV', 'Download CV'),
-    // Decorative collage, in the order the layout places it.
-    collage: ['germinator-collage.webp', 'curso-grilla-desktop.webp', 'nas-board.webp', 'reibot-avatar.webp', 'th-pending.webp', 'turnero-ced.webp'].map(site)
+    // Background removed; width and height reserve its box before it loads.
+    portrait: { src: site('portrait.webp'), alt: t('Foto de Ramón Ligorria', 'Photo of Ramón Ligorria'), width: 1000, height: 1385 }
   },
   {
     id: 'turnero',

@@ -18,7 +18,7 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     When I print the portfolio
     Then every panel is printed
-    And the toggles, the progress dots and decorative artwork are hidden
+    And the toggles, the progress dots, the hero portrait and decorative artwork are hidden
     And the printed page is A4 portrait with dark ink on a light background
 
   # Delivery 3

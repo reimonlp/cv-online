@@ -204,9 +204,9 @@ export const steps: StepDefinition[] = [
   { pattern: /^every panel is printed$/, run: () => {
     if (/(^|[\s,])(\.panel|main|section)(?=[\s,{])[^{]*\{[^}]*display:\s*none/.test(printBlock())) fail('A panel is hidden in print');
   } },
-  { pattern: /^the toggles, the progress dots and decorative artwork are hidden$/, run: () => {
+  { pattern: /^the toggles, the progress dots, the hero portrait and decorative artwork are hidden$/, run: () => {
     const hidden = printBlock().match(/\n\s*([^{}\n]+)\{\s*display:\s*none;\s*\}/)?.[1] ?? '';
-    for (const selector of ['.corner-controls', '.rail', '.skip-link', '.art-bg', '.collage']) {
+    for (const selector of ['.corner-controls', '.rail', '.skip-link', '.art-bg', '.hero .portrait']) {
       if (!hidden.includes(selector)) fail(`${selector} is printed`);
     }
   } },
