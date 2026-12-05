@@ -1,39 +1,52 @@
-name: Deploy CV to GitHub Pages
+name: Check and deploy CV
 
 on:
   push:
     branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run test:ci
-      - run: npm run build
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils zbar-tools ghostscript
+      # Acceptance tests import the private bdd-pipeline repo, so they run locally with `npm test`.
+      - run: npm run test:ci
+      - run: npm run check:arch
+      - run: npm run build
       - run: npm run check:cv
       - run: npm run qa
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     needs: build
     runs-on: ubuntu-latest
     environment:
