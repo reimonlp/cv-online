@@ -1065,13 +1065,12 @@ a { color: inherit; }
   padding: 12px 16px;
   border: 1px solid #ffffff2e;
   border-radius: 14px;
-  background: #0a0c0e99;
-  backdrop-filter: blur(6px);
+  background: #101317;
   color: inherit;
   text-decoration: none;
-  transition: border-color .15s, background-color .15s;
+  transition: border-color .15s;
 }
-.channels a:hover { border-color: var(--accent); background: #0a0c0ecc; }
+.channels a:hover { border-color: var(--accent); }
 .channels a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .channel-label { font: 700 16px / 1.2 var(--font-display); letter-spacing: -.01em; }
 .channel-address { grid-column: 1; font: 400 13px / 1.4 var(--font-mono); color: var(--accent); }
@@ -1120,7 +1119,7 @@ a { color: inherit; }
 :root[data-theme="light"] .mail { background: #15161b; color: var(--accent); }
 :root[data-theme="light"] .mail:focus-visible { outline-color: #15161b; }
 :root[data-theme="light"] .contact .mark { color: #15161b; }
-:root[data-theme="light"] .channels a { border-color: #15161b33; background: #f6f5efb3; }
+:root[data-theme="light"] .channels a { border-color: #15161b33; background: #fbfaf5; }
 :root[data-theme="light"] .channels a:hover { border-color: #15161b; }
 :root[data-theme="light"] :is(.channel-address, .channel-arrow) { color: #4d5a00; }
 :root[data-theme="light"] .channel-detail { color: #5a5f66; }
