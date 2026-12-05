@@ -192,6 +192,22 @@ test('the hero downloads the printable CV', () => {
   assert.ok(download.hasAttribute('download'));
 });
 
+test('the hero states three facts and jumps to the projects and to email', () => {
+  const hero = PANELS.find((panel) => panel.id === 'hero');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const facts = [...document.querySelectorAll('#hero .facts > div')]
+      .map((fact) => [fact.querySelector('dt').textContent, fact.querySelector('dd').textContent]);
+    assert.deepEqual(facts, hero.facts.map((fact) => [fact.value[language], fact.label[language]]));
+    const projects = document.querySelector('#hero [data-role="jump-projects"]');
+    assert.equal(projects.getAttribute('href'), `#${PANELS[1].id}`);
+    assert.ok(projects.textContent.includes(hero.jumps.projects[language]));
+    const email = document.querySelector('#hero [data-role="hero-email"]');
+    assert.equal(email.getAttribute('href'), `mailto:${PROFILE.email}`);
+    assert.equal(email.textContent, hero.jumps.contact[language]);
+  }
+});
+
 test('contact shows the email and location, with no GitHub or phone', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });

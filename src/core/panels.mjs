@@ -38,6 +38,13 @@ export const PANELS = [
     role: t('Asesor Informático', 'IT Consultant'),
     subtitle: t('Desarrollo Web, Sistemas Linux & IoT', 'Web Development, Linux Systems & IoT'),
     download: t('Descargar CV', 'Download CV'),
+    // Proof a reader can check further down the page, read before the first scroll.
+    facts: [
+      { value: t('25 años', '25 years'), label: t('con PCs, del hardware al código', 'with PCs, from hardware to code') },
+      { value: t('3 sistemas', '3 systems'), label: t('usados por estudiantes de la UNLP', 'used by UNLP students') },
+      { value: t('Open source'), label: t('Neurohogar en GitHub', 'Neurohogar on GitHub') }
+    ],
+    jumps: { projects: t('Ver proyectos', 'See projects'), contact: t('Escribime', 'Email me') },
     // Background removed; width and height reserve its box before it loads.
     portrait: { src: site('portrait.webp'), alt: t('Foto de Ramón Ligorria', 'Photo of Ramón Ligorria'), width: 1000, height: 1385 }
   },

@@ -15,7 +15,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 
 ## 3 Content model
 
-`src/core/panels.mjs` holds every text in Spanish and English side by side. The page renders these panels in this order: hero (name, role, specialization, CV download and a portrait photo), Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, fan controller, reiBOT, Curso Inicial 2022, Centro de Estudiantes, FAU technical support, Restobar Friends, skills (programming languages, technology groups, spoken languages), education, and contact. Each panel carries only facts present in the printable CV, and every technology the page names also appears in `cv.html` and `cv.pdf`.
+`src/core/panels.mjs` holds every text in Spanish and English side by side. The page renders these panels in this order: hero (name, role, specialization, three facts — years with PCs, systems UNLP students used, open source — the CV download, jumps to the projects and to email, and a portrait photo), Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, fan controller, reiBOT, Curso Inicial 2022, Centro de Estudiantes, FAU technical support, Restobar Friends, skills (programming languages, technology groups, spoken languages), education, and contact. Each panel carries only facts present in the printable CV, and every technology the page names also appears in `cv.html` and `cv.pdf`.
 
 ## 4 Rules
 
