@@ -157,6 +157,18 @@ export const PANELS = [
     ),
     bullets: [t('moderación', 'moderation'), t('FAQ'), t('grupos por materia', 'groups per subject'), t('códigos de invitación', 'invite codes'), t('permisos', 'permissions')],
     stack: tech('Node.js', 'Express', 'MongoDB', 'Puppeteer'),
+    // The bot's real group flow, from its source: `!g b` searches, the reply quotes the message,
+    // and a successful `!g i` gets a 💜 reaction instead of text. The bot only spoke Spanish.
+    // The subject and the 6-character code are examples; the real ones lived in its database.
+    chat: {
+      label: t('Ejemplo de conversación con reiBOT', 'Sample chat with reiBOT, in Spanish as the bot spoke'),
+      you: t('Tú', 'You'),
+      messages: [
+        { from: 'student', time: '10:41', text: '!g b taller' },
+        { from: 'bot', time: '10:41', quote: '!g b taller', text: 'Para ser invitado utiliza `!g i <código>`\n*Taller de Programación:*\n`c41e9a` [Taller de Programación]' },
+        { from: 'student', time: '10:42', text: '!g i c41e9a', reaction: '💜' }
+      ]
+    },
     shots: [shot('reibot-avatar.webp', t('Avatar de reiBOT', 'reiBOT avatar'))]
   },
   {

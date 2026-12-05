@@ -38,6 +38,22 @@ test('the Germinator panel leaves out the pots and the plastic wrap in both lang
   }
 });
 
+test('the reiBOT chat replays the bot\'s real group flow, in Spanish in both languages', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const chat = document.querySelector('#reibot .chat');
+    assert.ok(chat.getAttribute('aria-label'));
+    const [search, reply, invite] = chat.querySelectorAll('li');
+    assert.deepEqual([...chat.querySelectorAll('li')].map((li) => [li.className, li.lang]), [['student', 'es'], ['bot', 'es'], ['student', 'es']]);
+    assert.match(search.querySelector('.text').textContent, /^!g b /);
+    assert.match(reply.querySelector('blockquote').textContent, /!g b /);
+    assert.deepEqual([...reply.querySelectorAll('.text code')].map((code) => code.textContent).slice(0, 1), ['!g i <código>']);
+    assert.ok(reply.querySelector('.text b'), 'the subject is bold, as the bot wrote it');
+    assert.match(invite.querySelector('.text').textContent, /^!g i [a-z0-9]{6}$/);
+    assert.equal(invite.querySelector('.reaction').textContent, '💜');
+  }
+});
+
 test('there is no skip link: the language toggle is the first stop for Tab', () => {
   const { document } = setup();
   assert.equal(document.querySelector('.skip-link, a[href="#main"]'), null);

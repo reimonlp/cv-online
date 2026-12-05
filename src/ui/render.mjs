@@ -153,12 +153,33 @@ function fanController(document, panel, language) {
   });
 }
 
+// WhatsApp's own markup: *bold* and `monospace`, one line per row.
+function whatsappText(document, text) {
+  const inline = (part) => {
+    if (part.startsWith('*')) return h(document, 'b', {}, part.slice(1, -1));
+    if (part.startsWith('`')) return h(document, 'code', {}, part.slice(1, -1));
+    return part;
+  };
+  return h(document, 'span', { class: 'text' }, text.split('\n').flatMap((line, index) => [
+    ...(index > 0 ? [h(document, 'br')] : []),
+    ...line.split(/(\*[^*]+\*|`[^`]+`)/).filter(Boolean).map(inline)
+  ]));
+}
+
 function reibot(document, panel, language) {
   const [avatar] = panel.shots;
   return art(document, panel, language, {
     background: h(document, 'div', { class: 'rings' }),
     beforeChips: h(document, 'ul', { class: 'feats' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
-    figure: h(document, 'div', { class: 'eye' }, image(document, avatar.src, avatar.alt[language]))
+    figure: [
+      h(document, 'div', { class: 'eye' }, image(document, avatar.src, avatar.alt[language])),
+      h(document, 'ol', { class: 'chat', 'aria-label': panel.chat.label[language] }, panel.chat.messages.map((message) =>
+        h(document, 'li', { class: message.from, lang: 'es' },
+          message.quote && h(document, 'blockquote', {}, h(document, 'b', {}, panel.chat.you[language]), whatsappText(document, message.quote)),
+          whatsappText(document, message.text),
+          h(document, 'span', { class: 'time' }, message.time),
+          message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction))))
+    ]
   });
 }
 
