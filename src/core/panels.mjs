@@ -1,14 +1,39 @@
 // Copy of the one-pager, panel by panel. Each text keeps both languages side by side.
+// `stack` lists technologies (the printed CV must name each one); `tags` lists features or duties.
 const t = (es, en = es) => ({ es, en });
-const shot = (src, alt, caption) => ({ src: `assets/site/${src}`, alt, caption });
+const site = (file) => `assets/site/${file}`;
+const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
+const tech = (...names) => names.map((name) => t(name));
+
+export const PROFILE = {
+  name: 'Ramón Ligorria',
+  email: 'contacto@reimon.dev'
+};
+
+export const UI = {
+  skip: t('Saltar al contenido', 'Skip to content'),
+  controls: t('Idioma y tema', 'Language and theme'),
+  // Written in the language the button switches to, so the target reader understands it.
+  language: { label: t('Switch language to English', 'Cambiar el idioma a español'), lang: t('en', 'es') },
+  theme: {
+    dark: t('Cambiar a tema claro', 'Switch to light theme'),
+    light: t('Cambiar a tema oscuro', 'Switch to dark theme')
+  },
+  stack: t('Tecnologías', 'Technologies'),
+  features: t('Funciones', 'Features'),
+  languages: t('Lenguajes de programación', 'Programming languages'),
+  carousel: t('Capturas reales de la app móvil', 'Real captures of the mobile app')
+};
 
 export const PANELS = [
   {
     id: 'hero',
-    title: t('Ramón Ligorria'),
+    title: t(PROFILE.name),
     role: t('Asesor Informático', 'IT Consultant'),
     subtitle: t('Desarrollo Web, Sistemas Linux & IoT', 'Web Development, Linux Systems & IoT'),
-    download: t('Descargar CV', 'Download CV')
+    download: t('Descargar CV', 'Download CV'),
+    // Decorative collage, in the order the layout places it.
+    collage: ['germinator-collage.webp', 'curso-grilla-desktop.webp', 'nas-board.webp', 'reibot-avatar.webp', 'th-pending.webp', 'turnero-ced.webp'].map(site)
   },
   {
     id: 'turnero',
@@ -19,8 +44,9 @@ export const PANELS = [
       'Diseñé un sistema de turnos para más de cinco puestos con React, JavaScript y MySQL; mantuve la impresora térmica con Docker sobre Ubuntu y un bridge Java.',
       'I designed a queue system for more than five stations with React, JavaScript and MySQL, and maintained the thermal printer with Docker on Ubuntu and a Java bridge.'
     ),
-    tags: ['React', 'JavaScript', 'MySQL', 'Docker', 'Ubuntu', 'Java'].map((tag) => t(tag)),
-    note: t('Diseño e implementación en producción · La Plata', 'Designed and deployed to production · La Plata')
+    stack: tech('React', 'JavaScript', 'MySQL', 'Docker', 'Ubuntu', 'Java'),
+    note: t('Diseño e implementación en producción · La Plata', 'Designed and deployed to production · La Plata'),
+    photos: [site('turnero-ced.webp')]
   },
   {
     id: 'neurohogar',
@@ -57,11 +83,12 @@ export const PANELS = [
     id: 'bdd-pipeline',
     eyebrow: t('Herramienta propia · 2026', 'Own tool · 2026'),
     title: t('bdd-pipeline'),
+    highlight: t('pipeline'),
     lead: t(
       'Diseñé y construí una CLI en TypeScript que convierte requisitos en cambios verificables mediante BDD, gates deterministas y mutation testing; integrada en Tareas Hogar.',
       'I designed and built a TypeScript CLI that turns requirements into verifiable changes through BDD, deterministic gates and mutation testing; integrated into Tareas Hogar.'
     ),
-    tags: [t('TypeScript'), t('BDD / Gherkin'), t('Mutation Testing')],
+    stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
     commands: ['bdd-pipeline gate <rol>', 'bdd-pipeline acceptance-mutate'],
     steps: [
       { title: t('Analizar', 'Analyse'), detail: t('Objetivo y límites claros.', 'Clear goal and limits.') },
@@ -88,7 +115,7 @@ export const PANELS = [
       t('Monitoreo en vivo de temperatura, humedad y VPD, históricos y control térmico y de iluminación.', 'Live temperature, humidity and VPD monitoring, history, and climate and lighting control.'),
       t('Suite de tests en Python y JavaScript cubriendo el ciclo completo.', 'Python and JavaScript test suite covering the whole cycle.')
     ],
-    tags: ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'JavaScript'].map((tag) => t(tag)),
+    stack: tech('C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'JavaScript'),
     note: t('2026 · Proyecto propio · arquitectura distribuida Edge + IoT.', '2026 · Own project · distributed Edge + IoT architecture.'),
     shots: [
       shot('clima-mobile.webp', t('Clima en vivo: temperatura, humedad, VPD y gráfico', 'Live climate: temperature, humidity, VPD and chart'), t('Clima · en vivo', 'Climate · live')),
@@ -103,35 +130,38 @@ export const PANELS = [
     id: 'ventiladores',
     eyebrow: t('Hardware · 2026'),
     title: t('Controlador de ventiladores', 'Fan controller'),
+    highlight: t('ventiladores', 'controller'),
     lead: t(
       'Diseño KiCad y simulación SPICE de un PWM ultrasónico con NE555 y failsafe por NTC para un NAS; verificado con BDD, TDD y mutation testing.',
       'KiCad design and SPICE simulation of an ultrasonic NE555 PWM with an NTC failsafe for a NAS; verified with BDD, TDD and mutation testing.'
     ),
-    tags: [t('KiCad'), t('SPICE'), t('NE555'), t('PWM')],
-    shots: [{ src: 'assets/shots/nas-desktop.webp', alt: t('Render 3D del controlador', '3D render of the controller') }]
+    stack: tech('KiCad', 'SPICE', 'NE555', 'PWM'),
+    shots: [shot('nas-desktop.webp', t('Render 3D del controlador', '3D render of the controller'))]
   },
   {
     id: 'reibot',
     eyebrow: t('Franja Morada Informática · 2023'),
     title: t('reiBOT'),
+    highlight: t('i'),
     lead: t(
       'Bot de WhatsApp en Node.js con whatsapp-web.js y Puppeteer; API REST con Express y persistencia en MongoDB.',
       'WhatsApp bot in Node.js with whatsapp-web.js and Puppeteer; REST API with Express and MongoDB persistence.'
     ),
     bullets: [t('moderación', 'moderation'), t('FAQ'), t('grupos por materia', 'groups per subject'), t('códigos de invitación', 'invite codes'), t('permisos', 'permissions')],
-    tags: [t('Node.js'), t('Express'), t('MongoDB'), t('Puppeteer')],
-    shots: [{ src: 'assets/site/reibot-avatar.webp', alt: t('Avatar de reiBOT', 'reiBOT avatar') }]
+    stack: tech('Node.js', 'Express', 'MongoDB', 'Puppeteer'),
+    shots: [shot('reibot-avatar.webp', t('Avatar de reiBOT', 'reiBOT avatar'))]
   },
   {
     id: 'curso-inicial',
     eyebrow: t('Proyecto · UNLP · 2022', 'Project · UNLP · 2022'),
     title: t('Curso Inicial 2022', 'Intro Course 2022'),
+    highlight: t('2022'),
     lead: t(
       'Al volver a la normalidad después de la pandemia, algunas clases eran virtuales y otras presenciales, y los días iban rotando según la comisión. Hice esta aplicación web en Flask con FullCalendar para publicar los horarios de las 16 comisiones del curso de ingreso a la Facultad de Informática.',
       'As things returned to normal after the pandemic, some classes were online and others in person, with days rotating by group. I built this Flask web app with FullCalendar to publish the timetables of the 16 groups in the Computer Science School entrance course.'
     ),
     rotation: [t('presencial', 'in person'), t('virtual', 'online')],
-    tags: [t('Python'), t('Flask'), t('FullCalendar'), t('JavaScript')],
+    stack: tech('Python', 'Flask', 'FullCalendar', 'JavaScript'),
     shots: [
       shot('curso-grilla-desktop.webp', t('Grilla de horarios de una comisión', 'Timetable grid for one group')),
       shot('curso-sello.webp', t('Ingreso 2022', '2022 intake'))
@@ -147,8 +177,9 @@ export const PANELS = [
       'The team we won the election with, when I took on student representation at the Computer Science School.'
     ),
     tags: [t('Representación estudiantil', 'Student representation'), t('Gestión institucional', 'Institutional management'), t('Trabajo en equipo', 'Teamwork')],
+    tagsLabel: t('Responsabilidades', 'Responsibilities'),
     note: t('Facultad de Informática · Universidad Nacional de La Plata', 'Computer Science School · National University of La Plata'),
-    shots: [shot('centro-estudiantes.webp')]
+    photos: [site('centro-estudiantes.webp')]
   },
   {
     id: 'fau',
@@ -160,8 +191,9 @@ export const PANELS = [
       'Workstation and Samba server support, plotter operation, and service to students and teachers.'
     ),
     tags: [t('Samba'), t('Plotters'), t('Puestos de trabajo', 'Workstations'), t('Atención', 'Customer service')],
+    tagsLabel: t('Tareas y herramientas', 'Duties and tools'),
     note: t('La Plata · Universidad Nacional de La Plata', 'La Plata · National University of La Plata'),
-    shots: [shot('fau-photocopy.webp')]
+    photos: [site('fau-photocopy.webp')]
   },
   {
     id: 'friends',
@@ -173,19 +205,27 @@ export const PANELS = [
       'A multi-purpose role: customer service, kitchen and bar, technical support and music, plus whatever else the venue needed.'
     ),
     tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Soporte técnico', 'Technical support'), t('Música', 'Music')],
+    tagsLabel: t('Áreas de trabajo', 'Areas of work'),
     note: t('Restobar Friends · La Plata'),
-    shots: [shot('friends-dance.webp'), shot('friends-salon.webp')]
+    photos: [site('friends-dance.webp'), site('friends-salon.webp')]
   },
   {
     id: 'conocimientos',
     title: t('Con qué trabajo', 'What I work with'),
-    languages: ['Python', 'JavaScript', 'TypeScript', 'Java', 'C++', 'HTML / CSS'],
+    languages: [
+      { name: 'Python', mark: site('python.svg') },
+      { name: 'JavaScript', mark: site('javascript.svg') },
+      { name: 'TypeScript', mark: site('typescript.svg') },
+      { name: 'Java', mark: site('java.svg') },
+      { name: 'C++', mark: site('cpp.svg') },
+      { name: 'HTML / CSS', mark: site('html-css.svg') }
+    ],
     groups: [
-      { title: t('Web'), items: ['React', 'SvelteKit', 'Astro', 'PWA', 'Offline-first', 'FullCalendar'] },
-      { title: t('Datos', 'Data'), items: ['Node.js', 'Express', 'Flask', 'MySQL', 'MongoDB', 'Firebase'] },
-      { title: t('Sistemas', 'Systems'), items: ['Linux', 'Arch', 'Ubuntu', 'Docker', 'Nginx', 'Samba', t('Redes', 'Networking')] },
-      { title: t('Hardware'), items: ['ESP32', 'Arduino', 'PlatformIO', 'KiCad', 'SPICE', t('Electrónica', 'Electronics')] },
-      { title: t('Calidad e IA', 'Quality and AI'), items: ['BDD / Gherkin', 'TDD', 'Mutation testing', 'Playwright', 'AI-assisted design', 'Prompt engineering'] }
+      { title: t('Web'), items: tech('React', 'SvelteKit', 'Astro', 'PWA', 'Offline-first', 'FullCalendar') },
+      { title: t('Datos', 'Data'), items: tech('Node.js', 'Express', 'Flask', 'MySQL', 'MongoDB', 'Firebase') },
+      { title: t('Sistemas', 'Systems'), items: [...tech('Linux', 'Arch', 'Ubuntu', 'Docker', 'Nginx', 'Samba'), t('Redes', 'Networking')] },
+      { title: t('Hardware'), items: [...tech('ESP32', 'Arduino', 'PlatformIO', 'KiCad', 'SPICE'), t('Electrónica', 'Electronics')] },
+      { title: t('Calidad e IA', 'Quality and AI'), items: tech('BDD / Gherkin', 'TDD', 'Mutation testing', 'Playwright', 'AI-assisted design', 'Prompt engineering') }
     ],
     spoken: [
       { name: t('Español', 'Spanish'), level: t('nativo', 'native') },
@@ -203,7 +243,9 @@ export const PANELS = [
         title: t('Licenciatura en Informática', 'Computer Science degree'),
         detail: t('Facultad de Informática · 9 materias aprobadas.', 'Computer Science School · 9 courses passed.'),
         link: 'https://www.info.unlp.edu.ar/',
-        logo: shot('logo-informatica-ancho.webp', t('Logo de la Facultad de Informática de la UNLP', 'UNLP Computer Science School logo'))
+        linkLabel: t('Sitio oficial de la Facultad de Informática de la UNLP', 'Official site of the UNLP Computer Science School'),
+        // The wide lockup does not fit the narrow phone plate; phones get the square seal.
+        logo: { ...shot('logo-informatica-ancho.webp', t('Logo de la Facultad de Informática de la UNLP', 'UNLP Computer Science School logo')), narrow: site('logo-facultad-informatica.webp') }
       },
       {
         meta: t('Formación gastronómica · IGA', 'Culinary training · IGA'),
@@ -216,6 +258,7 @@ export const PANELS = [
         title: t('Masajista profesional', 'Professional massage therapist'),
         detail: t('Masaje terapéutico y relajante.', 'Therapeutic and relaxing massage.'),
         link: 'https://www.instagram.com/p/Bzq4gmoFFeX/',
+        linkLabel: t('Publicación original de Aguas Grandes', 'Original Aguas Grandes post'),
         logo: shot('aguas-grandes.webp', t('Logo de Aguas Grandes, Espacio de Aprendizaje Terapéutico', 'Aguas Grandes therapeutic learning space logo'))
       }
     ]
@@ -228,14 +271,31 @@ export const PANELS = [
       'Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.',
       'Around 25 years in the world of PCs. I bring hardware, software and AI together, from the client to the solution.'
     ),
-    email: 'contacto@reimon.dev',
+    email: PROFILE.email,
     location: t('La Plata, Buenos Aires, Argentina')
   }
 ];
 
-// Every { es, en } pair in the panels, wherever it is nested.
+export const panel = (id) => PANELS.find((item) => item.id === id);
+
+// Every { es, en } pair in the page copy, wherever it is nested.
 export function panelStrings() {
-  return collect(PANELS);
+  return collect([UI, PANELS]);
+}
+
+// Every technology the page names, once: project stacks, programming languages and skill groups.
+export function technologies() {
+  const conocimientos = panel('conocimientos');
+  return [...new Set([
+    ...PANELS.flatMap((item) => item.stack ?? []).map((name) => name.es),
+    ...conocimientos.languages.map((language) => language.name),
+    ...conocimientos.groups.flatMap((group) => group.items).map((name) => name.es)
+  ])];
+}
+
+// Every external URL the page links to.
+export function externalLinks() {
+  return [panel('neurohogar').link, ...panel('formacion').courses.map((course) => course.link).filter(Boolean)];
 }
 
 function collect(node) {

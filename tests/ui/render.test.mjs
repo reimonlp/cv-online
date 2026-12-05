@@ -1,130 +1,151 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { SECTION_ORDER } from '../../src/core/content.mjs';
-import { renderPortfolio, toggleLanguage, toggleTheme } from '../../src/ui/render.mjs';
+import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
+import { hasForbiddenText } from '../../src/core/rules.mjs';
+import { renderPage, setActivePanel } from '../../src/ui/render.mjs';
 
-function setup(initialState = { language: 'es', theme: 'dark', printing: false }) {
-  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { pretendToBeVisual: true });
+function setup(state = { language: 'es', theme: 'dark', panel: 0 }) {
+  const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>');
   const { document } = dom.window;
-  const app = renderPortfolio(document, initialState);
-  return { dom, document, state: initialState, app };
+  const changes = [];
+  document.addEventListener('portfolio:change', (event) => changes.push(event.detail));
+  renderPage(document, state);
+  return { document, state, changes };
 }
 
-test('renderPortfolio returns app root, sets layout single, and renders all sections with content', () => {
-  const { document, app } = setup();
-  assert.equal(app, document.querySelector('#app'));
-  assert.equal(document.documentElement.dataset.layout, 'single');
+const ids = (document) => [...document.querySelectorAll('main > section')].map((section) => section.id);
 
-  for (const id of SECTION_ORDER.filter((s) => s !== 'header')) {
-    const section = document.querySelector(`#section-${id}[data-section="${id}"]`);
-    assert.ok(section, `missing section ${id}`);
-    assert.ok(section.classList.contains('cv-section'), `missing cv-section class for ${id}`);
-    assert.ok(section.classList.contains(`section-${id}`), `missing section-${id} class`);
-    const content = section.querySelector(`#content-${id}[data-role="content"]`);
-    assert.ok(content && content.children.length > 0, `empty content for ${id}`);
+test('renders every panel in order inside main, each labelled by its heading', () => {
+  const { document } = setup();
+  assert.deepEqual(ids(document), PANELS.map((panel) => panel.id));
+  assert.equal(document.querySelectorAll('main').length, 1);
+  assert.equal(document.querySelector('main').id, 'main');
+  for (const section of document.querySelectorAll('main > section')) {
+    const title = document.getElementById(section.getAttribute('aria-labelledby'));
+    assert.ok(title?.textContent.trim(), `untitled panel ${section.id}`);
+    assert.ok(section.contains(title));
   }
-
-  for (const link of document.querySelectorAll('[data-role="quick-nav"] a')) {
-    const target = link.getAttribute('data-nav-target');
-    assert.equal(link.getAttribute('href'), `#section-${target}`);
-    assert.ok(document.querySelector(link.getAttribute('href')));
-  }
-
-  const neurohogarLink = document.querySelector('#section-profile a[data-role="public-link"]');
-  assert.equal(neurohogarLink?.getAttribute('href'), 'https://github.com/neurohogar');
+  assert.equal(document.querySelectorAll('h1').length, 1);
 });
 
-test('tech chips render in project cards, skill groups, and repair experience, but not cook experience', () => {
+test('the skip link targets main and comes first', () => {
   const { document } = setup();
-  const germinatorChips = document.querySelectorAll('[data-project="germinator"] [data-role="tech-chips"] .chip');
-  assert.ok(germinatorChips.length > 0);
-
-  const repairChips = document.querySelectorAll('[data-experience="repair"] [data-role="tech-chips"] .chip');
-  assert.ok(repairChips.length > 0);
-
-  const cookChips = document.querySelectorAll('[data-experience="cook"] [data-role="tech-chips"]');
-  assert.equal(cookChips.length, 0);
-
-  const skillChips = document.querySelectorAll('[data-skill-group="languages"] [data-role="tech-chips"] .chip');
-  assert.ok(skillChips.length > 0);
+  const first = document.querySelector('#app').firstElementChild;
+  assert.equal(first.getAttribute('href'), '#main');
+  assert.equal(first.textContent, UI.skip.es);
 });
 
-test('Turnero del CED renders its own photo-led project card', () => {
-  const { document } = setup();
-  const turnero = document.querySelector('[data-project="turnero"]');
-  const media = turnero?.querySelector('[data-role="project-media"]');
+test('the progress dots match the panels, mark only the active one and are not navigation', () => {
+  const { document, state } = setup();
+  const rail = document.querySelector('[data-role="progress"]');
+  const dots = rail.querySelectorAll('.dot');
+  assert.equal(dots.length, PANELS.length);
+  assert.equal(rail.getAttribute('aria-hidden'), 'true');
+  assert.equal(rail.querySelectorAll('a, button, [tabindex]').length, 0);
+  assert.deepEqual([...dots].map((dot) => dot.classList.contains('active')), PANELS.map((_, index) => index === 0));
 
-  assert.equal(media?.getAttribute('aria-hidden'), 'true');
-  assert.equal(media?.querySelector('.project-photo-main')?.getAttribute('src'), 'assets/projects/turnero-ced.jpg');
-  assert.ok(turnero?.querySelector('.project-copy')?.textContent.includes('Facultad de Derecho'));
+  setActivePanel(document, state, 6);
+  assert.equal(state.panel, 6);
+  assert.deepEqual([...rail.querySelectorAll('.dot.active')], [rail.querySelectorAll('.dot')[6]]);
 });
 
-test('experience panels render their own photo assets and the corrected Friends period', () => {
-  const { document } = setup();
-  const repair = document.querySelector('[data-experience="repair"]');
-  const cook = document.querySelector('[data-experience="cook"]');
+test('the language button switches the whole page, keeps focus and announces the change', () => {
+  const { document, state, changes } = setup();
+  assert.equal(document.documentElement.lang, 'es');
+  const button = document.querySelector('[data-role="language-toggle"]');
+  assert.equal(button.getAttribute('aria-label'), UI.language.label.es);
+  assert.equal(button.getAttribute('lang'), 'en');
 
-  assert.equal(repair?.querySelector('[data-role="experience-media"]')?.getAttribute('aria-hidden'), 'true');
-  assert.equal(repair?.querySelector('.experience-photo-main')?.getAttribute('src'), 'assets/experience/fau-photocopy.jpg');
-  assert.equal(repair?.querySelectorAll('.experience-photo').length, 1);
-
-  assert.equal(cook?.querySelector('[data-role="experience-media"]')?.getAttribute('aria-hidden'), 'true');
-  assert.deepEqual(
-    [...(cook?.querySelectorAll('.experience-photo') ?? [])].map((image) => image.getAttribute('src')),
-    ['assets/experience/friends-dance.jpg', 'assets/experience/friends-salon.jpg']
-  );
-  assert.equal(cook?.querySelector('.date-badge')?.textContent, '2014 – 2016');
-});
-
-test('real project captures render in an automatic showcase with local sources', () => {
-  const { document } = setup();
-  const slides = document.querySelectorAll('[data-role="showcase-slide"]');
-  assert.equal(slides.length, 5);
-  for (const slide of slides) {
-    const image = slide.querySelector('.showcase-image');
-    assert.ok(image?.getAttribute('src')?.startsWith('assets/shots/'));
-    assert.ok(image?.getAttribute('alt')?.trim().length > 0);
-    assert.ok(slide.querySelector('.showcase-backdrop'));
-    assert.ok(slide.getAttribute('style')?.startsWith('--i:'));
-  }
-  assert.equal(document.querySelectorAll('[data-project="germinator"] [data-role="shot-frame"]').length, 0);
-  assert.equal(document.querySelectorAll('[data-project="nas"] [data-role="shot-frame"]').length, 1);
-  assert.equal(document.querySelectorAll('[data-device="mobile"]').length, 4);
-  assert.equal(document.querySelectorAll('[data-device="desktop"]').length, 2);
-});
-
-test('language and theme toggles work via click, Enter, and Space and fall back safely on invalid values', () => {
-  const { dom, document, state } = setup({ language: 'fr', theme: 'sepia', printing: false });
-  assert.equal(state.language, 'es');
-  assert.equal(state.theme, 'dark');
-
-  const langBtn = () => document.querySelector('[data-role="language-toggle"]');
-  const themeBtn = () => document.querySelector('[data-role="theme-toggle"]');
-  assert.equal(themeBtn().textContent, 'Tema claro');
-  assert.equal(themeBtn().getAttribute('aria-label'), 'Cambiar a tema claro');
-
-  langBtn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+  button.click();
   assert.equal(state.language, 'en');
-  assert.equal(themeBtn().textContent, 'Light theme');
-  assert.equal(themeBtn().getAttribute('aria-label'), 'Switch to light theme');
+  assert.equal(document.documentElement.lang, 'en');
+  assert.equal(document.querySelector('.skip-link').textContent, UI.skip.en);
+  assert.equal(document.activeElement, document.querySelector('[data-role="language-toggle"]'));
+  assert.deepEqual(changes, [{ language: 'en', theme: 'dark' }]);
+  assert.deepEqual(ids(document), PANELS.map((panel) => panel.id));
 
-  themeBtn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  document.querySelector('[data-role="language-toggle"]').click();
+  assert.equal(document.documentElement.lang, 'es');
+});
+
+test('the theme button switches the theme, relabels itself, keeps focus and announces the change', () => {
+  const { document, state, changes } = setup();
+  assert.equal(document.documentElement.dataset.theme, 'dark');
+  document.querySelector('[data-role="theme-toggle"]').click();
+  const button = document.querySelector('[data-role="theme-toggle"]');
   assert.equal(state.theme, 'light');
-  assert.equal(themeBtn().textContent, 'Dark theme');
-  assert.equal(themeBtn().getAttribute('aria-label'), 'Switch to dark theme');
+  assert.equal(document.documentElement.dataset.theme, 'light');
+  assert.equal(button.getAttribute('aria-label'), UI.theme.light.es);
+  assert.equal(document.activeElement, button);
+  assert.deepEqual(changes, [{ language: 'es', theme: 'light' }]);
 
-  themeBtn().dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-  assert.equal(state.theme, 'dark');
+  button.click();
+  assert.equal(document.documentElement.dataset.theme, 'dark');
+});
 
-  toggleLanguage(document, state);
+test('unknown stored values fall back to Spanish and dark', () => {
+  const { document, state } = setup({ language: 'fr', theme: 'sepia' });
   assert.equal(state.language, 'es');
-  toggleTheme(document, state);
-  assert.equal(state.theme, 'light');
-  assert.equal(themeBtn().textContent, 'Tema oscuro');
+  assert.equal(document.documentElement.lang, 'es');
+  assert.equal(document.documentElement.dataset.theme, 'dark');
+});
 
-  const download = document.querySelector('[data-role="cv-download"]');
-  assert.equal(download?.getAttribute('href'), 'cv.pdf');
-  assert.ok(download?.hasAttribute('download'));
-  assert.equal(download?.textContent, 'Descargar CV (PDF A4)');
+test('the hero downloads the printable CV', () => {
+  const { document } = setup();
+  const download = document.querySelector('#hero [data-role="cv-download"]');
+  assert.equal(download.getAttribute('href'), 'cv.pdf');
+  assert.ok(download.hasAttribute('download'));
+});
+
+test('contact shows the email and location, with no GitHub or phone', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const contacto = document.querySelector('#contacto');
+    const mail = contacto.querySelector('[data-role="contact-email"]');
+    assert.equal(mail.getAttribute('href'), `mailto:${PROFILE.email}`);
+    assert.ok(contacto.querySelector('.location').textContent.trim());
+    assert.equal(contacto.querySelectorAll('a[href*="github"], a[href^="tel:"]').length, 0);
+  }
+});
+
+test('every image is named, captioned or hidden decoration, and only the hero loads eagerly', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    for (const img of document.querySelectorAll('main img')) {
+      // An empty alt is right when the image is hidden decoration or its figure caption already names it.
+      const named = img.closest('[aria-hidden="true"]') || img.closest('figure')?.querySelector('figcaption')?.textContent.trim();
+      assert.ok(img.hasAttribute('alt'), `no alt attribute: ${img.getAttribute('src')}`);
+      assert.ok(named || img.getAttribute('alt').trim(), `missing alt: ${img.getAttribute('src')}`);
+      // The hero is on screen at load; everything below it loads lazily.
+      assert.equal(img.getAttribute('loading'), img.closest('#hero') ? null : 'lazy', img.getAttribute('src'));
+    }
+  }
+});
+
+test('external links open in a new tab without access to the opener', () => {
+  const { document } = setup();
+  const external = [...document.querySelectorAll('a[href^="http"]')];
+  assert.ok(external.length >= 3);
+  for (const link of external) {
+    assert.equal(link.getAttribute('target'), '_blank');
+    assert.match(link.getAttribute('rel'), /noopener/);
+    assert.ok(link.textContent.trim() || link.getAttribute('aria-label'), link.href);
+  }
+});
+
+test('the faculty logo swaps to the narrow version on small screens', () => {
+  const { document } = setup();
+  const source = document.querySelector('#formacion picture source');
+  assert.equal(source.getAttribute('media'), '(max-width: 719px)');
+  assert.match(source.getAttribute('srcset'), /^assets\/site\/.+\.webp$/);
+});
+
+test('the rendered page states no forbidden fact in either language', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const html = document.querySelector('#app').outerHTML;
+    assert.equal(hasForbiddenText(html), false, language);
+    assert.doesNotMatch(html, /quick-nav|\bPHP\b|Clojure/);
+  }
 });

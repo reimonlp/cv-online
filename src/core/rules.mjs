@@ -1,16 +1,16 @@
-import { PROFILE, SECTION_ORDER } from './content.mjs';
+import { PROFILE, externalLinks } from './panels.mjs';
+
+export const LANGUAGES = ['es', 'en'];
+export const DEFAULT_LANGUAGE = 'es';
+export const THEMES = ['dark', 'light'];
+export const DEFAULT_THEME = 'dark';
 
 export const CONTACT = {
   email: PROFILE.email,
-  github: PROFILE.github,
   phone: null
 };
 
-export const PUBLIC_LINKS = [
-  'https://github.com/neurohogar',
-  'https://github.com/neurohogar/tareas-hogar',
-  'https://github.com/reimonlp/mate-tinta-disparate'
-];
+export const PUBLIC_LINKS = externalLinks();
 
 export const FORBIDDEN_TEXT = [
   'indoor.reimon.dev',
@@ -21,10 +21,9 @@ export const FORBIDDEN_TEXT = [
 export const PRINT = {
   size: 'A4',
   orientation: 'portrait',
-  expandSections: true,
+  allPanels: true,
   hideControls: true,
-  background: 'light',
-  color: 'black'
+  background: 'light'
 };
 
 export const BUILD = {
@@ -42,28 +41,11 @@ export const DELIVERY = {
   cvHtml: 'cv.html'
 };
 
-export const THEMES = ['dark', 'light'];
-export const DEFAULT_THEME = 'dark';
-
-export const THEME = {
-  background: 'dark',
-  accent: ['green', 'cyan'],
-  monospaceForTechnicalData: true
-};
-
-export const LAYOUT = {
-  fixedHeader: false,
-  columns: 1,
-  accordion: false,
-  alwaysVisible: [...SECTION_ORDER]
-};
+export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
+export const resolveTheme = (value) => (THEMES.includes(value) ? value : DEFAULT_THEME);
 
 export function isAllowedExternalLink(url) {
-  return url === CONTACT.github || PUBLIC_LINKS.includes(url);
-}
-
-export function startsCollapsed(sectionId) {
-  return !LAYOUT.alwaysVisible.includes(sectionId);
+  return PUBLIC_LINKS.includes(url);
 }
 
 // Matches any phone number by shape, so that no real number is ever written in the source.
@@ -75,8 +57,4 @@ export function hasPhoneNumber(text) {
 
 export function hasForbiddenText(text) {
   return hasPhoneNumber(text) || FORBIDDEN_TEXT.some((term) => text.includes(term));
-}
-
-export function sectionOrder() {
-  return [...SECTION_ORDER];
 }

@@ -5,7 +5,7 @@ artifact_store: hybrid
 context: |
   Tech stack: Node.js 22 (CI pin; local runtime v26.14.0), ESM static single-page CV, vanilla JS, jsdom, Vitest 5, Gherkin acceptance, GitHub Pages.
   Architecture: src/core holds pure data and rules; src/ui renders DOM; scripts/check-arch.mjs enforces the dependency direction.
-  Content: src/core/content.mjs is canonical; cv.html produces cv.pdf; dist/ is the deployable output.
+  Content: src/core/panels.mjs is canonical; cv.html produces cv.pdf; dist/ is the deployable output.
   Testing: node:test units, Vitest "acceptance" project, jsdom QA flow; npm test is the workspace gate.
   BDD: bdd-pipeline.config.json drives features/ -> acceptance/generated -> qa/online-cv.md.
   Quality: no linter, type checker, formatter, or coverage provider is configured.

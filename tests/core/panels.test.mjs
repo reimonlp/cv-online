@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PANELS, panelStrings } from '../../src/core/panels.mjs';
+import { PANELS, PROFILE, externalLinks, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
 
 test('the one-pager has the approved panels in order', () => {
@@ -18,4 +18,27 @@ test('every string is translated and none states a forbidden or dropped fact', (
       assert.doesNotMatch(text, /\bPHP\b|Clojure|27[- ](celdas|cell)|Mate Tinta|SI208/i);
     }
   }
+});
+
+test('technologies lists every stack, language and skill item once', () => {
+  const names = technologies();
+  assert.equal(new Set(names).size, names.length);
+  for (const name of ['React', 'ESP32-C3', 'KiCad', 'Node.js', 'Flask', 'Python', 'HTML / CSS', 'Playwright']) {
+    assert.ok(names.includes(name), name);
+  }
+});
+
+test('external links are the public repository, the faculty and the course post', () => {
+  assert.deepEqual(externalLinks(), [
+    panel('neurohogar').link,
+    ...panel('formacion').courses.map((course) => course.link).filter(Boolean)
+  ]);
+  for (const url of externalLinks()) assert.match(url, /^https:\/\//);
+});
+
+test('the contact panel has no GitHub profile and the profile has no phone', () => {
+  assert.deepEqual(Object.keys(PROFILE), ['name', 'email']);
+  const contacto = JSON.stringify(panel('contacto'));
+  assert.doesNotMatch(contacto, /github/i);
+  assert.match(panel('contacto').lead.es, /^Unos 25 años en el mundo de las PC\. Integro hardware, software e IA, del cliente a la solución\.$/);
 });

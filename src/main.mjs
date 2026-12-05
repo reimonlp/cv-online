@@ -1,22 +1,34 @@
-import { renderPortfolio, toggleLanguage, toggleTheme } from './ui/render.mjs';
+import { renderPage, setActivePanel } from './ui/render.mjs';
 
-const storedLang = typeof localStorage === 'undefined' ? null : localStorage.getItem('cv-language');
-const storedTheme = typeof localStorage === 'undefined' ? null : localStorage.getItem('cv-theme');
-const state = {
-  language: storedLang === 'en' ? 'en' : 'es',
-  theme: storedTheme === 'light' ? 'light' : 'dark',
-  printing: false
+const STORAGE = { language: 'cv-language', theme: 'cv-theme' };
+
+const read = (key) => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+const write = (key, value) => {
+  try { localStorage.setItem(key, value); } catch { /* private mode: the choice lasts for this visit */ }
 };
 
-renderPortfolio(document, state);
+const state = { language: read(STORAGE.language), theme: read(STORAGE.theme), panel: 0 };
 
-document.addEventListener('click', (event) => {
-  if (event.target.closest?.('[data-role="language-toggle"]')) {
-    if (typeof localStorage !== 'undefined') localStorage.setItem('cv-language', state.language);
+// Lights the progress dot of the panel that crosses the middle of the screen.
+const observer = new IntersectionObserver((entries) => {
+  const panels = [...document.querySelectorAll('main > section')];
+  for (const entry of entries) {
+    if (entry.isIntersecting) setActivePanel(document, state, panels.indexOf(entry.target));
   }
-  if (event.target.closest?.('[data-role="theme-toggle"]')) {
-    if (typeof localStorage !== 'undefined') localStorage.setItem('cv-theme', state.theme);
-  }
+}, { rootMargin: '-50% 0px -50% 0px' });
+
+function track() {
+  observer.disconnect();
+  document.querySelectorAll('main > section').forEach((section) => observer.observe(section));
+}
+
+renderPage(document, state);
+track();
+
+document.addEventListener('portfolio:change', ({ detail }) => {
+  write(STORAGE.language, detail.language);
+  write(STORAGE.theme, detail.theme);
+  track();
 });
-
-export { toggleLanguage, toggleTheme };

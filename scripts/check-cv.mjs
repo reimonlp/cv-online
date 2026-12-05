@@ -1,10 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { hasPhoneNumber } from '../src/core/rules.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { EXPERIENCE_ITEMS, FEATURED_PROJECTS, PROFILE, SKILL_GROUPS } from '../src/core/content.mjs';
-import { t } from '../src/core/i18n.mjs';
-import { CONTACT, DELIVERY } from '../src/core/rules.mjs';
+import { PROFILE, technologies } from '../src/core/panels.mjs';
+import { CONTACT, DELIVERY, FORBIDDEN_TEXT, hasPhoneNumber } from '../src/core/rules.mjs';
 
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' });
 const trackedTextFiles = () => run('git', ['-c', 'core.quotepath=false', 'ls-files', '-z', '*.mjs', '*.ts', '*.md', '*.feature', '*.html'])
@@ -13,9 +11,6 @@ const trackedTextFiles = () => run('git', ['-c', 'core.quotepath=false', 'ls-fil
 function checkCanonicalFacts() {
   if (CONTACT.email !== PROFILE.email) {
     throw new Error(`CONTACT.email (${CONTACT.email}) no coincide con PROFILE.email (${PROFILE.email})`);
-  }
-  if (CONTACT.github !== PROFILE.github) {
-    throw new Error(`CONTACT.github (${CONTACT.github}) no coincide con PROFILE.github (${PROFILE.github})`);
   }
 
   const emailPattern = /[A-Za-z0-9._%+-]+@reimon\.dev/gi;
@@ -29,57 +24,33 @@ function checkCanonicalFacts() {
   }
 }
 
-// The print CV words a few things differently from the portfolio on purpose.
-const PRINT_CHIP_ALIASES = { 'AI-Assisted Design': 'Diseño asistido por IA' };
+// The print CV words a few technologies differently from the web on purpose.
+const PRINT_ALIASES = { 'AI-assisted design': 'Diseño asistido por IA', 'Prompt engineering': 'Prompt Eng.' };
 const TURNERO_WORKPLACE = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
-const FORBIDDEN = ['[completar', 'indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'estado civil', 'sistema IoT de germinación (27 celdas)'];
+const FORBIDDEN = [...FORBIDDEN_TEXT, '[completar', 'estado civil', 'PHP', 'Clojure', '27 celdas'];
 
 const normalize = (text) => text.replace(/\s+/g, ' ').trim();
-const es = (key) => t('es', key);
 
-function requiredFacts() {
-  const germinator = FEATURED_PROJECTS.find((project) => project.id === 'germinator');
-  const cook = EXPERIENCE_ITEMS.find((item) => item.id === 'cook');
-  return [
-    PROFILE.name,
-    PROFILE.email,
-    'github.com/neurohogar',
-    TURNERO_WORKPLACE,
-    ...EXPERIENCE_ITEMS.flatMap((item) => [es(item.titleKey), es(item.dateKey)]),
-    ...cook.bullets.map(es),
-    es(germinator.bullets[0]).split('. ')[0]
-  ];
-}
-
+// The printed CV must state the canonical facts and name every technology the web shows.
 function checkText(label, text) {
   if (hasPhoneNumber(text)) throw new Error(`${label} contiene un número de teléfono`);
-  for (const fact of requiredFacts()) {
+  for (const fact of [PROFILE.name, PROFILE.email, 'github.com/neurohogar', TURNERO_WORKPLACE]) {
     if (!text.includes(fact)) throw new Error(`${label} no contiene ${fact}`);
   }
+  const lower = text.toLowerCase();
+  const missing = technologies().filter((name) => !lower.includes((PRINT_ALIASES[name] ?? name).toLowerCase()));
+  if (missing.length) throw new Error(`${label} no nombra estas tecnologías de la web: ${missing.join(', ')}`);
   for (const forbidden of FORBIDDEN) {
-    if (text.toLowerCase().includes(forbidden.toLowerCase())) throw new Error(`${label} contiene ${forbidden}`);
-  }
-}
-
-// Every chip list in cv.html must match one list in content.mjs, and the reverse.
-function checkChips(document) {
-  const expected = [...EXPERIENCE_ITEMS, ...FEATURED_PROJECTS].map((entry) => entry.stack)
-    .concat(SKILL_GROUPS.map((group) => group.items))
-    .filter((list) => list.length > 0)
-    .map((list) => list.map((item) => PRINT_CHIP_ALIASES[item] ?? item).join(' | '));
-  const printed = [...document.querySelectorAll('.chips')]
-    .map((list) => [...list.querySelectorAll('.chip')].map((chip) => normalize(chip.textContent)).join(' | '));
-  const missing = expected.filter((list) => !printed.includes(list));
-  const extra = printed.filter((list) => !expected.includes(list));
-  if (missing.length || extra.length) {
-    throw new Error(`cv.html y content.mjs difieren en tecnologías\n  content.mjs: ${missing.join(' / ')}\n  cv.html: ${extra.join(' / ')}`);
+    const found = /^[A-Za-z]+$/.test(forbidden)
+      ? new RegExp(`\\b${forbidden}\\b`).test(text)
+      : lower.includes(forbidden.toLowerCase());
+    if (found) throw new Error(`${label} contiene ${forbidden}`);
   }
 }
 
 function checkPrintSource() {
   const { document } = new JSDOM(readFileSync('cv.html', 'utf8')).window;
   checkText('cv.html', normalize(document.body.textContent));
-  checkChips(document);
 }
 
 function checkDistribution() {

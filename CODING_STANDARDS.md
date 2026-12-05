@@ -2,11 +2,13 @@
 
 ## Contact facts
 
-`src/core/content.mjs` owns every personal fact: name, email and GitHub URL. Derived constants in `src/core/rules.mjs` reference it instead of restating it. Specs, Gherkin, acceptance steps, E2E checks and tests may repeat a fact only as a literal identical to the canonical value; `npm run check:cv` rejects drift.
+`src/core/panels.mjs` owns every personal fact: name and email. Derived constants in `src/core/rules.mjs` reference it instead of restating it. Specs, Gherkin, acceptance steps, E2E checks and tests may repeat a fact only as a literal identical to the canonical value; `npm run check:cv` rejects drift.
 
 ## CV claims
 
 A change to what the CV asserts (a job, date, task, project or technology) traces to the user's own words. Raise a doubtful claim as a question and leave it as is until answered.
+
+Every technology the web names (`technologies()` in `src/core/panels.mjs`) also appears in `cv.html` and `cv.pdf`; `npm run check:cv` enforces it, with the few print wordings listed in `PRINT_ALIASES`.
 
 ## Printed CV
 
