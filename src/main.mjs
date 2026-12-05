@@ -10,7 +10,7 @@ const write = (key, value) => {
 
 const state = { language: read(STORAGE.language), theme: read(STORAGE.theme), panel: 0 };
 
-// Lights the progress dot of the panel that crosses the middle of the screen and shows it in the address.
+// Shows the panel that crosses the middle of the screen in the address.
 const observer = new IntersectionObserver((entries) => {
   const panels = [...document.querySelectorAll('main > section')];
   for (const entry of entries) {

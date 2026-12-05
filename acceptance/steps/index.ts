@@ -109,16 +109,8 @@ export const steps: StepDefinition[] = [
     if (ids.length !== 14 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
   } },
-  { pattern: /^there is one progress dot per panel and only the first one is active$/, run: (w) => {
-    const dots = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot'));
-    if (dots.length !== PANELS.length) fail(`${dots.length} dots for ${PANELS.length} panels`);
-    const active = dots.flatMap((dot, index) => (dot.classList.contains('active') ? [index] : []));
-    if (JSON.stringify(active) !== '[0]') fail(`Active dots: ${active}`);
-  } },
-  { pattern: /^the progress dots are neither links nor buttons and are hidden from assistive technology$/, run: (w) => {
-    const rail = query(w, '[data-role="progress"]');
-    if (rail.getAttribute('aria-hidden') !== 'true') fail('Dots are exposed to assistive technology');
-    if (rail.querySelector('a, button, [tabindex], [role]')) fail('Dots are interactive');
+  { pattern: /^the page shows no progress dots$/, run: (w) => {
+    if (w.document.querySelector('[data-role="progress"], .rail, .dot')) fail('Progress dots are rendered');
   } },
   { pattern: /^the address ends with the seventh panel's name without a new history entry$/, run: (w) => {
     const { location, history } = w.dom.window;
@@ -130,14 +122,8 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^the education panel is in view and the address keeps its name$/, run: (w) => {
     const index = PANELS.findIndex((item) => item.id === 'formacion');
-    const active = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot')).flatMap((dot, at) => (dot.classList.contains('active') ? [at] : []));
-    if (w.state.panel !== index || active.join() !== String(index)) fail(`Panel in view is ${w.state.panel}`);
+    if (w.state.panel !== index) fail(`Panel in view is ${w.state.panel}`);
     if (w.dom.window.location.hash !== '#formacion') fail(`Address is ${w.dom.window.location.href}`);
-  } },
-  { pattern: /^only the seventh progress dot is active$/, run: (w) => {
-    const active = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot'))
-      .flatMap((dot, index) => (dot.classList.contains('active') ? [index] : []));
-    if (JSON.stringify(active) !== '[6]') fail(`Active dots: ${active}`);
   } },
   { pattern: /^the page has a single main landmark and Tab starts at the language toggle$/, run: (w) => {
     if (w.document.querySelectorAll('main').length !== 1) fail('There must be one main landmark');
@@ -225,9 +211,9 @@ export const steps: StepDefinition[] = [
   { pattern: /^every panel is printed$/, run: () => {
     if (/(^|[\s,])(\.panel|main|section)(?=[\s,{])[^{]*\{[^}]*display:\s*none/.test(printBlock())) fail('A panel is hidden in print');
   } },
-  { pattern: /^the toggles, the progress dots, the hero portrait and decorative artwork are hidden$/, run: () => {
+  { pattern: /^the toggles, the hero portrait and decorative artwork are hidden$/, run: () => {
     const hidden = printBlock().match(/\n\s*([^{}\n]+)\{\s*display:\s*none;\s*\}/)?.[1] ?? '';
-    for (const selector of ['.corner-controls', '.rail', '.art-bg', '.hero .portrait']) {
+    for (const selector of ['.corner-controls', '.art-bg', '.hero .portrait']) {
       if (!hidden.includes(selector)) fail(`${selector} is printed`);
     }
   } },

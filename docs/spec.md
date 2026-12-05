@@ -2,14 +2,13 @@
 
 ## 1 Summary
 
-A static one-page online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. Fourteen full-screen panels present his projects, work and training, one per screen, with a side progress indicator, Spanish/English and dark/light toggles, and a download of the printable A4 CV. The page needs no backend, prints cleanly and meets WCAG 2.2 AA contrast and keyboard accessibility.
+A static one-page online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. Fourteen full-screen panels present his projects, work and training, one per screen, with Spanish/English and dark/light toggles, and a download of the printable A4 CV. The page needs no backend, prints cleanly and meets WCAG 2.2 AA contrast and keyboard accessibility.
 
 ## 2 Glossary
 
 - **CV**: the verified career facts in `cv.html` and `cv.pdf`.
 - **CV file**: `cv.pdf`, the two-page A4 document generated from `cv.html`; the site ships it unchanged for download.
 - **Panel**: one full-screen section of the page.
-- **Progress dots**: the side column of dots, one per panel, that marks the panel in view. They are not navigation.
 - **Toggle**: the corner controls that switch every visible string between Spanish and English or switch between dark and light screen themes.
 - **Public link**: a URL reachable without authentication; only public links may be rendered as anchors.
 
@@ -22,10 +21,10 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R1** The page opens in Spanish and offers a toggle to English; every visible string, image description, page title and description has a translation in both languages, and there is no third language.
 - **R2** The selected language and theme are stored locally and restored on the next visit.
 - **R3** The contact panel shows the line "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.", the address contacto@reimon.dev, the location, a link to https://github.com/reimonlp and a download of cv.pdf; no phone number is ever rendered in the page or present in its DOM.
-- **R4** The page is one scroll of fourteen full-screen panels in the order of §3, with no collapsed content. A column of progress dots, one per panel, marks the panel in view; the dots are hidden from assistive technology and are neither links nor buttons. The address names the panel in view (`#formacion`), replacing the entry instead of adding history, and the first panel is the bare address; opening an address with a panel name shows that panel.
+- **R4** The page is one scroll of fourteen full-screen panels in the order of §3, with no collapsed content. The page shows no progress indicator. The address names the panel in view (`#formacion`), replacing the entry instead of adding history, and the first panel is the bare address; opening an address with a panel name shows that panel.
 - **R5** Only public links are rendered as anchors: github.com/reimonlp (contact), github.com/neurohogar/tareas-hogar (Tareas Hogar), www.info.unlp.edu.ar (Facultad de Informática) and the Curso Inicial post on Instagram. They open in a new tab without access to the opener. Private or internal projects are shown as text without a link.
 - **R6** The page contains no career fact absent from cv.html and cv.pdf: it never shows marital status, health information, the indoor.reimon.dev address, the word licenciado, a link to github.com/reimonlp/reibot, PHP, Clojure or a 27-cell germinator.
-- **R7** Browser printing keeps every panel, hides the toggles, the progress dots, the hero portrait and decorative artwork, and prints dark ink on a light background in A4 portrait.
+- **R7** Browser printing keeps every panel, hides the toggles, the hero portrait and decorative artwork, and prints dark ink on a light background in A4 portrait.
 - **R8** The site is a static build only: no backend, no runtime API calls, no third-party scripts, no analytics and no externally fetched fonts. Space Grotesk, Inter and JetBrains Mono are self-hosted.
 - **R9** The built site is published from the repository through GitHub Pages with a CNAME for reimon.dev, and the generated files live in dist/. The build copies cv.pdf and cv.html into dist/ unchanged, and the hero "Descargar CV" link downloads cv.pdf.
 - **R10** The page has one `main` landmark and no skip link: Tab starts at the corner controls. Every control is reachable with Tab, activatable with Enter or Space, has a touch target of at least 44 by 44 pixels and shows a visible focus ring.
@@ -44,13 +43,13 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 | English | Active after the language toggle is used. |
 | Dark theme | Default screen theme. |
 | Light theme | Active after the theme toggle is used. |
-| Panel in view | The progress dot of the panel crossing the middle of the screen is active and the address ends with its name (none for the first panel). |
+| Panel in view | The panel crossing the middle of the screen is the panel in view; the address ends with its name (none for the first panel). |
 | Print | All panels, no controls, light A4 portrait layout. |
 
 ## 6 Screens
 
-- **One-pager**: the fourteen panels of §3 in one vertical scroll that snaps to each panel, with the language and theme toggles in the top-right corner and the progress dots on the right edge.
-- **Printed page**: the same panels without controls, dots or decorative artwork, dark ink on white, A4 portrait.
+- **One-pager**: the fourteen panels of §3 in one vertical scroll that snaps to each panel, with the language and theme toggles in the top-right corner.
+- **Printed page**: the same panels without controls or decorative artwork, dark ink on white, A4 portrait.
 - **CV download**: the `cv.pdf` generated from `cv.html`, served from the site root and identical to the file handed out in person.
 - **Link preview**: `assets/og-image.jpg`, a 1200x630 capture of the hero panel.
 

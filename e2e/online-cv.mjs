@@ -165,7 +165,7 @@ const page = {
   language: () => evaluate('document.documentElement.lang'),
   theme: () => evaluate('document.documentElement.dataset.theme'),
   focused: () => evaluate(`document.activeElement?.dataset.role ?? document.activeElement?.id ?? document.activeElement?.tagName`),
-  activeDots: () => evaluate(`[...document.querySelectorAll('[data-role="progress"] .dot')].flatMap((dot, index) => dot.classList.contains('active') ? [index] : [])`)
+  noDots: () => evaluate(`document.querySelector('[data-role="progress"], .rail, .dot') === null`)
 };
 
 // ---------- Flows ----------
@@ -227,24 +227,19 @@ flow('Flow 3 — Theme toggle', async () => {
   assert.equal(await page.theme(), 'dark');
 });
 
-flow('Flow 4 — Progress dots and address', async () => {
+flow('Flow 4 — Address follows the panel in view', async () => {
   await open({ fresh: true });
-  assert.equal(await evaluate(`document.querySelectorAll('[data-role="progress"] .dot').length`), PANELS.length);
-  assert.equal(await evaluate(`document.querySelector('[data-role="progress"]').getAttribute('aria-hidden')`), 'true');
-  assert.equal(await evaluate(`document.querySelectorAll('[data-role="progress"] :is(a, button, [tabindex])').length`), 0);
+  assert.equal(await page.noDots(), true, 'no progress dots');
   const entries = await evaluate('history.length');
   for (const index of [6, PANELS.length - 1, 0]) {
     await scrollToPanel(index);
-    assert.deepEqual(await page.activeDots(), [index], `dot for panel ${index}`);
     assert.equal(await evaluate('location.href'), index === 0 ? `${ORIGIN}/` : `${ORIGIN}/#${PANELS[index].id}`, `address for panel ${index}`);
   }
   assert.equal(await evaluate('history.length'), entries, 'scrolling adds history entries');
 
   // A shared address opens on its panel.
-  const education = PANELS.findIndex((panel) => panel.id === 'formacion');
   await open({ hash: '#formacion' });
   await sleep(250);
-  assert.deepEqual(await page.activeDots(), [education], 'shared address opens on its panel');
   assert.equal(await evaluate(`Math.abs(document.getElementById('formacion').getBoundingClientRect().top) < 2`), true, 'education panel at the top');
   assert.equal(await evaluate('location.hash'), '#formacion');
 });
@@ -359,7 +354,7 @@ flow('Flow 9 — Browser print', async () => {
   await open({ fresh: true });
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const printed = await evaluate(`({
-    hidden: ['.corner-controls', '.rail', '.hero .portrait'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
+    hidden: ['.corner-controls', '.hero .portrait'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
     paper: getComputedStyle(document.body).backgroundColor,
     ink: getComputedStyle(document.querySelector('#turnero h2')).color

@@ -19,12 +19,11 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 1. Activate the sun button: the page switches to the light theme and the button offers to switch back to dark.
 2. Reload: the light theme is restored. Activate the moon button to return to dark.
 
-## Flow 4 — Progress dots and address
-1. A column of fourteen dots sits on the right edge; the first one is lit.
-2. Scroll: the dot of the panel crossing the middle of the screen lights up, and the address bar ends with that panel's name (`#formacion`); on the first panel it is plain `reimon.dev/`.
+## Flow 4 — Address follows the panel in view
+1. No column of dots or other progress indicator sits on the right edge.
+2. Scroll: the address bar ends with the name of the panel crossing the middle of the screen (`#formacion`); on the first panel it is plain `reimon.dev/`.
 3. After scrolling, Back leaves the page instead of stepping through the panels.
-4. Open `reimon.dev/#formacion` in a new tab: the page starts on the education panel with its dot lit.
-5. The dots cannot be clicked or focused, and screen readers skip them.
+4. Open `reimon.dev/#formacion` in a new tab: the page starts on the education panel.
 
 ## Flow 5 — Keyboard
 1. Press Tab once: the language button shows a lime focus ring. Enter switches to English, Space switches back.
@@ -43,7 +42,7 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P.
 2. All fourteen panels print as dark ink on white A4 portrait pages.
-3. The corner buttons, the dots and the hero portrait are not printed.
+3. The corner buttons and the hero portrait are not printed.
 4. Printing is not the distributed CV: the "Descargar CV" link is.
 
 ## Flow 10 — Contact, facts and links

@@ -101,18 +101,11 @@ test('there is no skip link: the language toggle is the first stop for Tab', () 
   assert.equal(document.querySelector('a[href], button, [tabindex]').dataset.role, 'language-toggle');
 });
 
-test('the progress dots match the panels, mark only the active one and are not navigation', () => {
+test('the page has no progress dots and still tracks the panel in view', () => {
   const { document, state } = setup();
-  const rail = document.querySelector('[data-role="progress"]');
-  const dots = rail.querySelectorAll('.dot');
-  assert.equal(dots.length, PANELS.length);
-  assert.equal(rail.getAttribute('aria-hidden'), 'true');
-  assert.equal(rail.querySelectorAll('a, button, [tabindex]').length, 0);
-  assert.deepEqual([...dots].map((dot) => dot.classList.contains('active')), PANELS.map((_, index) => index === 0));
-
+  assert.equal(document.querySelector('[data-role="progress"], .rail, .dot'), null);
   setActivePanel(document, state, 6);
   assert.equal(state.panel, 6);
-  assert.deepEqual([...rail.querySelectorAll('.dot.active')], [rail.querySelectorAll('.dot')[6]]);
 });
 
 test('the address follows the panel in view without adding history entries', () => {
@@ -134,7 +127,6 @@ test('an address with a panel hash opens on that panel', () => {
   const { document, state } = setup(undefined, 'https://reimon.dev/#formacion');
   openPanelFromAddress(document, state);
   assert.equal(state.panel, index);
-  assert.deepEqual([...document.querySelectorAll('.dot')].map((dot) => dot.classList.contains('active')), PANELS.map((_, at) => at === index));
   assert.equal(document.defaultView.location.hash, '#formacion');
 });
 

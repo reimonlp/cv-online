@@ -17,18 +17,12 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "there is one progress dot per panel and only the first one is active"
-    }, {
-      "keyword" : "And",
-      "text" : "the progress dots are neither links nor buttons and are hidden from assistive technology"
+      "text" : "the page shows no progress dots"
     }, {
       "keyword" : "When",
       "text" : "the seventh panel comes into view"
     }, {
       "keyword" : "Then",
-      "text" : "only the seventh progress dot is active"
-    }, {
-      "keyword" : "And",
       "text" : "the address ends with the seventh panel's name without a new history entry"
     }, {
       "keyword" : "When",

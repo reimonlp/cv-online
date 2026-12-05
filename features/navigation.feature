@@ -12,15 +12,12 @@ Feature: Navigation
     Then the page shows the fourteen panels in order with nothing collapsed
 
   # Navigation 2
-  # One progress dot per panel marks the panel in view; the dots are not navigation.
-  # The address names the panel in view without adding history entries (R4).
+  # The page shows no progress dots; the address names the panel in view without adding history entries (R4).
   Scenario: Navigation 2
     Given I open the portfolio with no stored language
-    Then there is one progress dot per panel and only the first one is active
-    And the progress dots are neither links nor buttons and are hidden from assistive technology
+    Then the page shows no progress dots
     When the seventh panel comes into view
-    Then only the seventh progress dot is active
-    And the address ends with the seventh panel's name without a new history entry
+    Then the address ends with the seventh panel's name without a new history entry
     When the first panel comes back into view
     Then the address has no panel name
 

@@ -70,26 +70,10 @@ a { color: inherit; }
 .icon-btn.accent { border-color: var(--accent); color: var(--accent); }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Progress only: one dot per panel, the current one lit. */
-.rail {
-  position: fixed;
-  top: 50%;
-  right: 8px;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line); transition: background-color .2s; }
-.dot.active { background: var(--accent); box-shadow: 0 0 0 4px #e8ff5922; }
-
 @media (min-width: 720px) {
   .corner-controls { top: 22px; right: 22px; }
   .icon-btn { width: 48px; height: 48px; }
   .icon-btn svg { width: 22px; height: 22px; }
-  .rail { right: 18px; }
 }
 
 /* ---------- Panel shell and shared pieces ---------- */
@@ -325,7 +309,7 @@ a { color: inherit; }
 #leadership .work-photo img { filter: saturate(.92) contrast(1.02); scale: 1.2; transform-origin: 55% 50%; }
 
 /* Phones: the group photo on top, cropped to the faces, and the card starting below it.
-   The right strip stays clear for the corner buttons and the progress dots. */
+   The right strip stays clear for the corner buttons. */
 @media (max-width: 719px) {
   #leadership {
     --shot: min(calc((100vw - 64px) * .708), max(26svh, 100svh - 480px));
@@ -1177,7 +1161,6 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .fan, .phone-set, .phone-pips span::after { animation: none; }
   .phone-set + .phone-set, .phone-pips { display: none; }
-  .dot { transition: none; }
 }
 
 /* ---------- Print: every panel on a light page, no controls ---------- */
@@ -1188,7 +1171,7 @@ a { color: inherit; }
   :root { color-scheme: light; }
   html { scroll-snap-type: none; }
   body { background: #fff; color: #111; }
-  .corner-controls, .rail, .controls, .art-bg, .ghost, .hero .portrait, .phone-set + .phone-set, .phone-pips, .contact .mark { display: none; }
+  .corner-controls, .controls, .art-bg, .ghost, .hero .portrait, .phone-set + .phone-set, .phone-pips, .contact .mark { display: none; }
   .panel::before, .panel::after { display: none; }
 
   /* Panels hard-code their screen palettes; on paper every panel turns into ink on white. */
