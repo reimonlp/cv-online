@@ -1055,7 +1055,7 @@ a { color: inherit; }
 .location { margin: 20px 0 0; color: #9ea1a8; }
 
 /* Secondary ways in, under the email: outlined cards so the email stays the main action. */
-.channels { position: relative; display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.channels { position: relative; z-index: 1; display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
 .channels a {
   display: grid;
   grid-template-columns: 1fr auto;
