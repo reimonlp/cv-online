@@ -67,12 +67,14 @@ export async function launch() {
 
     const pending = new Map();
     const waiting = new Map();
+    const handlers = new Map();
     let lastId = 0;
     socket.onmessage = ({ data }) => {
       const message = JSON.parse(data);
       if (message.id) pending.get(message.id)?.(message);
       waiting.get(message.method)?.(message.params);
       waiting.delete(message.method);
+      handlers.get(message.method)?.(message.params);
     };
     const send = (method, params = {}) => new Promise((done, fail) => {
       pending.set(++lastId, ({ result, error }) => (error ? fail(new Error(`${method}: ${error.message}`)) : done(result)));
@@ -83,6 +85,8 @@ export async function launch() {
 
     const tab = {
       send,
+      // Calls `handler` on every `event` from the page, e.g. Fetch.requestPaused to answer requests.
+      on: (event, handler) => handlers.set(event, handler),
       async evaluate(expression) {
         const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
         if (exceptionDetails) throw new Error(`${exceptionDetails.exception?.description ?? exceptionDetails.text}\n${expression}`);
