@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
-import { hasForbiddenText } from '../../src/core/rules.mjs';
+import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel } from '../../src/ui/render.mjs';
 
 function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
@@ -245,9 +245,54 @@ test('the hero shows the portrait, described in the current language and fetched
   }
 });
 
-test('index.html preloads the hero portrait', () => {
+test('index.html preloads the hero portrait with the same candidates the image offers', () => {
   const html = readFileSync('index.html', 'utf8');
-  assert.match(html, /<link rel="preload" href="\.\/assets\/site\/portrait\.webp" as="image" fetchpriority="high">/);
+  const { document } = setup();
+  const portrait = document.querySelector('#hero img');
+  const withDot = (list) => list.split(', ').map((candidate) => `./${candidate}`).join(', ');
+  const preload = html.match(/<link rel="preload" as="image"[^>]*>/)?.[0] ?? '';
+  assert.match(preload, /href="\.\/assets\/site\/portrait\.webp"/);
+  assert.ok(preload.includes(`imagesrcset="${withDot(portrait.getAttribute('srcset'))}"`), preload);
+  assert.ok(preload.includes(`imagesizes="${portrait.getAttribute('sizes')}"`), preload);
+  assert.match(preload, /fetchpriority="high"/);
+});
+
+// Reads the pixel width from a WebP header (lossy VP8, lossless VP8L or extended VP8X).
+function webpWidth(file) {
+  const bytes = readFileSync(file);
+  const chunk = bytes.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return 1 + bytes.readUIntLE(24, 3);
+  if (chunk === 'VP8L') return 1 + (bytes.readUInt16LE(21) & 0x3fff);
+  return bytes.readUInt16LE(26) & 0x3fff;
+}
+
+test('every responsive image has its narrower copies on disk at the declared widths', () => {
+  for (const [file, { width, variants }] of Object.entries(IMAGES)) {
+    assert.equal(webpWidth(`assets/site/${file}`), width, file);
+    for (const variant of variants) {
+      assert.ok(variant < width, `${file} ${variant}`);
+      assert.equal(webpWidth(`assets/site/${file.replace(/\.webp$/, `-${variant}.webp`)}`), variant, `${file} ${variant}`);
+    }
+  }
+});
+
+test('large images offer their narrower copies and say how wide they are shown', () => {
+  const { document } = setup();
+  const files = new Set();
+  for (const img of document.querySelectorAll('img')) {
+    const src = img.getAttribute('src');
+    const entry = IMAGES[src.split('/').pop()];
+    if (!entry) {
+      assert.equal(img.getAttribute('srcset'), null, src);
+      continue;
+    }
+    files.add(src.split('/').pop());
+    const base = src.replace(/\.webp$/, '');
+    assert.equal(img.getAttribute('srcset'),
+      [...entry.variants.map((variant) => `${base}-${variant}.webp ${variant}w`), `${src} ${entry.width}w`].join(', '), src);
+    assert.equal(img.getAttribute('sizes'), entry.sizes, src);
+  }
+  assert.deepEqual([...files].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });
 
 test('every image is named, captioned or hidden decoration, and only the hero loads eagerly', () => {

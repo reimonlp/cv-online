@@ -33,7 +33,7 @@ A static one-page online CV and technical portfolio for Ramón Ligorria, served 
 - **R12** The English version keeps the same panels in the same order as the Spanish version.
 - **R13** The screen defaults to a dark theme with a lime accent and offers a light theme; headings use Space Grotesk, body text Inter and technical data (stacks, commands, dates) JetBrains Mono.
 - **R14** Each panel fits one screen on portrait phones (360x640, 390x844), tablets (768x1024) and desktops, with no horizontal scroll; on landscape phones panels may scroll.
-- **R15** Images live in assets/ as optimized files; the hero portrait is preloaded and fetched first, images below the hero load lazily, and the faculty logo swaps to a narrow version on small screens.
+- **R15** Images live in assets/ as optimized files, no wider than about twice the width they are shown at; large images (listed in `IMAGES` in `src/core/rules.mjs`) also ship narrower copies that `npm run images` writes, offered through `srcset` and `sizes`; the hero portrait is preloaded with the same candidates and fetched first, images below the hero load lazily, and the faculty logo swaps to a narrow version on small screens.
 - **R16** The page has a title, a description, a link preview image (Open Graph and Twitter) and a favicon.
 
 ## 5 States and interactions

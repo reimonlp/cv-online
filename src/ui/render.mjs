@@ -1,5 +1,5 @@
 import { PANELS, PROFILE, UI } from '../core/panels.mjs';
-import { CONTACT, DELIVERY, resolveLanguage, resolveTheme } from '../core/rules.mjs';
+import { CONTACT, DELIVERY, IMAGES, resolveLanguage, resolveTheme } from '../core/rules.mjs';
 import { ICONS, fanSvg, pwmWaveSvg } from './art.mjs';
 
 // ---------- DOM helpers ----------
@@ -20,8 +20,17 @@ function svg(document, markup) {
   return template.content.firstElementChild;
 }
 
+// Narrower copies and the shown width, for the images that have them (see IMAGES).
+function responsive(src) {
+  const entry = IMAGES[src.split('/').pop()];
+  if (!entry) return {};
+  const base = src.replace(/\.webp$/, '');
+  const srcset = [...entry.variants.map((width) => `${base}-${width}.webp ${width}w`), `${src} ${entry.width}w`].join(', ');
+  return { srcset, sizes: entry.sizes };
+}
+
 const image = (document, src, alt = '', extra = {}) =>
-  h(document, 'img', { src, alt, loading: 'lazy', decoding: 'async', ...extra });
+  h(document, 'img', { src, alt, loading: 'lazy', decoding: 'async', ...responsive(src), ...extra });
 
 // A title with one emphasised fragment, e.g. "bdd-" + <em>pipeline</em>.
 function emphasised(document, title, highlight) {
@@ -63,6 +72,7 @@ function hero(document, panel, language) {
     h(document, 'img', {
       class: 'portrait',
       src: panel.portrait.src,
+      ...responsive(panel.portrait.src),
       alt: panel.portrait.alt[language],
       width: panel.portrait.width,
       height: panel.portrait.height,

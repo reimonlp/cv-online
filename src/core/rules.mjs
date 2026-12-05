@@ -43,6 +43,21 @@ export const DELIVERY = {
   cvHtml: 'cv.html'
 };
 
+// Large images in assets/site/ with narrower copies saved next to them as `<name>-<width>.webp`
+// by `npm run images`. `sizes` is how wide each layout shows the image (phones first), so the
+// browser downloads only the copy the screen needs.
+const PANEL_PHOTO = '(max-width: 719px) 100vw, 75vw';
+export const IMAGES = {
+  'portrait.webp': { width: 1000, variants: [600], sizes: '(max-width: 959px) 260px, 520px' },
+  'centro-estudiantes.webp': { width: 1200, variants: [800], sizes: PANEL_PHOTO },
+  'fau-photocopy.webp': { width: 1280, variants: [800], sizes: PANEL_PHOTO },
+  'friends-dance.webp': { width: 1400, variants: [800], sizes: PANEL_PHOTO },
+  'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
+  'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
+  'nas-desktop.webp': { width: 1904, variants: [1000], sizes: '(max-width: 719px) 130vw, 70vw' },
+  'curso-grilla-desktop.webp': { width: 1400, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' }
+};
+
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
 export const resolveTheme = (value) => (THEMES.includes(value) ? value : DEFAULT_THEME);
 

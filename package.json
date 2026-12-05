@@ -9,6 +9,7 @@
     "build": "node src/ui/build.mjs",
     "build:cv": "node scripts/build-cv.mjs",
     "shot": "node scripts/shot.mjs",
+    "images": "node scripts/images.mjs",
     "check:arch": "node scripts/check-arch.mjs",
     "check:cv": "node scripts/check-cv.mjs",
     "acceptance:mutate": "bdd-pipeline acceptance-mutate",
