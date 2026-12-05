@@ -17,7 +17,6 @@ const TYPES = {
 // Serves a folder over HTTP on a free local port.
 export async function serve(folder) {
   const root = resolve(folder);
-  if (!existsSync(join(root, 'index.html'))) throw new Error(`${root}/index.html missing; run npm run build first`);
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
     const file = resolve(root, `.${path.endsWith('/') ? `${path}index.html` : path}`);

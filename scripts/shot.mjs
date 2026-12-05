@@ -1,10 +1,10 @@
 // Screenshot a page at an exact viewport.
 // usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [--theme dark|light] [--lang es|en]
+//   A local file is served over HTTP from its folder, so its modules load: dist/index.html#formacion.
 import { existsSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { basename, dirname } from 'node:path';
 import { parseArgs } from 'node:util';
-import { launch } from './browser.mjs';
+import { launch, serve } from './browser.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -15,7 +15,9 @@ if (!target || !output || !/^\d+x\d+$/.test(size)) {
   console.error('usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [--theme dark|light] [--lang es|en]');
   process.exit(1);
 }
-const url = existsSync(target) ? pathToFileURL(resolve(target)).href : target;
+const [file, hash = ''] = target.split('#');
+const server = existsSync(file) ? await serve(dirname(file)) : null;
+const url = server ? `${server.origin}/${basename(file)}${hash ? `#${hash}` : ''}` : target;
 
 const tab = await launch();
 try {
@@ -28,4 +30,5 @@ try {
   console.log(`${output} ${size}`);
 } finally {
   await tab.close();
+  server?.close();
 }
