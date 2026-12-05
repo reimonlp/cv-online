@@ -529,6 +529,147 @@ main {
     var(--surface);
 }
 
+.project-card[data-project="turnero"] {
+  --turnero-accent: #d986cf;
+  --turnero-surface: #211427;
+  --turnero-border: #55334f;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas: "copy media";
+  min-height: 320px;
+  overflow: hidden;
+  padding: 0;
+  background: var(--turnero-surface);
+  border: 1px solid var(--turnero-border);
+}
+
+.project-card[data-project="turnero"] .project-copy {
+  grid-area: copy;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 34px);
+  border-left: 5px solid var(--turnero-accent);
+  background: var(--turnero-surface);
+}
+
+.project-card[data-project="turnero"] .card-title,
+.project-card[data-project="turnero"] .card-bullets li {
+  color: #f5f3ed;
+}
+
+.project-card[data-project="turnero"] .card-title::before,
+.project-card[data-project="turnero"] .card-bullets li::before {
+  color: var(--turnero-accent);
+}
+
+.project-card[data-project="turnero"] .card-meta {
+  color: #d8c6db;
+}
+
+.project-card[data-project="turnero"] .date-badge {
+  color: var(--turnero-accent);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--turnero-border);
+}
+
+.project-card[data-project="turnero"] .chip {
+  color: var(--turnero-accent);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--turnero-border);
+}
+
+.project-card[data-project="turnero"] .chip:last-child {
+  color: #e2b457;
+  background: #302614;
+  border-color: #806639;
+}
+
+.project-card[data-project="turnero"] .card-footer {
+  border-color: var(--turnero-border);
+}
+
+.project-media {
+  grid-area: media;
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--turnero-surface);
+}
+
+.project-media::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(39, 16, 43, 0.2);
+  pointer-events: none;
+}
+
+.project-photo-main {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 67%;
+}
+
+.project-card[data-project="germinator"] {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.project-card[data-project="germinator"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("../../assets/germinator-pcb-leaf.svg") right center / auto 100% no-repeat;
+  opacity: 0.42;
+}
+
+.project-card[data-project="germinator"] > * {
+  position: relative;
+  z-index: 1;
+}
+
+:root[data-theme="light"] .project-card[data-project="germinator"]::before {
+  opacity: 0.12;
+}
+
+@media (max-width: 679px) {
+  .project-card[data-project="germinator"]::before {
+    opacity: 0.18;
+  }
+
+  .project-card[data-project="turnero"] {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "media"
+      "copy";
+    min-height: 0;
+  }
+
+  .project-card[data-project="turnero"] .project-media {
+    min-height: 190px;
+    height: 190px;
+  }
+
+  .project-card[data-project="turnero"] .project-copy {
+    padding: 20px;
+    border-left: 0;
+    border-top: 4px solid var(--turnero-accent);
+  }
+
+  .project-photo-main {
+    object-position: center 71%;
+  }
+}
+
 .card-head {
   display: flex;
   flex-wrap: wrap;
@@ -790,9 +931,119 @@ main {
 
 /* Experience Cards */
 .experience-card {
+  --experience-accent: #df8190;
+  --experience-surface: #1b0d13;
+  --experience-border: #602b3b;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-areas: "copy media";
+  min-height: 320px;
+  overflow: hidden;
+  padding: 0;
+  color: #f5f3ed;
+  background: var(--experience-surface);
+  border-color: var(--experience-border);
+}
+
+.experience-card[data-experience="cook"] {
+  --experience-accent: #ff454b;
+  --experience-surface: #13090d;
+  --experience-border: #6a252b;
+}
+
+.experience-card:hover {
+  border-color: var(--experience-accent);
+}
+
+.experience-copy {
+  grid-area: copy;
   display: flex;
   flex-direction: column;
-  border-top: 2px solid var(--accent-2);
+  min-width: 0;
+  padding: clamp(20px, 3vw, 34px);
+  border-left: 5px solid var(--experience-accent);
+}
+
+.experience-card .card-title {
+  color: #f5f3ed;
+}
+
+.experience-card .card-meta {
+  color: #d8c6cb;
+}
+
+.experience-card .date-badge {
+  color: var(--experience-accent);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--experience-border);
+}
+
+.experience-card .card-bullets li {
+  color: #f0eaec;
+}
+
+.experience-card .card-bullets li::before {
+  color: var(--experience-accent);
+}
+
+.experience-card .chip {
+  color: var(--experience-accent);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--experience-border);
+}
+
+.experience-media {
+  grid-area: media;
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--experience-surface);
+}
+
+.experience-media::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: rgba(10, 7, 9, 0.14);
+  pointer-events: none;
+}
+
+.experience-photo-main {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.experience-card[data-experience="repair"] .experience-photo-main {
+  object-position: center 58%;
+}
+
+.experience-card[data-experience="cook"] .experience-photo-main {
+  object-position: 47% center;
+}
+
+.experience-card[data-experience="cook"] .experience-media::after {
+  background: rgba(58, 8, 15, 0.16);
+}
+
+.experience-photo-detail {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  bottom: 18px;
+  display: block;
+  width: min(38%, 180px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 2px solid var(--experience-accent);
+  border-radius: 9px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
 }
 
 .experience-card .chips {
@@ -800,8 +1051,33 @@ main {
   padding-top: 16px;
 }
 
-.experience-card[data-experience="cook"] {
-  border-top-color: var(--border);
+@media (max-width: 679px) {
+  .experience-card {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "media"
+      "copy";
+    min-height: 0;
+  }
+
+  .experience-media {
+    min-height: 190px;
+    height: 190px;
+  }
+
+  .experience-copy {
+    padding: 20px;
+    border-left: 0;
+    border-top: 4px solid var(--experience-accent);
+  }
+
+  .experience-photo-detail {
+    top: 14px;
+    right: 14px;
+    bottom: auto;
+    width: 36%;
+    aspect-ratio: 4 / 3;
+  }
 }
 
 /* Skill Matrix Cards */
@@ -1114,6 +1390,9 @@ main {
   html {
     scroll-behavior: auto;
   }
+  .project-card[data-project="germinator"]::before {
+    display: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
@@ -1186,6 +1465,66 @@ main {
     break-inside: avoid;
     page-break-inside: avoid;
     box-shadow: none;
+  }
+
+  .experience-card .experience-media {
+    display: none !important;
+  }
+
+  .experience-card,
+  .experience-card .experience-copy {
+    display: block;
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #000 !important;
+  }
+
+  .experience-card .experience-copy {
+    padding: 0;
+  }
+
+  .experience-card .card-title,
+  .experience-card .card-meta,
+  .experience-card .card-bullets li,
+  .experience-card .date-badge,
+  .experience-card .chip {
+    color: #000 !important;
+  }
+
+  .experience-card .date-badge,
+  .experience-card .chip {
+    background: transparent;
+    border-color: #555;
+  }
+
+  .project-card[data-project="turnero"] .project-media {
+    display: none !important;
+  }
+
+  .project-card[data-project="turnero"],
+  .project-card[data-project="turnero"] .project-copy {
+    display: block;
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #000 !important;
+  }
+
+  .project-card[data-project="turnero"] .project-copy {
+    padding: 0;
+  }
+
+  .project-card[data-project="turnero"] .card-title,
+  .project-card[data-project="turnero"] .card-meta,
+  .project-card[data-project="turnero"] .card-bullets li,
+  .project-card[data-project="turnero"] .date-badge,
+  .project-card[data-project="turnero"] .chip {
+    color: #000 !important;
+  }
+
+  .project-card[data-project="turnero"] .date-badge,
+  .project-card[data-project="turnero"] .chip {
+    background: transparent;
+    border-color: #555;
   }
 
   .contact-link,

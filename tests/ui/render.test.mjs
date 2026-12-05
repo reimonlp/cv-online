@@ -50,6 +50,33 @@ test('tech chips render in project cards, skill groups, and repair experience, b
   assert.ok(skillChips.length > 0);
 });
 
+test('Turnero del CED renders its own photo-led project card', () => {
+  const { document } = setup();
+  const turnero = document.querySelector('[data-project="turnero"]');
+  const media = turnero?.querySelector('[data-role="project-media"]');
+
+  assert.equal(media?.getAttribute('aria-hidden'), 'true');
+  assert.equal(media?.querySelector('.project-photo-main')?.getAttribute('src'), 'assets/projects/turnero-ced.jpg');
+  assert.ok(turnero?.querySelector('.project-copy')?.textContent.includes('Facultad de Derecho'));
+});
+
+test('experience panels render their own photo assets and the corrected Friends period', () => {
+  const { document } = setup();
+  const repair = document.querySelector('[data-experience="repair"]');
+  const cook = document.querySelector('[data-experience="cook"]');
+
+  assert.equal(repair?.querySelector('[data-role="experience-media"]')?.getAttribute('aria-hidden'), 'true');
+  assert.equal(repair?.querySelector('.experience-photo-main')?.getAttribute('src'), 'assets/experience/fau-photocopy.jpg');
+  assert.equal(repair?.querySelectorAll('.experience-photo').length, 1);
+
+  assert.equal(cook?.querySelector('[data-role="experience-media"]')?.getAttribute('aria-hidden'), 'true');
+  assert.deepEqual(
+    [...(cook?.querySelectorAll('.experience-photo') ?? [])].map((image) => image.getAttribute('src')),
+    ['assets/experience/friends-dance.jpg', 'assets/experience/friends-salon.jpg']
+  );
+  assert.equal(cook?.querySelector('.date-badge')?.textContent, '2014 – 2016');
+});
+
 test('real project captures render in an automatic showcase with local sources', () => {
   const { document } = setup();
   const slides = document.querySelectorAll('[data-role="showcase-slide"]');

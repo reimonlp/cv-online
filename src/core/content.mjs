@@ -45,7 +45,8 @@ export const FEATURED_PROJECTS = [
     dateKey: 'project.turnero.date',
     bullets: ['project.turnero.bullet1', 'project.turnero.bullet2'],
     stack: ['React', 'JavaScript', 'MySQL', 'Docker', 'Java', 'Ubuntu'],
-    url: null
+    url: null,
+    photos: ['assets/projects/turnero-ced.jpg']
   }
 ];
 
@@ -56,7 +57,8 @@ export const EXPERIENCE_ITEMS = [
     subKey: 'experience.repair.sub',
     dateKey: 'experience.repair.date',
     bullets: ['experience.repair.bullet1', 'experience.repair.bullet2'],
-    stack: ['Linux', 'Samba', 'Redes LAN', 'Plotters', 'Soporte HW/SW']
+    stack: ['Linux', 'Samba', 'Redes LAN', 'Plotters', 'Soporte HW/SW'],
+    photos: ['assets/experience/fau-photocopy.jpg']
   },
   {
     id: 'cook',
@@ -64,7 +66,11 @@ export const EXPERIENCE_ITEMS = [
     subKey: 'experience.cook.sub',
     dateKey: 'experience.cook.date',
     bullets: ['experience.cook.bullet1', 'experience.cook.bullet2'],
-    stack: []
+    stack: [],
+    photos: [
+      'assets/experience/friends-dance.jpg',
+      'assets/experience/friends-salon.jpg'
+    ]
   }
 ];
 
@@ -72,7 +78,7 @@ export const SKILL_GROUPS = [
   {
     id: 'languages',
     labelKey: 'skills.group.languages',
-    items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'PHP', 'C++', 'Clojure', 'HTML / CSS']
+    items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'PHP', 'C++', 'HTML / CSS']
   },
   {
     id: 'web',
@@ -107,7 +113,40 @@ export const OTHER_PROJECTS = [
     titleKey: 'other.bdd.title',
     dateKey: 'other.bdd.date',
     descKey: 'other.bdd.desc',
-    stack: ['TypeScript', 'Clojure', 'Gherkin', 'Mutation Testing'],
+    stack: ['TypeScript', 'BDD / Gherkin', 'Mutation Testing'],
+    workflow: {
+      titleKey: 'other.bdd.flow.title',
+      whyLabelKey: 'other.bdd.flow.why',
+      steps: [
+        {
+          titleKey: 'other.bdd.flow.analyze.title',
+          descriptionKey: 'other.bdd.flow.analyze.description',
+          whyKey: 'other.bdd.flow.analyze.why'
+        },
+        {
+          titleKey: 'other.bdd.flow.specify.title',
+          descriptionKey: 'other.bdd.flow.specify.description',
+          whyKey: 'other.bdd.flow.specify.why'
+        },
+        {
+          titleKey: 'other.bdd.flow.implement.title',
+          descriptionKey: 'other.bdd.flow.implement.description',
+          whyKey: 'other.bdd.flow.implement.why'
+        },
+        {
+          titleKey: 'other.bdd.flow.gate.title',
+          descriptionKey: 'other.bdd.flow.gate.description',
+          whyKey: 'other.bdd.flow.gate.why'
+        }
+      ],
+      decisionKey: 'other.bdd.flow.decision',
+      decisionHintKey: 'other.bdd.flow.decisionHint',
+      passTitleKey: 'other.bdd.flow.pass.title',
+      passDescriptionKey: 'other.bdd.flow.pass.description',
+      failTitleKey: 'other.bdd.flow.fail.title',
+      failDescriptionKey: 'other.bdd.flow.fail.description',
+      mutationKey: 'other.bdd.flow.mutation'
+    },
     url: null
   },
   {

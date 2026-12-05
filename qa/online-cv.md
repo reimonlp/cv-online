@@ -18,6 +18,8 @@ Manual flows through the browser only. No network inspection is required except 
 1. Featured projects appear as rich cards with technology chips and inline public repository links.
 2. Technical skills are grouped in 6 category cards.
 3. Activate the theme toggle: the page switches cleanly from layered dark mode to light mode and persists across reload.
+4. The CED turnero project uses its own photo panel with a plum, magenta and amber palette.
+5. Experience shows separate FAU and Restobar Friends photo panels with legible text and distinct maroon and red/black palettes on desktop and mobile, in both themes.
 
 ## Flow 4 — Keyboard & Quick-jump navigation
 1. Press Tab repeatedly from the top of the page; the language toggle, theme toggle, CV download link, contact links and quick-jump navigation pills receive focus in reading order.
@@ -48,7 +50,7 @@ Manual flows through the browser only. No network inspection is required except 
 ## Flow 8 — Automatic showcase captures
 1. The featured projects section opens with a wide automatic carousel: five real captures rotate every five seconds with no clicks required.
 2. Mobile leads the sequence: Germinator environment and plants, then Tareas Hogar pending list and task editor.
-3. Desktop is also represented by Germinator's 27-cell tray; the NAS fan controller keeps its 3D render in its card.
+3. Desktop also shows the initial 27-cell Germinator prototype; later, the process switched to damp pots covered with plastic wrap. The NAS fan controller keeps its 3D render in its card.
 4. Each slide shows the project name, a translated caption, descriptive alt text and a "MÓVIL"/"MOBILE" or "DESKTOP" badge.
 5. Hovering or focusing the carousel pauses it; reduced-motion users see all captures stacked without animation. Images are local WebP files at native resolution.
 

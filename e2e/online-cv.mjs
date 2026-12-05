@@ -19,6 +19,7 @@ flows.push(['Flow 1 — First visit (zero-click scannable)', () => {
   assert.equal(document.documentElement.dataset.theme, 'dark');
   assert.ok(text().includes('Asesor Informático'));
   assert.ok(text().includes('Desarrollo Web, Sistemas Linux & IoT'));
+  assert.ok(text().includes('Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP'));
   assert.equal(document.querySelectorAll('[data-role="collapse"]').length, 0);
   assert.equal(document.querySelectorAll('section[data-collapsed="true"]').length, 0);
   assert.equal(document.querySelectorAll('section[data-collapsed="false"]').length, 9);
@@ -36,6 +37,7 @@ flows.push(['Flow 2 — Language toggle', () => {
   assert.equal(document.documentElement.dataset.language, 'en');
   assert.ok(text().includes('IT Consultant'));
   assert.ok(text().includes('Web Development, Linux Systems & IoT'));
+  assert.ok(text().includes('Copy shop, Faculty of Architecture and Urbanism (FAU), UNLP'));
   assert.equal(document.querySelector('[data-role="cv-download"]')?.textContent, 'Download CV (PDF A4)');
   localStorage.setItem('cv-language', state.language);
   assert.equal(localStorage.getItem('cv-language'), 'en');
@@ -96,6 +98,15 @@ flows.push(['Flow 7 — Static delivery', () => {
   assert.ok(existsSync('dist/index.html'));
   assert.ok(existsSync('dist/src/ui/render.mjs'));
   assert.ok(existsSync('dist/assets/shots/germinator-mobile-ambiente.webp'));
+  assert.ok(existsSync('dist/assets/germinator-pcb-leaf.svg'));
+  for (const photo of [
+    'assets/projects/turnero-ced.jpg',
+    'assets/experience/fau-photocopy.jpg',
+    'assets/experience/friends-salon.jpg',
+    'assets/experience/friends-dance.jpg'
+  ]) {
+    assert.ok(existsSync(`dist/${photo}`), `${photo} missing from dist`);
+  }
   assert.equal(readFileSync('dist/CNAME', 'utf8').trim(), 'reimon.dev');
   assert.ok(!existsSync('dist/server.mjs'));
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
@@ -118,7 +129,7 @@ flows.push(['Flow 8 — Automatic showcase captures', () => {
   const captions = [...document.querySelectorAll('.showcase-detail')].map((node) => node.textContent);
   assert.ok(captions.includes('Panel ambiental · móvil'));
   assert.ok(captions.includes('Tareas pendientes · móvil'));
-  assert.ok(captions.includes('Vista de escritorio · cubeta de 27 alveolos'));
+  assert.ok(captions.includes('Prototipo inicial · bandeja de 27 celdas'));
 }]);
 
 flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {
@@ -134,6 +145,10 @@ flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {
   };
   assert.ok(ratio('#eef3f8', '#0b0f14') >= 7);
   assert.ok(ratio('#0f172a', '#f8fafc') >= 7);
+  assert.ok(ratio('#d986cf', '#211427') >= 4.5);
+  assert.ok(ratio('#e2b457', '#302614') >= 4.5);
+  assert.ok(ratio('#df8190', '#1b0d13') >= 4.5);
+  assert.ok(ratio('#ff454b', '#13090d') >= 4.5);
 }]);
 
 for (const [name, check] of flows) {

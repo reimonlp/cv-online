@@ -53,6 +53,67 @@ function renderScreenshots(document, language, container, shots, modifier) {
   container.append(gallery);
 }
 
+function renderBddWorkflow(document, language, container, workflow) {
+  const diagram = element(document, 'div', {
+    class: 'bdd-workflow',
+    role: 'group',
+    'data-role': 'bdd-workflow',
+    'aria-labelledby': 'bdd-workflow-title'
+  });
+  diagram.append(translate(
+    document,
+    element(document, 'h4', { class: 'bdd-workflow-title', id: 'bdd-workflow-title' }),
+    language,
+    workflow.titleKey
+  ));
+
+  const steps = element(document, 'ol', { class: 'bdd-flow-steps' });
+  workflow.steps.forEach((step, index) => {
+    const item = element(document, 'li', { class: 'bdd-flow-step' });
+    item.append(element(document, 'span', { class: 'bdd-flow-number', 'data-mono': 'true' },
+      String(index + 1).padStart(2, '0')));
+    item.append(translate(document, element(document, 'h5'), language, step.titleKey));
+    item.append(translate(
+      document,
+      element(document, 'p', { class: 'bdd-flow-description' }),
+      language,
+      step.descriptionKey
+    ));
+
+    const why = element(document, 'p', { class: 'bdd-flow-why' });
+    why.append(translate(document, element(document, 'strong'), language, workflow.whyLabelKey));
+    why.append(element(document, 'br'));
+    why.append(translate(document, element(document, 'span'), language, step.whyKey));
+    item.append(why);
+    steps.append(item);
+  });
+  diagram.append(steps);
+
+  const decision = element(document, 'div', { class: 'bdd-flow-decision' });
+  decision.append(translate(document, element(document, 'h5'), language, workflow.decisionKey));
+  decision.append(translate(document, element(document, 'p'), language, workflow.decisionHintKey));
+  diagram.append(decision);
+
+  const routes = element(document, 'div', { class: 'bdd-flow-routes' });
+  for (const [variant, titleKey, descriptionKey] of [
+    ['yes', workflow.passTitleKey, workflow.passDescriptionKey],
+    ['no', workflow.failTitleKey, workflow.failDescriptionKey]
+  ]) {
+    const route = element(document, 'article', { class: `bdd-flow-route bdd-flow-route-${variant}` });
+    route.append(translate(document, element(document, 'h5'), language, titleKey));
+    route.append(translate(document, element(document, 'p'), language, descriptionKey));
+    routes.append(route);
+  }
+  diagram.append(routes);
+  diagram.append(translate(
+    document,
+    element(document, 'p', { class: 'bdd-flow-mutation' }),
+    language,
+    workflow.mutationKey
+  ));
+  container.append(diagram);
+}
+
 function renderShowcase(document, language, container) {
   const shots = FEATURED_PROJECTS.flatMap((project) =>
     (project.screenshots ?? []).map((shot) => ({ ...shot, titleKey: project.titleKey }))
@@ -128,18 +189,21 @@ function renderFeaturedProjects(document, language, content) {
   const stack = element(document, 'div', { class: 'card-stack' });
   for (const project of FEATURED_PROJECTS) {
     const card = element(document, 'article', { class: 'card project-card', 'data-project': project.id });
+    const copy = project.photos?.length
+      ? element(document, 'div', { class: 'project-copy' })
+      : card;
     const head = element(document, 'div', { class: 'card-head' });
     head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, project.titleKey));
     head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, project.dateKey));
-    card.append(head);
+    copy.append(head);
 
-    card.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, project.metaKey));
+    copy.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, project.metaKey));
 
     const bullets = element(document, 'ul', { class: 'card-bullets' });
     for (const bulletKey of project.bullets) {
       bullets.append(translate(document, element(document, 'li'), language, bulletKey));
     }
-    card.append(bullets);
+    copy.append(bullets);
 
     const footer = element(document, 'div', { class: 'card-footer' });
     footer.append(chipList(document, project.stack));
@@ -153,7 +217,26 @@ function renderFeaturedProjects(document, language, content) {
         'data-mono': 'true'
       }, project.url.replace('https://', '')));
     }
-    card.append(footer);
+    copy.append(footer);
+
+    if (project.photos?.length) {
+      card.append(copy);
+      const media = element(document, 'div', {
+        class: 'project-media',
+        'data-role': 'project-media',
+        'aria-hidden': 'true'
+      });
+      project.photos.forEach((src) => {
+        media.append(element(document, 'img', {
+          class: 'project-photo-main',
+          src,
+          alt: '',
+          loading: 'lazy',
+          decoding: 'async'
+        }));
+      });
+      card.append(media);
+    }
     stack.append(card);
   }
   content.append(stack);
@@ -163,21 +246,41 @@ function renderExperience(document, language, content) {
   const stack = element(document, 'div', { class: 'card-stack' });
   for (const item of EXPERIENCE_ITEMS) {
     const card = element(document, 'article', { class: 'card experience-card', 'data-experience': item.id });
+    const copy = element(document, 'div', { class: 'experience-copy' });
     const head = element(document, 'div', { class: 'card-head' });
     head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, item.titleKey));
     head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, item.dateKey));
-    card.append(head);
+    copy.append(head);
 
-    card.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, item.subKey));
+    copy.append(translate(document, element(document, 'p', { class: 'card-meta' }), language, item.subKey));
 
     const bullets = element(document, 'ul', { class: 'card-bullets' });
     for (const bulletKey of item.bullets) {
       bullets.append(translate(document, element(document, 'li'), language, bulletKey));
     }
-    card.append(bullets);
+    copy.append(bullets);
 
     if (item.stack.length > 0) {
-      card.append(chipList(document, item.stack));
+      copy.append(chipList(document, item.stack));
+    }
+    card.append(copy);
+
+    if (item.photos.length > 0) {
+      const media = element(document, 'div', {
+        class: 'experience-media',
+        'data-role': 'experience-media',
+        'aria-hidden': 'true'
+      });
+      item.photos.forEach((src, index) => {
+        media.append(element(document, 'img', {
+          class: `experience-photo ${index === 0 ? 'experience-photo-main' : 'experience-photo-detail'}`,
+          src,
+          alt: '',
+          loading: 'lazy',
+          decoding: 'async'
+        }));
+      });
+      card.append(media);
     }
     stack.append(card);
   }
@@ -198,7 +301,10 @@ function renderSkills(document, language, content) {
 function renderOtherProjects(document, language, content) {
   const grid = element(document, 'div', { class: 'two-col-grid' });
   for (const project of OTHER_PROJECTS) {
-    const card = element(document, 'article', { class: 'card mini-card', 'data-project': project.id });
+    const card = element(document, 'article', {
+      class: `card mini-card${project.workflow ? ' bdd-achievement-card' : ''}`,
+      'data-project': project.id
+    });
     const head = element(document, 'div', { class: 'card-head' });
     head.append(translate(document, element(document, 'h3', { class: 'card-title' }), language, project.titleKey));
     head.append(translate(document, element(document, 'span', { class: 'date-badge', 'data-mono': 'true' }), language, project.dateKey));
@@ -210,6 +316,7 @@ function renderOtherProjects(document, language, content) {
     card.append(translate(document, element(document, 'p', { class: 'card-desc' }), language, project.descKey));
     renderScreenshots(document, language, card, project.screenshot ? [project.screenshot] : [], 'shots-mini');
     card.append(chipList(document, project.stack));
+    if (project.workflow) renderBddWorkflow(document, language, card, project.workflow);
 
     if (project.url) {
       card.append(element(document, 'a', {

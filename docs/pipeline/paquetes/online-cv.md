@@ -18,9 +18,15 @@ Un CV online, servible como sitio estático en reimon.dev, derivado del CV maest
 
 - D7 (2026-12-03, user): «quiero q la web distribuya mi cv q construimos nosotros no el contenido de su web» → the site ships `cv.pdf` and `cv.html` unchanged in `dist/`, and the hero control downloads `cv.pdf`. Browser printing of the on-screen portfolio stays available through the print stylesheet but is no longer the distributed CV.
 
-- D8 (2026-12-03, user): «quisiera q incorporaramos capturas reales de los proyectos, quiero q lo hagamos con mucho estilo y elegancia» → real WebP captures ship in `assets/shots/`. Mobile leads: Germinator environment + plant management and Tareas Hogar pending + task editor. Desktop is also shown: Germinator's 27-cell tray and the NAS fan controller 3D render. Frames carry device labels, translated captions, alt text and lazy loading. Turnero has no real capture available and stays without one.
+- D8 (2026-12-03, user): «quisiera q incorporaramos capturas reales de los proyectos, quiero q lo hagamos con mucho estilo y elegancia» → real WebP captures ship in `assets/shots/`. Mobile leads: Germinator environment + plant management and Tareas Hogar pending + task editor. Desktop also shows the initial 27-cell Germinator prototype and the NAS fan controller 3D render. Frames carry device labels, translated captions, alt text and lazy loading. Turnero has no real capture available and stays without one.
 
 - D9 (2026-12-03, user): «tienen muy poca calidad las imagenes q capturaste y me gustaria q utlizaramos un diseño de singlepage con carruseles automaticos» → regenerate every capture from its native source at WebP quality 95 without downscaling, and convert the page to a one-column single-page flow whose featured section opens with an automatic CSS-only carousel (five slides, five-second cycle, pause on hover/focus, reduced-motion fallback showing all slides).
+
+- D10 (2026-12-04, user): requested a realistic, gradual PCB-to-cannabis-leaf fusion for the Germinator visual. After comparing the paths from the ESP32 to the leaf, chose E (diagonal traces continuing as the central vein) and explicitly approved the desktop/mobile preview. The portfolio uses the verified-hardware artwork as a decorative background, subdued for mobile/light theme and omitted from print.
+
+- D11 (2026-12-04, user): clarified that the 27-cell Germinator was the first attempt; later, damp pots were covered with plastic wrap. CV and portfolio copy now distinguish the prototype from the later method.
+
+- D12 (2026-12-04, user): confirmed the technical-support workplace was the copy shop at the Faculty of Architecture and Urbanism (FAU), UNLP. The CED copy shop at the Faculty of Law refers to the separate turnero project.
 
 ## Specs
 

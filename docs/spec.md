@@ -32,7 +32,7 @@ The portfolio renders these sections in this order: header (name, role with spec
 - **R12** The English translation keeps the same sections in the same order as the Spanish version.
 - **R13** The screen defaults to a layered dark editorial theme with green and cyan accents and offers a light theme toggle; technical data (dates, stack chips, URLs) uses a monospace face and body text uses a sans-serif face.
 - **R14** A hero header at the top of the screen holds the name, the role with specialization subtitle, city, contact links, language toggle, theme toggle and CV download link, followed by quick-jump navigation links.
-- **R15** Below the hero, sections present projects, experience and categorized skills in scannable cards and grids with technology chips, with zero collapsed sections.
+- **R15** Below the hero, sections present projects, experience and categorized skills in scannable cards and grids with technology chips, with zero collapsed sections. Turnero del CED has a dedicated photo-led project panel; FAU and Restobar Friends each have a distinct photo-led experience panel. Their palettes remain legible without gradient overlays.
 - **R16** The printed output uses a light background and black/dark ink regardless of the active screen theme.
 
 ## 5 States and interactions
@@ -52,6 +52,7 @@ The portfolio renders these sections in this order: header (name, role with spec
 - **Printed page**: the same sections, without interactive controls or screen chrome, formatted for A4 portrait.
 - **CV download**: the `cv.pdf` generated from `cv.html`, served from the site root and identical to the file handed out in person.
 - **Project showcase**: a single-page, one-column scroll whose featured section opens with an automatic carousel of five real captures (four mobile, one desktop) that rotates without clicks and pauses on hover or focus. The NAS controller render stays in its card. Turnero and private or internal work have no capture.
+- **Germinator visual**: its featured project card uses a decorative, low-contrast PCB-to-leaf background based on the verified hardware; the artwork is noninteractive and omitted from print.
 
 ## 7 Delivery
 
