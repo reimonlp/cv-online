@@ -299,6 +299,9 @@ export function technologies() {
   ])];
 }
 
+// The printed CV words a few technologies differently from the web on purpose.
+export const PRINT_ALIASES = { 'AI-assisted design': 'Diseño asistido por IA', 'Prompt engineering': 'Prompt Eng.' };
+
 // Every external URL the page links to.
 export function externalLinks() {
   return [panel('neurohogar').link, ...panel('formacion').courses.map((course) => course.link).filter(Boolean)];

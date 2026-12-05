@@ -1,7 +1,9 @@
-import { readFileSync } from 'node:fs';
-import { PROFILE, QUICK_NAV_IDS, SECTION_ORDER } from '../../src/core/content.mjs';
-import { STRINGS, t } from '../../src/core/i18n.mjs';
-import { BUILD, DELIVERY, PRINT, PUBLIC_LINKS, hasPhoneNumber } from '../../src/core/rules.mjs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
+import { BUILD, DELIVERY, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
+import { setActivePanel } from '../../src/ui/render.mjs';
 import { createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
@@ -11,190 +13,294 @@ interface StepDefinition {
   run: (world: PortfolioWorld, ...values: string[]) => void;
 }
 
+type Language = 'es' | 'en';
+
+const fail = (message: string): never => { throw new Error(message); };
 const styles = () => readFileSync('src/ui/styles.css', 'utf8');
-const root = (world: PortfolioWorld) => world.document.documentElement;
-const languageCode = (name: string) => (name === 'Spanish' ? 'es' : 'en');
-const reset = (world: PortfolioWorld, language: string) => {
-  world.state.language = language;
-  world.state.theme = 'dark';
-  world.state.printing = false;
-  world.focused = null;
-  world.render();
+const root = (w: PortfolioWorld) => w.document.documentElement;
+const app = (w: PortfolioWorld) => w.document.querySelector('#app') as HTMLElement;
+const query = <T extends Element = HTMLElement>(w: PortfolioWorld, selector: string) =>
+  (w.document.querySelector(selector) as T | null) ?? fail(`Missing ${selector}`);
+const languageCode = (name: string): Language => (name === 'Spanish' ? 'es' : 'en');
+const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
+const sectionIds = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
+
+// Everything a visitor reads or hears: text, image descriptions, labels and the page title.
+function corpus(w: PortfolioWorld) {
+  const attributes = Array.from(app(w).querySelectorAll('[alt], [aria-label], [title]'))
+    .flatMap((node) => ['alt', 'aria-label', 'title'].map((name) => node.getAttribute(name) ?? ''));
+  return [w.document.title, app(w).textContent ?? '', ...attributes].join('\n');
+}
+
+// A CSS rule body, found by its exact selector at the start of a line.
+function rule(css: string, selector: string) {
+  const start = css.indexOf(`\n${selector} {`);
+  if (start < 0) fail(`Missing CSS rule ${selector}`);
+  return css.slice(start, css.indexOf('}', start));
+}
+
+const printBlock = () => {
+  const css = styles();
+  const start = css.indexOf('@media print {');
+  if (start < 0) fail('No print stylesheet');
+  return css.slice(start);
 };
 
-export const steps: StepDefinition[] = [
-  { pattern: /^I open the portfolio with no stored language$/, run: (w) => reset(w, 'es') },
-  { pattern: /^I open the portfolio in Spanish$/, run: (w) => reset(w, 'es') },
-  { pattern: /^I have switched the portfolio to English$/, run: (w) => reset(w, 'en') },
+function contrast(foreground: string, background: string) {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [a, b] = [luminance(foreground), luminance(background)];
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
 
-  { pattern: /^I activate the language toggle$/, run: (w) => {
-    const button = w.document.querySelector('[data-role="language-toggle"]') as HTMLElement;
-    button.dispatchEvent(new w.dom.window.MouseEvent('click', { bubbles: true }));
-  } },
-  { pattern: /^I activate the theme toggle$/, run: (w) => {
-    const button = w.document.querySelector('[data-role="theme-toggle"]') as HTMLElement;
-    button.dispatchEvent(new w.dom.window.MouseEvent('click', { bubbles: true }));
-  } },
+const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
+
+export const steps: StepDefinition[] = [
+  { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.clear(); w.open(); } },
+  { pattern: /^I open the portfolio in Spanish$/, run: (w) => { w.storage.clear(); w.open(); } },
+  { pattern: /^I have switched the portfolio to English$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'language-toggle'); } },
+  { pattern: /^I have switched the portfolio to the light theme$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'theme-toggle'); } },
+  { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
+  { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
+
+  { pattern: /^I activate the language toggle$/, run: (w) => click(w, 'language-toggle') },
+  { pattern: /^I activate the theme toggle$/, run: (w) => click(w, 'theme-toggle') },
   { pattern: /^I focus the language toggle$/, run: (w) => {
-    const control = w.document.querySelector('[data-role="language-toggle"]') as HTMLElement;
-    if (!control) throw new Error('Language toggle missing');
-    control.focus();
-    w.focused = control;
+    w.focused = query(w, '[data-role="language-toggle"]');
+    w.focused.focus();
   } },
+  // Browsers activate a focused native button or link on Enter; the QA flow presses the real key.
   { pattern: /^I press Enter on the focused control$/, run: (w) => {
-    if (!w.focused) throw new Error('No focused control');
-    w.focused.dispatchEvent(new w.dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    const control = w.focused ?? fail('No focused control');
+    if (!['BUTTON', 'A'].includes(control.tagName)) fail(`${control.tagName} is not a native control`);
+    control.click();
   } },
-  { pattern: /^I reload the portfolio$/, run: (w) => { w.render(); } },
-  { pattern: /^I print the portfolio$/, run: (w) => { w.state.printing = true; w.render(); } },
-  { pattern: /^I build the portfolio$/, run: () => {} },
+  { pattern: /^the seventh panel comes into view$/, run: (w) => setActivePanel(w.document, w.state, 6) },
+  { pattern: /^I print the portfolio$/, run: () => { printBlock(); } },
 
   { pattern: /^the visible language is (Spanish|English)$/, run: (w, name) => {
-    if (root(w).dataset.language !== languageCode(name)) throw new Error(`Language is ${root(w).dataset.language}`);
+    const code = languageCode(name);
+    if (root(w).lang !== code) fail(`Language is ${root(w).lang}`);
+    if (w.document.title !== UI.title[code]) fail(`Title is ${w.document.title}`);
   } },
   { pattern: /^every visible string is in (Spanish|English)$/, run: (w, name) => {
-    const language = languageCode(name);
-    for (const node of Array.from(w.document.querySelectorAll('[data-i18n]'))) {
-      const key = node.getAttribute('data-i18n') as string;
-      if (node.textContent !== t(language, key)) throw new Error(`Bad translation for ${key}`);
+    const active = languageCode(name);
+    const other: Language = active === 'es' ? 'en' : 'es';
+    const text = corpus(w);
+    const strings = panelStrings();
+    for (const pair of strings.filter((item) => item.es !== item.en && item[other].length >= 8)) {
+      const leftover = pair[other];
+      if (text.includes(leftover) && !strings.some((item) => item[active].includes(leftover))) fail(`Untranslated: ${leftover}`);
+    }
+    if (query(w, '.skip-link').textContent !== UI.skip[active]) fail('Skip link not translated');
+    const description = query(w, 'meta[name="description"]').getAttribute('content');
+    if (description !== UI.description[active]) fail('Description not translated');
+  } },
+  { pattern: /^the panels are in the same order as in Spanish$/, run: (w) => {
+    if (JSON.stringify(sectionIds(w)) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Order: ${sectionIds(w)}`);
+  } },
+
+  { pattern: /^the page shows the fourteen panels in order with nothing collapsed$/, run: (w) => {
+    const ids = sectionIds(w);
+    if (ids.length !== 14 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
+    if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
+  } },
+  { pattern: /^there is one progress dot per panel and only the first one is active$/, run: (w) => {
+    const dots = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot'));
+    if (dots.length !== PANELS.length) fail(`${dots.length} dots for ${PANELS.length} panels`);
+    const active = dots.flatMap((dot, index) => (dot.classList.contains('active') ? [index] : []));
+    if (JSON.stringify(active) !== '[0]') fail(`Active dots: ${active}`);
+  } },
+  { pattern: /^the progress dots are neither links nor buttons and are hidden from assistive technology$/, run: (w) => {
+    const rail = query(w, '[data-role="progress"]');
+    if (rail.getAttribute('aria-hidden') !== 'true') fail('Dots are exposed to assistive technology');
+    if (rail.querySelector('a, button, [tabindex], [role]')) fail('Dots are interactive');
+  } },
+  { pattern: /^only the seventh progress dot is active$/, run: (w) => {
+    const active = Array.from(w.document.querySelectorAll('[data-role="progress"] .dot'))
+      .flatMap((dot, index) => (dot.classList.contains('active') ? [index] : []));
+    if (JSON.stringify(active) !== '[6]') fail(`Active dots: ${active}`);
+  } },
+  { pattern: /^the first focusable element is a skip link to the main landmark$/, run: (w) => {
+    const first = w.document.querySelector('a[href], button, [tabindex]:not([tabindex="-1"])');
+    if (first?.getAttribute('href') !== '#main') fail('The first focusable element is not the skip link');
+    const mains = w.document.querySelectorAll('main');
+    if (mains.length !== 1 || mains[0].id !== 'main') fail('There must be one main#main');
+  } },
+  { pattern: /^every control is a native button or link reachable with Tab$/, run: (w) => {
+    const controls = Array.from(app(w).querySelectorAll('button, a[href]'));
+    if (controls.length < 3) fail('Missing controls');
+    for (const control of controls) {
+      if (control.getAttribute('tabindex') === '-1') fail(`${control.outerHTML.slice(0, 60)} is not reachable`);
+      if (control.tagName === 'BUTTON' && control.getAttribute('type') !== 'button') fail('Button without type');
+    }
+    if (app(w).querySelector('[role="button"], [onclick], div[tabindex], span[tabindex]')) fail('Non-native control');
+  } },
+  { pattern: /^the focused control shows a visible focus ring$/, run: (w) => {
+    if (!w.focused || w.document.activeElement !== w.focused) fail('The control did not take focus');
+    if (!rule(styles(), ':focus-visible').includes('outline: 3px solid')) fail('No focus ring');
+  } },
+  { pattern: /^every control has a touch target of at least 44 pixels$/, run: () => {
+    const css = styles();
+    const size = (selector: string, property: string) => Number(rule(css, selector).match(new RegExp(`\\n\\s*${property}:\\s*(\\d+)px`))?.[1] ?? 0);
+    if (size('.icon-btn', 'width') < 44 || size('.icon-btn', 'height') < 44) fail('Toggles below 44px');
+    if (size('.btn', 'min-height') < 44 || size('.skip-link', 'min-height') < 44) fail('Links below 44px');
+  } },
+  { pattern: /^text contrast is at least 4.5 to 1 in both themes$/, run: () => {
+    const css = `\n${styles()}`;
+    const token = (name: string) => rule(css, ':root').match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? fail(`Missing ${name}`);
+    for (const name of ['--ink', '--muted', '--accent']) {
+      if (contrast(token(name), token('--bg')) < 4.5) fail(`${name} on --bg is below 4.5:1`);
+    }
+    // Light panels paint dark ink and olive accents on a cream base.
+    const light = Array.from(css.matchAll(/\n:root\[data-theme="light"\] \.[a-z]+ \{[^}]*?(#[0-9a-f]{6});\n\}/gi)).map((match) => match[1]);
+    if (light.length < 4) fail('Light panel bases not found');
+    for (const base of light) {
+      for (const ink of ['#15161b', '#4d5a00']) {
+        if (contrast(ink, base) < 4.5) fail(`${ink} on ${base} is below 4.5:1`);
+      }
     }
   } },
-  { pattern: /^every section is visible and expanded without collapse controls$/, run: (w) => {
-    if (w.document.querySelectorAll('[data-role="collapse"]').length > 0) throw new Error('Collapse control present');
-    for (const section of Array.from(w.document.querySelectorAll('section'))) {
-      if (section.getAttribute('data-collapsed') !== 'false') throw new Error(`Section ${section.getAttribute('data-section')} is collapsed`);
-    }
+
+  { pattern: /^the contact panel shows "(.+)"$/, run: (w, line) => {
+    if (contactPanel(w).querySelector('.lead')?.textContent !== line) fail('Contact line differs');
   } },
-  { pattern: /^a quick-jump navigation bar links to the main sections$/, run: (w) => {
-    const nav = w.document.querySelector('[data-role="quick-nav"]');
-    if (!nav) throw new Error('Quick nav missing');
-    const targets = Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('data-nav-target'));
-    if (JSON.stringify(targets) !== JSON.stringify(QUICK_NAV_IDS)) throw new Error(`Nav targets: ${targets}`);
+  { pattern: /^the contact panel shows contacto@reimon.dev and the location$/, run: (w) => {
+    const email = query(w, '#contacto [data-role="contact-email"]');
+    if (email.getAttribute('href') !== `mailto:${PROFILE.email}` || !email.textContent?.includes('contacto@reimon.dev')) fail('Email missing');
+    if (contactPanel(w).querySelector('.location')?.textContent !== panel('contacto').location.es) fail('Location missing');
   } },
-  { pattern: /^the sections are in the same order as in Spanish$/, run: (w) => {
-    const ids = Array.from(w.document.querySelectorAll('section')).map((node) => node.getAttribute('data-section'));
-    const expected = SECTION_ORDER.filter((id) => id !== 'header');
-    if (JSON.stringify(ids) !== JSON.stringify(expected)) throw new Error('Section order changed');
-    if (!w.document.querySelector('[data-section="header"]')) throw new Error('Header missing');
-  } },
-  { pattern: /^the contact block shows contacto@reimon.dev and github.com\/reimonlp$/, run: (w) => {
-    const email = w.document.querySelector('[data-role="contact-email"]');
-    const github = w.document.querySelector('[data-role="contact-github"]');
-    if (email?.getAttribute('href') !== 'mailto:contacto@reimon.dev') throw new Error('Email missing');
-    if (email?.textContent !== 'contacto@reimon.dev') throw new Error('Email text wrong');
-    if (github?.textContent !== 'github.com/reimonlp') throw new Error('GitHub missing');
-    if (github?.getAttribute('href') !== 'https://github.com/reimonlp') throw new Error('GitHub href missing');
+  { pattern: /^the contact panel has no GitHub link$/, run: (w) => {
+    if (contactPanel(w).querySelector('a[href*="github"]')) fail('GitHub link in contact');
   } },
   { pattern: /^no phone number is in the page DOM$/, run: (w) => {
-    if (hasPhoneNumber(root(w).textContent ?? '') || root(w).querySelector('a[href^="tel:"]')) throw new Error('Phone is in the DOM');
+    if (hasPhoneNumber(root(w).outerHTML) || w.document.querySelector('a[href^="tel:"]')) fail('Phone is in the DOM');
   } },
-  { pattern: /^the page shows only facts present in cv.html$/, run: (w) => {
-    for (const node of Array.from(w.document.querySelectorAll('[data-i18n]'))) {
-      const key = node.getAttribute('data-i18n') as string;
-      if (!(key in STRINGS.es) || !(key in STRINGS.en)) throw new Error(`Unknown fact ${key}`);
+  { pattern: /^every technology the page names appears in cv.html$/, run: () => {
+    const cv = (new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.body.textContent ?? '').toLowerCase();
+    const missing = technologies().filter((name) => !cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase()));
+    if (missing.length) fail(`Not in cv.html: ${missing.join(', ')}`);
+  } },
+  { pattern: /^the page shows no excluded fact$/, run: (w) => {
+    const html = root(w).outerHTML;
+    if (hasForbiddenText(html)) fail('Forbidden fact');
+    for (const term of [/\bPHP\b/, /Clojure/i, /27[- ](celdas|cell)/i, /estado civil|marital status|casado|married/i, /salud|health/i]) {
+      if (term.test(app(w).textContent ?? '')) fail(`Excluded fact ${term}`);
     }
   } },
-  { pattern: /^the page shows no marital status, no health information, no indoor.reimon.dev address, the word licenciado, nor a link to github.com\/reimonlp\/reibot$/, run: (w) => {
-    const html = root(w).outerHTML.toLowerCase();
-    if (hasPhoneNumber(root(w).textContent ?? '')) throw new Error('Phone is in the DOM');
-    for (const term of ['indoor.reimon.dev', 'licenciado', 'github.com/reimonlp/reibot', 'casado', 'salud']) {
-      if (html.includes(term)) throw new Error(`Forbidden ${term}`);
+
+  { pattern: /^only the Tareas Hogar repository, the Facultad de Informática site and the Curso Inicial post are rendered as links$/, run: (w) => {
+    const links = Array.from(w.document.querySelectorAll('a[href^="http"]')).map((node) => node.getAttribute('href'));
+    if (JSON.stringify(links) !== JSON.stringify(PUBLIC_LINKS)) fail(`Links: ${links}`);
+  } },
+  { pattern: /^every external link opens in a new tab without access to the opener$/, run: (w) => {
+    for (const link of Array.from(w.document.querySelectorAll('a[href^="http"]'))) {
+      if (link.getAttribute('target') !== '_blank' || !/\bnoopener\b/.test(link.getAttribute('rel') ?? '')) fail(`${link.getAttribute('href')} keeps the opener`);
     }
   } },
-  { pattern: /^only github.com\/neurohogar, github.com\/neurohogar\/tareas-hogar and github.com\/reimonlp\/mate-tinta-disparate are rendered as links$/, run: (w) => {
-    const links = Array.from(w.document.querySelectorAll('a[data-role="public-link"]')).map((node) => node.getAttribute('href'));
-    if (JSON.stringify(links) !== JSON.stringify(PUBLIC_LINKS)) throw new Error(`Links: ${links}`);
-    for (const anchor of Array.from(w.document.querySelectorAll('a'))) {
-      const href = anchor.getAttribute('href') ?? '';
-      if (href.includes('reibot') || href.includes('indoor.reimon.dev')) throw new Error(`Forbidden link ${href}`);
+  { pattern: /^every panel is printed$/, run: () => {
+    if (/(^|[\s,])(\.panel|main|section)(?=[\s,{])[^{]*\{[^}]*display:\s*none/.test(printBlock())) fail('A panel is hidden in print');
+  } },
+  { pattern: /^the toggles, the progress dots and decorative artwork are hidden$/, run: () => {
+    const hidden = printBlock().match(/\n\s*([^{}\n]+)\{\s*display:\s*none;\s*\}/)?.[1] ?? '';
+    for (const selector of ['.corner-controls', '.rail', '.skip-link', '.art-bg', '.collage']) {
+      if (!hidden.includes(selector)) fail(`${selector} is printed`);
     }
   } },
-  { pattern: /^every section is expanded$/, run: (w) => {
-    for (const node of Array.from(w.document.querySelectorAll('section'))) {
-      if (node.getAttribute('data-collapsed') !== 'false') throw new Error('A section is collapsed');
+  { pattern: /^the printed page is A4 portrait with dark ink on a light background$/, run: () => {
+    const block = printBlock();
+    if (!block.includes('@page { size: A4 portrait;')) fail('Not A4 portrait');
+    if (!block.includes('body { background: #fff; color: #111; }')) fail('Print page is not light');
+    if (!block.includes('color: #111 !important')) fail('Panels keep their screen colors');
+  } },
+  { pattern: /^the page loads only its own module script and stylesheet$/, run: (w) => {
+    if (BUILD.backend || BUILD.runtimeFetch || BUILD.thirdPartyScripts || BUILD.analytics || BUILD.externalFonts) fail('Runtime dependency');
+    const scripts = Array.from(w.document.querySelectorAll('script')).map((node) => node.getAttribute('src'));
+    if (JSON.stringify(scripts) !== '["./src/main.mjs"]') fail(`Scripts: ${scripts}`);
+    for (const link of Array.from(w.document.querySelectorAll('link[href]'))) {
+      const href = link.getAttribute('href') ?? '';
+      if (/^(https?:)?\/\//.test(href) && link.getAttribute('rel') !== 'canonical') fail(`External resource ${href}`);
     }
   } },
-  { pattern: /^all interactive controls are hidden$/, run: (w) => {
-    for (const node of Array.from(w.document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="cv-download"], [data-role="quick-nav"]'))) {
-      if (!node.hasAttribute('hidden')) throw new Error('A control is visible');
+  { pattern: /^Space Grotesk, Inter and JetBrains Mono are served from assets\/fonts$/, run: () => {
+    const faces = Array.from(styles().matchAll(/@font-face \{ font-family: "([^"]+)";[^}]*url\("([^"]+)"\)/g));
+    for (const family of ['Space Grotesk', 'Inter', 'JetBrains Mono']) {
+      const sources = faces.filter((face) => face[1] === family).map((face) => face[2]);
+      if (!sources.length) fail(`${family} is not self-hosted`);
+      for (const source of sources) {
+        if (!source.startsWith('../../assets/fonts/') || !existsSync(source.replace('../../', ''))) fail(`Missing font ${source}`);
+      }
     }
-  } },
-  { pattern: /^the printed page is A4 portrait$/, run: (w) => {
-    if (root(w).dataset.printing !== 'true' || PRINT.size !== 'A4' || PRINT.orientation !== 'portrait') throw new Error('Not A4 portrait');
-  } },
-  { pattern: /^the page makes no runtime API call and loads no third-party script, analytics or external font$/, run: (w) => {
-    if (BUILD.runtimeFetch || BUILD.thirdPartyScripts || BUILD.analytics || BUILD.externalFonts || BUILD.backend) throw new Error('Runtime dependency');
-    if (w.document.querySelectorAll('script[src]').length > 0) throw new Error('External script');
   } },
   { pattern: /^dist\/ contains the static site and a CNAME for reimon.dev$/, run: () => {
-    if (BUILD.outputDir !== 'dist' || BUILD.cname !== 'reimon.dev') throw new Error('Bad build output');
-    if (DELIVERY.cvPdf !== 'cv.pdf' || DELIVERY.cvHtml !== 'cv.html') throw new Error('CV delivery files changed');
-    if (!readFileSync('src/ui/build.mjs', 'utf8').includes('DELIVERY.cvPdf')) throw new Error('Build does not ship the CV');
-  } },
-  { pattern: /^every control is reachable with Tab and activatable with Enter or Space$/, run: (w) => {
-    const controls = Array.from(w.document.querySelectorAll('button, a.control-btn'));
-    if (controls.length < 3) throw new Error('Missing expected controls');
-    for (const control of controls) {
-      if (control.tagName === 'BUTTON' && control.getAttribute('type') !== 'button') throw new Error('Control not activatable');
-      if (control.getAttribute('tabindex') === '-1') throw new Error('Control not reachable');
+    for (const file of ['index.html', 'src/main.mjs', 'src/ui/styles.css', 'assets/icon.svg', 'assets/fonts/inter-400.woff2']) {
+      if (!existsSync(`${BUILD.outputDir}/${file}`)) fail(`dist/${file} missing`);
     }
-    const download = w.document.querySelector('[data-role="cv-download"]') as HTMLAnchorElement;
-    if (download?.getAttribute('href') !== DELIVERY.cvPdf || !download.hasAttribute('download')) throw new Error('CV download missing');
-    if (!styles().includes('min-height: 44px')) throw new Error('Touch target below 44px');
+    if (readFileSync(`${BUILD.outputDir}/CNAME`, 'utf8').trim() !== 'reimon.dev') fail('Bad CNAME');
   } },
-  { pattern: /^the focused control shows a visible focus state$/, run: (w) => {
-    if (!w.focused || w.document.activeElement !== w.focused) throw new Error('No visible focus');
-    if (!styles().includes('outline: 3px solid')) throw new Error('No focus style');
+  { pattern: /^dist\/ ships cv.pdf and cv.html unchanged$/, run: () => {
+    for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
+      if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs`);
+    }
   } },
-  { pattern: /^text contrast is at least 4.5 to 1$/, run: () => {
-    const luminance = (hex: string) => {
-      const parts = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-      const [r, g, b] = parts.map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const ratio = (hexA: string, hexB: string) => {
-      const a = luminance(hexA);
-      const b = luminance(hexB);
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    };
-    if (ratio('#eef3f8', '#0b0f14') < 7 || ratio('#a6b4c4', '#121821') < 4.5) throw new Error('Dark contrast below target');
-    if (ratio('#0f172a', '#f8fafc') < 7 || ratio('#475569', '#ffffff') < 4.5) throw new Error('Light contrast below target');
+  { pattern: /^the hero link "(.+)" downloads cv.pdf$/, run: (w, label) => {
+    const download = query(w, '#hero [data-role="cv-download"]');
+    if (download.textContent?.trim() !== label) fail(`Download reads ${download.textContent}`);
+    if (download.getAttribute('href') !== DELIVERY.cvPdf || !download.hasAttribute('download')) fail('Download does not fetch cv.pdf');
   } },
+  { pattern: /^every image below the hero loads lazily$/, run: (w) => {
+    const images = Array.from(w.document.querySelectorAll('main > section:not(#hero) img'));
+    if (images.length < 10) fail('Too few images');
+    for (const image of images) {
+      if (image.getAttribute('loading') !== 'lazy') fail(`${image.getAttribute('src')} loads eagerly`);
+    }
+  } },
+  { pattern: /^the faculty logo has a narrow version for small screens$/, run: (w) => {
+    const source = query(w, '#formacion picture source');
+    const narrow = source.getAttribute('srcset') ?? '';
+    if (source.getAttribute('media') !== '(max-width: 719px)' || !existsSync(narrow)) fail('No narrow faculty logo');
+  } },
+  { pattern: /^the page has a title, a description, a link preview image and a favicon$/, run: (w) => {
+    const content = (selector: string) => w.document.querySelector(selector)?.getAttribute('content') ?? '';
+    if (!w.document.title || !content('meta[name="description"]')) fail('Title or description missing');
+    if (!content('meta[property="og:title"]') || !content('meta[property="og:description"]')) fail('Link preview text missing');
+    const image = content('meta[property="og:image"]');
+    if (!image.startsWith('https://reimon.dev/') || !existsSync(image.replace('https://reimon.dev/', ''))) fail(`Preview image ${image}`);
+    if (content('meta[name="twitter:card"]') !== 'summary_large_image') fail('No large preview card');
+    const icon = w.document.querySelector('link[rel="icon"]')?.getAttribute('href') ?? '';
+    if (!existsSync(icon.replace('./', ''))) fail('Favicon missing');
+  } },
+
   { pattern: /^the screen background is dark$/, run: (w) => {
-    if (root(w).dataset.theme !== 'dark') throw new Error('Theme is not dark');
+    if (root(w).dataset.theme !== 'dark') fail('Theme is not dark');
+    if (!rule(`\n${styles()}`, ':root').includes('--bg: #0d0f12')) fail('Background is not dark');
   } },
   { pattern: /^the screen background is light$/, run: (w) => {
-    if (root(w).dataset.theme !== 'light') throw new Error('Theme is not light');
+    if (root(w).dataset.theme !== 'light') fail('Theme is not light');
   } },
-  { pattern: /^the accent color is green or cyan$/, run: () => {
-    const css = styles();
-    if (!css.includes('#3ddc97') || !css.includes('#56d4dd')) throw new Error('Accent missing');
+  { pattern: /^the accent color is lime$/, run: () => {
+    if (!rule(`\n${styles()}`, ':root').includes('--accent: #e8ff59')) fail('Accent is not lime');
   } },
-  { pattern: /^technical data uses a monospace face$/, run: (w) => {
-    if (!w.document.querySelector('[data-mono]')) throw new Error('No technical data');
-    if (!styles().includes('monospace')) throw new Error('No monospace rule');
+  { pattern: /^headings use Space Grotesk, body text Inter and technical data JetBrains Mono$/, run: (w) => {
+    const tokens = rule(`\n${styles()}`, ':root');
+    for (const face of ['--font: "Inter"', '--font-mono: "JetBrains Mono"', '--font-display: "Space Grotesk"']) {
+      if (!tokens.includes(face)) fail(`Missing ${face}`);
+    }
+    if (!w.document.querySelector('.chips')) fail('No technical data on the page');
   } },
-  { pattern: /^a hero header at the top shows the name, the role with subtitle, the language toggle and the theme toggle$/, run: (w) => {
-    const header = w.document.querySelector('[data-role="header"]');
-    if (!header?.textContent?.includes(PROFILE.name)) throw new Error('Name missing');
-    if (!header.querySelector('[data-role="role"]')) throw new Error('Role missing');
-    if (!header.querySelector('[data-role="subtitle"]')) throw new Error('Subtitle missing');
-    if (!header.querySelector('[data-role="language-toggle"]')) throw new Error('Language toggle missing');
-    if (!header.querySelector('[data-role="theme-toggle"]')) throw new Error('Theme toggle missing');
-    const download = header.querySelector('[data-role="cv-download"]') as HTMLAnchorElement;
-    if (!download || download.getAttribute('href') !== DELIVERY.cvPdf) throw new Error('CV download missing');
+  { pattern: /^the theme toggle offers to switch to the dark theme$/, run: (w) => {
+    if (query(w, '[data-role="theme-toggle"]').getAttribute('aria-label') !== UI.theme.light.es) fail('Theme toggle label');
   } },
-  { pattern: /^skills are grouped by category and projects appear in scannable cards$/, run: (w) => {
-    const groups = w.document.querySelectorAll('[data-skill-group]');
-    if (groups.length < 6) throw new Error(`Expected 6 skill groups, got ${groups.length}`);
-    const cards = w.document.querySelectorAll('.project-card');
-    if (cards.length !== 3) throw new Error(`Expected 3 featured project cards, got ${cards.length}`);
-    const tareasLink = w.document.querySelector('[data-project="tareas"] a[data-role="public-link"]');
-    const mtydLink = w.document.querySelector('[data-project="mtyd"] a[data-role="public-link"]');
-    if (!tareasLink || !mtydLink) throw new Error('Public links must be inside their project cards');
-  } },
-  { pattern: /^the printed page has a light background and black text$/, run: () => {
-    if (PRINT.background !== 'light' || PRINT.color !== 'black') throw new Error('Print theme is dark');
-    if (!styles().includes('@media print') || !styles().includes('background: #fff')) throw new Error('No print stylesheet');
+  { pattern: /^the hero shows the name, the role, the specialization and the CV download$/, run: (w) => {
+    const hero = query(w, '#hero');
+    const text = hero.textContent?.replace(/\s+/g, ' ') ?? '';
+    const facts = panel('hero');
+    for (const fact of [facts.role.es, facts.subtitle.es, facts.download.es]) {
+      if (!text.includes(fact)) fail(`Hero misses ${fact}`);
+    }
+    if (hero.querySelector('h1')?.textContent?.replace(/\s+/g, '') !== PROFILE.name.replace(/\s+/g, '')) fail('Hero misses the name');
   } }
 ];

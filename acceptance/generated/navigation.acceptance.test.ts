@@ -10,4 +10,5 @@ describe("Navigation", () => {
 	scenario(feature, 2, "Navigation 3");
 	scenario(feature, 3, "Navigation 4");
 	scenario(feature, 4, "Navigation 5");
+	scenario(feature, 5, "Navigation 6");
 });

@@ -146,7 +146,7 @@ test('the rendered page states no forbidden fact in either language', () => {
     const { document } = setup({ language, theme: 'dark' });
     const html = document.querySelector('#app').outerHTML;
     assert.equal(hasForbiddenText(html), false, language);
-    assert.doesNotMatch(html, /quick-nav|\bPHP\b|Clojure/);
+    assert.doesNotMatch(html, /\bPHP\b|Clojure/);
   }
 });
 

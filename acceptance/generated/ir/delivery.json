@@ -7,7 +7,10 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "only github.com/neurohogar, github.com/neurohogar/tareas-hogar and github.com/reimonlp/mate-tinta-disparate are rendered as links"
+      "text" : "only the Tareas Hogar repository, the Facultad de Informática site and the Curso Inicial post are rendered as links"
+    }, {
+      "keyword" : "And",
+      "text" : "every external link opens in a new tab without access to the opener"
     } ],
     "examples" : [ ]
   }, {
@@ -20,13 +23,13 @@
       "text" : "I print the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "every section is expanded"
+      "text" : "every panel is printed"
     }, {
       "keyword" : "And",
-      "text" : "all interactive controls are hidden"
+      "text" : "the toggles, the progress dots and decorative artwork are hidden"
     }, {
       "keyword" : "And",
-      "text" : "the printed page is A4 portrait"
+      "text" : "the printed page is A4 portrait with dark ink on a light background"
     } ],
     "examples" : [ ]
   }, {
@@ -36,7 +39,10 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page makes no runtime API call and loads no third-party script, analytics or external font"
+      "text" : "the page loads only its own module script and stylesheet"
+    }, {
+      "keyword" : "And",
+      "text" : "Space Grotesk, Inter and JetBrains Mono are served from assets/fonts"
     } ],
     "examples" : [ ]
   }, {
@@ -47,6 +53,42 @@
     }, {
       "keyword" : "Then",
       "text" : "dist/ contains the static site and a CNAME for reimon.dev"
+    }, {
+      "keyword" : "And",
+      "text" : "dist/ ships cv.pdf and cv.html unchanged"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Delivery 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero link \"Descargar CV\" downloads cv.pdf"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Delivery 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every image below the hero loads lazily"
+    }, {
+      "keyword" : "And",
+      "text" : "the faculty logo has a narrow version for small screens"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Delivery 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page has a title, a description, a link preview image and a favicon"
     } ],
     "examples" : [ ]
   } ]

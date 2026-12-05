@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PROFILE, technologies } from '../src/core/panels.mjs';
+import { PRINT_ALIASES, PROFILE, technologies } from '../src/core/panels.mjs';
 import { CONTACT, DELIVERY, FORBIDDEN_TEXT, hasPhoneNumber } from '../src/core/rules.mjs';
 
 const run = (command, args) => execFileSync(command, args, { encoding: 'utf8' });
@@ -24,8 +24,6 @@ function checkCanonicalFacts() {
   }
 }
 
-// The print CV words a few technologies differently from the web on purpose.
-const PRINT_ALIASES = { 'AI-assisted design': 'Diseño asistido por IA', 'Prompt engineering': 'Prompt Eng.' };
 const TURNERO_WORKPLACE = 'Fotocopiadora del CED, Facultad de Derecho, UNLP';
 const FORBIDDEN = [...FORBIDDEN_TEXT, '[completar', 'estado civil', 'PHP', 'Clojure', '27 celdas'];
 

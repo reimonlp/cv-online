@@ -1,6 +1,5 @@
+import { STORAGE_KEYS as STORAGE } from './core/rules.mjs';
 import { renderPage, setActivePanel } from './ui/render.mjs';
-
-const STORAGE = { language: 'cv-language', theme: 'cv-theme' };
 
 const read = (key) => {
   try { return localStorage.getItem(key); } catch { return null; }

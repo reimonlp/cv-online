@@ -2,6 +2,8 @@
 
 Un CV online, servible como sitio estático en reimon.dev, derivado del CV maestro en `cv.html` / `cv.pdf`.
 
+> Superseded on 2026-12-05 by the one-pager redesign (`odd/tasks/one-pager-redesign.md`). The current rules live in `docs/spec.md`, the scenarios in `features/` and the browser flows in `qa/online-cv.md`. The entries below are the history of the first version: its quick-jump navigation, `assets/shots/` captures, contact GitHub link and Mate, Tinta y Disparate link no longer exist.
+
 ## Log
 
 - L1 (2026-12-03): original user request, verbatim: «bueno, ya tenemos un cv con mi info basica armado. ahora quiero q usemos un loop agentico con bdd-pipeline para diseñarme un cv online q pueda mostrar en reimon.dev»

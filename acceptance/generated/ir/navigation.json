@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "every section is visible and expanded without collapse controls"
+      "text" : "the page shows the fourteen panels in order with nothing collapsed"
     } ],
     "examples" : [ ]
   }, {
@@ -17,7 +17,16 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "a quick-jump navigation bar links to the main sections"
+      "text" : "there is one progress dot per panel and only the first one is active"
+    }, {
+      "keyword" : "And",
+      "text" : "the progress dots are neither links nor buttons and are hidden from assistive technology"
+    }, {
+      "keyword" : "When",
+      "text" : "the seventh panel comes into view"
+    }, {
+      "keyword" : "Then",
+      "text" : "only the seventh progress dot is active"
     } ],
     "examples" : [ ]
   }, {
@@ -27,7 +36,17 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "every control is reachable with Tab and activatable with Enter or Space"
+      "text" : "the first focusable element is a skip link to the main landmark"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Navigation 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every control is a native button or link reachable with Tab"
     }, {
       "keyword" : "When",
       "text" : "I focus the language toggle"
@@ -40,7 +59,7 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Navigation 4",
+    "name" : "Navigation 5",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
@@ -49,17 +68,20 @@
       "text" : "I focus the language toggle"
     }, {
       "keyword" : "Then",
-      "text" : "the focused control shows a visible focus state"
+      "text" : "the focused control shows a visible focus ring"
+    }, {
+      "keyword" : "And",
+      "text" : "every control has a touch target of at least 44 pixels"
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Navigation 5",
+    "name" : "Navigation 6",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "text contrast is at least 4.5 to 1"
+      "text" : "text contrast is at least 4.5 to 1 in both themes"
     } ],
     "examples" : [ ]
   } ]

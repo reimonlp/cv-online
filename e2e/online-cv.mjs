@@ -1,173 +1,431 @@
+// Browser QA for the built site: serves dist/ over HTTP, drives a headless Chromium through the
+// DevTools protocol with real keys and clicks, and checks the flows of qa/online-cv.md.
+// Run `npm run build` first. Set CHROME_PATH to pick the browser binary.
 import assert from 'node:assert/strict';
-import { hasPhoneNumber } from '../src/core/rules.mjs';
-import { readFileSync, existsSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
-import { DELIVERY } from '../src/core/rules.mjs';
-import { renderPortfolio, toggleLanguage, toggleTheme } from '../src/ui/render.mjs';
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { extname, join, resolve, sep } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
+import { BUILD, DELIVERY, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 
-const html = readFileSync('index.html', 'utf8');
-const dom = new JSDOM(html, { pretendToBeVisual: true, url: 'https://reimon.dev/' });
-const { document, localStorage } = dom.window;
-const state = { language: 'es', theme: 'dark', printing: false };
-renderPortfolio(document, state);
-const click = (selector) => document.querySelector(selector)?.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-const press = (selector, key) => document.querySelector(selector)?.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key, bubbles: true }));
-const text = () => document.body.textContent ?? '';
-const flows = [];
+const DIST = resolve(BUILD.outputDir);
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript', '.js': 'text/javascript', '.css': 'text/css',
+  '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png',
+  '.woff2': 'font/woff2', '.pdf': 'application/pdf'
+};
+const FIT_SIZES = ['360x640', '390x844', '768x1024', '1366x768', '1920x1080'];
 
-flows.push(['Flow 1 — First visit (zero-click scannable)', () => {
-  assert.equal(document.documentElement.dataset.language, 'es');
-  assert.equal(document.documentElement.dataset.theme, 'dark');
-  assert.ok(text().includes('Asesor Informático'));
-  assert.ok(text().includes('Desarrollo Web, Sistemas Linux & IoT'));
-  assert.ok(text().includes('Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP'));
-  assert.equal(document.querySelectorAll('[data-role="collapse"]').length, 0);
-  assert.equal(document.querySelectorAll('section[data-collapsed="true"]').length, 0);
-  assert.equal(document.querySelectorAll('section[data-collapsed="false"]').length, 9);
-  const download = document.querySelector('[data-role="cv-download"]');
-  assert.equal(download?.getAttribute('href'), DELIVERY.cvPdf);
-  assert.ok(download?.hasAttribute('download'));
-  assert.equal(download?.textContent, 'Descargar CV (PDF A4)');
-  assert.equal(document.querySelector('[data-role="print-button"]'), null);
-}]);
+assert.ok(existsSync(join(DIST, 'index.html')), 'dist/index.html missing; run npm run build first');
 
-flows.push(['Flow 2 — Language toggle', () => {
-  const toggle = document.querySelector('[data-role="language-toggle"]');
-  assert.equal(toggle?.textContent, 'English');
-  click('[data-role="language-toggle"]');
-  assert.equal(document.documentElement.dataset.language, 'en');
-  assert.ok(text().includes('IT Consultant'));
-  assert.ok(text().includes('Web Development, Linux Systems & IoT'));
-  assert.ok(text().includes('Copy shop, Faculty of Architecture and Urbanism (FAU), UNLP'));
-  assert.equal(document.querySelector('[data-role="cv-download"]')?.textContent, 'Download CV (PDF A4)');
-  localStorage.setItem('cv-language', state.language);
-  assert.equal(localStorage.getItem('cv-language'), 'en');
-  toggleLanguage(document, state);
-  assert.equal(document.documentElement.dataset.language, 'es');
-}]);
+// ---------- Static server ----------
 
-flows.push(['Flow 3 — Theme toggle & Scannable structure', () => {
-  assert.equal(document.querySelectorAll('[data-skill-group]').length, 6);
-  assert.equal(document.querySelectorAll('.project-card').length, 3);
-  click('[data-role="theme-toggle"]');
-  assert.equal(document.documentElement.dataset.theme, 'light');
-  toggleTheme(document, state);
-  assert.equal(document.documentElement.dataset.theme, 'dark');
-}]);
-
-flows.push(['Flow 4 — Keyboard & Quick nav', () => {
-  assert.equal(document.querySelectorAll('[data-role="quick-nav"] a').length, 6);
-  press('[data-role="language-toggle"]', 'Enter');
-  assert.equal(document.documentElement.dataset.language, 'en');
-  press('[data-role="language-toggle"]', ' ');
-  assert.equal(document.documentElement.dataset.language, 'es');
-}]);
-
-flows.push(['Flow 5 — Contact and inline project links', () => {
-  assert.equal(document.querySelector('[data-role="contact-email"]')?.getAttribute('href'), 'mailto:contacto@reimon.dev');
-  assert.equal(document.querySelector('[data-role="contact-email"]')?.textContent, 'contacto@reimon.dev');
-  const gh = document.querySelector('[data-role="contact-github"]');
-  assert.equal(gh?.textContent, 'github.com/reimonlp');
-  assert.equal(gh?.getAttribute('href'), 'https://github.com/reimonlp');
-  assert.ok(!hasPhoneNumber(text()));
-  assert.equal(document.querySelector('a[href^="tel:"]'), null);
-  const links = [...document.querySelectorAll('a[data-role="public-link"]')].map((a) => a.getAttribute('href'));
-  assert.deepEqual(links, [
-    'https://github.com/neurohogar',
-    'https://github.com/neurohogar/tareas-hogar',
-    'https://github.com/reimonlp/mate-tinta-disparate'
-  ]);
-  assert.ok(document.querySelector('[data-project="tareas"] a[data-role="public-link"]'));
-  assert.ok(document.querySelector('[data-project="mtyd"] a[data-role="public-link"]'));
-  assert.ok(!text().toLowerCase().includes('licenciado'));
-}]);
-
-flows.push(['Flow 6 — Browser print', () => {
-  state.printing = true;
-  renderPortfolio(document, state);
-  assert.equal(document.documentElement.dataset.printing, 'true');
-  for (const node of document.querySelectorAll('section')) assert.equal(node.getAttribute('data-collapsed'), 'false');
-  for (const node of document.querySelectorAll('[data-role="language-toggle"], [data-role="theme-toggle"], [data-role="cv-download"], [data-role="quick-nav"]')) {
-    assert.ok(node.hasAttribute('hidden'));
+const server = createServer((request, response) => {
+  const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+  const file = resolve(DIST, `.${path.endsWith('/') ? `${path}index.html` : path}`);
+  if (!file.startsWith(DIST + sep) || !existsSync(file)) {
+    response.writeHead(404).end();
+    return;
   }
-  const css = readFileSync('src/ui/styles.css', 'utf8');
-  assert.ok(css.includes('size: A4 portrait;'));
-  state.printing = false;
-  renderPortfolio(document, state);
-}]);
+  response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+});
+await new Promise((done) => server.listen(0, '127.0.0.1', done));
+const ORIGIN = `http://127.0.0.1:${server.address().port}`;
 
-flows.push(['Flow 7 — Static delivery', () => {
-  assert.ok(existsSync('dist/index.html'));
-  assert.ok(existsSync('dist/src/ui/render.mjs'));
-  assert.ok(existsSync('dist/assets/shots/germinator-mobile-ambiente.webp'));
-  assert.ok(existsSync('dist/assets/germinator-pcb-leaf.svg'));
-  for (const photo of [
-    'assets/projects/turnero-ced.jpg',
-    'assets/experience/fau-photocopy.jpg',
-    'assets/experience/friends-salon.jpg',
-    'assets/experience/friends-dance.jpg'
-  ]) {
-    assert.ok(existsSync(`dist/${photo}`), `${photo} missing from dist`);
-  }
-  assert.equal(readFileSync('dist/CNAME', 'utf8').trim(), 'reimon.dev');
-  assert.ok(!existsSync('dist/server.mjs'));
-  for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
-    assert.ok(existsSync(`dist/${file}`), `${file} missing from dist`);
-    assert.ok(readFileSync(`dist/${file}`).equals(readFileSync(file)), `${file} differs from the source`);
-  }
-}]);
+// ---------- Browser ----------
 
-flows.push(['Flow 8 — Automatic showcase captures', () => {
-  const slides = document.querySelectorAll('[data-role="showcase-slide"]');
-  assert.equal(slides.length, 5);
-  assert.equal(document.querySelectorAll('[data-role="showcase"] .showcase-pip').length, 5);
-  assert.equal(document.querySelectorAll('[data-project="nas"] .shot-frame img').length, 1);
-  assert.equal(document.querySelectorAll('[data-device="mobile"]').length, 4);
-  for (const image of document.querySelectorAll('.showcase-image, .shot-frame img')) {
-    const src = image.getAttribute('src') ?? '';
-    assert.ok(src.startsWith('assets/shots/') && src.endsWith('.webp'), `Unexpected capture ${src}`);
-    assert.ok(image.getAttribute('alt')?.trim().length > 0, 'Capture missing alt text');
-  }
-  const captions = [...document.querySelectorAll('.showcase-detail')].map((node) => node.textContent);
-  assert.ok(captions.includes('Panel ambiental · móvil'));
-  assert.ok(captions.includes('Tareas pendientes · móvil'));
-  assert.ok(captions.includes('Prototipo inicial'));
-}]);
+const candidates = [process.env.CHROME_PATH, 'chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable'].filter(Boolean);
+const binary = candidates.find((name) => spawnSync(name, ['--version'], { stdio: 'ignore' }).status === 0);
+assert.ok(binary, `No Chromium found; tried ${candidates.join(', ')}`);
 
-flows.push(['Flow 9 — Contrast (WCAG AAA)', () => {
-  const lum = (hex) => {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-      .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const ratio = (hexA, hexB) => {
-    const a = lum(hexA);
-    const b = lum(hexB);
-    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  };
-  const css = `\n${readFileSync('src/ui/styles.css', 'utf8')}`;
-  const declared = (selector, property) => {
-    const start = css.indexOf(`\n${selector} {`);
-    assert.ok(start >= 0, `Missing CSS rule ${selector}`);
-    const block = css.slice(start, css.indexOf('}', start));
-    const value = block.match(new RegExp(`\\n\\s*${property}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
-    assert.ok(value, `Missing hex ${property} in ${selector}`);
-    return value;
-  };
-  const contrast = (selector, foreground, background, minimum) => {
-    const value = ratio(declared(selector, foreground), declared(selector, background));
-    assert.ok(value >= minimum, `${selector} contrast ${value.toFixed(2)} < ${minimum}`);
-  };
-  contrast(':root', '--fg', '--bg', 7);
-  contrast(':root[data-theme="light"]', '--fg', '--bg', 7);
-  contrast('.project-card[data-project="turnero"]', '--turnero-accent', '--turnero-surface', 4.5);
-  contrast('.project-card[data-project="turnero"] .chip:last-child', 'color', 'background', 4.5);
-  contrast('.experience-card', '--experience-accent', '--experience-surface', 4.5);
-  contrast('.experience-card[data-experience="cook"]', '--experience-accent', '--experience-surface', 4.5);
-}]);
+const profile = mkdtempSync(join(tmpdir(), 'cv-qa-'));
+const browser = spawn(binary, [
+  '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+  '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'
+], { stdio: 'ignore' });
 
-for (const [name, check] of flows) {
-  check();
-  console.log(`OK ${name}`);
+const problems = [];
+const requests = [];
+let socket;
+let lastId = 0;
+const pending = new Map();
+const listeners = new Map();
+
+function send(method, params = {}) {
+  return new Promise((done, failed) => {
+    pending.set(++lastId, (message) => (message.error ? failed(new Error(`${method}: ${message.error.message}`)) : done(message.result)));
+    socket.send(JSON.stringify({ id: lastId, method, params }));
+  });
 }
-console.log(`QA: ${flows.length} flujos verificados por la UI`);
+
+function once(event) {
+  return new Promise((done) => listeners.set(event, done));
+}
+
+async function evaluate(expression) {
+  const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (exceptionDetails) throw new Error(`${exceptionDetails.exception?.description ?? exceptionDetails.text}\n${expression}`);
+  return result.value;
+}
+
+async function connect() {
+  const portFile = join(profile, 'DevToolsActivePort');
+  for (let waited = 0; !existsSync(portFile); waited += 100) {
+    assert.ok(waited < 20000, 'Chromium did not start');
+    await sleep(100);
+  }
+  await sleep(100);
+  const port = readFileSync(portFile, 'utf8').split('\n')[0];
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  socket = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl);
+  await new Promise((done) => { socket.onopen = done; });
+  socket.onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.id) pending.get(message.id)?.(message);
+    listeners.get(message.method)?.(message.params);
+    listeners.delete(message.method);
+    if (message.method === 'Runtime.exceptionThrown') problems.push(message.params.exceptionDetails.exception?.description);
+    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') problems.push(JSON.stringify(message.params.args));
+    if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
+    if (message.method === 'Network.loadingFailed' && !message.params.canceled) problems.push(`failed request ${message.params.errorText}`);
+  };
+  await Promise.all(['Runtime.enable', 'Page.enable', 'Network.enable'].map((method) => send(method)));
+}
+
+// ---------- Page helpers ----------
+
+async function viewport(size) {
+  const [width, height] = size.split('x').map(Number);
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 720 });
+}
+
+// Loads every image and font now, so measurements do not change while they arrive.
+const settle = () => evaluate(`(async () => {
+  document.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; });
+  await Promise.all([...document.images].map((image) => image.decode().catch(() => {})));
+  await document.fonts.ready;
+})()`);
+
+async function open({ size = '1440x900', fresh = false } = {}) {
+  await viewport(size);
+  if (fresh) await send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'local_storage' });
+  const loaded = once('Page.loadEventFired');
+  await send('Page.navigate', { url: `${ORIGIN}/` });
+  await loaded;
+  await settle();
+}
+
+async function reload() {
+  const loaded = once('Page.loadEventFired');
+  await send('Page.reload');
+  await loaded;
+  await settle();
+}
+
+const KEYS = {
+  Tab: { key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 },
+  Enter: { key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' },
+  Space: { key: ' ', code: 'Space', windowsVirtualKeyCode: 32, text: ' ' }
+};
+
+async function press(name) {
+  const { text, ...key } = KEYS[name];
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', ...key, ...(text ? { text } : {}) });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', ...key });
+  await sleep(60);
+}
+
+async function clickOn(selector) {
+  const box = await evaluate(`(() => {
+    const element = document.querySelector(${JSON.stringify(selector)});
+    const { x, y, width, height } = element.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  })()`);
+  for (const type of ['mousePressed', 'mouseReleased']) {
+    await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+  }
+  await sleep(60);
+}
+
+async function scrollToPanel(index) {
+  await evaluate(`document.querySelectorAll('main > section')[${index}].scrollIntoView({ behavior: 'instant' })`);
+  await sleep(250);
+}
+
+const page = {
+  language: () => evaluate('document.documentElement.lang'),
+  theme: () => evaluate('document.documentElement.dataset.theme'),
+  focused: () => evaluate(`document.activeElement?.dataset.role ?? document.activeElement?.id ?? document.activeElement?.tagName`),
+  activeDots: () => evaluate(`[...document.querySelectorAll('[data-role="progress"] .dot')].flatMap((dot, index) => dot.classList.contains('active') ? [index] : [])`)
+};
+
+// ---------- Flows ----------
+
+const flows = [];
+const flow = (name, check) => flows.push([name, check]);
+
+flow('Flow 1 — First visit', async () => {
+  await open({ fresh: true });
+  assert.equal(await page.language(), 'es');
+  assert.equal(await page.theme(), 'dark');
+  assert.equal(await evaluate('document.title'), UI.title.es);
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => section.id)`), PANELS.map((item) => item.id));
+  assert.equal(await evaluate('document.querySelectorAll("main").length'), 1);
+  const hero = await evaluate(`document.querySelector('#hero').innerText`);
+  for (const fact of [panel('hero').role.es, panel('hero').subtitle.es]) assert.ok(hero.includes(fact), fact);
+  const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
+    return { text: link.textContent.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
+  assert.deepEqual(download, { text: 'Descargar CV', href: DELIVERY.cvPdf, download: true });
+  const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
+  assert.equal(pdf.status, 200);
+  assert.ok(Buffer.from(await pdf.arrayBuffer()).equals(readFileSync(DELIVERY.cvPdf)), 'served cv.pdf differs from the source');
+  const broken = await evaluate(`[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)`);
+  assert.deepEqual(broken, []);
+});
+
+flow('Flow 2 — Language toggle', async () => {
+  await open({ fresh: true });
+  await scrollToPanel(4);
+  const scrolled = await evaluate('scrollY');
+  await clickOn('[data-role="language-toggle"]');
+  assert.equal(await page.language(), 'en');
+  assert.equal(await evaluate('document.title'), UI.title.en);
+  assert.equal(await evaluate(`document.querySelector('meta[name="description"]').content`), UI.description.en);
+  assert.equal(await evaluate(`document.querySelector('.skip-link').textContent`), UI.skip.en);
+  assert.equal(await evaluate(`document.querySelector('#turnero .work-copy h2').textContent`), panel('turnero').title.en);
+  assert.equal(await page.focused(), 'language-toggle');
+  assert.equal(await evaluate('scrollY'), scrolled, 'switching language moved the page');
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => section.id)`), PANELS.map((item) => item.id));
+  await reload();
+  assert.equal(await page.language(), 'en', 'English was not restored');
+  await clickOn('[data-role="language-toggle"]');
+  assert.equal(await page.language(), 'es');
+  await reload();
+  assert.equal(await page.language(), 'es', 'Spanish was not restored');
+});
+
+flow('Flow 3 — Theme toggle', async () => {
+  await open({ fresh: true });
+  const background = () => evaluate(`getComputedStyle(document.querySelector('#contacto')).backgroundColor`);
+  const dark = await background();
+  await clickOn('[data-role="theme-toggle"]');
+  assert.equal(await page.theme(), 'light');
+  assert.notEqual(await background(), dark);
+  assert.equal(await evaluate(`document.querySelector('[data-role="theme-toggle"]').getAttribute('aria-label')`), UI.theme.light.es);
+  assert.equal(await page.focused(), 'theme-toggle');
+  await reload();
+  assert.equal(await page.theme(), 'light', 'light theme was not restored');
+  await clickOn('[data-role="theme-toggle"]');
+  assert.equal(await page.theme(), 'dark');
+});
+
+flow('Flow 4 — Progress dots', async () => {
+  await open({ fresh: true });
+  assert.equal(await evaluate(`document.querySelectorAll('[data-role="progress"] .dot').length`), PANELS.length);
+  assert.equal(await evaluate(`document.querySelector('[data-role="progress"]').getAttribute('aria-hidden')`), 'true');
+  assert.equal(await evaluate(`document.querySelectorAll('[data-role="progress"] :is(a, button, [tabindex])').length`), 0);
+  for (const index of [0, 6, PANELS.length - 1]) {
+    await scrollToPanel(index);
+    assert.deepEqual(await page.activeDots(), [index], `dot for panel ${index}`);
+  }
+});
+
+flow('Flow 5 — Keyboard', async () => {
+  await open({ fresh: true });
+  await press('Tab');
+  const skip = await evaluate(`(() => { const link = document.activeElement; const box = link.getBoundingClientRect();
+    return { href: link.getAttribute('href'), visible: box.top >= 0 && box.bottom <= innerHeight && box.height >= 44 }; })()`);
+  assert.deepEqual(skip, { href: '#main', visible: true });
+  await press('Enter');
+  assert.equal(await page.focused(), 'main');
+  await reload();
+  await press('Tab');
+  await press('Tab');
+  assert.equal(await page.focused(), 'language-toggle');
+  const ring = await evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle + ' ' + style.outlineWidth; })()`);
+  assert.equal(ring, 'solid 3px');
+  await press('Enter');
+  assert.equal(await page.language(), 'en');
+  assert.equal(await page.focused(), 'language-toggle');
+  await press('Space');
+  assert.equal(await page.language(), 'es');
+  await press('Tab');
+  assert.equal(await page.focused(), 'theme-toggle');
+  await press('Enter');
+  assert.equal(await page.theme(), 'light');
+  await press('Space');
+  assert.equal(await page.theme(), 'dark');
+});
+
+flow('Flow 6 — Touch targets', async () => {
+  await open({ fresh: true, size: '390x844' });
+  const small = [];
+  for (let index = 0; index < PANELS.length; index++) {
+    await scrollToPanel(index);
+    small.push(...await evaluate(`[...document.querySelectorAll('a[href]:not(.skip-link), button')]
+      .map((control) => ({ control, box: control.getBoundingClientRect() }))
+      .filter(({ box }) => box.width && box.bottom > 0 && box.top < innerHeight && (box.width < 44 || box.height < 44))
+      .map(({ control, box }) => control.outerHTML.slice(0, 70) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height))`));
+  }
+  assert.deepEqual([...new Set(small)], []);
+});
+
+flow('Flow 7 — One panel per screen', async () => {
+  const measure = `(() => [...document.querySelectorAll('main > section')].flatMap((section) => {
+    const box = section.getBoundingClientRect();
+    const cut = [...section.querySelectorAll('h1, h2, h3, p, li, figcaption, a, button')]
+      .filter((element) => !element.closest('[aria-hidden="true"]'))
+      .filter((element) => { const own = element.getBoundingClientRect();
+        return own.width && (own.right > innerWidth + 1 || own.left < -1 || own.bottom > box.bottom + 1 || own.top < box.top - 1); });
+    const problems = [];
+    if (box.height > innerHeight + 1) problems.push(section.id + ' is ' + Math.round(box.height) + 'px tall');
+    if (cut.length) problems.push(section.id + ' cuts ' + cut[0].textContent.trim().slice(0, 30));
+    return problems;
+  }).concat(document.documentElement.scrollWidth > innerWidth ? ['horizontal scroll'] : []))()`;
+  await open({ fresh: true });
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of FIT_SIZES) {
+      await viewport(size);
+      await settle();
+      assert.deepEqual(await evaluate(measure), [], `${size} ${language}`);
+    }
+  }
+  await viewport('844x390');
+  assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'landscape phone scrolls sideways');
+  await clickOn('[data-role="language-toggle"]');
+});
+
+flow('Flow 8 — Contrast', async () => {
+  await open({ fresh: true });
+  const audit = `(() => {
+    const parse = (value) => { const [r, g, b, a = 1] = value.match(/[\\d.]+/g).map(Number); return { r, g, b, a }; };
+    const blend = (top, bottom) => ({ r: top.r * top.a + bottom.r * (1 - top.a), g: top.g * top.a + bottom.g * (1 - top.a), b: top.b * top.a + bottom.b * (1 - top.a), a: 1 });
+    const luminance = ({ r, g, b }) => [r, g, b].map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    // The nearest painted background behind an element; gradients and photos count by their base colour.
+    const backdrop = (element) => {
+      const layers = [];
+      for (let node = element; node; node = node.parentElement) {
+        const color = parse(getComputedStyle(node).backgroundColor);
+        if (color.a > 0) layers.push(color);
+        if (color.a === 1) break;
+      }
+      return layers.reverse().reduce((under, layer) => blend(layer, under), { r: 255, g: 255, b: 255, a: 1 });
+    };
+    return [...document.querySelectorAll('main *, .skip-link')]
+      .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
+      .filter((element) => !element.closest('[aria-hidden="true"]') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      .map((element) => {
+        const under = backdrop(element);
+        const ink = blend(parse(getComputedStyle(element).color), under);
+        const [a, b] = [luminance(ink), luminance(under)];
+        return { text: element.closest('section')?.id + ': ' + element.textContent.trim().slice(0, 30), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+      })
+      .filter(({ ratio }) => ratio < 4.5)
+      .map(({ text, ratio }) => text + ' ' + ratio.toFixed(2));
+  })()`;
+  for (const theme of ['dark', 'light']) {
+    if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
+    for (const language of ['es', 'en']) {
+      if (language === 'en') await clickOn('[data-role="language-toggle"]');
+      assert.deepEqual(await evaluate(audit), [], `${theme} ${language}`);
+    }
+    await clickOn('[data-role="language-toggle"]');
+  }
+  await clickOn('[data-role="theme-toggle"]');
+});
+
+flow('Flow 9 — Browser print', async () => {
+  await open({ fresh: true });
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = await evaluate(`({
+    hidden: ['.skip-link', '.corner-controls', '.rail', '.collage'].every((selector) => [...document.querySelectorAll(selector)].every((node) => getComputedStyle(node).display === 'none')),
+    panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
+    paper: getComputedStyle(document.body).backgroundColor,
+    ink: getComputedStyle(document.querySelector('#turnero h2')).color
+  })`);
+  assert.deepEqual(printed, { hidden: true, panels: PANELS.length, paper: 'rgb(255, 255, 255)', ink: 'rgb(17, 17, 17)' });
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  const { data } = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
+  const pdf = Buffer.from(data, 'base64').toString('latin1');
+  const pages = pdf.match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
+  assert.ok(pages >= PANELS.length / 2, `only ${pages} printed pages`);
+  const sizes = new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map(([, width, height]) => `${Math.round(width)}x${Math.round(height)}`));
+  assert.deepEqual([...sizes], ['595x842'], 'pages are not A4 portrait');
+});
+
+flow('Flow 10 — Contact, facts and links', async () => {
+  await open({ fresh: true });
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    const contact = await evaluate(`(() => { const section = document.querySelector('#contacto');
+      return { lead: section.querySelector('.lead').textContent, mail: section.querySelector('[data-role="contact-email"]').getAttribute('href'),
+        location: section.querySelector('.location').textContent, github: section.querySelectorAll('a[href*="github"]').length }; })()`);
+    assert.deepEqual(contact, { lead: panel('contacto').lead[language], mail: `mailto:${PROFILE.email}`, location: panel('contacto').location[language], github: 0 });
+    assert.equal(hasForbiddenText(await evaluate('document.documentElement.outerHTML')), false, `forbidden fact in ${language}`);
+    assert.doesNotMatch(await evaluate('document.body.innerText'), /\bPHP\b|Clojure|27[- ](celdas|cell)|licenciado/i);
+    const links = await evaluate(`[...document.querySelectorAll('a[href^="http"]')].map((link) => [link.getAttribute('href'), link.target, link.rel])`);
+    assert.deepEqual(links.map(([href]) => href), PUBLIC_LINKS);
+    for (const [href, target, rel] of links) assert.ok(target === '_blank' && /\bnoopener\b/.test(rel), href);
+  }
+  assert.equal(panel('contacto').lead.es, 'Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
+});
+
+flow('Flow 11 — Static delivery', async () => {
+  for (const file of ['index.html', 'src/main.mjs', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2']) {
+    assert.ok(existsSync(join(DIST, file)), `dist/${file} missing`);
+  }
+  assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
+  assert.ok(!existsSync(join(DIST, 'server.mjs')));
+  for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
+    assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
+  }
+  const foreign = requests.filter((url) => !url.startsWith(ORIGIN) && !url.startsWith('data:'));
+  assert.deepEqual(foreign, [], 'the page fetched something outside the site');
+  const fonts = await evaluate(`[...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))].sort()`);
+  assert.deepEqual(fonts, ['Inter', 'JetBrains Mono', 'Space Grotesk']);
+});
+
+flow('Flow 12 — Title, link preview and favicon', async () => {
+  await open({ fresh: true });
+  const head = await evaluate(`(() => { const meta = (selector) => document.querySelector(selector)?.getAttribute('content');
+    return { title: document.title, description: meta('meta[name="description"]'), image: meta('meta[property="og:image"]'),
+      card: meta('meta[name="twitter:card"]'), icon: document.querySelector('link[rel="icon"]').href,
+      touch: document.querySelector('link[rel="apple-touch-icon"]').href }; })()`);
+  assert.equal(head.title, UI.title.es);
+  assert.equal(head.description, UI.description.es);
+  assert.equal(head.card, 'summary_large_image');
+  assert.ok(head.image.startsWith(`https://${BUILD.cname}/`));
+  for (const [url, type] of [[head.image.replace(`https://${BUILD.cname}`, ORIGIN), 'image/jpeg'], [head.icon, 'image/svg+xml'], [head.touch, 'image/png']]) {
+    const response = await fetch(url);
+    assert.equal(response.status, 200, url);
+    assert.equal(response.headers.get('content-type'), type, url);
+  }
+});
+
+// ---------- Run ----------
+
+let failed = false;
+try {
+  await connect();
+  for (const [name, check] of flows) {
+    await check();
+    console.log(`OK ${name}`);
+  }
+  assert.deepEqual(problems, [], 'console errors or failed requests');
+  console.log(`QA: ${flows.length} flujos verificados en el navegador`);
+} catch (error) {
+  failed = true;
+  console.error(error);
+} finally {
+  socket?.close();
+  browser.kill();
+  server.close();
+  await sleep(300);
+  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+}
+process.exitCode = failed ? 1 : 0;

@@ -10,34 +10,14 @@
       "text" : "the screen background is dark"
     }, {
       "keyword" : "And",
-      "text" : "the accent color is green or cyan"
+      "text" : "the accent color is lime"
     }, {
       "keyword" : "And",
-      "text" : "technical data uses a monospace face"
+      "text" : "headings use Space Grotesk, body text Inter and technical data JetBrains Mono"
     } ],
     "examples" : [ ]
   }, {
     "name" : "Design 2",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "a hero header at the top shows the name, the role with subtitle, the language toggle and the theme toggle"
-    } ],
-    "examples" : [ ]
-  }, {
-    "name" : "Design 3",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "skills are grouped by category and projects appear in scannable cards"
-    } ],
-    "examples" : [ ]
-  }, {
-    "name" : "Design 4",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
@@ -48,11 +28,18 @@
       "keyword" : "Then",
       "text" : "the screen background is light"
     }, {
-      "keyword" : "When",
-      "text" : "I print the portfolio"
+      "keyword" : "And",
+      "text" : "the theme toggle offers to switch to the dark theme"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the printed page has a light background and black text"
+      "text" : "the hero shows the name, the role, the specialization and the CV download"
     } ],
     "examples" : [ ]
   } ]

@@ -8,7 +8,7 @@
 
 A change to what the CV asserts (a job, date, task, project or technology) traces to the user's own words. Raise a doubtful claim as a question and leave it as is until answered.
 
-Every technology the web names (`technologies()` in `src/core/panels.mjs`) also appears in `cv.html` and `cv.pdf`; `npm run check:cv` enforces it, with the few print wordings listed in `PRINT_ALIASES`.
+Every technology the web names (`technologies()` in `src/core/panels.mjs`) also appears in `cv.html` and `cv.pdf`; `npm run check:cv` enforces it, with the few print wordings listed in `PRINT_ALIASES` of the same module.
 
 ## Printed CV
 

@@ -4,6 +4,8 @@ export const LANGUAGES = ['es', 'en'];
 export const DEFAULT_LANGUAGE = 'es';
 export const THEMES = ['dark', 'light'];
 export const DEFAULT_THEME = 'dark';
+// Where the browser remembers the visitor's choices between visits.
+export const STORAGE_KEYS = { language: 'cv-language', theme: 'cv-theme' };
 
 export const CONTACT = {
   email: PROFILE.email,

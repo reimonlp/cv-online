@@ -1,40 +1,50 @@
-# mutation-stamp: sha256=e41f433aedb5fb4f4b661b644dc258554170c5b84ffb5203dd77f716d4385004
+# mutation-stamp: sha256=ac4254fe9294e4605e62b8ecdee5d78fd51ce8ba0708f06a7e31bac03cb304cb
 # acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-03T19:48:23.023316469Z","feature_name":"Navigation","feature_path":"features/navigation.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:f1274349bd894aefb43adb98d948aba311b16fb2d2398393b36870577615588a","scenarios":[]}
+# {"version":1,"tested_at":"2026-12-05T05:42:19.281095928Z","feature_name":"Navigation","feature_path":"features/navigation.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:00ea69fcb9dc494824adae5e151d8f28de43b84b5fec750dcca0b5d3c972a215","scenarios":[]}
 # acceptance-mutation-manifest-end
 
 Feature: Navigation
 
   # Navigation 1
-  # Every section is visible and expanded on initial load with zero accordion controls (S4).
+  # Fourteen full-screen panels in order, with nothing collapsed (R4).
   Scenario: Navigation 1
     Given I open the portfolio with no stored language
-    Then every section is visible and expanded without collapse controls
+    Then the page shows the fourteen panels in order with nothing collapsed
 
   # Navigation 2
-  # A quick-jump navigation bar links to the main sections (S4).
+  # One progress dot per panel marks the panel in view; the dots are not navigation (R4).
   Scenario: Navigation 2
     Given I open the portfolio with no stored language
-    Then a quick-jump navigation bar links to the main sections
+    Then there is one progress dot per panel and only the first one is active
+    And the progress dots are neither links nor buttons and are hidden from assistive technology
+    When the seventh panel comes into view
+    Then only the seventh progress dot is active
 
   # Navigation 3
-  # Every control is keyboard reachable and activatable (S10).
+  # A skip link leads to the single main landmark (R10).
   Scenario: Navigation 3
     Given I open the portfolio with no stored language
-    Then every control is reachable with Tab and activatable with Enter or Space
+    Then the first focusable element is a skip link to the main landmark
+
+  # Navigation 4
+  # Every control is keyboard reachable and activatable (R10).
+  Scenario: Navigation 4
+    Given I open the portfolio with no stored language
+    Then every control is a native button or link reachable with Tab
     When I focus the language toggle
     And I press Enter on the focused control
     Then the visible language is English
 
-  # Navigation 4
-  # Focus is visible (S10).
-  Scenario: Navigation 4
-    Given I open the portfolio with no stored language
-    When I focus the language toggle
-    Then the focused control shows a visible focus state
-
   # Navigation 5
-  # Text contrast reaches 4.5 to 1 (S11).
+  # Focus is visible and touch targets are at least 44 pixels (R10).
   Scenario: Navigation 5
     Given I open the portfolio with no stored language
-    Then text contrast is at least 4.5 to 1
+    When I focus the language toggle
+    Then the focused control shows a visible focus ring
+    And every control has a touch target of at least 44 pixels
+
+  # Navigation 6
+  # Text contrast reaches 4.5 to 1 in both themes (R11).
+  Scenario: Navigation 6
+    Given I open the portfolio with no stored language
+    Then text contrast is at least 4.5 to 1 in both themes

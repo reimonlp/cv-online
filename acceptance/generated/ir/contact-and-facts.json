@@ -7,7 +7,13 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the contact block shows contacto@reimon.dev and github.com/reimonlp"
+      "text" : "the contact panel shows \"Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.\""
+    }, {
+      "keyword" : "And",
+      "text" : "the contact panel shows contacto@reimon.dev and the location"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact panel has no GitHub link"
     } ],
     "examples" : [ ]
   }, {
@@ -15,6 +21,12 @@
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no phone number is in the page DOM"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
     }, {
       "keyword" : "Then",
       "text" : "no phone number is in the page DOM"
@@ -27,7 +39,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page shows only facts present in cv.html"
+      "text" : "every technology the page names appears in cv.html"
     } ],
     "examples" : [ ]
   }, {
@@ -37,7 +49,13 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page shows no marital status, no health information, no indoor.reimon.dev address, the word licenciado, nor a link to github.com/reimonlp/reibot"
+      "text" : "the page shows no excluded fact"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page shows no excluded fact"
     } ],
     "examples" : [ ]
   } ]

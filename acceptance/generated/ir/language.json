@@ -52,7 +52,20 @@
       "text" : "I activate the language toggle"
     }, {
       "keyword" : "Then",
-      "text" : "the sections are in the same order as in Spanish"
+      "text" : "the panels are in the same order as in Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Language 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to the light theme"
+    }, {
+      "keyword" : "When",
+      "text" : "I reload the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the screen background is light"
     } ],
     "examples" : [ ]
   } ]

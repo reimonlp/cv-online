@@ -25,8 +25,8 @@ Assumption to confirm in review: public links are the ones the mockup shows. `cv
 - [x] T1 Assets and self-hosted fonts into `assets/` (S7), inline — assets/site (1.4 MB), assets/fonts, font CSS in tmp/fonts.css
 - [x] T2 Content model and ES/EN strings (S1, S3, S4), inline — src/core/panels.mjs; RED: module missing, GREEN: unit tests
 - [x] T3 Render panels, styles, themes, dots, accessibility (S1, S2, S3, S5, S6, S9), inline — f5c95cb
-- [x] T4 Head metadata and build (S7, S8), inline — this commit
-- [ ] T5 Spec, features, e2e, QA (S10), inline
+- [x] T4 Head metadata and build (S7, S8), inline — 6a50e77
+- [x] T5 Spec, features, e2e, QA (S10), inline — this commit
 
 Forecast: well over 400 authored lines.
 
@@ -41,3 +41,5 @@ Forecast: well over 400 authored lines.
 - (2026-12-05) "perdon quiero rehacer desde t3 con claude opus". The interrupted first T3 attempt is kept as stash@{0}, untouched; T3 was redone from the T2 commit.
 - T3 decisions: `stack` lists technologies and `tags` lists features or duties; check:cv now requires cv.html and cv.pdf to name every web technology (aliases in PRINT_ALIASES) instead of matching chip lists. The Friends detail photo moves to the bottom right on phones. Hero images load eagerly; the rest lazily. Module scripts do not run from file:// in Chromium, so QA must serve dist over HTTP. Fonts were never committed in T1; they are now subset to Latin (472 KB to 136 KB). f5c95cb is green for unit tests, check:arch and check:cv only; acceptance and e2e stay red until T5.
 - T4: title and description live in UI and follow the language; index.html repeats the Spanish pair (a unit test keeps them equal). New favicon "r." from Space Grotesk glyphs as paths, apple-touch-icon, og-image.jpg 1200x630 from the hero without controls.
+- T5: docs/spec.md rewritten (R1-R16). Features rewritten for the panels (25 scenarios) and regenerated with `bdd-pipeline generate`; the acceptance world reloads index.html and restores choices through the same `portfolio:change` event and STORAGE_KEYS as src/main.mjs. The e2e moved from jsdom to a headless Chromium over CDP against dist/ served over HTTP (12 flows, real keys and clicks), because one-screen fit, contrast, 44px targets, focus ring and print cannot be measured in jsdom; CI uses the runner's Chrome with --no-sandbox when CI is set. Evidence that the checks bite: sabotaging the translation, the print rule, the muted token, the toggle size and a text colour each failed the right scenario or flow. `bdd-pipeline acceptance-mutate` finds no mutants in this .mjs code (it never did), so the stamps record 0 mutants. docs/pipeline/paquetes/online-cv.md is kept as history with a superseded note.
+- Open question for the user: cv.html and cv.pdf still list Mate, Tinta y Disparate and its repository, while the web dropped it ("ni siquiera esta online"). The CV was out of scope here.
