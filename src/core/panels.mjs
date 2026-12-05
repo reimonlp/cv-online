@@ -179,11 +179,12 @@ export const PANELS = [
     title: t('Controlador de ventiladores', 'Fan controller'),
     highlight: t('ventiladores', 'controller'),
     lead: t(
-      'Circuito que regula los ventiladores de un NAS con una señal fuera del rango audible, para que no zumben, y un respaldo por temperatura si falla el control. Lo diseñé en KiCad y lo simulé en SPICE, con tests automáticos sobre las simulaciones; no llegué a construirlo por falta de materiales.',
-      "A circuit that drives a NAS's fans with a signal above the audible range, so they do not whine, plus a temperature fallback if the control fails. I designed it in KiCad and simulated it in SPICE, with automated tests on the simulations; I could not build it for lack of parts."
+      'Placa para un Arduino Nano que regula los ventiladores de un NAS con PWM a 25 kHz, fuera del rango audible, según la temperatura. El firmware en C++ los lleva al 100% si falla el sensor o se traba uno. La diseñé en KiCad, de una sola cara, y la armé.',
+      "A board for an Arduino Nano that drives a NAS's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls. I designed it in KiCad, single-sided, and built it."
     ),
-    stack: tech('KiCad', 'SPICE', 'NE555', 'PWM'),
-    shots: [shot('nas-desktop.webp', t('Render 3D del controlador', '3D render of the controller'))]
+    stack: tech('KiCad', 'Arduino', 'C++', 'PWM'),
+    link: 'https://github.com/reimonlp/nas-fan-controller',
+    shots: [shot('nas-desktop.webp', t('Render 3D de la placa con el Arduino Nano montado', '3D render of the board with the Arduino Nano fitted'))]
   },
   {
     id: 'reibot',
@@ -222,6 +223,7 @@ export const PANELS = [
     ),
     rotation: [t('presencial', 'in person'), t('virtual', 'online')],
     stack: tech('Python', 'Flask', 'FullCalendar', 'JavaScript'),
+    link: 'https://github.com/reimonlp/ingreso_info_unlp',
     shots: [
       shot('curso-grilla-desktop.webp', t('Grilla de horarios de una comisión', 'Timetable grid for one group')),
       shot('curso-sello.webp', t('Ingreso 2022', '2022 intake'))
@@ -375,9 +377,10 @@ export function technologies() {
 // The printed CV words a few technologies differently from the web on purpose.
 export const PRINT_ALIASES = { 'Diseño con IA': 'Diseño asistido por IA', 'Reparación de PC': 'Armado/Reparación PC', 'Prompt engineering': 'Prompt Eng.' };
 
-// Every external URL the page links to.
+// Every external URL the page links to. A project links to its repository once `link` is set on
+// its panel, which is only done for public repositories.
 export function externalLinks() {
-  return [panel('neurohogar').link, ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
+  return [...PANELS.map((item) => item.link).filter(Boolean), ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
 }
 
 function collect(node) {

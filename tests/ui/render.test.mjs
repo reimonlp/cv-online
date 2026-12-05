@@ -394,3 +394,16 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
   }
 });
 
+
+test('a project with a public repository links to it from its panel, in a new tab without the opener', () => {
+  const { document } = setup({ language: 'es', theme: 'dark', panel: 0 });
+  for (const item of PANELS.filter((p) => p.link)) {
+    const anchor = document.querySelector(`#${item.id} a[href="${item.link}"]`);
+    assert.ok(anchor, item.id);
+    assert.equal(anchor.textContent, item.link.replace('https://', ''));
+    assert.equal(anchor.getAttribute('target'), '_blank');
+    assert.equal(anchor.getAttribute('rel'), 'noopener noreferrer');
+  }
+  assert.ok(PANELS.find((p) => p.id === 'ventiladores').link, 'the fan controller repository is public');
+  assert.ok(PANELS.find((p) => p.id === 'curso-inicial').link, 'the intro course repository is public');
+});

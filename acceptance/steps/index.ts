@@ -98,7 +98,8 @@ export const steps: StepDefinition[] = [
   { pattern: /^every visible string is in (Spanish|English)$/, run: (w, name) => {
     const active = languageCode(name);
     const other: Language = active === 'es' ? 'en' : 'es';
-    const text = corpus(w);
+    // Link addresses are names, not copy: nas-fan-controller is not an untranslated "controller".
+    const text = PUBLIC_LINKS.reduce((rest, url) => rest.replaceAll(url.replace('https://', ''), ''), corpus(w));
     const strings = panelStrings();
     for (const pair of strings.filter((item) => item.es !== item.en && item[other].length >= 8)) {
       const leftover = pair[other];

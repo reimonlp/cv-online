@@ -28,9 +28,11 @@ test('technologies lists every stack, language and skill item once', () => {
   }
 });
 
-test('external links are the GitHub profile, the public repository and the course pages', () => {
+test('external links are the GitHub profile, the public repositories and the course pages', () => {
   assert.deepEqual(externalLinks(), [
     panel('neurohogar').link,
+    panel('ventiladores').link,
+    panel('curso-inicial').link,
     ...panel('formacion').courses.map((course) => course.link).filter(Boolean),
     PROFILE.github
   ]);

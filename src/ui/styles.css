@@ -572,6 +572,9 @@ a { color: inherit; }
   color: var(--c);
   font: 12px var(--font-mono);
 }
+/* The repository link; the padding grows its touch target to 44px without moving the text. */
+.art .repo { margin: 12px 0 0; font: 13px var(--font-mono); }
+.art .repo a { display: inline-block; margin-block: -14px; padding-block: 14px; color: var(--c); text-underline-offset: 3px; }
 
 .ghost { position: absolute; font: 700 clamp(120px, 26vw, 420px) / .86 var(--font-display); letter-spacing: -.06em; color: rgba(255, 255, 255, .035); }
 .bar { display: flex; gap: 6px; padding: 8px 11px; }

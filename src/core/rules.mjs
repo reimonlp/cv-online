@@ -64,7 +64,7 @@ export const IMAGES = {
     [`${view}-mobile.webp`, { width: 1170, variants: [480], sizes: '(max-width: 719px) 28vw, 150px' }])),
   'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
-  'nas-desktop.webp': { width: 1904, variants: [1000], sizes: '(max-width: 719px) 130vw, 70vw' },
+  'nas-desktop.webp': { width: 3808, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
   'curso-grilla-desktop.webp': { width: 1400, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' }
 };
 

@@ -107,8 +107,12 @@ function work(document, panel, language) {
       h(document, 'p', { class: 'note' }, panel.note[language])));
 }
 
+// A project's public repository, named by its address without the scheme.
+const repoLink = (document, panel) =>
+  panel.link && h(document, 'a', { href: panel.link, target: '_blank', rel: 'noopener noreferrer' }, panel.link.replace('https://', ''));
+
 function feature(document, panel, language, media) {
-  const link = panel.link && h(document, 'a', { href: panel.link, target: '_blank', rel: 'noopener noreferrer' }, panel.link.replace('https://', ''));
+  const link = repoLink(document, panel);
   return section(document, panel, 'feature',
     h(document, 'p', { class: 'kicker' }, panel.eyebrow[language]),
     heading(document, panel, language),
@@ -146,6 +150,7 @@ function art(document, panel, language, { background, beforeChips, afterChips, f
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       beforeChips,
       chips(document, panel.stack, language, UI.stack),
+      panel.link && h(document, 'p', { class: 'repo' }, repoLink(document, panel)),
       afterChips),
     h(document, 'div', { class: 'art-figure' }, figure));
 }

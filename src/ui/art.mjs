@@ -13,7 +13,7 @@ export function fanSvg() {
   return `<svg class="fan" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="188"/><circle cx="200" cy="200" r="170"/>${blades}<circle class="hub" cx="200" cy="200" r="42"/></svg>`;
 }
 
-// A PWM square wave whose duty cycle rises and falls, as the NE555 controller drives the fan.
+// A PWM square wave whose duty cycle rises and falls, as the controller drives the fan.
 export function pwmWaveSvg() {
   const duties = [18, 18, 30, 30, 48, 48, 66, 66, 84, 84];
   const path = [...duties, ...duties].reduce((d, width, index) => {
