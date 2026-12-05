@@ -266,6 +266,8 @@ export function renderPage(document, state) {
   const root = document.documentElement;
   root.lang = language;
   root.dataset.theme = state.theme;
+  document.title = UI.title[language];
+  document.querySelector('meta[name="description"]')?.setAttribute('content', UI.description[language]);
 
   const app = document.querySelector('#app') ?? document.body;
   const main = h(document, 'main', { id: 'main', tabindex: '-1' },

@@ -149,3 +149,29 @@ test('the rendered page states no forbidden fact in either language', () => {
     assert.doesNotMatch(html, /quick-nav|\bPHP\b|Clojure/);
   }
 });
+
+test('the page title and description follow the language', () => {
+  const dom = new JSDOM('<!doctype html><html><head><title>x</title><meta name="description" content="x"></head><body><div id="app"></div></body></html>');
+  const { document } = dom.window;
+  const state = { language: 'es', theme: 'dark' };
+  renderPage(document, state);
+  assert.equal(document.title, UI.title.es);
+  assert.equal(document.querySelector('meta[name="description"]').content, UI.description.es);
+  document.querySelector('[data-role="language-toggle"]').click();
+  assert.equal(document.title, UI.title.en);
+  assert.equal(document.querySelector('meta[name="description"]').content, UI.description.en);
+});
+
+test('index.html states the Spanish title, description and link preview the model defines', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { document } = new JSDOM(await readFile(new URL('../../index.html', import.meta.url), 'utf8')).window;
+  const meta = (selector) => document.querySelector(selector)?.getAttribute('content');
+  assert.equal(document.title, UI.title.es);
+  assert.equal(meta('meta[name="description"]'), UI.description.es);
+  assert.equal(meta('meta[property="og:title"]'), UI.title.es);
+  assert.equal(meta('meta[property="og:description"]'), UI.description.es);
+  assert.equal(meta('meta[property="og:image"]'), 'https://reimon.dev/assets/og-image.jpg');
+  assert.equal(meta('meta[name="twitter:card"]'), 'summary_large_image');
+  assert.equal(document.querySelector('link[rel="icon"]').getAttribute('href'), './assets/icon.svg');
+  assert.equal(document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), './assets/apple-touch-icon.png');
+});

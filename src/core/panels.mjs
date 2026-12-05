@@ -11,6 +11,12 @@ export const PROFILE = {
 };
 
 export const UI = {
+  // Page title and description; index.html repeats the Spanish pair for crawlers and link previews.
+  title: t('Ramón Ligorria — Asesor Informático', 'Ramón Ligorria — IT Consultant'),
+  description: t(
+    'Asesor informático en La Plata: desarrollo web, sistemas Linux e IoT. Proyectos, experiencia y CV descargable.',
+    'IT consultant in La Plata, Argentina: web development, Linux systems and IoT. Projects, experience and a downloadable CV.'
+  ),
   skip: t('Saltar al contenido', 'Skip to content'),
   controls: t('Idioma y tema', 'Language and theme'),
   // Written in the language the button switches to, so the target reader understands it.

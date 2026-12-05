@@ -24,8 +24,8 @@ Assumption to confirm in review: public links are the ones the mockup shows. `cv
 
 - [x] T1 Assets and self-hosted fonts into `assets/` (S7), inline — assets/site (1.4 MB), assets/fonts, font CSS in tmp/fonts.css
 - [x] T2 Content model and ES/EN strings (S1, S3, S4), inline — src/core/panels.mjs; RED: module missing, GREEN: unit tests
-- [ ] T3 Render panels, styles, themes, dots, accessibility (S1, S2, S3, S5, S6, S9), inline
-- [ ] T4 Head metadata and build (S7, S8), inline
+- [x] T3 Render panels, styles, themes, dots, accessibility (S1, S2, S3, S5, S6, S9), inline — f5c95cb
+- [x] T4 Head metadata and build (S7, S8), inline — this commit
 - [ ] T5 Spec, features, e2e, QA (S10), inline
 
 Forecast: well over 400 authored lines.
@@ -37,3 +37,7 @@ Forecast: well over 400 authored lines.
 - (2026-12-05) "si, y acordate de la deuda tecnica". Read as: leave no technical debt. CSS is rewritten clean (not the mockup's stacked overrides); T3 removes the old render, styles, and the content.mjs/i18n.mjs parts that panels.mjs replaces, and moves check-cv onto the single source. Assumption to confirm.
 - Open debt until T3: panels.mjs duplicates facts held in content.mjs/i18n.mjs and nothing renders it yet.
 - T2 EN strings are new translations, pending user review.
+- (2026-12-05) "Retomá odd/tasks/one-pager-redesign.md y arrancá directo con T3, hasta terminarlo, sin preguntarme si seguís. Sin deuda técnica: CSS limpio y borrar el render, los estilos y los textos viejos. Commits locales, sin push."
+- (2026-12-05) "perdon quiero rehacer desde t3 con claude opus". The interrupted first T3 attempt is kept as stash@{0}, untouched; T3 was redone from the T2 commit.
+- T3 decisions: `stack` lists technologies and `tags` lists features or duties; check:cv now requires cv.html and cv.pdf to name every web technology (aliases in PRINT_ALIASES) instead of matching chip lists. The Friends detail photo moves to the bottom right on phones. Hero images load eagerly; the rest lazily. Module scripts do not run from file:// in Chromium, so QA must serve dist over HTTP. Fonts were never committed in T1; they are now subset to Latin (472 KB to 136 KB). f5c95cb is green for unit tests, check:arch and check:cv only; acceptance and e2e stay red until T5.
+- T4: title and description live in UI and follow the language; index.html repeats the Spanish pair (a unit test keeps them equal). New favicon "r." from Space Grotesk glyphs as paths, apple-touch-icon, og-image.jpg 1200x630 from the hero without controls.
