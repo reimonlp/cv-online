@@ -163,6 +163,7 @@ export const PANELS = [
     chat: {
       label: t('Ejemplo de conversación con reiBOT', 'Sample chat with reiBOT, in Spanish as the bot spoke'),
       you: t('Tú', 'You'),
+      status: t('en línea', 'online'),
       messages: [
         { from: 'student', time: '10:41', text: '!g b taller' },
         { from: 'bot', time: '10:41', quote: '!g b taller', text: 'Para ser invitado utiliza `!g i <código>`\n*Taller de Programación:*\n`c41e9a` [Taller de Programación]' },
@@ -226,8 +227,20 @@ export const PANELS = [
     ),
     tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Soporte técnico', 'Technical support'), t('Música', 'Music')],
     tagsLabel: t('Áreas de trabajo', 'Areas of work'),
+    // The vegan pizza venture continues the culinary path; its pizzas are the polaroids over the photo.
+    venture: {
+      label: t('Después · emprendimiento propio · 2018–2022', 'Then · my own venture · 2018–2022'),
+      text: t(
+        'Pizzas veganas con quesos vegetales de elaboración propia, como Paparella, a base de papa.',
+        'Vegan pizzas with plant-based cheeses I made myself, such as Paparella, made from potato.'
+      )
+    },
     note: t('Restobar Friends · La Plata'),
-    photos: [site('friends-dance.webp'), site('friends-salon.webp')]
+    photos: [site('friends-dance.webp')],
+    polaroids: [
+      { src: site('pizza-paparella.webp'), caption: t('Brócoli y espinaca', 'Broccoli and spinach') },
+      { src: site('pizza-primera-venta.webp'), caption: t('Mi primera venta', 'My first sale') }
+    ]
   },
   {
     id: 'conocimientos',

@@ -67,17 +67,21 @@ function hero(document, panel, language) {
 }
 
 function work(document, panel, language) {
-  const [photo, detail] = panel.photos;
+  const [photo] = panel.photos;
   return section(document, panel, 'work',
     h(document, 'div', { class: 'work-photo', 'aria-hidden': 'true' },
       image(document, photo),
-      detail && image(document, detail, '', { class: 'detail' })),
+      panel.polaroids && h(document, 'div', { class: 'polaroids' }, panel.polaroids.map((polaroid) =>
+        h(document, 'figure', { class: 'polaroid' }, image(document, polaroid.src), h(document, 'figcaption', {}, polaroid.caption[language]))))),
     h(document, 'div', { class: 'work-copy' },
       h(document, 'p', { class: 'eyebrow' }, panel.eyebrow[language]),
       heading(document, panel, language),
       h(document, 'p', { class: 'place' }, panel.place[language]),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
+      panel.venture && h(document, 'div', { class: 'venture' },
+        h(document, 'p', { class: 'eyebrow' }, panel.venture.label[language]),
+        h(document, 'p', {}, panel.venture.text[language])),
       h(document, 'p', { class: 'note' }, panel.note[language])));
 }
 
@@ -173,12 +177,17 @@ function reibot(document, panel, language) {
     beforeChips: h(document, 'ul', { class: 'feats' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     figure: [
       h(document, 'div', { class: 'eye' }, image(document, avatar.src, avatar.alt[language])),
-      h(document, 'ol', { class: 'chat', 'aria-label': panel.chat.label[language] }, panel.chat.messages.map((message) =>
-        h(document, 'li', { class: message.from, lang: 'es' },
-          message.quote && h(document, 'blockquote', {}, h(document, 'b', {}, panel.chat.you[language]), whatsappText(document, message.quote)),
-          whatsappText(document, message.text),
-          h(document, 'span', { class: 'time' }, message.time),
-          message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction))))
+      // A WhatsApp window: the header is decoration, the list is the conversation.
+      h(document, 'div', { class: 'wa' },
+        h(document, 'div', { class: 'wa-head', 'aria-hidden': 'true' },
+          image(document, avatar.src),
+          h(document, 'p', {}, h(document, 'b', {}, panel.title[language]), h(document, 'small', {}, panel.chat.status[language]))),
+        h(document, 'ol', { class: 'chat', 'aria-label': panel.chat.label[language] }, panel.chat.messages.map((message) =>
+          h(document, 'li', { class: message.from, lang: 'es' },
+            message.quote && h(document, 'blockquote', {}, h(document, 'b', {}, panel.chat.you[language]), whatsappText(document, message.quote)),
+            whatsappText(document, message.text),
+            h(document, 'span', { class: 'time' }, message.time),
+            message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction)))))
     ]
   });
 }

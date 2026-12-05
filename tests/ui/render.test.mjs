@@ -41,7 +41,10 @@ test('the Germinator panel leaves out the pots and the plastic wrap in both lang
 test('the reiBOT chat replays the bot\'s real group flow, in Spanish in both languages', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
-    const chat = document.querySelector('#reibot .chat');
+    const head = document.querySelector('#reibot .wa > .wa-head');
+    assert.equal(head.getAttribute('aria-hidden'), 'true');
+    assert.match(head.textContent, /^reiBOT(en línea|online)$/);
+    const chat = document.querySelector('#reibot .wa > .chat');
     assert.ok(chat.getAttribute('aria-label'));
     const [search, reply, invite] = chat.querySelectorAll('li');
     assert.deepEqual([...chat.querySelectorAll('li')].map((li) => [li.className, li.lang]), [['student', 'es'], ['bot', 'es'], ['student', 'es']]);
@@ -51,6 +54,25 @@ test('the reiBOT chat replays the bot\'s real group flow, in Spanish in both lan
     assert.ok(reply.querySelector('.text b'), 'the subject is bold, as the bot wrote it');
     assert.match(invite.querySelector('.text').textContent, /^!g i [a-z0-9]{6}$/);
     assert.equal(invite.querySelector('.reaction').textContent, '💜');
+  }
+});
+
+test('the Friends panel adds the vegan pizza venture and its pizzas as polaroids, in both languages', () => {
+  const expected = {
+    es: { label: /emprendimiento propio · 2018–2022/i, text: /Paparella/, captions: ['Brócoli y espinaca', 'Mi primera venta'] },
+    en: { label: /my own venture · 2018–2022/i, text: /Paparella/, captions: ['Broccoli and spinach', 'My first sale'] }
+  };
+  for (const [language, want] of Object.entries(expected)) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const friends = document.getElementById('friends');
+    const venture = friends.querySelector('.work-copy .venture');
+    assert.match(venture.querySelector('.eyebrow').textContent, want.label);
+    assert.match(venture.textContent, want.text);
+    const polaroids = [...friends.querySelectorAll('.work-photo .polaroids .polaroid')];
+    assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('figcaption').textContent), want.captions);
+    assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').getAttribute('src')),
+      ['assets/site/pizza-paparella.webp', 'assets/site/pizza-primera-venta.webp']);
+    assert.equal(friends.querySelectorAll('.work-photo > img').length, 1, 'only the restobar photo fills the background');
   }
 });
 

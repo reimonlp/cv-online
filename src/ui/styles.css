@@ -326,28 +326,39 @@ a { color: inherit; }
 /* Friends' own palette: pure red on pure black, with no red mixed into the card or the chips. */
 #friends { --work-accent: #ff454b; --work-copy: #000; --work-wash: rgba(0, 0, 0, .22); background: #000; }
 #friends .chips li { background: #000; }
+#friends .venture { margin-top: 18px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--work-accent) 35%, transparent); }
+#friends .venture .eyebrow { margin-bottom: 6px; }
+#friends .venture p:last-child { max-width: 54ch; margin: 0; font-size: 14px; line-height: 1.5; color: #e4dfe6; }
 #friends .work-photo img { object-position: 47% center; }
-#friends .work-photo .detail {
-  inset: auto 20px 16px auto;
-  z-index: 1;
-  width: 112px;
-  height: 76px;
-  border: 1px solid rgba(255, 85, 91, .76);
-  border-radius: 7px;
-  object-position: center 54%;
-  box-shadow: 0 16px 44px rgba(0, 0, 0, .4);
-  transform: rotate(2deg);
+/* The venture's pizzas as tilted polaroids over the restobar photo. */
+.polaroids { position: absolute; right: 30px; bottom: 24px; z-index: 1; display: flex; align-items: flex-end; }
+.polaroid { width: 132px; margin: 0; padding: 6px 6px 0; border-radius: 3px; background: #f4f1ea; box-shadow: 0 18px 40px #000d, 0 0 0 1px #0002; }
+.polaroid + .polaroid { margin-left: -4px; }
+.polaroid:first-child { transform: rotate(-5deg) translateY(4px); }
+.polaroid:last-child { transform: rotate(4deg); }
+.work-photo .polaroid img { position: static; width: 100%; height: auto; aspect-ratio: 5 / 4; filter: saturate(1.18) contrast(1.06); }
+.polaroid figcaption { padding: 5px 2px 7px; font: 600 10px / 1.2 var(--font-mono); letter-spacing: .02em; color: #1c1a17; }
+/* Phones: the tags and the note repeat the line under the title, so the venture fits instead. */
+@media (max-width: 719px) {
+  #friends :is(.chips, .note) { display: none; }
+}
+@media (max-width: 719px) and (max-height: 700px) {
+  #friends { padding-bottom: 16px; }
+  #friends .work-copy { padding: 16px 20px; }
+  .polaroid { width: 112px; }
+  #friends .eyebrow { margin-bottom: 8px; }
+  #friends h2 { font-size: 36px; }
+  #friends .place { margin-top: 8px; font-size: 13px; }
+  #friends .lead, #friends .venture p:last-child { font-size: 13px; line-height: 1.45; }
+  #friends .venture { margin-top: 12px; padding-top: 10px; }
 }
 
 @media (min-width: 720px) {
   #leadership .work-photo { height: 52%; }
-  #friends .work-photo .detail {
-    inset: auto clamp(28px, 5vw, 68px) 38px auto;
-    width: clamp(150px, 22vw, 240px);
-    height: clamp(100px, 14vw, 160px);
-    border-radius: 9px;
-    transform: rotate(1.5deg);
-  }
+  .polaroids { right: clamp(28px, 5vw, 68px); bottom: 40px; }
+  .polaroid { width: clamp(170px, 19vw, 270px); padding: 9px 9px 0; }
+  .polaroid + .polaroid { margin-left: -8px; }
+  .polaroid figcaption { padding: 8px 2px 10px; font-size: 13px; }
 }
 
 @media (min-width: 960px) {
@@ -689,25 +700,50 @@ a { color: inherit; }
 .feats li::before { content: "> "; color: var(--c); }
 .eye { width: min(100%, 290px); margin: 0 auto; border-radius: 50%; box-shadow: 0 0 60px #ff3b2699, 0 0 160px #ff3b2666; }
 .eye img { display: block; width: 100%; height: auto; border-radius: 50%; }
-/* A sample WhatsApp chat with the bot, in WhatsApp's dark colours, over the lower edge of its eye. */
-.chat { position: absolute; left: 0; bottom: 0; z-index: 1; display: grid; gap: 5px; width: min(320px, 88%); margin: 0; padding: 0; list-style: none; font: 13px / 1.35 var(--font); }
-.chat li { max-width: 84%; padding: 6px 9px 7px; border-radius: 8px; box-shadow: 0 2px 8px #000a; color: #e9edef; }
+/* A sample chat in a WhatsApp window, in WhatsApp's dark colours, pinned to the lower left of the bot's eye. */
+#reibot .art-figure { --eye: min(118%, 600px, 75vh); display: grid; }
+#reibot .art-figure > * { grid-area: 1 / 1; }
+.wa {
+  z-index: 1;
+  justify-self: end;
+  align-self: end;
+  width: 380px;
+  margin: 0 calc(var(--eye) - 250px) 4% 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0b141a;
+  box-shadow: 0 30px 70px #000c, 0 0 0 1px #ffffff1a;
+  font: 14px / 1.4 var(--font);
+}
+.wa-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #202c33; }
+.wa-head img { width: 36px; height: 36px; border-radius: 50%; }
+.wa-head p { margin: 0; }
+.wa-head b { display: block; font: 600 15px var(--font-mono); letter-spacing: -.02em; color: #e9edef; }
+.wa-head small { font-size: 12px; color: #8696a0; }
+.chat {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 14px 12px 18px;
+  list-style: none;
+  background: radial-gradient(#ffffff08 1px, transparent 1.5px) 0 0 / 14px 14px, #0b141a;
+}
+.chat li { position: relative; max-width: 86%; padding: 6px 9px 7px; border-radius: 8px; box-shadow: 0 1px 1px #0008; color: #e9edef; }
 .chat .bot { justify-self: start; border-top-left-radius: 0; background: #202c33; }
 .chat .student { justify-self: end; border-top-right-radius: 0; background: #005c4b; }
-.chat .time { float: right; margin: 6px 0 -4px 10px; font-size: 10px; color: #ffffffc4; }
+.chat .time { float: right; margin: 7px 0 -4px 10px; font-size: 11px; color: #ffffffc4; }
 .chat .student .time::after { content: " ✓✓"; color: #53bdeb; }
-.chat li { position: relative; }
-.chat code { font: 12px var(--font-mono); }
-.chat blockquote { margin: 0 0 5px; padding: 4px 8px; border-left: 4px solid #06cf9c; border-radius: 6px; background: #ffffff14; font: 12px var(--font-mono); color: #ffffffc4; }
+.chat code { font: 13px var(--font-mono); }
+.chat blockquote { margin: 0 0 6px; padding: 5px 8px; border-left: 4px solid #06cf9c; border-radius: 6px; background: #ffffff12; font: 13px var(--font-mono); color: #ffffffc4; }
 .chat blockquote b { display: block; font: 600 12px var(--font); color: #06cf9c; }
-.chat .reaction { position: absolute; right: 8px; bottom: -14px; padding: 1px 4px; border-radius: 999px; background: #202c33; font-size: 13px; line-height: 1.3; box-shadow: 0 0 0 2px #0c0203; }
+.chat .reaction { position: absolute; right: 8px; bottom: -15px; padding: 1px 5px; border-radius: 999px; background: #202c33; font-size: 13px; line-height: 1.3; box-shadow: 0 0 0 2px #0b141a; }
 .chat .student:has(.reaction) { margin-bottom: 12px; }
 
-/* Phones: the chat flows under the copy and the eye glows behind it, to the right. */
+/* Below the two-column layout: the window flows under the copy and the eye glows behind it, to the right. */
 @media (max-width: 959px) {
   #reibot .art-figure { display: flex; justify-content: flex-start; }
   #reibot .eye { position: absolute; top: 50%; right: -24px; width: min(62vw, 300px); translate: 0 -50%; }
-  .chat { position: relative; width: min(340px, 92%); }
+  .wa { width: min(360px, 94%); margin: 0; font-size: 13px; }
 }
 
 @media (min-width: 960px) {
@@ -983,7 +1019,9 @@ a { color: inherit; }
   #reibot h2 { font-size: 44px; }
   #reibot .feats { columns: 2; margin-bottom: 8px; }
   #reibot .eye { width: 180px; }
-  .chat { gap: 4px; font-size: 12px; }
+  .wa { font-size: 12px; }
+  .wa-head, .chat blockquote { display: none; }
+  .chat { gap: 4px; padding: 10px 10px 14px; }
   .chat li { padding: 4px 8px 5px; }
 
   #curso-inicial .lead { font-size: 12px; }
