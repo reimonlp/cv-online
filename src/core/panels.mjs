@@ -338,7 +338,7 @@ export const PANELS = [
   {
     id: 'conocimientos',
     title: t('Con qué trabajo', 'What I work with'),
-    avatar: { src: site('avatar.webp'), alt: t('Ramón como muñeco 3D, asomándose con las manos en los bolsillos', 'Ramón as a 3D figure, peeking in with hands in pockets'), width: 900, height: 1001 },
+    avatar: { src: site('avatar.webp'), alt: t('Ramón como muñeco 3D, asomándose con las manos en los bolsillos', 'Ramón as a 3D figure, peeking in with hands in pockets'), width: 900, height: 982 },
     languages: [
       { name: 'Python', mark: site('python.svg') },
       { name: 'JavaScript', mark: site('javascript.svg') },
