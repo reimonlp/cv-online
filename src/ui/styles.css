@@ -265,6 +265,14 @@ a { color: inherit; }
   color: var(--work-accent);
 }
 
+/* One colour per chapter of the story, shared by every project panel in it and by the progress bar.
+   Project panels stay dark in both themes, so one set serves both. */
+.chapter { font-weight: 700; }
+.chapter[data-chapter="software"] { color: #6fd6ff; }
+.chapter[data-chapter="hardware"] { color: #ffc94d; }
+.chapter[data-chapter="unlp"] { color: #c9a2ff; }
+.chapter[data-chapter="food"] { color: #ff8f66; }
+
 @media (max-width: 479px) {
   .kicker { font-size: 11px; letter-spacing: .1em; }
   .work .eyebrow { font-size: 11px; letter-spacing: .08em; }

@@ -18,7 +18,7 @@ Feature: Navigation
     Then the page shows a progress bar hidden from assistive technology and no progress dots
     When the seventh panel comes into view
     Then the address ends with the seventh panel's name without a new history entry
-    And the progress bar takes the colour of the seventh panel's label
+    And the progress bar takes the colour of the seventh panel's chapter
     When the first panel comes back into view
     Then the address has no panel name
 

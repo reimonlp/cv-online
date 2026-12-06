@@ -58,6 +58,7 @@ export const PANELS = [
   },
   {
     id: 'turnero',
+    chapter: 'software',
     eyebrow: t('Software · CED, UNLP · 2023'),
     title: t('Turnero del CED', 'CED queue system'),
     place: t('Fotocopiadora del Centro de Estudiantes de Derecho', "Law Students' Union copy centre"),
@@ -76,6 +77,7 @@ export const PANELS = [
   },
   {
     id: 'neurohogar',
+    chapter: 'software',
     eyebrow: t('Software · Open source · 2026'),
     title: t('Tareas Hogar'),
     lead: t(
@@ -107,6 +109,7 @@ export const PANELS = [
   },
   {
     id: 'bdd-pipeline',
+    chapter: 'software',
     eyebrow: t('Software · Herramienta propia · 2026', 'Software · Own tool · 2026'),
     title: t('bdd-pipeline'),
     highlight: t('pipeline'),
@@ -150,6 +153,7 @@ export const PANELS = [
   },
   {
     id: 'proyectos',
+    chapter: 'hardware',
     eyebrow: t('Hardware · IoT · 2026'),
     title: t('Germinator'),
     lead: t(
@@ -175,8 +179,10 @@ export const PANELS = [
   },
   {
     id: 'ventiladores',
+    chapter: 'hardware',
     // Half the panel is the home NAS; the other half, below or beside it, is the board that cools it.
     nas: {
+      chapter: 'hardware',
       eyebrow: t('Hardware · NAS casero · 2026', 'Hardware · Home NAS · 2026'),
       title: t('archnas'),
       highlight: t('nas'),
@@ -199,6 +205,7 @@ export const PANELS = [
   },
   {
     id: 'reibot',
+    chapter: 'unlp',
     eyebrow: t('UNLP · Franja Morada · 2023'),
     title: t('reiBOT'),
     highlight: t('i'),
@@ -225,6 +232,7 @@ export const PANELS = [
   },
   {
     id: 'cinema',
+    chapter: 'unlp',
     eyebrow: t('UNLP · Franja Morada · 2022'),
     title: t('Cinema CEFI'),
     highlight: t('CEFI'),
@@ -243,6 +251,7 @@ export const PANELS = [
   },
   {
     id: 'curso-inicial',
+    chapter: 'unlp',
     eyebrow: t('UNLP · Facultad de Informática · 2022', 'UNLP · Computer Science School · 2022'),
     title: t('Curso Inicial 2022', 'Intro Course 2022'),
     highlight: t('2022'),
@@ -260,6 +269,7 @@ export const PANELS = [
   },
   {
     id: 'leadership',
+    chapter: 'unlp',
     eyebrow: t('UNLP · Facultad de Informática · 2024', 'UNLP · Computer Science School · 2024'),
     title: t('Centro de Estudiantes', 'Student Union'),
     place: t('Presidencia · 2024', 'President · 2024'),
@@ -274,6 +284,7 @@ export const PANELS = [
   },
   {
     id: 'fau',
+    chapter: 'unlp',
     eyebrow: t('UNLP · Soporte técnico · 2022–2024', 'UNLP · Tech support · 2022–2024'),
     title: t('Soporte técnico', 'Technical support'),
     place: t('Fotocopiadora · Facultad de Arquitectura y Urbanismo', 'Copy centre · School of Architecture and Urbanism'),
@@ -288,7 +299,8 @@ export const PANELS = [
   },
   {
     id: 'friends',
-    eyebrow: t('Gastronomía · Restobar familiar · 2014–2016', 'Food · Family restobar · 2014–2016'),
+    chapter: 'food',
+    eyebrow: t('Gastronomía · Restobar · 2014–2016', 'Food · Restobar · 2014–2016'),
     title: t('Restobar Friends'),
     place: t('Restobar familiar · cocina, barra, atención, música y soporte técnico', 'Family restobar · kitchen, bar, service, music and technical support'),
     lead: t(
@@ -302,6 +314,7 @@ export const PANELS = [
   },
   {
     id: 'pizzas',
+    chapter: 'food',
     eyebrow: t('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022'),
     title: t('Pizzas veganas', 'Vegan pizzas'),
     highlight: t('veganas', 'Vegan'),

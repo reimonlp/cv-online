@@ -129,15 +129,39 @@ test('the progress bar fills with how far the page has been scrolled', () => {
   }
 });
 
-test('the progress bar takes the colour of the label of the panel in view, or the theme accent without one', () => {
+test('the progress bar takes the colour of the chapter of the panel in view, else its label, else the theme accent', () => {
   const { document, state } = setup();
   const bar = document.querySelector('[data-role="progress"]');
-  document.querySelector('#bdd-pipeline .kicker').style.color = 'rgb(1, 2, 3)';
+  document.querySelector('#bdd-pipeline .chapter').style.color = 'rgb(1, 2, 3)';
+  document.querySelector('#formacion .kicker').style.color = 'rgb(4, 5, 6)';
   setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'bdd-pipeline'));
   assert.equal(state.panel, 3);
   assert.equal(bar.style.getPropertyValue('--bar'), 'rgb(1, 2, 3)');
+  setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'formacion'));
+  assert.equal(bar.style.getPropertyValue('--bar'), 'rgb(4, 5, 6)');
   setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'conocimientos'));
   assert.equal(bar.style.getPropertyValue('--bar'), '');
+});
+
+test('each project panel opens its label with its chapter, marked so the chapter has one colour across the page', () => {
+  const chapters = {
+    turnero: 'software', neurohogar: 'software', 'bdd-pipeline': 'software',
+    proyectos: 'hardware', ventiladores: 'hardware',
+    reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp',
+    friends: 'food', pizzas: 'food'
+  };
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    for (const [id, chapter] of Object.entries(chapters)) {
+      const marks = [...document.querySelectorAll(`#${id} .chapter`)];
+      assert.equal(marks.length, id === 'ventiladores' ? 2 : 1, `${id} ${language}`);
+      for (const mark of marks) {
+        assert.equal(mark.dataset.chapter, chapter, `${id} ${language}`);
+        assert.ok(mark.parentElement.textContent.startsWith(`${mark.textContent} · `), `${id} ${language}`);
+      }
+    }
+    for (const id of ['hero', 'conocimientos', 'formacion', 'contacto']) assert.equal(document.querySelector(`#${id} .chapter`), null, id);
+  }
 });
 
 test('the address follows the panel in view without adding history entries', () => {

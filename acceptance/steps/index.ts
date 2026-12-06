@@ -148,11 +148,11 @@ export const steps: StepDefinition[] = [
     if (!bar || bar.getAttribute('aria-hidden') !== 'true') fail('No decorative progress bar');
     if (w.document.querySelector('.rail, .dot')) fail('Progress dots are rendered');
   } },
-  { pattern: /^the progress bar takes the colour of the seventh panel's label$/, run: (w) => {
-    const label = w.document.getElementById(PANELS[6].id).querySelector('.kicker, .eyebrow');
+  { pattern: /^the progress bar takes the colour of the seventh panel's chapter$/, run: (w) => {
+    const label = w.document.getElementById(PANELS[6].id).querySelector('.chapter');
     const colour = w.dom.window.getComputedStyle(label).color;
     const bar = w.document.querySelector('[data-role="progress"]').style.getPropertyValue('--bar');
-    if (bar !== colour) fail(`Bar colour is "${bar}", label is "${colour}"`);
+    if (bar !== colour) fail(`Bar colour is "${bar}", chapter is "${colour}"`);
   } },
   { pattern: /^the address ends with the seventh panel's name without a new history entry$/, run: (w) => {
     const { location, history } = w.dom.window;

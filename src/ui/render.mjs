@@ -55,6 +55,15 @@ function heading(document, panel, language, tag = 'h2') {
     emphasised(document, panel.title[language], panel.highlight?.[language]));
 }
 
+// A panel's label; a project names its chapter first ("Software · …"), marked so each chapter keeps one colour.
+function label(document, item, language, kind) {
+  const text = item.eyebrow[language];
+  const at = text.indexOf(' · ');
+  if (!item.chapter || at < 0) return h(document, 'p', { class: kind }, text);
+  return h(document, 'p', { class: kind },
+    h(document, 'span', { class: 'chapter', 'data-chapter': item.chapter }, text.slice(0, at)), text.slice(at));
+}
+
 function section(document, panel, kind, ...children) {
   return h(document, 'section', { class: `panel ${kind}`, id: panel.id, 'aria-labelledby': `${panel.id}-title` }, ...children);
 }
@@ -91,7 +100,7 @@ function work(document, panel, language) {
   return section(document, panel, 'work',
     h(document, 'div', { class: 'work-photo', 'aria-hidden': 'true' }, image(document, photo)),
     h(document, 'div', { class: 'work-copy' },
-      h(document, 'p', { class: 'eyebrow' }, panel.eyebrow[language]),
+      label(document, panel, language, 'eyebrow'),
       heading(document, panel, language),
       h(document, 'p', { class: 'place' }, panel.place[language]),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
@@ -111,7 +120,7 @@ const repoLink = (document, panel) =>
 function feature(document, panel, language, media) {
   const link = repoLink(document, panel);
   return section(document, panel, 'feature',
-    h(document, 'p', { class: 'kicker' }, panel.eyebrow[language]),
+    label(document, panel, language, 'kicker'),
     heading(document, panel, language),
     panel.lead && h(document, 'p', { class: 'lead' }, panel.lead[language]),
     h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
@@ -141,7 +150,7 @@ function phoneCarousel(document, panel, language) {
 // A project's label, title, text, technologies and repository; `id` names its title for the panel.
 function artCopy(document, item, language, id, { beforeChips, afterChips } = {}) {
   return h(document, 'div', { class: 'art-copy' },
-    h(document, 'p', { class: 'kicker' }, item.eyebrow[language]),
+    label(document, item, language, 'kicker'),
     h(document, 'h2', { id: `${id}-title` }, emphasised(document, item.title[language], item.highlight?.[language])),
     h(document, 'p', { class: 'lead' }, item.lead[language]),
     beforeChips,
@@ -300,7 +309,7 @@ function education(document, panel, language) {
     return h(document, 'picture', {}, h(document, 'source', { media: '(max-width: 719px)', srcset: logo.narrow }), img);
   };
   return section(document, panel, 'education',
-    h(document, 'p', { class: 'kicker' }, panel.eyebrow[language]),
+    label(document, panel, language, 'kicker'),
     heading(document, panel, language),
     h(document, 'div', { class: 'courses' }, panel.courses.map((course) => h(document, 'article', { class: 'course' },
       h(document, 'div', { class: 'plate' }, course.link
@@ -314,7 +323,7 @@ function education(document, panel, language) {
 
 function contact(document, panel, language) {
   return section(document, panel, 'contact',
-    h(document, 'p', { class: 'kicker' }, panel.eyebrow[language]),
+    label(document, panel, language, 'kicker'),
     heading(document, panel, language),
     h(document, 'p', { class: 'lead' }, panel.lead[language]),
     h(document, 'a', { class: 'mail', href: `mailto:${CONTACT.email}`, 'data-role': 'contact-email' },
@@ -432,11 +441,12 @@ export function setActivePanel(document, state, index) {
   paintProgress(document, index);
 }
 
-// Colours the progress bar like the label above the panel title, which each panel already tunes to stay
-// legible on its own background in both themes; panels without a label keep the theme accent.
+// Colours the progress bar like the chapter of the panel in view, so it changes colour only between
+// chapters; a panel without a chapter lends its label's colour, and one without a label keeps the theme accent.
 function paintProgress(document, index) {
   const bar = document.querySelector('[data-role="progress"]');
-  const label = document.getElementById(PANELS[index].id)?.querySelector('.kicker, .eyebrow');
+  const panel = document.getElementById(PANELS[index].id);
+  const label = panel?.querySelector('.chapter') ?? panel?.querySelector('.kicker, .eyebrow');
   if (!bar) return;
   if (label) bar.style.setProperty('--bar', document.defaultView.getComputedStyle(label).color);
   else bar.style.removeProperty('--bar');
