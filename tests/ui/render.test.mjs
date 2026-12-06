@@ -81,8 +81,8 @@ test('the reiBOT chat replays the bot\'s real group flow, in Spanish in both lan
 
 test('the pizza venture shows its pricing app beside its pizzas, and Friends keeps only the restobar', () => {
   const expected = {
-    es: { kicker: /emprendimiento propio · La Plata · 2018–2022/i, captions: ['Brócoli y espinaca', 'Mi primera venta'], app: /Pyzza!/ },
-    en: { kicker: /my own venture · La Plata · 2018–2022/i, captions: ['Broccoli and spinach', 'My first sale'], app: /Pyzza!/ }
+    es: { kicker: /gastronomía · negocio propio · 2018–2022/i, captions: ['Brócoli y espinaca', 'Mi primera venta'], app: /Pyzza!/ },
+    en: { kicker: /food · my own business · 2018–2022/i, captions: ['Broccoli and spinach', 'My first sale'], app: /Pyzza!/ }
   };
   for (const [language, want] of Object.entries(expected)) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });

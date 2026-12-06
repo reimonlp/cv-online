@@ -264,6 +264,11 @@ a { color: inherit; }
   text-transform: uppercase;
   color: var(--work-accent);
 }
+
+@media (max-width: 479px) {
+  .kicker { font-size: 11px; letter-spacing: .1em; }
+  .work .eyebrow { font-size: 11px; letter-spacing: .08em; }
+}
 .work h2 { margin: 0; font-size: clamp(42px, 12vw, 52px); line-height: .98; letter-spacing: -.055em; color: var(--ink); }
 .work .place { width: fit-content; margin: 15px 0 0; padding-bottom: 7px; font-size: 14px; font-weight: 600; line-height: 1.45; letter-spacing: .01em; }
 .work .lead { max-width: 54ch; margin: 13px 0 0; font-size: 14px; line-height: 1.55; color: #e4dfe6; }

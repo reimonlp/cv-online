@@ -58,7 +58,7 @@ export const PANELS = [
   },
   {
     id: 'turnero',
-    eyebrow: t('Proyecto · UNLP · 2023', 'Project · UNLP · 2023'),
+    eyebrow: t('Software · CED, UNLP · 2023'),
     title: t('Turnero del CED', 'CED queue system'),
     place: t('Fotocopiadora del Centro de Estudiantes de Derecho', "Law Students' Union copy centre"),
     lead: t(
@@ -76,7 +76,7 @@ export const PANELS = [
   },
   {
     id: 'neurohogar',
-    eyebrow: t('Neurohogar · Open source'),
+    eyebrow: t('Software · Open source · 2026'),
     title: t('Tareas Hogar'),
     lead: t(
       'Una lista de tareas calmada para cerebros que olvidan, se congelan o se saturan. Sin culpa.',
@@ -107,7 +107,7 @@ export const PANELS = [
   },
   {
     id: 'bdd-pipeline',
-    eyebrow: t('Herramienta propia · 2026', 'Own tool · 2026'),
+    eyebrow: t('Software · Herramienta propia · 2026', 'Software · Own tool · 2026'),
     title: t('bdd-pipeline'),
     highlight: t('pipeline'),
     lead: t(
@@ -150,7 +150,7 @@ export const PANELS = [
   },
   {
     id: 'proyectos',
-    eyebrow: t('Proyectos · IoT', 'Projects · IoT'),
+    eyebrow: t('Hardware · IoT · 2026'),
     title: t('Germinator'),
     lead: t(
       'Sistema IoT que mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
@@ -177,7 +177,7 @@ export const PANELS = [
     id: 'ventiladores',
     // Half the panel is the home NAS; the other half, below or beside it, is the board that cools it.
     nas: {
-      eyebrow: t('Infraestructura · 2026', 'Infrastructure · 2026'),
+      eyebrow: t('Hardware · NAS casero · 2026', 'Hardware · Home NAS · 2026'),
       title: t('archnas'),
       highlight: t('nas'),
       lead: t(
@@ -186,7 +186,7 @@ export const PANELS = [
       ),
       stack: tech('Arch Linux', 'bcachefs', 'Docker', 'Tailscale', 'NFS')
     },
-    eyebrow: t('Hardware · 2026'),
+    eyebrow: t('Hardware · Placa propia · 2026', 'Hardware · Custom board · 2026'),
     title: t('Controlador de ventiladores', 'Fan controller'),
     highlight: t('ventiladores', 'controller'),
     lead: t(
@@ -199,7 +199,7 @@ export const PANELS = [
   },
   {
     id: 'reibot',
-    eyebrow: t('Para Franja Morada, agrupación estudiantil · 2023', 'For Franja Morada, a student group · 2023'),
+    eyebrow: t('UNLP · Franja Morada · 2023'),
     title: t('reiBOT'),
     highlight: t('i'),
     lead: t(
@@ -225,7 +225,7 @@ export const PANELS = [
   },
   {
     id: 'cinema',
-    eyebrow: t('Para Franja Morada, agrupación estudiantil · 2022', 'For Franja Morada, a student group · 2022'),
+    eyebrow: t('UNLP · Franja Morada · 2022'),
     title: t('Cinema CEFI'),
     highlight: t('CEFI'),
     lead: t(
@@ -243,7 +243,7 @@ export const PANELS = [
   },
   {
     id: 'curso-inicial',
-    eyebrow: t('Proyecto · UNLP · 2022', 'Project · UNLP · 2022'),
+    eyebrow: t('UNLP · Facultad de Informática · 2022', 'UNLP · Computer Science School · 2022'),
     title: t('Curso Inicial 2022', 'Intro Course 2022'),
     highlight: t('2022'),
     lead: t(
@@ -260,7 +260,7 @@ export const PANELS = [
   },
   {
     id: 'leadership',
-    eyebrow: t('Liderazgo · Facultad de Informática · UNLP', 'Leadership · Computer Science School · UNLP'),
+    eyebrow: t('UNLP · Facultad de Informática · 2024', 'UNLP · Computer Science School · 2024'),
     title: t('Centro de Estudiantes', 'Student Union'),
     place: t('Presidencia · 2024', 'President · 2024'),
     lead: t(
@@ -274,7 +274,7 @@ export const PANELS = [
   },
   {
     id: 'fau',
-    eyebrow: t('Experiencia · UNLP · 2022–2024', 'Experience · UNLP · 2022–2024'),
+    eyebrow: t('UNLP · Soporte técnico · 2022–2024', 'UNLP · Tech support · 2022–2024'),
     title: t('Soporte técnico', 'Technical support'),
     place: t('Fotocopiadora · Facultad de Arquitectura y Urbanismo', 'Copy centre · School of Architecture and Urbanism'),
     lead: t(
@@ -288,7 +288,7 @@ export const PANELS = [
   },
   {
     id: 'friends',
-    eyebrow: t('Experiencia · La Plata · 2014–2016', 'Experience · La Plata · 2014–2016'),
+    eyebrow: t('Gastronomía · Restobar familiar · 2014–2016', 'Food · Family restobar · 2014–2016'),
     title: t('Restobar Friends'),
     place: t('Restobar familiar · cocina, barra, atención, música y soporte técnico', 'Family restobar · kitchen, bar, service, music and technical support'),
     lead: t(
@@ -302,7 +302,7 @@ export const PANELS = [
   },
   {
     id: 'pizzas',
-    eyebrow: t('Emprendimiento propio · La Plata · 2018–2022', 'My own venture · La Plata · 2018–2022'),
+    eyebrow: t('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022'),
     title: t('Pizzas veganas', 'Vegan pizzas'),
     highlight: t('veganas', 'Vegan'),
     lead: t(
