@@ -343,6 +343,21 @@ test('large images offer their narrower copies and say how wide they are shown',
   assert.deepEqual([...files].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });
 
+test('the skills panel shows the 3D figure of Ramón peeking in, described in the current language, with its box reserved', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const figures = document.querySelectorAll('#conocimientos img.avatar');
+    assert.equal(figures.length, 1);
+    const [avatar] = figures;
+    assert.equal(avatar.getAttribute('src'), 'assets/site/avatar.webp');
+    assert.match(avatar.getAttribute('srcset'), /avatar-450\.webp 450w/);
+    assert.equal(avatar.getAttribute('alt'), language === 'es'
+      ? 'Ramón como muñeco 3D, asomándose con las manos en los bolsillos'
+      : 'Ramón as a 3D figure, peeking in with hands in pockets');
+    assert.ok(Number(avatar.getAttribute('width')) > 0 && Number(avatar.getAttribute('height')) > 0, 'reserves its box');
+  }
+});
+
 test('every image is named, captioned or hidden decoration, and only the hero loads eagerly', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });

@@ -71,7 +71,8 @@ export const IMAGES = {
   'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
   'nas-desktop.webp': { width: 3808, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
-  'curso-grilla-desktop.webp': { width: 1400, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' }
+  'curso-grilla-desktop.webp': { width: 1400, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' },
+  'avatar.webp': { width: 900, variants: [450], sizes: '(max-width: 719px) 150px, (max-width: 959px) 260px, 460px' }
 };
 
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);

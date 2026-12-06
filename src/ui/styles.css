@@ -1143,6 +1143,27 @@ a { color: inherit; }
   .skills { padding-top: 32px; padding-bottom: 24px; }
 }
 
+/* The 3D figure peeks up from the bottom edge at the right, cut at the hips, behind the text. Phones and
+   tablets keep the lists at the top so the free space is below them; wide screens keep a column for it. */
+.skills .avatar { position: absolute; z-index: -1; right: 10px; bottom: 0; width: auto; height: 170px; filter: drop-shadow(0 -6px 18px #0008); }
+@media (max-width: 959px) {
+  .skills { justify-content: flex-start; }
+}
+@media (min-width: 720px) and (max-width: 959px) {
+  .skills .avatar { right: 40px; height: 290px; }
+}
+@media (max-width: 959px) and (max-height: 700px) {
+  .skills .avatar { display: none; }
+}
+@media (min-width: 960px) {
+  .skills {
+    --avatar-h: min(48vh, 460px, 27vw);
+    padding-right: calc(var(--avatar-h) * .9 + clamp(12px, 2vw, 32px) + 20px);
+  }
+  .skills .avatar { right: clamp(12px, 2vw, 32px); height: var(--avatar-h); filter: drop-shadow(0 -10px 30px #000a); }
+  .skills .band { grid-template-columns: minmax(0, 210px) 1fr; }
+}
+
 :root[data-theme="light"] .skills {
   --ink: #15161b;
   --rule: #00000024;
@@ -1157,6 +1178,7 @@ a { color: inherit; }
     linear-gradient(90deg, #0000000f 1px, transparent 1px) 0 0 / 48px 48px;
 }
 :root[data-theme="light"] .skills::after { color: #15161b0c; }
+:root[data-theme="light"] .skills .avatar { filter: drop-shadow(0 -6px 22px #0003); }
 :root[data-theme="light"] .skills h2 { color: #4d5a00; }
 
 /* ---------- Education ---------- */
