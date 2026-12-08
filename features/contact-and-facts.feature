@@ -5,8 +5,8 @@
 
 Feature: Contact and facts
 
-  # Contact and facts 1
   # The contact panel shows the closing line, the email, the location, a GitHub link and the CV download (R3).
+  # Contact and facts 1
   Scenario: Contact and facts 1
     Given I open the portfolio with no stored language
     Then the contact panel shows "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución."
@@ -14,24 +14,34 @@ Feature: Contact and facts
     And the contact panel links to https://github.com/reimonlp in a new tab
     And the contact panel downloads cv.pdf
 
-  # Contact and facts 2
   # No phone number is rendered in either language (R3).
+  # Contact and facts 2
   Scenario: Contact and facts 2
     Given I open the portfolio with no stored language
     Then no phone number is in the page DOM
     When I activate the language toggle
     Then no phone number is in the page DOM
 
+  # Every technology the page names is in the printable CV (R6, §3).
+  @s15
   # Contact and facts 3
-  # Every technology the page names is in the printable CV (R6).
   Scenario: Contact and facts 3
     Given I open the portfolio with no stored language
     Then every technology the page names appears in cv.html
 
-  # Contact and facts 4
   # Excluded facts never appear in either language (R6).
+  # Contact and facts 4
   Scenario: Contact and facts 4
     Given I open the portfolio with no stored language
     Then the page shows no excluded fact
     When I activate the language toggle
     Then the page shows no excluded fact
+
+  # The masseur line of the printable CV names Aguas Grandes, without a link, and cv.pdf says the same (R26).
+  @s14
+  # Contact and facts 5
+  Scenario: Contact and facts 5
+    Given I open the printable CV
+    Then the masseur line of cv.html reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)"
+    And the masseur line of cv.html has no link
+    And cv.pdf names Aguas Grandes in its masseur line

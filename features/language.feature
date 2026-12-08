@@ -5,38 +5,77 @@
 
 Feature: Language
 
-  # Language 1
   # The page opens in Spanish when no language is stored (R1).
+  @s1
+  # Language 1
   Scenario: Language 1
     Given I open the portfolio with no stored language
     Then the visible language is Spanish
     And every visible string is in Spanish
 
-  # Language 2
   # The toggle switches every visible string, image description and the page title to English (R1).
+  @s1
+  # Language 2
   Scenario: Language 2
     Given I open the portfolio with no stored language
     When I activate the language toggle
     Then the visible language is English
     And every visible string is in English
 
-  # Language 3
   # The selected language is restored on the next visit (R2).
+  @s2
+  # Language 3
   Scenario: Language 3
     Given I have switched the portfolio to English
     When I reload the portfolio
     Then the visible language is English
 
-  # Language 4
   # The English version keeps the same panels in the same order (R12).
+  # Language 4
   Scenario: Language 4
     Given I open the portfolio in Spanish
     When I activate the language toggle
     Then the panels are in the same order as in Spanish
 
-  # Language 5
   # The selected theme is restored on the next visit (R2).
+  @s2
+  # Language 5
   Scenario: Language 5
     Given I have switched the portfolio to the light theme
     When I reload the portfolio
     Then the screen background is light
+
+  # reiBOT's sample chat reproduces the real bot: it stays in Spanish in English too, marked as Spanish and labelled so (R1).
+  @s1
+  # Language 6
+  Scenario: Language 6
+    Given I have switched the portfolio to English
+    Then every message of reiBOT's sample chat is in Spanish and marked as Spanish
+    And reiBOT's sample chat is labelled "Sample chat with reiBOT, in Spanish as the bot spoke"
+
+  # Code-like text (role ids, commands, technology names) is not translated (R1).
+  @s1
+  # Language 7
+  Scenario: Language 7
+    Given I have switched the portfolio to English
+    Then the <panel> panel still shows "<text>"
+
+    Examples:
+      | panel        | text                           |
+      | bdd-pipeline | gherkin-writer                 |
+      | bdd-pipeline | bdd-pipeline acceptance-mutate |
+      | reiBOT       | whatsapp-web.js                |
+
+  # When the browser refuses local storage the choice lasts for the visit and the page still works (R2).
+  @s2
+  # Language 8
+  Scenario: Language 8
+    Given the browser refuses local storage
+    And I open the portfolio with no stored language
+    When I activate the language toggle
+    And I activate the theme toggle
+    Then the visible language is English
+    And the screen background is light
+    When I reload the portfolio
+    Then the visible language is Spanish
+    And the screen background is dark

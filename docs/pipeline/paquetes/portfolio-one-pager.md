@@ -67,13 +67,54 @@ Context for the roles: the one-pager redesign was tracked in `odd/tasks/one-page
 
 ## Artifacts
 
+- Gherkin: `features/language.feature` (S1, S2), `features/navigation.feature` (S6, S7, S8, S15), `features/delivery.feature` (S3, S4), `features/design.feature` (S1, S5, S8, S15), `features/contact-and-facts.feature` (S14, S15), `features/screenshot-viewer.feature` (S5, S16, S18), `features/bdd-pipeline-case.feature` (S10, S15, S17), `features/motion.feature` (S9, S17), `features/germinator.feature` (S9, S11), `features/screen-sizes.feature` (S12, S13)
+- QA: `qa/online-cv.md` — Flows 1–19 (reworded: 1, 2, 3, 4, 7, 9, 10, 13; new: 14 Germinator captures, 15 bdd-pipeline case, 16 reduced motion, 17 what drops by screen size, 18 private browsing, 19 printable CV). Fit to one screen, how things look (light palettes, line colours of the case), dragging and pinching, the off-screen clamp and the accessibility tree are checked there, not in Gherkin.
+- Every scenario carries its `@s#` tags on the line above its name comment.
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/language.acceptance.test.ts` — Language 1, 2, 6, 7; `acceptance/generated/design.acceptance.test.ts` — Design 5
+- S2: `acceptance/generated/language.acceptance.test.ts` — Language 3, 5, 8
+- S3: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 1, 8, 9
+- S4: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 2, 10, 11
+- S5: `acceptance/generated/design.acceptance.test.ts` — Design 4, 5, 8; `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 1–10
+- S6: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 7, 8
+- S7: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 9, 10, 11
+- S8: `acceptance/generated/design.acceptance.test.ts` — Design 6, 7; `acceptance/generated/navigation.acceptance.test.ts` — Navigation 6
+- S9: `acceptance/generated/motion.acceptance.test.ts` — Motion 1, 2, 3; `acceptance/generated/germinator.acceptance.test.ts` — Germinator 1
+- S10: `acceptance/generated/bdd-pipeline-case.acceptance.test.ts` — bdd-pipeline case 2, 3, 4, 5, 6
+- S11: `acceptance/generated/germinator.acceptance.test.ts` — Germinator 1, 2, 3, 4
+- S12: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1, 2, 3, 4, 5
+- S13: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 6, 7, 8
+- S14: `acceptance/generated/contact-and-facts.acceptance.test.ts` — Contact and facts 5
+- S15: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 1, 12; `acceptance/generated/design.acceptance.test.ts` — Design 3, 9; `acceptance/generated/contact-and-facts.acceptance.test.ts` — Contact and facts 3; `acceptance/generated/bdd-pipeline-case.acceptance.test.ts` — bdd-pipeline case 1, 8
+- S16: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 1, 8, 9
+- S17: `acceptance/generated/bdd-pipeline-case.acceptance.test.ts` — bdd-pipeline case 1, 3, 4, 7; `acceptance/generated/motion.acceptance.test.ts` — Motion 2
+- S18: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 1, 2, 5
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/panels.mjs`, `tests/core/`, `cv.html`, `cv.pdf`
+**Rules**: S11, S14, S15. The Germinator panel loses its carousel, so `UI.carousel` (the label of the alternating group) goes; the six captures and their captions stay as they are. The masseur line of `cv.html` becomes «credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)», no link and nothing else in the CV changes; `cv.pdf` is regenerated with `npm run build:cv` and `npm run check:cv` passes (R26, CODING_STANDARDS.md). The rest of S1–S18 is already data in `panels.mjs` (links, shots, case script, panel ids) or rules in `src/core/pipeline.mjs` and `src/core/zoom.mjs`, which stay untouched.
+**Reuses**: `caseFrames`/`caseRows` in `src/core/pipeline.mjs` already enforce R22; `ZOOM`, `clampView`, `zoomAt`, `toggleZoom` in `src/core/zoom.mjs` already bound the viewer to 1x–4x; `externalLinks()` already lists the seven R5 links in page order.
+**Notes**: no test under `tests/` names `UI.carousel` today; `acceptance/steps/index.ts` does not either.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Features to connect**: `features/language.feature`, `features/navigation.feature`, `features/delivery.feature`, `features/design.feature`, `features/contact-and-facts.feature` (existing, changed) and `features/screenshot-viewer.feature`, `features/bdd-pipeline-case.feature`, `features/motion.feature`, `features/germinator.feature`, `features/screen-sizes.feature` (new); all ten are listed in `docs/pipeline/pendientes.txt`.
+**New steps** (one handler per shape in `acceptance/steps/index.ts`, state in `acceptance/steps/world.ts`):
+- Givens: `the browser refuses local storage`; `I open the portfolio in <language>` (widen the Spanish-only handler to English); `I open the portfolio at an address ending in <hash>`; `the screen is <size>`; `reduced motion is <on|off>`; `I open the printable CV`.
+- Whens: `I activate the hero link "<label>"`; `I activate the screenshot "<description>"`; `I activate the viewer's "<+|−|×>" button`; `I press the "<key>" key`; `I press the "<key>" key until the zoom stops changing`; `I double click the screenshot`; `I tap beside the screenshot`; `<share> of the bdd-pipeline panel comes on screen` (`half`, `a tenth`); `the bdd-pipeline panel leaves the screen`; `the bdd-pipeline case plays <n> steps`; `the bdd-pipeline case plays to its end`.
+- Thens, page and navigation: `the <panel> panel is in view and the address ends in <hash>`; `panel <position> is the <panel> panel`; `focus is on the <language|theme> toggle`; `the language toggle is labelled "<label>" in <language>`; `the <panel> panel still shows "<text>"`; `every message of reiBOT's sample chat is in Spanish and marked as Spanish`; `reiBOT's sample chat is labelled "<label>"`; `the hero shows the facts "<a>", "<b>" and "<c>"`; `the hero jumps to the projects with "<label>" and to email with "<label>"`; `the hero shows a portrait photo`; `the skills panel shows programming languages, technology groups and spoken languages`; `the skills panel shows the 3D figure of Ramón described as "<description>"`; `the <panel> panel has a <light|dark> background`; `the <chapter> chapter label has the same colour as in the dark theme`; `the <panel> panel has <count> screenshot buttons`.
+- Thens, links and print: `the <panel> panel links to <address> in a new tab without access to the opener`; `the page has <n> links that lead outside the site`; `the <panel> panel has no link that leads outside the site`; `the <school> logo links to <address> with the label "<label>"`; `the <piece> is printed`; `the <piece> is not printed`; `the six Germinator captures are printed`.
+- Thens, viewer: `the viewer is open with the largest file of "<description>" at 1x`; `focus is on the viewer's × button`; `the viewer shows the title "<title>"`; `the viewer shows the hint "<hint>"`; `the viewer's buttons are labelled "<−>", "<+>" and "<×>"`; `the viewer's zoom is <1x|4x|between 1x and 4x>`; `the viewer is closed`; `the viewer is still open`; `focus is on the screenshot "<description>"`; `the viewer's zoom changes without a transition`.
+- Thens, bdd-pipeline case and motion: `the bdd-pipeline case is <playing|finished>`; `every row of the bdd-pipeline case is green`; `row <position> of the bdd-pipeline case is <row>`; `no row started before every row above it passed`; `no gate passed work it had not just checked`; `a stronger model took over only after a row's second failed gate`; `the bdd-pipeline case is at its first step`; `the bdd-pipeline case holds the finished case before it starts over at its first step`; `screen readers get every gate result of the bdd-pipeline case as text, in order`; `the bdd-pipeline case drawing and its narration line are hidden from screen readers`; `the <piece> stands still`; `the Germinator panel shows its six phone captures at once`; `no Germinator capture alternates, fades or pauses`; `Germinator capture <position> in Tab order is the screenshot "<description>"`.
+- Thens, screen sizes: `the <piece> is not shown`; `every public link and every app screenshot is shown`; `the Tareas Hogar repository link <address> is shown alone, without the note text`; `nothing that drops on phones is hidden`; `the Tareas Hogar note shows whole`; `nothing that drops only on the short phone is hidden`; `the <piece> is still read by screen readers`; `the <piece> is hidden from screen readers`.
+- Thens, printable CV: `the masseur line of cv.html reads "<line>"`; `the masseur line of cv.html has no link`; `cv.pdf names Aguas Grandes in its masseur line`.
+**Notes**: the `<piece>` names are a closed vocabulary shared by `delivery`, `screen-sizes` and `motion`; map each to its element once. «The pieces that drop on phones» and «only on the short phone» are the R24 table rows, held in the acceptance code, not read from core. Screen sizes, reduced motion and print are media conditions: evaluate the rules of `src/ui/styles.css` that apply to each, as the existing print steps already do; «not shown» must not mean «removed for screen readers» except for the hero's email button (R25). The case steps drive the real player (`src/ui/case.mjs`) with an injected scheduler, never fixed timings (R22: timings are not spec). Retire the handlers no scenario uses any more: `only the Tareas Hogar repository, the course pages and the GitHub profile are rendered as links, in page order`, `I open the portfolio at the address of the education panel`, `the education panel is in view and the address keeps its name`, `the toggles, the hero portrait and decorative artwork are hidden`. Remove each feature from `docs/pipeline/pendientes.txt` once its generated test passes.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/render.mjs`, `src/ui/styles.css`, `src/main.mjs`, `tests/ui/`
+**Visible behavior**: `qa/online-cv.md` (Flows 1–19; new or changed: 2, 3, 4, 7, 9, 10, 13–19).
+**Rules**: S4, S9, S11, S12, S13, S17. Germinator (R23): six still captures in one group with no alternating sets, no set indicator and no pause, the same with reduced motion and in print, all six focusable in reading order at every size and fitting the 8 sizes (re-run `npm run fit`, 360x640 included). Print (R7): stop hiding the second Germinator set, hide the bdd-pipeline terminal window, and print every text, link and caption a screen size trims (the phone rules must not reach print). Trims (R24, R25): what a size drops is hidden visually but stays in the accessibility tree (board render and skills avatar keep their alt text), except the hero's email button, which drops for assistive technology too; the Tareas Hogar repository link shows alone on phones. Print shows the finished bdd-pipeline case even while it plays (§5).
+**Reuses**: `createCasePlayer().reset()` already paints the finished case; `zoomable` and `enableViewer` already make every screenshot a viewer button.
+**Notes**: the stylesheet's `prefers-reduced-motion` and `@media print` blocks still name `.phone-set` and `.phone-pips`; remove them with the carousel. `e2e/online-cv.mjs` Flow 13 clicks `#proyectos .phone-set`; that flow belongs to the qa role.

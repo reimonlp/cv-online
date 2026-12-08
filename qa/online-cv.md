@@ -2,28 +2,34 @@
 
 Browser flows over the built site. `npm run build && npm run qa` runs every flow in a headless Chromium against `dist/` served over HTTP, with real clicks and keys (set `CHROME_PATH` to choose the binary). To check by hand, serve `dist/` with any static server (for example `python3 -m http.server -d dist`); opening `dist/index.html` from disk does not run the page, because it loads as an ES module.
 
+Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tablet 768x1024, desktops 1024x768, 1280x720, 1366x768, 1440x900 and 1920x1080, and a landscape phone 844x390. Anything that runs on a timer (the bdd-pipeline case) is checked with the browser's simulated clock, advancing time instead of waiting. What screen readers get is read from the browser's accessibility tree (DevTools, Accessibility pane), never from the page source.
+
 ## Flow 1 — First visit
 1. Open the site with a clean browser profile.
 2. The page is in Spanish and dark, titled "Ramón Ligorria — Asesor Informático".
 3. Sixteen full-screen panels follow in order: hero, Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel, half each), reiBOT, Cinema CEFI, Curso Inicial 2022, Centro de Estudiantes, FAU, Restobar Friends, vegan pizzas, skills, education, contact.
-4. The hero shows the name, "Asesor Informático", "Desarrollo Web, Sistemas Linux & IoT" and a "Descargar CV" link that downloads `cv.pdf`.
+4. The hero shows the name, "Asesor Informático", "Desarrollo Web, Sistemas Linux & IoT", the facts "25 años", "3 sistemas" and "Open source", a "Descargar CV" link that downloads `cv.pdf`, "Ver proyectos", "Escribime" and the portrait.
 5. Every image loads.
 
 ## Flow 2 — Language toggle
-1. Scroll to any panel and activate the globe button in the top-right corner.
-2. Every visible string, image description, the page title and the description switch to English, without moving the page; focus stays on the button.
+1. Scroll to the Cinema CEFI panel and activate the globe button in the top-right corner.
+2. Every visible string, image description, the page title and the description switch to English; the Cinema CEFI panel stays in view and focus stays on the globe button, whose label now reads "Cambiar el idioma a español" (it read "Switch language to English" in Spanish).
 3. The panels keep the same order.
-4. Reload: the page is still in English. Switch back: it stays Spanish after a reload.
+4. reiBOT's sample chat still reads in Spanish ("!g b taller", "Para ser invitado utiliza…"); the chat is announced as "Sample chat with reiBOT, in Spanish as the bot spoke". Role ids (`gherkin-writer`), commands (`bdd-pipeline acceptance-mutate`) and technology names read the same as in Spanish.
+5. Reload: the page is still in English. Switch back: it stays Spanish after a reload.
 
 ## Flow 3 — Theme toggle
-1. Activate the sun button: the page switches to the light theme and the button offers to switch back to dark.
-2. Reload: the light theme is restored. Activate the moon button to return to dark.
+1. Scroll to the Cinema CEFI panel and activate the sun button: the page switches to the light theme, the Cinema CEFI panel stays in view, focus stays on the button and it offers to switch back to dark.
+2. In the light theme the hero, skills, education and contact panels turn light; every project panel from Turnero del CED to the vegan pizzas keeps its dark palette, and each chapter label (Software, Hardware, UNLP, Gastronomía) keeps the colour it has in the dark theme.
+3. Reload: the light theme is restored. Activate the moon button to return to dark.
 
 ## Flow 4 — Address follows the panel in view
-1. No column of dots sits on the right edge. A thin bar across the top is empty on the first panel, grows as you scroll, is full on the contact panel, and takes the colour of the label above each panel title.
+1. No column of dots sits on the right edge. A thin bar across the top is empty on the first panel, grows as you scroll, is full on the contact panel, and takes the colour of the chapter of the panel in view.
 2. Scroll: the address bar ends with the name of the panel crossing the middle of the screen (`#formacion`); on the first panel it is plain `reimon.dev/`.
 3. After scrolling, Back leaves the page instead of stepping through the panels.
-4. Open `reimon.dev/#formacion` in a new tab: the page starts on the education panel.
+4. Open each published address in a new tab: `#turnero`, `#neurohogar`, `#bdd-pipeline`, `#proyectos`, `#ventiladores`, `#reibot`, `#cinema`, `#curso-inicial`, `#leadership`, `#fau`, `#friends`, `#pizzas`, `#conocimientos`, `#formacion` and `#contacto`. Each starts on its panel (Tareas Hogar, Germinator, archnas and the fan controller, Centro de Estudiantes, skills and education for the less obvious ones).
+5. Open `reimon.dev/#hero` and `reimon.dev/#no-panel`: the page starts on the hero and the address keeps the hash.
+6. On the hero, activate "Ver proyectos": the page moves to the Turnero del CED panel and the address ends in `#turnero`.
 
 ## Flow 5 — Keyboard
 1. Press Tab once: the language button shows a lime focus ring. Enter switches to English, Space switches back.
@@ -33,22 +39,26 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 1. On a 390x844 phone, every link and button measures at least 44 by 44 pixels, including the Tareas Hogar repository link.
 
 ## Flow 7 — One panel per screen
-1. At every R14 size (360x640, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), in Spanish and English, each panel fits the screen with no text cut and no sideways scroll.
+1. At every R14 size (360x640, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), in Spanish and English, each panel fits the screen with no text cut and no sideways scroll. The 360x640 phone is checked again with the six Germinator captures and the Tareas Hogar repository link showing.
 2. On a landscape phone (844x390) panels may scroll vertically, never sideways.
 
 ## Flow 8 — Contrast
 1. In both themes and both languages, every text has a contrast of at least 4.5 to 1 against the colour behind it.
 
 ## Flow 9 — Browser print
-1. Open the print preview with Ctrl+P.
+1. Open the print preview with Ctrl+P, from a 1440x900 window and again from a 390x844 one: the result is the same.
 2. All sixteen panels print as dark ink on white A4 portrait pages.
-3. The corner buttons and the hero portrait are not printed.
-4. Printing is not the distributed CV: the "Descargar CV" link is.
+3. Not printed: the corner buttons, the progress bar, the hero buttons and portrait, the background artwork, the Given/When/Then ghost, the fan, the golden diagonal, the contact watermark and the bdd-pipeline terminal window.
+4. Printed: the fan controller's board render; the whole Tareas Hogar note with its repository link; the Turnero and Germinator notes; every Tareas Hogar and Germinator bullet and chip; the bdd-pipeline stack chips and what each role does; the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots and the polaroid captions; reiBOT's chat header and quoted messages; all six Germinator captures.
+5. Start printing while the bdd-pipeline case is playing: the printed case is the finished one, every row green.
+6. Printing is not the distributed CV: the "Descargar CV" link is.
 
 ## Flow 10 — Contact, facts and links
-1. The contact panel reads "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.", shows `contacto@reimon.dev` as a mail link and the location, and has no GitHub link.
+1. The contact panel reads "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.", shows `contacto@reimon.dev` as a mail link and the location, links to `github.com/reimonlp` and downloads `cv.pdf`.
 2. In both languages there is no phone number, no "licenciado", no PHP, no Clojure and no 27-cell germinator.
-3. The only external links are the Tareas Hogar repository, the Facultad de Informática site and the Curso Inicial post; each opens in a new tab.
+3. The only links that leave the site are, in page order: the Tareas Hogar repository, the fan controller repository, the Curso Inicial 2022 repository, the Facultad de Informática site, the IGA site, the Aguas Grandes Instagram profile and the GitHub profile. Each opens in a new tab, and the opened page cannot reach back to the portfolio (`window.opener` is null there).
+4. In the education panel the IGA and Aguas Grandes logos are those links; a screen reader announces them as "Sitio de IGA La Plata" and "Aguas Grandes en Instagram".
+5. Turnero del CED, bdd-pipeline, Germinator, reiBOT, Cinema CEFI and the vegan pizzas show no link that leaves the site.
 
 ## Flow 11 — Static delivery
 1. `npm run build` writes `dist/` with the page, `src/`, `assets/` (images and the three fonts), `CNAME` with `reimon.dev`, and `cv.pdf` and `cv.html` byte-identical to the root files.
@@ -60,7 +70,42 @@ Browser flows over the built site. `npm run build && npm run qa` runs every flow
 2. Sharing `https://reimon.dev` shows the 1200x630 hero preview with the title and description.
 
 ## Flow 13 — Screenshot viewer
-1. Click a Tareas Hogar screenshot: a full-screen viewer opens with the full-size file, and focus sits on its × button.
-2. The wheel zooms in around the cursor; dragging moves the screenshot; 0 fits it back; the + button zooms in; a double click zooms to 2.5x.
-3. Escape closes it and focus returns to the screenshot. Enter on the focused screenshot opens it again; the + key zooms; the × button closes it.
-4. On a phone (390x844), tap the visible Germinator phone: a two-finger pinch zooms in, and a tap beside the screenshot closes the viewer.
+1. Click a Tareas Hogar screenshot: a full-screen viewer opens over the page with the full-size file fitted to the screen, its caption ("Pendientes · sin culpa"), the hint "Rueda, pellizco o doble toque para acercar · arrastrá para moverte" and the −, + and × buttons; focus sits on ×.
+2. The wheel zooms in around the cursor; dragging moves the screenshot, and however far you drag, the zoomed screenshot keeps covering the screen (a fitted one stays centred); with the screenshot zoomed in, the arrow keys move it the same way; 0 fits it back; the + button zooms in and the − button out; a double click zooms in and a second one fits it back.
+3. Press + repeatedly: the zoom stops growing at 4x. Press - repeatedly: it stops at the fitted size.
+4. Escape closes it and focus returns to the screenshot. Enter on the focused screenshot opens it again; the + key zooms; the × button closes it.
+5. Open the Cinema CEFI projected results: the viewer shows its description, as it has no caption. Switch to English and open a Tareas Hogar screenshot: caption, hint and button labels are in English.
+6. On a phone (390x844), tap a Germinator phone: a two-finger pinch zooms in; while zoomed in, a tap beside the screenshot does not close the viewer; fit it back with a double tap, and a tap beside the screenshot closes it.
+7. The Turnero, Tareas Hogar, Germinator, Cinema CEFI, intro course and Pyzza! screenshots open the viewer (21 in all); photos, logos, the polaroids, the board render and the skills figure do not.
+
+## Flow 14 — Germinator captures
+1. At every size of Flow 7 and on the 844x390 landscape phone, the Germinator panel shows its six phone captures at once.
+2. Watch the panel for 30 seconds of the simulated clock, hover it and focus a capture: no capture alternates, fades or pauses; there is no set indicator. The same with reduced motion on (DevTools, Rendering, prefers-reduced-motion: reduce).
+3. Tab through the panel: focus visits the six captures in reading order (climate, plants, energy, advisor, change history, plant history), and Enter on each opens it in the viewer.
+
+## Flow 15 — bdd-pipeline case
+1. Open `reimon.dev/#bdd-pipeline` with the simulated clock paused: before any time passes the case shows finished, every row green.
+2. Let the simulated clock run with the panel fully on screen: the case starts from the analyst and plays row by row, in this order: analyst, spec-writer, gherkin-writer, my approval of the scenarios, core, acceptance, ui, cleaner, architect, hardener, qa, the final review and merge. Each row's line turns blue while the role works, red when its gate fails, amber when it asks me or a stronger model takes over, and green when it passes; the narration line says what is happening.
+3. While it plays: no row starts before every row above it is green; no row turns green straight from waiting, red or amber, only after blue work; amber "a stronger model takes over" appears only after that row's second red; the case ends with every row green and holds there for a while before starting over from the analyst.
+4. Scroll until only a tenth of the panel is on screen: the case stops playing. Scroll back until half the panel shows: it starts again from the analyst.
+5. Check the accessibility tree: the drawing, the narration line and the terminal window are hidden from it; screen readers get the list of gate results as text, in order.
+
+## Flow 16 — Reduced motion
+1. With reduced motion on, open the page and let the simulated clock run: the fan, the NAS disk light, the golden diagonal and its plus, and the gate pulse stand still, and the bdd-pipeline case shows finished even with its panel fully on screen.
+2. Open a screenshot in the viewer and press +: the zoom jumps without a transition.
+
+## Flow 17 — What drops by screen size
+1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note and the text of the Tareas Hogar note are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
+2. On the 360x640 phone also: Tareas Hogar and Germinator bullets from the third on and their chips, the Turnero note, the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots, the polaroid captions, reiBOT's chat header and quoted messages, the fan controller's board render and the skills figure are not shown. On the 390x844 phone all of these show.
+3. On the 844x390 landscape phone the bdd-pipeline terminal window is not shown.
+4. On the tablet and every desktop nothing of the above is hidden, and the Tareas Hogar note shows whole.
+5. At every size every link that leaves the site and every app screenshot of Flow 13 is on screen.
+6. On the 360x640 phone, read the accessibility tree: every trimmed text of steps 1 and 2 is still there, and so are the descriptions of the board render and the skills figure; the hero's email button is not there. At every size reiBOT's chat header, the bdd-pipeline terminal window and the Given/When/Then ghost are absent from it.
+
+## Flow 18 — Private browsing
+1. Open the site in a private window of a browser that refuses local storage there.
+2. Switch to English and to the light theme: both apply, and the page keeps working with no console errors.
+3. Reload: the page opens again in Spanish and dark.
+
+## Flow 19 — Printable CV
+1. Open `reimon.dev/cv.pdf` and `reimon.dev/cv.html`: the masseur line reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)", with no link on Aguas Grandes; the rest of the CV reads as before.
