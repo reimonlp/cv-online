@@ -4,7 +4,8 @@
     "name" : "Germinator 1",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "reduced motion is <reduced motion>"
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
     }, {
       "keyword" : "And",
       "text" : "I open the portfolio with no stored language"
@@ -16,9 +17,9 @@
       "text" : "no Germinator capture alternates, fades or pauses"
     } ],
     "examples" : [ {
-      "reduced motion" : "off"
+      "reduced_motion" : "off"
     }, {
-      "reduced motion" : "on"
+      "reduced_motion" : "on"
     } ]
   }, {
     "name" : "Germinator 2",

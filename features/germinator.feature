@@ -4,13 +4,13 @@ Feature: Germinator
   @s9 @s11
   # Germinator 1
   Scenario: Germinator 1
-    Given reduced motion is <reduced motion>
+    Given reduced motion is <reduced_motion>
     And I open the portfolio with no stored language
     Then the Germinator panel shows its six phone captures at once
     And no Germinator capture alternates, fades or pauses
 
     Examples:
-      | reduced motion |
+      | reduced_motion |
       | off            |
       | on             |
 
