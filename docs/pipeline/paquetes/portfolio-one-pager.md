@@ -7,6 +7,7 @@ Context for the roles: the one-pager redesign was tracked in `odd/tasks/one-page
 ## Log
 
 - L1 (2026-12-08): original user request, verbatim: «quiero q implementemos mi bdd-pipeline en este proyecto» → after the orchestrator found 43+ commits made outside the pipeline, the user chose: «2, regularizar lo hecho. luego 1».
+- L2 (2026-12-08): the user approved the scenarios and the QA procedure, verbatim: «si, aprobado, arrancá con core».
 
 ## Specs
 
