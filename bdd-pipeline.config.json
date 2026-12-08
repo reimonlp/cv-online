@@ -92,13 +92,16 @@
 		},
 		"steps": {
 			"test": {
-				"command": "npm test"
+				"command": "bdd-pipeline generate && node --test tests/core/*.test.mjs tests/ui/*.test.mjs && npx vitest run --project acceptance --passWithNoTests __implemented_only__ {{implementedTests}} && npm run check:cv"
 			},
 			"arch": {
 				"command": "npm run check:arch"
 			},
 			"crap": {
 				"command": "{{tools.crapper}} src/core"
+			},
+			"full": {
+				"command": "npm test"
 			}
 		},
 		"roles": {
@@ -157,7 +160,7 @@
 			},
 			"qa": {
 				"steps": [
-					"test"
+					"full"
 				]
 			}
 		}
