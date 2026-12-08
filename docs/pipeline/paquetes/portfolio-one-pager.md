@@ -25,6 +25,10 @@ Context for the roles: the one-pager redesign was tracked in `odd/tasks/one-page
 - D11 (2026-12-08, analyst): when the browser refuses local storage (private mode) the choice lasts for the visit and the page still works. Why: comment in `src/main.mjs`; refines R2.
 - D12 (2026-12-08, analyst): the Germinator panel's six phone captures show as two sets of three that alternate on their own, pause while hovered or focused, and only the set on screen takes clicks and focus. Why: the auto carousel predates the redesign (b078f6b) and was kept in f5c95cb; its behaviour under reduced motion and print is left to a question.
 - D13 (2026-12-08, analyst): R7 names what print hides as it is today: the corner controls, the progress bar, the hero buttons and portrait, and decorative artwork (backgrounds, the Given/When/Then ghost, the fan, the golden diagonal, the contact watermark); the fan controller's board render prints. §5 adds the states «Screenshot viewer open» and «bdd-pipeline case playing / finished», and §6 adds the screenshot viewer screen. Why: `@media print` in `styles.css`; the viewer and the case already exist in R17 and §3.
+- D14 (2026-12-08, user, via orchestrator): «Cae lo secundario» → answer to Q1 (content hidden by screen size). Secondary content may drop to fit one screen, and the spec lists what drops at each size; public links and app screenshots never drop. The Tareas Hogar repository link shows on phones and in print, and the 360x640 fit is checked again.
+- D15 (2026-12-08, user, via orchestrator): «Las 6 quietas» → answer to Q2 (Germinator captures). With reduced motion and in print the six Germinator captures show still; that layout fits the 8 sizes.
+- D16 (2026-12-08, user, via orchestrator): «Texto completo» → answer to Q3 (screen readers). Screen readers get the full text at every size; a screen size trims only what is seen.
+- D17 (2026-12-08, user, via orchestrator): «Sumarlo al CV» → answer to Q4 (Aguas Grandes). «Aguas Grandes» is added to the masseur line in cv.html and cv.pdf is regenerated; R6 stays unchanged and `npm run check:cv` must pass.
 
 ## Artifacts
 
