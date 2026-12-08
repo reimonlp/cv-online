@@ -36,7 +36,7 @@ The right side of the bdd-pipeline panel becomes an animation of one typical cha
 9. `architect` passes.
 10. `hardener` fails (3 surviving mutants), fails again, escalates to a stronger model (amber), then passes.
 11. `qa` passes.
-12. C1–C7 audit and merge.
+12. Final review and merge (the seven checkpoints of docs/pipeline/CHECKPOINTS.md).
 
 ## Design
 

@@ -140,7 +140,7 @@ export const PANELS = [
         ] }
       ],
       approval: t('Apruebo los escenarios', 'I approve the scenarios'),
-      done: t('Auditoría C1–C7 y merge', 'C1–C7 audit and merge'),
+      done: t('Revisión final y merge', 'Final review and merge'),
       // The typical case the panel plays, frame by frame; src/core/pipeline.mjs enforces the gate rules.
       // A step with no text narrates what its row does.
       case: [
@@ -191,8 +191,8 @@ export const PANELS = [
         step('qa', 'ask', '2 bloqueos: frena y me pregunta qué hacer.', '2 blocks: it stops and asks me what to do.'),
         step('qa', 'working', 'Sigue con mi respuesta.', 'Carries on with my answer.'),
         step('qa', 'pass', 'Gate en verde: todo anda en el navegador.', 'Green gate: it all works in the browser.'),
-        step('done', 'working', 'Corre la auditoría C1–C7.', 'Runs the C1–C7 audit.'),
-        step('done', 'pass', 'Todo en verde: auditoría C1–C7 y merge.', 'All green: C1–C7 audit and merge.')
+        step('done', 'working', 'Revisa 7 puntos: del spec a los mutantes.', 'Checks 7 points: from the spec to the mutants.'),
+        step('done', 'pass', 'Todo en verde: revisión final y merge.', 'All green: final review and merge.')
       ]
     }
   },

@@ -38,8 +38,8 @@ const caseStates = (document) => Object.fromEntries([...document.querySelectorAl
 
 test('the bdd-pipeline panel draws the typical case at rest: every role green, each with its pictogram and gate', () => {
   for (const [language, approval, done] of [
-    ['es', 'Apruebo los escenarios', 'Auditoría C1–C7 y merge'],
-    ['en', 'I approve the scenarios', 'C1–C7 audit and merge']
+    ['es', 'Apruebo los escenarios', 'Revisión final y merge'],
+    ['en', 'I approve the scenarios', 'Final review and merge']
   ]) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const loop = document.querySelector('#bdd-pipeline .loop');
@@ -53,7 +53,7 @@ test('the bdd-pipeline panel draws the typical case at rest: every role green, e
     for (const description of loop.querySelectorAll('.roles code + span')) assert.ok(description.textContent.trim());
     assert.equal(loop.querySelector('[data-row="approval"]').textContent, approval);
     assert.equal(loop.querySelector('[data-row="done"]').textContent, done);
-    assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, language === 'es' ? 'Todo en verde: auditoría C1–C7 y merge.' : 'All green: C1–C7 audit and merge.');
+    assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, language === 'es' ? 'Todo en verde: revisión final y merge.' : 'All green: final review and merge.');
   }
 });
 
@@ -67,7 +67,7 @@ test('screen readers get the same case as text, one line per gate result, in the
     const lines = [...story.children].map((item) => item.textContent);
     assert.equal(lines.length, 26);
     assert.ok(lines.some((line) => retry.test(line)) && lines.some((line) => escalate.test(line)));
-    assert.equal(lines.at(-1), language === 'es' ? 'Todo en verde: auditoría C1–C7 y merge.' : 'All green: C1–C7 audit and merge.');
+    assert.equal(lines.at(-1), language === 'es' ? 'Todo en verde: revisión final y merge.' : 'All green: final review and merge.');
   }
 });
 
@@ -89,7 +89,7 @@ test('the case player steps through the frames and never lights a role before th
   assert.match(document.querySelector('#bdd-pipeline .narration').textContent, /^core Gate en rojo/);
   player.reset();
   assert.ok(Object.values(caseStates(document)).every((state) => state === 'pass'));
-  assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, 'Todo en verde: auditoría C1–C7 y merge.');
+  assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, 'Todo en verde: revisión final y merge.');
 });
 
 test('the case player plays on a timer, holds the last frame, starts over and pauses where it is', () => {
