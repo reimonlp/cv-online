@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - States: `pending`, `working`, `fail`, `ask`, `escalate`, `pass`. Colours: grey, blue (`--c`), red `#ff6b6b`, amber `#ffc94d`, green `#5be3a0`.
-- One frame about every 0.8 s (working and result frames, ~1.2 s per role step), with a 3 s hold on the final frame.
+- A working frame stays 1 s and a gate result 1.6 s, with a 5 s hold on the final frame.
 - Initial render, print, reduced motion and no JavaScript all show the final, all-green frame.
 - The panel fits one screen at all 8 `npm run fit` sizes, in both languages.
 

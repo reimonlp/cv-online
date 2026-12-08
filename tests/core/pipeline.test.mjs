@@ -52,8 +52,8 @@ test('the case ends with every row green', () => {
 test('the typical case shows each way the system corrects itself and ends all green', () => {
   const frames = caseFrames(caseRows(loop), loop.case);
   const reached = (row, state) => frames.some((frame) => frame.row === row && frame.states[row] === state);
-  assert.ok(reached('analyst', 'ask'), 'analyst asks me');
-  for (const row of ['core', 'cleaner', 'hardener']) assert.ok(reached(row, 'fail'), `${row} fails its gate`);
+  for (const row of ['analyst', 'approval', 'ui', 'qa']) assert.ok(reached(row, 'ask'), `${row} needs me`);
+  for (const row of ['gherkin-writer', 'core', 'acceptance', 'cleaner', 'architect', 'hardener', 'qa']) assert.ok(reached(row, 'fail'), `${row} fails its gate`);
   assert.ok(reached('hardener', 'escalate'), 'hardener escalates');
   assert.ok(Object.values(frames.at(-1).states).every((state) => state === 'pass'));
   for (const frame of frames) assert.ok(frame.say.es && frame.say.en);

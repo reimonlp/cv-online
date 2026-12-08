@@ -65,7 +65,7 @@ test('screen readers get the same case as text, one line per gate result, in the
     const story = setup({ language, theme: 'dark', panel: 0 }).document.querySelector('#bdd-pipeline .sr-only');
     assert.equal(story.getAttribute('aria-label'), label);
     const lines = [...story.children].map((item) => item.textContent);
-    assert.equal(lines.length, 18);
+    assert.equal(lines.length, 26);
     assert.ok(lines.some((line) => retry.test(line)) && lines.some((line) => escalate.test(line)));
     assert.equal(lines.at(-1), language === 'es' ? 'Todo en verde: auditoría C1–C7 y merge.' : 'All green: C1–C7 audit and merge.');
   }
@@ -98,12 +98,12 @@ test('the case player plays on a timer, holds the last frame, starts over and pa
   const player = createCasePlayer(document, { schedule: (run, delay) => timers.push({ run, delay }) && timers.length, cancel: () => timers.splice(0) });
   player.play();
   assert.equal(caseStates(document).analyst, 'working');
-  assert.equal(timers.at(-1).delay, 600);
+  assert.equal(timers.at(-1).delay, 1000);
   timers.at(-1).run();
   assert.equal(caseStates(document).analyst, 'ask');
-  assert.equal(timers.at(-1).delay, 900);
+  assert.equal(timers.at(-1).delay, 1600);
   while (!Object.values(caseStates(document)).every((state) => state === 'pass')) timers.at(-1).run();
-  assert.equal(timers.at(-1).delay, 3000);
+  assert.equal(timers.at(-1).delay, 5000);
   timers.at(-1).run();
   assert.equal(caseStates(document).analyst, 'working');
   player.pause();

@@ -9,7 +9,7 @@ const loop = panel('bdd-pipeline').loop;
 export const CASE_ROWS = caseRows(loop);
 export const CASE_FRAMES = caseFrames(CASE_ROWS, loop.case);
 // Milliseconds a frame stays: a role at work, a gate result, and the finished case before it starts over.
-const DELAY = { working: 600, result: 900, hold: 3000 };
+const DELAY = { working: 1000, result: 1600, hold: 5000 };
 
 const kindOf = (id) => CASE_ROWS.find((row) => row.id === id).kind;
 
