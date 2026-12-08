@@ -1,6 +1,7 @@
 import { PANELS, PROFILE, UI } from '../core/panels.mjs';
 import { CONTACT, DELIVERY, IMAGES, resolveLanguage, resolveTheme } from '../core/rules.mjs';
-import { ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
+import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
+import { CASE_FRAMES, narrationNodes } from './case.mjs';
 
 // ---------- DOM helpers ----------
 
@@ -168,28 +169,29 @@ function art(document, panel, language, { background, beforeChips, afterChips, f
 
 const windowBar = (document) => h(document, 'div', { class: 'bar' }, h(document, 'i'), h(document, 'i'), h(document, 'i'));
 
-// The agentic loop: two phases of roles, a human approval between them, and the retry cycle every role runs.
-function agentLoop(document, loop, language) {
-  const { cycle } = loop;
-  const phase = ({ title, roles, note }, index) => h(document, 'li', { class: 'phase' },
+// The typical case: two phases of roles, my approval between them and the close, each row with its
+// pictogram and gate. It renders the finished case; ui/case plays it frame by frame. The drawing is
+// hidden from screen readers, which get the same case as a list of gate results.
+function agentCase(document, loop, language) {
+  const last = CASE_FRAMES.at(-1);
+  const row = (id, ...content) => h(document, 'li', { 'data-row': id, 'data-state': last.states[id] },
+    h(document, 'i', { class: 'gate' }), svg(document, CASE_ICONS[id]), ...content);
+  const phase = ({ title, roles }, index) => h(document, 'li', { class: 'phase' },
     h(document, 'b', {}, h(document, 'span', { class: 'step', 'aria-hidden': 'true' }, String(index + 1)), title[language]),
     h(document, 'ol', { class: 'roles' }, roles.map(({ id, does }) =>
-      h(document, 'li', {}, h(document, 'code', {}, id), h(document, 'span', {}, does[language])))),
-    note && h(document, 'p', { class: 'aside' }, note[language]));
+      row(id, h(document, 'code', {}, id), h(document, 'span', {}, does[language])))));
   const [specify, build] = loop.phases;
-  return h(document, 'ol', { class: 'loop', 'aria-label': loop.label[language] },
-    phase(specify, 0),
-    h(document, 'li', { class: 'approval' }, loop.approval[language]),
-    phase(build, 1),
-    h(document, 'li', { class: 'cycle' },
-      h(document, 'p', { class: 'cycle-title' }, cycle.title[language]),
-      h(document, 'div', { class: 'ring' },
-        h(document, 'span', { class: 'ring-work' }, cycle.work[language]),
-        h(document, 'span', { class: 'ring-gate' }, cycle.gate[language]),
-        h(document, 'span', { class: 'ring-no' }, cycle.no[language]),
-        h(document, 'span', { class: 'ring-yes' }, cycle.yes[language])),
-      h(document, 'p', { class: 'aside' }, cycle.escalate[language])),
-    h(document, 'li', { class: 'done' }, loop.done[language]));
+  const results = CASE_FRAMES.filter((frame) => frame.states[frame.row] !== 'working');
+  return [
+    h(document, 'ol', { class: 'loop', 'aria-hidden': 'true' },
+      phase(specify, 0),
+      h(document, 'li', { class: 'approval' }, row('approval', h(document, 'span', {}, loop.approval[language]))),
+      phase(build, 1),
+      h(document, 'li', { class: 'done' }, row('done', h(document, 'span', {}, loop.done[language])))),
+    h(document, 'p', { class: 'narration', 'aria-hidden': 'true' }, narrationNodes(document, last, language)),
+    h(document, 'ol', { class: 'sr-only', 'aria-label': loop.label[language] }, results.map((frame) =>
+      h(document, 'li', {}, narrationNodes(document, frame, language).map((part) => (typeof part === 'string' ? part : `${part.textContent}:`)))))
+  ];
 }
 
 function bddPipeline(document, panel, language) {
@@ -198,7 +200,7 @@ function bddPipeline(document, panel, language) {
     afterChips: h(document, 'div', { class: 'term', 'aria-hidden': 'true' }, windowBar(document),
       panel.commands.map((command, index) => h(document, 'p', {}, h(document, 'span', { class: 'prompt' }, '$'), ` ${command}`,
         index === panel.commands.length - 1 && h(document, 'span', { class: 'cursor' })))),
-    figure: agentLoop(document, panel.loop, language)
+    figure: agentCase(document, panel.loop, language)
   });
 }
 

@@ -5,6 +5,7 @@ const site = (file) => `assets/site/${file}`;
 const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
 const tech = (...names) => names.map((name) => t(name));
 const role = (id, does) => ({ id, does });
+const step = (row, state, es, en) => (es ? { row, state, say: t(es, en) } : { row, state });
 
 export const PROFILE = {
   name: 'Ramón Ligorria',
@@ -127,8 +128,7 @@ export const PANELS = [
           role('analyst', t('Busca las decisiones pendientes.', 'Finds the open product decisions.')),
           role('spec-writer', t('Escribe las reglas en el spec.', 'Writes the rules into the spec.')),
           role('gherkin-writer', t('Convierte las reglas en escenarios.', 'Turns the rules into scenarios.'))
-        ],
-          note: t('Si un agente duda, me pregunta y anota la decisión.', 'If an agent is unsure, it asks me and records the decision.') },
+        ] },
         { title: t('Implementar', 'Build'), roles: [
           role('core', t('Implementa las reglas con TDD.', 'Implements the rules test-first.')),
           role('acceptance', t('Corre los escenarios contra el core.', 'Runs the scenarios against the core.')),
@@ -140,15 +140,45 @@ export const PANELS = [
         ] }
       ],
       approval: t('Apruebo los escenarios', 'I approve the scenarios'),
-      cycle: {
-        title: t('Cada rol, en loop', 'Every role, in a loop'),
-        work: t('El agente trabaja', 'The agent works'),
-        gate: t('Gate: tests y reglas', 'Gate: tests and rules'),
-        yes: t('Pasa: sigue el próximo rol', 'Pass: next role starts'),
-        no: t('Falla: reintenta con el error', 'Fail: retries with the error'),
-        escalate: t('2.º reintento: un modelo más potente · 2 bloqueos: frena y me pregunta', '2nd retry: a stronger model · 2 blocks: it stops and asks me')
-      },
-      done: t('Auditoría C1–C7 y merge', 'C1–C7 audit and merge')
+      done: t('Auditoría C1–C7 y merge', 'C1–C7 audit and merge'),
+      // The typical case the panel plays, frame by frame; src/core/pipeline.mjs enforces the gate rules.
+      // A step with no text narrates what its row does.
+      case: [
+        step('analyst', 'working'),
+        step('analyst', 'ask', 'Duda: me pregunta y anota mi decisión.', 'Unsure: it asks me and records my answer.'),
+        step('analyst', 'working', 'Sigue con la decisión anotada.', 'Carries on with the answer recorded.'),
+        step('analyst', 'pass', 'Gate en verde: no quedan decisiones abiertas.', 'Green gate: no open decisions left.'),
+        step('spec-writer', 'working'),
+        step('spec-writer', 'pass', 'Gate en verde: cada regla está en el spec.', 'Green gate: every rule is in the spec.'),
+        step('gherkin-writer', 'working'),
+        step('gherkin-writer', 'pass', 'Gate en verde: cada regla tiene escenarios.', 'Green gate: every rule has scenarios.'),
+        step('approval', 'working', 'Los escenarios esperan mi visto bueno.', 'The scenarios wait for my sign-off.'),
+        step('approval', 'pass'),
+        step('core', 'working'),
+        step('core', 'fail', 'Gate en rojo: fallan 2 tests. Reintenta con el error.', 'Red gate: 2 tests fail. It retries with the error.'),
+        step('core', 'working', 'Corrige con el error a la vista.', 'Fixes it with the error in view.'),
+        step('core', 'pass', 'Gate en verde: pasan todos los tests.', 'Green gate: every test passes.'),
+        step('acceptance', 'working'),
+        step('acceptance', 'pass', 'Gate en verde: pasan los escenarios.', 'Green gate: the scenarios pass.'),
+        step('ui', 'working'),
+        step('ui', 'pass', 'Gate en verde: la interfaz usa el core.', 'Green gate: the interface runs on the core.'),
+        step('cleaner', 'working'),
+        step('cleaner', 'fail', 'Gate en rojo: CRAP 14 > 10. Reintenta.', 'Red gate: CRAP 14 > 10. It retries.'),
+        step('cleaner', 'working', 'Parte la función en dos.', 'Splits the function in two.'),
+        step('cleaner', 'pass', 'Gate en verde: CRAP ≤ 10, sin duplicados.', 'Green gate: CRAP ≤ 10, no duplication.'),
+        step('architect', 'working'),
+        step('architect', 'pass', 'Gate en verde: ningún módulo cruza un límite.', 'Green gate: no module crosses a boundary.'),
+        step('hardener', 'working'),
+        step('hardener', 'fail', 'Gate en rojo: sobreviven 3 mutantes. Reintenta.', 'Red gate: 3 mutants survive. It retries.'),
+        step('hardener', 'working', 'Reintenta con los mutantes a la vista.', 'Retries with the mutants in view.'),
+        step('hardener', 'fail', 'Gate en rojo otra vez: sobrevive 1 mutante.', 'Red again: 1 mutant survives.'),
+        step('hardener', 'escalate', '2.º reintento: lo toma un modelo más potente.', '2nd retry: a stronger model takes over.'),
+        step('hardener', 'pass', 'Gate en verde: no sobrevive ningún mutante.', 'Green gate: no mutant survives.'),
+        step('qa', 'working'),
+        step('qa', 'pass', 'Gate en verde: todo anda en el navegador.', 'Green gate: it all works in the browser.'),
+        step('done', 'working', 'Corre la auditoría C1–C7.', 'Runs the C1–C7 audit.'),
+        step('done', 'pass', 'Todo en verde: auditoría C1–C7 y merge.', 'All green: C1–C7 audit and merge.')
+      ]
     }
   },
   {

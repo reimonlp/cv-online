@@ -145,7 +145,7 @@ export const FIT_MEASURE = `(() => {
   const panels = [...document.querySelectorAll('main > section')].map((section) => {
     const box = section.getBoundingClientRect();
     const visible = [...section.querySelectorAll('h1, h2, h3, p, li, figcaption, a, button, img, dt, dd, code')]
-      .filter((element) => !element.closest('[aria-hidden="true"]') && element.getClientRects().length);
+      .filter((element) => !element.closest('[aria-hidden="true"], .sr-only') && element.getClientRects().length);
     const cut = visible.filter((element) => { const own = element.getBoundingClientRect();
       return own.width && !(element.tagName === 'IMG') && (own.right > innerWidth + 1 || own.left < -1 || own.bottom > box.bottom + 1 || own.top < box.top - 1); });
     const used = Math.max(0, ...visible.map((element) => element.getBoundingClientRect().bottom - box.top));

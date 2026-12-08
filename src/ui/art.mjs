@@ -92,3 +92,32 @@ ${bays}<rect class="cover" x="62" y="164" width="76" height="20" rx="3"/>
 <circle class="led power" cx="84" cy="258" r="3"/><circle class="led disk" cx="116" cy="258" r="3"/>
 ${slots}</svg>`;
 }
+
+// One pictogram per row of the bdd-pipeline case, drawn in the row's state colour.
+const pictogram = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+export const CASE_ICONS = {
+  // A magnifier over an open question.
+  analyst: pictogram('<circle cx="10" cy="10" r="6.5"/><path d="M15 15l5.5 5.5M8.2 8.4a1.9 1.9 0 1 1 2.6 1.8c-.6.3-.8.6-.8 1.3"/><circle cx="10" cy="13.4" r=".5"/>'),
+  // A page with its rules written down.
+  'spec-writer': pictogram('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 11h6M9 14.5h6M9 18h4"/>'),
+  // Given, When, Then: three steps of one scenario.
+  'gherkin-writer': pictogram('<path d="M4 6h4M4 12h4M4 18h4M11 6h9M13 12h7M13 18h7"/>'),
+  // Code braces.
+  core: pictogram('<path d="M9 4C7 4 6.5 5 6.5 7v2.5C6.5 11 5.5 12 4 12c1.5 0 2.5 1 2.5 2.5V17c0 2 .5 3 2.5 3M15 4c2 0 2.5 1 2.5 3v2.5c0 1.5 1 2.5 2.5 2.5-1.5 0-2.5 1-2.5 2.5V17c0 2-.5 3-2.5 3"/>'),
+  // A scenario run that checks out.
+  acceptance: pictogram('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.2 9"/>'),
+  // A window on screen.
+  ui: pictogram('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M7 13h5M7 16h8"/>'),
+  // A broom sweeping.
+  cleaner: pictogram('<path d="M17 3l-5 9M8 12h8l1.5 9h-11z"/><path d="M10 17v4M14 17v4"/>'),
+  // Modules joined only through their boundaries.
+  architect: pictogram('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8.5" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v3.5h2M17.5 10v3.5h-2"/>'),
+  // A shield against mutants.
+  hardener: pictogram('<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4.5"/>'),
+  // A browser driven by a cursor.
+  qa: pictogram('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 8h18M12.5 11l6.5 3-2.8 1-1 2.8z"/>'),
+  // Me, signing off.
+  approval: pictogram('<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.8-4 3.6-6.5 7-6.5s6.2 2.5 7 6.5"/>'),
+  // A branch merged back into main.
+  done: pictogram('<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 9c0 2.5 2 3 4 3h6"/>')
+};

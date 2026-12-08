@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
+import { createCasePlayer } from '../../src/ui/case.mjs';
 
 function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url });
@@ -32,23 +33,82 @@ test('renders every panel in order inside main, each labelled by its heading', (
   assert.equal(document.querySelectorAll('h1').length, 1);
 });
 
-test('the bdd-pipeline panel draws the agentic loop: ten roles with what each does, my approval and the retry ring', () => {
-  const roles = ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'acceptance', 'ui', 'cleaner', 'architect', 'hardener', 'qa'];
-  for (const [language, approval, retry, done] of [
-    ['es', 'Apruebo los escenarios', /reintenta con el error/, 'Auditoría C1–C7 y merge'],
-    ['en', 'I approve the scenarios', /retries with the error/, 'C1–C7 audit and merge']
+const CASE_ROWS = ['analyst', 'spec-writer', 'gherkin-writer', 'approval', 'core', 'acceptance', 'ui', 'cleaner', 'architect', 'hardener', 'qa', 'done'];
+const caseStates = (document) => Object.fromEntries([...document.querySelectorAll('#bdd-pipeline [data-row]')].map((row) => [row.dataset.row, row.dataset.state]));
+
+test('the bdd-pipeline panel draws the typical case at rest: every role green, each with its pictogram and gate', () => {
+  for (const [language, approval, done] of [
+    ['es', 'Apruebo los escenarios', 'Auditoría C1–C7 y merge'],
+    ['en', 'I approve the scenarios', 'C1–C7 audit and merge']
   ]) {
-    const loop = setup({ language, theme: 'dark', panel: 0 }).document.querySelector('#bdd-pipeline .loop');
-    const phases = [...loop.querySelectorAll(':scope > .phase')];
-    assert.deepEqual(phases.map((phase) => phase.querySelectorAll('.roles > li').length), [3, 7]);
-    assert.deepEqual([...loop.querySelectorAll('.roles code')].map((code) => code.textContent), roles);
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const loop = document.querySelector('#bdd-pipeline .loop');
+    assert.equal(loop.getAttribute('aria-hidden'), 'true');
+    assert.deepEqual([...loop.querySelectorAll(':scope > .phase')].map((phase) => phase.querySelectorAll('.roles > li').length), [3, 7]);
+    assert.deepEqual([...loop.querySelectorAll('[data-row]')].map((row) => row.dataset.row), CASE_ROWS);
+    for (const row of loop.querySelectorAll('[data-row]')) {
+      assert.equal(row.dataset.state, 'pass', row.dataset.row);
+      assert.ok(row.querySelector('svg') && row.querySelector('.gate'), row.dataset.row);
+    }
     for (const description of loop.querySelectorAll('.roles code + span')) assert.ok(description.textContent.trim());
-    assert.equal(loop.querySelector(':scope > .approval').textContent, approval);
-    assert.equal(loop.querySelector(':scope > .approval').previousElementSibling, phases[0]);
-    assert.match(loop.querySelector('.ring-no').textContent, retry);
-    assert.ok(loop.querySelector('.ring-work') && loop.querySelector('.ring-gate') && loop.querySelector('.ring-yes'));
-    assert.equal(loop.lastElementChild.textContent, done);
+    assert.equal(loop.querySelector('[data-row="approval"]').textContent, approval);
+    assert.equal(loop.querySelector('[data-row="done"]').textContent, done);
+    assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, language === 'es' ? 'Todo en verde: auditoría C1–C7 y merge.' : 'All green: C1–C7 audit and merge.');
   }
+});
+
+test('screen readers get the same case as text, one line per gate result, in the page language', () => {
+  for (const [language, label, retry, escalate] of [
+    ['es', 'Cómo trabajan los agentes, de punta a punta', /^core: Gate en rojo: fallan 2 tests\. Reintenta con el error\.$/, /^hardener: 2\.º reintento/],
+    ['en', 'How the agents work, end to end', /^core: Red gate: 2 tests fail\. It retries with the error\.$/, /^hardener: 2nd retry/]
+  ]) {
+    const story = setup({ language, theme: 'dark', panel: 0 }).document.querySelector('#bdd-pipeline .sr-only');
+    assert.equal(story.getAttribute('aria-label'), label);
+    const lines = [...story.children].map((item) => item.textContent);
+    assert.equal(lines.length, 18);
+    assert.ok(lines.some((line) => retry.test(line)) && lines.some((line) => escalate.test(line)));
+    assert.equal(lines.at(-1), language === 'es' ? 'Todo en verde: auditoría C1–C7 y merge.' : 'All green: C1–C7 audit and merge.');
+  }
+});
+
+test('the case player steps through the frames and never lights a role before the one above it passed', () => {
+  const { document } = setup({ language: 'es', theme: 'dark', panel: 0 });
+  const player = createCasePlayer(document);
+  player.step();
+  assert.deepEqual(caseStates(document), { ...Object.fromEntries(CASE_ROWS.map((row) => [row, 'pending'])), analyst: 'working' });
+  assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, 'analyst Busca las decisiones pendientes.');
+  let seen = 0;
+  for (; seen < 200 && caseStates(document).core !== 'fail'; seen += 1) {
+    player.step();
+    const states = Object.values(caseStates(document));
+    const open = states.findIndex((state) => state !== 'pass');
+    assert.ok(states.slice(open + 1).every((state) => state === 'pending'), `frame ${seen}`);
+  }
+  assert.equal(caseStates(document).core, 'fail');
+  assert.equal(caseStates(document).acceptance, 'pending');
+  assert.match(document.querySelector('#bdd-pipeline .narration').textContent, /^core Gate en rojo/);
+  player.reset();
+  assert.ok(Object.values(caseStates(document)).every((state) => state === 'pass'));
+  assert.equal(document.querySelector('#bdd-pipeline .narration').textContent, 'Todo en verde: auditoría C1–C7 y merge.');
+});
+
+test('the case player plays on a timer, holds the last frame, starts over and pauses where it is', () => {
+  const { document } = setup({ language: 'en', theme: 'dark', panel: 0 });
+  const timers = [];
+  const player = createCasePlayer(document, { schedule: (run, delay) => timers.push({ run, delay }) && timers.length, cancel: () => timers.splice(0) });
+  player.play();
+  assert.equal(caseStates(document).analyst, 'working');
+  assert.equal(timers.at(-1).delay, 600);
+  timers.at(-1).run();
+  assert.equal(caseStates(document).analyst, 'ask');
+  assert.equal(timers.at(-1).delay, 900);
+  while (!Object.values(caseStates(document)).every((state) => state === 'pass')) timers.at(-1).run();
+  assert.equal(timers.at(-1).delay, 3000);
+  timers.at(-1).run();
+  assert.equal(caseStates(document).analyst, 'working');
+  player.pause();
+  assert.equal(timers.length, 0);
+  assert.equal(caseStates(document).analyst, 'working');
 });
 
 test('the Germinator panel leaves out the pots and the plastic wrap in both languages', () => {

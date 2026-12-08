@@ -1,6 +1,7 @@
 import { STORAGE_KEYS as STORAGE } from './core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from './ui/render.mjs';
 import { enableViewer } from './ui/viewer.mjs';
+import { createCasePlayer } from './ui/case.mjs';
 
 const read = (key) => {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -19,9 +20,23 @@ const observer = new IntersectionObserver((entries) => {
   }
 }, { rootMargin: '-50% 0px -50% 0px' });
 
+// The bdd-pipeline case plays while its panel is on screen; with reduced motion it stays finished.
+const player = createCasePlayer(document);
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let caseInView = false;
+const playCase = () => (caseInView && !still.matches ? player.play() : player.reset());
+const caseObserver = new IntersectionObserver(([entry]) => {
+  caseInView = entry.isIntersecting;
+  playCase();
+}, { threshold: 0.35 });
+still.addEventListener('change', playCase);
+
 function track() {
   observer.disconnect();
   document.querySelectorAll('main > section').forEach((section) => observer.observe(section));
+  caseObserver.disconnect();
+  const pipeline = document.getElementById('bdd-pipeline');
+  if (pipeline) caseObserver.observe(pipeline);
 }
 
 let pending = false;
