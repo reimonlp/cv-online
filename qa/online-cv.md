@@ -95,7 +95,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 2. Open a screenshot in the viewer and press +: the zoom jumps without a transition.
 
 ## Flow 17 — What drops by screen size
-1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note and the text of the Tareas Hogar note are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
+1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline terminal window and the Given/When/Then ghost, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note and the text of the Tareas Hogar note are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
 2. On the 360x640 phone also: Tareas Hogar and Germinator bullets from the third on and their chips, the Turnero note, the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots, the polaroid captions, reiBOT's chat header and quoted messages, the fan controller's board render and the skills figure are not shown. On the 390x844 phone all of these show.
 3. On the 844x390 landscape phone the bdd-pipeline terminal window is not shown.
 4. On the tablet and every desktop nothing of the above is hidden, and the Tareas Hogar note shows whole.

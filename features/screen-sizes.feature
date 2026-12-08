@@ -11,11 +11,15 @@ Feature: Screen sizes
     Examples:
       | size    | piece                                        |
       | 390x844 | hero's email button                          |
+      | 390x844 | bdd-pipeline terminal window                 |
+      | 390x844 | Given/When/Then ghost                        |
       | 390x844 | bdd-pipeline stack chips                     |
       | 390x844 | line saying what each bdd-pipeline role does |
       | 390x844 | Germinator note                              |
       | 390x844 | Tareas Hogar note text                       |
       | 360x640 | hero's email button                          |
+      | 360x640 | bdd-pipeline terminal window                 |
+      | 360x640 | Given/When/Then ghost                        |
       | 360x640 | bdd-pipeline stack chips                     |
       | 360x640 | line saying what each bdd-pipeline role does |
       | 360x640 | Germinator note                              |
