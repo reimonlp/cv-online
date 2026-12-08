@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/motion.feature",
+  "ir_path": "acceptance/generated/ir/motion.json",
+  "implementation_hash": "sha256:8ae4b27bac5727e2128b0181567d4e6094ac7a646e754934a55b0e11c27e86cc",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/motion.acceptance.test.ts"
+  ]
+}

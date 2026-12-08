@@ -1,0 +1,106 @@
+{
+  "name" : "Germinator",
+  "scenarios" : [ {
+    "name" : "Germinator 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced motion>"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator panel shows its six phone captures at once"
+    }, {
+      "keyword" : "And",
+      "text" : "no Germinator capture alternates, fades or pauses"
+    } ],
+    "examples" : [ {
+      "reduced motion" : "off"
+    }, {
+      "reduced motion" : "on"
+    } ]
+  }, {
+    "name" : "Germinator 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "Germinator capture <position> in Tab order is the screenshot \"<screenshot>\"",
+      "parameters" : [ "position", "screenshot" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<screenshot>\"",
+      "parameters" : [ "screenshot" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is open with the largest file of \"<screenshot>\" at 1x",
+      "parameters" : [ "screenshot" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "screenshot" : "Clima en vivo: temperatura, humedad, VPD y gráfico"
+    }, {
+      "position" : "2",
+      "screenshot" : "Macetas activas con etapa y trasplante"
+    }, {
+      "position" : "3",
+      "screenshot" : "Consumo eléctrico: gasto, proyección y equipos"
+    }, {
+      "position" : "4",
+      "screenshot" : "Asesor con Gemini: consultas sobre plantas y clima"
+    }, {
+      "position" : "5",
+      "screenshot" : "Historial de cambios con botones de revertir"
+    }, {
+      "position" : "6",
+      "screenshot" : "Historial de plantas: descartadas y cosechadas"
+    } ]
+  }, {
+    "name" : "Germinator 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator panel shows its six phone captures at once"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    }, {
+      "size" : "844x390"
+    } ]
+  }, {
+    "name" : "Germinator 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the six Germinator captures are printed"
+    } ],
+    "examples" : [ ]
+  } ]
+}

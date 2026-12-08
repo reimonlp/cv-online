@@ -9,4 +9,5 @@ describe("Contact and facts", () => {
 	scenario(feature, 1, "Contact and facts 2");
 	scenario(feature, 2, "Contact and facts 3");
 	scenario(feature, 3, "Contact and facts 4");
+	scenario(feature, 4, "Contact and facts 5");
 });

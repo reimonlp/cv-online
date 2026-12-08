@@ -94,11 +94,188 @@
     "name" : "Navigation 7",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio at the address of the education panel"
+      "text" : "I open the portfolio at an address ending in <hash>",
+      "parameters" : [ "hash" ]
     }, {
       "keyword" : "Then",
-      "text" : "the education panel is in view and the address keeps its name"
+      "text" : "the <panel> panel is in view and the address ends in <hash>",
+      "parameters" : [ "panel", "hash" ]
+    } ],
+    "examples" : [ {
+      "hash" : "#turnero",
+      "panel" : "Turnero del CED"
+    }, {
+      "hash" : "#neurohogar",
+      "panel" : "Tareas Hogar"
+    }, {
+      "hash" : "#bdd-pipeline",
+      "panel" : "bdd-pipeline"
+    }, {
+      "hash" : "#proyectos",
+      "panel" : "Germinator"
+    }, {
+      "hash" : "#ventiladores",
+      "panel" : "archnas and fan controller"
+    }, {
+      "hash" : "#reibot",
+      "panel" : "reiBOT"
+    }, {
+      "hash" : "#cinema",
+      "panel" : "Cinema CEFI"
+    }, {
+      "hash" : "#curso-inicial",
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "hash" : "#leadership",
+      "panel" : "Centro de Estudiantes"
+    }, {
+      "hash" : "#fau",
+      "panel" : "FAU technical support"
+    }, {
+      "hash" : "#friends",
+      "panel" : "Restobar Friends"
+    }, {
+      "hash" : "#pizzas",
+      "panel" : "vegan pizza venture"
+    }, {
+      "hash" : "#conocimientos",
+      "panel" : "skills"
+    }, {
+      "hash" : "#formacion",
+      "panel" : "education"
+    }, {
+      "hash" : "#contacto",
+      "panel" : "contact"
+    } ]
+  }, {
+    "name" : "Navigation 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio at an address ending in <hash>",
+      "parameters" : [ "hash" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero panel is in view and the address ends in <hash>",
+      "parameters" : [ "hash" ]
+    } ],
+    "examples" : [ {
+      "hash" : "#hero"
+    }, {
+      "hash" : "#no-panel"
+    } ]
+  }, {
+    "name" : "Navigation 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio at an address ending in #cinema"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <toggle> toggle",
+      "parameters" : [ "toggle" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Cinema CEFI panel is in view and the address ends in #cinema"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the <toggle> toggle",
+      "parameters" : [ "toggle" ]
+    } ],
+    "examples" : [ {
+      "toggle" : "language"
+    }, {
+      "toggle" : "theme"
+    } ]
+  }, {
+    "name" : "Navigation 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the language toggle is labelled \"<label>\" in <target>",
+      "parameters" : [ "label", "target" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Switch language to English",
+      "target" : "English"
+    }, {
+      "language" : "English",
+      "label" : "Cambiar el idioma a español",
+      "target" : "Spanish"
+    } ]
+  }, {
+    "name" : "Navigation 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the hero link \"Ver proyectos\""
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED panel is in view and the address ends in #turnero"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Navigation 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "panel <position> is the <panel> panel",
+      "parameters" : [ "position", "panel" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "panel" : "hero"
+    }, {
+      "position" : "2",
+      "panel" : "Turnero del CED"
+    }, {
+      "position" : "3",
+      "panel" : "Tareas Hogar"
+    }, {
+      "position" : "4",
+      "panel" : "bdd-pipeline"
+    }, {
+      "position" : "5",
+      "panel" : "Germinator"
+    }, {
+      "position" : "6",
+      "panel" : "archnas and fan controller"
+    }, {
+      "position" : "7",
+      "panel" : "reiBOT"
+    }, {
+      "position" : "8",
+      "panel" : "Cinema CEFI"
+    }, {
+      "position" : "9",
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "position" : "10",
+      "panel" : "Centro de Estudiantes"
+    }, {
+      "position" : "11",
+      "panel" : "FAU technical support"
+    }, {
+      "position" : "12",
+      "panel" : "Restobar Friends"
+    }, {
+      "position" : "13",
+      "panel" : "vegan pizza venture"
+    }, {
+      "position" : "14",
+      "panel" : "skills"
+    }, {
+      "position" : "15",
+      "panel" : "education"
+    }, {
+      "position" : "16",
+      "panel" : "contact"
+    } ]
   } ]
 }

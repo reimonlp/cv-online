@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/germinator.feature",
+  "ir_path": "acceptance/generated/ir/germinator.json",
+  "implementation_hash": "sha256:fdb86b7bfecfb679650ab3e317841d0e4f064f20ef6377c05345e1132a1222d1",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/germinator.acceptance.test.ts"
+  ]
+}

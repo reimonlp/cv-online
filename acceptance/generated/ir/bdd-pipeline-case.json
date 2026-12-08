@@ -1,0 +1,160 @@
+{
+  "name" : "bdd-pipeline case",
+  "scenarios" : [ {
+    "name" : "bdd-pipeline case 1",
+    "steps" : [ {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case is finished"
+    }, {
+      "keyword" : "And",
+      "text" : "every row of the bdd-pipeline case is green"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline case 2",
+    "steps" : [ {
+      "keyword" : "Then",
+      "text" : "row <position> of the bdd-pipeline case is <row>",
+      "parameters" : [ "position", "row" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "row" : "analyst"
+    }, {
+      "position" : "2",
+      "row" : "spec-writer"
+    }, {
+      "position" : "3",
+      "row" : "gherkin-writer"
+    }, {
+      "position" : "4",
+      "row" : "my approval of the scenarios"
+    }, {
+      "position" : "5",
+      "row" : "core"
+    }, {
+      "position" : "6",
+      "row" : "acceptance"
+    }, {
+      "position" : "7",
+      "row" : "ui"
+    }, {
+      "position" : "8",
+      "row" : "cleaner"
+    }, {
+      "position" : "9",
+      "row" : "architect"
+    }, {
+      "position" : "10",
+      "row" : "hardener"
+    }, {
+      "position" : "11",
+      "row" : "qa"
+    }, {
+      "position" : "12",
+      "row" : "final review and merge"
+    } ]
+  }, {
+    "name" : "bdd-pipeline case 3",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays to its end"
+    }, {
+      "keyword" : "Then",
+      "text" : "no row started before every row above it passed"
+    }, {
+      "keyword" : "And",
+      "text" : "no gate passed work it had not just checked"
+    }, {
+      "keyword" : "And",
+      "text" : "a stronger model took over only after a row's second failed gate"
+    }, {
+      "keyword" : "And",
+      "text" : "every row of the bdd-pipeline case is green"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline case 4",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "<share> of the bdd-pipeline panel comes on screen",
+      "parameters" : [ "share" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case is <state>",
+      "parameters" : [ "state" ]
+    } ],
+    "examples" : [ {
+      "share" : "half",
+      "state" : "playing"
+    }, {
+      "share" : "a tenth",
+      "state" : "finished"
+    } ]
+  }, {
+    "name" : "bdd-pipeline case 5",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays 5 steps"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline panel leaves the screen"
+    }, {
+      "keyword" : "And",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case is at its first step"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline case 6",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays to its end"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case holds the finished case before it starts over at its first step"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline case 7",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays 5 steps"
+    }, {
+      "keyword" : "And",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case is finished"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline case 8",
+    "steps" : [ {
+      "keyword" : "Then",
+      "text" : "screen readers get every gate result of the bdd-pipeline case as text, in order"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case drawing and its narration line are hidden from screen readers"
+    } ],
+    "examples" : [ ]
+  } ],
+  "background" : [ {
+    "keyword" : "Given",
+    "text" : "I open the portfolio with no stored language"
+  } ]
+}

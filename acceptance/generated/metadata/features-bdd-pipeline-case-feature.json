@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/bdd-pipeline-case.feature",
+  "ir_path": "acceptance/generated/ir/bdd-pipeline-case.json",
+  "implementation_hash": "sha256:e7a504972900a07495267c282c7366838ca9a2e3ebfc91b248cbe5003c7acc22",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/bdd-pipeline-case.acceptance.test.ts"
+  ]
+}

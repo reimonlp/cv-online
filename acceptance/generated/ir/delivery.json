@@ -7,12 +7,31 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "only the Tareas Hogar repository, the course pages and the GitHub profile are rendered as links, in page order"
-    }, {
-      "keyword" : "And",
-      "text" : "every external link opens in a new tab without access to the opener"
+      "text" : "the <panel> panel links to <address> in a new tab without access to the opener",
+      "parameters" : [ "panel", "address" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "panel" : "Tareas Hogar",
+      "address" : "https://github.com/neurohogar/tareas-hogar"
+    }, {
+      "panel" : "archnas and fan controller",
+      "address" : "https://github.com/reimonlp/nas-fan-controller"
+    }, {
+      "panel" : "Curso Inicial 2022",
+      "address" : "https://github.com/reimonlp/ingreso_info_unlp"
+    }, {
+      "panel" : "education",
+      "address" : "https://www.info.unlp.edu.ar/"
+    }, {
+      "panel" : "education",
+      "address" : "https://igalaplata.com.ar/"
+    }, {
+      "panel" : "education",
+      "address" : "https://www.instagram.com/aguasgrandes/"
+    }, {
+      "panel" : "contact",
+      "address" : "https://github.com/reimonlp"
+    } ]
   }, {
     "name" : "Delivery 2",
     "steps" : [ {
@@ -24,9 +43,6 @@
     }, {
       "keyword" : "Then",
       "text" : "every panel is printed"
-    }, {
-      "keyword" : "And",
-      "text" : "the toggles, the hero portrait and decorative artwork are hidden"
     }, {
       "keyword" : "And",
       "text" : "the printed page is A4 portrait with dark ink on a light background"
@@ -91,5 +107,134 @@
       "text" : "the page has a title, a description, a link preview image and a favicon"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Delivery 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page has 7 links that lead outside the site"
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel has no link that leads outside the site",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Turnero del CED"
+    }, {
+      "panel" : "bdd-pipeline"
+    }, {
+      "panel" : "Germinator"
+    }, {
+      "panel" : "reiBOT"
+    }, {
+      "panel" : "Cinema CEFI"
+    }, {
+      "panel" : "vegan pizza venture"
+    } ]
+  }, {
+    "name" : "Delivery 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <school> logo links to <address> with the label \"<label>\"",
+      "parameters" : [ "school", "address", "label" ]
+    } ],
+    "examples" : [ {
+      "school" : "IGA",
+      "address" : "https://igalaplata.com.ar/",
+      "label" : "Sitio de IGA La Plata"
+    }, {
+      "school" : "Aguas Grandes",
+      "address" : "https://www.instagram.com/aguasgrandes/",
+      "label" : "Aguas Grandes en Instagram"
+    } ]
+  }, {
+    "name" : "Delivery 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is not printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "corner controls"
+    }, {
+      "piece" : "progress bar"
+    }, {
+      "piece" : "hero buttons"
+    }, {
+      "piece" : "hero portrait"
+    }, {
+      "piece" : "background artwork"
+    }, {
+      "piece" : "Given/When/Then ghost"
+    }, {
+      "piece" : "fan"
+    }, {
+      "piece" : "golden diagonal"
+    }, {
+      "piece" : "contact watermark"
+    }, {
+      "piece" : "bdd-pipeline terminal window"
+    } ]
+  }, {
+    "name" : "Delivery 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "fan controller's board render"
+    }, {
+      "piece" : "Tareas Hogar note text"
+    }, {
+      "piece" : "Tareas Hogar repository link"
+    }, {
+      "piece" : "Germinator note"
+    }, {
+      "piece" : "Turnero note"
+    }, {
+      "piece" : "Tareas Hogar bullets from the third on"
+    }, {
+      "piece" : "Germinator bullets from the third on"
+    }, {
+      "piece" : "Tareas Hogar chips"
+    }, {
+      "piece" : "Germinator stack chips"
+    }, {
+      "piece" : "bdd-pipeline stack chips"
+    }, {
+      "piece" : "line saying what each bdd-pipeline role does"
+    }, {
+      "piece" : "captions under the Turnero screenshots"
+    }, {
+      "piece" : "captions under the Cinema CEFI screenshots"
+    }, {
+      "piece" : "captions under the Pyzza! screenshots"
+    }, {
+      "piece" : "captions under the Germinator screenshots"
+    }, {
+      "piece" : "polaroid captions"
+    }, {
+      "piece" : "reiBOT's chat header"
+    }, {
+      "piece" : "reiBOT's quoted messages"
+    } ]
   } ]
 }

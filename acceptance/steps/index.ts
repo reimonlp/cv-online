@@ -3,8 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { setActivePanel } from '../../src/ui/render.mjs';
-import { createWorld, type PortfolioWorld } from './world';
+import { animates, inAccessibilityTree, isHidden, isShown, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
+import { SIZES, createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 
@@ -67,18 +67,139 @@ function contrast(foreground: string, background: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+const masseurLine = () => {
+  const items = Array.from(new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.querySelectorAll('li'));
+  return items.find((item) => item.textContent?.includes('Masajista profesional')) ?? fail('cv.html has no masseur line');
+};
 const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
+
+// The panel names of the features, mapped once to the published panel addresses (S6, S15).
+const PANEL_IDS: Record<string, string> = {
+  hero: 'hero', 'Turnero del CED': 'turnero', 'Tareas Hogar': 'neurohogar', 'bdd-pipeline': 'bdd-pipeline', Germinator: 'proyectos',
+  'archnas and fan controller': 'ventiladores', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Curso Inicial 2022': 'curso-inicial',
+  'Centro de Estudiantes': 'leadership', 'FAU technical support': 'fau', 'Restobar Friends': 'friends', 'vegan pizza venture': 'pizzas',
+  skills: 'conocimientos', education: 'formacion', contact: 'contacto'
+};
+const panelId = (name: string) => PANEL_IDS[name] ?? fail(`Unknown panel "${name}"`);
+const panelNode = (w: PortfolioWorld, name: string) => query(w, `#${panelId(name)}`);
+const PANEL_ORDER = Object.values(PANEL_IDS);
+// What a visitor reads of an element: its text without what is hidden from assistive technology.
+const readText = (node: Element) => Array.from(node.childNodes)
+  .filter((child) => !(child.nodeType === 1 && (child as Element).getAttribute('aria-hidden') === 'true'))
+  .map((child) => child.textContent ?? '').join('').replace(/\s+/g, ' ').trim();
+// What a chat message says: its texts, not the interface label the quoted ones carry ("You").
+const said = (message: Element) => Array.from(message.querySelectorAll('.text')).map((item) => words(item.textContent ?? '')).join(' | ');
+const words = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+// ---------- Browser behaviour the steps drive ----------
+
+const events = (w: PortfolioWorld) => w.dom.window as unknown as Window & typeof globalThis;
+// Follows a link as a browser does: the click, then the jump to the panel its address names.
+function follow(w: PortfolioWorld, link: HTMLAnchorElement) {
+  const { MouseEvent } = events(w);
+  const proceed = link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  const hash = new URL(link.href, 'https://reimon.dev/').hash;
+  if (proceed && hash && w.document.getElementById(hash.slice(1))) w.scrollTo(hash.slice(1));
+}
+const press = (w: PortfolioWorld, key: string) => {
+  const { KeyboardEvent, Event } = events(w);
+  const target = w.document.activeElement ?? w.document.body;
+  const proceed = target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  // A modal dialog closes on Escape by itself, unless the page cancels the request.
+  const dialog = w.document.querySelector('dialog[open]') as HTMLDialogElement | null;
+  if (key === 'Escape' && proceed && dialog && dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+};
+const clock = new WeakMap<PortfolioWorld, number>();
+// One tap of a finger or click of a mouse at a point; the page's own timers run once it is over.
+function tap(w: PortfolioWorld, target: Element, x: number, y: number, after = 1000) {
+  const { PointerEvent } = events(w);
+  const at = (clock.get(w) ?? 1000) + after;
+  clock.set(w, at);
+  const send = (type: string, stamp: number) => {
+    const event = new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, clientX: x, clientY: y });
+    Object.defineProperty(event, 'timeStamp', { value: stamp });
+    target.dispatchEvent(event);
+  };
+  const before = new Set(w.timers.queue.map((timer) => timer.id));
+  w.withTimers(() => { send('pointerdown', at); send('pointerup', at + 20); });
+  // Only what the tap scheduled: the case player keeps its own timers.
+  for (const timer of w.timers.queue.filter((item) => !before.has(item.id))) {
+    w.timers.queue = w.timers.queue.filter((item) => item !== timer);
+    timer.run();
+  }
+}
+
+// ---------- The viewer ----------
+
+const viewerDialog = (w: PortfolioWorld) => query<HTMLDialogElement>(w, '[data-role="viewer"]');
+const viewerImage = (w: PortfolioWorld) => query<HTMLImageElement>(w, '.viewer-image');
+const viewerZoom = (w: PortfolioWorld) => Number(/scale\(([\d.]+)\)/.exec(viewerImage(w).style.transform)?.[1] ?? 1);
+const screenshotButton = (w: PortfolioWorld, description: string) => {
+  const found = Array.from(w.document.querySelectorAll<HTMLButtonElement>('[data-role="zoom"]'))
+    .filter((button) => button.querySelector('img')?.getAttribute('alt') === description);
+  if (found.length !== 1) fail(`${found.length} screenshot buttons describe "${description}"`);
+  return found[0];
+};
+// The viewer opens the widest file of a screenshot: the one its srcset lists with the largest width.
+const widestFile = (img: Element) => {
+  const files = (img.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(/\s+/)).filter((part) => part[0])
+    .map(([file, width]) => ({ file, width: Number(width?.replace('w', '')) }));
+  return files.length ? files.sort((a, b) => b.width - a.width)[0].file : img.getAttribute('src');
+};
+
+// ---------- The bdd-pipeline case ----------
+
+interface Snapshot { states: Record<string, string>; narration: string }
+const logs = new WeakMap<PortfolioWorld, Snapshot[]>();
+const caseRows = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll<HTMLElement>('#bdd-pipeline .loop [data-row]'));
+const snapshot = (w: PortfolioWorld): Snapshot => ({
+  states: Object.fromEntries(caseRows(w).map((row) => [row.dataset.row!, row.dataset.state ?? ''])),
+  narration: words(w.document.querySelector('#bdd-pipeline .narration')?.textContent ?? '')
+});
+const record = (w: PortfolioWorld) => logs.set(w, [...(logs.get(w) ?? []), snapshot(w)]);
+const finished = (w: PortfolioWorld) => caseRows(w).every((row) => row.dataset.state === 'pass');
+const CASE_ROW_NAMES: Record<string, string> = { 'my approval of the scenarios': 'approval', 'final review and merge': 'done' };
+const SHARES: Record<string, number> = { half: 0.5, 'a tenth': 0.1 };
+const MOST_STEPS = 500;
+// A role's id is followed by a colon in the text for screen readers and by nothing in the narration.
+const unmark = (text: string) => text.replace(/^([a-z-]+): /, '$1 ');
+function playToEnd(w: PortfolioWorld) {
+  for (let count = 0; !finished(w); count += 1) {
+    if (count > MOST_STEPS) fail('The case never finished');
+    if (!w.runTimer()) fail('The case stopped before it finished');
+    record(w);
+  }
+}
+
+// ---------- Colours ----------
+
+const luminanceOf = (colour: string) => {
+  const hex = /^#([0-9a-f]{3,8})$/i.exec(colour)?.[1];
+  const rgb = /^rgba?\(([^)]+)\)/.exec(colour)?.[1].split(/[\s,\/]+/).map(Number);
+  const channels = hex
+    ? (hex.length <= 4 ? [...hex].map((digit) => parseInt(digit + digit, 16)) : [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)))
+    : rgb ?? [0, 0, 0];
+  const [r, g, b] = channels.slice(0, 3).map((value) => value / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+// A panel's paint: the mean lightness of the colours its background names (a base colour or a gradient).
+function paintOf(w: PortfolioWorld, node: Element): number | undefined {
+  const declared = w.sheet.value(node, 'background', w.media) ?? w.sheet.value(node, 'background-color', w.media);
+  if (!declared) return undefined;
+  const colours = w.sheet.resolve(node, declared, w.media).match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) ?? [];
+  const solid = colours.filter((colour) => !/rgba\(.*,\s*0?\.\d+\)/.test(colour) && !/^#[0-9a-f]{8}$/i.test(colour));
+  const used = solid.length ? solid : colours;
+  return used.length ? used.reduce((sum, colour) => sum + luminanceOf(colour), 0) / used.length : undefined;
+}
+const CHAPTERS: Record<string, string> = { Software: 'software', Hardware: 'hardware', UNLP: 'unlp', 'Gastronomía': 'food' };
+
 
 export const steps: StepDefinition[] = [
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.clear(); w.open(); } },
-  { pattern: /^I open the portfolio in Spanish$/, run: (w) => { w.storage.clear(); w.open(); } },
-  { pattern: /^I have switched the portfolio to English$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'language-toggle'); } },
-  { pattern: /^I have switched the portfolio to the light theme$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'theme-toggle'); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
   { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
 
-  { pattern: /^I activate the language toggle$/, run: (w) => click(w, 'language-toggle') },
-  { pattern: /^I activate the theme toggle$/, run: (w) => click(w, 'theme-toggle') },
+  { pattern: /^I activate the (.+) toggle$/, run: (w, which) => click(w, `${which}-toggle`) },
   { pattern: /^I focus the language toggle$/, run: (w) => {
     w.focused = query(w, '[data-role="language-toggle"]');
     w.focused.focus();
@@ -89,11 +210,6 @@ export const steps: StepDefinition[] = [
     if (!['BUTTON', 'A'].includes(control.tagName)) fail(`${control.tagName} is not a native control`);
     control.click();
   } },
-  { pattern: /^the seventh panel comes into view$/, run: (w) => setActivePanel(w.document, w.state, 6) },
-  { pattern: /^the first panel comes back into view$/, run: (w) => setActivePanel(w.document, w.state, 0) },
-  { pattern: /^I open the portfolio at the address of the education panel$/, run: (w) => w.open('https://reimon.dev/#formacion') },
-  { pattern: /^I print the portfolio$/, run: () => { printBlock(); } },
-
   { pattern: /^the visible language is (Spanish|English)$/, run: (w, name) => {
     const code = languageCode(name);
     if (root(w).lang !== code) fail(`Language is ${root(w).lang}`);
@@ -161,11 +277,6 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^the address has no panel name$/, run: (w) => {
     if (w.dom.window.location.href !== 'https://reimon.dev/') fail(`Address is ${w.dom.window.location.href}`);
-  } },
-  { pattern: /^the education panel is in view and the address keeps its name$/, run: (w) => {
-    const index = PANELS.findIndex((item) => item.id === 'formacion');
-    if (w.state.panel !== index) fail(`Panel in view is ${w.state.panel}`);
-    if (w.dom.window.location.hash !== '#formacion') fail(`Address is ${w.dom.window.location.href}`);
   } },
   { pattern: /^the page has a single main landmark and Tab starts at the language toggle$/, run: (w) => {
     if (w.document.querySelectorAll('main').length !== 1) fail('There must be one main landmark');
@@ -241,24 +352,6 @@ export const steps: StepDefinition[] = [
     }
   } },
 
-  { pattern: /^only the Tareas Hogar repository, the course pages and the GitHub profile are rendered as links, in page order$/, run: (w) => {
-    const links = Array.from(w.document.querySelectorAll('a[href^="http"]')).map((node) => node.getAttribute('href'));
-    if (JSON.stringify(links) !== JSON.stringify(PUBLIC_LINKS)) fail(`Links: ${links}`);
-  } },
-  { pattern: /^every external link opens in a new tab without access to the opener$/, run: (w) => {
-    for (const link of Array.from(w.document.querySelectorAll('a[href^="http"]'))) {
-      if (link.getAttribute('target') !== '_blank' || !/\bnoopener\b/.test(link.getAttribute('rel') ?? '')) fail(`${link.getAttribute('href')} keeps the opener`);
-    }
-  } },
-  { pattern: /^every panel is printed$/, run: () => {
-    if (/(^|[\s,])(\.panel|main|section)(?=[\s,{])[^{]*\{[^}]*display:\s*none/.test(printBlock())) fail('A panel is hidden in print');
-  } },
-  { pattern: /^the toggles, the hero portrait and decorative artwork are hidden$/, run: () => {
-    const hidden = printBlock().match(/\n\s*([^{}\n]+)\{\s*display:\s*none;\s*\}/)?.[1] ?? '';
-    for (const selector of ['.corner-controls', '.art-bg', '.hero .portrait']) {
-      if (!hidden.includes(selector)) fail(`${selector} is printed`);
-    }
-  } },
   { pattern: /^the printed page is A4 portrait with dark ink on a light background$/, run: () => {
     const block = printBlock();
     if (!block.includes('@page { size: A4 portrait;')) fail('Not A4 portrait');
@@ -351,5 +444,405 @@ export const steps: StepDefinition[] = [
       if (!text.includes(fact)) fail(`Hero misses ${fact}`);
     }
     if (hero.querySelector('h1')?.textContent?.replace(/\s+/g, '') !== PROFILE.name.replace(/\s+/g, '')) fail('Hero misses the name');
-  } }
+  } },
+
+  // ---------- Opening the page ----------
+
+  { pattern: /^the browser refuses local storage$/, run: (w) => { w.storageRefused = true; } },
+  { pattern: /^I open the portfolio in (.+)$/, run: (w, name) => {
+    w.storage.clear();
+    w.open();
+    if (languageCode(name) === 'en') click(w, 'language-toggle');
+  } },
+  { pattern: /^I have switched the portfolio to English$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'language-toggle'); } },
+  { pattern: /^I have switched the portfolio to the light theme$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'theme-toggle'); } },
+  { pattern: /^I open the portfolio at an address ending in (.+)$/, run: (w, hash) => { w.storage.clear(); w.open(`https://reimon.dev/${hash}`); } },
+  { pattern: /^the screen is (.+)$/, run: (w, size) => {
+    const [width, height] = size.split('x').map(Number);
+    if (!(width > 0 && height > 0)) fail(`Bad screen size "${size}"`);
+    w.setMedia({ width, height });
+  } },
+  { pattern: /^reduced motion is (.+)$/, run: (w, setting) => {
+    // An unresolved placeholder (a name with a space is not one the runtime replaces) must not read as "off".
+    if (!['on', 'off'].includes(setting)) fail(`Reduced motion is "${setting}", not on or off`);
+    w.setMedia({ reducedMotion: setting === 'on' });
+  } },
+  { pattern: /^I open the printable CV$/, run: () => { readFileSync(DELIVERY.cvHtml, 'utf8'); } },
+  // Printing: the page is laid out as an A4 sheet under the print media, and tells the page it is about to print.
+  { pattern: /^I print the portfolio$/, run: (w) => {
+    printBlock();
+    w.setMedia({ type: 'print', ...SIZES.print });
+    w.dom.window.dispatchEvent(new w.dom.window.Event('beforeprint'));
+  } },
+
+  // ---------- Moving around ----------
+
+  { pattern: /^the seventh panel comes into view$/, run: (w) => w.scrollTo(PANEL_ORDER[6]) },
+  { pattern: /^the first panel comes back into view$/, run: (w) => w.scrollTo(PANEL_ORDER[0]) },
+  { pattern: /^I activate the hero link "(.+)"$/, run: (w, label) => {
+    const link = Array.from(w.document.querySelectorAll<HTMLAnchorElement>('#hero a')).find((item) => readText(item) === label) ?? fail(`No hero link "${label}"`);
+    follow(w, link);
+  } },
+  { pattern: /^the (.+) panel is in view and the address ends in (.+)$/, run: (w, name, hash) => {
+    const id = panelId(name);
+    if (w.viewport.panel !== id) fail(`Panel in view is ${w.viewport.panel}, not ${id}`);
+    if (w.dom.window.location.hash !== hash) fail(`Address is ${w.dom.window.location.href}`);
+    // A panel address is followed by the page; the hero and unknown names are left to the browser.
+    if (id === 'hero' && w.scrolled.length) fail(`The page moved to ${w.scrolled}`);
+  } },
+  { pattern: /^panel (.+) is the (.+) panel$/, run: (w, position, name) => {
+    const id = sectionIds(w)[Number(position) - 1];
+    if (id !== panelId(name)) fail(`Panel ${position} is ${id}, not ${panelId(name)}`);
+  } },
+  { pattern: /^focus is on the (.+) toggle$/, run: (w, which) => {
+    if (w.document.activeElement?.getAttribute('data-role') !== `${which}-toggle`) fail(`Focus is on ${w.document.activeElement?.outerHTML.slice(0, 60)}`);
+  } },
+  { pattern: /^the language toggle is labelled "(.+)" in (.+)$/, run: (w, label, target) => {
+    const toggle = query(w, '[data-role="language-toggle"]');
+    if (toggle.getAttribute('aria-label') !== label) fail(`Label is "${toggle.getAttribute('aria-label')}"`);
+    if (toggle.getAttribute('lang') !== languageCode(target)) fail(`The label is not marked as ${target}`);
+    if (root(w).lang === languageCode(target)) fail('The label names the language the page already speaks');
+  } },
+  { pattern: /^the (.+) panel still shows "(.+)"$/, run: (w, name, text) => {
+    if (!(panelNode(w, name).textContent ?? '').includes(text)) fail(`${name} does not show "${text}"`);
+  } },
+  { pattern: /^every message of reiBOT's sample chat is in Spanish and marked as Spanish$/, run: (w) => {
+    const spanish = createWorld();
+    spanish.open();
+    const original = Array.from(spanish.document.querySelectorAll('#reibot .chat > li')).map(said);
+    const messages = Array.from(w.document.querySelectorAll('#reibot .chat > li'));
+    if (!messages.length || messages.length !== original.length) fail('reiBOT has no sample chat');
+    messages.forEach((message, index) => {
+      if (message.getAttribute('lang') !== 'es') fail(`Message ${index + 1} is not marked as Spanish`);
+      if (said(message) !== original[index]) fail(`Message ${index + 1} is not the Spanish original`);
+    });
+  } },
+  { pattern: /^reiBOT's sample chat is labelled "(.+)"$/, run: (w, label) => {
+    if (query(w, '#reibot .chat').getAttribute('aria-label') !== label) fail('The chat is not labelled');
+  } },
+
+  // ---------- The hero, the skills and the colours ----------
+
+  { pattern: /^the hero shows the facts "(.+)", "(.+)" and "(.+)"$/, run: (w, ...facts) => {
+    const shown = Array.from(w.document.querySelectorAll('#hero .facts dt')).map((item) => words(item.textContent ?? ''));
+    if (JSON.stringify(shown) !== JSON.stringify(facts)) fail(`Facts: ${shown}`);
+  } },
+  { pattern: /^the hero jumps to the projects with "(.+)" and to email with "(.+)"$/, run: (w, projects, email) => {
+    const jump = query(w, '#hero [data-role="jump-projects"]');
+    const mail = query(w, '#hero [data-role="hero-email"]');
+    if (readText(jump) !== projects || jump.getAttribute('href') !== '#turnero') fail(`Projects jump: ${readText(jump)} ${jump.getAttribute('href')}`);
+    if (readText(mail) !== email || mail.getAttribute('href') !== 'mailto:contacto@reimon.dev') fail(`Email jump: ${readText(mail)} ${mail.getAttribute('href')}`);
+  } },
+  { pattern: /^the hero shows a portrait photo$/, run: (w) => {
+    const portrait = query<HTMLImageElement>(w, '#hero img.portrait');
+    if (!portrait.getAttribute('src') || !portrait.getAttribute('alt')) fail('The portrait has no file or description');
+  } },
+  { pattern: /^the skills panel shows programming languages, technology groups and spoken languages$/, run: (w) => {
+    const skills = panel('conocimientos');
+    const count = (selector: string) => w.document.querySelectorAll(`#conocimientos ${selector}`).length;
+    if (!skills.languages.length || count('.langs li') !== skills.languages.length) fail('Programming languages missing');
+    if (!skills.groups.length || count('.band') !== skills.groups.length) fail('Technology groups missing');
+    if (!skills.spoken.length || count('.spoken span') !== skills.spoken.length) fail('Spoken languages missing');
+  } },
+  { pattern: /^the skills panel shows the 3D figure of Ramón described as "(.+)"$/, run: (w, description) => {
+    if (query(w, '#conocimientos img.avatar').getAttribute('alt') !== description) fail('The figure is not described');
+  } },
+  { pattern: /^the (.+) panel has a (.+) background$/, run: (w, name, shade) => {
+    const node = panelNode(w, name);
+    // A panel made of halves is painted by them.
+    const painted = [node, ...Array.from(node.querySelectorAll('.half'))].map((item) => paintOf(w, item)).filter((value) => value !== undefined) as number[];
+    if (!painted.length) fail(`${name} has no background`);
+    const lightness = painted.reduce((sum, value) => sum + value, 0) / painted.length;
+    if (shade === 'light' && lightness < 0.5) fail(`${name} is dark (${lightness.toFixed(2)})`);
+    if (shade === 'dark' && lightness > 0.2) fail(`${name} is not dark (${lightness.toFixed(2)})`);
+  } },
+  { pattern: /^the (.+) chapter label has the same colour as in the dark theme$/, run: (w, chapter) => {
+    const label = Array.from(w.document.querySelectorAll('.chapter')).find((item) => item.textContent?.trim() === chapter) ?? fail(`No "${chapter}" label`);
+    if (label.getAttribute('data-chapter') !== CHAPTERS[chapter]) fail(`${chapter} is marked as ${label.getAttribute('data-chapter')}`);
+    const colour = () => w.sheet.inherited(label, 'color', w.media);
+    const light = colour();
+    root(w).dataset.theme = 'dark';
+    const dark = colour();
+    root(w).dataset.theme = 'light';
+    if (!dark || light !== dark) fail(`${chapter} is ${light} in light, ${dark} in dark`);
+  } },
+  { pattern: /^the (.+) panel has (.+) screenshot buttons$/, run: (w, name, count) => {
+    const found = panelNode(w, name).querySelectorAll('[data-role="zoom"]').length;
+    if (found !== Number(count)) fail(`${name} has ${found} screenshot buttons`);
+  } },
+
+  // ---------- Links ----------
+
+  { pattern: /^the (.+) panel links to (\S+) in a new tab without access to the opener$/, run: (w, name, address) => {
+    const links = Array.from(panelNode(w, name).querySelectorAll('a')).filter((link) => link.getAttribute('href') === address);
+    if (links.length !== 1) fail(`${name} has ${links.length} links to ${address}`);
+    if (links[0].getAttribute('target') !== '_blank' || !/\bnoopener\b/.test(links[0].getAttribute('rel') ?? '')) fail(`${address} keeps the opener`);
+  } },
+  { pattern: /^the page has (\d+) links that lead outside the site$/, run: (w, count) => {
+    const outside = Array.from(w.document.querySelectorAll('a[href]')).filter((link) => /^https?:\/\//.test(link.getAttribute('href')!) && new URL(link.getAttribute('href')!).host !== 'reimon.dev');
+    if (outside.length !== Number(count)) fail(`${outside.length} links lead outside: ${outside.map((link) => link.getAttribute('href'))}`);
+  } },
+  { pattern: /^the (.+) panel has no link that leads outside the site$/, run: (w, name) => {
+    const outside = panelNode(w, name).querySelectorAll('a[href^="http"]');
+    if (outside.length) fail(`${name} links to ${outside[0].getAttribute('href')}`);
+  } },
+  { pattern: /^the (.+) logo links to (\S+) with the label "(.+)"$/, run: (w, school, address, label) => {
+    const link = query(w, `#formacion a[href="${address}"]`);
+    if (link.getAttribute('aria-label') !== label) fail(`${school} link is labelled "${link.getAttribute('aria-label')}"`);
+    if (!link.querySelector('img')) fail(`${school} link is not the logo`);
+  } },
+
+  // ---------- Print, screen sizes and motion ----------
+
+  { pattern: /^the (.+) is printed$/, run: (w, name) => {
+    if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
+  } },
+  { pattern: /^the (.+) is not printed$/, run: (w, name) => {
+    if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
+  } },
+  { pattern: /^every panel is printed$/, run: (w) => {
+    for (const section of Array.from(w.document.querySelectorAll('main > section'))) {
+      if (!shownElement(w.sheet, section, w.media)) fail(`${section.id} is not printed`);
+    }
+  } },
+  { pattern: /^the six Germinator captures are printed$/, run: (w) => {
+    const captures = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]'));
+    if (captures.length !== 6) fail(`${captures.length} captures`);
+    for (const capture of captures) if (!shownElement(w.sheet, capture, w.media)) fail(`${capture.getAttribute('aria-label')} is not printed`);
+  } },
+  { pattern: /^the (.+) is not shown$/, run: (w, name) => {
+    if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is shown`);
+  } },
+  { pattern: /^every public link and every app screenshot is shown$/, run: (w) => {
+    const links = Array.from(w.document.querySelectorAll('a[href^="http"]'));
+    const shots = Array.from(w.document.querySelectorAll('[data-role="zoom"]'));
+    if (links.length !== 7 || shots.length !== 21) fail(`${links.length} links and ${shots.length} screenshots`);
+    for (const item of [...links, ...shots]) {
+      if (!shownElement(w.sheet, item, w.media)) fail(`${item.getAttribute('href') ?? item.getAttribute('aria-label')} is not shown`);
+    }
+  } },
+  { pattern: /^the Tareas Hogar repository link (\S+) is shown alone, without the note text$/, run: (w, address) => {
+    const link = query(w, `#neurohogar a[href="${address}"]`);
+    if (!shownElement(w.sheet, link, w.media)) fail('The repository link is not shown');
+    if (!isHidden(w.sheet, piece(w.document, 'Tareas Hogar note text'), w.media)) fail('The note text is shown');
+  } },
+  { pattern: /^nothing that drops on phones is hidden$/, run: (w) => {
+    for (const name of [...PHONE_DROPS, ...SHORT_PHONE_DROPS]) if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is hidden`);
+  } },
+  { pattern: /^nothing that drops only on the short phone is hidden$/, run: (w) => {
+    for (const name of SHORT_PHONE_DROPS) if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is hidden`);
+  } },
+  { pattern: /^the Tareas Hogar note shows whole$/, run: (w) => {
+    const note = piece(w.document, 'Tareas Hogar note text');
+    if (!note.texts?.length || !isShown(w.sheet, note, w.media)) fail('The note text is not shown');
+    if (!shownElement(w.sheet, query(w, '#neurohogar .note a'), w.media)) fail('The repository link is not shown');
+  } },
+  { pattern: /^the (.+) is still read by screen readers$/, run: (w, name) => {
+    const found = piece(w.document, name);
+    if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
+    if (name.endsWith(' description') && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
+  } },
+  { pattern: /^the (.+) is hidden from screen readers$/, run: (w, name) => {
+    const found = piece(w.document, name);
+    if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
+  } },
+  { pattern: /^the (.+) stands still$/, run: (w, name) => {
+    const still = (nodes: Element[]) => {
+      if (!nodes.length) fail(`No ${name} on the page`);
+      for (const node of nodes) if (animates(w.sheet, node, w.media)) fail(`${name} moves (${node.outerHTML.slice(0, 50)})`);
+    };
+    const all = (selector: string) => Array.from(w.document.querySelectorAll(selector));
+    if (name === 'gate pulse of the bdd-pipeline case') {
+      // The pulse belongs to a gate while its role works or waits for a stronger model.
+      for (const row of caseRows(w)) {
+        const before = row.dataset.state;
+        for (const state of ['working', 'escalate']) { row.dataset.state = state; still([row.querySelector('.gate')!]); }
+        row.dataset.state = before;
+      }
+    } else still(all({
+      fan: '.fan',
+      'NAS disk light': '.tower .disk',
+      'golden diagonal': '.seam .bolt, .seam .bolt *',
+      'plus on the golden diagonal': '.seam .plus'
+    }[name] ?? fail(`Unknown piece "${name}"`)));
+  } },
+  { pattern: /^the Germinator panel shows its six phone captures at once$/, run: (w) => {
+    const captures = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]'));
+    if (captures.length !== 6) fail(`${captures.length} captures`);
+    for (const capture of captures) if (!shownElement(w.sheet, capture, w.media)) fail(`${capture.getAttribute('aria-label')} is not shown`);
+  } },
+  { pattern: /^no Germinator capture alternates, fades or pauses$/, run: (w) => {
+    for (const node of Array.from(w.document.querySelectorAll('#proyectos, #proyectos *'))) {
+      if (animates(w.sheet, node, w.media)) fail(`${node.className || node.tagName} in the Germinator panel moves`);
+    }
+  } },
+  { pattern: /^Germinator capture (.+) in Tab order is the screenshot "(.+)"$/, run: (w, position, description) => {
+    const order = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]')).filter((item) => reachableByTab(w.sheet, item, w.media));
+    if (order.length !== 6) fail(`Tab reaches ${order.length} captures`);
+    if (order[Number(position) - 1] !== screenshotButton(w, description)) fail(`Capture ${position} is ${order[Number(position) - 1]?.getAttribute('aria-label')}`);
+  } },
+
+  // ---------- The screenshot viewer ----------
+
+  { pattern: /^I activate the screenshot "(.+)"$/, run: (w, description) => {
+    const button = screenshotButton(w, description);
+    button.focus();
+    button.click();
+  } },
+  { pattern: /^I activate the viewer's "(.+)" button$/, run: (w, mark) => {
+    const role = { '+': 'viewer-zoom-in', '−': 'viewer-zoom-out', '×': 'viewer-close' }[mark] ?? fail(`No viewer button "${mark}"`);
+    click(w, role);
+  } },
+  { pattern: /^I press the "([^"]+)" key$/, run: (w, key) => press(w, key) },
+  { pattern: /^I press the "([^"]+)" key until the zoom stops changing$/, run: (w, key) => {
+    for (let count = 0; count < 50; count += 1) {
+      const before = viewerZoom(w);
+      press(w, key);
+      if (viewerZoom(w) === before) return;
+    }
+    fail('The zoom never stops changing');
+  } },
+  { pattern: /^I double click the screenshot$/, run: (w) => {
+    const picture = viewerImage(w);
+    tap(w, picture, 400, 300);
+    tap(w, picture, 400, 300, 120);
+  } },
+  { pattern: /^I tap beside the screenshot$/, run: (w) => tap(w, query(w, '[data-role="viewer-stage"]'), 5, 5) },
+  { pattern: /^the viewer is open with the largest file of "(.+)" at 1x$/, run: (w, description) => {
+    if (!viewerDialog(w).hasAttribute('open')) fail('The viewer is closed');
+    const opened = widestFile(screenshotButton(w, description).querySelector('img')!);
+    if (viewerImage(w).getAttribute('src') !== opened) fail(`Viewer shows ${viewerImage(w).getAttribute('src')}, not ${opened}`);
+    if (viewerZoom(w) !== 1) fail(`Zoom is ${viewerZoom(w)}x`);
+  } },
+  { pattern: /^focus is on the viewer's × button$/, run: (w) => {
+    if (w.document.activeElement?.getAttribute('data-role') !== 'viewer-close') fail('Focus is not on the × button');
+  } },
+  { pattern: /^the viewer shows the title "(.+)"$/, run: (w, title) => {
+    if (words(query(w, '.viewer-title').textContent ?? '') !== title) fail(`Title is "${query(w, '.viewer-title').textContent}"`);
+  } },
+  { pattern: /^the viewer shows the hint "(.+)"$/, run: (w, hint) => {
+    if (words(query(w, '.viewer-hint').textContent ?? '') !== hint) fail(`Hint is "${query(w, '.viewer-hint').textContent}"`);
+  } },
+  { pattern: /^the viewer's buttons are labelled "(.+)", "(.+)" and "(.+)"$/, run: (w, out, zoomIn, close) => {
+    const labels = ['viewer-zoom-out', 'viewer-zoom-in', 'viewer-close'].map((role) => query(w, `[data-role="${role}"]`).getAttribute('aria-label'));
+    if (JSON.stringify(labels) !== JSON.stringify([out, zoomIn, close])) fail(`Labels: ${labels}`);
+  } },
+  { pattern: /^the viewer's zoom is (.+)$/, run: (w, zoom) => {
+    const scale = viewerZoom(w);
+    const holds = zoom === 'between 1x and 4x' ? scale > 1 && scale < 4 : scale === Number(zoom.replace('x', ''));
+    if (!holds) fail(`Zoom is ${scale}x, not ${zoom}`);
+  } },
+  { pattern: /^the viewer is closed$/, run: (w) => { if (viewerDialog(w).hasAttribute('open')) fail('The viewer is open'); } },
+  { pattern: /^the viewer is still open$/, run: (w) => { if (!viewerDialog(w).hasAttribute('open')) fail('The viewer closed'); } },
+  { pattern: /^focus is on the screenshot "(.+)"$/, run: (w, description) => {
+    if (w.document.activeElement !== screenshotButton(w, description)) fail(`Focus is on ${w.document.activeElement?.outerHTML.slice(0, 60)}`);
+  } },
+  { pattern: /^the viewer's zoom changes without a transition$/, run: (w) => {
+    if (viewerZoom(w) <= 1) fail('The zoom did not change');
+    if (transitions(w.sheet, viewerImage(w), w.media)) fail('The zoom animates');
+  } },
+
+  // ---------- The bdd-pipeline case ----------
+
+  { pattern: /^(.+) of the bdd-pipeline panel comes on screen$/, run: (w, share) => {
+    w.showShare('bdd-pipeline', SHARES[share] ?? fail(`Unknown share "${share}"`));
+    record(w);
+  } },
+  { pattern: /^the bdd-pipeline panel leaves the screen$/, run: (w) => w.showShare('bdd-pipeline', 0) },
+  { pattern: /^the bdd-pipeline case plays (\d+) steps$/, run: (w, count) => {
+    for (let step = 0; step < Number(count); step += 1) {
+      if (!w.runTimer()) fail('The case stopped playing');
+      record(w);
+    }
+  } },
+  { pattern: /^the bdd-pipeline case plays to its end$/, run: (w) => playToEnd(w) },
+  { pattern: /^the bdd-pipeline case is (playing|finished|<state>)$/, run: (w, state) => {
+    if (state === 'finished' && !finished(w)) fail(`The case is at ${JSON.stringify(snapshot(w).states)}`);
+    if (state === 'playing' && (finished(w) || !w.timers.queue.length)) fail('The case is not playing');
+  } },
+  { pattern: /^every row of the bdd-pipeline case is green$/, run: (w) => { if (!finished(w)) fail(`Rows: ${JSON.stringify(snapshot(w).states)}`); } },
+  { pattern: /^row (.+) of the bdd-pipeline case is (.+)$/, run: (w, position, name) => {
+    const row = caseRows(w)[Number(position) - 1];
+    if (row?.dataset.row !== (CASE_ROW_NAMES[name] ?? name)) fail(`Row ${position} is ${row?.dataset.row}`);
+  } },
+  { pattern: /^no row started before every row above it passed$/, run: (w) => {
+    const order = caseRows(w).map((row) => row.dataset.row!);
+    for (const { states } of logs.get(w) ?? []) {
+      order.forEach((id, index) => {
+        if (states[id] === 'pending') return;
+        const open = order.slice(0, index).find((above) => states[above] !== 'pass');
+        if (open) fail(`${id} started while ${open} was ${states[open]}`);
+      });
+    }
+  } },
+  { pattern: /^no gate passed work it had not just checked$/, run: (w) => {
+    let before: Record<string, string> | undefined;
+    for (const { states } of logs.get(w) ?? []) {
+      for (const [id, state] of Object.entries(states)) {
+        const was = before?.[id] ?? 'pending';
+        if (state === 'pass' && was !== 'pass' && !['working', 'escalate'].includes(was)) fail(`${id} passed from ${was}`);
+      }
+      before = states;
+    }
+  } },
+  { pattern: /^a stronger model took over only after a row's second failed gate$/, run: (w) => {
+    const roles = new Set(caseRows(w).filter((row) => row.querySelector('code')).map((row) => row.dataset.row!));
+    const failures: Record<string, number> = {};
+    let before: Record<string, string> = {};
+    for (const { states } of logs.get(w) ?? []) {
+      for (const [id, state] of Object.entries(states)) {
+        if (state === before[id]) continue;
+        if (state === 'fail') failures[id] = (failures[id] ?? 0) + 1;
+        if (state === 'escalate' && roles.has(id) && (failures[id] ?? 0) !== 2) fail(`${id} escalated after ${failures[id] ?? 0} failed gates`);
+      }
+      before = states;
+    }
+  } },
+  { pattern: /^the bdd-pipeline case is at its first step$/, run: (w) => {
+    const [first, ...rest] = caseRows(w);
+    if (first.dataset.state === 'pending' || first.dataset.state === 'pass') fail(`The first row is ${first.dataset.state}`);
+    if (rest.some((row) => row.dataset.state !== 'pending')) fail(`Rows: ${JSON.stringify(snapshot(w).states)}`);
+  } },
+  { pattern: /^the bdd-pipeline case holds the finished case before it starts over at its first step$/, run: (w) => {
+    if (!finished(w)) fail('The case is not finished');
+    if (w.timers.queue.length !== 1 || w.timers.queue[0].delay <= 0) fail('The finished case is not held');
+    w.runTimer();
+    const [first, ...rest] = caseRows(w);
+    if (first.dataset.state === 'pending' || rest.some((row) => row.dataset.state !== 'pending')) fail(`It started over at ${JSON.stringify(snapshot(w).states)}`);
+  } },
+  { pattern: /^screen readers get every gate result of the bdd-pipeline case as text, in order$/, run: (w) => {
+    // The results are the frames where a row's gate answers; a second visit plays the case through to list them.
+    const played = createWorld();
+    played.open();
+    played.showShare('bdd-pipeline', 1);
+    const results: string[] = [];
+    let before = snapshot(played).states;
+    while (!finished(played)) {
+      if (!played.runTimer()) fail('The case stopped playing');
+      const now = snapshot(played);
+      if (Object.keys(now.states).some((id) => now.states[id] !== 'working' && now.states[id] !== before[id])) results.push(now.narration);
+      before = now.states;
+    }
+    const listed = Array.from(w.document.querySelectorAll('#bdd-pipeline .sr-only li')).map((item) => words(item.textContent ?? ''));
+    if (query(w, '#bdd-pipeline .sr-only').getAttribute('aria-hidden') === 'true') fail('The results are hidden from screen readers');
+    if (!results.length || JSON.stringify(listed.map(unmark)) !== JSON.stringify(results.map(unmark))) fail(`Results: ${listed}`);
+  } },
+  { pattern: /^the bdd-pipeline case drawing and its narration line are hidden from screen readers$/, run: (w) => {
+    for (const selector of ['#bdd-pipeline .loop', '#bdd-pipeline .narration']) {
+      if (query(w, selector).getAttribute('aria-hidden') !== 'true') fail(`${selector} is read by screen readers`);
+    }
+  } },
+
+  // ---------- The printable CV ----------
+
+  { pattern: /^the masseur line of cv.html reads "(.+)"$/, run: (_, line) => {
+    const read = masseurLine().textContent!.replace(/\s+/g, ' ').trim().replace(/^Masajista profesional:\s*/, '').replace(/\.$/, '');
+    if (read !== line) fail(`The line reads "${read}"`);
+  } },
+  { pattern: /^the masseur line of cv.html has no link$/, run: () => { if (masseurLine().querySelector('a')) fail('The masseur line has a link'); } },
+  { pattern: /^cv.pdf names Aguas Grandes in its masseur line$/, run: () => {
+    const text = execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
+    const at = text.indexOf('Masajista profesional');
+    if (at < 0 || !text.slice(at, at + 160).includes('Aguas Grandes')) fail('cv.pdf does not name Aguas Grandes in the masseur line');
+  } },
 ];

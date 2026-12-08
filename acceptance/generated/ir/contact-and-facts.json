@@ -61,5 +61,21 @@
       "text" : "the page shows no excluded fact"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Contact and facts 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the masseur line of cv.html reads \"credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)\""
+    }, {
+      "keyword" : "And",
+      "text" : "the masseur line of cv.html has no link"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf names Aguas Grandes in its masseur line"
+    } ],
+    "examples" : [ ]
   } ]
 }

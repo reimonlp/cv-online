@@ -1,0 +1,52 @@
+{
+  "name" : "Motion",
+  "scenarios" : [ {
+    "name" : "Motion 1",
+    "steps" : [ {
+      "keyword" : "Then",
+      "text" : "the <piece> stands still",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "fan"
+    }, {
+      "piece" : "NAS disk light"
+    }, {
+      "piece" : "golden diagonal"
+    }, {
+      "piece" : "plus on the golden diagonal"
+    }, {
+      "piece" : "gate pulse of the bdd-pipeline case"
+    } ]
+  }, {
+    "name" : "Motion 2",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case is finished"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Motion 3",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"+\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom changes without a transition"
+    } ],
+    "examples" : [ ]
+  } ],
+  "background" : [ {
+    "keyword" : "Given",
+    "text" : "reduced motion is on"
+  }, {
+    "keyword" : "And",
+    "text" : "I open the portfolio with no stored language"
+  } ]
+}

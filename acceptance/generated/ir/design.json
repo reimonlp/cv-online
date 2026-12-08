@@ -40,6 +40,15 @@
     }, {
       "keyword" : "Then",
       "text" : "the hero shows the name, the role, the specialization and the CV download"
+    }, {
+      "keyword" : "And",
+      "text" : "the hero shows the facts \"25 años\", \"3 sistemas\" and \"Open source\""
+    }, {
+      "keyword" : "And",
+      "text" : "the hero jumps to the projects with \"Ver proyectos\" and to email with \"Escribime\""
+    }, {
+      "keyword" : "And",
+      "text" : "the hero shows a portrait photo"
     } ],
     "examples" : [ ]
   }, {
@@ -66,6 +75,126 @@
     }, {
       "keyword" : "Then",
       "text" : "every app screenshot is a button labelled \"Enlarge screenshot\" followed by its description"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to the light theme"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel has a <shade> background",
+      "parameters" : [ "panel", "shade" ]
+    } ],
+    "examples" : [ {
+      "panel" : "hero",
+      "shade" : "light"
+    }, {
+      "panel" : "Turnero del CED",
+      "shade" : "dark"
+    }, {
+      "panel" : "Tareas Hogar",
+      "shade" : "dark"
+    }, {
+      "panel" : "bdd-pipeline",
+      "shade" : "dark"
+    }, {
+      "panel" : "Germinator",
+      "shade" : "dark"
+    }, {
+      "panel" : "archnas and fan controller",
+      "shade" : "dark"
+    }, {
+      "panel" : "reiBOT",
+      "shade" : "dark"
+    }, {
+      "panel" : "Cinema CEFI",
+      "shade" : "dark"
+    }, {
+      "panel" : "Curso Inicial 2022",
+      "shade" : "dark"
+    }, {
+      "panel" : "Centro de Estudiantes",
+      "shade" : "dark"
+    }, {
+      "panel" : "FAU technical support",
+      "shade" : "dark"
+    }, {
+      "panel" : "Restobar Friends",
+      "shade" : "dark"
+    }, {
+      "panel" : "vegan pizza venture",
+      "shade" : "dark"
+    }, {
+      "panel" : "skills",
+      "shade" : "light"
+    }, {
+      "panel" : "education",
+      "shade" : "light"
+    }, {
+      "panel" : "contact",
+      "shade" : "light"
+    } ]
+  }, {
+    "name" : "Design 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to the light theme"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <chapter> chapter label has the same colour as in the dark theme",
+      "parameters" : [ "chapter" ]
+    } ],
+    "examples" : [ {
+      "chapter" : "Software"
+    }, {
+      "chapter" : "Hardware"
+    }, {
+      "chapter" : "UNLP"
+    }, {
+      "chapter" : "Gastronomía"
+    } ]
+  }, {
+    "name" : "Design 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel has <count> screenshot buttons",
+      "parameters" : [ "panel", "count" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Turnero del CED",
+      "count" : "3"
+    }, {
+      "panel" : "Tareas Hogar",
+      "count" : "3"
+    }, {
+      "panel" : "Germinator",
+      "count" : "6"
+    }, {
+      "panel" : "Cinema CEFI",
+      "count" : "4"
+    }, {
+      "panel" : "Curso Inicial 2022",
+      "count" : "1"
+    }, {
+      "panel" : "vegan pizza venture",
+      "count" : "4"
+    } ]
+  }, {
+    "name" : "Design 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the skills panel shows programming languages, technology groups and spoken languages"
+    }, {
+      "keyword" : "And",
+      "text" : "the skills panel shows the 3D figure of Ramón described as \"Ramón como muñeco 3D, asomándose con las manos en los bolsillos\""
     } ],
     "examples" : [ ]
   } ]

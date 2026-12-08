@@ -1,0 +1,216 @@
+{
+  "name" : "Screenshot viewer",
+  "scenarios" : [ {
+    "name" : "Screenshot viewer 1",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<screenshot>\"",
+      "parameters" : [ "screenshot" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is open with the largest file of \"<screenshot>\" at 1x",
+      "parameters" : [ "screenshot" ]
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the viewer's × button"
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer shows the title \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer shows the hint \"Rueda, pellizco o doble toque para acercar · arrastrá para moverte\""
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer's buttons are labelled \"Alejar\", \"Acercar\" and \"Cerrar\""
+    } ],
+    "examples" : [ {
+      "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima",
+      "title" : "Pendientes · sin culpa"
+    }, {
+      "screenshot" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior",
+      "title" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior"
+    }, {
+      "screenshot" : "Grilla de horarios de una comisión",
+      "title" : "Grilla de horarios de una comisión"
+    } ]
+  }, {
+    "name" : "Screenshot viewer 2",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the screenshot \"Pending list with guilt-free dates, first step and minimum version\""
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer shows the title \"Pending · no guilt\""
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer shows the hint \"Wheel, pinch or double tap to zoom · drag to move\""
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer's buttons are labelled \"Zoom out\", \"Zoom in\" and \"Close\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 3",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"+\" key until the zoom stops changing"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is 4x"
+    }, {
+      "keyword" : "When",
+      "text" : "I press the \"-\" key until the zoom stops changing"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is 1x"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 4",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"+\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is between 1x and 4x"
+    }, {
+      "keyword" : "When",
+      "text" : "I press the \"-\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is 1x"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 5",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the viewer's \"+\" button"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is between 1x and 4x"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the viewer's \"−\" button"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is 1x"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 6",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"+\" key"
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"0\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is 1x"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 7",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I double click the screenshot"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is between 1x and 4x"
+    }, {
+      "keyword" : "When",
+      "text" : "I double click the screenshot"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer's zoom is 1x"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 8",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the viewer's \"×\" button"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is closed"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"Escape\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is closed"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 9",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I tap beside the screenshot"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is closed"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screenshot viewer 10",
+    "steps" : [ {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+    }, {
+      "keyword" : "And",
+      "text" : "I press the \"+\" key"
+    }, {
+      "keyword" : "And",
+      "text" : "I tap beside the screenshot"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is still open"
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer's zoom is between 1x and 4x"
+    } ],
+    "examples" : [ ]
+  } ],
+  "background" : [ {
+    "keyword" : "Given",
+    "text" : "I open the portfolio with no stored language"
+  } ]
+}

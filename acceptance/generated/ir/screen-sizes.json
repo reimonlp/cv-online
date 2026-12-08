@@ -1,0 +1,279 @@
+{
+  "name" : "Screen sizes",
+  "scenarios" : [ {
+    "name" : "Screen sizes 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is not shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "piece" : "hero's email button"
+    }, {
+      "size" : "390x844",
+      "piece" : "bdd-pipeline terminal window"
+    }, {
+      "size" : "390x844",
+      "piece" : "Given/When/Then ghost"
+    }, {
+      "size" : "390x844",
+      "piece" : "bdd-pipeline stack chips"
+    }, {
+      "size" : "390x844",
+      "piece" : "line saying what each bdd-pipeline role does"
+    }, {
+      "size" : "390x844",
+      "piece" : "Germinator note"
+    }, {
+      "size" : "390x844",
+      "piece" : "Tareas Hogar note text"
+    }, {
+      "size" : "360x640",
+      "piece" : "hero's email button"
+    }, {
+      "size" : "360x640",
+      "piece" : "bdd-pipeline terminal window"
+    }, {
+      "size" : "360x640",
+      "piece" : "Given/When/Then ghost"
+    }, {
+      "size" : "360x640",
+      "piece" : "bdd-pipeline stack chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "line saying what each bdd-pipeline role does"
+    }, {
+      "size" : "360x640",
+      "piece" : "Germinator note"
+    }, {
+      "size" : "360x640",
+      "piece" : "Tareas Hogar note text"
+    }, {
+      "size" : "360x640",
+      "piece" : "Tareas Hogar bullets from the third on"
+    }, {
+      "size" : "360x640",
+      "piece" : "Germinator bullets from the third on"
+    }, {
+      "size" : "360x640",
+      "piece" : "Tareas Hogar chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "Germinator stack chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "Turnero note"
+    }, {
+      "size" : "360x640",
+      "piece" : "captions under the Turnero screenshots"
+    }, {
+      "size" : "360x640",
+      "piece" : "captions under the Cinema CEFI screenshots"
+    }, {
+      "size" : "360x640",
+      "piece" : "captions under the Pyzza! screenshots"
+    }, {
+      "size" : "360x640",
+      "piece" : "captions under the Germinator screenshots"
+    }, {
+      "size" : "360x640",
+      "piece" : "polaroid captions"
+    }, {
+      "size" : "360x640",
+      "piece" : "reiBOT's chat header"
+    }, {
+      "size" : "360x640",
+      "piece" : "reiBOT's quoted messages"
+    }, {
+      "size" : "360x640",
+      "piece" : "fan controller's board render"
+    }, {
+      "size" : "360x640",
+      "piece" : "skills avatar"
+    }, {
+      "size" : "844x390",
+      "piece" : "bdd-pipeline terminal window"
+    } ]
+  }, {
+    "name" : "Screen sizes 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every public link and every app screenshot is shown"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    }, {
+      "size" : "844x390"
+    } ]
+  }, {
+    "name" : "Screen sizes 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Tareas Hogar repository link https://github.com/neurohogar/tareas-hogar is shown alone, without the note text"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    } ]
+  }, {
+    "name" : "Screen sizes 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing that drops on phones is hidden"
+    }, {
+      "keyword" : "And",
+      "text" : "the Tareas Hogar note shows whole"
+    } ],
+    "examples" : [ {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Screen sizes 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 390x844"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing that drops only on the short phone is hidden"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Screen sizes 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 360x640"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is still read by screen readers",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "bdd-pipeline stack chips"
+    }, {
+      "piece" : "Germinator note"
+    }, {
+      "piece" : "Tareas Hogar note text"
+    }, {
+      "piece" : "Tareas Hogar bullets from the third on"
+    }, {
+      "piece" : "Germinator bullets from the third on"
+    }, {
+      "piece" : "Tareas Hogar chips"
+    }, {
+      "piece" : "Germinator stack chips"
+    }, {
+      "piece" : "Turnero note"
+    }, {
+      "piece" : "captions under the Turnero screenshots"
+    }, {
+      "piece" : "captions under the Cinema CEFI screenshots"
+    }, {
+      "piece" : "captions under the Pyzza! screenshots"
+    }, {
+      "piece" : "captions under the Germinator screenshots"
+    }, {
+      "piece" : "polaroid captions"
+    }, {
+      "piece" : "reiBOT's quoted messages"
+    }, {
+      "piece" : "fan controller's board render description"
+    }, {
+      "piece" : "skills avatar description"
+    } ]
+  }, {
+    "name" : "Screen sizes 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero's email button is hidden from screen readers"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    } ]
+  }, {
+    "name" : "Screen sizes 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is hidden from screen readers",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "reiBOT's chat header"
+    }, {
+      "piece" : "bdd-pipeline terminal window"
+    }, {
+      "piece" : "Given/When/Then ghost"
+    } ]
+  } ]
+}

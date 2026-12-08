@@ -68,5 +68,69 @@
       "text" : "the screen background is light"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Language 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "Then",
+      "text" : "every message of reiBOT's sample chat is in Spanish and marked as Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "reiBOT's sample chat is labelled \"Sample chat with reiBOT, in Spanish as the bot spoke\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Language 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel still shows \"<text>\"",
+      "parameters" : [ "panel", "text" ]
+    } ],
+    "examples" : [ {
+      "panel" : "bdd-pipeline",
+      "text" : "gherkin-writer"
+    }, {
+      "panel" : "bdd-pipeline",
+      "text" : "bdd-pipeline acceptance-mutate"
+    }, {
+      "panel" : "reiBOT",
+      "text" : "whatsapp-web.js"
+    } ]
+  }, {
+    "name" : "Language 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the browser refuses local storage"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the theme toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is English"
+    }, {
+      "keyword" : "And",
+      "text" : "the screen background is light"
+    }, {
+      "keyword" : "When",
+      "text" : "I reload the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "the screen background is dark"
+    } ],
+    "examples" : [ ]
   } ]
 }

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/screenshot-viewer.feature",
+  "ir_path": "acceptance/generated/ir/screenshot-viewer.json",
+  "implementation_hash": "sha256:e5750305dcf325bae9bded5e1edd2b8e84731e5eb973cfccc12a1708dd3ace06",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/screenshot-viewer.acceptance.test.ts"
+  ]
+}
