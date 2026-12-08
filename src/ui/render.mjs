@@ -126,7 +126,8 @@ function feature(document, panel, language, media) {
     panel.lead && h(document, 'p', { class: 'lead' }, panel.lead[language]),
     h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     chips(document, panel.stack ?? panel.tags, language, panel.stack ? UI.stack : UI.features),
-    h(document, 'p', { class: 'note' }, panel.note[language], link && [' · ', link]),
+    // The text sits apart from the link, so a phone can drop it from view and keep the link (R24).
+    h(document, 'p', { class: 'note' }, h(document, 'span', { class: 'note-text' }, panel.note[language], link && ' · '), link),
     media);
 }
 
@@ -137,15 +138,11 @@ function screenshotStrip(document, panel, language) {
       h(document, 'figcaption', {}, shot.caption[language]))));
 }
 
-// Two sets of three phones that cross-fade, so six captures fit one screen.
-function phoneCarousel(document, panel, language) {
-  const phone = (shot) => h(document, 'figure', { class: 'phone' },
+// The six phone captures, all still and all reachable, at every size (R23).
+function phones(document, panel, language) {
+  return h(document, 'div', { class: 'phones' }, panel.shots.map((shot) => h(document, 'figure', { class: 'phone' },
     h(document, 'div', { class: 'device' }, zoomable(document, language, shot)),
-    h(document, 'figcaption', {}, shot.caption[language]));
-  const sets = [panel.shots.slice(0, 3), panel.shots.slice(3)];
-  return h(document, 'div', { class: 'phones', role: 'group', 'aria-label': UI.carousel[language] },
-    sets.map((shots) => h(document, 'div', { class: 'phone-set' }, shots.map(phone))),
-    h(document, 'div', { class: 'phone-pips', 'aria-hidden': 'true' }, sets.map(() => h(document, 'span'))));
+    h(document, 'figcaption', {}, shot.caption[language]))));
 }
 
 // A project's label, title, text, technologies and repository; `id` names its title for the panel.
@@ -354,7 +351,7 @@ const RENDERERS = {
   turnero: work,
   neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language)),
   'bdd-pipeline': bddPipeline,
-  proyectos: (document, panel, language) => feature(document, panel, language, phoneCarousel(document, panel, language)),
+  proyectos: (document, panel, language) => feature(document, panel, language, phones(document, panel, language)),
   ventiladores: nasAndFan,
   reibot,
   cinema,
@@ -436,12 +433,14 @@ export function toggleTheme(document, state) {
 }
 
 // Shows the panel in view in the address, so a copied link opens on it. The address is replaced,
-// not pushed, so Back leaves the page instead of stepping through every panel.
+// not pushed, so Back leaves the page instead of stepping through every panel. It changes only when
+// the panel does, so the first report of the hero leaves an address the page did not follow (R18).
 export function setActivePanel(document, state, index) {
+  const moved = state.panel !== index;
   state.panel = index;
   const { history, location } = document.defaultView;
   const address = new URL(index === 0 ? location.pathname + location.search : `#${PANELS[index].id}`, location.href);
-  if (address.href !== location.href) history.replaceState(history.state, '', address);
+  if (moved && address.href !== location.href) history.replaceState(history.state, '', address);
   paintProgress(document, index);
 }
 

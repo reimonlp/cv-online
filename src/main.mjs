@@ -25,11 +25,16 @@ const player = createCasePlayer(document);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let caseInView = false;
 const playCase = () => (caseInView && !still.matches ? player.play() : player.reset());
+// About a third of the panel on screen (R22): the share itself, since any overlap counts as intersecting.
+const CASE_SHARE = 0.35;
 const caseObserver = new IntersectionObserver(([entry]) => {
-  caseInView = entry.isIntersecting;
+  caseInView = entry.intersectionRatio >= CASE_SHARE;
   playCase();
-}, { threshold: 0.35 });
+}, { threshold: CASE_SHARE });
 still.addEventListener('change', playCase);
+// Paper shows the finished case (§5); the screen picks up again after printing.
+addEventListener('beforeprint', () => player.reset());
+addEventListener('afterprint', playCase);
 
 function track() {
   observer.disconnect();

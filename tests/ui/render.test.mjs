@@ -253,6 +253,35 @@ test('an address with any other hash opens on the first panel and keeps its hash
   assert.equal(document.defaultView.location.hash, '#arriba');
 });
 
+test('the hero in view leaves an address the page did not follow, until the visitor moves', () => {
+  const { document, state } = setup(undefined, 'https://reimon.dev/#arriba');
+  openPanelFromAddress(document, state);
+  setActivePanel(document, state, 0);
+  assert.equal(document.defaultView.location.hash, '#arriba');
+  setActivePanel(document, state, 1);
+  setActivePanel(document, state, 0);
+  assert.equal(document.defaultView.location.href, 'https://reimon.dev/');
+});
+
+test('Germinator shows its six phone captures in one still row, each a screenshot button', () => {
+  const { document } = setup();
+  const phones = document.querySelectorAll('#proyectos .phones > .phone');
+  assert.equal(phones.length, 6);
+  for (const phone of phones) {
+    assert.ok(phone.querySelector('[data-role="zoom"]'));
+    assert.ok(phone.querySelector('figcaption').textContent.trim());
+  }
+  assert.equal(document.querySelector('#proyectos [aria-hidden="true"]'), null);
+});
+
+test('the Tareas Hogar note keeps its text apart from its repository link', () => {
+  const { document } = setup();
+  const note = document.querySelector('#neurohogar .note');
+  assert.ok(note.querySelector('.note-text').textContent.trim());
+  assert.equal(note.querySelector('.note-text a'), null);
+  assert.equal(note.querySelector(':scope > a').getAttribute('href'), 'https://github.com/neurohogar/tareas-hogar');
+});
+
 test('the language button switches the whole page, keeps focus and announces the change', () => {
   const { document, state, changes } = setup();
   assert.equal(document.documentElement.lang, 'es');
