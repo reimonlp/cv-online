@@ -39,7 +39,15 @@ Total: 2,176 views and about 3 h.
 
 Both courses together have 3,519 views.
 
-**Open fact:** the panel says "Presidencia · 2024" and "UNLP · Facultad de Informática · 2024", but the classes are dated 2023 and 2025.
+**Recording dates (checked 2026-12-09 on the frames):**
+
+| Course | Evidence | Recorded |
+|---|---|---|
+| Workshop | Windows clock in the frames | 28/10/2023 to 8/11/2023 |
+| COC "Representing numbers" | Windows clock in the frames | 22/2/2023 |
+| COC, all three classes | the sheets they use are titled "Curso de Ingreso 2023" | February 2023 |
+
+The COC videos were uploaded in February 2025, two years after the classes. Both courses therefore predate the 2024 presidency.
 
 **Frames:** frames showing the Zoom chat with student names, document numbers or the "No seguro" chat demo were rejected. The kept frames are cropped to their content, without the Zoom bar or the Windows taskbar.
 
@@ -56,6 +64,10 @@ Both courses together have 3,519 views.
 - D7 (2026-12-09, analyst): `#leadership` keeps its address, its place in the order and its title (R18, R4). It stays dark in both themes (R20), and the new text meets 4.5 to 1 (R11). Why: the feature only adds content to an existing panel.
 - D8 (2026-12-09, analyst): The workshop comes first and the COC practice classes second. Why: this is chronological and matches the approved sample.
 - D9 (2026-12-09, analyst): The copy is the approved sample's: the lead sentence, course titles, meta lines, captions and descriptions in both languages, except where an answer below changes it. Technology captions such as "Git" and "socket.io" are code-like text and are not translated (R1). Why: the user approved the sample at the design gate.
+- D10 (2026-12-09, user, Q1): «Agregar una línea al CV (Recommended)». The presidency entry in `cv.html` gains one line with the two courses, their technologies (Git, HTML/CSS, WebSocket, socket.io, Express, React) and the view count, with no links. `cv.pdf` is regenerated and stays two A4 pages, and `npm run check:cv` passes.
+- D11 (2026-12-09, user, Q2): «Etiqueta 2023–2024». The label becomes "UNLP · Facultad de Informática · 2023–2024" ("UNLP · Computer Science School · 2023–2024"), and the place stays "Presidencia · 2024". The meta lines use the recording years: "5 clases · 10 h · 2023" and "3 prácticas · ingreso 2023" ("3 practice classes · 2023 intake"). The CV line dates both courses 2023.
+- D12 (2026-12-09, user, Q3): «En tablets se ve todo». On tablets (768x1024) nothing drops: the chips, the note and the thumbnail captions show, and the team photo gets shorter to make room. Only phones drop the chips, the note and the captions, and screen readers, print and the viewer keep them.
+- D13 (2026-12-09, user, Q4): «Mostrarlas siempre». The nine thumbnails are visible and can be enlarged at every size, including 360x640, with touch targets of at least 44 by 44 pixels. The team photo gets shorter on phones to make room. The class frames count among the screenshots that never drop.
 
 ## Log
 
@@ -65,3 +77,8 @@ Both courses together have 3,519 views.
   3. «elijamos las mejores, las q no tengan problemas graves» (9 frames kept: git branches, git flow, CSS boxes, WebSocket diagram, socket.io server, binary to decimal, logic gates, NAND, terminal memory)
   4. «agregalas al panel de presidente con el bdd»
   5. Design gate approval of the sample (`tmp/franja/sample.diff`): «si».
+- L2 (2026-12-09): the answers to the analyst's questions, verbatim:
+  - Q1: «Agregar una línea al CV (Recommended)»
+  - Q2, first answer: «los videos son del 2023 y 2024, los subieron mas tarde o quizas los retocaron». The orchestrator checked the frames and found both courses recorded in 2023. Re-asked, the user answered «Etiqueta 2023–2024».
+  - Q3: «En tablets se ve todo»
+  - Q4: «Mostrarlas siempre»
