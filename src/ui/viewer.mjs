@@ -1,6 +1,7 @@
 // Screenshot viewer: a full-screen dialog that zooms with the wheel, a pinch, a double click or
 // tap and the +/- keys, and pans by dragging or with the arrow keys. The numbers live in core/zoom.
 import { UI } from '../core/panels.mjs';
+import { resolveLanguage } from '../core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../core/zoom.mjs';
 
 const TAP = { distance: 6, double: 320 };
@@ -62,7 +63,7 @@ export function enableViewer(document) {
   };
 
   function open(button) {
-    const language = document.documentElement.lang === 'en' ? 'en' : 'es';
+    const language = resolveLanguage(document.documentElement.lang);
     const source = button.querySelector('img');
     const caption = button.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
     trigger = button;

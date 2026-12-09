@@ -1,30 +1,144 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FORBIDDEN_TEXT, PUBLIC_LINKS, hasForbiddenText, isAllowedExternalLink, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
+import { FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
+import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
+import { caseFrames } from '../../src/core/pipeline.mjs';
+
+// Small deterministic generator, so a failing run can be replayed.
+function random(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+const between = (next, low, high) => low + next() * (high - low);
 
 test('property: resolving a language or a theme is idempotent and always yields a supported value', () => {
-  for (const value of ['es', 'en', 'dark', 'light', '', 'xx', null, undefined, 42]) {
+  const next = random(1);
+  const values = ['es', 'en', 'dark', 'light', '', 'xx', null, undefined, 42, {}, [], ...Array.from({ length: 100 }, () => next().toString(36))];
+  for (const value of values) {
     assert.equal(resolveLanguage(resolveLanguage(value)), resolveLanguage(value));
     assert.equal(resolveTheme(resolveTheme(value)), resolveTheme(value));
-    assert.ok(['es', 'en'].includes(resolveLanguage(value)));
-    assert.ok(['dark', 'light'].includes(resolveTheme(value)));
+    assert.ok(LANGUAGES.includes(resolveLanguage(value)));
+    assert.ok(THEMES.includes(resolveTheme(value)));
+    assert.notEqual(nextLanguage(value), resolveLanguage(value));
+    assert.notEqual(nextTheme(value), resolveTheme(value));
+    assert.equal(nextLanguage(nextLanguage(value)), resolveLanguage(value));
+    assert.equal(nextTheme(nextTheme(value)), resolveTheme(value));
   }
 });
 
-test('property: a link is allowed exactly when it is one of the public links', () => {
-  for (let i = 0; i < 20; i++) {
-    const url = i % 2 === 0 ? PUBLIC_LINKS[i % PUBLIC_LINKS.length] : `https://example.com/${i}`;
-    assert.equal(isAllowedExternalLink(url), PUBLIC_LINKS.includes(url));
-    assert.equal(isAllowedExternalLink(`${url}#x`), false);
+test('property: public links are unique https urls', () => {
+  assert.equal(new Set(PUBLIC_LINKS).size, PUBLIC_LINKS.length);
+  for (const url of PUBLIC_LINKS) {
+    assert.match(url, /^https:\/\//);
+    assert.equal(hasForbiddenText(url), false, url);
   }
 });
 
 test('property: any text containing a forbidden term is rejected, clean text is not', () => {
   for (const term of FORBIDDEN_TEXT) {
-    for (const prefix of ['', 'texto ', 'a:']) {
+    for (const prefix of ['', 'texto ', 'a:', '\n']) {
       assert.equal(hasForbiddenText(`${prefix}${term}`), true);
       assert.equal(hasForbiddenText(`${prefix}${term} final`), true);
     }
   }
-  assert.equal(hasForbiddenText('Python, Node.js y React'), false);
+  for (const clean of ['', 'Python, Node.js y React', 'versión 2.5', 'año 2024']) assert.equal(hasForbiddenText(clean), false, clean);
+});
+
+test('property: a phone number is detected wherever it sits in the text', () => {
+  for (const number of ['+54 9 221 555 1234', '221 555 1234', '221-555-1234', 'tel:123']) {
+    for (const wrap of [(t) => t, (t) => `llamame al ${t}`, (t) => `${t}.`]) assert.equal(hasPhoneNumber(wrap(number)), true, number);
+  }
+});
+
+const SCREENS = [{ width: 360, height: 640 }, { width: 1280, height: 720 }, { width: 1920, height: 1080 }];
+
+test('property: every view operation yields a clamped view, inside the zoom range and the pan room', () => {
+  const next = random(7);
+  for (let i = 0; i < 500; i++) {
+    const screen = SCREENS[i % SCREENS.length];
+    const fitted = { width: between(next, 50, screen.width), height: between(next, 50, screen.height) };
+    const view = { scale: between(next, 0.2, 8), x: between(next, -3000, 3000), y: between(next, -3000, 3000) };
+    const at = { x: between(next, -screen.width / 2, screen.width / 2), y: between(next, -screen.height / 2, screen.height / 2) };
+    const results = [
+      clampView(view, fitted, screen),
+      zoomAt(clampView(view, fitted, screen), between(next, 0.2, 5), at, fitted, screen),
+      panBy(clampView(view, fitted, screen), between(next, -2000, 2000), between(next, -2000, 2000), fitted, screen),
+      toggleZoom(clampView(view, fitted, screen), at, fitted, screen)
+    ];
+    for (const result of results) {
+      assert.ok(result.scale >= ZOOM.min && result.scale <= ZOOM.max);
+      assert.ok(Math.abs(result.x) <= Math.max(0, (fitted.width * result.scale - screen.width) / 2) + 1e-9);
+      assert.ok(Math.abs(result.y) <= Math.max(0, (fitted.height * result.scale - screen.height) / 2) + 1e-9);
+      assert.ok(!Object.is(result.x, -0) && !Object.is(result.y, -0));
+    }
+    const once = clampView(view, fitted, screen);
+    assert.deepEqual(clampView(once, fitted, screen), once);
+  }
+});
+
+test('property: toggling zoom twice from fitted returns to fitted', () => {
+  const next = random(3);
+  for (let i = 0; i < 100; i++) {
+    const screen = SCREENS[i % SCREENS.length];
+    const fitted = { width: screen.width * 0.6, height: screen.height * 0.9 };
+    const at = { x: between(next, -screen.width / 2, screen.width / 2), y: between(next, -screen.height / 2, screen.height / 2) };
+    const zoomed = toggleZoom(FITTED, at, fitted, screen);
+    assert.ok(zoomed.scale > ZOOM.min);
+    assert.deepEqual(toggleZoom(zoomed, at, fitted, screen), FITTED);
+  }
+});
+
+const ROWS = ['a', 'b', 'c', 'd'].map((id) => ({ id, kind: 'role', does: { es: id, en: id } }));
+
+// A random valid script: each row works, then fails 0-2 times before passing or, after two, escalating.
+function validScript(next) {
+  const script = [];
+  for (const { id } of ROWS) {
+    const failures = Math.floor(next() * 3);
+    for (let n = 0; n < failures; n++) script.push({ row: id, state: 'working' }, { row: id, state: 'fail' });
+    script.push({ row: id, state: 'working' });
+    if (failures === 2 && next() < 0.5) script.push({ row: id, state: 'escalate' });
+    script.push({ row: id, state: 'pass' });
+  }
+  return script;
+}
+
+test('property: a valid script yields one frame per step, ends all green, and each row passes once', () => {
+  const next = random(11);
+  for (let i = 0; i < 200; i++) {
+    const script = validScript(next);
+    const frames = caseFrames(ROWS, script);
+    assert.equal(frames.length, script.length);
+    assert.ok(Object.values(frames.at(-1).states).every((state) => state === 'pass'));
+    for (const { id } of ROWS) assert.equal(frames.filter((frame) => frame.row === id && frame.states[id] === 'pass').length, 1);
+    frames.forEach((frame, index) => {
+      const later = ROWS.slice(ROWS.findIndex((row) => row.id === frame.row) + 1);
+      for (const row of later) assert.equal(frame.states[row.id], 'pending', `${index}`);
+    });
+  }
+});
+
+test('property: dropping a pass from a valid script, or playing past its end, is always rejected', () => {
+  const next = random(5);
+  for (let i = 0; i < 200; i++) {
+    const script = validScript(next);
+    const passes = script.flatMap((step, index) => (step.state === 'pass' ? [index] : []));
+    const at = passes[Math.floor(next() * passes.length)];
+    assert.throws(() => caseFrames(ROWS, script.filter((_, index) => index !== at)), undefined, `drop ${at}`);
+    assert.throws(() => caseFrames(ROWS, [...script, script[0]]), undefined, 'repeat after the end');
+  }
+});
+
+test('property: escalating needs exactly two earlier failures', () => {
+  for (let failures = 0; failures <= 4; failures++) {
+    const script = [];
+    for (let n = 0; n < failures; n++) script.push({ row: 'a', state: 'working' }, { row: 'a', state: 'fail' });
+    script.push({ row: 'a', state: 'working' }, { row: 'a', state: 'escalate' }, { row: 'a', state: 'pass' });
+    const run = () => caseFrames(ROWS.slice(0, 1), script);
+    if (failures === 2) assert.doesNotThrow(run);
+    else assert.throws(run);
+  }
 });

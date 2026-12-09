@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BUILD, CONTACT, DEFAULT_LANGUAGE, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, LANGUAGES, PRINT, PUBLIC_LINKS, THEMES,
-  hasForbiddenText, hasPhoneNumber, isAllowedExternalLink, resolveLanguage, resolveTheme
+  BUILD, CONTACT, DEFAULT_LANGUAGE, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES,
+  hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme
 } from '../../src/core/rules.mjs';
 
 test('contact is an email only, with no phone number', () => {
@@ -19,10 +19,6 @@ test('only the GitHub profile, the public repositories, the faculty and the cour
     'https://www.instagram.com/aguasgrandes/',
     'https://github.com/reimonlp'
   ]);
-  for (const url of PUBLIC_LINKS) assert.equal(isAllowedExternalLink(url), true, url);
-  for (const url of ['https://github.com/reimonlp/reibot', 'http://indoor.reimon.dev']) {
-    assert.equal(isAllowedExternalLink(url), false, url);
-  }
 });
 
 test('language defaults to Spanish and theme to dark; unknown values fall back', () => {
@@ -55,8 +51,13 @@ test('any phone number is rejected, whoever it belongs to', () => {
   }
 });
 
-test('print shows every panel on light A4 portrait pages without controls', () => {
-  assert.deepEqual(PRINT, { size: 'A4', orientation: 'portrait', allPanels: true, hideControls: true, background: 'light' });
+test('next language and theme flip the pair, treating unknown values as the default', () => {
+  assert.equal(nextLanguage('es'), 'en');
+  assert.equal(nextLanguage('en'), 'es');
+  assert.equal(nextLanguage('xx'), 'en');
+  assert.equal(nextTheme('dark'), 'light');
+  assert.equal(nextTheme('light'), 'dark');
+  assert.equal(nextTheme(null), 'light');
 });
 
 test('build is static with a CNAME and no runtime dependencies', () => {

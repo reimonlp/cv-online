@@ -23,14 +23,6 @@ export const FORBIDDEN_TEXT = [
   'github.com/reimonlp/reibot'
 ];
 
-export const PRINT = {
-  size: 'A4',
-  orientation: 'portrait',
-  allPanels: true,
-  hideControls: true,
-  background: 'light'
-};
-
 export const BUILD = {
   outputDir: 'dist',
   cname: 'reimon.dev',
@@ -78,9 +70,10 @@ export const IMAGES = {
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
 export const resolveTheme = (value) => (THEMES.includes(value) ? value : DEFAULT_THEME);
 
-export function isAllowedExternalLink(url) {
-  return PUBLIC_LINKS.includes(url);
-}
+// The other value of a two-value choice, so the page never spells the pair out itself.
+const other = (list, value) => list[(list.indexOf(value) + 1) % list.length];
+export const nextLanguage = (value) => other(LANGUAGES, resolveLanguage(value));
+export const nextTheme = (value) => other(THEMES, resolveTheme(value));
 
 // Matches any phone number by shape, so that no real number is ever written in the source.
 const PHONE_NUMBER = /\btel:|\+54[\d\s.-]{8,}\d|\b\d{2,4}[ .-]?\d{3,4}-\d{4}\b|\b\d{3} \d{3} \d{4}\b/i;

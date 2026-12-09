@@ -1,5 +1,5 @@
 import { PANELS, PROFILE, UI } from '../core/panels.mjs';
-import { CONTACT, DELIVERY, IMAGES, resolveLanguage, resolveTheme } from '../core/rules.mjs';
+import { CONTACT, DELIVERY, IMAGES, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, narrationNodes } from './case.mjs';
 
@@ -416,14 +416,14 @@ export function renderPage(document, state) {
 }
 
 export function toggleLanguage(document, state) {
-  state.language = state.language === 'es' ? 'en' : 'es';
+  state.language = nextLanguage(state.language);
   renderPage(document, state);
   document.querySelector('[data-role="language-toggle"]').focus();
   emitChange(document, state);
 }
 
 export function toggleTheme(document, state) {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  state.theme = nextTheme(state.theme);
   document.documentElement.dataset.theme = state.theme;
   const button = themeButton(document, state);
   button.addEventListener('click', () => toggleTheme(document, state));
