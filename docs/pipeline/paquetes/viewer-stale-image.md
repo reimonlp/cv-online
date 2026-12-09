@@ -8,6 +8,15 @@ Fixes a bug in the screenshot viewer (R17): opening a screenshot shows the previ
 
 ## Specs
 
+- S1 (D1, §5 R17): «The viewer never shows a screenshot other than the one just opened, not even for an instant: not when the same screenshot is reopened, not when another is opened right after closing, and not while the previous one's largest file is still downloading (a late file never replaces the current screenshot).»
+- S2 (D2, §5 R17): «The viewer does not wait for the largest file: it opens at once, fitted (1x), with focus on its × button, its caption and usage hint, and it closes the same way (× button, Escape or a tap beside the screenshot) while the file loads.»
+- S3 (D3, D6, §5 R17): «While the largest file downloads, the viewer shows the screenshot's thumbnail already on the page, at the size the largest file will have; when the largest file finishes loading it replaces the thumbnail in place, with no fade or animation, at the same size and position.»
+- S4 (D4, §5 R17): «A screenshot whose largest file already loaded in this visit opens with it at once.»
+- S5 (D7, §5 R17): «If the largest file fails to load, the viewer keeps the thumbnail, with no notice, and zoom and the rest work the same.»
+- S6 (D8, §5 R17): «Zoom and pan work from the first instant, while the largest file loads, and are kept when it arrives.»
+- S7 (D9, §5 R17): «If the thumbnail has not loaded yet when the viewer opens (thumbnails load lazily, R15), the viewer shows no image, only the caption, usage hint and buttons, until the first of the two files arrives; then the rules above apply.»
+- S8 (D5, §5 R17): «The viewer's label and the image description are the screenshot's from the first instant and do not change when the file does.»
+
 ## Decisions
 
 - D1 (2026-12-09, analyst): the viewer never shows a screenshot other than the one just opened, not even for an instant; this holds when the same screenshot is reopened, when another one is opened right after closing, and when the previous one's largest file is still downloading (a late file never replaces the current screenshot). R17 states it. Why: it is the bug of L1; R17 says the viewer opens «it», the screenshot pressed.
