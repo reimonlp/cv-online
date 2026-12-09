@@ -87,6 +87,7 @@ The COC videos were uploaded in February 2025, two years after the classes. Both
   - Q3: «En tablets se ve todo»
   - Q4: «Mostrarlas siempre»
 - L3 (2026-12-09): the redesign of the frames and captions, verbatim: «podes mejorar ese diseño? quedaron medio feas las capturas y sus paratextos», then approval of sample v3 (`tmp/franja/sample-v3.diff`): «si».
+- L4 (2026-12-09): approval of the scenarios and the QA procedure (`features/leadership-lessons.feature`, the rows in delivery, screen-sizes, design and language, and `qa/online-cv.md` Flow 22 and the updated flows): «si».
 
 ## Specs
 
