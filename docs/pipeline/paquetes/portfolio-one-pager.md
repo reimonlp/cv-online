@@ -11,6 +11,7 @@ Context for the roles: the one-pager redesign was tracked in `odd/tasks/one-page
 - L3 (2026-12-08): design gate of ui. The user asked «pq cambiaste el diseño de los celulares a curvos?» (fixed-pixel corners on 50px phones); after the proportional-curve fix (3e7204a) the user approved the Germinator design, verbatim: «si».
 - L4 (2026-12-09): qa found three discrepancies between the code and the spec (Flows 6 and 17 of `npm run qa` fail). The user chose, verbatim: «Agrandar celulares (Recom.)», «Mostrar el avatar (Recom.)» and «Exponerla a lectores (Recom.)».
 - L5 (2026-12-09): the user approved the rework scenarios (Screen sizes 5 at 844x390, Screen sizes 9) and D30 in QA Flow 6, verbatim: «sip».
+- L6 (2026-12-09): design gate of the ui rework. The user chose «Achicar avatar apaisado (Recom.)» (Germinator phones approved; the skills avatar on landscape phones shrinks below the rows, 39461e5), asked «no hay forma de forzar la navegacion vertical?» (answered: the web cannot lock orientation reliably and WCAG 1.3.4 forbids restricting it; R14 lets landscape scroll), then approved the design, verbatim: «si».
 
 ## Specs
 
