@@ -1,3 +1,0 @@
-pyzza-panel
-screen-sizes
-delivery

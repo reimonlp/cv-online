@@ -1018,32 +1018,90 @@ a { color: inherit; }
 .browser img { display: block; width: 150%; height: auto; margin-left: -25%; }
 .seal { position: absolute; right: -6px; bottom: -34px; width: 96px; height: auto; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px #0009; transform: rotate(8deg); }
 
-/* ---------- Pizza venture: the costing app in a browser, the pizzas as polaroids over it ---------- */
+/* ---------- Pizza venture: Pyzza!, its costing capture and the Margarita receipt, in the app's colours ---------- */
 
-#pizzas { --c: #ffb547; background: radial-gradient(circle at 78% 40%, #5c1d12 0, transparent 58%), linear-gradient(160deg, #2a0d08, #110403 70%); }
-#pizzas h2 em { display: block; }
-#pizzas .lead { max-width: 52ch; }
-#pizzas .screens { max-width: 420px; margin-top: 14px; }
+/* The app's palette (R27): Bootstrap's dark background, a soft red glow, Python blue and grey for the wordmark,
+   basil green for the bullet marks and light blue as the accent. */
+#pizzas {
+  --c: #8bbce8; --py: #3776AB; --zza: #6c757d; --basil: #5cc98a;
+  background: radial-gradient(circle at 76% 42%, #dc354533 0, transparent 52%), radial-gradient(circle at 12% 78%, #3776ab2e 0, transparent 46%), linear-gradient(160deg, #2b3035, #141719 70%);
+}
+/* The logotype keeps its own colours and lettering (R11, R13 exceptions). */
+#pizzas h2.wordmark { display: flex; align-items: center; gap: .18em; margin: 0 0 10px; font: italic 700 clamp(48px, 14vw, 96px) / 1 var(--font); letter-spacing: -.03em; color: var(--zza); }
+#pizzas h2.wordmark .py { color: var(--py); }
+#pizzas h2.wordmark .zza { color: var(--zza); }
+#pizzas h2.wordmark .slice { flex: none; width: .82em; height: .82em; }
+#pizzas .lead { max-width: 56ch; margin-bottom: 10px; }
+
+/* The benefits: a plain list with thin rules, no card (D6). */
+#pizzas .gains { max-width: 56ch; margin: 0 0 14px; padding: 0; list-style: none; border-top: 1px solid #ffffff1a; }
+#pizzas .gains li { position: relative; padding: 4px 0 4px 16px; border-bottom: 1px solid #ffffff12; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .72); }
+#pizzas .gains li::before { content: ""; position: absolute; top: .72em; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--basil); }
+#pizzas .gains strong { font-weight: 600; color: #fff; }
+
+/* The strip: three app screens, and below 960px the costing capture as a fourth. */
+#pizzas .screens { grid-template-columns: repeat(4, 1fr); max-width: 520px; margin-top: 14px; }
 #pizzas .screens img { object-position: top; border-color: color-mix(in srgb, var(--c) 45%, transparent); }
 #pizzas .screens figcaption { color: var(--c); }
-#pizzas .art-figure { position: relative; width: 100%; max-width: 440px; margin: 0 auto 28px; }
-#pizzas .browser { background: #343a40; transform: rotate(1.5deg); }
-#pizzas .browser .bar i { background: #ffffff40; }
+
+#pizzas .art-figure { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+/* The costing capture in a fake browser with a thin bar, nothing over it (R27). */
+#pizzas .browser { display: none; margin: 0; border-radius: 8px; background: #343a40; box-shadow: 0 30px 60px #000a, 0 0 0 1px #ffffff14; transform: rotate(-1deg); }
+#pizzas .browser .bar { gap: 4px; padding: 5px 8px; }
+#pizzas .browser .bar i { width: 6px; height: 6px; background: #ffffff40; }
 #pizzas .browser img { width: 100%; margin: 0; }
-.polaroids { position: absolute; left: -10px; bottom: -34px; z-index: 1; display: flex; align-items: flex-end; }
+
+/* The receipt and, beside it, the two pizzas. */
+#pizzas .under { display: flex; align-items: flex-start; justify-content: center; gap: 22px; }
+.ticket { flex: 1 1 auto; max-width: 340px; margin: 0; padding: 12px 14px 10px; border-radius: 6px; background: #fff; color: #212529; box-shadow: 0 18px 40px #000c; font: 12px / 1.35 var(--font-mono); }
+.ticket figcaption { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #212529; font: 700 13px var(--font); }
+.ticket dl { margin: 0; }
+.ticket dl div { display: flex; gap: 6px; padding: 2px 0; }
+.ticket dt { flex: 1; overflow: hidden; white-space: nowrap; }
+.ticket dt::after { content: " ........................................"; color: #adb5bd; }
+.ticket dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ticket .subtotal { margin-top: 4px; padding-top: 5px; border-top: 1px dashed #adb5bd; font-weight: 700; }
+.ticket .total { margin-top: 4px; padding: 6px 8px; border-radius: 4px; background: #198754; color: #fff; font: 700 15px var(--font); }
+.ticket .total dt::after { content: none; }
+.ticket p { margin: 6px 0 0; font-size: 10px; color: #6c757d; text-align: right; }
+
+.polaroids { display: flex; align-items: flex-end; justify-content: center; margin-top: 6px; }
 .polaroid { width: clamp(86px, 24vw, 150px); margin: 0; padding: 5px 5px 0; border-radius: 3px; background: #f4f1ea; box-shadow: 0 18px 40px #000d, 0 0 0 1px #0002; }
-.polaroid + .polaroid { margin-left: -6px; }
+.polaroid + .polaroid { margin-left: 14px; }
 .polaroid:first-child { transform: rotate(-6deg) translateY(4px); }
 .polaroid:last-child { transform: rotate(4deg); }
 .polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; filter: saturate(1.18) contrast(1.06); }
 .polaroid figcaption { padding: 5px 2px 7px; font: 600 10px / 1.2 var(--font-mono); letter-spacing: .02em; color: #1c1a17; }
 
+@media (max-width: 719px) {
+  #pizzas .lead { font-size: 13px; line-height: 1.45; }
+}
+
+/* Tablets and landscape phones: the receipt keeps a till's width beside the polaroids. */
+@media (min-width: 720px) {
+  .ticket { flex: none; width: 250px; transform: rotate(-1.5deg); }
+}
+
+/* 960px or more: the capture moves from the strip into the big browser window (one copy at a time, R25). */
 @media (min-width: 960px) {
-  #pizzas .art-figure { max-width: none; margin: 0 0 40px; }
-  #pizzas .browser { transform: perspective(1500px) rotateY(-12deg) rotate(1deg); }
-  .polaroids { left: -40px; bottom: -56px; }
+  #pizzas .screens { grid-template-columns: repeat(3, 1fr); max-width: 420px; }
+  #pizzas .screens .costing { display: none; }
+  #pizzas .browser { display: block; }
+  #pizzas .art-figure { max-width: none; margin: 0; }
+  #pizzas .under { margin-top: 22px; }
+  .polaroids { margin-top: 26px; }
   .polaroid { width: clamp(140px, 13vw, 200px); padding: 8px 8px 0; }
   .polaroid figcaption { padding: 7px 2px 9px; font-size: 12px; }
+}
+
+/* Landscape phones (844x390): two columns, so the polaroids stack beside the receipt. */
+@media (min-width: 720px) and (max-height: 600px) {
+  #pizzas h2.wordmark { font-size: 56px; }
+  #pizzas .art-figure { max-width: none; }
+  #pizzas .under { gap: 14px; }
+  #pizzas .under .polaroids { flex-direction: column; align-items: center; margin-top: 0; }
+  #pizzas .under .polaroid { width: 92px; }
+  #pizzas .under .polaroid + .polaroid { margin: 10px 0 0; }
 }
 
 @media (min-width: 960px) {
@@ -1369,8 +1427,11 @@ a { color: inherit; }
   #cinema .art-figure { max-width: 260px; }
   #pizzas .lead { font-size: 12px; line-height: 1.4; }
   #pizzas .screens { margin-top: 10px; }
-  #pizzas .art-figure { max-width: 220px; margin-bottom: 18px; }
-  .polaroid { width: 72px; padding: 4px 4px 0; }
+  #pizzas h2.wordmark { margin-bottom: 6px; font-size: 44px; }
+  #pizzas .gains { margin-bottom: 10px; }
+  #pizzas .gains li { padding-block: 3px; }
+  /* The receipt and the polaroids are off the picture here: their box leaves the flow, mid panel. */
+  #pizzas .art-figure { position: absolute; top: 50%; left: 0; width: 50%; }
 
   #curso-inicial .lead { font-size: 12px; }
   #curso-inicial .art-figure { max-width: 200px; }
@@ -1390,17 +1451,18 @@ a { color: inherit; }
 /* ---------- What a screen size drops (R24) ----------
    Dropped from view, still read by screen readers (R25): the same box as .sr-only. Only the hero's
    email button (a control) and pieces already hidden from them (the terminal, the ghost, the chat
-   header, the role lines) use display: none. Print is not a screen size, so none of this reaches it. */
+   header, the role lines) use display: none, as does the Pyzza! costing capture's copy a size does not show
+   (a repeat, announced once). Print is not a screen size, so none of this reaches it. */
 
 @media screen and (max-width: 719px) {
-  #bdd-pipeline .chips, #proyectos .note, #neurohogar .note-text {
+  #bdd-pipeline .chips, #proyectos .note, #neurohogar .note-text, #pizzas .polaroids, #pizzas .gains li > span {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
   #neurohogar .why li:nth-child(n + 3), #neurohogar .chips,
   #proyectos .why li:nth-child(n + 3), #proyectos .chips, #proyectos figcaption,
-  #turnero .note, #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .polaroid figcaption,
+  #turnero .note, #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .ticket,
   #reibot .chat blockquote, #ventiladores .half-fan .art-figure {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }

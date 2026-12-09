@@ -167,8 +167,14 @@ test('the pizza venture shows its pricing app beside its pizzas, and Friends kee
     assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('figcaption').textContent), want.captions);
     assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').getAttribute('src')),
       ['assets/site/pizza-paparella.webp', 'assets/site/pizza-primera-venta.webp']);
+    assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').alt), PANELS.find((p) => p.id === 'pizzas').polaroids.map((p) => p.alt[language]));
+    // The costing capture: in the browser window at 960px or more, the strip's fourth thumbnail below (the stylesheet shows one).
     assert.ok(pizzas.querySelector('.art-figure .browser [data-role="zoom"] img[src="assets/site/pyzza-margarita.webp"]'), 'the recipe costing opens in the viewer');
-    assert.equal(pizzas.querySelectorAll('.screens [data-role="zoom"]').length, 3);
+    assert.deepEqual([...pizzas.querySelectorAll('.screens figure')].map((figure) => figure.querySelector('figcaption').textContent),
+      language === 'es' ? ['Recetas', 'Preparaciones', 'Ingredientes', 'Costeo'] : ['Recipes', 'Preparations', 'Ingredients', 'Costing']);
+    assert.ok(pizzas.querySelector('.screens figure.costing img[src="assets/site/pyzza-margarita.webp"]'));
+    // Both copies carry the caption the viewer shows as its title.
+    assert.equal(pizzas.querySelector('figure.browser > figcaption').textContent, language === 'es' ? 'Costeo' : 'Costing');
     const friends = document.getElementById('friends');
     assert.equal(friends.querySelector('.venture, .polaroid'), null, 'the venture moved to its own panel');
     assert.equal(friends.querySelectorAll('.work-photo > img').length, 1, 'only the restobar photo fills the background');
@@ -535,7 +541,8 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const expected = [...PANELS.find((p) => p.id === 'turnero').shots, ...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots,
       ...PANELS.find((p) => p.id === 'cinema').shots, PANELS.find((p) => p.id === 'cinema').app,
       PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'pizzas').shots,
-      PANELS.find((p) => p.id === 'pizzas').app].map((shot) => shot.src);
+      // The Pyzza! costing capture is drawn twice, the strip's thumbnail and the browser window; each size shows one.
+      PANELS.find((p) => p.id === 'pizzas').app, PANELS.find((p) => p.id === 'pizzas').app].map((shot) => shot.src);
     assert.deepEqual(sources, expected, language);
     for (const button of buttons) {
       assert.equal(button.getAttribute('type'), 'button');
@@ -594,4 +601,46 @@ test('Cinema CEFI follows reiBOT, projects the week\'s results and offers three 
     assert.equal(cinema.querySelectorAll('.screens button.zoom').length, 3);
     assert.equal(cinema.querySelector('.art-bg').getAttribute('aria-hidden'), 'true', 'curtains and beam are decorative');
   }
+});
+
+test('the Pyzza! panel: its wordmark, its five "Head: detail" bullets and the Margarita receipt as label and value pairs', () => {
+  const pizzas = PANELS.find((p) => p.id === 'pizzas');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const panel = document.getElementById('pizzas');
+    const title = panel.querySelector('h2');
+    assert.equal(title.id, 'pizzas-title');
+    assert.equal(title.firstElementChild.tagName.toLowerCase(), 'svg');
+    assert.equal(title.firstElementChild.getAttribute('aria-hidden'), 'true');
+    assert.equal(title.querySelector('.py').textContent, 'Py');
+    assert.equal(title.querySelector('.zza').textContent, 'zza!');
+    assert.equal(title.textContent, 'Pyzza!');
+    assert.equal(panel.querySelector('a'), null, 'no link to the app (R5)');
+
+    const items = [...panel.querySelectorAll('.gains li')];
+    assert.deepEqual(items.map((item) => item.textContent), pizzas.bullets.map((bullet) => bullet[language]));
+    for (const item of items) {
+      assert.ok(item.querySelector(':scope > strong').textContent);
+      assert.match(item.querySelector(':scope > span').textContent, /^: /);
+    }
+
+    const ticket = panel.querySelector('figure.ticket');
+    assert.equal(ticket.getAttribute('aria-hidden'), null);
+    assert.equal(ticket.querySelector('figcaption').textContent, pizzas.receipt.title[language]);
+    assert.deepEqual([...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent, row.className]),
+      pizzas.receipt.rows.map((row) => [row.label[language], row.value[language], row.kind ?? '']));
+    assert.equal(ticket.querySelector(':scope > p').textContent, pizzas.receipt.note[language]);
+  }
+});
+
+test('the stylesheet shows the Pyzza! costing capture once per size and trims phones off the picture, not out of reach', () => {
+  const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  // A rule inside a given @media block (no other @media between them).
+  const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
+  assert.match(css, /#pizzas \.browser \{ display: none;/);
+  inBlock('(min-width: 960px)', '#pizzas \\.screens \\.costing \\{ display: none; \\}');
+  inBlock('(min-width: 960px)', '#pizzas \\.browser \\{ display: block; \\}');
+  inBlock('screen and (max-width: 719px)', '#pizzas \\.polaroids, #pizzas \\.gains li > span \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
+  inBlock('screen and (max-width: 719px) and (max-height: 700px)', '#pizzas \\.ticket,[^{]*\\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
+  assert.doesNotMatch(css, /#pizzas \.(ticket|polaroids|gains li > span)[^{]*\{[^}]*display: none/);
 });

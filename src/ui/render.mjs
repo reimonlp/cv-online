@@ -272,15 +272,50 @@ function introCourse(document, panel, language) {
   });
 }
 
+// The app's favicon, a pizza slice, in front of its wordmark; decoration, so screen readers skip it.
+const PIZZA_SLICE = '<svg class="slice" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M6 12 Q32 2 58 12 L33 60 Q32 62 31 60 Z" fill="#f4b73f"/><path d="M6 12 Q32 2 58 12 L56 17 Q32 8 8 17 Z" fill="#d9822b"/><circle cx="24" cy="22" r="5" fill="#c9302c"/><circle cx="40" cy="22" r="5" fill="#c9302c"/><circle cx="32" cy="36" r="4.5" fill="#c9302c"/><circle cx="29" cy="49" r="3" fill="#c9302c"/></svg>';
+
+// The app's logotype as the panel title: the slice, then "Py" and the rest in the app's two colours.
+// It is a name, the same in every language, read as one word.
+const wordmark = (document, panel, language) => {
+  const name = panel.title[language];
+  return h(document, 'h2', { id: `${panel.id}-title`, class: 'wordmark' },
+    svg(document, PIZZA_SLICE), h(document, 'span', {}, h(document, 'span', { class: 'py' }, name.slice(0, 2)), h(document, 'span', { class: 'zza' }, name.slice(2))));
+};
+
+// Each benefit as "Head: detail": the head stays on every screen, the detail can give way on phones (R24).
+const gains = (document, bullets, language) => h(document, 'ul', { class: 'gains' }, bullets.map((bullet) => {
+  const [head, ...detail] = bullet[language].split(': ');
+  return h(document, 'li', {}, h(document, 'strong', {}, head), detail.length > 0 && h(document, 'span', {}, `: ${detail.join(': ')}`));
+}));
+
+// One recipe's costing as a till receipt: a list of label and value pairs, read as such (R25).
+const ticket = (document, receipt, language) => h(document, 'figure', { class: 'ticket' },
+  h(document, 'figcaption', {}, receipt.title[language]),
+  h(document, 'dl', {}, receipt.rows.map((row) => h(document, 'div', { class: row.kind },
+    h(document, 'dt', {}, row.label[language]), h(document, 'dd', {}, row.value[language])))),
+  h(document, 'p', {}, receipt.note[language]));
+
+// The costing capture is one screenshot shown in one of two places: the browser window at 960px or
+// more, the strip's fourth thumbnail below. The stylesheet removes the other copy, for screen readers too.
 function pizzaVenture(document, panel, language) {
-  return art(document, panel, language, {
-    afterChips: screens(document, panel, language),
+  const node = art(document, panel, language, {
+    beforeChips: gains(document, panel.bullets, language),
+    afterChips: h(document, 'div', { class: 'screens' }, [...panel.shots, panel.app].map((shot) =>
+      h(document, 'figure', shot === panel.app ? { class: 'costing' } : {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language])))),
     figure: [
-      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, panel.app)),
-      h(document, 'div', { class: 'polaroids' }, panel.polaroids.map((polaroid) =>
-        h(document, 'figure', { class: 'polaroid' }, image(document, polaroid.src), h(document, 'figcaption', {}, polaroid.caption[language]))))
+      // The window's bar is the capture's caption, named for screen readers and the viewer's title.
+      h(document, 'figure', { class: 'browser' },
+        h(document, 'figcaption', { class: 'bar' }, h(document, 'i'), h(document, 'i'), h(document, 'i'), h(document, 'span', { class: 'sr-only' }, panel.app.caption[language])),
+        zoomable(document, language, panel.app)),
+      h(document, 'div', { class: 'under' },
+        ticket(document, panel.receipt, language),
+        h(document, 'div', { class: 'polaroids' }, panel.polaroids.map((polaroid) => h(document, 'figure', { class: 'polaroid' },
+          image(document, polaroid.src, polaroid.alt[language]), h(document, 'figcaption', {}, polaroid.caption[language])))))
     ]
   });
+  node.querySelector(`#${panel.id}-title`).replaceWith(wordmark(document, panel, language));
+  return node;
 }
 
 // The week's results projected on a screen between velvet curtains, the other pages below to enlarge.
