@@ -13,4 +13,5 @@ describe("Screen sizes", () => {
 	scenario(feature, 5, "Screen sizes 6");
 	scenario(feature, 6, "Screen sizes 7");
 	scenario(feature, 7, "Screen sizes 8");
+	scenario(feature, 8, "Screen sizes 9");
 });

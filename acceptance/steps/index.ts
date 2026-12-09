@@ -645,7 +645,21 @@ export const steps: StepDefinition[] = [
     if (!note.texts?.length || !isShown(w.sheet, note, w.media)) fail('The note text is not shown');
     if (!shownElement(w.sheet, query(w, '#neurohogar .note a'), w.media)) fail('The repository link is not shown');
   } },
-  { pattern: /^the (.+) is still read by screen readers$/, run: (w, name) => {
+  // The drawing of the case stays hidden from screen readers (bdd-pipeline case 8), so the role lines are
+  // looked for as text anywhere in the panel that assistive technology reaches, not inside the drawing.
+  { pattern: /^the line saying what each bdd-pipeline role does is still read by screen readers$/, run: (w) => {
+    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
+    const roles = panel('bdd-pipeline').loop.phases.flatMap((phase: { roles: { id: string; does: Record<Language, string> }[] }) => phase.roles);
+    if (!roles.length) fail('The case has no roles');
+    const holders = Array.from(query(w, '#bdd-pipeline').querySelectorAll('*'));
+    for (const item of roles) {
+      const line = words(item.does[code]);
+      const deepest = holders.filter((el) => words(el.textContent ?? '').includes(line)
+        && !Array.from(el.children).some((child) => words(child.textContent ?? '').includes(line)));
+      if (!deepest.some((el) => inAccessibilityTree(w.sheet, el, w.media))) fail(`The line of ${item.id} ("${line}") is not read by screen readers`);
+    }
+  } },
+  { pattern: /^the (?!line saying what each bdd-pipeline role does is still)(.+) is still read by screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
     if (name.endsWith(' description') && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);

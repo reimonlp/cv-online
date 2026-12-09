@@ -185,7 +185,8 @@
     "name" : "Screen sizes 5",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is 390x844"
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
       "text" : "I open the portfolio with no stored language"
@@ -193,7 +194,11 @@
       "keyword" : "Then",
       "text" : "nothing that drops only on the short phone is hidden"
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "844x390"
+    } ]
   }, {
     "name" : "Screen sizes 6",
     "steps" : [ {
@@ -274,6 +279,38 @@
       "piece" : "bdd-pipeline terminal window"
     }, {
       "piece" : "Given/When/Then ghost"
+    } ]
+  }, {
+    "name" : "Screen sizes 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the line saying what each bdd-pipeline role does is still read by screen readers"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    }, {
+      "size" : "844x390"
     } ]
   } ]
 }
