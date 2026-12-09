@@ -507,18 +507,21 @@ a { color: inherit; }
 /* The six captures in one row, all still (R23); the viewer shows each whole. */
 .phones { display: flex; justify-content: center; gap: 12px; width: 100%; margin-top: 14px; }
 
-.phone { flex: 1 1 0; min-width: 0; max-width: 140px; margin: 0; }
+.phone { flex: 1 1 0; min-width: 0; max-width: 140px; margin: 0; container-type: inline-size; }
+/* Curves and notch scale with the phone's width (cqi of .phone), so a ~45px phone in the
+   row keeps the shape of the ~130px one on desktop instead of turning into a pill.
+   From 129px wide up they stay at the old 22px / 17px / 8px. */
 .device {
   position: relative;
   padding: 4px;
   border: 1.5px solid #5b626b;
-  border-radius: 22px;
+  border-radius: min(22px, 17cqi);
   background: #05070a;
   box-shadow: 0 0 0 1px #14171b, 0 10px 26px #000a;
 }
-.device::before { content: ""; display: block; width: 32%; height: 8px; margin: 3px auto 5px; border-radius: 8px; background: #000; box-shadow: inset 0 0 0 1px #1d2127; }
+.device::before { content: ""; display: block; width: 32%; height: min(8px, 6.2cqi); margin: min(3px, 2.3cqi) auto min(5px, 3.9cqi); border-radius: min(8px, 6.2cqi); background: #000; box-shadow: inset 0 0 0 1px #1d2127; }
 .device::after { content: ""; position: absolute; top: 22%; right: -4px; width: 2.5px; height: 14%; border-radius: 0 2px 2px 0; background: #5b626b; }
-.device img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 0 0 17px 17px; }
+.device img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 0 0 clamp(0px, 17cqi - 5px, 17px) clamp(0px, 17cqi - 5px, 17px); }
 .phone figcaption { margin-top: 7px; font-size: 12px; line-height: 1.3; text-align: center; color: var(--muted); }
 
 @media (min-width: 720px) {
