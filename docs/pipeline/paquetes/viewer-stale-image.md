@@ -1,0 +1,30 @@
+# Package: viewer-stale-image
+
+Fixes a bug in the screenshot viewer (R17): opening a screenshot shows the previously opened one for almost a second. The viewer reuses one image and swaps in the new screenshot's largest file; while that file downloads, the browser keeps painting the previous one (`open()` in `src/ui/viewer.mjs`).
+
+## Log
+
+- L1 (2026-12-09): original user request, verbatim: «hay un bug bastante molesto. cuando abris una imagen aparece la imagen previa por casi un segundo» → route chosen by the user, verbatim: «Por el pipeline (Recom.)».
+
+## Specs
+
+## Decisions
+
+- D1 (2026-12-09, analyst): the viewer never shows a screenshot other than the one just opened, not even for an instant; this holds when the same screenshot is reopened, when another one is opened right after closing, and when the previous one's largest file is still downloading (a late file never replaces the current screenshot). R17 states it. Why: it is the bug of L1; R17 says the viewer opens «it», the screenshot pressed.
+- D2 (2026-12-09, analyst): the rest of the opening does not wait for the largest file: the viewer opens at once, fitted (1x), with focus on its ×, its caption and usage hint, and it closes the same way (×, Escape, tap beside) while the file loads. Why: R17 already fixes these and nothing in L1 asks to change them; waiting would only move the delay elsewhere.
+- D3 (2026-12-09, analyst): when the screenshot shown changes from one file to another of the same screenshot, it changes in place, with no fade or animation, at the same size and position, so nothing new moves and R21 needs no change. Why: R21 says nothing moves on its own with reduced motion; an instant swap keeps that true in every mode with no new rule.
+- D4 (2026-12-09, analyst): a screenshot that has already loaded its largest file in this visit opens with it at once. Why: there is nothing to wait for; showing a lesser file first would be a step back.
+- D5 (2026-12-09, analyst): screen readers are told nothing about the loading: the viewer's label and the image description are the screenshot's from the first instant, and they do not change when the file does. Why: R25 asks for the same text, and the description belongs to the screenshot, not to the file.
+
+## Artifacts
+
+### Traceability (@s ↔ test)
+
+## core
+Allowed edits:
+
+## acceptance
+Allowed edits:
+
+## ui
+Allowed edits:
