@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { caseFrames } from '../../src/core/pipeline.mjs';
-import { FORBIDDEN_TEXT, hasForbiddenText, nextLanguage, nextTheme } from '../../src/core/rules.mjs';
+import { FORBIDDEN_TEXT, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 
 const rows = ['a', 'b', 'c'].map((id) => ({ id, kind: 'role', does: { es: id, en: id } }));
@@ -98,5 +98,18 @@ describe('zoom', () => {
     expect(toggleZoom(FITTED, { x: 0, y: 0 }, fitted, screen).scale).toBe(ZOOM.double);
     expect(toggleZoom({ scale: 0.5, x: 0, y: 0 }, { x: 0, y: 0 }, fitted, screen).scale).toBe(ZOOM.double);
     expect(toggleZoom({ scale: 1.01, x: 0, y: 0 }, { x: 0, y: 0 }, fitted, screen)).toEqual(FITTED);
+  });
+});
+
+describe('hasPhoneNumber', () => {
+  test('each shape of number matches through its own separators', () => {
+    expect(hasPhoneNumber('+54 11 5555 1234')).toBe(true);
+    expect(hasPhoneNumber('+54-9-3415551234')).toBe(true);
+    expect(hasPhoneNumber('11-5555-1234')).toBe(true);
+    expect(hasPhoneNumber('011 5555-1234')).toBe(true);
+    expect(hasPhoneNumber('0341.555-1234')).toBe(true);
+    expect(hasPhoneNumber('341 555 1234')).toBe(true);
+    expect(hasPhoneNumber('-54 11 5555 1234')).toBe(false);
+    expect(hasPhoneNumber('5555-1234')).toBe(false);
   });
 });

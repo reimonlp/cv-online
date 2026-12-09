@@ -152,6 +152,7 @@ const widestFile = (img: Element) => {
 
 // The file of a screenshot's thumbnail (the one its page image picks) or of its largest file (the widest of its srcset).
 const fileOfShot = (w: PortfolioWorld, which: string, description: string) => {
+  if (which !== 'thumbnail' && which !== 'largest file') fail(`Unknown file "${which}": expected "thumbnail" or "largest file"`);
   const img = screenshotButton(w, description).querySelector('img')!;
   const file = which === 'thumbnail' ? w.network.fileOf(img) : new URL(widestFile(img)!, w.document.baseURI).href;
   return file ?? fail(`No ${which} for "${description}"`);
