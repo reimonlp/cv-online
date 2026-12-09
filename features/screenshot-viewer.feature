@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=e6062214e689d2765ff6f774c0feb6b9b3e9d4d3a122f1f3e9b60bd1d6df5e97
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-09T02:48:49.460733104Z","feature_name":"Screenshot viewer","feature_path":"features/screenshot-viewer.feature","background_hash":"35e6d9709d145ac4c5e652a13111a6d30bb3b56c9c084698a7b243f23a672c22","implementation_hash":"sha256:e5750305dcf325bae9bded5e1edd2b8e84731e5eb973cfccc12a1708dd3ace06","scenarios":[{"index":0,"name":"Screenshot viewer 1","scenario_hash":"ce6066a0a661cd131635826be9219a2414e8d2b94368b7a43088a907c7de838f","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-09T02:48:49.460733104Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: Screenshot viewer
 
   Background:

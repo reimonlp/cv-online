@@ -21,7 +21,10 @@ const root = (w: PortfolioWorld) => w.document.documentElement;
 const app = (w: PortfolioWorld) => w.document.querySelector('#app') as HTMLElement;
 const query = <T extends Element = HTMLElement>(w: PortfolioWorld, selector: string) =>
   (w.document.querySelector(selector) as T | null) ?? fail(`Missing ${selector}`);
-const languageCode = (name: string): Language => (name === 'Spanish' ? 'es' : 'en');
+const languageCode = (name: string): Language => {
+  if (name !== 'Spanish' && name !== 'English') fail(`Unknown language "${name}"`);
+  return name === 'Spanish' ? 'es' : 'en';
+};
 const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
 // The app screenshots the viewer enlarges (R17): Tareas Hogar, Germinator and the intro course grid.
 const APP_SCREENSHOTS = [
@@ -456,10 +459,14 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^I have switched the portfolio to English$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'language-toggle'); } },
   { pattern: /^I have switched the portfolio to the light theme$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'theme-toggle'); } },
-  { pattern: /^I open the portfolio at an address ending in (.+)$/, run: (w, hash) => { w.storage.clear(); w.open(`https://reimon.dev/${hash}`); } },
+  { pattern: /^I open the portfolio at an address ending in (.+)$/, run: (w, hash) => {
+    if (!/^#[a-z0-9-]+$/.test(hash)) fail(`Bad address ending "${hash}"`);
+    w.storage.clear();
+    w.open(`https://reimon.dev/${hash}`);
+  } },
   { pattern: /^the screen is (.+)$/, run: (w, size) => {
+    if (!/^[1-9]\d*x[1-9]\d*$/.test(size)) fail(`Bad screen size "${size}"`);
     const [width, height] = size.split('x').map(Number);
-    if (!(width > 0 && height > 0)) fail(`Bad screen size "${size}"`);
     w.setMedia({ width, height });
   } },
   { pattern: /^reduced motion is (.+)$/, run: (w, setting) => {
@@ -552,6 +559,7 @@ export const steps: StepDefinition[] = [
     // A panel made of halves is painted by them.
     const painted = [node, ...Array.from(node.querySelectorAll('.half'))].map((item) => paintOf(w, item)).filter((value) => value !== undefined) as number[];
     if (!painted.length) fail(`${name} has no background`);
+    if (shade !== 'light' && shade !== 'dark') fail(`Unknown background "${shade}"`);
     const lightness = painted.reduce((sum, value) => sum + value, 0) / painted.length;
     if (shade === 'light' && lightness < 0.5) fail(`${name} is dark (${lightness.toFixed(2)})`);
     if (shade === 'dark' && lightness > 0.2) fail(`${name} is not dark (${lightness.toFixed(2)})`);
@@ -589,7 +597,7 @@ export const steps: StepDefinition[] = [
   { pattern: /^the (.+) logo links to (\S+) with the label "(.+)"$/, run: (w, school, address, label) => {
     const link = query(w, `#formacion a[href="${address}"]`);
     if (link.getAttribute('aria-label') !== label) fail(`${school} link is labelled "${link.getAttribute('aria-label')}"`);
-    if (!link.querySelector('img')) fail(`${school} link is not the logo`);
+    if (!(link.querySelector('img')?.getAttribute('alt') ?? '').includes(school)) fail(`${school} link is not its logo`);
   } },
 
   // ---------- Print, screen sizes and motion ----------
@@ -757,6 +765,7 @@ export const steps: StepDefinition[] = [
   } },
   { pattern: /^the bdd-pipeline case plays to its end$/, run: (w) => playToEnd(w) },
   { pattern: /^the bdd-pipeline case is (playing|finished|<state>)$/, run: (w, state) => {
+    if (state !== 'finished' && state !== 'playing') fail(`Unknown case state "${state}"`);
     if (state === 'finished' && !finished(w)) fail(`The case is at ${JSON.stringify(snapshot(w).states)}`);
     if (state === 'playing' && (finished(w) || !w.timers.queue.length)) fail('The case is not playing');
   } },
