@@ -96,13 +96,18 @@ Feature: Screen sizes
       | 1440x900  |
       | 1920x1080 |
 
-  # The taller phone keeps what only the short phone drops (R24).
+  # The taller phone and wide short screens keep what only the short phone drops, the skills avatar included (R24).
   @s12
   # Screen sizes 5
   Scenario: Screen sizes 5
-    Given the screen is 390x844
+    Given the screen is <size>
     And I open the portfolio with no stored language
     Then nothing that drops only on the short phone is hidden
+
+    Examples:
+      | size    |
+      | 390x844 |
+      | 844x390 |
 
   # Screen readers get the full text at every size: what a size trims, and the text alternative of a trimmed image, stay available (R25).
   @s13
@@ -156,3 +161,23 @@ Feature: Screen sizes
       | reiBOT's chat header         |
       | bdd-pipeline terminal window |
       | Given/When/Then ghost        |
+
+  # Screen readers get the line saying what each bdd-pipeline role does at every screen size (R25).
+  @s13
+  # Screen sizes 9
+  Scenario: Screen sizes 9
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the line saying what each bdd-pipeline role does is still read by screen readers
+
+    Examples:
+      | size      |
+      | 360x640   |
+      | 390x844   |
+      | 768x1024  |
+      | 1024x768  |
+      | 1280x720  |
+      | 1366x768  |
+      | 1440x900  |
+      | 1920x1080 |
+      | 844x390   |

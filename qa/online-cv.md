@@ -36,7 +36,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 2. Tab to the theme button: Enter switches to light, Space back to dark.
 
 ## Flow 6 — Touch targets
-1. On a 390x844 phone, every link and button measures at least 44 by 44 pixels, including the Tareas Hogar repository link.
+1. On a 390x844 phone, every link and button measures at least 44 by 44 pixels, including the Tareas Hogar repository link and each of the six Germinator phone captures; the six still fit one screen.
 
 ## Flow 7 — One panel per screen
 1. At every R14 size (360x640, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), in Spanish and English, each panel fits the screen with no text cut and no sideways scroll. The 360x640 phone is checked again with the six Germinator captures and the Tareas Hogar repository link showing.
