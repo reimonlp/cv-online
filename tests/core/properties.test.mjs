@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { pesos, salePrice } from '../../src/core/panels.mjs';
+import { PANELS, externalLinks, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
@@ -206,5 +206,23 @@ test('property: an amount in pesos differs between languages only in the decimal
     assert.match(en, decimals === 0 ? /^\$\d+$/ : new RegExp(`^\\$\\d+\\.\\d{${decimals}}$`));
     assert.equal(es, en.replace('.', ','));
     assert.equal(es.length, en.length);
+  }
+});
+
+test('property: every course taught links once to a public playlist, and each of its frames is a registered image with text in both languages', () => {
+  const courses = PANELS.flatMap((item) => item.lessons ?? []);
+  assert.ok(courses.length > 0);
+  const links = externalLinks();
+  for (const course of courses) {
+    assert.equal(links.filter((link) => link === course.link).length, 1);
+    assert.ok(PUBLIC_LINKS.includes(course.link));
+    assert.ok(course.shots.length > 0);
+    for (const shot of course.shots) {
+      assert.notEqual(fullSize(shot.src), null, shot.src);
+      for (const language of LANGUAGES) for (const text of [shot.alt[language], shot.caption[language], course.title[language], course.meta[language]]) {
+        assert.ok(text.trim().length > 0);
+        assert.equal(hasForbiddenText(text), false, text);
+      }
+    }
   }
 });
