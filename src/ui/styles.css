@@ -1141,6 +1141,11 @@ a { color: inherit; }
 @media (min-width: 720px) and (max-width: 959px) {
   .skills .avatar { right: 40px; height: 290px; }
 }
+/* Landscape phones: a smaller figure under the last row instead of behind the rows. */
+@media screen and (min-width: 720px) and (max-width: 959px) and (max-height: 600px) {
+  .panel.skills { padding-bottom: 150px; }
+  .skills .avatar { height: 140px; }
+}
 /* Only the short portrait phone drops it (R24); a landscape phone keeps it. */
 @media screen and (max-width: 719px) and (max-height: 700px) {
   .skills .avatar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
