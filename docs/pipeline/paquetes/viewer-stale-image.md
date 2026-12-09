@@ -15,6 +15,9 @@ Fixes a bug in the screenshot viewer (R17): opening a screenshot shows the previ
 - D3 (2026-12-09, analyst): when the screenshot shown changes from one file to another of the same screenshot, it changes in place, with no fade or animation, at the same size and position, so nothing new moves and R21 needs no change. Why: R21 says nothing moves on its own with reduced motion; an instant swap keeps that true in every mode with no new rule.
 - D4 (2026-12-09, analyst): a screenshot that has already loaded its largest file in this visit opens with it at once. Why: there is nothing to wait for; showing a lesser file first would be a step back.
 - D5 (2026-12-09, analyst): screen readers are told nothing about the loading: the viewer's label and the image description are the screenshot's from the first instant, and they do not change when the file does. Why: R25 asks for the same text, and the description belongs to the screenshot, not to the file.
+- D6 (2026-12-09, user): P1, what the viewer shows while the largest file downloads: «a) Miniatura (Recom.)» — the thumbnail already on the page, at the size the sharp one will have, replaced by the sharp one when it finishes loading.
+- D7 (2026-12-09, user): P2, when the largest file fails to load: «a) Queda la miniatura (Recom.)» — the viewer keeps the thumbnail, with no notice; zoom and the rest work the same.
+- D8 (2026-12-09, user): P3, zoom and pan while the largest file loads: «a) Sí, desde el inicio (Recom.)» — they work from the first instant and are kept when the sharp one arrives.
 
 ## Artifacts
 
