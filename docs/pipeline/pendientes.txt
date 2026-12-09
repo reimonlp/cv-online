@@ -1,4 +1,3 @@
 pyzza-panel
 screen-sizes
 delivery
-design

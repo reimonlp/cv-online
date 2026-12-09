@@ -74,6 +74,44 @@ const masseurLine = () => {
   const items = Array.from(new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.querySelectorAll('li'));
   return items.find((item) => item.textContent?.includes('Masajista profesional')) ?? fail('cv.html has no masseur line');
 };
+// A font property as the cascade gives it to an element: its own declaration or the `font` shorthand of the nearest ancestor that sets either.
+function fontFace(w: PortfolioWorld, element: Element, property: 'font-style' | 'font-weight') {
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    const longhand = w.sheet.value(node, property, w.media);
+    if (longhand !== undefined && longhand !== 'inherit') return words(w.sheet.resolve(node, longhand, w.media)).toLowerCase();
+    const shorthand = w.sheet.value(node, 'font', w.media);
+    if (shorthand === undefined || shorthand === 'inherit') continue;
+    // Style and weight come before the size, which is the first token with a unit or a function.
+    const before = words(w.sheet.resolve(node, shorthand, w.media)).toLowerCase().split(' ').filter(Boolean);
+    const upToSize = before.slice(0, Math.max(0, before.findIndex((token) => /^\d.*[a-z%]|\(/.test(token))));
+    if (property === 'font-style') return upToSize.find((token) => ['italic', 'oblique'].includes(token)) ?? 'normal';
+    const weight = upToSize.find((token) => /^([1-9]00|bold|bolder|lighter)$/.test(token));
+    return weight === 'bold' ? '700' : weight ?? '400';
+  }
+  return property === 'font-style' ? 'normal' : '400';
+}
+// The Pyzza! receipt: its figure, and its rows as the label and value pairs a reader gets (a description list, or a table with row headers).
+const receipt = (w: PortfolioWorld) => query(w, '#pizzas .ticket');
+const receiptRows = (w: PortfolioWorld) => {
+  const ticket = receipt(w);
+  const cells = ticket.querySelector('dl')
+    ? Array.from(ticket.querySelectorAll('dt, dd')).reduce<Element[][]>((pairs, node) => {
+      if (node.tagName === 'DT') pairs.push([node]); else (pairs.at(-1) ?? fail('A value comes before its label')).push(node);
+      return pairs;
+    }, [])
+    : Array.from(ticket.querySelectorAll('tr')).map((row) => Array.from(row.querySelectorAll('th, td')));
+  return cells.map(([label, value, ...extra]) => {
+    if (!label || !value || extra.length) fail('A receipt row is not a label and a value');
+    return { label: words(label.textContent ?? ''), value: words(value.textContent ?? ''), nodes: [label, value] };
+  });
+};
+// The pizza venture entry of cv.html: the card titled «Emprendimiento propio de pizzas veganas».
+const cvEntry = () => {
+  const document = new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document;
+  const title = Array.from(document.querySelectorAll('.entry-title')).find((node) => node.textContent?.trim() === 'Emprendimiento propio de pizzas veganas');
+  return title?.closest('.card') ?? fail('cv.html has no pizza venture entry');
+};
+const cvEntryText = () => words(cvEntry().textContent ?? '');
 const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
 
 // The panel names of the features, mapped once to the published panel addresses (S6, S15).
@@ -140,8 +178,10 @@ const viewerZoom = (w: PortfolioWorld) => Number(/scale\(([\d.]+)\)/.exec(viewer
 const screenshotButton = (w: PortfolioWorld, description: string) => {
   const found = Array.from(w.document.querySelectorAll<HTMLButtonElement>('[data-role="zoom"]'))
     .filter((button) => button.querySelector('img')?.getAttribute('alt') === description);
-  if (found.length !== 1) fail(`${found.length} screenshot buttons describe "${description}"`);
-  return found[0];
+  // A screenshot the page draws twice (the Pyzza! costing capture: browser window and fourth thumbnail) is the copy the visitor sees.
+  const seen = found.length > 1 ? found.filter((button) => shownElement(w.sheet, button, w.media)) : found;
+  if (seen.length !== 1) fail(`${seen.length} screenshot buttons describe "${description}"`);
+  return seen[0];
 };
 // The viewer opens the widest file of a screenshot: the one its srcset lists with the largest width.
 const widestFile = (img: Element) => {
@@ -277,7 +317,7 @@ const definitions: StepDefinition[] = [
     }
   } },
   { pattern: /^no photo, logo or artwork is a button that enlarges it$/, run: (w) => {
-    const zoomable = Array.from(w.document.querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src'));
+    const zoomable = Array.from(new Set(Array.from(w.document.querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src'))));
     const expected = APP_SCREENSHOTS.map(([, src]) => src);
     if (JSON.stringify(zoomable.sort()) !== JSON.stringify([...expected].sort())) fail(`Enlargeable images: ${zoomable}`);
   } },
@@ -594,7 +634,8 @@ const definitions: StepDefinition[] = [
     if (!dark || light !== dark) fail(`${chapter} is ${light} in light, ${dark} in dark`);
   } },
   { pattern: /^the (.+) panel has (.+) screenshot buttons$/, run: (w, name, count) => {
-    const found = panelNode(w, name).querySelectorAll('[data-role="zoom"]').length;
+    // One screenshot is one button even where the page draws it twice and shows one copy per size.
+    const found = new Set(Array.from(panelNode(w, name).querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src'))).size;
     if (found !== Number(count)) fail(`${name} has ${found} screenshot buttons`);
   } },
 
@@ -642,12 +683,138 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^every public link and every app screenshot is shown$/, run: (w) => {
     const links = Array.from(w.document.querySelectorAll('a[href^="http"]'));
-    const shots = Array.from(w.document.querySelectorAll('[data-role="zoom"]'));
-    if (links.length !== 7 || shots.length !== 21) fail(`${links.length} links and ${shots.length} screenshots`);
-    for (const item of [...links, ...shots]) {
-      if (!shownElement(w.sheet, item, w.media)) fail(`${item.getAttribute('href') ?? item.getAttribute('aria-label')} is not shown`);
+    // A screenshot is one file of one panel, however many buttons draw it: the visitor must meet one of them.
+    const copies = new Map<string, Element[]>();
+    for (const button of Array.from(w.document.querySelectorAll('[data-role="zoom"]'))) {
+      const key = `${button.closest('section')?.id}:${button.querySelector('img')?.getAttribute('src')}`;
+      copies.set(key, [...(copies.get(key) ?? []), button]);
+    }
+    if (links.length !== 7 || copies.size !== 21) fail(`${links.length} links and ${copies.size} screenshots`);
+    for (const link of links) if (!shownElement(w.sheet, link, w.media)) fail(`${link.getAttribute('href')} is not shown`);
+    for (const [key, buttons] of copies) if (!buttons.some((button) => shownElement(w.sheet, button, w.media))) fail(`${key} is not shown`);
+  } },
+  // ---------- The Pyzza! panel ----------
+
+  { pattern: /^the vegan pizza venture panel's title is read as "(.+)"$/, run: (w, name) => {
+    const title = query(w, '#pizzas h2');
+    if (readText(title) !== name) fail(`The title is read as "${readText(title)}"`);
+    if (!inAccessibilityTree(w.sheet, title, w.media)) fail('The title is hidden from screen readers');
+  } },
+  { pattern: /^the Pyzza! wordmark is a pizza slice, then "(.+)" in (#[0-9A-Fa-f]{6}) and "(.+)" in (#[0-9A-Fa-f]{6}), in italic (\d+)$/, run: (w, first, firstColour, second, secondColour, weight) => {
+    const title = query(w, '#pizzas h2');
+    const slice = title.querySelector('svg') ?? fail('The wordmark has no pizza slice');
+    const firstText = Array.from(title.querySelectorAll('*')).filter((node) => !node.closest('svg')).flatMap((node) => Array.from(node.childNodes))
+      .find((child) => child.nodeType === 3 && words(child.textContent ?? ''));
+    if (!firstText || !(slice.compareDocumentPosition(firstText) & 4)) fail('The pizza slice does not come before the name');
+    // The element a text sits in, and what the cascade declares there (var() resolved).
+    const look = (text: string) => {
+      const found = Array.from(title.querySelectorAll('*')).filter((node) => !node.closest('svg'))
+        .flatMap((node) => Array.from(node.childNodes).filter((child) => child.nodeType === 3 && words(child.textContent ?? '') === text).map(() => node));
+      const node = found[0] ?? fail(`The wordmark has no "${text}"`);
+      const declared = (property: string) => words(w.sheet.resolve(node, w.sheet.inherited(node, property, w.media) ?? '', w.media)).toLowerCase();
+      return { colour: declared('color'), style: fontFace(w, node, 'font-style'), weight: fontFace(w, node, 'font-weight') };
+    };
+    for (const [text, colour] of [[first, firstColour], [second, secondColour]]) {
+      const shown = look(text);
+      if (shown.colour !== colour.toLowerCase()) fail(`"${text}" is ${shown.colour}, not ${colour}`);
+      if (shown.style !== 'italic') fail(`"${text}" is ${shown.style || 'upright'}, not italic`);
+      if (shown.weight !== weight) fail(`"${text}" has weight ${shown.weight}, not ${weight}`);
     }
   } },
+  { pattern: /^the vegan pizza venture panel's label reads "(.+)"$/, run: (w, label) => {
+    const read = words(query(w, '#pizzas .kicker').textContent ?? '');
+    if (read !== label) fail(`The label reads "${read}"`);
+  } },
+  { pattern: /^the vegan pizza venture panel's lead reads "(.+)"$/, run: (w, lead) => {
+    const read = words(query(w, '#pizzas .lead').textContent ?? '');
+    if (read !== lead) fail(`The lead reads "${read}"`);
+  } },
+  { pattern: /^the vegan pizza venture panel has (.+) bullets$/, run: (w, count) => {
+    const found = w.document.querySelectorAll('#pizzas .gains li').length;
+    if (found !== Number(count)) fail(`${found} bullets`);
+  } },
+  { pattern: /^bullet (.+) of the vegan pizza venture panel reads "(.+)"$/, run: (w, position, bullet) => {
+    const item = w.document.querySelectorAll('#pizzas .gains li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
+    if (words(item.textContent ?? '') !== bullet) fail(`Bullet ${position} reads "${words(item.textContent ?? '')}"`);
+  } },
+  { pattern: /^the heads of the five Pyzza! bullets are shown$/, run: (w) => {
+    const items = Array.from(w.document.querySelectorAll('#pizzas .gains li'));
+    if (items.length !== 5) fail(`${items.length} bullets`);
+    for (const item of items) {
+      const head = item.querySelector(':scope > strong');
+      if (!head || !words(head.textContent ?? '') || !shownElement(w.sheet, head, w.media)) fail(`The head of "${words(item.textContent ?? '')}" is not shown`);
+    }
+  } },
+
+  { pattern: /^the Pyzza! receipt is titled "(.+)"$/, run: (w, title) => {
+    const read = words(receipt(w).querySelector('figcaption, caption, h3, h4')?.textContent ?? '');
+    if (read !== title) fail(`The receipt is titled "${read}"`);
+  } },
+  { pattern: /^the Pyzza! receipt has (.+) rows$/, run: (w, count) => {
+    if (receiptRows(w).length !== Number(count)) fail(`${receiptRows(w).length} rows`);
+  } },
+  { pattern: /^row (.+) of the Pyzza! receipt reads "(.+)" and "(.+)"$/, run: (w, position, label, amount) => {
+    const row = receiptRows(w)[Number(position) - 1] ?? fail(`No row ${position}`);
+    if (row.label !== label || row.value !== amount) fail(`Row ${position} reads "${row.label}" and "${row.value}"`);
+  } },
+  { pattern: /^the Pyzza! receipt's note reads "(.+)"$/, run: (w, note) => {
+    const read = words(receipt(w).querySelector(':scope > p, .note')?.textContent ?? '');
+    if (read !== note) fail(`The note reads "${read}"`);
+  } },
+  { pattern: /^screen readers get the Pyzza! receipt as label and value pairs$/, run: (w) => {
+    const ticket = receipt(w);
+    const language = root(w).lang;
+    if (language !== 'es' && language !== 'en') fail(`The page language is "${language}"`);
+    if (!inAccessibilityTree(w.sheet, ticket, w.media)) fail('The receipt is hidden from screen readers');
+    const expected = panel('pizzas').receipt.rows as { label: Record<Language, string>; value: Record<Language, string> }[];
+    const rows = receiptRows(w);
+    if (rows.length !== expected.length) fail(`${rows.length} pairs`);
+    rows.forEach((row, index) => {
+      if (row.label !== expected[index].label[language] || row.value !== expected[index].value[language]) fail(`Pair ${index + 1} reads "${row.label}" and "${row.value}" in ${language}`);
+      if (!row.nodes.every((node) => inAccessibilityTree(w.sheet, node, w.media))) fail(`Pair ${index + 1} is hidden from screen readers`);
+    });
+  } },
+
+  { pattern: /^the Pyzza! costing capture shows in the browser window$/, run: (w) => {
+    const alt = panel('pizzas').app.alt;
+    const window = query(w, '#pizzas .browser');
+    const shot = Array.from(window.querySelectorAll('[data-role="zoom"]')).find((button) => Object.values(alt).includes(button.querySelector('img')?.getAttribute('alt') ?? ''));
+    if (!shot) fail('The browser window does not hold the costing capture');
+    if (!shownElement(w.sheet, window, w.media) || !shownElement(w.sheet, shot!, w.media)) fail('The costing capture is not shown in the browser window');
+  } },
+  { pattern: /^the Pyzza! strip shows the screenshots captioned, in order, "(.+)"$/, run: (w, captions) => {
+    // Captions may be trimmed on the short phone; the thumbnails are not, so a shot counts by its figure.
+    const figures = Array.from(w.document.querySelectorAll('#pizzas .screens figure')).filter((figure) => shownElement(w.sheet, figure, w.media));
+    const read = figures.map((figure) => words(figure.querySelector('figcaption')?.textContent ?? '')).join(', ');
+    if (read !== captions) fail(`The strip shows "${read}"`);
+    for (const figure of figures) if (!figure.querySelector('[data-role="zoom"]')) fail(`"${words(figure.textContent ?? '')}" is not a screenshot button`);
+  } },
+  { pattern: /^the Pyzza! costing capture is announced once by screen readers$/, run: (w) => {
+    const found = piece(w.document, 'Pyzza! costing capture').elements!.filter((button) => inAccessibilityTree(w.sheet, button, w.media));
+    if (found.length !== 1) fail(`The costing capture is announced ${found.length} times`);
+  } },
+
+  { pattern: /^the pizza venture entry of cv.html names "(.+)"$/, run: (_, claim) => {
+    if (!cvEntryText().toLowerCase().includes(claim.toLowerCase())) fail(`The entry does not name "${claim}"`);
+  } },
+  { pattern: /^the pizza venture entry of cv.html does not name "(.+)"$/, run: (_, example) => {
+    if (cvEntryText().toLowerCase().includes(example.toLowerCase())) fail(`The entry names "${example}"`);
+  } },
+  { pattern: /^cv.pdf says what the pizza venture entry of cv.html says$/, run: () => {
+    const entry = cvEntry();
+    const pdf = words(execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }));
+    for (const part of [entry.querySelector('.entry-title'), entry.querySelector('.entry-meta'), ...Array.from(entry.querySelectorAll('li'))]) {
+      const text = words(part?.textContent ?? '');
+      if (!text || !pdf.includes(text)) fail(`cv.pdf does not say "${text}"`);
+    }
+  } },
+  { pattern: /^cv.pdf is two A4 pages$/, run: () => {
+    const info = execFileSync('pdfinfo', [DELIVERY.cvPdf], { encoding: 'utf8' });
+    if (Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]) !== 2) fail(`cv.pdf is not two pages: ${/^Pages:.*$/m.exec(info)?.[0]}`);
+    const [width, height] = /^Page size:\s+([\d.]+) x ([\d.]+)/m.exec(info)?.slice(1).map(Number) ?? [0, 0];
+    if (Math.abs(width - 595.28) > 2 || Math.abs(height - 841.89) > 2) fail(`cv.pdf pages are ${width} x ${height} pt, not A4`);
+  } },
+
   { pattern: /^the Tareas Hogar repository link (\S+) is shown alone, without the note text$/, run: (w, address) => {
     const link = query(w, `#neurohogar a[href="${address}"]`);
     if (!shownElement(w.sheet, link, w.media)) fail('The repository link is not shown');
@@ -681,7 +848,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (?!line saying what each bdd-pipeline role does is still)(.+) is still read by screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
-    if (name.endsWith(' description') && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
+    if (/ descriptions?$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
   { pattern: /^the (.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);

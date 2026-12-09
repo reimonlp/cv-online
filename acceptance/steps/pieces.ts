@@ -1,8 +1,10 @@
 // The closed vocabulary of "pieces" the features name (delivery, screen-sizes, motion), each mapped
 // once to its elements, and what it means for one to be shown, read by screen readers or still.
+import { panel } from '../../src/core/panels.mjs';
 import type { Media, Stylesheet } from './css';
 
-export type Piece = { elements: Element[]; texts?: undefined } | { texts: Text[]; elements?: undefined };
+// `any` marks a piece the page may draw in more than one place of which the visitor meets one (the Pyzza! costing capture).
+export type Piece = { elements: Element[]; texts?: undefined; any?: boolean } | { texts: Text[]; elements?: undefined; any?: undefined };
 
 const all = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll(selector));
 const noteText = (root: ParentNode, selector: string): Text[] => {
@@ -44,9 +46,16 @@ const SELECTORS: Record<string, string> = {
   'Germinator stack chips': '#proyectos .chips',
   'captions under the Turnero screenshots': '#turnero figcaption',
   'captions under the Cinema CEFI screenshots': '#cinema figcaption',
-  'captions under the Pyzza! screenshots': '#pizzas .screens figcaption',
+  // The costing capture's own thumbnail (the fourth) is drawn only below 960px, where the browser window is not; the other three always show.
+  'captions under the Pyzza! screenshots': '#pizzas .screens figure:nth-child(-n+3) figcaption',
   'captions under the Germinator screenshots': '#proyectos figcaption',
-  'polaroid captions': '#pizzas .polaroid figcaption',
+  'Pyzza! polaroids': '#pizzas .polaroids',
+  'Pyzza! polaroid captions': '#pizzas .polaroid figcaption',
+  'Pyzza! polaroid descriptions': '#pizzas .polaroid img',
+  'detail after the colon of the Pyzza! bullets': '#pizzas .gains li > span',
+  'Pyzza! receipt': '#pizzas .ticket',
+  'Pyzza! browser window': '#pizzas .browser',
+  "Pyzza! wordmark's pizza slice": '#pizzas h2 svg',
   "reiBOT's chat header": '#reibot .wa-head',
   "reiBOT's quoted messages": '#reibot .chat blockquote',
   "fan controller's board render": '#ventiladores img.board',
@@ -58,6 +67,13 @@ const SELECTORS: Record<string, string> = {
 
 export function piece(root: ParentNode, name: string): Piece {
   if (name === 'Tareas Hogar note text') return { texts: noteText(root, '#neurohogar .note') };
+  if (name === 'Pyzza! costing capture') {
+    // One screenshot, drawn in the browser window and as the fourth thumbnail: the visitor meets one of them per size.
+    const alt = panel('pizzas').app.alt;
+    const elements = all(root, '#pizzas [data-role="zoom"]').filter((button) => Object.values(alt).includes(button.querySelector('img')?.getAttribute('alt') ?? ''));
+    if (!elements.length) throw new Error('Nothing on the page matches the piece "Pyzza! costing capture"');
+    return { elements, any: true };
+  }
   const selector = SELECTORS[name] ?? (() => { throw new Error(`Unknown piece "${name}"`); })();
   const elements = all(root, selector);
   if (!elements.length) throw new Error(`Nothing on the page matches the piece "${name}"`);
@@ -67,12 +83,13 @@ export function piece(root: ParentNode, name: string): Piece {
 // The R24 table: what drops on phones, and in addition on the short phone.
 export const PHONE_DROPS = [
   "hero's email button", 'bdd-pipeline terminal window', 'Given/When/Then ghost', 'bdd-pipeline stack chips',
-  'line saying what each bdd-pipeline role does', 'Germinator note', 'Tareas Hogar note text'
+  'line saying what each bdd-pipeline role does', 'Germinator note', 'Tareas Hogar note text',
+  'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets'
 ];
 export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
   'Turnero note', 'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
-  'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'polaroid captions',
+  'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
   "reiBOT's chat header", "reiBOT's quoted messages", "fan controller's board render", 'skills avatar'
 ];
 
@@ -115,7 +132,9 @@ export function shownText(sheet: Stylesheet, text: Text, media: Media): boolean 
 }
 
 export const isShown = (sheet: Stylesheet, found: Piece, media: Media) =>
-  found.texts ? found.texts.every((text) => shownText(sheet, text, media)) : found.elements.every((element) => shownElement(sheet, element, media));
+  found.texts ? found.texts.every((text) => shownText(sheet, text, media))
+    : found.any ? found.elements.some((element) => shownElement(sheet, element, media))
+      : found.elements.every((element) => shownElement(sheet, element, media));
 
 export const isHidden = (sheet: Stylesheet, found: Piece, media: Media) =>
   found.texts ? found.texts.every((text) => !shownText(sheet, text, media)) : found.elements.every((element) => !shownElement(sheet, element, media));
@@ -132,7 +151,8 @@ export function inAccessibilityTree(sheet: Stylesheet, element: Element, media: 
 
 export const pieceInAccessibilityTree = (sheet: Stylesheet, found: Piece, media: Media) =>
   found.texts ? found.texts.every((text) => inAccessibilityTree(sheet, text.parentElement as Element, media))
-    : found.elements.every((element) => inAccessibilityTree(sheet, element, media));
+    : found.any ? found.elements.some((element) => inAccessibilityTree(sheet, element, media))
+      : found.elements.every((element) => inAccessibilityTree(sheet, element, media));
 
 // An animation runs unless the cascade gives the element (or the part of it a pseudo-element draws) none.
 export function animates(sheet: Stylesheet, element: Element, media: Media) {

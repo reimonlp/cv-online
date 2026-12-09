@@ -36,6 +36,12 @@
       "size" : "390x844",
       "piece" : "Tareas Hogar note text"
     }, {
+      "size" : "390x844",
+      "piece" : "Pyzza! polaroids"
+    }, {
+      "size" : "390x844",
+      "piece" : "detail after the colon of the Pyzza! bullets"
+    }, {
       "size" : "360x640",
       "piece" : "hero's email button"
     }, {
@@ -56,6 +62,12 @@
     }, {
       "size" : "360x640",
       "piece" : "Tareas Hogar note text"
+    }, {
+      "size" : "360x640",
+      "piece" : "Pyzza! polaroids"
+    }, {
+      "size" : "360x640",
+      "piece" : "detail after the colon of the Pyzza! bullets"
     }, {
       "size" : "360x640",
       "piece" : "Tareas Hogar bullets from the third on"
@@ -85,7 +97,7 @@
       "piece" : "captions under the Germinator screenshots"
     }, {
       "size" : "360x640",
-      "piece" : "polaroid captions"
+      "piece" : "Pyzza! receipt"
     }, {
       "size" : "360x640",
       "piece" : "reiBOT's chat header"
@@ -237,7 +249,13 @@
     }, {
       "piece" : "captions under the Germinator screenshots"
     }, {
-      "piece" : "polaroid captions"
+      "piece" : "detail after the colon of the Pyzza! bullets"
+    }, {
+      "piece" : "Pyzza! receipt"
+    }, {
+      "piece" : "Pyzza! polaroid descriptions"
+    }, {
+      "piece" : "Pyzza! polaroid captions"
     }, {
       "piece" : "reiBOT's quoted messages"
     }, {
