@@ -11,6 +11,8 @@ Product intent: the CV must persuade the reader that the author programs and des
 
 The approved visual direction is the sample `tmp/franja/sample.diff`, which passed the design gate with the user's «si». Its assets are the cropped frames in `tmp/franja/assets/` (`clase-*.webp` plus their `-640` copies), cut from `tmp/franja/crops/`. Its screenshots are `tmp/franja/v1-desk.png`, `v1-tab.png`, `v1-phone.png` and `v1-small.png`. Implementation roles redo the sample with tests; the sample itself is not committed.
 
+After D11–D13 the orchestrator adjusted the sample in `tmp/franja/sample-v2.diff`. It has the 2023–2024 label and the 2023 meta lines. Tablets show everything, with a shorter photo framed at 30 %. Phones show the frames as 44px buttons; on 360x640 the photo is shorter and the card tighter. Screenshots are `tmp/franja/v2-desk.png`, `v2-tab.png`, `v2-phone.png` and `v2-small.png`. The fit check passes all 16 combinations. Implementation roles follow v2.
+
 ## Verified facts
 
 The facts below come from YouTube (yt-dlp) on 2026-12-09, channel "Franja Morada Informática UNLP".
