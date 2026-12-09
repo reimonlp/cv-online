@@ -73,6 +73,7 @@ async function connect() {
     listeners.delete(message.method);
     if (message.method === 'Runtime.exceptionThrown') problems.push(message.params.exceptionDetails.exception?.description);
     if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') problems.push(JSON.stringify(message.params.args));
+    if (message.method === 'Fetch.requestPaused') intercept(message.params);
     if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
     if (message.method === 'Network.loadingFailed' && !message.params.canceled) problems.push(`failed request ${message.params.errorText}`);
   };
@@ -1040,6 +1041,329 @@ flow('Flow 19 — Printable CV', async () => {
   if (converted.status === 0) {
     assert.ok(converted.stdout.replace(/\s+/g, ' ').includes(line), 'cv.pdf reads the masseur line');
     for (const kept of [PROFILE.email, 'Ligorria']) assert.ok(converted.stdout.includes(kept), `the CV still reads ${kept}`);
+  }
+});
+
+// What the network does to the image files: DevTools' Fetch domain pauses each request until the flow lets it go or fails it.
+const rules = [];
+const held = [];
+const pathOf = (url) => new URL(url).pathname;
+const filesOf = (name) => new RegExp(`/${name}(-\\d+)?\\.webp$`);
+const fullOf = (name) => new RegExp(`/${name}\\.webp$`);
+const thumbOf = (name) => new RegExp(`/${name}-\\d+\\.webp$`);
+const settled = () => {};
+function intercept({ requestId, request }) {
+  const path = pathOf(request.url);
+  const rule = rules.find(({ test }) => test.test(path));
+  const answer = !rule ? ['Fetch.continueRequest', {}] : rule.mode === 'fail' ? ['Fetch.failRequest', { errorReason: 'Failed' }] : null;
+  if (answer) send(answer[0], { requestId, ...answer[1] }).catch(settled);
+  else held.push({ requestId, path });
+}
+// Every request still paused goes through and no rule is left.
+async function releaseAll() {
+  rules.length = 0;
+  await Promise.all(held.splice(0).map(({ requestId }) => send('Fetch.continueRequest', { requestId }).catch(settled)));
+}
+async function network(on) {
+  if (on) await send('Fetch.enable', { patterns: [{ urlPattern: '*/assets/site/*', requestStage: 'Request' }] });
+  else {
+    await releaseAll();
+    await send('Fetch.disable');
+  }
+}
+const hold = (...tests) => tests.forEach((test) => rules.push({ test, mode: 'hold' }));
+const block = (...tests) => tests.forEach((test) => rules.push({ test, mode: 'fail' }));
+async function until(check, what, limit = 5000) {
+  for (let waited = 0; waited <= limit; waited += 40) {
+    if (await check()) return;
+    await sleep(40);
+  }
+  assert.fail(`timed out waiting for ${what}`);
+}
+// The request is paused by the network: the browser is really waiting for this file.
+const requested = (test) => until(() => held.some(({ path }) => test.test(path)), `a request for ${test}`);
+// The file arrives: whatever waits for it is let go, and so is every later request for it.
+async function arrive(test) {
+  rules.splice(0, rules.length, ...rules.filter((rule) => rule.test.source !== test.source));
+  const mine = held.filter(({ path }) => test.test(path));
+  for (const request of mine) held.splice(held.indexOf(request), 1);
+  await Promise.all(mine.map(({ requestId }) => send('Fetch.continueRequest', { requestId }).catch(settled)));
+}
+
+// A frame-by-frame recording of the viewer: what it shows and where, at every animation frame.
+const RECORDER = `(() => {
+  window.__frames = [];
+  const name = (url) => (url ? new URL(url).pathname.split('/').pop() : null);
+  const record = () => {
+    const dialog = document.querySelector('[data-role="viewer"]');
+    const image = dialog?.querySelector('.viewer-image');
+    const box = image?.getBoundingClientRect();
+    window.__frames.push({ open: Boolean(dialog?.open), title: dialog?.querySelector('.viewer-title').textContent,
+      // What is painted: an image with no file of its own yet paints nothing.
+      file: image && image.naturalWidth > 0 ? name(image.currentSrc) : null, image: Boolean(image),
+      width: box?.width, height: box?.height, x: box?.x, y: box?.y, opacity: image ? getComputedStyle(image).opacity : null });
+    requestAnimationFrame(record);
+  };
+  requestAnimationFrame(record);
+})()`;
+const mark = () => evaluate('window.__frames.length = 0');
+const frames = () => evaluate('window.__frames.filter((frame) => frame.open)');
+// Which file of a screenshot a frame shows: its largest, a smaller copy, someone else's, or nothing.
+const which = (file, name) => (file === null ? 'none' : file === `${name}.webp` ? 'sharp' : new RegExp(`^${name}-\\d+\\.webp$`).test(file) ? 'blurry' : `other:${file}`);
+const showing = (list, name) => list.map(({ file }) => which(file, name));
+const lastFrames = async (count = 3) => { await until(async () => (await evaluate('window.__frames.length')) >= count, 'frames'); await sleep(120); return (await frames()).slice(-count); };
+
+const SHOTS = {
+  pending: { name: 'th-pending', caption: panel('neurohogar').shots[0].caption.es, alt: panel('neurohogar').shots[0].alt.es },
+  panel: { name: 'th-panel', caption: panel('neurohogar').shots[1].caption.es, alt: panel('neurohogar').shots[1].alt.es },
+  history: { name: 'th-history', caption: panel('neurohogar').shots[2].caption.es, alt: panel('neurohogar').shots[2].alt.es }
+};
+const shotCentre = (caption, scope) => evaluate(`(() => { const figure = [...document.querySelectorAll(${JSON.stringify(`${scope} figure`)})].find((item) => item.querySelector('figcaption')?.textContent.trim() === ${JSON.stringify(caption)});
+  const control = figure.querySelector('[data-role="zoom"]'); control.scrollIntoView({ block: 'center', behavior: 'instant' });
+  const { x, y, width, height } = control.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
+async function clickAt({ x, y }) {
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+  await sleep(60);
+}
+const openShot = async (caption, scope = '#neurohogar') => clickAt(await shotCentre(caption, scope));
+const viewerNow = () => evaluate(`(() => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
+  const matrix = image ? new DOMMatrix(getComputedStyle(image).transform) : new DOMMatrix();
+  return { open: Boolean(dialog?.open), title: dialog?.querySelector('.viewer-title').textContent, hint: dialog?.querySelector('.viewer-hint').textContent,
+    focus: document.activeElement?.dataset.role, scale: matrix.a, x: matrix.e, y: matrix.f,
+    text: dialog?.innerText.replace(/\\s+/g, ' ').trim(), label: dialog?.getAttribute('aria-label'), alt: image?.alt, hasImage: Boolean(image),
+    broken: image ? image.complete && image.naturalWidth === 0 && image.hasAttribute('src') : false,
+    live: dialog ? dialog.querySelectorAll('[aria-live], [role="status"], [role="alert"]').length : 0,
+    animates: image ? getComputedStyle(image).transitionDuration + ' ' + getComputedStyle(image).animationName : null }; })()`);
+async function dragAside(by) {
+  const centre = await evaluate(`(() => { const box = document.querySelector('[data-role="viewer-stage"]').getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
+  const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, ...extra });
+  await mouse('mousePressed', centre.x, centre.y);
+  for (const step of [0.25, 0.5, 0.75, 1]) await mouse('mouseMoved', centre.x + by.x * step, centre.y + by.y * step, { buttons: 1 });
+  await mouse('mouseReleased', centre.x + by.x, centre.y + by.y);
+  await sleep(150);
+}
+const same = (a, b, what) => { for (const key of ['scale', 'x', 'y']) assert.ok(Math.abs(a[key] - b[key]) < 0.5, `${what}: ${key} ${a[key]} became ${b[key]}`); };
+const standsStill = (list, what) => {
+  const [first] = list;
+  for (const frame of list) for (const key of ['width', 'height', 'x', 'y']) assert.ok(Math.abs(frame[key] - first[key]) < 0.5, `${what}: the screenshot's ${key} changed (${first[key]} to ${frame[key]})`);
+  assert.ok(list.every(({ opacity }) => opacity === '1'), `${what}: no fade`);
+};
+const hash = async (target) => { await releaseAll(); await open({ fresh: true, hash: `#${target}`, scripts: [RECORDER] }); };
+
+// Steps 1 and 9: the viewer opens at once with the blurry copy, and the sharp file takes its place in place.
+async function blurryThenSharp(shot, what) {
+  await hash('neurohogar');
+  await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the three screenshots on the page');
+  hold(fullOf(shot.name));
+  await mark();
+  await openShot(shot.caption);
+  const state = await viewerNow();
+  assert.equal(state.open, true, `${what}: the viewer opens at once`);
+  assert.equal(state.focus, 'viewer-close', `${what}: focus on ×`);
+  assert.equal(state.title, shot.caption, `${what}: its caption`);
+  assert.equal(state.hint, UI.viewer.hint.es, `${what}: its hint`);
+  assert.equal(state.scale, 1, `${what}: fitted`);
+  await requested(fullOf(shot.name));
+  const blurry = await lastFrames();
+  assert.deepEqual(showing(await frames(), shot.name).filter((kind) => kind !== 'blurry'), [], `${what}: from the first frame the viewer shows this screenshot, blurrier`);
+  assert.ok((await frames()).length > 0, `${what}: frames recorded`);
+  await mark();
+  await arrive(fullOf(shot.name));
+  await until(async () => showing(await lastFrames(1), shot.name)[0] === 'sharp', `the sharp ${shot.name}`);
+  const after = await lastFrames();
+  assert.deepEqual(showing(await frames(), shot.name).filter((kind) => kind === 'none' || kind.startsWith('other')), [], `${what}: never empty or another file while swapping`);
+  standsStill([...blurry, ...(await frames())], `${what}: the sharp file`);
+  assert.ok(after.every(({ file }) => file === `${shot.name}.webp`));
+  const swapped = await viewerNow();
+  assert.ok(/^0s none$/.test(swapped.animates), `${what}: no fade or animation on the image (${swapped.animates})`);
+  await press('Escape');
+  await arrive(filesOf(shot.name));
+}
+
+flow('Flow 20 — Screenshot viewer on a slow network', async () => {
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  await network(true);
+  try {
+    // Step 1: blurry from the first frame, sharpens in place.
+    await blurryThenSharp(SHOTS.pending, 'step 1');
+
+    // Step 2: another screenshot opened before the first one's file arrives never shows the first.
+    await hash('neurohogar');
+    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
+    hold(fullOf('th-pending'), fullOf('th-panel'), fullOf('th-history'));
+    await openShot(SHOTS.pending.caption);
+    await requested(fullOf('th-pending'));
+    await press('Escape');
+    await mark();
+    await openShot(SHOTS.panel.caption);
+    await requested(fullOf('th-panel'));
+    let state = await viewerNow();
+    assert.equal(state.title, SHOTS.panel.caption);
+    const first = await lastFrames();
+    assert.ok(showing(first, 'th-panel').every((kind) => kind === 'blurry'), 'step 2: the blurry Panel shows');
+    await arrive(fullOf('th-pending'));
+    await sleep(400);
+    assert.deepEqual(showing(await frames(), 'th-panel').filter((kind) => kind !== 'blurry'), [], 'step 2: no frame shows the previous screenshot, not even when its file arrives late');
+    await arrive(fullOf('th-panel'));
+    await until(async () => showing(await lastFrames(1), 'th-panel')[0] === 'sharp', 'the sharp Panel');
+    assert.deepEqual(showing(await frames(), 'th-panel').filter((kind) => kind === 'none' || kind.startsWith('other')), [], 'step 2: only its own files');
+    await press('Escape');
+
+    // Step 3: open, close at once, open another; the first one's file arrives and changes nothing.
+    await hash('neurohogar');
+    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
+    hold(fullOf('th-pending'), fullOf('th-panel'), fullOf('th-history'));
+    await openShot(SHOTS.pending.caption);
+    await press('Escape');
+    await mark();
+    await openShot(SHOTS.history.caption);
+    await requested(fullOf('th-pending'));
+    await requested(fullOf('th-history'));
+    await arrive(fullOf('th-pending'));
+    await sleep(500);
+    state = await viewerNow();
+    assert.equal(state.title, SHOTS.history.caption, 'step 3: the viewer stays on Historial');
+    assert.deepEqual(showing(await frames(), 'th-history').filter((kind) => kind !== 'blurry'), [], 'step 3: it never turns into Pendientes');
+    await press('Escape');
+    await mark();
+    await openShot(SHOTS.history.caption);
+    await sleep(300);
+    assert.deepEqual(showing(await frames(), 'th-history').filter((kind) => kind !== 'blurry'), [], 'step 3: reopened Historial shows only that screenshot');
+    await press('Escape');
+
+    // Step 4: Pendientes already loaded its sharp file in step 3: sharp from the first frame.
+    await mark();
+    await openShot(SHOTS.pending.caption);
+    await sleep(300);
+    assert.deepEqual(showing(await frames(), 'th-pending').filter((kind) => kind !== 'sharp'), [], 'step 4: sharp from the first frame, with no blurry step');
+    assert.ok((await frames()).length > 0);
+    await press('Escape');
+    await arrive(filesOf('th-history'));
+    await arrive(filesOf('th-panel'));
+
+    // Step 5: zoom and drag while it downloads; the view survives the arrival; × / Escape / a tap beside close.
+    await hash('neurohogar');
+    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
+    hold(fullOf('th-history'));
+    await openShot(SHOTS.history.caption);
+    await requested(fullOf('th-history'));
+    await press('Plus');
+    await sleep(350);
+    await dragAside({ x: -90, y: -70 });
+    const moved = await viewerNow();
+    assert.ok(moved.scale > 1, 'step 5: + zooms while it downloads');
+    assert.ok(moved.x !== 0 || moved.y !== 0, 'step 5: dragging moves it while it downloads');
+    await arrive(fullOf('th-history'));
+    await until(async () => showing(await lastFrames(1), 'th-history')[0] === 'sharp', 'the sharp Historial');
+    same(moved, await viewerNow(), 'step 5: the sharp file keeps the zoom and position');
+    await press('Escape');
+    hold(fullOf('th-panel'));
+    const closing = async (close, what) => {
+      await openShot(SHOTS.panel.caption);
+      await requested(fullOf('th-panel'));
+      assert.equal((await viewerNow()).open, true);
+      await close();
+      await sleep(600);
+      assert.equal((await viewerNow()).open, false, `step 5: ${what} closes the viewer while it downloads`);
+    };
+    await closing(() => clickOn('[data-role="viewer-close"]'), '×');
+    await closing(() => press('Escape'), 'Escape');
+    await closing(() => clickAt({ x: 8, y: 450 }), 'a tap beside the screenshot');
+    await arrive(filesOf('th-panel'));
+
+    // Step 6: a full-size file that fails keeps the blurry copy, with no notice.
+    await hash('cinema');
+    await until(() => evaluate(`[...document.querySelectorAll('#cinema [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the Cinema CEFI screenshots');
+    const cinema = panel('cinema').app;
+    const cinemaName = cinema.src.split('/').pop().replace('.webp', '');
+    const reported = problems.length;
+    block(fullOf(cinemaName));
+    await mark();
+    await clickAt(await evaluate(`(() => { const control = document.querySelector('#cinema .screen [data-role="zoom"]'); control.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const { x, y, width, height } = control.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`));
+    await sleep(600);
+    state = await viewerNow();
+    assert.equal(state.open, true);
+    assert.deepEqual(showing(await frames(), cinemaName).filter((kind) => kind !== 'blurry'), [], 'step 6: the blurry copy stays');
+    assert.equal(state.broken, false, 'step 6: no broken-image icon');
+    assert.equal(state.text, `− + × ${state.title} ${UI.viewer.hint.es}`, 'step 6: no message');
+    await press('Plus');
+    await sleep(350);
+    await dragAside({ x: -60, y: -50 });
+    const zoomed = await viewerNow();
+    assert.ok(zoomed.scale > 1 && (zoomed.x !== 0 || zoomed.y !== 0), 'step 6: zoom and pan work');
+    await press('Escape');
+    assert.equal((await viewerNow()).open, false, 'step 6: closing works');
+    assert.deepEqual(problems.slice(reported).filter((entry) => !entry.startsWith('failed request')), [], 'step 6: nothing but the blocked request');
+    problems.length = reported;
+    rules.length = 0;
+
+    // Step 7: thumbnails held too, opened before anything shows on the page.
+    const phones = panel('proyectos').shots;
+    const [one, two] = phones.map(({ src }) => src.split('/').pop().replace('.webp', ''));
+    hold(filesOf(one), filesOf(two));
+    await send('Page.navigate', { url: 'about:blank' });
+    await sleep(200);
+    const dom = once('Page.domContentEventFired');
+    await send('Page.navigate', { url: `${ORIGIN}/#proyectos` });
+    await dom;
+    await until(() => evaluate(`document.querySelectorAll('#proyectos .phone [data-role="zoom"]').length >= 2 && document.querySelector('[data-role="viewer"]') !== null`), 'the page script');
+    await evaluate(`document.querySelector('#proyectos .phone [data-role="zoom"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await sleep(300);
+    await mark();
+    await clickAt(await shotCentre(phones[0].caption.es, '#proyectos'));
+    await requested(filesOf(one));
+    await sleep(300);
+    state = await viewerNow();
+    assert.equal(state.open, true);
+    assert.equal(state.title, phones[0].caption.es, 'step 7: its caption');
+    assert.equal(state.hint, UI.viewer.hint.es, 'step 7: its hint');
+    assert.equal(state.text, `− + × ${state.title} ${UI.viewer.hint.es}`, 'step 7: caption, hint and buttons');
+    assert.deepEqual(showing(await frames(), one).filter((kind) => kind !== 'none'), [], 'step 7: no image, never another screenshot');
+    await arrive(thumbOf(one));
+    await until(async () => showing(await lastFrames(1), one)[0] === 'blurry', 'the thumbnail');
+    await press('Escape');
+    await arrive(fullOf(one));
+    // A sharp file that arrives first is not replaced by the small copy.
+    await mark();
+    await clickAt(await shotCentre(phones[1].caption.es, '#proyectos'));
+    await requested(fullOf(two));
+    await arrive(fullOf(two));
+    await until(async () => showing(await lastFrames(1), two)[0] === 'sharp', 'the sharp second capture');
+    await arrive(thumbOf(two));
+    await sleep(400);
+    assert.deepEqual(showing(await frames(), two).filter((kind) => kind === 'blurry' || kind.startsWith('other')), [], 'step 7: the small copy never replaces the sharp one');
+    await press('Escape');
+    rules.length = 0;
+
+    // Step 8: the viewer is named after the screenshot, the same from the first frame to the sharp file.
+    await hash('neurohogar');
+    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
+    hold(fullOf('th-history'));
+    await openShot(SHOTS.history.caption);
+    await requested(fullOf('th-history'));
+    const treeOf = async () => { const tree = await readerTree(); return { dialogs: tree.filter(({ role }) => role === 'dialog').map(({ name }) => name), images: tree.filter(({ role, name }) => role === 'image' && name === SHOTS.history.alt).length, live: tree.filter(({ role }) => ['status', 'alert', 'log'].includes(role)).length }; };
+    const before = await treeOf();
+    assert.deepEqual(before.dialogs, [SHOTS.history.alt], 'step 8: the dialog is named after the screenshot');
+    assert.equal(before.images, 1, 'step 8: its image is described the same');
+    assert.equal(before.live, 0, 'step 8: nothing is announced about the loading');
+    state = await viewerNow();
+    assert.equal(state.live, 0);
+    await arrive(fullOf('th-history'));
+    await until(async () => showing(await lastFrames(1), 'th-history')[0] === 'sharp', 'the sharp Historial');
+    assert.deepEqual(await treeOf(), before, 'step 8: nothing changes when the sharp file arrives');
+    await press('Escape');
+
+    // Step 9: reduced motion, step 1 again.
+    await reduceMotion(true);
+    try {
+      await blurryThenSharp(SHOTS.history, 'step 9 (reduced motion)');
+    } finally {
+      await reduceMotion(false);
+    }
+  } finally {
+    await network(false);
+    await send('Network.setCacheDisabled', { cacheDisabled: false });
   }
 });
 
