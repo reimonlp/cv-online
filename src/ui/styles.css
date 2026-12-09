@@ -1549,4 +1549,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   .half-fan .art-figure { aspect-ratio: auto; max-width: 90mm; }
   .duo .half-fan { margin: 0; clip-path: none; }
   .duo .seam { display: none; }
+  /* Pyzza!: the costing capture prints once, as the strip's fourth thumbnail, whatever the window width. */
+  #pizzas .browser { display: none; }
+  #pizzas .screens { grid-template-columns: repeat(4, 1fr); max-width: 520px; }
+  #pizzas .screens .costing { display: block; }
 }
