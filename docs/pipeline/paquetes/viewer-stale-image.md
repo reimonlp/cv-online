@@ -31,13 +31,40 @@ Fixes a bug in the screenshot viewer (R17): opening a screenshot shows the previ
 
 ## Artifacts
 
+- Gherkin: `features/screenshot-viewer.feature` (S1, S2, S3, S4, S5, S6, S7, S8) — new scenarios Screenshot viewer 11–20; 1–10 are unchanged and their `@s5 @s16 @s18` tags are the S# of `docs/pipeline/paquetes/portfolio-one-pager.md`, not of this package.
+- QA: `qa/online-cv.md` — new Flow 20, screenshot viewer on a slow network (throttled or delayed full-size files, a blocked one, thumbnails not loaded yet, screen recording frame by frame for the one-frame flash, accessibility tree, reduced motion). The visible flash in a real browser, «the same box», pan while loading and the reduced-motion swap are checked there; jsdom lays nothing out.
+- The feature opens with a comment fixing the world's default: a file the page asks for arrives at once unless the scenario says it «has not arrived yet»; it then arrives or fails only when the scenario says so. Screenshot viewer 1–10 keep passing under that default.
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 11, 12, 13, 16
+- S2: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 14
+- S3: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 11, 15
+- S4: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 16
+- S5: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 17
+- S6: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 18
+- S7: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 19
+- S8: `acceptance/generated/screenshot-viewer.acceptance.test.ts` — Screenshot viewer 20
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/rules.mjs`, `tests/core/rules.test.mjs`
+**Rules**: S3 (only the data the viewer needs). `IMAGES` holds each screenshot's full width and its narrower copies, not its height; if the viewer needs the largest file's dimensions to show the thumbnail at that size before the file arrives, add them there, with a test that each listed screenshot has them. No other rule of R17 is core: zoom stays in `src/core/zoom.mjs`, untouched.
+**Reuses**: `IMAGES` and its `width`; `FITTED`, `clampView`, `zoomAt` in `src/core/zoom.mjs` (S6: the view is kept as is when the file changes).
+**Notes**: if ui gets the size from the page's thumbnail alone (same aspect ratio as the largest file), core changes nothing.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Features to connect**: `features/screenshot-viewer.feature` (existing, new scenarios 11–20), listed in `docs/pipeline/pendientes.txt`.
+**New steps** (one handler per shape in `acceptance/steps/index.ts`, file loading in `acceptance/steps/world.ts`):
+- Givens: `the <thumbnail|largest file> of "<description>" has not arrived yet`.
+- Whens: `the <thumbnail|largest file> of "<description>" arrives`; `the largest file of "<description>" fails to load`.
+- Thens: `the viewer shows the <thumbnail|largest file> of "<description>"`; `the viewer shows no image`; `the viewer's screenshot has the size of the largest file of "<description>"`; `the change of file had no fade, animation or move`; `the viewer has shown nothing but the <thumbnail|largest file> of "<description>" since it opened`; `the viewer shows no notice`; `the viewer's zoom and position are as they were before the largest file arrived`; `the viewer's label and its screenshot's description are "<description>"`.
+- Reused: `I activate the screenshot`, `I press the "<key>" key`, `I activate the viewer's "×" button`, `I tap beside the screenshot`, `the viewer is open with the largest file of "<description>" at 1x`, `the viewer's zoom is …`, `focus is on the viewer's × button`, `the viewer shows the title/hint`, `the viewer's buttons are labelled …`, `the viewer is closed`.
+**Notes**: jsdom loads no image, so the world plays the network: per file (the screenshot's thumbnail is the page `img`; its largest file is the widest of its `srcset`, as `widestFile` already reads), it holds a file the scenario says «has not arrived yet» and, on «arrives» / «fails to load», marks it loaded or failed and fires `load` / `error` on every `img` of the document that is waiting for that file; any other file is loaded as soon as it is asked for and stays loaded for the visit (S4). Keep it in domain terms in the steps, never DOM events in the Gherkin. «Shows» means what a visitor sees: the viewer image whose file has loaded (a set `src` still downloading shows nothing in the browser and must not count as the new file, nor as the old one gone); «has shown nothing but» records every file the viewer image displayed from `showModal` on, including attribute changes within one task (a MutationObserver with `attributeOldValue`, or a recording `src` setter), and fails on any file of another screenshot or a lesser one. «No fade, animation or move»: no transition or animation applies to the viewer image across the change (`transitions` in `pieces.ts`) and its transform and declared size are the same before and after. «Size of the largest file»: jsdom has no layout, so read what the page declares for the viewer image (attributes or inline style) against the largest file's dimensions; agree the mechanism with ui. «No notice»: the dialog's visible text is only title, hint and the three buttons, with no broken-image state. Pan cannot be measured without layout (`offsetWidth` is 0); S6 checks zoom and position as recorded, pan is QA Flow 20. Remove `screenshot-viewer` from `docs/pipeline/pendientes.txt` once its generated test passes.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/viewer.mjs`, `src/ui/styles.css`, `src/ui/render.mjs`, `tests/ui/`
+**Visible behavior**: `qa/online-cv.md` (Flow 20 new; Flow 13 unchanged).
+**Rules**: S1–S8. `open()` in `src/ui/viewer.mjs` reuses one `img` and sets its `src` to the largest file, so the browser keeps painting the previous one while it downloads: never show another screenshot (S1; a late `load` of a previous file must not touch the current one), show the page's already loaded thumbnail (its `currentSrc`) at the largest file's size and swap to the largest file in place when it loads, without a fade and keeping the view (S3, S6); a file already loaded in the visit shows at once (S4); on `error` keep the thumbnail, silently (S5); with neither loaded show no image until the first arrives, and a thumbnail arriving after the largest file does not replace it (S7); the dialog label and `alt` are set at opening and do not change (S8). Opening, focus, caption, hint and closing do not wait (S2). The swap must not trigger the zoom transition (`data-animate`) and stays instant with reduced motion (R21).
+**Reuses**: `enableViewer`, `show`, `FITTED`; `responsive()`/`IMAGES` in `src/ui/render.mjs` give each thumbnail its `srcset` and the full width.
+**Notes**: `render.mjs` only if the page `img` needs to expose the largest file's size (e.g. `width`/`height`). `e2e/online-cv.mjs` (Flow 20) belongs to the qa role.

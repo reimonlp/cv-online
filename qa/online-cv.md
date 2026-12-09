@@ -109,3 +109,15 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 
 ## Flow 19 — Printable CV
 1. Open `reimon.dev/cv.pdf` and `reimon.dev/cv.html`: the masseur line reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)", with no link on Aguas Grandes; the rest of the CV reads as before.
+
+## Flow 20 — Screenshot viewer on a slow network
+Slow the network so each full-size screenshot takes a few seconds to arrive (DevTools Network throttling "Slow 3G" with the cache disabled, or a Playwright route that delays the full-size files and lets the small copies through). To catch a flash that lasts one frame, record the screen (Playwright video or DevTools Performance screenshots) and step through it frame by frame.
+1. Scroll to Tareas Hogar and wait until its three screenshots show on the page. Click "Pendientes · sin culpa": the viewer opens at once, fitted, with focus on ×, its caption and hint; from the first frame it shows that screenshot, blurrier, filling the same box the sharp one will fill. When the full-size file arrives the screenshot sharpens in place: no fade, no jump, no change of size or position.
+2. Press Escape and click "Panel · pasos y mínima" before its full-size file arrives: no frame of the recording shows "Pendientes · sin culpa"; the viewer shows the blurry "Panel · pasos y mínima" until its own sharp file arrives.
+3. Click "Pendientes · sin culpa", press Escape at once and click "Historial · agrupado por día"; keep it open past the moment the first file would have arrived: it never turns into "Pendientes · sin culpa". Close it and reopen "Historial · agrupado por día": only that screenshot shows.
+4. Reopen "Pendientes · sin culpa", whose full-size file already loaded: it opens sharp from the first frame, with no blurry step.
+5. With a screenshot still downloading, press + and drag it aside: it zooms and moves; when the sharp file arrives it keeps the same zoom and position. While it downloads, ×, Escape and a tap beside the fitted screenshot each close the viewer.
+6. Block the full-size file of a Cinema CEFI page (DevTools request blocking, or a route that aborts it) and open it: the blurry copy stays, with no message or broken-image icon, and zoom, pan and closing work the same.
+7. Slow the small copies too, reload at `#proyectos` and click a Germinator capture before it shows on the page: the viewer shows its caption, hint and buttons and no image, never another screenshot, until the first of its two files arrives; then the rules above apply (a sharp file that arrives first is not replaced by the small copy).
+8. In the accessibility tree, the open viewer is named after the screenshot and its image is described the same from the first frame, and neither changes when the sharp file arrives; screen readers are told nothing about the loading.
+9. With reduced motion on, repeat step 1: the swap from blurry to sharp is just as instant.

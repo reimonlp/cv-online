@@ -5,6 +5,9 @@
 
 Feature: Screenshot viewer
 
+  # A file the page asks for arrives at once, unless the scenario says it has not arrived yet;
+  # it then arrives, or fails to load, only when the scenario says so (R17).
+
   Background:
     Given I open the portfolio with no stored language
 
@@ -115,3 +118,154 @@ Feature: Screenshot viewer
     And I tap beside the screenshot
     Then the viewer is still open
     And the viewer's zoom is between 1x and 4x
+
+  # Opening another screenshot right after closing one shows only the new one, with its thumbnail while its largest file downloads (R17).
+  @s1 @s3
+  # Screenshot viewer 11
+  Scenario: Screenshot viewer 11
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    And the largest file of "Grilla de horarios de una comisión" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    And I press the "Escape" key
+    And I activate the screenshot "Grilla de horarios de una comisión"
+    Then the viewer shows the thumbnail of "Grilla de horarios de una comisión"
+    And the viewer has shown nothing but the thumbnail of "Grilla de horarios de una comisión" since it opened
+
+  # A late largest file of the previous screenshot never replaces the one just opened (R17).
+  @s1
+  # Screenshot viewer 12
+  Scenario: Screenshot viewer 12
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    And the largest file of "Grilla de horarios de una comisión" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And I press the "Escape" key
+    And I activate the screenshot "Grilla de horarios de una comisión"
+    And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    Then the viewer shows the thumbnail of "Grilla de horarios de una comisión"
+    And the viewer has shown nothing but the thumbnail of "Grilla de horarios de una comisión" since it opened
+
+  # Reopening the same screenshot while its largest file downloads shows only that screenshot (R17).
+  @s1
+  # Screenshot viewer 13
+  Scenario: Screenshot viewer 13
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And I press the "Escape" key
+    And I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    Then the viewer shows the thumbnail of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the viewer has shown nothing but the thumbnail of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" since it opened
+
+  # The viewer does not wait for the largest file: it opens fitted with focus on ×, caption and hint, and closes the usual ways (R17).
+  @s2
+  # Screenshot viewer 14
+  Scenario: Screenshot viewer 14
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    Then the viewer's zoom is 1x
+    And focus is on the viewer's × button
+    And the viewer shows the title "Pendientes · sin culpa"
+    And the viewer shows the hint "Rueda, pellizco o doble toque para acercar · arrastrá para moverte"
+    When I activate the viewer's "×" button
+    Then the viewer is closed
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And I press the "Escape" key
+    Then the viewer is closed
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And I tap beside the screenshot
+    Then the viewer is closed
+
+  # The thumbnail shows at the size of the largest file, which then replaces it in place with no fade, animation or move (R17).
+  @s3
+  # Screenshot viewer 15
+  Scenario: Screenshot viewer 15
+    Given the largest file of "<screenshot>" has not arrived yet
+    When I activate the screenshot "<screenshot>"
+    Then the viewer shows the thumbnail of "<screenshot>"
+    And the viewer's screenshot has the size of the largest file of "<screenshot>"
+    When the largest file of "<screenshot>" arrives
+    Then the viewer shows the largest file of "<screenshot>"
+    And the viewer's screenshot has the size of the largest file of "<screenshot>"
+    And the change of file had no fade, animation or move
+
+    Examples:
+      | screenshot                                                                               |
+      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima                    |
+      | Clima en vivo: temperatura, humedad, VPD y gráfico                                       |
+      | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
+
+  # A screenshot whose largest file already loaded in this visit opens with it at once (R17).
+  @s4 @s1
+  # Screenshot viewer 16
+  Scenario: Screenshot viewer 16
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    And I press the "Escape" key
+    And I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    Then the viewer is open with the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" at 1x
+    And the viewer has shown nothing but the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" since it opened
+
+  # If the largest file fails to load, the thumbnail stays with no notice and the viewer works the same (R17).
+  @s5
+  # Screenshot viewer 17
+  Scenario: Screenshot viewer 17
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" fails to load
+    Then the viewer shows the thumbnail of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the viewer's screenshot has the size of the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the viewer shows no notice
+    When I press the "+" key
+    Then the viewer's zoom is between 1x and 4x
+    When I press the "Escape" key
+    Then the viewer is closed
+
+  # Zoom works while the largest file downloads and is kept when it arrives (R17).
+  @s6
+  # Screenshot viewer 18
+  Scenario: Screenshot viewer 18
+    Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And I press the "+" key
+    Then the viewer's zoom is between 1x and 4x
+    When the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    Then the viewer shows the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the viewer's zoom and position are as they were before the largest file arrived
+
+  # With neither file loaded the viewer shows no image, only caption, hint and buttons, until the first file arrives; the largest file wins (R17).
+  @s7
+  # Screenshot viewer 19
+  Scenario: Screenshot viewer 19
+    Given the thumbnail of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
+    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    Then the viewer shows no image
+    And the viewer shows the title "Pendientes · sin culpa"
+    And the viewer shows the hint "Rueda, pellizco o doble toque para acercar · arrastrá para moverte"
+    And the viewer's buttons are labelled "Alejar", "Acercar" and "Cerrar"
+    When the <first file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    Then the viewer shows the <first file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    And the viewer's screenshot has the size of the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    When the <second file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    Then the viewer shows the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+
+    Examples:
+      | first file   | second file  |
+      | thumbnail    | largest file |
+      | largest file | thumbnail    |
+
+  # The viewer's label and its screenshot's description are the screenshot's from the first instant and do not change with the file (R17).
+  @s8
+  # Screenshot viewer 20
+  Scenario: Screenshot viewer 20
+    Given the largest file of "<screenshot>" has not arrived yet
+    When I activate the screenshot "<screenshot>"
+    Then the viewer's label and its screenshot's description are "<screenshot>"
+    When the largest file of "<screenshot>" arrives
+    Then the viewer's label and its screenshot's description are "<screenshot>"
+
+    Examples:
+      | screenshot                                                            |
+      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
+      | Grilla de horarios de una comisión                                    |
