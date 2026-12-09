@@ -39,33 +39,40 @@ export const DELIVERY = {
 };
 
 // Large images in assets/site/ with narrower copies saved next to them as `<name>-<width>.webp`
-// by `npm run images`. `sizes` is how wide each layout shows the image (phones first), so the
-// browser downloads only the copy the screen needs.
+// by `npm run images`. `width` and `height` are the largest file's pixels; `sizes` is how wide
+// each layout shows the image (phones first), so the browser downloads only the copy the screen needs.
 const PANEL_PHOTO = '(max-width: 719px) 100vw, 75vw';
+const SHOT_STRIP = '(max-width: 959px) 30vw, 170px';
+const PHONE = { width: 1170, height: 2532, variants: [480] };
+const named = (names, entry) => Object.fromEntries(names.map((name) => [`${name}.webp`, entry]));
+
 export const IMAGES = {
-  'portrait.webp': { width: 1000, variants: [600], sizes: '(max-width: 959px) 260px, 520px' },
-  'centro-estudiantes.webp': { width: 1200, variants: [800], sizes: PANEL_PHOTO },
-  'fau-photocopy.webp': { width: 1280, variants: [800], sizes: PANEL_PHOTO },
-  'friends-dance.webp': { width: 1400, variants: [800], sizes: PANEL_PHOTO },
-  ...Object.fromEntries([['turnero-monitor', 2880], ['turnero-puesto', 2560], ['turnero-config', 2560]].map(([name, width]) =>
-    [`${name}.webp`, { width, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
-  'th-pending.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
-  'th-panel.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
-  'th-history.webp': { width: 1170, variants: [480], sizes: '(max-width: 959px) 130px, 220px' },
-  ...Object.fromEntries(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) =>
-    [`${view}-mobile.webp`, { width: 1170, variants: [480], sizes: '(max-width: 719px) 28vw, 150px' }])),
-  'pyzza-receta.webp': { width: 2560, variants: [1000], sizes: '(max-width: 959px) 80vw, 560px' },
-  ...Object.fromEntries(['recetas', 'preparaciones', 'ingredientes'].map((name) =>
-    [`pyzza-${name}.webp`, { width: 2560, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
-  'cine-resultados.webp': { width: 2880, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
-  ...Object.fromEntries(['peliculas', 'pelicula', 'estadisticas'].map((name) =>
-    [`cine-${name}.webp`, { width: 2880, variants: [640], sizes: '(max-width: 959px) 30vw, 170px' }])),
-  'pizza-paparella.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
-  'pizza-primera-venta.webp': { width: 560, variants: [280], sizes: '(max-width: 719px) 130px, 270px' },
-  'nas-desktop.webp': { width: 3808, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
-  'curso-grilla-desktop.webp': { width: 1400, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' },
-  'avatar.webp': { width: 900, variants: [450], sizes: '(max-width: 719px) 150px, (max-width: 959px) 260px, 460px' }
+  'portrait.webp': { width: 1000, height: 1385, variants: [600], sizes: '(max-width: 959px) 260px, 520px' },
+  'centro-estudiantes.webp': { width: 1200, height: 849, variants: [800], sizes: PANEL_PHOTO },
+  'fau-photocopy.webp': { width: 1280, height: 720, variants: [800], sizes: PANEL_PHOTO },
+  'friends-dance.webp': { width: 1400, height: 1050, variants: [800], sizes: PANEL_PHOTO },
+  'turnero-monitor.webp': { width: 2880, height: 1620, variants: [640], sizes: SHOT_STRIP },
+  ...named(['turnero-puesto', 'turnero-config'], { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP }),
+  ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
+  ...named(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) => `${view}-mobile`),
+    { ...PHONE, sizes: '(max-width: 719px) 28vw, 150px' }),
+  'pyzza-receta.webp': { width: 2560, height: 1800, variants: [1000], sizes: '(max-width: 959px) 80vw, 560px' },
+  ...named(['pyzza-recetas', 'pyzza-preparaciones'], { width: 2560, height: 4852, variants: [640], sizes: SHOT_STRIP }),
+  'pyzza-ingredientes.webp': { width: 2560, height: 3904, variants: [640], sizes: SHOT_STRIP },
+  'cine-resultados.webp': { width: 2880, height: 1800, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
+  ...named(['cine-peliculas', 'cine-pelicula', 'cine-estadisticas'], { width: 2880, height: 1800, variants: [640], sizes: SHOT_STRIP }),
+  ...named(['pizza-paparella', 'pizza-primera-venta'], { width: 560, height: 448, variants: [280], sizes: '(max-width: 719px) 130px, 270px' }),
+  'nas-desktop.webp': { width: 3808, height: 2128, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
+  'curso-grilla-desktop.webp': { width: 1400, height: 875, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' },
+  'avatar.webp': { width: 900, height: 982, variants: [450], sizes: '(max-width: 719px) 150px, (max-width: 959px) 260px, 460px' }
 };
+
+// R17 (S3): the pixel size of an image's largest file, from its path, so the viewer can show the
+// thumbnail at that size before the file arrives; null for an image not listed in IMAGES.
+export function fullSize(src) {
+  const entry = IMAGES[src.split('/').pop()];
+  return entry ? { width: entry.width, height: entry.height } : null;
+}
 
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
 export const resolveTheme = (value) => (THEMES.includes(value) ? value : DEFAULT_THEME);

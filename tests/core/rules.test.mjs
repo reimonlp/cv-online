@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
-  BUILD, CONTACT, DEFAULT_LANGUAGE, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES,
-  hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme
+  BUILD, CONTACT, DEFAULT_LANGUAGE, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, THEMES,
+  fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme
 } from '../../src/core/rules.mjs';
 
 test('contact is an email only, with no phone number', () => {
@@ -69,4 +70,33 @@ test('build is static with a CNAME and no runtime dependencies', () => {
 
 test('delivery ships the printable CV files', () => {
   assert.deepEqual(DELIVERY, { cvPdf: 'cv.pdf', cvHtml: 'cv.html' });
+});
+
+// Reads the pixel size from a WebP header (lossy VP8, lossless VP8L or extended VP8X).
+function webpSize(file) {
+  const bytes = readFileSync(file);
+  const chunk = bytes.toString('ascii', 12, 16);
+  if (chunk === 'VP8X') return { width: 1 + bytes.readUIntLE(24, 3), height: 1 + bytes.readUIntLE(27, 3) };
+  if (chunk === 'VP8L') {
+    const bits = bytes.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+  }
+  return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
+}
+
+test('every listed image declares the width and height of its largest file on disk', () => {
+  for (const [file, { width, height }] of Object.entries(IMAGES)) {
+    assert.deepEqual({ width, height }, webpSize(`assets/site/${file}`), file);
+  }
+});
+
+test('the full size of a screenshot comes from its path, whatever folder it is in', () => {
+  assert.deepEqual(fullSize('assets/site/turnero-monitor.webp'), { width: 2880, height: 1620 });
+  assert.deepEqual(fullSize('/assets/site/pizza-paparella.webp'), { width: 560, height: 448 });
+  assert.deepEqual(fullSize('th-panel.webp'), { width: 1170, height: 2532 });
+});
+
+test('an image not listed has no known full size', () => {
+  assert.equal(fullSize('assets/site/curso-sello.webp'), null);
+  assert.equal(fullSize('assets/site/turnero-monitor-640.webp'), null);
 });
