@@ -20,6 +20,12 @@
       "panel" : "Curso Inicial 2022",
       "address" : "https://github.com/reimonlp/ingreso_info_unlp"
     }, {
+      "panel" : "Centro de Estudiantes",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym"
+    }, {
+      "panel" : "Centro de Estudiantes",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_"
+    }, {
       "panel" : "education",
       "address" : "https://www.info.unlp.edu.ar/"
     }, {
@@ -114,7 +120,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 7 links that lead outside the site"
+      "text" : "the page has 9 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the <panel> panel has no link that leads outside the site",
@@ -237,6 +243,16 @@
       "piece" : "Pyzza! costing capture"
     }, {
       "piece" : "Pyzza! polaroids"
+    }, {
+      "piece" : "Centro de Estudiantes course headings"
+    }, {
+      "piece" : "Centro de Estudiantes class frames"
+    }, {
+      "piece" : "captions under the Centro de Estudiantes class frames"
+    }, {
+      "piece" : "Centro de Estudiantes chips"
+    }, {
+      "piece" : "Centro de Estudiantes note"
     }, {
       "piece" : "Pyzza! polaroid captions"
     }, {

@@ -42,6 +42,15 @@
       "size" : "390x844",
       "piece" : "detail after the colon of the Pyzza! bullets"
     }, {
+      "size" : "390x844",
+      "piece" : "Centro de Estudiantes chips"
+    }, {
+      "size" : "390x844",
+      "piece" : "Centro de Estudiantes note"
+    }, {
+      "size" : "390x844",
+      "piece" : "captions under the Centro de Estudiantes class frames"
+    }, {
       "size" : "360x640",
       "piece" : "hero's email button"
     }, {
@@ -68,6 +77,15 @@
     }, {
       "size" : "360x640",
       "piece" : "detail after the colon of the Pyzza! bullets"
+    }, {
+      "size" : "360x640",
+      "piece" : "Centro de Estudiantes chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "Centro de Estudiantes note"
+    }, {
+      "size" : "360x640",
+      "piece" : "captions under the Centro de Estudiantes class frames"
     }, {
       "size" : "360x640",
       "piece" : "Tareas Hogar bullets from the third on"
@@ -256,6 +274,12 @@
       "piece" : "Pyzza! polaroid descriptions"
     }, {
       "piece" : "Pyzza! polaroid captions"
+    }, {
+      "piece" : "Centro de Estudiantes chips"
+    }, {
+      "piece" : "Centro de Estudiantes note"
+    }, {
+      "piece" : "captions under the Centro de Estudiantes class frames"
     }, {
       "piece" : "reiBOT's quoted messages"
     }, {

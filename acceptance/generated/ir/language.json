@@ -100,6 +100,12 @@
     }, {
       "panel" : "reiBOT",
       "text" : "whatsapp-web.js"
+    }, {
+      "panel" : "Centro de Estudiantes",
+      "text" : "Git"
+    }, {
+      "panel" : "Centro de Estudiantes",
+      "text" : "socket.io"
     } ]
   }, {
     "name" : "Language 8",

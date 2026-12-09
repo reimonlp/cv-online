@@ -1,0 +1,426 @@
+{
+  "name" : "Leadership lessons",
+  "scenarios" : [ {
+    "name" : "Leadership lessons 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes panel's title reads \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes panel's label reads \"<label>\"",
+      "parameters" : [ "label" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes panel's place reads \"<place>\"",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes panel's lead reads \"<lead>\"",
+      "parameters" : [ "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Centro de Estudiantes",
+      "label" : "UNLP · Facultad de Informática · 2023–2024",
+      "place" : "Presidencia · 2024",
+      "lead" : "El equipo con el que ganamos la elección y asumí la representación estudiantil en la Facultad de Informática. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas."
+    }, {
+      "language" : "English",
+      "title" : "Student Union",
+      "label" : "UNLP · Computer Science School · 2023–2024",
+      "place" : "President · 2024",
+      "lead" : "The team we won the election with, when I took on student representation at the Computer Science School. I also taught open classes, recorded on the group's channel: over 3,500 views."
+    } ]
+  }, {
+    "name" : "Leadership lessons 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes panel has 2 course headings"
+    }, {
+      "keyword" : "And",
+      "text" : "course heading <position> of the Centro de Estudiantes panel reads \"<heading>\"",
+      "parameters" : [ "position", "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "course heading <position> of the Centro de Estudiantes panel links \"<title>\" to <address>",
+      "parameters" : [ "position", "title", "address" ]
+    }, {
+      "keyword" : "And",
+      "text" : "course heading <position> of the Centro de Estudiantes panel has <frames> class frames under it",
+      "parameters" : [ "position", "frames" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "heading" : "Taller Fullstack con React · 5 clases · 10 h · 2023",
+      "title" : "Taller Fullstack con React",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym",
+      "frames" : "5"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "heading" : "Organización de Computadoras · 3 prácticas · ingreso 2023",
+      "title" : "Organización de Computadoras",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_",
+      "frames" : "4"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "heading" : "Fullstack workshop with React · 5 classes · 10 h · 2023",
+      "title" : "Fullstack workshop with React",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym",
+      "frames" : "5"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "heading" : "Computer Organization · 3 practice classes · 2023 intake",
+      "title" : "Computer Organization",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_",
+      "frames" : "4"
+    } ]
+  }, {
+    "name" : "Leadership lessons 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "class frame <position> of the Centro de Estudiantes panel is a screenshot button for \"<description>\" captioned \"<caption>\"",
+      "parameters" : [ "position", "description", "caption" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "description" : "Ramas de git dibujadas en clase",
+      "caption" : "Git"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "description" : "Del archivo al repositorio: stage, commit y push",
+      "caption" : "Commits"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "description" : "HTML y CSS con el resultado al lado",
+      "caption" : "CSS"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "description" : "Upgrade de HTTP a WebSocket entre cliente y servidor",
+      "caption" : "WebSocket"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "description" : "Servidor de chat con Express y socket.io, comentado línea por línea",
+      "caption" : "socket.io"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "description" : "Binario a decimal: cada bit por su potencia de 2",
+      "caption" : "Binario"
+    }, {
+      "language" : "Spanish",
+      "position" : "7",
+      "description" : "Tablas de verdad de las compuertas lógicas",
+      "caption" : "Compuertas"
+    }, {
+      "language" : "Spanish",
+      "position" : "8",
+      "description" : "AND, OR y NOT hechas solo con NAND",
+      "caption" : "NAND"
+    }, {
+      "language" : "Spanish",
+      "position" : "9",
+      "description" : "Memoria que necesita una terminal, en bits y bytes",
+      "caption" : "Memoria"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "description" : "Git branches drawn in class",
+      "caption" : "Git"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "description" : "From file to repository: stage, commit and push",
+      "caption" : "Commits"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "description" : "HTML and CSS with the result beside it",
+      "caption" : "CSS"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "description" : "HTTP upgraded to WebSocket between client and server",
+      "caption" : "WebSocket"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "description" : "Chat server with Express and socket.io, commented line by line",
+      "caption" : "socket.io"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "description" : "Binary to decimal: each bit times its power of 2",
+      "caption" : "Binary"
+    }, {
+      "language" : "English",
+      "position" : "7",
+      "description" : "Truth tables of the logic gates",
+      "caption" : "Gates"
+    }, {
+      "language" : "English",
+      "position" : "8",
+      "description" : "AND, OR and NOT built only from NAND",
+      "caption" : "NAND"
+    }, {
+      "language" : "English",
+      "position" : "9",
+      "description" : "Memory a terminal needs, in bits and bytes",
+      "caption" : "Memory"
+    } ]
+  }, {
+    "name" : "Leadership lessons 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is open with the largest file of \"<description>\" at 1x",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the viewer's × button"
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer shows the title \"<caption>\"",
+      "parameters" : [ "caption" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I press the \"Escape\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is closed"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "description" : "Ramas de git dibujadas en clase",
+      "caption" : "Git"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "description" : "Memory a terminal needs, in bits and bytes",
+      "caption" : "Memory"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "description" : "AND, OR y NOT hechas solo con NAND",
+      "caption" : "NAND"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "description" : "Chat server with Express and socket.io, commented line by line",
+      "caption" : "socket.io"
+    } ]
+  }, {
+    "name" : "Leadership lessons 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the 9 class frames of the Centro de Estudiantes panel are shown"
+    }, {
+      "keyword" : "And",
+      "text" : "every class frame of the Centro de Estudiantes panel has a touch target of at least 44 by 44 pixels"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    }, {
+      "size" : "844x390"
+    } ]
+  }, {
+    "name" : "Leadership lessons 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I focus class frame <position> of the Centro de Estudiantes panel",
+      "parameters" : [ "position" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the focused control shows a visible focus ring"
+    } ],
+    "examples" : [ {
+      "position" : "1"
+    }, {
+      "position" : "9"
+    } ]
+  }, {
+    "name" : "Leadership lessons 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "768x1024",
+      "piece" : "Centro de Estudiantes chips"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Centro de Estudiantes note"
+    }, {
+      "size" : "768x1024",
+      "piece" : "captions under the Centro de Estudiantes class frames"
+    }, {
+      "size" : "844x390",
+      "piece" : "Centro de Estudiantes chips"
+    }, {
+      "size" : "844x390",
+      "piece" : "Centro de Estudiantes note"
+    }, {
+      "size" : "844x390",
+      "piece" : "captions under the Centro de Estudiantes class frames"
+    } ]
+  }, {
+    "name" : "Leadership lessons 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "screen readers get both course headings of the Centro de Estudiantes panel with their links and meta"
+    }, {
+      "keyword" : "And",
+      "text" : "screen readers get the description and caption of every class frame of the Centro de Estudiantes panel"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "1440x900",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Leadership lessons 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes panel embeds no video player"
+    }, {
+      "keyword" : "And",
+      "text" : "every class frame of the Centro de Estudiantes panel is a file in assets/site"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Leadership lessons 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the presidency entry of cv.html names \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "2023"
+    }, {
+      "claim" : "fullstack"
+    }, {
+      "claim" : "React"
+    }, {
+      "claim" : "Git"
+    }, {
+      "claim" : "HTML/CSS"
+    }, {
+      "claim" : "WebSocket"
+    }, {
+      "claim" : "socket.io"
+    }, {
+      "claim" : "Express"
+    }, {
+      "claim" : "Organización de Computadoras"
+    }, {
+      "claim" : "3.500 vistas"
+    } ]
+  }, {
+    "name" : "Leadership lessons 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the presidency entry of cv.html has no link"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf says what the presidency entry of cv.html says"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
+  } ]
+}

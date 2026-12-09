@@ -62,6 +62,11 @@ const SELECTORS: Record<string, string> = {
   'fan controller\'s board render description': '#ventiladores img.board',
   'skills avatar': '#conocimientos img.avatar',
   'skills avatar description': '#conocimientos img.avatar',
+  'Centro de Estudiantes chips': '#leadership .chips',
+  'Centro de Estudiantes note': '#leadership .note',
+  'captions under the Centro de Estudiantes class frames': '#leadership .frames figcaption',
+  'Centro de Estudiantes course headings': '#leadership h3',
+  'Centro de Estudiantes class frames': '#leadership .frames [data-role="zoom"]',
   'Tareas Hogar repository link': '#neurohogar a[href="https://github.com/neurohogar/tareas-hogar"]'
 };
 
@@ -84,7 +89,8 @@ export function piece(root: ParentNode, name: string): Piece {
 export const PHONE_DROPS = [
   "hero's email button", 'bdd-pipeline terminal window', 'Given/When/Then ghost', 'bdd-pipeline stack chips',
   'line saying what each bdd-pipeline role does', 'Germinator note', 'Tareas Hogar note text',
-  'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets'
+  'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets',
+  'Centro de Estudiantes chips', 'Centro de Estudiantes note', 'captions under the Centro de Estudiantes class frames'
 ];
 export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',

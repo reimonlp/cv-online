@@ -26,7 +26,7 @@ const languageCode = (name: string): Language => {
   return name === 'Spanish' ? 'es' : 'en';
 };
 const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
-// The app screenshots the viewer enlarges (R17): Tareas Hogar, Germinator and the intro course grid.
+// The app screenshots the viewer enlarges (R17): Tareas Hogar, Germinator, the intro course grid and the Student Union class frames.
 const APP_SCREENSHOTS = [
   ...panel('turnero').shots.map((shot) => ['turnero', shot.src]),
   ...panel('neurohogar').shots.map((shot) => ['neurohogar', shot.src]),
@@ -35,7 +35,8 @@ const APP_SCREENSHOTS = [
   ['cinema', panel('cinema').app.src],
   ['curso-inicial', panel('curso-inicial').shots[0].src],
   ...panel('pizzas').shots.map((shot) => ['pizzas', shot.src]),
-  ['pizzas', panel('pizzas').app.src]
+  ['pizzas', panel('pizzas').app.src],
+  ...panel('leadership').lessons.flatMap((course: { shots: { src: string }[] }) => course.shots.map((shot) => ['leadership', shot.src]))
 ] as const;
 const sectionIds = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
 
@@ -105,13 +106,16 @@ const receiptRows = (w: PortfolioWorld) => {
     return { label: words(label.textContent ?? ''), value: words(value.textContent ?? ''), nodes: [label, value] };
   });
 };
-// The pizza venture entry of cv.html: the card titled «Emprendimiento propio de pizzas veganas».
-const cvEntry = () => {
+// The entries of cv.html the features name, each the card titled by its heading (a project card or a mini card).
+const CV_ENTRIES: Record<string, string> = { 'pizza venture': 'Emprendimiento propio de pizzas veganas', presidency: 'Presidente — Centro de Estudiantes' };
+const TITLES = '.entry-title, .mini-title > span:first-child';
+const cvEntry = (name: string) => {
+  const heading = CV_ENTRIES[name] ?? fail(`Unknown cv.html entry "${name}"`);
   const document = new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document;
-  const title = Array.from(document.querySelectorAll('.entry-title')).find((node) => node.textContent?.trim() === 'Emprendimiento propio de pizzas veganas');
-  return title?.closest('.card') ?? fail('cv.html has no pizza venture entry');
+  const title = Array.from(document.querySelectorAll(TITLES)).find((node) => node.textContent?.trim() === heading);
+  return title?.closest('.card, .mini-card') ?? fail(`cv.html has no ${name} entry`);
 };
-const cvEntryText = () => words(cvEntry().textContent ?? '');
+const cvEntryText = (name: string) => words(cvEntry(name).textContent ?? '');
 const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
 
 // The panel names of the features, mapped once to the published panel addresses (S6, S15).
@@ -131,6 +135,12 @@ const readText = (node: Element) => Array.from(node.childNodes)
 // What a chat message says: its texts, not the interface label the quoted ones carry ("You").
 const said = (message: Element) => Array.from(message.querySelectorAll('.text')).map((item) => words(item.textContent ?? '')).join(' | ');
 const words = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+// The classes taught: a heading per course (its title a link, then its meta), the frames in a row under it.
+const courseHeadings = (w: PortfolioWorld) => Array.from(panelNode(w, 'Centro de Estudiantes').querySelectorAll('h3'));
+const courseHeading = (w: PortfolioWorld, position: string) => courseHeadings(w)[Number(position) - 1] ?? fail(`No course heading ${position}`);
+const classFrames = (w: PortfolioWorld) => Array.from(panelNode(w, 'Centro de Estudiantes').querySelectorAll<HTMLElement>('[data-role="zoom"]'));
+const classFrame = (w: PortfolioWorld, position: string) => classFrames(w)[Number(position) - 1] ?? fail(`No class frame ${position}`);
 
 // ---------- Browser behaviour the steps drive ----------
 
@@ -689,7 +699,7 @@ const definitions: StepDefinition[] = [
       const key = `${button.closest('section')?.id}:${button.querySelector('img')?.getAttribute('src')}`;
       copies.set(key, [...(copies.get(key) ?? []), button]);
     }
-    if (links.length !== 7 || copies.size !== 21) fail(`${links.length} links and ${copies.size} screenshots`);
+    if (links.length !== PUBLIC_LINKS.length || copies.size !== APP_SCREENSHOTS.length) fail(`${links.length} links and ${copies.size} screenshots`);
     for (const link of links) if (!shownElement(w.sheet, link, w.media)) fail(`${link.getAttribute('href')} is not shown`);
     for (const [key, buttons] of copies) if (!buttons.some((button) => shownElement(w.sheet, button, w.media))) fail(`${key} is not shown`);
   } },
@@ -721,13 +731,14 @@ const definitions: StepDefinition[] = [
       if (shown.weight !== weight) fail(`"${text}" has weight ${shown.weight}, not ${weight}`);
     }
   } },
-  { pattern: /^the vegan pizza venture panel's label reads "(.+)"$/, run: (w, label) => {
-    const read = words(query(w, '#pizzas .kicker').textContent ?? '');
-    if (read !== label) fail(`The label reads "${read}"`);
+  { pattern: /^the (.+) panel's title reads "(.+)"$/, run: (w, name, title) => {
+    const read = words(query(w, `#${panelId(name)}-title`).textContent ?? '');
+    if (read !== title) fail(`The title reads "${read}"`);
   } },
-  { pattern: /^the vegan pizza venture panel's lead reads "(.+)"$/, run: (w, lead) => {
-    const read = words(query(w, '#pizzas .lead').textContent ?? '');
-    if (read !== lead) fail(`The lead reads "${read}"`);
+  { pattern: /^the (.+) panel's (label|place|lead) reads "(.+)"$/, run: (w, name, part, text) => {
+    const selector = { label: '.kicker, .eyebrow', place: '.place', lead: '.lead' }[part]!;
+    const read = words((panelNode(w, name).querySelector(selector) ?? fail(`${name} has no ${part}`)).textContent ?? '');
+    if (read !== text) fail(`The ${part} reads "${read}"`);
   } },
   { pattern: /^the vegan pizza venture panel has (.+) bullets$/, run: (w, count) => {
     const found = w.document.querySelectorAll('#pizzas .gains li').length;
@@ -794,18 +805,22 @@ const definitions: StepDefinition[] = [
     if (found.length !== 1) fail(`The costing capture is announced ${found.length} times`);
   } },
 
-  { pattern: /^the pizza venture entry of cv.html names "(.+)"$/, run: (_, claim) => {
-    if (!cvEntryText().includes(claim)) fail(`The entry does not name "${claim}"`);
+  { pattern: /^the (pizza venture|presidency) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
+    if (!cvEntryText(name).includes(claim)) fail(`The entry does not name "${claim}"`);
+  } },
+  { pattern: /^the presidency entry of cv.html has no link$/, run: () => {
+    if (cvEntry('presidency').querySelector('a')) fail('The presidency entry has a link');
   } },
   { pattern: /^the pizza venture entry of cv.html does not name "(.+)"$/, run: (_, example) => {
     // The example must be a real one from the panel's copy, so a misspelt example cannot pass by being absent.
     if (!JSON.stringify(panel('pizzas')).includes(example)) fail(`"${example}" is not an example of the panel`);
-    if (cvEntryText().includes(example)) fail(`The entry names "${example}"`);
+    if (cvEntryText('pizza venture').includes(example)) fail(`The entry names "${example}"`);
   } },
-  { pattern: /^cv.pdf says what the pizza venture entry of cv.html says$/, run: () => {
-    const entry = cvEntry();
+  { pattern: /^cv.pdf says what the (pizza venture|presidency) entry of cv.html says$/, run: (_, name) => {
+    const entry = cvEntry(name);
     const pdf = words(execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }));
-    for (const part of [entry.querySelector('.entry-title'), entry.querySelector('.entry-meta'), ...Array.from(entry.querySelectorAll('li'))]) {
+    const mini = entry.classList.contains('mini-card');
+    for (const part of [entry.querySelector(TITLES), entry.querySelector('.entry-meta'), ...Array.from(entry.querySelectorAll(mini ? '.mini-year, p' : 'li'))].filter(Boolean)) {
       const text = words(part?.textContent ?? '');
       if (!text || !pdf.includes(text)) fail(`cv.pdf does not say "${text}"`);
     }
@@ -890,6 +905,112 @@ const definitions: StepDefinition[] = [
     const order = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]')).filter((item) => reachableByTab(w.sheet, item, w.media));
     if (order.length !== 6) fail(`Tab reaches ${order.length} captures`);
     if (order[Number(position) - 1] !== screenshotButton(w, description)) fail(`Capture ${position} is ${order[Number(position) - 1]?.getAttribute('aria-label')}`);
+  } },
+
+  // ---------- The Student Union classes taught ----------
+
+  { pattern: /^the Centro de Estudiantes panel has (.+) course headings$/, run: (w, count) => {
+    const found = courseHeadings(w).length;
+    if (found !== Number(count)) fail(`${found} course headings`);
+  } },
+  { pattern: /^course heading (.+) of the Centro de Estudiantes panel reads "(.+)"$/, run: (w, position, heading) => {
+    const read = words(courseHeading(w, position).textContent ?? '');
+    if (read !== heading) fail(`The course heading reads "${read}"`);
+  } },
+  { pattern: /^course heading (.+) of the Centro de Estudiantes panel links "(.+)" to (\S+)$/, run: (w, position, title, address) => {
+    const links = Array.from(courseHeading(w, position).querySelectorAll('a'));
+    if (links.length !== 1) fail(`The course heading holds ${links.length} links`);
+    if (words(links[0].textContent ?? '') !== title) fail(`The link reads "${links[0].textContent}"`);
+    if (links[0].getAttribute('href') !== address) fail(`The link goes to ${links[0].getAttribute('href')}`);
+  } },
+  { pattern: /^course heading (.+) of the Centro de Estudiantes panel has (.+) class frames under it$/, run: (w, position, frames) => {
+    const row = courseHeading(w, position).parentElement as Element;
+    const found = row.querySelectorAll('[data-role="zoom"]').length;
+    if (found !== Number(frames)) fail(`${found} class frames under course heading ${position}`);
+  } },
+  { pattern: /^class frame (.+) of the Centro de Estudiantes panel is a screenshot button for "(.+)" captioned "(.+)"$/, run: (w, position, description, caption) => {
+    const button = classFrame(w, position);
+    if (button.tagName !== 'BUTTON') fail(`The frame is a ${button.tagName}`);
+    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
+    if (button.getAttribute('aria-label') !== `${UI.viewer.open[code]}: ${description}`) fail(`The frame is labelled "${button.getAttribute('aria-label')}"`);
+    if (button.querySelector('img')?.getAttribute('alt') !== description) fail(`The frame is described "${button.querySelector('img')?.getAttribute('alt')}"`);
+    const read = words(button.closest('figure')?.querySelector('figcaption')?.textContent ?? '');
+    if (read !== caption) fail(`The frame is captioned "${read}"`);
+  } },
+  { pattern: /^the (.+) class frames of the Centro de Estudiantes panel are shown$/, run: (w, count) => {
+    const frames = classFrames(w);
+    if (frames.length !== Number(count)) fail(`${frames.length} class frames`);
+    for (const frame of frames) if (!shownElement(w.sheet, frame, w.media)) fail(`${frame.getAttribute('aria-label')} is not shown`);
+  } },
+  { pattern: /^every class frame of the Centro de Estudiantes panel has a touch target of at least 44 by 44 pixels$/, run: (w) => {
+    const px = (node: Element, property: string) => {
+      const value = w.sheet.value(node, property, w.media)?.trim();
+      return /^\d+(\.\d+)?px$/.test(value ?? '') ? parseFloat(value!) : undefined;
+    };
+    const frames = classFrames(w);
+    for (const frame of frames) {
+      const img = frame.querySelector('img') as Element;
+      for (const [axis, minimum, size] of [['width', 'min-width', 'width'], ['height', 'min-height', 'height']]) {
+        const declared = [frame, img].flatMap((node) => [px(node, minimum), px(node, size)]).filter((value) => value !== undefined) as number[];
+        // Below 44px nothing makes the box bigger; a declared 44px or more is the touch target on a phone.
+        if (declared.some((value) => value < 44)) fail(`${frame.getAttribute('aria-label')} is ${Math.min(...declared)}px ${axis}`);
+        if (w.media.width > 719) continue;
+        const fills = [frame, img].some((node) => /%$/.test(w.sheet.value(node, size, w.media)?.trim() ?? ''));
+        // The width of a frame that fills its column: the screen shared by the frames of one row, less the card's room.
+        const perRow = Math.max(...courseHeadings(w).map((heading) => (heading.parentElement as Element).querySelectorAll('[data-role="zoom"]').length));
+        if (axis === 'width' && !declared.length && fills && (w.media.width - 64) / perRow >= 44) continue;
+        if (!declared.some((value) => value >= 44)) fail(`${frame.getAttribute('aria-label')} declares no ${axis} of 44px on a phone`);
+      }
+    }
+  } },
+  { pattern: /^I focus class frame (.+) of the Centro de Estudiantes panel$/, run: (w, position) => {
+    w.focused = classFrame(w, position);
+    w.focused.focus();
+  } },
+  { pattern: /^the (.+) is shown$/, run: (w, name) => {
+    if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not shown`);
+  } },
+  { pattern: /^screen readers get both course headings of the Centro de Estudiantes panel with their links and meta$/, run: (w) => {
+    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
+    const courses = panel('leadership').lessons as { title: Record<Language, string>; meta: Record<Language, string>; link: string }[];
+    const headings = courseHeadings(w);
+    if (headings.length !== courses.length) fail(`${headings.length} course headings`);
+    headings.forEach((heading, i) => {
+      const link = heading.querySelector('a') ?? fail(`Course heading ${i + 1} has no link`);
+      if (link.getAttribute('href') !== courses[i].link) fail(`Course heading ${i + 1} links to ${link.getAttribute('href')}`);
+      const text = words(heading.textContent ?? '');
+      if (!text.includes(courses[i].title[code]) || !text.includes(courses[i].meta[code])) fail(`Course heading ${i + 1} reads "${text}"`);
+      for (const node of [heading, ...Array.from(heading.querySelectorAll('*'))]) {
+        if (!inAccessibilityTree(w.sheet, node, w.media)) fail(`Part of course heading ${i + 1} is not read by screen readers`);
+      }
+    });
+  } },
+  { pattern: /^screen readers get the description and caption of every class frame of the Centro de Estudiantes panel$/, run: (w) => {
+    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
+    const shots = (panel('leadership').lessons as { shots: { alt: Record<Language, string>; caption: Record<Language, string> }[] }[]).flatMap((course) => course.shots);
+    const frames = classFrames(w);
+    if (frames.length !== shots.length) fail(`${frames.length} class frames`);
+    frames.forEach((frame, i) => {
+      const img = frame.querySelector('img') as Element;
+      const caption = frame.closest('figure')?.querySelector('figcaption') ?? fail(`Class frame ${i + 1} has no caption`);
+      if (!inAccessibilityTree(w.sheet, frame, w.media) || !inAccessibilityTree(w.sheet, img, w.media)) fail(`Class frame ${i + 1} is not read by screen readers`);
+      if (img.getAttribute('alt') !== shots[i].alt[code]) fail(`Class frame ${i + 1} is described "${img.getAttribute('alt')}"`);
+      if (!inAccessibilityTree(w.sheet, caption, w.media)) fail(`The caption of class frame ${i + 1} is not read by screen readers`);
+      if (words(caption.textContent ?? '') !== shots[i].caption[code]) fail(`Class frame ${i + 1} is captioned "${caption.textContent}"`);
+    });
+  } },
+  { pattern: /^the Centro de Estudiantes panel embeds no video player$/, run: (w) => {
+    const found = panelNode(w, 'Centro de Estudiantes').querySelector('iframe, video, embed, object');
+    if (found) fail(`The panel embeds a ${found.tagName.toLowerCase()}`);
+  } },
+  { pattern: /^every class frame of the Centro de Estudiantes panel is a file in assets\/site$/, run: (w) => {
+    const frames = classFrames(w);
+    if (!frames.length) fail('No class frames');
+    for (const frame of frames) {
+      const img = frame.querySelector('img') as Element;
+      const files = [img.getAttribute('src') ?? '', ...(img.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(/\s+/)[0]).filter(Boolean)];
+      for (const file of files) if (!/^assets\/site\/[^/:]+$/.test(file)) fail(`${file} is not a relative file in assets/site`);
+    }
   } },
 
   // ---------- The screenshot viewer ----------
