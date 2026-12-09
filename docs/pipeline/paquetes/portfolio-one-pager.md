@@ -9,6 +9,7 @@ Context for the roles: the one-pager redesign was tracked in `odd/tasks/one-page
 - L1 (2026-12-08): original user request, verbatim: «quiero q implementemos mi bdd-pipeline en este proyecto» → after the orchestrator found 43+ commits made outside the pipeline, the user chose: «2, regularizar lo hecho. luego 1».
 - L2 (2026-12-08): the user approved the scenarios and the QA procedure, verbatim: «si, aprobado, arrancá con core».
 - L3 (2026-12-08): design gate of ui. The user asked «pq cambiaste el diseño de los celulares a curvos?» (fixed-pixel corners on 50px phones); after the proportional-curve fix (3e7204a) the user approved the Germinator design, verbatim: «si».
+- L4 (2026-12-09): qa found three discrepancies between the code and the spec (Flows 6 and 17 of `npm run qa` fail). The user chose, verbatim: «Agrandar celulares (Recom.)», «Mostrar el avatar (Recom.)» and «Exponerla a lectores (Recom.)».
 
 ## Specs
 
@@ -68,6 +69,9 @@ Context for the roles: the one-pager redesign was tracked in `odd/tasks/one-page
 - D27 (2026-12-08, analyst): D18 gains one item: on the short phone (360x640) the captions under the six Germinator captures drop, like the captions under the Turnero, Cinema CEFI and Pyzza! screenshots and the polaroid captions there; the six captures themselves never drop (D14), the captions show at every other size and in print (D22) and stay available to screen readers (D16). The Germinator drops already in D18 (the note on phones; bullets from the third on and the stack chips on 360x640) stay as they are. Why: six captures where three fit before need room on the shortest screen, and dropping screenshot captions there is the rule every other app panel already follows at that size.
 - D28 (2026-12-08, orchestrator, by D1): R19 quotes the language button's real labels: «Switch language to English» while the page is in Spanish and «Cambiar el idioma a español» while it is in English (raised by gherkin-writer; the code is the source of truth).
 - D29 (2026-12-08, orchestrator, by D1): R24's phone row also lists the bdd-pipeline terminal window and the Given/When/Then ghost, which the site hides below 720 px today (raised by gherkin-writer).
+- D30 (2026-12-09, user): R10 wins over the current Germinator layout: at 390x844 (and every size) each of the six Germinator phone buttons has a touch target of at least 44 by 44 pixels (today 38x81 at 390x844); the six still fit one screen (R14). Verbatim: «Agrandar celulares (Recom.)».
+- D31 (2026-12-09, user): R24 wins: on wide short screens (landscape phones, e.g. 844x390) only the bdd-pipeline terminal window drops; the skills avatar shows (today the short-phone rule (max-width:959px) and (max-height:700px) also hides it there). Verbatim: «Mostrar el avatar (Recom.)».
+- D32 (2026-12-09, user): R25 wins: screen readers get the line saying what each role of the bdd-pipeline case does, at every screen size (today it lives only inside the drawing, hidden from assistive technology); nothing visible changes. The Gherkin gains this scenario; Flow 17 of qa/online-cv.md stays as it is. Verbatim: «Exponerla a lectores (Recom.)».
 
 ## Artifacts
 
