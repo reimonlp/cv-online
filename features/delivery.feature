@@ -5,7 +5,7 @@
 
 Feature: Delivery
 
-  # Each public project, school and profile link is an anchor in its panel and opens in a new tab without the opener (R5).
+  # Each public project, school, profile and class playlist link is an anchor in its panel and opens in a new tab without the opener (R5, R29).
   @s3
   # Delivery 1
   Scenario: Delivery 1
@@ -13,14 +13,16 @@ Feature: Delivery
     Then the <panel> panel links to <address> in a new tab without access to the opener
 
     Examples:
-      | panel                      | address                                         |
-      | Tareas Hogar               | https://github.com/neurohogar/tareas-hogar      |
-      | archnas and fan controller | https://github.com/reimonlp/nas-fan-controller  |
-      | Curso Inicial 2022         | https://github.com/reimonlp/ingreso_info_unlp   |
-      | education                  | https://www.info.unlp.edu.ar/                   |
-      | education                  | https://igalaplata.com.ar/                      |
-      | education                  | https://www.instagram.com/aguasgrandes/         |
-      | contact                    | https://github.com/reimonlp                     |
+      | panel                      | address                                                                  |
+      | Tareas Hogar               | https://github.com/neurohogar/tareas-hogar                               |
+      | archnas and fan controller | https://github.com/reimonlp/nas-fan-controller                           |
+      | Curso Inicial 2022         | https://github.com/reimonlp/ingreso_info_unlp                            |
+      | Centro de Estudiantes      | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
+      | Centro de Estudiantes      | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ |
+      | education                  | https://www.info.unlp.edu.ar/                                            |
+      | education                  | https://igalaplata.com.ar/                                               |
+      | education                  | https://www.instagram.com/aguasgrandes/                                  |
+      | contact                    | https://github.com/reimonlp                                              |
 
   # Printing keeps every panel and prints dark on light A4 portrait (R7).
   @s4
@@ -64,12 +66,12 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors: private or internal projects are text without a link (R5).
+  # Only the public links are anchors, the two class playlists included: private or internal projects are text without a link (R5, R29).
   @s3
   # Delivery 8
   Scenario: Delivery 8
     Given I open the portfolio with no stored language
-    Then the page has 7 links that lead outside the site
+    Then the page has 9 links that lead outside the site
     And the <panel> panel has no link that leads outside the site
 
     Examples:
@@ -114,7 +116,7 @@ Feature: Delivery
       | contact watermark               |
       | bdd-pipeline terminal window    |
 
-  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions (R7).
+  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions, its chips and note (R7, R29).
   @s4
   # Delivery 11
   Scenario: Delivery 11
@@ -123,26 +125,31 @@ Feature: Delivery
     Then the <piece> is printed
 
     Examples:
-      | piece                                         |
-      | fan controller's board render                 |
-      | Tareas Hogar note text                        |
-      | Tareas Hogar repository link                  |
-      | Germinator note                               |
-      | Turnero note                                  |
-      | Tareas Hogar bullets from the third on        |
-      | Germinator bullets from the third on          |
-      | Tareas Hogar chips                            |
-      | Germinator stack chips                        |
-      | bdd-pipeline stack chips                      |
-      | line saying what each bdd-pipeline role does  |
-      | captions under the Turnero screenshots        |
-      | captions under the Cinema CEFI screenshots    |
-      | captions under the Pyzza! screenshots         |
-      | captions under the Germinator screenshots     |
-      | detail after the colon of the Pyzza! bullets  |
-      | Pyzza! receipt                                |
-      | Pyzza! costing capture                        |
-      | Pyzza! polaroids                              |
-      | Pyzza! polaroid captions                      |
-      | reiBOT's chat header                          |
-      | reiBOT's quoted messages                      |
+      | piece                                                 |
+      | fan controller's board render                         |
+      | Tareas Hogar note text                                |
+      | Tareas Hogar repository link                          |
+      | Germinator note                                       |
+      | Turnero note                                          |
+      | Tareas Hogar bullets from the third on                |
+      | Germinator bullets from the third on                  |
+      | Tareas Hogar chips                                    |
+      | Germinator stack chips                                |
+      | bdd-pipeline stack chips                              |
+      | line saying what each bdd-pipeline role does          |
+      | captions under the Turnero screenshots                |
+      | captions under the Cinema CEFI screenshots            |
+      | captions under the Pyzza! screenshots                 |
+      | captions under the Germinator screenshots             |
+      | detail after the colon of the Pyzza! bullets          |
+      | Pyzza! receipt                                        |
+      | Pyzza! costing capture                                |
+      | Pyzza! polaroids                                      |
+      | Centro de Estudiantes course headings                 |
+      | Centro de Estudiantes class frames                    |
+      | captions under the Centro de Estudiantes class frames |
+      | Centro de Estudiantes chips                           |
+      | Centro de Estudiantes note                            |
+      | Pyzza! polaroid captions                              |
+      | reiBOT's chat header                                  |
+      | reiBOT's quoted messages                              |

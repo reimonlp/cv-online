@@ -15,7 +15,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 1. Scroll to the Cinema CEFI panel and activate the globe button in the top-right corner.
 2. Every visible string, image description, the page title and the description switch to English; the Cinema CEFI panel stays in view and focus stays on the globe button, whose label now reads "Cambiar el idioma a español" (it read "Switch language to English" in Spanish).
 3. The panels keep the same order.
-4. reiBOT's sample chat still reads in Spanish ("!g b taller", "Para ser invitado utiliza…"); the chat is announced as "Sample chat with reiBOT, in Spanish as the bot spoke". Role ids (`gherkin-writer`), commands (`bdd-pipeline acceptance-mutate`) and technology names read the same as in Spanish.
+4. reiBOT's sample chat still reads in Spanish ("!g b taller", "Para ser invitado utiliza…"); the chat is announced as "Sample chat with reiBOT, in Spanish as the bot spoke". Role ids (`gherkin-writer`), commands (`bdd-pipeline acceptance-mutate`), technology names and the Student Union class frame captions "Git", "Commits", "CSS", "WebSocket", "socket.io" and "NAND" read the same as in Spanish.
 5. Reload: the page is still in English. Switch back: it stays Spanish after a reload.
 
 ## Flow 3 — Theme toggle
@@ -37,6 +37,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 
 ## Flow 6 — Touch targets
 1. On a 390x844 phone, every link and button measures at least 44 by 44 pixels, including the Tareas Hogar repository link and each of the six Germinator phone captures; the six still fit one screen.
+2. On the 360x640 and 390x844 phones, each of the nine Student Union class frames and the two course titles measure at least 44 by 44 pixels, and the panel still fits one screen.
 
 ## Flow 7 — One panel per screen
 1. At every R14 size (360x640, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), in Spanish and English, each panel fits the screen with no text cut and no sideways scroll. The 360x640 phone is checked again with the six Germinator captures and the Tareas Hogar repository link showing.
@@ -49,14 +50,14 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 1. Open the print preview with Ctrl+P, from a 1440x900 window and again from a 390x844 one: the result is the same.
 2. All sixteen panels print as dark ink on white A4 portrait pages.
 3. Not printed: the corner buttons, the progress bar, the hero buttons and portrait, the background artwork, the Given/When/Then ghost, the fan, the golden diagonal, the contact watermark and the bdd-pipeline terminal window.
-4. Printed: the fan controller's board render; the whole Tareas Hogar note with its repository link; the Turnero and Germinator notes; every Tareas Hogar and Germinator bullet and chip; the bdd-pipeline stack chips and what each role does; the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots; the five Pyzza! bullets whole (head and detail), the Margarita receipt, the Margarita costing capture and the two pizza polaroids with their captions; reiBOT's chat header and quoted messages; all six Germinator captures.
+4. Printed: the fan controller's board render; the whole Tareas Hogar note with its repository link; the Turnero and Germinator notes; every Tareas Hogar and Germinator bullet and chip; the bdd-pipeline stack chips and what each role does; the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots; the five Pyzza! bullets whole (head and detail), the Margarita receipt, the Margarita costing capture and the two pizza polaroids with their captions; in the Centro de Estudiantes panel both course headings with their meta lines, the nine class frames with their captions, the chips and the note; reiBOT's chat header and quoted messages; all six Germinator captures.
 5. Start printing while the bdd-pipeline case is playing: the printed case is the finished one, every row green.
 6. Printing is not the distributed CV: the "Descargar CV" link is.
 
 ## Flow 10 — Contact, facts and links
 1. The contact panel reads "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.", shows `contacto@reimon.dev` as a mail link and the location, links to `github.com/reimonlp` and downloads `cv.pdf`.
 2. In both languages there is no phone number, no "licenciado", no PHP, no Clojure and no 27-cell germinator.
-3. The only links that leave the site are, in page order: the Tareas Hogar repository, the fan controller repository, the Curso Inicial 2022 repository, the Facultad de Informática site, the IGA site, the Aguas Grandes Instagram profile and the GitHub profile. Each opens in a new tab, and the opened page cannot reach back to the portfolio (`window.opener` is null there).
+3. The only links that leave the site are, in page order: the Tareas Hogar repository, the fan controller repository, the Curso Inicial 2022 repository, the "Taller Fullstack con React" playlist, the "Organización de Computadoras" playlist, the Facultad de Informática site, the IGA site, the Aguas Grandes Instagram profile and the GitHub profile. Each opens in a new tab, and the opened page cannot reach back to the portfolio (`window.opener` is null there).
 4. In the education panel the IGA and Aguas Grandes logos are those links; a screen reader announces them as "Sitio de IGA La Plata" and "Aguas Grandes en Instagram".
 5. Turnero del CED, bdd-pipeline, Germinator, reiBOT, Cinema CEFI and the vegan pizzas show no link that leaves the site.
 
@@ -76,7 +77,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 4. Escape closes it and focus returns to the screenshot. Enter on the focused screenshot opens it again; the + key zooms; the × button closes it.
 5. Open the Cinema CEFI projected results: the viewer shows its description, as it has no caption. Switch to English and open a Tareas Hogar screenshot: caption, hint and button labels are in English.
 6. On a phone (390x844), tap a Germinator phone: a two-finger pinch zooms in; while zoomed in, a tap beside the screenshot does not close the viewer; fit it back with a double tap, and a tap beside the screenshot closes it.
-7. The Turnero, Tareas Hogar, Germinator, Cinema CEFI, intro course and Pyzza! screenshots open the viewer (21 in all; the Pyzza! costing capture counts once, whether it shows in the browser window or as the fourth thumbnail); photos, logos, the polaroids, the receipt, the board render and the skills figure do not.
+7. The Turnero, Tareas Hogar, Germinator, Cinema CEFI, intro course and Pyzza! screenshots and the nine Student Union class frames open the viewer (30 in all; the Pyzza! costing capture counts once, whether it shows in the browser window or as the fourth thumbnail); photos (the Student Union team photo included), logos, the polaroids, the receipt, the board render and the skills figure do not.
 
 ## Flow 14 — Germinator captures
 1. At every size of Flow 7 and on the 844x390 landscape phone, the Germinator panel shows its six phone captures at once.
@@ -95,12 +96,12 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 2. Open a screenshot in the viewer and press +: the zoom jumps without a transition.
 
 ## Flow 17 — What drops by screen size
-1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline terminal window and the Given/When/Then ghost, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note, the text of the Tareas Hogar note, the two Pyzza! polaroids and the detail after the colon of the five Pyzza! bullets (their heads stay) are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
-2. On the 360x640 phone also: Tareas Hogar and Germinator bullets from the third on and their chips, the Turnero note, the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots, the Pyzza! receipt, reiBOT's chat header and quoted messages, the fan controller's board render and the skills figure are not shown. On the 390x844 phone all of these show.
-3. On the 844x390 landscape phone the bdd-pipeline terminal window is not shown.
-4. On the tablet and every desktop nothing of the above is hidden, and the Tareas Hogar note shows whole.
+1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline terminal window and the Given/When/Then ghost, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note, the text of the Tareas Hogar note, the two Pyzza! polaroids, the detail after the colon of the five Pyzza! bullets (their heads stay), and the Student Union chips, note and captions under the class frames are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
+2. On the 360x640 phone also: Tareas Hogar and Germinator bullets from the third on and their chips, the Turnero note, the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots, the Pyzza! receipt, reiBOT's chat header and quoted messages, the fan controller's board render and the skills figure are not shown; the nine Student Union class frames and the two course titles still show. On the 390x844 phone all of these show.
+3. On the 844x390 landscape phone the bdd-pipeline terminal window is not shown; the Student Union chips, note and frame captions show.
+4. On the tablet and every desktop nothing of the above is hidden, and the Tareas Hogar note shows whole; on the tablet the Student Union chips, note and frame captions show.
 5. At every size every link that leaves the site and every app screenshot of Flow 13 is on screen.
-6. On the 360x640 phone, read the accessibility tree: every trimmed text of steps 1 and 2 is still there (the Pyzza! bullet details, the receipt, and the polaroids' descriptions and captions included), and so are the descriptions of the board render and the skills figure; the hero's email button is not there. At every size reiBOT's chat header, the bdd-pipeline terminal window and the Given/When/Then ghost are absent from it.
+6. On the 360x640 phone, read the accessibility tree: every trimmed text of steps 1 and 2 is still there (the Pyzza! bullet details, the receipt, the polaroids' descriptions and captions, and the Student Union chips, note and class frame captions included), and so are the descriptions of the board render and the skills figure; the hero's email button is not there. At every size reiBOT's chat header, the bdd-pipeline terminal window and the Given/When/Then ghost are absent from it.
 
 ## Flow 18 — Private browsing
 1. Open the site in a private window of a browser that refuses local storage there.
@@ -110,6 +111,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 ## Flow 19 — Printable CV
 1. Open `reimon.dev/cv.pdf` and `reimon.dev/cv.html`: the masseur line reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)", with no link on Aguas Grandes.
 2. The pizza venture entry ("Emprendimiento propio de pizzas veganas") has one more line on what Pyzza! does: the real cost of each recipe from its ingredients (with their trim waste), its preparations (recipes inside recipes, each with its own cost per unit), the box and the oven gas; dated prices that recalculate every recipe when one changes; an adjustable margin, the price rounded to $50 and a public menu with photo and price; the eleven pizzas. It names no Margarita figure, no onion yielding 80 % and no flour. `cv.pdf` says the same, is still two A4 pages and names no technology it did not name before; the rest of the CV reads as before.
+3. The presidency entry ("Presidente — Centro de Estudiantes") has one more line with the two open courses, dated 2023: a fullstack workshop with React (Git, HTML/CSS, WebSocket, socket.io, Express) and three Organización de Computadoras practice classes for the intake, with more than 3.500 views. The line has no link. `cv.pdf` says the same and is still two A4 pages; nothing else in the CV changes.
 
 ## Flow 20 — Screenshot viewer on a slow network
 Slow the network so each full-size screenshot takes a few seconds to arrive (DevTools Network throttling "Slow 3G" with the cache disabled, or a Playwright route that delays the full-size files and lets the small copies through). To catch a flash that lasts one frame, record the screen (Playwright video or DevTools Performance screenshots) and step through it frame by frame.
@@ -136,3 +138,19 @@ Open `reimon.dev/#pizzas` in Spanish, then repeat in English. Sizes as in Flow 7
 9. At 360x640: as at 390x844, without the receipt and without the captions under the four thumbnails.
 10. At every size of Flow 7, in both languages, the panel fits one screen with nothing cut and no sideways scroll.
 11. In the accessibility tree, at 360x640, 768x1024 and 1440x900: the title is "Pyzza!" and the slice is absent; the costing capture is there once, not twice; the receipt reads as label and value pairs in the page language; at 360x640 the bullet details, the receipt and the polaroids' descriptions and captions are there although not shown.
+
+## Flow 22 — Student Union classes
+Open `reimon.dev/#leadership` in Spanish, then repeat in English. Sizes as in Flow 7.
+1. At 1440x900: the title still reads "Centro de Estudiantes" ("Student Union"), the label "UNLP · Facultad de Informática · 2023–2024" ("UNLP · Computer Science School · 2023–2024") in the UNLP colour, and the place "Presidencia · 2024" ("President · 2024"). The lead ends with "También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas." ("I also taught open classes, recorded on the group's channel: over 3,500 views."). The panel stays dark, in the light theme too, and the team photo shows every face, with the copy card not covering it.
+2. Under the team photo, two course rows, in this order: "Taller Fullstack con React · 5 clases · 10 h · 2023" over five class frames captioned "Git", "Commits", "CSS", "WebSocket" and "socket.io"; then "Organización de Computadoras · 3 prácticas · ingreso 2023" over four frames captioned "Binario", "Compuertas", "NAND" and "Memoria" ("Fullstack workshop with React · 5 classes · 10 h · 2023", "Computer Organization · 3 practice classes · 2023 intake"; captions "Binary", "Gates", "NAND", "Memory" in English). Only the course title is a link, in the panel's accent colour; the meta after " · " is plain text.
+3. Each frame is a cropped class slide or whiteboard: no Zoom bar, no Windows taskbar, no Zoom chat, no student name or document number.
+4. Activate "Taller Fullstack con React": its YouTube playlist opens in a new tab that cannot reach back to the portfolio (`window.opener` is null); the same for "Organización de Computadoras". While browsing the panel, the page requests nothing from YouTube and shows no video player.
+5. Click "Ramas de git dibujadas en clase": the viewer opens fitted with the class frame, captioned "Git", with focus on ×; it zooms and pans as in Flow 13, and Escape returns focus to the frame. Tab through the panel: focus visits the course titles and the nine frames in reading order, each with a visible focus ring.
+6. Same as step 1 to 5 at 1024x768, 1280x720, 1366x768 and 1920x1080.
+7. At 768x1024: nothing drops; the chips, the note and the nine captions show, and the team photo is shorter, framed so the faces still show.
+8. At 390x844: the chips, the note and the frame captions are not shown; both course headings and the nine frames show, each frame at least 44 by 44 pixels, and tapping one opens it in the viewer with its caption.
+9. At 360x640: as at 390x844, with a shorter photo and a tighter card; the nine frames are still visible and open the viewer.
+10. On the 844x390 landscape phone the chips, the note and the captions show (the panel may scroll).
+11. At every size of Flow 7, in both languages, the panel fits one screen with nothing cut and no sideways scroll, and every text, the course meta and captions included, has a contrast of at least 4.5 to 1.
+12. In the accessibility tree, at 360x640, 768x1024 and 1440x900: both course headings with their links and meta, each frame as a button "Ampliar captura: <description>" ("Enlarge screenshot: <description>") with its caption, and the chips and note, at 360x640 too, although not shown there.
+13. Print preview (as in Flow 9): both course headings with their meta, the nine frames with their captions, the chips and the note print.

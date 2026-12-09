@@ -14,42 +14,48 @@ Feature: Screen sizes
     Then the <piece> is not shown
 
     Examples:
-      | size    | piece                                        |
-      | 390x844 | hero's email button                          |
-      | 390x844 | bdd-pipeline terminal window                 |
-      | 390x844 | Given/When/Then ghost                        |
-      | 390x844 | bdd-pipeline stack chips                     |
-      | 390x844 | line saying what each bdd-pipeline role does |
-      | 390x844 | Germinator note                              |
-      | 390x844 | Tareas Hogar note text                       |
-      | 390x844 | Pyzza! polaroids                             |
-      | 390x844 | detail after the colon of the Pyzza! bullets |
-      | 360x640 | hero's email button                          |
-      | 360x640 | bdd-pipeline terminal window                 |
-      | 360x640 | Given/When/Then ghost                        |
-      | 360x640 | bdd-pipeline stack chips                     |
-      | 360x640 | line saying what each bdd-pipeline role does |
-      | 360x640 | Germinator note                              |
-      | 360x640 | Tareas Hogar note text                       |
-      | 360x640 | Pyzza! polaroids                             |
-      | 360x640 | detail after the colon of the Pyzza! bullets |
-      | 360x640 | Tareas Hogar bullets from the third on       |
-      | 360x640 | Germinator bullets from the third on         |
-      | 360x640 | Tareas Hogar chips                           |
-      | 360x640 | Germinator stack chips                       |
-      | 360x640 | Turnero note                                 |
-      | 360x640 | captions under the Turnero screenshots       |
-      | 360x640 | captions under the Cinema CEFI screenshots   |
-      | 360x640 | captions under the Pyzza! screenshots        |
-      | 360x640 | captions under the Germinator screenshots    |
-      | 360x640 | Pyzza! receipt                               |
-      | 360x640 | reiBOT's chat header                         |
-      | 360x640 | reiBOT's quoted messages                     |
-      | 360x640 | fan controller's board render                |
-      | 360x640 | skills avatar                                |
-      | 844x390 | bdd-pipeline terminal window                 |
+      | size    | piece                                                 |
+      | 390x844 | hero's email button                                   |
+      | 390x844 | bdd-pipeline terminal window                          |
+      | 390x844 | Given/When/Then ghost                                 |
+      | 390x844 | bdd-pipeline stack chips                              |
+      | 390x844 | line saying what each bdd-pipeline role does          |
+      | 390x844 | Germinator note                                       |
+      | 390x844 | Tareas Hogar note text                                |
+      | 390x844 | Pyzza! polaroids                                      |
+      | 390x844 | detail after the colon of the Pyzza! bullets          |
+      | 390x844 | Centro de Estudiantes chips                           |
+      | 390x844 | Centro de Estudiantes note                            |
+      | 390x844 | captions under the Centro de Estudiantes class frames |
+      | 360x640 | hero's email button                                   |
+      | 360x640 | bdd-pipeline terminal window                          |
+      | 360x640 | Given/When/Then ghost                                 |
+      | 360x640 | bdd-pipeline stack chips                              |
+      | 360x640 | line saying what each bdd-pipeline role does          |
+      | 360x640 | Germinator note                                       |
+      | 360x640 | Tareas Hogar note text                                |
+      | 360x640 | Pyzza! polaroids                                      |
+      | 360x640 | detail after the colon of the Pyzza! bullets          |
+      | 360x640 | Centro de Estudiantes chips                           |
+      | 360x640 | Centro de Estudiantes note                            |
+      | 360x640 | captions under the Centro de Estudiantes class frames |
+      | 360x640 | Tareas Hogar bullets from the third on                |
+      | 360x640 | Germinator bullets from the third on                  |
+      | 360x640 | Tareas Hogar chips                                    |
+      | 360x640 | Germinator stack chips                                |
+      | 360x640 | Turnero note                                          |
+      | 360x640 | captions under the Turnero screenshots                |
+      | 360x640 | captions under the Cinema CEFI screenshots            |
+      | 360x640 | captions under the Pyzza! screenshots                 |
+      | 360x640 | captions under the Germinator screenshots             |
+      | 360x640 | Pyzza! receipt                                        |
+      | 360x640 | reiBOT's chat header                                  |
+      | 360x640 | reiBOT's quoted messages                              |
+      | 360x640 | fan controller's board render                         |
+      | 360x640 | skills avatar                                         |
+      | 844x390 | bdd-pipeline terminal window                          |
 
-  # Public links and app screenshots never drop (R24).
+  # Public links, app screenshots and the Student Union class frames never drop (R24, R29).
   @s12
   # Screen sizes 2
   Scenario: Screen sizes 2
@@ -122,26 +128,29 @@ Feature: Screen sizes
     Then the <piece> is still read by screen readers
 
     Examples:
-      | piece                                        |
-      | bdd-pipeline stack chips                     |
-      | Germinator note                              |
-      | Tareas Hogar note text                       |
-      | Tareas Hogar bullets from the third on       |
-      | Germinator bullets from the third on         |
-      | Tareas Hogar chips                           |
-      | Germinator stack chips                       |
-      | Turnero note                                 |
-      | captions under the Turnero screenshots       |
-      | captions under the Cinema CEFI screenshots   |
-      | captions under the Pyzza! screenshots        |
-      | captions under the Germinator screenshots    |
-      | detail after the colon of the Pyzza! bullets |
-      | Pyzza! receipt                               |
-      | Pyzza! polaroid descriptions                 |
-      | Pyzza! polaroid captions                     |
-      | reiBOT's quoted messages                     |
-      | fan controller's board render description    |
-      | skills avatar description                    |
+      | piece                                                 |
+      | bdd-pipeline stack chips                              |
+      | Germinator note                                       |
+      | Tareas Hogar note text                                |
+      | Tareas Hogar bullets from the third on                |
+      | Germinator bullets from the third on                  |
+      | Tareas Hogar chips                                    |
+      | Germinator stack chips                                |
+      | Turnero note                                          |
+      | captions under the Turnero screenshots                |
+      | captions under the Cinema CEFI screenshots            |
+      | captions under the Pyzza! screenshots                 |
+      | captions under the Germinator screenshots             |
+      | detail after the colon of the Pyzza! bullets          |
+      | Pyzza! receipt                                        |
+      | Pyzza! polaroid descriptions                          |
+      | Pyzza! polaroid captions                              |
+      | Centro de Estudiantes chips                           |
+      | Centro de Estudiantes note                            |
+      | captions under the Centro de Estudiantes class frames |
+      | reiBOT's quoted messages                              |
+      | fan controller's board render description             |
+      | skills avatar description                             |
 
   # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
   @s13

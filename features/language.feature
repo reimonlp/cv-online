@@ -53,7 +53,7 @@ Feature: Language
     Then every message of reiBOT's sample chat is in Spanish and marked as Spanish
     And reiBOT's sample chat is labelled "Sample chat with reiBOT, in Spanish as the bot spoke"
 
-  # Code-like text (role ids, commands, technology names) is not translated (R1).
+  # Code-like text (role ids, commands, technology names, the class frame captions Git and socket.io) is not translated (R1, R29).
   @s1
   # Language 7
   Scenario: Language 7
@@ -61,10 +61,12 @@ Feature: Language
     Then the <panel> panel still shows "<text>"
 
     Examples:
-      | panel        | text                           |
-      | bdd-pipeline | gherkin-writer                 |
-      | bdd-pipeline | bdd-pipeline acceptance-mutate |
-      | reiBOT       | whatsapp-web.js                |
+      | panel                 | text                           |
+      | bdd-pipeline          | gherkin-writer                 |
+      | bdd-pipeline          | bdd-pipeline acceptance-mutate |
+      | reiBOT                | whatsapp-web.js                |
+      | Centro de Estudiantes | Git                            |
+      | Centro de Estudiantes | socket.io                      |
 
   # When the browser refuses local storage the choice lasts for the visit and the page still works (R2).
   @s2

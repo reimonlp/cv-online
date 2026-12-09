@@ -87,7 +87,7 @@ Feature: Design
       | UNLP         |
       | Gastronomía  |
 
-  # Every app screenshot the rule names is enlargeable: 21 in all (R17).
+  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included: 30 in all (R17, R29).
   @s5
   # Design 8
   Scenario: Design 8
@@ -95,13 +95,14 @@ Feature: Design
     Then the <panel> panel has <count> screenshot buttons
 
     Examples:
-      | panel               | count |
-      | Turnero del CED     | 3     |
-      | Tareas Hogar        | 3     |
-      | Germinator          | 6     |
-      | Cinema CEFI         | 4     |
-      | Curso Inicial 2022  | 1     |
-      | vegan pizza venture | 4     |
+      | panel                 | count |
+      | Turnero del CED       | 3     |
+      | Tareas Hogar          | 3     |
+      | Germinator            | 6     |
+      | Cinema CEFI           | 4     |
+      | Curso Inicial 2022    | 1     |
+      | Centro de Estudiantes | 9     |
+      | vegan pizza venture   | 4     |
 
   # The skills panel holds programming languages, technology groups, spoken languages and the 3D figure of Ramón (§3).
   @s15
