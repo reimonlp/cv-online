@@ -1,7 +1,7 @@
 // Screenshot viewer: a full-screen dialog that zooms with the wheel, a pinch, a double click or
 // tap and the +/- keys, and pans by dragging or with the arrow keys. The numbers live in core/zoom.
 import { UI } from '../core/panels.mjs';
-import { resolveLanguage } from '../core/rules.mjs';
+import { fullSize, resolveLanguage } from '../core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../core/zoom.mjs';
 
 const TAP = { distance: 6, double: 320 };
@@ -20,16 +20,38 @@ function build(document) {
     make('div', { class: 'viewer-tools' }, button('viewer-zoom-out', '−'), button('viewer-zoom-in', '+'), button('viewer-close', '×')),
     make('p', { class: 'viewer-caption' }, make('span', { class: 'viewer-title' }), make('span', { class: 'viewer-hint' })));
   document.body.append(dialog);
-  // The image joins the page on the first opening, so the page never holds an image without a file.
-  const picture = make('img', { class: 'viewer-image', alt: '', draggable: 'false' });
-  return { dialog, picture };
+  return dialog;
 }
+
+// A fresh image for each opening: an image never painted another screenshot cannot show one while its
+// file downloads (R17). It declares the largest file's size from the start, so the thumbnail fills the
+// same box the sharp file will, and zoom has a size to work with before any file arrives.
+function blankPicture(document, full, alt) {
+  const picture = document.createElement('img');
+  picture.className = 'viewer-image';
+  picture.alt = alt;
+  picture.draggable = false;
+  const size = fullSize(full);
+  if (size) {
+    picture.width = size.width;
+    picture.height = size.height;
+    picture.style.setProperty('--full-width', `${size.width}px`);
+    picture.style.setProperty('--full-ratio', String(size.width / size.height));
+  }
+  return picture;
+}
+
+// Already decoded in this visit, broken excluded: what a browser can paint at once.
+const ready = (img) => img.complete && img.naturalWidth > 0;
 
 // Wires every screenshot button on the page, now and after each re-render, to one shared dialog.
 export function enableViewer(document) {
   const window = document.defaultView;
-  const { dialog, picture } = build(document);
+  const dialog = build(document);
   const stage = dialog.querySelector('[data-role="viewer-stage"]');
+  // The image joins the page on the first opening, so the page never holds an image without a file.
+  let picture = document.createElement('img');
+  let opening = 0;
   let view = FITTED;
   let trigger = null;
   const pointers = new Map();
@@ -66,10 +88,29 @@ export function enableViewer(document) {
     const language = resolveLanguage(document.documentElement.lang);
     const source = button.querySelector('img');
     const caption = button.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+    const full = source.getAttribute('src');
+    const current = ++opening;
     trigger = button;
-    picture.src = source.getAttribute('src');
-    if (!picture.isConnected) stage.append(picture);
-    picture.alt = source.alt;
+    picture.remove();
+    picture = blankPicture(document, full, source.alt);
+    stage.append(picture);
+    // Each file goes in only once it has arrived, and only for this opening: the sharp one replaces the
+    // thumbnail in place, a thumbnail arriving after it changes nothing, and a failed sharp one leaves
+    // the thumbnail with no notice.
+    let sharp = false;
+    const showThumbnail = () => {
+      if (current === opening && !sharp && ready(source)) picture.src = source.currentSrc;
+    };
+    const sharpFile = new window.Image();
+    sharpFile.addEventListener('load', () => {
+      if (current !== opening) return;
+      sharp = true;
+      picture.src = full;
+    }, { once: true });
+    sharpFile.src = full;
+    if (ready(sharpFile)) { sharp = true; picture.src = full; }
+    else if (ready(source)) showThumbnail();
+    else source.addEventListener('load', showThumbnail, { once: true });
     dialog.setAttribute('aria-label', source.alt);
     dialog.querySelector('.viewer-title').textContent = caption || source.alt;
     dialog.querySelector('.viewer-hint').textContent = UI.viewer.hint[language];
@@ -77,7 +118,7 @@ export function enableViewer(document) {
     label('viewer-zoom-in', UI.viewer.zoomIn[language]);
     label('viewer-close', UI.viewer.close[language]);
     view = FITTED;
-    picture.style.transform = '';
+    stage.dataset.animate = 'false';
     stage.dataset.zoomed = 'false';
     dialog.showModal();
     dialog.querySelector('[data-role="viewer-close"]').focus();

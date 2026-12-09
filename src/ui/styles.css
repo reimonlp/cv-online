@@ -1439,6 +1439,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 .viewer-stage[data-zoomed="true"] { cursor: grab; }
 .viewer-stage[data-zoomed="true"]:active { cursor: grabbing; }
 .viewer-image { max-width: calc(100vw - 32px); max-height: calc(100svh - 120px); border-radius: 10px; box-shadow: 0 30px 80px #000c; transform-origin: center; }
+/* The box of the largest file, fitted, before and after it arrives (R17): the thumbnail shows at that size and the
+   sharp file replaces it in place. With no file yet, the box is kept (zoom works) but shows nothing. */
+.viewer-image[width] { width: min(var(--full-width), calc(100vw - 32px), calc((100svh - 120px) * var(--full-ratio))); height: auto; max-width: none; max-height: none; }
+.viewer-image:not([src]) { visibility: hidden; }
 .viewer-stage[data-animate="true"] .viewer-image { transition: transform .18s ease-out; }
 .viewer-tools { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; }
 .viewer-btn { width: 44px; height: 44px; border: 1px solid #ffffff2e; border-radius: 50%; background: #14161bcc; color: #fff; font-family: inherit; font-size: 24px; line-height: 1; cursor: pointer; backdrop-filter: blur(6px); }
