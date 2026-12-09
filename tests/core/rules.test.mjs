@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   BUILD, CONTACT, DEFAULT_LANGUAGE, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, THEMES,
   fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme
@@ -99,4 +99,12 @@ test('the full size of a screenshot comes from its path, whatever folder it is i
 test('an image not listed has no known full size', () => {
   assert.equal(fullSize('assets/site/curso-sello.webp'), null);
   assert.equal(fullSize('assets/site/turnero-monitor-640.webp'), null);
+});
+
+test('R17 (S6): the Margarita costing capture is the cropped one; the uncropped capture leaves the page', () => {
+  assert.deepEqual(fullSize('assets/site/pyzza-margarita.webp'), { width: 2276, height: 1150 });
+  assert.deepEqual(IMAGES['pyzza-margarita.webp'].variants, [1000]);
+  assert.equal(fullSize('assets/site/pyzza-receta.webp'), null);
+  assert.equal(existsSync('assets/site/pyzza-receta.webp'), false);
+  assert.equal(existsSync('assets/site/pyzza-margarita-1000.webp'), true);
 });

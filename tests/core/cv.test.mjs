@@ -18,3 +18,23 @@ test('R26: the masseur line names Aguas Grandes as where the credential was obta
 test('R26: the masseur line links nowhere', () => {
   assert.doesNotMatch(masseurLine(), /<a\b/);
 });
+
+// The card of cv.html titled «Emprendimiento propio de pizzas veganas», up to the next card.
+function pizzaVentureEntry() {
+  const entry = cvHtml.match(/<span class="entry-title">Emprendimiento propio de pizzas veganas<\/span>(.*?)<div class="card">/s);
+  assert.ok(entry, 'cv.html has the pizza venture entry');
+  return entry[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+}
+
+test('R28 (S20): the pizza venture entry names what Pyzza! does', () => {
+  const text = pizzaVentureEntry();
+  for (const claim of ['Pyzza!', 'costo real', 'merma', 'recetas dentro de recetas', 'costo por unidad', 'caja', 'gas del horno',
+    'fecha', 'recalculan', 'margen ajustable', 'redondeado a $50', 'carta pública', 'foto y precio', 'once pizzas']) {
+    assert.ok(text.includes(claim), claim);
+  }
+});
+
+test('R28 (S2, S20): the panel worked examples stay out of the CV', () => {
+  const text = pizzaVentureEntry();
+  for (const example of ['Margarita', '$500', '80 %', 'cebolla', 'harina']) assert.ok(!text.includes(example), example);
+});

@@ -56,7 +56,7 @@ export const IMAGES = {
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
   ...named(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) => `${view}-mobile`),
     { ...PHONE, sizes: '(max-width: 719px) 28vw, 150px' }),
-  'pyzza-receta.webp': { width: 2560, height: 1800, variants: [1000], sizes: '(max-width: 959px) 80vw, 560px' },
+  'pyzza-margarita.webp': { width: 2276, height: 1150, variants: [1000], sizes: '(max-width: 959px) 30vw, 640px' },
   ...named(['pyzza-recetas', 'pyzza-preparaciones'], { width: 2560, height: 4852, variants: [640], sizes: SHOT_STRIP }),
   'pyzza-ingredientes.webp': { width: 2560, height: 3904, variants: [640], sizes: SHOT_STRIP },
   'cine-resultados.webp': { width: 2880, height: 1800, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },

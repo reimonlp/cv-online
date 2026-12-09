@@ -6,6 +6,44 @@ const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
 const tech = (...names) => names.map((name) => t(name));
 const role = (id, does) => ({ id, does });
 const step = (row, state, es, en) => (es ? { row, state, say: t(es, en) } : { row, state });
+const cents = (amount) => Math.round(amount * 100) / 100;
+
+// R27 (S16): an amount in pesos, with a decimal comma in Spanish and a decimal point in English.
+export function pesos(amount, decimals = 2) {
+  const en = `$${amount.toFixed(decimals)}`;
+  return t(en.replace('.', ','), en);
+}
+
+// R27 (S16): the app's sale price: cost plus oven gas, times the margin, rounded to the nearest $50.
+export function salePrice({ cost, gas, margin }) {
+  const withMargin = cents((cost + gas) * (100 + margin) / 100);
+  return { withMargin, price: Math.round(withMargin / 50) * 50 };
+}
+
+// R27 (S16): the Margarita as the app costed it with 2021 prices, its rows in the app's order.
+function margaritaReceipt() {
+  const ingredients = 67.92;
+  const preparations = 74.84;
+  const box = 23;
+  const gas = 1.06;
+  const margin = 200;
+  const cost = cents(ingredients + preparations + box);
+  const { withMargin, price } = salePrice({ cost, gas, margin });
+  const row = (label, amount, kind, decimals) => ({ label, amount, value: pesos(amount, decimals), ...(kind && { kind }) });
+  return {
+    title: t('Margarita · costo real', 'Margarita · real cost'),
+    rows: [
+      row(t('Ingredientes (5)', 'Ingredients (5)'), ingredients),
+      row(t('Preparaciones (3)', 'Preparations (3)'), preparations),
+      row(t('Caja', 'Box'), box),
+      row(t('Costo', 'Cost'), cost, 'subtotal'),
+      row(t('Gas · 20 min de horno', 'Gas · 20 oven minutes'), gas),
+      row(t(`Con margen de ${margin} %`, `With a ${margin}% margin`), withMargin),
+      row(t('Precio de venta', 'Sale price'), price, 'total', 0)
+    ],
+    note: t('Redondeado a $50 · precios de 2021', 'Rounded to $50 · Argentine pesos, 2021 prices')
+  };
+}
 
 export const PROFILE = {
   name: 'Ramón Ligorria',
@@ -360,23 +398,39 @@ export const PANELS = [
     id: 'pizzas',
     chapter: 'food',
     eyebrow: t('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022'),
-    title: t('Pizzas veganas', 'Vegan pizzas'),
-    highlight: t('veganas', 'Vegan'),
+    title: t('Pyzza!'),
     lead: t(
-      'Vendía pizzas veganas con quesos vegetales de elaboración propia, como Paparella, a base de papa. Para ponerles precio hice Pyzza!, una aplicación en Flask y MySQL que calcula el costo y el precio de venta de cada receta a partir de sus ingredientes, sus preparaciones, el gas del horno y la caja.',
-      'I sold vegan pizzas with plant-based cheeses I made myself, such as Paparella, made from potato. To price them I built Pyzza!, a Flask and MySQL app that works out the cost and sale price of each recipe from its ingredients, its preparations, the oven gas and the box.'
+      'Hacía y vendía pizzas veganas en La Plata, con quesos vegetales propios: Paparella de papa, mozzarella de girasol y queso de maní. Para ponerles precio sin adivinar, programé Pyzza!.',
+      'I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own: potato Paparella, sunflower mozzarella and peanut cheese. To price them without guessing, I built Pyzza!.'
     ),
+    // Each bullet is "Head: detail"; below 720px only the head shows (R24).
+    bullets: [
+      t('El costo real de cada pizza: suma sus ingredientes, sus preparaciones, la caja y el gas de sus minutos de horno.', 'The real cost of every pizza: it adds up its ingredients, its preparations, the box and the gas for its minutes in the oven.'),
+      t('Recetas dentro de recetas: la Paparella o la prepizza tienen su propio costo por unidad y entran en cualquier pizza.', 'Recipes inside recipes: Paparella or the pizza base have their own cost per unit and go into any pizza.'),
+      t('Lo que se tira también se paga: cada ingrediente lleva su merma, como la cebolla, que rinde 80 %.', 'What gets thrown away is paid for too: every ingredient carries its trim waste, like onion, which yields 80%.'),
+      t('Un precio cambia y todo se recalcula: cargás la harina nueva y se actualizan las once pizzas, con cada precio fechado.', 'One price changes and everything follows: enter the new flour price and all eleven pizzas update, every price dated.'),
+      t('Lista para vender: margen configurable, precio redondeado a $50 y una carta pública con foto y precio.', 'Ready to sell: an adjustable margin, prices rounded to $50 and a public menu with photo and price.')
+    ],
+    receipt: margaritaReceipt(),
     stack: tech('Python', 'Flask', 'MySQL'),
-    // The costing of one recipe, in a browser window, with the venture's pizzas as polaroids over it.
-    app: shot('pyzza-receta.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price')),
+    // The Margarita costing capture: in a browser window at 960px or more, the strip's fourth thumbnail below.
+    app: shot('pyzza-margarita.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price'), t('Costeo', 'Costing')),
     shots: [
       shot('pyzza-recetas.webp', t('Recetas con foto, ingredientes y precio de venta', 'Recipes with photo, ingredients and sale price'), t('Recetas', 'Recipes')),
       shot('pyzza-preparaciones.webp', t('Preparaciones con su rendimiento y costo por unidad', 'Preparations with their yield and cost per unit'), t('Preparaciones', 'Preparations')),
       shot('pyzza-ingredientes.webp', t('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), t('Ingredientes', 'Ingredients'))
     ],
     polaroids: [
-      { src: site('pizza-paparella.webp'), caption: t('Brócoli y espinaca', 'Broccoli and spinach') },
-      { src: site('pizza-primera-venta.webp'), caption: t('Mi primera venta', 'My first sale') }
+      {
+        src: site('pizza-paparella.webp'),
+        alt: t('Pizza en su caja: mitad brócoli, morrón y aceitunas, mitad espinaca y tomates cherry', 'A pizza in its box: half broccoli, red pepper and olives, half spinach and cherry tomatoes'),
+        caption: t('Brócoli y espinaca', 'Broccoli and spinach')
+      },
+      {
+        src: site('pizza-primera-venta.webp'),
+        alt: t('Pizza de tomate en rodajas con ajo y perejil, la de mi primera venta', 'A pizza of sliced tomato with garlic and parsley, the one of my first sale'),
+        caption: t('Mi primera venta', 'My first sale')
+      }
     ]
   },
   {
