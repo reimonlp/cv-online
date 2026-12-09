@@ -150,6 +150,24 @@ const widestFile = (img: Element) => {
   return files.length ? files.sort((a, b) => b.width - a.width)[0].file : img.getAttribute('src');
 };
 
+// The file of a screenshot's thumbnail (the one its page image picks) or of its largest file (the widest of its srcset).
+const fileOfShot = (w: PortfolioWorld, which: string, description: string) => {
+  const img = screenshotButton(w, description).querySelector('img')!;
+  const file = which === 'thumbnail' ? w.network.fileOf(img) : new URL(widestFile(img)!, w.document.baseURI).href;
+  return file ?? fail(`No ${which} for "${description}"`);
+};
+// What a visitor sees in the viewer: the file painted in its image while the dialog is open, else nothing.
+const paintedInViewer = (w: PortfolioWorld) => {
+  const picture = w.document.querySelector('.viewer-image');
+  if (!picture?.isConnected || !viewerDialog(w).hasAttribute('open') || !shownElement(w.sheet, picture, w.media)) return null;
+  return w.network.painted(picture);
+};
+const viewerLook = (w: PortfolioWorld) => {
+  const picture = viewerImage(w);
+  return { transform: picture.style.transform, width: picture.getAttribute('width') ?? picture.style.width, height: picture.getAttribute('height') ?? picture.style.height };
+};
+const beforeArrival = new WeakMap<PortfolioWorld, { transform: string }>();
+
 // ---------- The bdd-pipeline case ----------
 
 interface Snapshot { states: Record<string, string>; narration: string }
@@ -197,7 +215,7 @@ function paintOf(w: PortfolioWorld, node: Element): number | undefined {
 const CHAPTERS: Record<string, string> = { Software: 'software', Hardware: 'hardware', UNLP: 'unlp', 'Gastronomía': 'food' };
 
 
-export const steps: StepDefinition[] = [
+const definitions: StepDefinition[] = [
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.clear(); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
   { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
@@ -764,6 +782,61 @@ export const steps: StepDefinition[] = [
     if (transitions(w.sheet, viewerImage(w), w.media)) fail('The zoom animates');
   } },
 
+  { pattern: /^the (thumbnail|largest file|<[A-Za-z0-9_]+>) of "(.+)" has not arrived yet$/, run: (w, which, description) => w.network.hold(fileOfShot(w, which, description)) },
+  { pattern: /^the (thumbnail|largest file|<[A-Za-z0-9_]+>) of "(.+)" arrives$/, run: (w, which, description) => {
+    if (w.document.querySelector('.viewer-image')) beforeArrival.set(w, viewerLook(w));
+    w.network.arrive(fileOfShot(w, which, description));
+  } },
+  { pattern: /^the largest file of "(.+)" fails to load$/, run: (w, description) => w.network.fail(fileOfShot(w, 'largest file', description)) },
+  { pattern: /^the viewer shows the (thumbnail|largest file|<[A-Za-z0-9_]+>) of "(.+)"$/, run: (w, which, description) => {
+    const expected = fileOfShot(w, which, description);
+    const seen = paintedInViewer(w);
+    if (seen !== expected) fail(`The viewer shows ${seen ?? 'no image'}, not the ${which} ${expected}`);
+  } },
+  { pattern: /^the viewer shows no image$/, run: (w) => {
+    const seen = paintedInViewer(w);
+    if (seen) fail(`The viewer shows ${seen}`);
+  } },
+  { pattern: /^the viewer's screenshot has the size of the largest file of "(.+)"$/, run: (w, description) => {
+    const size = IMAGES[widestFile(screenshotButton(w, description).querySelector('img')!)!.split('/').pop()!] ?? fail('The largest file is not in IMAGES');
+    const look = viewerLook(w);
+    const px = (value: string) => /^([\d.]+)(px)?$/.exec(value.trim())?.[1];
+    if (px(look.width) !== String(size.width) || px(look.height) !== String(size.height)) {
+      fail(`The viewer image declares ${look.width || '?'} x ${look.height || '?'}, not ${size.width} x ${size.height}`);
+    }
+  } },
+  { pattern: /^the change of file had no fade, animation or move$/, run: (w) => {
+    const swap = w.network.swap() ?? fail('The viewer image never changed file');
+    if (JSON.stringify(swap.before) !== JSON.stringify(swap.after)) fail(`The image changed from ${JSON.stringify(swap.before)} to ${JSON.stringify(swap.after)}`);
+    if (transitions(w.sheet, viewerImage(w), w.media)) fail('The viewer image has a transition');
+    if (animates(w.sheet, viewerImage(w), w.media)) fail('The viewer image has an animation');
+    if (query(w, '[data-role="viewer-stage"]').dataset.animate === 'true') fail('The swap triggered the zoom animation');
+  } },
+  { pattern: /^the viewer has shown nothing but the (thumbnail|largest file|<[A-Za-z0-9_]+>) of "(.+)" since it opened$/, run: (w, which, description) => {
+    const expected = fileOfShot(w, which, description);
+    const other = w.network.shown().filter((file) => file !== null && file !== expected);
+    if (other.length) fail(`The viewer showed ${other.join(', ')}`);
+  } },
+  { pattern: /^the viewer shows no notice$/, run: (w) => {
+    const dialog = viewerDialog(w);
+    const stray = Array.from(dialog.querySelectorAll('*')).filter((node) => node.children.length === 0 && (node.textContent ?? '').trim())
+      .filter((node) => !node.matches('.viewer-title, .viewer-hint, .viewer-btn'));
+    if (stray.length) fail(`The viewer shows ${stray.map((node) => words(node.textContent ?? '')).join(', ')}`);
+    const stage = Array.from(query(w, '[data-role="viewer-stage"]').children);
+    if (stage.some((node) => node !== viewerImage(w))) fail('The stage holds more than the screenshot');
+    const file = w.network.fileOf(viewerImage(w));
+    if (file && w.network.fate(file) === 'failed') fail('The viewer shows a broken image');
+  } },
+  { pattern: /^the viewer's zoom and position are as they were before the largest file arrived$/, run: (w) => {
+    const before = beforeArrival.get(w) ?? fail('No view was recorded before the file arrived');
+    if (viewerLook(w).transform !== before.transform) fail(`The view is "${viewerLook(w).transform}", it was "${before.transform}"`);
+  } },
+  { pattern: /^the viewer's label and its screenshot's description are "(.+)"$/, run: (w, description) => {
+    const label = viewerDialog(w).getAttribute('aria-label');
+    const alt = viewerImage(w).getAttribute('alt');
+    if (label !== description || alt !== description) fail(`Label "${label}", description "${alt}"`);
+  } },
+
   // ---------- The bdd-pipeline case ----------
 
   { pattern: /^(.+) of the bdd-pipeline panel comes on screen$/, run: (w, share) => {
@@ -869,3 +942,9 @@ export const steps: StepDefinition[] = [
     if (at < 0 || !text.slice(at, at + 160).includes('Aguas Grandes')) fail('cv.pdf does not name Aguas Grandes in the masseur line');
   } },
 ];
+
+// After every step the page's image requests that can finish do, as they would between a visitor's actions.
+export const steps: StepDefinition[] = definitions.map((step) => ({
+  ...step,
+  run: (world, ...values) => { step.run(world, ...values); world.network?.deliver(); }
+}));

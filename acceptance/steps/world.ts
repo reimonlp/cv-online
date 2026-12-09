@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { STORAGE_KEYS } from '../../src/core/rules.mjs';
+import { createNetwork, type Network } from './network';
 import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './css';
 
 const require = createRequire(import.meta.url);
@@ -46,6 +47,8 @@ export interface PortfolioWorld {
   storageRefused: boolean;
   focused: HTMLElement | null;
   media: Media;
+  /** The image files the page asks for: they arrive at once unless a scenario holds them. */
+  network: Network;
   sheet: Stylesheet;
   /** The panel across the middle of the screen, and how much of each panel shows. */
   viewport: { panel: string; share: Map<string, number> };
@@ -161,6 +164,7 @@ export function createWorld(): PortfolioWorld {
     world.timers = { now: 0, queue: [], fired: 0 };
     watchers.clear();
     lists.clear();
+    world.network = createNetwork(world.dom, world.withTimers);
 
     // jsdom has no scrolling, dialogs, hit testing, matchMedia or IntersectionObserver: the browser behaviour the page relies on.
     window.Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
@@ -186,6 +190,7 @@ export function createWorld(): PortfolioWorld {
 
     const globals = {
       document: world.document,
+      Image: window.Image,
       localStorage: storage,
       addEventListener: window.addEventListener.bind(window),
       requestAnimationFrame: (run: () => void) => { run(); return 0; },
