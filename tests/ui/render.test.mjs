@@ -167,7 +167,7 @@ test('the pizza venture shows its pricing app beside its pizzas, and Friends kee
     assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('figcaption').textContent), want.captions);
     assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').getAttribute('src')),
       ['assets/site/pizza-paparella.webp', 'assets/site/pizza-primera-venta.webp']);
-    assert.ok(pizzas.querySelector('.art-figure .browser [data-role="zoom"] img[src="assets/site/pyzza-receta.webp"]'), 'the recipe costing opens in the viewer');
+    assert.ok(pizzas.querySelector('.art-figure .browser [data-role="zoom"] img[src="assets/site/pyzza-margarita.webp"]'), 'the recipe costing opens in the viewer');
     assert.equal(pizzas.querySelectorAll('.screens [data-role="zoom"]').length, 3);
     const friends = document.getElementById('friends');
     assert.equal(friends.querySelector('.venture, .polaroid'), null, 'the venture moved to its own panel');
