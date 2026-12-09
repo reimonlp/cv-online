@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
+import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 
@@ -159,4 +159,23 @@ test('property: the rows of a case are its roles in phase order, my approval bet
     assert.deepEqual(rows.map((row) => row.kind === 'role' ? 'role' : row.id), [...specify.roles.map(() => 'role'), 'approval', ...build.roles.map(() => 'role'), 'done']);
     assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
   }
+});
+
+test('property: fullSize gives the largest file of a listed image under any path, null otherwise, and never throws', () => {
+  const next = random(23);
+  const prefixes = ['', 'assets/site/', '/assets/site/', 'https://x.test/a/b/'];
+  const suffixes = ['', '?v=1', '#top'];
+  for (const [file, entry] of Object.entries(IMAGES)) {
+    assert.ok(entry.width > 0 && entry.height > 0);
+    for (const prefix of prefixes) for (const suffix of suffixes) {
+      const size = fullSize(`${prefix}${file}${suffix}`);
+      assert.deepEqual(size, { width: entry.width, height: entry.height });
+      assert.ok(entry.variants.every((width) => width < size.width));
+    }
+  }
+  for (let i = 0; i < 200; i += 1) {
+    const junk = Array.from({ length: Math.floor(next() * 12) }, () => String.fromCharCode(32 + Math.floor(next() * 90))).join('');
+    assert.equal(fullSize(`${prefixes[i % 4]}nope-${junk}.webp`), null);
+  }
+  for (const odd of ['', undefined, null, 42, {}, 'constructor', 'assets/__proto__', 'toString']) assert.equal(fullSize(odd), null);
 });

@@ -67,10 +67,17 @@ export const IMAGES = {
   'avatar.webp': { width: 900, height: 982, variants: [450], sizes: '(max-width: 719px) 150px, (max-width: 959px) 260px, 460px' }
 };
 
+// The IMAGES entry of an image, from its path; null when it is not listed.
 // R17 (S3): the pixel size of an image's largest file, from its path, so the viewer can show the
 // thumbnail at that size before the file arrives; null for an image not listed in IMAGES.
+export function imageEntry(src) {
+  if (typeof src !== 'string') return null;
+  const name = src.split(/[?#]/)[0].split('/').pop();
+  return Object.hasOwn(IMAGES, name) ? IMAGES[name] : null;
+}
+
 export function fullSize(src) {
-  const entry = IMAGES[src.split('/').pop()];
+  const entry = imageEntry(src);
   return entry ? { width: entry.width, height: entry.height } : null;
 }
 

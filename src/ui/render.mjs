@@ -1,5 +1,5 @@
 import { PANELS, PROFILE, UI } from '../core/panels.mjs';
-import { CONTACT, DELIVERY, IMAGES, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../core/rules.mjs';
+import { CONTACT, DELIVERY, imageEntry, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
@@ -23,7 +23,7 @@ function svg(document, markup) {
 
 // Narrower copies and the shown width, for the images that have them (see IMAGES).
 function responsive(src) {
-  const entry = IMAGES[src.split('/').pop()];
+  const entry = imageEntry(src);
   if (!entry) return {};
   const base = src.replace(/\.webp$/, '');
   const srcset = [...entry.variants.map((width) => `${base}-${width}.webp ${width}w`), `${src} ${entry.width}w`].join(', ');

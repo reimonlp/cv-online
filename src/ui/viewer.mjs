@@ -44,6 +44,24 @@ function blankPicture(document, full, alt) {
 // Already decoded in this visit, broken excluded: what a browser can paint at once.
 const ready = (img) => img.complete && img.naturalWidth > 0;
 
+// Each file goes in only once it has arrived, and only while this opening is current: the sharp one
+// replaces the thumbnail in place, a thumbnail arriving after it changes nothing, and a failed sharp
+// one leaves the thumbnail with no notice.
+function feed(picture, source, full, isCurrent) {
+  const window = source.ownerDocument.defaultView;
+  let sharp = false;
+  const useSharp = () => { sharp = true; picture.src = full; };
+  const showThumbnail = () => {
+    if (isCurrent() && !sharp && ready(source)) picture.src = source.currentSrc;
+  };
+  const sharpFile = new window.Image();
+  sharpFile.addEventListener('load', () => { if (isCurrent()) useSharp(); }, { once: true });
+  sharpFile.src = full;
+  if (ready(sharpFile)) useSharp();
+  else if (ready(source)) showThumbnail();
+  else source.addEventListener('load', showThumbnail, { once: true });
+}
+
 // Wires every screenshot button on the page, now and after each re-render, to one shared dialog.
 export function enableViewer(document) {
   const window = document.defaultView;
@@ -94,23 +112,7 @@ export function enableViewer(document) {
     picture.remove();
     picture = blankPicture(document, full, source.alt);
     stage.append(picture);
-    // Each file goes in only once it has arrived, and only for this opening: the sharp one replaces the
-    // thumbnail in place, a thumbnail arriving after it changes nothing, and a failed sharp one leaves
-    // the thumbnail with no notice.
-    let sharp = false;
-    const showThumbnail = () => {
-      if (current === opening && !sharp && ready(source)) picture.src = source.currentSrc;
-    };
-    const sharpFile = new window.Image();
-    sharpFile.addEventListener('load', () => {
-      if (current !== opening) return;
-      sharp = true;
-      picture.src = full;
-    }, { once: true });
-    sharpFile.src = full;
-    if (ready(sharpFile)) { sharp = true; picture.src = full; }
-    else if (ready(source)) showThumbnail();
-    else source.addEventListener('load', showThumbnail, { once: true });
+    feed(picture, source, full, () => current === opening);
     dialog.setAttribute('aria-label', source.alt);
     dialog.querySelector('.viewer-title').textContent = caption || source.alt;
     dialog.querySelector('.viewer-hint').textContent = UI.viewer.hint[language];
