@@ -244,14 +244,14 @@ Feature: Screenshot viewer
     And the viewer shows the title "Pendientes · sin culpa"
     And the viewer shows the hint "Rueda, pellizco o doble toque para acercar · arrastrá para moverte"
     And the viewer's buttons are labelled "Alejar", "Acercar" and "Cerrar"
-    When the <first file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
-    Then the viewer shows the <first file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    When the <first_file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    Then the viewer shows the <first_file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     And the viewer's screenshot has the size of the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
-    When the <second file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
+    When the <second_file> of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
     Then the viewer shows the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
 
     Examples:
-      | first file   | second file  |
+      | first_file   | second_file  |
       | thumbnail    | largest file |
       | largest file | thumbnail    |
 
