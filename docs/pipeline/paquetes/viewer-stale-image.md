@@ -5,6 +5,7 @@ Fixes a bug in the screenshot viewer (R17): opening a screenshot shows the previ
 ## Log
 
 - L1 (2026-12-09): original user request, verbatim: «hay un bug bastante molesto. cuando abris una imagen aparece la imagen previa por casi un segundo» → route chosen by the user, verbatim: «Por el pipeline (Recom.)».
+- L2 (2026-12-09): the user approved the scenarios (Screenshot viewer 11-20) and QA Flow 20, verbatim: «si».
 
 ## Specs
 
