@@ -57,12 +57,25 @@ test('the bdd-pipeline panel draws the typical case at rest: every role green, e
   }
 });
 
+test('screen readers get what each role of the case does, outside the hidden drawing, in the page language', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const roles = document.querySelector('#bdd-pipeline dl.sr-only');
+    assert.equal(roles.closest('[aria-hidden="true"]'), null);
+    const drawn = [...document.querySelectorAll('#bdd-pipeline .roles [data-row]')]
+      .map((row) => [row.dataset.row, row.querySelector('span').textContent]);
+    const read = [...roles.querySelectorAll('dt')].map((term) => [term.textContent, term.nextElementSibling.textContent]);
+    assert.equal(read.length, 10);
+    assert.deepEqual(read, drawn);
+  }
+});
+
 test('screen readers get the same case as text, one line per gate result, in the page language', () => {
   for (const [language, label, retry, escalate] of [
     ['es', 'Cómo trabajan los agentes, de punta a punta', /^core: Gate en rojo: fallan 2 tests\. Reintenta con el error\.$/, /^hardener: 2\.º reintento/],
     ['en', 'How the agents work, end to end', /^core: Red gate: 2 tests fail\. It retries with the error\.$/, /^hardener: 2nd retry/]
   ]) {
-    const story = setup({ language, theme: 'dark', panel: 0 }).document.querySelector('#bdd-pipeline .sr-only');
+    const story = setup({ language, theme: 'dark', panel: 0 }).document.querySelector('#bdd-pipeline ol.sr-only');
     assert.equal(story.getAttribute('aria-label'), label);
     const lines = [...story.children].map((item) => item.textContent);
     assert.equal(lines.length, 26);

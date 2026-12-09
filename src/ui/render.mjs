@@ -168,7 +168,8 @@ const windowBar = (document) => h(document, 'div', { class: 'bar' }, h(document,
 
 // The typical case: two phases of roles, my approval between them and the close, each row with its
 // pictogram and gate. It renders the finished case; ui/case plays it frame by frame. The drawing is
-// hidden from screen readers, which get the same case as a list of gate results.
+// hidden from screen readers, which get what each role does and the same case as a list of gate
+// results (R25).
 function agentCase(document, loop, language) {
   const last = CASE_FRAMES.at(-1);
   const row = (id, ...content) => h(document, 'li', { 'data-row': id, 'data-state': last.states[id] },
@@ -186,6 +187,8 @@ function agentCase(document, loop, language) {
       phase(build, 1),
       h(document, 'li', { class: 'done' }, row('done', h(document, 'span', {}, loop.done[language])))),
     h(document, 'p', { class: 'narration', 'aria-hidden': 'true' }, narrationNodes(document, last, language)),
+    h(document, 'dl', { class: 'sr-only' }, loop.phases.flatMap(({ roles }) => roles).flatMap(({ id, does }) =>
+      [h(document, 'dt', {}, id), h(document, 'dd', {}, does[language])])),
     h(document, 'ol', { class: 'sr-only', 'aria-label': loop.label[language] }, results.map((frame) =>
       h(document, 'li', {}, narrationNodes(document, frame, language).map((part) => (typeof part === 'string' ? part : `${part.textContent}:`)))))
   ];
