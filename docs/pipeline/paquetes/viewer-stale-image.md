@@ -18,6 +18,7 @@ Fixes a bug in the screenshot viewer (R17): opening a screenshot shows the previ
 - D6 (2026-12-09, user): P1, what the viewer shows while the largest file downloads: «a) Miniatura (Recom.)» — the thumbnail already on the page, at the size the sharp one will have, replaced by the sharp one when it finishes loading.
 - D7 (2026-12-09, user): P2, when the largest file fails to load: «a) Queda la miniatura (Recom.)» — the viewer keeps the thumbnail, with no notice; zoom and the rest work the same.
 - D8 (2026-12-09, user): P3, zoom and pan while the largest file loads: «a) Sí, desde el inicio (Recom.)» — they work from the first instant and are kept when the sharp one arrives.
+- D9 (2026-12-09, analyst): if the screenshot's thumbnail has not loaded yet when the viewer opens (it loads lazily, R15), the stage shows no image, only the caption, hint and buttons, until the first of the two files arrives; then D6 to D8 apply. Why: D1 forbids the previous screenshot and D6 has no thumbnail to show; waiting for whichever arrives first is the shortest wait without a new indicator (D6 chose no loading indicator).
 
 ## Artifacts
 
