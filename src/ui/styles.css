@@ -1058,7 +1058,7 @@ a { color: inherit; }
 .ticket dl { margin: 0; }
 .ticket dl div { display: flex; gap: 6px; padding: 2px 0; }
 .ticket dt { flex: 1; overflow: hidden; white-space: nowrap; }
-.ticket dt::after { content: " ........................................"; color: #adb5bd; }
+.ticket dt::after { content: " ........................................"; content: " ........................................" / ""; color: #adb5bd; }
 .ticket dd { margin: 0; font-variant-numeric: tabular-nums; }
 .ticket .subtotal { margin-top: 4px; padding-top: 5px; border-top: 1px dashed #adb5bd; font-weight: 700; }
 .ticket .total { margin-top: 4px; padding: 6px 8px; border-radius: 4px; background: #198754; color: #fff; font: 700 15px var(--font); }

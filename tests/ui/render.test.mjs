@@ -644,3 +644,14 @@ test('the stylesheet shows the Pyzza! costing capture once per size and trims ph
   inBlock('screen and (max-width: 719px) and (max-height: 700px)', '#pizzas \\.ticket,[^{]*\\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
   assert.doesNotMatch(css, /#pizzas \.(ticket|polaroids|gains li > span)[^{]*\{[^}]*display: none/);
 });
+
+test('the receipt\'s leader dots are drawn but not announced: every generated content on a receipt label carries empty alternative text', () => {
+  const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  const rules = [...css.matchAll(/\.ticket[^{}]*dt::after \{([^}]*)\}/g)].map((match) => match[1]);
+  assert.ok(rules.length > 0, 'the receipt has a leader-dot rule');
+  for (const body of rules) {
+    const contents = [...body.matchAll(/content:\s*([^;]+);/g)].map((match) => match[1].trim());
+    const last = contents.at(-1);
+    assert.ok(last === 'none' || /\/\s*""$/.test(last), `the last content declaration hides its text from assistive technology: ${last}`);
+  }
+});
