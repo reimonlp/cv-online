@@ -1,7 +1,7 @@
 import { PANELS, PROFILE, UI } from '../core/panels.mjs';
 import { CONTACT, DELIVERY, IMAGES, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
-import { CASE_FRAMES, narrationNodes } from './case.mjs';
+import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
 // ---------- DOM helpers ----------
 
@@ -187,7 +187,7 @@ function agentCase(document, loop, language) {
       phase(build, 1),
       h(document, 'li', { class: 'done' }, row('done', h(document, 'span', {}, loop.done[language])))),
     h(document, 'p', { class: 'narration', 'aria-hidden': 'true' }, narrationNodes(document, last, language)),
-    h(document, 'dl', { class: 'sr-only' }, loop.phases.flatMap(({ roles }) => roles).flatMap(({ id, does }) =>
+    h(document, 'dl', { class: 'sr-only' }, CASE_ROWS.filter((item) => item.kind === 'role').flatMap(({ id, does }) =>
       [h(document, 'dt', {}, id), h(document, 'dd', {}, does[language])])),
     h(document, 'ol', { class: 'sr-only', 'aria-label': loop.label[language] }, results.map((frame) =>
       h(document, 'li', {}, narrationNodes(document, frame, language).map((part) => (typeof part === 'string' ? part : `${part.textContent}:`)))))

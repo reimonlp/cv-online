@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { caseFrames } from '../../src/core/pipeline.mjs';
+import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -140,5 +140,23 @@ test('property: escalating needs exactly two earlier failures', () => {
     const run = () => caseFrames(ROWS.slice(0, 1), script);
     if (failures === 2) assert.doesNotThrow(run);
     else assert.throws(run);
+  }
+});
+
+test('property: the rows of a case are its roles in phase order, my approval between the phases and the close last', () => {
+  const next = random(21);
+  for (let i = 0; i < 200; i++) {
+    let n = 0;
+    const roles = () => Array.from({ length: Math.floor(next() * 6) }, () => ({ id: `r${n++}`, does: { es: `e${n}`, en: `n${n}` } }));
+    const loop = {
+      phases: [{ roles: roles() }, { roles: roles() }],
+      approval: { es: 'apruebo', en: 'approve' },
+      done: { es: 'fin', en: 'done' }
+    };
+    const rows = caseRows(loop);
+    const [specify, build] = loop.phases;
+    assert.deepEqual(rows.filter((row) => row.kind === 'role'), [...specify.roles, ...build.roles].map((role) => ({ ...role, kind: 'role' })));
+    assert.deepEqual(rows.map((row) => row.kind === 'role' ? 'role' : row.id), [...specify.roles.map(() => 'role'), 'approval', ...build.roles.map(() => 'role'), 'done']);
+    assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
   }
 });
