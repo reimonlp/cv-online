@@ -98,10 +98,14 @@
 				"command": "npm run check:arch"
 			},
 			"crap": {
-				"command": "{{tools.crapper}} src/core"
+				"command": "{{tools.crapper}} --threshold 10 --coverage-command 'mkdir -p target/coverage/typescript && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=target/coverage/typescript/lcov.info tests/core/*.test.mjs' src/core",
+				"diagnose": "crap"
 			},
 			"full": {
 				"command": "npm test"
+			},
+			"e2e": {
+				"command": "npm run build && npm run qa"
 			}
 		},
 		"roles": {
@@ -138,7 +142,8 @@
 			},
 			"ui": {
 				"steps": [
-					"test"
+					"test",
+					"e2e"
 				]
 			},
 			"cleaner": {
