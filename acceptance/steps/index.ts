@@ -795,10 +795,12 @@ const definitions: StepDefinition[] = [
   } },
 
   { pattern: /^the pizza venture entry of cv.html names "(.+)"$/, run: (_, claim) => {
-    if (!cvEntryText().toLowerCase().includes(claim.toLowerCase())) fail(`The entry does not name "${claim}"`);
+    if (!cvEntryText().includes(claim)) fail(`The entry does not name "${claim}"`);
   } },
   { pattern: /^the pizza venture entry of cv.html does not name "(.+)"$/, run: (_, example) => {
-    if (cvEntryText().toLowerCase().includes(example.toLowerCase())) fail(`The entry names "${example}"`);
+    // The example must be a real one from the panel's copy, so a misspelt example cannot pass by being absent.
+    if (!JSON.stringify(panel('pizzas')).includes(example)) fail(`"${example}" is not an example of the panel`);
+    if (cvEntryText().includes(example)) fail(`The entry names "${example}"`);
   } },
   { pattern: /^cv.pdf says what the pizza venture entry of cv.html says$/, run: () => {
     const entry = cvEntry();

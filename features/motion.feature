@@ -1,6 +1,6 @@
 # mutation-stamp: sha256=0815842d3c36751f1ff5bced7615f96e32114cd42b75c5a51adbe9b25ab4c0ef
 # acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-09T02:41:22.725533177Z","feature_name":"Motion","feature_path":"features/motion.feature","background_hash":"cb0386b304abd5ba68757161958a5d9fa283fece5e8c98ce24b6e5145f37acf2","implementation_hash":"sha256:8ae4b27bac5727e2128b0181567d4e6094ac7a646e754934a55b0e11c27e86cc","scenarios":[{"index":0,"name":"Motion 1","scenario_hash":"d76f22c0d3fc25a386adceedd8a6d620ebc2b767d165cf6f9e001e4c01dd02a9","mutation_count":5,"result":{"Total":5,"Killed":5,"Survived":0,"Errors":0},"tested_at":"2026-12-09T02:41:22.725533177Z"}]}
+# {"version":1,"tested_at":"2026-12-09T15:20:25.773510337Z","feature_name":"Motion","feature_path":"features/motion.feature","background_hash":"cb0386b304abd5ba68757161958a5d9fa283fece5e8c98ce24b6e5145f37acf2","implementation_hash":"sha256:8ae4b27bac5727e2128b0181567d4e6094ac7a646e754934a55b0e11c27e86cc","scenarios":[{"index":0,"name":"Motion 1","scenario_hash":"d76f22c0d3fc25a386adceedd8a6d620ebc2b767d165cf6f9e001e4c01dd02a9","mutation_count":5,"result":{"Total":5,"Killed":5,"Survived":0,"Errors":0},"tested_at":"2026-12-09T15:20:25.773510337Z"}]}
 # acceptance-mutation-manifest-end
 
 Feature: Motion
