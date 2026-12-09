@@ -1,6 +1,0 @@
-navigation
-delivery
-bdd-pipeline-case
-motion
-germinator
-screen-sizes
