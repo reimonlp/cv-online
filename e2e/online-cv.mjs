@@ -460,6 +460,7 @@ flow('Flow 9 — Browser print', async () => {
   const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '.term'];
   const printed = ['#ventiladores .board', '#neurohogar .note-text', '#neurohogar .note a', '#turnero .note', '#proyectos .note',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
+    '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
     '#reibot .wa-head', '#reibot .chat blockquote', '#neurohogar .chips', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]'];
   const sample = `({
     hidden: ${JSON.stringify(notPrinted)}.map((selector) => [selector, [...document.querySelectorAll(selector)].every((node) => node.getClientRects().length === 0)]).filter(([, hidden]) => !hidden).map(([selector]) => selector),
@@ -467,6 +468,7 @@ flow('Flow 9 — Browser print', async () => {
     paper: getComputedStyle(document.body).backgroundColor,
     ink: getComputedStyle(document.querySelector('#turnero h2')).color,
     cut: ${JSON.stringify(printed)}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN})),
+    costing: [...document.querySelectorAll('#pizzas [data-role="zoom"]')].filter((control) => control.getClientRects().length && ${SEEN}(control) && control.getAttribute('aria-label').includes(${JSON.stringify(panel('pizzas').app.alt.es)})).length,
     bullets: [...document.querySelectorAll('#neurohogar .why li, #proyectos .why li')].filter((item) => !(${SEEN})(item)).length,
     rowsGreen: window.__printed
   })`;
@@ -488,6 +490,7 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.ink, 'rgb(17, 17, 17)');
     assert.deepEqual(result.cut, [], `${size}: everything that should print does`);
     assert.equal(result.bullets, 0, `${size}: every bullet prints`);
+    assert.equal(result.costing, 1, `${size}: the Margarita costing capture prints once`);
     assert.equal(result.rowsGreen, true, `${size}: the printed case is the finished one, every row green`);
     await send('Emulation.setEmulatedMedia', { media: '' });
   }
@@ -1023,6 +1026,11 @@ flow('Flow 18 — Private browsing', async () => {
   assert.deepEqual(problems.slice(reported), [], 'still no console errors');
 });
 
+// What the CV says about Pyzza! (R28): the claims, and the panel's worked examples that stay out of it.
+const PYZZA_LINE = ['Pyzza!', 'costo real de cada receta', 'sus ingredientes (con su merma)', 'recetas dentro de recetas', 'cada una con su costo por unidad', 'la caja y el gas del horno',
+  'los precios llevan fecha', 'se recalculan todas las recetas', 'margen ajustable', 'precio redondeado a $50', 'carta pública con foto y precio', 'las once pizzas'];
+const PYZZA_EXAMPLES = ['Margarita', '165,76', '165.76', '500,46', '67,92', '74,84', '80 %', 'harina', 'cebolla'];
+
 flow('Flow 19 — Printable CV', async () => {
   const line = 'credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)';
   const html = await fetch(`${ORIGIN}/${DELIVERY.cvHtml}`);
@@ -1034,6 +1042,10 @@ flow('Flow 19 — Printable CV', async () => {
   const cv = await evaluate(`({ text: document.body.innerText.replace(/\\s+/g, ' '), links: [...document.querySelectorAll('a')].map((link) => link.textContent + ' ' + link.href) })`);
   assert.ok(cv.text.includes(line), 'cv.html reads the masseur line');
   assert.ok(!cv.links.some((link) => /Aguas Grandes|instagram/i.test(link)), 'with no link on Aguas Grandes');
+  // Step 2: the pizza venture entry has one line on what Pyzza! does, and none of the panel's worked examples.
+  assert.ok(cv.text.includes('Emprendimiento propio de pizzas veganas'), 'the pizza venture entry');
+  assert.ok(PYZZA_LINE.every((claim) => cv.text.includes(claim)), 'cv.html names what Pyzza! does');
+  assert.ok(!PYZZA_EXAMPLES.some((example) => cv.text.includes(example)), 'cv.html names no Margarita figure, no onion at 80 % and no flour');
   const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
   assert.equal(pdf.status, 200);
   assert.equal(pdf.headers.get('content-type'), 'application/pdf');
@@ -1044,6 +1056,9 @@ flow('Flow 19 — Printable CV', async () => {
   const converted = spawnSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' });
   if (converted.status === 0) {
     assert.ok(converted.stdout.replace(/\s+/g, ' ').includes(line), 'cv.pdf reads the masseur line');
+    assert.ok(PYZZA_LINE.every((claim) => converted.stdout.replace(/\s+/g, ' ').includes(claim)), 'cv.pdf says the same about Pyzza!');
+    assert.ok(!PYZZA_EXAMPLES.some((example) => converted.stdout.includes(example)), 'cv.pdf names no panel example');
+    assert.equal(converted.stdout.split('\f').filter((page) => page.trim()).length, 2, 'cv.pdf is still two pages');
     for (const kept of [PROFILE.email, 'Ligorria']) assert.ok(converted.stdout.includes(kept), `the CV still reads ${kept}`);
   }
 });
@@ -1368,6 +1383,248 @@ flow('Flow 20 — Screenshot viewer on a slow network', async () => {
   } finally {
     await network(false);
     await send('Network.setCacheDisabled', { cacheDisabled: false });
+  }
+});
+
+flow('Flow 21 — Pyzza! panel', async () => {
+  // The expected figures come from the spec (R25), not from the page: the receipt as the app computes it.
+  const RECEIPT = {
+    es: { title: 'Margarita · costo real', rows: [['Ingredientes (5)', '$67,92'], ['Preparaciones (3)', '$74,84'], ['Caja', '$23,00'], ['Costo', '$165,76'], ['Gas · 20 min de horno', '$1,06'], ['Con margen de 200 %', '$500,46'], ['Precio de venta', '$500']], note: 'Redondeado a $50 · precios de 2021' },
+    en: { labels: ['Ingredients (5)', 'Preparations (3)', 'Box', 'Cost', 'Gas · 20 oven minutes', 'With a 200% margin', 'Sale price'], title: 'Margarita · real cost', values: ['$67.92', '$74.84', '$23.00', '$165.76', '$1.06', '$500.46', '$500'], note: 'Rounded to $50 · Argentine pesos, 2021 prices' }
+  };
+  const KICKER = { es: 'Gastronomía · Negocio propio · 2018–2022', en: 'Food · My own business · 2018–2022' };
+  const THUMBS = { es: ['Recetas', 'Preparaciones', 'Ingredientes', 'Costeo'], en: ['Recipes', 'Preparations', 'Ingredients', 'Costing'] };
+  const spanish = panel('pizzas');
+  const labelsOf = (language) => spanish.receipt.rows.map((row) => row.label[language]);
+  const ARIA_SHOT = (language) => spanish.app.alt[language];
+  const measure = () => evaluate(`(() => {
+    const root = document.querySelector('#pizzas');
+    const visible = (element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+    const box = (element) => { const { x, y, width, height, right, bottom } = element.getBoundingClientRect(); return { x, y, width, height, right, bottom }; };
+    const title = root.querySelector('h2');
+    const wordmark = { text: title.innerText.replace(/\\s+/g, ''), slice: Boolean(title.querySelector('svg.slice')), sliceHidden: title.querySelector('svg.slice')?.getAttribute('aria-hidden'),
+      py: getComputedStyle(title.querySelector('.py')).color, pyText: title.querySelector('.py').textContent, zza: getComputedStyle(title.querySelector('.zza')).color, zzaText: title.querySelector('.zza').textContent,
+      style: getComputedStyle(title).fontStyle, weight: getComputedStyle(title).fontWeight, size: parseFloat(getComputedStyle(title).fontSize), family: getComputedStyle(title).fontFamily,
+      otherFamily: getComputedStyle(document.querySelector('#turnero h2')).fontFamily };
+    const kicker = root.querySelector('.kicker');
+    const chapter = kicker.querySelector('.chapter');
+    const before = (li) => getComputedStyle(li, '::before').backgroundColor;
+    const lis = [...root.querySelectorAll('.gains li')];
+    const copyChildren = [...root.querySelectorAll('.art-copy > *')];
+    const browser = root.querySelector('.browser');
+    const bar = root.querySelector('.browser .bar');
+    const dot = root.querySelector('.browser .bar i');
+    const ticket = root.querySelector('.ticket');
+    const polaroids = [...root.querySelectorAll('.polaroid')];
+    const strip = [...root.querySelectorAll('.screens figure')].filter(visible);
+    let covered = null;
+    if (browser && visible(browser)) {
+      const image = browser.querySelector('img').getBoundingClientRect();
+      covered = [[.1, .1], [.5, .5], [.9, .1], [.1, .9], [.9, .9]].map(([u, v]) => { const hit = document.elementFromPoint(image.x + image.width * u, image.y + image.height * v); return Boolean(hit && browser.contains(hit)); });
+    }
+    return {
+      wordmark, kicker: kicker.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(chapter).color, kickerColour: getComputedStyle(kicker).color,
+      background: getComputedStyle(root).backgroundImage, light: document.documentElement.dataset.theme,
+      lead: root.querySelector('.lead').innerText, links: root.querySelectorAll('a').length,
+      bullets: lis.map((li) => li.innerText.replace(/\\s+/g, ' ').trim()), bold: lis.map((li) => Number(getComputedStyle(li.querySelector('strong')).fontWeight)),
+      boldHeads: lis.map((li) => li.querySelector('strong').innerText), dots: lis.map(before), listStyle: getComputedStyle(root.querySelector('.gains')).listStyleType,
+      rules: lis.map((li) => getComputedStyle(li).borderBottomWidth), ruleTop: getComputedStyle(root.querySelector('.gains')).borderTopWidth,
+      boxed: copyChildren.filter((element) => { const style = getComputedStyle(element); return style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style.borderLeftWidth) > 0; }).map((element) => element.className),
+      accent: root.querySelector('.screens figcaption') ? getComputedStyle(root.querySelector('.screens figcaption')).color : null,
+      browser: browser && visible(browser) ? { box: box(browser), bar: { height: bar.offsetHeight }, dot: { width: dot.offsetWidth, height: dot.offsetHeight }, radius: getComputedStyle(browser).borderTopLeftRadius,
+        transform: getComputedStyle(browser).transform, covered, imageVisible: visible(browser.querySelector('img')), ratio: browser.querySelector('img').naturalWidth / browser.querySelector('img').naturalHeight } : null,
+      ticket: visible(ticket) && ticket.getBoundingClientRect().width > 2 && getComputedStyle(ticket).clipPath !== 'inset(50%)' ? { box: box(ticket), background: getComputedStyle(ticket).backgroundColor, title: ticket.querySelector('figcaption').innerText,
+        rows: [...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]), note: ticket.querySelector('p').innerText,
+        totalBackground: getComputedStyle(ticket.querySelector('.total')).backgroundColor, totalLabel: ticket.querySelector('.total dt').textContent } : null,
+      polaroids: polaroids.filter((item) => visible(item) && item.parentElement.getBoundingClientRect().width > 2 && getComputedStyle(item.parentElement).clipPath !== 'inset(50%)').map((item) => ({ box: box(item), alt: item.querySelector('img').alt, caption: item.querySelector('figcaption').innerText, captionShown: visible(item.querySelector('figcaption')) })),
+      strip: strip.map((figure) => ({ caption: figure.querySelector('figcaption').innerText, captionShown: figure.querySelector('figcaption').getBoundingClientRect().height > 2 })),
+      stripTop: strip.length ? Math.min(...strip.map((figure) => figure.getBoundingClientRect().top)) : null, bulletsBottom: box(root.querySelector('.gains')).bottom, copyBox: box(root.querySelector('.art-copy')),
+      details: [...root.querySelectorAll('.gains li > span')].map((span) => span.getBoundingClientRect().width > 2 && getComputedStyle(span).clipPath !== 'inset(50%)'),
+      heads: [...root.querySelectorAll('.gains li > strong')].map((head) => head.getBoundingClientRect().width > 2)
+    };
+  })()`);
+  const rgb = (hex) => `rgb(${[1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(', ')})`;
+  const viewerOn = async (what) => {
+    // Click the capture's visible opener, wherever this size draws it.
+    const centre = await evaluate(`(() => { const control = [...document.querySelectorAll('#pizzas [data-role="zoom"]')].find((item) => item.getClientRects().length && item.getAttribute('aria-label').includes(${JSON.stringify(spanish.app.alt.es)}) || item.getClientRects().length && item.getAttribute('aria-label').includes(${JSON.stringify(spanish.app.alt.en)}));
+      control.scrollIntoView({ block: 'center', behavior: 'instant' }); const { x, y, width, height } = control.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
+    await clickAt(centre);
+    await sleep(300);
+    const state = await viewerNow();
+    assert.equal(state.open, true, `${what}: the costing capture opens the viewer`);
+    return state;
+  };
+  const desktop = async (size, language) => {
+    const at = `${size} ${language}`;
+    await viewport(size);
+    await settle();
+    const m = await measure();
+    // Step 1: the wordmark and the label.
+    assert.equal(m.wordmark.text, 'Pyzza!', `${at}: the title is Pyzza!`);
+    assert.ok(m.wordmark.slice, `${at}: a pizza slice before the name`);
+    assert.deepEqual([m.wordmark.pyText, m.wordmark.zzaText], ['Py', 'zza!'], at);
+    assert.equal(m.wordmark.py, rgb('#3776AB'), `${at}: Py in Python blue`);
+    assert.equal(m.wordmark.zza, rgb('#6c757d'), `${at}: zza! in grey`);
+    assert.equal(m.wordmark.style, 'italic', at);
+    assert.ok(Number(m.wordmark.weight) >= 700, `${at}: bold`);
+    assert.notEqual(m.wordmark.family, m.wordmark.otherFamily, `${at}: not the heading font`);
+    assert.ok(m.wordmark.size >= 48, `${at}: large (${m.wordmark.size}px)`);
+    assert.ok(!/pizzas veganas|vegan pizzas/i.test(await evaluate(`document.querySelector('#pizzas h2').innerText`)), `${at}: the title does not say vegan pizzas`);
+    assert.equal(m.kicker, KICKER[language], `${at}: the label`);
+    assert.equal(m.chapterColour, rgb('#ff8f66'), `${at}: Gastronomía keeps its chapter colour`);
+    // Step 2: the app's dark palette.
+    assert.ok(m.background.includes('rgb(43, 48, 53)') && m.background.includes('rgb(20, 23, 25)'), `${at}: dark grey #2b3035 to #141719`);
+    assert.ok(/radial-gradient\(.*rgba\(220, 53, 69/.test(m.background), `${at}: a soft red glow`);
+    assert.ok(m.dots.every((dot) => dot === rgb('#5cc98a')), `${at}: basil green dots`);
+    assert.equal(m.accent, rgb('#8bbce8'), `${at}: light blue accents`);
+    // Step 3: lead, five bullets as "Head: detail", a plain list, no card, no link.
+    assert.equal(m.lead, spanish.lead[language], `${at}: the lead`);
+    assert.ok(m.lead.startsWith(language === 'es' ? 'Hacía y vendía pizzas veganas en La Plata' : 'I made and sold vegan pizzas in La Plata'), at);
+    assert.deepEqual(m.bullets, spanish.bullets.map((bullet) => bullet[language]), `${at}: five bullets, head then detail`);
+    assert.equal(m.bullets.length, 5);
+    assert.deepEqual(m.boldHeads, spanish.bullets.map((bullet) => bullet[language].split(': ')[0]), `${at}: the heads are the strong text`);
+    assert.ok(m.bold.every((weight) => weight >= 600), `${at}: heads in bold`);
+    assert.equal(m.listStyle, 'none', `${at}: a plain list`);
+    assert.ok(m.rules.every((width) => width === '1px') && m.ruleTop === '1px', `${at}: thin rules between the bullets`);
+    assert.deepEqual(m.boxed, [], `${at}: no boxed card around the text`);
+    assert.equal(m.links, 0, `${at}: no link to the app`);
+    // Step 4: the browser window, the receipt and the polaroids.
+    assert.ok(m.browser, `${at}: the browser window shows`);
+    assert.equal(m.browser.bar.height, 16, `${at}: 16px bar`);
+    assert.deepEqual([m.browser.dot.width, m.browser.dot.height], [6, 6], `${at}: 6px dots`);
+    assert.equal(m.browser.radius, '8px', `${at}: 8px radius`);
+    const matrix = m.browser.transform.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
+    const angle = Math.atan2(matrix[1], matrix[0]) * 180 / Math.PI;
+    assert.ok(Math.abs(Math.abs(angle) - 1) < 0.3, `${at}: tilted about one degree (${angle})`);
+    assert.deepEqual(m.browser.covered, [true, true, true, true, true], `${at}: nothing over the capture`);
+    assert.ok(m.browser.imageVisible && m.browser.box.width > 400, `${at}: large (${m.browser.box.width}px)`);
+    assert.ok(m.ticket, `${at}: the receipt shows`);
+    assert.ok(m.ticket.box.y >= m.browser.box.bottom - 12, `${at}: the receipt is below the window`);
+    assert.equal(m.ticket.background, 'rgb(255, 255, 255)', `${at}: a white receipt`);
+    assert.equal(m.polaroids.length, 2, `${at}: two polaroids`);
+    for (const [index, polaroid] of m.polaroids.entries()) {
+      assert.equal(polaroid.alt, spanish.polaroids[index].alt[language], at);
+      assert.equal(polaroid.caption, spanish.polaroids[index].caption[language], at);
+      assert.ok(polaroid.captionShown, `${at}: its caption shows`);
+      assert.ok(polaroid.box.x >= m.ticket.box.right - 8, `${at}: beside the receipt`);
+    }
+    assert.deepEqual(m.strip.map(({ caption }) => caption), THUMBS[language].slice(0, 3), `${at}: the strip under the text`);
+    assert.ok(m.stripTop >= m.bulletsBottom, `${at}: under the text`);
+    // Step 5: the receipt.
+    if (language === 'es') {
+      assert.deepEqual(m.ticket.rows, RECEIPT.es.rows, `${at}: the receipt rows, in order`);
+      assert.equal(m.ticket.title, RECEIPT.es.title);
+      assert.equal(m.ticket.note, RECEIPT.es.note);
+    } else {
+      assert.deepEqual(m.ticket.rows.map(([, value]) => value), RECEIPT.en.values, `${at}: decimal points`);
+      assert.deepEqual(m.ticket.rows.map(([label]) => label), RECEIPT.en.labels, at);
+      assert.equal(m.ticket.title, RECEIPT.en.title);
+      assert.equal(m.ticket.note, RECEIPT.en.note);
+    }
+    // The figures add up as the app computes them: the three costs give Cost; Cost and gas with a 200 % margin give $500,46, rounded to $50.
+    const [ingredients, preparations, box, cost, gas, margin, price] = m.ticket.rows.map(([, value]) => Number(value.replace('$', '').replace(language === 'es' ? ',' : '', language === 'es' ? '.' : '')));
+    assert.equal(Math.round((ingredients + preparations + box) * 100), Math.round(cost * 100), `${at}: the three costs give Cost`);
+    assert.equal(Math.round((cost + gas) * 3 * 100), Math.round(margin * 100), `${at}: a 200 % margin on cost and gas`);
+    assert.equal(Math.round(margin / 50) * 50, price, `${at}: rounded to $50`);
+    assert.equal(m.ticket.totalLabel, language === 'es' ? 'Precio de venta' : 'Sale price', `${at}: the price row`);
+    assert.equal(m.ticket.totalBackground, rgb('#198754'), `${at}: the sale price on green`);
+    // Step 5, the viewer.
+    const state = await viewerOn(at);
+    assert.equal(state.title, THUMBS[language][3], `${at}: the viewer is captioned ${THUMBS[language][3]}`);
+    assert.equal(state.alt, ARIA_SHOT(language), at);
+    await press('Escape');
+    assert.equal((await viewerNow()).open, false);
+  };
+  const smaller = async (size, language, { tablet, phone, tiny }) => {
+    const at = `${size} ${language}`;
+    await viewport(size);
+    await settle();
+    const m = await measure();
+    assert.equal(m.browser, null, `${at}: no browser window`);
+    assert.deepEqual(m.strip.map(({ caption }) => caption), THUMBS[language], `${at}: four thumbnails`);
+    assert.equal(m.wordmark.text, 'Pyzza!', at);
+    if (tablet) {
+      assert.ok(m.ticket && m.polaroids.length === 2, `${at}: the receipt with the two polaroids`);
+      assert.ok(m.polaroids.every((polaroid) => polaroid.box.x >= m.ticket.box.right - 8), `${at}: beside the receipt`);
+      assert.ok(m.details.every(Boolean) && m.heads.every(Boolean), `${at}: the bullets show whole`);
+      assert.ok(m.strip.every(({ captionShown }) => captionShown), `${at}: thumbnails captioned`);
+    }
+    if (phone) {
+      assert.equal(m.polaroids.length, 0, `${at}: no polaroids`);
+      assert.ok(m.details.every((shown) => !shown) && m.heads.every(Boolean) && m.heads.length === 5, `${at}: only the five heads`);
+    }
+    if (phone && !tiny) assert.ok(m.ticket, `${at}: the receipt shows`);
+    if (tiny) {
+      assert.equal(m.ticket, null, `${at}: no receipt`);
+      assert.ok(m.strip.every(({ captionShown }) => !captionShown), `${at}: no captions under the thumbnails`);
+    }
+    const state = await viewerOn(at);
+    assert.equal(state.title, THUMBS[language][3], `${at}: Costeo opens the viewer`);
+    await press('Escape');
+  };
+
+  for (const language of ['es', 'en']) {
+    await open({ fresh: true, hash: '#pizzas' });
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    assert.equal(await page.language(), language);
+    // Steps 1 to 6.
+    for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) await desktop(size, language);
+    // Step 2, light theme: the same dark panel.
+    await viewport('1440x900');
+    const dark = await measure();
+    await clickOn('[data-role="theme-toggle"]');
+    assert.equal(await page.theme(), 'light');
+    const light = await measure();
+    assert.deepEqual([light.background, light.dots, light.wordmark.py, light.accent], [dark.background, dark.dots, dark.wordmark.py, dark.accent], `${language}: the panel is the same in the light theme`);
+    await clickOn('[data-role="theme-toggle"]');
+    // Steps 7 to 9.
+    await smaller('768x1024', language, { tablet: true });
+    await smaller('844x390', language, { tablet: true });
+    await smaller('390x844', language, { phone: true });
+    await smaller('360x640', language, { phone: true, tiny: true });
+    // Step 10: every size fits one screen.
+    for (const size of FIT_SIZES) {
+      await viewport(size);
+      await settle();
+      assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${size} ${language}`);
+    }
+  }
+
+  // Step 11: what screen readers get.
+  for (const language of ['es', 'en']) {
+    await open({ fresh: true, hash: '#pizzas' });
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of ['360x640', '768x1024', '1440x900']) {
+      await viewport(size);
+      await settle();
+      const at = `a11y ${size} ${language}`;
+      const tree = await readerTree();
+      const headings = tree.filter(({ role, name }) => role === 'heading' && name.includes('Pyzza'));
+      assert.deepEqual(headings.map(({ name }) => name), ['Pyzza!'], `${at}: the title is Pyzza! and the slice is absent`);
+      assert.equal(tree.filter(({ role, name }) => ['button', 'link'].includes(role) && name.includes(ARIA_SHOT(language))).length, 1, `${at}: the costing capture once`);
+      assert.equal(tree.filter(({ role, name }) => role === 'image' && name === ARIA_SHOT(language)).length, 1, `${at}: its image once`);
+      // The receipt's term and definition nodes, found by its first label, in document order. A definition's text is in its child node.
+      // The dotted leader the page draws after each label is generated content that the browser counts in the name; it is stripped here.
+      const { nodes } = await send('Accessibility.getFullAXTree');
+      const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+      const textOf = (node) => (node.name?.value ? String(node.name.value) : (node.childIds ?? []).map((id) => textOf(byId.get(id))).join(''));
+      const live = nodes.filter((node) => !node.ignored && (node.role?.value === 'term' || node.role?.value === 'definition'));
+      const first = live.findIndex((node) => node.role.value === 'term' && textOf(node).startsWith(labelsOf(language)[0]));
+      assert.ok(first >= 0, `${at}: the receipt is in the tree`);
+      const pairs = live.slice(first, first + 14).map((node) => ({ role: node.role.value, name: textOf(node) }));
+      const terms = pairs.filter(({ role }) => role === 'term').map(({ name }) => name.replace(/[\s.]+$/, ''));
+      const definitions = pairs.filter(({ role }) => role === 'definition').map(({ name }) => name);
+      assert.deepEqual(pairs.map(({ role }) => role), Array.from({ length: 14 }, (_, index) => (index % 2 ? 'definition' : 'term')), `${at}: label and value pairs`);
+      assert.deepEqual(terms, labelsOf(language), `${at}: receipt labels`);
+      assert.deepEqual(definitions, spanish.receipt.rows.map((row) => row.value[language]), `${at}: receipt values`);
+      assert.ok(definitions[0] === (language === 'es' ? '$67,92' : '$67.92'), `${at}: in the page language`);
+      if (size === '360x640') {
+        const text = (await readerText()).toLowerCase();
+        const needed = [...spanish.bullets.map((bullet) => bullet[language].split(': ').slice(1).join(': ')), spanish.receipt.title[language], spanish.receipt.note[language],
+          ...spanish.polaroids.flatMap((item) => [item.alt[language], item.caption[language]])];
+        assert.deepEqual(needed.filter((item) => !text.includes(item.toLowerCase())), [], `${at}: hidden details still read`);
+      }
+    }
   }
 });
 
