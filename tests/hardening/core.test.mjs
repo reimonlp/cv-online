@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { panelStrings, externalLinks, panel } from '../../src/core/panels.mjs';
 import { caseFrames } from '../../src/core/pipeline.mjs';
 import { FORBIDDEN_TEXT, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
@@ -111,5 +112,26 @@ describe('hasPhoneNumber', () => {
     expect(hasPhoneNumber('341 555 1234')).toBe(true);
     expect(hasPhoneNumber('-54 11 5555 1234')).toBe(false);
     expect(hasPhoneNumber('5555-1234')).toBe(false);
+  });
+});
+
+describe('panelStrings', () => {
+  test('reaches strings nested in arrays and objects, including the lessons taught and their class frames', () => {
+    const all = panelStrings().map((text) => text.es);
+    const [course] = panel('leadership').lessons;
+    expect(all).toContain(course.title.es);
+    expect(all).toContain(course.meta.es);
+    expect(all).toContain(course.shots[0].alt.es);
+    expect(all.length).toBeGreaterThan(200);
+  });
+});
+
+describe('externalLinks', () => {
+  test('lists the playlists of the courses taught in page order, before the formation links and the profile', () => {
+    const links = externalLinks();
+    const [workshop, coc] = panel('leadership').lessons.map((course) => course.link);
+    expect(links.indexOf(workshop)).toBeGreaterThanOrEqual(0);
+    expect(links.indexOf(coc)).toBe(links.indexOf(workshop) + 1);
+    expect(links.filter((link) => link === workshop)).toHaveLength(1);
   });
 });
