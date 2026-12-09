@@ -1,5 +1,0 @@
-leadership-lessons
-delivery
-screen-sizes
-design
-language

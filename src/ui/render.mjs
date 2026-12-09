@@ -107,8 +107,21 @@ function work(document, panel, language) {
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
       panel.shots && screens(document, panel, language),
-      h(document, 'p', { class: 'note' }, panel.note[language])));
+      h(document, 'p', { class: 'note' }, panel.note[language])),
+    panel.lessons && lessons(document, panel, language));
 }
+
+// The classes taught: a card per course, its title linking to the playlist with its meta beside it
+// (the " · " between them is read, not shown), over a row of frames the viewer enlarges.
+const lessons = (document, panel, language) => h(document, 'div', { class: 'lessons' }, panel.lessons.map((course) =>
+  h(document, 'div', { class: 'taught' },
+    h(document, 'h3', { class: 'taught-head' },
+      h(document, 'a', { href: course.link, target: '_blank', rel: 'noopener noreferrer' }, course.title[language]),
+      h(document, 'span', { class: 'sr-only' }, ' · '),
+      h(document, 'span', { class: 'taught-meta' }, course.meta[language])),
+    h(document, 'ul', { class: 'frames', style: `--n: ${course.shots.length}` }, course.shots.map((shot) =>
+      h(document, 'li', {}, h(document, 'figure', {}, zoomable(document, language, shot),
+        h(document, 'figcaption', {}, shot.caption[language]))))))));
 
 // A row of small screenshots the viewer enlarges, each named under it.
 const screens = (document, panel, language) => h(document, 'div', { class: 'screens' }, panel.shots.map((shot) =>

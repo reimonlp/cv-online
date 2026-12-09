@@ -448,9 +448,7 @@ test('large images offer their narrower copies and say how wide they are shown',
       [...entry.variants.map((variant) => `${base}-${variant}.webp ${variant}w`), `${src} ${entry.width}w`].join(', '), src);
     assert.equal(img.getAttribute('sizes'), entry.sizes, src);
   }
-  // Until ui renders the Student Union class frames (leadership-lessons), core registers them unrendered; ui removes this exception.
-  const rendered = Object.keys(IMAGES).filter((file) => !file.startsWith('clase-'));
-  assert.deepEqual([...files].sort(), rendered.sort(), 'every registered image is rendered');
+  assert.deepEqual([...files].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });
 
 test('the skills panel shows the 3D figure of Ramón peeking in, described in the current language, with its box reserved', () => {
@@ -542,7 +540,8 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
     const expected = [...PANELS.find((p) => p.id === 'turnero').shots, ...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots,
       ...PANELS.find((p) => p.id === 'cinema').shots, PANELS.find((p) => p.id === 'cinema').app,
-      PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'pizzas').shots,
+      PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'leadership').lessons.flatMap((course) => course.shots),
+      ...PANELS.find((p) => p.id === 'pizzas').shots,
       // The Pyzza! costing capture is drawn twice, the strip's thumbnail and the browser window; each size shows one.
       PANELS.find((p) => p.id === 'pizzas').app, PANELS.find((p) => p.id === 'pizzas').app].map((shot) => shot.src);
     assert.deepEqual(sources, expected, language);
@@ -656,4 +655,45 @@ test('the receipt\'s leader dots are drawn but not announced: every generated co
     const last = contents.at(-1);
     assert.ok(last === 'none' || /\/\s*""$/.test(last), `the last content declaration hides its text from assistive technology: ${last}`);
   }
+});
+
+test('the Student Union panel shows its two courses as cards: a linked title, its meta and a row of class frames', () => {
+  const leadership = PANELS.find((p) => p.id === 'leadership');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const courses = [...document.querySelectorAll('#leadership .lessons .taught')];
+    assert.equal(courses.length, leadership.lessons.length, language);
+    courses.forEach((card, index) => {
+      const course = leadership.lessons[index];
+      const head = card.querySelector('h3');
+      assert.equal(head.textContent, `${course.title[language]} · ${course.meta[language]}`);
+      const links = head.querySelectorAll('a');
+      assert.equal(links.length, 1);
+      assert.equal(links[0].textContent, course.title[language]);
+      assert.equal(links[0].getAttribute('href'), course.link);
+      assert.equal(links[0].getAttribute('target'), '_blank');
+      assert.equal(links[0].getAttribute('rel'), 'noopener noreferrer');
+      assert.equal(head.querySelector('.sr-only').textContent, ' · ', 'the separator is read, not shown');
+      const figures = [...card.querySelectorAll('ul.frames > li > figure')];
+      assert.equal(figures.length, course.shots.length);
+      figures.forEach((figure, at) => {
+        const shot = course.shots[at];
+        const button = figure.querySelector('button[data-role="zoom"]');
+        assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${shot.alt[language]}`);
+        assert.equal(button.querySelector('img').getAttribute('src'), shot.src);
+        assert.equal(figure.querySelector('figcaption').textContent, shot.caption[language]);
+      });
+    });
+    assert.equal(document.querySelectorAll('#leadership iframe, #leadership video, #leadership embed, #leadership object').length, 0, 'no embedded player');
+    assert.equal(document.querySelectorAll('#leadership .work-photo [data-role="zoom"]').length, 0, 'the team photo stays a photo');
+  }
+});
+
+test('the stylesheet trims the Student Union pieces off phones without hiding them from screen readers, and keeps 44-pixel frames', () => {
+  const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+  const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
+  inBlock('screen and (max-width: 719px)', '#leadership \\.chips, #leadership \\.note, #leadership \\.frames figcaption \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
+  inBlock('screen and (max-width: 719px)', '#leadership \\.frames \\.zoom \\{[^}]*min-width: 44px; min-height: 44px;');
+  assert.doesNotMatch(css, /#leadership [^{]*(\.chips|\.note|figcaption)[^{]*\{[^}]*display: none/);
+  assert.match(css, /#leadership \.taught h3 a::after \{ content: ' ↗' \/ '';/, 'the arrow has an empty alternative');
 });
