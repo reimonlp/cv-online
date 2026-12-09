@@ -434,7 +434,8 @@ flow('Flow 8 — Contrast', async () => {
     };
     return [...document.querySelectorAll('main *')]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
-      .filter((element) => !element.closest('[aria-hidden="true"]') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      // The Pyzza! wordmark is a logotype in its own colours, exempt from contrast (R11, R27).
+      .filter((element) => !element.closest('[aria-hidden="true"], #pizzas h2.wordmark') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
         const ink = blend(parse(getComputedStyle(element).color), under);
@@ -705,8 +706,8 @@ flow('Flow 13 — Screenshot viewer', async () => {
   await press('Escape');
   await clickOn('[data-role="language-toggle"]');
 
-  // Step 7: which pictures open the viewer.
-  const openers = await evaluate(`[...document.querySelectorAll('[data-role="zoom"]')].map((button) => button.closest('section').id)`);
+  // Step 7: which pictures open the viewer. The Pyzza! costing capture is drawn in two places, one per size: count the one shown.
+  const openers = await evaluate(`[...document.querySelectorAll('[data-role="zoom"]')].filter((button) => button.getClientRects().length).map((button) => button.closest('section').id)`);
   assert.equal(openers.length, 21, 'twenty-one screenshots in all');
   assert.deepEqual(Object.fromEntries([...new Set(openers)].map((id) => [id, openers.filter((other) => other === id).length])),
     { turnero: 3, neurohogar: 3, proyectos: 6, cinema: panel('cinema').shots.length + 1, 'curso-inicial': 1, pizzas: panel('pizzas').shots.length + 1 });
@@ -937,11 +938,11 @@ flow('Flow 16 — Reduced motion', async () => {
 
 flow('Flow 17 — What drops by screen size', async () => {
   const everywhere = { email: '.hero [data-role="hero-email"]', term: '#bdd-pipeline .term', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
-    germinatorNote: '#proyectos .note', tareasNote: '#neurohogar .note-text' };
+    germinatorNote: '#proyectos .note', tareasNote: '#neurohogar .note-text', pyzzaPolaroids: '#pizzas .polaroids', pyzzaDetails: '#pizzas .gains li > span' };
   const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
-    turneroNote: '#turnero .note', turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figcaption', germinatorCaptions: '#proyectos figcaption',
-    polaroids: '#pizzas .polaroid figcaption', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote', board: '#ventiladores .board', avatar: '.skills .avatar' };
-  const phone = new Set(['email', 'term', 'ghost', 'chips', 'does', 'germinatorNote', 'tareasNote']);
+    turneroNote: '#turnero .note', turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
+    pyzzaReceipt: '#pizzas .ticket', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote', board: '#ventiladores .board', avatar: '.skills .avatar' };
+  const phone = new Set(['email', 'term', 'ghost', 'chips', 'does', 'germinatorNote', 'tareasNote', 'pyzzaPolaroids', 'pyzzaDetails']);
   const hiddenAt = (size) => {
     if (size === '844x390') return new Set(['term']);
     if (size === '360x640') return new Set([...phone, ...Object.keys(short)]);
@@ -956,7 +957,9 @@ flow('Flow 17 — What drops by screen size', async () => {
     germinatorBullets: panel('proyectos').bullets.slice(2).map((item) => item.es), germinatorChips: panel('proyectos').stack.map((item) => item.es),
     turneroNote: [panel('turnero').note.es], turneroCaptions: panel('turnero').shots.map((shot) => shot.caption.es), cinemaCaptions: panel('cinema').shots.map((shot) => shot.caption.es),
     pizzaCaptions: panel('pizzas').shots.map((shot) => shot.caption.es), germinatorCaptions: panel('proyectos').shots.map((shot) => shot.caption.es),
-    polaroids: panel('pizzas').polaroids.map((item) => item.caption.es), quotes: panel('reibot').chat.messages.filter((message) => message.quote).map((message) => message.quote.replace(/[*`]/g, '').split('\n')[0]),
+    pyzzaPolaroids: panel('pizzas').polaroids.flatMap((item) => [item.caption.es, item.alt.es]),
+    pyzzaDetails: panel('pizzas').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
+    pyzzaReceipt: [panel('pizzas').receipt.title.es, ...panel('pizzas').receipt.rows.map((row) => row.label.es), panel('pizzas').receipt.note.es], quotes: panel('reibot').chat.messages.filter((message) => message.quote).map((message) => message.quote.replace(/[*`]/g, '').split('\n')[0]),
     board: [panel('ventiladores').shots[0].alt.es], avatar: [panel('conocimientos').avatar.alt.es]
   };
   await open({ fresh: true });
@@ -971,7 +974,8 @@ flow('Flow 17 — What drops by screen size', async () => {
     }
     assert.deepEqual(Object.keys(shown).filter((name) => !shown[name]).sort(), [...hidden].filter((name) => name in shown).sort(), `what drops at ${size}`);
     // Step 5: every link out and every app screenshot is on screen, wherever the page is scrolled to.
-    const links = await evaluate(`[...document.querySelectorAll('a[href^="http"], [data-role="zoom"]')].map((control) => { control.scrollIntoView({ block: 'center', behavior: 'instant' }); return ${SEEN}(control); })`);
+    // The Pyzza! costing capture is drawn twice, one copy per size: the copy a size does not render is not counted.
+    const links = await evaluate(`[...document.querySelectorAll('a[href^="http"], [data-role="zoom"]')].filter((control) => !control.closest('#pizzas') || control.getClientRects().length).map((control) => { control.scrollIntoView({ block: 'center', behavior: 'instant' }); return ${SEEN}(control); })`);
     assert.equal(links.length, PUBLIC_LINKS.length + 21);
     assert.ok(links.every(Boolean), `links and screenshots on screen at ${size}`);
   }
