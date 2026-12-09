@@ -78,7 +78,8 @@
 			"acceptance"
 		],
 		"equivalenceModule": "acceptance/equivalence.ts",
-		"mutationWorkDir": "tmp/acceptance-mutation"
+		"mutationWorkDir": "tmp/acceptance-mutation",
+		"mutationWorkers": 2
 	},
 	"gate": {
 		"manifests": [
