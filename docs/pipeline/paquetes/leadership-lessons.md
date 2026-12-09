@@ -43,6 +43,20 @@ Both courses together have 3,519 views.
 
 **Frames:** frames showing the Zoom chat with student names, document numbers or the "No seguro" chat demo were rejected. The kept frames are cropped to their content, without the Zoom bar or the Windows taskbar.
 
+**Against the CV (checked 2026-12-09):** `cv.html` dates the presidency 2024 and does not mention the classes. Of the technologies the sample names (React, Express, HTML/CSS, Git, WebSocket, socket.io), Git, WebSocket and socket.io are not in `cv.html`.
+
+## Decisions
+
+- D1 (2026-12-09, analyst): The two playlist URLs join the R5 list of public links. The course titles are the anchors and open in a new tab without access to the opener, so the page has 9 links that lead outside the site instead of 7. Why: the playlists are public, R5 lists every public link, and the approved sample links the headings.
+- D2 (2026-12-09, analyst): There is no embedded YouTube player and nothing is fetched from YouTube. The frames are self-hosted files. Why: R8.
+- D3 (2026-12-09, analyst): The nine class frames can be enlarged. Each one is an R17 button "Ampliar captura: <description>" that opens the viewer with all of R17's behaviour, has a touch target of at least 44 by 44 pixels, and has a focus ring (R10). Why: the approved sample makes them zoomable, and R10 applies to every control.
+- D4 (2026-12-09, analyst): The count is fixed text, "más de 3.500 vistas" / "over 3,500 views", and is never fetched. Why: R8. The verified total is 3,519, and view counts only grow.
+- D5 (2026-12-09, analyst): Print (R7) shows both course headings, the nine thumbnails with their captions, and the panel's chips and note. A4 is narrower than 960px, but the screen-size trimming of the sample does not apply to print. Why: R7 says print is not a screen size.
+- D6 (2026-12-09, analyst): At every size, screen readers get both course headings with their links and meta, and each frame's description and caption (R25).
+- D7 (2026-12-09, analyst): `#leadership` keeps its address, its place in the order and its title (R18, R4). It stays dark in both themes (R20), and the new text meets 4.5 to 1 (R11). Why: the feature only adds content to an existing panel.
+- D8 (2026-12-09, analyst): The workshop comes first and the COC practice classes second. Why: this is chronological and matches the approved sample.
+- D9 (2026-12-09, analyst): The copy is the approved sample's: the lead sentence, course titles, meta lines, captions and descriptions in both languages, except where an answer below changes it. Technology captions such as "Git" and "socket.io" are code-like text and are not translated (R1). Why: the user approved the sample at the design gate.
+
 ## Log
 
 - L1 (2026-12-09): the original user request, the whole sequence, verbatim:
