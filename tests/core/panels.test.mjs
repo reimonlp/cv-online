@@ -28,11 +28,12 @@ test('technologies lists every stack, language and skill item once', () => {
   }
 });
 
-test('external links are the GitHub profile, the public repositories and the course pages', () => {
+test('external links are the GitHub profile, the public repositories, the class playlists and the course pages', () => {
   assert.deepEqual(externalLinks(), [
     panel('neurohogar').link,
     panel('ventiladores').link,
     panel('curso-inicial').link,
+    ...panel('leadership').lessons.map((course) => course.link),
     ...panel('formacion').courses.map((course) => course.link).filter(Boolean),
     PROFILE.github
   ]);
@@ -130,4 +131,57 @@ test('R25 (S10): each pizza polaroid has a description and a caption in both lan
     assert.ok(alt?.es && alt?.en, 'a description in both languages');
     assert.notEqual(alt.es, caption.es);
   }
+});
+
+const WORKSHOP = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym';
+const COC = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_';
+
+test('R29 (S5, S12): the Student Union keeps its title and place, and its label spans 2023–2024', () => {
+  const leadership = panel('leadership');
+  assert.deepEqual(leadership.title, { es: 'Centro de Estudiantes', en: 'Student Union' });
+  assert.deepEqual(leadership.place, { es: 'Presidencia · 2024', en: 'President · 2024' });
+  assert.deepEqual(leadership.eyebrow, { es: 'UNLP · Facultad de Informática · 2023–2024', en: 'UNLP · Computer Science School · 2023–2024' });
+  assert.equal(leadership.tags.length, 3);
+  assert.ok(leadership.note);
+});
+
+test('R29 (S13): the Student Union lead adds the open classes and their view count', () => {
+  assert.deepEqual(panel('leadership').lead, {
+    es: 'El equipo con el que ganamos la elección y asumí la representación estudiantil en la Facultad de Informática. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.',
+    en: 'The team we won the election with, when I took on student representation at the Computer Science School. I also taught open classes, recorded on the group\'s channel: over 3,500 views.'
+  });
+});
+
+test('R29 (S2, S14): two courses, the workshop first, each with its title, meta and playlist; the panel itself links nowhere', () => {
+  const leadership = panel('leadership');
+  assert.deepEqual(leadership.lessons.map(({ title, meta, link }) => ({ title, meta, link })), [
+    { title: { es: 'Taller Fullstack con React', en: 'Fullstack workshop with React' }, meta: { es: '5 clases · 10 h · 2023', en: '5 classes · 10 h · 2023' }, link: WORKSHOP },
+    { title: { es: 'Organización de Computadoras', en: 'Computer Organization' }, meta: { es: '3 prácticas · ingreso 2023', en: '3 practice classes · 2023 intake' }, link: COC }
+  ]);
+  assert.equal(leadership.link, undefined);
+});
+
+test('R29 (S4, S15): nine self-hosted class frames, each with its description and caption in both languages', () => {
+  const [workshop, coc] = panel('leadership').lessons;
+  const frames = (course) => course.shots.map(({ src, alt, caption }) => [src, alt.es, alt.en, caption.es, caption.en]);
+  assert.deepEqual(frames(workshop), [
+    ['assets/site/clase-git-ramas.webp', 'Ramas de git dibujadas en clase', 'Git branches drawn in class', 'Git', 'Git'],
+    ['assets/site/clase-git-flujo.webp', 'Del archivo al repositorio: stage, commit y push', 'From file to repository: stage, commit and push', 'Commits', 'Commits'],
+    ['assets/site/clase-css-cajas.webp', 'HTML y CSS con el resultado al lado', 'HTML and CSS with the result beside it', 'CSS', 'CSS'],
+    ['assets/site/clase-websocket.webp', 'Upgrade de HTTP a WebSocket entre cliente y servidor', 'HTTP upgraded to WebSocket between client and server', 'WebSocket', 'WebSocket'],
+    ['assets/site/clase-socketio.webp', 'Servidor de chat con Express y socket.io, comentado línea por línea', 'Chat server with Express and socket.io, commented line by line', 'socket.io', 'socket.io']
+  ]);
+  assert.deepEqual(frames(coc), [
+    ['assets/site/clase-binario.webp', 'Binario a decimal: cada bit por su potencia de 2', 'Binary to decimal: each bit times its power of 2', 'Binario', 'Binary'],
+    ['assets/site/clase-compuertas.webp', 'Tablas de verdad de las compuertas lógicas', 'Truth tables of the logic gates', 'Compuertas', 'Gates'],
+    ['assets/site/clase-nand.webp', 'AND, OR y NOT hechas solo con NAND', 'AND, OR and NOT built only from NAND', 'NAND', 'NAND'],
+    ['assets/site/clase-memoria.webp', 'Memoria que necesita una terminal, en bits y bytes', 'Memory a terminal needs, in bits and bytes', 'Memoria', 'Memory']
+  ]);
+});
+
+test('R5 (S2): the two playlists sit among the external links in page order, after the course repository', () => {
+  const links = externalLinks();
+  assert.equal(links.length, 9);
+  assert.deepEqual(links.slice(links.indexOf(panel('curso-inicial').link), links.indexOf(panel('curso-inicial').link) + 3),
+    [panel('curso-inicial').link, WORKSHOP, COC]);
 });

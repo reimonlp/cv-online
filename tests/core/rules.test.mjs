@@ -10,11 +10,13 @@ test('contact is an email only, with no phone number', () => {
   assert.deepEqual(CONTACT, { email: 'contacto@reimon.dev', phone: null });
 });
 
-test('only the GitHub profile, the public repositories, the faculty and the course posts are allowed as links', () => {
+test('only the GitHub profile, the public repositories, the class playlists, the faculty and the course posts are allowed as links', () => {
   assert.deepEqual(PUBLIC_LINKS, [
     'https://github.com/neurohogar/tareas-hogar',
     'https://github.com/reimonlp/nas-fan-controller',
     'https://github.com/reimonlp/ingreso_info_unlp',
+    'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym',
+    'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_',
     'https://www.info.unlp.edu.ar/',
     'https://igalaplata.com.ar/',
     'https://www.instagram.com/aguasgrandes/',
@@ -107,4 +109,14 @@ test('R17 (S6): the Margarita costing capture is the cropped one; the uncropped 
   assert.equal(fullSize('assets/site/pyzza-receta.webp'), null);
   assert.equal(existsSync('assets/site/pyzza-receta.webp'), false);
   assert.equal(existsSync('assets/site/pyzza-margarita-1000.webp'), true);
+});
+
+test('R29 (S15): the nine class frames are listed, each with its 640 copy on disk', () => {
+  const frames = ['git-ramas', 'git-flujo', 'css-cajas', 'websocket', 'socketio', 'binario', 'compuertas', 'nand', 'memoria'];
+  for (const frame of frames) {
+    const entry = IMAGES[`clase-${frame}.webp`];
+    assert.ok(entry, frame);
+    assert.deepEqual(entry.variants, [640], frame);
+    assert.equal(existsSync(`assets/site/clase-${frame}-640.webp`), true, frame);
+  }
 });

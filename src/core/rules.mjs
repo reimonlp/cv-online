@@ -44,6 +44,7 @@ export const DELIVERY = {
 const PANEL_PHOTO = '(max-width: 719px) 100vw, 75vw';
 const SHOT_STRIP = '(max-width: 959px) 30vw, 170px';
 const PHONE = { width: 1170, height: 2532, variants: [480] };
+const CLASS_FRAME = '(max-width: 719px) 18vw, 90px';
 const named = (names, entry) => Object.fromEntries(names.map((name) => [`${name}.webp`, entry]));
 
 export const IMAGES = {
@@ -64,6 +65,16 @@ export const IMAGES = {
   ...named(['pizza-paparella', 'pizza-primera-venta'], { width: 560, height: 448, variants: [280], sizes: '(max-width: 719px) 130px, 270px' }),
   'nas-desktop.webp': { width: 3808, height: 2128, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
   'curso-grilla-desktop.webp': { width: 1400, height: 875, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' },
+  // R29 (S15): the nine class frames of the Student Union, cropped to their content.
+  'clase-git-ramas.webp': { width: 1500, height: 540, variants: [640], sizes: CLASS_FRAME },
+  'clase-git-flujo.webp': { width: 1500, height: 600, variants: [640], sizes: CLASS_FRAME },
+  'clase-css-cajas.webp': { width: 1600, height: 758, variants: [640], sizes: CLASS_FRAME },
+  'clase-websocket.webp': { width: 1500, height: 670, variants: [640], sizes: CLASS_FRAME },
+  'clase-socketio.webp': { width: 1600, height: 876, variants: [640], sizes: CLASS_FRAME },
+  'clase-binario.webp': { width: 1270, height: 600, variants: [640], sizes: CLASS_FRAME },
+  'clase-compuertas.webp': { width: 1280, height: 590, variants: [640], sizes: CLASS_FRAME },
+  'clase-nand.webp': { width: 1280, height: 600, variants: [640], sizes: CLASS_FRAME },
+  'clase-memoria.webp': { width: 1270, height: 600, variants: [640], sizes: CLASS_FRAME },
   'avatar.webp': { width: 900, height: 982, variants: [450], sizes: '(max-width: 719px) 150px, (max-width: 959px) 260px, 460px' }
 };
 

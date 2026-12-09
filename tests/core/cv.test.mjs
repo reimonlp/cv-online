@@ -38,3 +38,22 @@ test('R28 (S2, S20): the panel worked examples stay out of the CV', () => {
   const text = pizzaVentureEntry();
   for (const example of ['Margarita', '$500', '80 %', 'cebolla', 'harina']) assert.ok(!text.includes(example), example);
 });
+
+// The card of cv.html titled «Presidente — Centro de Estudiantes», as text, up to the next heading.
+function presidencyEntry() {
+  const entry = cvHtml.match(/<span>Presidente — Centro de Estudiantes<\/span>(.*?)<h2>/s);
+  assert.ok(entry, 'cv.html has the presidency entry');
+  return entry[1];
+}
+
+test('R30 (S17): the presidency entry names both courses of 2023, their technologies and the view count', () => {
+  const text = presidencyEntry().replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const claim of ['2023', 'fullstack', 'React', 'Git', 'HTML/CSS', 'WebSocket', 'socket.io', 'Express',
+    'Organización de Computadoras', 'más de 3.500 vistas']) {
+    assert.ok(text.includes(claim), claim);
+  }
+});
+
+test('R30 (S17): the presidency entry links nowhere', () => {
+  assert.doesNotMatch(presidencyEntry(), /<a\b/);
+});

@@ -352,17 +352,44 @@ export const PANELS = [
   {
     id: 'leadership',
     chapter: 'unlp',
-    eyebrow: t('UNLP · Facultad de Informática · 2024', 'UNLP · Computer Science School · 2024'),
+    // R29 (S12): the classes were recorded in 2023, the presidency is 2024.
+    eyebrow: t('UNLP · Facultad de Informática · 2023–2024', 'UNLP · Computer Science School · 2023–2024'),
     title: t('Centro de Estudiantes', 'Student Union'),
     place: t('Presidencia · 2024', 'President · 2024'),
     lead: t(
-      'El equipo con el que ganamos la elección y asumí la representación estudiantil en la Facultad de Informática.',
-      'The team we won the election with, when I took on student representation at the Computer Science School.'
+      'El equipo con el que ganamos la elección y asumí la representación estudiantil en la Facultad de Informática. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.',
+      'The team we won the election with, when I took on student representation at the Computer Science School. I also taught open classes, recorded on the group\'s channel: over 3,500 views.'
     ),
     tags: [t('Representación estudiantil', 'Student representation'), t('Gestión institucional', 'Institutional management'), t('Trabajo en equipo', 'Teamwork')],
     tagsLabel: t('Responsabilidades', 'Responsibilities'),
     note: t('Facultad de Informática · Universidad Nacional de La Plata', 'Computer Science School · National University of La Plata'),
-    photos: [site('centro-estudiantes.webp')]
+    photos: [site('centro-estudiantes.webp')],
+    // R29 (S14, S15): the open classes taught, oldest first; each title links to its playlist (R5), the frames are self-hosted (R8).
+    lessons: [
+      {
+        title: t('Taller Fullstack con React', 'Fullstack workshop with React'),
+        meta: t('5 clases · 10 h · 2023', '5 classes · 10 h · 2023'),
+        link: 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym',
+        shots: [
+          shot('clase-git-ramas.webp', t('Ramas de git dibujadas en clase', 'Git branches drawn in class'), t('Git')),
+          shot('clase-git-flujo.webp', t('Del archivo al repositorio: stage, commit y push', 'From file to repository: stage, commit and push'), t('Commits')),
+          shot('clase-css-cajas.webp', t('HTML y CSS con el resultado al lado', 'HTML and CSS with the result beside it'), t('CSS')),
+          shot('clase-websocket.webp', t('Upgrade de HTTP a WebSocket entre cliente y servidor', 'HTTP upgraded to WebSocket between client and server'), t('WebSocket')),
+          shot('clase-socketio.webp', t('Servidor de chat con Express y socket.io, comentado línea por línea', 'Chat server with Express and socket.io, commented line by line'), t('socket.io'))
+        ]
+      },
+      {
+        title: t('Organización de Computadoras', 'Computer Organization'),
+        meta: t('3 prácticas · ingreso 2023', '3 practice classes · 2023 intake'),
+        link: 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_',
+        shots: [
+          shot('clase-binario.webp', t('Binario a decimal: cada bit por su potencia de 2', 'Binary to decimal: each bit times its power of 2'), t('Binario', 'Binary')),
+          shot('clase-compuertas.webp', t('Tablas de verdad de las compuertas lógicas', 'Truth tables of the logic gates'), t('Compuertas', 'Gates')),
+          shot('clase-nand.webp', t('AND, OR y NOT hechas solo con NAND', 'AND, OR and NOT built only from NAND'), t('NAND')),
+          shot('clase-memoria.webp', t('Memoria que necesita una terminal, en bits y bytes', 'Memory a terminal needs, in bits and bytes'), t('Memoria', 'Memory'))
+        ]
+      }
+    ]
   },
   {
     id: 'fau',
@@ -528,10 +555,11 @@ export function technologies() {
 // The printed CV words a few technologies differently from the web on purpose.
 export const PRINT_ALIASES = { 'Diseño con IA': 'Diseño asistido por IA', 'Reparación de PC': 'Armado/Reparación PC', 'Prompt engineering': 'Prompt Eng.' };
 
-// Every external URL the page links to. A project links to its repository once `link` is set on
-// its panel, which is only done for public repositories.
+// R5 (S2): every external URL the page links to, in page order. A project links to its repository once
+// `link` is set on its panel (public repositories only); a course taught links to its playlist.
 export function externalLinks() {
-  return [...PANELS.map((item) => item.link).filter(Boolean), ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
+  const links = (item) => [item.link, ...(item.lessons ?? []).map((course) => course.link)].filter(Boolean);
+  return [...PANELS.flatMap(links), ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
 }
 
 function collect(node) {
