@@ -164,7 +164,6 @@ export function createWorld(): PortfolioWorld {
     world.timers = { now: 0, queue: [], fired: 0 };
     watchers.clear();
     lists.clear();
-    world.network = createNetwork(world.dom, world.withTimers);
 
     // jsdom has no scrolling, dialogs, hit testing, matchMedia or IntersectionObserver: the browser behaviour the page relies on.
     window.Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
@@ -184,6 +183,8 @@ export function createWorld(): PortfolioWorld {
       (opener as HTMLElement | null)?.focus?.();
       this.dispatchEvent(new window.Event('close'));
     };
+    // After the dialog stand-ins above, so the network wraps them and records what the viewer shows from showModal on.
+    world.network = createNetwork(world.dom, world.withTimers);
     (world.document as unknown as { elementFromPoint: (x: number, y: number) => Element | null }).elementFromPoint =
       (x, y) => world.document.querySelector(x === 5 && y === 5 ? '[data-role="viewer-stage"]' : '.viewer-image');
     (window.Element.prototype as unknown as { setPointerCapture: () => void }).setPointerCapture = () => {};

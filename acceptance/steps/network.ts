@@ -42,6 +42,8 @@ export function createNetwork(dom: JSDOM, withTimers: <T>(run: () => T) => T): N
   const paint = new WeakMap<HTMLImageElement, string | null>();
   let log: (string | null)[] = [];
   let logging = false;
+  // How the viewer image looked when the last step ended: what a change of file is compared with.
+  let steady: Look | null = null;
   let lastSwap: { before: Look; viewer: HTMLImageElement } | null = null;
 
   const absolute = (value: string | null) => (value ? new URL(value, document.baseURI).href : null);
@@ -57,7 +59,7 @@ export function createNetwork(dom: JSDOM, withTimers: <T>(run: () => T) => T): N
   const setPaint = (img: HTMLImageElement, file: string | null) => {
     if (paintOf(img) === file) return;
     // A viewer image that goes from one file to another: how it looked just before the change.
-    if (isViewer(img) && file && paintOf(img)) lastSwap = { before: declared(img), viewer: img };
+    if (isViewer(img) && file && paintOf(img)) lastSwap = { before: steady ?? declared(img), viewer: img };
     paint.set(img, file);
     if (logging && isViewer(img)) log.push(file);
   };
@@ -132,6 +134,12 @@ export function createNetwork(dom: JSDOM, withTimers: <T>(run: () => T) => T): N
     }
   };
 
+  const settle = () => {
+    deliver();
+    const viewer = document.querySelector<HTMLImageElement>('.viewer-image');
+    steady = viewer ? declared(viewer) : null;
+  };
+
   const decide = (file: string, next: Fate) => {
     fates.set(file, next);
     if (next !== 'held') return;
@@ -148,7 +156,7 @@ export function createNetwork(dom: JSDOM, withTimers: <T>(run: () => T) => T): N
     arrive: (file) => { decide(file, 'loaded'); deliver(); },
     fail: (file) => { decide(file, 'failed'); deliver(); },
     painted: (img) => paintOf(img as HTMLImageElement),
-    deliver,
+    deliver: settle,
     shown: () => [...log],
     swap: () => (lastSwap ? { before: lastSwap.before, after: declared(lastSwap.viewer) } : null),
     fate
