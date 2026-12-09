@@ -275,6 +275,12 @@ flow('Flow 2 — Language toggle', async () => {
   assert.equal(chat.lang, 'es');
   const body = await evaluate('document.body.innerText');
   for (const same of ['gherkin-writer', 'bdd-pipeline acceptance-mutate', 'TypeScript', 'PlatformIO']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
+  // The Student Union class frame captions that are code-like names read the same in English; the other three translate.
+  const captions = await evaluate(`[...document.querySelectorAll('#leadership .frames figcaption')].map((caption) => caption.textContent)`);
+  const frames = panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption));
+  assert.deepEqual(captions, frames.map((caption) => caption.en), 'the class frame captions in English');
+  assert.deepEqual(frames.filter((caption) => caption.es === caption.en).map((caption) => caption.es), ['Git', 'Commits', 'CSS', 'WebSocket', 'socket.io', 'NAND'], 'captions that read the same in both languages');
+  assert.deepEqual(captions.slice(5), ['Binary', 'Gates', 'NAND', 'Memory'], 'Binario, Compuertas and Memoria translate');
   await reload();
   assert.equal(await page.language(), 'en', 'English was not restored');
   await clickOn('[data-role="language-toggle"]');
@@ -389,6 +395,17 @@ flow('Flow 6 — Touch targets', async () => {
       .map(({ control, box }) => control.outerHTML.slice(0, 70) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height))`));
   }
   assert.deepEqual([...new Set(small)], []);
+  // Step 2: on both phones the nine Student Union class frames and the two course titles measure at least 44 by 44, and the panel fits.
+  for (const size of ['360x640', '390x844']) {
+    await viewport(size);
+    await settle();
+    await scrollToPanel(panelAt('leadership'));
+    const targets = await evaluate(`[...document.querySelectorAll('#leadership .frames [data-role="zoom"], #leadership .taught h3 a')]
+      .map((control) => { const box = control.getBoundingClientRect(); return [control.tagName, Math.round(box.width), Math.round(box.height)]; })`);
+    assert.equal(targets.length, 11, `${size}: nine frames and two titles`);
+    assert.deepEqual(targets.filter(([, width, height]) => width < 44 || height < 44), [], `${size}: every class frame and course title is at least 44 by 44`);
+    assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size}: the panel fits one screen`);
+  }
 });
 
 flow('Flow 7 — One panel per screen', async () => {
@@ -415,9 +432,8 @@ flow('Flow 7 — One panel per screen', async () => {
   await clickOn('[data-role="language-toggle"]');
 });
 
-flow('Flow 8 — Contrast', async () => {
-  await open({ fresh: true });
-  const audit = `(() => {
+// Every text under `root` that has less than 4.5 to 1 against what is painted behind it.
+const contrastAudit = (root) => `(() => {
     const parse = (value) => { const [r, g, b, a = 1] = value.match(/[\\d.]+/g).map(Number); return { r, g, b, a }; };
     const blend = (top, bottom) => ({ r: top.r * top.a + bottom.r * (1 - top.a), g: top.g * top.a + bottom.g * (1 - top.a), b: top.b * top.a + bottom.b * (1 - top.a), a: 1 });
     const luminance = ({ r, g, b }) => [r, g, b].map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
@@ -432,7 +448,7 @@ flow('Flow 8 — Contrast', async () => {
       }
       return layers.reverse().reduce((under, layer) => blend(layer, under), { r: 255, g: 255, b: 255, a: 1 });
     };
-    return [...document.querySelectorAll('main *')]
+    return [...document.querySelectorAll(${JSON.stringify(root)})]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
       // The Pyzza! wordmark is a logotype in its own colours, exempt from contrast (R11, R27).
       .filter((element) => !element.closest('[aria-hidden="true"], #pizzas h2.wordmark') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
@@ -445,6 +461,10 @@ flow('Flow 8 — Contrast', async () => {
       .filter(({ ratio }) => ratio < 4.5)
       .map(({ text, ratio }) => text + ' ' + ratio.toFixed(2));
   })()`;
+
+flow('Flow 8 — Contrast', async () => {
+  await open({ fresh: true });
+  const audit = contrastAudit('main *');
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
     for (const language of ['es', 'en']) {
@@ -461,7 +481,8 @@ flow('Flow 9 — Browser print', async () => {
   const printed = ['#ventiladores .board', '#neurohogar .note-text', '#neurohogar .note a', '#turnero .note', '#proyectos .note',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .wa-head', '#reibot .chat blockquote', '#neurohogar .chips', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]'];
+    '#reibot .wa-head', '#reibot .chat blockquote', '#neurohogar .chips', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
+    '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips', '#leadership .note'];
   const sample = `({
     hidden: ${JSON.stringify(notPrinted)}.map((selector) => [selector, [...document.querySelectorAll(selector)].every((node) => node.getClientRects().length === 0)]).filter(([, hidden]) => !hidden).map(([selector]) => selector),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
@@ -470,6 +491,8 @@ flow('Flow 9 — Browser print', async () => {
     cut: ${JSON.stringify(printed)}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN})),
     costing: [...document.querySelectorAll('#pizzas [data-role="zoom"]')].filter((control) => control.getClientRects().length && ${SEEN}(control) && control.getAttribute('aria-label').includes(${JSON.stringify(panel('pizzas').app.alt.es)})).length,
     bullets: [...document.querySelectorAll('#neurohogar .why li, #proyectos .why li')].filter((item) => !(${SEEN})(item)).length,
+    taught: { headings: [...document.querySelectorAll('#leadership .taught h3')].map((heading) => heading.textContent.replace(/\\s+/g, ' ').trim()),
+      frames: document.querySelectorAll('#leadership .frames figure').length, captions: [...document.querySelectorAll('#leadership .frames figcaption')].map((caption) => caption.innerText) },
     rowsGreen: window.__printed
   })`;
   const entries = [];
@@ -491,6 +514,9 @@ flow('Flow 9 — Browser print', async () => {
     assert.deepEqual(result.cut, [], `${size}: everything that should print does`);
     assert.equal(result.bullets, 0, `${size}: every bullet prints`);
     assert.equal(result.costing, 1, `${size}: the Margarita costing capture prints once`);
+    assert.deepEqual(result.taught.headings, panel('leadership').lessons.map((course) => `${course.title.es} · ${course.meta.es}`), `${size}: both course headings print with their meta`);
+    assert.equal(result.taught.frames, 9, `${size}: the nine class frames print`);
+    assert.deepEqual(result.taught.captions, panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption.es)), `${size}: with their captions`);
     assert.equal(result.rowsGreen, true, `${size}: the printed case is the finished one, every row green`);
     await send('Emulation.setEmulatedMedia', { media: '' });
   }
@@ -1032,6 +1058,8 @@ flow('Flow 18 — Private browsing', async () => {
 // What the CV says about Pyzza! (R28): the claims, and the panel's worked examples that stay out of it.
 const PYZZA_LINE = ['Pyzza!', 'costo real de cada receta', 'sus ingredientes (con su merma)', 'recetas dentro de recetas', 'cada una con su costo por unidad', 'la caja y el gas del horno',
   'los precios llevan fecha', 'se recalculan todas las recetas', 'margen ajustable', 'precio redondeado a $50', 'carta pública con foto y precio', 'las once pizzas'];
+// What the CV says about the Student Union classes (R30): the claims of the presidency entry, case-exact.
+const CLASSES_LINE = ['2023', 'Git', 'HTML/CSS', 'WebSocket', 'socket.io', 'Express', 'React', 'Organización de Computadoras', 'fullstack', 'más de 3.500 vistas'];
 const PYZZA_EXAMPLES = ['Margarita', '165,76', '165.76', '500,46', '67,92', '74,84', '80 %', 'harina', 'cebolla'];
 
 flow('Flow 19 — Printable CV', async () => {
@@ -1042,13 +1070,21 @@ flow('Flow 19 — Printable CV', async () => {
   const loaded = once('Page.loadEventFired');
   await send('Page.navigate', { url: `${ORIGIN}/${DELIVERY.cvHtml}` });
   await loaded;
-  const cv = await evaluate(`({ text: document.body.innerText.replace(/\\s+/g, ' '), links: [...document.querySelectorAll('a')].map((link) => link.textContent + ' ' + link.href) })`);
+  const cv = await evaluate(`({ text: document.body.innerText.replace(/\\s+/g, ' '), links: [...document.querySelectorAll('a')].map((link) => link.textContent + ' ' + link.href),
+    presidency: [...document.querySelectorAll('.mini-card')].filter((card) => card.querySelector('.mini-title').textContent.includes('Presidente — Centro de Estudiantes'))
+      .map((card) => ({ text: card.innerText.replace(/\\s+/g, ' '), links: card.querySelectorAll('a').length, lines: card.querySelectorAll('p').length })) })`);
   assert.ok(cv.text.includes(line), 'cv.html reads the masseur line');
   assert.ok(!cv.links.some((link) => /Aguas Grandes|instagram/i.test(link)), 'with no link on Aguas Grandes');
   // Step 2: the pizza venture entry has one line on what Pyzza! does, and none of the panel's worked examples.
   assert.ok(cv.text.includes('Emprendimiento propio de pizzas veganas'), 'the pizza venture entry');
   assert.ok(PYZZA_LINE.every((claim) => cv.text.includes(claim)), 'cv.html names what Pyzza! does');
   assert.ok(!PYZZA_EXAMPLES.some((example) => cv.text.includes(example)), 'cv.html names no Margarita figure, no onion at 80 % and no flour');
+  // Step 3: the presidency entry has one more line with the two courses, dated 2023, and no link.
+  assert.equal(cv.presidency.length, 1, 'one presidency entry');
+  assert.equal(cv.presidency[0].lines, 2, 'the presidency entry has its line and one more');
+  assert.deepEqual(CLASSES_LINE.filter((claim) => !cv.presidency[0].text.includes(claim)), [], 'cv.html names the two courses, their technologies and the views');
+  assert.equal(cv.presidency[0].links, 0, 'the line has no link');
+  assert.ok(!cv.links.some((link) => /youtube/i.test(link)), 'no link to YouTube in the CV');
   const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
   assert.equal(pdf.status, 200);
   assert.equal(pdf.headers.get('content-type'), 'application/pdf');
@@ -1061,6 +1097,7 @@ flow('Flow 19 — Printable CV', async () => {
     assert.ok(converted.stdout.replace(/\s+/g, ' ').includes(line), 'cv.pdf reads the masseur line');
     assert.ok(PYZZA_LINE.every((claim) => converted.stdout.replace(/\s+/g, ' ').includes(claim)), 'cv.pdf says the same about Pyzza!');
     assert.ok(!PYZZA_EXAMPLES.some((example) => converted.stdout.includes(example)), 'cv.pdf names no panel example');
+    assert.ok(CLASSES_LINE.every((claim) => converted.stdout.replace(/\s+/g, ' ').includes(claim)), 'cv.pdf says the same about the classes');
     assert.equal(converted.stdout.split('\f').filter((page) => page.trim()).length, 2, 'cv.pdf is still two pages');
     for (const kept of [PROFILE.email, 'Ligorria']) assert.ok(converted.stdout.includes(kept), `the CV still reads ${kept}`);
   }
@@ -1635,6 +1672,287 @@ flow('Flow 21 — Pyzza! panel', async () => {
         assert.deepEqual(needed.filter((item) => !text.includes(item.toLowerCase())), [], `${at}: hidden details still read`);
       }
     }
+  }
+});
+
+flow('Flow 22 — Student Union classes', async () => {
+  const spanish = panel('leadership');
+  const courses = spanish.lessons;
+  const rgb = (hex) => `rgb(${[1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(', ')})`;
+  const headingOf = (course, language) => `${course.title[language]} · ${course.meta[language]}`;
+  const framesOf = (language) => courses.flatMap((course) => course.shots.map((shot) => ({ ...shot, label: `${UI.viewer.open[language]}: ${shot.alt[language]}`, caption: shot.caption[language] })));
+  const FILES = /^assets\/site\/clase-[a-z0-9-]+\.webp$/;
+  const measure = () => evaluate(`(() => {
+    const root = document.querySelector('#leadership');
+    const box = (element) => { const { x, y, width, height, left, right, top, bottom } = element.getBoundingClientRect(); return { x, y, width, height, left, right, top, bottom }; };
+    const shown = ${SEEN};
+    const photo = root.querySelector('.work-photo');
+    const copy = root.querySelector('.work-copy');
+    const eyebrow = root.querySelector('.eyebrow');
+    return {
+      title: root.querySelector('h2').textContent, label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
+      place: root.querySelector('.place').textContent, lead: root.querySelector('.lead').textContent, background: getComputedStyle(root).backgroundColor,
+      photo: { box: box(photo), natural: photo.querySelector('img').naturalWidth / photo.querySelector('img').naturalHeight, image: box(photo.querySelector('img')) },
+      copyOverPhoto: Math.min(copy.getBoundingClientRect().right, photo.getBoundingClientRect().right) - Math.max(copy.getBoundingClientRect().left, photo.getBoundingClientRect().left) > 0
+        && Math.min(copy.getBoundingClientRect().bottom, photo.getBoundingClientRect().bottom) - Math.max(copy.getBoundingClientRect().top, photo.getBoundingClientRect().top) > 0,
+      photoIsButton: photo.querySelector('button, [data-role="zoom"]') !== null,
+      chips: shown(root.querySelector('.chips')), note: shown(root.querySelector('.note')),
+      embeds: root.querySelectorAll('iframe, video, embed, object').length,
+      lessonsBox: box(root.querySelector('.lessons')), lessonsGap: parseFloat(getComputedStyle(root.querySelector('.lessons')).rowGap),
+      cards: [...root.querySelectorAll('.taught')].map((card) => {
+        const head = card.querySelector('h3'); const link = head.querySelector('a'); const meta = head.querySelector('.taught-meta'); const separator = head.querySelector('.sr-only');
+        const list = card.querySelector('.frames');
+        const figures = [...list.querySelectorAll('figure')];
+        return {
+          heading: head.textContent, anchors: head.querySelectorAll('a').length, linkText: link.textContent, href: link.getAttribute('href'), target: link.target, rel: link.rel,
+          after: getComputedStyle(link, '::after').content, afterColour: getComputedStyle(link, '::after').color, linkColour: getComputedStyle(link).color,
+          separator: separator.textContent, separatorShown: shown(separator), metaInLink: link.contains(meta), metaText: meta.textContent,
+          metaTransform: getComputedStyle(meta).textTransform, metaSize: parseFloat(getComputedStyle(meta).fontSize), metaWeight: getComputedStyle(meta).fontWeight, metaSpacing: getComputedStyle(meta).letterSpacing,
+          linkBox: box(link), metaBox: box(meta), cardBox: box(card), headMargin: parseFloat(getComputedStyle(head).marginBottom), cardPadding: parseFloat(getComputedStyle(card).paddingTop), cardRadius: getComputedStyle(card).borderTopLeftRadius,
+          isList: list.tagName === 'UL', listBox: box(list), rowTop: new Set(figures.map((figure) => Math.round(figure.getBoundingClientRect().top))).size,
+          frames: figures.map((figure) => {
+            const zoom = figure.querySelector('[data-role="zoom"]'); const image = zoom.querySelector('img'); const caption = figure.querySelector('figcaption');
+            return { label: zoom.getAttribute('aria-label'), alt: image.alt, src: image.getAttribute('src'), srcset: image.getAttribute('srcset') ?? '', natural: [image.naturalWidth, image.naturalHeight], loaded: image.complete && image.naturalWidth > 0,
+              figure: box(figure), zoom: box(zoom), image: box(image), radius: getComputedStyle(zoom).borderTopLeftRadius, clips: getComputedStyle(zoom).overflow, shadow: getComputedStyle(figure).boxShadow,
+              caption: caption.textContent, captionShown: shown(caption), captionBox: box(caption), captionPosition: getComputedStyle(caption).position, captionBackground: getComputedStyle(caption).backgroundImage,
+              captionColour: getComputedStyle(caption).color, sourceFrames: [...figure.querySelectorAll('img')].length };
+          })
+        };
+      })
+    };
+  })()`);
+  const focusRing = () => evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0; })()`);
+  // The panel at one size and language, steps 1 and 2 (and, where the size drops nothing, 7 and 10).
+  const look = async (size, language) => {
+    const at = `${size} ${language}`;
+    await viewport(size);
+    await settle();
+    await scrollToPanel(panelAt('leadership'));
+    const m = await measure();
+    const wide = Number(size.split('x')[0]) >= 720;
+    const desktop = Number(size.split('x')[0]) >= 960 && size !== '844x390';
+    // Step 1: title, label in the UNLP colour, place, lead, dark panel, copy card clear of the photo.
+    assert.equal(m.title, spanish.title[language], `${at}: the title`);
+    assert.equal(m.title, language === 'es' ? 'Centro de Estudiantes' : 'Student Union');
+    assert.equal(m.label, language === 'es' ? 'UNLP · Facultad de Informática · 2023–2024' : 'UNLP · Computer Science School · 2023–2024', `${at}: the label`);
+    assert.equal(m.chapterColour, rgb('#c9a2ff'), `${at}: UNLP in its chapter colour`);
+    assert.equal(m.place, language === 'es' ? 'Presidencia · 2024' : 'President · 2024', `${at}: the place`);
+    assert.ok(m.lead.endsWith(language === 'es' ? 'También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.' : 'I also taught open classes, recorded on the group\'s channel: over 3,500 views.'), `${at}: the lead`);
+    assert.equal(m.lead, spanish.lead[language]);
+    assert.equal(m.background, 'rgb(16, 13, 24)', `${at}: dark`);
+    if (size !== '844x390') assert.equal(m.copyOverPhoto, false, `${at}: the copy card does not cover the photo`);
+    assert.equal(m.photoIsButton, false, `${at}: the team photo does not enlarge`);
+    // Step 2: two cards in order, heading read as "title · meta", the separator not drawn, only the title a link.
+    assert.equal(m.cards.length, 2, `${at}: two course cards`);
+    assert.equal(m.embeds, 0, `${at}: no video player`);
+    for (const [index, card] of m.cards.entries()) {
+      const course = courses[index];
+      assert.equal(card.heading, headingOf(course, language), `${at}: heading ${index + 1} reads title, separator and meta`);
+      assert.equal(card.anchors, 1, `${at}: one link in the heading`);
+      assert.equal(card.linkText, course.title[language], `${at}: only the title is the link`);
+      assert.equal(card.metaInLink, false, `${at}: the meta is plain text`);
+      assert.equal(card.metaText, course.meta[language]);
+      assert.equal(card.href, course.link);
+      assert.deepEqual([card.target, /\bnoopener\b/.test(card.rel)], ['_blank', true], `${at}: new tab, no opener`);
+      assert.equal(card.separator, ' · ', `${at}: the separator is there for readers`);
+      assert.equal(card.separatorShown, false, `${at}: the separator is not drawn`);
+      assert.ok(card.after.includes('↗'), `${at}: an arrow after the title`);
+      assert.equal(card.afterColour, rgb('#c59bff'), `${at}: an accent arrow`);
+      assert.equal(card.metaTransform, 'uppercase', `${at}: meta in small capitals`);
+      assert.ok(card.metaSize <= 11 && Number(card.metaWeight) >= 600 && card.metaSpacing !== 'normal', `${at}: small, spaced meta (${card.metaSize}px)`);
+      // The meta sits at the right on the title's line, or, where the card is too narrow for both, on its own line right under the title (the link's 14px padding overlaps its box), never over it.
+      const beside = card.metaBox.left >= card.linkBox.right;
+      if (beside) assert.ok(wide ? card.cardBox.right - card.metaBox.right < 24 : true, `${at}: course ${index + 1}: beside the title, the meta sits at the right edge (${card.cardBox.right - card.metaBox.right})`);
+      else assert.ok(card.metaBox.top >= card.linkBox.bottom - 15 && card.metaBox.top - card.linkBox.bottom < 12 && Math.abs(card.metaBox.left - card.linkBox.left) < 2, `${at}: course ${index + 1}: the meta wraps to its own line right under the title`);
+      if (desktop && size !== '1024x768') assert.ok(beside, `${at}: course ${index + 1}: the meta sits to the right of the title`);
+      if (size !== '844x390') assert.ok(card.cardBox.top >= m.photo.box.bottom - 4 || card.cardBox.left >= m.photo.box.right - 4 || card.cardBox.right <= m.photo.box.left + 4 || card.cardBox.bottom <= m.photo.box.top + 4, `${at}: the card is not over the photo`);
+      assert.notEqual(card.cardRadius, '0px', `${at}: a card with rounded corners`);
+      assert.equal(card.isList, true, `${at}: the frames are a list`);
+      assert.equal(card.frames.length, course.shots.length, `${at}: ${course.shots.length} frames`);
+      assert.equal(card.rowTop, 1, `${at}: the frames share one row`);
+      const first = card.frames[0].figure; const last = card.frames.at(-1).figure;
+      assert.ok(Math.abs(first.left - card.listBox.left) <= 1 && Math.abs(last.right - card.listBox.right) <= 1, `${at}: the row fills its width`);
+      for (const [number, frame] of card.frames.entries()) {
+        const shot = course.shots[number];
+        assert.equal(frame.label, `${UI.viewer.open[language]}: ${shot.alt[language]}`, `${at}: the button`);
+        assert.equal(frame.alt, shot.alt[language]);
+        assert.ok(FILES.test(frame.src) && frame.srcset.split(',').filter(Boolean).every((entry) => FILES.test(entry.trim().split(' ')[0])), `${at}: a file of the site ${frame.src} / ${frame.srcset}`);
+        assert.ok(frame.loaded && frame.natural[0] / frame.natural[1] > 1.7, `${at}: the picture loads, 16:9 before the crop`);
+        assert.ok(Math.abs(frame.image.width / frame.image.height - 1.6) < 0.03 || !wide, `${at}: cropped to 16:10 (${frame.image.width / frame.image.height})`);
+        assert.ok(frame.zoom.width >= 44 && frame.zoom.height >= 44, `${at}: a 44 pixel target (${frame.zoom.width}x${frame.zoom.height})`);
+        assert.notEqual(frame.radius, '0px', `${at}: rounded corners`);
+        assert.equal(frame.clips, 'hidden', `${at}: the frame clips its picture`);
+        assert.notEqual(frame.shadow, 'none', `${at}: a shadow`);
+        assert.equal(frame.caption, shot.caption[language], `${at}: the caption`);
+        if (wide) {
+          assert.ok(frame.captionShown, `${at}: the caption shows`);
+          assert.equal(frame.captionPosition, 'absolute', `${at}: the caption sits over the frame`);
+          assert.ok(Math.abs(frame.captionBox.bottom - frame.figure.bottom) <= 1 && Math.abs(frame.captionBox.width - frame.figure.width) <= 1, `${at}: on a band across the lower edge`);
+          assert.ok(/linear-gradient\(.*rgba?\(11, 9, 17/.test(frame.captionBackground), `${at}: the band is dark`);
+          assert.equal(frame.captionColour, 'rgb(255, 255, 255)', `${at}: white caption`);
+        }
+      }
+    }
+    return m;
+  };
+  // Step 4: the course titles open the playlists in a tab that cannot reach back; nothing comes from YouTube while browsing.
+  const tabs = new WebSocket((await (await fetch(`http://127.0.0.1:${readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]}/json/version`)).json()).webSocketDebuggerUrl);
+  await new Promise((done) => { tabs.onopen = done; });
+  const created = [];
+  let tabId = 0;
+  const tabSend = (method, params = {}) => new Promise((done) => { const id = ++tabId; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { tabs.removeEventListener('message', listen); done(message.result); } }; tabs.addEventListener('message', listen); tabs.send(JSON.stringify({ id, method, params })); });
+  tabs.addEventListener('message', ({ data }) => { const message = JSON.parse(data); if (message.method === 'Target.targetCreated') created.push(message.params.targetInfo); });
+  await tabSend('Target.setDiscoverTargets', { discover: true });
+  const playlistTab = async (index) => {
+    const before = created.length;
+    await clickOn(`#leadership .taught:nth-child(${index + 1}) h3 a`);
+    for (let waited = 0; created.length === before && waited < 5000; waited += 100) await sleep(100);
+    const info = created.slice(before).find(({ type }) => type === 'page');
+    assert.ok(info, `the title of course ${index + 1} opens a new tab`);
+    await sleep(200);
+    await tabSend('Target.closeTarget', { targetId: info.targetId });
+    return info;
+  };
+  // Step 5: the viewer, zoom and pan, Escape, and the tab order with its focus rings.
+  const viewerCheck = async (language, { touch = false, size }) => {
+    const at = `${size} ${language}`;
+    const first = framesOf(language)[0];
+    const centre = await shotCentre(first.caption, '#leadership');
+    if (touch) { await tap(centre.x, centre.y); await sleep(300); } else { await clickAt(centre); await sleep(300); }
+    let state = await viewerNow();
+    assert.equal(state.open, true, `${at}: the frame opens the viewer`);
+    assert.equal(state.title, first.caption, `${at}: captioned ${first.caption}`);
+    assert.equal(state.alt, first.alt[language], `${at}: described`);
+    assert.ok(state.hasImage && !state.broken, `${at}: the picture shows`);
+    assert.equal(state.focus, 'viewer-close', `${at}: focus on ×`);
+    if (!touch) {
+      for (let step = 0; step < 3; step++) await press('Plus');
+      await sleep(300);
+      const zoomed = await viewerNow();
+      assert.ok(zoomed.scale > 1, `${at}: + zooms in`);
+      for (const arrow of ['ArrowRight', 'ArrowDown']) await press(arrow);
+      await sleep(300);
+      const moved = await viewerNow();
+      assert.ok(moved.x !== zoomed.x || moved.y !== zoomed.y, `${at}: the arrows move it`);
+      await press('Zero');
+      await sleep(300);
+      assert.equal((await viewerNow()).scale, 1, `${at}: 0 fits it back`);
+    }
+    await press('Escape');
+    state = await viewerNow();
+    assert.equal(state.open, false, `${at}: Escape closes it`);
+    assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), first.label, `${at}: focus returns to the frame`);
+  };
+  const tabOrder = async (language, size) => {
+    const at = `${size} ${language}`;
+    await evaluate(`(() => { const controls = [...document.querySelector('#leadership').previousElementSibling.querySelectorAll('a[href], button')].filter((control) => control.getClientRects().length); controls.at(-1).focus(); })()`);
+    const visited = [];
+    for (let step = 0; step < 14; step++) {
+      await press('Tab');
+      const inside = await evaluate(`document.activeElement.closest('#leadership') !== null`);
+      if (!inside) break;
+      visited.push(await evaluate(`document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent`));
+      assert.equal(await focusRing(), true, `${at}: a visible focus ring on ${visited.at(-1)}`);
+    }
+    assert.deepEqual(visited, [courses[0].title[language], ...framesOf(language).slice(0, 5).map(({ label }) => label), courses[1].title[language], ...framesOf(language).slice(5).map(({ label }) => label)], `${at}: focus visits the titles and the nine frames in reading order`);
+  };
+
+  for (const language of ['es', 'en']) {
+    await open({ fresh: true, hash: '#leadership' });
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    assert.equal(await page.language(), language);
+    // Steps 1 to 6 at the desktops.
+    for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) {
+      const m = await look(size, language);
+      assert.ok(m.chips && m.note, `${size} ${language}: the chips and the note show`);
+      assert.ok(m.photo.natural > 0);
+      await scrollToPanel(panelAt('leadership'));
+      for (const index of [0, 1]) {
+        const info = await playlistTab(index);
+        assert.ok(info.canAccessOpener === false, `${size} ${language}: the tab for course ${index + 1} cannot reach back (canAccessOpener ${info.canAccessOpener})`);
+        assert.ok(info.url.includes(courses[index].link.split('?list=')[1]) || info.url === '' || info.url === 'about:blank', `${size} ${language}: the playlist ${info.url}`);
+      }
+      assert.deepEqual(requests.filter((url) => /youtu|ytimg|googlevideo|ggpht/.test(url) && !/playlist/.test(url)), [], `${size} ${language}: the page requests nothing from YouTube`);
+      await viewerCheck(language, { size });
+      await tabOrder(language, size);
+    }
+    // Step 1, the light theme: the same dark panel.
+    await viewport('1440x900');
+    const dark = await measure();
+    await clickOn('[data-role="theme-toggle"]');
+    assert.equal(await page.theme(), 'light');
+    const light = await measure();
+    assert.equal(light.background, dark.background, `${language}: dark in the light theme too`);
+    assert.deepEqual(await evaluate(contrastAudit('#leadership *')), [], `${language}: contrast in the light theme`);
+    await clickOn('[data-role="theme-toggle"]');
+    // Step 7: the tablet drops nothing and has a shorter photo.
+    const desktop = await look('1440x900', language);
+    const tablet = await look('768x1024', language);
+    assert.ok(tablet.chips && tablet.note, `${language}: the tablet shows the chips and the note`);
+    assert.ok(tablet.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the tablet shows the nine captions`);
+    assert.ok(tablet.photo.box.width / tablet.photo.box.height > tablet.photo.natural * 1.1, `${language}: the tablet photo is cropped shorter than its picture (${tablet.photo.box.width / tablet.photo.box.height} against ${tablet.photo.natural})`);
+    assert.ok(desktop.photo.box.width / desktop.photo.box.height < tablet.photo.box.width / tablet.photo.box.height, `${language}: shorter than on the desktop`);
+    await viewerCheck(language, { size: '768x1024' });
+    // Step 10: the landscape phone shows the chips, the note and the captions.
+    const landscape = await look('844x390', language);
+    assert.ok(landscape.chips && landscape.note && landscape.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the landscape phone shows chips, note and captions`);
+    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `${language}: no sideways scroll on the landscape phone`);
+    // Steps 8 and 9: the phones.
+    const phone = await look('390x844', language);
+    await viewerCheck(language, { size: '390x844', touch: true });
+    const tiny = await look('360x640', language);
+    await viewerCheck(language, { size: '360x640', touch: true });
+    for (const [size, m] of [['390x844', phone], ['360x640', tiny]]) {
+      assert.deepEqual([m.chips, m.note], [false, false], `${size} ${language}: the chips and the note are not shown`);
+      assert.ok(m.cards.flatMap((card) => card.frames).every((frame) => !frame.captionShown), `${size} ${language}: the captions are not shown`);
+      assert.equal(m.cards.flatMap((card) => card.frames).length, 9, `${size} ${language}: nine frames`);
+      assert.ok(m.cards.flatMap((card) => card.frames).every((frame) => frame.zoom.width >= 44 && frame.zoom.height >= 44), `${size} ${language}: nine frames at 44 by 44 or more`);
+    }
+    assert.ok(tiny.photo.box.height < phone.photo.box.height, `${language}: a shorter photo at 360x640 (${tiny.photo.box.height} against ${phone.photo.box.height})`);
+    assert.ok(tiny.lessonsGap < phone.lessonsGap && tiny.cards[0].headMargin < phone.cards[0].headMargin, `${language}: a tighter card at 360x640`);
+    // Step 11: every size fits one screen, and every text keeps its contrast.
+    for (const size of FIT_SIZES) {
+      await viewport(size);
+      await settle();
+      assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${size} ${language}`);
+      assert.deepEqual(await evaluate(contrastAudit('#leadership *')), [], `contrast ${size} ${language}`);
+    }
+  }
+  tabs.close();
+
+  // Step 12: what screen readers get.
+  for (const language of ['es', 'en']) {
+    await open({ fresh: true, hash: '#leadership' });
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of ['360x640', '768x1024', '1440x900']) {
+      await viewport(size);
+      await settle();
+      const at = `a11y ${size} ${language}`;
+      const tree = await readerTree();
+      for (const course of courses) {
+        // Chrome's tree gives the name as drawn, in capitals; the page text (step 2) is read exactly.
+        assert.equal(tree.filter(({ role, name }) => role === 'heading' && name.toLowerCase() === headingOf(course, language).toLowerCase()).length, 1, `${at}: heading "${headingOf(course, language)}" exactly`);
+        assert.equal(tree.filter(({ role, name }) => role === 'link' && name === course.title[language]).length, 1, `${at}: the title is a link`);
+      }
+      for (const frame of framesOf(language)) assert.equal(tree.filter(({ role, name }) => role === 'button' && name === frame.label).length, 1, `${at}: button "${frame.label}"`);
+      const text = (await readerText());
+      for (const frame of framesOf(language)) assert.ok(text.split('\n').includes(frame.caption), `${at}: the caption ${frame.caption} is read`);
+      assert.deepEqual([...spanish.tags.map((item) => item[language]), spanish.note[language]].filter((item) => !text.toLowerCase().includes(item.toLowerCase())), [], `${at}: the chips and the note are read`);
+    }
+  }
+
+  // Step 13: print preview.
+  for (const size of ['1440x900', '390x844']) {
+    await open({ fresh: true, size, hash: '#leadership' });
+    await send('Emulation.setEmulatedMedia', { media: 'print' });
+    const printed = await evaluate(`(() => { const shown = ${SEEN};
+      return { headings: [...document.querySelectorAll('#leadership .taught h3')].map((head) => [head.textContent, shown(head)]),
+        frames: [...document.querySelectorAll('#leadership .frames figure')].map((figure) => [figure.querySelector('figcaption').textContent, shown(figure), shown(figure.querySelector('figcaption'))]),
+        chips: shown(document.querySelector('#leadership .chips')), note: shown(document.querySelector('#leadership .note')) }; })()`);
+    await send('Emulation.setEmulatedMedia', { media: '' });
+    assert.deepEqual(printed.headings, courses.map((course) => [headingOf(course, 'es'), true]), `${size}: both course headings print with their meta`);
+    assert.deepEqual(printed.frames, framesOf('es').map(({ caption }) => [caption, true, true]), `${size}: the nine frames print with their captions`);
+    assert.deepEqual([printed.chips, printed.note], [true, true], `${size}: the chips and the note print`);
   }
 });
 
