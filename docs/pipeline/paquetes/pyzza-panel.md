@@ -18,6 +18,7 @@ Approved visual direction: `tmp/pyzza/sample.diff`, assets in `tmp/pyzza/assets/
   9. «la idea del cv es intentar convencer al lector q soy muy bueno programando y diseñando, en el caso de las apps q no puedo mostrar funcionando en vivo necesito q hagas un esfuerzo extra por transmitir todas las bondades q tenia la app para q un posible cliente me solicite algo parecido o mejor»
   10. Answer to the phone question: «1» = «se ven los cinco beneficios y el ticket; la captura grande y las polaroids se esconden (la captura queda en la tira de miniaturas, para ampliarla)».
   11. Design gate approval of the sample (`tmp/pyzza/sample.diff`): «si».
+- L2 (2026-12-09): the user approved the scenarios (Pyzza panel 1–14, the changed rows of Screen sizes 1 and 6 and Delivery 11) and QA Flow 21 with the updated Flows 1, 8, 9, 13, 17 and 19, verbatim: «si».
 
 ## Specs
 
