@@ -1604,7 +1604,7 @@ flow('Flow 21 — Pyzza! panel', async () => {
       assert.equal(tree.filter(({ role, name }) => ['button', 'link'].includes(role) && name.includes(ARIA_SHOT(language))).length, 1, `${at}: the costing capture once`);
       assert.equal(tree.filter(({ role, name }) => role === 'image' && name === ARIA_SHOT(language)).length, 1, `${at}: its image once`);
       // The receipt's term and definition nodes, found by its first label, in document order. A definition's text is in its child node.
-      // The dotted leader the page draws after each label is generated content that the browser counts in the name; it is stripped here.
+      // The dotted leader the page draws after each label is not announced: labels are compared exactly, and no node is made only of dots.
       const { nodes } = await send('Accessibility.getFullAXTree');
       const byId = new Map(nodes.map((node) => [node.nodeId, node]));
       const textOf = (node) => (node.name?.value ? String(node.name.value) : (node.childIds ?? []).map((id) => textOf(byId.get(id))).join(''));
@@ -1612,10 +1612,17 @@ flow('Flow 21 — Pyzza! panel', async () => {
       const first = live.findIndex((node) => node.role.value === 'term' && textOf(node).startsWith(labelsOf(language)[0]));
       assert.ok(first >= 0, `${at}: the receipt is in the tree`);
       const pairs = live.slice(first, first + 14).map((node) => ({ role: node.role.value, name: textOf(node) }));
-      const terms = pairs.filter(({ role }) => role === 'term').map(({ name }) => name.replace(/[\s.]+$/, ''));
+      const terms = pairs.filter(({ role }) => role === 'term').map(({ name }) => name);
       const definitions = pairs.filter(({ role }) => role === 'definition').map(({ name }) => name);
       assert.deepEqual(pairs.map(({ role }) => role), Array.from({ length: 14 }, (_, index) => (index % 2 ? 'definition' : 'term')), `${at}: label and value pairs`);
-      assert.deepEqual(terms, labelsOf(language), `${at}: receipt labels`);
+      assert.deepEqual(terms, labelsOf(language), `${at}: receipt labels read exactly, without dots`);
+      // The receipt is the list that holds its first label; the text nodes under it must be none made only of dots.
+      const under = (node) => [node, ...(node.childIds ?? []).flatMap((id) => under(byId.get(id)))];
+      let list = byId.get(live[first].parentId);
+      while (list && !under(list).includes(live[first + 13])) list = byId.get(list.parentId);
+      const dotOnly = under(list).filter((node) => !node.ignored && /^[\s.]*\.[\s.]*$/.test(String(node.name?.value ?? '')));
+      assert.ok(under(list).includes(live[first + 13]), `${at}: the receipt's whole subtree is checked`);
+      assert.deepEqual(dotOnly.map((node) => node.name.value), [], `${at}: no text node made only of dots`);
       assert.deepEqual(definitions, spanish.receipt.rows.map((row) => row.value[language]), `${at}: receipt values`);
       assert.ok(definitions[0] === (language === 'es' ? '$67,92' : '$67.92'), `${at}: in the page language`);
       if (size === '360x640') {
