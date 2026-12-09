@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
+import { pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
@@ -178,4 +179,32 @@ test('property: fullSize gives the largest file of a listed image under any path
     assert.equal(fullSize(`${prefixes[i % 4]}nope-${junk}.webp`), null);
   }
   for (const odd of ['', undefined, null, 42, {}, 'constructor', 'assets/__proto__', 'toString']) assert.equal(fullSize(odd), null);
+});
+
+test('property: a sale price is a multiple of $50 within $25 of the margin price, and never falls as the cost rises', () => {
+  const next = random(31);
+  for (let i = 0; i < 500; i += 1) {
+    const cost = Math.round(between(next, 0, 2000) * 100) / 100;
+    const gas = Math.round(between(next, 0, 20) * 100) / 100;
+    const margin = Math.floor(between(next, 0, 400));
+    const { withMargin, price } = salePrice({ cost, gas, margin });
+    assert.equal(price % 50, 0);
+    assert.ok(Math.abs(price - withMargin) <= 25 + 1e-9);
+    assert.ok(withMargin >= cost + gas - 1e-9);
+    const higher = salePrice({ cost: cost + between(next, 0, 500), gas, margin });
+    assert.ok(higher.withMargin >= withMargin && higher.price >= price);
+    assert.deepEqual(salePrice({ cost, gas, margin }), { withMargin, price });
+  }
+});
+
+test('property: an amount in pesos differs between languages only in the decimal separator', () => {
+  const next = random(37);
+  for (let i = 0; i < 500; i += 1) {
+    const amount = between(next, 0, 100000);
+    const decimals = Math.floor(next() * 4);
+    const { es, en } = pesos(amount, decimals);
+    assert.match(en, decimals === 0 ? /^\$\d+$/ : new RegExp(`^\\$\\d+\\.\\d{${decimals}}$`));
+    assert.equal(es, en.replace('.', ','));
+    assert.equal(es.length, en.length);
+  }
 });
