@@ -482,26 +482,29 @@
       "text" : "the viewer's buttons are labelled \"Alejar\", \"Acercar\" and \"Cerrar\""
     }, {
       "keyword" : "When",
-      "text" : "the <first file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
+      "text" : "the <first_file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives",
+      "parameters" : [ "first_file" ]
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the <first file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer shows the <first_file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\"",
+      "parameters" : [ "first_file" ]
     }, {
       "keyword" : "And",
       "text" : "the viewer's screenshot has the size of the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
     }, {
       "keyword" : "When",
-      "text" : "the <second file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
+      "text" : "the <second_file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives",
+      "parameters" : [ "second_file" ]
     }, {
       "keyword" : "Then",
       "text" : "the viewer shows the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
     } ],
     "examples" : [ {
-      "first file" : "thumbnail",
-      "second file" : "largest file"
+      "first_file" : "thumbnail",
+      "second_file" : "largest file"
     }, {
-      "first file" : "largest file",
-      "second file" : "thumbnail"
+      "first_file" : "largest file",
+      "second_file" : "thumbnail"
     } ]
   }, {
     "name" : "Screenshot viewer 20",
