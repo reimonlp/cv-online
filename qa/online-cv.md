@@ -7,7 +7,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 ## Flow 1 — First visit
 1. Open the site with a clean browser profile.
 2. The page is in Spanish and dark, titled "Ramón Ligorria — Asesor Informático".
-3. Sixteen full-screen panels follow in order: hero, Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel, half each), reiBOT, Cinema CEFI, Curso Inicial 2022, Centro de Estudiantes, FAU, Restobar Friends, vegan pizzas, skills, education, contact.
+3. Sixteen full-screen panels follow in order: hero, Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel, half each), reiBOT, Cinema CEFI, Curso Inicial 2022, Centro de Estudiantes, FAU, Restobar Friends, the vegan pizza venture (titled with the Pyzza! wordmark), skills, education, contact.
 4. The hero shows the name, "Asesor Informático", "Desarrollo Web, Sistemas Linux & IoT", the facts "25 años", "3 sistemas" and "Open source", a "Descargar CV" link that downloads `cv.pdf`, "Ver proyectos", "Escribime" and the portrait.
 5. Every image loads.
 
@@ -43,13 +43,13 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 2. On a landscape phone (844x390) panels may scroll vertically, never sideways.
 
 ## Flow 8 — Contrast
-1. In both themes and both languages, every text has a contrast of at least 4.5 to 1 against the colour behind it.
+1. In both themes and both languages, every text has a contrast of at least 4.5 to 1 against the colour behind it. The one exception is the Pyzza! wordmark, a logotype that keeps the app's colours (Flow 21).
 
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P, from a 1440x900 window and again from a 390x844 one: the result is the same.
 2. All sixteen panels print as dark ink on white A4 portrait pages.
 3. Not printed: the corner buttons, the progress bar, the hero buttons and portrait, the background artwork, the Given/When/Then ghost, the fan, the golden diagonal, the contact watermark and the bdd-pipeline terminal window.
-4. Printed: the fan controller's board render; the whole Tareas Hogar note with its repository link; the Turnero and Germinator notes; every Tareas Hogar and Germinator bullet and chip; the bdd-pipeline stack chips and what each role does; the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots and the polaroid captions; reiBOT's chat header and quoted messages; all six Germinator captures.
+4. Printed: the fan controller's board render; the whole Tareas Hogar note with its repository link; the Turnero and Germinator notes; every Tareas Hogar and Germinator bullet and chip; the bdd-pipeline stack chips and what each role does; the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots; the five Pyzza! bullets whole (head and detail), the Margarita receipt, the Margarita costing capture and the two pizza polaroids with their captions; reiBOT's chat header and quoted messages; all six Germinator captures.
 5. Start printing while the bdd-pipeline case is playing: the printed case is the finished one, every row green.
 6. Printing is not the distributed CV: the "Descargar CV" link is.
 
@@ -76,7 +76,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 4. Escape closes it and focus returns to the screenshot. Enter on the focused screenshot opens it again; the + key zooms; the × button closes it.
 5. Open the Cinema CEFI projected results: the viewer shows its description, as it has no caption. Switch to English and open a Tareas Hogar screenshot: caption, hint and button labels are in English.
 6. On a phone (390x844), tap a Germinator phone: a two-finger pinch zooms in; while zoomed in, a tap beside the screenshot does not close the viewer; fit it back with a double tap, and a tap beside the screenshot closes it.
-7. The Turnero, Tareas Hogar, Germinator, Cinema CEFI, intro course and Pyzza! screenshots open the viewer (21 in all); photos, logos, the polaroids, the board render and the skills figure do not.
+7. The Turnero, Tareas Hogar, Germinator, Cinema CEFI, intro course and Pyzza! screenshots open the viewer (21 in all; the Pyzza! costing capture counts once, whether it shows in the browser window or as the fourth thumbnail); photos, logos, the polaroids, the receipt, the board render and the skills figure do not.
 
 ## Flow 14 — Germinator captures
 1. At every size of Flow 7 and on the 844x390 landscape phone, the Germinator panel shows its six phone captures at once.
@@ -95,12 +95,12 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 2. Open a screenshot in the viewer and press +: the zoom jumps without a transition.
 
 ## Flow 17 — What drops by screen size
-1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline terminal window and the Given/When/Then ghost, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note and the text of the Tareas Hogar note are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
-2. On the 360x640 phone also: Tareas Hogar and Germinator bullets from the third on and their chips, the Turnero note, the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots, the polaroid captions, reiBOT's chat header and quoted messages, the fan controller's board render and the skills figure are not shown. On the 390x844 phone all of these show.
+1. On both phones (360x640, 390x844): the hero's email button, the bdd-pipeline terminal window and the Given/When/Then ghost, the bdd-pipeline stack chips, the line saying what each role does, the Germinator note, the text of the Tareas Hogar note, the two Pyzza! polaroids and the detail after the colon of the five Pyzza! bullets (their heads stay) are not shown; the Tareas Hogar repository link `github.com/neurohogar/tareas-hogar` shows alone.
+2. On the 360x640 phone also: Tareas Hogar and Germinator bullets from the third on and their chips, the Turnero note, the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots, the Pyzza! receipt, reiBOT's chat header and quoted messages, the fan controller's board render and the skills figure are not shown. On the 390x844 phone all of these show.
 3. On the 844x390 landscape phone the bdd-pipeline terminal window is not shown.
 4. On the tablet and every desktop nothing of the above is hidden, and the Tareas Hogar note shows whole.
 5. At every size every link that leaves the site and every app screenshot of Flow 13 is on screen.
-6. On the 360x640 phone, read the accessibility tree: every trimmed text of steps 1 and 2 is still there, and so are the descriptions of the board render and the skills figure; the hero's email button is not there. At every size reiBOT's chat header, the bdd-pipeline terminal window and the Given/When/Then ghost are absent from it.
+6. On the 360x640 phone, read the accessibility tree: every trimmed text of steps 1 and 2 is still there (the Pyzza! bullet details, the receipt, and the polaroids' descriptions and captions included), and so are the descriptions of the board render and the skills figure; the hero's email button is not there. At every size reiBOT's chat header, the bdd-pipeline terminal window and the Given/When/Then ghost are absent from it.
 
 ## Flow 18 — Private browsing
 1. Open the site in a private window of a browser that refuses local storage there.
@@ -108,7 +108,8 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 3. Reload: the page opens again in Spanish and dark.
 
 ## Flow 19 — Printable CV
-1. Open `reimon.dev/cv.pdf` and `reimon.dev/cv.html`: the masseur line reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)", with no link on Aguas Grandes; the rest of the CV reads as before.
+1. Open `reimon.dev/cv.pdf` and `reimon.dev/cv.html`: the masseur line reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)", with no link on Aguas Grandes.
+2. The pizza venture entry ("Emprendimiento propio de pizzas veganas") has one more line on what Pyzza! does: the real cost of each recipe from its ingredients (with their trim waste), its preparations (recipes inside recipes, each with its own cost per unit), the box and the oven gas; dated prices that recalculate every recipe when one changes; an adjustable margin, the price rounded to $50 and a public menu with photo and price; the eleven pizzas. It names no Margarita figure, no onion yielding 80 % and no flour. `cv.pdf` says the same, is still two A4 pages and names no technology it did not name before; the rest of the CV reads as before.
 
 ## Flow 20 — Screenshot viewer on a slow network
 Slow the network so each full-size screenshot takes a few seconds to arrive (DevTools Network throttling "Slow 3G" with the cache disabled, or a Playwright route that delays the full-size files and lets the small copies through). To catch a flash that lasts one frame, record the screen (Playwright video or DevTools Performance screenshots) and step through it frame by frame.
@@ -121,3 +122,17 @@ Slow the network so each full-size screenshot takes a few seconds to arrive (Dev
 7. Slow the small copies too, reload at `#proyectos` and click a Germinator capture before it shows on the page: the viewer shows its caption, hint and buttons and no image, never another screenshot, until the first of its two files arrives; then the rules above apply (a sharp file that arrives first is not replaced by the small copy).
 8. In the accessibility tree, the open viewer is named after the screenshot and its image is described the same from the first frame, and neither changes when the sharp file arrives; screen readers are told nothing about the loading.
 9. With reduced motion on, repeat step 1: the swap from blurry to sharp is just as instant.
+
+## Flow 21 — Pyzza! panel
+Open `reimon.dev/#pizzas` in Spanish, then repeat in English. Sizes as in Flow 7.
+1. At 1440x900: the title is the Pyzza! wordmark, large: a pizza slice, then "Py" in blue #3776AB and "zza!" in grey #6c757d, slanted (italic 700), not in the heading font; it does not say "Pizzas veganas". In English it reads "Pyzza!" too. The label above it reads "Gastronomía · Negocio propio · 2018–2022" ("Food · My own business · 2018–2022") in the Gastronomía colour.
+2. The panel is dark in the app's colours: a dark grey background (#2b3035 to #141719) with a soft red glow, basil green dots on the bullets and light blue #8bbce8 accents; it stays the same in the light theme.
+3. Under the lead ("Hacía y vendía pizzas veganas en La Plata…") the five bullets read "Head: detail" with the head in bold, as a plain list with thin rules between them and no boxed card around the text. There is no link to the app.
+4. The figure: the Margarita costing capture cropped to the app's navbar and its costing modal (no olive backdrop), large and readable, in a browser window with a thin bar (16px high, 6px dots, 8px radius), tilted about one degree, with nothing over it. Below it, the white till receipt "Margarita · costo real" and, beside the receipt, the two pizza polaroids with their captions. Under the text, the strip shows "Recetas", "Preparaciones" and "Ingredientes".
+5. The receipt reads, in this order: "Ingredientes (5)" $67,92, "Preparaciones (3)" $74,84, "Caja" $23,00, "Costo" $165,76, "Gas · 20 min de horno" $1,06, "Con margen de 200 %" $500,46 and "Precio de venta" $500 on green; the note "Redondeado a $50 · precios de 2021". Open the costing capture in the viewer, captioned "Costeo": every receipt figure appears on it. In English the receipt uses decimal points and the note reads "Rounded to $50 · Argentine pesos, 2021 prices".
+6. Same at 1024x768, 1280x720, 1366x768 and 1920x1080.
+7. At 768x1024: no browser window; the strip shows four thumbnails, "Recetas", "Preparaciones", "Ingredientes" and "Costeo" ("Costing" in English), and "Costeo" opens the cropped capture in the viewer. The receipt shows with the two polaroids beside it, and the bullets show whole. The same on the 844x390 landscape phone (the panel may scroll there).
+8. At 390x844: no browser window and no polaroids; the strip shows the four thumbnails and "Costeo" opens the viewer; the five bullets show only their heads; the receipt shows.
+9. At 360x640: as at 390x844, without the receipt and without the captions under the four thumbnails.
+10. At every size of Flow 7, in both languages, the panel fits one screen with nothing cut and no sideways scroll.
+11. In the accessibility tree, at 360x640, 768x1024 and 1440x900: the title is "Pyzza!" and the slice is absent; the costing capture is there once, not twice; the receipt reads as label and value pairs in the page language; at 360x640 the bullet details, the receipt and the polaroids' descriptions and captions are there although not shown.

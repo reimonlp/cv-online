@@ -22,6 +22,8 @@ Feature: Screen sizes
       | 390x844 | line saying what each bdd-pipeline role does |
       | 390x844 | Germinator note                              |
       | 390x844 | Tareas Hogar note text                       |
+      | 390x844 | Pyzza! polaroids                             |
+      | 390x844 | detail after the colon of the Pyzza! bullets |
       | 360x640 | hero's email button                          |
       | 360x640 | bdd-pipeline terminal window                 |
       | 360x640 | Given/When/Then ghost                        |
@@ -29,6 +31,8 @@ Feature: Screen sizes
       | 360x640 | line saying what each bdd-pipeline role does |
       | 360x640 | Germinator note                              |
       | 360x640 | Tareas Hogar note text                       |
+      | 360x640 | Pyzza! polaroids                             |
+      | 360x640 | detail after the colon of the Pyzza! bullets |
       | 360x640 | Tareas Hogar bullets from the third on       |
       | 360x640 | Germinator bullets from the third on         |
       | 360x640 | Tareas Hogar chips                           |
@@ -38,7 +42,7 @@ Feature: Screen sizes
       | 360x640 | captions under the Cinema CEFI screenshots   |
       | 360x640 | captions under the Pyzza! screenshots        |
       | 360x640 | captions under the Germinator screenshots    |
-      | 360x640 | polaroid captions                            |
+      | 360x640 | Pyzza! receipt                               |
       | 360x640 | reiBOT's chat header                         |
       | 360x640 | reiBOT's quoted messages                     |
       | 360x640 | fan controller's board render                |
@@ -118,23 +122,26 @@ Feature: Screen sizes
     Then the <piece> is still read by screen readers
 
     Examples:
-      | piece                                       |
-      | bdd-pipeline stack chips                    |
-      | Germinator note                             |
-      | Tareas Hogar note text                      |
-      | Tareas Hogar bullets from the third on      |
-      | Germinator bullets from the third on        |
-      | Tareas Hogar chips                          |
-      | Germinator stack chips                      |
-      | Turnero note                                |
-      | captions under the Turnero screenshots      |
-      | captions under the Cinema CEFI screenshots  |
-      | captions under the Pyzza! screenshots       |
-      | captions under the Germinator screenshots   |
-      | polaroid captions                           |
-      | reiBOT's quoted messages                    |
-      | fan controller's board render description   |
-      | skills avatar description                   |
+      | piece                                        |
+      | bdd-pipeline stack chips                     |
+      | Germinator note                              |
+      | Tareas Hogar note text                       |
+      | Tareas Hogar bullets from the third on       |
+      | Germinator bullets from the third on         |
+      | Tareas Hogar chips                           |
+      | Germinator stack chips                       |
+      | Turnero note                                 |
+      | captions under the Turnero screenshots       |
+      | captions under the Cinema CEFI screenshots   |
+      | captions under the Pyzza! screenshots        |
+      | captions under the Germinator screenshots    |
+      | detail after the colon of the Pyzza! bullets |
+      | Pyzza! receipt                               |
+      | Pyzza! polaroid descriptions                 |
+      | Pyzza! polaroid captions                     |
+      | reiBOT's quoted messages                     |
+      | fan controller's board render description    |
+      | skills avatar description                    |
 
   # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
   @s13

@@ -67,13 +67,67 @@ Approved visual direction: `tmp/pyzza/sample.diff`, assets in `tmp/pyzza/assets/
 
 ## Artifacts
 
+- Gherkin: `features/pyzza-panel.feature` (S1, S2, S4, S5, S6, S7, S9, S10, S11, S12, S14, S15, S16, S17, S18, S20); `features/screen-sizes.feature` (S7, S8, S9, S10); `features/delivery.feature` (S3, S19); `features/design.feature` (S6, S11, S13)
+- `features/pyzza-panel.feature` is new: Pyzza panel 1–14. Their `@s` tags are this package's S#.
+- `features/screen-sizes.feature` changes rows only, and its `@s12 @s13` tags are the S# of `docs/pipeline/paquetes/portfolio-one-pager.md`, not of this package. Screen sizes 1 gains «Pyzza! polaroids» and «detail after the colon of the Pyzza! bullets» on both phones and «Pyzza! receipt» on 360x640, and loses the 360x640 «polaroid captions» row (R24 dropped that short-phone entry: the polaroids now drop whole on phones). Screen sizes 6 (360x640, still read by screen readers) swaps «polaroid captions» for «Pyzza! polaroid captions» and gains «detail after the colon of the Pyzza! bullets», «Pyzza! receipt» and «Pyzza! polaroid descriptions». Screen sizes 2, 4 and 5 keep their text: their meaning now includes the new pieces (21 screenshots; on tablets and desktops the polaroids, the bullet details and the receipt show; on 390x844 and 844x390 the receipt shows).
+- `features/delivery.feature` changes rows only (`@s4` there is the one-pager's S4): Delivery 11 (printed) swaps «polaroid captions» for «Pyzza! polaroid captions» and gains «detail after the colon of the Pyzza! bullets», «Pyzza! receipt», «Pyzza! costing capture» and «Pyzza! polaroids». Delivery 8 already says the vegan pizza venture panel has no link that leaves the site (S19).
+- `features/design.feature` is unchanged; it is listed because Design 6 (dark in the light theme), Design 7 (the Gastronomía label keeps its colour) and Design 8 (the vegan pizza venture panel has 4 screenshot buttons, 21 in all) carry S11, S13 and S6 and must keep passing with the new panel.
+- The Pyzza! browser window is deliberately not a row of Screen sizes 1: it is not shown on tablets either, where R24 says nothing drops (the capture moves to the strip), so «nothing that drops on phones is hidden» (Screen sizes 4) must not include it. Pyzza panel 7 and 8 say where the capture shows at each size.
+- QA: `qa/online-cv.md` — new Flow 21 (the Pyzza! panel at every size and in both languages: wordmark colours and lettering, the app's palette, no boxed card, the cropped capture and its thin browser bar, the receipt's look and green sale price, polaroids beside the receipt on desktops and tablets, the fit, the accessibility tree); Flows 1, 8, 9, 13, 17 and 19 updated (the contrast exception for the wordmark, what prints, the capture counted once among the 21, what drops on phones, the CV line). Layout, rendered colour, the crop and the fit are checked there; jsdom lays nothing out.
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 7 (with 1–6 for the copy)
+- S2: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 13
+- S3: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11
+- S4: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 1; QA Flow 8, Flow 21
+- S5: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 1; QA Flow 21
+- S6: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 7, 8, 9; `acceptance/generated/design.acceptance.test.ts` — Design 8
+- S7: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1; `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 8, 11
+- S8: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1, 5
+- S9: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 4; `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 8
+- S10: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 6; `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 1, 6, 10
+- S11: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 2; `acceptance/generated/design.acceptance.test.ts` — Design 6; QA Flow 7, Flow 21
+- S12: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 1
+- S13: `acceptance/generated/design.acceptance.test.ts` — Design 6, 7; QA Flow 21
+- S14: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 2
+- S15: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 2, 3
+- S16: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 4, 5
+- S17: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 7; QA Flow 21
+- S18: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 8, 9, 11
+- S19: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8
+- S20: `acceptance/generated/pyzza-panel.acceptance.test.ts` — Pyzza panel 12, 13, 14
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/panels.mjs`, `src/core/rules.mjs`, `tests/core/`, `cv.html`, `cv.pdf`, `assets/site/pyzza-margarita.webp`, `assets/site/pyzza-margarita-1000.webp`, `assets/site/pyzza-receta.webp`, `assets/site/pyzza-receta-1000.webp`
+**Rules**: S1, S2, S6, S12, S14, S15, S16, S19, S20 (the data and the CV).
+- `panel('pizzas')`: title `t('Pyzza!')` (not translated; drop `highlight`), the lead of S14, five `bullets` of S15 each "Head: detail" (the fourth with flour, D4), the receipt of S16 as data with its rows in the order Ingredientes, Preparaciones, Caja, Costo, Gas, Con margen, Precio de venta (D18; the sample's order, with Gas before Costo and Costo $166,82, is wrong), its title and note per language (the English note "Rounded to $50 · Argentine pesos, 2021 prices", D19), the costing capture `pyzza-margarita.webp` with caption `t('Costeo', 'Costing')`, and a description (`alt`) in both languages for each of the two polaroids (R25 names their descriptions; the spec gives no text: describe the photo, e.g. the broccoli and spinach pizza, and the first sale). No `link` (S19). The stack chips stay.
+- `IMAGES` in `rules.mjs`: replace `pyzza-receta.webp` with `pyzza-margarita.webp` (2276x1150, variant 1000; take the files from `tmp/pyzza/assets/`), and delete `assets/site/pyzza-receta.webp` and `-1000.webp`.
+- `cv.html`: one line in the pizza venture entry naming what Pyzza! does (S20, the example wording of R28), with none of the panel's worked examples (no Margarita, $500, 80 %, onion or flour); then `npm run build:cv` and `npm run check:cv` (read `CODING_STANDARDS.md` first); `cv.pdf` stays two A4 pages; `technologies()` and `PRINT_ALIASES` do not change.
+- Tests in `tests/core/`: the panel data (title, five bullets in both languages, receipt rows and their sum logic matching the figures, captions), `IMAGES` against the file on disk (existing test), the CV line in `tests/core/cv.test.mjs` as R26 did.
+**Reuses**: `t`, `shot`, `site`, `tech` in `panels.mjs`; `named`/`SHOT_STRIP` in `rules.mjs`; `scripts/build-cv.mjs`, `scripts/check-cv.mjs`.
+**Notes**: the costing capture's description stays "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio" / "Cost of the Margarita pizza: ingredients, preparations, baking and price" (Pyzza panel 9 opens it by that description). Every figure of the receipt must match the capture (S16).
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Features to connect**: `features/pyzza-panel.feature` (new), `features/screen-sizes.feature` and `features/delivery.feature` (changed rows), `features/design.feature` (unchanged, must keep passing), all listed in `docs/pipeline/pendientes.txt`.
+**New steps** (one handler per shape in `acceptance/steps/index.ts`; pieces in `acceptance/steps/pieces.ts`):
+- `the vegan pizza venture panel's title is read as "<name>"` (the title's accessible name);
+- `the Pyzza! wordmark is a pizza slice, then "Py" in #3776AB and "zza!" in #6c757d, in italic 700` (the cascade's declared `color`, `font-style`, `font-weight`, resolved through `var()`);
+- `the vegan pizza venture panel's label reads "<label>"`; `the vegan pizza venture panel's lead reads "<lead>"`; `the vegan pizza venture panel has 5 bullets`; `bullet <position> of the vegan pizza venture panel reads "<bullet>"` (the whole text, head and detail, whitespace-normalised);
+- `the Pyzza! receipt is titled "<title>"`; `the Pyzza! receipt has 7 rows`; `row <position> of the Pyzza! receipt reads "<label>" and "<amount>"`; `the Pyzza! receipt's note reads "<note>"`;
+- `screen readers get the Pyzza! receipt as label and value pairs` (each row a label/value pair in the accessibility tree: `dl`/`dt`/`dd` or a table with row headers, in the page `lang`);
+- `the Pyzza! costing capture shows in the browser window`; `the Pyzza! strip shows the screenshots captioned, in order, "<captions>"` (the shown screenshot buttons of the strip, in DOM order, with their figcaption texts; captions may be trimmed on the short phone, the thumbnails may not);
+- `the Pyzza! costing capture is announced once by screen readers` (exactly one button for it in the accessibility tree at that size);
+- `the heads of the five Pyzza! bullets are shown`;
+- `the pizza venture entry of cv.html names "<claim>"`; `the pizza venture entry of cv.html does not name "<example>"`; `cv.pdf says what the pizza venture entry of cv.html says`; `cv.pdf is two A4 pages` (as Contact and facts 5 reads `cv.pdf`; the entry is the one titled «Emprendimiento propio de pizzas veganas»).
+- New pieces for the existing shapes (`is not shown`, `is printed`, `is still read by screen readers`, `is hidden from screen readers`): «Pyzza! polaroids», «Pyzza! polaroid captions» (renamed from «polaroid captions»), «Pyzza! polaroid descriptions», «detail after the colon of the Pyzza! bullets», «Pyzza! receipt», «Pyzza! costing capture», «Pyzza! browser window», «Pyzza! wordmark's pizza slice».
+- Reused: `the screen is <size>`, `I open the portfolio in <language>`, `I open the printable CV`, `I activate the screenshot "…"`, `the viewer is open with the largest file of "…" at 1x`, `the viewer shows the title "…"`, `the <piece> is not shown`, `the <piece> is printed`, `the <piece> is still read by screen readers`, `the <piece> is hidden from screen readers`.
+**Notes**: `PHONE_DROPS` gains «Pyzza! polaroids» and «detail after the colon of the Pyzza! bullets», `SHORT_PHONE_DROPS` gains «Pyzza! receipt» and loses «polaroid captions»; the browser window is in neither (see Artifacts). The costing capture may be rendered twice (browser window and fourth thumbnail, one shown per size): «every public link and every app screenshot is shown» (Screen sizes 2), «the <panel> panel has <count> screenshot buttons» (Design 8), «every app screenshot is a button…» (Design 4) and `I activate the screenshot "…"` must count and act on the screenshot the visitor sees, once per file, not on the hidden copy; the 21 stays. Print media is 703px wide, below 960px: «Pyzza! costing capture is printed» means one copy prints. «Language 2» («every visible string is in English») must accept "Pyzza!" as a name (R1, D12). Remove each feature from `docs/pipeline/pendientes.txt` once its generated test passes.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/render.mjs`, `src/ui/styles.css`, `tests/ui/`
+**Visible behavior**: `qa/online-cv.md` (Flow 21 new; Flows 1, 8, 9, 13, 17, 19 updated).
+**Rules**: S3, S4, S5, S7, S8, S9, S10, S11, S12, S13, S17, S18. Redo the approved sample (`tmp/pyzza/sample.diff`, screenshots `tmp/pyzza/v10-*.png`) with tests, correcting it where the package differs: the receipt rows in the app's order (S16, D18); on tablets (768x1024) the two polaroids show beside the receipt (the sample hides them below 960px; only phones hide them, S9, S18); on the 844x390 landscape phone only the bdd-pipeline terminal drops (R24), so the polaroids, receipt and whole bullets show there; the polaroid images get their descriptions. Phone-trimmed pieces (bullet details, receipt on 360x640, polaroids with their descriptions and captions) are taken off the picture but kept for screen readers (R25), not `display: none`; the costing capture's copy that is not shown at a size is hidden from assistive technology (S10); the wordmark's `h2` keeps `id="pizzas-title"` and the accessible name "Pyzza!" with the slice `aria-hidden` (S12); the receipt is content (a `figure` with a `dl`), not `aria-hidden`. Print (R7, S3): the five bullets whole, the receipt, the costing capture once, and the polaroids with their captions.
+**Reuses**: `art`, `zoomable`, `image`, `windowBar`, `screens`, `svg`, `h` in `src/ui/render.mjs`; the existing short-phone and print blocks of `styles.css` (lines ~1370 and ~1403).
+**Notes**: `tests/ui/render.test.mjs` "the pizza venture shows its pricing app…" names `pyzza-receta.webp` and three strip buttons: update it. Check with `npm run fit` (both languages, every R14 size) and `npm run shot` before handing over. `e2e/online-cv.mjs` (Flow 21 and the changed selectors at lines ~461, ~712, ~942) belongs to the qa role.

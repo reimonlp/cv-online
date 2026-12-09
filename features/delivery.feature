@@ -114,7 +114,7 @@ Feature: Delivery
       | contact watermark               |
       | bdd-pipeline terminal window    |
 
-  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print (R7).
+  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions (R7).
   @s4
   # Delivery 11
   Scenario: Delivery 11
@@ -139,6 +139,10 @@ Feature: Delivery
       | captions under the Cinema CEFI screenshots    |
       | captions under the Pyzza! screenshots         |
       | captions under the Germinator screenshots     |
-      | polaroid captions                             |
+      | detail after the colon of the Pyzza! bullets  |
+      | Pyzza! receipt                                |
+      | Pyzza! costing capture                        |
+      | Pyzza! polaroids                              |
+      | Pyzza! polaroid captions                      |
       | reiBOT's chat header                          |
       | reiBOT's quoted messages                      |
