@@ -134,3 +134,14 @@ describe('externalLinks', () => {
     expect(links.filter((link) => link === workshop)).toHaveLength(1);
   });
 });
+
+describe('FAU panel confidentiality', () => {
+  const texts = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(texts) : []);
+
+  test('the FAU panel names no server software and no machine count, in either language', () => {
+    const all = texts(panel('fau')).join('\n');
+    expect(all.length).toBeGreaterThan(0);
+    expect(all).not.toMatch(/samba/i);
+    expect(all).not.toMatch(/\d+\s*(PCs?|computadoras?|computers?|machines?|equipos|workstations?|puestos)\b/i);
+  });
+});

@@ -1,6 +1,6 @@
-# mutation-stamp: sha256=8e7b7e1f9e7980c25da0d90a6f5012c844f5671fcb1915f622f5aaae2c68b6b1
+# mutation-stamp: sha256=2526bf77d325e943410d175df973333788260abb0dc9cabccae62b025886e101
 # acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-09T02:41:17.251344259Z","feature_name":"Contact and facts","feature_path":"features/contact-and-facts.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:2758cae542e90473640ef9fb54b345ab858ddb6e20960ac78d53d7bd4dd21985","scenarios":[]}
+# {"version":1,"tested_at":"2026-12-10T21:51:20.798704352Z","feature_name":"Contact and facts","feature_path":"features/contact-and-facts.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:2758cae542e90473640ef9fb54b345ab858ddb6e20960ac78d53d7bd4dd21985","scenarios":[]}
 # acceptance-mutation-manifest-end
 
 Feature: Contact and facts

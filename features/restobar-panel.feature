@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=26802525bbc08b0f9a875863c287f2146056c420b5595684a2920d33133a4959
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-10T22:09:31.297711964Z","feature_name":"Restobar panel","feature_path":"features/restobar-panel.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:d14a88530f176bec93e8a45ec275e568c8dc0f493f55afd852c36126c64444bb","scenarios":[{"index":0,"name":"Restobar panel 1","scenario_hash":"734b78aeaa8fd7ec80ca49282c5ab6c5e94de38fb601b54c7139b3462ccb71b9","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-10T22:09:31.297711964Z"},{"index":2,"name":"Restobar panel 3","scenario_hash":"468a69b13b6d1eca7a69bf4911156515370f56c185809cdf5ea2408f07c182cd","mutation_count":10,"result":{"Total":10,"Killed":10,"Survived":0,"Errors":0},"tested_at":"2026-12-10T22:09:31.297711964Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: Restobar panel
 
   # Beside the copy, the panel carries the five area chips (R38).

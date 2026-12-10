@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=d2c2d9e86e0930a20a76a23958fc3227eea30dbc74918e50e251c2550b467a84
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-10T22:28:49.086370388Z","feature_name":"Skills panel","feature_path":"features/skills-panel.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:fece9dabfdcb53398ded6249e8b411b69772402b10b30d1c68e41c9fc06939ca","scenarios":[{"index":0,"name":"Skills panel 1","scenario_hash":"eb11528bee1c9cc7c5845a1c8c478f84541906595c3ca61e52f1295b8c254705","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-10T22:28:49.086370388Z"},{"index":2,"name":"Skills panel 3","scenario_hash":"d6ae0f0999376e1172e04e9ea0bee01dafbe0a320e15bd63243e53db480e278a","mutation_count":3,"result":{"Total":3,"Killed":3,"Survived":0,"Errors":0},"tested_at":"2026-12-10T22:28:49.086370388Z"},{"index":3,"name":"Skills panel 4","scenario_hash":"ef52e4c8563e218e341f300a3d671c184c0ef236950544afae57aed220bb540e","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-10T22:28:49.086370388Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: Skills panel
 
   # The skills panel keeps its title (R39, R34).

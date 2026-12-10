@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=13c397ce67523c9b51449732dbe64927aa73e378d62e8a6f1a1ac0b06bd27cab
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-10T21:51:19.309908334Z","feature_name":"bdd-pipeline panel","feature_path":"features/bdd-pipeline-panel.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:dd94638be8717d6de07a03cb83e3411363f05595f3111ee2c2872660f2ee5634","scenarios":[{"index":0,"name":"bdd-pipeline panel 1","scenario_hash":"9fb122ffe98c37e84202229a4d63c3a36784568263d8432d540e23138756e1bc","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-10T21:51:19.309908334Z"},{"index":1,"name":"bdd-pipeline panel 2","scenario_hash":"eb27070a388402a5ef2cdc2bf6909fe146965a19aa1198cdb0409667a3d3249e","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-10T21:51:19.309908334Z"},{"index":2,"name":"bdd-pipeline panel 3","scenario_hash":"8f538d2adc19127c1728a5e4b6bb31fff89e1ed51cb71cc8c30343a2d1dc60c9","mutation_count":9,"result":{"Total":9,"Killed":9,"Survived":0,"Errors":0},"tested_at":"2026-12-10T21:51:19.309908334Z"},{"index":4,"name":"bdd-pipeline panel 5","scenario_hash":"04768d4d46e85e3e08eae341c31aa8bed9ef75a44def6f77fee9463151a43622","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-10T21:51:19.309908334Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: bdd-pipeline panel
 
   # The panel links its public repository, shown without the scheme, in a new tab without access to the opener; the address is not translated (R44, R5).

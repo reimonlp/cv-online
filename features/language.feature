@@ -1,6 +1,6 @@
-# mutation-stamp: sha256=a5223af2c191e5c35aea45287fb5d0a352fa8e06d1de693af44f13e6a353f178
+# mutation-stamp: sha256=dad507c38f912e34abf74935fad0e3f43d9b92200c0b5ca3b961585f1fe17795
 # acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-09T23:01:46.289986030Z","feature_name":"Language","feature_path":"features/language.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:c2746eeea0735b9febf61f8d455c6b15f556502ab75dc032762938e7322e105f","scenarios":[{"index":6,"name":"Language 7","scenario_hash":"b377871b3fee7b6ca9a8da5bb4a8d77a26736f1117305351da4c5aedd727360f","mutation_count":10,"result":{"Total":10,"Killed":10,"Survived":0,"Errors":0},"tested_at":"2026-12-09T23:01:46.289986030Z"}]}
+# {"version":1,"tested_at":"2026-12-10T21:59:27.453895191Z","feature_name":"Language","feature_path":"features/language.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:c2746eeea0735b9febf61f8d455c6b15f556502ab75dc032762938e7322e105f","scenarios":[{"index":6,"name":"Language 7","scenario_hash":"2996f080dd9502f83fdc968307f155a3d2673887e0f86d942fb2a16c2bbf62ca","mutation_count":14,"result":{"Total":14,"Killed":14,"Survived":0,"Errors":0},"tested_at":"2026-12-10T21:59:27.453895191Z"}]}
 # acceptance-mutation-manifest-end
 
 Feature: Language
