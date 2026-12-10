@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PANELS, PROFILE, UI, badgeName } from '../../src/core/panels.mjs';
+import { PANELS, PROFILE, UI, badgeParts } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
 import { createCasePlayer } from '../../src/ui/case.mjs';
@@ -1010,8 +1010,9 @@ test('R40 (S42-S48): each panel built with the pipeline ends its title row with 
       assert.equal(badge.getAttribute('title'), UI.builtWith[language]);
       // Read as text, in this order: the count, then its two lines (the accessible name core gives the badge).
       const read = [badge.querySelector('.count > b'), ...badge.querySelectorAll('.count-text > *')].map(textOf);
+      const parts = badgeParts(panelData(id), language);
+      assert.deepEqual(read, [parts.count, parts.scenarios, parts.verified]);
       assert.deepEqual(read, [String(panelData(id).scenarios), UI.badge.scenarios[language], UI.badge.verified[language]]);
-      assert.equal(`${read[0]} ${read[1]}, ${read[2]}`, badgeName(panelData(id))[language]);
       const logo = badge.querySelector('.badge-logo');
       assert.equal(logo.getAttribute('aria-hidden'), 'true');
       assert.deepEqual([...logo.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt')]),

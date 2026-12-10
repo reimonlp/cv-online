@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { PANELS, externalLinks, logoPlacement, pesos, salePrice } from '../../src/core/panels.mjs';
+import { PANELS, UI, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
@@ -243,4 +243,33 @@ test('R40 (S49): the site\'s quality seal sits at the foot of the hero, the badg
 
 test('property: a panel highlight is a fragment of its title in both languages', () => {
   for (const item of PANELS.filter((entry) => entry.highlight)) for (const language of LANGUAGES) assert.ok(item.title[language].includes(item.highlight[language]), item.id);
+});
+
+test('property: a panel has scenarios exactly when it has a badge, and the badge reads its count in both languages', () => {
+  for (const item of PANELS) {
+    assert.equal(item.scenarios !== undefined, logoPlacement(item) === 'badge', item.id);
+    for (const language of LANGUAGES) {
+      const parts = badgeParts(item, language);
+      if (logoPlacement(item) !== 'badge') { assert.equal(parts, null, item.id); continue; }
+      assert.ok(Number.isInteger(item.scenarios) && item.scenarios > 0, item.id);
+      assert.equal(parts.count, String(item.scenarios));
+      assert.ok(parts.scenarios.trim() && parts.verified.trim());
+    }
+  }
+});
+
+test('property: no panel text in either language names an endpoint, a URL path or a bare address', () => {
+  for (const { es, en } of panelStrings()) {
+    for (const text of [es, en]) {
+      assert.doesNotMatch(text, /(^|\s)\/[a-z][\w-]*/i, text);
+      assert.doesNotMatch(text, /https?:\/\//i, text);
+    }
+  }
+});
+
+test('property: the theme is not a choice, so no value of any kind selects another theme in the core', async () => {
+  const rules = await import('../../src/core/rules.mjs');
+  assert.deepEqual(Object.keys(rules.STORAGE_KEYS), ['language']);
+  for (const name of ['THEMES', 'DEFAULT_THEME', 'resolveTheme', 'nextTheme']) assert.equal(name in rules, false, name);
+  assert.equal('theme' in UI, false);
 });

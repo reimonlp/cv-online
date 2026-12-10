@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PANELS, UI, badgeName, externalLinks, logoPlacement, panel, panelStrings } from '../../src/core/panels.mjs';
+import { PANELS, UI, badgeParts, externalLinks, logoPlacement, panel, panelStrings } from '../../src/core/panels.mjs';
 import { IMAGES, PUBLIC_LINKS, fullSize } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
@@ -275,11 +275,17 @@ test('R40 (S43, S44): the badge explains its count in two lines', () => {
   });
 });
 
+const badgeText = (item, language) => {
+  const parts = badgeParts(item, language);
+  return parts && `${parts.count} ${parts.scenarios}, ${parts.verified}`;
+};
+
 test('R40 (S46): a badge reads as its count with both lines, and only the badge panels have one', () => {
-  assert.deepEqual(badgeName(panel('neurohogar')), both('889 escenarios Gherkin, verificados con bdd-pipeline', '889 Gherkin scenarios, verified with bdd-pipeline'));
-  assert.deepEqual(badgeName(panel('proyectos')), both('217 escenarios Gherkin, verificados con bdd-pipeline', '217 Gherkin scenarios, verified with bdd-pipeline'));
-  assert.deepEqual(badgeName(panel('disparate')).es, '93 escenarios Gherkin, verificados con bdd-pipeline');
-  for (const id of ['hero', 'bdd-pipeline', 'contacto']) assert.equal(badgeName(panel(id)), null, id);
+  assert.equal(badgeText(panel('neurohogar'), 'es'), '889 escenarios Gherkin, verificados con bdd-pipeline');
+  assert.equal(badgeText(panel('neurohogar'), 'en'), '889 Gherkin scenarios, verified with bdd-pipeline');
+  assert.equal(badgeText(panel('proyectos'), 'es'), '217 escenarios Gherkin, verificados con bdd-pipeline');
+  assert.equal(badgeText(panel('disparate'), 'es'), '93 escenarios Gherkin, verificados con bdd-pipeline');
+  for (const id of ['hero', 'bdd-pipeline', 'contacto']) assert.equal(badgeParts(panel(id), 'es'), null, id);
 });
 
 test('R35, R41 (S33, S42, S53, S54): no panel keeps a «Calidad verificable» bullet; the counts live in the badges', () => {

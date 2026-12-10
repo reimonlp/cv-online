@@ -1,4 +1,4 @@
-import { PANELS, PROFILE, UI, logoPlacement } from '../core/panels.mjs';
+import { PANELS, PROFILE, UI, badgeParts, logoPlacement } from '../core/panels.mjs';
 import { CONTACT, DELIVERY, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
@@ -511,12 +511,13 @@ function bddMark(document, language, kind) {
 // with two lines that explain it, then, past a divider, the logo on the platinum plate (the dark plate
 // on paper). It reads as text; the logo is decoration and the tooltip says what the badge claims.
 function builtBadge(document, panel, language) {
+  const { count, scenarios, verified } = badgeParts(panel, language);
   return h(document, 'p', { class: 'built-badge', title: UI.builtWith[language] },
     h(document, 'span', { class: 'count' },
-      h(document, 'b', {}, String(panel.scenarios)),
+      h(document, 'b', {}, count),
       h(document, 'span', { class: 'count-text' },
-        h(document, 'span', {}, UI.badge.scenarios[language]),
-        h(document, 'small', {}, UI.badge.verified[language]))),
+        h(document, 'span', {}, scenarios),
+        h(document, 'small', {}, verified))),
     h(document, 'span', { class: 'badge-logo', 'aria-hidden': 'true' },
       image(document, 'assets/site/bdd-logo-platinum.svg', '', { class: 'on-dark' }),
       image(document, 'assets/site/bdd-logo.svg', '', { class: 'on-light' })));

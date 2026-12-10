@@ -602,11 +602,11 @@ const LOGO_PLACEMENTS = { 'bdd-pipeline': 'insignia', hero: 'footer' };
 const badge = (item) => (item.builtWith ? 'badge' : null);
 export const logoPlacement = (item) => LOGO_PLACEMENTS[item.id] ?? badge(item);
 
-// R40 (S46): what a built-with badge reads as, its count with both lines; null for a panel with no badge.
-export function badgeName(item) {
+// R40 (S46): the three texts of a built-with badge in a language (count, what it counts, what verified it);
+// null for a panel with no badge.
+export function badgeParts(item, language) {
   if (logoPlacement(item) !== 'badge') return null;
-  const name = (language) => `${item.scenarios} ${UI.badge.scenarios[language]}, ${UI.badge.verified[language]}`;
-  return t(name('es'), name('en'));
+  return { count: String(item.scenarios), scenarios: UI.badge.scenarios[language], verified: UI.badge.verified[language] };
 }
 
 // Every { es, en } pair in the page copy, wherever it is nested.
