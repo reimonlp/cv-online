@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
+import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, externalLinks, logoPlacement, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
@@ -15,18 +15,14 @@ function random(seed) {
 }
 const between = (next, low, high) => low + next() * (high - low);
 
-test('property: resolving a language or a theme is idempotent and always yields a supported value', () => {
+test('property: resolving a language is idempotent and always yields a supported value', () => {
   const next = random(1);
   const values = ['es', 'en', 'dark', 'light', '', 'xx', null, undefined, 42, {}, [], ...Array.from({ length: 100 }, () => next().toString(36))];
   for (const value of values) {
     assert.equal(resolveLanguage(resolveLanguage(value)), resolveLanguage(value));
-    assert.equal(resolveTheme(resolveTheme(value)), resolveTheme(value));
     assert.ok(LANGUAGES.includes(resolveLanguage(value)));
-    assert.ok(THEMES.includes(resolveTheme(value)));
     assert.notEqual(nextLanguage(value), resolveLanguage(value));
-    assert.notEqual(nextTheme(value), resolveTheme(value));
     assert.equal(nextLanguage(nextLanguage(value)), resolveLanguage(value));
-    assert.equal(nextTheme(nextTheme(value)), resolveTheme(value));
   }
 });
 
@@ -229,19 +225,20 @@ test('property: every course taught links once to a public playlist, and each of
 
 test('property: the bdd-pipeline logo has one placement per panel, and only the built-with panels and the insignia panel get one', () => {
   const placements = PANELS.map((item) => [item.id, logoPlacement(item)]);
-  for (const [id, placement] of placements) assert.ok([null, 'insignia', 'title', 'footer'].includes(placement), id);
+  for (const [id, placement] of placements) assert.ok([null, 'insignia', 'badge', 'footer'].includes(placement), id);
   assert.equal(placements.filter(([, placement]) => placement === 'insignia').length, 1);
   assert.equal(placements.filter(([, placement]) => placement === 'footer').length, 1);
   assert.deepEqual(placements.filter(([, placement]) => placement === 'footer').map(([id]) => id), ['hero']);
   for (const item of PANELS) assert.equal(logoPlacement(item) === null, !item.builtWith && item.id !== 'bdd-pipeline', item.id);
 });
 
-test('R40 (S99, D37): the site\'s quality seal sits at the foot of the hero, and Contacto carries no mark', () => {
+test('R40 (S49): the site\'s quality seal sits at the foot of the hero, the badge where the title mark was, and Contacto carries none', () => {
   const byId = Object.fromEntries(PANELS.map((item) => [item.id, logoPlacement(item)]));
   assert.equal(byId.hero, 'footer');
   assert.equal(byId.contacto, null);
   assert.equal(byId['bdd-pipeline'], 'insignia');
-  for (const id of ['neurohogar', 'disparate', 'proyectos']) assert.equal(byId[id], 'title', id);
+  for (const id of ['neurohogar', 'disparate', 'proyectos']) assert.equal(byId[id], 'badge', id);
+  assert.ok(!Object.values(byId).includes('title'), 'no panel carries the mark inline in its title');
 });
 
 test('property: a panel highlight is a fragment of its title in both languages', () => {

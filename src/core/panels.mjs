@@ -58,18 +58,19 @@ export const UI = {
     'Asesor informático en La Plata: desarrollo web, sistemas Linux e IoT. Proyectos, experiencia y CV descargable.',
     'IT consultant in La Plata, Argentina: web development, Linux systems and IoT. Projects, experience and a downloadable CV.'
   ),
-  controls: t('Idioma y tema', 'Language and theme'),
+  controls: t('Idioma', 'Language'),
   // Written in the language the button switches to, so the target reader understands it.
   language: { label: t('Switch language to English', 'Cambiar el idioma a español'), lang: t('en', 'es') },
-  theme: {
-    dark: t('Cambiar a tema claro', 'Switch to light theme'),
-    light: t('Cambiar a tema oscuro', 'Switch to dark theme')
-  },
   stack: t('Tecnologías', 'Technologies'),
   features: t('Funciones', 'Features'),
   languages: t('Lenguajes de programación', 'Programming languages'),
-  // R40 (S92): the name and tooltip of the mark on every panel built with bdd-pipeline.
+  // R40 (S46, S50): the tooltip of every built-with badge and the name and tooltip of the hero's quality seal.
   builtWith: t('Construido con bdd-pipeline', 'Built with bdd-pipeline'),
+  // R40 (S43, S44): the two lines that explain a badge's count.
+  badge: {
+    scenarios: t('escenarios Gherkin', 'Gherkin scenarios'),
+    verified: t('verificados con bdd-pipeline', 'verified with bdd-pipeline')
+  },
   viewer: {
     open: t('Ampliar captura', 'Enlarge screenshot'),
     zoomIn: t('Acercar', 'Zoom in'),
@@ -105,11 +106,12 @@ export const PANELS = [
     title: t('bdd-pipeline'),
     highlight: t('pipeline'),
     lead: t(
-      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
-      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'
+      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.',
+      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.'
     ),
+    // R44 (S70): its public repository, under the lead.
+    link: 'https://github.com/reimonlp/bdd-pipeline',
     stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
-    commands: ['bdd-pipeline gate <rol>', 'bdd-pipeline acceptance-mutate'],
     // The real loop of the CLI: role names are its agent ids; the retry rules come from its orchestration guide.
     loop: {
       label: t('Cómo trabajan los agentes, de punta a punta', 'How the agents work, end to end'),
@@ -192,6 +194,8 @@ export const PANELS = [
     eyebrow: t('Software · Proyecto propio · 2026', 'Software · My own project · 2026'),
     title: t('Tareas Hogar'),
     builtWith: true,
+    // R40 (S42): the Gherkin scenarios of its own repository, shown by its built-with badge.
+    scenarios: 889,
     lead: t(
       'Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.',
       'I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.'
@@ -201,7 +205,8 @@ export const PANELS = [
       t('Lo recurrente no se pierde: «¿cuándo limpié el baño?» tiene respuesta y vuelve sola.', 'Recurring chores are not lost: “when did I clean the bathroom?” has an answer and comes back by itself.'),
       t('Empezar cuesta menos: cada tarea muestra su primer paso concreto, no solo el nombre.', 'Starting is easier: every task shows its first concrete step, not just its name.'),
       t('Hacer menos también cuenta: la versión mínima también se marca como hecha.', 'Doing less counts too: the minimum version can be marked as done.'),
-      t('Sin culpa: lo atrasado se lee con fecha, no como reto.', 'No guilt: overdue items read as a date, not a scolding.')
+      t('Sin culpa: lo atrasado se lee con fecha, no como reto.', 'No guilt: overdue items read as a date, not a scolding.'),
+      t('Actualizaciones sin sorpresas: pide permiso antes de instalar la versión nueva y nunca deja de funcionar sin conexión.', 'No-surprise updates: it asks before installing a new version and never stops working offline.')
     ],
     tags: [
       t('Recurrentes', 'Recurring'), t('Franjas horarias', 'Time slots'), t('Primer paso', 'First step'),
@@ -223,19 +228,19 @@ export const PANELS = [
     title: t('Mate, Tinta y Disparate'),
     highlight: t('y Disparate'),
     builtWith: true,
+    scenarios: 93,
     lead: t(
       'Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código.',
       'I designed, built and shipped the site of Mate, Tinta y Disparate, a reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own admin panel, without touching a line of code.'
     ),
-    // Each bullet is "Head: detail"; phones show only the head (R24).
+    // Each bullet is "Head: detail"; phones show only the head (R24). No bullet or step names an endpoint (R47).
     bullets: [
-      t('Autonomía total: edita todo desde /admin con Decap CMS, y cada cambio queda como commit en el repositorio.', 'Full autonomy: she edits everything from /admin with Decap CMS, and every change lands as a commit in the repository.'),
+      t('Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.', 'Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.'),
       t('Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.', 'Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS.'),
-      t('Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.', 'Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.'),
-      t('Calidad verificable: 93 escenarios BDD lo respaldan.', 'Verifiable quality: 93 BDD scenarios back it.')
+      t('Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.', 'Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.')
     ],
     // How a change reaches the live site, step by step.
-    flow: [t('Edita en /admin', 'Edit in /admin'), t('Commit'), t('GitHub Actions'), t('Publicado', 'Live')],
+    flow: [t('Edita en Decap', 'Edits in Decap'), t('Commit'), t('GitHub Actions'), t('Publicado', 'Live')],
     stack: tech('Astro', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'TypeScript'),
     // R35 (S74): the panel's only link, to the live site; the repository is not linked.
     live: { href: 'https://disparate.com.ar/', label: t('En producción · disparate.com.ar ↗', 'Live · disparate.com.ar ↗') },
@@ -248,15 +253,16 @@ export const PANELS = [
     eyebrow: t('Hardware · Proyecto propio · 2026', 'Hardware · My own project · 2026'),
     title: t('Germinator'),
     builtWith: true,
+    scenarios: 217,
     lead: t(
       'Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
       "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."
     ),
     bullets: [
       t('Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.', 'ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.'),
-      t('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y consultas a la IA de Gemini.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and questions to Gemini AI.'),
+      t('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.'),
       t('Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial.', 'Temperature, humidity and VPD (how dry the air is for the plant), live and with history.'),
-      t('Suite de tests en Python y JavaScript cubriendo el ciclo completo.', 'Python and JavaScript test suite covering the whole cycle.')
+      t('Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.', 'Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale.')
     ],
     stack: tech('C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'JavaScript'),
     shots: [
@@ -329,7 +335,9 @@ export const PANELS = [
     chat: {
       label: t('Ejemplo de conversación con reiBOT', 'Sample chat with reiBOT, in Spanish as the bot spoke'),
       you: t('Tú', 'You'),
-      status: t('en línea', 'online'),
+      // R46 (S81): the phone's header and input bar reproduce the real app, so they stay in Spanish.
+      status: t('en línea'),
+      input: t('Mensaje'),
       messages: [
         { from: 'student', time: '10:41', text: '!g b taller' },
         { from: 'bot', time: '10:41', quote: '!g b taller', text: 'Para ser invitado utiliza `!g i <código>`\n*Taller de Programación:*\n`c41e9a` [Taller de Programación]' },
@@ -456,11 +464,10 @@ export const PANELS = [
       { icon: 'plotter', name: t('Plotters') }
     ],
     tilesLabel: t('Equipos a mi cargo', 'Equipment in my care'),
-    // R32 (S30): the proof of the cabling, captioned; a photo, so it is not enlarged.
+    // R32 (S31): the proof of the cabling, with no callout or caption; its description is all a reader gets. Not enlarged.
     photo: {
       src: site('fau-photocopy.webp'),
-      alt: t('Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé', "The copy centre's public PC stations, with the Ethernet cabling I installed"),
-      caption: t('Tendido Ethernet propio', 'My Ethernet cabling')
+      alt: t('Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé', "The copy centre's public PC stations, with the Ethernet cabling I installed")
     }
   },
   {
@@ -589,11 +596,18 @@ export const PANELS = [
 
 export const panel = (id) => PANELS.find((item) => item.id === id);
 
-// R40: where a panel carries the bdd-pipeline logo: its own insignia above the title, the mark closing the
-// title of a panel built with the pipeline, or the site's quality seal at the foot of the hero; null for the rest.
+// R40 (S49): where a panel carries the bdd-pipeline logo: its own insignia, the built-with badge of a panel
+// built with the pipeline, or the site's quality seal at the foot of the hero; null for the rest.
 const LOGO_PLACEMENTS = { 'bdd-pipeline': 'insignia', hero: 'footer' };
-const titleMark = (item) => (item.builtWith ? 'title' : null);
-export const logoPlacement = (item) => LOGO_PLACEMENTS[item.id] ?? titleMark(item);
+const badge = (item) => (item.builtWith ? 'badge' : null);
+export const logoPlacement = (item) => LOGO_PLACEMENTS[item.id] ?? badge(item);
+
+// R40 (S46): what a built-with badge reads as, its count with both lines; null for a panel with no badge.
+export function badgeName(item) {
+  if (logoPlacement(item) !== 'badge') return null;
+  const name = (language) => `${item.scenarios} ${UI.badge.scenarios[language]}, ${UI.badge.verified[language]}`;
+  return t(name('es'), name('en'));
+}
 
 // Every { es, en } pair in the page copy, wherever it is nested.
 export function panelStrings() {

@@ -97,11 +97,11 @@ export async function launch() {
         const [width, height] = size.split('x').map(Number);
         return send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: width < 720 });
       },
-      // Stores the visitor's choices before any page script runs, as if they had picked them earlier.
-      async prefer({ theme, language } = {}) {
-        const writes = [[STORAGE_KEYS.theme, theme], [STORAGE_KEYS.language, language]].filter(([, value]) => value)
-          .map(([key, value]) => `localStorage.setItem(${JSON.stringify(key)}, ${JSON.stringify(value)});`);
-        if (writes.length) await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { ${writes.join(' ')} } catch {}` });
+      // Stores the visitor's language before any page script runs, as if they had picked it earlier.
+      async prefer({ language } = {}) {
+        if (!language) return;
+        const write = `localStorage.setItem(${JSON.stringify(STORAGE_KEYS.language)}, ${JSON.stringify(language)});`;
+        await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { ${write} } catch {}` });
       },
       // Loads a page and waits until its images and fonts have arrived.
       async open(url) {

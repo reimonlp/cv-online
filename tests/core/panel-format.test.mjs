@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PANELS, UI, externalLinks, panel, panelStrings } from '../../src/core/panels.mjs';
+import { PANELS, UI, badgeName, externalLinks, logoPlacement, panel, panelStrings } from '../../src/core/panels.mjs';
 import { IMAGES, PUBLIC_LINKS, fullSize } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
@@ -95,11 +95,11 @@ test('R3 (S35): the contact lead drops the hedge', () => {
   ));
 });
 
-test('R34 (S40–S52, S65, S66): every project lead is the approved text', () => {
+test('R34, R44 (S40–S52, S65, S66, S72): every project lead is the approved text, the bdd-pipeline one with its estimate and its reopen', () => {
   const leads = {
     'bdd-pipeline': both(
-      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
-      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'),
+      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.',
+      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.'),
     neurohogar: both(
       'Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.',
       'I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.'),
@@ -149,7 +149,7 @@ test('R34 (S36): no page text hedges or sounds junior', () => {
   }
 });
 
-test('R32 (S27–S31): the FAU work order: checklist, chips, tiles, callout and photo description', () => {
+test('R32 (S27–S31): the FAU work order: checklist, chips, tiles and a photo with only its description, no callout', () => {
   const fau = panel('fau');
   assert.deepEqual(fau.title, both('Soporte técnico', 'Technical support'));
   assert.deepEqual(fau.checklist.title, both('Trabajo realizado', 'Work done'));
@@ -169,7 +169,7 @@ test('R32 (S27–S31): the FAU work order: checklist, chips, tiles, callout and 
     both('Servidor de archivos', 'File server'), both('Plotters')
   ]);
   assert.equal(new Set(fau.tiles.map(({ icon }) => icon)).size, 4, 'each tile has its own icon');
-  assert.deepEqual(fau.photo.caption, both('Tendido Ethernet propio', 'My Ethernet cabling'));
+  assert.deepEqual(Object.keys(fau.photo).sort(), ['alt', 'src'], 'the photo has no caption');
   assert.deepEqual(fau.photo.alt, both(
     'Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé',
     "The copy centre's public PC stations, with the Ethernet cabling I installed"));
@@ -186,17 +186,16 @@ test('R32 (S32): the FAU panel names no server software and states no count outs
   assert.doesNotMatch(text, /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i);
 });
 
-test('R35 (S69–S74): Mate, Tinta y Disparate: title, four bullets, flow, chips and its only link', () => {
+test('R35, R47 (S33, S34, S84): Mate, Tinta y Disparate: title, three bullets, flow with no endpoint, chips and its only link', () => {
   const mate = panel('disparate');
   assert.equal(mate.chapter, 'software');
   assert.deepEqual(mate.title, both('Mate, Tinta y Disparate'));
   assert.deepEqual(mate.bullets, [
-    both('Autonomía total: edita todo desde /admin con Decap CMS, y cada cambio queda como commit en el repositorio.', 'Full autonomy: she edits everything from /admin with Decap CMS, and every change lands as a commit in the repository.'),
+    both('Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.', 'Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.'),
     both('Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.', 'Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS.'),
-    both('Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.', 'Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.'),
-    both('Calidad verificable: 93 escenarios BDD lo respaldan.', 'Verifiable quality: 93 BDD scenarios back it.')
+    both('Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.', 'Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.')
   ]);
-  assert.deepEqual(mate.flow, [both('Edita en /admin', 'Edit in /admin'), both('Commit'), both('GitHub Actions'), both('Publicado', 'Live')]);
+  assert.deepEqual(mate.flow, [both('Edita en Decap', 'Edits in Decap'), both('Commit'), both('GitHub Actions'), both('Publicado', 'Live')]);
   assert.deepEqual(mate.stack.map(({ es }) => es), ['Astro', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'TypeScript']);
   assert.deepEqual(mate.live, { href: 'https://disparate.com.ar/', label: both('En producción · disparate.com.ar ↗', 'Live · disparate.com.ar ↗') });
   assert.equal(mate.link, undefined, 'the repository is not linked');
@@ -238,8 +237,9 @@ test('R37, R17 (S79, S80): the capture is registered at its 2x size with a narro
   assert.equal(IMAGES['curso-grilla-desktop.webp'], undefined);
 });
 
-test('R5 (S59): the live site joins the outside links, the course repository leaves, and there are still nine', () => {
-  assert.equal(PUBLIC_LINKS.length, 9);
+test('R5, R44 (S11, S12): the bdd-pipeline repository leads the outside links, and there are ten', () => {
+  assert.equal(PUBLIC_LINKS.length, 10);
+  assert.equal(PUBLIC_LINKS[0], 'https://github.com/reimonlp/bdd-pipeline');
   assert.ok(PUBLIC_LINKS.includes('https://disparate.com.ar/'));
   assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/ingreso_info_unlp'));
   assert.deepEqual(externalLinks(), PUBLIC_LINKS);
@@ -258,8 +258,86 @@ test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, M
   for (const item of PANELS) assert.ok(item.builtWith === undefined || item.builtWith === true, item.id);
 });
 
-test('R40 (S92): the mark is named "Construido con bdd-pipeline" / "Built with bdd-pipeline"', () => {
+test('R40 (S46, S50): the badge tooltip and the hero seal are named "Construido con bdd-pipeline" / "Built with bdd-pipeline"', () => {
   assert.deepEqual(UI.builtWith, both('Construido con bdd-pipeline', 'Built with bdd-pipeline'));
+});
+
+test('R40 (S42, S57): each built-with badge counts the Gherkin scenarios of its own repository; no other panel has a count', () => {
+  const counts = Object.fromEntries(PANELS.filter((item) => item.scenarios !== undefined).map((item) => [item.id, item.scenarios]));
+  assert.deepEqual(counts, { neurohogar: 889, disparate: 93, proyectos: 217 });
+  for (const item of PANELS) assert.equal(item.scenarios !== undefined, logoPlacement(item) === 'badge', item.id);
+});
+
+test('R40 (S43, S44): the badge explains its count in two lines', () => {
+  assert.deepEqual(UI.badge, {
+    scenarios: both('escenarios Gherkin', 'Gherkin scenarios'),
+    verified: both('verificados con bdd-pipeline', 'verified with bdd-pipeline')
+  });
+});
+
+test('R40 (S46): a badge reads as its count with both lines, and only the badge panels have one', () => {
+  assert.deepEqual(badgeName(panel('neurohogar')), both('889 escenarios Gherkin, verificados con bdd-pipeline', '889 Gherkin scenarios, verified with bdd-pipeline'));
+  assert.deepEqual(badgeName(panel('proyectos')), both('217 escenarios Gherkin, verificados con bdd-pipeline', '217 Gherkin scenarios, verified with bdd-pipeline'));
+  assert.deepEqual(badgeName(panel('disparate')).es, '93 escenarios Gherkin, verificados con bdd-pipeline');
+  for (const id of ['hero', 'bdd-pipeline', 'contacto']) assert.equal(badgeName(panel(id)), null, id);
+});
+
+test('R35, R41 (S33, S42, S53, S54): no panel keeps a «Calidad verificable» bullet; the counts live in the badges', () => {
+  const text = JSON.stringify(panelStrings());
+  for (const phrase of ['Calidad verificable', 'Verifiable quality', 'Suite de tests', 'test suite']) assert.ok(!text.includes(phrase), phrase);
+});
+
+test('R47 (S84): no page text names an endpoint', () => {
+  for (const { es, en } of panelStrings()) {
+    for (const text of [es, en]) assert.doesNotMatch(text, /(^|\s)\/(admin|api)\b/i, text);
+  }
+});
+
+test('R41 (S53): Germinator has four plain bullets in order, the Moto E5 advisor and the autonomous climate, and its chips unchanged', () => {
+  const germinator = panel('proyectos');
+  assert.deepEqual(germinator.bullets, [
+    both('Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.', 'ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.'),
+    both('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.'),
+    both('Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial.', 'Temperature, humidity and VPD (how dry the air is for the plant), live and with history.'),
+    both('Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.', 'Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale.')
+  ]);
+  assert.deepEqual(germinator.stack.map(({ es }) => es), ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'JavaScript']);
+});
+
+test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that asks first last', () => {
+  const bullets = panel('neurohogar').bullets;
+  assert.equal(bullets.length, 6);
+  assert.deepEqual(bullets[5], both(
+    'Actualizaciones sin sorpresas: pide permiso antes de instalar la versión nueva y nunca deja de funcionar sin conexión.',
+    'No-surprise updates: it asks before installing a new version and never stops working offline.'));
+  assert.deepEqual(bullets.slice(0, 5).map(({ es }) => es.split(':')[0]), ['Lo que importa ahora, primero', 'Lo recurrente no se pierde', 'Empezar cuesta menos', 'Hacer menos también cuenta', 'Sin culpa']);
+  for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
+});
+
+test('R44 (S69–S71): the bdd-pipeline panel links its public repository and has no terminal commands', () => {
+  const pipeline = panel('bdd-pipeline');
+  assert.equal(pipeline.link, 'https://github.com/reimonlp/bdd-pipeline');
+  assert.equal(pipeline.commands, undefined);
+  assert.doesNotMatch(JSON.stringify(pipeline), /terminal/i);
+});
+
+test('R20, R2 (S2, S21): the corner controls are the language toggle only, and the page copy has no theme labels', () => {
+  assert.deepEqual(UI.controls, both('Idioma', 'Language'));
+  assert.equal(UI.theme, undefined);
+  assert.doesNotMatch(JSON.stringify(panelStrings()), /tema claro|tema oscuro|light theme|dark theme/i);
+});
+
+test('R46 (S81): the reiBOT phone header and input bar reproduce the real app, in Spanish in both languages', () => {
+  const { chat } = panel('reibot');
+  assert.deepEqual(chat.status, both('en línea'));
+  assert.deepEqual(chat.input, both('Mensaje'));
+});
+
+test('R40 (S38, S39): the platinum plate is a self-hosted SVG with a graphite BDD and the emerald light', () => {
+  const platinum = readFileSync('assets/site/bdd-logo-platinum.svg', 'utf8');
+  assert.match(platinum, /^\s*(<\?xml[^>]*>\s*)?<svg\b/);
+  assert.match(platinum, /<linearGradient\b/);
+  assert.equal(IMAGES['bdd-logo-platinum.svg'], undefined);
 });
 
 test('R40 (S89): both logo plates are self-hosted SVGs, the dark one on #0f172a and the light one on #f1f5f9', () => {

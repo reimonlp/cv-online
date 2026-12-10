@@ -1,5 +1,5 @@
 // Screenshots a git ref and the working tree side by side, without touching the working tree.
-// usage: npm run compare -- <ref> <out.png> [WIDTHxHEIGHT] [--panel id] [--theme dark|light] [--lang es|en]
+// usage: npm run compare -- <ref> <out.png> [WIDTHxHEIGHT] [--panel id] [--lang es|en]
 //   The ref is exported into a temporary folder and built there; the working tree is rebuilt into dist/.
 //   Wide screens stack before above after; narrow ones put them side by side. Needs ImageMagick.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -12,11 +12,11 @@ import { launch, serve } from './browser.mjs';
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { panel: { type: 'string' }, theme: { type: 'string' }, lang: { type: 'string' } }
+  options: { panel: { type: 'string' }, lang: { type: 'string' } }
 });
 const [ref, output, size = '1440x900'] = positionals;
 if (!ref || !output || !/^\d+x\d+$/.test(size)) {
-  console.error('usage: npm run compare -- <ref> <out.png> [WIDTHxHEIGHT] [--panel id] [--theme dark|light] [--lang es|en]');
+  console.error('usage: npm run compare -- <ref> <out.png> [WIDTHxHEIGHT] [--panel id] [--lang es|en]');
   process.exit(1);
 }
 
@@ -31,7 +31,7 @@ try {
   build(process.cwd());
 
   await tab.viewport(size);
-  await tab.prefer({ theme: values.theme, language: values.lang });
+  await tab.prefer({ language: values.lang });
   const shots = [];
   for (const [name, folder] of [['before', join(before, BUILD.outputDir)], ['after', BUILD.outputDir]]) {
     const server = await serve(folder);

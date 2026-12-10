@@ -57,3 +57,32 @@ test('R30 (S17): the presidency entry names both courses of 2023, their technolo
 test('R30 (S17): the presidency entry links nowhere', () => {
   assert.doesNotMatch(presidencyEntry(), /<a\b/);
 });
+
+// The text of the cv.html card or mini-card whose title starts with `title`, up to the next card.
+function entryText(title) {
+  const entry = cvHtml.match(new RegExp(`<span(?: class="entry-title")?>${title}(.*?)<div class="(?:mini-)?card`, 's'));
+  assert.ok(entry, `cv.html has the ${title} entry`);
+  return entry[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+}
+
+test('R42 (S59): the Germinator entry names the advisor that locates each plant, the autonomous climate over Tailscale and its 217 BDD scenarios', () => {
+  const text = entryText('Germinator');
+  for (const claim of ['cada planta', 'sin modos manuales', 'Tailscale', '217 escenarios BDD', 'Python', 'JavaScript']) assert.ok(text.includes(claim), claim);
+  assert.ok(!text.includes('suite de tests en Python y JavaScript'));
+});
+
+test('R42 (S60): the Tareas Hogar entry names the update that asks before installing, works offline, and its 889 BDD scenarios', () => {
+  const text = entryText('Tareas Hogar');
+  for (const claim of ['antes de instalar', 'sin conexión', '889 escenarios BDD']) assert.ok(text.includes(claim), claim);
+});
+
+test('R42 (S61): the bdd-pipeline entry names the estimate per role, the reopen, and shows its repository as the fan controller does', () => {
+  const text = entryText('bdd-pipeline');
+  for (const claim of ['por rol', 'reabre la cadena']) assert.ok(text.includes(claim), claim);
+  assert.match(cvHtml, /<span class="mono-link">github\.com\/reimonlp\/bdd-pipeline<\/span>/);
+  assert.match(cvHtml, /<span class="mono-link">github\.com\/reimonlp\/nas-fan-controller<\/span>/);
+});
+
+test('R47 (S84): cv.html names no endpoint', () => {
+  assert.doesNotMatch(cvHtml.replace(/<[^>]+>/g, ' '), /(^|\s)\/(admin|api)\b/i);
+});

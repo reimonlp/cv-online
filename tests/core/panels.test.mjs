@@ -23,6 +23,7 @@ test('technologies lists every stack, language and skill item once', () => {
 
 test('external links are the GitHub profile, the public repositories, the live site, the class playlists and the course pages', () => {
   assert.deepEqual(externalLinks(), [
+    panel('bdd-pipeline').link,
     panel('neurohogar').link,
     panel('disparate').live.href,
     panel('ventiladores').link,
@@ -174,7 +175,7 @@ test('R29 (S4, S15): nine self-hosted class frames, each with its description an
 
 test('R5 (S2): the two playlists sit among the external links in page order, after the fan controller repository', () => {
   const links = externalLinks();
-  assert.equal(links.length, 9);
+  assert.equal(links.length, 10);
   assert.deepEqual(links.slice(links.indexOf(panel('ventiladores').link), links.indexOf(panel('ventiladores').link) + 3),
     [panel('ventiladores').link, WORKSHOP, COC]);
 });

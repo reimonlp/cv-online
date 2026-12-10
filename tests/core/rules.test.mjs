@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import * as rules from '../../src/core/rules.mjs';
 import {
-  BUILD, CONTACT, DEFAULT_LANGUAGE, DEFAULT_THEME, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, THEMES,
-  fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme
+  BUILD, CONTACT, DEFAULT_LANGUAGE, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, STORAGE_KEYS,
+  fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage
 } from '../../src/core/rules.mjs';
 
 test('contact is an email only, with no phone number', () => {
@@ -12,6 +13,7 @@ test('contact is an email only, with no phone number', () => {
 
 test('only the GitHub profile, the public repositories, the live site, the class playlists, the faculty and the course posts are allowed as links', () => {
   assert.deepEqual(PUBLIC_LINKS, [
+    'https://github.com/reimonlp/bdd-pipeline',
     'https://github.com/neurohogar/tareas-hogar',
     'https://disparate.com.ar/',
     'https://github.com/reimonlp/nas-fan-controller',
@@ -24,15 +26,16 @@ test('only the GitHub profile, the public repositories, the live site, the class
   ]);
 });
 
-test('language defaults to Spanish and theme to dark; unknown values fall back', () => {
+test('language defaults to Spanish; unknown values fall back', () => {
   assert.deepEqual(LANGUAGES, ['es', 'en']);
-  assert.deepEqual(THEMES, ['dark', 'light']);
   assert.equal(DEFAULT_LANGUAGE, 'es');
-  assert.equal(DEFAULT_THEME, 'dark');
   assert.equal(resolveLanguage('en'), 'en');
-  assert.equal(resolveTheme('light'), 'light');
   for (const value of [null, undefined, '', 'fr', 'EN']) assert.equal(resolveLanguage(value), 'es', String(value));
-  for (const value of [null, undefined, '', 'sepia', 'Light']) assert.equal(resolveTheme(value), 'dark', String(value));
+});
+
+test('R2, R20 (S8, S21, S29): the language is the only stored choice; the site has one theme and no theme rule', () => {
+  assert.deepEqual(STORAGE_KEYS, { language: 'cv-language' });
+  for (const gone of ['THEMES', 'DEFAULT_THEME', 'resolveTheme', 'nextTheme']) assert.equal(rules[gone], undefined, gone);
 });
 
 test('excluded facts are detected exactly', () => {
@@ -54,13 +57,10 @@ test('any phone number is rejected, whoever it belongs to', () => {
   }
 });
 
-test('next language and theme flip the pair, treating unknown values as the default', () => {
+test('next language flips the pair, treating unknown values as the default', () => {
   assert.equal(nextLanguage('es'), 'en');
   assert.equal(nextLanguage('en'), 'es');
   assert.equal(nextLanguage('xx'), 'en');
-  assert.equal(nextTheme('dark'), 'light');
-  assert.equal(nextTheme('light'), 'dark');
-  assert.equal(nextTheme(null), 'light');
 });
 
 test('build is static with a CNAME and no runtime dependencies', () => {

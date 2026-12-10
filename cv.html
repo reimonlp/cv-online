@@ -520,8 +520,8 @@
       </div>
       <div class="entry-meta">Proyecto propio · Arquitectura distribuida Edge + IoT</div>
       <ul>
-        <li><strong>Prototipado y firmware:</strong> Desarrollé firmware C++ para ESP32-C3 (PlatformIO) y un Moto E5 reciclado como gateway (Arch Linux ARM) con sensado, relés, visión computacional, timelapse y asesor de IA (Gemini).</li>
-        <li><strong>Telemetría y calidad:</strong> Integré monitoreo en vivo de temperatura, humedad y VPD, históricos, control térmico y de iluminación, y seguimiento de consumo; cubrí el ciclo con una suite de tests en Python y JavaScript.</li>
+        <li><strong>Prototipado y firmware:</strong> Desarrollé firmware C++ para ESP32-C3 (PlatformIO) y un Moto E5 reciclado como gateway (Arch Linux ARM) con sensado, relés, visión computacional, timelapse y un asesor de IA (Gemini) que ubica cada planta en la foto.</li>
+        <li><strong>Telemetría y calidad:</strong> Integré monitoreo en vivo de temperatura, humedad y VPD, históricos y consumo; calor y luz se regulan solos, sin modos manuales y con topes que protegen los equipos, monitoreados por Tailscale. 217 escenarios BDD cubren firmware, gateway y web.</li>
       </ul>
       <div class="chips">
         <span class="chip">C++</span>
@@ -542,7 +542,7 @@
       <div class="entry-meta">Creador de Neurohogar · Código abierto (AGPL-3.0) · <span class="mono-link">github.com/neurohogar/tareas-hogar</span></div>
       <ul>
         <li><strong>Offline-first accesible:</strong> Desarrollé una aplicación web instalable y offline-first con SvelteKit, TypeScript y Firebase (Auth, Firestore y Hosting), con diseño basado en evidencia para personas con TDAH, autismo y altas capacidades.</li>
-        <li><strong>Pipeline de calidad:</strong> Implementé tareas recurrentes, franjas horarias, primer paso y versión mínima sin culpas; apliqué BDD, Gherkin, tests de mutación y Playwright.</li>
+        <li><strong>Pipeline de calidad:</strong> Implementé tareas recurrentes, franjas horarias, primer paso, versión mínima sin culpas y actualizaciones que piden permiso antes de instalar, sin cortar el uso sin conexión; 889 escenarios BDD, tests de mutación y Playwright.</li>
       </ul>
       <div class="chips">
         <span class="chip">SvelteKit</span>
@@ -677,7 +677,7 @@
           <span>bdd-pipeline — motor de pipeline BDD multi-rol</span>
           <span class="mini-year">2026</span>
         </div>
-        <p>Diseñé y construí una CLI en TypeScript que ordena cada cambio en pasos fijos: el requisito se escribe como escenario BDD, después el código, y no se avanza hasta que los tests (incluido mutation testing) lo prueban. Hoy gobierna el desarrollo de Tareas Hogar, Germinator, Mate, Tinta y Disparate y este mismo sitio.</p>
+        <p>CLI en TypeScript que lleva cada cambio por escenario BDD, código y tests con mutation testing, sin avanzar hasta pasarlos. Estima cuánto falta por rol y, si QA halla un problema, reabre la cadena desde el rol afectado. Gobierna Tareas Hogar, Germinator, Mate, Tinta y Disparate y este sitio. <span class="mono-link">github.com/reimonlp/bdd-pipeline</span></p>
       </div>
 
       <div class="mini-card">

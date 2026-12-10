@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { panelStrings, externalLinks, panel } from '../../src/core/panels.mjs';
 import { caseFrames } from '../../src/core/pipeline.mjs';
-import { FORBIDDEN_TEXT, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme } from '../../src/core/rules.mjs';
+import { FORBIDDEN_TEXT, hasForbiddenText, hasPhoneNumber, nextLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 
 const rows = ['a', 'b', 'c'].map((id) => ({ id, kind: 'role', does: { es: id, en: id } }));
@@ -49,9 +49,8 @@ describe('caseFrames', () => {
 });
 
 describe('rules', () => {
-  test('the language and the theme alternate', () => {
+  test('the language alternates', () => {
     expect([nextLanguage('es'), nextLanguage('en')]).toEqual(['en', 'es']);
-    expect([nextTheme('dark'), nextTheme('light')]).toEqual(['light', 'dark']);
   });
 
   test('a phone number or a forbidden term alone is forbidden', () => {

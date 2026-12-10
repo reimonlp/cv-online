@@ -1,5 +1,5 @@
 import { PANELS, PROFILE, UI, logoPlacement } from '../core/panels.mjs';
-import { CONTACT, DELIVERY, imageEntry, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../core/rules.mjs';
+import { CONTACT, DELIVERY, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
@@ -209,9 +209,6 @@ function agentCase(document, loop, language) {
 function bddPipeline(document, panel, language) {
   return art(document, panel, language, {
     background: h(document, 'span', { class: 'ghost' }, 'Given', h(document, 'br'), 'When', h(document, 'br'), 'Then'),
-    afterChips: h(document, 'div', { class: 'term', 'aria-hidden': 'true' }, windowBar(document),
-      panel.commands.map((command, index) => h(document, 'p', {}, h(document, 'span', { class: 'prompt' }, '$'), ` ${command}`,
-        index === panel.commands.length - 1 && h(document, 'span', { class: 'cursor' })))),
     figure: agentCase(document, panel.loop, language)
   });
 }
@@ -325,8 +322,7 @@ function bench(document, panel, language) {
       chips(document, panel.tags, language, panel.tagsLabel)),
     h(document, 'div', { class: 'bench-proof' },
       h(document, 'figure', { class: 'bench-photo' },
-        image(document, photo.src, photo.alt[language]),
-        h(document, 'figcaption', { class: 'callout' }, photo.caption[language])),
+        image(document, photo.src, photo.alt[language])),
       h(document, 'ul', { class: 'scope', 'aria-label': panel.tilesLabel[language] }, panel.tiles.map((tile) =>
         h(document, 'li', { class: `tile ${tile.icon}` }, svg(document, TILE_ICONS[tile.icon]), h(document, 'span', {}, tile.name[language]))))));
 }
@@ -499,12 +495,6 @@ function brand(document, panel, language, node) {
 
 // ---------- Page chrome ----------
 
-function themeButton(document, state) {
-  const label = UI.theme[state.theme][state.language];
-  return h(document, 'button', { type: 'button', class: 'icon-btn accent', 'data-role': 'theme-toggle', 'aria-label': label, title: label },
-    svg(document, state.theme === 'dark' ? ICONS.sun : ICONS.moon));
-}
-
 function cornerControls(document, state) {
   const { label, lang } = UI.language;
   const languageButton = h(document, 'button', {
@@ -512,25 +502,23 @@ function cornerControls(document, state) {
     'aria-label': label[state.language], title: label[state.language], lang: lang[state.language]
   }, svg(document, ICONS.globe));
   return h(document, 'div', { class: 'corner-controls', role: 'group', 'aria-label': UI.controls[state.language] },
-    languageButton, themeButton(document, state));
+    languageButton);
 }
 
 
 function emitChange(document, state) {
   const { CustomEvent } = document.defaultView;
-  document.dispatchEvent(new CustomEvent('portfolio:change', { detail: { language: state.language, theme: state.theme } }));
+  document.dispatchEvent(new CustomEvent('portfolio:change', { detail: { language: state.language } }));
 }
 
 // ---------- Public API ----------
 
 export function renderPage(document, state) {
   state.language = resolveLanguage(state.language);
-  state.theme = resolveTheme(state.theme);
   const { language } = state;
 
   const root = document.documentElement;
   root.lang = language;
-  root.dataset.theme = state.theme;
   document.title = UI.title[language];
   document.querySelector('meta[name="description"]')?.setAttribute('content', UI.description[language]);
 
@@ -543,7 +531,6 @@ export function renderPage(document, state) {
     main);
 
   app.querySelector('[data-role="language-toggle"]').addEventListener('click', () => toggleLanguage(document, state));
-  app.querySelector('[data-role="theme-toggle"]').addEventListener('click', () => toggleTheme(document, state));
   return app;
 }
 
@@ -551,16 +538,6 @@ export function toggleLanguage(document, state) {
   state.language = nextLanguage(state.language);
   renderPage(document, state);
   document.querySelector('[data-role="language-toggle"]').focus();
-  emitChange(document, state);
-}
-
-export function toggleTheme(document, state) {
-  state.theme = nextTheme(state.theme);
-  document.documentElement.dataset.theme = state.theme;
-  const button = themeButton(document, state);
-  button.addEventListener('click', () => toggleTheme(document, state));
-  document.querySelector('[data-role="theme-toggle"]').replaceWith(button);
-  button.focus();
   emitChange(document, state);
 }
 

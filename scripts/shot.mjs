@@ -1,5 +1,5 @@
 // Screenshot pages at exact viewports, all in one browser session.
-// usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--theme dark|light] [--lang es|en]
+// usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--lang es|en]
 //   A local file is served over HTTP from its folder, so its modules load: dist/index.html#formacion.
 //   Several captures in one call share one Chromium: launching it per capture costs time and memory.
 import { existsSync, writeFileSync } from 'node:fs';
@@ -7,12 +7,12 @@ import { basename, dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, serve, SETTLE } from './browser.mjs';
 
-const USAGE = 'usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--theme dark|light] [--lang es|en]';
+const USAGE = 'usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--lang es|en]';
 const SIZE = /^\d+x\d+$/;
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { theme: { type: 'string' }, lang: { type: 'string' } }
+  options: { lang: { type: 'string' } }
 });
 
 // <target> <output> and an optional size, repeated.
@@ -46,7 +46,7 @@ async function urlOf(target) {
 const tab = await launch();
 let loaded = '';
 try {
-  await tab.prefer({ theme: values.theme, language: values.lang });
+  await tab.prefer({ language: values.lang });
   for (const { target, output, size } of shots) {
     await tab.viewport(size);
     const url = await urlOf(target);

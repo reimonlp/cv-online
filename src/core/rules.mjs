@@ -2,10 +2,8 @@ import { PROFILE, externalLinks } from './panels.mjs';
 
 export const LANGUAGES = ['es', 'en'];
 export const DEFAULT_LANGUAGE = 'es';
-export const THEMES = ['dark', 'light'];
-export const DEFAULT_THEME = 'dark';
-// Where the browser remembers the visitor's choices between visits.
-export const STORAGE_KEYS = { language: 'cv-language', theme: 'cv-theme' };
+// R2, R20 (S8, S21): where the browser remembers the language between visits; the site has one theme, dark, so no theme is stored.
+export const STORAGE_KEYS = { language: 'cv-language' };
 
 // Screens where every panel must fit one screen (R14): portrait phones, a tablet and common desktops.
 export const FIT_SIZES = ['360x640', '390x844', '768x1024', '1024x768', '1280x720', '1366x768', '1440x900', '1920x1080'];
@@ -93,12 +91,9 @@ export function fullSize(src) {
 }
 
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
-export const resolveTheme = (value) => (THEMES.includes(value) ? value : DEFAULT_THEME);
 
-// The other value of a two-value choice, so the page never spells the pair out itself.
-const other = (list, value) => list[(list.indexOf(value) + 1) % list.length];
-export const nextLanguage = (value) => other(LANGUAGES, resolveLanguage(value));
-export const nextTheme = (value) => other(THEMES, resolveTheme(value));
+// The other language, so the page never spells the pair out itself.
+export const nextLanguage = (value) => LANGUAGES[(LANGUAGES.indexOf(resolveLanguage(value)) + 1) % LANGUAGES.length];
 
 // Matches any phone number by shape, so that no real number is ever written in the source.
 const PHONE_NUMBER = /\btel:|\+54[\d\s.-]{8,}\d|\b\d{2,4}[ .-]?\d{3,4}-\d{4}\b|\b\d{3} \d{3} \d{4}\b/i;

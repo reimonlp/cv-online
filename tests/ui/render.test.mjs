@@ -314,33 +314,23 @@ test('the language button switches the whole page, keeps focus and announces the
   assert.equal(state.language, 'en');
   assert.equal(document.documentElement.lang, 'en');
   assert.equal(document.activeElement, document.querySelector('[data-role="language-toggle"]'));
-  assert.deepEqual(changes, [{ language: 'en', theme: 'dark' }]);
+  assert.deepEqual(changes, [{ language: 'en' }]);
   assert.deepEqual(ids(document), PANELS.map((panel) => panel.id));
 
   document.querySelector('[data-role="language-toggle"]').click();
   assert.equal(document.documentElement.lang, 'es');
 });
 
-test('the theme button switches the theme, relabels itself, keeps focus and announces the change', () => {
-  const { document, state, changes } = setup();
-  assert.equal(document.documentElement.dataset.theme, 'dark');
-  document.querySelector('[data-role="theme-toggle"]').click();
-  const button = document.querySelector('[data-role="theme-toggle"]');
-  assert.equal(state.theme, 'light');
-  assert.equal(document.documentElement.dataset.theme, 'light');
-  assert.equal(button.getAttribute('aria-label'), UI.theme.light.es);
-  assert.equal(document.activeElement, button);
-  assert.deepEqual(changes, [{ language: 'es', theme: 'light' }]);
-
-  button.click();
-  assert.equal(document.documentElement.dataset.theme, 'dark');
+test('R20 (S21): the corner controls are the language toggle only; a stored theme sets nothing', () => {
+  const { document } = setup({ theme: 'light' });
+  assert.deepEqual([...document.querySelectorAll('.corner-controls button')].map((button) => button.dataset.role), ['language-toggle']);
+  assert.equal(document.documentElement.dataset.theme, undefined);
 });
 
-test('unknown stored values fall back to Spanish and dark', () => {
-  const { document, state } = setup({ language: 'fr', theme: 'sepia' });
+test('an unknown stored language falls back to Spanish', () => {
+  const { document, state } = setup({ language: 'fr' });
   assert.equal(state.language, 'es');
   assert.equal(document.documentElement.lang, 'es');
-  assert.equal(document.documentElement.dataset.theme, 'dark');
 });
 
 test('the hero downloads the printable CV', () => {
@@ -729,7 +719,7 @@ test('the FAU panel is a work order beside the photo that proves it, with four i
     assert.ok(tiles.every((tile) => tile.querySelector('svg[aria-hidden="true"]')), 'every tile has a decorative SVG icon');
     const photo = panel.querySelector('figure.bench-photo');
     assert.equal(photo.querySelector('img').getAttribute('alt'), fau.photo.alt[language]);
-    assert.equal(textOf(photo.querySelector('figcaption.callout')), fau.photo.caption[language]);
+    assert.equal(photo.querySelector('figcaption'), null, 'the photo has no callout');
     assert.equal(panel.querySelector('a, button, [data-role="zoom"]'), null, 'no link and nothing to enlarge');
   }
 });
