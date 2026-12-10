@@ -33,7 +33,7 @@ function paintFrame(document, frame) {
 }
 
 // Steps through the frames on a timer while playing. It looks the panel up on every frame, so it
-// keeps working after a language or theme switch renders the page again.
+// keeps working after a language switch renders the page again.
 export function createCasePlayer(document, { schedule = setTimeout, cancel = clearTimeout } = {}) {
   let index = -1;
   let timer = null;
