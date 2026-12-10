@@ -361,8 +361,8 @@ flow('Flow 4 — Address follows the panel in view', async () => {
   await open({ fresh: true });
   await clickOn('[data-role="jump-projects"]');
   await sleep(700);
-  assert.equal(await evaluate(`Math.abs(document.getElementById('turnero').getBoundingClientRect().top) < 2`), true, 'the page moved to the Turnero del CED panel');
-  assert.equal(await evaluate('location.hash'), '#turnero');
+  assert.equal(await evaluate(`Math.abs(document.getElementById('bdd-pipeline').getBoundingClientRect().top) < 2`), true, 'the page moved to the bdd-pipeline panel');
+  assert.equal(await evaluate('location.hash'), '#bdd-pipeline');
 });
 
 flow('Flow 5 — Keyboard', async () => {
@@ -578,7 +578,7 @@ flow('Flow 10 — Contact, facts and links', async () => {
     await send('Target.closeTarget', { targetId: targetInfo.targetId });
   }
   await send('Target.setDiscoverTargets', { discover: false });
-  assert.equal(panel('contacto').lead.es, 'Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
+  assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
 flow('Flow 11 — Static delivery', async () => {
@@ -818,7 +818,8 @@ flow('Flow 14 — Germinator captures', async () => {
   // Step 3: Tab visits the six in reading order, Enter opens each.
   await open({ fresh: true, hash: '#proyectos' });
   await sleep(300);
-  await evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"], #neurohogar a')].at(-1).focus()`);
+  // The panel before Germinator is Mate, Tinta y Disparate: its live link is its last stop.
+  await evaluate(`[...document.querySelectorAll('#disparate a')].at(-1).focus()`);
   for (const [index, capture] of captures.entries()) {
     await press('Tab');
     assert.equal(await evaluate(`document.activeElement.querySelector('img')?.getAttribute('src')`), capture.src, `Tab ${index + 1} reaches ${capture.caption.es}`);
@@ -976,7 +977,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     cursoChips: '#curso-inicial .chips', cursoDetails: '#curso-inicial .gains li > span' };
   const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
     turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
-    pyzzaReceipt: '#pizzas .ticket', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote', board: '#ventiladores .board', avatar: '.skills .avatar' };
+    pyzzaReceipt: '#pizzas .ticket', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote', board: '#ventiladores .board' };
   const phone = new Set(['email', 'term', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
     'fauTiles', 'fauChips', 'mateFlow', 'mateChips', 'mateDetails', 'cursoChips', 'cursoDetails']);
   const hiddenAt = (size) => {
@@ -1001,7 +1002,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     pyzzaReceipt: [panel('pizzas').receipt.title.es, ...panel('pizzas').receipt.rows.map((row) => row.label.es), panel('pizzas').receipt.note.es], quotes: panel('reibot').chat.messages.filter((message) => message.quote).map((message) => message.quote.replace(/[*`]/g, '').split('\n')[0]),
     leadershipChips: panel('leadership').tags.map((item) => item.es),
     leadershipCaptions: panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption.es)),
-    board: [panel('ventiladores').shots[0].alt.es], avatar: [panel('conocimientos').avatar.alt.es]
+    board: [panel('ventiladores').shots[0].alt.es]
   };
   await open({ fresh: true });
   for (const size of [...FIT_SIZES, '844x390']) {
@@ -1526,7 +1527,7 @@ flow('Flow 21 — Pyzza! panel', async () => {
     assert.equal(m.accent, rgb('#8bbce8'), `${at}: light blue accents`);
     // Step 3: lead, five bullets as "Head: detail", a plain list, no card, no link.
     assert.equal(m.lead, spanish.lead[language], `${at}: the lead`);
-    assert.ok(m.lead.startsWith(language === 'es' ? 'Hacía y vendía pizzas veganas en La Plata' : 'I made and sold vegan pizzas in La Plata'), at);
+    assert.ok(m.lead.startsWith(language === 'es' ? 'Elaboré y vendí pizzas veganas en La Plata' : 'I made and sold vegan pizzas in La Plata'), at);
     assert.deepEqual(m.bullets, spanish.bullets.map((bullet) => bullet[language]), `${at}: five bullets, head then detail`);
     assert.equal(m.bullets.length, 5);
     assert.deepEqual(m.boldHeads, spanish.bullets.map((bullet) => bullet[language].split(': ')[0]), `${at}: the heads are the strong text`);
@@ -1955,11 +1956,11 @@ flow('Flow 22 — Student Union classes', async () => {
     const printed = await evaluate(`(() => { const shown = ${SEEN};
       return { headings: [...document.querySelectorAll('#leadership .taught h3')].map((head) => [head.textContent, shown(head)]),
         frames: [...document.querySelectorAll('#leadership .frames figure')].map((figure) => [figure.querySelector('figcaption').textContent, shown(figure), shown(figure.querySelector('figcaption'))]),
-        chips: shown(document.querySelector('#leadership .chips')), note: shown(document.querySelector('#leadership .note')) }; })()`);
+        chips: shown(document.querySelector('#leadership .chips')) }; })()`);
     await send('Emulation.setEmulatedMedia', { media: '' });
     assert.deepEqual(printed.headings, courses.map((course) => [headingOf(course, 'es'), true]), `${size}: both course headings print with their meta`);
     assert.deepEqual(printed.frames, framesOf('es').map(({ caption }) => [caption, true, true]), `${size}: the nine frames print with their captions`);
-    assert.deepEqual([printed.chips, printed.note], [true, true], `${size}: the chips and the note print`);
+    assert.equal(printed.chips, true, `${size}: the chips print`);
   }
 });
 
