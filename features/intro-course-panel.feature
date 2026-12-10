@@ -19,10 +19,10 @@ Feature: Intro course panel
   Scenario: Intro course panel 2
     Given I open the portfolio in <language>
     Then the Curso Inicial window frame holds only the capture of the original app
-    And the Curso Inicial 2022 panel does not say "<rebuilt text>"
+    And the Curso Inicial 2022 panel does not say "<rebuilt_text>"
 
     Examples:
-      | language | rebuilt text    |
+      | language | rebuilt_text    |
       | Spanish  | Comisión M7A    |
       | Spanish  | Semana del 7/2  |
       | Spanish  | Semana del 14/2 |
