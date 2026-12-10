@@ -14,42 +14,56 @@ Feature: Screen sizes
     Then the <piece> is not shown
 
     Examples:
-      | size    | piece                                                 |
-      | 390x844 | hero's email button                                   |
-      | 390x844 | bdd-pipeline terminal window                          |
-      | 390x844 | Given/When/Then ghost                                 |
-      | 390x844 | bdd-pipeline stack chips                              |
-      | 390x844 | line saying what each bdd-pipeline role does          |
-      | 390x844 | FAU tiles                                             |
-      | 390x844 | FAU chips                                             |
-      | 390x844 | Pyzza! polaroids                                      |
-      | 390x844 | detail after the colon of the Pyzza! bullets          |
-      | 390x844 | Centro de Estudiantes chips                           |
-      | 390x844 | captions under the Centro de Estudiantes class frames |
-      | 360x640 | hero's email button                                   |
-      | 360x640 | bdd-pipeline terminal window                          |
-      | 360x640 | Given/When/Then ghost                                 |
-      | 360x640 | bdd-pipeline stack chips                              |
-      | 360x640 | line saying what each bdd-pipeline role does          |
-      | 360x640 | FAU tiles                                             |
-      | 360x640 | FAU chips                                             |
-      | 360x640 | Pyzza! polaroids                                      |
-      | 360x640 | detail after the colon of the Pyzza! bullets          |
-      | 360x640 | Centro de Estudiantes chips                           |
-      | 360x640 | captions under the Centro de Estudiantes class frames |
-      | 360x640 | Tareas Hogar bullets from the third on                |
-      | 360x640 | Germinator bullets from the third on                  |
-      | 360x640 | Tareas Hogar chips                                    |
-      | 360x640 | Germinator stack chips                                |
-      | 360x640 | captions under the Turnero screenshots                |
-      | 360x640 | captions under the Cinema CEFI screenshots            |
-      | 360x640 | captions under the Pyzza! screenshots                 |
-      | 360x640 | captions under the Germinator screenshots             |
-      | 360x640 | Pyzza! receipt                                        |
-      | 360x640 | reiBOT's chat header                                  |
-      | 360x640 | reiBOT's quoted messages                              |
-      | 360x640 | fan controller's board render                         |
-      | 844x390 | bdd-pipeline terminal window                          |
+      | size    | piece                                                         |
+      | 390x844 | hero's email button                                           |
+      | 390x844 | bdd-pipeline terminal window                                  |
+      | 390x844 | Given/When/Then ghost                                         |
+      | 390x844 | bdd-pipeline stack chips                                      |
+      | 390x844 | line saying what each bdd-pipeline role does                  |
+      | 390x844 | FAU tiles                                                     |
+      | 390x844 | FAU chips                                                     |
+      | 390x844 | Mate, Tinta y Disparate publish flow                          |
+      | 390x844 | Mate, Tinta y Disparate chips                                 |
+      | 390x844 | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | 390x844 | Curso Inicial chips                                           |
+      | 390x844 | detail after the colon of the Curso Inicial bullets           |
+      | 390x844 | Curso Inicial group heading                                   |
+      | 390x844 | second week of the Curso Inicial timetable                    |
+      | 390x844 | Pyzza! polaroids                                              |
+      | 390x844 | detail after the colon of the Pyzza! bullets                  |
+      | 390x844 | Centro de Estudiantes chips                                   |
+      | 390x844 | captions under the Centro de Estudiantes class frames         |
+      | 360x640 | hero's email button                                           |
+      | 360x640 | bdd-pipeline terminal window                                  |
+      | 360x640 | Given/When/Then ghost                                         |
+      | 360x640 | bdd-pipeline stack chips                                      |
+      | 360x640 | line saying what each bdd-pipeline role does                  |
+      | 360x640 | FAU tiles                                                     |
+      | 360x640 | FAU chips                                                     |
+      | 360x640 | Mate, Tinta y Disparate publish flow                          |
+      | 360x640 | Mate, Tinta y Disparate chips                                 |
+      | 360x640 | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | 360x640 | Curso Inicial chips                                           |
+      | 360x640 | detail after the colon of the Curso Inicial bullets           |
+      | 360x640 | Curso Inicial group heading                                   |
+      | 360x640 | second week of the Curso Inicial timetable                    |
+      | 360x640 | Pyzza! polaroids                                              |
+      | 360x640 | detail after the colon of the Pyzza! bullets                  |
+      | 360x640 | Centro de Estudiantes chips                                   |
+      | 360x640 | captions under the Centro de Estudiantes class frames         |
+      | 360x640 | Tareas Hogar bullets from the third on                        |
+      | 360x640 | Germinator bullets from the third on                          |
+      | 360x640 | Tareas Hogar chips                                            |
+      | 360x640 | Germinator stack chips                                        |
+      | 360x640 | captions under the Turnero screenshots                        |
+      | 360x640 | captions under the Cinema CEFI screenshots                    |
+      | 360x640 | captions under the Pyzza! screenshots                         |
+      | 360x640 | captions under the Germinator screenshots                     |
+      | 360x640 | Pyzza! receipt                                                |
+      | 360x640 | reiBOT's chat header                                          |
+      | 360x640 | reiBOT's quoted messages                                      |
+      | 360x640 | fan controller's board render                                 |
+      | 844x390 | bdd-pipeline terminal window                                  |
 
   # Public links, app screenshots and the Student Union class frames never drop (R24, R29).
   @s12
@@ -130,26 +144,33 @@ Feature: Screen sizes
     Then the <piece> is still read by screen readers
 
     Examples:
-      | piece                                                 |
-      | bdd-pipeline stack chips                              |
-      | FAU tiles                                             |
-      | FAU chips                                             |
-      | Tareas Hogar bullets from the third on                |
-      | Germinator bullets from the third on                  |
-      | Tareas Hogar chips                                    |
-      | Germinator stack chips                                |
-      | captions under the Turnero screenshots                |
-      | captions under the Cinema CEFI screenshots            |
-      | captions under the Pyzza! screenshots                 |
-      | captions under the Germinator screenshots             |
-      | detail after the colon of the Pyzza! bullets          |
-      | Pyzza! receipt                                        |
-      | Pyzza! polaroid descriptions                          |
-      | Pyzza! polaroid captions                              |
-      | Centro de Estudiantes chips                           |
-      | captions under the Centro de Estudiantes class frames |
-      | reiBOT's quoted messages                              |
-      | fan controller's board render description             |
+      | piece                                                         |
+      | bdd-pipeline stack chips                                      |
+      | FAU tiles                                                     |
+      | FAU chips                                                     |
+      | Mate, Tinta y Disparate publish flow                          |
+      | Mate, Tinta y Disparate chips                                 |
+      | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | Curso Inicial chips                                           |
+      | detail after the colon of the Curso Inicial bullets           |
+      | Curso Inicial group heading                                   |
+      | second week of the Curso Inicial timetable                    |
+      | Tareas Hogar bullets from the third on                        |
+      | Germinator bullets from the third on                          |
+      | Tareas Hogar chips                                            |
+      | Germinator stack chips                                        |
+      | captions under the Turnero screenshots                        |
+      | captions under the Cinema CEFI screenshots                    |
+      | captions under the Pyzza! screenshots                         |
+      | captions under the Germinator screenshots                     |
+      | detail after the colon of the Pyzza! bullets                  |
+      | Pyzza! receipt                                                |
+      | Pyzza! polaroid descriptions                                  |
+      | Pyzza! polaroid captions                                      |
+      | Centro de Estudiantes chips                                   |
+      | captions under the Centro de Estudiantes class frames         |
+      | reiBOT's quoted messages                                      |
+      | fan controller's board render description                     |
 
   # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
   @s13

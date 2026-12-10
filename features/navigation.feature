@@ -5,12 +5,12 @@
 
 Feature: Navigation
 
-  # Sixteen full-screen panels in order, with nothing collapsed (R4, §3).
+  # Seventeen full-screen panels in order, with nothing collapsed (R4, §3).
   @s15
   # Navigation 1
   Scenario: Navigation 1
     Given I open the portfolio with no stored language
-    Then the page shows the sixteen panels in order with nothing collapsed
+    Then the page shows the seventeen panels in order with nothing collapsed
 
   # A top progress bar replaces the dots; the address names the panel in view without adding history entries (R4).
   # Navigation 2
@@ -61,22 +61,23 @@ Feature: Navigation
     Then the <panel> panel is in view and the address ends in <hash>
 
     Examples:
-      | hash           | panel                  |
-      | #turnero       | Turnero del CED        |
-      | #neurohogar    | Tareas Hogar           |
-      | #bdd-pipeline  | bdd-pipeline           |
-      | #proyectos     | Germinator             |
+      | hash           | panel                      |
+      | #turnero       | Turnero del CED            |
+      | #neurohogar    | Tareas Hogar               |
+      | #disparate     | Mate, Tinta y Disparate    |
+      | #bdd-pipeline  | bdd-pipeline               |
+      | #proyectos     | Germinator                 |
       | #ventiladores  | archnas and fan controller |
-      | #reibot        | reiBOT                 |
-      | #cinema        | Cinema CEFI            |
-      | #curso-inicial | Curso Inicial 2022     |
-      | #leadership    | Centro de Estudiantes  |
-      | #fau           | FAU technical support  |
-      | #friends       | Restobar Friends       |
-      | #pizzas        | vegan pizza venture    |
-      | #conocimientos | skills                 |
-      | #formacion     | education              |
-      | #contacto      | contact                |
+      | #reibot        | reiBOT                     |
+      | #cinema        | Cinema CEFI                |
+      | #curso-inicial | Curso Inicial 2022         |
+      | #leadership    | Centro de Estudiantes      |
+      | #fau           | FAU technical support      |
+      | #friends       | Restobar Friends           |
+      | #pizzas        | vegan pizza venture        |
+      | #conocimientos | skills                     |
+      | #formacion     | education                  |
+      | #contacto      | contact                    |
 
   # An address whose hash names no panel, or names the hero, is left to the browser (R18).
   @s6
@@ -112,8 +113,8 @@ Feature: Navigation
     Then the language toggle is labelled "<label>" in <target>
 
     Examples:
-      | language | label                      | target  |
-      | Spanish  | Switch language to English | English |
+      | language | label                       | target  |
+      | Spanish  | Switch language to English  | English |
       | English  | Cambiar el idioma a español | Spanish |
 
   # The hero's "Ver proyectos" jumps to the first project panel, bdd-pipeline (R19).
@@ -136,16 +137,17 @@ Feature: Navigation
       | 1        | hero                       |
       | 2        | bdd-pipeline               |
       | 3        | Tareas Hogar               |
-      | 4        | Germinator                 |
-      | 5        | archnas and fan controller |
-      | 6        | Turnero del CED            |
-      | 7        | reiBOT                     |
-      | 8        | Cinema CEFI                |
-      | 9        | Curso Inicial 2022         |
-      | 10       | Centro de Estudiantes      |
-      | 11       | FAU technical support      |
-      | 12       | Restobar Friends           |
-      | 13       | vegan pizza venture        |
-      | 14       | skills                     |
-      | 15       | education                  |
-      | 16       | contact                    |
+      | 4        | Mate, Tinta y Disparate    |
+      | 5        | Germinator                 |
+      | 6        | archnas and fan controller |
+      | 7        | Turnero del CED            |
+      | 8        | reiBOT                     |
+      | 9        | Cinema CEFI                |
+      | 10       | Curso Inicial 2022         |
+      | 11       | Centro de Estudiantes      |
+      | 12       | FAU technical support      |
+      | 13       | Restobar Friends           |
+      | 14       | vegan pizza venture        |
+      | 15       | skills                     |
+      | 16       | education                  |
+      | 17       | contact                    |

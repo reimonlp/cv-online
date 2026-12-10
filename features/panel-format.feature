@@ -1,36 +1,38 @@
 Feature: Panel format
 
   # Every project panel opens with one label, "Capítulo · Dónde · Años", the values of the R31 table in both languages (R31, R4).
-  @s1 @s5 @s17 @s18 @s20 @s21
+  @s1 @s5 @s17 @s18 @s20 @s21 @s64
   # Panel format 1
   Scenario: Panel format 1
     Given I open the portfolio in <language>
     Then the <panel> panel's label reads "<label>"
 
     Examples:
-      | language | panel                 | label                                      |
-      | Spanish  | bdd-pipeline          | Software · Proyecto propio · 2026          |
-      | English  | bdd-pipeline          | Software · My own project · 2026           |
-      | Spanish  | Tareas Hogar          | Software · Proyecto propio · 2026          |
-      | English  | Tareas Hogar          | Software · My own project · 2026           |
-      | Spanish  | Germinator            | Hardware · Proyecto propio · 2026          |
-      | English  | Germinator            | Hardware · My own project · 2026           |
-      | Spanish  | Turnero del CED       | UNLP · CED · 2023                          |
-      | English  | Turnero del CED       | UNLP · CED · 2023                          |
-      | Spanish  | reiBOT                | UNLP · CEFI · 2023                         |
-      | English  | reiBOT                | UNLP · CEFI · 2023                         |
-      | Spanish  | Cinema CEFI           | UNLP · CEFI · 2022                         |
-      | English  | Cinema CEFI           | UNLP · CEFI · 2022                         |
-      | Spanish  | Curso Inicial 2022    | UNLP · CEFI · 2022                         |
-      | English  | Curso Inicial 2022    | UNLP · CEFI · 2022                         |
-      | Spanish  | Centro de Estudiantes | UNLP · CEFI · 2023–2024                    |
-      | English  | Centro de Estudiantes | UNLP · CEFI · 2023–2024                    |
-      | Spanish  | FAU technical support | UNLP · CEFAU · 2022–2024                   |
-      | English  | FAU technical support | UNLP · CEFAU · 2022–2024                   |
-      | Spanish  | Restobar Friends      | Gastronomía · Negocio familiar · 2014–2016 |
-      | English  | Restobar Friends      | Food · Family business · 2014–2016         |
-      | Spanish  | vegan pizza venture   | Gastronomía · Negocio propio · 2018–2022   |
-      | English  | vegan pizza venture   | Food · My own business · 2018–2022         |
+      | language | panel                   | label                                      |
+      | Spanish  | bdd-pipeline            | Software · Proyecto propio · 2026          |
+      | English  | bdd-pipeline            | Software · My own project · 2026           |
+      | Spanish  | Tareas Hogar            | Software · Proyecto propio · 2026          |
+      | English  | Tareas Hogar            | Software · My own project · 2026           |
+      | Spanish  | Mate, Tinta y Disparate | Software · Taller literario · 2026         |
+      | English  | Mate, Tinta y Disparate | Software · Writing workshop · 2026         |
+      | Spanish  | Germinator              | Hardware · Proyecto propio · 2026          |
+      | English  | Germinator              | Hardware · My own project · 2026           |
+      | Spanish  | Turnero del CED         | UNLP · CED · 2023                          |
+      | English  | Turnero del CED         | UNLP · CED · 2023                          |
+      | Spanish  | reiBOT                  | UNLP · CEFI · 2023                         |
+      | English  | reiBOT                  | UNLP · CEFI · 2023                         |
+      | Spanish  | Cinema CEFI             | UNLP · CEFI · 2022                         |
+      | English  | Cinema CEFI             | UNLP · CEFI · 2022                         |
+      | Spanish  | Curso Inicial 2022      | UNLP · CEFI · 2022                         |
+      | English  | Curso Inicial 2022      | UNLP · CEFI · 2022                         |
+      | Spanish  | Centro de Estudiantes   | UNLP · CEFI · 2023–2024                    |
+      | English  | Centro de Estudiantes   | UNLP · CEFI · 2023–2024                    |
+      | Spanish  | FAU technical support   | UNLP · CEFAU · 2022–2024                   |
+      | English  | FAU technical support   | UNLP · CEFAU · 2022–2024                   |
+      | Spanish  | Restobar Friends        | Gastronomía · Negocio familiar · 2014–2016 |
+      | English  | Restobar Friends        | Food · Family business · 2014–2016         |
+      | Spanish  | vegan pizza venture     | Gastronomía · Negocio propio · 2018–2022   |
+      | English  | vegan pizza venture     | Food · My own business · 2018–2022         |
 
   # Both halves of #ventiladores, archnas and the fan controller, carry the same label: an own project, never the project type (R31).
   @s17 @s19
@@ -44,7 +46,7 @@ Feature: Panel format
       | Spanish  | Hardware · Proyecto propio · 2026 |
       | English  | Hardware · My own project · 2026  |
 
-  # The format holds for every project panel label, archnas included: three parts, the panel's own chapter, one of the where values, and the years (R31).
+  # The format holds for every project panel label, archnas included: three parts, the panel's own chapter, the organization the work was for or one of the own-work values (never "Encargo" or "Cliente"), and the years (R31).
   @s17 @s18 @s25
   # Panel format 3
   Scenario: Panel format 3
@@ -55,12 +57,12 @@ Feature: Panel format
     And the third part of every project panel label is a four-digit year, or two such years joined by an en dash with the first earlier than the second
 
     Examples:
-      | language | where                                                               |
-      | Spanish  | CED, CEFI, CEFAU, Proyecto propio, Negocio propio, Negocio familiar |
-      | English  | CED, CEFI, CEFAU, My own project, My own business, Family business  |
+      | language | where                                                                                 |
+      | Spanish  | CED, CEFI, CEFAU, Taller literario, Proyecto propio, Negocio propio, Negocio familiar |
+      | English  | CED, CEFI, CEFAU, Writing workshop, My own project, My own business, Family business  |
 
   # The label text and its colour agree: each label takes the colour of the chapter it names, Turnero del CED now in UNLP (R4, R31).
-  @s5 @s18 @s23
+  @s5 @s18 @s23 @s68
   # Panel format 4
   Scenario: Panel format 4
     Given I open the portfolio with no stored language
@@ -70,6 +72,7 @@ Feature: Panel format
       | panel                      | chapter     |
       | bdd-pipeline               | Software    |
       | Tareas Hogar               | Software    |
+      | Mate, Tinta y Disparate    | Software    |
       | Germinator                 | Hardware    |
       | archnas and fan controller | Hardware    |
       | Turnero del CED            | UNLP        |
@@ -124,26 +127,26 @@ Feature: Panel format
       | education |
       | contact   |
 
-  # The education and contact panels keep their titles; only their labels go (R31).
-  @s24
+  # The education and contact panels keep a title, the education one in the senior voice of R34; only their labels go (R31, R34).
+  @s24 @s37
   # Panel format 8
   Scenario: Panel format 8
     Given I open the portfolio in <language>
     Then the <panel> panel's title reads "<title>"
 
     Examples:
-      | language | panel     | title                                  |
-      | Spanish  | education | Aprendizajes que me trajeron hasta acá |
-      | English  | education | The learning that brought me here      |
-      | Spanish  | contact   | Hablemos                               |
-      | English  | contact   | Let's talk                             |
+      | language | panel     | title                             |
+      | Spanish  | education | La formación detrás de mi trabajo |
+      | English  | education | The training behind my work       |
+      | Spanish  | contact   | Hablemos                          |
+      | English  | contact   | Let's talk                        |
 
-  # The skills panel keeps "CON QUÉ TRABAJO" as its title: its only heading, which names the section (R31, R10).
+  # The skills panel keeps "CON QUÉ TRABAJO" as its title: its only h2, which names the section (R31, R10).
   @s24
   # Panel format 9
   Scenario: Panel format 9
     Given I open the portfolio with no stored language
-    Then the skills panel has one heading and takes its accessible name from it
+    Then the skills panel's title is its only second-level heading and names the section
 
   # Project panels have no place line and no note line (R31).
   @s22
@@ -156,6 +159,7 @@ Feature: Panel format
       | language | panel                      |
       | Spanish  | bdd-pipeline               |
       | Spanish  | Tareas Hogar               |
+      | Spanish  | Mate, Tinta y Disparate    |
       | Spanish  | Germinator                 |
       | Spanish  | archnas and fan controller |
       | Spanish  | Turnero del CED            |
@@ -170,40 +174,68 @@ Feature: Panel format
       | English  | Centro de Estudiantes      |
       | English  | Restobar Friends           |
 
-  # The facts of the former place and note lines live in the leads; each union is spelled out in its own panel's lead, in English as a "Student Union" (R31).
-  @s22
+  # Every project lead is the exact text of R34: it states what he owned, the difficulty or scale and the outcome, keeps the facts of the former place and note lines and spells each union out once (R31, R34).
+  @s22 @s36 @s40 @s41 @s42 @s45 @s46 @s47 @s48 @s51 @s65
   # Panel format 11
   Scenario: Panel format 11
     Given I open the portfolio in <language>
-    Then the <panel> panel's lead names "<fact>"
+    Then the <panel> panel's lead reads "<lead>"
 
     Examples:
-      | language | panel              | fact                                                       |
-      | Spanish  | Turnero del CED    | Centro de Estudiantes de Derecho (CED)                     |
-      | Spanish  | Turnero del CED    | producción                                                 |
-      | English  | Turnero del CED    | Law School Student Union (CED)                             |
-      | English  | Turnero del CED    | production                                                 |
-      | Spanish  | Tareas Hogar       | evidencia                                                  |
-      | Spanish  | Tareas Hogar       | TDAH                                                       |
-      | Spanish  | Tareas Hogar       | autismo                                                    |
-      | Spanish  | Tareas Hogar       | altas capacidades                                          |
-      | Spanish  | Tareas Hogar       | AGPL-3.0                                                   |
-      | English  | Tareas Hogar       | evidence                                                   |
-      | English  | Tareas Hogar       | ADHD                                                       |
-      | English  | Tareas Hogar       | autism                                                     |
-      | English  | Tareas Hogar       | giftedness                                                 |
-      | English  | Tareas Hogar       | AGPL-3.0                                                   |
-      | Spanish  | Germinator         | distribuida                                                |
-      | Spanish  | Germinator         | Edge + IoT                                                 |
-      | English  | Germinator         | distributed                                                |
-      | English  | Germinator         | Edge + IoT                                                 |
-      | Spanish  | reiBOT             | Centro de Estudiantes de la Facultad de Informática (CEFI) |
-      | English  | reiBOT             | Computer Science School Student Union (CEFI)               |
-      | Spanish  | Cinema CEFI        | Centro de Estudiantes de la Facultad de Informática (CEFI) |
-      | Spanish  | Cinema CEFI        | Sala CEFI                                                  |
-      | English  | Cinema CEFI        | Computer Science School Student Union (CEFI)               |
-      | English  | Cinema CEFI        | CEFI room                                                  |
-      | Spanish  | Curso Inicial 2022 | Centro de Estudiantes de la Facultad de Informática (CEFI) |
-      | English  | Curso Inicial 2022 | Computer Science School Student Union (CEFI)               |
-      | Spanish  | Restobar Friends   | La Plata                                                   |
-      | English  | Restobar Friends   | La Plata                                                   |
+      | language | panel              | lead                                                                                                                                                                                                                                                                                                                                                                          |
+      | Spanish  | bdd-pipeline       | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Hoy gobierna el desarrollo de Tareas Hogar, Germinator, Mate, Tinta y Disparate y este mismo sitio.                                                    |
+      | English  | bdd-pipeline       | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. Today it drives the development of Tareas Hogar, Germinator, Mate, Tinta y Disparate and this very site.                                                |
+      | Spanish  | Tareas Hogar       | Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.                                                                                                                                                                                                  |
+      | English  | Tareas Hogar       | I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.                                                                                                                                                                                                             |
+      | Spanish  | Germinator         | Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.                                                                                                                                                                                                      |
+      | English  | Germinator         | I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone.                                                                                                                                                                                                          |
+      | Spanish  | Turnero del CED    | Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java.                                                  |
+      | English  | Turnero del CED    | I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge.                                                         |
+      | Spanish  | reiBOT             | Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB.                                                                                                                                  |
+      | English  | reiBOT             | I built for the Computer Science School Student Union (CEFI) the WhatsApp bot that ran the School's student groups. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB.                                                                                                                                                                    |
+      | Spanish  | Cinema CEFI        | Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) la web que elegía la película de cada miércoles en la Sala CEFI. Cada alumno ingresaba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana. |
+      | English  | Cinema CEFI        | I built for the Computer Science School Student Union (CEFI) the site that picked the film shown every Wednesday in the CEFI room. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium.                        |
+      | Spanish  | Curso Inicial 2022 | Tras la pandemia, el curso de ingreso a la Facultad de Informática combinaba clases virtuales y presenciales, con días rotativos según la comisión. Desarrollé en Flask con FullCalendar la aplicación web que publicó los horarios de sus 16 comisiones, para el Centro de Estudiantes de la Facultad de Informática (CEFI).                                                 |
+      | English  | Curso Inicial 2022 | After the pandemic, the Computer Science School entrance course mixed online and in-person classes, with days rotating by group. I built in Flask with FullCalendar the web app that published the timetables of its 16 groups, for the Computer Science School Student Union (CEFI).                                                                                         |
+      | Spanish  | Restobar Friends   | Restobar familiar en La Plata donde cubrí todas las áreas: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad.                                                                                                                                                                                    |
+      | English  | Restobar Friends   | A family restobar in La Plata where I covered every area: customer service, kitchen and bar, the venue's music and technical support for computers, audio equipment and electrics.                                                                                                                                                                                            |
+
+  # Each half of #ventiladores has its own lead, the exact text of R34 (R34).
+  @s36 @s43 @s44
+  # Panel format 12
+  Scenario: Panel format 12
+    Given I open the portfolio in <language>
+    Then the lead of the <half> half of the archnas and fan controller panel reads "<lead>"
+
+    Examples:
+      | language | half           | lead                                                                                                                                                                                                                                                                                                       |
+      | Spanish  | archnas        | Diseñé y armé mi propio NAS sobre hardware reutilizado, con Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; accedo por Tailscale y comparto carpetas por NFS.             |
+      | English  | archnas        | I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS. |
+      | Spanish  | fan controller | Diseñé en KiCad, de una sola cara, y armé una placa para un Arduino Nano que regula los ventiladores de archnas con PWM a 25 kHz, fuera del rango audible, según la temperatura. Su firmware en C++ los lleva al 100% si falla el sensor o se traba uno.                                                   |
+      | English  | fan controller | I designed in KiCad, single-sided, and built a board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls.                                                                        |
+
+  # The voice is senior: no lead hedges or shrinks the work (R34).
+  @s36
+  # Panel format 13
+  Scenario: Panel format 13
+    Given I open the portfolio in Spanish
+    Then no panel lead says "<word>"
+
+    Examples:
+      | word    |
+      | intenté |
+      | ayudé a |
+      | appcita |
+      | pequeño |
+
+  # The hero's contact jump reads "Contactame" / "Get in touch" instead of "Escribime" / "Email me"; where it leads does not change (R34).
+  @s37
+  # Panel format 14
+  Scenario: Panel format 14
+    Given I open the portfolio in <language>
+    Then the hero jumps to the projects with "<projects>" and to email with "<contact>"
+
+    Examples:
+      | language | projects      | contact      |
+      | Spanish  | Ver proyectos | Contactame   |
+      | English  | See projects  | Get in touch |

@@ -9,7 +9,7 @@ Feature: Contact and facts
   # Contact and facts 1
   Scenario: Contact and facts 1
     Given I open the portfolio with no stored language
-    Then the contact panel shows "Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución."
+    Then the contact panel shows "25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución."
     And the contact panel shows contacto@reimon.dev and the location
     And the contact panel links to https://github.com/reimonlp in a new tab
     And the contact panel downloads cv.pdf

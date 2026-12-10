@@ -28,7 +28,7 @@ Feature: Design
     Given I open the portfolio with no stored language
     Then the hero shows the name, the role, the specialization and the CV download
     And the hero shows the facts "25 años", "3 sistemas" and "Open source"
-    And the hero jumps to the projects with "Ver proyectos" and to email with "Escribime"
+    And the hero jumps to the projects with "Ver proyectos" and to email with "Contactame"
     And the hero shows the 3D figure of Ramón described as "Ramón Ligorria como muñeco 3D, con las manos en los bolsillos"
 
   # Each app screenshot is a button that opens the viewer with its largest file; photos are not enlarged (R17).
@@ -59,6 +59,7 @@ Feature: Design
       | hero                       | light |
       | bdd-pipeline               | dark  |
       | Tareas Hogar               | dark  |
+      | Mate, Tinta y Disparate    | dark  |
       | Germinator                 | dark  |
       | archnas and fan controller | dark  |
       | Turnero del CED            | dark  |
@@ -81,13 +82,13 @@ Feature: Design
     Then the <chapter> chapter label has the same colour as in the dark theme
 
     Examples:
-      | chapter      |
-      | Software     |
-      | Hardware     |
-      | UNLP         |
-      | Gastronomía  |
+      | chapter     |
+      | Software    |
+      | Hardware    |
+      | UNLP        |
+      | Gastronomía |
 
-  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included: 30 in all (R17, R29).
+  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included; Curso Inicial no longer has one: 29 in all (R17, R29, R37).
   @s5
   # Design 8
   Scenario: Design 8
@@ -100,7 +101,7 @@ Feature: Design
       | Tareas Hogar          | 3     |
       | Germinator            | 6     |
       | Cinema CEFI           | 4     |
-      | Curso Inicial 2022    | 1     |
+      | Curso Inicial 2022    | 0     |
       | Centro de Estudiantes | 9     |
       | vegan pizza venture   | 4     |
 

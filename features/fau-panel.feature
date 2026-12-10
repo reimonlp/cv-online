@@ -1,7 +1,7 @@
 Feature: FAU panel
 
-  # The FAU panel keeps its title and gains a polished lead that spells out the CEFAU, in English a "Student Union" (R32, R31).
-  @s4 @s26 @s27
+  # The FAU panel keeps its title and gains the lead of R34, which spells out the CEFAU, in English a "Student Union" (R32, R31, R34).
+  @s4 @s26 @s27 @s50
   # FAU panel 1
   Scenario: FAU panel 1
     Given I open the portfolio in <language>
@@ -9,9 +9,9 @@ Feature: FAU panel
     And the FAU technical support panel's lead reads "<lead>"
 
     Examples:
-      | language | title             | lead                                                                                                                                                                                                                                  |
-      | Spanish  | Soporte técnico   | Mantuve operativa la red de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): puestos de trabajo, servidor de archivos y plotters, siempre listos para atender a estudiantes y docentes. |
-      | English  | Technical support | I kept the network of the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU) up and running: workstations, file server and plotters, always ready to serve students and teachers.                       |
+      | language | title             | lead                                                                                                                                                                                                                                                                             |
+      | Spanish  | Soporte técnico   | Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes. |
+      | English  | Technical support | I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers.                   |
 
   # A "Trabajo realizado" checklist of five rows (R32).
   @s4 @s28

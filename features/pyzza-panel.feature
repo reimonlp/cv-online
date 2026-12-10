@@ -19,7 +19,7 @@ Feature: Pyzza panel
       | Spanish  |
       | English  |
 
-  # The panel keeps its label; its lead tells the vegan pizza business that Pyzza! priced, and five bullets follow (R27).
+  # The panel keeps its label; its lead, the exact text of R34, tells the vegan pizza business that Pyzza! priced, and five bullets follow (R27, R34).
   @s11 @s14 @s15
   # Pyzza panel 2
   Scenario: Pyzza panel 2
@@ -29,9 +29,9 @@ Feature: Pyzza panel
     And the vegan pizza venture panel has 5 bullets
 
     Examples:
-      | language | label                                    | lead                                                                                                                                                                                    |
-      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Hacía y vendía pizzas veganas en La Plata, con quesos vegetales propios: Paparella de papa, mozzarella de girasol y queso de maní. Para ponerles precio sin adivinar, programé Pyzza!.  |
-      | English  | Food · My own business · 2018–2022       | I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own: potato Paparella, sunflower mozzarella and peanut cheese. To price them without guessing, I built Pyzza!. |
+      | language | label                                    | lead                                                                                                                                                                                                                                                                    |
+      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Elaboré y vendí pizzas veganas en La Plata, con quesos vegetales de producción propia: Paparella de papa, mozzarella de girasol y queso de maní. Para fijar sus precios con datos reales, desarrollé Pyzza!, una aplicación propia que calcula el costo de cada receta. |
+      | English  | Food · My own business · 2018–2022       | I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe.    |
 
   # Five benefit bullets, each "Head: detail", counting eleven pizzas (R27).
   @s15

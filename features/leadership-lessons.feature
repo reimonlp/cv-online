@@ -5,7 +5,7 @@
 
 Feature: Leadership lessons
 
-  # The Student Union panel keeps its title; its label is "UNLP · CEFI · 2023–2024" in both languages and its lead spells out the CEFI, says he was its president in 2024 and adds the open classes with their fixed view count (R29, R31).
+  # The Student Union panel keeps its title; its label is "UNLP · CEFI · 2023–2024" in both languages and its lead, the exact text of R34, spells out the CEFI, says he presided over it in 2024 and adds the open classes with their fixed view count (R29, R31).
   @s5 @s11 @s12 @s13
   # Leadership lessons 1
   Scenario: Leadership lessons 1
@@ -15,9 +15,9 @@ Feature: Leadership lessons
     And the Centro de Estudiantes panel's lead reads "<lead>"
 
     Examples:
-      | language | title                 | lead                                                                                                                                                                                                                                        |
-      | Spanish  | Centro de Estudiantes | El equipo con el que ganamos la elección y asumí la presidencia del Centro de Estudiantes de la Facultad de Informática (CEFI) en 2024. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas. |
-      | English  | Student Union         | The team we won the election with, when I became president of the Computer Science School Student Union (CEFI) in 2024. I also taught open classes, recorded on the group's channel: over 3,500 views.                                   |
+      | language | title                 | lead                                                                                                                                                                                                       |
+      | Spanish  | Centro de Estudiantes | Ganamos la elección con mi equipo y presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI). También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas. |
+      | English  | Student Union         | My team and I won the election, and in 2024 I presided over the Computer Science School Student Union (CEFI). I also taught open classes, recorded on the group's channel: over 3,500 views.               |
 
   # Two courses in chronological order, each a heading whose title links to its playlist, then " · " and its meta, over a row of its class frames (R29, R5).
   @s1 @s2 @s14

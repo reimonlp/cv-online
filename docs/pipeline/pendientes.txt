@@ -5,3 +5,9 @@ design
 delivery
 screen-sizes
 leadership-lessons
+mate-panel
+intro-course-panel
+restobar-panel
+skills-panel
+pyzza-panel
+contact-and-facts
