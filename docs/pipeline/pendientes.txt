@@ -12,3 +12,4 @@ skills-panel
 pyzza-panel
 contact-and-facts
 screenshot-viewer
+bdd-logo

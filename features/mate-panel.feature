@@ -26,11 +26,11 @@ Feature: Mate panel
       | Spanish  | 1        | Autonomía total: edita todo desde /admin con Decap CMS, y cada cambio queda como commit en el repositorio.            |
       | Spanish  | 2        | Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.  |
       | Spanish  | 3        | Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.                   |
-      | Spanish  | 4        | Calidad verificable: 93 escenarios BDD lo respaldan, desarrollado con bdd-pipeline.                                   |
+      | Spanish  | 4        | Calidad verificable: 93 escenarios BDD lo respaldan.                                                                  |
       | English  | 1        | Full autonomy: she edits everything from /admin with Decap CMS, and every change lands as a commit in the repository. |
       | English  | 2        | Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS. |
       | English  | 3        | Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.                                       |
-      | English  | 4        | Verifiable quality: 93 BDD scenarios back it, built with bdd-pipeline.                                                |
+      | English  | 4        | Verifiable quality: 93 BDD scenarios back it.                                                                         |
 
   # The publish flow, four steps in a row, and the chips (R35).
   @s72 @s73
