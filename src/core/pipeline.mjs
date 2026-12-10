@@ -18,16 +18,21 @@ export function caseRows(loop) {
 const CHECKED = ['working', 'escalate'];
 
 // One frame per script step, each with the state of every row and what the narration says.
+function checkStep({ row, state }, order, states, failures) {
+  const before = order.slice(0, order.indexOf(row)).find((id) => states[id] !== 'pass');
+  if (before) throw new Error(`${row} starts before ${before} passed`);
+  if (states[row] === 'pass') throw new Error(`${row} already passed`);
+  if (state === 'pass' && !CHECKED.includes(states[row])) throw new Error(`${row} passes without work`);
+  if (state === 'escalate' && failures[row] !== 2) throw new Error(`${row} escalates after ${failures[row]} failure`);
+}
+
 export function caseFrames(rows, script) {
   const states = Object.fromEntries(rows.map((row) => [row.id, 'pending']));
   const failures = Object.fromEntries(rows.map((row) => [row.id, 0]));
   const order = rows.map((row) => row.id);
-  const frames = script.map(({ row, state, say }) => {
-    const before = order.slice(0, order.indexOf(row)).find((id) => states[id] !== 'pass');
-    if (before) throw new Error(`${row} starts before ${before} passed`);
-    if (states[row] === 'pass') throw new Error(`${row} already passed`);
-    if (state === 'pass' && !CHECKED.includes(states[row])) throw new Error(`${row} passes without work`);
-    if (state === 'escalate' && failures[row] !== 2) throw new Error(`${row} escalates after ${failures[row]} failure`);
+  const frames = script.map((step) => {
+    const { row, state, say } = step;
+    checkStep(step, order, states, failures);
     if (state === 'fail') failures[row] += 1;
     states[row] = state;
     return { row, states: { ...states }, say: say ?? rows.find((item) => item.id === row).does };
