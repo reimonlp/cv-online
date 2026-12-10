@@ -48,7 +48,6 @@ const CLASS_FRAME = '(max-width: 719px) 18vw, 90px';
 const named = (names, entry) => Object.fromEntries(names.map((name) => [`${name}.webp`, entry]));
 
 export const IMAGES = {
-  'portrait.webp': { width: 1000, height: 1385, variants: [600], sizes: '(max-width: 959px) 260px, 520px' },
   'centro-estudiantes.webp': { width: 1200, height: 849, variants: [800], sizes: PANEL_PHOTO },
   'fau-photocopy.webp': { width: 1280, height: 720, variants: [800], sizes: PANEL_PHOTO },
   'friends-dance.webp': { width: 1400, height: 1050, variants: [800], sizes: PANEL_PHOTO },
@@ -75,7 +74,7 @@ export const IMAGES = {
   'clase-compuertas.webp': { width: 1280, height: 590, variants: [640], sizes: CLASS_FRAME },
   'clase-nand.webp': { width: 1280, height: 600, variants: [640], sizes: CLASS_FRAME },
   'clase-memoria.webp': { width: 1270, height: 600, variants: [640], sizes: CLASS_FRAME },
-  'avatar.webp': { width: 900, height: 982, variants: [450], sizes: '(max-width: 719px) 150px, (max-width: 959px) 260px, 460px' }
+  'avatar.webp': { width: 900, height: 982, variants: [450], sizes: '(max-width: 959px) 320px, 590px' }
 };
 
 // The IMAGES entry of an image, from its path; null when it is not listed.

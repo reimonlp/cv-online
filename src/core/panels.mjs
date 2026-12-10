@@ -91,8 +91,8 @@ export const PANELS = [
       { value: t('Open source'), label: t('Neurohogar en GitHub', 'Neurohogar on GitHub') }
     ],
     jumps: { projects: t('Ver proyectos', 'See projects'), contact: t('Escribime', 'Email me') },
-    // Background removed; width and height reserve its box before it loads.
-    portrait: { src: site('portrait.webp'), alt: t('Foto de Ramón Ligorria', 'Photo of Ramón Ligorria'), width: 1000, height: 1385 }
+    // A 3D figure of Ramón, cut at the hips so it stands on the panel's bottom edge; width and height reserve its box.
+    portrait: { src: site('avatar.webp'), alt: t('Ramón Ligorria como muñeco 3D, con las manos en los bolsillos', 'Ramón Ligorria as a 3D figure, hands in pockets'), width: 900, height: 982 }
   },
   {
     id: 'turnero',
@@ -463,7 +463,6 @@ export const PANELS = [
   {
     id: 'conocimientos',
     title: t('Con qué trabajo', 'What I work with'),
-    avatar: { src: site('avatar.webp'), alt: t('Ramón como muñeco 3D, asomándose con las manos en los bolsillos', 'Ramón as a 3D figure, peeking in with hands in pockets'), width: 900, height: 982 },
     languages: [
       { name: 'Python', mark: site('python.svg') },
       { name: 'JavaScript', mark: site('javascript.svg') },

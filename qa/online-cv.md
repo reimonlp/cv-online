@@ -8,7 +8,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 1. Open the site with a clean browser profile.
 2. The page is in Spanish and dark, titled "Ramón Ligorria — Asesor Informático".
 3. Sixteen full-screen panels follow in order: hero, Turnero del CED, Tareas Hogar, bdd-pipeline, Germinator, archnas and its fan controller (one panel, half each), reiBOT, Cinema CEFI, Curso Inicial 2022, Centro de Estudiantes, FAU, Restobar Friends, the vegan pizza venture (titled with the Pyzza! wordmark), skills, education, contact.
-4. The hero shows the name, "Asesor Informático", "Desarrollo Web, Sistemas Linux & IoT", the facts "25 años", "3 sistemas" and "Open source", a "Descargar CV" link that downloads `cv.pdf`, "Ver proyectos", "Escribime" and the portrait.
+4. The hero shows the name, "Asesor Informático", "Desarrollo Web, Sistemas Linux & IoT", the facts "25 años", "3 sistemas" and "Open source", a "Descargar CV" link that downloads `cv.pdf`, "Ver proyectos", "Escribime" and the 3D figure of Ramón.
 5. Every image loads.
 
 ## Flow 2 — Language toggle
@@ -49,7 +49,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P, from a 1440x900 window and again from a 390x844 one: the result is the same.
 2. All sixteen panels print as dark ink on white A4 portrait pages.
-3. Not printed: the corner buttons, the progress bar, the hero buttons and portrait, the background artwork, the Given/When/Then ghost, the fan, the golden diagonal, the contact watermark and the bdd-pipeline terminal window.
+3. Not printed: the corner buttons, the progress bar, the hero buttons and 3D figure, the background artwork, the Given/When/Then ghost, the fan, the golden diagonal, the contact watermark and the bdd-pipeline terminal window.
 4. Printed: the fan controller's board render; the whole Tareas Hogar note with its repository link; the Turnero and Germinator notes; every Tareas Hogar and Germinator bullet and chip; the bdd-pipeline stack chips and what each role does; the captions under the Turnero, Cinema CEFI, Pyzza! and Germinator screenshots; the five Pyzza! bullets whole (head and detail), the Margarita receipt, the Margarita costing capture and the two pizza polaroids with their captions; in the Centro de Estudiantes panel both course headings with their meta lines, the nine class frames with their captions, the chips and the note; reiBOT's chat header and quoted messages; all six Germinator captures.
 5. Start printing while the bdd-pipeline case is playing: the printed case is the finished one, every row green.
 6. Printing is not the distributed CV: the "Descargar CV" link is.

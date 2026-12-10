@@ -60,8 +60,6 @@ const SELECTORS: Record<string, string> = {
   "reiBOT's quoted messages": '#reibot .chat blockquote',
   "fan controller's board render": '#ventiladores img.board',
   'fan controller\'s board render description': '#ventiladores img.board',
-  'skills avatar': '#conocimientos img.avatar',
-  'skills avatar description': '#conocimientos img.avatar',
   'Centro de Estudiantes chips': '#leadership .chips',
   'Centro de Estudiantes note': '#leadership .note',
   'captions under the Centro de Estudiantes class frames': '#leadership .frames figcaption',
@@ -96,7 +94,7 @@ export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
   'Turnero note', 'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
   'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
-  "reiBOT's chat header", "reiBOT's quoted messages", "fan controller's board render", 'skills avatar'
+  "reiBOT's chat header", "reiBOT's quoted messages", "fan controller's board render"
 ];
 
 // ---------- What the stylesheet makes of an element ----------

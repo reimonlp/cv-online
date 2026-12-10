@@ -231,7 +231,7 @@ flow('Flow 1 — First visit', async () => {
   for (const fact of [panel('hero').role.es, panel('hero').subtitle.es, ...panel('hero').facts.flatMap(({ value, label }) => [value.es, label.es]),
     panel('hero').jumps.projects.es, panel('hero').jumps.contact.es]) assert.ok(hero.includes(fact), fact);
   assert.deepEqual(['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT', '25 años', '3 sistemas', 'Open source', 'Ver proyectos', 'Escribime'].filter((text) => !hero.includes(text)), []);
-  assert.equal(await seen('#hero .portrait'), true, 'the portrait shows');
+  assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
     return { text: link.textContent.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
   assert.deepEqual(download, { text: 'Descargar CV', href: DELIVERY.cvPdf, download: true });
@@ -740,7 +740,7 @@ flow('Flow 13 — Screenshot viewer', async () => {
   assert.equal(openers.length, 30, 'thirty screenshots in all');
   assert.deepEqual(Object.fromEntries([...new Set(openers)].map((id) => [id, openers.filter((other) => other === id).length])),
     { turnero: 3, neurohogar: 3, proyectos: 6, cinema: panel('cinema').shots.length + 1, 'curso-inicial': 1, leadership: 9, pizzas: panel('pizzas').shots.length + 1 });
-  assert.equal(await count('.work-photo [data-role="zoom"], .polaroid [data-role="zoom"], .seal [data-role="zoom"], .board [data-role="zoom"], .avatar [data-role="zoom"], #formacion [data-role="zoom"], #hero [data-role="zoom"]'), 0);
+  assert.equal(await count('.work-photo [data-role="zoom"], .polaroid [data-role="zoom"], .seal [data-role="zoom"], .board [data-role="zoom"], #formacion [data-role="zoom"], #hero [data-role="zoom"]'), 0);
   assert.equal(await evaluate(`[...document.querySelectorAll('.work-photo img, .polaroid img, .seal, .board, .avatar, #formacion img, #hero img')].filter((image) => image.closest('[data-role="zoom"]')).length`), 0, 'photos, logos, polaroids, the board render and the figure do not open');
 
   // Step 6: on a phone, a pinch zooms, a tap beside a zoomed screenshot keeps it open, a double tap fits it, a tap beside closes it.

@@ -387,27 +387,30 @@ test('contact shows the email, location, GitHub and the CV download, with no pho
   }
 });
 
-test('the hero shows the portrait, described in the current language and fetched first', () => {
+test('the hero shows the 3D figure of Ramón, described in the current language and fetched first', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     const images = document.querySelectorAll('#hero img');
     assert.equal(images.length, 1);
     const [portrait] = images;
-    assert.equal(portrait.getAttribute('src'), 'assets/site/portrait.webp');
-    assert.equal(portrait.getAttribute('alt'), language === 'es' ? 'Foto de Ramón Ligorria' : 'Photo of Ramón Ligorria');
+    assert.equal(portrait.getAttribute('src'), 'assets/site/avatar.webp');
+    assert.match(portrait.getAttribute('srcset'), /avatar-450\.webp 450w/);
+    assert.equal(portrait.getAttribute('alt'), language === 'es'
+      ? 'Ramón Ligorria como muñeco 3D, con las manos en los bolsillos'
+      : 'Ramón Ligorria as a 3D figure, hands in pockets');
     assert.equal(portrait.getAttribute('fetchpriority'), 'high');
     assert.ok(Number(portrait.getAttribute('width')) > 0 && Number(portrait.getAttribute('height')) > 0, 'reserves its box');
     assert.equal(portrait.closest('[aria-hidden="true"]'), null);
   }
 });
 
-test('index.html preloads the hero portrait with the same candidates the image offers', () => {
+test('index.html preloads the hero figure with the same candidates the image offers', () => {
   const html = readFileSync('index.html', 'utf8');
   const { document } = setup();
   const portrait = document.querySelector('#hero img');
   const withDot = (list) => list.split(', ').map((candidate) => `./${candidate}`).join(', ');
   const preload = html.match(/<link rel="preload" as="image"[^>]*>/)?.[0] ?? '';
-  assert.match(preload, /href="\.\/assets\/site\/portrait\.webp"/);
+  assert.match(preload, /href="\.\/assets\/site\/avatar\.webp"/);
   assert.ok(preload.includes(`imagesrcset="${withDot(portrait.getAttribute('srcset'))}"`), preload);
   assert.ok(preload.includes(`imagesizes="${portrait.getAttribute('sizes')}"`), preload);
   assert.match(preload, /fetchpriority="high"/);
@@ -451,19 +454,12 @@ test('large images offer their narrower copies and say how wide they are shown',
   assert.deepEqual([...files].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });
 
-test('the skills panel shows the 3D figure of Ramón peeking in, described in the current language, with its box reserved', () => {
-  for (const language of ['es', 'en']) {
-    const { document } = setup({ language, theme: 'dark' });
-    const figures = document.querySelectorAll('#conocimientos img.avatar');
-    assert.equal(figures.length, 1);
-    const [avatar] = figures;
-    assert.equal(avatar.getAttribute('src'), 'assets/site/avatar.webp');
-    assert.match(avatar.getAttribute('srcset'), /avatar-450\.webp 450w/);
-    assert.equal(avatar.getAttribute('alt'), language === 'es'
-      ? 'Ramón como muñeco 3D, asomándose con las manos en los bolsillos'
-      : 'Ramón as a 3D figure, peeking in with hands in pockets');
-    assert.ok(Number(avatar.getAttribute('width')) > 0 && Number(avatar.getAttribute('height')) > 0, 'reserves its box');
-  }
+test('the 3D figure of Ramón appears once on the page, in the hero, not in the skills panel', () => {
+  const { document } = setup({ language: 'es', theme: 'dark' });
+  const figures = [...document.querySelectorAll('img')].filter((img) => img.getAttribute('src') === 'assets/site/avatar.webp');
+  assert.equal(figures.length, 1);
+  assert.equal(figures[0].closest('section').id, 'hero');
+  assert.equal(document.querySelectorAll('#conocimientos img:not(.langs img)').length, 0);
 });
 
 test('every image is named, captioned or hidden decoration, and only the hero loads eagerly', () => {

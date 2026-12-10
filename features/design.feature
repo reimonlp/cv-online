@@ -21,7 +21,7 @@ Feature: Design
     Then the screen background is light
     And the theme toggle offers to switch to the dark theme
 
-  # The hero holds the name, the role, the specialization, three facts, the CV download, two jumps and a portrait (§3).
+  # The hero holds the name, the role, the specialization, three facts, the CV download, two jumps and the 3D figure of Ramón (§3).
   @s15
   # Design 3
   Scenario: Design 3
@@ -29,7 +29,7 @@ Feature: Design
     Then the hero shows the name, the role, the specialization and the CV download
     And the hero shows the facts "25 años", "3 sistemas" and "Open source"
     And the hero jumps to the projects with "Ver proyectos" and to email with "Escribime"
-    And the hero shows a portrait photo
+    And the hero shows the 3D figure of Ramón described as "Ramón Ligorria como muñeco 3D, con las manos en los bolsillos"
 
   # Each app screenshot is a button that opens the viewer with its largest file; photos are not enlarged (R17).
   @s5
@@ -104,10 +104,9 @@ Feature: Design
       | Centro de Estudiantes | 9     |
       | vegan pizza venture   | 4     |
 
-  # The skills panel holds programming languages, technology groups, spoken languages and the 3D figure of Ramón (§3).
+  # The skills panel holds programming languages, technology groups and spoken languages (§3).
   @s15
   # Design 9
   Scenario: Design 9
     Given I open the portfolio with no stored language
     Then the skills panel shows programming languages, technology groups and spoken languages
-    And the skills panel shows the 3D figure of Ramón described as "Ramón como muñeco 3D, asomándose con las manos en los bolsillos"

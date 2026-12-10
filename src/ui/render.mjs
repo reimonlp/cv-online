@@ -341,10 +341,8 @@ function cinema(document, panel, language) {
 }
 
 function skills(document, panel, language) {
-  const { avatar } = panel;
   return section(document, panel, 'skills',
     heading(document, panel, language),
-    image(document, avatar.src, avatar.alt[language], { class: 'avatar', width: avatar.width, height: avatar.height }),
     h(document, 'ul', { class: 'langs', 'aria-label': UI.languages[language] }, panel.languages.map((item) =>
       h(document, 'li', {}, h(document, 'figure', {}, image(document, item.mark), h(document, 'figcaption', {}, item.name))))),
     panel.groups.map((group) => h(document, 'div', { class: 'band' },

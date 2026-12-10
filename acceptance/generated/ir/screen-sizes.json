@@ -126,9 +126,6 @@
       "size" : "360x640",
       "piece" : "fan controller's board render"
     }, {
-      "size" : "360x640",
-      "piece" : "skills avatar"
-    }, {
       "size" : "844x390",
       "piece" : "bdd-pipeline terminal window"
     } ]
@@ -284,8 +281,6 @@
       "piece" : "reiBOT's quoted messages"
     }, {
       "piece" : "fan controller's board render description"
-    }, {
-      "piece" : "skills avatar description"
     } ]
   }, {
     "name" : "Screen sizes 7",

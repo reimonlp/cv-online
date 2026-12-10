@@ -52,7 +52,6 @@ Feature: Screen sizes
       | 360x640 | reiBOT's chat header                                  |
       | 360x640 | reiBOT's quoted messages                              |
       | 360x640 | fan controller's board render                         |
-      | 360x640 | skills avatar                                         |
       | 844x390 | bdd-pipeline terminal window                          |
 
   # Public links, app screenshots and the Student Union class frames never drop (R24, R29).
@@ -106,7 +105,7 @@ Feature: Screen sizes
       | 1440x900  |
       | 1920x1080 |
 
-  # The taller phone and wide short screens keep what only the short phone drops, the skills avatar included (R24).
+  # The taller phone and wide short screens keep what only the short phone drops (R24).
   @s12
   # Screen sizes 5
   Scenario: Screen sizes 5
@@ -150,7 +149,6 @@ Feature: Screen sizes
       | captions under the Centro de Estudiantes class frames |
       | reiBOT's quoted messages                              |
       | fan controller's board render description             |
-      | skills avatar description                             |
 
   # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
   @s13

@@ -609,9 +609,10 @@ const definitions: StepDefinition[] = [
     if (readText(jump) !== projects || jump.getAttribute('href') !== '#turnero') fail(`Projects jump: ${readText(jump)} ${jump.getAttribute('href')}`);
     if (readText(mail) !== email || mail.getAttribute('href') !== 'mailto:contacto@reimon.dev') fail(`Email jump: ${readText(mail)} ${mail.getAttribute('href')}`);
   } },
-  { pattern: /^the hero shows a portrait photo$/, run: (w) => {
-    const portrait = query<HTMLImageElement>(w, '#hero img.portrait');
-    if (!portrait.getAttribute('src') || !portrait.getAttribute('alt')) fail('The portrait has no file or description');
+  { pattern: /^the hero shows the 3D figure of Ramón described as "(.+)"$/, run: (w, description) => {
+    const figure = query<HTMLImageElement>(w, '#hero img.portrait');
+    if (!figure.getAttribute('src')?.endsWith('avatar.webp')) fail(`The hero shows ${figure.getAttribute('src')}`);
+    if (figure.getAttribute('alt') !== description) fail(`The figure is described as "${figure.getAttribute('alt')}"`);
   } },
   { pattern: /^the skills panel shows programming languages, technology groups and spoken languages$/, run: (w) => {
     const skills = panel('conocimientos');
@@ -619,9 +620,6 @@ const definitions: StepDefinition[] = [
     if (!skills.languages.length || count('.langs li') !== skills.languages.length) fail('Programming languages missing');
     if (!skills.groups.length || count('.band') !== skills.groups.length) fail('Technology groups missing');
     if (!skills.spoken.length || count('.spoken span') !== skills.spoken.length) fail('Spoken languages missing');
-  } },
-  { pattern: /^the skills panel shows the 3D figure of Ramón described as "(.+)"$/, run: (w, description) => {
-    if (query(w, '#conocimientos img.avatar').getAttribute('alt') !== description) fail('The figure is not described');
   } },
   { pattern: /^the (.+) panel has a (.+) background$/, run: (w, name, shade) => {
     const node = panelNode(w, name);

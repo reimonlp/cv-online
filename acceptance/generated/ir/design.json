@@ -48,7 +48,7 @@
       "text" : "the hero jumps to the projects with \"Ver proyectos\" and to email with \"Escribime\""
     }, {
       "keyword" : "And",
-      "text" : "the hero shows a portrait photo"
+      "text" : "the hero shows the 3D figure of Ramón described as \"Ramón Ligorria como muñeco 3D, con las manos en los bolsillos\""
     } ],
     "examples" : [ ]
   }, {
@@ -195,9 +195,6 @@
     }, {
       "keyword" : "Then",
       "text" : "the skills panel shows programming languages, technology groups and spoken languages"
-    }, {
-      "keyword" : "And",
-      "text" : "the skills panel shows the 3D figure of Ramón described as \"Ramón como muñeco 3D, asomándose con las manos en los bolsillos\""
     } ],
     "examples" : [ ]
   } ]
