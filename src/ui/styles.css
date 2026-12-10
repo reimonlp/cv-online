@@ -230,7 +230,7 @@ a { color: inherit; }
 :root[data-theme="light"] .hero .btn.outline:hover { color: #4d5a00; box-shadow: inset 0 0 0 1px #4d5a00; }
 :root[data-theme="light"] .hero h1::after { color: #7d9100; }
 
-/* ---------- Photo panels: Turnero, leadership, FAU, Friends ---------- */
+/* ---------- Photo panels: Turnero, leadership ---------- */
 
 .work {
   --work-accent: #d986cf;
@@ -278,7 +278,6 @@ a { color: inherit; }
   .work .eyebrow { font-size: 11px; letter-spacing: .08em; }
 }
 .work h2 { margin: 0; font-size: clamp(42px, 12vw, 52px); line-height: .98; letter-spacing: -.055em; color: var(--ink); }
-.work .place { width: fit-content; margin: 15px 0 0; padding-bottom: 7px; font-size: 14px; font-weight: 600; line-height: 1.45; letter-spacing: .01em; }
 .work .lead { max-width: 54ch; margin: 13px 0 0; font-size: 14px; line-height: 1.55; color: #e4dfe6; }
 .work .chips { gap: 7px; margin-top: 18px; }
 .work .chips li {
@@ -290,7 +289,6 @@ a { color: inherit; }
   font-size: 12px;
   letter-spacing: .035em;
 }
-.work .note { margin: 22px 0 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #cfc8d2; }
 
 @media (min-width: 720px) {
   .work { padding: 0; }
@@ -299,11 +297,9 @@ a { color: inherit; }
   .work-copy { padding: 28px 48px 40px; }
   .work .eyebrow { margin-bottom: 20px; }
   .work h2 { font-size: clamp(42px, 6vw, 66px); }
-  .work .place { margin-top: 18px; font-size: 15px; }
   .work .lead { font-size: 15px; line-height: 1.6; }
   .work .chips { gap: 8px; margin-top: 24px; }
   .work .chips li { padding: 7px 11px; }
-  .work .note { margin-top: 28px; }
 }
 
 /* Copy card on the left, photo filling the right. */
@@ -323,9 +319,7 @@ a { color: inherit; }
 }
 
 #turnero .work-photo img { object-position: center 67%; }
-#turnero .place { border-bottom: 2px solid #d9a64a; }
 #turnero .chips li:last-child { border-color: #806639; background: #302614; color: #e2b457; }
-#turnero .note { color: #d9a64a; }
 /* The three apps of the system, small enough to sit in the card; the viewer shows them whole. */
 .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
 .screens figure { margin: 0; }
@@ -354,26 +348,8 @@ a { color: inherit; }
   #leadership .work-copy { padding: 18px 20px; }
   #leadership .eyebrow { margin-bottom: 10px; }
   #leadership h2 { font-size: 38px; }
-  #leadership .place { margin-top: 10px; }
   #leadership .lead { margin-top: 8px; }
   #leadership .chips { margin-top: 12px; }
-  #leadership .note { margin-top: 12px; }
-}
-
-#fau { --work-accent: #df8190; --work-copy: #1b0d13; --work-wash: rgba(69, 15, 34, .2); background: #0a090b; }
-#fau .work-photo img { object-position: center 58%; }
-
-/* Friends' own palette: pure red on pure black, with no red mixed into the card or the chips. */
-#friends { --work-accent: #ff454b; --work-copy: #000; --work-wash: rgba(0, 0, 0, .22); background: #000; }
-#friends .chips li { background: #000; }
-#friends .work-photo img { object-position: 47% center; filter: brightness(1.35) contrast(1.05); }
-@media (max-width: 719px) and (max-height: 700px) {
-  #friends { padding-bottom: 16px; }
-  #friends .work-copy { padding: 16px 20px; }
-  #friends .eyebrow { margin-bottom: 8px; }
-  #friends h2 { font-size: 36px; }
-  #friends .place { margin-top: 8px; font-size: 13px; }
-  #friends .lead { font-size: 13px; line-height: 1.45; }
 }
 
 @media (min-width: 720px) {
@@ -398,7 +374,6 @@ a { color: inherit; }
     translate: 0 -50%;
   }
   #leadership .work-photo::after { background: var(--work-wash); }
-  #friends .work-copy { max-width: 540px; }
 }
 
 /* ---------- Feature panels: Tareas Hogar, Germinator ---------- */
@@ -409,13 +384,13 @@ a { color: inherit; }
 .feature .why li { padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 1.35; color: var(--why-ink); }
 .feature .why li::before { content: "· "; color: var(--accent); }
 .feature .chips li { padding: 2px 6px; border: 1px solid var(--chip-line); border-radius: 5px; font-size: 12px; color: var(--chip-ink); }
-.feature .note { margin: 12px 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.feature .repo { margin: 12px 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 /* Inline link: the padding grows the touch target to 44px without moving the text. */
-.feature .note a { display: inline-block; margin-block: -14px; padding-block: 14px; text-underline-offset: 3px; }
+.feature .repo a { display: inline-block; margin-block: -14px; padding-block: 14px; text-underline-offset: 3px; }
 
 @media (min-width: 960px) {
   .feature .why li { font-size: 15px; }
-  .feature .note { font-size: 14px; }
+  .feature .repo { font-size: 14px; }
 }
 
 #neurohogar {
@@ -992,7 +967,7 @@ a { color: inherit; }
 #cinema .screen .zoom { display: block; width: 100%; }
 #cinema .screen img { display: block; width: 100%; border-radius: 2px; }
 
-/* Intro course: the Franja palette, a tilted timetable and the intake seal. */
+/* Intro course: the Franja palette, the original app in a window frame and the intake seal. */
 #curso-inicial { --c: #ffc50f; background: radial-gradient(circle at 80% 20%, #6a1a86 0, transparent 55%), linear-gradient(160deg, #35064d, #16021f 70%); }
 #curso-inicial h2 em { display: block; }
 #curso-inicial .ghost { top: -3%; right: -3%; font-size: clamp(220px, 46vw, 720px); color: #ffc50f14; }
@@ -1007,16 +982,24 @@ a { color: inherit; }
   transform: rotate(-4deg);
 }
 #curso-inicial .art-figure { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
+#curso-inicial .gains { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+#curso-inicial .gains li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.45; color: #d9cfe6; }
+#curso-inicial .gains li::before { content: ""; position: absolute; top: 7px; left: 0; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+#curso-inicial .gains strong { color: #fff; }
 
-.rotation { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 700 13px var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
-.rotation span { padding: 6px 12px; border-radius: 6px; background: var(--c); color: #2a0338; }
-.rotation span:last-child { padding: 4px 10px; border: 2px solid var(--c); background: transparent; color: var(--c); }
-.rotation b { font-size: 20px; color: #fff; }
+/* The capture is shown whole at every size: scaled to the frame's width, never cropped (R37). */
+.browser { overflow: hidden; border-radius: 12px; background: #e9e6ee; box-shadow: 0 30px 60px #000a; }
+#curso-inicial .browser { background: #fff; box-shadow: 0 40px 90px #000c, 0 0 0 1px #ffffff22; }
+#curso-inicial .browser .bar { padding: 9px 12px; background: #f1f3f5; }
+#curso-inicial .browser .bar i { background: #ced4da; }
+#curso-inicial .browser .zoom { border-radius: 0; }
+#curso-inicial .browser img { display: block; width: 100%; height: auto; }
+.seal { position: absolute; right: -6px; bottom: -22px; z-index: 2; width: 76px; height: auto; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px #0009; transform: rotate(8deg); pointer-events: none; }
 
-.browser { overflow: hidden; border-radius: 12px; background: #e9e6ee; box-shadow: 0 30px 60px #000a; transform: rotate(-2deg); }
-.browser .bar i { background: #35064d55; }
-.browser img { display: block; width: 150%; height: auto; margin-left: -25%; }
-.seal { position: absolute; right: -6px; bottom: -34px; width: 96px; height: auto; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px #0009; transform: rotate(8deg); }
+/* Below the two columns the capture goes on top. */
+@media (max-width: 959px) {
+  #curso-inicial .art-figure { order: -1; }
+}
 
 /* ---------- Pizza venture: Pyzza!, its costing capture and the Margarita receipt, in the app's colours ---------- */
 
@@ -1106,9 +1089,8 @@ a { color: inherit; }
 
 @media (min-width: 960px) {
   #curso-inicial .art-figure { max-width: none; margin: 0; }
-  .browser { transform: perspective(1500px) rotateY(-13deg) rotate(-1deg); }
-  .browser img { width: 128%; margin-left: -14%; }
-  .seal { right: -20px; bottom: -56px; width: 150px; }
+  #curso-inicial .gains li { font-size: 15px; }
+  .seal { right: -28px; bottom: -40px; width: 120px; }
 }
 
 /* ---------- Skills ---------- */
@@ -1155,10 +1137,14 @@ a { color: inherit; }
 .langs img { display: block; width: 36px; height: 36px; }
 .langs figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.band { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--rule); }
-.band h3 { margin: 0; font: 700 17px / 1 var(--font-display); letter-spacing: -.03em; color: var(--ink); }
-.band ul { display: flex; flex-wrap: wrap; gap: 4px 0; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.35; }
-.band li:not(:last-child)::after { content: "/"; margin: 0 .55em; opacity: .28; }
+/* One row per field: its name, then its tools three per row in fixed aligned columns, every tool in
+   the accent colour and none over the others (R39). */
+.sk-rows { display: grid; margin: 12px 0 0; }
+.sk-rows > div { display: grid; gap: 5px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.sk-rows > div:last-child { border-bottom: 1px solid var(--rule); }
+.sk-rows dt { font: 700 16px / 1 var(--font-display); letter-spacing: -.02em; color: var(--ink); }
+.sk-rows dd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
+.sk-rows dd span { white-space: nowrap; }
 
 .spoken { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding-top: 10px; border-top: 1px solid var(--rule); font: 12px var(--font-mono); }
 .spoken b { margin-right: 4px; }
@@ -1168,16 +1154,21 @@ a { color: inherit; }
   .langs { margin-bottom: 2.6vh; padding: 3.4vh 0 2.4vh; }
   .langs img { width: clamp(30px, 7vw, 104px); height: clamp(30px, 7vw, 104px); }
   .langs figcaption { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 500 12px var(--font-mono); }
-  .band { grid-template-columns: 170px 1fr; align-items: center; gap: 24px; padding: 2.2vh 0; }
-  .band h3 { font-size: clamp(22px, 2.6vw, 38px); }
-  .band ul { font-size: clamp(15px, 1.45vw, 21px); }
+  .sk-rows > div { grid-template-columns: 150px 1fr; align-items: baseline; gap: 18px; padding: 14px 0; }
+  .sk-rows dt { font-size: 22px; }
+  .sk-rows dd { grid-template-columns: repeat(3, minmax(0, 170px)); gap: 6px 14px; font-size: 16px; }
   .spoken { gap: 6px 36px; padding-top: 2.2vh; font-size: 14px; }
 }
 
 @media (min-width: 960px) {
-  .band { grid-template-columns: minmax(0, 260px) 1fr; }
-  /* The lists keep a readable measure and each language sits on its own tile. */
-  .skills > *, .skills h2 { width: 100%; max-width: 1120px; margin-inline: auto; }
+  /* Two columns: the title, the language tiles and the spoken languages; the fields on the right. */
+  .skills { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); align-content: center; align-items: center; gap: clamp(36px, 5vw, 88px); }
+  .skills .langs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .skills .langs img { width: clamp(40px, 4.2vw, 68px); height: clamp(40px, 4.2vw, 68px); }
+  .sk-rows { margin: 0; }
+  .sk-rows > div { grid-template-columns: 116px 1fr; padding: 12px 0; }
+  .sk-rows dt { font-size: 20px; }
+  .sk-rows dd { grid-template-columns: repeat(3, minmax(0, 156px)); gap: 7px 12px; font-size: clamp(13px, 1.1vw, 15px); }
   .langs { gap: 14px; padding-top: 2.4vh; }
   .langs figure { padding: 22px 8px 16px; border: 1px solid var(--rule); border-radius: 16px; background: #ffffff06; transition: border-color .2s, transform .2s; }
   .langs figure:hover { border-color: var(--accent); transform: translateY(-3px); }
@@ -1186,9 +1177,7 @@ a { color: inherit; }
 @media (min-width: 720px) and (max-height: 820px) {
   .langs { margin-bottom: 12px; padding: 18px 0 14px; }
   .langs img { width: 60px; height: 60px; }
-  .band { padding: 10px 0; }
-  .band h3 { font-size: 24px; }
-  .band ul { font-size: 16px; }
+  .sk-rows > div { padding: 9px 0; }
 }
 
 @media (min-width: 960px) and (max-height: 820px) {
@@ -1214,6 +1203,7 @@ a { color: inherit; }
     linear-gradient(90deg, #0000000f 1px, transparent 1px) 0 0 / 48px 48px;
 }
 :root[data-theme="light"] .skills::after { color: #15161b0c; }
+:root[data-theme="light"] .skills { --accent: #4d5a00; }
 :root[data-theme="light"] .skills h2 { color: #4d5a00; }
 
 /* ---------- Education ---------- */
@@ -1420,9 +1410,9 @@ a { color: inherit; }
   .seal { bottom: -12px; width: 56px; }
 
   .skills { padding-top: 60px; }
-  .band { padding: 5px 0; }
-  .band h3 { font-size: 14px; }
-  .band ul { font-size: 12px; }
+  .sk-rows > div { gap: 3px; padding: 5px 0; }
+  .sk-rows dt { font-size: 14px; }
+  .sk-rows dd { font-size: 11.5px; gap: 1px 8px; }
 
   .education h2 { font-size: 24px; }
   .courses { gap: 8px; }
@@ -1437,14 +1427,18 @@ a { color: inherit; }
    (a repeat, announced once). Print is not a screen size, so none of this reaches it. */
 
 @media screen and (max-width: 719px) {
-  #bdd-pipeline .chips, #proyectos .note, #neurohogar .note-text, #pizzas .polaroids, #pizzas .gains li > span {
+  #fau .scope, #fau .chips, #disparate .mtd-flow, #disparate .chips, #disparate .gains li > span,
+  #curso-inicial .chips, #curso-inicial .gains li > span,
+  #bdd-pipeline .chips, #pizzas .polaroids, #pizzas .gains li > span {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
+  /* Lists near a panel's bottom: their boxes start at its top corner so the clipped items never run past it. */
+  #fau .scope, #fau .chips, #disparate .mtd-flow, #disparate .chips, #curso-inicial .chips { top: 0; left: 0; }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
   #neurohogar .why li:nth-child(n + 3), #neurohogar .chips,
   #proyectos .why li:nth-child(n + 3), #proyectos .chips, #proyectos figcaption,
-  #turnero .note, #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .ticket,
+  #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .ticket,
   #reibot .chat blockquote, #ventiladores .half-fan .art-figure {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
@@ -1577,10 +1571,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   #leadership .frames img { transition: none; }
 }
-/* Phones: the chips, the note and the captions leave the picture but stay for screen readers (R25);
+/* Phones: the chips and the captions leave the picture but stay for screen readers (R25);
    the frames keep a 44-pixel target. */
 @media screen and (max-width: 719px) {
-  #leadership .chips, #leadership .note, #leadership .frames figcaption {
+  #leadership .chips, #leadership .frames figcaption {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   #leadership .lessons { gap: 8px; padding: 0 4px 0 25px; }
@@ -1629,4 +1623,220 @@ html:has(.viewer[open]) { overflow: hidden; }
   #leadership .taught { padding: 2mm 0; border: 0; }
   #leadership .frames figure { break-inside: avoid; }
   #leadership .frames figcaption { position: static; padding: 1mm 0 0; }
+}
+
+/* ---------- Shared by the FAU, Mate, Tinta y Disparate and Restobar Friends panels: copy beside a figure ---------- */
+
+:is(.bench, .mtd, .rb) { display: grid; align-content: center; gap: 22px; overflow: hidden; isolation: isolate; padding: 64px 20px 28px; color: var(--ink); }
+:is(.bench, .mtd, .rb) > * { min-width: 0; }
+:is(.bench, .mtd, .rb) .eyebrow { margin: 0 0 12px; font: 700 11px/1.4 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: #cfc8d2; }
+:is(.bench, .mtd, .rb) h2 { margin: 0; }
+:is(.bench, .mtd, .rb) .lead { margin: 12px 0 0; font-size: 14px; line-height: 1.55; }
+@media (min-width: 720px) {
+  :is(.bench, .mtd, .rb) { padding: 72px clamp(40px, 6vw, 88px) 40px; }
+  :is(.bench, .mtd, .rb) .eyebrow { font-size: 12px; letter-spacing: .16em; }
+}
+@media (min-width: 960px) {
+  :is(.bench, .mtd, .rb) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 4.5vw, 72px); padding: 64px clamp(24px, 6vw, 88px) 40px; }
+}
+
+/* ---------- FAU technical support: a work order beside the photo that proves it (R32) ---------- */
+
+.bench { --acc: #df8190; background: radial-gradient(110% 90% at 100% 0, #3a1424 0, #0a090b 62%); }
+.bench h2 { font-size: clamp(38px, 11vw, 64px); line-height: .95; letter-spacing: -.05em; color: var(--ink); }
+.bench .lead { max-width: 54ch; color: #e4dfe6; }
+.bench .order { margin: 16px 0 0; padding: 14px 16px; border: 1px dashed #df819066; border-radius: 10px; background: #1b0d13cc; }
+.bench .order figcaption { margin-bottom: 10px; font: 700 11px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: #cfc8d2; }
+.bench .order ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.bench .order li { position: relative; padding-left: 26px; font-size: 13.5px; line-height: 1.35; }
+.bench .order li::before { content: "✓" / ""; position: absolute; top: -1px; left: 0; width: 18px; height: 18px; border-radius: 5px; background: var(--acc); color: #1b0d13; font: 700 12px/18px var(--font); text-align: center; }
+.bench .chips { gap: 6px; margin-top: 16px; }
+.bench .chips li { padding: 5px 10px; border: 1px solid #df819066; border-radius: 999px; background: #1b0d13; font-size: 12px; }
+.bench-proof { display: grid; gap: 14px; align-content: center; }
+.bench-photo { position: relative; margin: 0; overflow: hidden; border-radius: 14px; outline: 1px solid #ffffff18; box-shadow: 0 30px 60px #0009; }
+.bench-photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 55%; }
+.bench-photo .callout { position: absolute; bottom: 14%; left: 30%; padding: 6px 10px 6px 26px; border-radius: 999px; background: var(--acc); color: #1b0d13; font: 700 12px/1.2 var(--font); box-shadow: 0 6px 20px #0008; }
+.bench-photo .callout::before { content: ""; position: absolute; top: 50%; left: 9px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #1b0d13; box-shadow: 0 0 0 3px #1b0d1333; }
+.scope { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.scope .tile { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 8px; border-radius: 12px; outline: 1px solid #ffffff14; background: #120a0ecc; color: #e4dfe6; font-size: 12.5px; font-weight: 600; text-align: center; }
+.scope .tile svg { width: 30px; height: 30px; fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.scope .tile.plotter svg { stroke: #ffd98a; }
+@media (min-width: 960px) {
+  .bench .lead { font-size: 15px; }
+}
+/* Below the two columns the photo goes on top; phones take the tiles and chips off the picture (R24). */
+@media (max-width: 959px) {
+  .bench-proof { order: -1; }
+  .bench-photo img { aspect-ratio: 2.4 / 1; }
+  .bench-photo .callout { bottom: 10%; left: 34%; font-size: 11px; }
+}
+@media (max-width: 719px) {
+  .bench { gap: 14px; }
+  .bench h2 { font-size: 40px; }
+  .bench .order li { font-size: 13px; }
+}
+/* The short phone fits by tightening the spacing, nothing else drops (R32). */
+@media screen and (max-width: 719px) and (max-height: 700px) {
+  .bench { gap: 10px; padding-top: 58px; padding-bottom: 12px; }
+  .bench .eyebrow { margin-bottom: 6px; }
+  .bench h2 { font-size: 32px; }
+  .bench .lead { margin-top: 6px; font-size: 12.5px; line-height: 1.42; }
+  .bench .order { margin-top: 8px; padding: 9px 12px; }
+  .bench .order figcaption { margin-bottom: 6px; }
+  .bench .order ul { gap: 4px; }
+  .bench .order li { font-size: 12px; line-height: 1.3; }
+  .bench-photo img { aspect-ratio: 2.7 / 1; }
+}
+
+/* ---------- Mate, Tinta y Disparate: a writing workshop's site in production (R35) ---------- */
+
+.mtd { --c: #f0ebd8; --m: #c9922a; background: radial-gradient(90% 80% at 85% 40%, #3b5d3b 0, #1a2e1a 70%); color: var(--c); }
+.mtd h2 { font: 700 clamp(36px, 10vw, 62px)/.98 "Playfair Display", Georgia, serif; letter-spacing: -.02em; color: var(--c); }
+.mtd h2 em { display: block; font-style: italic; color: var(--m); }
+.mtd .lead { max-width: 54ch; color: #e8e0c8; }
+.mtd .gains { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.mtd .gains li { position: relative; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: #e3dbc3; }
+.mtd .gains li::before { content: ""; position: absolute; top: 7px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--m); }
+.mtd .gains strong { color: var(--c); }
+.mtd .chips { gap: 6px; margin-top: 14px; }
+.mtd .chips li { padding: 5px 10px; border: 1px solid #c9922a66; border-radius: 999px; background: #c9922a14; font-size: 12px; color: var(--c); }
+.mtd-live { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; background: var(--m); color: #1a2e1a; font-size: 14px; font-weight: 600; text-decoration: none; }
+.mtd-live:focus-visible { outline-color: var(--c); }
+.mtd-pulse { width: 9px; height: 9px; border-radius: 50%; background: #1a2e1a; box-shadow: 0 0 0 3px #1a2e1a33; }
+.mtd-figure { position: relative; }
+.mtd-desk { overflow: hidden; border-radius: 12px; background: var(--c); box-shadow: 0 30px 70px #000a; }
+.mtd-desk .bar { padding: 9px 12px; background: #e8e0c8; }
+.mtd-desk .bar i { width: 10px; height: 10px; background: #1a2e1a33; }
+.mtd-desk img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.mtd-phone { position: absolute; top: 18%; right: -14px; width: 23%; padding: 5px; border-radius: 20px; background: #0d140d; box-shadow: 0 20px 50px #000c; }
+.mtd-phone img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19; object-fit: cover; object-position: top; border-radius: 15px; }
+.mtd-flow { display: flex; flex-wrap: wrap; gap: 6px; max-width: 74%; margin: 20px 0 0; padding: 0; list-style: none; }
+.mtd-flow li { padding: 6px 10px; border-radius: 8px; outline: 1px solid #f0ebd826; background: #f0ebd814; font: 600 11.5px/1 var(--font-mono); color: var(--c); }
+.mtd-flow li + li::before { content: "→" / ""; margin-right: 6px; color: var(--m); }
+@media (min-width: 960px) {
+  .mtd .lead { font-size: 15px; }
+}
+/* Below the two columns the figure goes on top. */
+@media (max-width: 959px) {
+  .mtd-figure { order: -1; width: min(100%, 560px); }
+  .mtd-phone { top: auto; right: 4px; bottom: -10px; width: 20%; }
+  .mtd-figure { margin-bottom: 10px; }
+}
+@media (max-width: 719px) {
+  .mtd { gap: 14px; }
+  .mtd-figure { width: 88%; }
+  .mtd .lead { font-size: 13.5px; }
+  .mtd .gains { gap: 4px; }
+  .mtd-live { margin-top: 12px; }
+}
+@media screen and (max-width: 719px) and (max-height: 700px) {
+  .mtd { gap: 10px; padding-top: 58px; padding-bottom: 12px; }
+  .mtd-figure { width: 74%; }
+  .mtd .eyebrow { margin-bottom: 6px; }
+  .mtd h2 { font-size: 30px; }
+  .mtd .lead { margin-top: 6px; font-size: 12.5px; line-height: 1.42; }
+  .mtd .gains { margin-top: 8px; }
+  .mtd .gains li { font-size: 12.5px; }
+  .mtd-live { margin-top: 8px; padding-block: 8px; font-size: 13px; }
+}
+
+/* ---------- Restobar Friends: the photo as the protagonist, framed beside the copy (R38) ---------- */
+
+.rb { background: radial-gradient(70% 80% at 80% 40%, #3a0b10 0, #140506 60%, #0a0303 100%); }
+.rb h2 { font: 700 clamp(44px, 12vw, 92px)/.9 var(--font-display); letter-spacing: -.05em; color: #fff3ef; }
+.rb .lead { max-width: 46ch; font-size: 15px; line-height: 1.6; color: #ecd6d0; }
+.rb .chips { gap: 7px; margin-top: 18px; }
+.rb .chips li { padding: 6px 12px; border: 1px solid #ff6b6b55; border-radius: 999px; background: #ff3b4e1f; font-size: 13px; color: #ffd9d2; }
+.rb-frame { align-self: center; height: fit-content; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 40px 90px #000d, 0 0 0 1px #ff3b4e33; line-height: 0; transform: rotate(1.2deg); }
+.rb-frame img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 55% 45%; filter: brightness(1.35) saturate(1.1) contrast(1.05); }
+@media (min-width: 960px) {
+  .rb { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .rb .lead { font-size: 17px; }
+}
+@media (max-width: 959px) {
+  .rb-frame { order: -1; transform: none; }
+  .rb-frame img { aspect-ratio: 16 / 10; }
+}
+@media (max-width: 719px) {
+  .rb { align-content: start; gap: 16px; }
+  .rb .lead { font-size: 14px; }
+}
+@media screen and (max-width: 719px) and (max-height: 700px) {
+  .rb { gap: 12px; padding-top: 58px; }
+  .rb h2 { font-size: 40px; }
+  .rb .lead { margin-top: 8px; font-size: 13px; line-height: 1.5; }
+  .rb .chips { margin-top: 12px; }
+}
+
+/* ---------- The bdd-pipeline logo: the insignia and the built-with marks (R40) ----------
+   Each logo holds both plates and shows the one for the real background behind it: the light plate on
+   the project panels, dark in both themes, and on the contact panel in the dark theme; the dark plate
+   on the contact panel in the light theme and on paper. Fixed sizes, never under 16px, never dropped. */
+
+.bdd-mark { display: inline-flex; flex: none; vertical-align: middle; }
+.bdd-mark img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+.bdd-mark .on-light { display: none; }
+.bdd-mark.insignia { width: 120px; height: 120px; margin: 0 0 16px; filter: drop-shadow(0 18px 40px #0008); }
+.bdd-mark.mini { position: relative; top: -.08em; width: 28px; height: 28px; margin-left: 12px; }
+.built-with { position: absolute; right: clamp(16px, 6vw, 82px); bottom: 20px; z-index: 2; margin: 0; line-height: 0; }
+@media (max-width: 719px) {
+  .bdd-mark.insignia { width: 72px; height: 72px; margin-bottom: 10px; }
+}
+@media screen and (max-width: 719px) and (max-height: 700px) {
+  .bdd-mark.insignia { margin-bottom: 6px; }
+}
+:root[data-theme="light"] #contacto .bdd-mark .on-light { display: block; }
+:root[data-theme="light"] #contacto .bdd-mark .on-dark { display: none; }
+@media print {
+  .bdd-mark .on-light, :root[data-theme="light"] #contacto .bdd-mark .on-light { display: block; }
+  .bdd-mark .on-dark, :root[data-theme="light"] #contacto .bdd-mark .on-dark { display: none; }
+  .bdd-mark.insignia { filter: none; }
+  .built-with { position: static; margin-top: 4mm; }
+}
+
+/* ---------- Fit with the R34 leads and the logos: each panel still fits one screen (R14) ---------- */
+
+@media (max-width: 719px) {
+  .strip img { max-height: 140px; }
+  #neurohogar .repo { margin: 6px 0; }
+}
+@media screen and (max-width: 719px) and (max-height: 700px) {
+  #bdd-pipeline { padding-top: 58px; padding-bottom: 12px; }
+  #bdd-pipeline .kicker { margin-bottom: 8px; }
+  #bdd-pipeline h2 { margin-bottom: 4px; }
+  #bdd-pipeline .lead { font-size: 12.5px; line-height: 1.38; }
+  #bdd-pipeline .loop { gap: 3px; }
+  #bdd-pipeline .roles { gap: 0 8px; }
+  #bdd-pipeline .roles code { line-height: 1.3; }
+  #bdd-pipeline .narration { min-height: calc(3lh + 10px); margin-top: 6px; padding-block: 5px; }
+
+  #neurohogar .lead { font-size: 13px; line-height: 1.4; }
+  #neurohogar .why { margin-bottom: 4px; }
+  #neurohogar .repo { margin: 4px 0; }
+  .strip img { max-height: 118px; }
+
+  .duo h2 { margin-bottom: 4px; }
+  .duo .half { gap: 6px; }
+  .duo .half-nas { padding-bottom: 26px; }
+  .duo .half-fan { padding-top: 36px; }
+  .duo .half-nas .kicker, .duo .half-fan .kicker { margin-bottom: 8px; }
+}
+/* Tablets: the site's figure narrower, so the copy and the flow fit under it. */
+@media (min-width: 720px) and (max-width: 959px) {
+  .mtd-figure { width: min(100%, 420px); }
+  .mtd-flow { max-width: none; }
+  #bdd-pipeline .bdd-mark.insignia { margin-bottom: 8px; }
+  #bdd-pipeline h2 { margin-bottom: 8px; }
+}
+@media (min-width: 960px) {
+  .strip img { max-height: min(38vh, 520px); }
+}
+@media (min-width: 960px) and (max-height: 820px) {
+  .strip img { max-height: 30vh; }
+  #pizzas .gains li { padding-block: 2px; }
+  #pizzas .under { margin-top: 14px; }
+  #pizzas .polaroids { margin-top: 16px; }
+}
+@media (min-width: 1200px) and (max-height: 820px) {
+  .strip img { max-height: 34vh; }
 }

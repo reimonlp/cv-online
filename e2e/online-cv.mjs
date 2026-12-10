@@ -222,7 +222,7 @@ flow('Flow 1 — First visit', async () => {
   assert.equal(await page.theme(), 'dark');
   assert.equal(await evaluate('document.title'), UI.title.es);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => section.id)`), PANELS.map((item) => item.id));
-  assert.equal(PANELS.length, 16, 'sixteen full-screen panels');
+  assert.equal(PANELS.length, 17, 'seventeen full-screen panels');
   assert.equal(await evaluate('document.querySelectorAll("main").length'), 1);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => Math.round(section.getBoundingClientRect().height))`), PANELS.map(() => 900), 'each panel is one screen tall');
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#ventiladores .half')].map((half) => half.querySelector('h2').textContent)`), [panel('ventiladores').nas.title.es, panel('ventiladores').title.es], 'archnas and its fan controller share one panel');
@@ -230,7 +230,7 @@ flow('Flow 1 — First visit', async () => {
   const hero = await evaluate(`document.querySelector('#hero').innerText`);
   for (const fact of [panel('hero').role.es, panel('hero').subtitle.es, ...panel('hero').facts.flatMap(({ value, label }) => [value.es, label.es]),
     panel('hero').jumps.projects.es, panel('hero').jumps.contact.es]) assert.ok(hero.includes(fact), fact);
-  assert.deepEqual(['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT', '25 años', '3 sistemas', 'Open source', 'Ver proyectos', 'Escribime'].filter((text) => !hero.includes(text)), []);
+  assert.deepEqual(['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT', '25 años', '3 sistemas', 'Open source', 'Ver proyectos', 'Contactame'].filter((text) => !hero.includes(text)), []);
   assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
     return { text: link.textContent.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
@@ -296,7 +296,7 @@ flow('Flow 3 — Theme toggle', async () => {
   const paint = (id) => evaluate(`getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor`);
   const chapters = () => evaluate(`[...document.querySelectorAll('.chapter')].map((chapter) => chapter.dataset.chapter + ' ' + getComputedStyle(chapter).color)`);
   const lightPanels = ['hero', 'conocimientos', 'formacion', 'contacto'];
-  const darkPanels = PANELS.map((item) => item.id).slice(panelAt('turnero'), panelAt('pizzas') + 1);
+  const darkPanels = PANELS.map((item) => item.id).slice(panelAt('bdd-pipeline'), panelAt('pizzas') + 1);
   const before = Object.fromEntries(await Promise.all(PANELS.map(async ({ id }) => [id, await paint(id)])));
   const chapterColours = await chapters();
   assert.deepEqual([...new Set(chapterColours.map((entry) => entry.split(' ')[0]))].sort(), ['food', 'hardware', 'software', 'unlp'], 'four chapters');
@@ -340,7 +340,7 @@ flow('Flow 4 — Address follows the panel in view', async () => {
   assert.equal(trail[currentIndex].url, 'about:blank', 'Back leaves the page instead of stepping through the panels');
 
   // Each published address opens on its panel.
-  for (const id of ['turnero', 'neurohogar', 'bdd-pipeline', 'proyectos', 'ventiladores', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas', 'conocimientos', 'formacion', 'contacto']) {
+  for (const id of ['bdd-pipeline', 'neurohogar', 'disparate', 'proyectos', 'ventiladores', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas', 'conocimientos', 'formacion', 'contacto']) {
     await open({ hash: `#${id}` });
     await sleep(250);
     assert.equal(await evaluate(`Math.abs(document.getElementById(${JSON.stringify(id)}).getBoundingClientRect().top) < 2`), true, `#${id} starts on its panel`);
@@ -417,7 +417,7 @@ flow('Flow 7 — One panel per screen', async () => {
       await settle();
       assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size} ${language}`);
       if (size === '360x640') {
-        for (const [id, selector, expected] of [['proyectos', '#proyectos .phone [data-role="zoom"]', 6], ['neurohogar', '#neurohogar .note a', 1]]) {
+        for (const [id, selector, expected] of [['proyectos', '#proyectos .phone [data-role="zoom"]', 6], ['neurohogar', '#neurohogar .repo a', 1]]) {
           await scrollToPanel(panelAt(id));
           assert.deepEqual(await evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((control) => { const box = control.getBoundingClientRect();
             return ${SEEN}(control) && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight; })`), Array(expected).fill(true), `${id} at 360x640 ${language}`);
@@ -478,11 +478,14 @@ flow('Flow 8 — Contrast', async () => {
 
 flow('Flow 9 — Browser print', async () => {
   const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '.term'];
-  const printed = ['#ventiladores .board', '#neurohogar .note-text', '#neurohogar .note a', '#turnero .note', '#proyectos .note',
+  const printed = ['#ventiladores .board', '#neurohogar .repo a',
+    '#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img', '#fau .callout',
+    '#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-phone img',
+    '#curso-inicial [data-role="zoom"] img', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
     '#reibot .wa-head', '#reibot .chat blockquote', '#neurohogar .chips', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
-    '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips', '#leadership .note'];
+    '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips'];
   const sample = `({
     hidden: ${JSON.stringify(notPrinted)}.map((selector) => [selector, [...document.querySelectorAll(selector)].every((node) => node.getClientRects().length === 0)]).filter(([, hidden]) => !hidden).map(([selector]) => selector),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
@@ -508,7 +511,7 @@ flow('Flow 9 — Browser print', async () => {
     const result = await evaluate(sample);
     entries.push(result);
     assert.deepEqual(result.hidden, [], `${size}: everything that should not print is hidden`);
-    assert.equal(result.panels, PANELS.length, `${size}: all sixteen panels print`);
+    assert.equal(result.panels, PANELS.length, `${size}: all seventeen panels print`);
     assert.equal(result.paper, 'rgb(255, 255, 255)');
     assert.equal(result.ink, 'rgb(17, 17, 17)');
     assert.deepEqual(result.cut, [], `${size}: everything that should print does`);
@@ -967,12 +970,15 @@ flow('Flow 16 — Reduced motion', async () => {
 
 flow('Flow 17 — What drops by screen size', async () => {
   const everywhere = { email: '.hero [data-role="hero-email"]', term: '#bdd-pipeline .term', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
-    germinatorNote: '#proyectos .note', tareasNote: '#neurohogar .note-text', pyzzaPolaroids: '#pizzas .polaroids', pyzzaDetails: '#pizzas .gains li > span',
-    leadershipChips: '#leadership .chips', leadershipNote: '#leadership .note', leadershipCaptions: '#leadership .frames figcaption' };
+    pyzzaPolaroids: '#pizzas .polaroids', pyzzaDetails: '#pizzas .gains li > span',
+    leadershipChips: '#leadership .chips', leadershipCaptions: '#leadership .frames figcaption',
+    fauTiles: '#fau .scope', fauChips: '#fau .chips', mateFlow: '#disparate .mtd-flow', mateChips: '#disparate .chips', mateDetails: '#disparate .gains li > span',
+    cursoChips: '#curso-inicial .chips', cursoDetails: '#curso-inicial .gains li > span' };
   const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
-    turneroNote: '#turnero .note', turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
+    turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
     pyzzaReceipt: '#pizzas .ticket', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote', board: '#ventiladores .board', avatar: '.skills .avatar' };
-  const phone = new Set(['email', 'term', 'ghost', 'chips', 'does', 'germinatorNote', 'tareasNote', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipNote', 'leadershipCaptions']);
+  const phone = new Set(['email', 'term', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
+    'fauTiles', 'fauChips', 'mateFlow', 'mateChips', 'mateDetails', 'cursoChips', 'cursoDetails']);
   const hiddenAt = (size) => {
     if (size === '844x390') return new Set(['term']);
     if (size === '360x640') return new Set([...phone, ...Object.keys(short)]);
@@ -982,15 +988,18 @@ flow('Flow 17 — What drops by screen size', async () => {
   const everything = { ...everywhere, ...short };
   const texts = {
     chips: panel('bdd-pipeline').stack.map((item) => item.es),
-    germinatorNote: [panel('proyectos').note.es], tareasNote: [panel('neurohogar').note.es.replace(/ ·\s*$/, '')],
+    fauTiles: panel('fau').tiles.map((tile) => tile.name.es), fauChips: panel('fau').tags.map((item) => item.es),
+    mateFlow: panel('disparate').flow.map((step) => step.es), mateChips: panel('disparate').stack.map((item) => item.es),
+    mateDetails: panel('disparate').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
+    cursoChips: panel('curso-inicial').stack.map((item) => item.es), cursoDetails: panel('curso-inicial').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
     tareasBullets: panel('neurohogar').bullets.slice(2).map((item) => item.es), tareasChips: (panel('neurohogar').stack ?? panel('neurohogar').tags).map((item) => item.es),
     germinatorBullets: panel('proyectos').bullets.slice(2).map((item) => item.es), germinatorChips: panel('proyectos').stack.map((item) => item.es),
-    turneroNote: [panel('turnero').note.es], turneroCaptions: panel('turnero').shots.map((shot) => shot.caption.es), cinemaCaptions: panel('cinema').shots.map((shot) => shot.caption.es),
+    turneroCaptions: panel('turnero').shots.map((shot) => shot.caption.es), cinemaCaptions: panel('cinema').shots.map((shot) => shot.caption.es),
     pizzaCaptions: panel('pizzas').shots.map((shot) => shot.caption.es), germinatorCaptions: panel('proyectos').shots.map((shot) => shot.caption.es),
     pyzzaPolaroids: panel('pizzas').polaroids.flatMap((item) => [item.caption.es, item.alt.es]),
     pyzzaDetails: panel('pizzas').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
     pyzzaReceipt: [panel('pizzas').receipt.title.es, ...panel('pizzas').receipt.rows.map((row) => row.label.es), panel('pizzas').receipt.note.es], quotes: panel('reibot').chat.messages.filter((message) => message.quote).map((message) => message.quote.replace(/[*`]/g, '').split('\n')[0]),
-    leadershipChips: panel('leadership').tags.map((item) => item.es), leadershipNote: [panel('leadership').note.es],
+    leadershipChips: panel('leadership').tags.map((item) => item.es),
     leadershipCaptions: panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption.es)),
     board: [panel('ventiladores').shots[0].alt.es], avatar: [panel('conocimientos').avatar.alt.es]
   };
@@ -1011,15 +1020,13 @@ flow('Flow 17 — What drops by screen size', async () => {
     assert.equal(links.length, PUBLIC_LINKS.length + 30);
     assert.ok(links.every(Boolean), `links and screenshots on screen at ${size}`);
   }
-  assert.equal(await evaluate(`${SEEN}(document.querySelector('#neurohogar .note a'))`), true);
-  // The Tareas Hogar repository link shows alone on phones, and the note shows whole on tablets and desktops.
-  for (const size of ['360x640', '390x844']) {
+  // The Tareas Hogar repository link shows alone, with no note, at every size (R31).
+  for (const size of [...FIT_SIZES, '844x390']) {
     await viewport(size);
-    assert.equal(await evaluate(`${SEEN}(document.querySelector('#neurohogar .note a'))`), true, `${size}: the repository link shows`);
-    assert.equal(await evaluate(`document.querySelector('#neurohogar .note a').getAttribute('href')`), 'https://github.com/neurohogar/tareas-hogar');
+    assert.equal(await evaluate(`${SEEN}(document.querySelector('#neurohogar .repo a'))`), true, `${size}: the repository link shows`);
+    assert.equal(await evaluate(`document.querySelector('#neurohogar .repo').innerText.trim()`), 'github.com/neurohogar/tareas-hogar', `${size}: the link shows alone`);
+    assert.equal(await evaluate(`document.querySelector('#neurohogar .repo a').getAttribute('href')`), 'https://github.com/neurohogar/tareas-hogar');
   }
-  await viewport('768x1024');
-  assert.ok((await evaluate(`document.querySelector('#neurohogar .note').innerText`)).includes(panel('neurohogar').note.es.slice(0, 20)), 'the note shows whole on a tablet');
 
   // Step 6: what a trimmed size drops is still read by screen readers.
   await viewport('360x640');
@@ -1691,12 +1698,12 @@ flow('Flow 22 — Student Union classes', async () => {
     const eyebrow = root.querySelector('.eyebrow');
     return {
       title: root.querySelector('h2').textContent, label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
-      place: root.querySelector('.place').textContent, lead: root.querySelector('.lead').textContent, background: getComputedStyle(root).backgroundColor,
+      lines: root.querySelectorAll('.place, .note').length, lead: root.querySelector('.lead').textContent, background: getComputedStyle(root).backgroundColor,
       photo: { box: box(photo), natural: photo.querySelector('img').naturalWidth / photo.querySelector('img').naturalHeight, image: box(photo.querySelector('img')) },
       copyOverPhoto: Math.min(copy.getBoundingClientRect().right, photo.getBoundingClientRect().right) - Math.max(copy.getBoundingClientRect().left, photo.getBoundingClientRect().left) > 0
         && Math.min(copy.getBoundingClientRect().bottom, photo.getBoundingClientRect().bottom) - Math.max(copy.getBoundingClientRect().top, photo.getBoundingClientRect().top) > 0,
       photoIsButton: photo.querySelector('button, [data-role="zoom"]') !== null,
-      chips: shown(root.querySelector('.chips')), note: shown(root.querySelector('.note')),
+      chips: shown(root.querySelector('.chips')),
       embeds: root.querySelectorAll('iframe, video, embed, object').length,
       lessonsBox: box(root.querySelector('.lessons')), lessonsGap: parseFloat(getComputedStyle(root.querySelector('.lessons')).rowGap),
       cards: [...root.querySelectorAll('.taught')].map((card) => {
@@ -1731,12 +1738,12 @@ flow('Flow 22 — Student Union classes', async () => {
     const m = await measure();
     const wide = Number(size.split('x')[0]) >= 720;
     const desktop = Number(size.split('x')[0]) >= 960 && size !== '844x390';
-    // Step 1: title, label in the UNLP colour, place, lead, dark panel, copy card clear of the photo.
+    // Step 1: title, label in the UNLP colour, no place or note line, lead, dark panel, copy card clear of the photo.
     assert.equal(m.title, spanish.title[language], `${at}: the title`);
     assert.equal(m.title, language === 'es' ? 'Centro de Estudiantes' : 'Student Union');
-    assert.equal(m.label, language === 'es' ? 'UNLP · Facultad de Informática · 2023–2024' : 'UNLP · Computer Science School · 2023–2024', `${at}: the label`);
+    assert.equal(m.label, 'UNLP · CEFI · 2023–2024', `${at}: the label`);
     assert.equal(m.chapterColour, rgb('#c9a2ff'), `${at}: UNLP in its chapter colour`);
-    assert.equal(m.place, language === 'es' ? 'Presidencia · 2024' : 'President · 2024', `${at}: the place`);
+    assert.equal(m.lines, 0, `${at}: no place line and no note line`);
     assert.ok(m.lead.endsWith(language === 'es' ? 'También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.' : 'I also taught open classes, recorded on the group\'s channel: over 3,500 views.'), `${at}: the lead`);
     assert.equal(m.lead, spanish.lead[language]);
     assert.equal(m.background, 'rgb(16, 13, 24)', `${at}: dark`);
@@ -1864,7 +1871,7 @@ flow('Flow 22 — Student Union classes', async () => {
     // Steps 1 to 6 at the desktops.
     for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) {
       const m = await look(size, language);
-      assert.ok(m.chips && m.note, `${size} ${language}: the chips and the note show`);
+      assert.ok(m.chips, `${size} ${language}: the chips show`);
       assert.ok(m.photo.natural > 0);
       await scrollToPanel(panelAt('leadership'));
       for (const index of [0, 1]) {
@@ -1888,14 +1895,14 @@ flow('Flow 22 — Student Union classes', async () => {
     // Step 7: the tablet drops nothing and has a shorter photo.
     const desktop = await look('1440x900', language);
     const tablet = await look('768x1024', language);
-    assert.ok(tablet.chips && tablet.note, `${language}: the tablet shows the chips and the note`);
+    assert.ok(tablet.chips, `${language}: the tablet shows the chips`);
     assert.ok(tablet.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the tablet shows the nine captions`);
     assert.ok(tablet.photo.box.width / tablet.photo.box.height > tablet.photo.natural * 1.1, `${language}: the tablet photo is cropped shorter than its picture (${tablet.photo.box.width / tablet.photo.box.height} against ${tablet.photo.natural})`);
     assert.ok(desktop.photo.box.width / desktop.photo.box.height < tablet.photo.box.width / tablet.photo.box.height, `${language}: shorter than on the desktop`);
     await viewerCheck(language, { size: '768x1024' });
     // Step 10: the landscape phone shows the chips, the note and the captions.
     const landscape = await look('844x390', language);
-    assert.ok(landscape.chips && landscape.note && landscape.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the landscape phone shows chips, note and captions`);
+    assert.ok(landscape.chips && landscape.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the landscape phone shows chips and captions`);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `${language}: no sideways scroll on the landscape phone`);
     // Steps 8 and 9: the phones.
     const phone = await look('390x844', language);
@@ -1903,7 +1910,7 @@ flow('Flow 22 — Student Union classes', async () => {
     const tiny = await look('360x640', language);
     await viewerCheck(language, { size: '360x640', touch: true });
     for (const [size, m] of [['390x844', phone], ['360x640', tiny]]) {
-      assert.deepEqual([m.chips, m.note], [false, false], `${size} ${language}: the chips and the note are not shown`);
+      assert.equal(m.chips, false, `${size} ${language}: the chips are not shown`);
       assert.ok(m.cards.flatMap((card) => card.frames).every((frame) => !frame.captionShown), `${size} ${language}: the captions are not shown`);
       assert.equal(m.cards.flatMap((card) => card.frames).length, 9, `${size} ${language}: nine frames`);
       assert.ok(m.cards.flatMap((card) => card.frames).every((frame) => frame.zoom.width >= 44 && frame.zoom.height >= 44), `${size} ${language}: nine frames at 44 by 44 or more`);
@@ -1937,7 +1944,7 @@ flow('Flow 22 — Student Union classes', async () => {
       for (const frame of framesOf(language)) assert.equal(tree.filter(({ role, name }) => role === 'button' && name === frame.label).length, 1, `${at}: button "${frame.label}"`);
       const text = (await readerText());
       for (const frame of framesOf(language)) assert.ok(text.split('\n').includes(frame.caption), `${at}: the caption ${frame.caption} is read`);
-      assert.deepEqual([...spanish.tags.map((item) => item[language]), spanish.note[language]].filter((item) => !text.toLowerCase().includes(item.toLowerCase())), [], `${at}: the chips and the note are read`);
+      assert.deepEqual(spanish.tags.map((item) => item[language]).filter((item) => !text.toLowerCase().includes(item.toLowerCase())), [], `${at}: the chips are read`);
     }
   }
 

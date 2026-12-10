@@ -1,9 +1,0 @@
-fau-panel
-design
-delivery
-screen-sizes
-mate-panel
-intro-course-panel
-restobar-panel
-skills-panel
-bdd-logo

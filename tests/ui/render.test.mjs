@@ -177,7 +177,7 @@ test('the pizza venture shows its pricing app beside its pizzas, and Friends kee
     assert.equal(pizzas.querySelector('figure.browser > figcaption').textContent, language === 'es' ? 'Costeo' : 'Costing');
     const friends = document.getElementById('friends');
     assert.equal(friends.querySelector('.venture, .polaroid'), null, 'the venture moved to its own panel');
-    assert.equal(friends.querySelectorAll('.work-photo > img').length, 1, 'only the restobar photo fills the background');
+    assert.equal(friends.querySelectorAll('.rb-frame > img').length, 1, 'only the restobar photo, framed beside the copy');
   }
 });
 
@@ -468,8 +468,10 @@ test('every image is named, captioned or hidden decoration, and only the hero lo
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     for (const img of document.querySelectorAll('main img')) {
-      // An empty alt is right when the image is hidden decoration or its figure caption already names it.
-      const named = img.closest('[aria-hidden="true"]') || img.closest('figure')?.querySelector('figcaption')?.textContent.trim();
+      // An empty alt is right when the image is hidden decoration, its figure caption already names it,
+      // or it is a plate of a logo that is named as a whole (R40).
+      const named = img.closest('[aria-hidden="true"]') || img.closest('figure')?.querySelector('figcaption')?.textContent.trim()
+        || img.closest('[role="img"]')?.getAttribute('aria-label');
       assert.ok(img.hasAttribute('alt'), `no alt attribute: ${img.getAttribute('src')}`);
       assert.ok(named || img.getAttribute('alt').trim(), `missing alt: ${img.getAttribute('src')}`);
       // The hero is on screen at load; everything below it loads lazily.
@@ -690,8 +692,163 @@ test('the Student Union panel shows its two courses as cards: a linked title, it
 test('the stylesheet trims the Student Union pieces off phones without hiding them from screen readers, and keeps 44-pixel frames', () => {
   const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
-  inBlock('screen and (max-width: 719px)', '#leadership \\.chips, #leadership \\.note, #leadership \\.frames figcaption \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
+  inBlock('screen and (max-width: 719px)', '#leadership \\.chips, #leadership \\.frames figcaption \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
   inBlock('screen and (max-width: 719px)', '#leadership \\.frames \\.zoom \\{[^}]*min-width: 44px; min-height: 44px;');
-  assert.doesNotMatch(css, /#leadership [^{]*(\.chips|\.note|figcaption)[^{]*\{[^}]*display: none/);
+  assert.doesNotMatch(css, /#leadership [^{]*(\.chips|figcaption)[^{]*\{[^}]*display: none/);
   assert.match(css, /#leadership \.taught h3 a::after \{ content: ' ↗' \/ '';/, 'the arrow has an empty alternative');
+});
+
+// ---------- Panel format, FAU, Mate, Curso Inicial, Restobar, skills and the bdd-pipeline logo (R31-R40) ----------
+
+const STYLES = () => readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
+const textOf = (node) => node.textContent.replace(/\s+/g, ' ').trim();
+const panelData = (id) => PANELS.find((p) => p.id === id);
+
+test('no project panel draws a place or note line, and education and contact carry no label', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    assert.equal(document.querySelectorAll('.place, .note, .note-text').length, 0);
+    for (const id of ['hero', 'conocimientos', 'formacion', 'contacto']) assert.equal(document.querySelectorAll(`#${id} .kicker, #${id} .eyebrow`).length, 0, id);
+    assert.equal(document.querySelector('#turnero .chapter').dataset.chapter, 'unlp');
+  }
+});
+
+test('the FAU panel is a work order beside the photo that proves it, with four icon tiles', () => {
+  const fau = panelData('fau');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const panel = document.getElementById('fau');
+    assert.equal(textOf(panel.querySelector('.eyebrow')), fau.eyebrow[language]);
+    assert.equal(textOf(panel.querySelector('.lead')), fau.lead[language]);
+    assert.equal(textOf(panel.querySelector('.order figcaption')), fau.checklist.title[language]);
+    assert.deepEqual([...panel.querySelectorAll('.order li')].map(textOf), fau.checklist.rows.map((row) => row[language]));
+    assert.deepEqual([...panel.querySelectorAll('.chips li')].map(textOf), fau.tags.map((tag) => tag[language]));
+    const tiles = [...panel.querySelectorAll('.scope li')];
+    assert.deepEqual(tiles.map(textOf), fau.tiles.map((tile) => tile.name[language]));
+    assert.ok(tiles.every((tile) => tile.querySelector('svg[aria-hidden="true"]')), 'every tile has a decorative SVG icon');
+    const photo = panel.querySelector('figure.bench-photo');
+    assert.equal(photo.querySelector('img').getAttribute('alt'), fau.photo.alt[language]);
+    assert.equal(textOf(photo.querySelector('figcaption.callout')), fau.photo.caption[language]);
+    assert.equal(panel.querySelector('a, button, [data-role="zoom"]'), null, 'no link and nothing to enlarge');
+  }
+});
+
+test('the Mate, Tinta y Disparate panel: bullets split in head and detail, the flow, chips, one live link and two decorative captures', () => {
+  const mtd = panelData('disparate');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const panel = document.getElementById('disparate');
+    assert.equal(textOf(panel.querySelector('h2')), mtd.title[language]);
+    assert.deepEqual([...panel.querySelectorAll('.gains li')].map(textOf), mtd.bullets.map((bullet) => bullet[language]));
+    assert.deepEqual([...panel.querySelectorAll('.gains li > strong')].map(textOf), mtd.bullets.map((bullet) => bullet[language].split(': ')[0]));
+    assert.deepEqual([...panel.querySelectorAll('.mtd-flow li')].map(textOf), mtd.flow.map((step) => step[language]));
+    assert.deepEqual([...panel.querySelectorAll('.chips li')].map(textOf), mtd.stack.map((item) => item[language]));
+    const links = [...panel.querySelectorAll('a')];
+    assert.equal(links.length, 1);
+    assert.equal(textOf(links[0]), mtd.live.label[language]);
+    assert.deepEqual([links[0].getAttribute('href'), links[0].target, links[0].rel], [mtd.live.href, '_blank', 'noopener noreferrer']);
+    assert.equal(links[0].querySelector('.dot'), null, 'the live indicator is not a progress dot');
+    const captures = [...panel.querySelectorAll('img')].filter((img) => !img.closest('.bdd-mark'));
+    assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[mtd.captures.desktop, ''], [mtd.captures.mobile, '']]);
+    assert.equal(panel.querySelector('button, [data-role="zoom"]'), null);
+  }
+});
+
+test('the Curso Inicial window frame holds only the capture of the original app, a button with its real size', () => {
+  const curso = panelData('curso-inicial');
+  const [capture] = curso.shots;
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const frame = document.querySelector('#curso-inicial .browser');
+    assert.deepEqual([...frame.children].map((child) => child.className), ['bar', 'zoom']);
+    const button = frame.querySelector('button[data-role="zoom"]');
+    assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${capture.alt[language]}`);
+    const img = button.querySelector('img');
+    assert.equal(img.getAttribute('alt'), capture.alt[language]);
+    const size = IMAGES['curso-original.webp'];
+    assert.deepEqual([Number(img.getAttribute('width')), Number(img.getAttribute('height'))], [size.width, size.height]);
+    const seal = document.querySelector('#curso-inicial .seal');
+    assert.equal(seal.getAttribute('alt'), curso.seal.alt[language]);
+    assert.equal(seal.closest('button, a'), null);
+    assert.equal(document.querySelector('#curso-inicial a'), null);
+  }
+  // Shown whole: scaled to the frame's width, never cropped to a height.
+  assert.match(STYLES(), /#curso-inicial \.browser img \{ display: block; width: 100%; height: auto; \}/);
+  assert.doesNotMatch(STYLES(), /#curso-inicial[^{]*(img|\.zoom|\.browser)[^{]*\{[^}]*(object-fit: cover|max-height)/);
+});
+
+test('Restobar Friends shows its photo framed as an image, decorative, beside the copy', () => {
+  const { document } = setup();
+  const frame = document.querySelector('#friends figure.rb-frame');
+  const images = frame.querySelectorAll('img');
+  assert.equal(images.length, 1);
+  assert.equal(images[0].getAttribute('alt'), '');
+  assert.equal(images[0].getAttribute('src'), panelData('friends').photos[0]);
+  assert.equal(document.querySelector('#friends button, #friends a'), null);
+  assert.doesNotMatch(STYLES(), /#friends[^{]*\{[^}]*url\(/);
+});
+
+test('the skills panel lists one row per field with its tools, all in the accent colour, three per row without wrapping', () => {
+  const skills = panelData('conocimientos');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const rows = [...document.querySelectorAll('#conocimientos .sk-rows > div')];
+    assert.deepEqual(rows.map((row) => textOf(row.querySelector('dt'))), skills.groups.map((group) => group.title[language]));
+    rows.forEach((row, index) => assert.deepEqual([...row.querySelectorAll('dd > span')].map(textOf), skills.groups[index].items.map((item) => item[language])));
+    assert.equal(document.querySelectorAll('#conocimientos h2').length, 1);
+    assert.equal(document.querySelectorAll('#conocimientos .on, #conocimientos .band').length, 0, 'no tool is highlighted over the others');
+  }
+  const css = STYLES();
+  assert.match(css, /\.sk-rows dd \{ display: grid; grid-template-columns: repeat\(3, [^}]*color: var\(--accent\); \}/);
+  assert.match(css, /\.sk-rows dd span \{ white-space: nowrap; \}/);
+  for (const match of css.matchAll(/\.sk-rows dd \{[^}]*grid-template-columns: ([^;]+);/g)) assert.match(match[1], /^repeat\(3, /);
+});
+
+test('the bdd-pipeline logo: the insignia above its title and the built-with mark on exactly the panels built with it', () => {
+  const built = PANELS.filter((p) => p.builtWith).map((p) => p.id);
+  assert.deepEqual(built, ['neurohogar', 'disparate', 'proyectos', 'contacto']);
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');
+    assert.equal(insignia.nextElementSibling, document.getElementById('bdd-pipeline-title'));
+    assert.deepEqual([insignia.getAttribute('role'), insignia.getAttribute('aria-label'), insignia.getAttribute('title')], ['img', 'bdd-pipeline', null]);
+    const marks = [...document.querySelectorAll('.bdd-mark:not(.insignia)')];
+    assert.deepEqual(marks.map((mark) => mark.closest('section').id), built);
+    for (const mark of marks) {
+      assert.deepEqual([mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.getAttribute('title')], ['img', UI.builtWith[language], UI.builtWith[language]]);
+      const section = mark.closest('section');
+      if (section.id === 'contacto') assert.ok(mark.parentElement.matches('.built-with') && !mark.closest('h2'));
+      else {
+        const title = document.getElementById(`${section.id}-title`);
+        const end = title.lastElementChild?.tagName === 'EM' && title.lastElementChild !== mark ? title.lastElementChild : title;
+        assert.equal(end.lastChild, mark, `${section.id}: the mark ends its title`);
+      }
+    }
+    for (const mark of [insignia, ...marks]) {
+      assert.deepEqual([...mark.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt'), img.getAttribute('loading')]),
+        [['on-light', 'assets/site/bdd-logo.svg', '', 'lazy'], ['on-dark', 'assets/site/bdd-logo-light.svg', '', 'lazy']]);
+      assert.equal(mark.closest('a, button, [data-role="zoom"]'), null);
+      assert.ok(!mark.classList.contains('seal'));
+    }
+  }
+});
+
+test('the stylesheet sizes the logos in fixed pixels and shows the plate for the real background, on paper the dark one', () => {
+  const css = STYLES();
+  const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
+  assert.match(css, /\.bdd-mark \.on-light \{ display: none; \}/);
+  assert.match(css, /\.bdd-mark\.insignia \{ width: 120px; height: 120px;/);
+  assert.match(css, /\.bdd-mark\.mini \{[^}]*width: 28px; height: 28px;/);
+  inBlock('(max-width: 719px)', '\\.bdd-mark\\.insignia \\{ width: 72px; height: 72px;');
+  assert.doesNotMatch(css, /\.bdd-mark[^{]*\{[^}]*(width|height): clamp/);
+  assert.match(css, /:root\[data-theme="light"\] #contacto \.bdd-mark \.on-light \{ display: block; \}/);
+  assert.match(css, /:root\[data-theme="light"\] #contacto \.bdd-mark \.on-dark \{ display: none; \}/);
+  inBlock('print', '\\.bdd-mark \\.on-light, [^{]*\\{ display: block; \\}\\s*\\.bdd-mark \\.on-dark, [^{]*\\{ display: none; \\}');
+  assert.match(css, /\.built-with \{ position: absolute; right: [^;]+; bottom: [^;]+;/);
+});
+
+test('the stylesheet takes the FAU, Mate and Curso Inicial phone pieces off the picture without hiding them from screen readers', () => {
+  const css = STYLES();
+  assert.match(css, /@media screen and \(max-width: 719px\) \{\s*#fau \.scope, #fau \.chips, #disparate \.mtd-flow, #disparate \.chips, #disparate \.gains li > span,\s*#curso-inicial \.chips, #curso-inicial \.gains li > span,[^{]*\{\s*position: absolute;[^}]*clip-path: inset\(50%\)/);
+  assert.doesNotMatch(css, /(#fau|\.bench|#disparate|\.mtd|#curso-inicial)[^{]*(\.scope|\.chips|\.mtd-flow|\.gains li span|\.gains li > span)[^{]*\{[^}]*display: none/);
 });

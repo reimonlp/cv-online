@@ -34,9 +34,10 @@ const image = (document, src, alt = '', extra = {}) =>
   h(document, 'img', { src, alt, loading: 'lazy', decoding: 'async', ...responsive(src), ...extra });
 
 // A screenshot the viewer can enlarge: activating it opens the full file in ui/viewer.
-const zoomable = (document, language, shot) =>
+// `extra` reaches the image, e.g. the width and height that reserve the box of a capture shown whole.
+const zoomable = (document, language, shot, extra = {}) =>
   h(document, 'button', { type: 'button', class: 'zoom', 'data-role': 'zoom', 'aria-label': `${UI.viewer.open[language]}: ${shot.alt[language]}` },
-    image(document, shot.src, shot.alt[language]));
+    image(document, shot.src, shot.alt[language], extra));
 
 // A title with one emphasised fragment, e.g. "bdd-" + <em>pipeline</em>.
 function emphasised(document, title, highlight) {
@@ -98,7 +99,7 @@ function hero(document, panel, language) {
 }
 
 function work(document, panel, language) {
-  const photo = panel.photos?.[0] ?? panel.photo.src;
+  const [photo] = panel.photos;
   return section(document, panel, 'work',
     h(document, 'div', { class: 'work-photo', 'aria-hidden': 'true' }, image(document, photo)),
     h(document, 'div', { class: 'work-copy' },
@@ -269,21 +270,80 @@ function reibot(document, panel, language) {
   });
 }
 
+// The original app as it was: one capture of its real page in a window frame, shown whole and
+// enlarged by the viewer, with the intake seal over the window's corner as artwork (R37).
 function introCourse(document, panel, language) {
   const [capture] = panel.shots;
+  const { width, height } = imageEntry(capture.src);
   return art(document, panel, language, {
     background: h(document, 'span', { class: 'ghost' }, '16'),
     beforeChips: gains(document, panel.bullets, language),
     figure: [
-      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, capture)),
+      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, capture, { width, height })),
       image(document, panel.seal.src, panel.seal.alt[language], { class: 'seal' })
     ]
   });
 }
 
-// The live site's link; the ui role lays out the rest of the panel.
-const liveSite = (document, panel, language) => h(document, 'p', { class: 'repo' },
-  h(document, 'a', { href: panel.live.href, target: '_blank', rel: 'noopener noreferrer' }, panel.live.label[language]));
+// A site in production: the copy and its live link beside the desktop capture in a browser window,
+// the phone capture over its corner and the publish flow under them. The captures are decorative (R35).
+function disparate(document, panel, language) {
+  const title = panel.title[language];
+  const at = title.indexOf(' y ');
+  return section(document, panel, 'mtd',
+    h(document, 'div', { class: 'mtd-copy' },
+      label(document, panel, language, 'eyebrow'),
+      h(document, 'h2', { id: `${panel.id}-title` }, title.slice(0, at), ' ', h(document, 'em', {}, title.slice(at + 1))),
+      h(document, 'p', { class: 'lead' }, panel.lead[language]),
+      gains(document, panel.bullets, language),
+      chips(document, panel.stack, language, UI.stack),
+      h(document, 'a', { class: 'mtd-live', href: panel.live.href, target: '_blank', rel: 'noopener noreferrer' },
+        h(document, 'span', { class: 'mtd-pulse', 'aria-hidden': 'true' }), panel.live.label[language])),
+    h(document, 'div', { class: 'mtd-figure' },
+      h(document, 'div', { class: 'mtd-desk', 'aria-hidden': 'true' }, windowBar(document), image(document, panel.captures.desktop)),
+      h(document, 'div', { class: 'mtd-phone', 'aria-hidden': 'true' }, image(document, panel.captures.mobile)),
+      h(document, 'ol', { class: 'mtd-flow' }, panel.flow.map((step) => h(document, 'li', {}, step[language])))));
+}
+
+// The FAU tiles' icons, drawn with strokes in the panel's colour; decoration, so screen readers skip them.
+const TILE_ICONS = {
+  workstation: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>',
+  bookshop: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>',
+  server: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="3" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="7" rx="1.5"/><path d="M8 6.5h.01M8 17.5h.01M12 6.5h5M12 17.5h5"/></svg>',
+  plotter: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8V5h12v3M7 16v3h10v-3M5 12h3"/></svg>'
+};
+
+// A copy centre's support as a work order beside the photo that proves it, the equipment in his care under the photo (R32).
+function bench(document, panel, language) {
+  const { checklist, photo } = panel;
+  return section(document, panel, 'bench',
+    h(document, 'div', { class: 'bench-copy' },
+      label(document, panel, language, 'eyebrow'),
+      heading(document, panel, language),
+      h(document, 'p', { class: 'lead' }, panel.lead[language]),
+      h(document, 'figure', { class: 'order' },
+        h(document, 'figcaption', {}, checklist.title[language]),
+        h(document, 'ul', {}, checklist.rows.map((row) => h(document, 'li', {}, row[language])))),
+      chips(document, panel.tags, language, panel.tagsLabel)),
+    h(document, 'div', { class: 'bench-proof' },
+      h(document, 'figure', { class: 'bench-photo' },
+        image(document, photo.src, photo.alt[language]),
+        h(document, 'figcaption', { class: 'callout' }, photo.caption[language])),
+      h(document, 'ul', { class: 'scope', 'aria-label': panel.tilesLabel[language] }, panel.tiles.map((tile) =>
+        h(document, 'li', { class: `tile ${tile.icon}` }, svg(document, TILE_ICONS[tile.icon]), h(document, 'span', {}, tile.name[language]))))));
+}
+
+// The family restobar: its photo as the protagonist, sharp and framed, beside the copy (R38).
+function restobar(document, panel, language) {
+  const [photo] = panel.photos;
+  return section(document, panel, 'rb',
+    h(document, 'div', { class: 'rb-copy' },
+      label(document, panel, language, 'eyebrow'),
+      heading(document, panel, language),
+      h(document, 'p', { class: 'lead' }, panel.lead[language]),
+      chips(document, panel.tags, language, panel.tagsLabel)),
+    h(document, 'figure', { class: 'rb-frame', 'aria-hidden': 'true' }, image(document, photo)));
+}
 
 // The app's favicon, a pizza slice, in front of its wordmark; decoration, so screen readers skip it.
 const PIZZA_SLICE = '<svg class="slice" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M6 12 Q32 2 58 12 L33 60 Q32 62 31 60 Z" fill="#f4b73f"/><path d="M6 12 Q32 2 58 12 L56 17 Q32 8 8 17 Z" fill="#d9822b"/><circle cx="24" cy="22" r="5" fill="#c9302c"/><circle cx="40" cy="22" r="5" fill="#c9302c"/><circle cx="32" cy="36" r="4.5" fill="#c9302c"/><circle cx="29" cy="49" r="3" fill="#c9302c"/></svg>';
@@ -340,16 +400,18 @@ function cinema(document, panel, language) {
   });
 }
 
+// Two columns: the title, the language tiles and the spoken languages; then one row per field with its tools (R39).
 function skills(document, panel, language) {
   return section(document, panel, 'skills',
-    heading(document, panel, language),
-    h(document, 'ul', { class: 'langs', 'aria-label': UI.languages[language] }, panel.languages.map((item) =>
-      h(document, 'li', {}, h(document, 'figure', {}, image(document, item.mark), h(document, 'figcaption', {}, item.name))))),
-    panel.groups.map((group) => h(document, 'div', { class: 'band' },
-      h(document, 'h3', {}, group.title[language]),
-      h(document, 'ul', {}, group.items.map((item) => h(document, 'li', {}, item[language]))))),
-    h(document, 'p', { class: 'spoken' }, panel.spoken.map((item) =>
-      h(document, 'span', {}, h(document, 'b', {}, item.name[language]), ` ${item.level[language]}`))));
+    h(document, 'div', { class: 'sk-head' },
+      heading(document, panel, language),
+      h(document, 'ul', { class: 'langs', 'aria-label': UI.languages[language] }, panel.languages.map((item) =>
+        h(document, 'li', {}, h(document, 'figure', {}, image(document, item.mark), h(document, 'figcaption', {}, item.name))))),
+      h(document, 'p', { class: 'spoken' }, panel.spoken.map((item) =>
+        h(document, 'span', {}, h(document, 'b', {}, item.name[language]), ` ${item.level[language]}`)))),
+    h(document, 'dl', { class: 'sk-rows' }, panel.groups.map((group) => h(document, 'div', {},
+      h(document, 'dt', {}, group.title[language]),
+      h(document, 'dd', {}, group.items.map((item) => h(document, 'span', {}, item[language])))))));
 }
 
 function education(document, panel, language) {
@@ -359,7 +421,6 @@ function education(document, panel, language) {
     return h(document, 'picture', {}, h(document, 'source', { media: '(max-width: 719px)', srcset: logo.narrow }), img);
   };
   return section(document, panel, 'education',
-    label(document, panel, language, 'kicker'),
     heading(document, panel, language),
     h(document, 'div', { class: 'courses' }, panel.courses.map((course) => h(document, 'article', { class: 'course' },
       h(document, 'div', { class: 'plate' }, course.link
@@ -373,7 +434,6 @@ function education(document, panel, language) {
 
 function contact(document, panel, language) {
   return section(document, panel, 'contact',
-    label(document, panel, language, 'kicker'),
     heading(document, panel, language),
     h(document, 'p', { class: 'lead' }, panel.lead[language]),
     h(document, 'a', { class: 'mail', href: `mailto:${CONTACT.email}`, 'data-role': 'contact-email' },
@@ -399,7 +459,7 @@ const RENDERERS = {
   hero,
   turnero: work,
   neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language)),
-  disparate: (document, panel, language) => feature(document, panel, language, liveSite(document, panel, language)),
+  disparate,
   'bdd-pipeline': bddPipeline,
   proyectos: (document, panel, language) => feature(document, panel, language, phones(document, panel, language)),
   ventiladores: nasAndFan,
@@ -407,13 +467,35 @@ const RENDERERS = {
   cinema,
   'curso-inicial': introCourse,
   leadership: work,
-  fau: work,
-  friends: work,
+  fau: bench,
+  friends: restobar,
   pizzas: pizzaVenture,
   conocimientos: skills,
   formacion: education,
   contacto: contact
 };
+
+// ---------- The bdd-pipeline logo (R40) ----------
+
+// The logo holds both plates; the stylesheet shows the one for the real background behind it. The
+// insignia is named by the project's name, the built-with mark by what it claims, also its tooltip.
+function bddMark(document, language, kind) {
+  const name = kind === 'insignia' ? 'bdd-pipeline' : UI.builtWith[language];
+  return h(document, 'span', { class: `bdd-mark ${kind}`, role: 'img', 'aria-label': name, title: kind === 'insignia' ? undefined : name },
+    image(document, 'assets/site/bdd-logo.svg', '', { class: 'on-light' }),
+    image(document, 'assets/site/bdd-logo-light.svg', '', { class: 'on-dark' }));
+}
+
+// The insignia sits above the bdd-pipeline title; a panel built with the pipeline ends its title with
+// the mark (inside the emphasised last line when it has one), and the contact panel, the site itself,
+// carries it at its bottom right.
+function brand(document, panel, language, node) {
+  const title = node.querySelector(`#${panel.id}-title`);
+  if (panel.id === 'bdd-pipeline') title.before(bddMark(document, language, 'insignia'));
+  else if (panel.id === 'contacto' && panel.builtWith) node.append(h(document, 'p', { class: 'built-with' }, bddMark(document, language, 'mini')));
+  else if (panel.builtWith) (title.lastElementChild?.tagName === 'EM' ? title.lastElementChild : title).append(bddMark(document, language, 'mini'));
+  return node;
+}
 
 // ---------- Page chrome ----------
 
@@ -454,7 +536,7 @@ export function renderPage(document, state) {
 
   const app = document.querySelector('#app') ?? document.body;
   const main = h(document, 'main', {},
-    PANELS.map((panel) => RENDERERS[panel.id](document, panel, language)));
+    PANELS.map((panel) => brand(document, panel, language, RENDERERS[panel.id](document, panel, language))));
   app.replaceChildren(
     h(document, 'div', { class: 'progress', 'data-role': 'progress', 'aria-hidden': 'true' }),
     cornerControls(document, state),
