@@ -31,6 +31,14 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/refresh-sample/`)
   9. Design gate approval of the sample `tmp/refresh-sample/`: «si».
   10. Approval of the copy of D1–D3: «si».
   11. Answer to the analyst's Q1 (what gives way in bdd-pipeline at 360x640): «1» (the logo beside the title at 44px).
+  12. «- el theme light no sirve para nada, la mayoria de los paneles igual se muestran oscuros. vamos a conservar solo el tema oscuro para simplificar y resolver facil / - no menciones endpoints en ninguno de los paneles, esa es informacion sensible / - si vamos a mencionar los escenarios gherkin vamos a ponerlo junto al loguito de bdd, tipo el contador a un lado con algun texto explicativo y el loguito al otro en colores tipo platino»
+  13. «me gustaba el celular superpuesto en la captura de disparate»
+  14. «pero lo celulares no tienen ventanas como los browsers de escritorio»
+  15. «simula un celular tipo android»
+  16. «si, usa el mismo estilo para todo el sitio»
+  17. «podes mejorar visualmente el panel de reibot?»
+  18. «si vamos a simular un celular tiene q tener un tamaño parecido a un celular»
+  19. Approval of the reworked sample `tmp/refresh-sample/` (D26–D32): «si».
 
 ## Specs
 
@@ -189,3 +197,23 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/refresh-sample/`)
   - **Gherkin:** `features/screen-sizes.feature` (the terminal on phones and the landscape row), `features/delivery.feature` (9 links; print of the terminal and the callout), `features/fau-panel.feature` (the callout), `features/bdd-logo.feature` (28px marks; the terminal prompt and cursor; the lead), and `features/panel-format.feature` (the lead).
   - **e2e and QA:** `e2e/online-cv.mjs` (the terminal, `commands[0]`, the FAU callout, the Pyzza! 16px bar and 6px dots, `.mtd-phone` over the corner, the 28px marks inside `EM`, the lead ending) and `qa/online-cv.md` Flows 9 (print), 10 (links), 15 (bdd-pipeline), 17 (what drops), 19 (CV), 21 (Pyzza!), 23 (FAU), 24 (leads), 25 (Mate), 26 (Curso Inicial) and 29 (logos).
 - D25 (2026-12-10, user, answer to the analyst's Q1): «1». On short phones (360x640, any phone ≤700px tall), the bdd-pipeline insignia stands at 44px beside the title, in the title row, instead of above it, so the D3 sentence fits. Nothing else hides.
+- D26 (2026-12-10, user): The site keeps only the dark theme. The theme toggle, the stored theme preference and the light theme's styles go away, and every rule that depends on the theme reads as the dark theme (the Hero quality seal keeps its light plate). Print stays light (R7): it is paper, not a theme.
+- D27 (2026-12-10, user): No panel names an endpoint; it is sensitive information. The only one today is Mate, Tinta y Disparate's `/admin`:
+  - The bullet reads «**Autonomía total:** edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.» / «**Full autonomy:** she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.»
+  - The flow's first step reads «Edita en Decap» / «Edits in Decap».
+  - `cv.html` names no endpoint today and keeps it that way.
+- D28 (2026-12-10, user): The BDD scenario counts move out of the bullets and into the built-with badge (this supersedes the «Calidad verificable» bullets of D1 and D2, and Mate's existing one, which go away).
+  - **Badge:** the count on one side, large, with the explanatory text «escenarios Gherkin» / «verificados con bdd-pipeline» («Gherkin scenarios» / «verified with bdd-pipeline»), and on the other side, past a thin divider, the bdd-pipeline logo in platinum colours (a new platinum plate: a light metallic gradient with a graphite «BDD» and the emerald light).
+  - **Counts:** Tareas Hogar 889, Germinator 217, Mate, Tinta y Disparate 93, each kept as data on its panel.
+  - **Phones (≤600px):** at the end of the title row, compact: the count, «escenarios Gherkin» and the logo; the second line is hidden.
+  - **Accessibility:** the badge reads as text (count and explanation); the logo is decorative there.
+- D29 (2026-12-10, user): Every phone capture on the site is an Android phone, one style everywhere (this supersedes D8's phone window and Germinator's old notch frame):
+  - a thin bezel; a status bar with the time, signal, wifi and battery, and a punch-hole camera in the middle; Chrome's address pill only when the capture is a website (Mate: `disparate.com.ar`); the screen; a gesture bar;
+  - every measure in `em` of a size relative to the phone's width (container query units, clamped), the screen's corners rounded, no window controls;
+  - **where:** Mate's phone, Tareas Hogar's three captures (no address pill: it is an installed PWA) and Germinator's six captures.
+- D30 (2026-12-10, user): Mate, Tinta y Disparate's phone overlaps the desktop window's right edge again, as before this package (not tiled side by side; this supersedes D23's tiling).
+- D31 (2026-12-10, user): reiBOT is reworked visually:
+  - the sample conversation sits inside the site's Android phone, as WhatsApp: a header with back arrow, avatar, «reiBOT» and «en línea», and the menu dots; the chat; an input bar «Mensaje» with the send button; the header and the input bar are decoration;
+  - the phone stands in front of the bot's glowing eye; the feature list goes in two columns.
+  - **Phones:** the copy keeps its place and the phone rises from the panel's bottom edge, clipped by it, showing the header and the whole conversation. On short phones (height ≤700px) the chips hide visually (still read by assistive technology).
+- D32 (2026-12-10, user): A simulated phone has a phone's proportions, about 9:19.5 (reiBOT's phone: 262px wide on desktop, 210px on tablets, 216px on phones).
