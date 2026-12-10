@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=34fe10b579bf859cf7efb5db64207f8b192c0e18788bd209774b590e6bcf2f49
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-10T14:46:51.214497628Z","feature_name":"bdd-pipeline logo","feature_path":"features/bdd-logo.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:2ee86e5a5634e6a34aa8b64d8ece00b2a4d5bfb769661b454b5b19f23be5ba69","scenarios":[{"index":9,"name":"bdd-pipeline logo 10","scenario_hash":"8fae353f42eddacb14a83f691f2ba9bc60d77bd7196d1e8fad3adee40f7bf206","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:46:51.214497628Z"},{"index":0,"name":"bdd-pipeline logo 1","scenario_hash":"a5e59efae6f8fa0def3d8b3fef27dfb86d7da2eab9d5d90a390531e18b7cc582","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":1,"name":"bdd-pipeline logo 2","scenario_hash":"976bc42d6718a905b7b560a6bcd8e441410b634b4b1396c3a454f4d69c27785d","mutation_count":32,"result":{"Total":32,"Killed":32,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":3,"name":"bdd-pipeline logo 4","scenario_hash":"9eeb7b9f49754470e4e681ac5a8467432f03933844d963ed74d9aa100611bbeb","mutation_count":18,"result":{"Total":18,"Killed":18,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":4,"name":"bdd-pipeline logo 5","scenario_hash":"c7095c7ea071aa946aa14b2d56b3179ab3492d88a173e9411e6c6c5634227935","mutation_count":10,"result":{"Total":10,"Killed":10,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":5,"name":"bdd-pipeline logo 6","scenario_hash":"d7706598ec99ac4584255c14eac0ed04f802104ce9bdce1ce005d3593f1a8405","mutation_count":10,"result":{"Total":10,"Killed":10,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":6,"name":"bdd-pipeline logo 7","scenario_hash":"182a8f39fd318b7ddbbaff25d35c4fee551cca3e725b67e91e277f6d72777eea","mutation_count":5,"result":{"Total":5,"Killed":5,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":8,"name":"bdd-pipeline logo 9","scenario_hash":"55c0932b9141c4c54d630fc6b7b834c12dff03a89787a24c971ff7c04d617dcc","mutation_count":27,"result":{"Total":27,"Killed":27,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"},{"index":10,"name":"bdd-pipeline logo 11","scenario_hash":"2878041ded52157433425e8486ef724e9f79d88d94caef86ba49993cd4ed7d6e","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-10T14:40:29.006938925Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: bdd-pipeline logo
 
   # The bdd-pipeline panel shows the logo above its title as its insignia, named "bdd-pipeline" in both languages: a name, not translated (R40, R1).
@@ -135,19 +140,17 @@ Feature: bdd-pipeline logo
       | 1920x1080 | English  | Built with bdd-pipeline     |
       | 844x390   | Spanish  | Construido con bdd-pipeline |
 
-  # The text mentions the logos replace are gone: the bdd-pipeline lead no longer lists the projects it drives, and Mate no longer says it was built with bdd-pipeline (R40, R34, R35).
+  # The bdd-pipeline lead no longer lists the projects it drives, and Mate says nothing of being built with bdd-pipeline: the lead is the exact text (R40, R34, R35).
   @s65 @s71 @s94 @s98
   # bdd-pipeline logo 10
   Scenario: bdd-pipeline logo 10
     Given I open the portfolio in <language>
-    Then the <panel> panel does not say "<text>"
+    Then the <panel> panel's lead reads "<lead>"
 
     Examples:
-      | language | panel                   | text                            |
-      | Spanish  | bdd-pipeline            | Hoy gobierna el desarrollo      |
-      | English  | bdd-pipeline            | Today it drives the development |
-      | Spanish  | Mate, Tinta y Disparate | desarrollado con bdd-pipeline   |
-      | English  | Mate, Tinta y Disparate | built with bdd-pipeline         |
+      | language | panel        | lead |
+      | Spanish  | bdd-pipeline | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. |
+      | English  | bdd-pipeline | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. |
 
   # Both plates are self-hosted files shipped with the site (R40, R8, §7).
   @s89

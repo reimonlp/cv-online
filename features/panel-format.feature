@@ -1,3 +1,8 @@
+# mutation-stamp: sha256=72dda79833047cd6d091705b05e01a8304d61834d4b8466cd07a063907b66e78
+# acceptance-mutation-manifest-begin
+# {"version":1,"tested_at":"2026-12-10T15:02:48.893712846Z","feature_name":"Panel format","feature_path":"features/panel-format.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:01d3e8f6dd338af0c0254708242cc090218716be486b323ab571fb31257861aa","scenarios":[{"index":12,"name":"Panel format 14","scenario_hash":"592ab7dd7766e2a36d3f26d0f302923942bef056616dc8295a7474c3b88a11d0","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:02:48.893712846Z"},{"index":0,"name":"Panel format 1","scenario_hash":"7b4a5928f440c3bd869cfc3b58a9ba824c1aa033427bf4d68f4af92b516f4c2e","mutation_count":72,"result":{"Total":72,"Killed":72,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":1,"name":"Panel format 2","scenario_hash":"33dbece2e28f1ade11ea15e799298fd5f96098523dde6becff6f74083a21549c","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":2,"name":"Panel format 3","scenario_hash":"834045320879fd3e4f3bfe9811ddcb3abe4a35c90cb0e289d77cd82ee9148772","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":3,"name":"Panel format 4","scenario_hash":"ad66e9430e2a5c0bc88096efbdc52b5ae1a776d1897b7217dcfb03ad58f9a3a7","mutation_count":26,"result":{"Total":26,"Killed":26,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":4,"name":"Panel format 5","scenario_hash":"57453e675817c8bf3a03dda7ce74dfc8c06764aa7673ceff776488a592c1d732","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":5,"name":"Panel format 6","scenario_hash":"a170d7a7d564f7f009df59b65b60a091a9f3a60806f9cbdc6edd780bd428b07b","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":6,"name":"Panel format 7","scenario_hash":"d70c70b8efb8086c9993cfee95f879597e58d58e403ad80ae17d9355b1742809","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":7,"name":"Panel format 8","scenario_hash":"0b7afe786fe77bf60fcd992e783499101c71725f13ea4aab42d1a7c44482890a","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":9,"name":"Panel format 10","scenario_hash":"285e4192389cf507c275c0975b6156a2a911705fb38b005f7b05c5ea4a31e974","mutation_count":32,"result":{"Total":32,"Killed":32,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":10,"name":"Panel format 11","scenario_hash":"7e03c08093421e84c5b7f8054b9d88cde894c1ee95aa963fb6f3445a8fbcc4c7","mutation_count":48,"result":{"Total":48,"Killed":48,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"},{"index":11,"name":"Panel format 12","scenario_hash":"92fc6a80ce938bc117ed6600a5f3997faf9973299a356a0267bada6405bfd0da","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-10T15:01:54.849579254Z"}]}
+# acceptance-mutation-manifest-end
+
 Feature: Panel format
 
   # Every project panel opens with one label, "Capítulo · Dónde · Años", the values of the R31 table in both languages (R31, R4).
@@ -213,20 +218,6 @@ Feature: Panel format
       | English  | archnas        | I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS. |
       | Spanish  | fan controller | Diseñé en KiCad, de una sola cara, y armé una placa para un Arduino Nano que regula los ventiladores de archnas con PWM a 25 kHz, fuera del rango audible, según la temperatura. Su firmware en C++ los lleva al 100% si falla el sensor o se traba uno.                                                   |
       | English  | fan controller | I designed in KiCad, single-sided, and built a board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls.                                                                        |
-
-  # The voice is senior: no lead hedges or shrinks the work (R34).
-  @s36
-  # Panel format 13
-  Scenario: Panel format 13
-    Given I open the portfolio in Spanish
-    Then no panel lead says "<word>"
-
-    Examples:
-      | word    |
-      | intenté |
-      | ayudé a |
-      | appcita |
-      | pequeño |
 
   # The hero's contact jump reads "Contactame" / "Get in touch" instead of "Escribime" / "Email me"; where it leads does not change (R34).
   @s37

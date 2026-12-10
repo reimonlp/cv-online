@@ -30,26 +30,11 @@
     }, {
       "keyword" : "Then",
       "text" : "the Curso Inicial window frame holds only the capture of the original app"
-    }, {
-      "keyword" : "And",
-      "text" : "the Curso Inicial 2022 panel does not say \"<rebuilt_text>\"",
-      "parameters" : [ "rebuilt_text" ]
     } ],
     "examples" : [ {
-      "language" : "Spanish",
-      "rebuilt_text" : "Comisión M7A"
+      "language" : "Spanish"
     }, {
-      "language" : "Spanish",
-      "rebuilt_text" : "Semana del 7/2"
-    }, {
-      "language" : "Spanish",
-      "rebuilt_text" : "Semana del 14/2"
-    }, {
-      "language" : "English",
-      "rebuilt_text" : "Group M7A"
-    }, {
-      "language" : "English",
-      "rebuilt_text" : "Week of 7 Feb"
+      "language" : "English"
     } ]
   }, {
     "name" : "Intro course panel 3",

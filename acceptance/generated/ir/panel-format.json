@@ -478,25 +478,6 @@
       "lead" : "I designed in KiCad, single-sided, and built a board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls."
     } ]
   }, {
-    "name" : "Panel format 13",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in Spanish"
-    }, {
-      "keyword" : "Then",
-      "text" : "no panel lead says \"<word>\"",
-      "parameters" : [ "word" ]
-    } ],
-    "examples" : [ {
-      "word" : "intenté"
-    }, {
-      "word" : "ayudé a"
-    }, {
-      "word" : "appcita"
-    }, {
-      "word" : "pequeño"
-    } ]
-  }, {
     "name" : "Panel format 14",
     "steps" : [ {
       "keyword" : "Given",

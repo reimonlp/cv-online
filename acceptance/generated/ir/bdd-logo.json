@@ -281,25 +281,17 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the <panel> panel does not say \"<text>\"",
-      "parameters" : [ "panel", "text" ]
+      "text" : "the <panel> panel's lead reads \"<lead>\"",
+      "parameters" : [ "panel", "lead" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "panel" : "bdd-pipeline",
-      "text" : "Hoy gobierna el desarrollo"
+      "lead" : "Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban."
     }, {
       "language" : "English",
       "panel" : "bdd-pipeline",
-      "text" : "Today it drives the development"
-    }, {
-      "language" : "Spanish",
-      "panel" : "Mate, Tinta y Disparate",
-      "text" : "desarrollado con bdd-pipeline"
-    }, {
-      "language" : "English",
-      "panel" : "Mate, Tinta y Disparate",
-      "text" : "built with bdd-pipeline"
+      "lead" : "I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it."
     } ]
   }, {
     "name" : "bdd-pipeline logo 11",
