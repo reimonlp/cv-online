@@ -116,13 +116,13 @@ Feature: Navigation
       | Spanish  | Switch language to English | English |
       | English  | Cambiar el idioma a español | Spanish |
 
-  # The hero's "Ver proyectos" jumps to the first project panel (R19).
+  # The hero's "Ver proyectos" jumps to the first project panel, bdd-pipeline (R19).
   @s7
   # Navigation 11
   Scenario: Navigation 11
     Given I open the portfolio with no stored language
     When I activate the hero link "Ver proyectos"
-    Then the Turnero del CED panel is in view and the address ends in #turnero
+    Then the bdd-pipeline panel is in view and the address ends in #bdd-pipeline
 
   # The panels follow the order of the content model (§3).
   @s15
@@ -134,11 +134,11 @@ Feature: Navigation
     Examples:
       | position | panel                      |
       | 1        | hero                       |
-      | 2        | Turnero del CED            |
+      | 2        | bdd-pipeline               |
       | 3        | Tareas Hogar               |
-      | 4        | bdd-pipeline               |
-      | 5        | Germinator                 |
-      | 6        | archnas and fan controller |
+      | 4        | Germinator                 |
+      | 5        | archnas and fan controller |
+      | 6        | Turnero del CED            |
       | 7        | reiBOT                     |
       | 8        | Cinema CEFI                |
       | 9        | Curso Inicial 2022         |

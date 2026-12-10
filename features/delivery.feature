@@ -66,7 +66,7 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors, the two class playlists included: private or internal projects are text without a link (R5, R29).
+  # Only the public links are anchors, the two class playlists included: private or internal projects, and the FAU panel, are text without a link (R5, R29, R32).
   @s3
   # Delivery 8
   Scenario: Delivery 8
@@ -75,13 +75,14 @@ Feature: Delivery
     And the <panel> panel has no link that leads outside the site
 
     Examples:
-      | panel               |
-      | Turnero del CED     |
-      | bdd-pipeline        |
-      | Germinator          |
-      | reiBOT              |
-      | Cinema CEFI         |
-      | vegan pizza venture |
+      | panel                 |
+      | Turnero del CED       |
+      | bdd-pipeline          |
+      | Germinator            |
+      | reiBOT                |
+      | Cinema CEFI           |
+      | FAU technical support |
+      | vegan pizza venture   |
 
   # The IGA and Aguas Grandes links are the logos in the education panel, each labelled with its destination (R5).
   @s3
@@ -116,7 +117,7 @@ Feature: Delivery
       | contact watermark               |
       | bdd-pipeline terminal window    |
 
-  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions, its chips and note (R7, R29).
+  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions and its chips; the FAU panel prints its checklist, chips, tiles and the photo with its callout (R7, R29, R32).
   @s4
   # Delivery 11
   Scenario: Delivery 11
@@ -127,10 +128,7 @@ Feature: Delivery
     Examples:
       | piece                                                 |
       | fan controller's board render                         |
-      | Tareas Hogar note text                                |
       | Tareas Hogar repository link                          |
-      | Germinator note                                       |
-      | Turnero note                                          |
       | Tareas Hogar bullets from the third on                |
       | Germinator bullets from the third on                  |
       | Tareas Hogar chips                                    |
@@ -149,7 +147,11 @@ Feature: Delivery
       | Centro de Estudiantes class frames                    |
       | captions under the Centro de Estudiantes class frames |
       | Centro de Estudiantes chips                           |
-      | Centro de Estudiantes note                            |
+      | FAU checklist                                         |
+      | FAU chips                                             |
+      | FAU tiles                                             |
+      | FAU photo                                             |
+      | FAU photo's callout                                   |
       | Pyzza! polaroid captions                              |
       | reiBOT's chat header                                  |
       | reiBOT's quoted messages                              |

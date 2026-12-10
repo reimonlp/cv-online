@@ -148,13 +148,100 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/fau-sample/`): `#
 
 ## Artifacts
 
+- Gherkin: `features/panel-format.feature` (S1, S5, S17, S18, S19, S20, S21, S22, S23, S24, S25); `features/fau-panel.feature` (S4, S9, S12, S13, S26, S27, S28, S29, S30, S31, S32, S33, S34); `features/navigation.feature` (S2, S3, S7); `features/design.feature` (S8); `features/screen-sizes.feature` (S9, S10, S11, S12, S13); `features/delivery.feature` (S6, S26); `features/leadership-lessons.feature` (S14, S15, S16).
+- New: `features/panel-format.feature` (Panel format 1–11: the R31 labels, archnas's two halves, the format rule, label colour by chapter, the progress bar over Turnero and over the unlabelled education and contact panels, the four panels with no label, the titles that stay, no place or note lines, the facts the leads gain) and `features/fau-panel.feature` (FAU panel 1–13: title and lead, checklist, chips and tiles, decorative tile icons, the photo and its callout, confidentiality on the page, what shows by size, screen readers, the CV entry, cv.pdf). Their `@s` tags are this package's S#.
+- Changed rows and comments only; the scenarios keep the `@s` tags of their own packages:
+  - Navigation 11: "Ver proyectos" jumps to bdd-pipeline (`#bdd-pipeline`). Navigation 12: the D4 order (2 bdd-pipeline, 3 Tareas Hogar, 4 Germinator, 5 archnas and fan controller, 6 Turnero del CED, 7 reiBOT…). Navigation 2 is unchanged: the seventh panel is still reiBOT (UNLP).
+  - Design 6: rows in the new order (all project panels stay dark).
+  - Screen sizes 1: both phones lose «Germinator note», «Tareas Hogar note text», «Centro de Estudiantes note» and gain «FAU tiles», «FAU chips»; 360x640 loses «Turnero note». Screen sizes 3: «the Tareas Hogar repository link … is shown alone» (the «, without the note text» is gone) at all nine sizes. Screen sizes 4 loses «the Tareas Hogar note shows whole». Screen sizes 6 loses the four notes and gains «FAU tiles», «FAU chips».
+  - Delivery 8 gains «FAU technical support» (no link). Delivery 11 loses the four notes and gains «FAU checklist», «FAU chips», «FAU tiles», «FAU photo», «FAU photo's callout».
+  - Leadership lessons 1: label «UNLP · CEFI · 2023–2024» in both languages, the new lead of S15, no place step. Leadership lessons 7 loses the «Centro de Estudiantes note» rows.
+- Unchanged scenarios whose meaning now includes this feature, and which must keep passing: Navigation 1 (sixteen panels in the new order), Navigation 6 (contrast, the FAU panel included), Navigation 7 (`#turnero` and `#fau` keep their addresses), Design 4 and 5 (the FAU photo is not a screenshot button), Design 7 (chapter colours), Language 1 and 2 (every FAU string in the page language), Language 4 (same order in English), Screen sizes 2 and 4 (FAU tiles and chips show on tablets and desktops once they are in `PHONE_DROPS`), Contact and facts 3 and 4, Pyzza panel 2 (its label is already in format).
+- Not in Gherkin, checked in QA: that the FAU photo goes on top on phones, the panel fitting one screen at every size with tighter spacing on 360x640, the work-order look of the sample, that leads read polished, that each union is spelled out once. jsdom lays nothing out.
+- QA: `qa/online-cv.md` — new Flow 23 (the FAU panel at every size and in both languages) and Flow 24 (the labels of every panel, the unlabelled panels, the leads' facts); Flows 1, 3, 4, 9, 10, 13, 17, 19 and 22 updated (order, dark range, the bar over Turnero and over education/contact, "Ver proyectos", print without notes and with the FAU pieces, FAU without link, FAU photo not enlarged, what drops by size, the CV's FAU entry, the Student Union label, lead and no note).
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1; QA Flow 24
+- S2: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 1, 12; QA Flow 1
+- S3: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 12; QA Flow 1
+- S4: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 1, 2, 4, 6; QA Flow 23
+- S5: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1, 4, 5, 6, 7; QA Flow 4, Flow 24
+- S6: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flow 9, Flow 23
+- S7: `acceptance/generated/navigation.acceptance.test.ts` — Navigation 11; QA Flow 4
+- S8: `acceptance/generated/design.acceptance.test.ts` — Design 6; QA Flow 3
+- S9: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1; `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 8; QA Flow 17, Flow 23
+- S10: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1; `acceptance/generated/leadership-lessons.acceptance.test.ts` — Leadership lessons 7; QA Flow 17, Flow 22
+- S11: `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 3; QA Flow 17
+- S12: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 8, 9; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 4; QA Flow 23
+- S13: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 10; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 6; QA Flow 17, Flow 23
+- S14: `acceptance/generated/leadership-lessons.acceptance.test.ts` — Leadership lessons 1
+- S15: `acceptance/generated/leadership-lessons.acceptance.test.ts` — Leadership lessons 1; QA Flow 22
+- S16: `acceptance/generated/leadership-lessons.acceptance.test.ts` — Leadership lessons 7; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1; QA Flow 22
+- S17: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1, 2, 3; QA Flow 24
+- S18: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1, 3, 4
+- S19: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 2
+- S20: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1; QA Flow 23
+- S21: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1
+- S22: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 10, 11; QA Flow 24
+- S23: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 4, 5; `acceptance/generated/design.acceptance.test.ts` — Design 6; `acceptance/generated/navigation.acceptance.test.ts` — Navigation 7; QA Flow 24
+- S24: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 6, 8, 9; QA Flow 24
+- S25: `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 3, 6; `tests/core/panels.test.mjs` (the format test of R31)
+- S26: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 1, 7; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; `acceptance/generated/navigation.acceptance.test.ts` — Navigation 6, 7; QA Flow 23
+- S27: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 1
+- S28: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 2, 3
+- S29: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 4
+- S30: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 6, 10; QA Flow 23
+- S31: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 4, 5
+- S32: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 7, 12, 13; QA Flow 19, Flow 23
+- S33: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 8, 9, 10; QA Flow 23
+- S34: `acceptance/generated/fau-panel.acceptance.test.ts` — FAU panel 11, 12, 13; QA Flow 19
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/panels.mjs`, `tests/core/`, `cv.html`, `cv.pdf`, `src/ui/render.mjs` (only so the page still renders without the removed place and note fields, e.g. panel.note?.[language]; ui owns the rest of the file), `tests/ui/render.test.mjs` (only the expectations the data changes break: Turnero's chapter unlp, the panel order, the Tareas Hogar note test and the Student Union place; ui owns the rest)
+**Rules**: S1, S2, S3, S5, S14, S15, S17–S25, S26–S32 (the data), S34 (the CV).
+- `PANELS` in the D4 order: hero, bdd-pipeline, neurohogar, proyectos, ventiladores, turnero, reibot, cinema, curso-inicial, leadership, fau, friends, pizzas, conocimientos, formacion, contacto. Ids do not change (R18).
+- Labels (`eyebrow`) of the R31 table in both languages (S18–S21), the archnas half (`nas.eyebrow`) included; Turnero's `chapter` becomes `'unlp'` (S23).
+- No `place` and no `note` on any project panel (S22). Their facts go into the leads (S22, D9, D10), polished (D5); Panel format 11 checks these fragments, case-exact: Turnero "Centro de Estudiantes de Derecho (CED)", "producción" / "Law School Student Union (CED)", "production"; Tareas Hogar "evidencia", "TDAH", "autismo", "altas capacidades", "AGPL-3.0" / "evidence", "ADHD", "autism", "giftedness", "AGPL-3.0"; Germinator "distribuida", "Edge + IoT" / "distributed", "Edge + IoT"; reiBOT, Cinema CEFI, Curso Inicial "Centro de Estudiantes de la Facultad de Informática (CEFI)" / "Computer Science School Student Union (CEFI)"; Cinema also "Sala CEFI" / "CEFI room"; Restobar Friends "La Plata". The Student Union lead is S15 verbatim; its label "UNLP · CEFI · 2023–2024" in both languages. Each lead stays short (R14 fit is checked by ui with `npm run fit`).
+- `formacion` and `contacto` lose their `eyebrow` (S24); titles stay.
+- `fau` (S26–S31, from the sample `tmp/fau-sample/src/core/panels.mjs`, with D10's English lead): title, label, lead of S27; a checklist titled "Trabajo realizado" / "Work done" with the five rows of S28; `tags` the five chips of S29; the photo `fau-photocopy.webp` with the description and callout of S30; four tiles of S31 (name in both languages; the icon is ui's). No `link`, no "Samba", no count of machines (S32): the old `tags` Samba/Plotters/… and `tagsLabel` go.
+- Tests in `tests/core/`: the R31 format test of S25 (every project label, archnas included, both languages: three parts joined by " · ", the first the panel's own chapter name — Software, Hardware, UNLP, Gastronomía / Food —, the second one of CED, CEFI, CEFAU, Proyecto propio / My own project, Negocio propio / My own business, Negocio familiar / Family business, the third `YYYY` or `YYYY–YYYY` with an en dash and the first year earlier; hero, conocimientos, formacion and contacto have no `eyebrow`); no project has `place` or `note`; the panel order; the FAU data; no "Samba" in `panel('fau')` and no digits outside its label; replace the R29 test of the Student Union place.
+- `cv.html` (S34, D18): the FAU entry rewritten. Its title names the copy centre of the "Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU)" (FAU panel 11 checks that text in the title, case-exact); its bullets state the checklist's work, polished, so the entry names, case-exact: "SATA", "sistemas operativos", "pasta térmica", "gabinetes", "conexiones de red", "Ethernet", "atención al público", "servidor de archivos", "plotters"; no "Samba", no digit outside its date badge and no number word ("dos", "siete"…); its Samba chip goes (the skills section's stays: cv.html then names Samba only there, and cv.pdf once). Nothing else in the CV changes (D16). Then `npm run build:cv` and `npm run check:cv` (read `CODING_STANDARDS.md` first); `cv.pdf` stays two A4 pages.
+**Reuses**: `t`, `site`, `tech` in `panels.mjs`; `scripts/build-cv.mjs`, `scripts/check-cv.mjs`; the `presidencyEntry` helper shape in `tests/core/cv.test.mjs`.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Features to connect**: `features/panel-format.feature` and `features/fau-panel.feature` (new); `features/navigation.feature`, `features/design.feature`, `features/screen-sizes.feature`, `features/delivery.feature` and `features/leadership-lessons.feature` (changed rows), all listed in `docs/pipeline/pendientes.txt`.
+**New steps** (one handler per shape in `acceptance/steps/index.ts`; pieces in `acceptance/steps/pieces.ts`):
+- `both halves of the archnas and fan controller panel are labelled "<label>"` (every `.kicker, .eyebrow` in `#ventiladores`, two of them, each reading the label).
+- `every project panel label has three parts joined by " · "`; `the first part of every project panel label is the name of the panel's own chapter` (the chapter's name in the page language, from the panel's `chapter`: software → Software, hardware → Hardware, unlp → UNLP, food → Gastronomía / Food); `the second part of every project panel label is one of "<where>"` (the comma-separated list); `the third part of every project panel label is a four-digit year, or two such years joined by an en dash with the first earlier than the second`. "Every project panel label" is every label rendered in the twelve project panels, both `#ventiladores` halves included, read from the page.
+- `the <panel> panel's label has the colour of the <chapter> chapter` (each label's `.chapter` mark has `data-chapter` of that chapter and the computed colour of that chapter's mark elsewhere; for archnas and fan controller every label in the panel).
+- `the <panel> panel comes into view` (as «the seventh panel comes into view», by panel name); `the progress bar takes the colour of the <chapter> chapter`; `the progress bar takes the theme accent` (no `--bar` set, so the bar keeps the accent).
+- `the <panel> panel has no label` (no `.kicker, .eyebrow` and no `.chapter` in it).
+- `the skills panel has one heading and takes its accessible name from it` (one `h1`–`h6` in `#conocimientos`, and its `aria-labelledby` points to it).
+- `the <panel> panel has no place line and no note line` (no `.place`, `.note` or `.note-text` in the panel).
+- `the <panel> panel's lead names "<fact>"` (whitespace-normalised `.lead` text includes the fact, case-exact; may share a handler with «… lead reads»).
+- `the FAU checklist is titled "<heading>"`; `the FAU checklist has 5 rows`; `row <position> of the FAU checklist reads "<row>"` (the checklist is a list with a heading in `#fau`; ui chooses the markup, the handler reads the list items' text).
+- `the <piece> read, in order, "<items>"` with pieces «FAU chips» and «FAU tiles» (each item's visible-or-sr text, comma-separated; the tile's text is its name, not the icon).
+- `every FAU tile has an SVG icon`.
+- `the FAU photo is captioned "<callout>" and described as "<description>"` (an `img` with that `alt` inside a `figure` whose `figcaption` reads the callout); `the FAU photo is not a button that enlarges it` (no `[data-role="zoom"]` and no `button` around it).
+- `the FAU technical support panel states no count of machines` (in `#fau`, no digit outside the label and no number word dos/tres/cuatro/cinco/seis/siete/ocho/nueve/diez / two…ten, whole words).
+- `the page names "<word>" only in the skills panel` (the rendered text of every panel but `#conocimientos` lacks the word; the skills panel has it).
+- `screen readers get the FAU lead, checklist, chips and four tiles` and `screen readers get the FAU photo's description and its callout` (in the accessibility tree at that size, as `pieceInAccessibilityTree` reads it).
+- `the title of the FAU entry of cv.html names "<text>"`; `the FAU entry of cv.html names "<claim>"`; `the FAU entry of cv.html does not name "<text>"`; `the FAU entry of cv.html states no count of machines` (no digit outside `.date-badge`, no number word); `cv.html names "<word>" only in its skills section`; `cv.pdf says what the FAU entry of cv.html says` (extend the pizza/presidency handler); `cv.pdf names "<word>" once`. The FAU entry is the `.card` whose `.entry-title` contains "(CEFAU)" (its title text changes, so `CV_ENTRIES` cannot key it by the whole title).
+- `the Tareas Hogar repository link <address> is shown alone` replaces «… shown alone, without the note text» (the link is shown and its block holds no other text).
+- New pieces: «FAU tiles», «FAU chips», «FAU lead», «FAU checklist», «FAU photo», «FAU photo's callout» (`is shown`, `is not shown`, `is still read by screen readers`, `is printed`); «icon of every FAU tile» (`is hidden from screen readers`). Selectors follow ui's markup.
+- Reused: `I open the portfolio in <language>`, `I open the portfolio with no stored language`, `the screen is <size>`, `I open the printable CV`, `the <panel> panel's title reads`, `the <panel> panel's label reads`, `the <panel> panel's lead reads`, `the <piece> is shown`, `cv.pdf is two A4 pages`, `I activate the hero link "…"`, `the <panel> panel is in view and the address ends in <hash>`, `panel <position> is the <panel> panel`.
+**Notes**: `PANEL_IDS` must follow the D4 order (Navigation 1 reads `PANEL_ORDER` from it). `PHONE_DROPS` loses «Germinator note», «Tareas Hogar note text», «Centro de Estudiantes note» and gains «FAU tiles», «FAU chips»; `SHORT_PHONE_DROPS` loses «Turnero note»; remove the four note pieces, `noteText` and «the Tareas Hogar note shows whole». Remove each feature from `docs/pipeline/pendientes.txt` once its generated test passes.
 
 ## ui
-Allowed edits:
+**Allowed edits**: `src/ui/render.mjs`, `src/ui/styles.css`, `tests/ui/`, `e2e/online-cv.mjs` (only the expectations this feature changes: Flow 3 dark range from bdd-pipeline, Flow 4 "Ver proyectos" to #bdd-pipeline, the Tareas Hogar note checks, the notes in the Flow 9 print list and the Flow 17 drop lists, the FAU tiles and chips in the phone drops, the Student Union place and note; qa owns Flows 23 and 24 and the rest), `docs/pipeline/pendientes.txt` (remove the features once their generated tests pass)
+**Visible behavior**: `qa/online-cv.md` (Flows 23 and 24 new; Flows 1, 3, 4, 9, 10, 13, 17, 19, 22 updated).
+**Rules**: S4, S5, S6, S9, S10, S11, S12, S13, S16, S23, S24, S26, S30, S31, S33. Redo the approved sample `tmp/fau-sample/` (the `bench` function of its `src/ui/render.mjs` and the CSS appended at the end of its `src/ui/styles.css`; screenshots `tmp/fau-desktop.png`, `tmp/fau-mobile.png`) with tests.
+- `#fau` is a work order beside the photo: label, title, lead, the checklist under its heading, the chips, the four tiles each with a decorative inline SVG icon (`aria-hidden="true"`) and its name; the photo in a `figure` with the callout as its `figcaption` and the alt of S30, not zoomable. No link.
+- Phones (below 720px): photo on top, tiles and chips off the picture but still read (the `.sr-only` way, not `display: none`, R25). Tablets (768x1024): nothing drops — the sample's 960px breakpoint for tiles and chips must move down to the phone one (D14). 360x640: nothing else drops; tighten spacing (the sample overflows by 16px there).
+- Print (R7): checklist, chips, tiles, photo and callout.
+- Remove the place and note rendering and their CSS (`.work .place`, `.work .note`, `.feature .note`, `#turnero .note`, the phone/short-phone rules for the notes); the Tareas Hogar repository link shows alone at every size, outside any note, keeping its 44px target. No `.note` and no `.place` remain in project panels.
+- Turnero's label takes the UNLP chapter colour through `data-chapter` (its own `#turnero` palette for the rest stays dark, R20). Education and contact render no label (no `.kicker`), so `paintProgress` leaves the theme accent there; skills keeps its `h2` title.
+**Reuses**: `work`, `label`, `chips`, `image`, `h`, `svg` in `src/ui/render.mjs`; the `.sr-only` pattern and the phone, short-phone and print blocks of `styles.css`.
+**Notes**: `tests/ui/render.test.mjs`: the chapter test (Turnero `unlp`; formacion and contacto have no label), the progress bar test (line 215 uses `#formacion .kicker`, which no longer exists), the Tareas Hogar note test, the Student Union CSS test that names `#leadership .note`. Check with `npm run fit` (both languages, every R14 size) and `npm run shot` before handing over.

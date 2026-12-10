@@ -5,20 +5,19 @@
 
 Feature: Leadership lessons
 
-  # The Student Union panel keeps its title and place; its label spans 2023–2024 and its lead adds the open classes with their fixed view count (R29).
+  # The Student Union panel keeps its title; its label is "UNLP · CEFI · 2023–2024" in both languages and its lead spells out the CEFI, says he was its president in 2024 and adds the open classes with their fixed view count (R29, R31).
   @s5 @s11 @s12 @s13
   # Leadership lessons 1
   Scenario: Leadership lessons 1
     Given I open the portfolio in <language>
     Then the Centro de Estudiantes panel's title reads "<title>"
-    And the Centro de Estudiantes panel's label reads "<label>"
-    And the Centro de Estudiantes panel's place reads "<place>"
+    And the Centro de Estudiantes panel's label reads "UNLP · CEFI · 2023–2024"
     And the Centro de Estudiantes panel's lead reads "<lead>"
 
     Examples:
-      | language | title                 | label                                      | place              | lead                                                                                                                                                                                                  |
-      | Spanish  | Centro de Estudiantes | UNLP · Facultad de Informática · 2023–2024 | Presidencia · 2024 | El equipo con el que ganamos la elección y asumí la representación estudiantil en la Facultad de Informática. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas. |
-      | English  | Student Union         | UNLP · Computer Science School · 2023–2024 | President · 2024   | The team we won the election with, when I took on student representation at the Computer Science School. I also taught open classes, recorded on the group's channel: over 3,500 views.               |
+      | language | title                 | lead                                                                                                                                                                                                                                        |
+      | Spanish  | Centro de Estudiantes | El equipo con el que ganamos la elección y asumí la presidencia del Centro de Estudiantes de la Facultad de Informática (CEFI) en 2024. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas. |
+      | English  | Student Union         | The team we won the election with, when I became president of the Computer Science School Student Union (CEFI) in 2024. I also taught open classes, recorded on the group's channel: over 3,500 views.                                   |
 
   # Two courses in chronological order, each a heading whose title links to its playlist, then " · " and its meta, over a row of its class frames (R29, R5).
   @s1 @s2 @s14
@@ -120,7 +119,7 @@ Feature: Leadership lessons
       | 1        |
       | 9        |
 
-  # Tablets and the landscape phone drop nothing of the panel: its chips, note and class frame captions show (R24, R29).
+  # Tablets and the landscape phone drop nothing of the panel: its chips and class frame captions show (R24, R29).
   @s9 @s16
   # Leadership lessons 7
   Scenario: Leadership lessons 7
@@ -131,10 +130,8 @@ Feature: Leadership lessons
     Examples:
       | size     | piece                                                 |
       | 768x1024 | Centro de Estudiantes chips                           |
-      | 768x1024 | Centro de Estudiantes note                            |
       | 768x1024 | captions under the Centro de Estudiantes class frames |
       | 844x390  | Centro de Estudiantes chips                           |
-      | 844x390  | Centro de Estudiantes note                            |
       | 844x390  | captions under the Centro de Estudiantes class frames |
 
   # At every size screen readers get both course headings with their links and meta, and each class frame's description and caption (R25, R29).

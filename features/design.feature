@@ -47,7 +47,7 @@ Feature: Design
     Given I have switched the portfolio to English
     Then every app screenshot is a button labelled "Enlarge screenshot" followed by its description
 
-  # The light theme lightens the hero, skills, education and contact; project panels keep their dark palettes (R20).
+  # The light theme lightens the hero, skills, education and contact; project panels, bdd-pipeline to the pizza venture with Turnero del CED included, keep their dark palettes (R20).
   @s8
   # Design 6
   Scenario: Design 6
@@ -57,11 +57,11 @@ Feature: Design
     Examples:
       | panel                      | shade |
       | hero                       | light |
-      | Turnero del CED            | dark  |
-      | Tareas Hogar               | dark  |
       | bdd-pipeline               | dark  |
+      | Tareas Hogar               | dark  |
       | Germinator                 | dark  |
       | archnas and fan controller | dark  |
+      | Turnero del CED            | dark  |
       | reiBOT                     | dark  |
       | Cinema CEFI                | dark  |
       | Curso Inicial 2022         | dark  |
