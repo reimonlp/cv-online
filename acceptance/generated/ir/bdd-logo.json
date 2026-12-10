@@ -65,12 +65,12 @@
       "name" : "Built with bdd-pipeline"
     }, {
       "language" : "Spanish",
-      "panel" : "contact",
+      "panel" : "hero",
       "place" : "at its bottom right",
       "name" : "Construido con bdd-pipeline"
     }, {
       "language" : "English",
-      "panel" : "contact",
+      "panel" : "hero",
       "place" : "at its bottom right",
       "name" : "Built with bdd-pipeline"
     } ]
@@ -95,39 +95,52 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline insignia is shown <width>px wide",
-      "parameters" : [ "width" ]
+      "text" : "the bdd-pipeline insignia is shown <insignia>px wide",
+      "parameters" : [ "insignia" ]
     }, {
       "keyword" : "And",
-      "text" : "every built-with mark is shown 28px wide"
+      "text" : "every built-with mark of a project panel is shown 28px wide"
+    }, {
+      "keyword" : "And",
+      "text" : "the built-with mark of the hero panel is shown <seal>px wide",
+      "parameters" : [ "seal" ]
     } ],
     "examples" : [ {
       "size" : "360x640",
-      "width" : "72"
+      "insignia" : "72",
+      "seal" : "56"
     }, {
       "size" : "390x844",
-      "width" : "72"
+      "insignia" : "72",
+      "seal" : "56"
     }, {
       "size" : "768x1024",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     }, {
       "size" : "1024x768",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     }, {
       "size" : "1280x720",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     }, {
       "size" : "1366x768",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     }, {
       "size" : "1440x900",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     }, {
       "size" : "1920x1080",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     }, {
       "size" : "844x390",
-      "width" : "120"
+      "insignia" : "120",
+      "seal" : "72"
     } ]
   }, {
     "name" : "bdd-pipeline logo 5",
@@ -152,7 +165,7 @@
       "logo" : "built-with mark of the Germinator panel",
       "plate" : "light"
     }, {
-      "logo" : "built-with mark of the contact panel",
+      "logo" : "built-with mark of the hero panel",
       "plate" : "light"
     } ]
   }, {
@@ -181,7 +194,7 @@
       "logo" : "built-with mark of the Germinator panel",
       "plate" : "light"
     }, {
-      "logo" : "built-with mark of the contact panel",
+      "logo" : "built-with mark of the hero panel",
       "plate" : "dark"
     } ]
   }, {
@@ -206,7 +219,7 @@
     }, {
       "logo" : "built-with mark of the Germinator panel"
     }, {
-      "logo" : "built-with mark of the contact panel"
+      "logo" : "built-with mark of the hero panel"
     } ]
   }, {
     "name" : "bdd-pipeline logo 8",
@@ -307,6 +320,277 @@
       "file" : "assets/site/bdd-logo.svg"
     }, {
       "file" : "assets/site/bdd-logo-light.svg"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the built-with mark of the hero panel is shown <seal>px wide",
+      "parameters" : [ "seal" ]
+    } ],
+    "examples" : [ {
+      "size" : "600x900",
+      "seal" : "56"
+    }, {
+      "size" : "601x900",
+      "seal" : "72"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the built-with mark of the hero panel casts a soft shadow"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the built-with mark of the hero panel casts no shadow"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline logo 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the built-with mark of the hero panel sits clear of every text and button of the hero"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "1024x768",
+      "language" : "English"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish"
+    }, {
+      "size" : "1366x768",
+      "language" : "English"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English"
+    }, {
+      "size" : "844x390",
+      "language" : "Spanish"
+    }, {
+      "size" : "844x390",
+      "language" : "English"
+    }, {
+      "size" : "1280x720",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow in both themes"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline logo 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <part> of the bdd-pipeline panel is marked in the emerald #34d399",
+      "parameters" : [ "part" ]
+    } ],
+    "examples" : [ {
+      "part" : "emphasised word of the title"
+    }, {
+      "part" : "chips"
+    }, {
+      "part" : "terminal prompt"
+    }, {
+      "part" : "terminal cursor"
+    }, {
+      "part" : "narration"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays until a role's gate is <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "that gate's light is <light>",
+      "parameters" : [ "light" ]
+    }, {
+      "keyword" : "And",
+      "text" : "that gate's stretch of the line is <line>",
+      "parameters" : [ "line" ]
+    } ],
+    "examples" : [ {
+      "state" : "working",
+      "light" : "pulsing white",
+      "line" : "white"
+    }, {
+      "state" : "failed",
+      "light" : "red",
+      "line" : "red"
+    }, {
+      "state" : "asking me",
+      "light" : "amber",
+      "line" : "amber"
+    }, {
+      "state" : "handed to a stronger model",
+      "light" : "amber",
+      "line" : "amber"
+    }, {
+      "state" : "passed",
+      "light" : "emerald",
+      "line" : "emerald"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays until a role's gate is <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "that gate is the logo's <plate> plate in small, a 16px rounded square",
+      "parameters" : [ "plate" ]
+    }, {
+      "keyword" : "And",
+      "text" : "that gate's light is <light>",
+      "parameters" : [ "light" ]
+    } ],
+    "examples" : [ {
+      "state" : "passed",
+      "plate" : "light",
+      "light" : "emerald"
+    }, {
+      "state" : "working",
+      "plate" : "dark",
+      "light" : "pulsing white"
+    }, {
+      "state" : "waiting to run",
+      "plate" : "dark",
+      "light" : "dim"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the phase numbers of the bdd-pipeline case sit on the logo's dark plate #0f172a"
+    }, {
+      "keyword" : "And",
+      "text" : "the ghost \"Given When Then\" of the bdd-pipeline panel is drawn in outline"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline logo 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <text> of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both themes",
+      "parameters" : [ "text" ]
+    } ],
+    "examples" : [ {
+      "text" : "label"
+    }, {
+      "text" : "title"
+    }, {
+      "text" : "emphasised word of the title"
+    }, {
+      "text" : "lead"
+    }, {
+      "text" : "chips"
+    }, {
+      "text" : "role names"
+    }, {
+      "text" : "role descriptions"
+    }, {
+      "text" : "narration"
+    }, {
+      "text" : "terminal prompt"
+    }, {
+      "text" : "terminal commands"
+    }, {
+      "text" : "phase numbers"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 21",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline panel comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline case plays until a role's gate is <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the role chip of that gate ends in \"<mark>\"",
+      "parameters" : [ "mark" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the mark of that role chip reaches 4.5 to 1 against what is behind it in both themes"
+    } ],
+    "examples" : [ {
+      "state" : "passed",
+      "mark" : "✓"
+    }, {
+      "state" : "failed",
+      "mark" : "✗↺"
+    }, {
+      "state" : "asking me",
+      "mark" : "?"
+    }, {
+      "state" : "handed to a stronger model",
+      "mark" : "⇧"
     } ]
   } ]
 }

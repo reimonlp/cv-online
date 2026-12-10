@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/intro-course-panel.feature",
   "ir_path": "acceptance/generated/ir/intro-course-panel.json",
-  "implementation_hash": "sha256:7d35ca82d4a9996453e21d42b3833648fa21c4c735c9d3e0910826760fef479f",
+  "implementation_hash": "sha256:063bddab06366a2c9be6a8ff20e8bd028cf373ad24e49f0a48c613e63bd70fd4",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/intro-course-panel.acceptance.test.ts"

@@ -90,7 +90,7 @@ export const ITEMS: Record<string, string> = {
 // The bdd-pipeline logos are `.bdd-mark` wrappers holding one image per plate: the insignia above the bdd-pipeline title and the small built-with marks.
 export const LOGO_ID = 'bdd-pipeline insignia';
 const MARK_PANELS: Record<string, string> = {
-  'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos', contact: 'contacto'
+  'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos', hero: 'hero'
 };
 export function logo(root: ParentNode, name: string): Element {
   if (name === LOGO_ID) return root.querySelector('#bdd-pipeline .bdd-mark.insignia') ?? fail(`Nothing on the page matches the logo "${name}"`);

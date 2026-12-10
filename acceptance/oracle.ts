@@ -1,0 +1,199 @@
+// The rules that classify what the stylesheet declares, written from the spec (R40, R11, D37-D41), not from what the page returns.
+
+export type Rgba = [number, number, number, number];
+
+const NAMED: Record<string, Rgba> = { white: [255, 255, 255, 1], black: [0, 0, 0, 1], transparent: [0, 0, 0, 0] };
+
+/** A colour written as #rgb, #rgba, #rrggbb, #rrggbbaa, rgb()/rgba() or white/black/transparent. */
+export function rgbaOf(text: string): Rgba | undefined {
+  const value = text.trim().toLowerCase();
+  if (NAMED[value]) return NAMED[value];
+  const hex = /^#([0-9a-f]{3,8})$/.exec(value)?.[1];
+  if (hex && [3, 4, 6, 8].includes(hex.length)) {
+    const digits = hex.length <= 4 ? [...hex].map((digit) => digit + digit) : hex.match(/../g)!;
+    const [r, g, b, a] = digits.map((pair) => parseInt(pair, 16));
+    return [r, g, b, a === undefined ? 1 : a / 255];
+  }
+  const fn = /^rgba?\(([^)]+)\)$/.exec(value)?.[1];
+  if (fn) {
+    const parts = fn.split(/[\s,/]+/).filter(Boolean).map((part) => (part.endsWith('%') ? parseFloat(part) / 100 : parseFloat(part)));
+    if (parts.length >= 3 && parts.every((part) => !Number.isNaN(part))) return [parts[0], parts[1], parts[2], parts[3] ?? 1];
+  }
+  return undefined;
+}
+
+/** Every colour a declaration names, in order (gradient stops and layers included; `transparent` has alpha 0). */
+export function coloursIn(text: string): Rgba[] {
+  const found = text.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black|transparent)\b/gi) ?? [];
+  return found.map((item) => rgbaOf(item)).filter((item): item is Rgba => !!item);
+}
+
+export const hexOf = ([r, g, b]: Rgba) => `#${[r, g, b].map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
+
+/** `top` painted over an opaque `under`. */
+export const over = (top: Rgba, under: Rgba): Rgba => {
+  const a = top[3];
+  return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)).concat(1) as Rgba;
+};
+
+const luminance = ([r, g, b]: Rgba) => {
+  const [lr, lg, lb] = [r, g, b].map((value) => value / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+};
+
+/** WCAG contrast ratio of two opaque colours. */
+export const ratio = (a: Rgba, b: Rgba) => {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+
+export type Light = 'white' | 'red' | 'amber' | 'emerald' | 'dim' | 'other';
+
+/** The colour family of a gate's light (R40 panel identity): white while it works, red, amber, emerald, or a dim dark slate before the role runs. */
+export function lightFamily(colour: Rgba): Light {
+  const [r, g, b] = colour.slice(0, 3).map((value) => value / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const s = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
+  let hue = 0;
+  if (max !== min) {
+    if (max === r) hue = ((g - b) / (max - min)) % 6;
+    else if (max === g) hue = (b - r) / (max - min) + 2;
+    else hue = (r - g) / (max - min) + 4;
+    hue = (hue * 60 + 360) % 360;
+  }
+  if (s <= 0.4 && l >= 0.8) return 'white';
+  if (l <= 0.35 && s <= 0.5 && hue >= 200 && hue <= 240) return 'dim';
+  if (s >= 0.4 && (hue >= 345 || hue <= 15)) return 'red';
+  if (s >= 0.5 && hue >= 30 && hue <= 55) return 'amber';
+  if (s >= 0.4 && hue >= 140 && hue <= 175) return 'emerald';
+  return 'other';
+}
+
+/** The size of the blur of the softest shadow a `filter` or `box-shadow` value declares, or undefined when it declares none. */
+export function shadowBlur(value: string | undefined): number | undefined {
+  if (!value || /^\s*none\s*$/.test(value)) return undefined;
+  const shadows: string[] = [];
+  const dropAt = [...value.matchAll(/drop-shadow\(/g)].map((match) => match.index! + match[0].length);
+  for (const start of dropAt) {
+    let depth = 1;
+    let end = start;
+    while (end < value.length && depth > 0) { if (value[end] === '(') depth += 1; if (value[end] === ')') depth -= 1; end += 1; }
+    shadows.push(value.slice(start, end - 1));
+  }
+  if (!dropAt.length && !/\b(blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia)\(/.test(value)) shadows.push(...splitList(value));
+  if (!shadows.length) return undefined;
+  return Math.max(...shadows.map((shadow) => {
+    const lengths = (shadow.replace(/rgba?\([^)]*\)/g, '').match(/-?\d*\.?\d+(?:px)?(?=\s|$)/g) ?? []).map(parseFloat);
+    return lengths[2] ?? 0;
+  }));
+}
+
+export function splitList(text: string) {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '(') depth += 1;
+    else if (text[i] === ')') depth -= 1;
+    else if (text[i] === ',' && depth === 0) { parts.push(text.slice(start, i)); start = i + 1; }
+  }
+  parts.push(text.slice(start));
+  return parts.map((part) => part.trim()).filter(Boolean);
+}
+
+/** Splits at spaces outside parentheses. */
+export function splitSpaces(text: string) {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i <= text.length; i += 1) {
+    const char = text[i];
+    if (char === '(') depth += 1;
+    else if (char === ')') depth -= 1;
+    else if ((char === ' ' || i === text.length) && depth === 0) { if (i > start) parts.push(text.slice(start, i)); start = i + 1; }
+  }
+  return parts;
+}
+
+export interface Viewport { width: number; height: number }
+
+/** A length in px, vw, svh/vh/dvh, with calc(), min(), max() and clamp(); undefined for what it cannot decide (%, auto, em...). */
+export function lengthOf(text: string, viewport: Viewport): number | undefined {
+  const source = text.replace(/\s+/g, ' ').trim();
+  let at = 0;
+  const skip = () => { while (source[at] === ' ') at += 1; };
+  const fail = (): never => { throw new Error('unsupported'); };
+  const number = (): number => {
+    skip();
+    const found = /^-?\d*\.?\d+(px|vw|vh|svh|dvh|lvh|svw|dvw|lvw)?(?![a-z%])/.exec(source.slice(at)) ?? fail();
+    at += found[0].length;
+    const amount = parseFloat(found[0]);
+    switch (found[1]) {
+      case undefined: case 'px': return amount;
+      case 'vw': case 'svw': case 'dvw': case 'lvw': return (amount * viewport.width) / 100;
+      default: return (amount * viewport.height) / 100;
+    }
+  };
+  const call = (name: string): number => {
+    const args: number[] = [];
+    do { at += 1; args.push(expr()); skip(); } while (source[at] === ',');
+    if (source[at] !== ')') fail();
+    at += 1;
+    if (name === 'min') return Math.min(...args);
+    if (name === 'max') return Math.max(...args);
+    if (name === 'clamp' && args.length === 3) return Math.max(args[0], Math.min(args[1], args[2]));
+    if (name === 'calc' && args.length === 1) return args[0];
+    return fail();
+  };
+  const factor = (): number => {
+    skip();
+    const name = /^[a-z]*(?=\()/.exec(source.slice(at))?.[0];
+    if (name !== undefined) { at += name.length; return call(name); }
+    return number();
+  };
+  const term = (): number => {
+    let value = factor();
+    for (skip(); source[at] === '*' || source[at] === '/'; skip()) {
+      const op = source[at]; at += 1;
+      const next = factor();
+      value = op === '*' ? value * next : value / next;
+    }
+    return value;
+  };
+  function expr(): number {
+    let value = term();
+    for (skip(); (source[at] === '+' || source[at] === '-') && source[at + 1] === ' '; skip()) {
+      const op = source[at]; at += 1;
+      const next = term();
+      value = op === '+' ? value + next : value - next;
+    }
+    return value;
+  }
+  try {
+    const value = expr();
+    skip();
+    return at === source.length ? value : undefined;
+  } catch { return undefined; }
+}
+
+/**
+ * The columns of a grid template that is only fr, minmax(_, fr) and px tracks: the width of the first track
+ * in a container `inner` px wide with `gap` between tracks.
+ */
+export function firstColumn(template: string, inner: number, gap: number, viewport: Viewport): number | undefined {
+  const tracks = splitSpaces(template.replace(/\s+/g, ' ').trim()).map((track) => {
+    const last = /^minmax\(.*,\s*([^,()]+)\)$/.exec(track)?.[1] ?? track;
+    const fr = /^(\d*\.?\d+)fr$/.exec(last.trim());
+    if (fr) return { fr: parseFloat(fr[1]) };
+    const px = lengthOf(last.trim(), viewport);
+    return px === undefined ? undefined : { px };
+  });
+  if (!tracks.length || tracks.some((track) => !track)) return undefined;
+  const fixed = tracks.reduce((sum, track) => sum + (track!.px ?? 0), 0);
+  const frs = tracks.reduce((sum, track) => sum + (track!.fr ?? 0), 0);
+  const free = inner - gap * (tracks.length - 1) - fixed;
+  const first = tracks[0]!;
+  return first.px ?? (frs ? (free * first.fr!) / frs : undefined);
+}

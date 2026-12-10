@@ -256,5 +256,18 @@
     }, {
       "piece" : "detail after the colon of the Curso Inicial bullets"
     } ]
+  }, {
+    "name" : "Intro course panel 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I click the centre of the Curso Inicial seal"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is closed"
+    } ],
+    "examples" : [ ]
   } ]
 }

@@ -4,6 +4,7 @@ import { JSDOM } from 'jsdom';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
+import { coloursIn, firstColumn, hexOf, lengthOf, lightFamily, over, ratio, rgbaOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
@@ -329,6 +330,154 @@ function logoSize(w: PortfolioWorld, mark: Element, width: number) {
   if (declared !== width) fail(`A logo is ${declared}px wide, not ${width}px`);
   if (height === undefined || height < 16 || declared < 16) fail(`A logo declares a height of ${height}px (the width is ${declared}px)`);
 }
+
+// ---------- What the stylesheet declares for the hero seal and the bdd-pipeline panel (R40, D37-D41) ----------
+
+// A property as the cascade declares it on an element, its variables resolved.
+const declared = (w: PortfolioWorld, node: Element, property: string) => {
+  const value = w.sheet.value(node, property, w.media);
+  return value === undefined ? undefined : words(w.sheet.resolve(node, value, w.media));
+};
+const lengthDeclared = (w: PortfolioWorld, node: Element, property: string) => {
+  const value = declared(w, node, property);
+  return value === undefined ? undefined : lengthOf(value, w.media);
+};
+// The four sides (top, right, bottom, left) of padding or margin: the longhands over the shorthand, 0 where nothing is declared.
+function sidesOf(w: PortfolioWorld, node: Element, property: 'padding' | 'margin'): [number, number, number, number] {
+  const short = splitSpaces(declared(w, node, property) ?? '0');
+  const [a, b = a, c = a, d = b] = short;
+  const expanded = short.length === 3 ? [short[0], short[1], short[2], short[1]] : [a, b, c, d];
+  return ['top', 'right', 'bottom', 'left'].map((side, index) => {
+    const text = declared(w, node, `${property}-${side}`) ?? expanded[index];
+    return text === 'auto' ? 0 : lengthOf(text, w.media) ?? fail(`${property}-${side} of ${node.className || node.tagName} is "${text}", which the stylesheet reading cannot decide`);
+  }) as [number, number, number, number];
+}
+
+// The seal sits clear of every text and button of the hero when the geometry the stylesheet declares proves it
+// (jsdom lays nothing out; QA Flow 29 measures the real pixels). Either (a) the seal lies inside the strip at the
+// bottom of the hero that no text reaches: the bottom padding, plus the portrait when it closes a single column;
+// or (b) in the two-column hero the seal lies right of the copy column, which holds every text and button.
+function sealIsClear(w: PortfolioWorld) {
+  const hero = query(w, '#hero');
+  const seal = logo(w.document, 'built-with mark of the hero panel');
+  let anchor: Element | undefined;
+  for (let node: Element | null = seal; node && node !== hero; node = node.parentElement) {
+    if (['absolute', 'fixed'].includes(declared(w, node, 'position') ?? '') && declared(w, node, 'right') !== undefined && declared(w, node, 'bottom') !== undefined) { anchor = node; break; }
+  }
+  if (!anchor) fail('The seal is not positioned with right and bottom inside the hero');
+  if (!['relative', 'absolute'].includes(declared(w, hero, 'position') ?? '')) fail('The hero is not the seal\'s containing block');
+  const [right, bottom] = ['right', 'bottom'].map((side) => lengthDeclared(w, anchor!, side));
+  const width = lengthDeclared(w, seal, 'width') ?? lengthDeclared(w, anchor!, 'width');
+  const height = lengthDeclared(w, seal, 'height') ?? lengthDeclared(w, anchor!, 'height');
+  if (right === undefined || bottom === undefined || width === undefined || height === undefined) fail(`The seal's right, bottom, width and height are not all declared in lengths (${right}, ${bottom}, ${width}, ${height})`);
+  const texts = Array.from(hero.children).filter((child) => child !== anchor && !child.contains(seal) && child.tagName !== 'IMG' && (words(child.textContent ?? '') || child.querySelector('a, button')));
+  if (!texts.length) fail('The hero has no text');
+  const [, padRight, padBottom, padLeft] = sidesOf(w, hero, 'padding');
+  const here = `${w.media.width}x${w.media.height}`;
+
+  // (a) the strip at the bottom of the hero.
+  let strip = padBottom;
+  const portrait = hero.querySelector('.portrait');
+  const display = declared(w, hero, 'display') ?? '';
+  if (portrait && shownElement(w.sheet, portrait, w.media) && /flex$/.test(display) && declared(w, hero, 'flex-direction') === 'column'
+    && !['absolute', 'fixed'].includes(declared(w, portrait, 'position') ?? '') && [portrait, ...texts].every((node) => declared(w, node, 'order') === undefined)
+    && texts.every((node) => node.compareDocumentPosition(portrait) & 4)) {
+    const portraitHeight = lengthDeclared(w, portrait, 'height');
+    if (portraitHeight !== undefined) strip += portraitHeight + sidesOf(w, portrait, 'margin')[2];
+  }
+  if (bottom + height <= strip) return;
+
+  // (b) the copy column of the two-column hero.
+  if (display === 'grid') {
+    const gap = lengthDeclared(w, hero, 'column-gap') ?? lengthDeclared(w, hero, 'gap') ?? 0;
+    const column = firstColumn(declared(w, hero, 'grid-template-columns') ?? '', w.media.width - padLeft - padRight, gap, w.media);
+    const inFirst = texts.every((node) => /^(1|1 \/ 2|1 \/ span 1|span 1)$/.test(declared(w, node, 'grid-column') ?? ''));
+    if (column !== undefined && inFirst && w.media.width - right - width >= padLeft + column) return;
+    fail(`At ${here} the seal (${width}px, ${right}px from the right, ${bottom}px from the bottom) is not proved clear: it is ${bottom + height}px tall from the bottom against ${strip}px of strip, and its left edge is at ${w.media.width - right - width}px against a copy column ending at ${column === undefined ? 'an unknown width' : padLeft + column}px${inFirst ? '' : ' (a text is not in the first column)'}`);
+  }
+  fail(`At ${here} the seal reaches ${bottom + height}px up from the bottom of the hero, and only ${strip}px at the bottom hold no text`);
+}
+
+// Runs a check in the dark and in the light theme, restoring the page's own theme after.
+function inBothThemes(w: PortfolioWorld, check: (theme: string) => void) {
+  const before = root(w).dataset.theme;
+  try {
+    for (const theme of ['dark', 'light']) {
+      root(w).dataset.theme = theme;
+      try { check(theme); } catch (error) { throw new Error(`${theme} theme: ${(error as Error).message}`); }
+    }
+  } finally {
+    if (before === undefined) delete root(w).dataset.theme; else root(w).dataset.theme = before;
+  }
+}
+const colourOf = (text: string | undefined, what: string): Rgba => (text ? rgbaOf(text.trim()) : undefined) ?? fail(`${what} is "${text}", not a colour the reading decides`);
+const textColourOf = (w: PortfolioWorld, node: Element, pseudo = false) => {
+  const own = pseudo ? w.sheet.value(node, 'color', w.media, { pseudo: true }) : undefined;
+  const found = own ?? w.sheet.inherited(node, 'color', w.media);
+  return colourOf(found === undefined ? undefined : w.sheet.resolve(node, found, w.media), `The colour of ${node.className || node.tagName}`);
+};
+// The opaque colours that can lie right behind a node's text: the nearest declared background (every stop of a gradient)
+// with the translucent layers above it painted over it.
+function backdropsOf(w: PortfolioWorld, node: Element): Rgba[] {
+  const layers: Rgba[][] = [];
+  for (let at: Element | null = node; at; at = at.parentElement) {
+    const text = ['background-color', 'background'].map((property) => declared(w, at!, property)).filter(Boolean).join(' ').replace(/url\([^)]*\)/g, '');
+    const colours = coloursIn(text).filter((colour) => colour[3] > 0);
+    if (!colours.length) continue;
+    layers.push(colours);
+    if (colours.some((colour) => colour[3] === 1)) break;
+  }
+  const ground = layers.at(-1);
+  if (!ground || !ground.some((colour) => colour[3] === 1)) return fail(`Nothing opaque is declared behind ${node.className || node.tagName}`);
+  const solid = ground.filter((colour) => colour[3] === 1);
+  let candidates = [...solid, ...ground.filter((colour) => colour[3] < 1).flatMap((top) => solid.map((under) => over(top, under)))];
+  for (const layer of layers.slice(0, -1).reverse()) candidates = [...candidates, ...layer.flatMap((top) => candidates.map((under) => over(top, under)))];
+  return candidates;
+}
+const contrastOf = (w: PortfolioWorld, node: Element, colour: Rgba) =>
+  Math.min(...backdropsOf(w, node).map((behind) => ratio(over(colour, behind), behind)));
+const hexes = (colours: Rgba[]) => colours.filter((colour) => colour[3] === 1).map(hexOf);
+// The colour of a plate drawn as a background: the solid colour under the layers.
+function plateOf(w: PortfolioWorld, node: Element) {
+  const own = declared(w, node, 'background-color');
+  const layersText = declared(w, node, 'background');
+  const base = own ?? (layersText === undefined ? undefined : splitList(layersText).at(-1));
+  return hexes(coloursIn(base ?? '')).at(-1) ?? fail(`${node.className || node.tagName} declares no plate colour`);
+}
+
+// The bdd-pipeline case: the role row a step has stopped at ("that gate").
+const gates = new WeakMap<PortfolioWorld, HTMLElement>();
+const GATE_STATES: Record<string, string> = {
+  working: 'working', failed: 'fail', 'asking me': 'ask', 'handed to a stronger model': 'escalate', passed: 'pass', 'waiting to run': 'pending'
+};
+const thatGate = (w: PortfolioWorld) => gates.get(w) ?? fail('No gate was chosen');
+const gateLight = (w: PortfolioWorld) => {
+  const gate = thatGate(w).querySelector('.gate') ?? fail('The role row has no gate');
+  const value = w.sheet.inherited(gate, '--s', w.media);
+  return { gate, colour: colourOf(value === undefined ? undefined : w.sheet.resolve(gate, value, w.media), 'The gate light') };
+};
+const PANEL_TEXTS: Record<string, string[]> = {
+  label: ['.kicker', '.eyebrow', '.kicker .chapter', '.eyebrow .chapter'],
+  title: ['h2'],
+  'emphasised word of the title': ['h2 em'],
+  lead: ['.lead'],
+  chips: ['.chips li'],
+  'role names': ['.roles code'],
+  'role descriptions': ['.roles span'],
+  narration: ['.narration', '.narration code'],
+  'terminal prompt': ['.term .prompt'],
+  'terminal commands': ['.term p'],
+  'phase numbers': ['.step']
+};
+const EMERALD = '#34d399';
+// What marks a part of the panel in the emerald: every match of a selector, by any of its groups; in a group the first property declared is the one painted (a longhand over its shorthand).
+const MARKS: Record<string, { selector: string; groups: string[][] }[]> = {
+  'emphasised word of the title': [{ selector: 'h2 em', groups: [['color']] }],
+  chips: [{ selector: '.chips li', groups: [['color'], ['border-color', 'border']] }],
+  'terminal prompt': [{ selector: '.term .prompt', groups: [['color']] }],
+  'terminal cursor': [{ selector: '.term .cursor', groups: [['background-color', 'background']] }],
+  narration: [{ selector: '.narration', groups: [['border-left-color', 'border-left', 'border-color', 'border']] }, { selector: '.narration code', groups: [['color']] }]
+};
 
 // A count of machines: any digit or number word from two to ten.
 const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i;
@@ -1577,7 +1726,7 @@ const definitions: StepDefinition[] = [
     const insignia = logo(w.document, LOGO_ID);
     if (insignia.getAttribute('role') !== 'img' || insignia.getAttribute('aria-label') !== 'bdd-pipeline') fail(`The insignia is ${insignia.getAttribute('role')} "${insignia.getAttribute('aria-label')}"`);
   } },
-  { pattern: /^the built-with mark of the (.+) panel sits (.+)$/, run: (w, name, place) => {
+  { pattern: /^the built-with mark of the (.+) panel sits (at the end of its title|at its bottom right|<place>)$/, run: (w, name, place) => {
     const mark = logo(w.document, `built-with mark of the ${name} panel`);
     const id = panelId(name);
     const title = w.document.getElementById(`${id}-title`) ?? fail(`${name} has no title`);
@@ -1593,13 +1742,13 @@ const definitions: StepDefinition[] = [
       if (after.some((node) => node.nodeType === 1 || words(node.textContent ?? ''))) fail('Something follows the mark in the title');
       return;
     }
-    if (title.contains(mark)) fail('The contact mark is in the title');
+    if (title.contains(mark)) fail(`The ${name} mark is in the title`);
     let positioned = false;
     for (let node: Element | null = mark; node && node.id !== id; node = node.parentElement) {
       const declares = (property: string) => w.sheet.value(node!, property, w.media) !== undefined;
       if (declares('right') && declares('bottom') && ['absolute', 'fixed'].includes(w.sheet.value(node, 'position', w.media) ?? '')) positioned = true;
     }
-    if (!positioned) fail('The contact mark is not positioned with right and bottom');
+    if (!positioned) fail(`The ${name} mark is not positioned with right and bottom`);
   } },
   { pattern: /^the built-with mark of the (.+) panel is named "(.+)" with the same tooltip$/, run: (w, name, text) => {
     const mark = logo(w.document, `built-with mark of the ${name} panel`);
@@ -1611,11 +1760,23 @@ const definitions: StepDefinition[] = [
     if (found !== Number(count)) fail(`${found} built-with marks`);
   } },
   { pattern: /^the bdd-pipeline insignia is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, LOGO_ID), Number(width)) },
-  { pattern: /^every built-with mark is shown (.+)px wide$/, run: (w, width) => {
-    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia'));
-    if (!marks.length) fail('The page has no built-with marks');
+  // The three marks in the titles; the hero's quality seal has its own size (R40).
+  { pattern: /^every built-with mark of a project panel is shown (.+)px wide$/, run: (w, width) => {
+    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia') && !mark.closest('#hero'));
+    if (marks.length !== 3) fail(`${marks.length} built-with marks in project panels`);
     for (const mark of marks) logoSize(w, mark, Number(width));
   } },
+  { pattern: /^the built-with mark of the hero panel is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, 'built-with mark of the hero panel'), Number(width)) },
+  { pattern: /^the built-with mark of the hero panel casts (a soft shadow|no shadow)$/, run: (w, shadow) => {
+    const mark = logo(w.document, 'built-with mark of the hero panel');
+    // The shadow can sit on the seal, on its plate images or on what holds it inside the hero.
+    const holders: Element[] = [mark, ...Array.from(mark.querySelectorAll('img'))];
+    for (let node = mark.parentElement; node && node.id !== 'hero'; node = node.parentElement) holders.push(node);
+    const blurs = holders.flatMap((node) => ['filter', 'box-shadow'].map((property) => shadowBlur(w.sheet.value(node, property, w.media)))).filter((blur) => blur !== undefined);
+    if (shadow === 'no shadow' && blurs.length) fail('The seal casts a shadow');
+    if (shadow === 'a soft shadow' && !blurs.some((blur) => blur! > 0)) fail('The seal casts no soft shadow');
+  } },
+  { pattern: /^the built-with mark of the hero panel sits clear of every text and button of the hero$/, run: (w) => sealIsClear(w) },
   { pattern: /^the (.+) shows the (.+) plate$/, run: (w, name, plate) => {
     const shown = platesShown(w, logo(w.document, name));
     const expected = { light: LIGHT_PLATE, dark: DARK_PLATE }[plate] ?? fail(`Unknown plate "${plate}"`);
@@ -1643,6 +1804,119 @@ const definitions: StepDefinition[] = [
       for (const img of Array.from(mark.querySelectorAll('img'))) if (img.getAttribute('alt') !== '') fail('A logo image has a text alternative of its own');
     }
   } },
+  // ---------- The hero seal's neighbours and the bdd-pipeline panel in the logo's identity (R40, D40, D41) ----------
+
+  { pattern: /^the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow in both themes$/, run: (w) => {
+    const ground = query(w, '#bdd-pipeline');
+    inBothThemes(w, () => {
+      const names = hexes(coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, ground, property)).join(' ')));
+      for (const colour of ['#020617', '#1e293b']) if (!names.includes(colour)) fail(`The panel's ground names ${JSON.stringify(names)}, not ${colour}`);
+    });
+  } },
+  { pattern: /^the (.+) of the bdd-pipeline panel is marked in the emerald #34d399$/, run: (w, part) => {
+    const marks = MARKS[part] ?? fail(`Unknown part "${part}"`);
+    const found = marks.map(({ selector, groups }) => {
+      const nodes = Array.from(w.document.querySelectorAll(`#bdd-pipeline ${selector}`));
+      if (!nodes.length) return [false];
+      return nodes.map((node) => groups.some((group) => {
+        const property = group.find((name) => (name === 'color' ? w.sheet.inherited(node, name, w.media) : w.sheet.value(node, name, w.media)) !== undefined);
+        const value = property === undefined ? undefined : property === 'color' ? w.sheet.inherited(node, property, w.media) : w.sheet.value(node, property, w.media);
+        return hexes(coloursIn(value === undefined ? '' : w.sheet.resolve(node, value, w.media))).includes(EMERALD);
+      }));
+    });
+    // The first way of marking it that every node of the part follows.
+    if (!found.some((nodes) => nodes.every(Boolean))) fail(`The ${part} is not marked in ${EMERALD}`);
+  } },
+  { pattern: /^the bdd-pipeline case plays until a role's gate is (.+)$/, run: (w, name) => {
+    const state = GATE_STATES[name] ?? fail(`Unknown gate state "${name}"`);
+    for (let count = 0; ; count += 1) {
+      const row = Array.from(w.document.querySelectorAll<HTMLElement>('#bdd-pipeline .roles [data-row]')).find((item) => item.dataset.state === state);
+      if (row) { gates.set(w, row); return; }
+      if (count > MOST_STEPS) fail(`No role's gate was ${name}`);
+      if (!w.runTimer()) fail(`The case stopped before a role's gate was ${name}`);
+      record(w);
+    }
+  } },
+  { pattern: /^that gate's light is (.+)$/, run: (w, light) => {
+    if (!['pulsing white', 'red', 'amber', 'emerald', 'dim'].includes(light)) fail(`Unknown light "${light}"`);
+    const { gate, colour } = gateLight(w);
+    const family = light === 'pulsing white' ? 'white' : light;
+    if (lightFamily(colour) !== family) fail(`The gate's light is ${hexOf(colour)} (${lightFamily(colour)}), not ${family}`);
+    if (light === 'pulsing white') {
+      const animation = declared(w, gate, 'animation-name') ?? 'none';
+      if (animation === 'none') fail('The gate does not pulse');
+    }
+  } },
+  { pattern: /^that gate's stretch of the line is (.+)$/, run: (w, line) => {
+    if (!['white', 'red', 'amber', 'emerald'].includes(line)) fail(`Unknown line "${line}"`);
+    const row = thatGate(w);
+    const painted = ['background-color', 'background'].map((property) => {
+      const value = w.sheet.value(row, property, w.media, { pseudo: true });
+      return value === undefined ? undefined : w.sheet.resolve(row, value, w.media);
+    }).find((value) => value !== undefined) ?? fail("The row's stretch of the line is not painted");
+    const [colour] = coloursIn(painted);
+    if (!colour) fail(`The line is painted "${painted}"`);
+    if (lightFamily(colour) !== line) fail(`The line is ${hexOf(colour)} (${lightFamily(colour)}), not ${line}`);
+  } },
+  { pattern: /^that gate is the logo's (.+) plate in small, a 16px rounded square$/, run: (w, plate) => {
+    if (plate !== 'light' && plate !== 'dark') fail(`Unknown plate "${plate}"`);
+    const { gate } = gateLight(w);
+    for (const property of ['width', 'height']) if (lengthDeclared(w, gate, property) !== 16) fail(`The gate declares ${property} ${declared(w, gate, property)}, not 16px`);
+    const radius = declared(w, gate, 'border-radius') ?? fail('The gate has no rounded corners');
+    const corner = splitSpaces(radius)[0];
+    const rounded = corner.endsWith('%') ? parseFloat(corner) > 0 && parseFloat(corner) < 50 : (lengthOf(corner, w.media) ?? 0) > 0 && (lengthOf(corner, w.media) ?? 0) < 8;
+    if (!rounded) fail(`The gate's corners are "${radius}", not a rounded square`);
+    const colour = plateOf(w, gate);
+    const accepted = plate === 'light' ? ['#f1f5f9'] : ['#0f172a', '#1e293b'];
+    if (!accepted.includes(colour)) fail(`The gate's plate is ${colour}, not the ${plate} plate ${accepted.join(' or ')}`);
+  } },
+  { pattern: /^the phase numbers of the bdd-pipeline case sit on the logo's dark plate #0f172a$/, run: (w) => {
+    const numbers = Array.from(w.document.querySelectorAll('#bdd-pipeline .step'));
+    if (!numbers.length) fail('The case has no phase numbers');
+    for (const number of numbers) if (plateOf(w, number) !== '#0f172a') fail(`A phase number sits on ${plateOf(w, number)}`);
+  } },
+  { pattern: /^the ghost "Given When Then" of the bdd-pipeline panel is drawn in outline$/, run: (w) => {
+    const ghost = query(w, '#bdd-pipeline .ghost');
+    const read = words(Array.from(ghost.childNodes).map((part) => (part.nodeName === 'BR' ? ' ' : part.textContent)).join(''));
+    if (read !== 'Given When Then') fail(`The ghost reads "${read}"`);
+    const fill = declared(w, ghost, '-webkit-text-fill-color') ?? declared(w, ghost, 'color') ?? fail('The ghost declares no fill');
+    if (colourOf(fill, 'The ghost fill')[3] !== 0) fail(`The ghost is filled with ${fill}`);
+    const stroke = declared(w, ghost, '-webkit-text-stroke') ?? declared(w, ghost, '-webkit-text-stroke-width') ?? fail('The ghost has no outline');
+    if (!(parseFloat(stroke) > 0)) fail(`The ghost's outline is "${stroke}"`);
+  } },
+  { pattern: /^the (.+) of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both themes$/, run: (w, text) => {
+    const selectors = PANEL_TEXTS[text] ?? fail(`Unknown text "${text}"`);
+    inBothThemes(w, () => {
+      const nodes = selectors.flatMap((selector) => Array.from(w.document.querySelectorAll(`#bdd-pipeline ${selector}`)));
+      if (!nodes.length) fail(`The panel has no ${text}`);
+      for (const node of nodes) {
+        const got = contrastOf(w, node, textColourOf(w, node));
+        if (got < 4.5) fail(`The ${text} (${node.className || node.tagName}) reaches ${got.toFixed(2)} to 1`);
+      }
+    });
+  } },
+  { pattern: /^the role chip of that gate ends in "(.+)"$/, run: (w, mark) => {
+    const chip = thatGate(w).querySelector('code') ?? fail('The role has no chip');
+    const content = w.sheet.value(chip, 'content', w.media, { pseudo: true }) ?? fail('The chip has no mark');
+    if (content.replace(/^["']|["']$/g, '') !== mark) fail(`The chip ends in ${content}`);
+  } },
+  { pattern: /^the mark of that role chip reaches 4.5 to 1 against what is behind it in both themes$/, run: (w) => {
+    const chip = thatGate(w).querySelector('code') ?? fail('The role has no chip');
+    inBothThemes(w, () => {
+      const got = contrastOf(w, chip, textColourOf(w, chip, true));
+      if (got < 4.5) fail(`The chip's mark reaches ${got.toFixed(2)} to 1`);
+    });
+  } },
+
+  // ---------- Curso Inicial seal click (R37, D36) ----------
+
+  // jsdom has no hit testing: the seal takes the click unless it or an ancestor declares pointer-events none, which sends it to the capture under it.
+  { pattern: /^I click the centre of the Curso Inicial seal$/, run: (w) => {
+    const seal = query(w, '#curso-inicial .seal');
+    const through = (w.sheet.inherited(seal, 'pointer-events', w.media) ?? 'auto').trim() === 'none';
+    (through ? query(w, '#curso-inicial [data-role="zoom"]') : seal).click();
+  } },
+
   { pattern: /^dist\/ ships (\S+)$/, run: (_, file) => {
     if (!existsSync(`${BUILD.outputDir}/${file}`)) fail(`dist/${file} is missing`);
     if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs from ${file}`);
