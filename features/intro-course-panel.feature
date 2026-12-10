@@ -1,63 +1,67 @@
 Feature: Intro course panel
 
-  # The panel keeps its title; the old screenshot, the rotation chips and the repository link are gone, so it has no link and no screenshot button (R37).
+  # The panel keeps its title; the old screenshot, the rotation chips and the repository link are gone, so it has no link (R37).
   @s54 @s78
   # Intro course panel 1
   Scenario: Intro course panel 1
     Given I open the portfolio in <language>
     Then the Curso Inicial 2022 panel's title reads "<title>"
     And the Curso Inicial 2022 panel has no link
-    And the Curso Inicial 2022 panel has 0 screenshot buttons
 
     Examples:
       | language | title              |
       | Spanish  | Curso Inicial 2022 |
       | English  | Intro Course 2022  |
 
-  # The app rebuilt crisp: a search for "M7A", its button, the group heading and two weeks of five days (R37).
-  @s54 @s79
+  # The panel shows the original app as one capture inside a window frame, not a rebuild: no grid, week, outlined class or group heading of its own (R37).
+  @s54 @s78 @s79
   # Intro course panel 2
   Scenario: Intro course panel 2
     Given I open the portfolio in <language>
-    Then the Curso Inicial search box holds "M7A" beside the button "<button>"
-    And the Curso Inicial group heading reads "<heading>"
-    And the Curso Inicial timetable shows the weeks "<weeks>"
-    And each week of the Curso Inicial timetable has the columns "<days>"
+    Then the Curso Inicial window frame holds only the capture of the original app
+    And the Curso Inicial 2022 panel does not say "<rebuilt text>"
 
     Examples:
-      | language | button | heading      | weeks                           | days                    |
-      | Spanish  | Buscar | Comisión M7A | Semana del 7/2, Semana del 14/2 | Lun, Mar, Mié, Jue, Vie |
-      | English  | Search | Group M7A    | Week of 7 Feb, Week of 14 Feb   | Mon, Tue, Wed, Thu, Fri |
+      | language | rebuilt text    |
+      | Spanish  | Comisión M7A    |
+      | Spanish  | Semana del 7/2  |
+      | Spanish  | Semana del 14/2 |
+      | English  | Group M7A       |
+      | English  | Week of 7 Feb   |
 
-  # Each class shows its name, then its time and mode, as in the app's data (R37).
-  @s79 @s86 @s87
+  # The capture is an app screenshot: a button "Ampliar captura: <description>", and its description, in the page language, is its text alternative (R37, R17).
+  @s80 @s86
   # Intro course panel 3
   Scenario: Intro course panel 3
     Given I open the portfolio in <language>
-    Then on <day> of week <week> the Curso Inicial timetable shows "<classes>"
+    Then the Curso Inicial capture is a button labelled "<label>: <description>"
+    And the Curso Inicial capture is described as "<description>"
 
     Examples:
-      | language | week | day | classes                                         |
-      | Spanish  | 1    | Lun | EPA 08:30 Presencial; MAT0 11:30 Presencial     |
-      | Spanish  | 1    | Mar | Teoría COC 08:00 Webex; Teoría MAT0 12:00 Webex |
-      | Spanish  | 1    | Mié | COC 08:30 Webex; Teoría EPA 12:00 Webex         |
-      | Spanish  | 1    | Jue | EPA 08:30 Webex; MAT0 11:30 Webex               |
-      | Spanish  | 1    | Vie | Teoría MAT0 08:00 Webex; Teoría EPA 12:00 Webex |
-      | Spanish  | 2    | Lun | EPA 08:30 Presencial; MAT0 11:30 Presencial     |
-      | Spanish  | 2    | Mar | Teoría COC 08:00 Webex; Teoría MAT0 12:00 Webex |
-      | Spanish  | 2    | Mié | COC 08:30 Presencial; Teoría EPA 12:00 Webex    |
-      | Spanish  | 2    | Jue | EPA 08:30 Webex; MAT0 11:30 Webex               |
-      | Spanish  | 2    | Vie | Teoría MAT0 08:00 Webex; Teoría EPA 12:00 Webex |
-      | English  | 1    | Mon | EPA 08:30 In person; MAT0 11:30 In person       |
-      | English  | 2    | Wed | COC 08:30 In person; Teoría EPA 12:00 Webex     |
+      | language | label              | description                                                                                           |
+      | Spanish  | Ampliar captura    | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
+      | English  | Enlarge screenshot | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
 
-  # The one class that flips to in person, Wednesday COC of the second week, is outlined, with no extra text (R37).
-  @s80 @s87
+  # The capture opens the viewer fitted, captioned with its description, at every size, phones included, and closing returns focus to it (R37, R17).
+  @s80 @s83 @s86
   # Intro course panel 4
   Scenario: Intro course panel 4
-    Given I open the portfolio with no stored language
-    Then the only outlined class of the Curso Inicial timetable is "COC 08:30 Presencial" on Mié of week 2
-    And the Curso Inicial timetable has no text besides the weeks, the days and the classes
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    When I activate the screenshot "<description>"
+    Then the viewer is open with the largest file of "<description>" at 1x
+    And focus is on the viewer's × button
+    And the viewer shows the title "<description>"
+    When I press the "Escape" key
+    Then the viewer is closed
+    And focus is on the screenshot "<description>"
+
+    Examples:
+      | size     | language | description                                                                                           |
+      | 360x640  | Spanish  | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
+      | 390x844  | English  | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
+      | 768x1024 | Spanish  | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
+      | 1440x900 | English  | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
 
   # Three bullets, each "Head: detail" (R37).
   @s81
@@ -90,7 +94,7 @@ Feature: Intro course panel
       | Spanish  | Ingreso 2022 |
       | English  | 2022 intake  |
 
-  # Phones show the first week and the bullet heads; tablets and the landscape phone drop nothing (R24, R37).
+  # The capture never drops; phones keep the bullet heads; tablets and the landscape phone drop nothing (R24, R37).
   @s12 @s62 @s83
   # Intro course panel 7
   Scenario: Intro course panel 7
@@ -100,27 +104,39 @@ Feature: Intro course panel
 
     Examples:
       | size     | piece                                               |
-      | 360x640  | first week of the Curso Inicial timetable           |
-      | 390x844  | first week of the Curso Inicial timetable           |
+      | 360x640  | Curso Inicial capture                               |
+      | 390x844  | Curso Inicial capture                               |
+      | 768x1024 | Curso Inicial capture                               |
+      | 844x390  | Curso Inicial capture                               |
+      | 1440x900 | Curso Inicial capture                               |
       | 360x640  | heads of the Curso Inicial bullets                  |
-      | 768x1024 | second week of the Curso Inicial timetable          |
-      | 768x1024 | Curso Inicial group heading                         |
       | 768x1024 | Curso Inicial chips                                 |
       | 768x1024 | detail after the colon of the Curso Inicial bullets |
-      | 844x390  | second week of the Curso Inicial timetable          |
       | 844x390  | Curso Inicial chips                                 |
 
-  # On the taller phone too, screen readers get the whole timetable, both weeks and the heading, the chips and the bullet details (R25, R37).
-  @s63 @s83
+  # Phones show the capture whole, not cut to a part of the month; the viewer gives the zoom (R24, R37).
+  @s62 @s83
   # Intro course panel 8
   Scenario: Intro course panel 8
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the Curso Inicial capture is shown whole
+
+    Examples:
+      | size    |
+      | 360x640 |
+      | 390x844 |
+
+  # On the taller phone too, screen readers get the capture's text alternative, the chips and the bullet details (R25, R37).
+  @s63 @s83
+  # Intro course panel 9
+  Scenario: Intro course panel 9
     Given the screen is 390x844
     And I open the portfolio with no stored language
     Then the <piece> is still read by screen readers
 
     Examples:
       | piece                                               |
-      | second week of the Curso Inicial timetable          |
-      | Curso Inicial group heading                         |
+      | Curso Inicial capture's text alternative            |
       | Curso Inicial chips                                 |
       | detail after the colon of the Curso Inicial bullets |

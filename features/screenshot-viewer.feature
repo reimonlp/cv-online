@@ -23,10 +23,10 @@ Feature: Screenshot viewer
     And the viewer's buttons are labelled "Alejar", "Acercar" and "Cerrar"
 
     Examples:
-      | screenshot                                                                               | title                                                                                    |
-      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima                    | Pendientes · sin culpa                                                                   |
-      | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
-      | Grilla de horarios de una comisión                                                       | Grilla de horarios de una comisión                                                       |
+      | screenshot                                                                                           | title                                                                                                |
+      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima                                | Pendientes · sin culpa                                                                               |
+      | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior            | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior            |
+      | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3 | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3 |
 
   # The viewer speaks the page language (R17).
   @s5 @s18
@@ -124,26 +124,26 @@ Feature: Screenshot viewer
   # Screenshot viewer 11
   Scenario: Screenshot viewer 11
     Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
-    And the largest file of "Grilla de horarios de una comisión" has not arrived yet
+    And the largest file of "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3" has not arrived yet
     When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
     And I press the "Escape" key
-    And I activate the screenshot "Grilla de horarios de una comisión"
-    Then the viewer shows the thumbnail of "Grilla de horarios de una comisión"
-    And the viewer has shown nothing but the thumbnail of "Grilla de horarios de una comisión" since it opened
+    And I activate the screenshot "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    Then the viewer shows the thumbnail of "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    And the viewer has shown nothing but the thumbnail of "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3" since it opened
 
   # A late largest file of the previous screenshot never replaces the one just opened (R17).
   @s1
   # Screenshot viewer 12
   Scenario: Screenshot viewer 12
     Given the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" has not arrived yet
-    And the largest file of "Grilla de horarios de una comisión" has not arrived yet
+    And the largest file of "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3" has not arrived yet
     When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     And I press the "Escape" key
-    And I activate the screenshot "Grilla de horarios de una comisión"
+    And I activate the screenshot "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
     And the largest file of "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" arrives
-    Then the viewer shows the thumbnail of "Grilla de horarios de una comisión"
-    And the viewer has shown nothing but the thumbnail of "Grilla de horarios de una comisión" since it opened
+    Then the viewer shows the thumbnail of "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    And the viewer has shown nothing but the thumbnail of "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3" since it opened
 
   # Reopening the same screenshot while its largest file downloads shows only that screenshot (R17).
   @s1
@@ -189,9 +189,9 @@ Feature: Screenshot viewer
     And the change of file had no fade, animation or move
 
     Examples:
-      | screenshot                                                                               |
-      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima                    |
-      | Clima en vivo: temperatura, humedad, VPD y gráfico                                       |
+      | screenshot                                                                                |
+      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima                     |
+      | Clima en vivo: temperatura, humedad, VPD y gráfico                                        |
       | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
 
   # A screenshot whose largest file already loaded in this visit opens with it at once (R17).
@@ -266,6 +266,6 @@ Feature: Screenshot viewer
     Then the viewer's label and its screenshot's description are "<screenshot>"
 
     Examples:
-      | screenshot                                                            |
-      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
-      | Grilla de horarios de una comisión                                    |
+      | screenshot                                                                                           |
+      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima                                |
+      | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3 |

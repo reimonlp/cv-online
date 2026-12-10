@@ -27,8 +27,6 @@ Feature: Screen sizes
       | 390x844 | detail after the colon of the Mate, Tinta y Disparate bullets |
       | 390x844 | Curso Inicial chips                                           |
       | 390x844 | detail after the colon of the Curso Inicial bullets           |
-      | 390x844 | Curso Inicial group heading                                   |
-      | 390x844 | second week of the Curso Inicial timetable                    |
       | 390x844 | Pyzza! polaroids                                              |
       | 390x844 | detail after the colon of the Pyzza! bullets                  |
       | 390x844 | Centro de Estudiantes chips                                   |
@@ -45,8 +43,6 @@ Feature: Screen sizes
       | 360x640 | detail after the colon of the Mate, Tinta y Disparate bullets |
       | 360x640 | Curso Inicial chips                                           |
       | 360x640 | detail after the colon of the Curso Inicial bullets           |
-      | 360x640 | Curso Inicial group heading                                   |
-      | 360x640 | second week of the Curso Inicial timetable                    |
       | 360x640 | Pyzza! polaroids                                              |
       | 360x640 | detail after the colon of the Pyzza! bullets                  |
       | 360x640 | Centro de Estudiantes chips                                   |
@@ -153,8 +149,6 @@ Feature: Screen sizes
       | detail after the colon of the Mate, Tinta y Disparate bullets |
       | Curso Inicial chips                                           |
       | detail after the colon of the Curso Inicial bullets           |
-      | Curso Inicial group heading                                   |
-      | second week of the Curso Inicial timetable                    |
       | Tareas Hogar bullets from the third on                        |
       | Germinator bullets from the third on                          |
       | Tareas Hogar chips                                            |

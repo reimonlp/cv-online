@@ -88,7 +88,7 @@ Feature: Design
       | UNLP        |
       | Gastronomía |
 
-  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included; Curso Inicial no longer has one: 29 in all (R17, R29, R37).
+  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included; the Curso Inicial capture of the original app is one: 30 in all (R17, R29, R37).
   @s5
   # Design 8
   Scenario: Design 8
@@ -101,7 +101,7 @@ Feature: Design
       | Tareas Hogar          | 3     |
       | Germinator            | 6     |
       | Cinema CEFI           | 4     |
-      | Curso Inicial 2022    | 0     |
+      | Curso Inicial 2022    | 1     |
       | Centro de Estudiantes | 9     |
       | vegan pizza venture   | 4     |
 
