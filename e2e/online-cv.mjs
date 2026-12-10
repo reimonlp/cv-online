@@ -432,8 +432,7 @@ flow('Flow 7 — One panel per screen', async () => {
   await clickOn('[data-role="language-toggle"]');
 });
 
-// Every text under `root` that has less than 4.5 to 1 against what is painted behind it.
-const contrastAudit = (root) => `(() => {
+const COLOUR_TOOLS = `
     const parse = (value) => { const [r, g, b, a = 1] = value.match(/[\\d.]+/g).map(Number); return { r, g, b, a }; };
     const blend = (top, bottom) => ({ r: top.r * top.a + bottom.r * (1 - top.a), g: top.g * top.a + bottom.g * (1 - top.a), b: top.b * top.a + bottom.b * (1 - top.a), a: 1 });
     const luminance = ({ r, g, b }) => [r, g, b].map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
@@ -448,10 +447,15 @@ const contrastAudit = (root) => `(() => {
       }
       return layers.reverse().reduce((under, layer) => blend(layer, under), { r: 255, g: 255, b: 255, a: 1 });
     };
+`;
+// Every text under `root` that has less than 4.5 to 1 against what is painted behind it.
+// `hidden` also audits the aria-hidden drawing, except the decorative outlined ghost.
+const contrastAudit = (root, { hidden = false } = {}) => `(() => {
+    ${COLOUR_TOOLS}
     return [...document.querySelectorAll(${JSON.stringify(root)})]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
       // The Pyzza! wordmark is a logotype in its own colours, exempt from contrast (R11, R27).
-      .filter((element) => !element.closest('[aria-hidden="true"], #pizzas h2.wordmark') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
         const ink = blend(parse(getComputedStyle(element).color), under);
@@ -940,6 +944,99 @@ flow('Flow 15 — bdd-pipeline case', async () => {
   const narration = await evaluate(`document.querySelector('#bdd-pipeline .narration').textContent`);
   assert.ok(!names.split('\n').includes(narration), 'the narration line is hidden from the tree');
   assert.equal(await evaluate(`document.querySelector('#bdd-pipeline .loop').getAttribute('aria-hidden')`), 'true');
+
+  // Step 6: the logo's identity (D40, D41), at 1440x900 and 390x844, in both themes (the panel stays dark).
+  const NAVY = 'rgb(15, 23, 42)';
+  const NEAR_WHITE = 'rgb(241, 245, 249)';
+  const EMERALD = 'rgb(52, 211, 153)';
+  const identity = () => evaluate(`(() => {
+    ${COLOUR_TOOLS}
+    const panel = document.getElementById('bdd-pipeline');
+    const still = document.createElement('style'); still.textContent = '#bdd-pipeline * { transition: none !important; }'; document.head.append(still);
+    const row = panel.querySelector('.roles [data-row]');
+    const gate = row.querySelector('.gate');
+    const states = {};
+    for (const state of ['pending', 'working', 'pass', 'fail', 'ask', 'escalate']) {
+      row.dataset.state = state;
+      const light = document.createElement('i'); light.style.color = 'var(--s)'; gate.append(light);
+      const style = getComputedStyle(gate); const code = getComputedStyle(row.querySelector('code'), '::after');
+      const under = backdrop(row.querySelector('code')); const ink = blend(parse(code.color), under);
+      const [a, b] = [luminance(ink), luminance(under)];
+      states[state] = { plate: style.backgroundColor, light: getComputedStyle(light).color, animation: style.animationName, side: [style.width, style.height], round: parseFloat(style.borderTopLeftRadius) > 0,
+        mark: code.content, markRatio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+      light.remove();
+    }
+    row.dataset.state = 'pass'; still.remove();
+    const pick = (selector, property) => { const node = panel.querySelector(selector); return node ? getComputedStyle(node)[property] : null; };
+    const painted = [panel, ...panel.querySelectorAll('*')].flatMap((node) => { const style = getComputedStyle(node);
+      return [style.color, style.backgroundColor, style.borderTopColor, style.borderLeftColor, style.backgroundImage, style.boxShadow, style.webkitTextStrokeColor].flatMap((value) => value.match(/rgba?\\([^)]*\\)/g) ?? []); });
+    const indigo = painted.filter((value) => { const [r, g, b, a = 1] = value.match(/[\\d.]+/g).map(Number); const high = Math.max(r, g, b); const low = Math.min(r, g, b);
+      if (a === 0 || high === low || high < 90) return false; const sat = (high - low) / high; const hue = high === b ? 240 + 60 * (r - g) / (high - low) : 0; return high === b && sat > 0.45 && hue >= 225 && hue <= 285; });
+    return { states, indigo, ground: getComputedStyle(panel).backgroundColor, glow: getComputedStyle(panel).backgroundImage,
+      accent: { title: pick('h2 em', 'color'), prompt: pick('.term .prompt', 'color'), cursor: pick('.term .cursor', 'backgroundColor'), narration: pick('.narration', 'borderLeftColor') },
+      chip: pick('.chips li', 'color'), chipBorder: pick('.chips li', 'borderTopColor'),
+      steps: [...panel.querySelectorAll('.step')].map((step) => { const style = getComputedStyle(step); return { plate: style.backgroundColor, ratio: (() => { const [x, y] = [luminance(parse(style.color)), luminance(parse(style.backgroundColor))]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); })(), text: step.textContent }; }),
+      ghost: (() => { const node = panel.querySelector('.ghost'); if (!node || !node.getClientRects().length) return null; const style = getComputedStyle(node); return { fill: style.color, stroke: parseFloat(style.webkitTextStrokeWidth) }; })() };
+  })()`);
+  for (const theme of ['dark', 'light']) {
+    await open({ fresh: true, hash: '#bdd-pipeline', scripts: [CLOCK] });
+    if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
+    for (const size of ['1440x900', '390x844']) {
+      await viewport(size);
+      await settle();
+      const at = `${theme} ${size}`;
+      const found = await identity();
+      assert.ok(paintsDark(found.ground), `${at}: the panel stays dark (${found.ground})`);
+      assert.ok(/radial-gradient/.test(found.glow), `${at}: a soft glow on the ground`);
+      assert.deepEqual(found.indigo, [], `${at}: no indigo left in the panel`);
+      // Gates: the logo's plate in small, with the light of the state.
+      for (const [state, gate] of Object.entries(found.states)) assert.deepEqual([gate.side, gate.round], [['16px', '16px'], true], `${at}: ${state} gate is a small rounded square`);
+      assert.deepEqual([found.states.pass.plate, found.states.pass.light], [NEAR_WHITE, 'rgb(5, 150, 105)'], `${at}: passed, near-white plate with an emerald light`);
+      assert.equal(found.states.fail.light, 'rgb(248, 113, 113)', `${at}: failed, a red light`);
+      assert.equal(found.states.fail.plate, NEAR_WHITE, `${at}: failed, on the light plate`);
+      assert.equal(found.states.ask.light, 'rgb(251, 191, 36)', `${at}: asking, an amber light`);
+      assert.equal(found.states.escalate.light, 'rgb(251, 191, 36)', `${at}: a stronger model, an amber light`);
+      assert.deepEqual([found.states.working.plate, found.states.working.light, found.states.working.animation], [NAVY, 'rgb(226, 232, 240)', 'gate-pulse'], `${at}: working, dark plate, white light that pulses`);
+      assert.deepEqual([found.states.pending.plate, found.states.pending.light, found.states.pending.animation], ['rgb(30, 41, 59)', 'rgb(51, 65, 85)', 'none'], `${at}: not run yet, dark plate with a dim light`);
+      // Accent: emerald on the title's word, the terminal's prompt and cursor, the narration line and the chips.
+      assert.equal(found.accent.title, EMERALD, `${at}: the emphasised word`);
+      assert.equal(found.accent.narration, EMERALD, `${at}: the narration line`);
+      assert.ok(found.chip === EMERALD || found.chipBorder.includes('52, 211, 153'), `${at}: the chips (${found.chip} / ${found.chipBorder})`);
+      if (size === '1440x900') {
+        assert.equal(found.accent.prompt, EMERALD, `${at}: the terminal prompt`);
+        assert.equal(found.accent.cursor, EMERALD, `${at}: the terminal cursor`);
+        // Ghost: outlined, not filled.
+        assert.ok(found.ghost.stroke > 0 && /, 0\)$|transparent/.test(found.ghost.fill), `${at}: the ghost is outlined, not filled (${JSON.stringify(found.ghost)})`);
+      }
+      // Phase numbers on the logo's dark navy plate.
+      assert.deepEqual([...new Set(found.steps.map((step) => step.plate))], [NAVY], `${at}: phase numbers on the navy plate`);
+      assert.ok(found.steps.length >= 2 && found.steps.every((step) => step.ratio >= 4.5), `${at}: the phase numbers read`);
+      // Step 7: contrast of every text, hidden drawing included, and of each state's mark, each told apart by its mark.
+      assert.deepEqual(await evaluate(contrastAudit('#bdd-pipeline *', { hidden: true })), [], `${at}: contrast`);
+      assert.deepEqual(['working', 'fail', 'ask', 'escalate', 'pass'].map((state) => found.states[state].mark), ['"…"', '"✗↺"', '"?"', '"⇧"', '"✓"'], `${at}: each state has its own mark`);
+      for (const state of ['fail', 'ask', 'escalate', 'pass']) assert.ok(found.states[state].markRatio >= 4.5, `${at}: the ${state} mark contrasts (${found.states[state].markRatio.toFixed(2)})`);
+    }
+  }
+
+  // Step 8: reduced motion and print show the finished case on light plates with emerald lights, none pulsing.
+  // The light is the gate's own `--s` (the probe's colour would be repainted ink in print).
+  const finishedGates = () => evaluate(`[...document.querySelectorAll('#bdd-pipeline .loop [data-row] .gate')].map((gate) => { const style = getComputedStyle(gate);
+    return [style.backgroundColor, style.getPropertyValue('--s').trim(), style.animationName, gate.parentElement.dataset.state].join('|'); })`);
+  for (const mode of ['reduced motion', 'print']) {
+    if (mode === 'print') await send('Emulation.setEmulatedMedia', { media: 'print' });
+    else await reduceMotion(true);
+    await open({ fresh: true, hash: '#bdd-pipeline', scripts: [CLOCK] });
+    if (mode === 'print') await send('Emulation.setEmulatedMedia', { media: 'print' });
+    // Printing sends beforeprint, which puts the case back to the finished one.
+    if (mode === 'reduced motion') await advance(20000);
+    else await evaluate(`dispatchEvent(new Event('beforeprint'))`);
+    await sleep(300);
+    const gates = await finishedGates();
+    assert.ok(gates.length >= CASE_ORDER.length, `${mode}: the gates are there`);
+    for (const gate of gates) assert.ok(gate.startsWith('rgb(241, 245, 249)|') && gate.includes('|#059669|') && gate.includes('|none|') && gate.endsWith('|pass'), `${mode}: finished gate on the light plate, emerald, still (${gate})`);
+    if (mode === 'print') await send('Emulation.setEmulatedMedia', { media: '' });
+    else await reduceMotion(false);
+  }
 });
 
 flow('Flow 16 — Reduced motion', async () => {
@@ -2425,12 +2522,16 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     assert.equal(viewer.open, false, `${language}: Escape closes it`);
     assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), `${UI.viewer.open[language]}: ${capture.alt[language]}`, `${language}: focus returns to the capture`);
     // Step 5: the seal opens nothing.
-    // The seal is artwork that lets clicks through, so the part of it that hangs outside the capture is what a visitor can click without the capture.
-    const outside = await evaluate(`(() => { const seal = document.querySelector('#curso-inicial img.seal').getBoundingClientRect(); const zoom = document.querySelector('#curso-inicial [data-role="zoom"]').getBoundingClientRect(); const r = seal.width / 2;
-      return { x: seal.x + r + r * 0.62, y: seal.y + r + r * 0.62, free: seal.x + r + r * 0.62 > zoom.right || seal.y + r + r * 0.62 > zoom.bottom }; })()`);
-    assert.equal(outside.free, true, `${language}: part of the seal hangs outside the capture`);
-    await clickAt(outside);
-    assert.equal((await viewerNow()).open, false, `${language}: the seal opens nothing`);
+    // The seal sits over the capture and absorbs the click: its exact centre is on the capture, and nothing opens.
+    const centre = await evaluate(`(() => { const seal = document.querySelector('#curso-inicial img.seal').getBoundingClientRect(); const zoom = document.querySelector('#curso-inicial [data-role="zoom"]').getBoundingClientRect(); const x = seal.x + seal.width / 2; const y = seal.y + seal.height / 2;
+      return { x, y, onCapture: x > zoom.left && x < zoom.right && y > zoom.top && y < zoom.bottom, beside: { x: zoom.left + zoom.width / 2, y: zoom.top + zoom.height / 2 } }; })()`);
+    assert.equal(centre.onCapture, true, `${language}: the seal's centre is over the capture`);
+    await clickAt(centre);
+    assert.equal((await viewerNow()).open, false, `${language}: the seal's centre opens nothing`);
+    await clickAt(centre.beside);
+    assert.equal((await viewerNow()).open, true, `${language}: the capture beside the seal still opens the viewer`);
+    await press('Escape');
+    assert.equal((await viewerNow()).open, false, `${language}: Escape closes it again`);
     // Step 6: dark in the light theme.
     await clickOn('[data-role="theme-toggle"]');
     assert.ok(paintsDark((await read()).background), `${language}: dark in the light theme`);
@@ -2583,7 +2684,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
     const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');
     const minis = Object.fromEntries([...document.querySelectorAll('.bdd-mark.mini')].map((mark) => [mark.closest('section').id, {
       box: box(mark), name: mark.getAttribute('aria-label'), role: mark.getAttribute('role'), title: mark.getAttribute('title'), plate: plate(mark), link: mark.closest('a') !== null, focusable: mark.querySelectorAll('a, button, [tabindex]').length + (mark.hasAttribute('tabindex') ? 1 : 0),
-      parent: mark.parentElement.tagName, inHeading: mark.closest('h2') !== null, heading: mark.closest('h2') ? box(mark.closest('h2')) : null, section: box(mark.closest('section')), builtWith: mark.closest('.built-with') !== null, shown: ${SEEN}(mark) }]));
+      parent: mark.parentElement.tagName, inHeading: mark.closest('h2') !== null, heading: mark.closest('h2') ? box(mark.closest('h2')) : null, section: box(mark.closest('section')), builtWith: mark.closest('.built-with') !== null, filter: getComputedStyle(mark).filter, shown: ${SEEN}(mark) }]));
     return { insignia: { box: box(insignia), name: insignia.getAttribute('aria-label'), role: insignia.getAttribute('role'), title: insignia.getAttribute('title'), plate: plate(insignia), before: insignia.nextElementSibling?.id, link: insignia.closest('a') !== null, shown: ${SEEN}(insignia) },
       minis, total: document.querySelectorAll('.bdd-mark').length, panelsWith: [...new Set([...document.querySelectorAll('.bdd-mark')].map((mark) => mark.closest('section').id))],
       hero: [...document.querySelectorAll('#hero :is(h1, .role, .sub, .facts > div, .controls a, .controls button)')].filter(${SEEN}).map(box),
@@ -2611,6 +2712,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
         assert.deepEqual([mark.box.width, mark.box.height], [side, side], `${at}: ${id} mark ${side}px`);
         assert.deepEqual([mark.role, mark.name, mark.title], ['img', BUILT[language], BUILT[language]], `${at}: ${id} named and with its tooltip`);
         assert.ok(mark.shown, `${at}: ${id} shows`);
+        if (id === 'hero') assert.match(mark.filter, /drop-shadow/, `${at}: the seal has its soft drop shadow`);
         // Step 4: not a link, not focusable.
         assert.equal(mark.link, false, `${at}: ${id} is not a link`);
         assert.equal(mark.focusable, 0, `${at}: ${id} takes no focus`);
@@ -2657,6 +2759,28 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
   // The seal against the hero's real background: a dark plate on the light hero.
   const behind = await evaluate(`getComputedStyle(document.querySelector('#hero')).backgroundColor`);
   assert.ok(!paintsDark(behind), `the hero is light in the light theme (${behind})`);
+  // The seal's size cut at 600 and 601 px, and its clearance from the hero's content in the light theme as well (step 4).
+  for (const [size, side] of [['600x800', 56], ['601x800', 72]]) {
+    await viewport(size);
+    await settle();
+    const { width } = (await read()).minis.hero.box;
+    assert.equal(width, side, `${size}: the seal is ${side}px`);
+  }
+  for (const language of ['es', 'en']) {
+    await open({ fresh: true });
+    await clickOn('[data-role="theme-toggle"]');
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of ['1280x720', '844x390', '360x640']) {
+      await viewport(size);
+      await settle();
+      const { minis, hero } = await read();
+      const sealBox = minis.hero.box;
+      assert.ok(hero.length >= 5 && hero.every((other) => sealBox.right <= other.left || sealBox.left >= other.right || sealBox.bottom <= other.top || sealBox.top >= other.bottom), `light ${size} ${language}: the seal is clear of every text and button`);
+      assert.deepEqual(minis.hero.plate, [DARK_PLATE], `light ${size} ${language}: the dark plate`);
+    }
+  }
+  await open({ fresh: true });
+  await clickOn('[data-role="theme-toggle"]');
   // The plates themselves: the file shown on a light background has the dark navy plate, the other the near-white one.
   const dark = await (await fetch(`${ORIGIN}/assets/site/${DARK_PLATE}`)).text();
   const pale = await (await fetch(`${ORIGIN}/assets/site/${LIGHT_PLATE}`)).text();
@@ -2682,6 +2806,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
     await send('Emulation.setEmulatedMedia', { media: 'print' });
     const printed = await read();
     await send('Emulation.setEmulatedMedia', { media: '' });
+    assert.equal(printed.minis.hero.filter, 'none', `${theme}: the seal prints without its shadow`);
     assert.ok(printed.insignia.shown, `${theme}: the insignia prints`);
     assert.deepEqual(printed.insignia.plate, [DARK_PLATE], `${theme}: the insignia prints with the dark plate`);
     for (const id of MARKED) {
