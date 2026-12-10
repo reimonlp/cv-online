@@ -7,22 +7,6 @@ import type { Media, Stylesheet } from './css';
 export type Piece = { elements: Element[]; texts?: undefined; any?: boolean } | { texts: Text[]; elements?: undefined; any?: undefined };
 
 const all = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll(selector));
-const noteText = (root: ParentNode, selector: string): Text[] => {
-  const texts: Text[] = [];
-  for (const note of all(root, selector)) {
-    const walk = (node: Node) => {
-      for (const child of Array.from(node.childNodes)) {
-        if (child.nodeType === 3) {
-          // The "·" between the note and its repository link is punctuation, not note text.
-          if (!/^[\s·]*$/.test(child.textContent ?? '')) texts.push(child as Text);
-        } else if (child.nodeType === 1 && (child as Element).tagName !== 'A') walk(child);
-      }
-    };
-    walk(note);
-  }
-  return texts;
-};
-
 // Selectors by name; a piece is every element any of its selectors matches.
 const SELECTORS: Record<string, string> = {
   'corner controls': '.corner-controls',
@@ -38,8 +22,6 @@ const SELECTORS: Record<string, string> = {
   "hero's email button": '#hero [data-role="hero-email"]',
   'bdd-pipeline stack chips': '#bdd-pipeline .chips',
   'line saying what each bdd-pipeline role does': '#bdd-pipeline .roles [data-row] > span',
-  'Germinator note': '#proyectos .note',
-  'Turnero note': '#turnero .note',
   'Tareas Hogar bullets from the third on': '#neurohogar .why li:nth-child(n+3)',
   'Germinator bullets from the third on': '#proyectos .why li:nth-child(n+3)',
   'Tareas Hogar chips': '#neurohogar .chips',
@@ -61,15 +43,71 @@ const SELECTORS: Record<string, string> = {
   "fan controller's board render": '#ventiladores img.board',
   'fan controller\'s board render description': '#ventiladores img.board',
   'Centro de Estudiantes chips': '#leadership .chips',
-  'Centro de Estudiantes note': '#leadership .note',
   'captions under the Centro de Estudiantes class frames': '#leadership .frames figcaption',
   'Centro de Estudiantes course headings': '#leadership h3',
   'Centro de Estudiantes class frames': '#leadership .frames [data-role="zoom"]',
-  'Tareas Hogar repository link': '#neurohogar a[href="https://github.com/neurohogar/tareas-hogar"]'
+  'Tareas Hogar repository link': '#neurohogar a[href="https://github.com/neurohogar/tareas-hogar"]',
+  // The FAU work order: lead, checklist, chips, framed photo with its callout, four icon tiles.
+  'FAU lead': '#fau .lead',
+  'FAU checklist': '#fau .order',
+  'FAU chips': '#fau .chips',
+  'FAU tiles': '#fau .scope',
+  'FAU photo': '#fau .bench-photo',
+  "FAU photo's callout": '#fau .callout',
+  'icon of every FAU tile': '#fau .scope li svg',
+  // Mate, Tinta y Disparate: flow, chips, live link and the bullets split into head and detail.
+  'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow',
+  'Mate, Tinta y Disparate chips': '#disparate .chips',
+  'Mate, Tinta y Disparate live link': '#disparate .mtd-live',
+  'detail after the colon of the Mate, Tinta y Disparate bullets': '#disparate .gains li > span',
+  'heads of the Mate, Tinta y Disparate bullets': '#disparate .gains li > strong',
+  // Curso Inicial: the capture of the original app (a zoom button), its chips, bullets and seal.
+  'Curso Inicial capture': '#curso-inicial [data-role="zoom"]',
+  "Curso Inicial capture's text alternative": '#curso-inicial [data-role="zoom"] img',
+  'Curso Inicial chips': '#curso-inicial .chips',
+  'detail after the colon of the Curso Inicial bullets': '#curso-inicial .gains li > span',
+  'heads of the Curso Inicial bullets': '#curso-inicial .gains li > strong',
+  'Curso Inicial seal': '#curso-inicial .seal',
+  'Restobar Friends photo': '#friends .rb-frame',
+  'Restobar Friends chips': '#friends .chips',
+  'Restobar Friends lead': '#friends .lead',
+  "skills panel's programming-language tiles": '#conocimientos .langs',
+  "skills panel's field rows": '#conocimientos .sk-rows > div',
+  "skills panel's spoken languages": '#conocimientos .spoken'
 };
 
+// The items a list piece is read item by item (the "read, in order" steps).
+export const ITEMS: Record<string, string> = {
+  'FAU chips': '#fau .chips li',
+  'FAU tiles': '#fau .scope li',
+  'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow li',
+  'Mate, Tinta y Disparate chips': '#disparate .chips li',
+  'Curso Inicial chips': '#curso-inicial .chips li',
+  'Restobar Friends chips': '#friends .chips li',
+  "skills panel's programming-language tiles": '#conocimientos .langs li'
+};
+
+// The bdd-pipeline logos are `.bdd-mark` wrappers holding one image per plate: the insignia above the bdd-pipeline title and the small built-with marks.
+export const LOGO_ID = 'bdd-pipeline insignia';
+const MARK_PANELS: Record<string, string> = {
+  'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos', contact: 'contacto'
+};
+export function logo(root: ParentNode, name: string): Element {
+  if (name === LOGO_ID) return root.querySelector('#bdd-pipeline .bdd-mark.insignia') ?? fail(`Nothing on the page matches the logo "${name}"`);
+  const panel = /^built-with mark of the (.+) panel$/.exec(name)?.[1];
+  const id = panel && MARK_PANELS[panel];
+  if (!id) return fail(`Unknown logo "${name}"`);
+  return root.querySelector(`#${id} .bdd-mark:not(.insignia)`) ?? fail(`Nothing on the page matches the logo "${name}"`);
+}
+const fail = (message: string): never => { throw new Error(message); };
+
 export function piece(root: ParentNode, name: string): Piece {
-  if (name === 'Tareas Hogar note text') return { texts: noteText(root, '#neurohogar .note') };
+  if (name === 'Mate, Tinta y Disparate captures') {
+    // The site's two captures: every image of the panel that is not a logo.
+    const elements = all(root, '#disparate img').filter((img) => !img.closest('.bdd-mark'));
+    if (!elements.length) throw new Error(`Nothing on the page matches the piece "${name}"`);
+    return { elements };
+  }
   if (name === 'Pyzza! costing capture') {
     // One screenshot, drawn in the browser window and as the fourth thumbnail: the visitor meets one of them per size.
     const alt = panel('pizzas').app.alt;
@@ -86,13 +124,15 @@ export function piece(root: ParentNode, name: string): Piece {
 // The R24 table: what drops on phones, and in addition on the short phone.
 export const PHONE_DROPS = [
   "hero's email button", 'bdd-pipeline terminal window', 'Given/When/Then ghost', 'bdd-pipeline stack chips',
-  'line saying what each bdd-pipeline role does', 'Germinator note', 'Tareas Hogar note text',
+  'line saying what each bdd-pipeline role does',
+  'FAU tiles', 'FAU chips', 'Mate, Tinta y Disparate publish flow', 'Mate, Tinta y Disparate chips',
+  'detail after the colon of the Mate, Tinta y Disparate bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
   'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets',
-  'Centro de Estudiantes chips', 'Centro de Estudiantes note', 'captions under the Centro de Estudiantes class frames'
+  'Centro de Estudiantes chips', 'captions under the Centro de Estudiantes class frames'
 ];
 export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
-  'Turnero note', 'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
+  'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
   'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
   "reiBOT's chat header", "reiBOT's quoted messages", "fan controller's board render"
 ];

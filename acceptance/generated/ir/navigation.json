@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page shows the sixteen panels in order with nothing collapsed"
+      "text" : "the page shows the seventeen panels in order with nothing collapsed"
     } ],
     "examples" : [ ]
   }, {
@@ -107,6 +107,9 @@
     }, {
       "hash" : "#neurohogar",
       "panel" : "Tareas Hogar"
+    }, {
+      "hash" : "#disparate",
+      "panel" : "Mate, Tinta y Disparate"
     }, {
       "hash" : "#bdd-pipeline",
       "panel" : "bdd-pipeline"
@@ -215,7 +218,7 @@
       "text" : "I activate the hero link \"Ver proyectos\""
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero del CED panel is in view and the address ends in #turnero"
+      "text" : "the bdd-pipeline panel is in view and the address ends in #bdd-pipeline"
     } ],
     "examples" : [ ]
   }, {
@@ -233,13 +236,13 @@
       "panel" : "hero"
     }, {
       "position" : "2",
-      "panel" : "Turnero del CED"
+      "panel" : "bdd-pipeline"
     }, {
       "position" : "3",
       "panel" : "Tareas Hogar"
     }, {
       "position" : "4",
-      "panel" : "bdd-pipeline"
+      "panel" : "Mate, Tinta y Disparate"
     }, {
       "position" : "5",
       "panel" : "Germinator"
@@ -248,33 +251,36 @@
       "panel" : "archnas and fan controller"
     }, {
       "position" : "7",
-      "panel" : "reiBOT"
+      "panel" : "Turnero del CED"
     }, {
       "position" : "8",
-      "panel" : "Cinema CEFI"
+      "panel" : "reiBOT"
     }, {
       "position" : "9",
-      "panel" : "Curso Inicial 2022"
+      "panel" : "Cinema CEFI"
     }, {
       "position" : "10",
-      "panel" : "Centro de Estudiantes"
+      "panel" : "Curso Inicial 2022"
     }, {
       "position" : "11",
-      "panel" : "FAU technical support"
+      "panel" : "Centro de Estudiantes"
     }, {
       "position" : "12",
-      "panel" : "Restobar Friends"
+      "panel" : "FAU technical support"
     }, {
       "position" : "13",
-      "panel" : "vegan pizza venture"
+      "panel" : "Restobar Friends"
     }, {
       "position" : "14",
-      "panel" : "skills"
+      "panel" : "vegan pizza venture"
     }, {
       "position" : "15",
-      "panel" : "education"
+      "panel" : "skills"
     }, {
       "position" : "16",
+      "panel" : "education"
+    }, {
+      "position" : "17",
       "panel" : "contact"
     } ]
   } ]

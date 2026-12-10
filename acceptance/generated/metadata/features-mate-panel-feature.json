@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/mate-panel.feature",
+  "ir_path": "acceptance/generated/ir/mate-panel.json",
+  "implementation_hash": "sha256:65ea4f384cabcaa7aab25cdbb8ede18bac953f930efc0290a3badafa1a701909",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/mate-panel.acceptance.test.ts"
+  ]
+}

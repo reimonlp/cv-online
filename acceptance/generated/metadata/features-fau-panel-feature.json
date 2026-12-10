@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/fau-panel.feature",
+  "ir_path": "acceptance/generated/ir/fau-panel.json",
+  "implementation_hash": "sha256:66d91253583d1c74bc32e8eafeb9524996a4393768960bd219204c246ea83a51",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/fau-panel.acceptance.test.ts"
+  ]
+}

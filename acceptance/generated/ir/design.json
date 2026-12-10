@@ -45,7 +45,7 @@
       "text" : "the hero shows the facts \"25 años\", \"3 sistemas\" and \"Open source\""
     }, {
       "keyword" : "And",
-      "text" : "the hero jumps to the projects with \"Ver proyectos\" and to email with \"Escribime\""
+      "text" : "the hero jumps to the projects with \"Ver proyectos\" and to email with \"Contactame\""
     }, {
       "keyword" : "And",
       "text" : "the hero shows the 3D figure of Ramón described as \"Ramón Ligorria como muñeco 3D, con las manos en los bolsillos\""
@@ -91,19 +91,22 @@
       "panel" : "hero",
       "shade" : "light"
     }, {
-      "panel" : "Turnero del CED",
+      "panel" : "bdd-pipeline",
       "shade" : "dark"
     }, {
       "panel" : "Tareas Hogar",
       "shade" : "dark"
     }, {
-      "panel" : "bdd-pipeline",
+      "panel" : "Mate, Tinta y Disparate",
       "shade" : "dark"
     }, {
       "panel" : "Germinator",
       "shade" : "dark"
     }, {
       "panel" : "archnas and fan controller",
+      "shade" : "dark"
+    }, {
+      "panel" : "Turnero del CED",
       "shade" : "dark"
     }, {
       "panel" : "reiBOT",

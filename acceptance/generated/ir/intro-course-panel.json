@@ -1,0 +1,275 @@
+{
+  "name" : "Intro course panel",
+  "scenarios" : [ {
+    "name" : "Intro course panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial 2022 panel's title reads \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial 2022 panel has no link"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Curso Inicial 2022"
+    }, {
+      "language" : "English",
+      "title" : "Intro Course 2022"
+    } ]
+  }, {
+    "name" : "Intro course panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial window frame holds only the capture of the original app"
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial 2022 panel does not say \"<rebuilt_text>\"",
+      "parameters" : [ "rebuilt_text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "rebuilt_text" : "Comisión M7A"
+    }, {
+      "language" : "Spanish",
+      "rebuilt_text" : "Semana del 7/2"
+    }, {
+      "language" : "Spanish",
+      "rebuilt_text" : "Semana del 14/2"
+    }, {
+      "language" : "English",
+      "rebuilt_text" : "Group M7A"
+    }, {
+      "language" : "English",
+      "rebuilt_text" : "Week of 7 Feb"
+    } ]
+  }, {
+    "name" : "Intro course panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial capture is a button labelled \"<label>: <description>\"",
+      "parameters" : [ "label", "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial capture is described as \"<description>\"",
+      "parameters" : [ "description" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Ampliar captura",
+      "description" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    }, {
+      "language" : "English",
+      "label" : "Enlarge screenshot",
+      "description" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
+    } ]
+  }, {
+    "name" : "Intro course panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is open with the largest file of \"<description>\" at 1x",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the viewer's × button"
+    }, {
+      "keyword" : "And",
+      "text" : "the viewer shows the title \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I press the \"Escape\" key"
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is closed"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "description" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "description" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "description" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "description" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
+    } ]
+  }, {
+    "name" : "Intro course panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial 2022 panel has 3 bullets"
+    }, {
+      "keyword" : "And",
+      "text" : "bullet <position> of the Curso Inicial 2022 panel reads \"<bullet>\"",
+      "parameters" : [ "position", "bullet" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "bullet" : "Un buscador por comisión: cada estudiante escribía la suya y veía solo su horario."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "bullet" : "Alternancia automática: la app calculaba qué semanas tocaban presenciales y cuáles virtuales."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "bullet" : "Todo el ingreso en una página: 16 comisiones durante las 5 semanas del curso."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "bullet" : "One search per group: each student typed theirs and saw only their timetable."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "bullet" : "Automatic rotation: the app worked out which weeks were in person and which online."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "bullet" : "The whole intake on one page: 16 groups across the course's 5 weeks."
+    } ]
+  }, {
+    "name" : "Intro course panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial chips read, in order, \"Python, Flask, FullCalendar, JavaScript\""
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial seal reads \"<seal>\"",
+      "parameters" : [ "seal" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial seal is not a button that enlarges it"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "seal" : "Ingreso 2022"
+    }, {
+      "language" : "English",
+      "seal" : "2022 intake"
+    } ]
+  }, {
+    "name" : "Intro course panel 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "piece" : "Curso Inicial capture"
+    }, {
+      "size" : "390x844",
+      "piece" : "Curso Inicial capture"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Curso Inicial capture"
+    }, {
+      "size" : "844x390",
+      "piece" : "Curso Inicial capture"
+    }, {
+      "size" : "1440x900",
+      "piece" : "Curso Inicial capture"
+    }, {
+      "size" : "360x640",
+      "piece" : "heads of the Curso Inicial bullets"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Curso Inicial chips"
+    }, {
+      "size" : "768x1024",
+      "piece" : "detail after the colon of the Curso Inicial bullets"
+    }, {
+      "size" : "844x390",
+      "piece" : "Curso Inicial chips"
+    } ]
+  }, {
+    "name" : "Intro course panel 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial capture is shown whole"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    } ]
+  }, {
+    "name" : "Intro course panel 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 390x844"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is still read by screen readers",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "Curso Inicial capture's text alternative"
+    }, {
+      "piece" : "Curso Inicial chips"
+    }, {
+      "piece" : "detail after the colon of the Curso Inicial bullets"
+    } ]
+  } ]
+}

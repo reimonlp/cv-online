@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { animates, inAccessibilityTree, isHidden, isShown, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
+import { animates, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
@@ -107,12 +107,19 @@ const receiptRows = (w: PortfolioWorld) => {
   });
 };
 // The entries of cv.html the features name, each the card titled by its heading (a project card or a mini card).
-const CV_ENTRIES: Record<string, string> = { 'pizza venture': 'Emprendimiento propio de pizzas veganas', presidency: 'Presidente — Centro de Estudiantes' };
+const CV_ENTRIES: Record<string, (title: string) => boolean> = {
+  'pizza venture': (title) => title === 'Emprendimiento propio de pizzas veganas',
+  presidency: (title) => title === 'Presidente — Centro de Estudiantes',
+  // The FAU entry is the card whose title names the CEFAU; the others open with their project's name.
+  FAU: (title) => title.includes('(CEFAU)'),
+  'Mate, Tinta y Disparate': (title) => title.startsWith('Mate, Tinta y Disparate'),
+  'bdd-pipeline': (title) => title.startsWith('bdd-pipeline')
+};
 const TITLES = '.entry-title, .mini-title > span:first-child';
+const cvDocument = () => new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document;
 const cvEntry = (name: string) => {
-  const heading = CV_ENTRIES[name] ?? fail(`Unknown cv.html entry "${name}"`);
-  const document = new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document;
-  const title = Array.from(document.querySelectorAll(TITLES)).find((node) => node.textContent?.trim() === heading);
+  const matches = CV_ENTRIES[name] ?? fail(`Unknown cv.html entry "${name}"`);
+  const title = Array.from(cvDocument().querySelectorAll(TITLES)).find((node) => matches(node.textContent?.trim() ?? ''));
   return title?.closest('.card, .mini-card') ?? fail(`cv.html has no ${name} entry`);
 };
 const cvEntryText = (name: string) => words(cvEntry(name).textContent ?? '');
@@ -120,8 +127,8 @@ const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
 
 // The panel names of the features, mapped once to the published panel addresses (S6, S15).
 const PANEL_IDS: Record<string, string> = {
-  hero: 'hero', 'Turnero del CED': 'turnero', 'Tareas Hogar': 'neurohogar', 'bdd-pipeline': 'bdd-pipeline', Germinator: 'proyectos',
-  'archnas and fan controller': 'ventiladores', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Curso Inicial 2022': 'curso-inicial',
+  hero: 'hero', 'bdd-pipeline': 'bdd-pipeline', 'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos',
+  'archnas and fan controller': 'ventiladores', 'Turnero del CED': 'turnero', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Curso Inicial 2022': 'curso-inicial',
   'Centro de Estudiantes': 'leadership', 'FAU technical support': 'fau', 'Restobar Friends': 'friends', 'vegan pizza venture': 'pizzas',
   skills: 'conocimientos', education: 'formacion', contact: 'contacto'
 };
@@ -266,6 +273,67 @@ function paintOf(w: PortfolioWorld, node: Element): number | undefined {
 const CHAPTERS: Record<string, string> = { Software: 'software', Hardware: 'hardware', UNLP: 'unlp', 'Gastronomía': 'food' };
 
 
+// ---------- Panel labels, chapters and logos ----------
+
+const pageLanguage = (w: PortfolioWorld): Language => (root(w).lang === 'en' ? 'en' : 'es');
+// A label is the line a panel opens with ("Capítulo · Dónde · Años"); the hero and the skills, education and contact panels carry none.
+const panelLabels = (w: PortfolioWorld, id: string) => Array.from(query(w, `#${id}`).querySelectorAll('.kicker, .eyebrow'));
+const labelParts = (item: Element) => words(item.textContent ?? '').split(' · ');
+// The project panels of R31 and the chapter each belongs to.
+const CHAPTER_OF: Record<string, string> = {
+  'bdd-pipeline': 'software', neurohogar: 'software', disparate: 'software', proyectos: 'hardware', ventiladores: 'hardware',
+  turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp', friends: 'food', pizzas: 'food'
+};
+const CHAPTER_NAMES: Record<string, Record<Language, string>> = {
+  software: { es: 'Software', en: 'Software' }, hardware: { es: 'Hardware', en: 'Hardware' }, unlp: { es: 'UNLP', en: 'UNLP' }, food: { es: 'Gastronomía', en: 'Food' }
+};
+const projectLabels = (w: PortfolioWorld) => Object.keys(CHAPTER_OF).flatMap((id) => {
+  const found = panelLabels(w, id);
+  if (!found.length) fail(`The ${id} panel has no label`);
+  return found.map((item) => ({ id, item }));
+});
+const chapterColour = (w: PortfolioWorld, mark: Element) => {
+  const colour = words(w.sheet.resolve(mark, w.sheet.inherited(mark, 'color', w.media) ?? '', w.media)).toLowerCase();
+  return colour || fail('A chapter label has no colour');
+};
+const barColour = (w: PortfolioWorld) => (query(w, '[data-role="progress"]')).style.getPropertyValue('--bar');
+// What a visitor reads or hears in a node: its text and the text of its images and labelled parts, with or without its label.
+const corpusOf = (node: Element, withoutLabel = false) => {
+  const copy = node.cloneNode(true) as Element;
+  if (withoutLabel) for (const item of Array.from(copy.querySelectorAll('.kicker, .eyebrow'))) item.remove();
+  const attributes = Array.from(copy.querySelectorAll('[alt], [aria-label], [title]')).flatMap((item) => ['alt', 'aria-label', 'title'].map((name) => item.getAttribute(name) ?? ''));
+  return [copy.textContent ?? '', ...attributes].join('\n');
+};
+const skillTools = (w: PortfolioWorld) => {
+  const tools = Array.from(w.document.querySelectorAll('#conocimientos .sk-rows dd > *'));
+  return tools.length ? tools : fail('The skills panel lists no tools');
+};
+const LIGHT_PLATE = 'assets/site/bdd-logo-light.svg';
+const DARK_PLATE = 'assets/site/bdd-logo.svg';
+const allLogos = (w: PortfolioWorld) => {
+  const found = Array.from(w.document.querySelectorAll('.bdd-mark, img[src*="bdd-logo"]'));
+  return found.length ? found : fail('The page has no bdd-pipeline logo');
+};
+// The plate files a logo shows right now: the images of it that the stylesheet leaves on the picture.
+const platesShown = (w: PortfolioWorld, mark: Element) => Array.from(mark.querySelectorAll('img'))
+  .filter((img) => shownElement(w.sheet, img, w.media)).map((img) => (img.getAttribute('src') ?? '').replace(/^\.\//, ''));
+// A logo is shown at a width declared in px, with a declared height in px; never under 16px.
+function logoSize(w: PortfolioWorld, mark: Element, width: number) {
+  if (!shownElement(w.sheet, mark, w.media) || !platesShown(w, mark).length) fail('A logo is not shown');
+  const px = (node: Element, property: string) => {
+    const value = w.sheet.resolve(node, w.sheet.value(node, property, w.media) ?? '', w.media).trim();
+    return /^\d+(\.\d+)?px$/.test(value) ? parseFloat(value) : undefined;
+  };
+  const holder = [mark, ...Array.from(mark.querySelectorAll('img'))].find((node) => px(node, 'width') !== undefined) ?? fail(`A logo declares no width in px (${mark.className})`);
+  const [declared, height] = [px(holder, 'width')!, px(mark, 'height') ?? px(holder, 'height')];
+  if (declared !== width) fail(`A logo is ${declared}px wide, not ${width}px`);
+  if (height === undefined || height < 16 || declared < 16) fail(`A logo declares a height of ${height}px (the width is ${declared}px)`);
+}
+
+// A count of machines: any digit or number word from two to ten.
+const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i;
+
+
 const definitions: StepDefinition[] = [
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.clear(); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
@@ -304,9 +372,9 @@ const definitions: StepDefinition[] = [
     if (JSON.stringify(sectionIds(w)) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Order: ${sectionIds(w)}`);
   } },
 
-  { pattern: /^the page shows the sixteen panels in order with nothing collapsed$/, run: (w) => {
+  { pattern: /^the page shows the seventeen panels in order with nothing collapsed$/, run: (w) => {
     const ids = sectionIds(w);
-    if (ids.length !== 16 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
+    if (ids.length !== 17 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
   } },
   { pattern: /^every app screenshot is a button labelled "([^"]+)" followed by its description$/, run: (w, label) => {
@@ -553,7 +621,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Moving around ----------
 
-  { pattern: /^the seventh panel comes into view$/, run: (w) => w.scrollTo(PANEL_ORDER[6]) },
+  { pattern: /^the (.+) panel comes into view$/, run: (w, name) => w.scrollTo(name === 'seventh' ? PANEL_ORDER[6] : panelId(name)) },
   { pattern: /^the first panel comes back into view$/, run: (w) => w.scrollTo(PANEL_ORDER[0]) },
   { pattern: /^I activate the hero link "(.+)"$/, run: (w, label) => {
     const link = Array.from(w.document.querySelectorAll<HTMLAnchorElement>('#hero a')).find((item) => readText(item) === label) ?? fail(`No hero link "${label}"`);
@@ -606,7 +674,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the hero jumps to the projects with "(.+)" and to email with "(.+)"$/, run: (w, projects, email) => {
     const jump = query(w, '#hero [data-role="jump-projects"]');
     const mail = query(w, '#hero [data-role="hero-email"]');
-    if (readText(jump) !== projects || jump.getAttribute('href') !== '#turnero') fail(`Projects jump: ${readText(jump)} ${jump.getAttribute('href')}`);
+    if (readText(jump) !== projects || jump.getAttribute('href') !== '#bdd-pipeline') fail(`Projects jump: ${readText(jump)} ${jump.getAttribute('href')}`);
     if (readText(mail) !== email || mail.getAttribute('href') !== 'mailto:contacto@reimon.dev') fail(`Email jump: ${readText(mail)} ${mail.getAttribute('href')}`);
   } },
   { pattern: /^the hero shows the 3D figure of Ramón described as "(.+)"$/, run: (w, description) => {
@@ -618,7 +686,7 @@ const definitions: StepDefinition[] = [
     const skills = panel('conocimientos');
     const count = (selector: string) => w.document.querySelectorAll(`#conocimientos ${selector}`).length;
     if (!skills.languages.length || count('.langs li') !== skills.languages.length) fail('Programming languages missing');
-    if (!skills.groups.length || count('.band') !== skills.groups.length) fail('Technology groups missing');
+    if (!skills.groups.length || count('.sk-rows > div') !== skills.groups.length) fail('Technology groups missing');
     if (!skills.spoken.length || count('.spoken span') !== skills.spoken.length) fail('Spoken languages missing');
   } },
   { pattern: /^the (.+) panel has a (.+) background$/, run: (w, name, shade) => {
@@ -733,17 +801,17 @@ const definitions: StepDefinition[] = [
     const read = words(query(w, `#${panelId(name)}-title`).textContent ?? '');
     if (read !== title) fail(`The title reads "${read}"`);
   } },
-  { pattern: /^the (.+) panel's (label|place|lead) reads "(.+)"$/, run: (w, name, part, text) => {
-    const selector = { label: '.kicker, .eyebrow', place: '.place', lead: '.lead' }[part]!;
+  { pattern: /^the (.+) panel's (label|lead) reads "(.+)"$/, run: (w, name, part, text) => {
+    const selector = { label: '.kicker, .eyebrow', lead: '.lead' }[part]!;
     const read = words((panelNode(w, name).querySelector(selector) ?? fail(`${name} has no ${part}`)).textContent ?? '');
     if (read !== text) fail(`The ${part} reads "${read}"`);
   } },
-  { pattern: /^the vegan pizza venture panel has (.+) bullets$/, run: (w, count) => {
-    const found = w.document.querySelectorAll('#pizzas .gains li').length;
+  { pattern: /^the (.+) panel has (.+) bullets$/, run: (w, name, count) => {
+    const found = panelNode(w, name).querySelectorAll('.gains li').length;
     if (found !== Number(count)) fail(`${found} bullets`);
   } },
-  { pattern: /^bullet (.+) of the vegan pizza venture panel reads "(.+)"$/, run: (w, position, bullet) => {
-    const item = w.document.querySelectorAll('#pizzas .gains li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
+  { pattern: /^bullet (.+) of the (.+) panel reads "(.+)"$/, run: (w, position, name, bullet) => {
+    const item = panelNode(w, name).querySelectorAll('.gains li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
     if (words(item.textContent ?? '') !== bullet) fail(`Bullet ${position} reads "${words(item.textContent ?? '')}"`);
   } },
   { pattern: /^the heads of the five Pyzza! bullets are shown$/, run: (w) => {
@@ -803,7 +871,7 @@ const definitions: StepDefinition[] = [
     if (found.length !== 1) fail(`The costing capture is announced ${found.length} times`);
   } },
 
-  { pattern: /^the (pizza venture|presidency) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
+  { pattern: /^the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
     if (!cvEntryText(name).includes(claim)) fail(`The entry does not name "${claim}"`);
   } },
   { pattern: /^the presidency entry of cv.html has no link$/, run: () => {
@@ -814,7 +882,7 @@ const definitions: StepDefinition[] = [
     if (!JSON.stringify(panel('pizzas')).includes(example)) fail(`"${example}" is not an example of the panel`);
     if (cvEntryText('pizza venture').includes(example)) fail(`The entry names "${example}"`);
   } },
-  { pattern: /^cv.pdf says what the (pizza venture|presidency) entry of cv.html says$/, run: (_, name) => {
+  { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate) entry of cv.html says$/, run: (_, name) => {
     const entry = cvEntry(name);
     const pdf = words(execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }));
     const mini = entry.classList.contains('mini-card');
@@ -830,21 +898,16 @@ const definitions: StepDefinition[] = [
     if (Math.abs(width - 595.28) > 2 || Math.abs(height - 841.89) > 2) fail(`cv.pdf pages are ${width} x ${height} pt, not A4`);
   } },
 
-  { pattern: /^the Tareas Hogar repository link (\S+) is shown alone, without the note text$/, run: (w, address) => {
+  { pattern: /^the Tareas Hogar repository link (\S+) is shown alone$/, run: (w, address) => {
     const link = query(w, `#neurohogar a[href="${address}"]`);
     if (!shownElement(w.sheet, link, w.media)) fail('The repository link is not shown');
-    if (!isHidden(w.sheet, piece(w.document, 'Tareas Hogar note text'), w.media)) fail('The note text is shown');
+    if (w.document.querySelector('#neurohogar .note')) fail('The panel has a note');
   } },
   { pattern: /^nothing that drops on phones is hidden$/, run: (w) => {
     for (const name of [...PHONE_DROPS, ...SHORT_PHONE_DROPS]) if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is hidden`);
   } },
   { pattern: /^nothing that drops only on the short phone is hidden$/, run: (w) => {
     for (const name of SHORT_PHONE_DROPS) if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is hidden`);
-  } },
-  { pattern: /^the Tareas Hogar note shows whole$/, run: (w) => {
-    const note = piece(w.document, 'Tareas Hogar note text');
-    if (!note.texts?.length || !isShown(w.sheet, note, w.media)) fail('The note text is not shown');
-    if (!shownElement(w.sheet, query(w, '#neurohogar .note a'), w.media)) fail('The repository link is not shown');
   } },
   // The drawing of the case stays hidden from screen readers (bdd-pipeline case 8), so the role lines are
   // looked for as text anywhere in the panel that assistive technology reaches, not inside the drawing.
@@ -863,7 +926,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (?!line saying what each bdd-pipeline role does is still)(.+) is still read by screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
-    if (/ descriptions?$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
+    if (/ (descriptions?|text alternative)$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
   { pattern: /^the (.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
@@ -1229,6 +1292,386 @@ const definitions: StepDefinition[] = [
     const text = execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
     const at = text.indexOf('Masajista profesional');
     if (at < 0 || !text.slice(at, at + 160).includes('Aguas Grandes')) fail('cv.pdf does not name Aguas Grandes in the masseur line');
+  } },
+
+  // ---------- Panel format (R31) ----------
+
+  { pattern: /^both halves of the archnas and fan controller panel are labelled "(.+)"$/, run: (w, text) => {
+    const labels = panelLabels(w, 'ventiladores');
+    if (labels.length !== 2) fail(`${labels.length} labels in the archnas and fan controller panel`);
+    for (const item of labels) if (words(item.textContent ?? '') !== text) fail(`A half is labelled "${words(item.textContent ?? '')}"`);
+  } },
+  { pattern: /^every project panel label has three parts joined by " · "$/, run: (w) => {
+    for (const { id, item } of projectLabels(w)) {
+      const parts = labelParts(item);
+      if (parts.length !== 3 || parts.some((part) => !part)) fail(`The label of ${id} is "${words(item.textContent ?? '')}"`);
+    }
+  } },
+  { pattern: /^the first part of every project panel label is the name of the panel's own chapter$/, run: (w) => {
+    for (const { id, item } of projectLabels(w)) {
+      const chapter = CHAPTER_OF[id];
+      const name = CHAPTER_NAMES[chapter][pageLanguage(w)];
+      if (labelParts(item)[0] !== name) fail(`The label of ${id} opens with "${labelParts(item)[0]}", not "${name}"`);
+      const mark = item.querySelector('.chapter');
+      if (mark?.getAttribute('data-chapter') !== chapter || words(mark.textContent ?? '') !== name) fail(`The chapter of ${id} is not marked as ${chapter}`);
+    }
+  } },
+  { pattern: /^the second part of every project panel label is one of "(.+)"$/, run: (w, where) => {
+    const allowed = where.split(', ');
+    for (const { id, item } of projectLabels(w)) {
+      if (!allowed.includes(labelParts(item)[1])) fail(`The label of ${id} says "${labelParts(item)[1]}" where it can say ${allowed}`);
+    }
+  } },
+  { pattern: /^the third part of every project panel label is a four-digit year, or two such years joined by an en dash with the first earlier than the second$/, run: (w) => {
+    for (const { id, item } of projectLabels(w)) {
+      const years = /^(\d{4})(?:–(\d{4}))?$/.exec(labelParts(item)[2] ?? '') ?? fail(`The years of ${id} read "${labelParts(item)[2]}"`);
+      if (years[2] && Number(years[1]) >= Number(years[2])) fail(`The years of ${id} are not in order`);
+    }
+  } },
+  { pattern: /^the (.+) panel's label has the colour of the ([^ ']+) chapter$/, run: (w, name, chapter) => {
+    const key = CHAPTERS[chapter] ?? fail(`Unknown chapter "${chapter}"`);
+    const marks = panelLabels(w, panelId(name)).map((item) => item.querySelector('.chapter') ?? fail(`The label of ${name} marks no chapter`));
+    if (!marks.length) fail(`${name} has no label`);
+    for (const mark of marks) {
+      if (mark.getAttribute('data-chapter') !== key) fail(`The label of ${name} is marked ${mark.getAttribute('data-chapter')}, not ${key}`);
+      // One colour per chapter: shared by every label of it and told apart from the other chapters'.
+      const mine = chapterColour(w, mark);
+      for (const other of Array.from(w.document.querySelectorAll('.chapter[data-chapter]'))) {
+        const same = other.getAttribute('data-chapter') === key;
+        if (same !== (chapterColour(w, other) === mine)) fail(`${chapter} is ${mine} in ${name} but ${chapterColour(w, other)} in a ${other.getAttribute('data-chapter')} label`);
+      }
+    }
+  } },
+  { pattern: /^the progress bar takes the colour of the ([^ ']+) chapter$/, run: (w, chapter) => {
+    const key = CHAPTERS[chapter] ?? fail(`Unknown chapter "${chapter}"`);
+    const label = w.document.getElementById(w.viewport.panel)?.querySelector('.chapter') ?? fail(`The panel in view (${w.viewport.panel}) marks no chapter`);
+    if (label.getAttribute('data-chapter') !== key) fail(`The panel in view is in the ${label.getAttribute('data-chapter')} chapter, not ${key}`);
+    const shown = w.dom.window.getComputedStyle(label).color;
+    if (!barColour(w) || barColour(w) !== shown) fail(`Bar colour is "${barColour(w)}", the chapter label's is "${shown}"`);
+  } },
+  { pattern: /^the progress bar takes the theme accent$/, run: (w) => {
+    if (w.document.getElementById(w.viewport.panel)?.querySelector('.chapter, .kicker, .eyebrow')) fail(`${w.viewport.panel} has a label to lend its colour`);
+    if (barColour(w)) fail(`The bar keeps the colour "${barColour(w)}" instead of the theme accent`);
+  } },
+  { pattern: /^the (.+) panel has no label$/, run: (w, name) => {
+    const found = panelLabels(w, panelId(name));
+    if (found.length) fail(`${name} carries the label "${words(found[0].textContent ?? '')}"`);
+  } },
+  { pattern: /^the skills panel's title is its only second-level heading and names the section$/, run: (w) => {
+    const headings = Array.from(query(w, '#conocimientos').querySelectorAll('h2'));
+    if (headings.length !== 1 || headings[0].id !== 'conocimientos-title') fail(`${headings.length} second-level headings`);
+    const names = { es: /^con qué trabajo$/i, en: /^what i work with$/i };
+    if (!names[pageLanguage(w)].test(words(headings[0].textContent ?? ''))) fail(`The title reads "${words(headings[0].textContent ?? '')}"`);
+  } },
+  { pattern: /^the (.+) panel has no place line and no note line$/, run: (w, name) => {
+    const found = panelNode(w, name).querySelector('.place, .note');
+    if (found) fail(`${name} has a ${found.className} line`);
+  } },
+  { pattern: /^the lead of the (.+) half of the archnas and fan controller panel reads "(.+)"$/, run: (w, half, text) => {
+    const lead = query(w, `#ventiladores .half-${{ archnas: 'nas', 'fan controller': 'fan' }[half] ?? fail(`Unknown half "${half}"`)} .lead`);
+    if (words(lead.textContent ?? '') !== text) fail(`The lead reads "${words(lead.textContent ?? '')}"`);
+  } },
+  { pattern: /^no panel lead says "(.+)"$/, run: (w, word) => {
+    const leads = Array.from(w.document.querySelectorAll('.lead'));
+    if (!leads.length) fail('The page has no panel leads');
+    for (const lead of leads) if (words(lead.textContent ?? '').toLowerCase().includes(word.toLowerCase())) fail(`A lead says "${word}": ${words(lead.textContent ?? '')}`);
+  } },
+
+  // ---------- Generic panel steps ----------
+
+  { pattern: /^the (.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+    const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
+    const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
+    if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
+  } },
+  { pattern: /^the (.+) panel has no link$/, run: (w, name) => {
+    const link = panelNode(w, name).querySelector('a');
+    if (link) fail(`${name} has a link to ${link.getAttribute('href')}`);
+  } },
+  { pattern: /^the (.+) panel does not say "(.+)"$/, run: (w, name, text) => {
+    if (words(panelNode(w, name).textContent ?? '').includes(text)) fail(`${name} says "${text}"`);
+  } },
+  { pattern: /^the (.+) is not a button that enlarges it$/, run: (w, name) => {
+    for (const element of piece(w.document, name).elements ?? []) {
+      if (element.closest('button, [data-role="zoom"]') || element.querySelector('button, [data-role="zoom"]')) fail(`${name} is a button that enlarges it`);
+    }
+  } },
+
+  // ---------- The FAU panel (R32) ----------
+
+  { pattern: /^the FAU checklist is titled "(.+)"$/, run: (w, heading) => {
+    const read = words(query(w, '#fau .order figcaption').textContent ?? '');
+    if (read !== heading) fail(`The checklist is titled "${read}"`);
+  } },
+  { pattern: /^the FAU checklist has (.+) rows$/, run: (w, count) => {
+    const found = w.document.querySelectorAll('#fau .order li').length;
+    if (found !== Number(count)) fail(`${found} rows`);
+  } },
+  { pattern: /^row (.+) of the FAU checklist reads "(.+)"$/, run: (w, position, row) => {
+    const item = w.document.querySelectorAll('#fau .order li')[Number(position) - 1] ?? fail(`No row ${position}`);
+    if (words(item.textContent ?? '') !== row) fail(`Row ${position} reads "${words(item.textContent ?? '')}"`);
+  } },
+  { pattern: /^every FAU tile has an SVG icon$/, run: (w) => {
+    const tiles = Array.from(w.document.querySelectorAll('#fau .scope li'));
+    if (tiles.length !== 4) fail(`${tiles.length} tiles`);
+    for (const tile of tiles) if (!tile.querySelector('svg')) fail(`The tile "${words(tile.textContent ?? '')}" has no SVG icon`);
+  } },
+  { pattern: /^the FAU photo is captioned "(.+)" and described as "(.+)"$/, run: (w, callout, description) => {
+    const photo = query(w, '#fau .bench-photo');
+    const caption = words(photo.querySelector('figcaption')?.textContent ?? '');
+    const alt = photo.querySelector('img')?.getAttribute('alt');
+    if (caption !== callout) fail(`The photo is captioned "${caption}"`);
+    if (alt !== description) fail(`The photo is described as "${alt}"`);
+  } },
+  { pattern: /^the FAU technical support panel states no count of machines$/, run: (w) => {
+    const text = corpusOf(panelNode(w, 'FAU technical support'), true);
+    const found = COUNT.exec(text);
+    if (found) fail(`The panel says "${found[0]}": ${text.slice(Math.max(0, found.index - 30), found.index + 30)}`);
+  } },
+  { pattern: /^the page names "(.+)" only in the skills panel$/, run: (w, word) => {
+    const where = Array.from(w.document.querySelectorAll('main > section')).filter((section) => corpusOf(section).includes(word)).map((section) => section.id);
+    if (where.some((id) => id !== 'conocimientos')) fail(`The page names "${word}" in ${where}`);
+  } },
+  { pattern: /^screen readers get the FAU lead, checklist, chips and four tiles$/, run: (w) => {
+    const fau = panel('fau');
+    const lang = pageLanguage(w);
+    const read = (selector: string) => Array.from(w.document.querySelectorAll(selector)).map((node) => {
+      if (!inAccessibilityTree(w.sheet, node, w.media)) fail(`${selector} is not read by screen readers`);
+      return words(node.textContent ?? '');
+    });
+    const same = (found: string[], expected: string[], what: string) => { if (JSON.stringify(found) !== JSON.stringify(expected)) fail(`${what} reads ${JSON.stringify(found)}`); };
+    same(read('#fau .lead'), [fau.lead[lang]], 'The lead');
+    same(read('#fau .order li'), fau.checklist.rows.map((row: Record<Language, string>) => row[lang]), 'The checklist');
+    same(read('#fau .chips li'), fau.tags.map((tag: Record<Language, string>) => tag[lang]), 'The chips');
+    same(read('#fau .scope li'), fau.tiles.map((tile: { name: Record<Language, string> }) => tile.name[lang]), 'The tiles');
+  } },
+  { pattern: /^screen readers get the FAU photo's description and its callout$/, run: (w) => {
+    const fau = panel('fau');
+    const lang = pageLanguage(w);
+    const img = query(w, '#fau .bench-photo img');
+    const callout = query(w, '#fau .callout');
+    if (img.getAttribute('alt') !== fau.photo.alt[lang] || !inAccessibilityTree(w.sheet, img, w.media)) fail('The photo description is not read by screen readers');
+    if (words(callout.textContent ?? '') !== fau.photo.caption[lang] || !inAccessibilityTree(w.sheet, callout, w.media)) fail('The callout is not read by screen readers');
+  } },
+
+  // ---------- Mate, Tinta y Disparate (R35) ----------
+
+  { pattern: /^the Mate, Tinta y Disparate panel's only link reads "(.+)"$/, run: (w, text) => {
+    const links = Array.from(query(w, '#disparate').querySelectorAll('a'));
+    if (links.length !== 1) fail(`The panel has ${links.length} links`);
+    if (words(links[0].textContent ?? '') !== text) fail(`The link reads "${words(links[0].textContent ?? '')}"`);
+  } },
+  { pattern: /^the Mate, Tinta y Disparate panel shows (.+) captures of the site, each with an empty text alternative$/, run: (w, count) => {
+    const captures = piece(w.document, 'Mate, Tinta y Disparate captures').elements!;
+    if (captures.length !== Number(count)) fail(`${captures.length} captures`);
+    for (const capture of captures) if (capture.getAttribute('alt') !== '') fail(`A capture is described as "${capture.getAttribute('alt')}"`);
+  } },
+  { pattern: /^no capture of the Mate, Tinta y Disparate panel is a button that enlarges it$/, run: (w) => {
+    if (query(w, '#disparate').querySelector('button, [data-role="zoom"]')) fail('The panel has a button');
+    for (const capture of piece(w.document, 'Mate, Tinta y Disparate captures').elements!) if (capture.closest('button, a')) fail('A capture is inside a control');
+  } },
+
+  // ---------- Curso Inicial (R37) ----------
+
+  { pattern: /^the Curso Inicial window frame holds only the capture of the original app$/, run: (w) => {
+    const frame = query(w, '#curso-inicial .browser');
+    const content = Array.from(frame.children).filter((child) => !child.matches('.bar'));
+    if (content.length !== 1 || !content[0].matches('button[data-role="zoom"]')) fail(`The frame holds ${content.map((child) => child.tagName)} besides its bar`);
+    const images = Array.from(frame.querySelectorAll('img'));
+    if (images.length !== 1 || images[0].getAttribute('src') !== panel('curso-inicial').shots[0].src) fail('The frame does not hold the capture alone');
+    const rebuilt = frame.querySelector('table, tr, td, ul, ol, dl, h1, h2, h3, h4, h5, h6, form, input, select, canvas, [class*="week"], [class*="grid"], [class*="class"]');
+    if (rebuilt) fail(`The frame holds a ${rebuilt.tagName.toLowerCase()} of its own`);
+  } },
+  // The step writes the label as "<label>: <description>"; each part is its own column of the examples.
+  { pattern: /^the Curso Inicial capture is a button labelled "(.+): (.+)"$/, run: (w, label, description) => {
+    const buttons = Array.from(w.document.querySelectorAll('#curso-inicial [data-role="zoom"]'));
+    if (buttons.length !== 1 || buttons[0].tagName !== 'BUTTON') fail(`${buttons.length} capture buttons`);
+    if (buttons[0].getAttribute('aria-label') !== `${label}: ${description}`) fail(`The capture is labelled "${buttons[0].getAttribute('aria-label')}"`);
+  } },
+  { pattern: /^the Curso Inicial capture is described as "(.+)"$/, run: (w, description) => {
+    const alt = query(w, '#curso-inicial [data-role="zoom"] img').getAttribute('alt');
+    if (alt !== description) fail(`The capture is described as "${alt}"`);
+  } },
+  { pattern: /^the Curso Inicial capture is shown whole$/, run: (w) => {
+    const button = query(w, '#curso-inicial [data-role="zoom"]');
+    const img = query(w, '#curso-inicial [data-role="zoom"] img');
+    const frame = query(w, '#curso-inicial .browser');
+    const get = (node: Element, property: string) => w.sheet.value(node, property, w.media)?.trim();
+    if (['cover', 'none', 'scale-down'].includes(get(img, 'object-fit') ?? '')) fail(`The capture is ${get(img, 'object-fit')}`);
+    if (get(img, 'object-position')) fail(`The capture is cropped with object-position ${get(img, 'object-position')}`);
+    const fixed = (value: string | undefined) => value !== undefined && !['auto', 'none', 'initial', 'unset', 'inherit'].includes(value) && !/%$/.test(value);
+    for (const node of [img, button, frame]) {
+      if (fixed(get(node, 'max-height')) || (node !== img && fixed(get(node, 'height')))) fail(`${node.className || node.tagName} clips the capture to a height`);
+    }
+    // Its box keeps the file's own ratio: a height that follows the width, or the ratio declared.
+    const size = IMAGES[(img.getAttribute('src') ?? '').split('/').pop()!] ?? fail('The capture is not in IMAGES');
+    const ratio = get(img, 'aspect-ratio');
+    if (fixed(get(img, 'height'))) fail(`The capture has a fixed height ${get(img, 'height')}`);
+    if (ratio && ratio !== 'auto') {
+      const [a, b] = ratio.split('/').map((part) => parseFloat(part));
+      if (Math.abs(a / (b ?? 1) - size.width / size.height) > 0.01) fail(`The capture's aspect ratio is ${ratio}`);
+    } else if (Number(img.getAttribute('width')) / Number(img.getAttribute('height')) !== size.width / size.height) {
+      fail('The capture declares neither the aspect ratio nor the width and height of its file');
+    }
+    if (!isShown(w.sheet, { elements: [button, img] }, w.media)) fail('The capture is not shown');
+  } },
+  { pattern: /^the Curso Inicial seal reads "(.+)"$/, run: (w, seal) => {
+    const node = query(w, '#curso-inicial .seal');
+    const read = node.getAttribute('alt') ?? words(node.textContent ?? '');
+    if (read !== seal) fail(`The seal reads "${read}"`);
+  } },
+
+  // ---------- Restobar Friends (R38) ----------
+
+  { pattern: /^the Restobar Friends photo is an image with an empty text alternative, not a background$/, run: (w) => {
+    const frame = query(w, '#friends .rb-frame');
+    const images = Array.from(frame.querySelectorAll('img'));
+    if (images.length !== 1) fail(`${images.length} images in the photo frame`);
+    if (images[0].getAttribute('alt') !== '') fail(`The photo is described as "${images[0].getAttribute('alt')}"`);
+    for (const node of [frame, images[0], query(w, '#friends')]) {
+      if (/url\(/.test(`${w.sheet.value(node, 'background', w.media) ?? ''} ${w.sheet.value(node, 'background-image', w.media) ?? ''}`)) fail(`${node.className || node.tagName} paints the photo as a background`);
+    }
+  } },
+
+  // ---------- The skills panel (R39) ----------
+
+  { pattern: /^the skills panel has one row per field, each with the field's name and its tools$/, run: (w) => {
+    const lang = pageLanguage(w);
+    const groups = panel('conocimientos').groups as { title: Record<Language, string>; items: Record<Language, string>[] }[];
+    const rows = Array.from(w.document.querySelectorAll('#conocimientos .sk-rows > div'));
+    if (rows.length !== groups.length) fail(`${rows.length} rows for ${groups.length} fields`);
+    rows.forEach((row, index) => {
+      if (words(row.querySelector('dt')?.textContent ?? '') !== groups[index].title[lang]) fail(`Row ${index + 1} is named "${row.querySelector('dt')?.textContent}"`);
+      const tools = Array.from(row.querySelectorAll('dd > *')).map((tool) => words(tool.textContent ?? ''));
+      if (JSON.stringify(tools) !== JSON.stringify(groups[index].items.map((item) => item[lang]))) fail(`Row ${index + 1} lists ${JSON.stringify(tools)}`);
+    });
+  } },
+  { pattern: /^every tool of the skills panel is in the accent colour, none highlighted over the others$/, run: (w) => {
+    const tools = skillTools(w);
+    const accent = words(w.sheet.resolve(tools[0], 'var(--accent)', w.media)).toLowerCase();
+    const looks = new Set(tools.map((tool) => JSON.stringify({
+      colour: words(w.sheet.resolve(tool, w.sheet.inherited(tool, 'color', w.media) ?? '', w.media)).toLowerCase(),
+      weight: fontFace(w, tool, 'font-weight'), size: words(w.sheet.resolve(tool, w.sheet.inherited(tool, 'font-size', w.media) ?? '', w.media))
+    })));
+    if (looks.size !== 1) fail(`The tools are drawn ${looks.size} ways: ${[...looks]}`);
+    const { colour } = JSON.parse([...looks][0]);
+    if (colour !== accent) fail(`The tools are ${colour}, the accent is ${accent}`);
+  } },
+  { pattern: /^the tools of the skills panel sit three per row in fixed aligned columns, never wrapping inside a tool name$/, run: (w) => {
+    for (const tool of skillTools(w)) {
+      const grid = tool.parentElement as Element;
+      if (!/grid$/.test(w.sheet.value(grid, 'display', w.media)?.trim() ?? '')) fail(`The tools of "${words(grid.parentElement?.textContent ?? '').slice(0, 20)}" are not in a grid`);
+      const columns = w.sheet.resolve(grid, w.sheet.value(grid, 'grid-template-columns', w.media) ?? '', w.media).trim();
+      const three = /^repeat\(\s*3\s*,/.test(columns) || columns.split(/\s+(?![^(]*\))/).filter(Boolean).length === 3;
+      if (!three) fail(`The columns are "${columns}", not three`);
+      if (w.sheet.inherited(tool, 'white-space', w.media)?.trim() !== 'nowrap') fail(`"${tool.textContent}" can wrap`);
+    }
+  } },
+
+  // ---------- The bdd-pipeline logo (R40) ----------
+
+  { pattern: /^the bdd-pipeline insignia sits above the bdd-pipeline panel's title$/, run: (w) => {
+    if (logo(w.document, LOGO_ID).nextElementSibling !== query(w, '#bdd-pipeline-title')) fail('The insignia does not come right before the title');
+  } },
+  { pattern: /^the bdd-pipeline insignia is named "bdd-pipeline"$/, run: (w) => {
+    const insignia = logo(w.document, LOGO_ID);
+    if (insignia.getAttribute('role') !== 'img' || insignia.getAttribute('aria-label') !== 'bdd-pipeline') fail(`The insignia is ${insignia.getAttribute('role')} "${insignia.getAttribute('aria-label')}"`);
+  } },
+  { pattern: /^the built-with mark of the (.+) panel sits (.+)$/, run: (w, name, place) => {
+    const mark = logo(w.document, `built-with mark of the ${name} panel`);
+    const id = panelId(name);
+    const title = w.document.getElementById(`${id}-title`) ?? fail(`${name} has no title`);
+    if (place !== 'at the end of its title' && place !== 'at its bottom right') fail(`Unknown place "${place}"`);
+    if (place === 'at the end of its title') {
+      // A title that ends in an emphasised part carries the mark inside it, as its last child, with nothing readable after it.
+      const kids = Array.from(title.childNodes);
+      const em = Array.from(title.children).filter((child) => child.tagName === 'EM').at(-1);
+      const endsInEm = !!em && !kids.slice(kids.indexOf(em) + 1).some((node) => node !== mark && words(node.textContent ?? ''));
+      const holder = endsInEm ? em! : title;
+      if (mark.parentElement !== holder) fail(`The mark is not the end of ${endsInEm ? "the title's last emphasis" : 'the title'}`);
+      const after = Array.from(holder.childNodes).slice(Array.from(holder.childNodes).indexOf(mark) + 1);
+      if (after.some((node) => node.nodeType === 1 || words(node.textContent ?? ''))) fail('Something follows the mark in the title');
+      return;
+    }
+    if (title.contains(mark)) fail('The contact mark is in the title');
+    let positioned = false;
+    for (let node: Element | null = mark; node && node.id !== id; node = node.parentElement) {
+      const declares = (property: string) => w.sheet.value(node!, property, w.media) !== undefined;
+      if (declares('right') && declares('bottom') && ['absolute', 'fixed'].includes(w.sheet.value(node, 'position', w.media) ?? '')) positioned = true;
+    }
+    if (!positioned) fail('The contact mark is not positioned with right and bottom');
+  } },
+  { pattern: /^the built-with mark of the (.+) panel is named "(.+)" with the same tooltip$/, run: (w, name, text) => {
+    const mark = logo(w.document, `built-with mark of the ${name} panel`);
+    if (mark.getAttribute('role') !== 'img' || mark.getAttribute('aria-label') !== text) fail(`The mark is named "${mark.getAttribute('aria-label')}"`);
+    if (mark.getAttribute('title') !== text) fail(`The tooltip is "${mark.getAttribute('title')}"`);
+  } },
+  { pattern: /^the page carries (.+) built-with marks$/, run: (w, count) => {
+    const found = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia')).length;
+    if (found !== Number(count)) fail(`${found} built-with marks`);
+  } },
+  { pattern: /^the bdd-pipeline insignia is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, LOGO_ID), Number(width)) },
+  { pattern: /^every built-with mark is shown (.+)px wide$/, run: (w, width) => {
+    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia'));
+    if (!marks.length) fail('The page has no built-with marks');
+    for (const mark of marks) logoSize(w, mark, Number(width));
+  } },
+  { pattern: /^the (.+) shows the (.+) plate$/, run: (w, name, plate) => {
+    const shown = platesShown(w, logo(w.document, name));
+    const expected = { light: LIGHT_PLATE, dark: DARK_PLATE }[plate] ?? fail(`Unknown plate "${plate}"`);
+    if (shown.length !== 1 || shown[0] !== expected) fail(`The ${name} shows ${JSON.stringify(shown)}, not ${expected}`);
+  } },
+  { pattern: /^the (.+) is printed with the dark plate$/, run: (w, name) => {
+    const mark = logo(w.document, name);
+    if (!shownElement(w.sheet, mark, w.media)) fail(`The ${name} is not printed`);
+    const shown = platesShown(w, mark);
+    if (shown.length !== 1 || shown[0] !== DARK_PLATE) fail(`The ${name} prints ${JSON.stringify(shown)}`);
+  } },
+  { pattern: /^no bdd-pipeline logo is a link or inside one$/, run: (w) => {
+    for (const mark of allLogos(w)) if (mark.closest('a') || mark.querySelector('a')) fail('A logo is a link');
+  } },
+  { pattern: /^no bdd-pipeline logo is a button that enlarges it$/, run: (w) => {
+    for (const mark of allLogos(w)) if (mark.closest('button, [data-role="zoom"]') || mark.querySelector('button, [data-role="zoom"]')) fail('A logo is a button');
+  } },
+  { pattern: /^screen readers get the bdd-pipeline insignia as "bdd-pipeline" and every built-with mark as "(.+)"$/, run: (w, name) => {
+    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia'));
+    if (marks.length !== 4) fail(`${marks.length} built-with marks`);
+    const named: [Element, string][] = [[logo(w.document, LOGO_ID), 'bdd-pipeline'], ...marks.map((mark): [Element, string] => [mark, name])];
+    for (const [mark, expected] of named) {
+      if (mark.getAttribute('role') !== 'img' || mark.getAttribute('aria-label') !== expected) fail(`A logo is named "${mark.getAttribute('aria-label')}", not "${expected}"`);
+      if (!inAccessibilityTree(w.sheet, mark, w.media)) fail(`"${expected}" is not read by screen readers`);
+      for (const img of Array.from(mark.querySelectorAll('img'))) if (img.getAttribute('alt') !== '') fail('A logo image has a text alternative of its own');
+    }
+  } },
+  { pattern: /^dist\/ ships (\S+)$/, run: (_, file) => {
+    if (!existsSync(`${BUILD.outputDir}/${file}`)) fail(`dist/${file} is missing`);
+    if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs from ${file}`);
+  } },
+
+  // ---------- The printable CV (R33, R36) ----------
+
+  { pattern: /^the title of the FAU entry of cv.html names "(.+)"$/, run: (_, text) => {
+    if (!words(cvEntry('FAU').querySelector(TITLES)?.textContent ?? '').includes(text)) fail(`The title does not name "${text}"`);
+  } },
+  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
+    if (cvEntryText(name).includes(text)) fail(`The ${name} entry names "${text}"`);
+  } },
+  { pattern: /^the FAU entry of cv.html states no count of machines$/, run: () => {
+    const entry = cvEntry('FAU').cloneNode(true) as Element;
+    for (const badge of Array.from(entry.querySelectorAll('.date-badge'))) badge.remove();
+    const found = COUNT.exec(words(entry.textContent ?? ''));
+    if (found) fail(`The entry says "${found[0]}"`);
+  } },
+  { pattern: /^cv.html names "(.+)" only in its skills section$/, run: (_, word) => {
+    const document = cvDocument();
+    const start = Array.from(document.querySelectorAll('h2')).find((heading) => words(heading.textContent ?? '') === 'Habilidades técnicas') ?? fail('cv.html has no skills section');
+    for (let node = start.nextElementSibling; node && node.tagName !== 'H2';) { const next: Element | null = node.nextElementSibling; node.remove(); node = next; }
+    start.remove();
+    if (document.body.textContent?.includes(word)) fail(`cv.html names "${word}" outside its skills section`);
+  } },
+  { pattern: /^cv.pdf names "(.+)" once$/, run: (_, word) => {
+    const found = execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }).split(word).length - 1;
+    if (found !== 1) fail(`cv.pdf names "${word}" ${found} times`);
   } },
 ];
 

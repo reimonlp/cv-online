@@ -31,8 +31,8 @@
       "screenshot" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior",
       "title" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior"
     }, {
-      "screenshot" : "Grilla de horarios de una comisión",
-      "title" : "Grilla de horarios de una comisión"
+      "screenshot" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3",
+      "title" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
     } ]
   }, {
     "name" : "Screenshot viewer 2",
@@ -215,7 +215,7 @@
       "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Grilla de horarios de una comisión\" has not arrived yet"
+      "text" : "the largest file of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\" has not arrived yet"
     }, {
       "keyword" : "When",
       "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
@@ -227,13 +227,13 @@
       "text" : "I press the \"Escape\" key"
     }, {
       "keyword" : "And",
-      "text" : "I activate the screenshot \"Grilla de horarios de una comisión\""
+      "text" : "I activate the screenshot \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\""
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the thumbnail of \"Grilla de horarios de una comisión\""
+      "text" : "the viewer shows the thumbnail of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\""
     }, {
       "keyword" : "And",
-      "text" : "the viewer has shown nothing but the thumbnail of \"Grilla de horarios de una comisión\" since it opened"
+      "text" : "the viewer has shown nothing but the thumbnail of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\" since it opened"
     } ],
     "examples" : [ ]
   }, {
@@ -243,7 +243,7 @@
       "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Grilla de horarios de una comisión\" has not arrived yet"
+      "text" : "the largest file of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\" has not arrived yet"
     }, {
       "keyword" : "When",
       "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
@@ -252,16 +252,16 @@
       "text" : "I press the \"Escape\" key"
     }, {
       "keyword" : "And",
-      "text" : "I activate the screenshot \"Grilla de horarios de una comisión\""
+      "text" : "I activate the screenshot \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\""
     }, {
       "keyword" : "And",
       "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the thumbnail of \"Grilla de horarios de una comisión\""
+      "text" : "the viewer shows the thumbnail of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\""
     }, {
       "keyword" : "And",
-      "text" : "the viewer has shown nothing but the thumbnail of \"Grilla de horarios de una comisión\" since it opened"
+      "text" : "the viewer has shown nothing but the thumbnail of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\" since it opened"
     } ],
     "examples" : [ ]
   }, {
@@ -532,7 +532,7 @@
     "examples" : [ {
       "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     }, {
-      "screenshot" : "Grilla de horarios de una comisión"
+      "screenshot" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
     } ]
   } ],
   "background" : [ {

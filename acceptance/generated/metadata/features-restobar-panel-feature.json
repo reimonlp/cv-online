@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/restobar-panel.feature",
+  "ir_path": "acceptance/generated/ir/restobar-panel.json",
+  "implementation_hash": "sha256:d14a88530f176bec93e8a45ec275e568c8dc0f493f55afd852c36126c64444bb",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/restobar-panel.acceptance.test.ts"
+  ]
+}

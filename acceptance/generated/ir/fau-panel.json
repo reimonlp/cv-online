@@ -1,0 +1,337 @@
+{
+  "name" : "FAU panel",
+  "scenarios" : [ {
+    "name" : "FAU panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the FAU technical support panel's title reads \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the FAU technical support panel's lead reads \"<lead>\"",
+      "parameters" : [ "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Soporte técnico",
+      "lead" : "Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes."
+    }, {
+      "language" : "English",
+      "title" : "Technical support",
+      "lead" : "I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers."
+    } ]
+  }, {
+    "name" : "FAU panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the FAU checklist is titled \"<heading>\"",
+      "parameters" : [ "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the FAU checklist has 5 rows"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "Trabajo realizado"
+    }, {
+      "language" : "English",
+      "heading" : "Work done"
+    } ]
+  }, {
+    "name" : "FAU panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "row <position> of the FAU checklist reads \"<row>\"",
+      "parameters" : [ "position", "row" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "row" : "Migración de los discos a SATA"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "row" : "Reinstalación de los sistemas operativos en todos los equipos"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "row" : "Mantenimiento preventivo: pasta térmica y limpieza de gabinetes"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "row" : "Reorganización de las conexiones de red"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "row" : "Tendido Ethernet de los puestos de atención al público"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "row" : "Drives migrated to SATA"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "row" : "Operating systems reinstalled on every machine"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "row" : "Preventive maintenance: thermal paste and case cleaning"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "row" : "Network connections reorganised"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "row" : "Ethernet cabling for the public service stations"
+    } ]
+  }, {
+    "name" : "FAU panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> read, in order, \"<items>\"",
+      "parameters" : [ "piece", "items" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "piece" : "FAU chips",
+      "items" : "Hardware, Redes, Cableado Ethernet, Mantenimiento preventivo, Atención al público"
+    }, {
+      "language" : "English",
+      "piece" : "FAU chips",
+      "items" : "Hardware, Networking, Ethernet cabling, Preventive maintenance, Customer service"
+    }, {
+      "language" : "Spanish",
+      "piece" : "FAU tiles",
+      "items" : "Puestos de trabajo, Puestos de librería, Servidor de archivos, Plotters"
+    }, {
+      "language" : "English",
+      "piece" : "FAU tiles",
+      "items" : "Workstations, Bookshop stations, File server, Plotters"
+    } ]
+  }, {
+    "name" : "FAU panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every FAU tile has an SVG icon"
+    }, {
+      "keyword" : "And",
+      "text" : "the icon of every FAU tile is hidden from screen readers"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "FAU panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the FAU photo is captioned \"<callout>\" and described as \"<description>\"",
+      "parameters" : [ "callout", "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the FAU photo is not a button that enlarges it"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "callout" : "Tendido Ethernet propio",
+      "description" : "Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé"
+    }, {
+      "language" : "English",
+      "callout" : "My Ethernet cabling",
+      "description" : "The copy centre's public PC stations, with the Ethernet cabling I installed"
+    } ]
+  }, {
+    "name" : "FAU panel 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the FAU technical support panel states no count of machines"
+    }, {
+      "keyword" : "And",
+      "text" : "the page names \"Samba\" only in the skills panel"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "FAU panel 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "768x1024",
+      "piece" : "FAU tiles"
+    }, {
+      "size" : "768x1024",
+      "piece" : "FAU chips"
+    }, {
+      "size" : "844x390",
+      "piece" : "FAU tiles"
+    }, {
+      "size" : "844x390",
+      "piece" : "FAU chips"
+    } ]
+  }, {
+    "name" : "FAU panel 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "piece" : "FAU lead"
+    }, {
+      "size" : "360x640",
+      "piece" : "FAU checklist"
+    }, {
+      "size" : "360x640",
+      "piece" : "FAU photo"
+    }, {
+      "size" : "360x640",
+      "piece" : "FAU photo's callout"
+    }, {
+      "size" : "390x844",
+      "piece" : "FAU checklist"
+    }, {
+      "size" : "390x844",
+      "piece" : "FAU photo's callout"
+    } ]
+  }, {
+    "name" : "FAU panel 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "screen readers get the FAU lead, checklist, chips and four tiles"
+    }, {
+      "keyword" : "And",
+      "text" : "screen readers get the FAU photo's description and its callout"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "1440x900",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "FAU panel 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the title of the FAU entry of cv.html names \"Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU)\""
+    }, {
+      "keyword" : "And",
+      "text" : "the FAU entry of cv.html names \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "SATA"
+    }, {
+      "claim" : "sistemas operativos"
+    }, {
+      "claim" : "pasta térmica"
+    }, {
+      "claim" : "gabinetes"
+    }, {
+      "claim" : "conexiones de red"
+    }, {
+      "claim" : "Ethernet"
+    }, {
+      "claim" : "atención al público"
+    }, {
+      "claim" : "servidor de archivos"
+    }, {
+      "claim" : "plotters"
+    } ]
+  }, {
+    "name" : "FAU panel 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the FAU entry of cv.html does not name \"Samba\""
+    }, {
+      "keyword" : "And",
+      "text" : "the FAU entry of cv.html states no count of machines"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.html names \"Samba\" only in its skills section"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "FAU panel 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv.pdf says what the FAU entry of cv.html says"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf names \"Samba\" once"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
+  } ]
+}

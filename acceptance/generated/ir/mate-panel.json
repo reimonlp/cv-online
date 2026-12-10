@@ -1,0 +1,249 @@
+{
+  "name" : "Mate panel",
+  "scenarios" : [ {
+    "name" : "Mate panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate panel's title reads \"Mate, Tinta y Disparate\""
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate panel's lead reads \"<lead>\"",
+      "parameters" : [ "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "lead" : "Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código."
+    }, {
+      "language" : "English",
+      "lead" : "I designed, built and shipped the site of Mate, Tinta y Disparate, a reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own admin panel, without touching a line of code."
+    } ]
+  }, {
+    "name" : "Mate panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate panel has 4 bullets"
+    }, {
+      "keyword" : "And",
+      "text" : "bullet <position> of the Mate, Tinta y Disparate panel reads \"<bullet>\"",
+      "parameters" : [ "position", "bullet" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "bullet" : "Autonomía total: edita todo desde /admin con Decap CMS, y cada cambio queda como commit en el repositorio."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "bullet" : "Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "bullet" : "Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "bullet" : "Calidad verificable: 93 escenarios BDD lo respaldan."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "bullet" : "Full autonomy: she edits everything from /admin with Decap CMS, and every change lands as a commit in the repository."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "bullet" : "Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "bullet" : "Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "bullet" : "Verifiable quality: 93 BDD scenarios back it."
+    } ]
+  }, {
+    "name" : "Mate panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> read, in order, \"<items>\"",
+      "parameters" : [ "piece", "items" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "piece" : "Mate, Tinta y Disparate publish flow",
+      "items" : "Edita en /admin, Commit, GitHub Actions, Publicado"
+    }, {
+      "language" : "English",
+      "piece" : "Mate, Tinta y Disparate publish flow",
+      "items" : "Edit in /admin, Commit, GitHub Actions, Live"
+    }, {
+      "language" : "Spanish",
+      "piece" : "Mate, Tinta y Disparate chips",
+      "items" : "Astro, Decap CMS, Cloudflare Workers, GitHub Actions, TypeScript"
+    } ]
+  }, {
+    "name" : "Mate panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate panel's only link reads \"<text>\"",
+      "parameters" : [ "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate panel links to https://disparate.com.ar/ in a new tab without access to the opener"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "text" : "En producción · disparate.com.ar ↗"
+    }, {
+      "language" : "English",
+      "text" : "Live · disparate.com.ar ↗"
+    } ]
+  }, {
+    "name" : "Mate panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate panel shows 2 captures of the site, each with an empty text alternative"
+    }, {
+      "keyword" : "And",
+      "text" : "no capture of the Mate, Tinta y Disparate panel is a button that enlarges it"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Mate panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "piece" : "heads of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "390x844",
+      "piece" : "heads of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "360x640",
+      "piece" : "Mate, Tinta y Disparate live link"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Mate, Tinta y Disparate chips"
+    }, {
+      "size" : "768x1024",
+      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "844x390",
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "size" : "844x390",
+      "piece" : "Mate, Tinta y Disparate chips"
+    } ]
+  }, {
+    "name" : "Mate panel 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 390x844"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is still read by screen readers",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "piece" : "Mate, Tinta y Disparate chips"
+    }, {
+      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    } ]
+  }, {
+    "name" : "Mate panel 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate entry of cv.html names \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "2026"
+    }, {
+      "claim" : "Astro"
+    }, {
+      "claim" : "GitHub Pages"
+    }, {
+      "claim" : "Decap CMS"
+    }, {
+      "claim" : "Cloudflare Workers"
+    }, {
+      "claim" : "OAuth"
+    }, {
+      "claim" : "93"
+    }, {
+      "claim" : "disparate.com.ar"
+    } ]
+  }, {
+    "name" : "Mate panel 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline entry of cv.html names \"<project>\"",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline entry of cv.html does not name \"integrada en Tareas Hogar\""
+    } ],
+    "examples" : [ {
+      "project" : "Tareas Hogar"
+    }, {
+      "project" : "Germinator"
+    }, {
+      "project" : "Mate, Tinta y Disparate"
+    } ]
+  }, {
+    "name" : "Mate panel 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv.pdf says what the Mate, Tinta y Disparate entry of cv.html says"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
+  } ]
+}

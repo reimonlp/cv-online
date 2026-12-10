@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the contact panel shows \"Unos 25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.\""
+      "text" : "the contact panel shows \"25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.\""
     }, {
       "keyword" : "And",
       "text" : "the contact panel shows contacto@reimon.dev and the location"

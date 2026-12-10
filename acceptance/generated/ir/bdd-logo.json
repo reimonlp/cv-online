@@ -1,0 +1,320 @@
+{
+  "name" : "bdd-pipeline logo",
+  "scenarios" : [ {
+    "name" : "bdd-pipeline logo 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline insignia sits above the bdd-pipeline panel's title"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline insignia is named \"bdd-pipeline\""
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the built-with mark of the <panel> panel sits <place>",
+      "parameters" : [ "panel", "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the built-with mark of the <panel> panel is named \"<name>\" with the same tooltip",
+      "parameters" : [ "panel", "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar",
+      "place" : "at the end of its title",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "language" : "English",
+      "panel" : "Tareas Hogar",
+      "place" : "at the end of its title",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Mate, Tinta y Disparate",
+      "place" : "at the end of its title",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "language" : "English",
+      "panel" : "Mate, Tinta y Disparate",
+      "place" : "at the end of its title",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Germinator",
+      "place" : "at the end of its title",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "language" : "English",
+      "panel" : "Germinator",
+      "place" : "at the end of its title",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "language" : "Spanish",
+      "panel" : "contact",
+      "place" : "at its bottom right",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "language" : "English",
+      "panel" : "contact",
+      "place" : "at its bottom right",
+      "name" : "Built with bdd-pipeline"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page carries 4 built-with marks"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline logo 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline insignia is shown <width>px wide",
+      "parameters" : [ "width" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every built-with mark is shown 28px wide"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "width" : "72"
+    }, {
+      "size" : "390x844",
+      "width" : "72"
+    }, {
+      "size" : "768x1024",
+      "width" : "120"
+    }, {
+      "size" : "1024x768",
+      "width" : "120"
+    }, {
+      "size" : "1280x720",
+      "width" : "120"
+    }, {
+      "size" : "1366x768",
+      "width" : "120"
+    }, {
+      "size" : "1440x900",
+      "width" : "120"
+    }, {
+      "size" : "1920x1080",
+      "width" : "120"
+    }, {
+      "size" : "844x390",
+      "width" : "120"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <logo> shows the <plate> plate",
+      "parameters" : [ "logo", "plate" ]
+    } ],
+    "examples" : [ {
+      "logo" : "bdd-pipeline insignia",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the Tareas Hogar panel",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the Mate, Tinta y Disparate panel",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the Germinator panel",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the contact panel",
+      "plate" : "light"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the theme toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <logo> shows the <plate> plate",
+      "parameters" : [ "logo", "plate" ]
+    } ],
+    "examples" : [ {
+      "logo" : "bdd-pipeline insignia",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the Tareas Hogar panel",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the Mate, Tinta y Disparate panel",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the Germinator panel",
+      "plate" : "light"
+    }, {
+      "logo" : "built-with mark of the contact panel",
+      "plate" : "dark"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <logo> is printed with the dark plate",
+      "parameters" : [ "logo" ]
+    } ],
+    "examples" : [ {
+      "logo" : "bdd-pipeline insignia"
+    }, {
+      "logo" : "built-with mark of the Tareas Hogar panel"
+    }, {
+      "logo" : "built-with mark of the Mate, Tinta y Disparate panel"
+    }, {
+      "logo" : "built-with mark of the Germinator panel"
+    }, {
+      "logo" : "built-with mark of the contact panel"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no bdd-pipeline logo is a link or inside one"
+    }, {
+      "keyword" : "And",
+      "text" : "no bdd-pipeline logo is a button that enlarges it"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline logo 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "screen readers get the bdd-pipeline insignia as \"bdd-pipeline\" and every built-with mark as \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "size" : "1024x768",
+      "language" : "English",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "size" : "1366x768",
+      "language" : "English",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "name" : "Construido con bdd-pipeline"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English",
+      "name" : "Built with bdd-pipeline"
+    }, {
+      "size" : "844x390",
+      "language" : "Spanish",
+      "name" : "Construido con bdd-pipeline"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel does not say \"<text>\"",
+      "parameters" : [ "panel", "text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline",
+      "text" : "Hoy gobierna el desarrollo"
+    }, {
+      "language" : "English",
+      "panel" : "bdd-pipeline",
+      "text" : "Today it drives the development"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Mate, Tinta y Disparate",
+      "text" : "desarrollado con bdd-pipeline"
+    }, {
+      "language" : "English",
+      "panel" : "Mate, Tinta y Disparate",
+      "text" : "built with bdd-pipeline"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ ships <file>",
+      "parameters" : [ "file" ]
+    } ],
+    "examples" : [ {
+      "file" : "assets/site/bdd-logo.svg"
+    }, {
+      "file" : "assets/site/bdd-logo-light.svg"
+    } ]
+  } ]
+}

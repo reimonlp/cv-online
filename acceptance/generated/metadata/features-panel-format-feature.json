@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/panel-format.feature",
+  "ir_path": "acceptance/generated/ir/panel-format.json",
+  "implementation_hash": "sha256:c5f35a96f5e45ad6e68adfdcee71951989cf137299fd9ce68e8fbb5abb5541b9",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/panel-format.acceptance.test.ts"
+  ]
+}

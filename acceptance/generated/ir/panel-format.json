@@ -1,0 +1,520 @@
+{
+  "name" : "Panel format",
+  "scenarios" : [ {
+    "name" : "Panel format 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's label reads \"<label>\"",
+      "parameters" : [ "panel", "label" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline",
+      "label" : "Software · Proyecto propio · 2026"
+    }, {
+      "language" : "English",
+      "panel" : "bdd-pipeline",
+      "label" : "Software · My own project · 2026"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar",
+      "label" : "Software · Proyecto propio · 2026"
+    }, {
+      "language" : "English",
+      "panel" : "Tareas Hogar",
+      "label" : "Software · My own project · 2026"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Mate, Tinta y Disparate",
+      "label" : "Software · Taller literario · 2026"
+    }, {
+      "language" : "English",
+      "panel" : "Mate, Tinta y Disparate",
+      "label" : "Software · Writing workshop · 2026"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Germinator",
+      "label" : "Hardware · Proyecto propio · 2026"
+    }, {
+      "language" : "English",
+      "panel" : "Germinator",
+      "label" : "Hardware · My own project · 2026"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Turnero del CED",
+      "label" : "UNLP · CED · 2023"
+    }, {
+      "language" : "English",
+      "panel" : "Turnero del CED",
+      "label" : "UNLP · CED · 2023"
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT",
+      "label" : "UNLP · CEFI · 2023"
+    }, {
+      "language" : "English",
+      "panel" : "reiBOT",
+      "label" : "UNLP · CEFI · 2023"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Cinema CEFI",
+      "label" : "UNLP · CEFI · 2022"
+    }, {
+      "language" : "English",
+      "panel" : "Cinema CEFI",
+      "label" : "UNLP · CEFI · 2022"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Curso Inicial 2022",
+      "label" : "UNLP · CEFI · 2022"
+    }, {
+      "language" : "English",
+      "panel" : "Curso Inicial 2022",
+      "label" : "UNLP · CEFI · 2022"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Centro de Estudiantes",
+      "label" : "UNLP · CEFI · 2023–2024"
+    }, {
+      "language" : "English",
+      "panel" : "Centro de Estudiantes",
+      "label" : "UNLP · CEFI · 2023–2024"
+    }, {
+      "language" : "Spanish",
+      "panel" : "FAU technical support",
+      "label" : "UNLP · CEFAU · 2022–2024"
+    }, {
+      "language" : "English",
+      "panel" : "FAU technical support",
+      "label" : "UNLP · CEFAU · 2022–2024"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Restobar Friends",
+      "label" : "Gastronomía · Negocio familiar · 2014–2016"
+    }, {
+      "language" : "English",
+      "panel" : "Restobar Friends",
+      "label" : "Food · Family business · 2014–2016"
+    }, {
+      "language" : "Spanish",
+      "panel" : "vegan pizza venture",
+      "label" : "Gastronomía · Negocio propio · 2018–2022"
+    }, {
+      "language" : "English",
+      "panel" : "vegan pizza venture",
+      "label" : "Food · My own business · 2018–2022"
+    } ]
+  }, {
+    "name" : "Panel format 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "both halves of the archnas and fan controller panel are labelled \"<label>\"",
+      "parameters" : [ "label" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Hardware · Proyecto propio · 2026"
+    }, {
+      "language" : "English",
+      "label" : "Hardware · My own project · 2026"
+    } ]
+  }, {
+    "name" : "Panel format 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every project panel label has three parts joined by \" · \""
+    }, {
+      "keyword" : "And",
+      "text" : "the first part of every project panel label is the name of the panel's own chapter"
+    }, {
+      "keyword" : "And",
+      "text" : "the second part of every project panel label is one of \"<where>\"",
+      "parameters" : [ "where" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the third part of every project panel label is a four-digit year, or two such years joined by an en dash with the first earlier than the second"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "where" : "CED, CEFI, CEFAU, Taller literario, Proyecto propio, Negocio propio, Negocio familiar"
+    }, {
+      "language" : "English",
+      "where" : "CED, CEFI, CEFAU, Writing workshop, My own project, My own business, Family business"
+    } ]
+  }, {
+    "name" : "Panel format 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's label has the colour of the <chapter> chapter",
+      "parameters" : [ "panel", "chapter" ]
+    } ],
+    "examples" : [ {
+      "panel" : "bdd-pipeline",
+      "chapter" : "Software"
+    }, {
+      "panel" : "Tareas Hogar",
+      "chapter" : "Software"
+    }, {
+      "panel" : "Mate, Tinta y Disparate",
+      "chapter" : "Software"
+    }, {
+      "panel" : "Germinator",
+      "chapter" : "Hardware"
+    }, {
+      "panel" : "archnas and fan controller",
+      "chapter" : "Hardware"
+    }, {
+      "panel" : "Turnero del CED",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "reiBOT",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "Cinema CEFI",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "Curso Inicial 2022",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "Centro de Estudiantes",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "FAU technical support",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "Restobar Friends",
+      "chapter" : "Gastronomía"
+    }, {
+      "panel" : "vegan pizza venture",
+      "chapter" : "Gastronomía"
+    } ]
+  }, {
+    "name" : "Panel format 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "the <panel> panel comes into view",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the progress bar takes the colour of the <chapter> chapter",
+      "parameters" : [ "chapter" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Turnero del CED",
+      "chapter" : "UNLP"
+    }, {
+      "panel" : "archnas and fan controller",
+      "chapter" : "Hardware"
+    }, {
+      "panel" : "vegan pizza venture",
+      "chapter" : "Gastronomía"
+    } ]
+  }, {
+    "name" : "Panel format 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel has no label",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "hero"
+    }, {
+      "language" : "Spanish",
+      "panel" : "skills"
+    }, {
+      "language" : "Spanish",
+      "panel" : "education"
+    }, {
+      "language" : "English",
+      "panel" : "education"
+    }, {
+      "language" : "Spanish",
+      "panel" : "contact"
+    }, {
+      "language" : "English",
+      "panel" : "contact"
+    } ]
+  }, {
+    "name" : "Panel format 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "the <panel> panel comes into view",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the progress bar takes the theme accent"
+    } ],
+    "examples" : [ {
+      "panel" : "education"
+    }, {
+      "panel" : "contact"
+    } ]
+  }, {
+    "name" : "Panel format 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's title reads \"<title>\"",
+      "parameters" : [ "panel", "title" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "education",
+      "title" : "La formación detrás de mi trabajo"
+    }, {
+      "language" : "English",
+      "panel" : "education",
+      "title" : "The training behind my work"
+    }, {
+      "language" : "Spanish",
+      "panel" : "contact",
+      "title" : "Hablemos"
+    }, {
+      "language" : "English",
+      "panel" : "contact",
+      "title" : "Let's talk"
+    } ]
+  }, {
+    "name" : "Panel format 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the skills panel's title is its only second-level heading and names the section"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Panel format 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel has no place line and no note line",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Germinator"
+    }, {
+      "language" : "Spanish",
+      "panel" : "archnas and fan controller"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Turnero del CED"
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Cinema CEFI"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Centro de Estudiantes"
+    }, {
+      "language" : "Spanish",
+      "panel" : "FAU technical support"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Restobar Friends"
+    }, {
+      "language" : "Spanish",
+      "panel" : "vegan pizza venture"
+    }, {
+      "language" : "English",
+      "panel" : "Turnero del CED"
+    }, {
+      "language" : "English",
+      "panel" : "Centro de Estudiantes"
+    }, {
+      "language" : "English",
+      "panel" : "Restobar Friends"
+    } ]
+  }, {
+    "name" : "Panel format 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's lead reads \"<lead>\"",
+      "parameters" : [ "panel", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline",
+      "lead" : "Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban."
+    }, {
+      "language" : "English",
+      "panel" : "bdd-pipeline",
+      "lead" : "I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it."
+    }, {
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar",
+      "lead" : "Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades."
+    }, {
+      "language" : "English",
+      "panel" : "Tareas Hogar",
+      "lead" : "I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness."
+    }, {
+      "language" : "Spanish",
+      "panel" : "Germinator",
+      "lead" : "Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular."
+    }, {
+      "language" : "English",
+      "panel" : "Germinator",
+      "lead" : "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."
+    }, {
+      "language" : "Spanish",
+      "panel" : "Turnero del CED",
+      "lead" : "Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java."
+    }, {
+      "language" : "English",
+      "panel" : "Turnero del CED",
+      "lead" : "I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge."
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT",
+      "lead" : "Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB."
+    }, {
+      "language" : "English",
+      "panel" : "reiBOT",
+      "lead" : "I built for the Computer Science School Student Union (CEFI) the WhatsApp bot that ran the School's student groups. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB."
+    }, {
+      "language" : "Spanish",
+      "panel" : "Cinema CEFI",
+      "lead" : "Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) la web que elegía la película de cada miércoles en la Sala CEFI. Cada alumno ingresaba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana."
+    }, {
+      "language" : "English",
+      "panel" : "Cinema CEFI",
+      "lead" : "I built for the Computer Science School Student Union (CEFI) the site that picked the film shown every Wednesday in the CEFI room. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium."
+    }, {
+      "language" : "Spanish",
+      "panel" : "Curso Inicial 2022",
+      "lead" : "Tras la pandemia, el curso de ingreso a la Facultad de Informática combinaba clases virtuales y presenciales, con días rotativos según la comisión. Desarrollé en Flask con FullCalendar la aplicación web que publicó los horarios de sus 16 comisiones, para el Centro de Estudiantes de la Facultad de Informática (CEFI)."
+    }, {
+      "language" : "English",
+      "panel" : "Curso Inicial 2022",
+      "lead" : "After the pandemic, the Computer Science School entrance course mixed online and in-person classes, with days rotating by group. I built in Flask with FullCalendar the web app that published the timetables of its 16 groups, for the Computer Science School Student Union (CEFI)."
+    }, {
+      "language" : "Spanish",
+      "panel" : "Restobar Friends",
+      "lead" : "Restobar familiar en La Plata donde cubrí todas las áreas: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad."
+    }, {
+      "language" : "English",
+      "panel" : "Restobar Friends",
+      "lead" : "A family restobar in La Plata where I covered every area: customer service, kitchen and bar, the venue's music and technical support for computers, audio equipment and electrics."
+    } ]
+  }, {
+    "name" : "Panel format 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of the <half> half of the archnas and fan controller panel reads \"<lead>\"",
+      "parameters" : [ "half", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "half" : "archnas",
+      "lead" : "Diseñé y armé mi propio NAS sobre hardware reutilizado, con Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; accedo por Tailscale y comparto carpetas por NFS."
+    }, {
+      "language" : "English",
+      "half" : "archnas",
+      "lead" : "I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS."
+    }, {
+      "language" : "Spanish",
+      "half" : "fan controller",
+      "lead" : "Diseñé en KiCad, de una sola cara, y armé una placa para un Arduino Nano que regula los ventiladores de archnas con PWM a 25 kHz, fuera del rango audible, según la temperatura. Su firmware en C++ los lleva al 100% si falla el sensor o se traba uno."
+    }, {
+      "language" : "English",
+      "half" : "fan controller",
+      "lead" : "I designed in KiCad, single-sided, and built a board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls."
+    } ]
+  }, {
+    "name" : "Panel format 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in Spanish"
+    }, {
+      "keyword" : "Then",
+      "text" : "no panel lead says \"<word>\"",
+      "parameters" : [ "word" ]
+    } ],
+    "examples" : [ {
+      "word" : "intenté"
+    }, {
+      "word" : "ayudé a"
+    }, {
+      "word" : "appcita"
+    }, {
+      "word" : "pequeño"
+    } ]
+  }, {
+    "name" : "Panel format 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero jumps to the projects with \"<projects>\" and to email with \"<contact>\"",
+      "parameters" : [ "projects", "contact" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "projects" : "Ver proyectos",
+      "contact" : "Contactame"
+    }, {
+      "language" : "English",
+      "projects" : "See projects",
+      "contact" : "Get in touch"
+    } ]
+  } ]
+}

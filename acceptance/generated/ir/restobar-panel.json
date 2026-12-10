@@ -1,0 +1,65 @@
+{
+  "name" : "Restobar panel",
+  "scenarios" : [ {
+    "name" : "Restobar panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Restobar Friends chips read, in order, \"<chips>\"",
+      "parameters" : [ "chips" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "chips" : "Servicio, Cocina, Barra, Soporte técnico, Música"
+    }, {
+      "language" : "English",
+      "chips" : "Service, Kitchen, Bar, Technical support, Music"
+    } ]
+  }, {
+    "name" : "Restobar panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Restobar Friends photo is an image with an empty text alternative, not a background"
+    }, {
+      "keyword" : "And",
+      "text" : "the Restobar Friends photo is not a button that enlarges it"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Restobar panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "piece" : "Restobar Friends photo"
+    }, {
+      "size" : "360x640",
+      "piece" : "Restobar Friends chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "Restobar Friends lead"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Restobar Friends photo"
+    }, {
+      "size" : "1440x900",
+      "piece" : "Restobar Friends chips"
+    } ]
+  } ]
+}

@@ -1,0 +1,85 @@
+{
+  "name" : "Skills panel",
+  "scenarios" : [ {
+    "name" : "Skills panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the skills panel's title reads \"<title>\"",
+      "parameters" : [ "title" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Con qué trabajo"
+    }, {
+      "language" : "English",
+      "title" : "What I work with"
+    } ]
+  }, {
+    "name" : "Skills panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the skills panel's programming-language tiles read, in order, \"Python, JavaScript, TypeScript, Java, C++, HTML / CSS\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Skills panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the skills panel has one row per field, each with the field's name and its tools"
+    }, {
+      "keyword" : "And",
+      "text" : "every tool of the skills panel is in the accent colour, none highlighted over the others"
+    }, {
+      "keyword" : "And",
+      "text" : "the tools of the skills panel sit three per row in fixed aligned columns, never wrapping inside a tool name"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Skills panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "piece" : "skills panel's programming-language tiles"
+    }, {
+      "size" : "360x640",
+      "piece" : "skills panel's field rows"
+    }, {
+      "size" : "360x640",
+      "piece" : "skills panel's spoken languages"
+    }, {
+      "size" : "768x1024",
+      "piece" : "skills panel's spoken languages"
+    } ]
+  } ]
+}

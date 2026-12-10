@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/skills-panel.feature",
+  "ir_path": "acceptance/generated/ir/skills-panel.json",
+  "implementation_hash": "sha256:fece9dabfdcb53398ded6249e8b411b69772402b10b30d1c68e41c9fc06939ca",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/skills-panel.acceptance.test.ts"
+  ]
+}

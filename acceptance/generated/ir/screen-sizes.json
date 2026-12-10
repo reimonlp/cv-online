@@ -31,10 +31,25 @@
       "piece" : "line saying what each bdd-pipeline role does"
     }, {
       "size" : "390x844",
-      "piece" : "Germinator note"
+      "piece" : "FAU tiles"
     }, {
       "size" : "390x844",
-      "piece" : "Tareas Hogar note text"
+      "piece" : "FAU chips"
+    }, {
+      "size" : "390x844",
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "size" : "390x844",
+      "piece" : "Mate, Tinta y Disparate chips"
+    }, {
+      "size" : "390x844",
+      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "390x844",
+      "piece" : "Curso Inicial chips"
+    }, {
+      "size" : "390x844",
+      "piece" : "detail after the colon of the Curso Inicial bullets"
     }, {
       "size" : "390x844",
       "piece" : "Pyzza! polaroids"
@@ -44,9 +59,6 @@
     }, {
       "size" : "390x844",
       "piece" : "Centro de Estudiantes chips"
-    }, {
-      "size" : "390x844",
-      "piece" : "Centro de Estudiantes note"
     }, {
       "size" : "390x844",
       "piece" : "captions under the Centro de Estudiantes class frames"
@@ -67,10 +79,25 @@
       "piece" : "line saying what each bdd-pipeline role does"
     }, {
       "size" : "360x640",
-      "piece" : "Germinator note"
+      "piece" : "FAU tiles"
     }, {
       "size" : "360x640",
-      "piece" : "Tareas Hogar note text"
+      "piece" : "FAU chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "size" : "360x640",
+      "piece" : "Mate, Tinta y Disparate chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "360x640",
+      "piece" : "Curso Inicial chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "detail after the colon of the Curso Inicial bullets"
     }, {
       "size" : "360x640",
       "piece" : "Pyzza! polaroids"
@@ -80,9 +107,6 @@
     }, {
       "size" : "360x640",
       "piece" : "Centro de Estudiantes chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "Centro de Estudiantes note"
     }, {
       "size" : "360x640",
       "piece" : "captions under the Centro de Estudiantes class frames"
@@ -98,9 +122,6 @@
     }, {
       "size" : "360x640",
       "piece" : "Germinator stack chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "Turnero note"
     }, {
       "size" : "360x640",
       "piece" : "captions under the Turnero screenshots"
@@ -172,12 +193,26 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Tareas Hogar repository link https://github.com/neurohogar/tareas-hogar is shown alone, without the note text"
+      "text" : "the Tareas Hogar repository link https://github.com/neurohogar/tareas-hogar is shown alone"
     } ],
     "examples" : [ {
       "size" : "360x640"
     }, {
       "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    }, {
+      "size" : "844x390"
     } ]
   }, {
     "name" : "Screen sizes 4",
@@ -191,9 +226,6 @@
     }, {
       "keyword" : "Then",
       "text" : "nothing that drops on phones is hidden"
-    }, {
-      "keyword" : "And",
-      "text" : "the Tareas Hogar note shows whole"
     } ],
     "examples" : [ {
       "size" : "768x1024"
@@ -242,9 +274,19 @@
     "examples" : [ {
       "piece" : "bdd-pipeline stack chips"
     }, {
-      "piece" : "Germinator note"
+      "piece" : "FAU tiles"
     }, {
-      "piece" : "Tareas Hogar note text"
+      "piece" : "FAU chips"
+    }, {
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "piece" : "Mate, Tinta y Disparate chips"
+    }, {
+      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "piece" : "Curso Inicial chips"
+    }, {
+      "piece" : "detail after the colon of the Curso Inicial bullets"
     }, {
       "piece" : "Tareas Hogar bullets from the third on"
     }, {
@@ -253,8 +295,6 @@
       "piece" : "Tareas Hogar chips"
     }, {
       "piece" : "Germinator stack chips"
-    }, {
-      "piece" : "Turnero note"
     }, {
       "piece" : "captions under the Turnero screenshots"
     }, {
@@ -273,8 +313,6 @@
       "piece" : "Pyzza! polaroid captions"
     }, {
       "piece" : "Centro de Estudiantes chips"
-    }, {
-      "piece" : "Centro de Estudiantes note"
     }, {
       "piece" : "captions under the Centro de Estudiantes class frames"
     }, {

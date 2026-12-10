@@ -17,8 +17,8 @@
       "panel" : "archnas and fan controller",
       "address" : "https://github.com/reimonlp/nas-fan-controller"
     }, {
-      "panel" : "Curso Inicial 2022",
-      "address" : "https://github.com/reimonlp/ingreso_info_unlp"
+      "panel" : "Mate, Tinta y Disparate",
+      "address" : "https://disparate.com.ar/"
     }, {
       "panel" : "Centro de Estudiantes",
       "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym"
@@ -137,6 +137,10 @@
     }, {
       "panel" : "Cinema CEFI"
     }, {
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "panel" : "FAU technical support"
+    }, {
       "panel" : "vegan pizza venture"
     } ]
   }, {
@@ -208,13 +212,7 @@
     "examples" : [ {
       "piece" : "fan controller's board render"
     }, {
-      "piece" : "Tareas Hogar note text"
-    }, {
       "piece" : "Tareas Hogar repository link"
-    }, {
-      "piece" : "Germinator note"
-    }, {
-      "piece" : "Turnero note"
     }, {
       "piece" : "Tareas Hogar bullets from the third on"
     }, {
@@ -252,7 +250,29 @@
     }, {
       "piece" : "Centro de Estudiantes chips"
     }, {
-      "piece" : "Centro de Estudiantes note"
+      "piece" : "FAU checklist"
+    }, {
+      "piece" : "FAU chips"
+    }, {
+      "piece" : "FAU tiles"
+    }, {
+      "piece" : "FAU photo"
+    }, {
+      "piece" : "FAU photo's callout"
+    }, {
+      "piece" : "Mate, Tinta y Disparate publish flow"
+    }, {
+      "piece" : "Mate, Tinta y Disparate chips"
+    }, {
+      "piece" : "Mate, Tinta y Disparate captures"
+    }, {
+      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "piece" : "Curso Inicial capture"
+    }, {
+      "piece" : "Curso Inicial chips"
+    }, {
+      "piece" : "detail after the colon of the Curso Inicial bullets"
     }, {
       "piece" : "Pyzza! polaroid captions"
     }, {
