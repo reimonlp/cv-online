@@ -336,10 +336,10 @@ Feature: bdd-pipeline logo
   Scenario: bdd-pipeline logo 23
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then the built-with badge of the <panel> panel is a dark box showing the count "<count>" beside the lines "<first line>" and "<second line>", and past a thin divider its logo
+    Then the built-with badge of the <panel> panel is a dark box showing the count "<count>" beside the lines "<first_line>" and "<second_line>", and past a thin divider its logo
 
     Examples:
-      | size     | language | panel                   | count | first line         | second line                  |
+      | size     | language | panel                   | count | first_line         | second_line                  |
       | 1440x900 | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
       | 768x1024 | English  | Germinator              | 217   | Gherkin scenarios  | verified with bdd-pipeline   |
       | 601x900  | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
@@ -351,11 +351,11 @@ Feature: bdd-pipeline logo
   Scenario: bdd-pipeline logo 24
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then the built-with badge of the <panel> panel shows the count "<count>", the line "<first line>" and its logo
-    And the line "<second line>" of the built-with badge of the <panel> panel is hidden visually
+    Then the built-with badge of the <panel> panel shows the count "<count>", the line "<first_line>" and its logo
+    And the line "<second_line>" of the built-with badge of the <panel> panel is hidden visually
 
     Examples:
-      | size    | language | panel                   | count | first line         | second line                  |
+      | size    | language | panel                   | count | first_line         | second_line                  |
       | 600x900 | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
       | 390x844 | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
       | 360x640 | Spanish  | Germinator              | 217   | escenarios Gherkin | verificados con bdd-pipeline |
@@ -383,10 +383,10 @@ Feature: bdd-pipeline logo
     Given I open the portfolio in <language>
     When I print the portfolio
     Then the built-with badge of the <panel> panel is printed in the flow at the end of its panel
-    And the built-with badge of the <panel> panel is printed with the count "<count>" and the lines "<first line>" and "<second line>" in dark ink, with no box, shadow or blur
+    And the built-with badge of the <panel> panel is printed with the count "<count>" and the lines "<first_line>" and "<second_line>" in dark ink, with no box, shadow or blur
 
     Examples:
-      | language | panel                   | count | first line         | second line                  |
+      | language | panel                   | count | first_line         | second_line                  |
       | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
       | English  | Mate, Tinta y Disparate | 93    | Gherkin scenarios  | verified with bdd-pipeline   |
       | Spanish  | Germinator              | 217   | escenarios Gherkin | verificados con bdd-pipeline |
