@@ -592,9 +592,8 @@ export const panel = (id) => PANELS.find((item) => item.id === id);
 // R40: where a panel carries the bdd-pipeline logo: its own insignia above the title, the mark closing the
 // title of a panel built with the pipeline, or the site's quality seal at the foot of the hero; null for the rest.
 const LOGO_PLACEMENTS = { 'bdd-pipeline': 'insignia', hero: 'footer' };
-export function logoPlacement(item) {
-  return LOGO_PLACEMENTS[item.id] ?? (item.builtWith ? 'title' : null);
-}
+const titleMark = (item) => (item.builtWith ? 'title' : null);
+export const logoPlacement = (item) => LOGO_PLACEMENTS[item.id] ?? titleMark(item);
 
 // Every { es, en } pair in the page copy, wherever it is nested.
 export function panelStrings() {
