@@ -10,11 +10,11 @@ test('contact is an email only, with no phone number', () => {
   assert.deepEqual(CONTACT, { email: 'contacto@reimon.dev', phone: null });
 });
 
-test('only the GitHub profile, the public repositories, the class playlists, the faculty and the course posts are allowed as links', () => {
+test('only the GitHub profile, the public repositories, the live site, the class playlists, the faculty and the course posts are allowed as links', () => {
   assert.deepEqual(PUBLIC_LINKS, [
     'https://github.com/neurohogar/tareas-hogar',
+    'https://disparate.com.ar/',
     'https://github.com/reimonlp/nas-fan-controller',
-    'https://github.com/reimonlp/ingreso_info_unlp',
     'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym',
     'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_',
     'https://www.info.unlp.edu.ar/',

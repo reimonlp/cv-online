@@ -58,6 +58,7 @@ function heading(document, panel, language, tag = 'h2') {
 
 // A panel's label; a project names its chapter first ("Software · …"), marked so each chapter keeps one colour.
 function label(document, item, language, kind) {
+  if (!item.eyebrow) return null;
   const text = item.eyebrow[language];
   const at = text.indexOf(' · ');
   if (!item.chapter || at < 0) return h(document, 'p', { class: kind }, text);
@@ -97,17 +98,15 @@ function hero(document, panel, language) {
 }
 
 function work(document, panel, language) {
-  const [photo] = panel.photos;
+  const photo = panel.photos?.[0] ?? panel.photo.src;
   return section(document, panel, 'work',
     h(document, 'div', { class: 'work-photo', 'aria-hidden': 'true' }, image(document, photo)),
     h(document, 'div', { class: 'work-copy' },
       label(document, panel, language, 'eyebrow'),
       heading(document, panel, language),
-      h(document, 'p', { class: 'place' }, panel.place[language]),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
-      panel.shots && screens(document, panel, language),
-      h(document, 'p', { class: 'note' }, panel.note[language])),
+      panel.shots && screens(document, panel, language)),
     panel.lessons && lessons(document, panel, language));
 }
 
@@ -139,8 +138,7 @@ function feature(document, panel, language, media) {
     panel.lead && h(document, 'p', { class: 'lead' }, panel.lead[language]),
     h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     chips(document, panel.stack ?? panel.tags, language, panel.stack ? UI.stack : UI.features),
-    // The text sits apart from the link, so a phone can drop it from view and keep the link (R24).
-    h(document, 'p', { class: 'note' }, h(document, 'span', { class: 'note-text' }, panel.note[language], link && ' · '), link),
+    link && h(document, 'p', { class: 'repo' }, link),
     media);
 }
 
@@ -272,18 +270,20 @@ function reibot(document, panel, language) {
 }
 
 function introCourse(document, panel, language) {
-  const [grid, seal] = panel.shots;
-  const [inPerson, online] = panel.rotation;
+  const [capture] = panel.shots;
   return art(document, panel, language, {
     background: h(document, 'span', { class: 'ghost' }, '16'),
-    beforeChips: h(document, 'p', { class: 'rotation' },
-      h(document, 'span', {}, inPerson[language]), h(document, 'b', { 'aria-hidden': 'true' }, '⇄'), h(document, 'span', {}, online[language])),
+    beforeChips: gains(document, panel.bullets, language),
     figure: [
-      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, grid)),
-      image(document, seal.src, seal.alt[language], { class: 'seal' })
+      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, capture)),
+      image(document, panel.seal.src, panel.seal.alt[language], { class: 'seal' })
     ]
   });
 }
+
+// The live site's link; the ui role lays out the rest of the panel.
+const liveSite = (document, panel, language) => h(document, 'p', { class: 'repo' },
+  h(document, 'a', { href: panel.live.href, target: '_blank', rel: 'noopener noreferrer' }, panel.live.label[language]));
 
 // The app's favicon, a pizza slice, in front of its wordmark; decoration, so screen readers skip it.
 const PIZZA_SLICE = '<svg class="slice" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M6 12 Q32 2 58 12 L33 60 Q32 62 31 60 Z" fill="#f4b73f"/><path d="M6 12 Q32 2 58 12 L56 17 Q32 8 8 17 Z" fill="#d9822b"/><circle cx="24" cy="22" r="5" fill="#c9302c"/><circle cx="40" cy="22" r="5" fill="#c9302c"/><circle cx="32" cy="36" r="4.5" fill="#c9302c"/><circle cx="29" cy="49" r="3" fill="#c9302c"/></svg>';
@@ -399,6 +399,7 @@ const RENDERERS = {
   hero,
   turnero: work,
   neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language)),
+  disparate: (document, panel, language) => feature(document, panel, language, liveSite(document, panel, language)),
   'bdd-pipeline': bddPipeline,
   proyectos: (document, panel, language) => feature(document, panel, language, phones(document, panel, language)),
   ventiladores: nasAndFan,

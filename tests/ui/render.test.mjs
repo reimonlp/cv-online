@@ -208,25 +208,27 @@ test('the progress bar fills with how far the page has been scrolled', () => {
   }
 });
 
-test('the progress bar takes the colour of the chapter of the panel in view, else its label, else the theme accent', () => {
+test('the progress bar takes the colour of the chapter of the panel in view, else the theme accent', () => {
   const { document, state } = setup();
   const bar = document.querySelector('[data-role="progress"]');
   document.querySelector('#bdd-pipeline .chapter').style.color = 'rgb(1, 2, 3)';
-  document.querySelector('#formacion .kicker').style.color = 'rgb(4, 5, 6)';
+  document.querySelector('#turnero .chapter').style.color = 'rgb(4, 5, 6)';
   setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'bdd-pipeline'));
-  assert.equal(state.panel, 3);
+  assert.equal(state.panel, 1);
   assert.equal(bar.style.getPropertyValue('--bar'), 'rgb(1, 2, 3)');
-  setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'formacion'));
+  setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'turnero'));
   assert.equal(bar.style.getPropertyValue('--bar'), 'rgb(4, 5, 6)');
-  setActivePanel(document, state, PANELS.findIndex((item) => item.id === 'conocimientos'));
-  assert.equal(bar.style.getPropertyValue('--bar'), '');
+  for (const id of ['formacion', 'contacto', 'conocimientos']) {
+    setActivePanel(document, state, PANELS.findIndex((item) => item.id === id));
+    assert.equal(bar.style.getPropertyValue('--bar'), '', id);
+  }
 });
 
 test('each project panel opens its label with its chapter, marked so the chapter has one colour across the page', () => {
   const chapters = {
-    turnero: 'software', neurohogar: 'software', 'bdd-pipeline': 'software',
+    neurohogar: 'software', 'bdd-pipeline': 'software', disparate: 'software',
     proyectos: 'hardware', ventiladores: 'hardware',
-    reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp',
+    turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp',
     friends: 'food', pizzas: 'food'
   };
   for (const language of ['es', 'en']) {
@@ -293,12 +295,12 @@ test('Germinator shows its six phone captures in one still row, each a screensho
   assert.equal(document.querySelector('#proyectos [aria-hidden="true"]'), null);
 });
 
-test('the Tareas Hogar note keeps its text apart from its repository link', () => {
+test('the Tareas Hogar repository link shows alone, with no note beside it', () => {
   const { document } = setup();
-  const note = document.querySelector('#neurohogar .note');
-  assert.ok(note.querySelector('.note-text').textContent.trim());
-  assert.equal(note.querySelector('.note-text a'), null);
-  assert.equal(note.querySelector(':scope > a').getAttribute('href'), 'https://github.com/neurohogar/tareas-hogar');
+  assert.equal(document.querySelector('#neurohogar .note'), null);
+  const repo = document.querySelector('#neurohogar .repo');
+  assert.equal(repo.textContent, 'github.com/neurohogar/tareas-hogar');
+  assert.equal(repo.querySelector(':scope > a').getAttribute('href'), 'https://github.com/neurohogar/tareas-hogar');
 });
 
 test('the language button switches the whole page, keeps focus and announces the change', () => {
@@ -534,7 +536,7 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
     const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
-    const expected = [...PANELS.find((p) => p.id === 'turnero').shots, ...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots,
+    const expected = [...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots, ...PANELS.find((p) => p.id === 'turnero').shots,
       ...PANELS.find((p) => p.id === 'cinema').shots, PANELS.find((p) => p.id === 'cinema').app,
       PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'leadership').lessons.flatMap((course) => course.shots),
       ...PANELS.find((p) => p.id === 'pizzas').shots,
@@ -559,7 +561,7 @@ test('a project with a public repository links to it from its panel, in a new ta
     assert.equal(anchor.getAttribute('rel'), 'noopener noreferrer');
   }
   assert.ok(PANELS.find((p) => p.id === 'ventiladores').link, 'the fan controller repository is public');
-  assert.ok(PANELS.find((p) => p.id === 'curso-inicial').link, 'the intro course repository is public');
+  assert.equal(PANELS.find((p) => p.id === 'curso-inicial').link, undefined, 'the intro course links nowhere (R37)');
 });
 
 test('archnas and the fan controller that cools it share one panel, half each', () => {

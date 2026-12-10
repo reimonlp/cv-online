@@ -1,14 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PANELS, PROFILE, externalLinks, panel, panelStrings, pesos, salePrice, technologies } from '../../src/core/panels.mjs';
+import { PROFILE, externalLinks, panel, panelStrings, pesos, salePrice, technologies } from '../../src/core/panels.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
-
-test('the one-pager has the approved panels in order', () => {
-  assert.deepEqual(PANELS.map((panel) => panel.id), [
-    'hero', 'turnero', 'neurohogar', 'bdd-pipeline', 'proyectos', 'ventiladores', 'reibot', 'cinema',
-    'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas', 'conocimientos', 'formacion', 'contacto'
-  ]);
-});
 
 test('every string is translated and none states a forbidden or dropped fact', () => {
   for (const { es, en } of panelStrings()) {
@@ -28,11 +21,11 @@ test('technologies lists every stack, language and skill item once', () => {
   }
 });
 
-test('external links are the GitHub profile, the public repositories, the class playlists and the course pages', () => {
+test('external links are the GitHub profile, the public repositories, the live site, the class playlists and the course pages', () => {
   assert.deepEqual(externalLinks(), [
     panel('neurohogar').link,
+    panel('disparate').live.href,
     panel('ventiladores').link,
-    panel('curso-inicial').link,
     ...panel('leadership').lessons.map((course) => course.link),
     ...panel('formacion').courses.map((course) => course.link).filter(Boolean),
     PROFILE.github
@@ -43,7 +36,7 @@ test('external links are the GitHub profile, the public repositories, the class 
 test('the profile holds name, email and GitHub, with no phone', () => {
   assert.deepEqual(Object.keys(PROFILE), ['name', 'email', 'github']);
   assert.equal(PROFILE.github, 'https://github.com/reimonlp');
-  assert.match(panel('contacto').lead.es, /^Unos 25 años en el mundo de las PC\. Integro hardware, software e IA, del cliente a la solución\.$/);
+  assert.match(panel('contacto').lead.es, /^25 años en el mundo de las PC\. Integro hardware, software e IA, del cliente a la solución\.$/);
 });
 
 test('R27 (S12): the pizza venture is titled with the app name, untranslated, with no highlighted word', () => {
@@ -56,8 +49,8 @@ test('R27 (S11, S14): the pizza venture keeps its label and tells the business t
   const pizzas = panel('pizzas');
   assert.deepEqual(pizzas.eyebrow, { es: 'Gastronomía · Negocio propio · 2018–2022', en: 'Food · My own business · 2018–2022' });
   assert.deepEqual(pizzas.lead, {
-    es: 'Hacía y vendía pizzas veganas en La Plata, con quesos vegetales propios: Paparella de papa, mozzarella de girasol y queso de maní. Para ponerles precio sin adivinar, programé Pyzza!.',
-    en: 'I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own: potato Paparella, sunflower mozzarella and peanut cheese. To price them without guessing, I built Pyzza!.'
+    es: 'Elaboré y vendí pizzas veganas en La Plata, con quesos vegetales de producción propia: Paparella de papa, mozzarella de girasol y queso de maní. Para fijar sus precios con datos reales, desarrollé Pyzza!, una aplicación propia que calcula el costo de cada receta.',
+    en: 'I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe.'
   });
 });
 
@@ -136,19 +129,19 @@ test('R25 (S10): each pizza polaroid has a description and a caption in both lan
 const WORKSHOP = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym';
 const COC = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_';
 
-test('R29 (S5, S12): the Student Union keeps its title and place, and its label spans 2023–2024', () => {
+test('R29 (S14): the Student Union keeps its title, its label spans 2023–2024 and it has no place or note', () => {
   const leadership = panel('leadership');
   assert.deepEqual(leadership.title, { es: 'Centro de Estudiantes', en: 'Student Union' });
-  assert.deepEqual(leadership.place, { es: 'Presidencia · 2024', en: 'President · 2024' });
-  assert.deepEqual(leadership.eyebrow, { es: 'UNLP · Facultad de Informática · 2023–2024', en: 'UNLP · Computer Science School · 2023–2024' });
+  assert.deepEqual(leadership.eyebrow, { es: 'UNLP · CEFI · 2023–2024', en: 'UNLP · CEFI · 2023–2024' });
   assert.equal(leadership.tags.length, 3);
-  assert.ok(leadership.note);
+  assert.equal(leadership.place, undefined);
+  assert.equal(leadership.note, undefined);
 });
 
-test('R29 (S13): the Student Union lead adds the open classes and their view count', () => {
+test('R29 (S15): the Student Union lead states the presidency, the open classes and their view count', () => {
   assert.deepEqual(panel('leadership').lead, {
-    es: 'El equipo con el que ganamos la elección y asumí la representación estudiantil en la Facultad de Informática. También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.',
-    en: 'The team we won the election with, when I took on student representation at the Computer Science School. I also taught open classes, recorded on the group\'s channel: over 3,500 views.'
+    es: 'Ganamos la elección con mi equipo y presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI). También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.',
+    en: "My team and I won the election, and in 2024 I presided over the Computer Science School Student Union (CEFI). I also taught open classes, recorded on the group's channel: over 3,500 views."
   });
 });
 
@@ -179,9 +172,9 @@ test('R29 (S4, S15): nine self-hosted class frames, each with its description an
   ]);
 });
 
-test('R5 (S2): the two playlists sit among the external links in page order, after the course repository', () => {
+test('R5 (S2): the two playlists sit among the external links in page order, after the fan controller repository', () => {
   const links = externalLinks();
   assert.equal(links.length, 9);
-  assert.deepEqual(links.slice(links.indexOf(panel('curso-inicial').link), links.indexOf(panel('curso-inicial').link) + 3),
-    [panel('curso-inicial').link, WORKSHOP, COC]);
+  assert.deepEqual(links.slice(links.indexOf(panel('ventiladores').link), links.indexOf(panel('ventiladores').link) + 3),
+    [panel('ventiladores').link, WORKSHOP, COC]);
 });

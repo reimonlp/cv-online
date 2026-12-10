@@ -326,21 +326,25 @@
   }
 
   .page-2 h2 {
-    margin: 4.5mm 0 2.2mm;
+    margin: 3.2mm 0 1.8mm;
   }
 
   .page-2 .skill-group,
   .page-2 .mini-card {
-    padding: 2.6mm 3mm;
+    padding: 2mm 3mm;
   }
 
   .page-2 .grid-2,
   .page-2 .grid-3 {
-    gap: 2.8mm;
+    gap: 2mm;
+  }
+
+  .mini-card.span-2 {
+    grid-column: span 2;
   }
 
   .page-2-footer {
-    margin-top: 5mm;
+    margin-top: 2.4mm;
     padding-top: 2.4mm;
     border-top: 0.6pt solid var(--border);
     display: flex;
@@ -467,18 +471,18 @@
 
     <div class="card">
       <div class="entry-head">
-        <span class="entry-title">Reparación y soporte técnico — Fotocopiadora, Facultad de Arquitectura y Urbanismo (FAU), UNLP</span>
+        <span class="entry-title">Fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU)</span>
         <span class="date-badge">2022 – 2024</span>
       </div>
-      <div class="entry-meta">Técnico de soporte · La Plata</div>
+      <div class="entry-meta">Responsable de soporte técnico · UNLP · La Plata</div>
       <ul>
-        <li><strong>Infraestructura operativa:</strong> Mantuve 7 computadoras de la fotocopiadora: un servidor Samba con los archivos de impresión más frecuentes, dos puestos de impresión plotter y dos puestos de venta de librería.</li>
-        <li><strong>Soporte en producción:</strong> Atendí a estudiantes y personal docente, resolviendo fallas de hardware y software para sostener la continuidad operativa de los puestos de impresión y venta.</li>
+        <li><strong>Equipos y red:</strong> Migré los discos a SATA, reinstalé los sistemas operativos, hice mantenimiento preventivo (pasta térmica y limpieza de gabinetes), reorganicé las conexiones de red y tendí el cableado Ethernet de los puestos de atención al público.</li>
+        <li><strong>Soporte en producción:</strong> Mantuve operativos los puestos, el servidor de archivos y los plotters, con atención a estudiantes y docentes.</li>
       </ul>
       <div class="chips">
         <span class="chip">Linux</span>
-        <span class="chip">Samba</span>
         <span class="chip">Redes LAN</span>
+        <span class="chip">Cableado Ethernet</span>
         <span class="chip">Plotters</span>
         <span class="chip">Soporte HW/SW</span>
       </div>
@@ -660,12 +664,20 @@
     <h2>Otros proyectos técnicos</h2>
 
     <div class="grid-2">
+      <div class="mini-card span-2">
+        <div class="mini-title">
+          <span>Mate, Tinta y Disparate — sitio de un taller literario · <span class="mono-link">disparate.com.ar</span></span>
+          <span class="mini-year">2026</span>
+        </div>
+        <p>Diseñé y puse en producción el sitio de un taller de lectura y escritura de La Plata y Berisso: Astro en GitHub Pages con dominio propio, GitHub Actions, panel Decap CMS y proxy OAuth propio en Cloudflare Workers; su coordinadora publica sin tocar código. Lo respaldan 93 escenarios BDD.</p>
+      </div>
+
       <div class="mini-card">
         <div class="mini-title">
           <span>bdd-pipeline — motor de pipeline BDD multi-rol</span>
           <span class="mini-year">2026</span>
         </div>
-        <p>Diseñé y construí una CLI en TypeScript que ordena cada cambio en pasos fijos: el requisito se escribe como escenario BDD, después el código, y no se avanza hasta que los tests (incluido mutation testing) lo prueban; integrada en Tareas Hogar.</p>
+        <p>Diseñé y construí una CLI en TypeScript que ordena cada cambio en pasos fijos: el requisito se escribe como escenario BDD, después el código, y no se avanza hasta que los tests (incluido mutation testing) lo prueban. Hoy gobierna el desarrollo de Tareas Hogar, Germinator, Mate, Tinta y Disparate y este mismo sitio.</p>
       </div>
 
       <div class="mini-card">

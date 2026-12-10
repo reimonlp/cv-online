@@ -63,7 +63,8 @@ export const IMAGES = {
   ...named(['cine-peliculas', 'cine-pelicula', 'cine-estadisticas'], { width: 2880, height: 1800, variants: [640], sizes: SHOT_STRIP }),
   ...named(['pizza-paparella', 'pizza-primera-venta'], { width: 560, height: 448, variants: [280], sizes: '(max-width: 719px) 130px, 270px' }),
   'nas-desktop.webp': { width: 3808, height: 2128, variants: [1000, 1904], sizes: '(max-width: 719px) 130vw, 70vw' },
-  'curso-grilla-desktop.webp': { width: 1400, height: 875, variants: [1000], sizes: '(max-width: 719px) 140vw, 60vw' },
+  // R37 (S79): the 2x capture of the original Curso Inicial app, shown whole at the panel width.
+  'curso-original.webp': { width: 1968, height: 1770, variants: [1000], sizes: '(max-width: 959px) 100vw, 55vw' },
   // R29 (S15): the nine class frames of the Student Union, cropped to their content.
   'clase-git-ramas.webp': { width: 1500, height: 540, variants: [640], sizes: CLASS_FRAME },
   'clase-git-flujo.webp': { width: 1500, height: 600, variants: [640], sizes: CLASS_FRAME },
