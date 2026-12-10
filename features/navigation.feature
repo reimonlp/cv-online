@@ -46,12 +46,12 @@ Feature: Navigation
     Then the focused control shows a visible focus ring
     And every control has a touch target of at least 44 pixels
 
-  # Text contrast reaches 4.5 to 1 in both themes (R11, R20).
-  @s8
+  # Text contrast reaches 4.5 to 1 in both languages, on the one dark theme (R11, R20).
+  @s8 @s18 @s21
   # Navigation 6
   Scenario: Navigation 6
     Given I open the portfolio with no stored language
-    Then text contrast is at least 4.5 to 1 in both themes
+    Then text contrast is at least 4.5 to 1 in both languages
 
   # Every published panel address opens on its panel, so links already shared keep working (R4, R18).
   @s6
@@ -91,19 +91,14 @@ Feature: Navigation
       | #hero     |
       | #no-panel |
 
-  # Switching language or theme keeps the panel in view and focus on the toggle just used (R19).
-  @s7
+  # Switching language keeps the panel in view and focus on the language toggle (R19).
+  @s7 @s20
   # Navigation 9
   Scenario: Navigation 9
     Given I open the portfolio at an address ending in #cinema
-    When I activate the <toggle> toggle
+    When I activate the language toggle
     Then the Cinema CEFI panel is in view and the address ends in #cinema
-    And focus is on the <toggle> toggle
-
-    Examples:
-      | toggle   |
-      | language |
-      | theme    |
+    And focus is on the language toggle
 
   # The language button is labelled in the language it switches to (R19).
   @s7

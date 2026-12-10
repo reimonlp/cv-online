@@ -5,8 +5,8 @@
 
 Feature: Screen sizes
 
-  # Secondary content drops to fit one screen, by screen size (R14, R24).
-  @s12
+  # Secondary content drops to fit one screen, by screen size; the bdd-pipeline terminal is gone, so nothing drops on the landscape phone, and phones show only the heads of the Tareas Hogar bullets, and the short phone hides reiBOT's chips (R14, R24, R41, R44, R46).
+  @s12 @s22 @s23 @s24
   # Screen sizes 1
   Scenario: Screen sizes 1
     Given the screen is <size>
@@ -16,7 +16,6 @@ Feature: Screen sizes
     Examples:
       | size    | piece                                                         |
       | 390x844 | hero's email button                                           |
-      | 390x844 | bdd-pipeline terminal window                                  |
       | 390x844 | Given/When/Then ghost                                         |
       | 390x844 | bdd-pipeline stack chips                                      |
       | 390x844 | line saying what each bdd-pipeline role does                  |
@@ -25,6 +24,7 @@ Feature: Screen sizes
       | 390x844 | Mate, Tinta y Disparate publish flow                          |
       | 390x844 | Mate, Tinta y Disparate chips                                 |
       | 390x844 | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | 390x844 | detail after the colon of the Tareas Hogar bullets            |
       | 390x844 | Curso Inicial chips                                           |
       | 390x844 | detail after the colon of the Curso Inicial bullets           |
       | 390x844 | Pyzza! polaroids                                              |
@@ -32,7 +32,6 @@ Feature: Screen sizes
       | 390x844 | Centro de Estudiantes chips                                   |
       | 390x844 | captions under the Centro de Estudiantes class frames         |
       | 360x640 | hero's email button                                           |
-      | 360x640 | bdd-pipeline terminal window                                  |
       | 360x640 | Given/When/Then ghost                                         |
       | 360x640 | bdd-pipeline stack chips                                      |
       | 360x640 | line saying what each bdd-pipeline role does                  |
@@ -41,6 +40,7 @@ Feature: Screen sizes
       | 360x640 | Mate, Tinta y Disparate publish flow                          |
       | 360x640 | Mate, Tinta y Disparate chips                                 |
       | 360x640 | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | 360x640 | detail after the colon of the Tareas Hogar bullets            |
       | 360x640 | Curso Inicial chips                                           |
       | 360x640 | detail after the colon of the Curso Inicial bullets           |
       | 360x640 | Pyzza! polaroids                                              |
@@ -56,10 +56,8 @@ Feature: Screen sizes
       | 360x640 | captions under the Pyzza! screenshots                         |
       | 360x640 | captions under the Germinator screenshots                     |
       | 360x640 | Pyzza! receipt                                                |
-      | 360x640 | reiBOT's chat header                                          |
-      | 360x640 | reiBOT's quoted messages                                      |
+      | 360x640 | reiBOT's chips                                                |
       | 360x640 | fan controller's board render                                 |
-      | 844x390 | bdd-pipeline terminal window                                  |
 
   # Public links, app screenshots and the Student Union class frames never drop (R24, R29).
   @s12
@@ -118,7 +116,7 @@ Feature: Screen sizes
       | 1440x900  |
       | 1920x1080 |
 
-  # The taller phone and wide short screens keep what only the short phone drops (R24).
+  # The taller phone and the landscape phone keep what only the short phone drops (R24).
   @s12
   # Screen sizes 5
   Scenario: Screen sizes 5
@@ -132,7 +130,7 @@ Feature: Screen sizes
       | 844x390 |
 
   # Screen readers get the full text at every size: what a size trims, and the text alternative of a trimmed image, stay available (R25).
-  @s13
+  @s13 @s24 @s55
   # Screen sizes 6
   Scenario: Screen sizes 6
     Given the screen is 360x640
@@ -147,6 +145,7 @@ Feature: Screen sizes
       | Mate, Tinta y Disparate publish flow                          |
       | Mate, Tinta y Disparate chips                                 |
       | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | detail after the colon of the Tareas Hogar bullets            |
       | Curso Inicial chips                                           |
       | detail after the colon of the Curso Inicial bullets           |
       | Tareas Hogar bullets from the third on                        |
@@ -163,7 +162,7 @@ Feature: Screen sizes
       | Pyzza! polaroid captions                                      |
       | Centro de Estudiantes chips                                   |
       | captions under the Centro de Estudiantes class frames         |
-      | reiBOT's quoted messages                                      |
+      | reiBOT's chips                                                |
       | fan controller's board render description                     |
 
   # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
@@ -179,18 +178,19 @@ Feature: Screen sizes
       | 360x640 |
       | 390x844 |
 
-  # Pieces that repeat or decorate content read elsewhere stay hidden from screen readers (R25).
-  @s13
+  # Pieces that repeat or decorate content read elsewhere stay hidden from screen readers: reiBOT's phone header and input bar, the Curso Inicial window header and the ghost (R25, R43, R46).
+  @s13 @s28 @s68 @s81
   # Screen sizes 8
   Scenario: Screen sizes 8
     Given I open the portfolio with no stored language
     Then the <piece> is hidden from screen readers
 
     Examples:
-      | piece                        |
-      | reiBOT's chat header         |
-      | bdd-pipeline terminal window |
-      | Given/When/Then ghost        |
+      | piece                       |
+      | reiBOT's phone header       |
+      | reiBOT's phone input bar    |
+      | Curso Inicial window header |
+      | Given/When/Then ghost       |
 
   # Screen readers get the line saying what each bdd-pipeline role does at every screen size (R25).
   @s13

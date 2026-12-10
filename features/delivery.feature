@@ -5,8 +5,8 @@
 
 Feature: Delivery
 
-  # Each public project, live site, school, profile and class playlist link is an anchor in its panel and opens in a new tab without the opener; Curso Inicial no longer links its repository (R5, R29, R35, R37).
-  @s3
+  # Each public project, live site, school, profile and class playlist link is an anchor in its panel and opens in a new tab without the opener; the bdd-pipeline repository comes first; Curso Inicial no longer links its repository (R5, R29, R35, R37, R44).
+  @s3 @s11 @s70
   # Delivery 1
   Scenario: Delivery 1
     Given I open the portfolio with no stored language
@@ -14,6 +14,7 @@ Feature: Delivery
 
     Examples:
       | panel                      | address                                                                  |
+      | bdd-pipeline               | https://github.com/reimonlp/bdd-pipeline                                 |
       | Tareas Hogar               | https://github.com/neurohogar/tareas-hogar                               |
       | archnas and fan controller | https://github.com/reimonlp/nas-fan-controller                           |
       | Mate, Tinta y Disparate    | https://disparate.com.ar/                                                |
@@ -66,18 +67,17 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors, the two class playlists included: private or internal projects, the FAU panel and Curso Inicial are text without a link (R5, R29, R32, R37).
-  @s3
+  # Only the public links are anchors, the two class playlists and the bdd-pipeline repository included: 10 links lead outside the site; private or internal projects, the FAU panel and Curso Inicial are text without a link (R5, R29, R32, R37, R44).
+  @s3 @s12
   # Delivery 8
   Scenario: Delivery 8
     Given I open the portfolio with no stored language
-    Then the page has 9 links that lead outside the site
+    Then the page has 10 links that lead outside the site
     And the <panel> panel has no link that leads outside the site
 
     Examples:
       | panel                 |
       | Turnero del CED       |
-      | bdd-pipeline          |
       | Germinator            |
       | reiBOT                |
       | Cinema CEFI           |
@@ -97,8 +97,8 @@ Feature: Delivery
       | IGA           | https://igalaplata.com.ar/              | Sitio de IGA La Plata      |
       | Aguas Grandes | https://www.instagram.com/aguasgrandes/ | Aguas Grandes en Instagram |
 
-  # Print hides the controls, the hero buttons and portrait, decorative artwork and the bdd-pipeline terminal window (R7).
-  @s4
+  # Print hides the controls, the hero buttons and portrait, decorative artwork and the big Pyzza! browser window with its header (R7, R27, R43).
+  @s4 @s17
   # Delivery 10
   Scenario: Delivery 10
     Given I open the portfolio with no stored language
@@ -106,20 +106,20 @@ Feature: Delivery
     Then the <piece> is not printed
 
     Examples:
-      | piece                        |
-      | corner controls              |
-      | progress bar                 |
-      | hero buttons                 |
-      | hero portrait                |
-      | background artwork           |
-      | Given/When/Then ghost        |
-      | fan                          |
-      | golden diagonal              |
-      | contact watermark            |
-      | bdd-pipeline terminal window |
+      | piece                 |
+      | corner controls       |
+      | progress bar          |
+      | hero buttons          |
+      | hero portrait         |
+      | background artwork    |
+      | Given/When/Then ghost |
+      | fan                   |
+      | golden diagonal       |
+      | contact watermark     |
+      | Pyzza! browser window |
 
-  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions and its chips; the FAU panel prints its checklist, chips, tiles and the photo with its callout; Mate, Tinta y Disparate prints its flow, chips, bullets whole and both captures; Curso Inicial prints its capture of the timetable, its chips and its bullets whole (R7, R29, R32, R35, R37).
-  @s4
+  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions and its chips; the FAU panel prints its checklist, chips, tiles and the photo; Mate, Tinta y Disparate prints its flow, chips, bullets whole and both captures, the desktop one in its window with its header and the phone version in its Android phone; Curso Inicial prints its capture of the timetable in its window with its header, its chips and its bullets whole; bdd-pipeline prints its repository link; Tareas Hogar prints its bullets whole; reiBOT prints its chips and its sample chat, the quoted messages included (R7, R29, R32, R35, R37, R41, R43, R44, R45, R46).
+  @s4 @s13 @s16
   # Delivery 11
   Scenario: Delivery 11
     Given I open the portfolio with no stored language
@@ -130,6 +130,8 @@ Feature: Delivery
       | piece                                                         |
       | fan controller's board render                                 |
       | Tareas Hogar repository link                                  |
+      | bdd-pipeline repository link                                  |
+      | detail after the colon of the Tareas Hogar bullets            |
       | Tareas Hogar bullets from the third on                        |
       | Germinator bullets from the third on                          |
       | Tareas Hogar chips                                            |
@@ -152,14 +154,15 @@ Feature: Delivery
       | FAU chips                                                     |
       | FAU tiles                                                     |
       | FAU photo                                                     |
-      | FAU photo's callout                                           |
       | Mate, Tinta y Disparate publish flow                          |
       | Mate, Tinta y Disparate chips                                 |
       | Mate, Tinta y Disparate captures                              |
       | detail after the colon of the Mate, Tinta y Disparate bullets |
       | Curso Inicial capture                                         |
+      | Curso Inicial window header                                   |
+      | Mate, Tinta y Disparate window header                         |
       | Curso Inicial chips                                           |
       | detail after the colon of the Curso Inicial bullets           |
       | Pyzza! polaroid captions                                      |
-      | reiBOT's chat header                                          |
+      | reiBOT's chips                                                |
       | reiBOT's quoted messages                                      |

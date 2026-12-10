@@ -1,0 +1,16 @@
+bdd-pipeline-panel
+tareas-hogar-panel
+window-frames
+bdd-logo
+germinator
+fau-panel
+screen-sizes
+delivery
+panel-format
+language
+pyzza-panel
+android-phone
+reibot-panel
+mate-panel
+design
+navigation

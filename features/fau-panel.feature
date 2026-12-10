@@ -73,18 +73,18 @@ Feature: FAU panel
     Then every FAU tile has an SVG icon
     And the icon of every FAU tile is hidden from screen readers
 
-  # The photo is framed as proof: its callout is its caption, its text alternative describes the stations and the cabling, and it is not enlarged (R32, R17).
-  @s4 @s30
+  # The photo is framed as proof with no callout and no caption: its text alternative, which describes the stations and the cabling, is all a reader gets from it, and it is not enlarged (R32, R17).
+  @s4 @s30 @s31
   # FAU panel 6
   Scenario: FAU panel 6
     Given I open the portfolio in <language>
-    Then the FAU photo is captioned "<callout>" and described as "<description>"
+    Then the FAU photo has no caption and is described as "<description>"
     And the FAU photo is not a button that enlarges it
 
     Examples:
-      | language | callout                 | description                                                                                    |
-      | Spanish  | Tendido Ethernet propio | Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé |
-      | English  | My Ethernet cabling     | The copy centre's public PC stations, with the Ethernet cabling I installed                    |
+      | language | description                                                                                    |
+      | Spanish  | Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé |
+      | English  | The copy centre's public PC stations, with the Ethernet cabling I installed                    |
 
   # No server software name and no count of machines in the panel; Samba stays only in the skills panel, which does not tie it to FAU (R32).
   @s26 @s32
@@ -114,8 +114,8 @@ Feature: FAU panel
       | 844x390  | FAU tiles |
       | 844x390  | FAU chips |
 
-  # Phones drop only the tiles and chips: the lead, the checklist and the photo with its callout show, the short phone included (R24, R32).
-  @s12 @s33
+  # Phones drop only the tiles and chips: the lead, the checklist and the photo show, the short phone included (R24, R32).
+  @s12 @s33 @s31
   # FAU panel 9
   Scenario: FAU panel 9
     Given the screen is <size>
@@ -127,18 +127,17 @@ Feature: FAU panel
       | 360x640 | FAU lead            |
       | 360x640 | FAU checklist       |
       | 360x640 | FAU photo           |
-      | 360x640 | FAU photo's callout |
       | 390x844 | FAU checklist       |
-      | 390x844 | FAU photo's callout |
+      | 390x844 | FAU photo           |
 
-  # Screen readers get the lead, the checklist, the chips and the four tiles at every size, and the photo's description and callout (R25, R32).
-  @s13 @s30 @s33
+  # Screen readers get the lead, the checklist, the chips and the four tiles at every size, and the photo only as its description (R25, R32).
+  @s13 @s30 @s33 @s31
   # FAU panel 10
   Scenario: FAU panel 10
     Given the screen is <size>
     And I open the portfolio in <language>
     Then screen readers get the FAU lead, checklist, chips and four tiles
-    And screen readers get the FAU photo's description and its callout
+    And screen readers get the FAU photo only as its description
 
     Examples:
       | size     | language |
@@ -168,7 +167,7 @@ Feature: FAU panel
       | plotters             |
 
   # The CV keeps the FAU entry free of Samba and of machine counts; Samba stays only in the skills section (R32, R33).
-  @s32 @s34
+  @s32 @s34 @s62
   # FAU panel 12
   Scenario: FAU panel 12
     Given I open the printable CV

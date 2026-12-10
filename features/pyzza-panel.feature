@@ -34,7 +34,7 @@ Feature: Pyzza panel
       | English  | Food · My own business · 2018–2022       | I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe.    |
 
   # Five benefit bullets, each "Head: detail", counting eleven pizzas (R27).
-  @s15
+  @s15 @s56
   # Pyzza panel 3
   Scenario: Pyzza panel 3
     Given I open the portfolio in <language>

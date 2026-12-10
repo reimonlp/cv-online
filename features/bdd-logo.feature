@@ -5,100 +5,107 @@
 
 Feature: bdd-pipeline logo
 
-  # The bdd-pipeline panel shows the logo above its title as its insignia, named "bdd-pipeline" in both languages: a name, not translated (R40, R1).
-  @s2 @s88 @s91
+  # The bdd-pipeline panel shows the logo as its insignia, named "bdd-pipeline" in both languages (a name, not translated): above its title from 768px wide up and on phones taller than 700px, and beside the title, in the title row, on phones at most 700px tall, so that the longer lead fits (R40, R1, R44).
+  @s2 @s88 @s91 @s6 @s41 @s73
   # bdd-pipeline logo 1
   Scenario: bdd-pipeline logo 1
-    Given I open the portfolio in <language>
-    Then the bdd-pipeline insignia sits above the bdd-pipeline panel's title
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the bdd-pipeline insignia sits <place> the bdd-pipeline panel's title
     And the bdd-pipeline insignia is named "bdd-pipeline"
 
     Examples:
-      | language |
-      | Spanish  |
-      | English  |
+      | size     | language | place  |
+      | 1440x900 | Spanish  | above  |
+      | 768x1024 | English  | above  |
+      | 844x390  | Spanish  | above  |
+      | 390x844  | English  | above  |
+      | 360x640  | Spanish  | beside |
+      | 360x640  | English  | beside |
 
-  # The projects built with the pipeline carry the built-with mark at the end of their title (inside the emphasised last line when the title has one), and the site itself carries it as its quality seal at the bottom right of the hero, not of Contacto; its name and tooltip are in the page language (R40).
-  @s2 @s87 @s88 @s92 @s99
+  # The projects built with the pipeline carry the built-with badge in a place of its own, never inside the title: wider than 600px at the panel's bottom right, out of the content flow; at 600px wide and below at the end of the title row, beside the title. Its tooltip is in the page language at every size, phones included (R40).
+  @s87 @s92 @s4 @s42 @s43 @s44 @s46
   # bdd-pipeline logo 2
   Scenario: bdd-pipeline logo 2
-    Given I open the portfolio in <language>
-    Then the built-with mark of the <panel> panel sits <place>
-    And the built-with mark of the <panel> panel is named "<name>" with the same tooltip
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the built-with badge of the <panel> panel sits <place>
+    And the built-with badge of the <panel> panel has the tooltip "<tooltip>"
 
     Examples:
-      | language | panel                   | place                   | name                        |
-      | Spanish  | Tareas Hogar            | at the end of its title | Construido con bdd-pipeline |
-      | English  | Tareas Hogar            | at the end of its title | Built with bdd-pipeline     |
-      | Spanish  | Mate, Tinta y Disparate | at the end of its title | Construido con bdd-pipeline |
-      | English  | Mate, Tinta y Disparate | at the end of its title | Built with bdd-pipeline     |
-      | Spanish  | Germinator              | at the end of its title | Construido con bdd-pipeline |
-      | English  | Germinator              | at the end of its title | Built with bdd-pipeline     |
-      | Spanish  | hero                    | at its bottom right     | Construido con bdd-pipeline |
-      | English  | hero                    | at its bottom right     | Built with bdd-pipeline     |
+      | size     | language | panel                   | place                                         | tooltip                     |
+      | 1440x900 | Spanish  | Tareas Hogar            | at its bottom right, out of the content flow  | Construido con bdd-pipeline |
+      | 768x1024 | English  | Mate, Tinta y Disparate | at its bottom right, out of the content flow  | Built with bdd-pipeline     |
+      | 1024x768 | Spanish  | Germinator              | at its bottom right, out of the content flow  | Construido con bdd-pipeline |
+      | 601x900  | English  | Tareas Hogar            | at its bottom right, out of the content flow  | Built with bdd-pipeline     |
+      | 600x900  | Spanish  | Tareas Hogar            | at the end of its title row, beside the title | Construido con bdd-pipeline |
+      | 390x844  | English  | Mate, Tinta y Disparate | at the end of its title row, beside the title | Built with bdd-pipeline     |
+      | 360x640  | Spanish  | Germinator              | at the end of its title row, beside the title | Construido con bdd-pipeline |
+      | 360x640  | English  | Mate, Tinta y Disparate | at the end of its title row, beside the title | Built with bdd-pipeline     |
 
-  # No other panel carries the mark: the four of the rule above and nothing else, so Contacto carries none (R40).
-  @s92 @s99
+  # Three project badges and the hero's quality seal and nothing else, so Contacto carries none (R40).
+  @s92 @s99 @s49
   # bdd-pipeline logo 3
   Scenario: bdd-pipeline logo 3
     Given I open the portfolio with no stored language
-    Then the page carries 4 built-with marks
+    Then the page carries 3 built-with badges and 1 quality seal
 
-  # At every size the insignia is 120px from 768px wide up and 72px on phones, every project mark is 28px, and the hero's quality seal is 72px on desktops and tablets and 56px on phones: the logos never drop and are never under 16px (R40, R24).
-  @s89 @s91 @s92 @s94 @s96 @s99
+  # At every size the insignia is 120px from 768px wide up, 72px on the phone taller than 700px and 44px on the short phone; the logo of every badge is 46px wider than 600px and 30px at 600px and below; the hero's quality seal is 72px on desktops and tablets and 56px on phones: the logos never drop and are never under 16px (R40, R24).
+  @s89 @s91 @s92 @s94 @s96 @s99 @s25 @s41 @s43 @s44
   # bdd-pipeline logo 4
   Scenario: bdd-pipeline logo 4
     Given the screen is <size>
     And I open the portfolio with no stored language
     Then the bdd-pipeline insignia is shown <insignia>px wide
-    And every built-with mark of a project panel is shown 28px wide
+    And the logo of every built-with badge is shown <badge>px wide
     And the built-with mark of the hero panel is shown <seal>px wide
 
     Examples:
-      | size      | insignia | seal |
-      | 360x640   | 72       | 56   |
-      | 390x844   | 72       | 56   |
-      | 768x1024  | 120      | 72   |
-      | 1024x768  | 120      | 72   |
-      | 1280x720  | 120      | 72   |
-      | 1366x768  | 120      | 72   |
-      | 1440x900  | 120      | 72   |
-      | 1920x1080 | 120      | 72   |
-      | 844x390   | 120      | 72   |
+      | size      | insignia | badge | seal |
+      | 360x640   | 44       | 30    | 56   |
+      | 390x844   | 72       | 30    | 56   |
+      | 768x1024  | 120      | 46    | 72   |
+      | 1024x768  | 120      | 46    | 72   |
+      | 1280x720  | 120      | 46    | 72   |
+      | 1366x768  | 120      | 46    | 72   |
+      | 1440x900  | 120      | 46    | 72   |
+      | 1920x1080 | 120      | 46    | 72   |
+      | 844x390   | 120      | 46    | 72   |
 
-  # In the dark theme every place of a logo is dark, so every logo shows the light plate; the plate column stays for the Gherkin mutation (R40, R20).
-  @s90 @s99
+  # The screen is dark everywhere, so the insignia and the hero's quality seal show the light plate; the badges are the exception, with the platinum plate on their own dark box (R40, R20).
+  @s90 @s99 @s21 @s39 @s40 @s50
   # bdd-pipeline logo 5
   Scenario: bdd-pipeline logo 5
     Given I open the portfolio with no stored language
     Then the <logo> shows the <plate> plate
 
     Examples:
-      | logo                                                 | plate |
-      | bdd-pipeline insignia                                | light |
-      | built-with mark of the Tareas Hogar panel            | light |
-      | built-with mark of the Mate, Tinta y Disparate panel | light |
-      | built-with mark of the Germinator panel              | light |
-      | built-with mark of the hero panel                    | light |
+      | logo                                                  | plate    |
+      | bdd-pipeline insignia                                 | light    |
+      | built-with badge of the Tareas Hogar panel            | platinum |
+      | built-with badge of the Mate, Tinta y Disparate panel | platinum |
+      | built-with badge of the Germinator panel              | platinum |
+      | built-with mark of the hero panel                     | light    |
 
-  # Switching to the light theme swaps only the hero's quality seal, whose background turns light, to the dark plate, at once; the project panels stay dark and keep the light plate (R40, R19, R20).
-  @s90 @s99
+  # A light theme stored by an earlier visit is ignored: the hero stays dark and every logo keeps its plate (R40, R2, R20).
+  @s90 @s99 @s8 @s21 @s40 @s50
   # bdd-pipeline logo 6
   Scenario: bdd-pipeline logo 6
-    Given I open the portfolio with no stored language
-    When I activate the theme toggle
-    Then the <logo> shows the <plate> plate
+    Given a light theme was stored by an earlier visit
+    And I open the portfolio with no stored language
+    Then the hero panel has a dark background
+    And the <logo> shows the <plate> plate
 
     Examples:
-      | logo                                                 | plate |
-      | bdd-pipeline insignia                                | light |
-      | built-with mark of the Tareas Hogar panel            | light |
-      | built-with mark of the Mate, Tinta y Disparate panel | light |
-      | built-with mark of the Germinator panel              | light |
-      | built-with mark of the hero panel                    | dark  |
+      | logo                                                  | plate    |
+      | bdd-pipeline insignia                                 | light    |
+      | built-with badge of the Tareas Hogar panel            | platinum |
+      | built-with badge of the Mate, Tinta y Disparate panel | platinum |
+      | built-with badge of the Germinator panel              | platinum |
+      | built-with mark of the hero panel                     | light    |
 
-  # The printed background is light, so every logo prints, with the dark plate (R40, R7).
-  @s90 @s95
+  # The printed background is light, so every logo prints, with the dark plate, the badges' logos included (R40, R7).
+  @s90 @s95 @s14 @s40 @s48
   # bdd-pipeline logo 7
   Scenario: bdd-pipeline logo 7
     Given I open the portfolio with no stored language
@@ -106,28 +113,28 @@ Feature: bdd-pipeline logo
     Then the <logo> is printed with the dark plate
 
     Examples:
-      | logo                                                 |
-      | bdd-pipeline insignia                                |
-      | built-with mark of the Tareas Hogar panel            |
-      | built-with mark of the Mate, Tinta y Disparate panel |
-      | built-with mark of the Germinator panel              |
-      | built-with mark of the hero panel                    |
+      | logo                                                  |
+      | bdd-pipeline insignia                                 |
+      | built-with badge of the Tareas Hogar panel            |
+      | built-with badge of the Mate, Tinta y Disparate panel |
+      | built-with badge of the Germinator panel              |
+      | built-with mark of the hero panel                     |
 
-  # The logos are not links and are not enlarged (R40, R5, R17).
-  @s93
+  # The logos, the badges included, are not links and are not enlarged (R40, R5, R17).
+  @s93 @s47
   # bdd-pipeline logo 8
   Scenario: bdd-pipeline logo 8
     Given I open the portfolio with no stored language
     Then no bdd-pipeline logo is a link or inside one
     And no bdd-pipeline logo is a button that enlarges it
 
-  # Screen readers get the insignia and every mark with their names at every size (R40, R25).
-  @s94 @s97 @s99
+  # Screen readers get the insignia and the hero's quality seal with their names at every size (R40, R25).
+  @s94 @s97 @s99 @s27 @s50
   # bdd-pipeline logo 9
   Scenario: bdd-pipeline logo 9
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then screen readers get the bdd-pipeline insignia as "bdd-pipeline" and every built-with mark as "<name>"
+    Then screen readers get the bdd-pipeline insignia as "bdd-pipeline" and the built-with mark of the hero panel as "<name>"
 
     Examples:
       | size      | language | name                        |
@@ -141,45 +148,47 @@ Feature: bdd-pipeline logo
       | 1920x1080 | English  | Built with bdd-pipeline     |
       | 844x390   | Spanish  | Construido con bdd-pipeline |
 
-  # The bdd-pipeline lead no longer lists the projects it drives, and Mate says nothing of being built with bdd-pipeline: the lead is the exact text (R40, R34, R35).
-  @s65 @s71 @s94 @s98
+  # The bdd-pipeline lead lists no projects; it ends with the sentence on the estimate per role and the reopen of the chain, and is the exact text (R40, R34, R44).
+  @s65 @s71 @s94 @s98 @s32 @s72
   # bdd-pipeline logo 10
   Scenario: bdd-pipeline logo 10
     Given I open the portfolio in <language>
     Then the <panel> panel's lead reads "<lead>"
 
     Examples:
-      | language | panel        | lead |
-      | Spanish  | bdd-pipeline | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. |
-      | English  | bdd-pipeline | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. |
+      | language | panel        | lead                                                                                                                                                                                                                                                                                                                                  |
+      | Spanish  | bdd-pipeline | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.            |
+      | English  | bdd-pipeline | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role. |
 
-  # Both plates are self-hosted files shipped with the site (R40, R8, §7).
-  @s89
+  # The three plates are self-hosted files shipped with the site (R40, R8, §7).
+  @s89 @s38
   # bdd-pipeline logo 11
   Scenario: bdd-pipeline logo 11
     Given I build the portfolio
     Then dist/ ships <file>
 
     Examples:
-      | file                           |
-      | assets/site/bdd-logo.svg       |
-      | assets/site/bdd-logo-light.svg |
+      | file                              |
+      | assets/site/bdd-logo.svg          |
+      | assets/site/bdd-logo-light.svg    |
+      | assets/site/bdd-logo-platinum.svg |
 
-  # The quality seal is 72px above 600px wide and 56px at 600px and below (R40).
-  @s99
+  # The quality seal is 72px above 600px wide and 56px at 600px and below; the badges' logo is 46px above 600px wide and 30px at 600px and below, smaller than the seal (R40).
+  @s99 @s43 @s44 @s50
   # bdd-pipeline logo 12
   Scenario: bdd-pipeline logo 12
     Given the screen is <size>
     And I open the portfolio with no stored language
     Then the built-with mark of the hero panel is shown <seal>px wide
+    And the logo of every built-with badge is shown <badge>px wide
 
     Examples:
-      | size    | seal |
-      | 600x900 | 56   |
-      | 601x900 | 72   |
+      | size    | seal | badge |
+      | 600x900 | 56   | 30    |
+      | 601x900 | 72   | 46    |
 
   # The quality seal casts a soft drop shadow on screen and prints without it (R40, R7).
-  @s95 @s99
+  @s95 @s99 @s50
   # bdd-pipeline logo 13
   Scenario: bdd-pipeline logo 13
     Given I open the portfolio with no stored language
@@ -209,15 +218,15 @@ Feature: bdd-pipeline logo
       | 844x390   | English  |
       | 1280x720  | English  |
 
-  # The bdd-pipeline panel takes the logo's ground in both themes: slate with a slate glow, the panel staying dark (R40, R20).
-  @s101
+  # The bdd-pipeline panel takes the logo's ground: slate with a slate glow, the panel staying dark (R40, R20).
+  @s101 @s21
   # bdd-pipeline logo 15
   Scenario: bdd-pipeline logo 15
     Given I open the portfolio with no stored language
-    Then the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow in both themes
+    Then the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow
 
-  # The emerald accent of the logo marks the title's emphasised word, the chips, the terminal prompt and cursor, and the narration (R40).
-  @s101
+  # The emerald accent of the logo marks the title's emphasised word, the chips and the narration; with the terminal gone it marks no prompt or cursor (R40, R44).
+  @s101 @s51
   # bdd-pipeline logo 16
   Scenario: bdd-pipeline logo 16
     Given I open the portfolio with no stored language
@@ -227,8 +236,6 @@ Feature: bdd-pipeline logo
       | part                         |
       | emphasised word of the title |
       | chips                        |
-      | terminal prompt              |
-      | terminal cursor              |
       | narration                    |
 
   # Each role's gate lights in the colour of its state, and its stretch of the line takes the same colour: white while it works, red when it fails, amber when it asks me or a stronger model takes over, emerald when it passes (R40, R22).
@@ -242,12 +249,12 @@ Feature: bdd-pipeline logo
     And that gate's stretch of the line is <line>
 
     Examples:
-      | state                       | light         | line    |
-      | working                     | pulsing white | white   |
-      | failed                      | red           | red     |
-      | asking me                   | amber         | amber   |
-      | handed to a stronger model  | amber         | amber   |
-      | passed                      | emerald       | emerald |
+      | state                      | light         | line    |
+      | working                    | pulsing white | white   |
+      | failed                     | red           | red     |
+      | asking me                  | amber         | amber   |
+      | handed to a stronger model | amber         | amber   |
+      | passed                     | emerald       | emerald |
 
   # Each gate is the logo's plate in small, a 16px rounded square: the light plate with an emerald light once it passed, the dark plate with a pulsing white light while the role works, and the dark plate with a dim light before the role runs (R40).
   @s100 @s101
@@ -273,12 +280,12 @@ Feature: bdd-pipeline logo
     Then the phase numbers of the bdd-pipeline case sit on the logo's dark plate #0f172a
     And the ghost "Given When Then" of the bdd-pipeline panel is drawn in outline
 
-  # Every text of the bdd-pipeline panel reaches 4.5 to 1 against the plate or ground behind it, in both themes (R40, R11, R20).
-  @s102
+  # Every text of the bdd-pipeline panel, the repository link included, reaches 4.5 to 1 against the plate or ground behind it, in both languages (R40, R11, R44).
+  @s102 @s18 @s70
   # bdd-pipeline logo 20
   Scenario: bdd-pipeline logo 20
     Given I open the portfolio with no stored language
-    Then the <text> of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both themes
+    Then the <text> of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both languages
 
     Examples:
       | text                         |
@@ -286,23 +293,22 @@ Feature: bdd-pipeline logo
       | title                        |
       | emphasised word of the title |
       | lead                         |
+      | repository link              |
       | chips                        |
       | role names                   |
       | role descriptions            |
       | narration                    |
-      | terminal prompt              |
-      | terminal commands            |
       | phase numbers                |
 
   # A state is never told by the colour of its gate alone: the role chip keeps its mark, which reaches 4.5 to 1 too (R40, R22, R11).
-  @s102
+  @s102 @s18
   # bdd-pipeline logo 21
   Scenario: bdd-pipeline logo 21
     Given I open the portfolio with no stored language
     When half of the bdd-pipeline panel comes on screen
     And the bdd-pipeline case plays until a role's gate is <state>
     Then the role chip of that gate ends in "<mark>"
-    And the mark of that role chip reaches 4.5 to 1 against what is behind it in both themes
+    And the mark of that role chip reaches 4.5 to 1 against what is behind it in both languages
 
     Examples:
       | state                      | mark |
@@ -310,3 +316,114 @@ Feature: bdd-pipeline logo
       | failed                     | ✗↺   |
       | asking me                  | ?    |
       | handed to a stronger model | ⇧    |
+
+  # The site's own quality seal stays at the bottom right of the hero, named and with the tooltip "Construido con bdd-pipeline" / "Built with bdd-pipeline" in the page language (R40).
+  @s2 @s99 @s50
+  # bdd-pipeline logo 22
+  Scenario: bdd-pipeline logo 22
+    Given I open the portfolio in <language>
+    Then the built-with mark of the hero panel sits at its bottom right
+    And the built-with mark of the hero panel is named "<name>" with the same tooltip
+
+    Examples:
+      | language | name                        |
+      | Spanish  | Construido con bdd-pipeline |
+      | English  | Built with bdd-pipeline     |
+
+  # Wider than 600px the badge is a dark box: on one side the project's scenario count, large, beside two lines of explanation; on the other, past a thin divider, the logo. The count is the project's own, kept as data on its panel (R40, R41).
+  @s4 @s42 @s43 @s57
+  # bdd-pipeline logo 23
+  Scenario: bdd-pipeline logo 23
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the built-with badge of the <panel> panel is a dark box showing the count "<count>" beside the lines "<first line>" and "<second line>", and past a thin divider its logo
+
+    Examples:
+      | size     | language | panel                   | count | first line         | second line                  |
+      | 1440x900 | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
+      | 768x1024 | English  | Germinator              | 217   | Gherkin scenarios  | verified with bdd-pipeline   |
+      | 601x900  | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
+      | 844x390  | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
+
+  # At 600px wide and below the badge is compact: the count, the first line and the logo show; the second line is hidden visually (R40).
+  @s44
+  # bdd-pipeline logo 24
+  Scenario: bdd-pipeline logo 24
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the built-with badge of the <panel> panel shows the count "<count>", the line "<first line>" and its logo
+    And the line "<second line>" of the built-with badge of the <panel> panel is hidden visually
+
+    Examples:
+      | size    | language | panel                   | count | first line         | second line                  |
+      | 600x900 | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
+      | 390x844 | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
+      | 360x640 | Spanish  | Germinator              | 217   | escenarios Gherkin | verificados con bdd-pipeline |
+
+  # Screen readers read the badge as text, its count and both lines, at every size; its logo is decorative and hidden from them (R40, R25).
+  @s27 @s44 @s46
+  # bdd-pipeline logo 25
+  Scenario: bdd-pipeline logo 25
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then screen readers get the built-with badge of the <panel> panel once, as "<name>"
+    And the logo of the built-with badge of the <panel> panel is hidden from screen readers
+
+    Examples:
+      | size     | language | panel                   | name                                                 |
+      | 1440x900 | Spanish  | Tareas Hogar            | 889 escenarios Gherkin, verificados con bdd-pipeline |
+      | 768x1024 | English  | Mate, Tinta y Disparate | 93 Gherkin scenarios, verified with bdd-pipeline     |
+      | 390x844  | Spanish  | Germinator              | 217 escenarios Gherkin, verificados con bdd-pipeline |
+      | 360x640  | English  | Tareas Hogar            | 889 Gherkin scenarios, verified with bdd-pipeline    |
+
+  # In print each badge stands in the flow at the end of its panel, with its count and both lines in dark ink and no box, shadow or blur (R40, R7).
+  @s14 @s48
+  # bdd-pipeline logo 26
+  Scenario: bdd-pipeline logo 26
+    Given I open the portfolio in <language>
+    When I print the portfolio
+    Then the built-with badge of the <panel> panel is printed in the flow at the end of its panel
+    And the built-with badge of the <panel> panel is printed with the count "<count>" and the lines "<first line>" and "<second line>" in dark ink, with no box, shadow or blur
+
+    Examples:
+      | language | panel                   | count | first line         | second line                  |
+      | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
+      | English  | Mate, Tinta y Disparate | 93    | Gherkin scenarios  | verified with bdd-pipeline   |
+      | Spanish  | Germinator              | 217   | escenarios Gherkin | verificados con bdd-pipeline |
+
+  # At every size, the landscape phone included, the badge covers no text, link, chip, capture or caption of its panel and does not make it overflow its screen (R40, R14).
+  @s47
+  # bdd-pipeline logo 27
+  Scenario: bdd-pipeline logo 27
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the built-with badge of the <panel> panel sits clear of every text, link, chip, capture and caption of its panel
+    And the <panel> panel does not overflow its screen
+
+    Examples:
+      | size      | language | panel                   |
+      | 360x640   | Spanish  | Tareas Hogar            |
+      | 390x844   | English  | Mate, Tinta y Disparate |
+      | 768x1024  | Spanish  | Germinator              |
+      | 1024x768  | English  | Tareas Hogar            |
+      | 1280x720  | Spanish  | Mate, Tinta y Disparate |
+      | 1366x768  | English  | Germinator              |
+      | 1440x900  | Spanish  | Tareas Hogar            |
+      | 1920x1080 | English  | Mate, Tinta y Disparate |
+      | 844x390   | Spanish  | Germinator              |
+      | 844x390   | English  | Tareas Hogar            |
+
+  # The count and both lines of the badge reach 4.5 to 1 against its dark box (R40, R11).
+  @s45
+  # bdd-pipeline logo 28
+  Scenario: bdd-pipeline logo 28
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the count and the lines of the built-with badge of the <panel> panel reach 4.5 to 1 against its box
+
+    Examples:
+      | size     | panel                   |
+      | 1440x900 | Tareas Hogar            |
+      | 1440x900 | Mate, Tinta y Disparate |
+      | 1440x900 | Germinator              |
+      | 390x844  | Germinator              |

@@ -37,13 +37,13 @@ Feature: Language
     When I activate the language toggle
     Then the panels are in the same order as in Spanish
 
-  # The selected theme is restored on the next visit (R2).
-  @s2
+  # A theme stored by an earlier visit is ignored: the page opens dark, the one theme (R2, R20).
+  @s2 @s8 @s21
   # Language 5
   Scenario: Language 5
-    Given I have switched the portfolio to the light theme
-    When I reload the portfolio
-    Then the screen background is light
+    Given a light theme was stored by an earlier visit
+    And I open the portfolio with no stored language
+    Then the screen background is dark
 
   # reiBOT's sample chat reproduces the real bot: it stays in Spanish in English too, marked as Spanish and labelled so (R1).
   @s1
@@ -53,20 +53,22 @@ Feature: Language
     Then every message of reiBOT's sample chat is in Spanish and marked as Spanish
     And reiBOT's sample chat is labelled "Sample chat with reiBOT, in Spanish as the bot spoke"
 
-  # Code-like text (role ids, commands, technology names, the class frame captions Git and socket.io) is not translated (R1, R29).
-  @s1
+  # Code-like text (role ids, repository addresses, technology names, the class frame captions Git and socket.io) and the text a window header or a phone address pill reproduces from the real app or site are not translated (R1, R29, R43, R45).
+  @s1 @s7
   # Language 7
   Scenario: Language 7
     Given I have switched the portfolio to English
     Then the <panel> panel still shows "<text>"
 
     Examples:
-      | panel                 | text                           |
-      | bdd-pipeline          | gherkin-writer                 |
-      | bdd-pipeline          | bdd-pipeline acceptance-mutate |
-      | reiBOT                | whatsapp-web.js                |
-      | Centro de Estudiantes | Git                            |
-      | Centro de Estudiantes | socket.io                      |
+      | panel                   | text                                  |
+      | bdd-pipeline            | gherkin-writer                        |
+      | bdd-pipeline            | github.com/reimonlp/bdd-pipeline      |
+      | reiBOT                  | whatsapp-web.js                       |
+      | Centro de Estudiantes   | Git                                   |
+      | Centro de Estudiantes   | socket.io                             |
+      | Curso Inicial 2022      | Curso Inicial 2022 - UNLP Informática |
+      | Mate, Tinta y Disparate | disparate.com.ar                      |
 
   # When the browser refuses local storage the choice lasts for the visit and the page still works (R2).
   @s2
@@ -75,9 +77,6 @@ Feature: Language
     Given the browser refuses local storage
     And I open the portfolio with no stored language
     When I activate the language toggle
-    And I activate the theme toggle
     Then the visible language is English
-    And the screen background is light
     When I reload the portfolio
     Then the visible language is Spanish
-    And the screen background is dark

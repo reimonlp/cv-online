@@ -119,13 +119,13 @@ Feature: Panel format
       | Spanish  | contact   |
       | English  | contact   |
 
-  # With no label on the education and contact panels, the progress bar takes the theme accent there (R4).
-  @s5
+  # With no label on the education and contact panels, the progress bar takes the accent there (R4).
+  @s5 @s9 @s10
   # Panel format 7
   Scenario: Panel format 7
     Given I open the portfolio with no stored language
     When the <panel> panel comes into view
-    Then the progress bar takes the theme accent
+    Then the progress bar takes the accent
 
     Examples:
       | panel     |
@@ -180,7 +180,7 @@ Feature: Panel format
       | English  | Restobar Friends           |
 
   # Every project lead is the exact text of R34: it states what he owned, the difficulty or scale and the outcome, keeps the facts of the former place and note lines and spells each union out once (R31, R34).
-  @s22 @s36 @s40 @s41 @s42 @s45 @s46 @s47 @s48 @s51 @s65
+  @s22 @s36 @s40 @s41 @s42 @s45 @s46 @s47 @s48 @s51 @s65 @s32 @s72
   # Panel format 11
   Scenario: Panel format 11
     Given I open the portfolio in <language>
@@ -188,8 +188,8 @@ Feature: Panel format
 
     Examples:
       | language | panel              | lead                                                                                                                                                                                                                                                                                                                                                                          |
-      | Spanish  | bdd-pipeline       | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.                                                                                                                                                        |
-      | English  | bdd-pipeline       | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.                                                                                                                                                         |
+      | Spanish  | bdd-pipeline       | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.                                                   |
+      | English  | bdd-pipeline       | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.                                          |
       | Spanish  | Tareas Hogar       | Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.                                                                                                                                                                                                  |
       | English  | Tareas Hogar       | I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.                                                                                                                                                                                                             |
       | Spanish  | Germinator         | Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.                                                                                                                                                                                                      |

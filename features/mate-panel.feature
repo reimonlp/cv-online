@@ -18,27 +18,25 @@ Feature: Mate panel
       | Spanish  | Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código.     |
       | English  | I designed, built and shipped the site of Mate, Tinta y Disparate, a reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own admin panel, without touching a line of code. |
 
-  # Four bullets, each "Head: detail" (R35).
-  @s71
+  # Three bullets, each "Head: detail"; none names an endpoint, and the "Calidad verificable" bullet goes, as the 93 scenarios are shown by the badge (R35, R40, R47).
+  @s71 @s33 @s42 @s84
   # Mate panel 2
   Scenario: Mate panel 2
     Given I open the portfolio in <language>
-    Then the Mate, Tinta y Disparate panel has 4 bullets
+    Then the Mate, Tinta y Disparate panel has 3 bullets
     And bullet <position> of the Mate, Tinta y Disparate panel reads "<bullet>"
 
     Examples:
-      | language | position | bullet                                                                                                                |
-      | Spanish  | 1        | Autonomía total: edita todo desde /admin con Decap CMS, y cada cambio queda como commit en el repositorio.            |
-      | Spanish  | 2        | Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.  |
-      | Spanish  | 3        | Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.                   |
-      | Spanish  | 4        | Calidad verificable: 93 escenarios BDD lo respaldan.                                                                  |
-      | English  | 1        | Full autonomy: she edits everything from /admin with Decap CMS, and every change lands as a commit in the repository. |
-      | English  | 2        | Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS. |
-      | English  | 3        | Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.                                       |
-      | English  | 4        | Verifiable quality: 93 BDD scenarios back it.                                                                         |
+      | language | position | bullet                                                                                                                   |
+      | Spanish  | 1        | Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.             |
+      | Spanish  | 2        | Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.     |
+      | Spanish  | 3        | Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.                      |
+      | English  | 1        | Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository. |
+      | English  | 2        | Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS.    |
+      | English  | 3        | Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.                                          |
 
-  # The publish flow, four steps in a row, and the chips (R35).
-  @s72 @s73
+  # The publish flow, four steps in a row with no endpoint named, and the chips (R35, R47).
+  @s72 @s73 @s34 @s84
   # Mate panel 3
   Scenario: Mate panel 3
     Given I open the portfolio in <language>
@@ -46,8 +44,8 @@ Feature: Mate panel
 
     Examples:
       | language | piece                                | items                                                            |
-      | Spanish  | Mate, Tinta y Disparate publish flow | Edita en /admin, Commit, GitHub Actions, Publicado               |
-      | English  | Mate, Tinta y Disparate publish flow | Edit in /admin, Commit, GitHub Actions, Live                     |
+      | Spanish  | Mate, Tinta y Disparate publish flow | Edita en Decap, Commit, GitHub Actions, Publicado                |
+      | English  | Mate, Tinta y Disparate publish flow | Edits in Decap, Commit, GitHub Actions, Live                     |
       | Spanish  | Mate, Tinta y Disparate chips        | Astro, Decap CMS, Cloudflare Workers, GitHub Actions, TypeScript |
 
   # The live link is the panel's only link: it opens disparate.com.ar in a new tab without the opener; the repository is not linked (R35, R5).
@@ -63,15 +61,15 @@ Feature: Mate panel
       | Spanish  | En producción · disparate.com.ar ↗ |
       | English  | Live · disparate.com.ar ↗          |
 
-  # Two captures of the live site, desktop and phone, are decorative and not enlarged (R35, R17).
-  @s75
+  # Two captures of the live site, the desktop window and the phone over its right edge, are decorative and not enlarged (R35, R17).
+  @s75 @s35
   # Mate panel 5
   Scenario: Mate panel 5
     Given I open the portfolio with no stored language
     Then the Mate, Tinta y Disparate panel shows 2 captures of the site, each with an empty text alternative
     And no capture of the Mate, Tinta y Disparate panel is a button that enlarges it
 
-  # Phones keep the four bullet heads; tablets and the landscape phone drop nothing (R24, R35).
+  # Phones keep the three bullet heads; tablets and the landscape phone drop nothing (R24, R35).
   @s12 @s62 @s76
   # Mate panel 6
   Scenario: Mate panel 6

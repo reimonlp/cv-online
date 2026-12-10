@@ -64,3 +64,55 @@ Feature: Germinator
     Given I open the portfolio with no stored language
     When I print the portfolio
     Then the six Germinator captures are printed
+
+  # Four bullets in a plain list, in order: the ESP32-C3 and the VPD bullets unchanged, the Moto E5 bullet with the advisor that locates each plant, and the autonomous climate; the test suite bullet goes with no bullet in its place, as the 217 scenarios are shown by the badge (R41, R40).
+  @s42 @s52 @s53 @s57
+  # Germinator 5
+  Scenario: Germinator 5
+    Given I open the portfolio in <language>
+    Then the Germinator panel has 4 bullets
+    And bullet <position> of the Germinator panel reads "<bullet>"
+
+    Examples:
+      | language | position | bullet                                                                                                                                                       |
+      | Spanish  | 1        | Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.                                             |
+      | Spanish  | 2        | Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.            |
+      | Spanish  | 3        | Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial.                                                              |
+      | Spanish  | 4        | Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.                  |
+      | English  | 1        | ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.                                      |
+      | English  | 2        | A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.     |
+      | English  | 3        | Temperature, humidity and VPD (how dry the air is for the plant), live and with history.                                                                     |
+      | English  | 4        | Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale. |
+
+  # The bullets stay a plain list with no bold head, and the stack chips do not change: Tailscale gets no chip (R41).
+  @s53
+  # Germinator 6
+  Scenario: Germinator 6
+    Given I open the portfolio with no stored language
+    Then no bullet of the Germinator panel has a bold head
+    And the Germinator stack chips read, in order, "C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, JavaScript"
+
+  # The CV's Germinator entry gains the advisor that locates each plant, the autonomous climate over Tailscale and the 217 BDD scenarios, and keeps its Python and JavaScript chips (R42).
+  @s58 @s59
+  # Germinator 7
+  Scenario: Germinator 7
+    Given I open the printable CV
+    Then the Germinator entry of cv.html names "<claim>"
+
+    Examples:
+      | claim              |
+      | cada planta        |
+      | sin modos manuales |
+      | Tailscale          |
+      | 217 escenarios BDD |
+      | Python             |
+      | JavaScript         |
+
+  # The test suite sentence gives way to the 217 BDD scenarios; cv.pdf says what the entry says and stays two A4 pages (R42).
+  @s58 @s59
+  # Germinator 8
+  Scenario: Germinator 8
+    Given I open the printable CV
+    Then the Germinator entry of cv.html does not name "suite de tests en Python y JavaScript"
+    And cv.pdf says what the Germinator entry of cv.html says
+    And cv.pdf is two A4 pages

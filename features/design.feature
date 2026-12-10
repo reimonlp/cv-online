@@ -13,13 +13,13 @@ Feature: Design
     And the accent color is lime
     And headings use Space Grotesk, body text Inter and technical data JetBrains Mono
 
-  # The theme toggle switches to light and offers to switch back (R13).
+  # The site has one theme, dark: the only corner control is the language toggle, so there is no theme toggle (R20, §6).
+  @s1 @s2 @s21 @s85
   # Design 2
   Scenario: Design 2
     Given I open the portfolio with no stored language
-    When I activate the theme toggle
-    Then the screen background is light
-    And the theme toggle offers to switch to the dark theme
+    Then the screen background is dark
+    And the corner controls are exactly the language toggle
 
   # The hero holds the name, the role, the specialization, three facts, the CV download, two jumps and the 3D figure of Ramón (§3).
   @s15
@@ -47,16 +47,16 @@ Feature: Design
     Given I have switched the portfolio to English
     Then every app screenshot is a button labelled "Enlarge screenshot" followed by its description
 
-  # The light theme lightens the hero, skills, education and contact; project panels, bdd-pipeline to the pizza venture with Turnero del CED included, keep their dark palettes (R20).
-  @s8
+  # The site has one theme, dark: the hero, skills, education and contact, like every project panel from bdd-pipeline to the pizza venture with Turnero del CED included, have a dark background (R20).
+  @s8 @s19 @s21 @s29
   # Design 6
   Scenario: Design 6
-    Given I have switched the portfolio to the light theme
+    Given I open the portfolio with no stored language
     Then the <panel> panel has a <shade> background
 
     Examples:
       | panel                      | shade |
-      | hero                       | light |
+      | hero                       | dark  |
       | bdd-pipeline               | dark  |
       | Tareas Hogar               | dark  |
       | Mate, Tinta y Disparate    | dark  |
@@ -70,16 +70,17 @@ Feature: Design
       | FAU technical support      | dark  |
       | Restobar Friends           | dark  |
       | vegan pizza venture        | dark  |
-      | skills                     | light |
-      | education                  | light |
-      | contact                    | light |
+      | skills                     | dark  |
+      | education                  | dark  |
+      | contact                    | dark  |
 
-  # Each chapter keeps one colour in both themes (R20).
-  @s8
+  # Each chapter has one colour: every label of a chapter shares it, a light theme stored by an earlier visit changing nothing (R20, R2).
+  @s8 @s21
   # Design 7
   Scenario: Design 7
-    Given I have switched the portfolio to the light theme
-    Then the <chapter> chapter label has the same colour as in the dark theme
+    Given a light theme was stored by an earlier visit
+    And I open the portfolio with no stored language
+    Then every label of the <chapter> chapter has the same colour
 
     Examples:
       | chapter     |
