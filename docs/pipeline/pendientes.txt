@@ -1,2 +1,15 @@
 bdd-logo
 intro-course-panel
+panel-format
+fau-panel
+mate-panel
+restobar-panel
+skills-panel
+navigation
+design
+screen-sizes
+delivery
+leadership-lessons
+pyzza-panel
+contact-and-facts
+screenshot-viewer
