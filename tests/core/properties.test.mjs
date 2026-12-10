@@ -232,6 +232,7 @@ test('property: the bdd-pipeline logo has one placement per panel, and only the 
   for (const [id, placement] of placements) assert.ok([null, 'insignia', 'title', 'footer'].includes(placement), id);
   assert.equal(placements.filter(([, placement]) => placement === 'insignia').length, 1);
   assert.equal(placements.filter(([, placement]) => placement === 'footer').length, 1);
+  assert.deepEqual(placements.filter(([, placement]) => placement === 'footer').map(([id]) => id), ['hero']);
   for (const item of PANELS) assert.equal(logoPlacement(item) === null, !item.builtWith && item.id !== 'bdd-pipeline', item.id);
 });
 
