@@ -131,29 +131,44 @@ const screens = (document, panel, language) => h(document, 'div', { class: 'scre
 const repoLink = (document, panel) =>
   panel.link && h(document, 'a', { href: panel.link, target: '_blank', rel: 'noopener noreferrer' }, panel.link.replace('https://', ''));
 
-function feature(document, panel, language, media) {
+// `heads` splits each bullet into a bold head and its detail, as Tareas Hogar reads (R41).
+function feature(document, panel, language, media, { heads = false } = {}) {
   const link = repoLink(document, panel);
   return section(document, panel, 'feature',
     label(document, panel, language, 'kicker'),
     heading(document, panel, language),
     panel.lead && h(document, 'p', { class: 'lead' }, panel.lead[language]),
-    h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
+    heads ? gains(document, panel.bullets, language, 'why')
+      : h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     chips(document, panel.stack ?? panel.tags, language, panel.stack ? UI.stack : UI.features),
     link && h(document, 'p', { class: 'repo' }, link),
     media);
 }
 
+// The site's one Android phone (R45): a bezel round a status bar (fixed time, punch-hole camera,
+// signal, wifi and battery), Chrome's address pill when the capture is a website, the screen and the
+// gesture bar. The bars are decoration; the screen holds the capture, a button when it is an app
+// screenshot (R17). The host is the container whose width sizes every part of the phone.
+const android = (document, screen, address) => h(document, 'div', { class: 'droid' }, h(document, 'div', { class: 'android' },
+  h(document, 'div', { class: 'status', 'aria-hidden': 'true' },
+    h(document, 'span', {}, '10:41'),
+    h(document, 'i', { class: 'cam' }),
+    h(document, 'span', { class: 'icons' }, h(document, 'i', { class: 'sig' }), h(document, 'i', { class: 'wifi' }), h(document, 'i', { class: 'bat' }))),
+  address && h(document, 'div', { class: 'omni', 'aria-hidden': 'true' }, h(document, 'span', {}, address)),
+  h(document, 'div', { class: 'screen-area' }, screen),
+  h(document, 'div', { class: 'gesture', 'aria-hidden': 'true' }, h(document, 'i'))));
+
 function screenshotStrip(document, panel, language) {
   return h(document, 'div', { class: 'strip' }, panel.shots.map((shot) =>
     h(document, 'figure', {},
-      zoomable(document, language, shot),
+      android(document, zoomable(document, language, shot)),
       h(document, 'figcaption', {}, shot.caption[language]))));
 }
 
 // The six phone captures, all still and all reachable, at every size (R23).
 function phones(document, panel, language) {
   return h(document, 'div', { class: 'phones' }, panel.shots.map((shot) => h(document, 'figure', { class: 'phone' },
-    h(document, 'div', { class: 'device' }, zoomable(document, language, shot)),
+    android(document, zoomable(document, language, shot)),
     h(document, 'figcaption', {}, shot.caption[language]))));
 }
 
@@ -176,7 +191,11 @@ function art(document, panel, language, { background, beforeChips, afterChips, f
     h(document, 'div', { class: 'art-figure' }, figure));
 }
 
-const windowBar = (document) => h(document, 'div', { class: 'bar' }, h(document, 'i'), h(document, 'i'), h(document, 'i'));
+// The one window header of the site (R43): a title or address on the left, then minimise, maximise
+// and close drawn as glyphs. `attributes` makes it the caption or hides it from screen readers.
+const windowBar = (document, title, tag = 'div', attributes = {}) => h(document, tag, { class: 'bar', ...attributes },
+  h(document, 'span', { class: 'addr' }, title),
+  h(document, 'span', { class: 'ctl', 'aria-hidden': 'true' }, h(document, 'i', { class: 'min' }), h(document, 'i', { class: 'max' }), h(document, 'i', { class: 'cls' })));
 
 // The typical case: two phases of roles, my approval between them and the close, each row with its
 // pictogram and gate. It renders the finished case; ui/case plays it frame by frame. The drawing is
@@ -252,23 +271,28 @@ function reibot(document, panel, language) {
     beforeChips: h(document, 'ul', { class: 'feats' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     figure: [
       h(document, 'div', { class: 'eye' }, image(document, avatar.src, avatar.alt[language])),
-      // A WhatsApp window: the header is decoration, the list is the conversation.
-      h(document, 'div', { class: 'wa' },
+      // WhatsApp on the site's phone (R46): the header and the input bar are decoration, the list is the conversation.
+      h(document, 'div', { class: 'rb-phone' }, android(document, h(document, 'div', { class: 'wa' },
         h(document, 'div', { class: 'wa-head', 'aria-hidden': 'true' },
+          h(document, 'i', { class: 'back' }),
           image(document, avatar.src),
-          h(document, 'p', {}, h(document, 'b', {}, panel.title[language]), h(document, 'small', {}, panel.chat.status[language]))),
+          h(document, 'p', {}, h(document, 'b', {}, panel.title[language]), h(document, 'small', {}, panel.chat.status[language])),
+          h(document, 'span', { class: 'acts' }, h(document, 'i'), h(document, 'i'), h(document, 'i'))),
         h(document, 'ol', { class: 'chat', 'aria-label': panel.chat.label[language] }, panel.chat.messages.map((message) =>
           h(document, 'li', { class: message.from, lang: 'es' },
             message.quote && h(document, 'blockquote', {}, h(document, 'b', {}, panel.chat.you[language]), whatsappText(document, message.quote)),
             whatsappText(document, message.text),
             h(document, 'span', { class: 'time' }, message.time),
-            message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction)))))
+            message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction)))),
+        h(document, 'div', { class: 'wa-input', 'aria-hidden': 'true' }, h(document, 'span', {}, panel.chat.input[language]), h(document, 'i')))))
     ]
   });
 }
 
 // The original app as it was: one capture of its real page in a window frame, shown whole and
-// enlarged by the viewer, with the intake seal over the window's corner as artwork (R37).
+// enlarged by the viewer, with the intake seal over the window's corner as artwork (R37). The header
+// reproduces the app's own page title, untranslated and hidden from screen readers: the capture's
+// description already says what it shows (R43).
 function introCourse(document, panel, language) {
   const [capture] = panel.shots;
   const { width, height } = imageEntry(capture.src);
@@ -276,15 +300,17 @@ function introCourse(document, panel, language) {
     background: h(document, 'span', { class: 'ghost' }, '16'),
     beforeChips: gains(document, panel.bullets, language),
     figure: [
-      h(document, 'div', { class: 'browser' }, windowBar(document), zoomable(document, language, capture, { width, height })),
+      h(document, 'div', { class: 'browser' }, windowBar(document, 'Curso Inicial 2022 - UNLP Informática', 'div', { 'aria-hidden': 'true' }), zoomable(document, language, capture, { width, height })),
       image(document, panel.seal.src, panel.seal.alt[language], { class: 'seal' })
     ]
   });
 }
 
 // A site in production: the copy and its live link beside the desktop capture in a browser window,
-// the phone capture over its corner and the publish flow under them. The captures are decorative (R35).
+// the phone version in the site's Android phone over its right edge, and the publish flow under them.
+// The captures are decorative (R35); both reproduce the site's address, untranslated (R1).
 function disparate(document, panel, language) {
+  const address = new URL(panel.live.href).host;
   return section(document, panel, 'mtd',
     h(document, 'div', { class: 'mtd-copy' },
       label(document, panel, language, 'eyebrow'),
@@ -295,8 +321,9 @@ function disparate(document, panel, language) {
       h(document, 'a', { class: 'mtd-live', href: panel.live.href, target: '_blank', rel: 'noopener noreferrer' },
         h(document, 'span', { class: 'mtd-pulse', 'aria-hidden': 'true' }), panel.live.label[language])),
     h(document, 'div', { class: 'mtd-figure' },
-      h(document, 'div', { class: 'mtd-desk', 'aria-hidden': 'true' }, windowBar(document), image(document, panel.captures.desktop)),
-      h(document, 'div', { class: 'mtd-phone', 'aria-hidden': 'true' }, image(document, panel.captures.mobile)),
+      h(document, 'div', { class: 'mtd-tiles', 'aria-hidden': 'true' },
+        h(document, 'div', { class: 'mtd-desk' }, windowBar(document, address), image(document, panel.captures.desktop)),
+        h(document, 'div', { class: 'mtd-phone' }, android(document, image(document, panel.captures.mobile), address))),
       h(document, 'ol', { class: 'mtd-flow' }, panel.flow.map((step) => h(document, 'li', {}, step[language])))));
 }
 
@@ -351,7 +378,7 @@ const wordmark = (document, panel, language) => {
 };
 
 // Each benefit as "Head: detail": the head stays on every screen, the detail can give way on phones (R24).
-const gains = (document, bullets, language) => h(document, 'ul', { class: 'gains' }, bullets.map((bullet) => {
+const gains = (document, bullets, language, kind = 'gains') => h(document, 'ul', { class: kind }, bullets.map((bullet) => {
   const [head, ...detail] = bullet[language].split(': ');
   return h(document, 'li', {}, h(document, 'strong', {}, head), detail.length > 0 && h(document, 'span', {}, `: ${detail.join(': ')}`));
 }));
@@ -371,9 +398,9 @@ function pizzaVenture(document, panel, language) {
     afterChips: h(document, 'div', { class: 'screens' }, [...panel.shots, panel.app].map((shot) =>
       h(document, 'figure', shot === panel.app ? { class: 'costing' } : {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language])))),
     figure: [
-      // The window's bar is the capture's caption, named for screen readers and the viewer's title.
+      // The window's header is the capture's caption, shown and read once (R43).
       h(document, 'figure', { class: 'browser' },
-        h(document, 'figcaption', { class: 'bar' }, h(document, 'i'), h(document, 'i'), h(document, 'i'), h(document, 'span', { class: 'sr-only' }, panel.app.caption[language])),
+        windowBar(document, panel.app.caption[language], 'figcaption'),
         zoomable(document, language, panel.app)),
       h(document, 'div', { class: 'under' },
         ticket(document, panel.receipt, language),
@@ -452,7 +479,7 @@ function channel(document, item, language, attributes, address, arrow) {
 const RENDERERS = {
   hero,
   turnero: work,
-  neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language)),
+  neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language), { heads: true }),
   disparate,
   'bdd-pipeline': bddPipeline,
   proyectos: (document, panel, language) => feature(document, panel, language, phones(document, panel, language)),
@@ -480,16 +507,32 @@ function bddMark(document, language, kind) {
     image(document, 'assets/site/bdd-logo-light.svg', '', { class: 'on-dark' }));
 }
 
-// The insignia sits above the bdd-pipeline title; a panel built with the pipeline ends its title with
-// the mark (inside the emphasised last line when it has one), and the hero carries the site's own
-// mark at its bottom right, larger, as a quality seal (D37).
+// A panel built with the pipeline carries a badge of its own (R40): its count of Gherkin scenarios
+// with two lines that explain it, then, past a divider, the logo on the platinum plate (the dark plate
+// on paper). It reads as text; the logo is decoration and the tooltip says what the badge claims.
+function builtBadge(document, panel, language) {
+  return h(document, 'p', { class: 'built-badge', title: UI.builtWith[language] },
+    h(document, 'span', { class: 'count' },
+      h(document, 'b', {}, String(panel.scenarios)),
+      h(document, 'span', { class: 'count-text' },
+        h(document, 'span', {}, UI.badge.scenarios[language]),
+        h(document, 'small', {}, UI.badge.verified[language]))),
+    h(document, 'span', { class: 'badge-logo', 'aria-hidden': 'true' },
+      image(document, 'assets/site/bdd-logo-platinum.svg', '', { class: 'on-dark' }),
+      image(document, 'assets/site/bdd-logo.svg', '', { class: 'on-light' })));
+}
+
+// The insignia opens the bdd-pipeline title row (above the title, beside it on short phones); a panel
+// built with the pipeline ends its title row with its badge, which wider screens lift to the panel's
+// bottom right; the hero carries the site's own mark at its bottom right, larger, as a quality seal (D37).
 function brand(document, panel, language, node) {
   const placement = logoPlacement(panel);
   if (!placement) return node;
   const title = node.querySelector(`#${panel.id}-title`);
-  if (placement === 'insignia') title.before(bddMark(document, language, 'insignia'));
+  const row = (kind, ...parts) => { const holder = h(document, 'div', { class: kind }); title.replaceWith(holder); holder.append(...parts); };
+  if (placement === 'insignia') row('insignia-row', bddMark(document, language, 'insignia'), title);
   else if (placement === 'footer') node.append(h(document, 'p', { class: 'built-with' }, bddMark(document, language, 'mini')));
-  else (title.lastElementChild?.tagName === 'EM' ? title.lastElementChild : title).append(bddMark(document, language, 'mini'));
+  else row('title-row', title, builtBadge(document, panel, language));
   return node;
 }
 
@@ -554,7 +597,7 @@ export function setActivePanel(document, state, index) {
 }
 
 // Colours the progress bar like the chapter of the panel in view, so it changes colour only between
-// chapters; a panel without a chapter lends its label's colour, and one without a label keeps the theme accent.
+// chapters; a panel without a chapter lends its label's colour, and one without a label keeps the accent.
 function paintProgress(document, index) {
   const bar = document.querySelector('[data-role="progress"]');
   const panel = document.getElementById(PANELS[index].id);

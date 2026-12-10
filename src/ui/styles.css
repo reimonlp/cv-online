@@ -27,7 +27,6 @@
   --font-display: "Space Grotesk", "Inter", sans-serif;
 }
 
-:root[data-theme="light"] { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -55,7 +54,6 @@ a { color: inherit; }
 .corner-controls { position: fixed; top: 16px; right: 14px; z-index: 20; display: flex; gap: 8px; }
 /* Scroll progress: a hairline across the top that fills as the page is read, in the colour of the panel in view. */
 .progress { position: fixed; inset: 0 0 auto; z-index: 30; height: 3px; background: var(--bar, var(--accent)); transform: scaleX(var(--progress, 0)); transform-origin: 0 50%; pointer-events: none; }
-:root[data-theme="light"] .progress { background: var(--bar, #4d5a00); }
 
 .icon-btn {
   display: grid;
@@ -213,22 +211,6 @@ a { color: inherit; }
   .hero h1 { font-size: 48px; }
 }
 
-:root[data-theme="light"] .hero {
-  color: #15161b;
-  background:
-    radial-gradient(ellipse 48% 62% at 72% 62%, #e9f0b0 0, #f0f2d8 45%, transparent 100%),
-    radial-gradient(circle at 0 100%, #cfd6ff 0, transparent 50%),
-    #f6f5ef;
-}
-:root[data-theme="light"] .hero::before { background-image: radial-gradient(#00000022 1px, transparent 1.5px); }
-:root[data-theme="light"] .hero :is(h1, .role) { color: #15161b; }
-:root[data-theme="light"] .hero .sub { color: #4d5a00; }
-:root[data-theme="light"] .hero .facts dt { color: #15161b; }
-:root[data-theme="light"] .hero .facts dd { color: #5a5f66; }
-:root[data-theme="light"] .hero .facts, :root[data-theme="light"] .hero .facts > div { border-color: #0000001f; }
-:root[data-theme="light"] .hero .btn.outline { box-shadow: inset 0 0 0 1px #00000033; }
-:root[data-theme="light"] .hero .btn.outline:hover { color: #4d5a00; box-shadow: inset 0 0 0 1px #4d5a00; }
-:root[data-theme="light"] .hero h1::after { color: #7d9100; }
 
 /* ---------- Photo panels: Turnero, leadership ---------- */
 
@@ -405,24 +387,20 @@ a { color: inherit; }
 }
 #neurohogar .lead { max-width: 62ch; margin-bottom: 10px; font-size: 14px; line-height: 1.45; color: inherit; }
 
+/* The bullets are "Head: detail" (R41): the head in bold; phones keep only the heads (R24). */
+#neurohogar .why strong { font-weight: 600; color: #fff; }
+
+/* The three captures, each whole in the site's Android phone (R45, R17). The phone's width follows the
+   height the panel leaves it, so the strip never pushes the panel past one screen (R14). */
 .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .strip figure { margin: 0; }
-.strip img {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  max-height: 170px;
-  margin: 0 auto;
-  object-fit: contain;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
+.strip .droid { width: min(100%, 64px); margin: 0 auto; }
 .strip figcaption { margin-top: 6px; padding: 4px 7px; border-radius: 6px; background: #0f2c1ee6; color: #fff; font-size: 12px; line-height: 1.3; }
 
 @media (min-width: 720px) {
   #neurohogar .lead { font-size: 15px; }
   .strip { width: 66%; }
-  .strip img { max-height: 250px; }
+  .strip .droid { width: min(100%, 108px); }
 }
 
 /* The stones photo sits on the right, away from the copy. */
@@ -435,10 +413,10 @@ a { color: inherit; }
       linear-gradient(160deg, #0b221a 0%, #143a2c 45%, #2b5c45 100%);
   }
   #neurohogar .lead { font-size: 18px; }
-  #neurohogar .why { max-width: 62%; }
+  #neurohogar .why { max-width: 72%; }
   #neurohogar .why li { padding-block: 3px; }
   .strip { width: 62%; gap: 22px; margin-top: 14px; }
-  .strip img { max-height: min(42vh, 520px); border: 5px solid #10231a; border-radius: 18px; box-shadow: 0 22px 44px #0007; }
+  .strip .droid { width: min(100%, 15.5vh, 225px); }
 }
 
 @media (min-width: 960px) and (max-height: 820px) {
@@ -446,12 +424,7 @@ a { color: inherit; }
   #neurohogar h2 { margin-bottom: 6px; font-size: 44px; }
   #neurohogar .lead { font-size: 15px; }
   #neurohogar .why li { padding-block: 2px; font-size: 14px; }
-  .strip img { max-height: 34vh; }
-}
-
-/* Wide short screens wrap the copy less, so the screenshots can take more of the height. */
-@media (min-width: 1200px) and (max-height: 820px) {
-  .strip img { max-height: 40vh; }
+  .strip .droid { width: min(100%, 11.5vh); }
 }
 
 #proyectos {
@@ -486,23 +459,7 @@ a { color: inherit; }
   .phones { gap: 6px; }
 }
 
-.phone { flex: 1 1 0; min-width: 0; max-width: 140px; margin: 0; container-type: inline-size; }
-/* Curves and notch scale with the phone's width (cqi of .phone), so a ~45px phone in the
-   row keeps the shape of the ~130px one on desktop instead of turning into a pill.
-   From 129px wide up they stay at the old 22px / 17px / 8px. */
-.device {
-  position: relative;
-  padding: 4px 0 0;
-  border: 1.5px solid #5b626b;
-  border-radius: min(22px, 17cqi);
-  background: #05070a;
-  box-shadow: 0 0 0 1px #14171b, 0 10px 26px #000a;
-}
-.device::before { content: ""; display: block; width: 32%; height: min(8px, 6.2cqi); margin: min(3px, 2.3cqi) auto min(5px, 3.9cqi); border-radius: min(8px, 6.2cqi); background: #000; box-shadow: inset 0 0 0 1px #1d2127; }
-.device::after { content: ""; position: absolute; top: 22%; right: -4px; width: 2.5px; height: 14%; border-radius: 0 2px 2px 0; background: #5b626b; }
-/* The button covers the bezel too, so the whole phone below the notch opens the viewer. */
-.device .zoom { padding: 0 4px 4px; }
-.device img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 0 0 clamp(0px, 17cqi - 5px, 17px) clamp(0px, 17cqi - 5px, 17px); }
+.phone { flex: 1 1 0; min-width: 0; max-width: 140px; margin: 0; }
 .phone figcaption { margin-top: 7px; font-size: 12px; line-height: 1.3; text-align: center; color: var(--muted); }
 
 @media (min-width: 720px) {
@@ -543,8 +500,66 @@ a { color: inherit; }
 .art .repo a { display: inline-block; margin-block: -14px; padding-block: 14px; color: var(--c); text-underline-offset: 3px; }
 
 .ghost { position: absolute; font: 700 clamp(120px, 26vw, 420px) / .86 var(--font-display); letter-spacing: -.06em; color: rgba(255, 255, 255, .035); }
-.bar { display: flex; gap: 6px; padding: 8px 11px; }
-.bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .22); }
+
+/* ---------- Window frames (R43) and the Android phone (R45): one style and palette for the whole site ----------
+   Every measure is in em of one font size that follows the width of the figure or phone (container query
+   units, clamped), so on a phone the controls stay smaller than the capture's text. Neither is macOS. */
+
+/* A window: only its outer corners are rounded; the header, the address and the capture inside are square. */
+.mtd-tiles, #curso-inicial .art-figure, #pizzas .art-figure { container-type: inline-size; }
+:is(.mtd-desk, .browser) {
+  --chrome: clamp(5px, 1.6cqi, 11px);
+  overflow: hidden;
+  border: .1em solid #ffffff2e;
+  border-radius: .7em;
+  background: #161b17;
+  box-shadow: 0 2.5em 5em #000a;
+  font-size: var(--chrome);
+}
+:is(.mtd-desk, .browser) :is(.zoom, img) { border-radius: 0; }
+:is(.mtd-desk, .browser) img { display: block; width: 100%; height: auto; }
+/* The header: a title or address on the left, then minimise, maximise and close drawn as glyphs. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  margin: 0;
+  padding: .45em .5em .45em .6em;
+  border-bottom: .1em solid #ffffff14;
+  background: #161b17;
+  color: #dcd7c6;
+  font-size: var(--chrome);
+  line-height: 1;
+}
+.bar .addr { flex: 1; min-width: 0; overflow: hidden; padding: .35em .7em; background: #ffffff10; font: 1em/1.2 var(--font-mono); white-space: nowrap; text-overflow: ellipsis; }
+.bar .ctl { display: flex; flex: none; gap: .3em; color: #c9c4b4; }
+.bar .ctl i { position: relative; display: block; width: 1.6em; height: 1.6em; }
+.bar .ctl i::before, .bar .ctl i::after { content: ""; position: absolute; top: 50%; left: 50%; background: currentColor; }
+.bar .min::before { width: .8em; height: .12em; margin: .2em 0 0 -.4em; }
+.bar .max::before { width: .75em; height: .75em; margin: -.375em 0 0 -.375em; border: .12em solid; background: none; }
+.bar .cls::before, .bar .cls::after { width: .95em; height: .12em; margin: -.06em 0 0 -.475em; rotate: 45deg; }
+.bar .cls::after { rotate: -45deg; }
+
+/* The phone: a thin bezel round a status bar (fixed time, punch-hole camera, signal, wifi, battery),
+   Chrome's address pill for a website, the screen and the gesture bar; the bars round the screen's corners. */
+.droid { container-type: inline-size; }
+.android { font-size: clamp(2.6px, 6.4cqi, 11px); padding: .35em; border: .1em solid #ffffff2e; border-radius: 2.2em; background: #0a0c0b; box-shadow: 0 1.6em 3.6em #000a; }
+.android > :is(.status, .omni, .gesture) { background: #161b17; }
+.android .status { position: relative; display: flex; align-items: center; justify-content: space-between; padding: .6em 1.2em .4em; border-radius: 1.85em 1.85em 0 0; color: #e6e1cf; font: 600 .85em/1 var(--font); }
+.android .cam { position: absolute; top: 50%; left: 50%; width: .8em; height: .8em; margin: -.35em 0 0 -.4em; border-radius: 50%; background: #000; box-shadow: 0 0 0 .12em #2a2f2b; }
+.android .icons { display: flex; align-items: flex-end; gap: .35em; }
+.android .icons i { display: block; background: currentColor; }
+.android .sig { width: .75em; height: .75em; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.android .wifi { width: .85em; height: .7em; clip-path: polygon(50% 100%, 0 25%, 15% 8%, 50% 0, 85% 8%, 100% 25%); }
+.android .bat { width: .45em; height: .8em; border-radius: .1em; }
+.android .omni { padding: .3em .6em .5em; }
+.android .omni span { display: block; overflow: hidden; padding: .4em .8em; border-radius: 1em; background: #ffffff12; color: #e6e1cf; font: .85em/1.2 var(--font-mono); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+.android .screen-area { overflow: hidden; background: #000; }
+.android .zoom { display: block; width: 100%; border-radius: 0; }
+/* The capture fills the screen from the top at a phone's proportions (390x844, about 9:19.5). */
+.android .screen-area > img, .android .screen-area > .zoom > img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 390 / 844; margin: 0; border: 0; border-radius: 0; object-fit: cover; object-position: top; }
+.android .gesture { padding: .55em 0 .6em; border-radius: 0 0 1.85em 1.85em; }
+.android .gesture i { display: block; width: 32%; height: .28em; margin: 0 auto; border-radius: .2em; background: #e6e1cf99; }
 
 @media (min-width: 960px) {
   .art {
@@ -586,11 +601,6 @@ a { color: inherit; }
 /* The ghost is outlined, like the logo's stroked letters. */
 #bdd-pipeline .ghost { display: none; right: -2%; bottom: -4%; font-size: clamp(90px, 17vw, 260px); font-weight: 800; text-align: right; color: transparent; -webkit-text-stroke: 2px #ffffff12; }
 #bdd-pipeline .bdd-mark.insignia { filter: drop-shadow(0 18px 40px #10b98126) drop-shadow(0 10px 24px #0009); }
-
-.term { display: none; max-width: 380px; margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; background: #020617; box-shadow: 0 18px 40px #0008; font: 12px var(--font-mono); }
-.term p { margin: 0; padding: 0 13px 9px; color: #e2e8f0; }
-.term .prompt { color: var(--c); }
-.term .cursor { display: inline-block; width: 7px; height: 13px; margin-left: 5px; vertical-align: -2px; background: var(--c); }
 
 /* The typical case: a dim spine through two phases of roles, my approval and the close. Each row
    paints its stretch of the spine, its gate (the logo's plate in small, its light the state), its
@@ -683,7 +693,7 @@ a { color: inherit; }
 
 @media (min-width: 720px) {
   #bdd-pipeline h2 { font-size: 46px; }
-  #bdd-pipeline .ghost, .term { display: block; }
+  #bdd-pipeline .ghost { display: block; }
 }
 
 @media (min-width: 960px) {
@@ -694,10 +704,6 @@ a { color: inherit; }
   .roles code { font-size: 12px; }
   .roles span { font-size: 15px; }
   .narration { font-size: 15px; }
-}
-
-@media (min-width: 720px) and (max-height: 600px) {
-  .term { display: none; }
 }
 
 /* Phones: the stack chips and what each role does give way; the narration says it as the role works.
@@ -903,36 +909,37 @@ a { color: inherit; }
   border-radius: 50%;
   background: repeating-radial-gradient(circle, transparent 0 46px, #ff5a4522 46px 48px);
 }
-.feats { margin: 0 0 14px; padding: 0; list-style: none; font: 13px var(--font-mono); }
-.feats li { padding: 3px 0; break-inside: avoid; }
+/* The feature list in two columns. */
+.feats { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 28px; margin: 0 0 14px; padding: 0; list-style: none; font: 13px var(--font-mono); }
+.feats li { padding: 3px 0; }
 .feats li::before { content: "> "; color: var(--c); }
 .eye { width: min(100%, 290px); margin: 0 auto; border-radius: 50%; box-shadow: 0 0 60px #ff3b2699, 0 0 160px #ff3b2666; }
 .eye img { display: block; width: 100%; height: auto; border-radius: 50%; }
-/* A sample chat in a WhatsApp window, in WhatsApp's dark colours, pinned to the lower left of the bot's eye. */
+
+/* The sample chat in WhatsApp, in its dark colours, on the site's Android phone at a phone's proportions,
+   standing in front of the bot's eye (R46). The header and the input bar reproduce the real app. */
 #reibot .art-figure { --eye: min(118%, 600px, 75vh); display: grid; }
 #reibot .art-figure > * { grid-area: 1 / 1; }
-.wa {
-  z-index: 1;
-  justify-self: end;
-  align-self: end;
-  width: 380px;
-  margin: 0 calc(var(--eye) - 250px) 4% 0;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #0b141a;
-  box-shadow: 0 30px 70px #000c, 0 0 0 1px #ffffff1a;
-  font: 14px / 1.4 var(--font);
-}
-.wa-head { display: flex; align-items: center; gap: 10px; padding: 9px 14px; background: #202c33; }
-.wa-head img { width: 36px; height: 36px; border-radius: 50%; }
-.wa-head p { margin: 0; }
+.rb-phone { z-index: 1; justify-self: end; align-self: center; width: 262px; margin: 0 calc(var(--eye) - 230px) 0 0; filter: drop-shadow(0 30px 50px #000c); }
+.rb-phone .android { display: flex; flex-direction: column; aspect-ratio: 9 / 19.5; box-shadow: none; }
+.rb-phone .screen-area { display: flex; flex: 1; min-height: 0; }
+.wa { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; background: #0b141a; font: 13px / 1.4 var(--font); }
+.wa-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: #202c33; }
+.wa-head .back { width: 8px; height: 8px; margin: 0 2px 0 4px; border: solid #aebac1; border-width: 0 0 2px 2px; rotate: 45deg; }
+.wa-head img { width: 32px; height: 32px; border-radius: 50%; }
+.wa-head p { flex: 1; min-width: 0; margin: 0; }
 .wa-head b { display: block; font: 600 15px var(--font-mono); letter-spacing: -.02em; color: #e9edef; }
-.wa-head small { font-size: 12px; color: #8696a0; }
+.wa-head small { font-size: 12px; color: #8fa0aa; }
+.wa-head .acts { display: flex; flex-direction: column; gap: 3px; padding: 0 4px; }
+.wa-head .acts i { width: 3.5px; height: 3.5px; border-radius: 50%; background: #aebac1; }
 .chat {
   display: grid;
+  flex: 1;
+  align-content: end;
   gap: 6px;
+  min-height: 0;
   margin: 0;
-  padding: 14px 12px 18px;
+  padding: 12px 10px 14px;
   list-style: none;
   background: radial-gradient(#ffffff08 1px, transparent 1.5px) 0 0 / 14px 14px, #0b141a;
 }
@@ -946,12 +953,15 @@ a { color: inherit; }
 .chat blockquote b { display: block; font: 600 12px var(--font); color: #06cf9c; }
 .chat .reaction { position: absolute; right: 8px; bottom: -15px; padding: 1px 5px; border-radius: 999px; background: #202c33; font-size: 13px; line-height: 1.3; box-shadow: 0 0 0 2px #0b141a; }
 .chat .student:has(.reaction) { margin-bottom: 12px; }
+.wa-input { display: flex; align-items: center; gap: 6px; padding: 6px 8px 8px; background: #0b141a; }
+.wa-input span { flex: 1; padding: 8px 14px; border-radius: 999px; background: #202c33; color: #8fa0aa; font-size: 13px; }
+.wa-input i { flex: none; width: 34px; height: 34px; border-radius: 50%; background: #00a884 radial-gradient(circle at 50% 42%, #fff 0 3px, transparent 3.5px); }
 
-/* Below the two-column layout: the window flows under the copy and the eye glows behind it, to the right. */
+/* Below the two-column layout: the phone flows under the copy and the eye glows behind it, to the right. */
 @media (max-width: 959px) {
   #reibot .art-figure { display: flex; justify-content: flex-start; }
-  #reibot .eye { position: absolute; top: 50%; right: -24px; width: min(62vw, 300px); translate: 0 -50%; }
-  .wa { width: min(360px, 94%); margin: 0; font-size: 13px; }
+  #reibot .eye { position: absolute; top: 50%; right: -40px; width: min(62vw, 300px); translate: 0 -50%; }
+  .rb-phone { width: 210px; margin: 0; align-self: auto; }
 }
 
 @media (min-width: 960px) {
@@ -960,6 +970,27 @@ a { color: inherit; }
 
 @media (min-width: 720px) and (max-height: 600px) {
   .eye { width: 240px; }
+  .rb-phone { width: 150px; }
+}
+
+/* Phones: a real phone does not fit under the copy, so it rises from the panel's bottom edge: the figure
+   takes the height left and the panel clips the phone, which shows its header and the whole conversation. */
+@media screen and (max-width: 719px) {
+  #reibot { height: 100svh; justify-content: flex-start; }
+  #reibot .art-figure { position: relative; flex: 1 1 0; min-height: 0; }
+  #reibot .feats { gap: 0 16px; font-size: 12px; }
+  .rb-phone { position: absolute; top: 6px; left: 0; width: 216px; }
+  .rb-phone .chat { flex: none; align-content: start; gap: 4px; padding: 8px 8px 10px; }
+  .rb-phone .wa { font-size: 11px; }
+  .rb-phone .chat :is(code, blockquote) { font-size: 11px; }
+  .rb-phone .chat .time { font-size: 10px; }
+  .rb-phone .wa-head { padding: 5px 8px; }
+  .rb-phone .wa-head img { width: 26px; height: 26px; }
+  .rb-phone .wa-head b { font-size: 13px; }
+  .rb-phone .wa-head small { font-size: 10px; }
+  .rb-phone .wa-input { margin-top: auto; padding: 4px 6px 6px; }
+  .rb-phone .wa-input span { padding: 5px 10px; font-size: 11px; }
+  .rb-phone .wa-input i { width: 24px; height: 24px; }
 }
 
 /* Cinema CEFI: a midnight-blue theatre with marquee amber, velvet curtains at both edges and a
@@ -1012,11 +1043,6 @@ a { color: inherit; }
 #curso-inicial .gains strong { color: #fff; }
 
 /* The capture is shown whole at every size: scaled to the frame's width, never cropped (R37). */
-.browser { overflow: hidden; border-radius: 12px; background: #e9e6ee; box-shadow: 0 30px 60px #000a; }
-#curso-inicial .browser { background: #fff; box-shadow: 0 40px 90px #000c, 0 0 0 1px #ffffff22; }
-#curso-inicial .browser .bar { padding: 9px 12px; background: #f1f3f5; }
-#curso-inicial .browser .bar i { background: #ced4da; }
-#curso-inicial .browser .zoom { border-radius: 0; }
 #curso-inicial .browser img { display: block; width: 100%; height: auto; }
 .seal { position: absolute; right: -6px; bottom: -22px; z-index: 2; width: 76px; height: auto; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px #0009; transform: rotate(8deg); pointer-events: auto; }
 
@@ -1052,11 +1078,8 @@ a { color: inherit; }
 #pizzas .screens figcaption { color: var(--c); }
 
 #pizzas .art-figure { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
-/* The costing capture in a fake browser with a thin bar, nothing over it (R27). */
-#pizzas .browser { display: none; margin: 0; border-radius: 8px; background: #343a40; box-shadow: 0 30px 60px #000a, 0 0 0 1px #ffffff14; transform: rotate(-1deg); }
-#pizzas .browser .bar { gap: 4px; padding: 5px 8px; }
-#pizzas .browser .bar i { width: 6px; height: 6px; background: #ffffff40; }
-#pizzas .browser img { width: 100%; margin: 0; }
+/* The costing capture in the site's window, its caption as the header, turned -1deg with nothing over it (R27, R43). */
+#pizzas .browser { display: none; margin: 0; transform: rotate(-1deg); }
 
 /* The receipt and, beside it, the two pizzas. */
 #pizzas .under { display: flex; align-items: flex-start; justify-content: center; gap: 22px; }
@@ -1213,22 +1236,6 @@ a { color: inherit; }
   .skills { justify-content: flex-start; }
 }
 
-:root[data-theme="light"] .skills {
-  --ink: #15161b;
-  --rule: #00000024;
-  background:
-    radial-gradient(ellipse 70% 55% at 100% 0, #e4f08a 0, transparent 70%),
-    radial-gradient(ellipse 65% 60% at 0 100%, #cfd6ff 0, transparent 70%),
-    #f6f5f0;
-}
-:root[data-theme="light"] .skills::before {
-  background:
-    linear-gradient(#0000000f 1px, transparent 1px) 0 0 / 48px 48px,
-    linear-gradient(90deg, #0000000f 1px, transparent 1px) 0 0 / 48px 48px;
-}
-:root[data-theme="light"] .skills::after { color: #15161b0c; }
-:root[data-theme="light"] .skills { --accent: #4d5a00; }
-:root[data-theme="light"] .skills h2 { color: #4d5a00; }
 
 /* ---------- Education ---------- */
 
@@ -1276,16 +1283,6 @@ a { color: inherit; }
   .course .detail { font-size: 14px; }
 }
 
-:root[data-theme="light"] .education {
-  color: #15161b;
-  background:
-    radial-gradient(circle at 15% 100%, #f3cdd3 0, transparent 50%),
-    radial-gradient(circle at 90% 0, #f8e3bd 0, transparent 50%),
-    #faf5f0;
-}
-:root[data-theme="light"] .education :is(h2, h3, .detail) { color: #15161b; }
-:root[data-theme="light"] .education :is(.kicker, .meta) { color: #4d5a00; }
-:root[data-theme="light"] .course { background: #fff; }
 
 /* ---------- Contact ---------- */
 
@@ -1370,23 +1367,6 @@ a { color: inherit; }
   .channels a { padding: 22px 28px; }
 }
 
-:root[data-theme="light"] .contact {
-  color: #15161b;
-  background:
-    radial-gradient(circle at 85% 100%, #e4f08a 0, transparent 55%),
-    radial-gradient(circle at 0 0, #cfd6ff 0, transparent 50%),
-    #f6f5ef;
-}
-:root[data-theme="light"] .contact :is(h2, .lead, .location) { color: #15161b; }
-:root[data-theme="light"] .contact .kicker { color: #4d5a00; }
-:root[data-theme="light"] .contact h2::after { color: #7d9100; }
-:root[data-theme="light"] .mail { background: #15161b; color: var(--accent); }
-:root[data-theme="light"] .mail:focus-visible { outline-color: #15161b; }
-:root[data-theme="light"] .contact .mark { color: #15161b; }
-:root[data-theme="light"] .channels a { border-color: #15161b33; background: #fbfaf5; }
-:root[data-theme="light"] .channels a:hover { border-color: #15161b; }
-:root[data-theme="light"] :is(.channel-address, .channel-arrow) { color: #4d5a00; }
-:root[data-theme="light"] .channel-detail { color: #5a5f66; }
 
 /* ---------- Small phones (360x640): tighten so each panel fits one screen ---------- */
 
@@ -1395,7 +1375,7 @@ a { color: inherit; }
   :is(.feature, .art) h2 { margin-bottom: 8px; font-size: 28px; }
   .art .lead { margin-bottom: 8px; font-size: 13px; line-height: 1.4; }
 
-  .strip img { max-height: 140px; }
+  .strip .droid { width: min(100%, 52px); }
 
   #proyectos .lead { font-size: 13px; }
 
@@ -1404,12 +1384,9 @@ a { color: inherit; }
   .screens { margin-top: 12px; }
 
   #reibot h2 { font-size: 44px; }
-  #reibot .feats { columns: 2; margin-bottom: 8px; }
+  #reibot .feats { margin-bottom: 8px; }
   #reibot .eye { width: 180px; }
-  .wa { font-size: 12px; }
-  .wa-head { display: none; }
-  .chat { gap: 4px; padding: 10px 10px 14px; }
-  .chat li { padding: 4px 8px 5px; }
+  .rb-phone .chat li { padding: 4px 8px 5px; }
 
   .duo .lead { font-size: 12px; line-height: 1.4; }
   .half-nas .art-figure { width: 56px; }
@@ -1446,13 +1423,13 @@ a { color: inherit; }
 
 /* ---------- What a screen size drops (R24) ----------
    Dropped from view, still read by screen readers (R25): the same box as .sr-only. Only the hero's
-   email button (a control) and pieces already hidden from them (the terminal, the ghost, the chat
-   header, the role lines) use display: none, as does the Pyzza! costing capture's copy a size does not show
-   (a repeat, announced once). Print is not a screen size, so none of this reaches it. */
+   email button (a control) and pieces already hidden from them (the ghost, the role lines) use
+   display: none, as does the Pyzza! costing capture's copy a size does not show (a repeat, announced
+   once). Print is not a screen size, so none of this reaches it. */
 
 @media screen and (max-width: 719px) {
   #fau .scope, #fau .chips, #disparate .mtd-flow, #disparate .chips, #disparate .gains li > span,
-  #curso-inicial .chips, #curso-inicial .gains li > span,
+  #curso-inicial .chips, #curso-inicial .gains li > span, #neurohogar .why li > span,
   #bdd-pipeline .chips, #pizzas .polaroids, #pizzas .gains li > span {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
@@ -1463,7 +1440,7 @@ a { color: inherit; }
   #neurohogar .why li:nth-child(n + 3), #neurohogar .chips,
   #proyectos .why li:nth-child(n + 3), #proyectos .chips, #proyectos figcaption,
   #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .ticket,
-  #reibot .chat blockquote, #ventiladores .half-fan .art-figure {
+  #reibot .chips, #ventiladores .half-fan .art-figure {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 }
@@ -1492,7 +1469,6 @@ a { color: inherit; }
 
 .zoom { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; font: inherit; color: inherit; cursor: zoom-in; }
 .zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.strip .zoom { width: auto; margin: 0 auto; }
 
 html:has(.viewer[open]) { overflow: hidden; }
 .viewer { width: 100vw; max-width: none; height: 100svh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; overflow: hidden; }
@@ -1530,11 +1506,18 @@ html:has(.viewer[open]) { overflow: hidden; }
   :root { color-scheme: light; }
   html { scroll-snap-type: none; }
   body { background: #fff; color: #111; }
-  .corner-controls, .progress, .controls, .art-bg, .ghost, .term, .hero .portrait, .contact .mark { display: none; }
+  .corner-controls, .progress, .controls, .art-bg, .ghost, .hero .portrait, .contact .mark { display: none; }
   .panel::before, .panel::after { display: none; }
 
-  /* Panels hard-code their screen palettes; on paper every panel turns into ink on white. */
-  .panel, .panel * { background: transparent !important; color: #111 !important; box-shadow: none !important; text-shadow: none !important; }
+  /* Panels hard-code their screen palettes; on paper every panel turns into ink on white. A window frame
+     and an Android phone print as on screen, header and bars included (R43, R45). */
+  .panel, .panel :not(.mtd-desk, .browser, .bar, .bar *, .android, .android *) { background: transparent !important; color: #111 !important; box-shadow: none !important; text-shadow: none !important; }
+  .mtd-desk, .browser, .android { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* reiBOT prints its conversation in its phone, without the eye, the phone's header and its input bar (R46). */
+  #reibot .eye, .wa-head, .wa-input { display: none; }
+  .rb-phone { filter: none; }
+  .rb-phone .android { aspect-ratio: auto; }
+  .mtd-phone { filter: none; }
   /* The finished case keeps its gates on paper: the logo's light plate with the emerald light, ringed so
      the plate shows on white (D41e). */
   #bdd-pipeline .loop .gate {
@@ -1688,8 +1671,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 .bench-proof { display: grid; gap: 14px; align-content: center; }
 .bench-photo { position: relative; margin: 0; overflow: hidden; border-radius: 14px; outline: 1px solid #ffffff18; box-shadow: 0 30px 60px #0009; }
 .bench-photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 55%; }
-.bench-photo .callout { position: absolute; bottom: 14%; left: 30%; padding: 6px 10px 6px 26px; border-radius: 999px; background: var(--acc); color: #1b0d13; font: 700 12px/1.2 var(--font); box-shadow: 0 6px 20px #0008; }
-.bench-photo .callout::before { content: ""; position: absolute; top: 50%; left: 9px; width: 9px; height: 9px; margin-top: -4.5px; border-radius: 50%; background: #1b0d13; box-shadow: 0 0 0 3px #1b0d1333; }
 .scope { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .scope .tile { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 8px; border-radius: 12px; outline: 1px solid #ffffff14; background: #120a0ecc; color: #e4dfe6; font-size: 12.5px; font-weight: 600; text-align: center; }
 .scope .tile svg { width: 30px; height: 30px; fill: none; stroke: var(--acc); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -1701,7 +1682,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 @media (max-width: 959px) {
   .bench-proof { order: -1; }
   .bench-photo img { aspect-ratio: 2.4 / 1; }
-  .bench-photo .callout { bottom: 10%; left: 34%; font-size: 11px; }
 }
 @media (max-width: 719px) {
   .bench { gap: 14px; }
@@ -1737,12 +1717,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 .mtd-live:focus-visible { outline-color: var(--c); }
 .mtd-pulse { width: 9px; height: 9px; border-radius: 50%; background: #1a2e1a; box-shadow: 0 0 0 3px #1a2e1a33; }
 .mtd-figure { position: relative; }
-.mtd-desk { overflow: hidden; border-radius: 12px; background: var(--c); box-shadow: 0 30px 70px #000a; }
-.mtd-desk .bar { padding: 9px 12px; background: #e8e0c8; }
-.mtd-desk .bar i { width: 10px; height: 10px; background: #1a2e1a33; }
-.mtd-desk img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-.mtd-phone { position: absolute; top: 18%; right: -14px; width: 23%; padding: 5px; border-radius: 20px; background: #0d140d; box-shadow: 0 20px 50px #000c; }
-.mtd-phone img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 19; object-fit: cover; object-position: top; border-radius: 15px; }
+/* The desktop window, and the phone version in the site's Android phone over its right edge (R35). */
+.mtd-tiles { position: relative; }
+.mtd-desk img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+.mtd-phone { position: absolute; top: 14%; right: -14px; width: 23%; }
 .mtd-flow { display: flex; flex-wrap: wrap; gap: 6px; max-width: 74%; margin: 20px 0 0; padding: 0; list-style: none; }
 .mtd-flow li { padding: 6px 10px; border-radius: 8px; outline: 1px solid #f0ebd826; background: #f0ebd814; font: 600 11.5px/1 var(--font-mono); color: var(--c); }
 .mtd-flow li + li::before { content: "→" / ""; margin-right: 6px; color: var(--m); }
@@ -1801,41 +1779,83 @@ html:has(.viewer[open]) { overflow: hidden; }
   .rb .chips { margin-top: 12px; }
 }
 
-/* ---------- The bdd-pipeline logo: the insignia and the built-with marks (R40) ----------
-   Each logo holds both plates and shows the one for the real background behind it: the light plate on
-   the project panels, dark in both themes, and on the hero's quality seal in the dark theme; the dark
-   plate on the hero's seal in the light theme and on paper. Fixed sizes, never under 16px, never dropped. */
+/* ---------- The bdd-pipeline logo: the insignia, the built-with badges and the hero's seal (R40) ----------
+   Each logo holds two plates and shows the one for the real background behind it: on screen, which is
+   dark (R20), the light plate, and the platinum plate on a badge's own dark box; on paper the dark plate.
+   Fixed sizes, never under 16px, never dropped. */
 
 .bdd-mark { display: inline-flex; flex: none; vertical-align: middle; }
 .bdd-mark img { display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
 .bdd-mark .on-light { display: none; }
 .bdd-mark.insignia { width: 120px; height: 120px; margin: 0 0 16px; filter: drop-shadow(0 18px 40px #0008); }
-.bdd-mark.mini { position: relative; top: -.08em; width: 28px; height: 28px; margin-left: 12px; }
 /* The site's own mark: the hero's quality seal at its bottom right, larger, with a soft shadow (D37). */
 .built-with { position: absolute; right: clamp(16px, 6vw, 82px); bottom: 20px; z-index: 2; margin: 0; line-height: 0; }
-#hero .built-with .bdd-mark.mini { top: 0; width: 72px; height: 72px; margin: 0; filter: drop-shadow(0 12px 28px #0009); }
+#hero .built-with .bdd-mark.mini { width: 72px; height: 72px; margin: 0; filter: drop-shadow(0 12px 28px #0009); }
 @media (max-width: 600px) {
   #hero .built-with .bdd-mark.mini { width: 56px; height: 56px; }
 }
 @media (max-width: 719px) {
   .bdd-mark.insignia { width: 72px; height: 72px; margin-bottom: 10px; }
 }
+/* Short phones: the insignia stands beside the title at 44px, so the lead fits (R40, R44). */
 @media screen and (max-width: 719px) and (max-height: 700px) {
-  .bdd-mark.insignia { margin-bottom: 6px; }
+  .insignia-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .insignia-row .bdd-mark.insignia { width: 44px; height: 44px; margin: 0; }
+  .insignia-row h2 { margin: 0; }
 }
-:root[data-theme="light"] #hero .bdd-mark .on-light { display: block; }
-:root[data-theme="light"] #hero .bdd-mark .on-dark { display: none; }
+
+/* The built-with badge: the project's count of Gherkin scenarios with its two lines, then past a thin
+   divider the logo on the platinum plate, all on an opaque dark box so they reach 4.5 to 1 (R11). */
+.built-badge { display: inline-flex; align-items: center; gap: 14px; width: max-content; margin: 0; padding: 8px 8px 8px 16px; border: 1px solid #e8e7e233; border-radius: 14px; background: #0b0d10; box-shadow: 0 14px 34px #0008; line-height: 1; }
+.built-badge .count { display: flex; align-items: center; gap: 10px; }
+/* The count in brushed platinum: a light metallic gradient clipped to the digits. */
+.built-badge .count > b { font: 700 30px/1 var(--font-mono); letter-spacing: -.02em; color: transparent; background: linear-gradient(160deg, #fbfbf9 0%, #d9d8d3 45%, #f2f1ed 60%, #b8b7b1 100%); -webkit-background-clip: text; background-clip: text; }
+.built-badge .count-text { display: grid; gap: 2px; line-height: 1.15; }
+.built-badge .count-text > span { font-size: 13.5px; font-weight: 600; color: #f1f0ec; }
+.built-badge .count-text > small { font-size: 11.5px; color: #b9b8b2; }
+.built-badge .badge-logo { display: flex; padding-left: 14px; border-left: 1px solid #e8e7e22e; }
+.built-badge img { display: block; width: 46px; height: 46px; max-width: none; filter: drop-shadow(0 6px 14px #0007); }
+.built-badge .on-light { display: none; }
+
+/* Wider than 600px: the badge leaves the title row for the panel's bottom right, out of the content flow. */
+@media screen and (min-width: 601px) {
+  .title-row { display: contents; }
+  .title-row > .built-badge { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 28px; z-index: 3; }
+}
+/* The landscape phone lets its panels scroll: a badged panel keeps room under its content, so the badge
+   holds the bottom right corner without covering the captures. */
+@media screen and (min-width: 720px) and (max-height: 600px) {
+  section:has(.built-badge) { padding-bottom: 104px; }
+}
+/* Phones: compact, at the end of the title row beside the title; the second line is read, not shown. */
+@media screen and (max-width: 600px) {
+  .title-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .title-row > h2 { flex: 0 1 auto; min-width: 0; }
+  .title-row > .built-badge { flex: none; gap: 8px; padding: 5px 5px 5px 10px; border-radius: 11px; box-shadow: none; }
+  .title-row > .built-badge .count { gap: 6px; }
+  .title-row > .built-badge .count > b { font-size: 19px; }
+  .title-row > .built-badge .count-text > span { max-width: 9ch; font-size: 10.5px; line-height: 1.1; }
+  .title-row > .built-badge .count-text > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .title-row > .built-badge .badge-logo { padding-left: 8px; }
+  .title-row > .built-badge img { width: 30px; height: 30px; filter: none; }
+}
+
 @media print {
-  .bdd-mark .on-light, :root[data-theme="light"] #hero .bdd-mark .on-light { display: block; }
-  .bdd-mark .on-dark, :root[data-theme="light"] #hero .bdd-mark .on-dark { display: none; }
+  .bdd-mark .on-light, .built-badge .on-light { display: block; }
+  .bdd-mark .on-dark, .built-badge .on-dark { display: none; }
   .bdd-mark.insignia, #hero .built-with .bdd-mark.mini { filter: none; }
   .built-with { position: static; margin-top: 4mm; }
+  /* A badge prints in the flow at the end of its panel, its words in dark ink, with no box, shadow or blur (R7). */
+  .title-row, #disparate .mtd-copy { display: contents; }
+  .built-badge { order: 99; margin-top: 4mm; padding: 0; border: 0; }
+  .built-badge .count > b { -webkit-background-clip: border-box; background-clip: border-box; }
+  .built-badge .badge-logo { border: 0; }
+  .built-badge img { width: 32px; height: 32px; filter: none; }
 }
 
 /* ---------- Fit with the R34 leads and the logos: each panel still fits one screen (R14) ---------- */
 
 @media (max-width: 719px) {
-  .strip img { max-height: 140px; }
   #neurohogar .repo { margin: 6px 0; }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
@@ -1851,7 +1871,6 @@ html:has(.viewer[open]) { overflow: hidden; }
   #neurohogar .lead { font-size: 13px; line-height: 1.4; }
   #neurohogar .why { margin-bottom: 4px; }
   #neurohogar .repo { margin: 4px 0; }
-  .strip img { max-height: 118px; }
 
   .duo h2 { margin-bottom: 4px; }
   .duo .half { gap: 6px; }
@@ -1866,15 +1885,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   #bdd-pipeline .bdd-mark.insignia { margin-bottom: 8px; }
   #bdd-pipeline h2 { margin-bottom: 8px; }
 }
-@media (min-width: 960px) {
-  .strip img { max-height: min(38vh, 520px); }
-}
 @media (min-width: 960px) and (max-height: 820px) {
-  .strip img { max-height: 30vh; }
   #pizzas .gains li { padding-block: 2px; }
   #pizzas .under { margin-top: 14px; }
   #pizzas .polaroids { margin-top: 16px; }
-}
-@media (min-width: 1200px) and (max-height: 820px) {
-  .strip img { max-height: 34vh; }
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PANELS, PROFILE, UI } from '../../src/core/panels.mjs';
+import { PANELS, PROFILE, UI, badgeName } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
 import { createCasePlayer } from '../../src/ui/case.mjs';
@@ -284,15 +284,71 @@ test('the hero in view leaves an address the page did not follow, until the visi
   assert.equal(document.defaultView.location.href, 'https://reimon.dev/');
 });
 
-test('Germinator shows its six phone captures in one still row, each a screenshot button', () => {
+test('Germinator shows its six phone captures in one still row, each a screenshot button inside an Android phone', () => {
   const { document } = setup();
   const phones = document.querySelectorAll('#proyectos .phones > .phone');
   assert.equal(phones.length, 6);
   for (const phone of phones) {
-    assert.ok(phone.querySelector('[data-role="zoom"]'));
-    assert.ok(phone.querySelector('figcaption').textContent.trim());
+    assert.ok(phone.querySelector('.android > .screen-area > [data-role="zoom"]'));
+    assert.ok(phone.querySelector(':scope > figcaption').textContent.trim());
   }
-  assert.equal(document.querySelector('#proyectos [aria-hidden="true"]'), null);
+  // Only the phone's bars and the badge's logo are decoration.
+  assert.deepEqual([...new Set([...document.querySelectorAll('#proyectos [aria-hidden="true"]')].map((node) => node.className))], ['badge-logo', 'status', 'gesture']);
+});
+
+// R45: one Android phone for every phone capture on the site, with an address pill only for a website.
+test('R45 (S74-S79): every phone capture sits in the one Android phone: bezel, status bar, address pill for a website, screen and gesture bar', () => {
+  const { document } = setup();
+  const phones = [...document.querySelectorAll('.android')];
+  assert.deepEqual(['disparate', 'neurohogar', 'proyectos', 'reibot'].map((id) => document.querySelectorAll(`#${id} .android`).length), [1, 3, 6, 1]);
+  assert.equal(phones.length, 11);
+  for (const phone of phones) {
+    const parts = [...phone.children].map((child) => child.className);
+    assert.deepEqual(parts, phone.closest('#disparate') ? ['status', 'omni', 'screen-area', 'gesture'] : ['status', 'screen-area', 'gesture']);
+    assert.ok(phone.parentElement.matches('.droid'), 'the host sizes the phone');
+    const status = phone.querySelector('.status');
+    assert.equal(status.firstElementChild.textContent, '10:41');
+    for (const icon of ['cam', 'sig', 'wifi', 'bat']) assert.ok(status.querySelector(`.${icon}`), icon);
+    for (const bar of phone.querySelectorAll(':scope > :is(.status, .omni, .gesture)')) assert.equal(bar.getAttribute('aria-hidden'), 'true');
+    assert.equal(phone.querySelector('.bar, .ctl'), null, 'a phone is not a window');
+  }
+  assert.equal(document.querySelector('#disparate .omni').textContent, 'disparate.com.ar');
+  assert.equal(document.querySelectorAll('.device').length, 0, 'no other phone mockup');
+  // Tareas Hogar's and Germinator's captures stay screenshot buttons, inside the screen.
+  for (const id of ['neurohogar', 'proyectos']) {
+    for (const button of document.querySelectorAll(`#${id} [data-role="zoom"]`)) assert.ok(button.parentElement.matches('.android > .screen-area'), id);
+  }
+  const css = STYLES();
+  assert.match(rule(css, '.droid'), /container-type: inline-size;/);
+  assert.match(rule(css, '.android'), /font-size: clamp\([^)]*\d+(\.\d+)?cqi[^)]*\);/);
+  for (const selector of ['.android', '.android .status', '.android .cam', '.android .omni', '.android .omni span', '.android .gesture', '.android .gesture i']) {
+    assert.doesNotMatch(rule(css, selector).replace(/clamp\([^)]*\)/g, '').replace(/box-shadow:[^;]*;/g, ''), /\d(\.\d+)?px/, `${selector} sizes in em`);
+  }
+  assert.match(rule(css, '.android .screen-area > img, .android .screen-area > .zoom > img'), /width: 100%;[^}]*aspect-ratio: 390 \/ 844;[^}]*object-fit: cover; object-position: top;/);
+});
+
+// R43: one window header, title on the left and minimise, maximise and close on the right, sized in em.
+test('R43 (S63-S68): the three window frames share one header: title, then minimise, maximise and close', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, panel: 0 });
+    const bars = [...document.querySelectorAll('.bar')];
+    assert.equal(bars.length, 3);
+    const titles = Object.fromEntries(bars.map((bar) => [bar.closest('section').id, bar.querySelector('.addr').textContent]));
+    assert.deepEqual(titles, { disparate: 'disparate.com.ar', 'curso-inicial': 'Curso Inicial 2022 - UNLP Informática', pizzas: panelData('pizzas').app.caption[language] });
+    for (const bar of bars) {
+      assert.deepEqual([...bar.children].map((child) => child.className), ['addr', 'ctl']);
+      assert.deepEqual([...bar.querySelectorAll('.ctl > i')].map((glyph) => glyph.className), ['min', 'max', 'cls']);
+    }
+    assert.equal(document.querySelector('#curso-inicial .bar').getAttribute('aria-hidden'), 'true');
+    assert.ok(document.querySelector('#disparate .mtd-desk .bar').closest('[aria-hidden="true"]'));
+    const pyzza = document.querySelector('#pizzas figure.browser > figcaption.bar');
+    assert.ok(pyzza && !pyzza.closest('[aria-hidden="true"]'), 'the Pyzza! header is the read caption');
+  }
+  const css = STYLES();
+  assert.match(rule(css, ':is(.mtd-desk, .browser)'), /--chrome: clamp\([^)]*cqi[^)]*\);/);
+  assert.match(rule(css, '.bar'), /font-size: var\(--chrome\);/);
+  for (const selector of ['.bar', '.bar .addr', '.bar .ctl', '.bar .ctl i']) assert.doesNotMatch(rule(css, selector), /\d(\.\d+)?px/, `${selector} sizes in em`);
+  assert.doesNotMatch(css, /\.bar i \{[^}]*border-radius: 50%/, 'no macOS dots');
 });
 
 test('the Tareas Hogar repository link shows alone, with no note beside it', () => {
@@ -739,7 +795,7 @@ test('the Mate, Tinta y Disparate panel: bullets split in head and detail, the f
     assert.equal(textOf(links[0]), mtd.live.label[language]);
     assert.deepEqual([links[0].getAttribute('href'), links[0].target, links[0].rel], [mtd.live.href, '_blank', 'noopener noreferrer']);
     assert.equal(links[0].querySelector('.dot'), null, 'the live indicator is not a progress dot');
-    const captures = [...panel.querySelectorAll('img')].filter((img) => !img.closest('.bdd-mark'));
+    const captures = [...panel.querySelectorAll('img')].filter((img) => !img.closest('.bdd-mark, .built-badge'));
     assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[mtd.captures.desktop, ''], [mtd.captures.mobile, '']]);
     assert.equal(panel.querySelector('button, [data-role="zoom"]'), null);
   }
@@ -795,27 +851,23 @@ test('the skills panel lists one row per field with its tools, all in the accent
   for (const match of css.matchAll(/\.sk-rows dd \{[^}]*grid-template-columns: ([^;]+);/g)) assert.match(match[1], /^repeat\(3, /);
 });
 
-test('the bdd-pipeline logo: the insignia above its title and the built-with mark on exactly the panels built with it', () => {
+test('the bdd-pipeline logo: the insignia opens its title row, the hero carries the seal and the panels built with it a badge', () => {
   const built = PANELS.filter((p) => p.builtWith).map((p) => p.id);
   assert.deepEqual(built, ['hero', 'neurohogar', 'disparate', 'proyectos']);
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');
     assert.equal(insignia.nextElementSibling, document.getElementById('bdd-pipeline-title'));
+    assert.ok(insignia.parentElement.matches('.insignia-row'));
     assert.deepEqual([insignia.getAttribute('role'), insignia.getAttribute('aria-label'), insignia.getAttribute('title')], ['img', 'bdd-pipeline', null]);
     const marks = [...document.querySelectorAll('.bdd-mark:not(.insignia)')];
-    assert.deepEqual(marks.map((mark) => mark.closest('section').id), built);
-    for (const mark of marks) {
-      assert.deepEqual([mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.getAttribute('title')], ['img', UI.builtWith[language], UI.builtWith[language]]);
-      const section = mark.closest('section');
-      if (section.id === 'hero') assert.ok(mark.parentElement.matches('.built-with') && !mark.closest('h1, h2'));
-      else {
-        const title = document.getElementById(`${section.id}-title`);
-        const end = title.lastElementChild?.tagName === 'EM' && title.lastElementChild !== mark ? title.lastElementChild : title;
-        assert.equal(end.lastChild, mark, `${section.id}: the mark ends its title`);
-      }
-    }
-    for (const mark of [insignia, ...marks]) {
+    assert.deepEqual(marks.map((mark) => mark.closest('section').id), ['hero']);
+    const [seal] = marks;
+    assert.deepEqual([seal.getAttribute('role'), seal.getAttribute('aria-label'), seal.getAttribute('title')], ['img', UI.builtWith[language], UI.builtWith[language]]);
+    assert.ok(seal.parentElement.matches('.built-with') && !seal.closest('h1, h2'));
+    assert.deepEqual([...document.querySelectorAll('.built-badge')].map((badge) => badge.closest('section').id), built.slice(1));
+    for (const id of built.slice(1)) assert.equal(document.querySelector(`#${id}-title`).querySelector('img, .bdd-mark'), null, `${id}: no mark in the title`);
+    for (const mark of [insignia, seal]) {
       assert.deepEqual([...mark.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt'), img.getAttribute('loading')]),
         [['on-light', 'assets/site/bdd-logo.svg', '', 'lazy'], ['on-dark', 'assets/site/bdd-logo-light.svg', '', 'lazy']]);
       assert.equal(mark.closest('a, button, [data-role="zoom"]'), null);
@@ -829,14 +881,13 @@ test('the stylesheet sizes the logos in fixed pixels and shows the plate for the
   const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
   assert.match(css, /\.bdd-mark \.on-light \{ display: none; \}/);
   assert.match(css, /\.bdd-mark\.insignia \{ width: 120px; height: 120px;/);
-  assert.match(css, /\.bdd-mark\.mini \{[^}]*width: 28px; height: 28px;/);
   inBlock('(max-width: 719px)', '\\.bdd-mark\\.insignia \\{ width: 72px; height: 72px;');
+  inBlock('screen and (max-width: 719px) and (max-height: 700px)', '\\.insignia-row \\.bdd-mark\\.insignia \\{ width: 44px; height: 44px;');
   assert.doesNotMatch(css, /\.bdd-mark[^{]*\{[^}]*(width|height): clamp/);
-  // The hero seal follows the hero's real background; the project marks never swap (D38).
-  assert.match(css, /:root\[data-theme="light"\] #hero \.bdd-mark \.on-light \{ display: block; \}/);
-  assert.match(css, /:root\[data-theme="light"\] #hero \.bdd-mark \.on-dark \{ display: none; \}/);
-  assert.doesNotMatch(css, /#contacto[^{]*\.bdd-mark|#contacto[^{]*\.built-with/, 'Contacto carries no mark');
-  inBlock('print', '\\.bdd-mark \\.on-light, [^{]*\\{ display: block; \\}\\s*\\.bdd-mark \\.on-dark, [^{]*\\{ display: none; \\}');
+  // One dark screen (R20): no rule depends on a theme; the hero seal keeps its light plate.
+  assert.doesNotMatch(css, /data-theme/);
+  assert.doesNotMatch(css, /#contacto[^{]*\.bdd-mark|#contacto[^{]*\.built-with|#contacto[^{]*\.built-badge/, 'Contacto carries no mark');
+  inBlock('print', '\\.bdd-mark \\.on-light, \\.built-badge \\.on-light \\{ display: block; \\}\\s*\\.bdd-mark \\.on-dark, \\.built-badge \\.on-dark \\{ display: none; \\}');
   assert.match(css, /\.built-with \{ position: absolute; right: [^;]+; bottom: [^;]+;/);
 });
 
@@ -896,8 +947,7 @@ test('the bdd-pipeline panel takes the logo palette: slate ground, emerald accen
   assert.doesNotMatch(css, /#8b9dff|#232a66|#0a0c1c|#3b4170|#2b3160|#dfe4ff/i, 'no indigo left');
   assert.match(rule(css, '#bdd-pipeline .ghost'), /color: transparent; -webkit-text-stroke: 2px #[0-9a-f]+;/);
   assert.match(rule(css, '.loop .step'), /background: var\(--plate\);[^]*color: #fff;/);
-  assert.match(rule(css, '.term .prompt'), /color: var\(--c\);/);
-  assert.match(rule(css, '.term .cursor'), /background: var\(--c\);/);
+  assert.doesNotMatch(css, /\.term\b/, 'no terminal');
   assert.match(rule(css, '.narration'), /border-left: 2px solid var\(--c\);/);
   assert.match(rule(css, '.art .chips li'), /color: var\(--c\);/);
   assert.doesNotMatch(css, /#bdd-pipeline \.chips li \{/, 'the chips keep the emerald itself');
@@ -929,7 +979,7 @@ test('every text of the bdd-pipeline panel reaches 4.5 to 1 on its slate ground 
   const chip = over(hex('#0f172acc'), hex('#1e293b'));
   const texts = {
     title: '#ffffff', accent: '#34d399', lead: '#ffffffc2', 'role names': '#e2e8f0', 'role descriptions': '#ffffffc4',
-    narration: '#ffffffd9', terminal: '#e2e8f0', 'approval': '#ffe3a1', working: '#e2e8f0', fail: '#f87171', ask: '#fbbf24', pass: '#10b981'
+    narration: '#ffffffd9', 'approval': '#ffe3a1', working: '#e2e8f0', fail: '#f87171', ask: '#fbbf24', pass: '#10b981'
   };
   for (const [name, colour] of Object.entries(texts)) {
     for (const ground of [...grounds, chip]) {
@@ -938,7 +988,7 @@ test('every text of the bdd-pipeline panel reaches 4.5 to 1 on its slate ground 
     }
   }
   const css = STYLES();
-  for (const [selector, colour] of [['.roles code', '#e2e8f0'], ['.term p', '#e2e8f0'], ['.roles span', '#ffffffc4'], ['.loop .step', '#fff']]) {
+  for (const [selector, colour] of [['.roles code', '#e2e8f0'], ['.roles span', '#ffffffc4'], ['.loop .step', '#fff']]) {
     assert.match(rule(css, selector), new RegExp(`(^|[; ])color: ${colour};`), selector);
   }
 });
@@ -947,4 +997,75 @@ test('the stylesheet takes the FAU, Mate and Curso Inicial phone pieces off the 
   const css = STYLES();
   assert.match(css, /@media screen and \(max-width: 719px\) \{\s*#fau \.scope, #fau \.chips, #disparate \.mtd-flow, #disparate \.chips, #disparate \.gains li > span,\s*#curso-inicial \.chips, #curso-inicial \.gains li > span,[^{]*\{\s*position: absolute;[^}]*clip-path: inset\(50%\)/);
   assert.doesNotMatch(css, /(#fau|\.bench|#disparate|\.mtd|#curso-inicial)[^{]*(\.scope|\.chips|\.mtd-flow|\.gains li span|\.gains li > span)[^{]*\{[^}]*display: none/);
+});
+
+// R40 (S42-S48): the built-with badge reads as its count and two lines; its logo is decoration.
+test('R40 (S42-S48): each panel built with the pipeline ends its title row with a badge: count, two lines, divider and logo', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, panel: 0 });
+    for (const id of ['neurohogar', 'disparate', 'proyectos']) {
+      const badge = document.querySelector(`#${id} .built-badge`);
+      const row = badge.parentElement;
+      assert.ok(row.matches('.title-row') && row.firstElementChild === document.getElementById(`${id}-title`) && row.lastElementChild === badge, id);
+      assert.equal(badge.getAttribute('title'), UI.builtWith[language]);
+      // Read as text, in this order: the count, then its two lines (the accessible name core gives the badge).
+      const read = [badge.querySelector('.count > b'), ...badge.querySelectorAll('.count-text > *')].map(textOf);
+      assert.deepEqual(read, [String(panelData(id).scenarios), UI.badge.scenarios[language], UI.badge.verified[language]]);
+      assert.equal(`${read[0]} ${read[1]}, ${read[2]}`, badgeName(panelData(id))[language]);
+      const logo = badge.querySelector('.badge-logo');
+      assert.equal(logo.getAttribute('aria-hidden'), 'true');
+      assert.deepEqual([...logo.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt')]),
+        [['on-dark', 'assets/site/bdd-logo-platinum.svg', ''], ['on-light', 'assets/site/bdd-logo.svg', '']]);
+      assert.equal(badge.closest('a, button'), null);
+    }
+  }
+  const css = STYLES();
+  assert.match(rule(css, '.built-badge'), /background: #0b0d10;/, 'an opaque box, so the count reaches 4.5 to 1');
+  assert.match(rule(css, '.built-badge img'), /width: 46px; height: 46px;/);
+  assert.match(rule(css, '.built-badge .badge-logo'), /border-left: 1px solid/);
+  assert.match(css, /@media screen and \(min-width: 601px\) \{\s*\.title-row \{ display: contents; \}\s*\.title-row > \.built-badge \{ position: absolute; right: [^;]+; bottom: [^;]+;/);
+  assert.match(css, /@media screen and \(max-width: 600px\) \{[^@]*\.title-row \{ display: flex; flex-wrap: nowrap;[^@]*\.count-text > small \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);[^@]*\.title-row > \.built-badge img \{ width: 30px; height: 30px;/);
+});
+
+// R41 (S54, S55): Tareas Hogar's bullets are "Head: detail"; phones keep the heads, readers get the details.
+test('R41 (S54, S55): Tareas Hogar bullets have a bold head and a detail that phones take off the picture only', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, panel: 0 });
+    const items = [...document.querySelectorAll('#neurohogar .why li')];
+    assert.deepEqual(items.map(textOf), panelData('neurohogar').bullets.map((bullet) => bullet[language]));
+    assert.deepEqual(items.map((item) => item.querySelector(':scope > strong').textContent), panelData('neurohogar').bullets.map((bullet) => bullet[language].split(': ')[0]));
+    assert.equal(document.querySelector('#proyectos .why strong'), null, 'Germinator keeps a plain list');
+  }
+  assert.match(STYLES(), /@media screen and \(max-width: 719px\) \{\s*[^{]*#neurohogar \.why li > span,[^{]*\{\s*position: absolute;[^}]*clip-path: inset\(50%\)/);
+});
+
+// R46 (S80-S83): the sample chat in WhatsApp on the Android phone, its header and input bar as decoration.
+test('R46 (S80-S83): reiBOT shows its chat in WhatsApp on the Android phone, in front of the eye', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, panel: 0 });
+    const screen = document.querySelector('#reibot .rb-phone .android > .screen-area');
+    const wa = screen.querySelector(':scope > .wa');
+    assert.deepEqual([...wa.children].map((child) => child.className), ['wa-head', 'chat', 'wa-input']);
+    const head = wa.querySelector('.wa-head');
+    assert.equal(head.getAttribute('aria-hidden'), 'true');
+    assert.deepEqual([...head.children].map((child) => child.className || child.tagName), ['back', 'IMG', 'P', 'acts']);
+    assert.deepEqual([head.querySelector('b').textContent, head.querySelector('small').textContent], ['reiBOT', 'en línea']);
+    assert.equal(head.querySelectorAll('.acts > i').length, 3);
+    const input = wa.querySelector('.wa-input');
+    assert.equal(input.getAttribute('aria-hidden'), 'true');
+    assert.equal(input.querySelector('span').textContent, 'Mensaje');
+    assert.equal(wa.querySelector('.chat').getAttribute('aria-label'), panelData('reibot').chat.label[language]);
+    assert.ok(document.querySelector('#reibot .eye').compareDocumentPosition(document.querySelector('#reibot .rb-phone')) & 4, 'the phone is painted over the eye');
+  }
+  const css = STYLES();
+  assert.match(rule(css, '.rb-phone'), /z-index: 1;[^}]*width: 262px;/);
+  assert.match(rule(css, '.rb-phone .android'), /aspect-ratio: 9 \/ 19\.5;/);
+  assert.match(css, /@media print \{\s*@page [^@]*#reibot \.eye, \.wa-head, \.wa-input \{ display: none; \}/);
+});
+
+// R7, R43, R45: on paper a window and a phone keep their screen look; the rest turns into ink on white.
+test('R7 (S13): print keeps the window frames and the Android phones as on screen', () => {
+  const css = STYLES();
+  assert.match(css, /@media print \{\s*@page [^@]*\.panel, \.panel :not\(\.mtd-desk, \.browser, \.bar, \.bar \*, \.android, \.android \*\) \{ background: transparent !important;/);
+  assert.match(css, /@media print \{\s*@page [^@]*\.mtd-desk, \.browser, \.android \{ -webkit-print-color-adjust: exact; print-color-adjust: exact; \}/);
 });

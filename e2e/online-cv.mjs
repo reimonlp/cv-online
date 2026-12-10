@@ -219,7 +219,7 @@ const flow = (name, check) => flows.push([name, check]);
 flow('Flow 1 — First visit', async () => {
   await open({ fresh: true });
   assert.equal(await page.language(), 'es');
-  assert.equal(await page.theme(), 'dark');
+  assert.equal(await page.theme(), undefined, 'one theme: the page carries no theme attribute');
   assert.equal(await evaluate('document.title'), UI.title.es);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => section.id)`), PANELS.map((item) => item.id));
   assert.equal(PANELS.length, 17, 'seventeen full-screen panels');
@@ -274,7 +274,11 @@ flow('Flow 2 — Language toggle', async () => {
   assert.ok(chat.text.includes('!g b taller') && chat.text.includes('Para ser invitado utiliza'), 'the chat still reads in Spanish');
   assert.equal(chat.lang, 'es');
   const body = await evaluate('document.body.innerText');
-  for (const same of ['gherkin-writer', 'bdd-pipeline acceptance-mutate', 'TypeScript', 'PlatformIO']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
+  for (const same of ['gherkin-writer', 'github.com/reimonlp/bdd-pipeline', 'TypeScript', 'PlatformIO', 'Curso Inicial 2022 - UNLP Informática', 'disparate.com.ar']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
+  const phone = await evaluate(`(() => { const head = document.querySelector('#reibot .wa-head'); return { title: head.querySelector('b').textContent, status: head.querySelector('small').textContent,
+    input: document.querySelector('#reibot .wa-input').textContent.trim(), pills: [...document.querySelectorAll('#disparate .bar .addr, #disparate .omni')].map((pill) => pill.textContent.trim()) }; })()`);
+  assert.deepEqual(phone, { title: 'reiBOT', status: panel('reibot').chat.status.es, input: panel('reibot').chat.input.es, pills: ['disparate.com.ar', 'disparate.com.ar'] }, 'reiBOT\'s phone and the Mate window read as in Spanish');
+  assert.deepEqual([panel('reibot').chat.status.es, panel('reibot').chat.input.es], ['en línea', 'Mensaje']);
   // The Student Union class frame captions that are code-like names read the same in English; the other three translate.
   const captions = await evaluate(`[...document.querySelectorAll('#leadership .frames figcaption')].map((caption) => caption.textContent)`);
   const frames = panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption));
@@ -290,29 +294,28 @@ flow('Flow 2 — Language toggle', async () => {
   assert.equal(await page.language(), 'es', 'Spanish was not restored');
 });
 
-flow('Flow 3 — Theme toggle', async () => {
+flow('Flow 3 — One theme, dark', async () => {
   await open({ fresh: true });
-  await scrollToPanel(panelAt('cinema'));
-  const paint = (id) => evaluate(`getComputedStyle(document.getElementById(${JSON.stringify(id)})).backgroundColor`);
+  // Step 1: the corner holds the globe button only.
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-role$="-toggle"]')].map((button) => button.dataset.role)`), ['language-toggle'], 'the globe button is the only corner control');
+  assert.equal(await page.theme(), undefined, 'no theme attribute');
+  // Step 2: every panel dark, one colour per chapter.
+  const paint = (id) => evaluate(`(() => { let node = document.getElementById(${JSON.stringify(id)}); while (node && getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)') node = node.parentElement;
+    return node ? getComputedStyle(node).backgroundColor : ''; })()`);
   const chapters = () => evaluate(`[...document.querySelectorAll('.chapter')].map((chapter) => chapter.dataset.chapter + ' ' + getComputedStyle(chapter).color)`);
-  const lightPanels = ['hero', 'conocimientos', 'formacion', 'contacto'];
-  const darkPanels = PANELS.map((item) => item.id).slice(panelAt('bdd-pipeline'), panelAt('pizzas') + 1);
-  const before = Object.fromEntries(await Promise.all(PANELS.map(async ({ id }) => [id, await paint(id)])));
+  const look = async () => Object.fromEntries(await Promise.all(PANELS.map(async ({ id }) => [id, await paint(id)])));
+  const before = await look();
+  for (const [id, colour] of Object.entries(before)) assert.ok(paintsDark(colour), `${id} is dark (${colour})`);
   const chapterColours = await chapters();
   assert.deepEqual([...new Set(chapterColours.map((entry) => entry.split(' ')[0]))].sort(), ['food', 'hardware', 'software', 'unlp'], 'four chapters');
-  await clickOn('[data-role="theme-toggle"]');
-  assert.equal(await page.theme(), 'light');
-  assert.equal(await evaluate(`Math.abs(document.getElementById('cinema').getBoundingClientRect().top) < 2`), true, 'the Cinema CEFI panel stays in view');
-  assert.equal(await evaluate(`document.querySelector('[data-role="theme-toggle"]').getAttribute('aria-label')`), UI.theme.light.es);
-  assert.equal(await page.focused(), 'theme-toggle');
-  for (const id of lightPanels) assert.notEqual(await paint(id), before[id], `${id} turns light`);
-  for (const id of darkPanels) assert.equal(await paint(id), before[id], `${id} keeps its dark palette`);
-  assert.deepEqual(await chapters(), chapterColours, 'each chapter keeps its colour');
+  for (const chapter of ['food', 'hardware', 'software', 'unlp']) assert.equal(new Set(chapterColours.filter((entry) => entry.startsWith(chapter + ' '))).size, 1, `${chapter}: one colour`);
+  // Step 3: a light theme stored by an earlier version is ignored.
+  await evaluate(`localStorage.setItem('cv-theme', 'light')`);
   await reload();
-  assert.equal(await page.theme(), 'light', 'light theme was not restored');
-  await clickOn('[data-role="theme-toggle"]');
-  assert.equal(await page.theme(), 'dark');
-  assert.equal(await evaluate(`document.querySelector('[data-role="theme-toggle"]').getAttribute('aria-label')`), UI.theme.dark.es);
+  assert.equal(await page.theme(), undefined, 'a stored light theme is not read');
+  assert.deepEqual(await look(), before, 'the page opens dark, as before');
+  assert.deepEqual(await chapters(), chapterColours, 'each chapter keeps its colour');
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#hero .bdd-mark img')].filter((image) => image.getClientRects().length).map((image) => image.getAttribute('src').split('/').pop())`), ['bdd-logo-light.svg'], 'the hero seal keeps its light plate');
 });
 
 flow('Flow 4 — Address follows the panel in view', async () => {
@@ -377,11 +380,8 @@ flow('Flow 5 — Keyboard', async () => {
   await press('Space');
   assert.equal(await page.language(), 'es');
   await press('Tab');
-  assert.equal(await page.focused(), 'theme-toggle');
-  await press('Enter');
-  assert.equal(await page.theme(), 'light');
-  await press('Space');
-  assert.equal(await page.theme(), 'dark');
+  assert.notEqual(await page.focused(), 'language-toggle', 'the next Tab leaves the corner');
+  assert.equal(await evaluate(`document.activeElement.closest('main') !== null`), true, 'and goes into the page');
 });
 
 flow('Flow 6 — Touch targets', async () => {
@@ -458,9 +458,12 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
       .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
-        const ink = blend(parse(getComputedStyle(element).color), under);
-        const [a, b] = [luminance(ink), luminance(under)];
-        return { text: element.closest('section')?.id + ': ' + element.textContent.trim().slice(0, 30), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+        const style = getComputedStyle(element);
+        // A text painted by a gradient clipped to its letters (the badge count): its ink is every stop of the gradient, and the worst one counts.
+        const clipped = [style.backgroundClip, style.webkitBackgroundClip].includes('text');
+        const inks = clipped ? [...style.backgroundImage.matchAll(/rgba?\([^)]*\)/g)].map(([stop]) => stop) : [style.color];
+        const ratio = Math.min(...inks.map((paint) => { const [a, b] = [luminance(blend(parse(paint), under)), luminance(under)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }));
+        return { text: element.closest('section')?.id + ': ' + element.textContent.trim().slice(0, 30), ratio };
       })
       .filter(({ ratio }) => ratio < 4.5)
       .map(({ text, ratio }) => text + ' ' + ratio.toFixed(2));
@@ -469,28 +472,24 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
 flow('Flow 8 — Contrast', async () => {
   await open({ fresh: true });
   const audit = contrastAudit('main *');
-  for (const theme of ['dark', 'light']) {
-    if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
-    for (const language of ['es', 'en']) {
-      if (language === 'en') await clickOn('[data-role="language-toggle"]');
-      assert.deepEqual(await evaluate(audit), [], `${theme} ${language}`);
-    }
-    await clickOn('[data-role="language-toggle"]');
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    assert.deepEqual(await evaluate(audit), [], language);
   }
-  await clickOn('[data-role="theme-toggle"]');
+  await clickOn('[data-role="language-toggle"]');
 });
 
 flow('Flow 9 — Browser print', async () => {
-  const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '.term'];
+  const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];
   const printed = ['#ventiladores .board', '#neurohogar .repo a',
-    '#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img', '#fau .callout',
-    '#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-phone img',
-    '#curso-inicial [data-role="zoom"] img', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
+    '#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img',
+    '#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-phone img', '#disparate .mtd-desk .bar', '#disparate .mtd-phone .android',
+    '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .wa-head', '#reibot .chat blockquote', '#neurohogar .chips', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
+    '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .repo a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
     '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips',
-    '.bdd-mark.insignia', '.bdd-mark.mini'];
+    '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
     hidden: ${JSON.stringify(notPrinted)}.map((selector) => [selector, [...document.querySelectorAll(selector)].every((node) => node.getClientRects().length === 0)]).filter(([, hidden]) => !hidden).map(([selector]) => selector),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
@@ -501,7 +500,10 @@ flow('Flow 9 — Browser print', async () => {
     bullets: [...document.querySelectorAll('#neurohogar .why li, #proyectos .why li')].filter((item) => !(${SEEN})(item)).length,
     taught: { headings: [...document.querySelectorAll('#leadership .taught h3')].map((heading) => heading.textContent.replace(/\\s+/g, ' ').trim()),
       frames: document.querySelectorAll('#leadership .frames figure').length, captions: [...document.querySelectorAll('#leadership .frames figcaption')].map((caption) => caption.innerText) },
-    rowsGreen: window.__printed
+    rowsGreen: window.__printed,
+    callouts: document.querySelectorAll('#fau .callout, #fau .bench-photo figcaption').length,
+    terminal: /terminal/i.test(document.querySelector('#bdd-pipeline').innerText),
+    badges: [...document.querySelectorAll('.built-badge')].map((badge) => { const style = getComputedStyle(badge); return [badge.closest('section').id, badge.textContent, style.borderStyle, style.boxShadow, style.color].join(' | '); })
   })`;
   const entries = [];
   for (const size of ['1440x900', '390x844']) {
@@ -526,6 +528,9 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.taught.frames, 9, `${size}: the nine class frames print`);
     assert.deepEqual(result.taught.captions, panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption.es)), `${size}: with their captions`);
     assert.equal(result.rowsGreen, true, `${size}: the printed case is the finished one, every row green`);
+    assert.equal(result.callouts, 0, `${size}: the FAU photo prints with no callout`);
+    assert.equal(result.terminal, false, `${size}: nothing printed in the bdd-pipeline panel names a terminal`);
+    assert.deepEqual(result.badges, ['neurohogar', 'disparate', 'proyectos'].map((id) => [id, `${panel(id).scenarios}${UI.badge.scenarios.es}${UI.badge.verified.es}`, 'none', 'none', 'rgb(17, 17, 17)'].join(' | ')), `${size}: each badge prints its count and two lines in dark ink, with no box or shadow`);
     await send('Emulation.setEmulatedMedia', { media: '' });
   }
   assert.deepEqual(entries[0], entries[1], 'the result is the same from a desktop and a phone window');
@@ -927,7 +932,10 @@ flow('Flow 15 — bdd-pipeline case', async () => {
   const tree = await readerTree();
   const names = tree.map(({ name }) => name).join('\n');
   const loop = panel('bdd-pipeline').loop;
-  assert.ok(!names.includes(panel('bdd-pipeline').commands[0]), 'the terminal window is hidden from the accessibility tree');
+  assert.equal(await count('#bdd-pipeline .term'), 0, 'the panel has no terminal window');
+  // The one "terminal" left on the page is a Student Union class frame (the memory a terminal needs), not this panel.
+  assert.ok(!/terminal/i.test(await evaluate(`document.querySelector('#bdd-pipeline').innerText`)), 'nothing on screen in the panel names a terminal');
+  assert.ok(!/terminal/i.test(names.split('\n').filter((name) => !/Memoria|Memory/.test(name)).join('\n')), 'nothing in the tree names a terminal');
   assert.ok(!tree.some(({ name }) => name === 'Given' || name === 'When' || name === 'Then'), 'the ghost is hidden');
   const list = await evaluate(`[...document.querySelectorAll('#bdd-pipeline .sr-only li')].map((item) => item.textContent)`);
   assert.ok(list.length >= CASE_ORDER.length, 'a list of gate results');
@@ -945,7 +953,7 @@ flow('Flow 15 — bdd-pipeline case', async () => {
   assert.ok(!names.split('\n').includes(narration), 'the narration line is hidden from the tree');
   assert.equal(await evaluate(`document.querySelector('#bdd-pipeline .loop').getAttribute('aria-hidden')`), 'true');
 
-  // Step 6: the logo's identity (D40, D41), at 1440x900 and 390x844, in both themes (the panel stays dark).
+  // Step 6: the logo's identity (D40, D41), at 1440x900 and 390x844, in both languages.
   const NAVY = 'rgb(15, 23, 42)';
   const NEAR_WHITE = 'rgb(241, 245, 249)';
   const EMERALD = 'rgb(52, 211, 153)';
@@ -973,18 +981,18 @@ flow('Flow 15 — bdd-pipeline case', async () => {
     const indigo = painted.filter((value) => { const [r, g, b, a = 1] = value.match(/[\\d.]+/g).map(Number); const high = Math.max(r, g, b); const low = Math.min(r, g, b);
       if (a === 0 || high === low || high < 90) return false; const sat = (high - low) / high; const hue = high === b ? 240 + 60 * (r - g) / (high - low) : 0; return high === b && sat > 0.45 && hue >= 225 && hue <= 285; });
     return { states, indigo, ground: getComputedStyle(panel).backgroundColor, glow: getComputedStyle(panel).backgroundImage,
-      accent: { title: pick('h2 em', 'color'), prompt: pick('.term .prompt', 'color'), cursor: pick('.term .cursor', 'backgroundColor'), narration: pick('.narration', 'borderLeftColor') },
+      accent: { title: pick('h2 em', 'color'), narration: pick('.narration', 'borderLeftColor') }, terminal: /terminal/i.test(panel.innerText), repo: panel.querySelector('.repo a')?.textContent,
       chip: pick('.chips li', 'color'), chipBorder: pick('.chips li', 'borderTopColor'),
       steps: [...panel.querySelectorAll('.step')].map((step) => { const style = getComputedStyle(step); return { plate: style.backgroundColor, ratio: (() => { const [x, y] = [luminance(parse(style.color)), luminance(parse(style.backgroundColor))]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); })(), text: step.textContent }; }),
       ghost: (() => { const node = panel.querySelector('.ghost'); if (!node || !node.getClientRects().length) return null; const style = getComputedStyle(node); return { fill: style.color, stroke: parseFloat(style.webkitTextStrokeWidth) }; })() };
   })()`);
-  for (const theme of ['dark', 'light']) {
+  for (const language of ['es', 'en']) {
     await open({ fresh: true, hash: '#bdd-pipeline', scripts: [CLOCK] });
-    if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
     for (const size of ['1440x900', '390x844']) {
       await viewport(size);
       await settle();
-      const at = `${theme} ${size}`;
+      const at = `${language} ${size}`;
       const found = await identity();
       assert.ok(paintsDark(found.ground), `${at}: the panel stays dark (${found.ground})`);
       assert.ok(/radial-gradient/.test(found.glow), `${at}: a soft glow on the ground`);
@@ -998,13 +1006,13 @@ flow('Flow 15 — bdd-pipeline case', async () => {
       assert.equal(found.states.escalate.light, 'rgb(251, 191, 36)', `${at}: a stronger model, an amber light`);
       assert.deepEqual([found.states.working.plate, found.states.working.light, found.states.working.animation], [NAVY, 'rgb(226, 232, 240)', 'gate-pulse'], `${at}: working, dark plate, white light that pulses`);
       assert.deepEqual([found.states.pending.plate, found.states.pending.light, found.states.pending.animation], ['rgb(30, 41, 59)', 'rgb(51, 65, 85)', 'none'], `${at}: not run yet, dark plate with a dim light`);
-      // Accent: emerald on the title's word, the terminal's prompt and cursor, the narration line and the chips.
+      // Accent: emerald on the title's word, the narration line and the chips; no terminal, the repository link instead (Flow 30).
+      assert.equal(found.terminal, false, `${at}: no terminal`);
+      assert.equal(found.repo, 'github.com/reimonlp/bdd-pipeline', `${at}: the repository link`);
       assert.equal(found.accent.title, EMERALD, `${at}: the emphasised word`);
       assert.equal(found.accent.narration, EMERALD, `${at}: the narration line`);
       assert.ok(found.chip === EMERALD || found.chipBorder.includes('52, 211, 153'), `${at}: the chips (${found.chip} / ${found.chipBorder})`);
       if (size === '1440x900') {
-        assert.equal(found.accent.prompt, EMERALD, `${at}: the terminal prompt`);
-        assert.equal(found.accent.cursor, EMERALD, `${at}: the terminal cursor`);
         // Ghost: outlined, not filled.
         assert.ok(found.ghost.stroke > 0 && /, 0\)$|transparent/.test(found.ghost.fill), `${at}: the ghost is outlined, not filled (${JSON.stringify(found.ghost)})`);
       }
@@ -1069,18 +1077,19 @@ flow('Flow 16 — Reduced motion', async () => {
 });
 
 flow('Flow 17 — What drops by screen size', async () => {
-  const everywhere = { email: '.hero [data-role="hero-email"]', term: '#bdd-pipeline .term', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
+  const everywhere = { email: '.hero [data-role="hero-email"]', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
     pyzzaPolaroids: '#pizzas .polaroids', pyzzaDetails: '#pizzas .gains li > span',
     leadershipChips: '#leadership .chips', leadershipCaptions: '#leadership .frames figcaption',
     fauTiles: '#fau .scope', fauChips: '#fau .chips', mateFlow: '#disparate .mtd-flow', mateChips: '#disparate .chips', mateDetails: '#disparate .gains li > span',
-    cursoChips: '#curso-inicial .chips', cursoDetails: '#curso-inicial .gains li > span', logos: '.bdd-mark' };
+    cursoChips: '#curso-inicial .chips', cursoDetails: '#curso-inicial .gains li > span', tareasDetails: '#neurohogar .why li > span', logos: '.bdd-mark, .built-badge',
+    tareasHeads: '#neurohogar .why li:nth-child(-n + 2) > strong', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote' };
   const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
     turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
-    pyzzaReceipt: '#pizzas .ticket', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote', board: '#ventiladores .board' };
-  const phone = new Set(['email', 'term', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
+    pyzzaReceipt: '#pizzas .ticket', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
+  const phone = new Set(['email', 'tareasDetails', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
     'fauTiles', 'fauChips', 'mateFlow', 'mateChips', 'mateDetails', 'cursoChips', 'cursoDetails']);
   const hiddenAt = (size) => {
-    if (size === '844x390') return new Set(['term']);
+    if (size === '844x390') return new Set();
     if (size === '360x640') return new Set([...phone, ...Object.keys(short)]);
     if (size === '390x844') return phone;
     return new Set();
@@ -1091,8 +1100,9 @@ flow('Flow 17 — What drops by screen size', async () => {
     fauTiles: panel('fau').tiles.map((tile) => tile.name.es), fauChips: panel('fau').tags.map((item) => item.es),
     mateFlow: panel('disparate').flow.map((step) => step.es), mateChips: panel('disparate').stack.map((item) => item.es),
     mateDetails: panel('disparate').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
+    tareasDetails: panel('neurohogar').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), reibotChips: panel('reibot').stack.map((item) => item.es),
     cursoChips: panel('curso-inicial').stack.map((item) => item.es), cursoDetails: panel('curso-inicial').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
-    tareasBullets: panel('neurohogar').bullets.slice(2).map((item) => item.es), tareasChips: (panel('neurohogar').stack ?? panel('neurohogar').tags).map((item) => item.es),
+    tareasBullets: panel('neurohogar').bullets.slice(2).map((item) => item.es.split(': ')[0]), tareasChips: (panel('neurohogar').stack ?? panel('neurohogar').tags).map((item) => item.es),
     germinatorBullets: panel('proyectos').bullets.slice(2).map((item) => item.es), germinatorChips: panel('proyectos').stack.map((item) => item.es),
     turneroCaptions: panel('turnero').shots.map((shot) => shot.caption.es), cinemaCaptions: panel('cinema').shots.map((shot) => shot.caption.es),
     pizzaCaptions: panel('pizzas').shots.map((shot) => shot.caption.es), germinatorCaptions: panel('proyectos').shots.map((shot) => shot.caption.es),
@@ -1140,7 +1150,10 @@ flow('Flow 17 — What drops by screen size', async () => {
     await viewport(size);
     const text = await readerText();
     assert.ok(!text.includes(panel('reibot').chat.status.es), `${size}: the chat header is not in the tree`);
-    assert.ok(!text.includes(panel('bdd-pipeline').commands[0]), `${size}: the terminal window is not in the tree`);
+    const nodes = (await readerTree()).map(({ name }) => name.trim());
+    for (const chrome of [panel('reibot').chat.input.es, 'Curso Inicial 2022 - UNLP Informática']) assert.ok(!nodes.includes(chrome), `${size}: "${chrome}" is not in the tree`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.android .status, .android .omni, .android .gesture, #curso-inicial .bar, #reibot .wa-head, #reibot .wa-input')].every((node) => node.closest('[aria-hidden="true"]'))`), true, `${size}: the phone and window chrome is hidden from the tree`);
+    assert.ok(!/terminal/i.test(text.split('\n').filter((name) => !/Memoria|Memory/.test(name)).join('\n')), `${size}: no terminal in the tree`);
     assert.ok(!(await readerTree()).some(({ name }) => name === 'Given' || name === 'When' || name === 'Then'), `${size}: the ghost is not in the tree`);
   }
 });
@@ -1151,14 +1164,12 @@ flow('Flow 18 — Private browsing', async () => {
   const reported = problems.length;
   await clickOn('[data-role="language-toggle"]');
   assert.equal(await page.language(), 'en');
-  await clickOn('[data-role="theme-toggle"]');
-  assert.equal(await page.theme(), 'light');
   await scrollToPanel(3);
   assert.equal(await evaluate('location.hash'), `#${PANELS[3].id}`, 'the page keeps working');
   assert.deepEqual(problems.slice(reported), [], 'no console errors');
   await reload();
   assert.equal(await page.language(), 'es', 'the page opens again in Spanish');
-  assert.equal(await page.theme(), 'dark', 'and dark');
+  assert.equal(await page.theme(), undefined, 'and dark, the one theme');
   assert.deepEqual(problems.slice(reported), [], 'still no console errors');
 });
 
@@ -1560,7 +1571,6 @@ flow('Flow 21 — Pyzza! panel', async () => {
     const copyChildren = [...root.querySelectorAll('.art-copy > *')];
     const browser = root.querySelector('.browser');
     const bar = root.querySelector('.browser .bar');
-    const dot = root.querySelector('.browser .bar i');
     const ticket = root.querySelector('.ticket');
     const polaroids = [...root.querySelectorAll('.polaroid')];
     const strip = [...root.querySelectorAll('.screens figure')].filter(visible);
@@ -1578,7 +1588,7 @@ flow('Flow 21 — Pyzza! panel', async () => {
       rules: lis.map((li) => getComputedStyle(li).borderBottomWidth), ruleTop: getComputedStyle(root.querySelector('.gains')).borderTopWidth,
       boxed: copyChildren.filter((element) => { const style = getComputedStyle(element); return style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style.borderLeftWidth) > 0; }).map((element) => element.className),
       accent: root.querySelector('.screens figcaption') ? getComputedStyle(root.querySelector('.screens figcaption')).color : null,
-      browser: browser && visible(browser) ? { box: box(browser), bar: { height: bar.offsetHeight }, dot: { width: dot.offsetWidth, height: dot.offsetHeight }, radius: getComputedStyle(browser).borderTopLeftRadius,
+      browser: browser && visible(browser) ? { box: box(browser), bar: { title: bar.querySelector('.addr').textContent, controls: [...bar.querySelectorAll('.ctl i')].map((glyph) => glyph.className), dots: [...bar.querySelectorAll('i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length, hidden: bar.querySelector('.ctl').getAttribute('aria-hidden') }, radius: getComputedStyle(browser).borderTopLeftRadius,
         transform: getComputedStyle(browser).transform, covered, imageVisible: visible(browser.querySelector('img')), ratio: browser.querySelector('img').naturalWidth / browser.querySelector('img').naturalHeight } : null,
       ticket: visible(ticket) && ticket.getBoundingClientRect().width > 2 && getComputedStyle(ticket).clipPath !== 'inset(50%)' ? { box: box(ticket), background: getComputedStyle(ticket).backgroundColor, title: ticket.querySelector('figcaption').innerText,
         rows: [...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]), note: ticket.querySelector('p').innerText,
@@ -1637,9 +1647,8 @@ flow('Flow 21 — Pyzza! panel', async () => {
     assert.equal(m.links, 0, `${at}: no link to the app`);
     // Step 4: the browser window, the receipt and the polaroids.
     assert.ok(m.browser, `${at}: the browser window shows`);
-    assert.equal(m.browser.bar.height, 16, `${at}: 16px bar`);
-    assert.deepEqual([m.browser.dot.width, m.browser.dot.height], [6, 6], `${at}: 6px dots`);
-    assert.equal(m.browser.radius, '8px', `${at}: 8px radius`);
+    assert.deepEqual(m.browser.bar, { title: spanish.app.caption[language], controls: ['min', 'max', 'cls'], dots: 0, hidden: 'true' }, `${at}: the shared window header, caption on the left, three glyphs on the right, no coloured dots`);
+    assert.ok(parseFloat(m.browser.radius) > 0, `${at}: rounded corners`);
     const matrix = m.browser.transform.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
     const angle = Math.atan2(matrix[1], matrix[0]) * 180 / Math.PI;
     assert.ok(Math.abs(Math.abs(angle) - 1) < 0.3, `${at}: tilted about one degree (${angle})`);
@@ -1716,14 +1725,6 @@ flow('Flow 21 — Pyzza! panel', async () => {
     assert.equal(await page.language(), language);
     // Steps 1 to 6.
     for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) await desktop(size, language);
-    // Step 2, light theme: the same dark panel.
-    await viewport('1440x900');
-    const dark = await measure();
-    await clickOn('[data-role="theme-toggle"]');
-    assert.equal(await page.theme(), 'light');
-    const light = await measure();
-    assert.deepEqual([light.background, light.dots, light.wordmark.py, light.accent], [dark.background, dark.dots, dark.wordmark.py, dark.accent], `${language}: the panel is the same in the light theme`);
-    await clickOn('[data-role="theme-toggle"]');
     // Steps 7 to 9.
     await smaller('768x1024', language, { tablet: true });
     await smaller('844x390', language, { tablet: true });
@@ -1983,15 +1984,10 @@ flow('Flow 22 — Student Union classes', async () => {
       await viewerCheck(language, { size });
       await tabOrder(language, size);
     }
-    // Step 1, the light theme: the same dark panel.
+    // Step 1: the one dark theme.
     await viewport('1440x900');
-    const dark = await measure();
-    await clickOn('[data-role="theme-toggle"]');
-    assert.equal(await page.theme(), 'light');
-    const light = await measure();
-    assert.equal(light.background, dark.background, `${language}: dark in the light theme too`);
-    assert.deepEqual(await evaluate(contrastAudit('#leadership *')), [], `${language}: contrast in the light theme`);
-    await clickOn('[data-role="theme-toggle"]');
+    assert.ok(paintsDark((await measure()).background), `${language}: the panel is dark`);
+    assert.deepEqual(await evaluate(contrastAudit('#leadership *')), [], `${language}: contrast`);
     // Step 7: the tablet drops nothing and has a shorter photo.
     const desktop = await look('1440x900', language);
     const tablet = await look('768x1024', language);
@@ -2143,7 +2139,7 @@ flow('Flow 23 — FAU technical support panel', async () => {
       checkTitle: root.querySelector('.order figcaption').textContent, rows: text('.order li'), ticks: [...root.querySelectorAll('.order li')].map((row) => getComputedStyle(row, '::before').content.includes('✓')),
       chips: text('.chips li'), chipsShown: shown(root.querySelector('.chips')), tiles: text('.scope li'), tilesShown: shown(root.querySelector('.scope')),
       icons: [...root.querySelectorAll('.scope li')].map((tile) => { const icon = tile.querySelector('svg'); return icon !== null && icon.getAttribute('aria-hidden') === 'true'; }),
-      callout: root.querySelector('.callout').textContent, calloutInPhoto: photo.contains(root.querySelector('.callout')), alt: photo.querySelector('img').alt, loaded: photo.querySelector('img').complete && photo.querySelector('img').naturalWidth > 0,
+      captions: root.querySelectorAll('.callout, .bench-photo figcaption').length, photoText: photo.innerText.trim(), alt: photo.querySelector('img').alt, loaded: photo.querySelector('img').complete && photo.querySelector('img').naturalWidth > 0,
       photoControls: photo.querySelectorAll('button, a, [data-role="zoom"]').length, links: root.querySelectorAll('a').length, buttons: root.querySelectorAll('button').length,
       outside: root.textContent.replace(eyebrow.textContent, ''), background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
       photoTop: box(photo), leadBox: box(lead), copyBox: box(copy) };
@@ -2170,9 +2166,8 @@ flow('Flow 23 — FAU technical support panel', async () => {
       : ['Drives migrated to SATA', 'Operating systems reinstalled on every machine', 'Preventive maintenance: thermal paste and case cleaning', 'Network connections reorganised', 'Ethernet cabling for the public service stations'], `${at}: the five rows, in order`);
     assert.deepEqual(m.ticks, [true, true, true, true, true], `${at}: every row ticked`);
     assert.deepEqual(m.chips, language === 'es' ? ['Hardware', 'Redes', 'Cableado Ethernet', 'Mantenimiento preventivo', 'Atención al público'] : ['Hardware', 'Networking', 'Ethernet cabling', 'Preventive maintenance', 'Customer service'], `${at}: the chips`);
-    // Step 4: the photo framed as proof with its callout, not enlarged; four tiles with decorative icons.
-    assert.equal(m.callout, language === 'es' ? 'Tendido Ethernet propio' : 'My Ethernet cabling', `${at}: the callout`);
-    assert.equal(m.calloutInPhoto, true, `${at}: the callout is on the photo`);
+    // Step 4: the photo framed as proof with no callout and no caption, not enlarged; four tiles with decorative icons.
+    assert.deepEqual([m.captions, m.photoText], [0, ''], `${at}: no callout and no caption on or under the photo`);
     assert.equal(m.alt, language === 'es' ? 'Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé' : "The copy centre's public PC stations, with the Ethernet cabling I installed", `${at}: the photo's description`);
     assert.equal(m.loaded, true, `${at}: the photo loads`);
     assert.equal(m.photoControls, 0, `${at}: the photo opens nothing`);
@@ -2197,13 +2192,10 @@ flow('Flow 23 — FAU technical support panel', async () => {
       await settle();
       await check(size, language);
     }
-    // Step 6: the light theme leaves the panel dark and the label in the UNLP colour.
+    // Step 6: the panel is dark and the label in the UNLP colour.
     await viewport('1440x900');
-    await clickOn('[data-role="theme-toggle"]');
-    assert.equal(await page.theme(), 'light');
-    assert.ok(paintsDark((await read()).background), `${language}: dark in the light theme`);
-    assert.equal((await read()).colour, CHAPTER_COLOUR.unlp, `${language}: the UNLP colour in the light theme`);
-    await clickOn('[data-role="theme-toggle"]');
+    assert.ok(paintsDark((await read()).background), `${language}: dark`);
+    assert.equal((await read()).colour, CHAPTER_COLOUR.unlp, `${language}: the UNLP colour`);
   }
   // Step 5, the rest of the page: no Samba outside the skills, no count of machines, in the CV neither.
   await openIn('es');
@@ -2229,7 +2221,7 @@ flow('Flow 23 — FAU technical support panel', async () => {
       const at = `a11y ${size} ${language}`;
       const tree = await readerTree();
       const names = tree.map(({ name }) => name);
-      for (const text of [fau.lead[language], fau.checklist.title[language], ...fau.checklist.rows.map((row) => row[language]), ...fau.tags.map((tag) => tag[language]), ...fau.tiles.map((tile) => tile.name[language]), fau.photo.caption[language]]) {
+      for (const text of [fau.lead[language], fau.checklist.title[language], ...fau.checklist.rows.map((row) => row[language]), ...fau.tags.map((tag) => tag[language]), ...fau.tiles.map((tile) => tile.name[language])]) {
         assert.ok(names.some((name) => name.toLowerCase().includes(text.toLowerCase())), `${at}: ${text}`);
       }
       assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === fau.photo.alt[language]).length, 1, `${at}: the photo is an image with its description`);
@@ -2240,9 +2232,11 @@ flow('Flow 23 — FAU technical support panel', async () => {
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#fau' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const cut = await evaluate(`${JSON.stringify(['#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img', '#fau .callout'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const cut = await evaluate(`${JSON.stringify(['#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const callouts = await count('#fau .callout, #fau .bench-photo figcaption');
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(cut, [], `${size}: the checklist, chips, tiles and the photo with its callout print`);
+    assert.deepEqual(cut, [], `${size}: the checklist, chips, tiles and the photo print`);
+    assert.equal(callouts, 0, `${size}: with no callout`);
   }
 });
 
@@ -2282,20 +2276,18 @@ flow('Flow 24 — Panel labels', async () => {
       const halves = await evaluate(`[...document.querySelectorAll('#ventiladores .kicker, #ventiladores .eyebrow')].map((label) => label.textContent.replace(/\\s+/g, ' ').trim())`);
       assert.deepEqual(halves, [LABELS.proyectos[language], LABELS.proyectos[language]], `${at}: both halves of the fans panel`);
       // The progress bar: the UNLP colour over Turnero, the accent over education and contact.
-      for (const theme of ['dark', 'light']) {
-        if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
+      for (const theme of ['dark']) {
         await scrollToPanel(panelAt('turnero'));
         assert.equal(await barColour(), CHAPTER_COLOUR.unlp, `${at} ${theme}: the bar over Turnero del CED`);
         assert.ok(paintsDark(await evaluate(`getComputedStyle(document.querySelector('#turnero')).backgroundColor`)), `${at} ${theme}: Turnero stays dark`);
-        const accent = theme === 'dark' ? 'rgb(232, 255, 89)' : 'rgb(77, 90, 0)';
+        const accent = 'rgb(232, 255, 89)';
         for (const id of ['formacion', 'contacto']) {
           await scrollToPanel(panelAt(id));
           const colour = await barColour();
           assert.ok(!Object.values(CHAPTER_COLOUR).includes(colour), `${at} ${theme}: the bar over ${id} is not a chapter colour (${colour})`);
           const probe = await evaluate(`(() => { const dot = document.createElement('i'); dot.style.color = ${JSON.stringify(accent)}; document.body.append(dot); const value = getComputedStyle(dot).color; dot.remove(); return value; })()`);
-          assert.equal(colour, probe, `${at} ${theme}: the bar over ${id} takes the theme accent`);
+          assert.equal(colour, probe, `${at} ${theme}: the bar over ${id} takes the accent`);
         }
-        if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
       }
       await viewport('1440x900');
     }
@@ -2307,7 +2299,7 @@ flow('Flow 24 — Panel labels', async () => {
     assert.deepEqual(halfLeads, [panel('ventiladores').nas.lead[code], panel('ventiladores').lead[code]], `${code}: both leads of the fans panel`);
     const everyLead = [...Object.values(leads), ...halfLeads].join('\n');
     assert.ok(!/intent[eé]|ayud[eé] a|appcita|peque[nñ]|\bunos\b|little|\bsmall\b|\btried\b|helped/i.test(everyLead), `${code}: no hedging or childish wording in any lead`);
-    assert.ok(leads['bdd-pipeline'].endsWith(code === 'es' ? 'lo prueban.' : 'prove it.'), `${code}: the bdd-pipeline lead ends there`);
+    assert.ok(leads['bdd-pipeline'].endsWith(code === 'es' ? 'lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.' : 'prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.'), `${code}: the bdd-pipeline lead ends with the added sentence`);
     assert.ok(!/Tareas Hogar|Pyzza|Mate|Germinator|Turnero|reiBOT/.test(leads['bdd-pipeline']), `${code}: the bdd-pipeline lead names no project`);
     for (const [id, needles] of Object.entries({ turnero: ['(CED)', code === 'es' ? 'Centro de Estudiantes de Derecho' : 'Law School Student Union'], neurohogar: ['AGPL-3.0'], proyectos: ['edge'],
       reibot: ['(CEFI)'], cinema: ['(CEFI)', 'CEFI'], 'curso-inicial': ['(CEFI)'], leadership: ['(CEFI)', '2024'], friends: ['La Plata'] })) {
@@ -2338,14 +2330,18 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     const root = document.querySelector('#disparate'); const shown = ${SEEN};
     const text = (selector) => [...root.querySelectorAll(selector)].map((node) => node.textContent.trim());
     const eyebrow = root.querySelector('.eyebrow'); const live = root.querySelector('.mtd-live'); const figure = root.querySelector('.mtd-figure'); const copy = root.querySelector('.mtd-copy');
-    const mark = root.querySelector('h2 .bdd-mark');
+    const badge = root.querySelector('.built-badge'); const desk = root.querySelector('.mtd-desk'); const phone = root.querySelector('.mtd-phone');
     const box = (node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     return { order: [...document.querySelectorAll('main > section')].map((section) => section.id), label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), colour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
-      title: root.querySelector('h2').textContent, markInEm: mark !== null && mark.parentElement.tagName === 'EM', markBox: mark && box(mark), lead: root.querySelector('.lead').textContent,
+      title: root.querySelector('h2').textContent, markInTitle: root.querySelector('h2 .bdd-mark, h2 .built-badge, h2 img') !== null, badge: badge && [badge.querySelector('.count b').textContent, shown(badge), badge.title],
+      words: root.innerText + ' ' + [...root.querySelectorAll('img')].map((image) => image.alt).join(' '),
+      window: { address: desk.querySelector('.bar .addr').textContent, controls: desk.querySelectorAll('.bar .ctl i').length, dots: [...desk.querySelectorAll('.bar i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length },
+      phone: { address: phone.querySelector('.omni').textContent.trim(), android: phone.querySelector('.android') !== null, bar: phone.querySelector('.bar') !== null },
+      deskBox: box(desk), phoneBox: box(phone.querySelector('.android')), lead: root.querySelector('.lead').textContent,
       heads: text('.gains li > strong'), headWeight: [...root.querySelectorAll('.gains li > strong')].map((node) => getComputedStyle(node).fontWeight), bullets: text('.gains li'), details: [...root.querySelectorAll('.gains li > span')].map(shown),
       flow: text('.mtd-flow li'), flowShown: shown(root.querySelector('.mtd-flow')), chips: text('.chips li'), chipsShown: shown(root.querySelector('.chips')),
       live: live.textContent.trim(), href: live.getAttribute('href'), target: live.target, rel: live.rel, liveShown: shown(live), links: root.querySelectorAll('a').length, pulse: live.querySelector('.mtd-pulse') !== null,
-      captures: [...root.querySelectorAll('.mtd-desk, .mtd-phone')].map((node) => [node.getAttribute('aria-hidden'), node.querySelector('img').alt, node.querySelector('img').complete && node.querySelector('img').naturalWidth > 0]),
+      captures: [...root.querySelectorAll('.mtd-desk, .mtd-phone')].map((node) => [String(node.closest('[aria-hidden="true"]') !== null), node.querySelector('img').alt, node.querySelector('img').complete && node.querySelector('img').naturalWidth > 0]),
       zoomers: root.querySelectorAll('button, [data-role="zoom"]').length, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
       figureBox: box(figure), copyBox: box(copy), leadBox: box(root.querySelector('.lead')) };
   })()`);
@@ -2360,17 +2356,18 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     assert.equal(m.label, language === 'es' ? 'Software · Taller literario · 2026' : 'Software · Writing workshop · 2026', `${at}: the label`);
     assert.equal(m.colour, CHAPTER_COLOUR.software, `${at}: the Software colour`);
     assert.equal(m.title, 'Mate, Tinta y Disparate');
-    assert.equal(m.markInEm, true, `${at}: the mark ends the emphasised part of the title`);
-    assert.deepEqual([m.markBox.width, m.markBox.height], [28, 28], `${at}: a 28px mark`);
+    assert.equal(m.markInTitle, false, `${at}: no logo inside the title`);
+    assert.deepEqual(m.badge, [String(mate.scenarios), true, UI.builtWith[language]], `${at}: the badge counts ${mate.scenarios} scenarios`);
     assert.equal(m.lead, mate.lead[language]);
     assert.ok(m.lead.startsWith(language === 'es' ? 'Diseñé, construí y puse en producción el sitio del taller' : 'I designed, built and shipped the site of'), `${at}: the lead opens as R34 says`);
-    // Step 2: four bullets, head in bold.
-    assert.deepEqual(m.heads, language === 'es' ? ['Autonomía total', 'Publicación automática', 'Acceso seguro', 'Calidad verificable'] : ['Full autonomy', 'Automatic publishing', 'Secure access', 'Verifiable quality'], `${at}: the four heads`);
+    // Step 2: three bullets, head in bold; no quality bullet.
+    assert.deepEqual(m.heads, language === 'es' ? ['Autonomía total', 'Publicación automática', 'Acceso seguro'] : ['Full autonomy', 'Automatic publishing', 'Secure access'], `${at}: the three heads`);
     assert.ok(m.headWeight.every((weight) => Number(weight) >= 600), `${at}: heads in bold`);
-    assert.equal(m.bullets[3], language === 'es' ? 'Calidad verificable: 93 escenarios BDD lo respaldan.' : 'Verifiable quality: 93 BDD scenarios back it.', `${at}: the quality bullet`);
+    assert.equal(m.bullets[0], language === 'es' ? 'Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.' : 'Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.', `${at}: the autonomy bullet`);
     assert.ok(!/bdd-pipeline/i.test(m.bullets.join(' ')), `${at}: no bullet names bdd-pipeline`);
     // Step 3: the publish flow and the chips.
-    assert.deepEqual(m.flow, language === 'es' ? ['Edita en /admin', 'Commit', 'GitHub Actions', 'Publicado'] : ['Edit in /admin', 'Commit', 'GitHub Actions', 'Live'], `${at}: the flow`);
+    assert.deepEqual(m.flow, language === 'es' ? ['Edita en Decap', 'Commit', 'GitHub Actions', 'Publicado'] : ['Edits in Decap', 'Commit', 'GitHub Actions', 'Live'], `${at}: the flow`);
+    assert.ok(!m.words.includes('/admin'), `${at}: no endpoint named`);
     assert.deepEqual(m.chips, ['Astro', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'TypeScript'], `${at}: the chips`);
     // Step 4: the one live link, safe.
     assert.equal(m.live, language === 'es' ? 'En producción · disparate.com.ar ↗' : 'Live · disparate.com.ar ↗', `${at}: the live link`);
@@ -2382,6 +2379,11 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     // Step 5: two decorative captures, nothing enlarges.
     assert.deepEqual(m.captures, [['true', '', true], ['true', '', true]], `${at}: two decorative captures`);
     assert.equal(m.zoomers, 0, `${at}: the captures open nothing`);
+    assert.deepEqual(m.window, { address: 'disparate.com.ar', controls: 3, dots: 0 }, `${at}: the window wears the shared header`);
+    assert.deepEqual(m.phone, { address: 'disparate.com.ar', android: true, bar: false }, `${at}: the phone version in the Android phone, with no window header`);
+    const overlap = Math.min(m.phoneBox.right, m.deskBox.right) - Math.max(m.phoneBox.left, m.deskBox.left);
+    assert.ok(overlap > 4 && Math.min(m.phoneBox.bottom, m.deskBox.bottom) - Math.max(m.phoneBox.top, m.deskBox.top) > 4, `${at}: the phone overlaps the window`);
+    assert.ok(m.phoneBox.left > m.deskBox.left + m.deskBox.width / 2 && m.phoneBox.right >= m.deskBox.right - 8, `${at}: over the window's right edge`);
     assert.ok(paintsDark(m.background), `${at}: dark`);
     // Steps 8 to 11: where the figure goes and what drops.
     if (width < 960 && size !== '844x390') assert.ok(m.figureBox.bottom <= m.leadBox.top + 1, `${at}: the figure goes on top`);
@@ -2410,10 +2412,7 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
       await clickOn(selector);
       assert.equal((await viewerNow()).open, false, `${language}: ${selector} opens nothing`);
     }
-    // Step 6: dark in the light theme.
-    await clickOn('[data-role="theme-toggle"]');
-    assert.ok(paintsDark((await read()).background), `${language}: dark in the light theme`);
-    await clickOn('[data-role="theme-toggle"]');
+    assert.ok(paintsDark((await read()).background), `${language}: the panel is dark`);
   }
   // Steps 12 and 13: what screen readers get at the phones; the captures have no name.
   for (const language of ['es', 'en']) {
@@ -2433,9 +2432,9 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#disparate' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const cut = await evaluate(`${JSON.stringify(['#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > strong', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-phone img'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const cut = await evaluate(`${JSON.stringify(['#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > strong', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-desk .bar', '#disparate .mtd-phone .android', '#disparate .mtd-phone img'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(cut, [], `${size}: the flow, chips, four bullets whole and both captures print`);
+    assert.deepEqual(cut, [], `${size}: the flow, chips, three bullets whole and both captures, in their window and phone, print`);
   }
 });
 
@@ -2452,7 +2451,8 @@ flow('Flow 26 — Curso Inicial panel', async () => {
       label2: zoom.getAttribute('aria-label'), alt: image.alt, natural: [image.naturalWidth, image.naturalHeight], image: box(image), zoom: box(zoom), loaded: image.complete && image.naturalWidth > 0, fit: getComputedStyle(image).objectFit, file: image.currentSrc,
       heads: text('.gains li > strong'), bullets: text('.gains li'), details: [...root.querySelectorAll('.gains li > span')].map(shown), chips: text('.chips li'), chipsShown: shown(root.querySelector('.chips')),
       seal: { alt: seal.alt, inZoom: zoom.contains(seal), box: box(seal), parentButton: seal.closest('button') !== null }, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
-      figureBox: box(root.querySelector('.art-figure') ?? zoom), leadBox: box(root.querySelector('.lead')), copyBox: box(root.querySelector('.art-copy') ?? root.querySelector('.lead')), headingNames: root.textContent };
+      figureBox: box(root.querySelector('.art-figure') ?? zoom), leadBox: box(root.querySelector('.lead')), copyBox: box(root.querySelector('.art-copy') ?? root.querySelector('.lead')), headingNames: root.textContent,
+      header: (() => { const bar = root.querySelector('.browser .bar'); return bar && { title: bar.querySelector('.addr').textContent, controls: bar.querySelectorAll('.ctl i').length, hidden: bar.getAttribute('aria-hidden'), shown: shown(bar), background: getComputedStyle(bar).backgroundColor }; })() };
   })()`);
   const check = async (size, language) => {
     const at = `${size} ${language}`;
@@ -2470,6 +2470,7 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     // Step 2: one crisp capture of the real page, shown whole; nothing built around it.
     assert.equal(m.zooms, 1, `${at}: one capture`);
     assert.equal(m.images, 1, `${at}: only the capture's image in the window`);
+    assert.deepEqual(m.header && { ...m.header, background: paintsDark(m.header.background) }, { title: 'Curso Inicial 2022 - UNLP Informática', controls: 3, hidden: 'true', shown: true, background: true }, `${at}: the shared dark window header`);
     assert.equal(m.built, 0, `${at}: no grid, week heading or class built over the capture`);
     assert.ok(!/M7A/.test(m.headingNames), `${at}: no heading for group M7A`);
     assert.equal(m.loaded, true);
@@ -2532,10 +2533,7 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     assert.equal((await viewerNow()).open, true, `${language}: the capture beside the seal still opens the viewer`);
     await press('Escape');
     assert.equal((await viewerNow()).open, false, `${language}: Escape closes it again`);
-    // Step 6: dark in the light theme.
-    await clickOn('[data-role="theme-toggle"]');
-    assert.ok(paintsDark((await read()).background), `${language}: dark in the light theme`);
-    await clickOn('[data-role="theme-toggle"]');
+    assert.ok(paintsDark((await read()).background), `${language}: the panel is dark`);
   }
   // Step 8: on a phone, a tap opens the viewer and closing it returns to the capture.
   await openIn('es', '#curso-inicial', '390x844');
@@ -2561,7 +2559,7 @@ flow('Flow 26 — Curso Inicial panel', async () => {
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#curso-inicial' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const cut = await evaluate(`${JSON.stringify(['#curso-inicial [data-role="zoom"] img', '#curso-inicial .browser', '#curso-inicial .chips li', '#curso-inicial .gains li > strong', '#curso-inicial .gains li > span'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const cut = await evaluate(`${JSON.stringify(['#curso-inicial [data-role="zoom"] img', '#curso-inicial .browser', '#curso-inicial .browser .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > strong', '#curso-inicial .gains li > span'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
     await send('Emulation.setEmulatedMedia', { media: '' });
     assert.deepEqual(cut, [], `${size}: the capture in its window, the chips and the bullets whole print`);
   }
@@ -2612,9 +2610,7 @@ flow('Flow 27 — Restobar Friends panel', async () => {
     assert.equal((await viewerNow()).open, false, `${language}: clicking the photo opens nothing`);
     const tree = await readerTree();
     assert.ok(!tree.some(({ role, name }) => role === 'img' && /friends|baile|dance/i.test(name)), `${language}: the photo has no name in the tree`);
-    await clickOn('[data-role="theme-toggle"]');
-    assert.ok(paintsDark((await read()).background), `${language}: dark in the light theme`);
-    await clickOn('[data-role="theme-toggle"]');
+    assert.ok(paintsDark((await read()).background), `${language}: the panel is dark`);
   }
 });
 
@@ -2637,8 +2633,7 @@ flow('Flow 28 — Skills panel', async () => {
   for (const language of ['es', 'en']) {
     await openIn(language, '#conocimientos');
     const expected = skills.groups.flatMap((group) => group.items.map((item) => item[language]));
-    for (const theme of ['dark', 'light']) {
-      if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
+    for (const theme of ['dark']) {
       for (const size of ALL_SIZES) {
         await viewport(size);
         await settle();
@@ -2662,165 +2657,412 @@ flow('Flow 28 — Skills panel', async () => {
         assert.ok(m.oneLine && m.clipped === 0, `${at}: every tool on one line, none cut`);
         assert.ok(m.rows.every((row) => row.perRow <= 3), `${at}: at most three per row`);
         assert.ok(new Set(m.rows.flatMap((row) => row.lefts)).size <= 3, `${at}: three fixed columns (${[...new Set(m.rows.flatMap((row) => row.lefts))]})`);
-        if (theme === 'light') assert.ok(!paintsDark(m.background), `${at}: the panel lightens`);
+        assert.ok(paintsDark(m.background), `${at}: the panel is dark`);
         // Steps 5 and 6: contrast, and the fit.
         await panelFits('conocimientos', at);
       }
-      if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
     }
   }
 });
 
 
 flow('Flow 29 — bdd-pipeline logo', async () => {
-  const BUILT = { es: 'Construido con bdd-pipeline', en: 'Built with bdd-pipeline' };
-  // The three project marks and the hero's quality seal (D37); Contacto carries none.
-  const MARKED = ['neurohogar', 'disparate', 'proyectos', 'hero'];
+  const BUILT = UI.builtWith;
+  // The three project badges (R40) and the hero's quality seal (D37); Contacto carries none.
+  const BADGED = ['neurohogar', 'disparate', 'proyectos'];
   const DARK_PLATE = 'bdd-logo.svg';
   const LIGHT_PLATE = 'bdd-logo-light.svg';
+  const PLATINUM_PLATE = 'bdd-logo-platinum.svg';
   const read = () => evaluate(`(() => {
+    const seen = ${SEEN};
     const box = (node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
-    const plate = (mark) => { const shown = [...mark.querySelectorAll('img')].filter((image) => getComputedStyle(image).display !== 'none'); return shown.map((image) => image.getAttribute('src').split('/').pop()); };
+    const plate = (mark) => [...mark.querySelectorAll('img')].filter((image) => getComputedStyle(image).display !== 'none').map((image) => image.getAttribute('src').split('/').pop());
+    const focusable = (mark) => mark.querySelectorAll('a, button, [tabindex]').length + (mark.hasAttribute('tabindex') ? 1 : 0) + (mark.closest('a, button') ? 1 : 0);
     const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');
-    const minis = Object.fromEntries([...document.querySelectorAll('.bdd-mark.mini')].map((mark) => [mark.closest('section').id, {
-      box: box(mark), name: mark.getAttribute('aria-label'), role: mark.getAttribute('role'), title: mark.getAttribute('title'), plate: plate(mark), link: mark.closest('a') !== null, focusable: mark.querySelectorAll('a, button, [tabindex]').length + (mark.hasAttribute('tabindex') ? 1 : 0),
-      parent: mark.parentElement.tagName, inHeading: mark.closest('h2') !== null, heading: mark.closest('h2') ? box(mark.closest('h2')) : null, section: box(mark.closest('section')), builtWith: mark.closest('.built-with') !== null, filter: getComputedStyle(mark).filter, shown: ${SEEN}(mark) }]));
-    return { insignia: { box: box(insignia), name: insignia.getAttribute('aria-label'), role: insignia.getAttribute('role'), title: insignia.getAttribute('title'), plate: plate(insignia), before: insignia.nextElementSibling?.id, link: insignia.closest('a') !== null, shown: ${SEEN}(insignia) },
-      minis, total: document.querySelectorAll('.bdd-mark').length, panelsWith: [...new Set([...document.querySelectorAll('.bdd-mark')].map((mark) => mark.closest('section').id))],
-      hero: [...document.querySelectorAll('#hero :is(h1, .role, .sub, .facts > div, .controls a, .controls button)')].filter(${SEEN}).map(box),
-      lead: document.querySelector('#bdd-pipeline .lead').textContent };
+    const title = document.getElementById('bdd-pipeline-title');
+    const seal = document.querySelector('#hero .bdd-mark.mini');
+    // What a badge must not cover: the panel's text, line by line, and its captures and links.
+    const content = (section, badge) => {
+      const boxes = [];
+      const walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const holder = node.parentElement;
+        if (!node.textContent.trim() || badge.contains(holder) || !seen(holder) || holder.closest('.art-bg, .ghost')) continue;
+        const range = document.createRange(); range.selectNodeContents(node);
+        boxes.push(...[...range.getClientRects()].filter((rect) => rect.width > 1 && rect.height > 1).map((rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, what: node.textContent.trim().slice(0, 24) })));
+      }
+      for (const node of section.querySelectorAll('img, a, [data-role="zoom"], .chips li')) {
+        if (badge.contains(node) || node.contains(badge) || !seen(node) || node.closest('.art-bg')) continue;
+        boxes.push({ ...box(node), what: node.tagName + '.' + node.className });
+      }
+      return boxes;
+    };
+    const badges = Object.fromEntries([...document.querySelectorAll('.built-badge')].map((badge) => {
+      const section = badge.closest('section'); const heading = section.querySelector('h2'); const logo = [...badge.querySelectorAll('.badge-logo img')].find((image) => getComputedStyle(image).display !== 'none');
+      const style = getComputedStyle(badge);
+      return [section.id, { box: box(badge), count: badge.querySelector('.count b').textContent, lines: [...badge.querySelectorAll('.count-text > *')].map((line) => [line.textContent, seen(line)]),
+        title: badge.getAttribute('title'), plate: plate(badge), logo: logo && box(logo), logoHidden: badge.querySelector('.badge-logo').getAttribute('aria-hidden'), focusable: focusable(badge), shown: seen(badge),
+        inTitle: heading.contains(badge), row: badge.parentElement.classList.contains('title-row'), heading: box(heading), section: box(section), position: style.position, border: style.borderTopStyle, shadow: style.boxShadow,
+        background: style.backgroundColor, ink: getComputedStyle(badge.querySelector('.count-text span')).color, last: [...section.querySelectorAll('*')].filter((node) => seen(node) && !badge.contains(node) && node !== badge && !node.contains(badge)).filter((node) => { const me = badge.getBoundingClientRect(); const other = node.getBoundingClientRect(); return other.top > me.top + 1 && other.left < me.right && other.right > me.left; }).map((node) => node.tagName + '.' + node.className + ' ' + Math.round(node.getBoundingClientRect().top) + '/' + Math.round(badge.getBoundingClientRect().top)),
+        covers: content(section, badge).filter((other) => { const me = badge.getBoundingClientRect(); return !(me.right <= other.left || me.left >= other.right || me.bottom <= other.top || me.top >= other.bottom); }).map((other) => other.what) }];
+    }));
+    return { insignia: { box: box(insignia), name: insignia.getAttribute('aria-label'), role: insignia.getAttribute('role'), plate: plate(insignia), before: insignia.nextElementSibling?.id ?? insignia.parentElement.nextElementSibling?.id,
+        beside: insignia.getBoundingClientRect().right <= title.getBoundingClientRect().left && insignia.getBoundingClientRect().bottom > title.getBoundingClientRect().top, above: insignia.getBoundingClientRect().bottom <= title.getBoundingClientRect().top + 1,
+        focusable: focusable(insignia), shown: seen(insignia) },
+      seal: { box: box(seal), name: seal.getAttribute('aria-label'), role: seal.getAttribute('role'), title: seal.getAttribute('title'), plate: plate(seal), filter: getComputedStyle(seal).filter, focusable: focusable(seal), shown: seen(seal), section: box(seal.closest('section')) },
+      badges, marks: document.querySelectorAll('.bdd-mark').length, panelsWith: [...new Set([...document.querySelectorAll('.bdd-mark, .built-badge')].map((mark) => mark.closest('section').id))].sort(),
+      hero: [...document.querySelectorAll('#hero :is(h1, .role, .sub, .facts > div, .controls a, .controls button)')].filter(seen).map(box),
+      lead: document.querySelector('#bdd-pipeline .lead').textContent, scroll: document.documentElement.scrollWidth - innerWidth };
   })()`);
+  const clear = (mark, others) => others.every((other) => mark.right <= other.left || mark.left >= other.right || mark.bottom <= other.top || mark.top >= other.bottom);
+  const sizes = [...ALL_SIZES, '600x900', '601x900'];
   for (const language of ['es', 'en']) {
     await openIn(language);
-    for (const size of ALL_SIZES) {
+    for (const size of sizes) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
       const m = await read();
-      const small = widthOf(size) < 720;
-      // Step 1: the insignia above the title, 120px (72px on phones), named bdd-pipeline; the lead ends and names no project.
-      assert.equal(m.insignia.before, 'bdd-pipeline-title', `${at}: right before the title`);
-      assert.deepEqual([m.insignia.box.width, m.insignia.box.height], small ? [72, 72] : [120, 120], `${at}: the insignia size`);
+      const width = widthOf(size);
+      const short = size === '360x640';
+      const phoneWide = width < 720 && size !== '844x390';
+      // Step 1: the insignia, 120px above the title (72px on the tall phone, 44px beside the title on the short one), named bdd-pipeline.
+      const side = short ? 44 : phoneWide ? 72 : 120;
+      assert.equal(m.insignia.before, 'bdd-pipeline-title', `${at}: the insignia opens the title row`);
+      assert.deepEqual([m.insignia.box.width, m.insignia.box.height], [side, side], `${at}: the insignia size`);
+      assert.equal(short ? m.insignia.beside : m.insignia.above, true, `${at}: the insignia ${short ? 'beside' : 'above'} the title`);
       assert.deepEqual([m.insignia.role, m.insignia.name], ['img', 'bdd-pipeline'], `${at}: named bdd-pipeline`);
-      assert.ok(m.lead.endsWith(language === 'es' ? 'lo prueban.' : 'prove it.'), `${at}: the lead ends there`);
-      // Steps 2 and 3: the 28px marks on exactly Tareas Hogar, Mate and Germinator and the hero's seal, with the tooltip and the name.
-      assert.deepEqual(Object.keys(m.minis).sort(), [...MARKED].sort(), `${at}: the marks are on the right panels`);
-      assert.equal(m.total, 5, `${at}: five logos in all`);
-      assert.deepEqual(m.panelsWith.sort(), ['bdd-pipeline', ...MARKED].sort(), `${at}: no other panel carries a logo`);
-      for (const [id, mark] of Object.entries(m.minis)) {
-        const side = id === 'hero' ? (widthOf(size) <= 600 ? 56 : 72) : 28;
-        assert.deepEqual([mark.box.width, mark.box.height], [side, side], `${at}: ${id} mark ${side}px`);
-        assert.deepEqual([mark.role, mark.name, mark.title], ['img', BUILT[language], BUILT[language]], `${at}: ${id} named and with its tooltip`);
-        assert.ok(mark.shown, `${at}: ${id} shows`);
-        if (id === 'hero') assert.match(mark.filter, /drop-shadow/, `${at}: the seal has its soft drop shadow`);
-        // Step 4: not a link, not focusable.
-        assert.equal(mark.link, false, `${at}: ${id} is not a link`);
-        assert.equal(mark.focusable, 0, `${at}: ${id} takes no focus`);
-        // Step 9: never cut, on the title's last line.
-        assert.ok(mark.box.left >= 0 && mark.box.right <= widthOf(size), `${at}: ${id} is not cut sideways`);
-        if (mark.inHeading) assert.ok(mark.box.bottom <= mark.heading.bottom + 3 && mark.box.top >= mark.heading.bottom - 3 * mark.box.height, `${at}: ${id} on the title's last line`);
-        else assert.ok(mark.builtWith && mark.box.right <= mark.section.right + 1 && mark.box.bottom <= mark.section.bottom + 1, `${at}: the hero's seal inside the panel`);
-        // Step 8: never under 16px.
-        assert.ok(mark.box.width >= 16 && mark.box.height >= 16);
+      assert.equal(m.lead, panel('bdd-pipeline').lead[language], `${at}: the lead whole`);
+      // Steps 2 and 3: a badge on exactly Tareas Hogar, Mate and Germinator, with its count, its lines, its platinum logo and the tooltip.
+      assert.deepEqual(Object.keys(m.badges).sort(), [...BADGED].sort(), `${at}: the badges are on the right panels`);
+      assert.equal(m.marks, 2, `${at}: the insignia and the seal are the only marks`);
+      assert.deepEqual(m.panelsWith, ['bdd-pipeline', 'hero', ...BADGED].sort(), `${at}: no other panel carries a logo`);
+      const compact = width <= 600;
+      for (const [id, badge] of Object.entries(m.badges)) {
+        assert.equal(badge.count, String(panel(id).scenarios), `${at}: ${id} counts ${panel(id).scenarios}`);
+        assert.deepEqual(badge.lines, [[UI.badge.scenarios[language], true], [UI.badge.verified[language], !compact]], `${at}: ${id} lines`);
+        assert.equal(badge.title, BUILT[language], `${at}: ${id} tooltip`);
+        assert.deepEqual(badge.plate, [PLATINUM_PLATE], `${at}: ${id} platinum plate`);
+        assert.equal(badge.logoHidden, 'true', `${at}: ${id} logo hidden from readers`);
+        assert.deepEqual([badge.logo.width, badge.logo.height], compact ? [30, 30] : [46, 46], `${at}: ${id} logo size`);
+        assert.ok(badge.shown, `${at}: ${id} shows`);
+        assert.equal(badge.inTitle, false, `${at}: ${id} badge is not inside the title`);
+        assert.equal(badge.focusable, 0, `${at}: ${id} takes no focus and is no link`);
+        if (compact) {
+          assert.ok(badge.row && badge.box.left >= badge.heading.right - 1 && badge.box.top < badge.heading.bottom && badge.box.bottom > badge.heading.top, `${at}: ${id} compact, beside the title`);
+        } else {
+          assert.ok(badge.box.right <= badge.section.right && badge.box.bottom <= badge.section.bottom && badge.box.right > badge.section.right - width / 4, `${at}: ${id} at the panel's bottom right`);
+        }
+        assert.ok(badge.box.left >= 0 && badge.box.right <= width, `${at}: ${id} not cut sideways`);
+        // Step 7: clear of the panel's content.
+        assert.deepEqual(badge.covers, [], `${at}: ${id} badge covers nothing`);
       }
-      assert.equal(m.minis.disparate.parent, 'EM', `${at}: on Mate the mark sits inside the emphasised part`);
-      // The hero's seal: clear of the name, the role, the subtitle, the facts and the buttons.
-      const mark = m.minis.hero.box;
-      const clear = (other) => mark.right <= other.left || mark.left >= other.right || mark.bottom <= other.top || mark.top >= other.bottom;
-      assert.ok(m.hero.length >= 5 && m.hero.every(clear), `${at}: the hero's seal sits clear of every text and button of the hero`);
-      // Step 5: dark theme, the light plate everywhere.
+      // Step 5: the hero's seal, larger, with a soft shadow, named.
+      const sealSide = width <= 600 ? 56 : 72;
+      assert.deepEqual([m.seal.box.width, m.seal.box.height], [sealSide, sealSide], `${at}: the seal ${sealSide}px`);
+      assert.deepEqual([m.seal.role, m.seal.name, m.seal.title], ['img', BUILT[language], BUILT[language]], `${at}: the seal named, with its tooltip`);
+      assert.match(m.seal.filter, /drop-shadow/, `${at}: the seal's soft shadow`);
+      assert.ok(m.seal.shown && m.seal.box.right <= m.seal.section.right + 1 && m.seal.box.bottom <= m.seal.section.bottom + 1, `${at}: the seal inside the hero`);
+      // Step 6: clear of the hero's content.
+      assert.ok(m.hero.length >= 5 && clear(m.seal.box, m.hero), `${at}: the seal sits clear of every text and button of the hero`);
+      // Step 8: none takes focus.
+      assert.equal(m.insignia.focusable + m.seal.focusable, 0, `${at}: no logo takes focus`);
+      // Step 9: plates.
       assert.deepEqual(m.insignia.plate, [LIGHT_PLATE], `${at}: the insignia, light plate`);
-      for (const [id, item] of Object.entries(m.minis)) assert.deepEqual(item.plate, [LIGHT_PLATE], `${at}: ${id}, light plate in the dark theme`);
-      // Step 9: the panels still fit one screen.
-      if (fitsAt(size)) assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${at}`);
+      assert.deepEqual(m.seal.plate, [LIGHT_PLATE], `${at}: the seal, light plate`);
+      // Step 13: the panels still fit one screen.
+      assert.ok(m.scroll <= 0, `${at}: no sideways scroll`);
+      if (fitsAt(size) && sizes.indexOf(size) < ALL_SIZES.length) assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${at}`);
     }
   }
-  // Steps 4, 6 and 7: clicks and Tab skip the logos; the theme toggle swaps the hero seal's plate at once, with no reload.
+  // Steps 8: clicks and Tab skip the logos.
   await openIn('es');
-  await evaluate('window.__same = true');
-  for (const id of ['bdd-pipeline', ...MARKED]) {
+  for (const id of ['bdd-pipeline', 'hero', ...BADGED]) {
     await scrollToPanel(panelAt(id));
-    await clickOn(`#${id} .bdd-mark`);
+    await clickOn(`#${id} :is(.bdd-mark, .built-badge)`);
     assert.equal((await viewerNow()).open, false, `${id}: the logo opens nothing`);
-    assert.equal(await evaluate(`document.activeElement.closest('.bdd-mark')`), null, `${id}: the logo takes no focus`);
+    assert.equal(await evaluate(`document.activeElement.closest('.bdd-mark, .built-badge')`), null, `${id}: the logo takes no focus`);
   }
   await evaluate(`document.querySelector('main').firstElementChild.querySelector('a, button')?.focus()`);
   for (let step = 0; step < 120; step++) {
     await press('Tab');
-    assert.equal(await evaluate(`document.activeElement?.closest('.bdd-mark') !== null && document.activeElement?.closest('.bdd-mark') !== undefined`), false, 'Tab never lands on a logo');
+    assert.equal(await evaluate(`Boolean(document.activeElement?.closest('.bdd-mark, .built-badge'))`), false, 'Tab never lands on a logo');
   }
-  await clickOn('[data-role="theme-toggle"]');
-  assert.equal(await page.theme(), 'light');
-  assert.equal(await evaluate('window.__same'), true, 'the toggle does not reload the page');
-  const light = await read();
-  assert.deepEqual(light.minis.hero.plate, [DARK_PLATE], 'the hero seal swaps to the dark plate at once');
-  assert.deepEqual(light.insignia.plate, [LIGHT_PLATE], 'the insignia keeps the light plate, its panel stays dark');
-  for (const id of ['neurohogar', 'disparate', 'proyectos']) assert.deepEqual(light.minis[id].plate, [LIGHT_PLATE], `${id} keeps the light plate in the light theme`);
-  // The seal against the hero's real background: a dark plate on the light hero.
-  const behind = await evaluate(`getComputedStyle(document.querySelector('#hero')).backgroundColor`);
-  assert.ok(!paintsDark(behind), `the hero is light in the light theme (${behind})`);
-  // The seal's size cut at 600 and 601 px, and its clearance from the hero's content in the light theme as well (step 4).
-  for (const [size, side] of [['600x800', 56], ['601x800', 72]]) {
-    await viewport(size);
-    await settle();
-    const { width } = (await read()).minis.hero.box;
-    assert.equal(width, side, `${size}: the seal is ${side}px`);
-  }
-  for (const language of ['es', 'en']) {
-    await open({ fresh: true });
-    await clickOn('[data-role="theme-toggle"]');
-    if (language === 'en') await clickOn('[data-role="language-toggle"]');
-    for (const size of ['1280x720', '844x390', '360x640']) {
-      await viewport(size);
-      await settle();
-      const { minis, hero } = await read();
-      const sealBox = minis.hero.box;
-      assert.ok(hero.length >= 5 && hero.every((other) => sealBox.right <= other.left || sealBox.left >= other.right || sealBox.bottom <= other.top || sealBox.top >= other.bottom), `light ${size} ${language}: the seal is clear of every text and button`);
-      assert.deepEqual(minis.hero.plate, [DARK_PLATE], `light ${size} ${language}: the dark plate`);
-    }
-  }
-  await open({ fresh: true });
-  await clickOn('[data-role="theme-toggle"]');
-  // The plates themselves: the file shown on a light background has the dark navy plate, the other the near-white one.
+  // Step 10: a stored light theme changes nothing.
+  const before = await read();
+  await evaluate(`localStorage.setItem('cv-theme', 'light')`);
+  await reload();
+  const after = await read();
+  assert.equal(await page.theme(), undefined, 'no theme attribute');
+  assert.deepEqual([after.insignia.plate, after.seal.plate, Object.values(after.badges).map((badge) => badge.plate)], [before.insignia.plate, before.seal.plate, Object.values(before.badges).map((badge) => badge.plate)], 'every logo keeps its plate');
+  assert.ok(paintsDark(await evaluate(`getComputedStyle(document.querySelector('#hero')).backgroundColor + ' ' + getComputedStyle(document.body).backgroundColor`)), 'the hero stays dark');
+  // The plates themselves.
   const dark = await (await fetch(`${ORIGIN}/assets/site/${DARK_PLATE}`)).text();
   const pale = await (await fetch(`${ORIGIN}/assets/site/${LIGHT_PLATE}`)).text();
+  const platinum = await (await fetch(`${ORIGIN}/assets/site/${PLATINUM_PLATE}`)).text();
   assert.ok(/<rect[^>]*fill="#0f172a"/.test(dark) && /stroke="#ffffff"/.test(dark), 'the dark plate: navy with white BDD');
   assert.ok(/<rect[^>]*fill="#f1f5f9"/.test(pale) && /stroke="#0f172a"/.test(pale), 'the light plate: near-white with navy BDD');
-  await clickOn('[data-role="theme-toggle"]');
-  assert.deepEqual((await read()).minis.hero.plate, [LIGHT_PLATE], 'toggling back returns the light plate');
-  // Step 10: what screen readers get.
+  assert.ok(/linearGradient/.test(platinum), 'the platinum plate: a metallic gradient');
+  // Step 11: the badge's count and lines read on its dark box.
+  for (const language of ['es', 'en']) {
+    await openIn(language);
+    assert.deepEqual(await evaluate(contrastAudit('.built-badge *')), [], `${language}: the badge's count and lines contrast`);
+  }
+  // Steps 4 and 14: what screen readers get.
   for (const language of ['es', 'en']) {
     await openIn(language);
     for (const size of ['360x640', '390x844', '768x1024', '1440x900']) {
       await viewport(size);
       await settle();
       const tree = await readerTree();
+      // Line boxes repeat their text's words (InlineTextBox): count each text once.
+      const names = tree.filter(({ role }) => role !== 'InlineTextBox').map(({ name }) => name.trim()).filter(Boolean);
       assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === 'bdd-pipeline').length, 1, `a11y ${size} ${language}: the insignia`);
-      assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === BUILT[language]).length, 4, `a11y ${size} ${language}: four marks`);
+      assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === BUILT[language]).length, 1, `a11y ${size} ${language}: the seal, once`);
+      for (const id of BADGED) {
+        const parts = [String(panel(id).scenarios), UI.badge.scenarios[language], UI.badge.verified[language]];
+        // The tree lists nodes in no guaranteed order: each part is read, as text; the DOM keeps them in order.
+        assert.deepEqual(parts.filter((part) => !names.includes(part)), [], `a11y ${size} ${language}: ${id} read as "${parts.join(' ')}"`);
+      }
+      assert.equal(names.filter((name) => name === UI.badge.verified[language]).length, 3, `a11y ${size} ${language}: each badge's second line once`);
     }
   }
-  // Step 11: print, from the dark and from the light theme, with the dark plate on every logo.
-  for (const theme of ['dark', 'light']) {
-    await open({ fresh: true });
-    if (theme === 'light') await clickOn('[data-role="theme-toggle"]');
+  // Step 15: print, with the dark plate on every logo; badges in the flow with no box.
+  for (const size of ['1440x900', '390x844']) {
+    await open({ fresh: true, size });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
     const printed = await read();
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.equal(printed.minis.hero.filter, 'none', `${theme}: the seal prints without its shadow`);
-    assert.ok(printed.insignia.shown, `${theme}: the insignia prints`);
-    assert.deepEqual(printed.insignia.plate, [DARK_PLATE], `${theme}: the insignia prints with the dark plate`);
-    for (const id of MARKED) {
-      assert.ok(printed.minis[id].shown, `${theme}: the ${id} mark prints`);
-      assert.deepEqual(printed.minis[id].plate, [DARK_PLATE], `${theme}: ${id} prints with the dark plate`);
+    assert.equal(printed.seal.filter, 'none', `${size}: the seal prints without its shadow`);
+    assert.ok(printed.insignia.shown && printed.seal.shown, `${size}: the insignia and the seal print`);
+    assert.deepEqual([printed.insignia.plate, printed.seal.plate], [[DARK_PLATE], [DARK_PLATE]], `${size}: dark plates`);
+    for (const id of BADGED) {
+      const badge = printed.badges[id];
+      assert.ok(badge.shown, `${size}: the ${id} badge prints`);
+      assert.deepEqual(badge.plate, [DARK_PLATE], `${size}: ${id} prints with the dark plate`);
+      assert.deepEqual([badge.position, badge.border, badge.shadow, badge.ink], ['static', 'none', 'none', 'rgb(17, 17, 17)'], `${size}: ${id} in the flow, dark ink, no box or shadow`);
+      assert.deepEqual(badge.lines.map(([, shown]) => shown), [true, true], `${size}: ${id} both lines print`);
+      // A print preview at a desktop width keeps two columns: the badge ends its own column.
+      assert.deepEqual(badge.last, [], `${size}: ${id} stands at the end of its panel`);
     }
   }
-  // Step 12: both plates come from the site itself, and nothing leaves it.
+  // Step 16: every plate comes from the site itself, and nothing leaves it.
   await open({ fresh: true });
-  await evaluate(`document.querySelectorAll('.bdd-mark img').forEach((image) => { image.loading = 'eager'; })`);
+  await evaluate(`document.querySelectorAll('.bdd-mark img, .built-badge img').forEach((image) => { image.loading = 'eager'; })`);
   await sleep(300);
   const loaded = await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name)`);
-  for (const file of [DARK_PLATE, LIGHT_PLATE]) assert.ok(loaded.some((url) => url === `${ORIGIN}/assets/site/${file}`), `${file} loads from the site`);
+  for (const file of [LIGHT_PLATE, PLATINUM_PLATE]) assert.ok(loaded.some((url) => url === `${ORIGIN}/assets/site/${file}`), `${file} loads from the site`);
   assert.deepEqual(loaded.filter((url) => !url.startsWith(ORIGIN)), [], 'no request leaves the site');
+});
+
+flow('Flow 30 — bdd-pipeline panel: repository link, no terminal', async () => {
+  const REPO = 'github.com/reimonlp/bdd-pipeline';
+  const read = () => evaluate(`(() => {
+    const root = document.querySelector('#bdd-pipeline'); const link = root.querySelector('.repo a'); const lead = root.querySelector('.lead'); const loop = root.querySelector('.loop');
+    const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
+    return { text: link.textContent.trim(), href: link.getAttribute('href'), shown: ${SEEN}(link), link: box(link), lead: box(lead), loop: box(loop), leadText: lead.textContent,
+      terminal: root.querySelectorAll('.term').length, words: root.innerText };
+  })()`);
+  for (const language of ['es', 'en']) {
+    await openIn(language, '#bdd-pipeline');
+    for (const size of ALL_SIZES) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const m = await read();
+      assert.deepEqual([m.text, m.href, m.shown], [REPO, `https://${REPO}`, true], `${at}: the repository link shows`);
+      // The link's 44px touch box may tuck a few pixels under the lead's last line box; its text sits below.
+      assert.ok(m.link.top >= m.lead.bottom - 4 && m.link.left < m.lead.right, `${at}: under the lead`);
+      assert.ok(m.link.bottom <= m.loop.top + 1 || m.loop.left >= m.link.right - 1, `${at}: before the case (above it, or with the case in the next column)`);
+      assert.equal(m.terminal, 0, `${at}: no terminal window`);
+      assert.ok(!/terminal|bdd-pipeline gate|acceptance-mutate/i.test(m.words), `${at}: nothing names a terminal or a command`);
+      assert.equal(m.leadText, panel('bdd-pipeline').lead[language], `${at}: the longer lead`);
+      await panelFits('bdd-pipeline', at);
+    }
+    await viewport('1440x900');
+    await settle();
+    await scrollToPanel(panelAt('bdd-pipeline'));
+    const tab = await clickOpensTab('#bdd-pipeline .repo a');
+    assert.equal(tab.canAccessOpener, false, `${language}: the repository cannot reach back`);
+  }
+  await open({ fresh: true, hash: '#bdd-pipeline' });
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = await seen('#bdd-pipeline .repo a');
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.equal(printed, true, 'the link prints');
+});
+
+flow('Flow 31 — Window frames', async () => {
+  const read = () => evaluate(`(() => {
+    const bars = [...document.querySelectorAll('.bar')].filter(${SEEN});
+    return bars.map((bar) => { const frame = bar.parentElement; const style = getComputedStyle(bar); const radius = (node) => node ? parseFloat(getComputedStyle(node).borderTopLeftRadius) : 0;
+      return { id: bar.closest('section').id, title: bar.querySelector('.addr').textContent, controls: [...bar.querySelectorAll('.ctl i')].map((glyph) => glyph.className),
+        dots: [...bar.querySelectorAll('i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length, paint: style.backgroundColor + ' ' + style.color,
+        height: bar.getBoundingClientRect().height, frameWidth: frame.getBoundingClientRect().width, frameRadius: radius(frame),
+        inner: [radius(bar.querySelector('.ctl i')), radius(frame.querySelector('img')), radius(frame.querySelector('[data-role="zoom"]'))] }; });
+  })()`);
+  for (const language of ['es', 'en']) {
+    await openIn(language);
+    const heights = {};
+    for (const size of ALL_SIZES) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const bars = await read();
+      const ids = bars.map((bar) => bar.id);
+      assert.deepEqual(ids, widthOf(size) >= 1024 ? ['disparate', 'curso-inicial', 'pizzas'] : ['disparate', 'curso-inicial'], `${at}: the window frames`);
+      const titles = { disparate: 'disparate.com.ar', 'curso-inicial': 'Curso Inicial 2022 - UNLP Informática', pizzas: panel('pizzas').app.caption[language] };
+      for (const bar of bars) {
+        assert.equal(bar.title, titles[bar.id], `${at}: ${bar.id} header`);
+        assert.deepEqual([bar.controls, bar.dots], [['min', 'max', 'cls'], 0], `${at}: ${bar.id} glyphs, no dots`);
+        assert.ok(bar.frameRadius > 0 && bar.inner.every((radius) => radius === 0), `${at}: ${bar.id} only the outer corners are rounded`);
+        heights[`${bar.id} ${size}`] = [bar.height, bar.frameWidth];
+      }
+      assert.equal(new Set(bars.map((bar) => bar.paint)).size, 1, `${at}: one header style`);
+      assert.deepEqual(await evaluate(contrastAudit('.bar *', { hidden: true })), [], `${at}: the header text contrasts`);
+    }
+    // The header scales with its figure.
+    for (const id of ['disparate', 'curso-inicial']) {
+      const [wide, narrow] = [heights[`${id} 1440x900`], heights[`${id} 360x640`]];
+      if (wide[1] > narrow[1] + 20) assert.ok(wide[0] > narrow[0], `${language}: ${id} header smaller on a narrower figure (${wide} / ${narrow})`);
+    }
+  }
+  await open({ fresh: true });
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = await evaluate(`[...document.querySelectorAll('.bar')].filter(${SEEN}).map((bar) => bar.closest('section').id)`);
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.deepEqual(printed, ['disparate', 'curso-inicial'], 'the Mate and Curso Inicial windows print with their headers; the Pyzza! browser does not');
+});
+
+flow('Flow 32 — Tareas Hogar and Germinator copy', async () => {
+  const read = () => evaluate(`(() => { const seen = ${SEEN};
+    const tareas = [...document.querySelectorAll('#neurohogar .why li')]; const germinator = [...document.querySelectorAll('#proyectos .why li')];
+    return { heads: tareas.map((item) => item.querySelector('strong')?.textContent), headsShown: tareas.map((item) => seen(item) && seen(item.querySelector('strong'))), details: tareas.map((item) => seen(item.querySelector('span'))),
+      whole: tareas.map((item) => item.textContent.replace(/\\s+/g, ' ').trim()), germinator: germinator.map((item) => item.textContent.trim()), bold: germinator.filter((item) => item.querySelector('strong, b')).length,
+      body: document.body.innerText };
+  })()`);
+  for (const language of ['es', 'en']) {
+    await openIn(language, '#neurohogar');
+    for (const size of ALL_SIZES) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const m = await read();
+      assert.deepEqual(m.whole, panel('neurohogar').bullets.map((bullet) => bullet[language].replace(/\s+/g, ' ')), `${at}: the six Tareas Hogar bullets`);
+      assert.deepEqual(m.heads, panel('neurohogar').bullets.map((bullet) => bullet[language].split(': ')[0]), `${at}: the bold heads`);
+      assert.deepEqual(m.germinator, panel('proyectos').bullets.map((bullet) => bullet[language]), `${at}: the four Germinator bullets`);
+      assert.equal(m.bold, 0, `${at}: Germinator has no bold head`);
+      assert.ok(!/Calidad verificable|Verifiable quality/.test(m.body), `${at}: no quality bullet anywhere`);
+      const phone = widthOf(size) < 720 && size !== '844x390';
+      assert.deepEqual(m.details, m.details.map(() => !phone), `${at}: the details ${phone ? 'are not shown' : 'show'}`);
+      assert.deepEqual(m.headsShown, m.heads.map((_, index) => size !== '360x640' || index < 2), `${at}: the heads shown`);
+      await panelFits('neurohogar', at);
+      await panelFits('proyectos', at);
+    }
+  }
+  assert.equal(panel('neurohogar').bullets.length, 6);
+  assert.equal(panel('proyectos').bullets.length, 4);
+});
+
+flow('Flow 33 — Android phone', async () => {
+  const read = () => evaluate(`(() => {
+    const phones = [...document.querySelectorAll('.android')];
+    return phones.map((phone) => { const screen = phone.querySelector('.screen-area'); const box = screen.getBoundingClientRect(); const style = getComputedStyle(phone);
+      return { id: phone.closest('section').id, parts: ['.status', '.cam', '.sig', '.wifi', '.bat', '.screen-area', '.gesture'].filter((selector) => !phone.querySelector(selector)),
+        omni: phone.querySelector('.omni')?.textContent.trim() ?? null, bar: phone.querySelector('.bar, .ctl') !== null, ratio: box.height / box.width, phoneRatio: phone.getBoundingClientRect().height / phone.getBoundingClientRect().width,
+        width: phone.getBoundingClientRect().width, bezel: parseFloat(style.paddingTop), radius: parseFloat(style.borderTopLeftRadius),
+        hidden: [...phone.querySelectorAll('.status, .omni, .gesture')].every((node) => node.closest('[aria-hidden="true"]')), shown: ${SEEN}(phone) }; });
+  })()`);
+  for (const language of ['es', 'en']) {
+    await openIn(language);
+    const bezels = {};
+    for (const size of ALL_SIZES) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const phones = await read();
+      assert.deepEqual(Object.fromEntries([...new Set(phones.map((phone) => phone.id))].map((id) => [id, phones.filter((phone) => phone.id === id).length])),
+        { neurohogar: 3, disparate: 1, proyectos: 6, reibot: 1 }, `${at}: 11 phones`);
+      assert.equal(await count('.device, .notch'), 0, `${at}: no other phone mockup`);
+      for (const [index, phone] of phones.entries()) {
+        const name = `${at}: ${phone.id} phone ${index}`;
+        assert.deepEqual(phone.parts, [], `${name}: every part`);
+        assert.equal(phone.omni, phone.id === 'disparate' ? 'disparate.com.ar' : null, `${name}: the address pill on Mate only`);
+        assert.equal(phone.bar, false, `${name}: no window header`);
+        assert.ok(phone.hidden, `${name}: the bars are hidden from readers`);
+        if (phone.id === 'reibot') assert.ok(Math.abs(phone.phoneRatio - 19.5 / 9) < 0.15 || !phone.shown || size === '844x390', `${name}: phone proportions (${phone.phoneRatio.toFixed(2)})`);
+        else assert.ok(phone.ratio > 2 && phone.ratio < 2.3, `${name}: a tall, narrow screen (${phone.ratio.toFixed(2)})`);
+        bezels[`${phone.id}${index} ${size}`] = [phone.bezel, phone.width];
+      }
+    }
+    for (const key of Object.keys(bezels).filter((name) => name.endsWith(' 1440x900'))) {
+      const [wide, narrow] = [bezels[key], bezels[key.replace('1440x900', '360x640')]];
+      // The phone's parts follow its width up to a cap the larger phones reach: never larger on a narrower phone.
+      if (narrow && wide[1] > narrow[1] + 10) assert.ok(key.startsWith('reibot') ? wide[0] >= narrow[0] : wide[0] > narrow[0], `${language}: ${key} bezel scales with the phone (${wide} / ${narrow})`);
+    }
+  }
+  // Step 5 and 6: the captures open whole in the viewer; each is a named button.
+  await openIn('es');
+  for (const [scope, item] of [['#neurohogar', panel('neurohogar')], ['#proyectos', panel('proyectos')]]) {
+    await scrollToPanel(panelAt(scope.slice(1)));
+    await clickOn(`${scope} .android [data-role="zoom"]`);
+    await sleep(250);
+    const state = await viewerNow();
+    assert.equal(state.open, true, `${scope}: the capture opens the viewer`);
+    assert.equal(state.alt, item.shots[0].alt.es, `${scope}: the whole capture`);
+    await press('Escape');
+    assert.equal(await page.focused(), 'zoom', `${scope}: focus returns`);
+  }
+  const tree = await readerTree();
+  for (const shot of [...panel('neurohogar').shots.slice(0, 3), ...panel('proyectos').shots]) assert.ok(tree.some(({ role, name }) => role === 'button' && name === `Ampliar captura: ${shot.alt.es}`), `the button for ${shot.alt.es}`);
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = await seenAll('.android');
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.ok(printed.length === 11 && printed.every(Boolean), 'every phone prints');
+});
+
+flow('Flow 34 — reiBOT panel', async () => {
+  const read = () => evaluate(`(() => {
+    const root = document.querySelector('#reibot'); const phone = root.querySelector('.rb-phone'); const head = root.querySelector('.wa-head'); const seen = ${SEEN};
+    const box = (node) => { const { left, right, top, bottom, width } = node.getBoundingClientRect(); return { left, right, top, bottom, width }; };
+    return { width: Math.round(phone.getBoundingClientRect().width), phone: box(phone), panel: box(root), lead: box(root.querySelector('.lead')),
+      head: [head.querySelector('.back') !== null, head.querySelector('img') !== null, head.querySelector('b').textContent, head.querySelector('small').textContent, head.querySelectorAll('.acts i').length],
+      headBox: box(head), input: root.querySelector('.wa-input span').textContent, send: root.querySelector('.wa-input i') !== null,
+      eye: seen(root.querySelector('.eye')), columns: getComputedStyle(root.querySelector('.feats')).gridTemplateColumns.split(' ').length, chips: seen(root.querySelector('.chips')),
+      messages: [...root.querySelectorAll('.chat li')].map(seen), quotes: [...root.querySelectorAll('.chat blockquote')].map(seen), background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage };
+  })()`);
+  const desktopWidth = { '1024x768': 262, '1280x720': 262, '1366x768': 262, '1440x900': 262, '1920x1080': 262, '768x1024': 210, '390x844': 216, '360x640': 216 };
+  for (const language of ['es', 'en']) {
+    await openIn(language, '#reibot');
+    for (const size of FIT_SIZES) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const m = await read();
+      assert.deepEqual(m.head, [true, true, 'reiBOT', 'en línea', 3], `${at}: the WhatsApp header, in Spanish`);
+      assert.deepEqual([m.input, m.send], ['Mensaje', true], `${at}: the input bar`);
+      assert.equal(m.width, desktopWidth[size], `${at}: the phone width`);
+      assert.ok(m.messages.every(Boolean) && m.quotes.every(Boolean), `${at}: the whole conversation, quotes included`);
+      if (widthOf(size) >= 720) {
+        assert.equal(m.eye, true, `${at}: the eye behind the phone`);
+        assert.equal(m.columns, 2, `${at}: the features in two columns`);
+      } else {
+        assert.ok(m.phone.top >= m.lead.bottom - 1, `${at}: the copy stays on top`);
+        assert.ok(m.phone.bottom >= m.panel.bottom - 1 && m.headBox.top >= m.panel.top && m.headBox.bottom <= m.panel.bottom, `${at}: the phone rises from the bottom edge, its header in view`);
+        assert.equal(m.chips, size !== '360x640', `${at}: the chips ${size === '360x640' ? 'are not shown' : 'show'}`);
+      }
+      assert.ok(paintsDark(m.background), `${at}: dark`);
+      await panelFits('reibot', at);
+    }
+    const tree = await readerTree();
+    assert.ok(tree.some(({ role, name }) => role === 'list' && name === panel('reibot').chat.label[language]), `${language}: the chat is announced`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('#reibot .chat li')].every((item) => item.lang === 'es')`), true, `${language}: each message in Spanish`);
+  }
+  await open({ fresh: true, hash: '#reibot' });
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = { chat: await seen('#reibot .chat'), phone: await seen('#reibot .android'), chips: await seen('#reibot .chips'), eye: await seen('#reibot .eye'), head: await seen('#reibot .wa-head'), input: await seen('#reibot .wa-input') };
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.deepEqual(printed, { chat: true, phone: true, chips: true, eye: false, head: false, input: false }, 'print: the chat in its phone and the chips; no eye, header or input bar');
 });
 
 // ---------- Run ----------

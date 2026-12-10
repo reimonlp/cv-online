@@ -10,7 +10,8 @@ const write = (key, value) => {
   try { localStorage.setItem(key, value); } catch { /* private mode: the choice lasts for this visit */ }
 };
 
-const state = { language: read(STORAGE.language), theme: read(STORAGE.theme), panel: 0 };
+// One theme, dark (R20): a theme stored by an earlier visit is not read.
+const state = { language: read(STORAGE.language), panel: 0 };
 
 // Shows the panel that crosses the middle of the screen in the address.
 const observer = new IntersectionObserver((entries) => {
@@ -60,7 +61,6 @@ updateProgress(document);
 
 document.addEventListener('portfolio:change', ({ detail }) => {
   write(STORAGE.language, detail.language);
-  write(STORAGE.theme, detail.theme);
   track();
   updateProgress(document);
 });
