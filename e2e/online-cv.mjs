@@ -890,10 +890,11 @@ flow('Flow 15 — bdd-pipeline case', async () => {
   assert.ok(order.indexOf('approval') < order.indexOf('core') && order.indexOf('approval') > order.indexOf('gherkin-writer'), 'my approval comes after the scenarios and before core');
   const allStates = new Set(frames.flatMap((frame) => frame.states.map(([, state]) => state)));
   for (const state of ['pending', 'working', 'pass', 'fail', 'escalate']) assert.ok(allStates.has(state), `a row turns ${state}`);
-  const [blue, red, amber, green] = await Promise.all(['working', 'fail', 'escalate', 'pass'].map(colour));
+  // The logo's lights (D40, D41): white while it works, red, amber, and the emerald when it passes.
+  const [white, red, amber, emerald] = await Promise.all(['working', 'fail', 'escalate', 'pass'].map(colour));
   const hue = (value) => { const [r, g, b] = value.match(/[\d.]+/g).map(Number);
-    if (r > 200 && g > 160 && b < 120) return 'amber'; if (r > 200 && g < 140 && b < 140) return 'red'; if (g > 180 && r < 140) return 'green'; if (b > r && b > g) return 'blue'; return value; };
-  assert.deepEqual([blue, red, amber, green].map(hue), ['blue', 'red', 'amber', 'green']);
+    if (r > 200 && g > 200 && b > 200) return 'white'; if (r > 200 && g > 160 && b < 120) return 'amber'; if (r > 200 && g < 140 && b < 140) return 'red'; if (g > 150 && r < 100 && b > 90 && b < g) return 'emerald'; return value; };
+  assert.deepEqual([white, red, amber, emerald].map(hue), ['white', 'red', 'amber', 'emerald']);
   const finish = frames.findIndex(finished);
   assert.ok(finish > 0, 'the case ends with every row green');
   const heldFor = frames[finish + 1] ? frames[finish + 1].at - frames[finish].at : 0;
@@ -2572,7 +2573,8 @@ flow('Flow 28 — Skills panel', async () => {
 
 flow('Flow 29 — bdd-pipeline logo', async () => {
   const BUILT = { es: 'Construido con bdd-pipeline', en: 'Built with bdd-pipeline' };
-  const MARKED = ['neurohogar', 'disparate', 'proyectos', 'contacto'];
+  // The three project marks and the hero's quality seal (D37); Contacto carries none.
+  const MARKED = ['neurohogar', 'disparate', 'proyectos', 'hero'];
   const DARK_PLATE = 'bdd-logo.svg';
   const LIGHT_PLATE = 'bdd-logo-light.svg';
   const read = () => evaluate(`(() => {
@@ -2584,7 +2586,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
       parent: mark.parentElement.tagName, inHeading: mark.closest('h2') !== null, heading: mark.closest('h2') ? box(mark.closest('h2')) : null, section: box(mark.closest('section')), builtWith: mark.closest('.built-with') !== null, shown: ${SEEN}(mark) }]));
     return { insignia: { box: box(insignia), name: insignia.getAttribute('aria-label'), role: insignia.getAttribute('role'), title: insignia.getAttribute('title'), plate: plate(insignia), before: insignia.nextElementSibling?.id, link: insignia.closest('a') !== null, shown: ${SEEN}(insignia) },
       minis, total: document.querySelectorAll('.bdd-mark').length, panelsWith: [...new Set([...document.querySelectorAll('.bdd-mark')].map((mark) => mark.closest('section').id))],
-      contact: { mail: box(document.querySelector('#contacto .mail')), channels: [...document.querySelectorAll('#contacto .channels a')].map(box) },
+      hero: [...document.querySelectorAll('#hero :is(h1, .role, .sub, .facts > div, .controls a, .controls button)')].filter(${SEEN}).map(box),
       lead: document.querySelector('#bdd-pipeline .lead').textContent };
   })()`);
   for (const language of ['es', 'en']) {
@@ -2600,12 +2602,13 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
       assert.deepEqual([m.insignia.box.width, m.insignia.box.height], small ? [72, 72] : [120, 120], `${at}: the insignia size`);
       assert.deepEqual([m.insignia.role, m.insignia.name], ['img', 'bdd-pipeline'], `${at}: named bdd-pipeline`);
       assert.ok(m.lead.endsWith(language === 'es' ? 'lo prueban.' : 'prove it.'), `${at}: the lead ends there`);
-      // Steps 2 and 3: the 28px marks on exactly Tareas Hogar, Mate, Germinator and Contacto, with the tooltip and the name.
+      // Steps 2 and 3: the 28px marks on exactly Tareas Hogar, Mate and Germinator and the hero's seal, with the tooltip and the name.
       assert.deepEqual(Object.keys(m.minis).sort(), [...MARKED].sort(), `${at}: the marks are on the right panels`);
       assert.equal(m.total, 5, `${at}: five logos in all`);
       assert.deepEqual(m.panelsWith.sort(), ['bdd-pipeline', ...MARKED].sort(), `${at}: no other panel carries a logo`);
       for (const [id, mark] of Object.entries(m.minis)) {
-        assert.deepEqual([mark.box.width, mark.box.height], [28, 28], `${at}: ${id} mark 28px`);
+        const side = id === 'hero' ? (widthOf(size) <= 600 ? 56 : 72) : 28;
+        assert.deepEqual([mark.box.width, mark.box.height], [side, side], `${at}: ${id} mark ${side}px`);
         assert.deepEqual([mark.role, mark.name, mark.title], ['img', BUILT[language], BUILT[language]], `${at}: ${id} named and with its tooltip`);
         assert.ok(mark.shown, `${at}: ${id} shows`);
         // Step 4: not a link, not focusable.
@@ -2614,15 +2617,15 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
         // Step 9: never cut, on the title's last line.
         assert.ok(mark.box.left >= 0 && mark.box.right <= widthOf(size), `${at}: ${id} is not cut sideways`);
         if (mark.inHeading) assert.ok(mark.box.bottom <= mark.heading.bottom + 3 && mark.box.top >= mark.heading.bottom - 3 * mark.box.height, `${at}: ${id} on the title's last line`);
-        else assert.ok(mark.builtWith && mark.box.right <= mark.section.right + 1 && mark.box.bottom <= mark.section.bottom + 1, `${at}: Contacto's mark inside the panel`);
+        else assert.ok(mark.builtWith && mark.box.right <= mark.section.right + 1 && mark.box.bottom <= mark.section.bottom + 1, `${at}: the hero's seal inside the panel`);
         // Step 8: never under 16px.
         assert.ok(mark.box.width >= 16 && mark.box.height >= 16);
       }
       assert.equal(m.minis.disparate.parent, 'EM', `${at}: on Mate the mark sits inside the emphasised part`);
-      // Contacto: clear of the email, the channels and the watermark.
-      const { mark } = m.minis.contacto.box ? { mark: m.minis.contacto.box } : {};
+      // The hero's seal: clear of the name, the role, the subtitle, the facts and the buttons.
+      const mark = m.minis.hero.box;
       const clear = (other) => mark.right <= other.left || mark.left >= other.right || mark.bottom <= other.top || mark.top >= other.bottom;
-      assert.ok(clear(m.contact.mail) && m.contact.channels.every(clear), `${at}: Contacto's mark sits clear of the email and the channels`);
+      assert.ok(m.hero.length >= 5 && m.hero.every(clear), `${at}: the hero's seal sits clear of every text and button of the hero`);
       // Step 5: dark theme, the light plate everywhere.
       assert.deepEqual(m.insignia.plate, [LIGHT_PLATE], `${at}: the insignia, light plate`);
       for (const [id, item] of Object.entries(m.minis)) assert.deepEqual(item.plate, [LIGHT_PLATE], `${at}: ${id}, light plate in the dark theme`);
@@ -2630,7 +2633,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
       if (fitsAt(size)) assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${at}`);
     }
   }
-  // Steps 4, 6 and 7: clicks and Tab skip the logos; the theme toggle swaps Contacto's plate at once, with no reload.
+  // Steps 4, 6 and 7: clicks and Tab skip the logos; the theme toggle swaps the hero seal's plate at once, with no reload.
   await openIn('es');
   await evaluate('window.__same = true');
   for (const id of ['bdd-pipeline', ...MARKED]) {
@@ -2648,19 +2651,19 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
   assert.equal(await page.theme(), 'light');
   assert.equal(await evaluate('window.__same'), true, 'the toggle does not reload the page');
   const light = await read();
-  assert.deepEqual(light.minis.contacto.plate, [DARK_PLATE], 'Contacto swaps to the dark plate at once');
+  assert.deepEqual(light.minis.hero.plate, [DARK_PLATE], 'the hero seal swaps to the dark plate at once');
   assert.deepEqual(light.insignia.plate, [LIGHT_PLATE], 'the insignia keeps the light plate, its panel stays dark');
   for (const id of ['neurohogar', 'disparate', 'proyectos']) assert.deepEqual(light.minis[id].plate, [LIGHT_PLATE], `${id} keeps the light plate in the light theme`);
-  // Contacto's mark against its real background: a dark plate on the light panel.
-  const behind = await evaluate(`getComputedStyle(document.querySelector('#contacto')).backgroundColor`);
-  assert.ok(!paintsDark(behind), `Contacto is light in the light theme (${behind})`);
+  // The seal against the hero's real background: a dark plate on the light hero.
+  const behind = await evaluate(`getComputedStyle(document.querySelector('#hero')).backgroundColor`);
+  assert.ok(!paintsDark(behind), `the hero is light in the light theme (${behind})`);
   // The plates themselves: the file shown on a light background has the dark navy plate, the other the near-white one.
   const dark = await (await fetch(`${ORIGIN}/assets/site/${DARK_PLATE}`)).text();
   const pale = await (await fetch(`${ORIGIN}/assets/site/${LIGHT_PLATE}`)).text();
   assert.ok(/<rect[^>]*fill="#0f172a"/.test(dark) && /stroke="#ffffff"/.test(dark), 'the dark plate: navy with white BDD');
   assert.ok(/<rect[^>]*fill="#f1f5f9"/.test(pale) && /stroke="#0f172a"/.test(pale), 'the light plate: near-white with navy BDD');
   await clickOn('[data-role="theme-toggle"]');
-  assert.deepEqual((await read()).minis.contacto.plate, [LIGHT_PLATE], 'toggling back returns the light plate');
+  assert.deepEqual((await read()).minis.hero.plate, [LIGHT_PLATE], 'toggling back returns the light plate');
   // Step 10: what screen readers get.
   for (const language of ['es', 'en']) {
     await openIn(language);

@@ -842,10 +842,115 @@ test('the stylesheet sizes the logos in fixed pixels and shows the plate for the
   assert.match(css, /\.bdd-mark\.mini \{[^}]*width: 28px; height: 28px;/);
   inBlock('(max-width: 719px)', '\\.bdd-mark\\.insignia \\{ width: 72px; height: 72px;');
   assert.doesNotMatch(css, /\.bdd-mark[^{]*\{[^}]*(width|height): clamp/);
-  assert.match(css, /:root\[data-theme="light"\] #contacto \.bdd-mark \.on-light \{ display: block; \}/);
-  assert.match(css, /:root\[data-theme="light"\] #contacto \.bdd-mark \.on-dark \{ display: none; \}/);
+  // The hero seal follows the hero's real background; the project marks never swap (D38).
+  assert.match(css, /:root\[data-theme="light"\] #hero \.bdd-mark \.on-light \{ display: block; \}/);
+  assert.match(css, /:root\[data-theme="light"\] #hero \.bdd-mark \.on-dark \{ display: none; \}/);
+  assert.doesNotMatch(css, /#contacto[^{]*\.bdd-mark|#contacto[^{]*\.built-with/, 'Contacto carries no mark');
   inBlock('print', '\\.bdd-mark \\.on-light, [^{]*\\{ display: block; \\}\\s*\\.bdd-mark \\.on-dark, [^{]*\\{ display: none; \\}');
   assert.match(css, /\.built-with \{ position: absolute; right: [^;]+; bottom: [^;]+;/);
+});
+
+// D37-D39: the hero's quality seal is 72px, 56px at 600px wide and below, with a soft shadow that print drops.
+test('the hero seal is 72px, 56px on phones, and casts a soft shadow on screen only', () => {
+  const css = STYLES();
+  assert.match(css, /#hero \.built-with \.bdd-mark\.mini \{[^}]*width: 72px; height: 72px;[^}]*filter: drop-shadow\(0 \d+px [1-9]\d*px [^)]+\);/);
+  assert.match(css, /@media \(max-width: 600px\) \{\s*#hero \.built-with \.bdd-mark\.mini \{ width: 56px; height: 56px; \}/);
+  assert.match(css, /@media print \{[^@]*\.bdd-mark\.insignia, #hero \.built-with \.bdd-mark\.mini \{ filter: none; \}/);
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'light' });
+    const seal = document.querySelector('#hero > .built-with > .bdd-mark.mini');
+    assert.ok(seal, 'the seal is held at the end of the hero');
+    assert.equal(document.querySelector('#hero').lastElementChild, seal.parentElement);
+    assert.equal(document.querySelectorAll('#contacto .bdd-mark').length, 0);
+  }
+});
+
+// D36: the seal is artwork over the capture's corner; a click on it lands on the seal and opens nothing.
+test('the Curso Inicial seal takes the click: it does not let it through to the capture', () => {
+  const css = STYLES();
+  const seals = [...css.matchAll(/(?:^|\})\s*([^{}]*\.seal\b[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(seals.length > 0);
+  for (const [, selector, body] of seals) assert.doesNotMatch(body, /pointer-events: none/, `${selector.trim()}: the seal lets no click through`);
+  assert.match(css, /\.seal \{[^}]*pointer-events: auto;/);
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const seal = document.querySelector('#curso-inicial img.seal');
+    assert.equal(seal.closest('button, a, [data-role="zoom"]'), null);
+    seal.click();
+    assert.equal(document.querySelector('[data-role="viewer"]')?.hasAttribute('open') ?? false, false, 'clicking the seal opens nothing');
+  }
+});
+
+// ---------- The bdd-pipeline panel in the logo's identity (D40, D41) ----------
+
+const rule = (css, selector) => {
+  const at = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((chunk) => chunk.split('{')).find(([head]) => head?.trim() === selector);
+  assert.ok(at, `a rule for ${selector}`);
+  return at[1];
+};
+const hex = (value) => {
+  const [r, g, b, a = 'ff'] = value.replace('#', '').match(/../g);
+  return [r, g, b, a].map((part) => parseInt(part, 16) / 255);
+};
+const over = (top, under) => top.slice(0, 3).map((channel, index) => channel * top[3] + under[index] * (1 - top[3])).concat(1);
+const luminance = (rgb) => rgb.slice(0, 3).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+
+test('the bdd-pipeline panel takes the logo palette: slate ground, emerald accent, outlined ghost, numbers on the dark plate', () => {
+  const css = STYLES();
+  const panel = rule(css, '#bdd-pipeline');
+  assert.match(panel, /--c: #34d399;/);
+  assert.match(panel, /--plate: #0f172a;/);
+  assert.match(panel, /--plate-light: #f1f5f9;/);
+  assert.match(panel, /background: radial-gradient\([^)]*#1e293b[^)]*\), #020617;/);
+  assert.doesNotMatch(css, /#8b9dff|#232a66|#0a0c1c|#3b4170|#2b3160|#dfe4ff/i, 'no indigo left');
+  assert.match(rule(css, '#bdd-pipeline .ghost'), /color: transparent; -webkit-text-stroke: 2px #[0-9a-f]+;/);
+  assert.match(rule(css, '.loop .step'), /background: var\(--plate\);[^]*color: #fff;/);
+  assert.match(rule(css, '.term .prompt'), /color: var\(--c\);/);
+  assert.match(rule(css, '.term .cursor'), /background: var\(--c\);/);
+  assert.match(rule(css, '.narration'), /border-left: 2px solid var\(--c\);/);
+  assert.match(rule(css, '.art .chips li'), /color: var\(--c\);/);
+  assert.doesNotMatch(css, /#bdd-pipeline \.chips li \{/, 'the chips keep the emerald itself');
+  // The case is still the same markup: no gate shape or colour lives in the DOM.
+  const { document } = setup({ language: 'es', theme: 'light' });
+  assert.equal(document.querySelectorAll('#bdd-pipeline .roles .gate').length, 10);
+});
+
+test('each gate is the logo plate in small, lit by its state, with the line in the same colour', () => {
+  const css = STYLES();
+  const gate = rule(css, '.loop .gate');
+  assert.match(gate, /width: 16px;\s*height: 16px;\s*border-radius: 4\.5px;/);
+  assert.match(gate, /background: radial-gradient\(circle at 50% 50%, var\(--s\) 0 3\.2px, transparent 3\.8px\), #1e293b;/, 'before it runs: a dark plate with a dim light');
+  assert.doesNotMatch(gate, /rotate/, 'a square, not a diamond');
+  assert.match(rule(css, '.loop [data-state="pass"] .gate, .loop [data-state="fail"] .gate, .loop [data-state="ask"] .gate'), /var\(--plate-light\)/);
+  const working = rule(css, '.loop [data-state="working"] .gate, .loop [data-state="escalate"] .gate');
+  assert.match(working, /, var\(--plate\);/);
+  assert.match(working, /animation: gate-pulse /);
+  assert.match(rule(css, '.loop [data-state="pass"] .gate'), /--s: #059669;/);
+  const states = { '[data-state]': '#334155', '[data-state="working"]': '#e2e8f0', '[data-state="fail"]': '#f87171', '[data-state="ask"], [data-state="escalate"]': '#fbbf24', '[data-state="pass"]': '#10b981' };
+  for (const [selector, colour] of Object.entries(states)) assert.match(rule(css, selector), new RegExp(`--s: ${colour};`));
+  assert.match(rule(css, '.loop [data-row]::before'), /background: var\(--s\);/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.loop \[data-row\] \.gate \{ animation: none; \}/);
+  assert.match(css, /@media print \{\s*@page [^@]*#bdd-pipeline \.loop \.gate \{[^}]*var\(--plate-light\) !important;[^}]*animation: none;[^}]*print-color-adjust: exact;/);
+});
+
+test('every text of the bdd-pipeline panel reaches 4.5 to 1 on its slate ground and plates', () => {
+  const grounds = ['#020617', '#1e293b', '#0f172a'].map(hex);
+  const chip = over(hex('#0f172acc'), hex('#1e293b'));
+  const texts = {
+    title: '#ffffff', accent: '#34d399', lead: '#ffffffc2', 'role names': '#e2e8f0', 'role descriptions': '#ffffffc4',
+    narration: '#ffffffd9', terminal: '#e2e8f0', 'approval': '#ffe3a1', working: '#e2e8f0', fail: '#f87171', ask: '#fbbf24', pass: '#10b981'
+  };
+  for (const [name, colour] of Object.entries(texts)) {
+    for (const ground of [...grounds, chip]) {
+      const got = ratio(over(hex(colour), ground), ground);
+      assert.ok(got >= 4.5, `${name} ${colour} reaches ${got.toFixed(2)} to 1`);
+    }
+  }
+  const css = STYLES();
+  for (const [selector, colour] of [['.roles code', '#e2e8f0'], ['.term p', '#e2e8f0'], ['.roles span', '#ffffffc4'], ['.loop .step', '#fff']]) {
+    assert.match(rule(css, selector), new RegExp(`(^|[; ])color: ${colour};`), selector);
+  }
 });
 
 test('the stylesheet takes the FAU, Mate and Curso Inicial phone pieces off the picture without hiding them from screen readers', () => {

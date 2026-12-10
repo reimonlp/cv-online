@@ -485,8 +485,8 @@ function bddMark(document, language, kind) {
 }
 
 // The insignia sits above the bdd-pipeline title; a panel built with the pipeline ends its title with
-// the mark (inside the emphasised last line when it has one), and the contact panel, the site itself,
-// carries it at its bottom right.
+// the mark (inside the emphasised last line when it has one), and the hero carries the site's own
+// mark at its bottom right, larger, as a quality seal (D37).
 function brand(document, panel, language, node) {
   const placement = logoPlacement(panel);
   if (!placement) return node;
