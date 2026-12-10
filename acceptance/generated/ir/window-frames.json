@@ -1,0 +1,308 @@
+{
+  "name" : "Window frames",
+  "scenarios" : [ {
+    "name" : "Window frames 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <frame> has the shared dark window header with \"<title>\" on the left and the minimise, maximise and close glyphs on the right",
+      "parameters" : [ "frame", "title" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "frame" : "Mate, Tinta y Disparate desktop window",
+      "title" : "disparate.com.ar"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "frame" : "Mate, Tinta y Disparate desktop window",
+      "title" : "disparate.com.ar"
+    }, {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "frame" : "Mate, Tinta y Disparate desktop window",
+      "title" : "disparate.com.ar"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "frame" : "Curso Inicial window",
+      "title" : "Curso Inicial 2022 - UNLP Informática"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "frame" : "Curso Inicial window",
+      "title" : "Curso Inicial 2022 - UNLP Informática"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "frame" : "Curso Inicial window",
+      "title" : "Curso Inicial 2022 - UNLP Informática"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "frame" : "Pyzza! browser window",
+      "title" : "Costeo"
+    }, {
+      "size" : "1024x768",
+      "language" : "English",
+      "frame" : "Pyzza! browser window",
+      "title" : "Costing"
+    } ]
+  }, {
+    "name" : "Window frames 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 1440x900"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page has 3 window frames"
+    }, {
+      "keyword" : "And",
+      "text" : "no window frame of the page has coloured dots"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Window frames 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 1440x900"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the title of the <frame> header reaches 4.5 to 1 against the header",
+      "parameters" : [ "frame" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "frame" : "Mate, Tinta y Disparate desktop window"
+    }, {
+      "language" : "English",
+      "frame" : "Curso Inicial window"
+    }, {
+      "language" : "Spanish",
+      "frame" : "Pyzza! browser window"
+    }, {
+      "language" : "English",
+      "frame" : "Pyzza! browser window"
+    } ]
+  }, {
+    "name" : "Window frames 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every measure of the <frame> header is in em of one font size that follows the figure's width with container query units, clamped",
+      "parameters" : [ "frame" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "frame" : "Mate, Tinta y Disparate desktop window"
+    }, {
+      "size" : "390x844",
+      "frame" : "Mate, Tinta y Disparate desktop window"
+    }, {
+      "size" : "360x640",
+      "frame" : "Curso Inicial window"
+    }, {
+      "size" : "1440x900",
+      "frame" : "Pyzza! browser window"
+    } ]
+  }, {
+    "name" : "Window frames 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the controls of the <frame> header are smaller than the text of its capture",
+      "parameters" : [ "frame" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "frame" : "Mate, Tinta y Disparate desktop window"
+    }, {
+      "size" : "360x640",
+      "frame" : "Curso Inicial window"
+    } ]
+  }, {
+    "name" : "Window frames 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 1440x900"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "only the outer corners of the <frame> are rounded",
+      "parameters" : [ "frame" ]
+    } ],
+    "examples" : [ {
+      "frame" : "Mate, Tinta y Disparate desktop window"
+    }, {
+      "frame" : "Curso Inicial window"
+    }, {
+      "frame" : "Pyzza! browser window"
+    } ]
+  }, {
+    "name" : "Window frames 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate phone overlaps the <edge> of its desktop window",
+      "parameters" : [ "edge" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate figure sits <where> the copy",
+      "parameters" : [ "where" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "edge" : "right edge",
+      "where" : "beside"
+    }, {
+      "size" : "1024x768",
+      "edge" : "right edge",
+      "where" : "beside"
+    }, {
+      "size" : "768x1024",
+      "edge" : "lower right corner",
+      "where" : "on top of"
+    }, {
+      "size" : "390x844",
+      "edge" : "lower right corner",
+      "where" : "on top of"
+    }, {
+      "size" : "360x640",
+      "edge" : "lower right corner",
+      "where" : "on top of"
+    } ]
+  }, {
+    "name" : "Window frames 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! browser window is rotated -1deg with nothing over it"
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial seal sits over the corner of its window"
+    } ],
+    "examples" : [ {
+      "size" : "1024x768"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Window frames 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is hidden from screen readers",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "piece" : "Mate, Tinta y Disparate figure"
+    }, {
+      "size" : "390x844",
+      "piece" : "Mate, Tinta y Disparate figure"
+    }, {
+      "size" : "1440x900",
+      "piece" : "Curso Inicial window header"
+    }, {
+      "size" : "390x844",
+      "piece" : "Curso Inicial window header"
+    } ]
+  }, {
+    "name" : "Window frames 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! caption \"<caption>\" is announced once by screen readers",
+      "parameters" : [ "caption" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "caption" : "Costeo"
+    }, {
+      "size" : "1024x768",
+      "language" : "English",
+      "caption" : "Costing"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "caption" : "Costeo"
+    }, {
+      "size" : "360x640",
+      "language" : "English",
+      "caption" : "Costing"
+    } ]
+  }, {
+    "name" : "Window frames 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <frame> is printed with its header",
+      "parameters" : [ "frame" ]
+    } ],
+    "examples" : [ {
+      "frame" : "Curso Inicial window"
+    }, {
+      "frame" : "Mate, Tinta y Disparate desktop window"
+    } ]
+  } ]
+}

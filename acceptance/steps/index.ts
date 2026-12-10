@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
-import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { animates, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
-import { coloursIn, firstColumn, hexOf, lengthOf, lightFamily, over, ratio, rgbaOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
+import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
+import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
+import { coloursIn, columnsOf, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 
 export { createWorld, type PortfolioWorld as World } from './world';
@@ -114,7 +114,10 @@ const CV_ENTRIES: Record<string, (title: string) => boolean> = {
   // The FAU entry is the card whose title names the CEFAU; the others open with their project's name.
   FAU: (title) => title.includes('(CEFAU)'),
   'Mate, Tinta y Disparate': (title) => title.startsWith('Mate, Tinta y Disparate'),
-  'bdd-pipeline': (title) => title.startsWith('bdd-pipeline')
+  'bdd-pipeline': (title) => title.startsWith('bdd-pipeline'),
+  'Tareas Hogar': (title) => title.startsWith('Tareas Hogar'),
+  Germinator: (title) => title.startsWith('Germinator'),
+  'fan controller': (title) => title.startsWith('Controlador de ventiladores')
 };
 const TITLES = '.entry-title, .mini-title > span:first-child';
 const cvDocument = () => new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document;
@@ -398,16 +401,16 @@ function sealIsClear(w: PortfolioWorld) {
   fail(`At ${here} the seal reaches ${bottom + height}px up from the bottom of the hero, and only ${strip}px at the bottom hold no text`);
 }
 
-// Runs a check in the dark and in the light theme, restoring the page's own theme after.
-function inBothThemes(w: PortfolioWorld, check: (theme: string) => void) {
-  const before = root(w).dataset.theme;
+// Runs a check in Spanish and in English, leaving the page in the language it opened in.
+function inBothLanguages(w: PortfolioWorld, check: (language: Language) => void) {
+  const start = pageLanguage(w);
   try {
-    for (const theme of ['dark', 'light']) {
-      root(w).dataset.theme = theme;
-      try { check(theme); } catch (error) { throw new Error(`${theme} theme: ${(error as Error).message}`); }
+    for (const language of [start, start === 'es' ? 'en' : 'es'] as Language[]) {
+      if (pageLanguage(w) !== language) click(w, 'language-toggle');
+      try { check(language); } catch (error) { throw new Error(`${language === 'es' ? 'Spanish' : 'English'}: ${(error as Error).message}`); }
     }
   } finally {
-    if (before === undefined) delete root(w).dataset.theme; else root(w).dataset.theme = before;
+    if (pageLanguage(w) !== start) click(w, 'language-toggle');
   }
 }
 const colourOf = (text: string | undefined, what: string): Rgba => (text ? rgbaOf(text.trim()) : undefined) ?? fail(`${what} is "${text}", not a colour the reading decides`);
@@ -445,6 +448,216 @@ function plateOf(w: PortfolioWorld, node: Element) {
   return hexes(coloursIn(base ?? '')).at(-1) ?? fail(`${node.className || node.tagName} declares no plate colour`);
 }
 
+const PLATINUM_PLATE = 'assets/site/bdd-logo-platinum.svg';
+// The panels that carry the built-with badge (R40) and the badge's two lines in the page's language.
+const BADGE_IDS = ['neurohogar', 'disparate', 'proyectos'];
+const badgeCopy = (language: Language) => [UI.badge.scenarios[language], UI.badge.verified[language]] as const;
+
+// ---------- Layout the stylesheet declares (jsdom lays nothing out, so the steps read the declarations) ----------
+
+// The ancestors of a node, nearest first, up to (not including) the element with that id.
+function ancestorsUntil(node: Element, id: string | undefined): Element[] {
+  const found: Element[] = [];
+  for (let at = node.parentElement; at && at.id !== id; at = at.parentElement) found.push(at);
+  return found;
+}
+// Whether an element lays its children side by side: a flex row or a grid of two or more columns.
+function laysInRow(w: PortfolioWorld, node: Element) {
+  const display = declared(w, node, 'display') ?? '';
+  if (/flex$/.test(display)) return !/^column/.test(declared(w, node, 'flex-direction') ?? 'row');
+  if (display === 'grid' || display === 'inline-grid') return columnsOf(declared(w, node, 'grid-template-columns') ?? '') >= 2;
+  return false;
+}
+// The node, itself or an ancestor inside the panel, that is out of the flow with a right and a bottom offset.
+function positionedAnchor(w: PortfolioWorld, node: Element, id: string) {
+  return [node, ...ancestorsUntil(node, id)].find((item) => ['absolute', 'fixed'].includes(declared(w, item, 'position') ?? '')
+    && ['right', 'bottom'].every((side) => { const value = declared(w, item, side); return value !== undefined && value !== 'auto'; }));
+}
+
+// ---------- The built-with badge (R40) ----------
+
+// The deepest element of a node whose text is exactly this.
+const textHolder = (node: Element, text: string) => {
+  const found = Array.from(node.querySelectorAll('*')).filter((item) => words(item.textContent ?? '') === text);
+  return found.find((item) => !Array.from(item.children).some((child) => words(child.textContent ?? '') === text));
+};
+function badgeParts(w: PortfolioWorld, box: Element, count: string | undefined, first: string, second: string | undefined) {
+  const countNode = count === undefined
+    ? Array.from(box.querySelectorAll('*')).find((item) => /^\d+$/.test(words(item.textContent ?? '')) && !item.children.length)
+    : textHolder(box, count);
+  const found = {
+    count: countNode ?? fail(`The badge shows no count "${count}"`),
+    first: textHolder(box, first) ?? fail(`The badge has no line "${first}"`),
+    second: second === undefined ? undefined : textHolder(box, second) ?? fail(`The badge has no line "${second}"`),
+    logo: box.querySelector('img[src*="bdd-logo"]') ?? fail('The badge has no logo')
+  };
+  return { ...found, second: found.second ?? found.first };
+}
+// A thin divider before the logo: a border of the logo or of what holds it, or a separator between it and the lines.
+function dividerBefore(w: PortfolioWorld, box: Element, logoNode: Element) {
+  const thin = (value: string | undefined) => value !== undefined && /^\s*([\d.]+)px\s+(solid|dashed|dotted)/.test(value) && parseFloat(value) <= 2;
+  for (let node: Element | null = logoNode; node && node !== box; node = node.parentElement) {
+    if (thin(declared(w, node, 'border-left')) || thin(declared(w, node, 'border-inline-start'))) return true;
+    const before = node.previousElementSibling;
+    if (before && (before.matches('hr, [role="separator"], .divider, .sep') || thin(declared(w, before, 'border-right')))) return true;
+  }
+  return false;
+}
+// What assistive technology reads in a node: the texts it reaches, a labelled image once with its label, an image by its description.
+function readByScreenReaders(w: PortfolioWorld, node: Element): string[] {
+  const read: string[] = [];
+  const walk = (item: Element) => {
+    if (!inAccessibilityTree(w.sheet, item, w.media)) return;
+    if (item.getAttribute('role') === 'img' && item.getAttribute('aria-label')) { read.push(words(item.getAttribute('aria-label')!)); return; }
+    if (item.tagName === 'IMG') { if (item.getAttribute('alt')) read.push(words(item.getAttribute('alt')!)); return; }
+    for (const child of Array.from(item.childNodes)) {
+      if (child.nodeType === 3) { const text = words(child.textContent ?? ''); if (text) read.push(text); } else if (child.nodeType === 1) walk(child as Element);
+    }
+  };
+  walk(node);
+  return read;
+}
+// Whether a box is the last thing a panel lays out: by `order`, then by place in the document, display: contents wrappers looked through.
+function endsItsPanel(w: PortfolioWorld, box: Element, panelEl: Element) {
+  const flat = (parent: Element): Element[] => Array.from(parent.children).flatMap((child) =>
+    (declared(w, child, 'display') === 'contents' ? flat(child) : shownElement(w.sheet, child, w.media) ? [child] : []));
+  const items = flat(panelEl);
+  const at = items.findIndex((item) => item.contains(box));
+  if (at < 0) return false;
+  const order = (item: Element) => Number(declared(w, item, 'order') ?? 0);
+  return items.every((item, index) => index === at || order(item) < order(items[at]) || (order(item) === order(items[at]) && index < at));
+}
+// The colours a text is inked with: its own, or the stops of the gradient clipped to its letters.
+function inkOf(w: PortfolioWorld, node: Element): { colours: Rgba[]; clipped: boolean } {
+  const own = textColourOf(w, node);
+  const fill = declared(w, node, '-webkit-text-fill-color');
+  const filled = fill === undefined ? own : colourOf(fill, 'The text fill');
+  const clip = `${declared(w, node, '-webkit-background-clip') ?? ''} ${declared(w, node, 'background-clip') ?? ''}`.includes('text');
+  if (filled[3] === 0 && clip) {
+    const stops = coloursIn(['background-image', 'background'].map((property) => declared(w, node, property) ?? '').join(' ')).filter((colour) => colour[3] > 0);
+    if (stops.length) return { colours: stops, clipped: true };
+  }
+  return { colours: [filled], clipped: false };
+}
+const inkContrast = (w: PortfolioWorld, node: Element) => {
+  const { colours, clipped } = inkOf(w, node);
+  if (colours.length === 1 && colours[0][3] === 0) fail(`"${words(node.textContent ?? '').slice(0, 30)}" has a transparent colour`);
+  return Math.min(...colours.map((colour) => contrastOf(w, clipped ? node.parentElement! : node, colour)));
+};
+// Every text of a node that is shown reaches 4.5 to 1 against what is behind it.
+function textsReachContrast(w: PortfolioWorld, container: Element, what: string) {
+  const holders = Array.from(container.querySelectorAll('*')).filter((node) =>
+    Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? '')) && shownElement(w.sheet, node, w.media));
+  if (!holders.length) fail(`${what} has no text`);
+  for (const node of holders) {
+    // Outlined lettering (a transparent fill with a stroke) is drawing, not text to read.
+    if (declared(w, node, '-webkit-text-stroke') !== undefined && textColourOf(w, node)[3] === 0) continue;
+    const got = inkContrast(w, node);
+    if (got < 4.5) fail(`"${words(node.textContent ?? '').slice(0, 40)}" (${node.className || node.tagName}) reaches ${got.toFixed(2)} to 1`);
+  }
+}
+// The badge covers nothing. jsdom lays nothing out (QA's flow measures the pixels), so the steps hold the placement that makes
+// covering impossible: on phones the badge is part of the flow, at the end of a title row that keeps it beside the title; above
+// 600px it is out of the flow at the panel's bottom right, inside the panel, and sits in none of the panel's contents.
+function badgeIsClear(w: PortfolioWorld, name: string) {
+  const box = badge(w.document, name);
+  const id = panelId(name);
+  if (!shownElement(w.sheet, box, w.media)) fail(`The ${name} badge is not shown`);
+  const anchor = positionedAnchor(w, box, id);
+  if (!anchor) {
+    const row = box.parentElement!;
+    if (!laysInRow(w, row) || row.lastElementChild !== box || ['wrap', 'wrap-reverse'].includes(declared(w, row, 'flex-wrap') ?? 'nowrap')) fail('The badge is in the flow but not at the end of a title row that keeps it beside the title');
+    return;
+  }
+  const [right, bottom] = ['right', 'bottom'].map((side) => lengthDeclared(w, anchor, side));
+  if (right === undefined || bottom === undefined || right < 0 || bottom < 0) fail(`The badge is not inside its panel's corner (right ${right}, bottom ${bottom})`);
+  const content = box.closest('.chips, figure, a, button, li, p, [data-role="zoom"]');
+  if (content && content !== box) fail(`The badge sits inside ${content.className || content.tagName}`);
+}
+
+// ---------- Window frames (R43) and Android phones (R45) ----------
+
+// The solid colour a header is painted with.
+const paintGround = (w: PortfolioWorld, node: Element) =>
+  hexes(coloursIn(['background', 'background-color'].map((property) => declared(w, node, property) ?? '').join(' '))).at(-1) ?? fail(`${node.className || node.tagName} declares no ground`);
+// What a part looks like under print is what it looks like on screen: no print rule restyles it.
+function asOnScreen(w: PortfolioWorld, nodes: Element[], what: string) {
+  const screen = { ...w.media, type: 'screen' as const };
+  for (const node of nodes) {
+    for (const property of ['background', 'background-color', 'color', 'border', 'border-color', 'border-radius', 'padding', 'box-shadow']) {
+      const [onScreen, onPaper] = [w.sheet.value(node, property, screen), w.sheet.value(node, property, w.media)];
+      if (onScreen !== onPaper) fail(`${what} prints with ${property}: ${onPaper} instead of ${onScreen} (${node.className || node.tagName})`);
+    }
+  }
+}
+const FRAMES: Record<string, string> = {
+  'Mate, Tinta y Disparate desktop window': '#disparate .mtd-desk',
+  'Curso Inicial window': '#curso-inicial .browser',
+  'Pyzza! browser window': '#pizzas .browser'
+};
+const frameOf = (w: PortfolioWorld, name: string) => query(w, FRAMES[name] ?? fail(`Unknown frame "${name}"`));
+const barOf = (w: PortfolioWorld, name: string) => frameOf(w, name).querySelector('.bar') ?? fail(`The ${name} has no header`);
+const controlsOf = (bar: Element) => bar.querySelector('.ctl') ?? fail('The header has no controls');
+const titleOf = (bar: Element) => Array.from(bar.children).find((child) => !child.matches('.ctl')) ?? bar;
+// What a header's title reads: its text without the controls.
+const barTitle = (bar: Element) => {
+  const copy = bar.cloneNode(true) as Element;
+  for (const item of Array.from(copy.querySelectorAll('.ctl'))) item.remove();
+  return words(copy.textContent ?? '');
+};
+const PX_PROPERTIES = ['width', 'height', 'min-width', 'min-height', 'max-width', 'max-height', 'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'gap', 'row-gap', 'column-gap', 'border', 'border-width', 'border-top', 'border-right', 'border-bottom',
+  'border-left', 'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width', 'border-radius', 'top', 'right', 'bottom', 'left', 'line-height', 'letter-spacing', 'font-size'];
+// Every measure of the nodes is in em or a relative unit: none declares a length in px. `font` shorthands count by their size.
+function noPx(w: PortfolioWorld, nodes: Element[], what: string) {
+  for (const node of nodes) {
+    for (const property of PX_PROPERTIES) {
+      const value = declared(w, node, property);
+      if (property === 'font-size' && value !== undefined && /^clamp\(/.test(value)) continue;
+      if (value !== undefined && hasPx(value)) fail(`${what}: ${node.className || node.tagName} declares ${property}: ${value}`);
+    }
+    const font = declared(w, node, 'font');
+    if (font !== undefined && hasPx(font.split('/')[0])) fail(`${what}: ${node.className || node.tagName} declares font: ${font}`);
+  }
+}
+// The one font size a figure or a phone gives its parts: it follows the container's width with container query units, clamped.
+function followsContainer(w: PortfolioWorld, node: Element, what: string) {
+  const size = declared(w, node, 'font-size') ?? fail(`${what} declares no font size of its own`);
+  if (!/^clamp\(/.test(size) || !/\d(cqi|cqw)\b/.test(size)) fail(`${what}'s font size is "${size}", not a clamp of container query units`);
+  const container = [node, ...ancestorsUntil(node, undefined)].find((item) => ['inline-size', 'size'].includes(declared(w, item, 'container-type') ?? ''));
+  if (!container) fail(`${what} has no container to measure by`);
+}
+// The root of a phone: the node that holds its bezel, bars and screen.
+const PHONE_PANELS: Record<string, string> = { 'Mate, Tinta y Disparate': 'disparate', 'Tareas Hogar': 'neurohogar', Germinator: 'proyectos', reiBOT: 'reibot' };
+const phonesOf = (w: PortfolioWorld, name: string) => {
+  const id = PHONE_PANELS[name] ?? fail(`Unknown phone panel "${name}"`);
+  return Array.from(w.document.querySelectorAll(`#${id} .android`));
+};
+const PHONE_PARTS: Record<string, string> = { status: 'status bar', omni: 'address pill', 'screen-area': 'screen', gesture: 'gesture bar' };
+const partOf = (phone: Element, name: string) => phone.querySelector(`:scope > .${name}`);
+const phoneBars = (phone: Element) => ['status', 'omni', 'gesture'].map((name) => partOf(phone, name)).filter((part): part is Element => !!part);
+// The measures of a phone: its bezel and bars with what they hold, and its screen itself, not the capture inside it.
+const phoneMeasures = (phone: Element) => [phone, ...phoneBars(phone).flatMap((bar) => [bar, ...Array.from(bar.querySelectorAll('*'))]), ...(partOf(phone, 'screen-area') ? [partOf(phone, 'screen-area')!] : [])];
+const aspectOf = (w: PortfolioWorld, node: Element): number | undefined => {
+  const value = declared(w, node, 'aspect-ratio');
+  if (!value || value === 'auto') return undefined;
+  const [a, b = '1'] = value.replace('auto', '').split('/').map((part) => parseFloat(part));
+  return a / b;
+};
+// A corner radius as the cascade gives it, `inherit` taking the parent's.
+const radiusOf = (w: PortfolioWorld, node: Element): string | undefined => {
+  const value = declared(w, node, 'border-radius');
+  return value === 'inherit' && node.parentElement ? radiusOf(w, node.parentElement) : value;
+};
+const isRounded = (value: string | undefined) => value !== undefined && !isZeroLength(value) && value !== 'none';
+// The Mate, Tinta y Disparate figure: the desktop window with the phone over it, and the block that holds them in the panel.
+const mateFigure = (w: PortfolioWorld) => query(w, '#disparate .mtd-tiles');
+const mateBlocks = (w: PortfolioWorld) => {
+  const panelEl = query(w, '#disparate');
+  const blockOf = (node: Element) => Array.from(ancestorsUntil(node, 'disparate')).concat(node).find((item) => item.parentElement === panelEl) ?? fail('A block of the panel is missing');
+  return { figure: blockOf(mateFigure(w)), copy: blockOf(query(w, '#disparate .mtd-copy')) };
+};
+
 // The bdd-pipeline case: the role row a step has stopped at ("that gate").
 const gates = new WeakMap<PortfolioWorld, HTMLElement>();
 const GATE_STATES: Record<string, string> = {
@@ -465,8 +678,7 @@ const PANEL_TEXTS: Record<string, string[]> = {
   'role names': ['.roles code'],
   'role descriptions': ['.roles span'],
   narration: ['.narration', '.narration code'],
-  'terminal prompt': ['.term .prompt'],
-  'terminal commands': ['.term p'],
+  'repository link': ['a[href="https://github.com/reimonlp/bdd-pipeline"]'],
   'phase numbers': ['.step']
 };
 const EMERALD = '#34d399';
@@ -474,8 +686,6 @@ const EMERALD = '#34d399';
 const MARKS: Record<string, { selector: string; groups: string[][] }[]> = {
   'emphasised word of the title': [{ selector: 'h2 em', groups: [['color']] }],
   chips: [{ selector: '.chips li', groups: [['color'], ['border-color', 'border']] }],
-  'terminal prompt': [{ selector: '.term .prompt', groups: [['color']] }],
-  'terminal cursor': [{ selector: '.term .cursor', groups: [['background-color', 'background']] }],
   narration: [{ selector: '.narration', groups: [['border-left-color', 'border-left', 'border-color', 'border']] }, { selector: '.narration code', groups: [['color']] }]
 };
 
@@ -484,7 +694,7 @@ const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|
 
 
 const definitions: StepDefinition[] = [
-  { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.clear(); w.open(); } },
+  { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
   { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
 
@@ -705,12 +915,11 @@ const definitions: StepDefinition[] = [
     if (!existsSync(icon.replace('./', ''))) fail('Favicon missing');
   } },
 
+  // The site has one theme, dark (R20): a theme stored by an earlier visit is ignored and the stylesheet has no light one.
   { pattern: /^the screen background is dark$/, run: (w) => {
-    if (root(w).dataset.theme !== 'dark') fail('Theme is not dark');
+    if (root(w).dataset.theme === 'light') fail('Theme is light');
     if (!rule(`\n${styles()}`, ':root').includes('--bg: #0d0f12')) fail('Background is not dark');
-  } },
-  { pattern: /^the screen background is light$/, run: (w) => {
-    if (root(w).dataset.theme !== 'light') fail('Theme is not light');
+    if (/data-theme\s*=\s*["']?light/.test(styles())) fail('The stylesheet has rules for a light theme');
   } },
   { pattern: /^the accent color is lime$/, run: () => {
     if (!rule(`\n${styles()}`, ':root').includes('--accent: #e8ff59')) fail('Accent is not lime');
@@ -721,9 +930,6 @@ const definitions: StepDefinition[] = [
       if (!tokens.includes(face)) fail(`Missing ${face}`);
     }
     if (!w.document.querySelector('.chips')) fail('No technical data on the page');
-  } },
-  { pattern: /^the theme toggle offers to switch to the dark theme$/, run: (w) => {
-    if (query(w, '[data-role="theme-toggle"]').getAttribute('aria-label') !== UI.theme.light.es) fail('Theme toggle label');
   } },
   { pattern: /^the hero shows the name, the role, the specialization and the CV download$/, run: (w) => {
     const hero = query(w, '#hero');
@@ -744,7 +950,8 @@ const definitions: StepDefinition[] = [
     if (languageCode(name) === 'en') click(w, 'language-toggle');
   } },
   { pattern: /^I have switched the portfolio to English$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'language-toggle'); } },
-  { pattern: /^I have switched the portfolio to the light theme$/, run: (w) => { w.storage.clear(); w.open(); click(w, 'theme-toggle'); } },
+  // The key an earlier visit's theme choice was stored under; the page no longer reads it (R2, R20).
+  { pattern: /^a light theme was stored by an earlier visit$/, run: (w) => { w.storage.set('cv-theme', 'light'); } },
   { pattern: /^I open the portfolio at an address ending in (.+)$/, run: (w, hash) => {
     if (!/^#[a-z0-9-]+$/.test(hash)) fail(`Bad address ending "${hash}"`);
     w.storage.clear();
@@ -848,15 +1055,16 @@ const definitions: StepDefinition[] = [
     if (shade === 'light' && lightness < 0.5) fail(`${name} is dark (${lightness.toFixed(2)})`);
     if (shade === 'dark' && lightness > 0.2) fail(`${name} is not dark (${lightness.toFixed(2)})`);
   } },
-  { pattern: /^the (.+) chapter label has the same colour as in the dark theme$/, run: (w, chapter) => {
-    const label = Array.from(w.document.querySelectorAll('.chapter')).find((item) => item.textContent?.trim() === chapter) ?? fail(`No "${chapter}" label`);
-    if (label.getAttribute('data-chapter') !== CHAPTERS[chapter]) fail(`${chapter} is marked as ${label.getAttribute('data-chapter')}`);
-    const colour = () => w.sheet.inherited(label, 'color', w.media);
-    const light = colour();
-    root(w).dataset.theme = 'dark';
-    const dark = colour();
-    root(w).dataset.theme = 'light';
-    if (!dark || light !== dark) fail(`${chapter} is ${light} in light, ${dark} in dark`);
+  // Every label of a chapter is marked as that chapter and shares one colour, a stored light theme changing nothing (R20, R2).
+  { pattern: /^every label of the (.+) chapter has the same colour$/, run: (w, chapter) => {
+    const labels = Array.from(w.document.querySelectorAll('.chapter')).filter((item) => item.textContent?.trim() === chapter);
+    if (labels.length < 2) fail(`Only ${labels.length} "${chapter}" labels`);
+    if (root(w).dataset.theme === 'light') fail('The page opened in the light theme');
+    const colours = new Set(labels.map((label) => {
+      if (label.getAttribute('data-chapter') !== CHAPTERS[chapter]) fail(`${chapter} is marked as ${label.getAttribute('data-chapter')}`);
+      return chapterColour(w, label);
+    }));
+    if (colours.size !== 1) fail(`${chapter} labels have the colours ${[...colours].join(', ')}`);
   } },
   { pattern: /^the (.+) panel has (.+) screenshot buttons$/, run: (w, name, count) => {
     // One screenshot is one button even where the page draws it twice and shows one copy per size.
@@ -956,11 +1164,11 @@ const definitions: StepDefinition[] = [
     if (read !== text) fail(`The ${part} reads "${read}"`);
   } },
   { pattern: /^the (.+) panel has (.+) bullets$/, run: (w, name, count) => {
-    const found = panelNode(w, name).querySelectorAll('.gains li').length;
+    const found = panelNode(w, name).querySelectorAll('.gains li, .why li').length;
     if (found !== Number(count)) fail(`${found} bullets`);
   } },
   { pattern: /^bullet (.+) of the (.+) panel reads "(.+)"$/, run: (w, position, name, bullet) => {
-    const item = panelNode(w, name).querySelectorAll('.gains li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
+    const item = panelNode(w, name).querySelectorAll('.gains li, .why li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
     if (words(item.textContent ?? '') !== bullet) fail(`Bullet ${position} reads "${words(item.textContent ?? '')}"`);
   } },
   { pattern: /^the heads of the five Pyzza! bullets are shown$/, run: (w) => {
@@ -1020,7 +1228,7 @@ const definitions: StepDefinition[] = [
     if (found.length !== 1) fail(`The costing capture is announced ${found.length} times`);
   } },
 
-  { pattern: /^the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
+  { pattern: /^the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
     if (!cvEntryText(name).includes(claim)) fail(`The entry does not name "${claim}"`);
   } },
   { pattern: /^the presidency entry of cv.html has no link$/, run: () => {
@@ -1031,7 +1239,7 @@ const definitions: StepDefinition[] = [
     if (!JSON.stringify(panel('pizzas')).includes(example)) fail(`"${example}" is not an example of the panel`);
     if (cvEntryText('pizza venture').includes(example)) fail(`The entry names "${example}"`);
   } },
-  { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate) entry of cv.html says$/, run: (_, name) => {
+  { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html says$/, run: (_, name) => {
     const entry = cvEntry(name);
     const pdf = words(execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }));
     const mini = entry.classList.contains('mini-card');
@@ -1077,7 +1285,7 @@ const definitions: StepDefinition[] = [
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
     if (/ (descriptions?|text alternative)$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
-  { pattern: /^the (.+) is hidden from screen readers$/, run: (w, name) => {
+  { pattern: /^the (?!logo of the built-with badge)(.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
   } },
@@ -1498,9 +1706,9 @@ const definitions: StepDefinition[] = [
     const shown = w.dom.window.getComputedStyle(label).color;
     if (!barColour(w) || barColour(w) !== shown) fail(`Bar colour is "${barColour(w)}", the chapter label's is "${shown}"`);
   } },
-  { pattern: /^the progress bar takes the theme accent$/, run: (w) => {
+  { pattern: /^the progress bar takes the accent$/, run: (w) => {
     if (w.document.getElementById(w.viewport.panel)?.querySelector('.chapter, .kicker, .eyebrow')) fail(`${w.viewport.panel} has a label to lend its colour`);
-    if (barColour(w)) fail(`The bar keeps the colour "${barColour(w)}" instead of the theme accent`);
+    if (barColour(w)) fail(`The bar keeps the colour "${barColour(w)}" instead of the accent`);
   } },
   { pattern: /^the (.+) panel has no label$/, run: (w, name) => {
     const found = panelLabels(w, panelId(name));
@@ -1565,11 +1773,12 @@ const definitions: StepDefinition[] = [
     if (tiles.length !== 4) fail(`${tiles.length} tiles`);
     for (const tile of tiles) if (!tile.querySelector('svg')) fail(`The tile "${words(tile.textContent ?? '')}" has no SVG icon`);
   } },
-  { pattern: /^the FAU photo is captioned "(.+)" and described as "(.+)"$/, run: (w, callout, description) => {
+  // The photo is proof with no callout and no caption (D-photo, R32): its text alternative is all a reader gets from it.
+  { pattern: /^the FAU photo has no caption and is described as "(.+)"$/, run: (w, description) => {
     const photo = query(w, '#fau .bench-photo');
-    const caption = words(photo.querySelector('figcaption')?.textContent ?? '');
+    if (photo.querySelector('figcaption, .callout, [class*="callout"], [class*="caption"]')) fail('The photo has a caption or callout');
+    if (words(photo.textContent ?? '')) fail(`The photo holds the text "${words(photo.textContent ?? '')}"`);
     const alt = photo.querySelector('img')?.getAttribute('alt');
-    if (caption !== callout) fail(`The photo is captioned "${caption}"`);
     if (alt !== description) fail(`The photo is described as "${alt}"`);
   } },
   { pattern: /^the FAU technical support panel states no count of machines$/, run: (w) => {
@@ -1594,13 +1803,17 @@ const definitions: StepDefinition[] = [
     same(read('#fau .chips li'), fau.tags.map((tag: Record<Language, string>) => tag[lang]), 'The chips');
     same(read('#fau .scope li'), fau.tiles.map((tile: { name: Record<Language, string> }) => tile.name[lang]), 'The tiles');
   } },
-  { pattern: /^screen readers get the FAU photo's description and its callout$/, run: (w) => {
+  { pattern: /^screen readers get the FAU photo only as its description$/, run: (w) => {
     const fau = panel('fau');
     const lang = pageLanguage(w);
+    const photo = query(w, '#fau .bench-photo');
     const img = query(w, '#fau .bench-photo img');
-    const callout = query(w, '#fau .callout');
     if (img.getAttribute('alt') !== fau.photo.alt[lang] || !inAccessibilityTree(w.sheet, img, w.media)) fail('The photo description is not read by screen readers');
-    if (words(callout.textContent ?? '') !== fau.photo.caption[lang] || !inAccessibilityTree(w.sheet, callout, w.media)) fail('The callout is not read by screen readers');
+    // Nothing else of the photo is read: no text, no label, no title.
+    const extra = Array.from(photo.querySelectorAll('*')).filter((node) => node !== img && inAccessibilityTree(w.sheet, node, w.media)
+      && (words(node.textContent ?? '') || node.getAttribute('aria-label') || node.getAttribute('title') || node.getAttribute('alt')));
+    if (extra.length) fail(`The photo gives screen readers more than its description: ${extra[0].outerHTML.slice(0, 80)}`);
+    if (photo.getAttribute('aria-label') || photo.getAttribute('title')) fail('The photo carries a label of its own');
   } },
 
   // ---------- Mate, Tinta y Disparate (R35) ----------
@@ -1719,52 +1932,77 @@ const definitions: StepDefinition[] = [
 
   // ---------- The bdd-pipeline logo (R40) ----------
 
-  { pattern: /^the bdd-pipeline insignia sits above the bdd-pipeline panel's title$/, run: (w) => {
-    if (logo(w.document, LOGO_ID).nextElementSibling !== query(w, '#bdd-pipeline-title')) fail('The insignia does not come right before the title');
+  { pattern: /^the bdd-pipeline insignia sits (above|beside|<[A-Za-z0-9_]+>) the bdd-pipeline panel's title$/, run: (w, place) => {
+    if (place !== 'above' && place !== 'beside') fail(`Unknown place "${place}"`);
+    const insignia = logo(w.document, LOGO_ID);
+    const title = query(w, '#bdd-pipeline-title');
+    // The insignia comes right before the title; above it when they are stacked, beside it when the row they share lays them side by side.
+    if (insignia.nextElementSibling !== title && insignia.parentElement?.nextElementSibling !== title) fail('The insignia does not come right before the title');
+    const row = insignia.parentElement?.contains(title) ? insignia.parentElement : insignia.parentElement?.parentElement;
+    const inRow = !!row && laysInRow(w, row);
+    if (place === 'beside' && !inRow) fail('The insignia and the title are not laid side by side in one row');
+    if (place === 'above' && inRow) fail('The insignia is beside the title, not above it');
   } },
   { pattern: /^the bdd-pipeline insignia is named "bdd-pipeline"$/, run: (w) => {
     const insignia = logo(w.document, LOGO_ID);
     if (insignia.getAttribute('role') !== 'img' || insignia.getAttribute('aria-label') !== 'bdd-pipeline') fail(`The insignia is ${insignia.getAttribute('role')} "${insignia.getAttribute('aria-label')}"`);
   } },
-  { pattern: /^the built-with mark of the (.+) panel sits (at the end of its title|at its bottom right|<place>)$/, run: (w, name, place) => {
-    const mark = logo(w.document, `built-with mark of the ${name} panel`);
-    const id = panelId(name);
-    const title = w.document.getElementById(`${id}-title`) ?? fail(`${name} has no title`);
-    if (place !== 'at the end of its title' && place !== 'at its bottom right') fail(`Unknown place "${place}"`);
-    if (place === 'at the end of its title') {
-      // A title that ends in an emphasised part carries the mark inside it, as its last child, with nothing readable after it.
-      const kids = Array.from(title.childNodes);
-      const em = Array.from(title.children).filter((child) => child.tagName === 'EM').at(-1);
-      const endsInEm = !!em && !kids.slice(kids.indexOf(em) + 1).some((node) => node !== mark && words(node.textContent ?? ''));
-      const holder = endsInEm ? em! : title;
-      if (mark.parentElement !== holder) fail(`The mark is not the end of ${endsInEm ? "the title's last emphasis" : 'the title'}`);
-      const after = Array.from(holder.childNodes).slice(Array.from(holder.childNodes).indexOf(mark) + 1);
-      if (after.some((node) => node.nodeType === 1 || words(node.textContent ?? ''))) fail('Something follows the mark in the title');
-      return;
-    }
-    if (title.contains(mark)) fail(`The ${name} mark is in the title`);
+  { pattern: /^the built-with mark of the hero panel sits at its bottom right$/, run: (w) => {
+    const mark = logo(w.document, 'built-with mark of the hero panel');
+    const title = query(w, '#hero h1');
+    if (title.contains(mark)) fail('The hero mark is in the title');
     let positioned = false;
-    for (let node: Element | null = mark; node && node.id !== id; node = node.parentElement) {
+    for (let node: Element | null = mark; node && node.id !== 'hero'; node = node.parentElement) {
       const declares = (property: string) => w.sheet.value(node!, property, w.media) !== undefined;
       if (declares('right') && declares('bottom') && ['absolute', 'fixed'].includes(w.sheet.value(node, 'position', w.media) ?? '')) positioned = true;
     }
-    if (!positioned) fail(`The ${name} mark is not positioned with right and bottom`);
+    if (!positioned) fail('The hero mark is not positioned with right and bottom');
   } },
-  { pattern: /^the built-with mark of the (.+) panel is named "(.+)" with the same tooltip$/, run: (w, name, text) => {
-    const mark = logo(w.document, `built-with mark of the ${name} panel`);
+  { pattern: /^the built-with mark of the hero panel is named "(.+)" with the same tooltip$/, run: (w, text) => {
+    const mark = logo(w.document, 'built-with mark of the hero panel');
     if (mark.getAttribute('role') !== 'img' || mark.getAttribute('aria-label') !== text) fail(`The mark is named "${mark.getAttribute('aria-label')}"`);
     if (mark.getAttribute('title') !== text) fail(`The tooltip is "${mark.getAttribute('title')}"`);
   } },
-  { pattern: /^the page carries (.+) built-with marks$/, run: (w, count) => {
-    const found = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia')).length;
-    if (found !== Number(count)) fail(`${found} built-with marks`);
+  // The badge of a project panel (R40): a box of its own, at the panel's bottom right above 600px and at the end of the title row on phones.
+  { pattern: /^the built-with badge of the (.+) panel sits (at its bottom right, out of the content flow|at the end of its title row, beside the title|<[A-Za-z0-9_]+>)$/, run: (w, name, place) => {
+    const box = badge(w.document, name);
+    const id = panelId(name);
+    const title = w.document.getElementById(`${id}-title`) ?? fail(`${name} has no title`);
+    if (title.contains(box)) fail(`The ${name} badge is in the title`);
+    if (place === 'at its bottom right, out of the content flow') {
+      const anchor = positionedAnchor(w, box, id);
+      if (!anchor) fail(`The ${name} badge is not out of the flow with right and bottom`);
+      // Its containing block is the panel: a positioned ancestor, or the panel itself.
+      const holder = Array.from(ancestorsUntil(box, id)).slice(Array.from(ancestorsUntil(box, id)).indexOf(anchor!) + 1);
+      const block = [...holder, query(w, `#${id}`)].find((node) => ['relative', 'absolute', 'fixed', 'sticky'].includes(declared(w, node, 'position') ?? ''));
+      if (!block || !block.matches(`#${id}`) && !query(w, `#${id}`).contains(block)) fail(`The ${name} badge is not placed against its panel`);
+    } else if (place === 'at the end of its title row, beside the title') {
+      const row = box.parentElement ?? fail('The badge has no row');
+      if (!row.contains(title)) fail('The badge and the title do not share a row');
+      if (row.lastElementChild !== box) fail('The badge is not the end of its title row');
+      if (!laysInRow(w, row)) fail('The title row does not lay its parts side by side');
+      if (['absolute', 'fixed'].includes(declared(w, box, 'position') ?? '')) fail('The badge is out of its title row');
+      if (['wrap', 'wrap-reverse'].includes(declared(w, row, 'flex-wrap') ?? 'nowrap')) fail('The title row wraps, so the badge can fall under the title');
+    } else fail(`Unknown place "${place}"`);
+  } },
+  { pattern: /^the built-with badge of the (.+) panel has the tooltip "(.+)"$/, run: (w, name, tooltip) => {
+    const box = badge(w.document, name);
+    if (box.getAttribute('title') !== tooltip) fail(`The tooltip is "${box.getAttribute('title')}"`);
+  } },
+  { pattern: /^the page carries 3 built-with badges and 1 quality seal$/, run: (w) => {
+    const badges = w.document.querySelectorAll('.built-badge').length;
+    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia'));
+    if (badges !== 3) fail(`${badges} built-with badges`);
+    if (marks.length !== 1 || !marks[0].closest('#hero')) fail(`${marks.length} other built-with marks, the seal of the hero being the only one allowed`);
+    // No panel carries the inline mark at the end of its title any more, nor Contacto a logo.
+    if (w.document.querySelector('#contacto .bdd-mark, #contacto .built-badge')) fail('Contacto carries a logo');
+    for (const id of BADGE_IDS) if (query(w, `#${id}-title`).querySelector('.bdd-mark, img')) fail(`The ${id} title still carries a mark`);
   } },
   { pattern: /^the bdd-pipeline insignia is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, LOGO_ID), Number(width)) },
-  // The three marks in the titles; the hero's quality seal has its own size (R40).
-  { pattern: /^every built-with mark of a project panel is shown (.+)px wide$/, run: (w, width) => {
-    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia') && !mark.closest('#hero'));
-    if (marks.length !== 3) fail(`${marks.length} built-with marks in project panels`);
-    for (const mark of marks) logoSize(w, mark, Number(width));
+  { pattern: /^the logo of every built-with badge is shown (.+)px wide$/, run: (w, width) => {
+    const badges = Array.from(w.document.querySelectorAll('.built-badge'));
+    if (badges.length !== 3) fail(`${badges.length} built-with badges`);
+    for (const box of badges) logoSize(w, box, Number(width));
   } },
   { pattern: /^the built-with mark of the hero panel is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, 'built-with mark of the hero panel'), Number(width)) },
   { pattern: /^the built-with mark of the hero panel casts (a soft shadow|no shadow)$/, run: (w, shadow) => {
@@ -1779,7 +2017,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the built-with mark of the hero panel sits clear of every text and button of the hero$/, run: (w) => sealIsClear(w) },
   { pattern: /^the (.+) shows the (.+) plate$/, run: (w, name, plate) => {
     const shown = platesShown(w, logo(w.document, name));
-    const expected = { light: LIGHT_PLATE, dark: DARK_PLATE }[plate] ?? fail(`Unknown plate "${plate}"`);
+    const expected = { light: LIGHT_PLATE, dark: DARK_PLATE, platinum: PLATINUM_PLATE }[plate] ?? fail(`Unknown plate "${plate}"`);
     if (shown.length !== 1 || shown[0] !== expected) fail(`The ${name} shows ${JSON.stringify(shown)}, not ${expected}`);
   } },
   { pattern: /^the (.+) is printed with the dark plate$/, run: (w, name) => {
@@ -1794,24 +2032,120 @@ const definitions: StepDefinition[] = [
   { pattern: /^no bdd-pipeline logo is a button that enlarges it$/, run: (w) => {
     for (const mark of allLogos(w)) if (mark.closest('button, [data-role="zoom"]') || mark.querySelector('button, [data-role="zoom"]')) fail('A logo is a button');
   } },
-  { pattern: /^screen readers get the bdd-pipeline insignia as "bdd-pipeline" and every built-with mark as "(.+)"$/, run: (w, name) => {
-    const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia'));
-    if (marks.length !== 4) fail(`${marks.length} built-with marks`);
-    const named: [Element, string][] = [[logo(w.document, LOGO_ID), 'bdd-pipeline'], ...marks.map((mark): [Element, string] => [mark, name])];
+  { pattern: /^screen readers get the bdd-pipeline insignia as "bdd-pipeline" and the built-with mark of the hero panel as "(.+)"$/, run: (w, name) => {
+    const named: [Element, string][] = [[logo(w.document, LOGO_ID), 'bdd-pipeline'], [logo(w.document, 'built-with mark of the hero panel'), name]];
     for (const [mark, expected] of named) {
       if (mark.getAttribute('role') !== 'img' || mark.getAttribute('aria-label') !== expected) fail(`A logo is named "${mark.getAttribute('aria-label')}", not "${expected}"`);
       if (!inAccessibilityTree(w.sheet, mark, w.media)) fail(`"${expected}" is not read by screen readers`);
       for (const img of Array.from(mark.querySelectorAll('img'))) if (img.getAttribute('alt') !== '') fail('A logo image has a text alternative of its own');
     }
   } },
+  // The badge's parts (R40): its count and two lines of explanation, then its logo.
+  { pattern: /^the built-with badge of the (.+) panel is a dark box showing the count "(.+)" beside the lines "(.+)" and "(.+)", and past a thin divider its logo$/, run: (w, name, count, first, second) => {
+    const box = badge(w.document, name);
+    if (!shownElement(w.sheet, box, w.media)) fail(`The ${name} badge is not shown`);
+    const parts = badgeParts(w, box, count, first, second);
+    for (const node of [parts.count, parts.first, parts.second]) if (!shownElement(w.sheet, node, w.media)) fail(`"${words(node.textContent ?? '')}" is not shown in the badge`);
+    const lightness = paintOf(w, box);
+    if (lightness === undefined || lightness > 0.2) fail(`The badge is not a dark box (${lightness})`);
+    // Side by side: the count, then its two lines, then the logo, in one row.
+    const ends = [parts.count, parts.first, parts.second, parts.logo];
+    for (let i = 1; i < ends.length; i += 1) if (!(ends[i - 1].compareDocumentPosition(ends[i]) & 4)) fail('The badge parts are not in the order count, lines, logo');
+    const rowHolder = (node: Element) => Array.from(ancestorsUntil(node, undefined)).find((item) => box.contains(item) && laysInRow(w, item));
+    if (!rowHolder(parts.count) || !laysInRow(w, box) && !(rowHolder(parts.first) && rowHolder(parts.logo))) fail('The count, the lines and the logo are not laid side by side');
+    if (!dividerBefore(w, box, parts.logo)) fail('No thin divider stands between the lines and the logo');
+  } },
+  { pattern: /^the built-with badge of the (.+) panel shows the count "(.+)", the line "(.+)" and its logo$/, run: (w, name, count, first) => {
+    const box = badge(w.document, name);
+    const parts = badgeParts(w, box, count, first, undefined);
+    for (const node of [box, parts.count, parts.first]) if (!shownElement(w.sheet, node, w.media)) fail(`"${words(node.textContent ?? '')}" is not shown`);
+    if (platesShown(w, box).length !== 1) fail('The badge shows no logo');
+  } },
+  { pattern: /^the line "(.+)" of the built-with badge of the (.+) panel is hidden visually$/, run: (w, second, name) => {
+    const box = badge(w.document, name);
+    const line = textHolder(box, second) ?? fail(`The badge has no line "${second}"`);
+    if (shownElement(w.sheet, line, w.media)) fail(`The line "${second}" is shown`);
+  } },
+  { pattern: /^screen readers get the built-with badge of the (.+) panel once, as "(.+)"$/, run: (w, name, expected) => {
+    const box = badge(w.document, name);
+    const read = readByScreenReaders(w, box);
+    const squash = (text: string) => words(text).replace(/,/g, '');
+    if (squash(read.join(' ')) !== squash(expected)) fail(`Screen readers get "${read.join(' | ')}", not "${expected}"`);
+    // The explanation is announced once in the whole panel, not twice (a label and the text under it).
+    const second = expected.split(', ').at(-1)!;
+    const everything = readByScreenReaders(w, panelNode(w, name)).join(' | ');
+    const times = everything.split(squash(second) === second ? second : second).length - 1;
+    if (times !== 1) fail(`The badge's explanation is announced ${times} times`);
+  } },
+  { pattern: /^the logo of the built-with badge of the (.+) panel is hidden from screen readers$/, run: (w, name) => {
+    const images = Array.from(badge(w.document, name).querySelectorAll('img'));
+    if (!images.length) fail('The badge has no logo');
+    for (const img of images) {
+      if (img.getAttribute('alt') !== '') fail('The badge logo has a text alternative');
+      if (inAccessibilityTree(w.sheet, img, w.media) && img.closest('[aria-hidden="true"]') === null && img.getAttribute('role') !== 'presentation') fail('The badge logo is reachable by screen readers');
+    }
+  } },
+  { pattern: /^the built-with badge of the (.+) panel is printed in the flow at the end of its panel$/, run: (w, name) => {
+    const box = badge(w.document, name);
+    if (!shownElement(w.sheet, box, w.media)) fail('The badge is not printed');
+    for (const node of ancestorsUntil(box, panelId(name))) if (['absolute', 'fixed'].includes(declared(w, node, 'position') ?? '')) fail('The printed badge is out of the flow');
+    if (!endsItsPanel(w, box, panelNode(w, name))) fail('The printed badge is not the end of its panel');
+  } },
+  { pattern: /^the built-with badge of the (.+) panel is printed with the count "(.+)" and the lines "(.+)" and "(.+)" in dark ink, with no box, shadow or blur$/, run: (w, name, count, first, second) => {
+    const box = badge(w.document, name);
+    const parts = badgeParts(w, box, count, first, second);
+    for (const node of [parts.count, parts.first, parts.second]) {
+      if (!shownElement(w.sheet, node, w.media)) fail(`"${words(node.textContent ?? '')}" is not printed`);
+      const ink = textColourOf(w, node);
+      const fill = declared(w, node, '-webkit-text-fill-color');
+      if (ink[3] === 0 || (fill !== undefined && colourOf(fill, 'The text fill')[3] === 0) || luminanceOf(hexOf(ink)) > 0.25) fail(`"${words(node.textContent ?? '')}" is not in dark ink (${hexOf(ink)})`);
+    }
+    const nothing = (value: string | undefined) => value === undefined || ['none', 'initial', '0', '0px', 'transparent'].includes(value) || /^0(px)?\s+0(px)?\s+0(px)?/.test(value);
+    for (const node of [box, ...Array.from(box.querySelectorAll('*'))].filter((item) => shownElement(w.sheet, item, w.media))) {
+      for (const property of ['box-shadow', 'text-shadow', 'filter', 'backdrop-filter']) {
+        const value = declared(w, node, property);
+        if (!nothing(value)) fail(`The printed badge has ${property}: ${value}`);
+      }
+    }
+    const border = declared(w, box, 'border') ?? declared(w, box, 'border-style');
+    if (border !== undefined && !/(^|\s)(none|0|0px)(\s|$)/.test(border) && !/hidden/.test(border)) fail(`The printed badge has a border: ${border}`);
+    const sides = ['top', 'right', 'bottom', 'left'].map((side) => declared(w, box, `border-${side}`)).filter((value) => value !== undefined && !/none|\b0(px)?\b/.test(value));
+    if (sides.length) fail(`The printed badge has a border: ${sides[0]}`);
+    for (const property of ['background', 'background-color']) {
+      const value = declared(w, box, property);
+      if (value !== undefined && !/^(none|transparent)$/.test(value) && coloursIn(value).some((colour) => colour[3] > 0)) fail(`The printed badge has a ${property}: ${value}`);
+    }
+  } },
+  { pattern: /^the built-with badge of the (.+) panel sits clear of every text, link, chip, capture and caption of its panel$/, run: (w, name) => {
+    badgeIsClear(w, name);
+  } },
+  { pattern: /^the (.+) panel does not overflow its screen$/, run: (w, name) => {
+    const node = panelNode(w, name);
+    // jsdom lays nothing out (QA's fit measures the pixels): what the stylesheet can prove is that nothing of the panel
+    // asks for more than the screen: its height is at most the screen's, and the badge does not add height to the flow.
+    const height = lengthDeclared(w, node, 'height') ?? lengthDeclared(w, node, 'max-height');
+    const minimum = lengthDeclared(w, node, 'min-height');
+    if (minimum !== undefined && minimum > w.media.height + 0.5) fail(`The panel asks for ${minimum}px, the screen is ${w.media.height}px tall`);
+    if (height !== undefined && height > w.media.height + 0.5) fail(`The panel is ${height}px tall, the screen is ${w.media.height}px tall`);
+    if (height === undefined && minimum === undefined) fail('The panel declares no height of its own');
+    const box = node.querySelector('.built-badge');
+    if (box && !['absolute', 'fixed'].includes(declared(w, box, 'position') ?? '') && !laysInRow(w, box.parentElement!)) fail('The badge adds a row to the flow of its panel');
+  } },
+  { pattern: /^the count and the lines of the built-with badge of the (.+) panel reach 4.5 to 1 against its box$/, run: (w, name) => {
+    const box = badge(w.document, name);
+    const [first, second] = badgeCopy(pageLanguage(w));
+    const parts = badgeParts(w, box, undefined, first, second);
+    for (const node of [parts.count, parts.first, parts.second]) {
+      const got = inkContrast(w, node);
+      if (got < 4.5) fail(`"${words(node.textContent ?? '')}" reaches ${got.toFixed(2)} to 1 against the badge's box`);
+    }
+  } },
   // ---------- The hero seal's neighbours and the bdd-pipeline panel in the logo's identity (R40, D40, D41) ----------
 
-  { pattern: /^the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow in both themes$/, run: (w) => {
+  { pattern: /^the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow$/, run: (w) => {
     const ground = query(w, '#bdd-pipeline');
-    inBothThemes(w, () => {
-      const names = hexes(coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, ground, property)).join(' ')));
-      for (const colour of ['#020617', '#1e293b']) if (!names.includes(colour)) fail(`The panel's ground names ${JSON.stringify(names)}, not ${colour}`);
-    });
+    const names = hexes(coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, ground, property)).join(' ')));
+    for (const colour of ['#020617', '#1e293b']) if (!names.includes(colour)) fail(`The panel's ground names ${JSON.stringify(names)}, not ${colour}`);
   } },
   { pattern: /^the (.+) of the bdd-pipeline panel is marked in the emerald #34d399$/, run: (w, part) => {
     const marks = MARKS[part] ?? fail(`Unknown part "${part}"`);
@@ -1884,9 +2218,9 @@ const definitions: StepDefinition[] = [
     const stroke = declared(w, ghost, '-webkit-text-stroke') ?? declared(w, ghost, '-webkit-text-stroke-width') ?? fail('The ghost has no outline');
     if (!(parseFloat(stroke) > 0)) fail(`The ghost's outline is "${stroke}"`);
   } },
-  { pattern: /^the (.+) of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both themes$/, run: (w, text) => {
+  { pattern: /^the (.+) of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both languages$/, run: (w, text) => {
     const selectors = PANEL_TEXTS[text] ?? fail(`Unknown text "${text}"`);
-    inBothThemes(w, () => {
+    inBothLanguages(w, () => {
       const nodes = selectors.flatMap((selector) => Array.from(w.document.querySelectorAll(`#bdd-pipeline ${selector}`)));
       if (!nodes.length) fail(`The panel has no ${text}`);
       for (const node of nodes) {
@@ -1900,9 +2234,9 @@ const definitions: StepDefinition[] = [
     const content = w.sheet.value(chip, 'content', w.media, { pseudo: true }) ?? fail('The chip has no mark');
     if (content.replace(/^["']|["']$/g, '') !== mark) fail(`The chip ends in ${content}`);
   } },
-  { pattern: /^the mark of that role chip reaches 4.5 to 1 against what is behind it in both themes$/, run: (w) => {
+  { pattern: /^the mark of that role chip reaches 4.5 to 1 against what is behind it in both languages$/, run: (w) => {
     const chip = thatGate(w).querySelector('code') ?? fail('The role has no chip');
-    inBothThemes(w, () => {
+    inBothLanguages(w, () => {
       const got = contrastOf(w, chip, textColourOf(w, chip, true));
       if (got < 4.5) fail(`The chip's mark reaches ${got.toFixed(2)} to 1`);
     });
@@ -1917,6 +2251,419 @@ const definitions: StepDefinition[] = [
     (through ? query(w, '#curso-inicial [data-role="zoom"]') : seal).click();
   } },
 
+  // ---------- Window frames (R43) ----------
+
+  { pattern: /^the (.+) has the shared dark window header with "(.+)" on the left and the minimise, maximise and close glyphs on the right$/, run: (w, name, title) => {
+    const frame = frameOf(w, name);
+    if (!shownElement(w.sheet, frame, w.media)) fail(`The ${name} is not shown`);
+    const bar = barOf(w, name);
+    if (barTitle(bar) !== title) fail(`The ${name} header reads "${barTitle(bar)}", not "${title}"`);
+    // The title is first and the controls last, laid out in one row, nothing reversing them.
+    const ctl = controlsOf(bar);
+    if (bar.lastElementChild !== ctl || titleOf(bar) === ctl || !(titleOf(bar).compareDocumentPosition(ctl) & 4)) fail('The title does not come before the controls');
+    if (!laysInRow(w, bar) || /reverse/.test(declared(w, bar, 'flex-direction') ?? '')) fail('The header does not lay its title and controls in a row');
+    if ([titleOf(bar), ctl].some((part) => declared(w, part, 'order') !== undefined)) fail('The header reorders its title and controls');
+    // Minimise, maximise and close, drawn as glyphs: three of them, in this order.
+    const glyphs = Array.from(ctl.children);
+    const kinds = glyphs.map((glyph) => (/\bmin/.test(glyph.className) ? 'minimise' : /\bmax/.test(glyph.className) ? 'maximise' : /\b(cls|close)/.test(glyph.className) ? 'close' : 'other'));
+    if (kinds.join() !== 'minimise,maximise,close') fail(`The header controls are ${kinds.join(', ')}`);
+    // One dark palette for every frame.
+    const grounds = Object.keys(FRAMES).map((other) => paintGround(w, barOf(w, other)));
+    if (new Set(grounds).size !== 1) fail(`The headers have different grounds ${grounds.join(', ')}`);
+    const lightness = paintOf(w, bar);
+    if (lightness === undefined || lightness > 0.2) fail(`The ${name} header is not dark`);
+  } },
+  { pattern: /^the page has 3 window frames$/, run: (w) => {
+    const bars = Array.from(w.document.querySelectorAll('.bar'));
+    if (bars.length !== 3) fail(`${bars.length} window headers`);
+    for (const name of Object.keys(FRAMES)) if (!frameOf(w, name).contains(barOf(w, name))) fail(`The ${name} has no header`);
+    if (bars.some((bar) => !Object.values(FRAMES).some((selector) => bar.closest(selector)))) fail('A header belongs to none of the three frames');
+  } },
+  { pattern: /^no window frame of the page has coloured dots$/, run: (w) => {
+    for (const bar of Array.from(w.document.querySelectorAll('.bar'))) {
+      for (const node of [bar, ...Array.from(bar.querySelectorAll('*'))]) {
+        const tints = coloursIn(['background', 'background-color'].map((property) => declared(w, node, property) ?? '').join(' ')).filter((colour) => colour[3] > 0.5)
+          .map((colour) => lightFamily(colour)).filter((family) => ['red', 'amber', 'emerald'].includes(family));
+        if (tints.length) fail(`A window header has a ${tints[0]} dot (${node.className || node.tagName})`);
+      }
+      if (Array.from(bar.children).some((child) => child.tagName === 'I' && !child.closest('.ctl'))) fail('A window header carries bare dots');
+    }
+  } },
+  { pattern: /^the title of the (.+) header reaches 4.5 to 1 against the header$/, run: (w, name) => {
+    const bar = barOf(w, name);
+    const title = titleOf(bar);
+    const got = inkContrast(w, title);
+    if (got < 4.5) fail(`The ${name} title reaches ${got.toFixed(2)} to 1`);
+  } },
+  { pattern: /^every measure of the (.+) header is in em of one font size that follows the figure's width with container query units, clamped$/, run: (w, name) => {
+    const bar = barOf(w, name);
+    followsContainer(w, bar, `The ${name} header`);
+    // The header and what it holds: no measure in px, the font size of the header being the clamp itself.
+    noPx(w, [bar, ...Array.from(bar.querySelectorAll('*'))], `The ${name} header`);
+  } },
+  { pattern: /^the controls of the (.+) header are smaller than the text of its capture$/, run: (w, name) => {
+    // The capture's text shrinks with the figure; a capture's text is about 1.5% of its width. The glyph drawn in a control is half its box.
+    const bar = barOf(w, name);
+    const size = lengthOf(declared(w, bar, 'font-size')!.replace(/(\d*\.?\d+)cq[iw]/g, (_, n) => `${(Number(n) * (w.media.width - 32)) / 100}px`), w.media) ?? fail('The header font size cannot be decided');
+    const glyph = Array.from(controlsOf(bar).children)[0] ?? fail('The header has no glyphs');
+    const box = /^(\d*\.?\d+)em$/.exec(declared(w, glyph, 'width') ?? '')?.[1];
+    if (!box) fail(`The glyph's box is "${declared(w, glyph, 'width')}", not in em`);
+    const drawn = (Number(box) / 2) * size;
+    const text = 0.015 * (w.media.width - 32);
+    if (drawn >= text) fail(`A control glyph is ${drawn.toFixed(1)}px, the capture's text is about ${text.toFixed(1)}px`);
+  } },
+  { pattern: /^only the outer corners of the (.+) are rounded$/, run: (w, name) => {
+    const frame = frameOf(w, name);
+    if (!isRounded(declared(w, frame, 'border-radius'))) fail(`The ${name} has no rounded corners`);
+    if (!['hidden', 'clip'].includes(declared(w, frame, 'overflow') ?? '')) fail(`The ${name} does not clip what is inside to its corners`);
+    const bar = barOf(w, name);
+    const inside = [bar, ...Array.from(bar.querySelectorAll('*')), ...Array.from(frame.querySelectorAll('[data-role="zoom"], .zoom, img'))];
+    for (const node of inside) {
+      const radius = radiusOf(w, node);
+      if (isRounded(radius)) fail(`Inside the ${name}, ${node.className || node.tagName} is rounded (${radius})`);
+    }
+  } },
+  { pattern: /^the Mate, Tinta y Disparate phone overlaps the (right edge|lower right corner|<[A-Za-z0-9_]+>) of its desktop window$/, run: (w, edge) => {
+    const phone = query(w, '#disparate .mtd-phone');
+    const desk = query(w, '#disparate .mtd-desk');
+    if (!['absolute'].includes(declared(w, phone, 'position') ?? '')) fail('The phone is not placed over the window (tiled beside it)');
+    if (!mateFigure(w).contains(phone) || !mateFigure(w).contains(desk)) fail('The phone and the window do not share a figure');
+    if (!['relative', 'absolute'].includes(declared(w, mateFigure(w), 'position') ?? '')) fail('The figure is not the phone\'s containing block');
+    if (!(desk.compareDocumentPosition(phone) & 4)) fail('The phone is not painted over the window');
+    const right = lengthDeclared(w, phone, 'right');
+    const bottom = lengthDeclared(w, phone, 'bottom');
+    if (edge === 'right edge') {
+      if (right === undefined || right >= 0) fail(`The phone does not cross the window's right edge (right: ${declared(w, phone, 'right')})`);
+    } else if (edge === 'lower right corner') {
+      if (bottom === undefined || bottom >= 0) fail(`The phone does not cross the window's lower edge (bottom: ${declared(w, phone, 'bottom')})`);
+      if (right === undefined || right > 16) fail(`The phone is not at the window's right (right: ${declared(w, phone, 'right')})`);
+    } else fail(`Unknown overlap "${edge}"`);
+  } },
+  { pattern: /^the Mate, Tinta y Disparate figure sits (beside|on top of|<[A-Za-z0-9_]+>) the copy$/, run: (w, where) => {
+    const { figure, copy } = mateBlocks(w);
+    const panelEl = query(w, '#disparate');
+    const columns = columnsOf(declared(w, panelEl, 'grid-template-columns') ?? '');
+    const order = (node: Element) => Number(declared(w, node, 'order') ?? 0);
+    const before = order(figure) < order(copy) || (order(figure) === order(copy) && !!(figure.compareDocumentPosition(copy) & 4));
+    if (where === 'beside') {
+      if (declared(w, panelEl, 'display') !== 'grid' || columns < 2) fail(`The panel has ${columns} columns, so the figure is not beside the copy`);
+    } else if (where === 'on top of') {
+      if (columns >= 2) fail(`The panel has ${columns} columns, so the figure is beside the copy`);
+      if (!before) fail('The figure does not come before the copy');
+    } else fail(`Unknown place "${where}"`);
+  } },
+  { pattern: /^the Pyzza! browser window is rotated -1deg with nothing over it$/, run: (w) => {
+    const frame = frameOf(w, 'Pyzza! browser window');
+    const turned = [frame, ...ancestorsUntil(frame, 'pizzas')].map((node) => `${declared(w, node, 'transform') ?? ''} ${declared(w, node, 'rotate') ?? ''}`).join(' ');
+    if (!/rotate\(\s*-1deg\s*\)/.test(turned) && !/(^|\s)-1deg(\s|$)/.test(turned)) fail(`The window is not rotated -1deg (${turned.trim() || 'no transform'})`);
+    // Nothing positioned over it: nothing else of the panel is out of the flow in its place, after it in the document.
+    const panelEl = query(w, '#pizzas');
+    for (const node of Array.from(panelEl.querySelectorAll('*'))) {
+      if (frame.contains(node) || node.contains(frame) || !(frame.compareDocumentPosition(node) & 4)) continue;
+      if (node.closest('[aria-hidden="true"]') && !node.querySelector('img')) continue;
+      if (['absolute', 'fixed'].includes(declared(w, node, 'position') ?? '') && shownElement(w.sheet, node, w.media)) fail(`${node.className || node.tagName} is placed over the window`);
+    }
+  } },
+  { pattern: /^the Curso Inicial seal sits over the corner of its window$/, run: (w) => {
+    const seal = query(w, '#curso-inicial .seal');
+    const frame = frameOf(w, 'Curso Inicial window');
+    if (frame.contains(seal)) fail('The seal is inside the window');
+    if (!['absolute'].includes(declared(w, seal, 'position') ?? '')) fail('The seal is not placed over the window');
+    const holder = ancestorsUntil(seal, 'curso-inicial').find((node) => ['relative', 'absolute'].includes(declared(w, node, 'position') ?? ''));
+    if (!holder || !holder.contains(frame)) fail('The seal does not share a containing block with the window');
+    const [a, b] = [['right', 'left'], ['bottom', 'top']].map((sides) => sides.map((side) => lengthDeclared(w, seal, side)).find((value) => value !== undefined));
+    if (a === undefined || b === undefined) fail('The seal is not pinned to a corner');
+    if (Math.abs(a!) > 80 || Math.abs(b!) > 80) fail(`The seal is ${a}px and ${b}px from the corner`);
+    if (!(frame.compareDocumentPosition(seal) & 4) && Number(declared(w, seal, 'z-index') ?? 0) <= 0) fail('The seal is not painted over the window');
+  } },
+  { pattern: /^the Pyzza! caption "(.+)" is announced once by screen readers$/, run: (w, caption) => {
+    const holders = Array.from(query(w, '#pizzas').querySelectorAll('*')).filter((node) => words(node.textContent ?? '') === caption
+      && !Array.from(node.children).some((child) => words(child.textContent ?? '') === caption));
+    const read = holders.filter((node) => inAccessibilityTree(w.sheet, node, w.media));
+    if (read.length !== 1) fail(`The caption "${caption}" is announced ${read.length} times`);
+  } },
+  { pattern: /^the (.+) is printed with its header$/, run: (w, name) => {
+    const frame = frameOf(w, name);
+    const bar = barOf(w, name);
+    if (!shownElement(w.sheet, frame, w.media) || !shownElement(w.sheet, bar, w.media)) fail(`The ${name} prints without its header`);
+    asOnScreen(w, [frame, bar, ...Array.from(bar.querySelectorAll('*'))], name);
+  } },
+
+  // ---------- Android phones (R45) ----------
+
+  { pattern: /^the page has (\d+) Android phones$/, run: (w, count) => {
+    const found = w.document.querySelectorAll('.android').length;
+    if (found !== Number(count)) fail(`${found} Android phones`);
+  } },
+  { pattern: /^the (.+) panel shows (.+) Android phones$/, run: (w, name, count) => {
+    const found = phonesOf(w, name);
+    if (found.length !== Number(count)) fail(`${found.length} Android phones in ${name}`);
+    for (const phone of found) if (!shownElement(w.sheet, phone, w.media)) fail('An Android phone is not shown');
+  } },
+  { pattern: /^every Android phone of the (.+) panel has, from top to bottom, exactly "(.+)"$/, run: (w, name, parts) => {
+    const found = phonesOf(w, name);
+    if (!found.length) fail(`${name} has no Android phone`);
+    for (const phone of found) {
+      const read = Array.from(phone.children).map((child) => PHONE_PARTS[Object.keys(PHONE_PARTS).find((key) => child.classList.contains(key)) ?? ''] ?? `unknown (${child.className || child.tagName})`);
+      const bezel = (declared(w, phone, 'padding') !== undefined && !isZeroLength(declared(w, phone, 'padding')!)) || declared(w, phone, 'border') !== undefined;
+      const got = [...(bezel ? ['bezel'] : []), ...read].join(', ');
+      if (got !== parts) fail(`A phone of ${name} has "${got}", not "${parts}"`);
+      if (phone.querySelector('.bar, .ctl')) fail('A phone carries a window header or controls');
+    }
+  } },
+  { pattern: /^the status bar of every Android phone of the (.+) panel shows a fixed time, signal, wifi and battery, with a punch-hole camera in the middle$/, run: (w, name) => {
+    const times = new Set<string>();
+    for (const phone of phonesOf(w, name)) {
+      const bar = partOf(phone, 'status') ?? fail('A phone has no status bar');
+      const time = Array.from(bar.children).find((child) => /^\d{1,2}:\d{2}$/.test(words(child.textContent ?? '')));
+      if (!time) fail('The status bar shows no time');
+      times.add(words(time!.textContent ?? ''));
+      for (const icon of ['sig', 'wifi', 'bat']) if (!bar.querySelector(`.${icon}`)) fail(`The status bar has no ${icon === 'sig' ? 'signal' : icon === 'bat' ? 'battery' : 'wifi'}`);
+      const camera = bar.querySelector('.cam') ?? fail('The status bar has no punch-hole camera');
+      const middle = declared(w, camera, 'left') === '50%' || (bar.children.length === 3 && bar.children[1] === camera && /space-between|space-around/.test(declared(w, bar, 'justify-content') ?? ''));
+      if (!middle) fail('The camera is not in the middle of the status bar');
+    }
+    if (times.size > 1) fail(`The phones show different times ${[...times]}`);
+  } },
+  { pattern: /^the address pill of the Mate, Tinta y Disparate phone reads "(.+)"$/, run: (w, text) => {
+    const pill = query(w, '#disparate .android .omni');
+    if (words(pill.textContent ?? '') !== text) fail(`The address pill reads "${words(pill.textContent ?? '')}"`);
+  } },
+  { pattern: /^every measure of the Android phones of the (.+) panel is in em of one font size that follows the phone's width with container query units, clamped$/, run: (w, name) => {
+    const found = phonesOf(w, name);
+    if (!found.length) fail(`${name} has no Android phone`);
+    for (const phone of found) {
+      followsContainer(w, phone, `A phone of ${name}`);
+      noPx(w, phoneMeasures(phone), `A phone of ${name}`);
+    }
+  } },
+  { pattern: /^the screen of every Android phone of the (.+) panel has rounded corners$/, run: (w, name) => {
+    for (const phone of phonesOf(w, name)) {
+      const screen = partOf(phone, 'screen-area') ?? fail('A phone has no screen');
+      // The screen's corners are rounded by its own radius, or by the phone's radius with the screen clipped to it.
+      const own = isRounded(radiusOf(w, screen));
+      const clipped = isRounded(declared(w, phone, 'border-radius')) && ['hidden', 'clip'].includes(declared(w, phone, 'overflow') ?? '');
+      const bars = phoneBars(phone).some((bar) => isRounded(declared(w, bar, 'border-radius')));
+      if (!own && !clipped && !bars) fail('The screen of a phone has square corners');
+    }
+  } },
+  { pattern: /^the screen of every Android phone of the (.+) panel is about 9:19.5$/, run: (w, name) => {
+    const target = 19.5 / 9;
+    for (const phone of phonesOf(w, name)) {
+      const screen = partOf(phone, 'screen-area') ?? fail('A phone has no screen');
+      const image = screen.querySelector('img');
+      const ratios = [phone, screen, ...(image ? [image] : [])].map((node) => aspectOf(w, node)).filter((value): value is number => value !== undefined)
+        .map((value) => 1 / value);
+      if (!ratios.length) fail('The screen of a phone declares no proportions');
+      // About 9:19.5, a phone's proportions: the declared ratio of the phone, its screen or its capture, within 15%.
+      if (!ratios.some((tall) => Math.abs(tall - target) / target <= 0.15)) fail(`The screen's proportions are ${ratios.map((tall) => `9:${(tall * 9).toFixed(1)}`).join(', ')}, not about 9:19.5`);
+      if (ratios.some((tall) => tall < 1.5 || tall > 3)) fail('A phone has a wide or squat box');
+    }
+  } },
+  { pattern: /^the capture fills the screen of every Android phone of the (.+) panel from the top$/, run: (w, name) => {
+    for (const phone of phonesOf(w, name)) {
+      const image = partOf(phone, 'screen-area')?.querySelector('img') ?? fail('A phone shows no capture');
+      if (!['cover', 'fill'].includes(declared(w, image, 'object-fit') ?? 'fill')) fail(`The capture is ${declared(w, image, 'object-fit')}`);
+      const position = (declared(w, image, 'object-position') ?? 'top').replace(/\s+/g, ' ');
+      if (!/^(top|center top|50% 0%?|left top|0% 0%?|0 0)$/.test(position)) fail(`The capture is placed at "${position}", not from the top`);
+      if ((declared(w, image, 'width') ?? '100%') !== '100%') fail(`The capture is ${declared(w, image, 'width')} wide, not the screen's width`);
+    }
+  } },
+  { pattern: /^the status bar, the address pill and the gesture bar of every Android phone of the (.+) panel are hidden from screen readers$/, run: (w, name) => {
+    const found = phonesOf(w, name);
+    if (!found.length) fail(`${name} has no Android phone`);
+    for (const phone of found) {
+      const bars = phoneBars(phone);
+      if (bars.length < 2) fail('A phone has no bars');
+      for (const bar of bars) if (inAccessibilityTree(w.sheet, bar, w.media)) fail(`The ${PHONE_PARTS[Object.keys(PHONE_PARTS).find((key) => bar.classList.contains(key))!]} is read by screen readers`);
+    }
+  } },
+  { pattern: /^the (.+) panel has (.+) screenshot buttons inside the screens of its Android phones$/, run: (w, name, count) => {
+    const inside = new Set<string>();
+    for (const phone of phonesOf(w, name)) {
+      for (const button of Array.from(partOf(phone, 'screen-area')?.querySelectorAll('[data-role="zoom"]') ?? [])) inside.add(button.querySelector('img')?.getAttribute('src') ?? '');
+    }
+    if (inside.size !== Number(count)) fail(`${inside.size} screenshot buttons inside the screens`);
+    // Every screenshot button of the panel is inside a screen.
+    const all = new Set(Array.from(panelNode(w, name).querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src')));
+    if (all.size !== inside.size) fail('A screenshot button of the panel is outside the screens of its phones');
+  } },
+  { pattern: /^the Android phones of the (.+) panel are printed as on screen$/, run: (w, name) => {
+    const found = phonesOf(w, name);
+    if (!found.length) fail(`${name} has no Android phone`);
+    for (const phone of found) {
+      for (const part of [phone, ...Array.from(phone.querySelectorAll(':scope > *'))]) if (!shownElement(w.sheet, part, w.media)) fail(`A part of a phone of ${name} does not print`);
+      asOnScreen(w, [phone, ...phoneBars(phone)], `A phone of ${name}`);
+    }
+  } },
+
+  // ---------- reiBOT's phone (R46) ----------
+
+  { pattern: /^the reiBOT phone shows, from top to bottom, its header, the sample chat and its input bar$/, run: (w) => {
+    const screen = partOf(phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone'), 'screen-area') ?? fail('The phone has no screen');
+    const parts = ['.wa-head', '.chat', '.wa-input'].map((selector) => screen.querySelector(selector) ?? fail(`The phone shows no ${selector}`));
+    for (let i = 1; i < parts.length; i += 1) if (!(parts[i - 1].compareDocumentPosition(parts[i]) & 4)) fail('The phone does not show its header, chat and input bar in order');
+    if (!parts[1].querySelectorAll(':scope > li').length) fail('The sample chat has no messages');
+  } },
+  { pattern: /^the reiBOT phone's header shows a back arrow, an avatar, "(.+)", "(.+)" and the menu dots$/, run: (w, title, status) => {
+    const head = query(w, '#reibot .wa-head');
+    for (const part of ['.back', 'img', '.acts']) if (!head.querySelector(part)) fail(`The header has no ${part}`);
+    if (head.querySelectorAll('.acts > *').length !== 3) fail('The menu is not three dots');
+    for (const text of [title, status]) if (!textHolder(head, text)) fail(`The header does not read "${text}"`);
+    if (!(textHolder(head, title)!.compareDocumentPosition(textHolder(head, status)!) & 4)) fail('The header reads its status before its name');
+    if (head.querySelector('img')?.getAttribute('alt') !== '' && inAccessibilityTree(w.sheet, head, w.media)) fail('The header avatar is announced');
+  } },
+  { pattern: /^the reiBOT phone's input bar reads "(.+)" beside a send button$/, run: (w, text) => {
+    const bar = query(w, '#reibot .wa-input');
+    const field = Array.from(bar.children).find((child) => words(child.textContent ?? '') === text) ?? fail(`The input bar does not read "${text}"`);
+    const send = bar.lastElementChild;
+    if (!send || send === field) fail('The input bar has no send button');
+    if (!laysInRow(w, bar)) fail('The input bar does not lay the field and the button side by side');
+  } },
+  { pattern: /^the reiBOT phone stands in front of the bot's glowing eye$/, run: (w) => {
+    const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');
+    const eye = query(w, '#reibot .eye');
+    const level = (node: Element) => {
+      for (let at: Element | null = node; at && at.id !== 'reibot'; at = at.parentElement) {
+        const value = declared(w, at, 'z-index');
+        if (value !== undefined && /^-?\d+$/.test(value)) return Number(value);
+      }
+      return 0;
+    };
+    if (level(phone) < level(eye) || (level(phone) === level(eye) && !(eye.compareDocumentPosition(phone) & 4))) fail('The phone is not in front of the eye');
+    if (!shownElement(w.sheet, eye, w.media) || !shownElement(w.sheet, phone, w.media)) fail('The eye or the phone is not shown');
+  } },
+  { pattern: /^the reiBOT phone is shown (.+)px wide$/, run: (w, width) => {
+    const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');
+    const holder = [phone, ...ancestorsUntil(phone, 'reibot')].find((node) => lengthDeclared(w, node, 'width') !== undefined) ?? fail('The phone declares no width in px');
+    const declaredWidth = lengthDeclared(w, holder, 'width');
+    if (declaredWidth !== Number(width)) fail(`The phone is ${declaredWidth}px wide, not ${width}px`);
+  } },
+  { pattern: /^the reiBOT feature list is in 2 columns$/, run: (w) => {
+    const list = query(w, '#reibot .feats');
+    const columns = Math.max(columnsOf(declared(w, list, 'grid-template-columns') ?? ''), Number(declared(w, list, 'column-count') ?? 0));
+    if (columns !== 2) fail(`The feature list is in ${columns} columns`);
+  } },
+  { pattern: /^the reiBOT phone rises from the panel's bottom edge, clipped by it, below the copy$/, run: (w) => {
+    const panelEl = query(w, '#reibot');
+    const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');
+    if (!['hidden', 'clip'].includes(declared(w, panelEl, 'overflow') ?? '')) fail('The panel does not clip the phone');
+    const copy = query(w, '#reibot h2');
+    if (!(copy.compareDocumentPosition(phone) & 4)) fail('The phone does not come after the copy');
+    const orderOf = (node: Element) => Number([node, ...ancestorsUntil(node, 'reibot')].map((item) => declared(w, item, 'order')).find((value) => value !== undefined) ?? 0);
+    if (orderOf(phone) < orderOf(copy)) fail('The phone is reordered above the copy');
+    const height = lengthDeclared(w, panelEl, 'height') ?? lengthDeclared(w, panelEl, 'max-height');
+    const screens = declared(w, panelEl, 'height') ?? '';
+    if (height === undefined && !/100d?s?v?h|100%/.test(screens)) fail('The panel is not one screen tall, so the phone does not rise from its bottom edge');
+    if (height !== undefined && height > w.media.height + 0.5) fail('The panel is taller than the screen');
+    // The phone is taller than what is left under the copy, or hangs below the panel's edge.
+    const bottom = lengthDeclared(w, phone.closest('.rb-phone') ?? phone, 'bottom');
+    const pinned = bottom !== undefined && bottom <= 0;
+    const fills = [phone, ...ancestorsUntil(phone, 'reibot')].some((node) => /flex$/.test(declared(w, node.parentElement!, 'display') ?? '') && Number(declared(w, node, 'flex-grow') ?? /^(\d)/.exec(declared(w, node, 'flex') ?? '')?.[1] ?? 0) > 0);
+    if (!pinned && !fills) fail('Nothing makes the phone rise from the bottom edge');
+  } },
+  { pattern: /^the reiBOT phone shows its header and every message of the sample chat, the quoted messages included$/, run: (w) => {
+    const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');
+    const head = phone.querySelector('.wa-head') ?? fail('The phone has no header');
+    if (!shownElement(w.sheet, head, w.media)) fail('The header is not shown');
+    const messages = Array.from(phone.querySelectorAll('.chat > li'));
+    if (messages.length !== panel('reibot').chat.messages.length) fail(`${messages.length} messages`);
+    for (const node of [...messages, ...Array.from(phone.querySelectorAll('.chat blockquote'))]) if (!shownElement(w.sheet, node, w.media)) fail(`A message is not shown: ${words(node.textContent ?? '').slice(0, 30)}`);
+    if (!phone.querySelector('.chat blockquote')) fail('The chat shows no quoted message');
+  } },
+  { pattern: /^the reiBOT sample chat is printed inside its phone$/, run: (w) => {
+    const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');
+    const chat = phone.querySelector('.chat') ?? fail('The chat is not inside the phone');
+    if (!shownElement(w.sheet, phone, w.media) || !shownElement(w.sheet, chat, w.media)) fail('The chat does not print inside its phone');
+    for (const message of Array.from(chat.querySelectorAll(':scope > li'))) if (!shownElement(w.sheet, message, w.media)) fail('A message does not print');
+  } },
+  { pattern: /^every text of the reiBOT panel reaches 4.5 to 1 against what is behind it$/, run: (w) => textsReachContrast(w, query(w, '#reibot'), 'The reiBOT panel') },
+
+  // ---------- The bdd-pipeline panel (R44) ----------
+
+  { pattern: /^the bdd-pipeline panel's repository link reads "(.+)"$/, run: (w, text) => {
+    const link = query(w, '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]');
+    if (words(link.textContent ?? '') !== text) fail(`The link reads "${words(link.textContent ?? '')}"`);
+  } },
+  { pattern: /^the bdd-pipeline repository link sits under the lead and before the case$/, run: (w) => {
+    const link = query(w, '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]');
+    const lead = query(w, '#bdd-pipeline .lead');
+    const rest = query(w, '#bdd-pipeline .loop');
+    if (!(lead.compareDocumentPosition(link) & 4)) fail('The link does not come after the lead');
+    if (!(link.compareDocumentPosition(rest) & 4)) fail('The link does not come before the case');
+    for (const node of [link, lead, rest]) {
+      for (const holder of [node, ...ancestorsUntil(node, 'bdd-pipeline')]) {
+        if (declared(w, holder, 'order') !== undefined || ['absolute', 'fixed'].includes(declared(w, holder, 'position') ?? '')) fail(`${holder.className || holder.tagName} is moved out of the reading order`);
+      }
+    }
+  } },
+  { pattern: /^the bdd-pipeline panel has no terminal window$/, run: (w) => {
+    if (w.document.querySelector('#bdd-pipeline .term, #bdd-pipeline [class*="terminal"], #bdd-pipeline [data-role*="terminal"]')) fail('The panel has a terminal window');
+    if ('commands' in panel('bdd-pipeline')) fail('The panel still carries the data of a terminal');
+  } },
+  { pattern: /^no text of the bdd-pipeline panel names a terminal, in either language, on screen, in print or for screen readers$/, run: (w) => {
+    inBothLanguages(w, (language) => {
+      const node = query(w, '#bdd-pipeline');
+      const seen = corpusOf(node);
+      if (/terminal/i.test(seen)) fail(`The panel names a terminal in ${language}: ${/.{0,30}terminal.{0,30}/i.exec(seen)?.[0]}`);
+    });
+  } },
+  { pattern: /^the bdd-pipeline entry of cv.html shows the repository "(.+)" as the fan controller entry shows its own$/, run: (_, repository) => {
+    const own = Array.from(cvEntry('bdd-pipeline').querySelectorAll('.mono-link')).filter((item) => words(item.textContent ?? '') === repository);
+    if (own.length !== 1) fail(`The entry shows the repository ${own.length} times`);
+    const fan = Array.from(cvEntry('fan controller').querySelectorAll('.mono-link')).find((item) => words(item.textContent ?? '').startsWith('github.com/')) ?? fail('The fan controller entry shows no repository');
+    if (own[0].tagName !== fan.tagName || own[0].className !== fan.className || own[0].parentElement?.tagName !== fan.parentElement?.tagName) fail('The repository is not shown the way the fan controller shows its own');
+    if (own[0].querySelector('a') || own[0].closest('a')) fail('The repository is a link');
+  } },
+
+  // ---------- The corner controls, Tareas Hogar and Germinator (R2, R20, R41) ----------
+
+  { pattern: /^the corner controls are exactly the language toggle$/, run: (w) => {
+    const controls = Array.from(query(w, '.corner-controls').querySelectorAll('button, a, [role="button"], input, select'));
+    if (controls.length !== 1 || controls[0].getAttribute('data-role') !== 'language-toggle') fail(`The corner controls are ${controls.map((item) => item.getAttribute('data-role') ?? item.tagName)}`);
+    if (w.document.querySelector('[data-role="theme-toggle"]')) fail('The page has a theme toggle');
+  } },
+  { pattern: /^text contrast is at least 4.5 to 1 in both languages$/, run: (w) => {
+    // The page has one theme (R20): its ink, muted and accent tokens on the one dark screen, in each language's rendering.
+    // The panels' own palettes are held to R11 by their own steps; a page-wide pass over every gradient stop would fail
+    // texts that sit over the dark end of a gradient (the stops are not where the text is).
+    const token = (name: string) => rule(`\n${styles()}`, ':root').match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? fail(`Missing ${name}`);
+    inBothLanguages(w, () => {
+      for (const name of ['--ink', '--muted', '--accent']) if (contrast(token(name), token('--bg')) < 4.5) fail(`${name} on --bg is below 4.5:1`);
+      if (root(w).dataset.theme === 'light') fail('The page is in a light theme');
+    });
+  } },
+  { pattern: /^bullet (.+) of the Tareas Hogar panel has the bold head "(.+)"$/, run: (w, position, head) => {
+    const item = query(w, '#neurohogar').querySelectorAll('.why li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
+    const bold = Array.from(item.querySelectorAll('strong, b')).find((node) => words(node.textContent ?? '') === head) ?? fail(`Bullet ${position} has no bold head "${head}"`);
+    const weight = declared(w, bold, 'font-weight') ?? 'bold';
+    if (!(weight === 'bold' || weight === 'bolder' || Number(weight) >= 600)) fail(`The head is not bold (${weight})`);
+    if (!(bold.compareDocumentPosition(item.lastChild!) & 4) && item.firstElementChild !== bold) fail('The head does not open the bullet');
+  } },
+  { pattern: /^no bullet of the Germinator panel has a bold head$/, run: (w) => {
+    const items = Array.from(query(w, '#proyectos').querySelectorAll('.why li, .gains li'));
+    if (!items.length) fail('The panel has no bullets');
+    for (const item of items) {
+      if (item.querySelector('strong, b, em')) fail(`A bullet has a bold head: ${words(item.textContent ?? '').slice(0, 40)}`);
+      for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) if (['bold', 'bolder'].includes(declared(w, node, 'font-weight') ?? '') || Number(declared(w, node, 'font-weight')) >= 600) fail('A bullet is set in bold');
+    }
+  } },
+  { pattern: /^every Tareas Hogar capture is shown whole$/, run: (w) => {
+    const images = Array.from(query(w, '#neurohogar').querySelectorAll<HTMLImageElement>('[data-role="zoom"] img'));
+    if (images.length !== 3) fail(`${images.length} captures`);
+    for (const img of images) {
+      const get = (node: Element, property: string) => declared(w, node, property);
+      const size = IMAGES[(img.getAttribute('src') ?? '').split('/').pop()!] ?? fail('A capture is not in IMAGES');
+      if (['none', 'scale-down'].includes(get(img, 'object-fit') ?? '')) fail(`A capture is ${get(img, 'object-fit')}`);
+      const fixed = (value: string | undefined) => value !== undefined && !['auto', 'none', 'initial', 'unset', 'inherit'].includes(value) && !/%$/.test(value);
+      for (const node of [img, img.closest('[data-role="zoom"]')!]) if (fixed(get(node, 'max-height')) || fixed(get(node, 'height'))) fail(`A capture is clipped to a height (${node.className || node.tagName}: height ${get(node, 'height')}, max-height ${get(node, 'max-height')})`);
+      const ratio = aspectOf(w, img);
+      const natural = size.width / size.height;
+      if (ratio !== undefined ? Math.abs(ratio - natural) / natural > 0.02 : Number(img.getAttribute('width')) / Number(img.getAttribute('height')) !== natural) fail(`A capture's box does not keep the proportions of its file (${ratio ?? 'none declared'})`);
+      if (!isShown(w.sheet, { elements: [img] }, w.media)) fail('A capture is not shown');
+    }
+  } },
+
   { pattern: /^dist\/ ships (\S+)$/, run: (_, file) => {
     if (!existsSync(`${BUILD.outputDir}/${file}`)) fail(`dist/${file} is missing`);
     if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs from ${file}`);
@@ -1927,7 +2674,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the title of the FAU entry of cv.html names "(.+)"$/, run: (_, text) => {
     if (!words(cvEntry('FAU').querySelector(TITLES)?.textContent ?? '').includes(text)) fail(`The title does not name "${text}"`);
   } },
-  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
+  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
     if (cvEntryText(name).includes(text)) fail(`The ${name} entry names "${text}"`);
   } },
   { pattern: /^the FAU entry of cv.html states no count of machines$/, run: () => {

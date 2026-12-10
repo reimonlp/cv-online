@@ -1,0 +1,212 @@
+{
+  "name" : "Tareas Hogar panel",
+  "scenarios" : [ {
+    "name" : "Tareas Hogar panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Tareas Hogar panel has 6 bullets"
+    }, {
+      "keyword" : "And",
+      "text" : "bullet <position> of the Tareas Hogar panel reads \"<bullet>\"",
+      "parameters" : [ "position", "bullet" ]
+    }, {
+      "keyword" : "And",
+      "text" : "bullet <position> of the Tareas Hogar panel has the bold head \"<head>\"",
+      "parameters" : [ "position", "head" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "head" : "Lo que importa ahora, primero",
+      "bullet" : "Lo que importa ahora, primero: sin contadores, alertas rojas ni rachas que se rompen."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "head" : "Lo recurrente no se pierde",
+      "bullet" : "Lo recurrente no se pierde: «¿cuándo limpié el baño?» tiene respuesta y vuelve sola."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "head" : "Empezar cuesta menos",
+      "bullet" : "Empezar cuesta menos: cada tarea muestra su primer paso concreto, no solo el nombre."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "head" : "Hacer menos también cuenta",
+      "bullet" : "Hacer menos también cuenta: la versión mínima también se marca como hecha."
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "head" : "Sin culpa",
+      "bullet" : "Sin culpa: lo atrasado se lee con fecha, no como reto."
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "head" : "Actualizaciones sin sorpresas",
+      "bullet" : "Actualizaciones sin sorpresas: pide permiso antes de instalar la versión nueva y nunca deja de funcionar sin conexión."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "head" : "What matters now comes first",
+      "bullet" : "What matters now comes first: no counters, red alerts or streaks to break."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "head" : "Recurring chores are not lost",
+      "bullet" : "Recurring chores are not lost: “when did I clean the bathroom?” has an answer and comes back by itself."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "head" : "Starting is easier",
+      "bullet" : "Starting is easier: every task shows its first concrete step, not just its name."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "head" : "Doing less counts too",
+      "bullet" : "Doing less counts too: the minimum version can be marked as done."
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "head" : "No guilt",
+      "bullet" : "No guilt: overdue items read as a date, not a scolding."
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "head" : "No-surprise updates",
+      "bullet" : "No-surprise updates: it asks before installing a new version and never stops working offline."
+    } ]
+  }, {
+    "name" : "Tareas Hogar panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "piece" : "heads of the Tareas Hogar bullets"
+    }, {
+      "size" : "360x640",
+      "piece" : "heads of the first two Tareas Hogar bullets"
+    } ]
+  }, {
+    "name" : "Tareas Hogar panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is shown",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "768x1024",
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
+    }, {
+      "size" : "768x1024",
+      "piece" : "Tareas Hogar bullets from the third on"
+    }, {
+      "size" : "1024x768",
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
+    }, {
+      "size" : "1280x720",
+      "piece" : "Tareas Hogar bullets from the third on"
+    }, {
+      "size" : "1366x768",
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
+    }, {
+      "size" : "1440x900",
+      "piece" : "Tareas Hogar bullets from the third on"
+    }, {
+      "size" : "1920x1080",
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
+    } ]
+  }, {
+    "name" : "Tareas Hogar panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every Tareas Hogar capture is shown whole"
+    }, {
+      "keyword" : "And",
+      "text" : "the Tareas Hogar panel has 3 screenshot buttons"
+    } ],
+    "examples" : [ {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Tareas Hogar panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 390x844"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the detail after the colon of the Tareas Hogar bullets is still read by screen readers"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Tareas Hogar panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Tareas Hogar entry of cv.html names \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "antes de instalar"
+    }, {
+      "claim" : "sin conexión"
+    }, {
+      "claim" : "889 escenarios BDD"
+    } ]
+  }, {
+    "name" : "Tareas Hogar panel 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv.pdf says what the Tareas Hogar entry of cv.html says"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
+  } ]
+}

@@ -1,0 +1,120 @@
+{
+  "name" : "bdd-pipeline panel",
+  "scenarios" : [ {
+    "name" : "bdd-pipeline panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline panel's repository link reads \"github.com/reimonlp/bdd-pipeline\""
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline panel links to https://github.com/reimonlp/bdd-pipeline in a new tab without access to the opener"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "bdd-pipeline panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline repository link sits under the lead and before the case"
+    } ],
+    "examples" : [ {
+      "size" : "1440x900"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "360x640"
+    } ]
+  }, {
+    "name" : "bdd-pipeline panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline repository link is shown"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    }, {
+      "size" : "844x390"
+    } ]
+  }, {
+    "name" : "bdd-pipeline panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline panel has no terminal window"
+    }, {
+      "keyword" : "And",
+      "text" : "no text of the bdd-pipeline panel names a terminal, in either language, on screen, in print or for screen readers"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "bdd-pipeline panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline entry of cv.html names \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "por rol"
+    }, {
+      "claim" : "reabre la cadena"
+    } ]
+  }, {
+    "name" : "bdd-pipeline panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline entry of cv.html shows the repository \"github.com/reimonlp/bdd-pipeline\" as the fan controller entry shows its own"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf says what the bdd-pipeline entry of cv.html says"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
+  } ]
+}

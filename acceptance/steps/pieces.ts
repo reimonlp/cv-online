@@ -18,7 +18,8 @@ const SELECTORS: Record<string, string> = {
   'fan': '.fan',
   'golden diagonal': '.seam',
   'contact watermark': '#contacto .mark',
-  'bdd-pipeline terminal window': '#bdd-pipeline .term',
+  // The bdd-pipeline panel's public repository link, under the lead (R44).
+  'bdd-pipeline repository link': '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]',
   "hero's email button": '#hero [data-role="hero-email"]',
   'bdd-pipeline stack chips': '#bdd-pipeline .chips',
   'line saying what each bdd-pipeline role does': '#bdd-pipeline .roles [data-row] > span',
@@ -38,8 +39,12 @@ const SELECTORS: Record<string, string> = {
   'Pyzza! receipt': '#pizzas .ticket',
   'Pyzza! browser window': '#pizzas .browser',
   "Pyzza! wordmark's pizza slice": '#pizzas h2 svg',
-  "reiBOT's chat header": '#reibot .wa-head',
+  // reiBOT's phone: the WhatsApp header and input bar are decoration, the glowing eye is artwork behind the phone (R46).
+  "reiBOT's chips": '#reibot .chips',
   "reiBOT's quoted messages": '#reibot .chat blockquote',
+  "reiBOT's phone header": '#reibot .wa-head',
+  "reiBOT's phone input bar": '#reibot .wa-input',
+  "reiBOT's glowing eye": '#reibot .eye',
   "fan controller's board render": '#ventiladores img.board',
   'fan controller\'s board render description': '#ventiladores img.board',
   'Centro de Estudiantes chips': '#leadership .chips',
@@ -47,13 +52,16 @@ const SELECTORS: Record<string, string> = {
   'Centro de Estudiantes course headings': '#leadership h3',
   'Centro de Estudiantes class frames': '#leadership .frames [data-role="zoom"]',
   'Tareas Hogar repository link': '#neurohogar a[href="https://github.com/neurohogar/tareas-hogar"]',
-  // The FAU work order: lead, checklist, chips, framed photo with its callout, four icon tiles.
+  // Tareas Hogar's bullets are "Head: detail": the head in bold, the detail after the colon (R41).
+  'detail after the colon of the Tareas Hogar bullets': '#neurohogar .why li > span',
+  'heads of the Tareas Hogar bullets': '#neurohogar .why li > strong',
+  'heads of the first two Tareas Hogar bullets': '#neurohogar .why li:nth-child(-n+2) > strong',
+  // The FAU work order: lead, checklist, chips, framed photo with no callout, four icon tiles.
   'FAU lead': '#fau .lead',
   'FAU checklist': '#fau .order',
   'FAU chips': '#fau .chips',
   'FAU tiles': '#fau .scope',
   'FAU photo': '#fau .bench-photo',
-  "FAU photo's callout": '#fau .callout',
   'icon of every FAU tile': '#fau .scope li svg',
   // Mate, Tinta y Disparate: flow, chips, live link and the bullets split into head and detail.
   'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow',
@@ -61,6 +69,10 @@ const SELECTORS: Record<string, string> = {
   'Mate, Tinta y Disparate live link': '#disparate .mtd-live',
   'detail after the colon of the Mate, Tinta y Disparate bullets': '#disparate .gains li > span',
   'heads of the Mate, Tinta y Disparate bullets': '#disparate .gains li > strong',
+  // The window frames' headers (R43) and the Mate, Tinta y Disparate figure: its desktop window and phone, which are decoration (R35).
+  'Mate, Tinta y Disparate figure': '#disparate .mtd-tiles',
+  'Mate, Tinta y Disparate window header': '#disparate .mtd-desk .bar',
+  'Curso Inicial window header': '#curso-inicial .browser .bar',
   // Curso Inicial: the capture of the original app (a zoom button), its chips, bullets and seal.
   'Curso Inicial capture': '#curso-inicial [data-role="zoom"]',
   "Curso Inicial capture's text alternative": '#curso-inicial [data-role="zoom"] img',
@@ -83,28 +95,34 @@ export const ITEMS: Record<string, string> = {
   'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow li',
   'Mate, Tinta y Disparate chips': '#disparate .chips li',
   'Curso Inicial chips': '#curso-inicial .chips li',
+  'Germinator stack chips': '#proyectos .chips li',
+  'Tareas Hogar stack chips': '#neurohogar .chips li',
   'Restobar Friends chips': '#friends .chips li',
   "skills panel's programming-language tiles": '#conocimientos .langs li'
 };
 
-// The bdd-pipeline logos are `.bdd-mark` wrappers holding one image per plate: the insignia above the bdd-pipeline title and the small built-with marks.
+// The bdd-pipeline logos: the insignia and the hero's seal are `.bdd-mark` wrappers holding one image per plate; the
+// built-with badge of a project panel is a `.built-badge` box holding the count, two lines and its own logo images (R40).
 export const LOGO_ID = 'bdd-pipeline insignia';
-const MARK_PANELS: Record<string, string> = {
-  'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos', hero: 'hero'
-};
+const BADGE_PANELS: Record<string, string> = { 'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos' };
+export const BADGE_PANEL_NAMES = Object.keys(BADGE_PANELS);
+export function badge(root: ParentNode, panelName: string): Element {
+  const id = BADGE_PANELS[panelName] ?? fail(`Unknown badge panel "${panelName}"`);
+  return root.querySelector(`#${id} .built-badge`) ?? fail(`Nothing on the page matches the built-with badge of the ${panelName} panel`);
+}
 export function logo(root: ParentNode, name: string): Element {
   if (name === LOGO_ID) return root.querySelector('#bdd-pipeline .bdd-mark.insignia') ?? fail(`Nothing on the page matches the logo "${name}"`);
-  const panel = /^built-with mark of the (.+) panel$/.exec(name)?.[1];
-  const id = panel && MARK_PANELS[panel];
-  if (!id) return fail(`Unknown logo "${name}"`);
-  return root.querySelector(`#${id} .bdd-mark:not(.insignia)`) ?? fail(`Nothing on the page matches the logo "${name}"`);
+  if (name === 'built-with mark of the hero panel') return root.querySelector('#hero .bdd-mark') ?? fail(`Nothing on the page matches the logo "${name}"`);
+  const panelName = /^built-with badge of the (.+) panel$/.exec(name)?.[1];
+  if (panelName) return badge(root, panelName);
+  return fail(`Unknown logo "${name}"`);
 }
 const fail = (message: string): never => { throw new Error(message); };
 
 export function piece(root: ParentNode, name: string): Piece {
   if (name === 'Mate, Tinta y Disparate captures') {
     // The site's two captures: every image of the panel that is not a logo.
-    const elements = all(root, '#disparate img').filter((img) => !img.closest('.bdd-mark'));
+    const elements = all(root, '#disparate img').filter((img) => !img.closest('.bdd-mark, .built-badge'));
     if (!elements.length) throw new Error(`Nothing on the page matches the piece "${name}"`);
     return { elements };
   }
@@ -123,10 +141,10 @@ export function piece(root: ParentNode, name: string): Piece {
 
 // The R24 table: what drops on phones, and in addition on the short phone.
 export const PHONE_DROPS = [
-  "hero's email button", 'bdd-pipeline terminal window', 'Given/When/Then ghost', 'bdd-pipeline stack chips',
+  "hero's email button", 'Given/When/Then ghost', 'bdd-pipeline stack chips',
   'line saying what each bdd-pipeline role does',
   'FAU tiles', 'FAU chips', 'Mate, Tinta y Disparate publish flow', 'Mate, Tinta y Disparate chips',
-  'detail after the colon of the Mate, Tinta y Disparate bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
+  'detail after the colon of the Mate, Tinta y Disparate bullets', 'detail after the colon of the Tareas Hogar bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
   'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets',
   'Centro de Estudiantes chips', 'captions under the Centro de Estudiantes class frames'
 ];
@@ -134,7 +152,7 @@ export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
   'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
   'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
-  "reiBOT's chat header", "reiBOT's quoted messages", "fan controller's board render"
+  "reiBOT's chips", "fan controller's board render"
 ];
 
 // ---------- What the stylesheet makes of an element ----------

@@ -146,19 +146,17 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the FAU photo is captioned \"<callout>\" and described as \"<description>\"",
-      "parameters" : [ "callout", "description" ]
+      "text" : "the FAU photo has no caption and is described as \"<description>\"",
+      "parameters" : [ "description" ]
     }, {
       "keyword" : "And",
       "text" : "the FAU photo is not a button that enlarges it"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "callout" : "Tendido Ethernet propio",
       "description" : "Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé"
     }, {
       "language" : "English",
-      "callout" : "My Ethernet cabling",
       "description" : "The copy centre's public PC stations, with the Ethernet cabling I installed"
     } ]
   }, {
@@ -230,14 +228,11 @@
       "size" : "360x640",
       "piece" : "FAU photo"
     }, {
-      "size" : "360x640",
-      "piece" : "FAU photo's callout"
-    }, {
       "size" : "390x844",
       "piece" : "FAU checklist"
     }, {
       "size" : "390x844",
-      "piece" : "FAU photo's callout"
+      "piece" : "FAU photo"
     } ]
   }, {
     "name" : "FAU panel 10",
@@ -254,7 +249,7 @@
       "text" : "screen readers get the FAU lead, checklist, chips and four tiles"
     }, {
       "keyword" : "And",
-      "text" : "screen readers get the FAU photo's description and its callout"
+      "text" : "screen readers get the FAU photo only as its description"
     } ],
     "examples" : [ {
       "size" : "360x640",

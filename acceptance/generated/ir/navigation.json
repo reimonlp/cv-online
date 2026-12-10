@@ -87,7 +87,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "text contrast is at least 4.5 to 1 in both themes"
+      "text" : "text contrast is at least 4.5 to 1 in both languages"
     } ],
     "examples" : [ ]
   }, {
@@ -173,21 +173,15 @@
       "text" : "I open the portfolio at an address ending in #cinema"
     }, {
       "keyword" : "When",
-      "text" : "I activate the <toggle> toggle",
-      "parameters" : [ "toggle" ]
+      "text" : "I activate the language toggle"
     }, {
       "keyword" : "Then",
       "text" : "the Cinema CEFI panel is in view and the address ends in #cinema"
     }, {
       "keyword" : "And",
-      "text" : "focus is on the <toggle> toggle",
-      "parameters" : [ "toggle" ]
+      "text" : "focus is on the language toggle"
     } ],
-    "examples" : [ {
-      "toggle" : "language"
-    }, {
-      "toggle" : "theme"
-    } ]
+    "examples" : [ ]
   }, {
     "name" : "Navigation 10",
     "steps" : [ {

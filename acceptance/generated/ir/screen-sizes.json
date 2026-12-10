@@ -19,9 +19,6 @@
       "piece" : "hero's email button"
     }, {
       "size" : "390x844",
-      "piece" : "bdd-pipeline terminal window"
-    }, {
-      "size" : "390x844",
       "piece" : "Given/When/Then ghost"
     }, {
       "size" : "390x844",
@@ -44,6 +41,9 @@
     }, {
       "size" : "390x844",
       "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "390x844",
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
     }, {
       "size" : "390x844",
       "piece" : "Curso Inicial chips"
@@ -67,9 +67,6 @@
       "piece" : "hero's email button"
     }, {
       "size" : "360x640",
-      "piece" : "bdd-pipeline terminal window"
-    }, {
-      "size" : "360x640",
       "piece" : "Given/When/Then ghost"
     }, {
       "size" : "360x640",
@@ -92,6 +89,9 @@
     }, {
       "size" : "360x640",
       "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+    }, {
+      "size" : "360x640",
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
     }, {
       "size" : "360x640",
       "piece" : "Curso Inicial chips"
@@ -139,16 +139,10 @@
       "piece" : "Pyzza! receipt"
     }, {
       "size" : "360x640",
-      "piece" : "reiBOT's chat header"
-    }, {
-      "size" : "360x640",
-      "piece" : "reiBOT's quoted messages"
+      "piece" : "reiBOT's chips"
     }, {
       "size" : "360x640",
       "piece" : "fan controller's board render"
-    }, {
-      "size" : "844x390",
-      "piece" : "bdd-pipeline terminal window"
     } ]
   }, {
     "name" : "Screen sizes 2",
@@ -284,6 +278,8 @@
     }, {
       "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
     }, {
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
+    }, {
       "piece" : "Curso Inicial chips"
     }, {
       "piece" : "detail after the colon of the Curso Inicial bullets"
@@ -316,7 +312,7 @@
     }, {
       "piece" : "captions under the Centro de Estudiantes class frames"
     }, {
-      "piece" : "reiBOT's quoted messages"
+      "piece" : "reiBOT's chips"
     }, {
       "piece" : "fan controller's board render description"
     } ]
@@ -349,9 +345,11 @@
       "parameters" : [ "piece" ]
     } ],
     "examples" : [ {
-      "piece" : "reiBOT's chat header"
+      "piece" : "reiBOT's phone header"
     }, {
-      "piece" : "bdd-pipeline terminal window"
+      "piece" : "reiBOT's phone input bar"
+    }, {
+      "piece" : "Curso Inicial window header"
     }, {
       "piece" : "Given/When/Then ghost"
     } ]

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/tareas-hogar-panel.feature",
+  "ir_path": "acceptance/generated/ir/tareas-hogar-panel.json",
+  "implementation_hash": "sha256:fedf46d5f44d89ccbec6a481838caeb0d45c61ba616790673e3948098bf22f84",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/tareas-hogar-panel.acceptance.test.ts"
+  ]
+}

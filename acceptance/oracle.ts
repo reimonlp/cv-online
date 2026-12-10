@@ -197,3 +197,21 @@ export function firstColumn(template: string, inner: number, gap: number, viewpo
   const first = tracks[0]!;
   return first.px ?? (frs ? (free * first.fr!) / frs : undefined);
 }
+
+// ---------- Declared lengths and tracks (R43, R45, R46) ----------
+
+/** A zero length, or a list of zero lengths ("0", "0px", "0 0 0 0"): what a square corner declares. */
+export const isZeroLength = (value: string) => /^0(px|em|%)?(\s+0(px|em|%)?)*$/.test(value.trim());
+
+/**
+ * Whether a declared value names a length in px other than zero: the unit the spec forbids in the measures of a window
+ * header and an Android phone, which are all in em (a hex colour such as #0a0c0b is not a length).
+ */
+export const hasPx = (value: string) => /(^|[^\w.#-])-?\d*\.?\d+px\b/.test(value.replace(/\b0px\b/g, '0'));
+
+/** How many tracks a grid template names, `repeat(n, track)` counted n times and `none` as no track. */
+export function columnsOf(template: string) {
+  const expanded = template.replace(/repeat\(\s*(\d+)\s*,([^()]*(\([^()]*\))?[^()]*)\)/g, (_, count, track) =>
+    Array(Number(count)).fill(track.trim().replace(/\s+/g, '_')).join(' '));
+  return splitSpaces(expanded).filter((track) => track && track !== 'none').length;
+}

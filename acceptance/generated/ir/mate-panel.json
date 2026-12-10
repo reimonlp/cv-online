@@ -29,7 +29,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Mate, Tinta y Disparate panel has 4 bullets"
+      "text" : "the Mate, Tinta y Disparate panel has 3 bullets"
     }, {
       "keyword" : "And",
       "text" : "bullet <position> of the Mate, Tinta y Disparate panel reads \"<bullet>\"",
@@ -38,7 +38,7 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "bullet" : "Autonomía total: edita todo desde /admin con Decap CMS, y cada cambio queda como commit en el repositorio."
+      "bullet" : "Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio."
     }, {
       "language" : "Spanish",
       "position" : "2",
@@ -48,13 +48,9 @@
       "position" : "3",
       "bullet" : "Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers."
     }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "bullet" : "Calidad verificable: 93 escenarios BDD lo respaldan."
-    }, {
       "language" : "English",
       "position" : "1",
-      "bullet" : "Full autonomy: she edits everything from /admin with Decap CMS, and every change lands as a commit in the repository."
+      "bullet" : "Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository."
     }, {
       "language" : "English",
       "position" : "2",
@@ -63,10 +59,6 @@
       "language" : "English",
       "position" : "3",
       "bullet" : "Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "bullet" : "Verifiable quality: 93 BDD scenarios back it."
     } ]
   }, {
     "name" : "Mate panel 3",
@@ -82,11 +74,11 @@
     "examples" : [ {
       "language" : "Spanish",
       "piece" : "Mate, Tinta y Disparate publish flow",
-      "items" : "Edita en /admin, Commit, GitHub Actions, Publicado"
+      "items" : "Edita en Decap, Commit, GitHub Actions, Publicado"
     }, {
       "language" : "English",
       "piece" : "Mate, Tinta y Disparate publish flow",
-      "items" : "Edit in /admin, Commit, GitHub Actions, Live"
+      "items" : "Edits in Decap, Commit, GitHub Actions, Live"
     }, {
       "language" : "Spanish",
       "piece" : "Mate, Tinta y Disparate chips",

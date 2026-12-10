@@ -268,7 +268,7 @@
       "parameters" : [ "panel" ]
     }, {
       "keyword" : "Then",
-      "text" : "the progress bar takes the theme accent"
+      "text" : "the progress bar takes the accent"
     } ],
     "examples" : [ {
       "panel" : "education"
@@ -387,11 +387,11 @@
     "examples" : [ {
       "language" : "Spanish",
       "panel" : "bdd-pipeline",
-      "lead" : "Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban."
+      "lead" : "Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado."
     }, {
       "language" : "English",
       "panel" : "bdd-pipeline",
-      "lead" : "I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it."
+      "lead" : "I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role."
     }, {
       "language" : "Spanish",
       "panel" : "Tareas Hogar",

@@ -9,4 +9,8 @@ describe("Germinator", () => {
 	scenario(feature, 1, "Germinator 2");
 	scenario(feature, 2, "Germinator 3");
 	scenario(feature, 3, "Germinator 4");
+	scenario(feature, 4, "Germinator 5");
+	scenario(feature, 5, "Germinator 6");
+	scenario(feature, 6, "Germinator 7");
+	scenario(feature, 7, "Germinator 8");
 });

@@ -22,14 +22,11 @@
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
     }, {
-      "keyword" : "When",
-      "text" : "I activate the theme toggle"
-    }, {
       "keyword" : "Then",
-      "text" : "the screen background is light"
+      "text" : "the screen background is dark"
     }, {
       "keyword" : "And",
-      "text" : "the theme toggle offers to switch to the dark theme"
+      "text" : "the corner controls are exactly the language toggle"
     } ],
     "examples" : [ ]
   }, {
@@ -81,7 +78,7 @@
     "name" : "Design 6",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I have switched the portfolio to the light theme"
+      "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
       "text" : "the <panel> panel has a <shade> background",
@@ -89,7 +86,7 @@
     } ],
     "examples" : [ {
       "panel" : "hero",
-      "shade" : "light"
+      "shade" : "dark"
     }, {
       "panel" : "bdd-pipeline",
       "shade" : "dark"
@@ -131,22 +128,25 @@
       "shade" : "dark"
     }, {
       "panel" : "skills",
-      "shade" : "light"
+      "shade" : "dark"
     }, {
       "panel" : "education",
-      "shade" : "light"
+      "shade" : "dark"
     }, {
       "panel" : "contact",
-      "shade" : "light"
+      "shade" : "dark"
     } ]
   }, {
     "name" : "Design 7",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I have switched the portfolio to the light theme"
+      "text" : "a light theme was stored by an earlier visit"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the <chapter> chapter label has the same colour as in the dark theme",
+      "text" : "every label of the <chapter> chapter has the same colour",
       "parameters" : [ "chapter" ]
     } ],
     "examples" : [ {

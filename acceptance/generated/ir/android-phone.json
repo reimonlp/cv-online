@@ -1,0 +1,257 @@
+{
+  "name" : "Android phone",
+  "scenarios" : [ {
+    "name" : "Android phone 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page has 11 Android phones"
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel shows <count> Android phones",
+      "parameters" : [ "panel", "count" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Mate, Tinta y Disparate",
+      "count" : "1"
+    }, {
+      "panel" : "Tareas Hogar",
+      "count" : "3"
+    }, {
+      "panel" : "Germinator",
+      "count" : "6"
+    }, {
+      "panel" : "reiBOT",
+      "count" : "1"
+    } ]
+  }, {
+    "name" : "Android phone 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every Android phone of the <panel> panel has, from top to bottom, exactly \"<parts>\"",
+      "parameters" : [ "panel", "parts" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Mate, Tinta y Disparate",
+      "parts" : "bezel, status bar, address pill, screen, gesture bar"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Tareas Hogar",
+      "parts" : "bezel, status bar, screen, gesture bar"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Germinator",
+      "parts" : "bezel, status bar, screen, gesture bar"
+    }, {
+      "size" : "1440x900",
+      "panel" : "reiBOT",
+      "parts" : "bezel, status bar, screen, gesture bar"
+    }, {
+      "size" : "390x844",
+      "panel" : "Mate, Tinta y Disparate",
+      "parts" : "bezel, status bar, address pill, screen, gesture bar"
+    }, {
+      "size" : "390x844",
+      "panel" : "Germinator",
+      "parts" : "bezel, status bar, screen, gesture bar"
+    } ]
+  }, {
+    "name" : "Android phone 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the status bar of every Android phone of the <panel> panel shows a fixed time, signal, wifi and battery, with a punch-hole camera in the middle",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "panel" : "Tareas Hogar"
+    }, {
+      "panel" : "Germinator"
+    }, {
+      "panel" : "reiBOT"
+    } ]
+  }, {
+    "name" : "Android phone 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the address pill of the Mate, Tinta y Disparate phone reads \"disparate.com.ar\""
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Android phone 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every measure of the Android phones of the <panel> panel is in em of one font size that follows the phone's width with container query units, clamped",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the screen of every Android phone of the <panel> panel has rounded corners",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "size" : "360x640",
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "390x844",
+      "panel" : "Germinator"
+    }, {
+      "size" : "1440x900",
+      "panel" : "reiBOT"
+    } ]
+  }, {
+    "name" : "Android phone 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the screen of every Android phone of the <panel> panel is about 9:19.5",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the capture fills the screen of every Android phone of the <panel> panel from the top",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "size" : "390x844",
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "size" : "1280x720",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "360x640",
+      "panel" : "Germinator"
+    }, {
+      "size" : "1920x1080",
+      "panel" : "Germinator"
+    }, {
+      "size" : "844x390",
+      "panel" : "Germinator"
+    } ]
+  }, {
+    "name" : "Android phone 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<screenshot>\"",
+      "parameters" : [ "screenshot" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer is open with the largest file of \"<screenshot>\" at 1x",
+      "parameters" : [ "screenshot" ]
+    } ],
+    "examples" : [ {
+      "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    }, {
+      "screenshot" : "Clima en vivo: temperatura, humedad, VPD y gráfico"
+    } ]
+  }, {
+    "name" : "Android phone 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the status bar, the address pill and the gesture bar of every Android phone of the <panel> panel are hidden from screen readers",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel has <count> screenshot buttons inside the screens of its Android phones",
+      "parameters" : [ "panel", "count" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Mate, Tinta y Disparate",
+      "count" : "0"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Tareas Hogar",
+      "count" : "3"
+    }, {
+      "size" : "390x844",
+      "panel" : "Tareas Hogar",
+      "count" : "3"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Germinator",
+      "count" : "6"
+    }, {
+      "size" : "360x640",
+      "panel" : "Germinator",
+      "count" : "6"
+    } ]
+  }, {
+    "name" : "Android phone 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Android phones of the <panel> panel are printed as on screen",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "panel" : "Tareas Hogar"
+    }, {
+      "panel" : "Germinator"
+    }, {
+      "panel" : "reiBOT"
+    } ]
+  } ]
+}

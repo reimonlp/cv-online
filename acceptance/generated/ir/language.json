@@ -59,13 +59,13 @@
     "name" : "Language 5",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I have switched the portfolio to the light theme"
+      "text" : "a light theme was stored by an earlier visit"
     }, {
-      "keyword" : "When",
-      "text" : "I reload the portfolio"
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the screen background is light"
+      "text" : "the screen background is dark"
     } ],
     "examples" : [ ]
   }, {
@@ -96,7 +96,7 @@
       "text" : "gherkin-writer"
     }, {
       "panel" : "bdd-pipeline",
-      "text" : "bdd-pipeline acceptance-mutate"
+      "text" : "github.com/reimonlp/bdd-pipeline"
     }, {
       "panel" : "reiBOT",
       "text" : "whatsapp-web.js"
@@ -106,6 +106,12 @@
     }, {
       "panel" : "Centro de Estudiantes",
       "text" : "socket.io"
+    }, {
+      "panel" : "Curso Inicial 2022",
+      "text" : "Curso Inicial 2022 - UNLP Informática"
+    }, {
+      "panel" : "Mate, Tinta y Disparate",
+      "text" : "disparate.com.ar"
     } ]
   }, {
     "name" : "Language 8",
@@ -119,23 +125,14 @@
       "keyword" : "When",
       "text" : "I activate the language toggle"
     }, {
-      "keyword" : "And",
-      "text" : "I activate the theme toggle"
-    }, {
       "keyword" : "Then",
       "text" : "the visible language is English"
-    }, {
-      "keyword" : "And",
-      "text" : "the screen background is light"
     }, {
       "keyword" : "When",
       "text" : "I reload the portfolio"
     }, {
       "keyword" : "Then",
       "text" : "the visible language is Spanish"
-    }, {
-      "keyword" : "And",
-      "text" : "the screen background is dark"
     } ],
     "examples" : [ ]
   } ]

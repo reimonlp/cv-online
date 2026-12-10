@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/bdd-logo.feature",
   "ir_path": "acceptance/generated/ir/bdd-logo.json",
-  "implementation_hash": "sha256:d693feae36b64b72cae28228e76950dfa589a11a8e7d4685c33e7bd95184a6c2",
+  "implementation_hash": "sha256:5abac3a3118a213df6c513882b8d39263914351e370232ca6e55ff08921e4b49",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/bdd-logo.acceptance.test.ts"

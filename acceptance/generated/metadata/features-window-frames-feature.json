@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/window-frames.feature",
+  "ir_path": "acceptance/generated/ir/window-frames.json",
+  "implementation_hash": "sha256:a5b1eb22387bcc43db124868146e0045bc178e165d45e225ed2ddbb7189b57de",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/window-frames.acceptance.test.ts"
+  ]
+}

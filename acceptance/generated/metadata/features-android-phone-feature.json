@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/android-phone.feature",
+  "ir_path": "acceptance/generated/ir/android-phone.json",
+  "implementation_hash": "sha256:5b4a002ed75be82c7f16e889670f39d1eebb8b360966ca7045c169b16d71ea82",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/android-phone.acceptance.test.ts"
+  ]
+}

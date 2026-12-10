@@ -103,5 +103,104 @@
       "text" : "the six Germinator captures are printed"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Germinator 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator panel has 4 bullets"
+    }, {
+      "keyword" : "And",
+      "text" : "bullet <position> of the Germinator panel reads \"<bullet>\"",
+      "parameters" : [ "position", "bullet" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "bullet" : "Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "bullet" : "Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "bullet" : "Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "bullet" : "Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "bullet" : "ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "bullet" : "A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "bullet" : "Temperature, humidity and VPD (how dry the air is for the plant), live and with history."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "bullet" : "Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale."
+    } ]
+  }, {
+    "name" : "Germinator 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no bullet of the Germinator panel has a bold head"
+    }, {
+      "keyword" : "And",
+      "text" : "the Germinator stack chips read, in order, \"C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, JavaScript\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Germinator 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator entry of cv.html names \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "cada planta"
+    }, {
+      "claim" : "sin modos manuales"
+    }, {
+      "claim" : "Tailscale"
+    }, {
+      "claim" : "217 escenarios BDD"
+    }, {
+      "claim" : "Python"
+    }, {
+      "claim" : "JavaScript"
+    } ]
+  }, {
+    "name" : "Germinator 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator entry of cv.html does not name \"suite de tests en Python y JavaScript\""
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf says what the Germinator entry of cv.html says"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
   } ]
 }

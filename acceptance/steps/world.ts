@@ -27,7 +27,7 @@ export const SIZES = {
   print: { width: 703, height: 1032 }
 };
 
-type State = { language: string | null; theme: string | null; panel: number };
+type State = { language: string | null; panel: number };
 
 interface Timer { id: number; run: () => void; at: number; delay: number }
 interface Listener { query: string; matches: boolean; handlers: Set<(event: unknown) => void> }
@@ -157,7 +157,7 @@ export function createWorld(): PortfolioWorld {
     world.dom = new JSDOM(readFileSync('index.html', 'utf8'), { url: address, pretendToBeVisual: true });
     const { window } = world.dom;
     world.document = window.document;
-    world.state = { language: world.storage.get(STORAGE_KEYS.language) ?? null, theme: world.storage.get(STORAGE_KEYS.theme) ?? null, panel: 0 };
+    world.state = { language: world.storage.get(STORAGE_KEYS.language) ?? null, panel: 0 };
     world.focused = null;
     world.viewport = { panel: 'hero', share: new Map() };
     world.scrolled = [];

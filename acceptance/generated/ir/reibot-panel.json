@@ -1,0 +1,153 @@
+{
+  "name" : "reiBOT panel",
+  "scenarios" : [ {
+    "name" : "reiBOT panel 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT phone shows, from top to bottom, its header, the sample chat and its input bar"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT phone's header shows a back arrow, an avatar, \"reiBOT\", \"en línea\" and the menu dots"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT phone's input bar reads \"Mensaje\" beside a send button"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "reiBOT panel 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT phone stands in front of the bot's glowing eye"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT phone is shown <width>px wide",
+      "parameters" : [ "width" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT feature list is in 2 columns"
+    } ],
+    "examples" : [ {
+      "size" : "1920x1080",
+      "width" : "262"
+    }, {
+      "size" : "1440x900",
+      "width" : "262"
+    }, {
+      "size" : "1024x768",
+      "width" : "262"
+    }, {
+      "size" : "768x1024",
+      "width" : "210"
+    } ]
+  }, {
+    "name" : "reiBOT panel 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT phone is shown 216px wide"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT phone rises from the panel's bottom edge, clipped by it, below the copy"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT phone shows its header and every message of the sample chat, the quoted messages included"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    } ]
+  }, {
+    "name" : "reiBOT panel 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT panel has a dark background"
+    }, {
+      "keyword" : "And",
+      "text" : "every text of the reiBOT panel reaches 4.5 to 1 against what is behind it"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT panel does not overflow its screen"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "360x640",
+      "language" : "English"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "1024x768",
+      "language" : "English"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish"
+    }, {
+      "size" : "1366x768",
+      "language" : "English"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "reiBOT panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT sample chat is printed inside its phone"
+    }, {
+      "keyword" : "And",
+      "text" : "the <piece> is not printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "reiBOT's glowing eye"
+    }, {
+      "piece" : "reiBOT's phone header"
+    }, {
+      "piece" : "reiBOT's phone input bar"
+    } ]
+  } ]
+}

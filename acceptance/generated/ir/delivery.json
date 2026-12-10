@@ -11,6 +11,9 @@
       "parameters" : [ "panel", "address" ]
     } ],
     "examples" : [ {
+      "panel" : "bdd-pipeline",
+      "address" : "https://github.com/reimonlp/bdd-pipeline"
+    }, {
       "panel" : "Tareas Hogar",
       "address" : "https://github.com/neurohogar/tareas-hogar"
     }, {
@@ -120,7 +123,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 9 links that lead outside the site"
+      "text" : "the page has 10 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the <panel> panel has no link that leads outside the site",
@@ -128,8 +131,6 @@
     } ],
     "examples" : [ {
       "panel" : "Turnero del CED"
-    }, {
-      "panel" : "bdd-pipeline"
     }, {
       "panel" : "Germinator"
     }, {
@@ -194,7 +195,7 @@
     }, {
       "piece" : "contact watermark"
     }, {
-      "piece" : "bdd-pipeline terminal window"
+      "piece" : "Pyzza! browser window"
     } ]
   }, {
     "name" : "Delivery 11",
@@ -213,6 +214,10 @@
       "piece" : "fan controller's board render"
     }, {
       "piece" : "Tareas Hogar repository link"
+    }, {
+      "piece" : "bdd-pipeline repository link"
+    }, {
+      "piece" : "detail after the colon of the Tareas Hogar bullets"
     }, {
       "piece" : "Tareas Hogar bullets from the third on"
     }, {
@@ -258,8 +263,6 @@
     }, {
       "piece" : "FAU photo"
     }, {
-      "piece" : "FAU photo's callout"
-    }, {
       "piece" : "Mate, Tinta y Disparate publish flow"
     }, {
       "piece" : "Mate, Tinta y Disparate chips"
@@ -270,13 +273,17 @@
     }, {
       "piece" : "Curso Inicial capture"
     }, {
+      "piece" : "Curso Inicial window header"
+    }, {
+      "piece" : "Mate, Tinta y Disparate window header"
+    }, {
       "piece" : "Curso Inicial chips"
     }, {
       "piece" : "detail after the colon of the Curso Inicial bullets"
     }, {
       "piece" : "Pyzza! polaroid captions"
     }, {
-      "piece" : "reiBOT's chat header"
+      "piece" : "reiBOT's chips"
     }, {
       "piece" : "reiBOT's quoted messages"
     } ]
