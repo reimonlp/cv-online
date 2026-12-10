@@ -141,3 +141,11 @@ Feature: Intro course panel
       | Curso Inicial capture's text alternative            |
       | Curso Inicial chips                                 |
       | detail after the colon of the Curso Inicial bullets |
+
+  # The seal takes a click on its centre and opens nothing: the click does not pass through to the capture under it (R37, R17).
+  @s82
+  # Intro course panel 10
+  Scenario: Intro course panel 10
+    Given I open the portfolio with no stored language
+    When I click the centre of the Curso Inicial seal
+    Then the viewer is closed

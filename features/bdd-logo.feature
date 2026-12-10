@@ -18,8 +18,8 @@ Feature: bdd-pipeline logo
       | Spanish  |
       | English  |
 
-  # The projects built with the pipeline carry the built-with mark at the end of their title (inside the emphasised last line when the title has one), and the site itself carries it at the bottom right of Contacto; its name and tooltip are in the page language (R40).
-  @s87 @s88 @s92
+  # The projects built with the pipeline carry the built-with mark at the end of their title (inside the emphasised last line when the title has one), and the site itself carries it as its quality seal at the bottom right of the hero, not of Contacto; its name and tooltip are in the page language (R40).
+  @s2 @s87 @s88 @s92 @s99
   # bdd-pipeline logo 2
   Scenario: bdd-pipeline logo 2
     Given I open the portfolio in <language>
@@ -34,39 +34,40 @@ Feature: bdd-pipeline logo
       | English  | Mate, Tinta y Disparate | at the end of its title | Built with bdd-pipeline     |
       | Spanish  | Germinator              | at the end of its title | Construido con bdd-pipeline |
       | English  | Germinator              | at the end of its title | Built with bdd-pipeline     |
-      | Spanish  | contact                 | at its bottom right     | Construido con bdd-pipeline |
-      | English  | contact                 | at its bottom right     | Built with bdd-pipeline     |
+      | Spanish  | hero                    | at its bottom right     | Construido con bdd-pipeline |
+      | English  | hero                    | at its bottom right     | Built with bdd-pipeline     |
 
-  # No other panel carries the mark: the four of the rule above and nothing else (R40).
-  @s92
+  # No other panel carries the mark: the four of the rule above and nothing else, so Contacto carries none (R40).
+  @s92 @s99
   # bdd-pipeline logo 3
   Scenario: bdd-pipeline logo 3
     Given I open the portfolio with no stored language
     Then the page carries 4 built-with marks
 
-  # At every size the insignia is 120px from 768px wide up and 72px on phones, and every mark is 28px: the logos never drop and are never under 16px (R40, R24).
-  @s89 @s91 @s92 @s94 @s96
+  # At every size the insignia is 120px from 768px wide up and 72px on phones, every project mark is 28px, and the hero's quality seal is 72px on desktops and tablets and 56px on phones: the logos never drop and are never under 16px (R40, R24).
+  @s89 @s91 @s92 @s94 @s96 @s99
   # bdd-pipeline logo 4
   Scenario: bdd-pipeline logo 4
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the bdd-pipeline insignia is shown <width>px wide
-    And every built-with mark is shown 28px wide
+    Then the bdd-pipeline insignia is shown <insignia>px wide
+    And every built-with mark of a project panel is shown 28px wide
+    And the built-with mark of the hero panel is shown <seal>px wide
 
     Examples:
-      | size      | width |
-      | 360x640   | 72    |
-      | 390x844   | 72    |
-      | 768x1024  | 120   |
-      | 1024x768  | 120   |
-      | 1280x720  | 120   |
-      | 1366x768  | 120   |
-      | 1440x900  | 120   |
-      | 1920x1080 | 120   |
-      | 844x390   | 120   |
+      | size      | insignia | seal |
+      | 360x640   | 72       | 56   |
+      | 390x844   | 72       | 56   |
+      | 768x1024  | 120      | 72   |
+      | 1024x768  | 120      | 72   |
+      | 1280x720  | 120      | 72   |
+      | 1366x768  | 120      | 72   |
+      | 1440x900  | 120      | 72   |
+      | 1920x1080 | 120      | 72   |
+      | 844x390   | 120      | 72   |
 
   # In the dark theme every place of a logo is dark, so every logo shows the light plate; the plate column stays for the Gherkin mutation (R40, R20).
-  @s90
+  @s90 @s99
   # bdd-pipeline logo 5
   Scenario: bdd-pipeline logo 5
     Given I open the portfolio with no stored language
@@ -78,10 +79,10 @@ Feature: bdd-pipeline logo
       | built-with mark of the Tareas Hogar panel            | light |
       | built-with mark of the Mate, Tinta y Disparate panel | light |
       | built-with mark of the Germinator panel              | light |
-      | built-with mark of the contact panel                 | light |
+      | built-with mark of the hero panel                    | light |
 
-  # Switching to the light theme swaps only the contact mark, whose background turns light, to the dark plate, at once; the project panels stay dark and keep the light plate (R40, R19, R20).
-  @s90
+  # Switching to the light theme swaps only the hero's quality seal, whose background turns light, to the dark plate, at once; the project panels stay dark and keep the light plate (R40, R19, R20).
+  @s90 @s99
   # bdd-pipeline logo 6
   Scenario: bdd-pipeline logo 6
     Given I open the portfolio with no stored language
@@ -94,7 +95,7 @@ Feature: bdd-pipeline logo
       | built-with mark of the Tareas Hogar panel            | light |
       | built-with mark of the Mate, Tinta y Disparate panel | light |
       | built-with mark of the Germinator panel              | light |
-      | built-with mark of the contact panel                 | dark  |
+      | built-with mark of the hero panel                    | dark  |
 
   # The printed background is light, so every logo prints, with the dark plate (R40, R7).
   @s90 @s95
@@ -110,7 +111,7 @@ Feature: bdd-pipeline logo
       | built-with mark of the Tareas Hogar panel            |
       | built-with mark of the Mate, Tinta y Disparate panel |
       | built-with mark of the Germinator panel              |
-      | built-with mark of the contact panel                 |
+      | built-with mark of the hero panel                    |
 
   # The logos are not links and are not enlarged (R40, R5, R17).
   @s93
@@ -121,7 +122,7 @@ Feature: bdd-pipeline logo
     And no bdd-pipeline logo is a button that enlarges it
 
   # Screen readers get the insignia and every mark with their names at every size (R40, R25).
-  @s94 @s97
+  @s94 @s97 @s99
   # bdd-pipeline logo 9
   Scenario: bdd-pipeline logo 9
     Given the screen is <size>
@@ -163,3 +164,149 @@ Feature: bdd-pipeline logo
       | file                           |
       | assets/site/bdd-logo.svg       |
       | assets/site/bdd-logo-light.svg |
+
+  # The quality seal is 72px above 600px wide and 56px at 600px and below (R40).
+  @s99
+  # bdd-pipeline logo 12
+  Scenario: bdd-pipeline logo 12
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the built-with mark of the hero panel is shown <seal>px wide
+
+    Examples:
+      | size    | seal |
+      | 600x900 | 56   |
+      | 601x900 | 72   |
+
+  # The quality seal casts a soft drop shadow on screen and prints without it (R40, R7).
+  @s95 @s99
+  # bdd-pipeline logo 13
+  Scenario: bdd-pipeline logo 13
+    Given I open the portfolio with no stored language
+    Then the built-with mark of the hero panel casts a soft shadow
+    When I print the portfolio
+    Then the built-with mark of the hero panel casts no shadow
+
+  # At every size the quality seal sits clear of the hero's texts and buttons (R40, R14).
+  @s2 @s99
+  # bdd-pipeline logo 14
+  Scenario: bdd-pipeline logo 14
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the built-with mark of the hero panel sits clear of every text and button of the hero
+
+    Examples:
+      | size      | language |
+      | 360x640   | Spanish  |
+      | 390x844   | English  |
+      | 768x1024  | Spanish  |
+      | 1024x768  | English  |
+      | 1280x720  | Spanish  |
+      | 1366x768  | English  |
+      | 1440x900  | Spanish  |
+      | 1920x1080 | English  |
+      | 844x390   | Spanish  |
+      | 844x390   | English  |
+      | 1280x720  | English  |
+
+  # The bdd-pipeline panel takes the logo's ground in both themes: slate with a slate glow, the panel staying dark (R40, R20).
+  @s101
+  # bdd-pipeline logo 15
+  Scenario: bdd-pipeline logo 15
+    Given I open the portfolio with no stored language
+    Then the bdd-pipeline panel's ground is the slate #020617 with a #1e293b glow in both themes
+
+  # The emerald accent of the logo marks the title's emphasised word, the chips, the terminal prompt and cursor, and the narration (R40).
+  @s101
+  # bdd-pipeline logo 16
+  Scenario: bdd-pipeline logo 16
+    Given I open the portfolio with no stored language
+    Then the <part> of the bdd-pipeline panel is marked in the emerald #34d399
+
+    Examples:
+      | part                         |
+      | emphasised word of the title |
+      | chips                        |
+      | terminal prompt              |
+      | terminal cursor              |
+      | narration                    |
+
+  # Each role's gate lights in the colour of its state, and its stretch of the line takes the same colour: white while it works, red when it fails, amber when it asks me or a stronger model takes over, emerald when it passes (R40, R22).
+  @s100 @s101
+  # bdd-pipeline logo 17
+  Scenario: bdd-pipeline logo 17
+    Given I open the portfolio with no stored language
+    When half of the bdd-pipeline panel comes on screen
+    And the bdd-pipeline case plays until a role's gate is <state>
+    Then that gate's light is <light>
+    And that gate's stretch of the line is <line>
+
+    Examples:
+      | state                       | light         | line    |
+      | working                     | pulsing white | white   |
+      | failed                      | red           | red     |
+      | asking me                   | amber         | amber   |
+      | handed to a stronger model  | amber         | amber   |
+      | passed                      | emerald       | emerald |
+
+  # Each gate is the logo's plate in small, a 16px rounded square: the light plate with an emerald light once it passed, the dark plate with a pulsing white light while the role works, and the dark plate with a dim light before the role runs (R40).
+  @s100 @s101
+  # bdd-pipeline logo 18
+  Scenario: bdd-pipeline logo 18
+    Given I open the portfolio with no stored language
+    When half of the bdd-pipeline panel comes on screen
+    And the bdd-pipeline case plays until a role's gate is <state>
+    Then that gate is the logo's <plate> plate in small, a 16px rounded square
+    And that gate's light is <light>
+
+    Examples:
+      | state          | plate | light         |
+      | passed         | light | emerald       |
+      | working        | dark  | pulsing white |
+      | waiting to run | dark  | dim           |
+
+  # The phase numbers sit on the logo's dark plate, and the ghost "Given When Then" is drawn in outline, like the logo's stroked letters (R40).
+  @s101
+  # bdd-pipeline logo 19
+  Scenario: bdd-pipeline logo 19
+    Given I open the portfolio with no stored language
+    Then the phase numbers of the bdd-pipeline case sit on the logo's dark plate #0f172a
+    And the ghost "Given When Then" of the bdd-pipeline panel is drawn in outline
+
+  # Every text of the bdd-pipeline panel reaches 4.5 to 1 against the plate or ground behind it, in both themes (R40, R11, R20).
+  @s102
+  # bdd-pipeline logo 20
+  Scenario: bdd-pipeline logo 20
+    Given I open the portfolio with no stored language
+    Then the <text> of the bdd-pipeline panel reaches 4.5 to 1 against what is behind it in both themes
+
+    Examples:
+      | text                         |
+      | label                        |
+      | title                        |
+      | emphasised word of the title |
+      | lead                         |
+      | chips                        |
+      | role names                   |
+      | role descriptions            |
+      | narration                    |
+      | terminal prompt              |
+      | terminal commands            |
+      | phase numbers                |
+
+  # A state is never told by the colour of its gate alone: the role chip keeps its mark, which reaches 4.5 to 1 too (R40, R22, R11).
+  @s102
+  # bdd-pipeline logo 21
+  Scenario: bdd-pipeline logo 21
+    Given I open the portfolio with no stored language
+    When half of the bdd-pipeline panel comes on screen
+    And the bdd-pipeline case plays until a role's gate is <state>
+    Then the role chip of that gate ends in "<mark>"
+    And the mark of that role chip reaches 4.5 to 1 against what is behind it in both themes
+
+    Examples:
+      | state                      | mark |
+      | passed                     | ✓    |
+      | failed                     | ✗↺   |
+      | asking me                  | ?    |
+      | handed to a stronger model | ⇧    |
