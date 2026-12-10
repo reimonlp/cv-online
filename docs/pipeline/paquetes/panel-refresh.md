@@ -68,3 +68,61 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/refresh-sample/`)
   - It links its public repository, `https://github.com/reimonlp/bdd-pipeline`. The link shows without the scheme, the way the other repository links do.
   - The panel's `commands` data goes away if nothing else uses it.
   - The panel still fits 360x640: on short phones (height ≤700px) the insignia shrinks to 52px and the gap between copy and figure tightens.
+- D11 (2026-12-10, analyst): English copy of D1–D3, in the voice of the page (Mate's "Verifiable quality" bullet sets the pattern):
+  - Germinator, Moto E5 bullet: "A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo."
+  - Germinator: "Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale."
+  - Germinator: "Verifiable quality: 217 BDD scenarios cover the firmware, the gateway and the web app."
+  - Tareas Hogar: "No-surprise updates: it asks before installing a new version and never stops working offline."
+  - Tareas Hogar: "Verifiable quality: 889 BDD scenarios back it."
+  - bdd-pipeline lead, appended: "It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role."
+- D12 (2026-12-10, analyst): Bullet order. Why: «Calidad verificable» closes the list as it does on Mate, and the first two bullets, the ones the short phone keeps (R24), do not change.
+  - **Germinator**, five: ESP32-C3; Moto E5 (D1 ending); Temperatura, humedad y VPD; Clima autónomo y seguro; Calidad verificable (in place of the test suite bullet).
+  - **Tareas Hogar**, seven: the five current ones in their order, then Actualizaciones sin sorpresas, then Calidad verificable.
+- D13 (2026-12-10, analyst): Tareas Hogar bullets become "Head: detail" with the head in bold, like Mate, Curso Inicial and Pyzza!. Its seven bullets already read that way.
+  - **Phones (360x640, 390x844):** only the heads show; the details stay for screen readers (R25) and print (R7). This adds Tareas Hogar to R24's phone row.
+  - **Short phone (360x640):** keeps its R24 rule: bullets from the third on and the chips drop.
+  - **Tablets and desktops:** nothing drops. The layout makes room: a wider bullet column and a shorter capture strip. The three captures stay whole and enlargeable (R17).
+  - Why: seven bullets do not fit. Measured on a copy of the sample with D1–D3 applied: Tareas Hogar overflowed at 390x844 (922px es) and at 1024x768, 1280x720, 1366x768 and 1440x900. With heads-only phones, a 72% bullet column and the strip at 27vh (short desktops) or 36vh (others), all 16 checks pass. The heads-only rule is the one the page already uses for "Head: detail" bullets.
+- D14 (2026-12-10, analyst): Germinator keeps its plain bullet list, with no bold head, in both languages. D1's bold marked the heads only in the approval text. Three of its five bullets have no short head, so bold on two would look uneven. Measured: Germinator fits every R14 size with five bullets.
+  - Its stack chips do not change. Tailscale gets no chip; it is already a CV technology (archnas).
+  - The lead «controla su temperatura y su luz desde el celular» stays true. The Germinator repository keeps relay overrides and setpoints from the web app (relay-overrides, T3). «Sin modos manuales» removes the modes, not control from the phone.
+- D15 (2026-12-10, analyst): `cv.html` changes (D5), and nothing else in the CV changes.
+  - **Germinator:** the Moto E5 advisor locates each plant in the photo; the climate regulates itself with no manual modes, within protective limits, monitored over Tailscale; «cubrí el ciclo con una suite de tests en Python y JavaScript» becomes the 217 BDD scenarios across firmware, gateway and web. The Python and JavaScript chips stay.
+  - **Tareas Hogar:** the update that asks before installing and keeps working offline, and the 889 BDD scenarios.
+  - **bdd-pipeline:** the D3 sentence, and its repository as `<span class="mono-link">github.com/reimonlp/bdd-pipeline</span>`, the way the fan controller's mini-card shows its repository.
+  - `cv.pdf` is regenerated with `npm run build:cv` and stays two A4 pages; `npm run check:cv` passes. If the PDF runs over, the wording tightens; no fact drops. If it still runs over, the analyst is called back.
+  - The FAU entry does not change. The personal finance project is never named.
+- D16 (2026-12-10, analyst): The bdd-pipeline lead in R34's table gains the D3 sentence in both languages. It is longer than the lead it replaces, an exception to R34's "about as long" clause, because the terminal it frees takes more room than the sentence. The "lead ends there" checks of the tests change with it.
+- D17 (2026-12-10, analyst): The bdd-pipeline repository link.
+  - **Place:** under the lead, before the case, as in the sample. Its text is `github.com/reimonlp/bdd-pipeline`. It opens in a new tab without access to the opener (R5).
+  - **R5:** the list of public links gains it, first in page order, and the page has 10 links that lead outside the site, not 9.
+  - **Sizes, print and contrast:** it never drops (R24), it prints (R7) and it meets R11 on the panel's ground.
+  - **R40 Panel identity:** the panel's layout and copy now change (D3, D10). The emerald accent no longer marks a terminal prompt and cursor; it marks the title's emphasised word, the chips and the narration.
+- D18 (2026-12-10, analyst): With the terminal gone, the spec drops it everywhere:
+  - R7: it is no longer named among what print hides.
+  - R24: it leaves the phone row, and the landscape-phone row ("Wide short screens") goes, because nothing else drops there.
+  - R25: it leaves the hidden pieces.
+  - R40: it leaves the palette and the contrast list (the prompt).
+  - The `commands` data goes away; only the tests used it.
+- D19 (2026-12-10, analyst): FAU without its callout (D6). R32's photo has no caption. Its text alternative, unchanged, is all a reader gets from it. §3 says "the framed photo", and R7, R24 and R25 drop the callout. The `photo.caption` data goes away. The Ethernet cabling stays in the checklist, the alt text and the CV (R33).
+- D20 (2026-12-10, analyst): The built-with badge (D7) replaces R40's "Built-with mark" bullet.
+  - **Where:** on the same three panels: Tareas Hogar, Mate, Tinta y Disparate and Germinator. On Mate it no longer sits inside the emphasised part of the title.
+  - **Size:** the logo is 44px at every size.
+  - **Plate:** the light plate on screen in both themes (the project panels stay dark, R20). The badge's own dark box is not a background change.
+  - **Name and tooltip:** the logo keeps «Construido con bdd-pipeline» / "Built with bdd-pipeline" at every size, so phones, where the words hide, still have the tooltip.
+  - **Never covers:** at every R14 size and on landscape phones, it covers no text, link, chip, capture or caption, and does not make its panel overflow, as R40 asks of the hero seal.
+  - **Never drops,** is not a link and is not enlarged (R24, R5, R17).
+  - **Code:** `logoPlacement` gives `badge` where it gave `title`. The hero seal (`footer`) and the insignia do not change.
+- D21 (2026-12-10, analyst): In print (R7), the badge stands in the flow at the end of its panel. It shows the dark-plate logo and its words in dark ink, with no box, shadow or blur. Why: print is light (R40), and print shows every text.
+- D22 (2026-12-10, analyst): Window headers (D8, D9).
+  - **One palette:** the sample's dark header, everywhere. It replaces Curso Inicial's light grey bar and Mate's cream bar. R27's "thin bar (16px high, 6px dots, 8px radius)" goes; Pyzza!'s window keeps its -1deg rotation and nothing over it.
+  - **Curso Inicial:** its header «Curso Inicial 2022 - UNLP Informática» is not translated. It reproduces the original app's own page title, like the capture it frames (R37). R1's exceptions gain "text a capture's frame reproduces from the real app or site": that title and `disparate.com.ar`.
+  - **Readers:** the Curso Inicial header is hidden from assistive technology. The capture's text alternative already says what it shows (R25). The Mate figure is already hidden.
+  - **Pyzza!:** the header is the window's caption, «Costeo» / "Costing", now visible. It is read once at each size (R25), as the hidden caption was.
+  - **The Curso Inicial seal** «Ingreso 2022» stays over the window's corner (R37).
+  - **Print:** a frame prints with its header as on screen (Curso Inicial and Mate). Pyzza!'s window still does not print (R17, R27).
+- D23 (2026-12-10, analyst): R35's figure becomes two tiled windows side by side: the desktop capture on the left, wider, and the phone version on the right, each with the header, `disparate.com.ar`. Both stay decorative and are not enlarged. Below 960px the figure goes on top, and phones show it as on tablets.
+- D24 (2026-12-10, analyst): Tests and flows these changes break, to rewrite, not delete:
+  - **Units and properties:** `tests/core/panel-format.test.mjs` (the bdd-pipeline lead, the FAU callout, the external links), `tests/core/panels.test.mjs` (`externalLinks`), `tests/core/properties.test.mjs` (the `title` placement), and `tests/ui/render.test.mjs` (the FAU `figcaption.callout`, the 28px `.bdd-mark.mini`, the `.term` prompt, cursor and colours).
+  - **Gherkin:** `features/screen-sizes.feature` (the terminal on phones and the landscape row), `features/delivery.feature` (9 links; print of the terminal and the callout), `features/fau-panel.feature` (the callout), `features/bdd-logo.feature` (28px marks; the terminal prompt and cursor; the lead), and `features/panel-format.feature` (the lead).
+  - **e2e and QA:** `e2e/online-cv.mjs` (the terminal, `commands[0]`, the FAU callout, the Pyzza! 16px bar and 6px dots, `.mtd-phone` over the corner, the 28px marks inside `EM`, the lead ending) and `qa/online-cv.md` Flows 9, 15, 17, 22, 23, 25, 26, 27 and 29.
