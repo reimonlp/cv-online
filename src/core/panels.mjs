@@ -219,6 +219,7 @@ export const PANELS = [
     eyebrow: t('Software · Taller literario · 2026', 'Software · Writing workshop · 2026'),
     // The workshop's name, not translated.
     title: t('Mate, Tinta y Disparate'),
+    highlight: t('y Disparate'),
     builtWith: true,
     lead: t(
       'Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código.',
@@ -587,6 +588,14 @@ export const PANELS = [
 ];
 
 export const panel = (id) => PANELS.find((item) => item.id === id);
+
+// R40: where a panel carries the bdd-pipeline logo: its own insignia above the title, the mark closing the
+// title of a panel built with the pipeline, or the site's mark at the foot of the contact panel; null for the rest.
+export function logoPlacement(item) {
+  if (item.id === 'bdd-pipeline') return 'insignia';
+  if (!item.builtWith) return null;
+  return item.id === 'contacto' ? 'footer' : 'title';
+}
 
 // Every { es, en } pair in the page copy, wherever it is nested.
 export function panelStrings() {

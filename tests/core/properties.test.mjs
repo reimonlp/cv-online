@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, THEMES, hasForbiddenText, hasPhoneNumber, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { PANELS, externalLinks, pesos, salePrice } from '../../src/core/panels.mjs';
+import { PANELS, externalLinks, logoPlacement, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
@@ -225,4 +225,16 @@ test('property: every course taught links once to a public playlist, and each of
       }
     }
   }
+});
+
+test('property: the bdd-pipeline logo has one placement per panel, and only the built-with panels and the insignia panel get one', () => {
+  const placements = PANELS.map((item) => [item.id, logoPlacement(item)]);
+  for (const [id, placement] of placements) assert.ok([null, 'insignia', 'title', 'footer'].includes(placement), id);
+  assert.equal(placements.filter(([, placement]) => placement === 'insignia').length, 1);
+  assert.equal(placements.filter(([, placement]) => placement === 'footer').length, 1);
+  for (const item of PANELS) assert.equal(logoPlacement(item) === null, !item.builtWith && item.id !== 'bdd-pipeline', item.id);
+});
+
+test('property: a panel highlight is a fragment of its title in both languages', () => {
+  for (const item of PANELS.filter((entry) => entry.highlight)) for (const language of LANGUAGES) assert.ok(item.title[language].includes(item.highlight[language]), item.id);
 });

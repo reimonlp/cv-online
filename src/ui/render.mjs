@@ -1,4 +1,4 @@
-import { PANELS, PROFILE, UI } from '../core/panels.mjs';
+import { PANELS, PROFILE, UI, logoPlacement } from '../core/panels.mjs';
 import { CONTACT, DELIVERY, imageEntry, nextLanguage, nextTheme, resolveLanguage, resolveTheme } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
@@ -288,12 +288,10 @@ function introCourse(document, panel, language) {
 // A site in production: the copy and its live link beside the desktop capture in a browser window,
 // the phone capture over its corner and the publish flow under them. The captures are decorative (R35).
 function disparate(document, panel, language) {
-  const title = panel.title[language];
-  const at = title.indexOf(' y ');
   return section(document, panel, 'mtd',
     h(document, 'div', { class: 'mtd-copy' },
       label(document, panel, language, 'eyebrow'),
-      h(document, 'h2', { id: `${panel.id}-title` }, title.slice(0, at), ' ', h(document, 'em', {}, title.slice(at + 1))),
+      heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       gains(document, panel.bullets, language),
       chips(document, panel.stack, language, UI.stack),
@@ -490,10 +488,12 @@ function bddMark(document, language, kind) {
 // the mark (inside the emphasised last line when it has one), and the contact panel, the site itself,
 // carries it at its bottom right.
 function brand(document, panel, language, node) {
+  const placement = logoPlacement(panel);
+  if (!placement) return node;
   const title = node.querySelector(`#${panel.id}-title`);
-  if (panel.id === 'bdd-pipeline') title.before(bddMark(document, language, 'insignia'));
-  else if (panel.id === 'contacto' && panel.builtWith) node.append(h(document, 'p', { class: 'built-with' }, bddMark(document, language, 'mini')));
-  else if (panel.builtWith) (title.lastElementChild?.tagName === 'EM' ? title.lastElementChild : title).append(bddMark(document, language, 'mini'));
+  if (placement === 'insignia') title.before(bddMark(document, language, 'insignia'));
+  else if (placement === 'footer') node.append(h(document, 'p', { class: 'built-with' }, bddMark(document, language, 'mini')));
+  else (title.lastElementChild?.tagName === 'EM' ? title.lastElementChild : title).append(bddMark(document, language, 'mini'));
   return node;
 }
 
