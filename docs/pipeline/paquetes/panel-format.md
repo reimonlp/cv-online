@@ -23,6 +23,8 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/fau-sample/`): `#
   8. «el turnero corresponde a la unlp tmb, no a software» → «movelo» (Turnero moves into the UNLP block, first in it).
   9. «primero tiene q estar bdd, luego tareas hogar»
   10. Design gate approval of the sample `tmp/fau-sample/`: «si».
+  11. Answer to Q1 (the FAU entry of the CV): «Reescribirla igual al panel (Recomendado)».
+  12. Answer to Q2 (headers of the panels that are not projects): «Sacar los de Formación y Contacto».
 
 ## Specs
 
@@ -72,7 +74,7 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/fau-sample/`): `#
 
   Why: R27 already fixes "Food · My own business · 2018–2022", and the other values follow its wording.
 - D7 (2026-12-10, analyst): The archnas half of `#ventiladores` has its own label, «Hardware · NAS casero · 2026». It becomes «Hardware · Proyecto propio · 2026» / "Hardware · My own project · 2026", the same as the fan controller half. The format test checks it too. Why: D3 bans the project type as «Dónde», and «NAS casero» is a type, as is the fan controller's former «Placa propia». Both halves are own projects from 2026.
-- D8 (2026-12-10, analyst): The format test covers every project panel label, the archnas label included, in both languages. Each label must be three parts joined by " · ". The first part must be the name of the panel's own chapter, so the label text and its colour (R4) always agree. The second part must be one of the D3/D6 values. The third part must be a four-digit year, or two such years joined by an en dash (–) with the first earlier than the second. The hero and the skills, education and contact panels are not project panels, so the format does not apply to them (see Q2).
+- D8 (2026-12-10, analyst): The format test covers every project panel label, the archnas label included, in both languages. Each label must be three parts joined by " · ". The first part must be the name of the panel's own chapter, so the label text and its colour (R4) always agree. The second part must be one of the D3/D6 values. The third part must be a four-digit year, or two such years joined by an en dash (–) with the first earlier than the second. The hero and the skills, education and contact panels are not project panels and carry no label (D19), so the test also checks that they have none.
 - D9 (2026-12-10, analyst): The facts of the dropped `place` and `note` lines go to these leads (polished, D5). Facts already given by the lead, the label or the title are not repeated.
   - **Turnero:** the lead says the system served the copy centre of the Centro de Estudiantes de Derecho (CED), spelled out once, and that it was designed and put into production.
   - **Tareas Hogar:** the lead adds the evidence-based design (ADHD, autism, giftedness) and that it is open source under AGPL-3.0, because the label no longer says «Open source». The repository link github.com/neurohogar/tareas-hogar stays and now shows alone, at every size.
@@ -97,8 +99,17 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/fau-sample/`): `#
   - **Enlarging:** the photo is a photo, not an app screenshot, so it cannot be enlarged (R17).
   - **Print:** it shows the checklist, chips, tiles and the photo with its callout (R7: print is not a screen size).
   - **Theme and fit:** the panel stays dark in both themes (R20), its text meets 4.5 to 1 (R11), it fits one screen at every R14 size in both languages, and it keeps `#fau` (R18).
-- D16 (2026-12-10, analyst): Outside the FAU entry (Q1), `cv.html` keeps its own entries and order. The reiBOT and Cinema entries keep «Franja Morada Informática · Facultad de Informática, UNLP», and the Curso Inicial, Turnero and presidency entries do not change. Why: D3 is a format for the web panel labels, not for the CV. CEFI is already in the CV (the «Sala CEFI», the Centro de Estudiantes of the Facultad de Informática), and the user equates the CEFI with Franja Morada at Informática.
+- D16 (2026-12-10, analyst): Outside the FAU entry (D18), `cv.html` keeps its own entries and order. The reiBOT and Cinema entries keep «Franja Morada Informática · Facultad de Informática, UNLP», and the Curso Inicial, Turnero and presidency entries do not change. Why: D3 is a format for the web panel labels, not for the CV. CEFI is already in the CV (the «Sala CEFI», the Centro de Estudiantes of the Facultad de Informática), and the user equates the CEFI with Franja Morada at Informática.
 - D17 (2026-12-10, analyst): No link is added or removed. The page keeps 9 links that lead outside the site (R5), and the FAU panel has no link.
+- D18 (2026-12-10, user, Q1): «Reescribirla igual al panel (Recomendado)». The FAU entry of `cv.html` is rewritten to match the panel.
+  - **Title:** it names the copy centre of the Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU).
+  - **Bullets:** they state the work done of D1, polished (D5), with no machine counts and no server software name (D2).
+  - **Chips:** the entry's Samba chip is removed. The Samba chip of the skills section stays (D2).
+  - **Build:** `cv.pdf` is regenerated from `cv.html` with `npm run build:cv`, stays two A4 pages, and `npm run check:cv` passes.
+
+  Every fact and technology of the new FAU panel is then in the CV (§3), Ethernet cabling included.
+- D19 (2026-12-10, user, Q2): «Sacar los de Formación y Contacto». Only project panels have a header (label). The one-word labels «Formación» / "Education" and «Contacto» / "Contact" are removed, and the hero keeps none. With no label left on those two panels, the progress bar takes the theme accent there (R4: "else the theme accent").
+- D20 (2026-12-10, analyst): The «CON QUÉ TRABAJO» / "WHAT I WORK WITH" line of Conocimientos stays, because it is not a header (label). It is the panel's title, its only `h2` (`conocimientos-title`), styled small and uppercase. The section takes its accessible name from it (`aria-labelledby`), and the panel has no label (`eyebrow`/`kicker`). Removing it would leave the panel without a heading or an accessible name (R10, WCAG). Formación and Contacto likewise keep their titles («Aprendizajes que me trajeron hasta acá», «Hablemos»); only their labels go.
 
 ## Artifacts
 
