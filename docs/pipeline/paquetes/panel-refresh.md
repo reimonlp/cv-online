@@ -30,6 +30,7 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/refresh-sample/`)
   8. «para las decoraciones de browser o de celular usa siempre el mismo estilo y paleta pero no uses tamaño fijos, tenes q usar medidas relativas para q en celular los controles de la ventana no terminen siendo mas grandes q el texto del screenshot. no hace falta rendondear todos los bordes, fijate cual necesita realmente»
   9. Design gate approval of the sample `tmp/refresh-sample/`: «si».
   10. Approval of the copy of D1–D3: «si».
+  11. Answer to the analyst's Q1 (what gives way in bdd-pipeline at 360x640): «1» (the logo beside the title at 44px).
 
 ## Specs
 
@@ -126,3 +127,4 @@ Measured on the sample (2026-12-10, `npm run fit` against `tmp/refresh-sample/`)
   - **Units and properties:** `tests/core/panel-format.test.mjs` (the bdd-pipeline lead, the FAU callout, the external links), `tests/core/panels.test.mjs` (`externalLinks`), `tests/core/properties.test.mjs` (the `title` placement), and `tests/ui/render.test.mjs` (the FAU `figcaption.callout`, the 28px `.bdd-mark.mini`, the `.term` prompt, cursor and colours).
   - **Gherkin:** `features/screen-sizes.feature` (the terminal on phones and the landscape row), `features/delivery.feature` (9 links; print of the terminal and the callout), `features/fau-panel.feature` (the callout), `features/bdd-logo.feature` (28px marks; the terminal prompt and cursor; the lead), and `features/panel-format.feature` (the lead).
   - **e2e and QA:** `e2e/online-cv.mjs` (the terminal, `commands[0]`, the FAU callout, the Pyzza! 16px bar and 6px dots, `.mtd-phone` over the corner, the 28px marks inside `EM`, the lead ending) and `qa/online-cv.md` Flows 9 (print), 10 (links), 15 (bdd-pipeline), 17 (what drops), 19 (CV), 21 (Pyzza!), 23 (FAU), 24 (leads), 25 (Mate), 26 (Curso Inicial) and 29 (logos).
+- D25 (2026-12-10, user, answer to the analyst's Q1): «1». On short phones (360x640, any phone ≤700px tall), the bdd-pipeline insignia stands at 44px beside the title, in the title row, instead of above it, so the D3 sentence fits. Nothing else hides.
