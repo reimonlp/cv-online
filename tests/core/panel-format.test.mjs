@@ -252,8 +252,9 @@ test('R38 (S84): Restobar Friends: its five chips and its photo, with no extra b
   assert.equal(friends.areas, undefined);
 });
 
-test('R40 (S92): the built-with mark goes on Tareas Hogar, Mate, Tinta y Disparate, Germinator and Contacto only', () => {
-  assert.deepEqual(PANELS.filter((item) => item.builtWith).map((item) => item.id), ['neurohogar', 'disparate', 'proyectos', 'contacto']);
+test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, Mate, Tinta y Disparate and Germinator only; Contacto carries none', () => {
+  assert.deepEqual(PANELS.filter((item) => item.builtWith).map((item) => item.id), ['hero', 'neurohogar', 'disparate', 'proyectos']);
+  assert.equal(panel('contacto').builtWith, undefined);
   for (const item of PANELS) assert.ok(item.builtWith === undefined || item.builtWith === true, item.id);
 });
 

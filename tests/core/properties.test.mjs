@@ -235,6 +235,14 @@ test('property: the bdd-pipeline logo has one placement per panel, and only the 
   for (const item of PANELS) assert.equal(logoPlacement(item) === null, !item.builtWith && item.id !== 'bdd-pipeline', item.id);
 });
 
+test('R40 (S99, D37): the site\'s quality seal sits at the foot of the hero, and Contacto carries no mark', () => {
+  const byId = Object.fromEntries(PANELS.map((item) => [item.id, logoPlacement(item)]));
+  assert.equal(byId.hero, 'footer');
+  assert.equal(byId.contacto, null);
+  assert.equal(byId['bdd-pipeline'], 'insignia');
+  for (const id of ['neurohogar', 'disparate', 'proyectos']) assert.equal(byId[id], 'title', id);
+});
+
 test('property: a panel highlight is a fragment of its title in both languages', () => {
   for (const item of PANELS.filter((entry) => entry.highlight)) for (const language of LANGUAGES) assert.ok(item.title[language].includes(item.highlight[language]), item.id);
 });

@@ -392,7 +392,8 @@ test('contact shows the email, location, GitHub and the CV download, with no pho
 test('the hero shows the 3D figure of Ramón, described in the current language and fetched first', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
-    const images = document.querySelectorAll('#hero img');
+    // The plates of the quality seal (R40, D37) are named by the seal, not part of the figure.
+    const images = [...document.querySelectorAll('#hero img')].filter((img) => !img.closest('.bdd-mark'));
     assert.equal(images.length, 1);
     const [portrait] = images;
     assert.equal(portrait.getAttribute('src'), 'assets/site/avatar.webp');
@@ -474,8 +475,8 @@ test('every image is named, captioned or hidden decoration, and only the hero lo
         || img.closest('[role="img"]')?.getAttribute('aria-label');
       assert.ok(img.hasAttribute('alt'), `no alt attribute: ${img.getAttribute('src')}`);
       assert.ok(named || img.getAttribute('alt').trim(), `missing alt: ${img.getAttribute('src')}`);
-      // The hero is on screen at load; everything below it loads lazily.
-      assert.equal(img.getAttribute('loading'), img.closest('#hero') ? null : 'lazy', img.getAttribute('src'));
+      // The hero's figure is on screen at load; everything else, the logo plates included, loads lazily.
+      assert.equal(img.getAttribute('loading'), img.closest('#hero') && !img.closest('.bdd-mark') ? null : 'lazy', img.getAttribute('src'));
     }
   }
 });
@@ -806,7 +807,7 @@ test('the skills panel lists one row per field with its tools, all in the accent
 
 test('the bdd-pipeline logo: the insignia above its title and the built-with mark on exactly the panels built with it', () => {
   const built = PANELS.filter((p) => p.builtWith).map((p) => p.id);
-  assert.deepEqual(built, ['neurohogar', 'disparate', 'proyectos', 'contacto']);
+  assert.deepEqual(built, ['hero', 'neurohogar', 'disparate', 'proyectos']);
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');
@@ -817,7 +818,7 @@ test('the bdd-pipeline logo: the insignia above its title and the built-with mar
     for (const mark of marks) {
       assert.deepEqual([mark.getAttribute('role'), mark.getAttribute('aria-label'), mark.getAttribute('title')], ['img', UI.builtWith[language], UI.builtWith[language]]);
       const section = mark.closest('section');
-      if (section.id === 'contacto') assert.ok(mark.parentElement.matches('.built-with') && !mark.closest('h2'));
+      if (section.id === 'hero') assert.ok(mark.parentElement.matches('.built-with') && !mark.closest('h1, h2'));
       else {
         const title = document.getElementById(`${section.id}-title`);
         const end = title.lastElementChild?.tagName === 'EM' && title.lastElementChild !== mark ? title.lastElementChild : title;

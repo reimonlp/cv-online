@@ -82,6 +82,8 @@ export const UI = {
 export const PANELS = [
   {
     id: 'hero',
+    // R40 (S99, D37): the site itself is built with bdd-pipeline; its quality seal sits at the foot of the hero.
+    builtWith: true,
     title: t(PROFILE.name),
     role: t('Asesor Informático', 'IT Consultant'),
     subtitle: t('Desarrollo Web, Sistemas Linux & IoT', 'Web Development, Linux Systems & IoT'),
@@ -571,8 +573,6 @@ export const PANELS = [
   {
     id: 'contacto',
     title: t('Hablemos', "Let's talk"),
-    // R40 (S92): the site itself is built with bdd-pipeline, so the panel carries the mark too.
-    builtWith: true,
     lead: t(
       '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.',
       '25 years in the world of PCs. I bring hardware, software and AI together, from the client to the solution.'
@@ -590,11 +590,11 @@ export const PANELS = [
 export const panel = (id) => PANELS.find((item) => item.id === id);
 
 // R40: where a panel carries the bdd-pipeline logo: its own insignia above the title, the mark closing the
-// title of a panel built with the pipeline, or the site's mark at the foot of the contact panel; null for the rest.
+// title of a panel built with the pipeline, or the site's quality seal at the foot of the hero; null for the rest.
 export function logoPlacement(item) {
   if (item.id === 'bdd-pipeline') return 'insignia';
   if (!item.builtWith) return null;
-  return item.id === 'contacto' ? 'footer' : 'title';
+  return item.id === 'hero' ? 'footer' : 'title';
 }
 
 // Every { es, en } pair in the page copy, wherever it is nested.
