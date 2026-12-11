@@ -110,8 +110,8 @@ test('R34, R44 (S40–S52, S65, S66, S72): every project lead is the approved te
       'Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
       "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."),
     ventiladores: both(
-      'Diseñé en KiCad, de una sola cara, y armé una placa para un Arduino Nano que regula los ventiladores de archnas con PWM a 25 kHz, fuera del rango audible, según la temperatura. Su firmware en C++ los lleva al 100% si falla el sensor o se traba uno.',
-      "I designed in KiCad, single-sided, and built a board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls."),
+      'Diseñé en KiCad y armé una placa para Arduino Nano que se enchufa directo al header USB de la mother. Regula los ventiladores de archnas por temperatura con PWM inaudible a 25 kHz y los lleva al 100% si falla el sensor o se traba uno.',
+      "I designed in KiCad and built an Arduino Nano board that plugs straight into the motherboard's USB header. It drives archnas's fans by temperature with inaudible 25 kHz PWM, and runs them at 100% if the sensor fails or one stalls."),
     turnero: both(
       'Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java.',
       "I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge."),

@@ -471,11 +471,11 @@
     }, {
       "language" : "Spanish",
       "half" : "fan controller",
-      "lead" : "Diseñé en KiCad, de una sola cara, y armé una placa para un Arduino Nano que regula los ventiladores de archnas con PWM a 25 kHz, fuera del rango audible, según la temperatura. Su firmware en C++ los lleva al 100% si falla el sensor o se traba uno."
+      "lead" : "Diseñé en KiCad y armé una placa para Arduino Nano que se enchufa directo al header USB de la mother. Regula los ventiladores de archnas por temperatura con PWM inaudible a 25 kHz y los lleva al 100% si falla el sensor o se traba uno."
     }, {
       "language" : "English",
       "half" : "fan controller",
-      "lead" : "I designed in KiCad, single-sided, and built a board for an Arduino Nano that drives archnas's fans with 25 kHz PWM, above the audible range, by temperature. Its C++ firmware runs them at 100% if the sensor fails or one stalls."
+      "lead" : "I designed in KiCad and built an Arduino Nano board that plugs straight into the motherboard's USB header. It drives archnas's fans by temperature with inaudible 25 kHz PWM, and runs them at 100% if the sensor fails or one stalls."
     } ]
   }, {
     "name" : "Panel format 14",
