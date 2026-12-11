@@ -298,7 +298,7 @@ export const PANELS = [
     ),
     stack: tech('KiCad', 'Arduino', 'C++', 'PWM'),
     link: 'https://github.com/reimonlp/nas-fan-controller',
-    shots: [shot('nas-desktop.webp', t('Render 3D de la placa con el Arduino Nano montado', '3D render of the board with the Arduino Nano fitted'))]
+    shots: [shot('fan-usb-header.webp', t('Render 3D de la placa enchufada directo al header USB 2.0 de la motherboard', "3D render of the board plugged straight into the motherboard's USB 2.0 header"))]
   },
   {
     id: 'turnero',

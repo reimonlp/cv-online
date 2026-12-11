@@ -637,6 +637,17 @@ test('archnas and the fan controller that cools it share one panel, half each', 
   }
 });
 
+test('the fan controller is drawn plugged straight into the motherboard USB 2.0 header, never covering the repository link', () => {
+  const described = { es: /header USB 2\.0 de la motherboard/, en: /motherboard's USB 2\.0 header/ };
+  for (const [language, plugged] of Object.entries(described)) {
+    const { document } = setup({ language });
+    const board = document.querySelector('#ventiladores .half-fan img.board');
+    assert.equal(board.getAttribute('src'), 'assets/site/fan-usb-header.webp');
+    assert.match(board.getAttribute('alt'), plugged);
+  }
+  assert.match(STYLES(), /\.half-fan \.board \{[^}]*pointer-events: none;/, 'the enlarged render lets clicks through to the link above it');
+});
+
 test('Cinema CEFI follows reiBOT, projects the week\'s results and offers three more pages to enlarge', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
