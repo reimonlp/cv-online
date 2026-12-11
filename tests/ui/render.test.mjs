@@ -835,6 +835,20 @@ test('Restobar Friends shows its photo framed as an image, decorative, beside th
   assert.doesNotMatch(STYLES(), /#friends[^{]*\{[^}]*url\(/);
 });
 
+test('R38: Restobar Friends lays two described, captioned prints of a show night under its photo, never enlarged', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language });
+    const prints = [...document.querySelectorAll('#friends .rb-prints > figure.rb-print')];
+    assert.deepEqual(prints.map((print) => print.querySelector('img').getAttribute('src')), panelData('friends').prints.map((print) => print.src));
+    assert.deepEqual(prints.map((print) => print.querySelector('img').getAttribute('alt')), panelData('friends').prints.map((print) => print.alt[language]));
+    assert.deepEqual(prints.map((print) => print.querySelector('figcaption').textContent), panelData('friends').prints.map((print) => print.caption[language]));
+    assert.equal(document.querySelector('#friends .rb-prints [data-role="zoom"]'), null, 'the prints are not enlarged');
+  }
+  // Below 960px the prints follow the copy: their wrapper gives way so they join the panel's grid after the chips.
+  assert.match(STYLES(), /\.rb-media \{ display: contents; \}/);
+  assert.match(STYLES(), /\.rb-prints \{ order: 1;/);
+});
+
 test('the skills panel lists one row per field with its tools, all in the accent colour, three per row without wrapping', () => {
   const skills = panelData('conocimientos');
   for (const language of ['es', 'en']) {

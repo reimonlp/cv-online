@@ -363,7 +363,11 @@ function restobar(document, panel, language) {
       heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.tags, language, panel.tagsLabel)),
-    h(document, 'figure', { class: 'rb-frame', 'aria-hidden': 'true' }, image(document, photo)));
+    h(document, 'div', { class: 'rb-media' },
+      h(document, 'figure', { class: 'rb-frame', 'aria-hidden': 'true' }, image(document, photo)),
+      h(document, 'div', { class: 'rb-prints' }, panel.prints.map((print) => h(document, 'figure', { class: 'rb-print' },
+        image(document, print.src, print.alt[language]),
+        h(document, 'figcaption', {}, print.caption[language]))))));
 }
 
 // The app's favicon, a pizza slice, in front of its wordmark; decoration, so screen readers skip it.

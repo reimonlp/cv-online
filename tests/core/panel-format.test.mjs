@@ -245,10 +245,15 @@ test('R5, R44 (S11, S12): the bdd-pipeline repository leads the outside links, a
   assert.deepEqual(externalLinks(), PUBLIC_LINKS);
 });
 
-test('R38 (S84): Restobar Friends: its five chips and its photo, with no extra blocks', () => {
+test('R38 (S84): Restobar Friends: its five chips, its photo and two captioned prints of a show night, with no other blocks', () => {
   const friends = panel('friends');
   assert.deepEqual(friends.tags, [both('Servicio', 'Service'), both('Cocina', 'Kitchen'), both('Barra', 'Bar'), both('Soporte técnico', 'Technical support'), both('Música', 'Music')]);
   assert.deepEqual(friends.photos, ['assets/site/friends-dance.webp']);
+  assert.deepEqual(friends.prints.map((print) => [print.src, print.caption]), [
+    ['assets/site/friends-sound.webp', both('Sonido en vivo', 'Live sound')],
+    ['assets/site/friends-show.webp', both('Noche de show', 'Show night')]
+  ]);
+  for (const print of friends.prints) assert.ok(print.alt.es && print.alt.en, `${print.src} is described in both languages`);
   assert.equal(friends.areas, undefined);
 });
 

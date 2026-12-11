@@ -49,6 +49,8 @@ export const IMAGES = {
   'centro-estudiantes.webp': { width: 1200, height: 849, variants: [800], sizes: PANEL_PHOTO },
   'fau-photocopy.webp': { width: 1280, height: 720, variants: [800], sizes: PANEL_PHOTO },
   'friends-dance.webp': { width: 1400, height: 1050, variants: [800], sizes: PANEL_PHOTO },
+  'friends-sound.webp': { width: 560, height: 420, variants: [320], sizes: '(max-width: 959px) 46vw, 260px' },
+  'friends-show.webp': { width: 440, height: 330, variants: [320], sizes: '(max-width: 959px) 46vw, 260px' },
   'turnero-monitor.webp': { width: 2880, height: 1620, variants: [640], sizes: SHOT_STRIP },
   ...named(['turnero-puesto', 'turnero-config'], { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP }),
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),

@@ -1759,14 +1759,27 @@ html:has(.viewer[open]) { overflow: hidden; }
 .rb .chips { gap: 7px; margin-top: 18px; }
 .rb .chips li { padding: 6px 12px; border: 1px solid #ff6b6b55; border-radius: 999px; background: #ff3b4e1f; font-size: 13px; color: #ffd9d2; }
 .rb-frame { align-self: center; height: fit-content; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 40px 90px #000d, 0 0 0 1px #ff3b4e33; line-height: 0; transform: rotate(1.2deg); }
-.rb-frame img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 55% 45%; filter: brightness(1.35) saturate(1.1) contrast(1.05); }
+.rb-frame img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 55% 45%; filter: brightness(1.35) saturate(1.1) contrast(1.05); }
+/* Two prints of a show night, laid over the foot of the main photo. */
+.rb-media { display: grid; align-self: center; min-width: 0; }
+.rb-prints { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 26px); width: 84%; margin: -52px auto 0; }
+.rb-print { margin: 0; padding: 7px 7px 0; border: 1px solid #ff6b6b40; border-radius: 10px; background: #1b0709; box-shadow: 0 26px 60px #000d; transform: rotate(-2.2deg); }
+.rb-print:nth-child(2) { transform: rotate(1.8deg) translateY(10px); }
+.rb-print img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 5px; object-fit: cover; object-position: 50% 35%; filter: brightness(1.18) saturate(1.05) contrast(1.04); }
+.rb-print figcaption { padding: 8px 4px 9px; font: 700 11px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #ffd9d2; }
 @media (min-width: 960px) {
   .rb { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .rb .lead { font-size: 17px; }
 }
 @media (max-width: 959px) {
+  .rb-media { display: contents; }
   .rb-frame { order: -1; transform: none; }
-  .rb-frame img { aspect-ratio: 16 / 10; }
+  .rb-prints { order: 1; width: 100%; margin: 0; }
+  .rb-print, .rb-print:nth-child(2) { transform: none; }
+}
+@media (min-width: 720px) and (max-width: 959px) {
+  .rb-frame img { aspect-ratio: 2 / 1; }
+  .rb-prints { width: 62%; }
 }
 @media (max-width: 719px) {
   .rb { align-content: start; gap: 16px; }
@@ -1777,6 +1790,10 @@ html:has(.viewer[open]) { overflow: hidden; }
   .rb h2 { font-size: 40px; }
   .rb .lead { margin-top: 8px; font-size: 13px; line-height: 1.5; }
   .rb .chips { margin-top: 12px; }
+  .rb-frame img { aspect-ratio: 2 / 1; }
+  .rb-prints { gap: 10px; }
+  .rb-print img { aspect-ratio: 16 / 10; }
+  .rb-print figcaption { padding: 6px 2px 7px; font-size: 10px; }
 }
 
 /* ---------- The bdd-pipeline logo: the insignia, the built-with badges and the hero's seal (R40) ----------

@@ -481,7 +481,12 @@ export const PANELS = [
     ),
     tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Soporte técnico', 'Technical support'), t('Música', 'Music')],
     tagsLabel: t('Áreas de trabajo', 'Areas of work'),
-    photos: [site('friends-dance.webp')]
+    photos: [site('friends-dance.webp')],
+    // Two prints of a show night in 2015 under the main photo: the venue's sign and Ramón at the sound desk.
+    prints: [
+      shot('friends-sound.webp', t('Ramón operando la consola de sonido del restobar', "Ramón running the restobar's sound desk"), t('Sonido en vivo', 'Live sound')),
+      shot('friends-show.webp', t('Un cantante en el escenario de Friends, con Ramón en la consola al fondo', 'A singer on the Friends stage, with Ramón at the sound desk behind him'), t('Noche de show', 'Show night'))
+    ]
   },
   {
     id: 'pizzas',
