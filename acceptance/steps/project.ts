@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { barPercent, coloursIn, columnsOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { LARGEST_USE, SPEED_ROWS, barPercent, coloursIn, columnsOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PAGE_ADDRESS, createWorld, type PortfolioWorld } from './world';
@@ -428,7 +428,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the tag of every speed row of the bdd-pipeline project page sits (above|beside|<place>) its line$/, run: (w, place) => {
       const rows = listOf(w, '04');
       if (place !== 'above' && place !== 'beside') fail(`Unknown place "${place}"`);
-      if (rows.length !== 6) fail(`${rows.length} speed rows`);
+      if (rows.length !== SPEED_ROWS) fail(`${rows.length} speed rows, not ${SPEED_ROWS}`);
       for (const row of rows) {
         const [tag, line] = [row.querySelector('code')!, row.querySelector('p')!];
         if (!(tag.compareDocumentPosition(line) & 4)) fail('A tag does not come before its line');
@@ -446,7 +446,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const counts = Array.from(row.querySelectorAll('*')).filter((node) => !node.children.length && !links[0].contains(node) && text(node) === count);
       if (counts.length !== 1 || !inAccessibilityTree(w.sheet, counts[0], w.media)) fail(`Usage row ${at} does not show the count ${count} as text`);
     } },
-    { pattern: /^the bar of usage row (.+) of the bdd-pipeline project page is (.+)\/889 of the full bar$/, run: (w, at, count) => {
+    { pattern: /^the bar of usage row (.+) of the bdd-pipeline project page is (.+)\/(\d+) of the full bar$/, run: (w, at, count, largest) => {
+      if (Number(largest) !== LARGEST_USE) fail(`The full bar is ${LARGEST_USE}, the largest count, not ${largest}`);
       const fill = nth(listOf(w, '05'), at, 'usage row').querySelector('.track > *') ?? fail(`Usage row ${at} has no bar`);
       const style = fill.getAttribute('style') ?? '';
       const percent = Number(/(?:--w|width)\s*:\s*([\d.]+)%/.exec(style)?.[1]);

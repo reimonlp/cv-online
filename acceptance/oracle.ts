@@ -222,7 +222,9 @@ export function columnsOf(template: string) {
 export const TOUCH_TARGET = 44;
 
 /** R48: the figure of a usage row is its count; the bar is that count over the largest one (the 889 of the first row), in percent. */
-export const LARGEST_USE = 889;
+export const LARGEST_USE = 1100;
+/** R48: the speed section has seven rows. */
+export const SPEED_ROWS = 7;
 export const barPercent = (count: number, largest: number = LARGEST_USE) => (count / largest) * 100;
 
 /** R47: an endpoint is the path of an admin area or of an API, or the host that serves one. */

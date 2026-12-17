@@ -33,4 +33,5 @@ describe("bdd-pipeline logo", () => {
 	scenario(feature, 25, "bdd-pipeline logo 26");
 	scenario(feature, 26, "bdd-pipeline logo 27");
 	scenario(feature, 27, "bdd-pipeline logo 28");
+	scenario(feature, 28, "bdd-pipeline logo 29");
 });

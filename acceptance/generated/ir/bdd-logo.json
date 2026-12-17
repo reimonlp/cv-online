@@ -691,7 +691,7 @@
       "size" : "768x1024",
       "language" : "English",
       "panel" : "Germinator",
-      "count" : "217",
+      "count" : "1100",
       "first_line" : "Gherkin scenarios",
       "second_line" : "verified with bdd-pipeline"
     }, {
@@ -746,7 +746,7 @@
       "size" : "360x640",
       "language" : "Spanish",
       "panel" : "Germinator",
-      "count" : "217",
+      "count" : "1100",
       "first_line" : "escenarios Gherkin",
       "second_line" : "verificados con bdd-pipeline"
     } ]
@@ -783,7 +783,7 @@
       "size" : "390x844",
       "language" : "Spanish",
       "panel" : "Germinator",
-      "name" : "217 escenarios Gherkin, verificados con bdd-pipeline"
+      "name" : "1100 escenarios Gherkin, verificados con bdd-pipeline"
     }, {
       "size" : "360x640",
       "language" : "English",
@@ -823,7 +823,7 @@
     }, {
       "language" : "Spanish",
       "panel" : "Germinator",
-      "count" : "217",
+      "count" : "1100",
       "first_line" : "escenarios Gherkin",
       "second_line" : "verificados con bdd-pipeline"
     } ]
@@ -913,6 +913,25 @@
     }, {
       "size" : "390x844",
       "panel" : "Germinator"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 29",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "<file> draws its plate as a gradient through <plate> with a glowing <light> light",
+      "parameters" : [ "file", "plate", "light" ]
+    } ],
+    "examples" : [ {
+      "file" : "assets/site/bdd-logo.svg",
+      "plate" : "#0f172a",
+      "light" : "#10b981"
+    }, {
+      "file" : "assets/site/bdd-logo-light.svg",
+      "plate" : "#f1f5f9",
+      "light" : "#059669"
     } ]
   } ]
 }

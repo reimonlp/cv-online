@@ -738,6 +738,25 @@ const definitions: StepDefinition[] = [
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
   { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
+  // R40: a plate file of the current logo, read as text: the plate is a rect filled with a gradient that passes through
+  // the plate's colour, and the light is drawn with that colour in a gradient, under a translucent halo or aura of it.
+  { pattern: /^(assets\/site\/\S+\.svg|<file>) draws its plate as a gradient through (#[0-9a-f]{6}|<plate>) with a glowing (#[0-9a-f]{6}|<light>) light$/i, run: (_w, file, plate, light) => {
+    if (!/^assets\/site\//.test(file) || !/^#/.test(plate) || !/^#/.test(light)) fail(`Unknown logo file, plate or light: ${file}, ${plate}, ${light}`);
+    const svg = readFileSync(file, 'utf8');
+    const gradients = new Map(Array.from(svg.matchAll(/<(linear|radial)Gradient\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/\1Gradient>/g)).map((found) => [found[2], found[3].toLowerCase()]));
+    const stopsOf = (id: string) => gradients.get(id) ?? fail(`${file} has no gradient #${id}`);
+    const filled = (tag: string) => Array.from(svg.matchAll(new RegExp(`<${tag}\\b[^>]*\\bfill="url\\(#([^)]+)\\)"`, 'g'))).map((found) => found[1]);
+    const plates = filled('rect');
+    if (!plates.length) fail(`${file} draws no plate with a gradient`);
+    if (!/stop-color="#[0-9a-f]{6}"[\s\S]*stop-color="#[0-9a-f]{6}"/.test(stopsOf(plates[0]))) fail(`The plate of ${file} is not a gradient`);
+    if (!stopsOf(plates[0]).includes(`stop-color="${plate.toLowerCase()}"`)) fail(`The plate of ${file} does not pass through ${plate}`);
+    const lights = filled('circle');
+    if (!lights.some((id) => stopsOf(id).includes(`stop-color="${light.toLowerCase()}"`))) fail(`The light of ${file} is not drawn with ${light}`);
+    const halo = new RegExp(`<circle\\b[^>]*fill="${light}"[^>]*fill-opacity="0?\\.\\d+"`, 'i').test(svg)
+      || plates.slice(1).some((id) => /stop-opacity="0?\.\d+"/.test(stopsOf(id)) && stopsOf(id).includes(`stop-color="${light.toLowerCase()}"`))
+      || plates.slice(1).some((id) => /stop-opacity="0?\.\d+"/.test(stopsOf(id)) && /stop-color="#10b981"/.test(stopsOf(id)));
+    if (!halo) fail(`The light of ${file} does not glow`);
+  } },
 
   { pattern: /^I activate the (.+) toggle$/, run: (w, which) => click(w, `${which}-toggle`) },
   { pattern: /^I focus the language toggle$/, run: (w) => {

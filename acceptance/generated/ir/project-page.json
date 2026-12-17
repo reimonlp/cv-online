@@ -314,12 +314,12 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "1.484",
+      "number" : "2.422",
       "line" : "escenarios Gherkin verificados en 5 proyectos"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "1,484",
+      "number" : "2,422",
       "line" : "verified Gherkin scenarios across 5 projects"
     }, {
       "language" : "Spanish",
@@ -344,12 +344,12 @@
     }, {
       "language" : "Spanish",
       "position" : "4",
-      "number" : "158",
+      "number" : "163",
       "line" : "commits en 6 semanas"
     }, {
       "language" : "English",
       "position" : "4",
-      "number" : "158",
+      "number" : "163",
       "line" : "commits in 6 weeks"
     } ]
   }, {
@@ -933,41 +933,51 @@
     }, {
       "language" : "Spanish",
       "position" : "3",
+      "tag" : "acceptance-mutate",
+      "line" : "La mutación del Gherkin corre en el mismo proceso, cada worker en su propia copia del proyecto, y puede repetir solo los mutantes que sobrevivieron: en una feature de este sitio bajó de 42 s a 2 s."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "tag" : "acceptance-mutate",
+      "line" : "Gherkin mutation runs in-process, each worker in its own copy of the project, and can rerun only the mutants that survived: on a feature of this site it went from 42 s to 2 s."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
       "tag" : "skip",
       "line" : "Un rol sin trabajo se saltea con un commit vacío que su gate verifica igual."
     }, {
       "language" : "English",
-      "position" : "3",
+      "position" : "4",
       "tag" : "skip",
       "line" : "A role with no work is skipped with an empty commit that its gate verifies all the same."
     }, {
       "language" : "Spanish",
-      "position" : "4",
+      "position" : "5",
       "tag" : "roles.parallel",
       "line" : "Los roles independientes corren en paralelo, cada uno en su propio worktree."
     }, {
       "language" : "English",
-      "position" : "4",
+      "position" : "5",
       "tag" : "roles.parallel",
       "line" : "Independent roles run in parallel, each in its own worktree."
     }, {
       "language" : "Spanish",
-      "position" : "5",
+      "position" : "6",
       "tag" : "eta",
       "line" : "Estima cuánto falta por rol con tiempos medidos y registra cuánto se desvió cada estimación."
     }, {
       "language" : "English",
-      "position" : "5",
+      "position" : "6",
       "tag" : "eta",
       "line" : "It estimates the time left for each role from measured timings and records how far each estimate was off."
     }, {
       "language" : "Spanish",
-      "position" : "6",
+      "position" : "7",
       "tag" : "init --preset",
       "line" : "Arranca en proyectos TypeScript, Flutter o Python con la configuración de su stack."
     }, {
       "language" : "English",
-      "position" : "6",
+      "position" : "7",
       "tag" : "init --preset",
       "line" : "It starts on TypeScript, Flutter or Python projects with their stack's configuration."
     } ]
@@ -1024,45 +1034,45 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
+      "name" : "Germinator",
+      "note" : "IoT de punta a punta: firmware, gateway y web",
+      "address" : "../#proyectos",
+      "count" : "1100"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "name" : "Germinator",
+      "note" : "end-to-end IoT: firmware, gateway and web",
+      "address" : "../#proyectos",
+      "count" : "1100"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
       "name" : "Tareas Hogar",
       "note" : "PWA offline-first para hogares neurodivergentes",
       "address" : "../#neurohogar",
       "count" : "889"
     }, {
       "language" : "English",
-      "position" : "1",
+      "position" : "2",
       "name" : "Tareas Hogar",
       "note" : "offline-first PWA for neurodivergent households",
       "address" : "../#neurohogar",
       "count" : "889"
     }, {
       "language" : "Spanish",
-      "position" : "2",
+      "position" : "3",
       "name" : "Este sitio",
       "note" : "el portfolio que estás leyendo",
       "address" : "../",
-      "count" : "237"
+      "count" : "292"
     }, {
       "language" : "English",
-      "position" : "2",
+      "position" : "3",
       "name" : "This site",
       "note" : "the portfolio you are reading",
       "address" : "../",
-      "count" : "237"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "name" : "Germinator",
-      "note" : "IoT de punta a punta: firmware, gateway y web",
-      "address" : "../#proyectos",
-      "count" : "217"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "name" : "Germinator",
-      "note" : "end-to-end IoT: firmware, gateway and web",
-      "address" : "../#proyectos",
-      "count" : "217"
+      "count" : "292"
     }, {
       "language" : "Spanish",
       "position" : "4",
@@ -1099,7 +1109,7 @@
       "text" : "I open the bdd-pipeline project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bar of usage row <position> of the bdd-pipeline project page is <count>/889 of the full bar",
+      "text" : "the bar of usage row <position> of the bdd-pipeline project page is <count>/1100 of the full bar",
       "parameters" : [ "position", "count" ]
     }, {
       "keyword" : "And",
@@ -1108,10 +1118,13 @@
     } ],
     "examples" : [ {
       "position" : "1",
-      "count" : "889"
+      "count" : "1100"
     }, {
       "position" : "2",
-      "count" : "237"
+      "count" : "889"
+    }, {
+      "position" : "3",
+      "count" : "292"
     }, {
       "position" : "5",
       "count" : "48"

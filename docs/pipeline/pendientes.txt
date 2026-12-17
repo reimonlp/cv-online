@@ -6,6 +6,4 @@ language
 android-phone
 reibot-panel
 design
-project-page
 bdd-logo
-germinator
