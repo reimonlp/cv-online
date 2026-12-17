@@ -36,7 +36,7 @@ function bddPipelinePage() {
   // The rows go from the largest count to the smallest (R48).
   const uses = usageRows([
     portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 332, href: PORTFOLIO },
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 331, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
@@ -341,16 +341,7 @@ function germinatorPage() {
           { title: t('Sobretemperatura', 'Overheating'), text: t('Corta el calor y prende el extractor hasta volver al rango.', 'It cuts the heat and runs the extractor fan until the temperature is back in range.') },
           { title: t('Pausa obligatoria', 'Mandatory pause'), text: t('30 segundos de descanso después de cada tanda.', '30 seconds of rest after every run.') },
           { title: t('Tope continuo', 'Continuous limit'), text: t('Nunca más de 3 minutos seguidos, lo haya prendido quien lo haya prendido.', 'Never more than 3 minutes in a row, whoever turned it on.') }
-        ],
-        // A full-heat run as the firmware drives it: `on` and `off` in seconds, drawn `runs` times.
-        cycle: {
-          on: 180, off: 30, runs: 4,
-          label: t('3 min'),
-          caption: t(
-            'El calefactor a pleno: tandas de 3 minutos con 30 segundos de pausa, hasta llegar a la temperatura máxima.',
-            'The heater at full demand: 3-minute runs with 30-second pauses, until it reaches the maximum temperature.'
-          )
-        }
+        ]
       },
       {
         id: 'advisor',

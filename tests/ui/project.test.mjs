@@ -135,9 +135,9 @@ test('the Germinator cabinet: its list, its render with a narrower copy, numbere
   assert.equal(section.querySelector('figure > figcaption').textContent, 'With one side cut open to show the inside.');
 });
 
-test('the Germinator page draws its layers with a link between them and the heater cycle to scale', () => {
+test('the Germinator page draws its layers with a link between them, and its cuts with no drawing under them', () => {
   const { document } = setup('es', projectPage('germinator'));
   assert.deepEqual([...document.querySelectorAll('.tiers > li')].map((item) => item.className), ['tier', 'wire', 'tier', 'wire', 'tier core']);
-  assert.deepEqual([...document.querySelectorAll('.cycle .track i')].map((piece) => `${piece.className} ${piece.getAttribute('style')}`), Array(4).fill(['on flex-grow:180', 'off flex-grow:30']).flat());
+  assert.deepEqual([...document.querySelector('section.safety').children].map((node) => node.className || node.tagName.toLowerCase()), ['num', 'h2', 'p', 'cuts']);
   assert.deepEqual([...document.querySelectorAll('.areas .fill')].slice(0, 2).map((bar) => bar.getAttribute('style')), ['--w:100.0%', '--w:63.1%']);
 });

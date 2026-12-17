@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.462', '2,462'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.461', '2,461'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 332, '../'],
+    ['Este sitio', 'This site', 331, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 332 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 331 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -215,11 +215,11 @@ test('R49 (S17): three layers, each with what happens when it fails, and a link 
   assert.deepEqual(layers.map((layer) => layer.parts?.length), [undefined, undefined, 4]);
 });
 
-test('R49 (S18, S19): as many cuts as the figure says, in the order of the firmware, and its 3 minutes on and 30 seconds off', () => {
-  const { cuts, cycle } = part('safety');
+test('R49 (S18): as many cuts as the figure says, in the order of the firmware, with no heater cycle under them', () => {
+  const { cuts } = part('safety');
   assert.deepEqual(cuts.map((cut) => cut.title.es), ['Sensor sin lectura válida', 'Sensor trabado', 'Sobretemperatura', 'Pausa obligatoria', 'Tope continuo']);
   assert.equal(germinator.figures[2].value.es, String(cuts.length));
-  assert.deepEqual([cycle.on, cycle.off, cycle.runs], [180, 30, 4]);
+  assert.deepEqual(Object.keys(part('safety')), ['id', 'name', 'title', 'lead', 'cuts']);
 });
 
 test('R49 (S20, S21): the advisor\'s four steps and the captures, all of them the panel\'s', () => {

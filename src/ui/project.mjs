@@ -106,22 +106,12 @@ const BODIES = {
       h(document, 'p', { class: 'fails' }, h(document, 'b', {}, layer.when[language]), ' ', layer.then[language])),
     layer.link && h(document, 'li', { class: 'wire' }, layer.link[language])
   ]))],
-  // The heater's cuts, and a full-heat run drawn to scale: every piece grows with its seconds.
-  safety: (document, section, language, head) => {
-    const { on, off, runs, label: text, caption } = section.cycle;
-    const run = () => [
-      h(document, 'i', { class: 'on', style: `flex-grow:${on}` }, text[language]),
-      h(document, 'i', { class: 'off', style: `flex-grow:${off}` })
-    ];
-    return [
-      head,
-      h(document, 'p', {}, section.lead[language]),
-      h(document, 'ol', { class: 'cuts' }, section.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language)))),
-      h(document, 'figure', { class: 'cycle' },
-        h(document, 'div', { class: 'track', 'aria-hidden': 'true' }, Array.from({ length: runs }, run).flat()),
-        h(document, 'figcaption', {}, caption[language]))
-    ];
-  },
+  // The heater's cuts, in the order the firmware checks them.
+  safety: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    h(document, 'ol', { class: 'cuts' }, section.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))
+  ],
   // The cabinet's parts, then its render with a numbered marker over each part, as decoration: the list is the text.
   cabinet: (document, section, language, head) => [
     head,
