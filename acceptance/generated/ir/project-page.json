@@ -1,0 +1,1353 @@
+{
+  "name" : "Project page",
+  "scenarios" : [ {
+    "name" : "Project page 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ ships bdd-pipeline/index.html"
+    }, {
+      "keyword" : "And",
+      "text" : "dist/ ships no project page other than bdd-pipeline/"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the bdd-pipeline project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the bdd-pipeline project page is the <language> text of its page data in src/core",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Project page 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page loads nothing from outside the site"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page has a single main landmark"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page scrolls with no panel snapping"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page's ground is the slate #020617 with a #1e293b glow"
+    }, {
+      "keyword" : "And",
+      "text" : "the accent of the bdd-pipeline project page is the emerald #34d399"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page is in Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the bdd-pipeline project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page is in English"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page is in English"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the language toggle is labelled \"Cambiar el idioma a español\" in Spanish"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the portfolio keeping what is stored"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is English"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the language toggle is labelled \"<label>\" in <target>",
+      "parameters" : [ "label", "target" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Switch language to English",
+      "target" : "English"
+    }, {
+      "language" : "English",
+      "label" : "Cambiar el idioma a español",
+      "target" : "Spanish"
+    } ]
+  }, {
+    "name" : "Project page 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page is titled \"bdd-pipeline — reimon.dev\""
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page has the description \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page has the site's favicon"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "description" : "bdd-pipeline: una CLI que obliga a los agentes de IA a demostrar su trabajo. Cómo funciona, qué revisa cada gate y dónde se usa."
+    }, {
+      "language" : "English",
+      "description" : "bdd-pipeline: a CLI that makes AI agents prove their work. How it works, what each gate checks and where it is used."
+    } ]
+  }, {
+    "name" : "Project page 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the top bar of the bdd-pipeline project page stays in view at the top while the page scrolls"
+    }, {
+      "keyword" : "And",
+      "text" : "the top bar of the bdd-pipeline project page holds, in order, the back link and the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the back link of the bdd-pipeline project page reads \"<back>\" and leads to ../#bdd-pipeline",
+      "parameters" : [ "back" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "back" : "← Volver al portfolio"
+    }, {
+      "language" : "English",
+      "back" : "← Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Project page 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the back link of the bdd-pipeline project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline panel is in view and the address ends in #bdd-pipeline"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the label of the bdd-pipeline project page reads \"<label>\"",
+      "parameters" : [ "label" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"Software\" in the label of the bdd-pipeline project page has the colour of the Software chapter"
+    }, {
+      "keyword" : "And",
+      "text" : "the title of the bdd-pipeline project page is a first-level heading reading \"bdd-pipeline\" with \"pipeline\" in the accent"
+    }, {
+      "keyword" : "And",
+      "text" : "the pitch of the bdd-pipeline project page reads \"<pitch>\"",
+      "parameters" : [ "pitch" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Software · Proyecto propio · 2026",
+      "pitch" : "Una CLI que obliga a los agentes de IA a demostrar su trabajo: cada rol escribe, un gate determinista lo juzga y el siguiente arranca solo en verde."
+    }, {
+      "language" : "English",
+      "label" : "Software · My own project · 2026",
+      "pitch" : "A CLI that makes AI agents prove their work: each role writes, a deterministic gate judges it, and the next one starts only on green."
+    } ]
+  }, {
+    "name" : "Project page 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the logo of the bdd-pipeline project page shows the light plate"
+    }, {
+      "keyword" : "And",
+      "text" : "the logo of the bdd-pipeline project page is decorative, with an empty text alternative"
+    }, {
+      "keyword" : "And",
+      "text" : "the logo of the bdd-pipeline project page is shown <width>px wide",
+      "parameters" : [ "width" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "width" : "72"
+    }, {
+      "size" : "768x1024",
+      "width" : "72"
+    }, {
+      "size" : "1024x768",
+      "width" : "96"
+    }, {
+      "size" : "1920x1080",
+      "width" : "96"
+    } ]
+  }, {
+    "name" : "Project page 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header button \"<github>\" links to https://github.com/reimonlp/bdd-pipeline in a new tab without access to the opener",
+      "parameters" : [ "github" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header button \"<talk>\" jumps to #contacto of the bdd-pipeline project page",
+      "parameters" : [ "talk" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "github" : "Ver el código en GitHub ↗",
+      "talk" : "Hablemos"
+    }, {
+      "language" : "English",
+      "github" : "View the code on GitHub ↗",
+      "talk" : "Let's talk"
+    } ]
+  }, {
+    "name" : "Project page 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "figure <position> of the bdd-pipeline project page reads \"<number>\" with \"<line>\"",
+      "parameters" : [ "position", "number", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "number" : "1.484",
+      "line" : "escenarios Gherkin verificados en 5 proyectos"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "number" : "1,484",
+      "line" : "verified Gherkin scenarios across 5 projects"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "number" : "10",
+      "line" : "roles, cada uno con su propio gate"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "number" : "10",
+      "line" : "roles, each with its own gate"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "number" : "0",
+      "line" : "dependencias en tiempo de ejecución"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "number" : "0",
+      "line" : "runtime dependencies"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "number" : "158",
+      "line" : "commits en 6 semanas"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "number" : "158",
+      "line" : "commits in 6 weeks"
+    } ]
+  }, {
+    "name" : "Project page 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the first figure of the bdd-pipeline project page is the sum of the counts of its usage rows"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the bdd-pipeline project page sit <layout>",
+      "parameters" : [ "layout" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "layout" : "two by two"
+    }, {
+      "size" : "768x1024",
+      "layout" : "four in a row"
+    }, {
+      "size" : "1440x900",
+      "layout" : "four in a row"
+    } ]
+  }, {
+    "name" : "Project page 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number and name lines of the bdd-pipeline project page's sections read, in order, \"<sections>\"",
+      "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the bdd-pipeline project page, with no number and name line"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "sections" : "01 · El problema, 02 · Cómo funciona, 03 · Los gates, 04 · Velocidad, 05 · En uso, 06 · Con qué está hecho"
+    }, {
+      "language" : "English",
+      "sections" : "01 · The problem, 02 · How it works, 03 · The gates, 04 · Speed, 05 · In use, 06 · What it is built with"
+    } ]
+  }, {
+    "name" : "Project page 21",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the heading of section <section> of the bdd-pipeline project page reads \"<heading>\"",
+      "parameters" : [ "section", "heading" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "heading" : "Que un agente diga «listo» no prueba nada"
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "heading" : "An agent saying \"done\" proves nothing"
+    }, {
+      "language" : "Spanish",
+      "section" : "02",
+      "heading" : "Dos cadenas de roles y mi aprobación en el medio"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "heading" : "Two chains of roles and my approval in between"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "heading" : "Qué revisa cada gate"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "heading" : "What each gate checks"
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "heading" : "Rápido, sin saltear controles"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "heading" : "Fast, without skipping checks"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "heading" : "Dónde se usa"
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "heading" : "Where it is used"
+    }, {
+      "language" : "Spanish",
+      "section" : "06",
+      "heading" : "TypeScript sin build, sin dependencias"
+    }, {
+      "language" : "English",
+      "section" : "06",
+      "heading" : "TypeScript with no build step, no dependencies"
+    } ]
+  }, {
+    "name" : "Project page 22",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the body of section 01 of the bdd-pipeline project page reads \"<body>\"",
+      "parameters" : [ "body" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "body" : "Los agentes de IA escriben código en minutos, pero su propia evaluación no es evidencia: pueden dar por terminada una tarea con tests que no verifican nada o con un requisito a medias. Diseñé bdd-pipeline para reemplazar la confianza por verificación. Entre cada par de roles hay un gate escrito en código, no un modelo, que decide si el trabajo avanza."
+    }, {
+      "language" : "English",
+      "body" : "AI agents write code in minutes, but their own assessment is not evidence: they can call a task finished with tests that verify nothing or a requirement half met. I designed bdd-pipeline to replace trust with verification. Between every pair of roles sits a gate written in code, not a model, that decides whether the work moves on."
+    } ]
+  }, {
+    "name" : "Project page 23",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "step <position> of section 02 of the bdd-pipeline project page reads \"<step>\", with \"<lead>\" in bold",
+      "parameters" : [ "position", "step", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "lead" : "Especificar.",
+      "step" : "Especificar. analyst detecta las decisiones abiertas y me las pregunta; spec-writer las convierte en reglas y gherkin-writer en escenarios ejecutables."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "lead" : "Specify.",
+      "step" : "Specify. analyst finds the open decisions and asks me about them; spec-writer turns them into rules and gherkin-writer into executable scenarios."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "lead" : "Aprobar.",
+      "step" : "Aprobar. No se escribe una línea de código hasta que apruebo los escenarios."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "lead" : "Approve.",
+      "step" : "Approve. Not a line of code is written until I approve the scenarios."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "lead" : "Implementar.",
+      "step" : "Implementar. Siete roles, de core a qa, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "lead" : "Build.",
+      "step" : "Build. Seven roles, from core to qa, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "lead" : "Corregir.",
+      "step" : "Corregir. Si QA encuentra un problema, la cadena se reabre desde el rol afectado."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "lead" : "Fix.",
+      "step" : "Fix. If QA finds a problem, the chain reopens from the affected role."
+    } ]
+  }, {
+    "name" : "Project page 24",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the steps of section 02 of the bdd-pipeline project page show \"analyst, spec-writer, gherkin-writer, core, qa\" as code"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Project page 25",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section 02 of the bdd-pipeline project page shows the case diagram of the bdd-pipeline panel in a window frame"
+    }, {
+      "keyword" : "And",
+      "text" : "the window frame of the bdd-pipeline project page has the shared dark window header with \"<caption>\" on the left and the minimise, maximise and close glyphs on the right",
+      "parameters" : [ "caption" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "caption" : "un caso típico, cuadro por cuadro"
+    }, {
+      "language" : "English",
+      "caption" : "a typical case, frame by frame"
+    } ]
+  }, {
+    "name" : "Project page 26",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "row <position> of the bdd-pipeline project page's case is <row>",
+      "parameters" : [ "position", "row" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "row" : "analyst"
+    }, {
+      "position" : "2",
+      "row" : "spec-writer"
+    }, {
+      "position" : "3",
+      "row" : "gherkin-writer"
+    }, {
+      "position" : "4",
+      "row" : "my approval of the scenarios"
+    }, {
+      "position" : "5",
+      "row" : "core"
+    }, {
+      "position" : "6",
+      "row" : "acceptance"
+    }, {
+      "position" : "7",
+      "row" : "ui"
+    }, {
+      "position" : "8",
+      "row" : "cleaner"
+    }, {
+      "position" : "9",
+      "row" : "architect"
+    }, {
+      "position" : "10",
+      "row" : "hardener"
+    }, {
+      "position" : "11",
+      "row" : "qa"
+    }, {
+      "position" : "12",
+      "row" : "final review and merge"
+    } ]
+  }, {
+    "name" : "Project page 27",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <row> of the bdd-pipeline project page's case reads \"<text>\" and is styled as on the bdd-pipeline panel",
+      "parameters" : [ "row", "text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "row" : "approval row",
+      "text" : "Apruebo los escenarios"
+    }, {
+      "language" : "English",
+      "row" : "approval row",
+      "text" : "I approve the scenarios"
+    }, {
+      "language" : "Spanish",
+      "row" : "close row",
+      "text" : "Revisión final y merge"
+    }, {
+      "language" : "English",
+      "row" : "close row",
+      "text" : "Final review and merge"
+    }, {
+      "language" : "Spanish",
+      "row" : "analyst row",
+      "text" : "analyst"
+    } ]
+  }, {
+    "name" : "Project page 28",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline project page's case comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page's case plays to its end"
+    }, {
+      "keyword" : "Then",
+      "text" : "no row of the bdd-pipeline project page's case started before every row above it passed"
+    }, {
+      "keyword" : "And",
+      "text" : "no gate of the bdd-pipeline project page's case passed work it had not just checked"
+    }, {
+      "keyword" : "And",
+      "text" : "a stronger model took over a row of the bdd-pipeline project page's case only after its second failed gate"
+    }, {
+      "keyword" : "And",
+      "text" : "every row of the bdd-pipeline project page's case is green"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 29",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "<share> of the bdd-pipeline project page's case comes on screen",
+      "parameters" : [ "share" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page's case is <state>",
+      "parameters" : [ "state" ]
+    } ],
+    "examples" : [ {
+      "share" : "half",
+      "state" : "playing"
+    }, {
+      "share" : "a tenth",
+      "state" : "finished"
+    } ]
+  }, {
+    "name" : "Project page 30",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline project page's case comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page's case plays 5 steps"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page's case leaves the screen"
+    }, {
+      "keyword" : "And",
+      "text" : "half of the bdd-pipeline project page's case comes on screen"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page's case is at its first step"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is on"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline project page's case comes on screen"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page's case is finished"
+    }, {
+      "keyword" : "And",
+      "text" : "nothing on the bdd-pipeline project page moves on its own"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the case drawing of the bdd-pipeline project page is hidden from screen readers"
+    }, {
+      "keyword" : "And",
+      "text" : "screen readers get the same text for the bdd-pipeline project page's case as for the bdd-pipeline panel's case in <language>",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Project page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the window frame of the bdd-pipeline project page sits <place>",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "under the steps of section 02"
+    }, {
+      "size" : "768x1024",
+      "place" : "under the steps of section 02"
+    }, {
+      "size" : "1024x768",
+      "place" : "beside the steps of section 02 and stays in view while they scroll"
+    }, {
+      "size" : "1440x900",
+      "place" : "beside the steps of section 02 and stays in view while they scroll"
+    } ]
+  }, {
+    "name" : "Project page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of section 03 of the bdd-pipeline project page reads \"<lead>\"",
+      "parameters" : [ "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "lead" : "Cada rol tiene sus propios pasos, definidos en la configuración del proyecto. Si uno falla, el rol vuelve con el primer error a la vista; al segundo intento fallido, lo toma un modelo más potente o me pregunta."
+    }, {
+      "language" : "English",
+      "lead" : "Each role has its own steps, defined in the project's configuration. If one fails, the role comes back with the first error in view; after a second failed attempt, a stronger model takes over or it asks me."
+    } ]
+  }, {
+    "name" : "Project page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "gate card <position> of the bdd-pipeline project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "title" : "Tests",
+      "line" : "Unitarios y de aceptación: cada escenario Gherkin corre contra el código real."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "title" : "Tests",
+      "line" : "Unit and acceptance: every Gherkin scenario runs against the real code."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "title" : "Mutación del código",
+      "line" : "Altera las líneas que cambió la feature. Un mutante que sobrevive es un test que falta."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "title" : "Code mutation",
+      "line" : "It alters the lines the feature changed. A surviving mutant is a missing test."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "title" : "Mutación del Gherkin",
+      "line" : "Altera los ejemplos de los escenarios y encuentra los que ningún test verifica de verdad."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "title" : "Gherkin mutation",
+      "line" : "It alters the examples of the scenarios and finds the ones no test truly verifies."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "title" : "Complejidad y duplicación",
+      "line" : "CRAP ≤ 10 en cada función y nada de código duplicado."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "title" : "Complexity and duplication",
+      "line" : "CRAP ≤ 10 in every function and no duplicated code."
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "title" : "Superficie",
+      "line" : "Cada rol solo toca los archivos que le corresponden."
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "title" : "Surface",
+      "line" : "Each role touches only the files that belong to it."
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "title" : "Firma",
+      "line" : "Cada commit lleva el rol que lo hizo, y el gate lo verifica."
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "title" : "Signature",
+      "line" : "Every commit carries the role that made it, and the gate verifies it."
+    } ]
+  }, {
+    "name" : "Project page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the gate cards of the bdd-pipeline project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "columns" : "2"
+    }, {
+      "size" : "1024x768",
+      "columns" : "3"
+    } ]
+  }, {
+    "name" : "Project page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "speed row <position> of the bdd-pipeline project page has the code tag \"<tag>\" and reads \"<line>\"",
+      "parameters" : [ "position", "tag", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "tag" : "ya pasó, no se repite",
+      "line" : "Un gate que ya pasó en un commit no vuelve a correr, y los archivos que ya pasaron en la feature se saltean."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "tag" : "already passed, never repeated",
+      "line" : "A gate that already passed on a commit does not run again, and files that already passed in the feature are skipped."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "tag" : "mutate",
+      "line" : "La mutación se limita a las líneas cambiadas, corta en el primer test que falla y no repite mutantes ya eliminados."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "tag" : "mutate",
+      "line" : "Mutation is limited to the changed lines, stops at the first failing test and does not repeat mutants already killed."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "tag" : "skip",
+      "line" : "Un rol sin trabajo se saltea con un commit vacío que su gate verifica igual."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "tag" : "skip",
+      "line" : "A role with no work is skipped with an empty commit that its gate verifies all the same."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "tag" : "roles.parallel",
+      "line" : "Los roles independientes corren en paralelo, cada uno en su propio worktree."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "tag" : "roles.parallel",
+      "line" : "Independent roles run in parallel, each in its own worktree."
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "tag" : "eta",
+      "line" : "Estima cuánto falta por rol con tiempos medidos y registra cuánto se desvió cada estimación."
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "tag" : "eta",
+      "line" : "It estimates the time left for each role from measured timings and records how far each estimate was off."
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "tag" : "init --preset",
+      "line" : "Arranca en proyectos TypeScript, Flutter o Python con la configuración de su stack."
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "tag" : "init --preset",
+      "line" : "It starts on TypeScript, Flutter or Python projects with their stack's configuration."
+    } ]
+  }, {
+    "name" : "Project page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the tag of every speed row of the bdd-pipeline project page sits <place> its line",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "above"
+    }, {
+      "size" : "768x1024",
+      "place" : "beside"
+    } ]
+  }, {
+    "name" : "Project page 39",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of section 05 of the bdd-pipeline project page reads \"<lead>\"",
+      "parameters" : [ "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "lead" : "Todo lo que lleva el sello de bdd-pipeline en este portfolio pasó por estos gates."
+    }, {
+      "language" : "English",
+      "lead" : "Everything that carries the bdd-pipeline seal in this portfolio went through these gates."
+    } ]
+  }, {
+    "name" : "Project page 40",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "usage row <position> of the bdd-pipeline project page links \"<name>\" and \"<note>\" to <address> and shows the count <count>",
+      "parameters" : [ "position", "name", "note", "address", "count" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "name" : "Tareas Hogar",
+      "note" : "PWA offline-first para hogares neurodivergentes",
+      "address" : "../#neurohogar",
+      "count" : "889"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "name" : "Tareas Hogar",
+      "note" : "offline-first PWA for neurodivergent households",
+      "address" : "../#neurohogar",
+      "count" : "889"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "name" : "Este sitio",
+      "note" : "el portfolio que estás leyendo",
+      "address" : "../",
+      "count" : "237"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "name" : "This site",
+      "note" : "the portfolio you are reading",
+      "address" : "../",
+      "count" : "237"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "name" : "Germinator",
+      "note" : "IoT de punta a punta: firmware, gateway y web",
+      "address" : "../#proyectos",
+      "count" : "217"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "name" : "Germinator",
+      "note" : "end-to-end IoT: firmware, gateway and web",
+      "address" : "../#proyectos",
+      "count" : "217"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "name" : "Mate, Tinta y Disparate",
+      "note" : "sitio en producción de un taller literario",
+      "address" : "../#disparate",
+      "count" : "93"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "name" : "Mate, Tinta y Disparate",
+      "note" : "a writing workshop's site, live in production",
+      "address" : "../#disparate",
+      "count" : "93"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "name" : "bdd-pipeline",
+      "note" : "se desarrolla con su propia copia estable",
+      "address" : "https://github.com/reimonlp/bdd-pipeline",
+      "count" : "48"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "name" : "bdd-pipeline",
+      "note" : "developed with its own stable copy",
+      "address" : "https://github.com/reimonlp/bdd-pipeline",
+      "count" : "48"
+    } ]
+  }, {
+    "name" : "Project page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bar of usage row <position> of the bdd-pipeline project page is <count>/889 of the full bar",
+      "parameters" : [ "position", "count" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the bar of usage row <position> of the bdd-pipeline project page is hidden from screen readers",
+      "parameters" : [ "position" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "count" : "889"
+    }, {
+      "position" : "2",
+      "count" : "237"
+    }, {
+      "position" : "5",
+      "count" : "48"
+    } ]
+  }, {
+    "name" : "Project page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the chips of section 06 of the bdd-pipeline project page read, in order, \"TypeScript, Node 24, Claude Code, Gherkin / APS, Vitest, Mutation testing, GPLv3\""
+    }, {
+      "keyword" : "And",
+      "text" : "the body of section 06 of the bdd-pipeline project page reads \"<body>\"",
+      "parameters" : [ "body" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "body" : "Corre TypeScript directo sobre Node 24, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates."
+    }, {
+      "language" : "English",
+      "body" : "It runs TypeScript directly on Node 24, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates."
+    } ]
+  }, {
+    "name" : "Project page 43",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact call to action of the bdd-pipeline project page has the address #contacto"
+    }, {
+      "keyword" : "And",
+      "text" : "the heading of the contact call to action of the bdd-pipeline project page reads \"<heading>\"",
+      "parameters" : [ "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the bdd-pipeline project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the bdd-pipeline project page has a button \"contacto@reimon.dev\" to mailto:contacto@reimon.dev"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the bdd-pipeline project page has a button \"<back>\" to ../#bdd-pipeline",
+      "parameters" : [ "back" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no phone number is in the bdd-pipeline project page's DOM"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "¿Tu equipo trabaja con agentes de IA?",
+      "line" : "Puedo ayudarte a que lo que entregan llegue probado.",
+      "back" : "Volver al portfolio"
+    }, {
+      "language" : "English",
+      "heading" : "Does your team work with AI agents?",
+      "line" : "I can help make sure what they deliver arrives tested.",
+      "back" : "Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Project page 44",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page has 10 anchors"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page has <count> anchors to <address> that open <where>",
+      "parameters" : [ "count", "address", "where" ]
+    } ],
+    "examples" : [ {
+      "address" : "../#bdd-pipeline",
+      "count" : "2",
+      "where" : "in the same tab"
+    }, {
+      "address" : "#contacto",
+      "count" : "1",
+      "where" : "in the same tab"
+    }, {
+      "address" : "../#neurohogar",
+      "count" : "1",
+      "where" : "in the same tab"
+    }, {
+      "address" : "../",
+      "count" : "1",
+      "where" : "in the same tab"
+    }, {
+      "address" : "../#proyectos",
+      "count" : "1",
+      "where" : "in the same tab"
+    }, {
+      "address" : "../#disparate",
+      "count" : "1",
+      "where" : "in the same tab"
+    }, {
+      "address" : "https://github.com/reimonlp/bdd-pipeline",
+      "count" : "2",
+      "where" : "in a new tab without access to the opener"
+    }, {
+      "address" : "mailto:contacto@reimon.dev",
+      "count" : "1",
+      "where" : "in the same tab"
+    } ]
+  }, {
+    "name" : "Project page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page names no endpoint"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page names no private repository"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Project page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "text contrast of the bdd-pipeline project page is at least 4.5 to 1 in both languages"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the bdd-pipeline project page has a touch target of at least 44 by 44 pixels"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the bdd-pipeline project page shows a visible focus ring when focused"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "half of the bdd-pipeline project page's case comes on screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page's case plays 5 steps"
+    }, {
+      "keyword" : "And",
+      "text" : "I print the bdd-pipeline project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the printed page is A4 portrait with dark ink on a light background"
+    }, {
+      "keyword" : "And",
+      "text" : "every section of the bdd-pipeline project page is printed whole"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page's case is finished"
+    }, {
+      "keyword" : "And",
+      "text" : "the window frame of the bdd-pipeline project page is printed with its header"
+    }, {
+      "keyword" : "And",
+      "text" : "the logo of the bdd-pipeline project page is printed with the dark plate"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Project page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the bdd-pipeline project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> of the bdd-pipeline project page is not printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "language toggle"
+    }, {
+      "piece" : "header buttons"
+    }, {
+      "piece" : "buttons of the contact call to action"
+    } ]
+  }, {
+    "name" : "Project page 49",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no text, title, description or image alternative of the bdd-pipeline project page names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Ramón"
+    }, {
+      "language" : "Spanish",
+      "name" : "Ligorria"
+    }, {
+      "language" : "English",
+      "name" : "Ramón"
+    }, {
+      "language" : "English",
+      "name" : "Ligorria"
+    } ]
+  }, {
+    "name" : "Project page 50",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero is the only visible text of the portfolio that names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Ramón Ligorria"
+    }, {
+      "language" : "English",
+      "name" : "Ramón Ligorria"
+    } ]
+  } ]
+}

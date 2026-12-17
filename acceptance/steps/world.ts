@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { dirname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { STORAGE_KEYS } from '../../src/core/rules.mjs';
@@ -7,19 +8,24 @@ import { createNetwork, type Network } from './network';
 import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './css';
 
 const require = createRequire(import.meta.url);
-const SRC = new URL('../../src/', import.meta.url);
 const COPIES = `${tmpdir()}/acceptance-main-${process.pid}`;
 let visits = 0;
 
-// The page's own entry point, run afresh for every visit: modules are evaluated once per file, so each
-// visit runs a copy of src/main.mjs whose imports point back at the real modules.
-function runMain() {
+// A page's own entry point, run afresh for every visit: modules are evaluated once per file, so each
+// visit runs a copy of the entry script whose relative imports point back at the real modules.
+function runEntry(file: string) {
   mkdirSync(COPIES, { recursive: true });
   visits += 1;
-  const copy = `${COPIES}/main-${visits}.mjs`;
-  writeFileSync(copy, readFileSync(new URL('main.mjs', SRC), 'utf8').replace(/from '\.\//g, `from '${SRC.href}`));
+  const copy = `${COPIES}/entry-${visits}.mjs`;
+  const home = new URL(file, `file://${process.cwd()}/`);
+  const absolute = (source: string) => source.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+)\2/g, (_, lead, quote, path) => `${lead}${quote}${new URL(path, home).href}${quote}`);
+  writeFileSync(copy, absolute(readFileSync(file, 'utf8')));
   try { require(copy); } finally { rmSync(copy); }
 }
+
+/** The project page the build ships, and the address it is served at. */
+export const PAGE_FILE = 'bdd-pipeline/index.html';
+export const PAGE_ADDRESS = 'https://reimon.dev/bdd-pipeline/';
 
 export const SIZES = {
   desktop: { width: 1280, height: 720 },
@@ -50,19 +56,34 @@ export interface PortfolioWorld {
   /** The image files the page asks for: they arrive at once unless a scenario holds them. */
   network: Network;
   sheet: Stylesheet;
-  /** The panel across the middle of the screen, and how much of each panel shows. */
-  viewport: { panel: string; share: Map<string, number> };
+  /** The panel across the middle of the screen, and how much of each panel shows (by id, or for a given element the page observes). */
+  viewport: { panel: string; share: Map<string, number>; elements: Map<Element, number> };
+  /** What is open: the portfolio, or a project page (a second document of the site, against the same storage). */
+  kind: 'portfolio' | 'page';
+  /** The text of the stylesheets the open document links. */
+  cssSource: string;
   scrolled: string[];
   timers: { now: number; queue: Timer[]; fired: number };
   open: (address?: string) => void;
+  openPage: (address?: string) => void;
+  /** Follows an address of the site the way a browser does: the other document opens in the same tab. */
+  navigate: (address: string) => void;
   withTimers: <T>(run: () => T) => T;
   runTimer: () => boolean;
   scrollTo: (id: string) => void;
   showShare: (id: string, share: number) => void;
+  /** Shows `share` of every element the page observes that the selector picks. */
+  showShareOn: (select: (target: Element) => boolean, share: number) => void;
   setMedia: (change: Partial<Media>) => void;
 }
 
-const stylesheet = () => createStylesheet(readFileSync('src/ui/styles.css', 'utf8'));
+const PORTFOLIO_CSS = 'src/ui/styles.css';
+
+// The stylesheets a document links, as files on disk: its addresses are relative to the file that holds it.
+function linkedStyles(document: Document, file: string) {
+  return Array.from(document.querySelectorAll('link[rel="stylesheet"][href]'))
+    .map((link) => normalize(join(dirname(file), (link.getAttribute('href') ?? '').replace(/\?.*$/, ''))));
+}
 
 // Opens index.html as a visitor would: the real src/main.mjs runs against a jsdom window that has the
 // browser parts jsdom lacks (storage that may refuse, matchMedia, IntersectionObserver, dialogs), and
@@ -73,11 +94,14 @@ export function createWorld(): PortfolioWorld {
     storageRefused: false,
     focused: null,
     media: { type: 'screen', ...SIZES.desktop, reducedMotion: false },
-    sheet: stylesheet(),
-    viewport: { panel: 'hero', share: new Map<string, number>() },
+    kind: 'portfolio',
+    cssSource: readFileSync(PORTFOLIO_CSS, 'utf8'),
+    viewport: { panel: 'hero', share: new Map<string, number>(), elements: new Map<Element, number>() },
     scrolled: [],
     timers: { now: 0, queue: [], fired: 0 }
   } as unknown as PortfolioWorld;
+  world.sheet = createStylesheet(world.cssSource);
+  const portfolio = { sheet: world.sheet, cssSource: world.cssSource };
 
   const watchers = new Set<{ watched: Watched; targets: Set<Element> }>();
   const lists = new Set<Listener>();
@@ -88,7 +112,7 @@ export function createWorld(): PortfolioWorld {
   // What the browser reports for a target: any overlap counts as intersecting, whatever the thresholds;
   // an observer is told again only when the threshold it is in, or whether it intersects, changes.
   const measure = (watched: Watched, target: Element) => {
-    const ratio = watched.options.rootMargin ? (world.viewport.panel === target.id ? 1 : 0) : shareOf(target.id);
+    const ratio = watched.options.rootMargin ? (world.viewport.panel === target.id ? 1 : 0) : world.viewport.elements.get(target) ?? shareOf(target.id);
     const intersecting = watched.options.rootMargin ? world.viewport.panel === target.id : ratio > 0;
     const thresholds = [watched.options.threshold ?? 0].flat();
     const above = thresholds.findIndex((limit) => limit > ratio);
@@ -132,10 +156,17 @@ export function createWorld(): PortfolioWorld {
   world.scrollTo = (id) => {
     world.viewport.panel = id;
     world.viewport.share.clear();
+    world.viewport.elements.clear();
     reportAll();
   };
   world.showShare = (id, share) => {
     world.viewport.share.set(id, share);
+    reportAll();
+  };
+  world.showShareOn = (select, share) => {
+    const targets = [...watchers].flatMap((watcher) => [...watcher.targets]).filter(select);
+    if (!targets.length) throw new Error('The page observes nothing there');
+    for (const target of targets) world.viewport.elements.set(target, share);
     reportAll();
   };
   world.setMedia = (change) => {
@@ -153,13 +184,20 @@ export function createWorld(): PortfolioWorld {
     setItem: (key: string, value: string) => { if (world.storageRefused) throw new Error('Storage refused'); world.storage.set(key, String(value)); }
   };
 
-  world.open = (address = 'https://reimon.dev/') => {
-    world.dom = new JSDOM(readFileSync('index.html', 'utf8'), { url: address, pretendToBeVisual: true });
+  // Opens one document of the site as a visitor would: the file, at its address, with its own stylesheets and entry script.
+  const launch = (file: string, address: string, kind: PortfolioWorld['kind']) => {
+    world.dom = new JSDOM(readFileSync(file, 'utf8'), { url: address, pretendToBeVisual: true });
     const { window } = world.dom;
     world.document = window.document;
+    world.kind = kind;
+    if (kind === 'portfolio') Object.assign(world, portfolio);
+    else {
+      world.cssSource = linkedStyles(world.document, file).map((css) => readFileSync(css, 'utf8')).join('\n');
+      world.sheet = createStylesheet(world.cssSource);
+    }
     world.state = { language: world.storage.get(STORAGE_KEYS.language) ?? null, panel: 0 };
     world.focused = null;
-    world.viewport = { panel: 'hero', share: new Map() };
+    world.viewport = { panel: 'hero', share: new Map(), elements: new Map() };
     world.scrolled = [];
     world.timers = { now: 0, queue: [], fired: 0 };
     watchers.clear();
@@ -218,7 +256,16 @@ export function createWorld(): PortfolioWorld {
     };
     Object.assign(globalThis, globals);
     // A fresh run of the page's own entry point for every visit.
-    world.withTimers(runMain);
+    const script = kind === 'portfolio' ? 'src/main.mjs' : world.document.querySelector('script[type="module"][src]')?.getAttribute('src');
+    if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, '')))));
+  };
+  world.open = (address = 'https://reimon.dev/') => launch('index.html', address, 'portfolio');
+  world.openPage = (address = PAGE_ADDRESS) => launch(PAGE_FILE, address, 'page');
+  world.navigate = (address) => {
+    const target = new URL(address, world.dom.window.location.href);
+    if (target.origin !== 'https://reimon.dev') throw new Error(`${target.href} leads outside the site`);
+    if (target.pathname === new URL(PAGE_ADDRESS).pathname) world.openPage(target.href);
+    else world.open(target.href);
   };
   return world;
 }

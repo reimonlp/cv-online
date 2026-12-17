@@ -1,0 +1,58 @@
+// Generado por acceptance/generator.ts. No editar.
+import { describe } from 'vitest';
+import { loadFeature, scenario } from './runtime';
+
+const feature = loadFeature(new URL("./ir/project-page.json", import.meta.url));
+
+describe("Project page", () => {
+	scenario(feature, 0, "Project page 1");
+	scenario(feature, 1, "Project page 2");
+	scenario(feature, 2, "Project page 3");
+	scenario(feature, 3, "Project page 4");
+	scenario(feature, 4, "Project page 5");
+	scenario(feature, 5, "Project page 6");
+	scenario(feature, 6, "Project page 7");
+	scenario(feature, 7, "Project page 8");
+	scenario(feature, 8, "Project page 9");
+	scenario(feature, 9, "Project page 10");
+	scenario(feature, 10, "Project page 11");
+	scenario(feature, 11, "Project page 12");
+	scenario(feature, 12, "Project page 13");
+	scenario(feature, 13, "Project page 14");
+	scenario(feature, 14, "Project page 15");
+	scenario(feature, 15, "Project page 16");
+	scenario(feature, 16, "Project page 17");
+	scenario(feature, 17, "Project page 18");
+	scenario(feature, 18, "Project page 19");
+	scenario(feature, 19, "Project page 20");
+	scenario(feature, 20, "Project page 21");
+	scenario(feature, 21, "Project page 22");
+	scenario(feature, 22, "Project page 23");
+	scenario(feature, 23, "Project page 24");
+	scenario(feature, 24, "Project page 25");
+	scenario(feature, 25, "Project page 26");
+	scenario(feature, 26, "Project page 27");
+	scenario(feature, 27, "Project page 28");
+	scenario(feature, 28, "Project page 29");
+	scenario(feature, 29, "Project page 30");
+	scenario(feature, 30, "Project page 31");
+	scenario(feature, 31, "Project page 32");
+	scenario(feature, 32, "Project page 33");
+	scenario(feature, 33, "Project page 34");
+	scenario(feature, 34, "Project page 35");
+	scenario(feature, 35, "Project page 36");
+	scenario(feature, 36, "Project page 37");
+	scenario(feature, 37, "Project page 38");
+	scenario(feature, 38, "Project page 39");
+	scenario(feature, 39, "Project page 40");
+	scenario(feature, 40, "Project page 41");
+	scenario(feature, 41, "Project page 42");
+	scenario(feature, 42, "Project page 43");
+	scenario(feature, 43, "Project page 44");
+	scenario(feature, 44, "Project page 45");
+	scenario(feature, 45, "Project page 46");
+	scenario(feature, 46, "Project page 47");
+	scenario(feature, 47, "Project page 48");
+	scenario(feature, 48, "Project page 49");
+	scenario(feature, 49, "Project page 50");
+});

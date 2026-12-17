@@ -215,3 +215,44 @@ export function columnsOf(template: string) {
     Array(Number(count)).fill(track.trim().replace(/\s+/g, '_')).join(' '));
   return splitSpaces(expanded).filter((track) => track && track !== 'none').length;
 }
+
+// ---------- The project page (R48), written from the spec ----------
+
+/** R10: the least size of a control's touch target, in px, on each side. */
+export const TOUCH_TARGET = 44;
+
+/** R48: the figure of a usage row is its count; the bar is that count over the largest one (the 889 of the first row), in percent. */
+export const LARGEST_USE = 889;
+export const barPercent = (count: number, largest: number = LARGEST_USE) => (count / largest) * 100;
+
+/** R47: an endpoint is the path of an admin area or of an API, or the host that serves one. */
+export const namesEndpoint = (text: string) =>
+  /(^|[\s"'(=:])\/(admin|api|oauth|auth|login|graphql)\b|\b(api|oauth)\.[a-z0-9-]+\.[a-z]{2,}|workers\.dev|https?:\/\/[^\s"']+\/(admin|api|oauth|auth|login|graphql)\b/i.test(text);
+
+/** R5: every github.com address a text names (owner, and repository when it has one), without scheme. */
+export const githubAddresses = (text: string) => [...text.matchAll(/github\.com\/[\w.-]+(?:\/[\w.-]+)?/gi)].map((found) => found[0].toLowerCase().replace(/\.$/, ''));
+
+/** R5: an address is public when it is one of the public links or the profile that holds one of them. */
+export const isPublicAddress = (address: string, publicLinks: string[]) => {
+  const bare = (link: string) => link.replace(/^https?:\/\//, '').toLowerCase().replace(/\/$/, '');
+  return publicLinks.map(bare).some((link) => link === address || link.startsWith(`${address}/`));
+};
+
+/** R7: on paper the ground is light and the ink is dark. */
+export const isLightGround = (colour: Rgba) => luminance(colour) >= 0.85;
+export const isDarkInk = (colour: Rgba) => luminance(colour) <= 0.2;
+
+/** R11: a focus ring is an outline of at least 2px in a visible colour, or a shadow spread of at least 2px with no offset. */
+export function isFocusRing(outline: string | undefined, shadow: string | undefined) {
+  const outlined = (text: string | undefined) => {
+    if (!text || /^\s*(none|0)\b/.test(text)) return false;
+    const width = /(?:^|\s)(\d*\.?\d+)px(?=\s|$)/.exec(text)?.[1];
+    const visible = /currentcolor/i.test(text) || coloursIn(text).some((colour) => colour[3] > 0);
+    return !!width && parseFloat(width) >= 2 && /\b(solid|dashed|dotted|double|auto)\b/.test(text) && visible;
+  };
+  const ringed = (text: string | undefined) => !!text && splitList(text).some((layer) => {
+    const [x, y, , spread] = (layer.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, '').match(/-?\d*\.?\d+(?:px)?(?=\s|$)/g) ?? []).map(parseFloat);
+    return x === 0 && y === 0 && (spread ?? 0) >= 2 && coloursIn(layer).some((colour) => colour[3] > 0);
+  });
+  return outlined(outline) || ringed(shadow);
+}

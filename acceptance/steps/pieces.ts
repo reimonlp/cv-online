@@ -20,6 +20,10 @@ const SELECTORS: Record<string, string> = {
   'contact watermark': '#contacto .mark',
   // The bdd-pipeline panel's public repository link, under the lead (R44).
   'bdd-pipeline repository link': '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]',
+  // The link under it to the project page, a plain link inside the site (R44, R48).
+  'bdd-pipeline detail link': '#bdd-pipeline a[href="bdd-pipeline/"]',
+  // The case drawing of the bdd-pipeline project page, with its narration line (R48).
+  'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',
   'bdd-pipeline stack chips': '#bdd-pipeline .chips',
   'line saying what each bdd-pipeline role does': '#bdd-pipeline .roles [data-row] > span',
@@ -113,6 +117,7 @@ export function badge(root: ParentNode, panelName: string): Element {
 export function logo(root: ParentNode, name: string): Element {
   if (name === LOGO_ID) return root.querySelector('#bdd-pipeline .bdd-mark.insignia') ?? fail(`Nothing on the page matches the logo "${name}"`);
   if (name === 'built-with mark of the hero panel') return root.querySelector('#hero .bdd-mark') ?? fail(`Nothing on the page matches the logo "${name}"`);
+  if (name === 'logo of the bdd-pipeline project page') return root.querySelector('main .bdd-mark') ?? fail(`Nothing on the page matches the logo "${name}"`);
   const panelName = /^built-with badge of the (.+) panel$/.exec(name)?.[1];
   if (panelName) return badge(root, panelName);
   return fail(`Unknown logo "${name}"`);

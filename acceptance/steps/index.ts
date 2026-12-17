@@ -6,6 +6,7 @@ import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, 
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
 import { coloursIn, columnsOf, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
+import { projectSteps } from './project';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 
@@ -55,11 +56,16 @@ function rule(css: string, selector: string) {
   return css.slice(start, css.indexOf('}', start));
 }
 
-const printBlock = () => {
-  const css = styles();
+const printBlock = (css = styles()) => {
   const start = css.indexOf('@media print {');
   if (start < 0) fail('No print stylesheet');
   return css.slice(start);
+};
+// Printing: the page is laid out as an A4 sheet under the print media, and tells the page it is about to print.
+const print = (w: PortfolioWorld) => {
+  printBlock(w.cssSource);
+  w.setMedia({ type: 'print', ...SIZES.print });
+  w.dom.window.dispatchEvent(new w.dom.window.Event('beforeprint'));
 };
 
 function contrast(foreground: string, background: string) {
@@ -72,6 +78,13 @@ function contrast(foreground: string, background: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+// A page the build ships beside index.html loads its code with the same `?v=` stamp as index.html (§7).
+function shippedPageIsStamped(file: string) {
+  const stamp = /\?v=([0-9a-f]{10})/.exec(readFileSync(`${BUILD.outputDir}/index.html`, 'utf8'))?.[1] ?? fail('dist/index.html carries no stamp');
+  const code = Array.from(new JSDOM(readFileSync(`${BUILD.outputDir}/${file}`, 'utf8')).window.document.querySelectorAll('link[rel="stylesheet"][href], script[src]'))
+    .map((node) => node.getAttribute('href') ?? node.getAttribute('src') ?? '');
+  for (const address of code) if (!address.endsWith(`?v=${stamp}`)) fail(`dist/${file} loads ${address}, not stamped with ?v=${stamp}`);
+}
 const masseurLine = () => {
   const items = Array.from(new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.querySelectorAll('li'));
   return items.find((item) => item.textContent?.includes('Masajista profesional')) ?? fail('cv.html has no masseur line');
@@ -163,6 +176,17 @@ function follow(w: PortfolioWorld, link: HTMLAnchorElement) {
   const hash = new URL(link.href, 'https://reimon.dev/').hash;
   if (proceed && hash && w.document.getElementById(hash.slice(1))) w.scrollTo(hash.slice(1));
 }
+// Follows a link of the site the way a browser does: the click, which the page may cancel, then the other document opens in the same tab.
+export function activate(w: PortfolioWorld, link: Element) {
+  const { MouseEvent } = events(w);
+  let prevented = false;
+  // At the window, after every handler of the page: the browser's own navigation is stood in for by the world.
+  const settle = (event: Event) => { prevented = event.defaultPrevented; event.preventDefault(); };
+  w.dom.window.addEventListener('click', settle, { once: true });
+  link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+  w.dom.window.removeEventListener('click', settle);
+  if (!prevented) w.navigate(link.getAttribute('href') ?? fail('The link leads nowhere'));
+}
 const press = (w: PortfolioWorld, key: string) => {
   const { KeyboardEvent, Event } = events(w);
   const target = w.document.activeElement ?? w.document.body;
@@ -234,10 +258,12 @@ const beforeArrival = new WeakMap<PortfolioWorld, { transform: string }>();
 
 interface Snapshot { states: Record<string, string>; narration: string }
 const logs = new WeakMap<PortfolioWorld, Snapshot[]>();
-const caseRows = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll<HTMLElement>('#bdd-pipeline .loop [data-row]'));
+// The case stands in its panel on the portfolio and in the frame of section 02 on the project page.
+const caseScope = (w: PortfolioWorld) => (w.kind === 'page' ? 'main' : '#bdd-pipeline');
+const caseRows = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll<HTMLElement>(`${caseScope(w)} .loop [data-row]`));
 const snapshot = (w: PortfolioWorld): Snapshot => ({
   states: Object.fromEntries(caseRows(w).map((row) => [row.dataset.row!, row.dataset.state ?? ''])),
-  narration: words(w.document.querySelector('#bdd-pipeline .narration')?.textContent ?? '')
+  narration: words(w.document.querySelector(`${caseScope(w)} .narration`)?.textContent ?? '')
 });
 const record = (w: PortfolioWorld) => logs.set(w, [...(logs.get(w) ?? []), snapshot(w)]);
 const finished = (w: PortfolioWorld) => caseRows(w).every((row) => row.dataset.state === 'pass');
@@ -320,7 +346,7 @@ const allLogos = (w: PortfolioWorld) => {
 };
 // The plate files a logo shows right now: the images of it that the stylesheet leaves on the picture.
 const platesShown = (w: PortfolioWorld, mark: Element) => Array.from(mark.querySelectorAll('img'))
-  .filter((img) => shownElement(w.sheet, img, w.media)).map((img) => (img.getAttribute('src') ?? '').replace(/^\.\//, ''));
+  .filter((img) => shownElement(w.sheet, img, w.media)).map((img) => (img.getAttribute('src') ?? '').replace(/^(\.{1,2}\/)+/, ''));
 // A logo is shown at a width declared in px, with a declared height in px; never under 16px.
 function logoSize(w: PortfolioWorld, mark: Element, width: number) {
   if (!shownElement(w.sheet, mark, w.media) || !platesShown(w, mark).length) fail('A logo is not shown');
@@ -590,13 +616,23 @@ function asOnScreen(w: PortfolioWorld, nodes: Element[], what: string) {
     }
   }
 }
-const FRAMES: Record<string, string> = {
+const PORTFOLIO_FRAMES: Record<string, string> = {
   'Mate, Tinta y Disparate desktop window': '#disparate .mtd-desk',
   'Curso Inicial window': '#curso-inicial .browser',
   'Pyzza! browser window': '#pizzas .browser'
 };
+// The project page has one frame, the figure that holds its case (R48, R43).
+const PAGE_FRAME = 'window frame of the bdd-pipeline project page';
+const FRAMES: Record<string, string> = { ...PORTFOLIO_FRAMES, [PAGE_FRAME]: 'main figure' };
 const frameOf = (w: PortfolioWorld, name: string) => query(w, FRAMES[name] ?? fail(`Unknown frame "${name}"`));
 const barOf = (w: PortfolioWorld, name: string) => frameOf(w, name).querySelector('.bar') ?? fail(`The ${name} has no header`);
+// The grounds of every window header of the site: the three of the portfolio, and the project page's own when that is what is open.
+function frameGrounds(w: PortfolioWorld) {
+  const home = w.kind === 'portfolio' ? w : createWorld();
+  if (w.kind === 'page') home.open();
+  const grounds = Object.keys(PORTFOLIO_FRAMES).map((other) => paintGround(home, barOf(home, other)));
+  return w.kind === 'page' ? [...grounds, paintGround(w, barOf(w, PAGE_FRAME))] : grounds;
+}
 const controlsOf = (bar: Element) => bar.querySelector('.ctl') ?? fail('The header has no controls');
 const titleOf = (bar: Element) => Array.from(bar.children).find((child) => !child.matches('.ctl')) ?? bar;
 // What a header's title reads: its text without the controls.
@@ -679,6 +715,7 @@ const PANEL_TEXTS: Record<string, string[]> = {
   'role descriptions': ['.roles span'],
   narration: ['.narration', '.narration code'],
   'repository link': ['a[href="https://github.com/reimonlp/bdd-pipeline"]'],
+  'detail link': ['a[href="bdd-pipeline/"]'],
   'phase numbers': ['.step']
 };
 const EMERALD = '#34d399';
@@ -693,7 +730,12 @@ const MARKS: Record<string, { selector: string; groups: string[][] }[]> = {
 const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i;
 
 
+export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, record };
+
+const project = projectSteps({ query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record });
+
 const definitions: StepDefinition[] = [
+  ...project.steps,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
   { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
@@ -851,7 +893,8 @@ const definitions: StepDefinition[] = [
     }
   } },
 
-  { pattern: /^the printed page is A4 portrait with dark ink on a light background$/, run: () => {
+  { pattern: /^the printed page is A4 portrait with dark ink on a light background$/, run: (w) => {
+    if (w.kind === 'page') return project.printedPage(w);
     const block = printBlock();
     if (!block.includes('@page { size: A4 portrait;')) fail('Not A4 portrait');
     if (!block.includes('body { background: #fff; color: #111; }')) fail('Print page is not light');
@@ -968,12 +1011,7 @@ const definitions: StepDefinition[] = [
     w.setMedia({ reducedMotion: setting === 'on' });
   } },
   { pattern: /^I open the printable CV$/, run: () => { readFileSync(DELIVERY.cvHtml, 'utf8'); } },
-  // Printing: the page is laid out as an A4 sheet under the print media, and tells the page it is about to print.
-  { pattern: /^I print the portfolio$/, run: (w) => {
-    printBlock();
-    w.setMedia({ type: 'print', ...SIZES.print });
-    w.dom.window.dispatchEvent(new w.dom.window.Event('beforeprint'));
-  } },
+  { pattern: /^I print the portfolio$/, run: (w) => print(w) },
 
   // ---------- Moving around ----------
 
@@ -1098,7 +1136,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (.+) is printed$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
   } },
-  { pattern: /^the (.+) is not printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the bdd-pipeline project page is not printed$)(.+) is not printed$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
   } },
   { pattern: /^every panel is printed$/, run: (w) => {
@@ -1285,7 +1323,7 @@ const definitions: StepDefinition[] = [
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
     if (/ (descriptions?|text alternative)$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
-  { pattern: /^the (?!logo of the built-with badge)(.+) is hidden from screen readers$/, run: (w, name) => {
+  { pattern: /^the (?!logo of the built-with badge|bar of usage row )(.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
   } },
@@ -1553,24 +1591,24 @@ const definitions: StepDefinition[] = [
     record(w);
   } },
   { pattern: /^the bdd-pipeline panel leaves the screen$/, run: (w) => w.showShare('bdd-pipeline', 0) },
-  { pattern: /^the bdd-pipeline case plays (\d+) steps$/, run: (w, count) => {
+  { pattern: /^the bdd-pipeline (?:case|project page's case) plays (\d+) steps$/, run: (w, count) => {
     for (let step = 0; step < Number(count); step += 1) {
       if (!w.runTimer()) fail('The case stopped playing');
       record(w);
     }
   } },
-  { pattern: /^the bdd-pipeline case plays to its end$/, run: (w) => playToEnd(w) },
-  { pattern: /^the bdd-pipeline case is (playing|finished|<state>)$/, run: (w, state) => {
+  { pattern: /^the bdd-pipeline (?:case|project page's case) plays to its end$/, run: (w) => playToEnd(w) },
+  { pattern: /^the bdd-pipeline (?:case|project page's case) is (playing|finished|<state>)$/, run: (w, state) => {
     if (state !== 'finished' && state !== 'playing') fail(`Unknown case state "${state}"`);
     if (state === 'finished' && !finished(w)) fail(`The case is at ${JSON.stringify(snapshot(w).states)}`);
     if (state === 'playing' && (finished(w) || !w.timers.queue.length)) fail('The case is not playing');
   } },
-  { pattern: /^every row of the bdd-pipeline case is green$/, run: (w) => { if (!finished(w)) fail(`Rows: ${JSON.stringify(snapshot(w).states)}`); } },
-  { pattern: /^row (.+) of the bdd-pipeline case is (.+)$/, run: (w, position, name) => {
+  { pattern: /^every row of the bdd-pipeline (?:case|project page's case) is green$/, run: (w) => { if (!finished(w)) fail(`Rows: ${JSON.stringify(snapshot(w).states)}`); } },
+  { pattern: /^row (.+) of the bdd-pipeline (?:case|project page's case) is (.+)$/, run: (w, position, name) => {
     const row = caseRows(w)[Number(position) - 1];
     if (row?.dataset.row !== (CASE_ROW_NAMES[name] ?? name)) fail(`Row ${position} is ${row?.dataset.row}`);
   } },
-  { pattern: /^no row started before every row above it passed$/, run: (w) => {
+  { pattern: /^no row (?:of the bdd-pipeline project page's case )?started before every row above it passed$/, run: (w) => {
     const order = caseRows(w).map((row) => row.dataset.row!);
     for (const { states } of logs.get(w) ?? []) {
       order.forEach((id, index) => {
@@ -1580,7 +1618,7 @@ const definitions: StepDefinition[] = [
       });
     }
   } },
-  { pattern: /^no gate passed work it had not just checked$/, run: (w) => {
+  { pattern: /^no gate (?:of the bdd-pipeline project page's case )?passed work it had not just checked$/, run: (w) => {
     let before: Record<string, string> | undefined;
     for (const { states } of logs.get(w) ?? []) {
       for (const [id, state] of Object.entries(states)) {
@@ -1590,7 +1628,7 @@ const definitions: StepDefinition[] = [
       before = states;
     }
   } },
-  { pattern: /^a stronger model took over only after a row's second failed gate$/, run: (w) => {
+  { pattern: /^a stronger model took over (?:only after a row's second failed gate|a row of the bdd-pipeline project page's case only after its second failed gate)$/, run: (w) => {
     const roles = new Set(caseRows(w).filter((row) => row.querySelector('code')).map((row) => row.dataset.row!));
     const failures: Record<string, number> = {};
     let before: Record<string, string> = {};
@@ -1603,7 +1641,7 @@ const definitions: StepDefinition[] = [
       before = states;
     }
   } },
-  { pattern: /^the bdd-pipeline case is at its first step$/, run: (w) => {
+  { pattern: /^the bdd-pipeline (?:case|project page's case) is at its first step$/, run: (w) => {
     const [first, ...rest] = caseRows(w);
     if (first.dataset.state === 'pending' || first.dataset.state === 'pass') fail(`The first row is ${first.dataset.state}`);
     if (rest.some((row) => row.dataset.state !== 'pending')) fail(`Rows: ${JSON.stringify(snapshot(w).states)}`);
@@ -1736,7 +1774,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!number and name lines of the bdd-pipeline project page|chips of section 06 of the bdd-pipeline project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
@@ -2268,7 +2306,7 @@ const definitions: StepDefinition[] = [
     const kinds = glyphs.map((glyph) => (/\bmin/.test(glyph.className) ? 'minimise' : /\bmax/.test(glyph.className) ? 'maximise' : /\b(cls|close)/.test(glyph.className) ? 'close' : 'other'));
     if (kinds.join() !== 'minimise,maximise,close') fail(`The header controls are ${kinds.join(', ')}`);
     // One dark palette for every frame.
-    const grounds = Object.keys(FRAMES).map((other) => paintGround(w, barOf(w, other)));
+    const grounds = frameGrounds(w);
     if (new Set(grounds).size !== 1) fail(`The headers have different grounds ${grounds.join(', ')}`);
     const lightness = paintOf(w, bar);
     if (lightness === undefined || lightness > 0.2) fail(`The ${name} header is not dark`);
@@ -2276,8 +2314,8 @@ const definitions: StepDefinition[] = [
   { pattern: /^the page has 3 window frames$/, run: (w) => {
     const bars = Array.from(w.document.querySelectorAll('.bar'));
     if (bars.length !== 3) fail(`${bars.length} window headers`);
-    for (const name of Object.keys(FRAMES)) if (!frameOf(w, name).contains(barOf(w, name))) fail(`The ${name} has no header`);
-    if (bars.some((bar) => !Object.values(FRAMES).some((selector) => bar.closest(selector)))) fail('A header belongs to none of the three frames');
+    for (const name of Object.keys(PORTFOLIO_FRAMES)) if (!frameOf(w, name).contains(barOf(w, name))) fail(`The ${name} has no header`);
+    if (bars.some((bar) => !Object.values(PORTFOLIO_FRAMES).some((selector) => bar.closest(selector)))) fail('A header belongs to none of the three frames');
   } },
   { pattern: /^no window frame of the page has coloured dots$/, run: (w) => {
     for (const bar of Array.from(w.document.querySelectorAll('.bar'))) {
@@ -2664,9 +2702,14 @@ const definitions: StepDefinition[] = [
     }
   } },
 
+  // The build stamps the code URLs of a page with `?v=`; the shipped file is the source with those stamps.
   { pattern: /^dist\/ ships (\S+)$/, run: (_, file) => {
     if (!existsSync(`${BUILD.outputDir}/${file}`)) fail(`dist/${file} is missing`);
-    if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs from ${file}`);
+    const built = readFileSync(`${BUILD.outputDir}/${file}`);
+    const source = readFileSync(file);
+    const unstamped = (text: Buffer) => text.toString('utf8').replace(/\?v=[0-9a-f]{10}/g, '');
+    if (file.endsWith('.html') ? unstamped(built) !== unstamped(source) : !built.equals(source)) fail(`dist/${file} differs from ${file}`);
+    if (file.endsWith('.html') && file !== 'index.html') shippedPageIsStamped(file);
   } },
 
   // ---------- The printable CV (R33, R36) ----------
