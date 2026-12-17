@@ -82,7 +82,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 ## Flow 14 — Germinator captures
 1. At every size of Flow 7 and on the 844x390 landscape phone, the Germinator panel shows its six phone captures at once, each in the site's Android phone (Flow 33).
 2. Watch the panel for 30 seconds of the simulated clock, hover it and focus a capture: no capture alternates, fades or pauses; there is no set indicator. The same with reduced motion on (DevTools, Rendering, prefers-reduced-motion: reduce).
-3. Tab through the panel: focus visits the six captures in reading order (climate, plants, energy, advisor, change history, plant history), and Enter on each opens it in the viewer.
+3. Tab through the panel: after the detail button "Ver el proyecto en detalle →", focus visits the six captures in reading order (climate, plants, energy, advisor, change history, plant history), and Enter on each opens it in the viewer.
 
 ## Flow 15 — bdd-pipeline case
 1. Open `reimon.dev/#bdd-pipeline` with the simulated clock paused: before any time passes the case shows finished, every row green.
