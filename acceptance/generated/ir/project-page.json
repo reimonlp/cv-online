@@ -314,12 +314,12 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "2.462",
+      "number" : "2.461",
       "line" : "escenarios Gherkin verificados en 5 proyectos"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "2,462",
+      "number" : "2,461",
       "line" : "verified Gherkin scenarios across 5 projects"
     }, {
       "language" : "Spanish",
@@ -1065,14 +1065,14 @@
       "name" : "Este sitio",
       "note" : "el portfolio que estás leyendo",
       "address" : "../",
-      "count" : "332"
+      "count" : "331"
     }, {
       "language" : "English",
       "position" : "3",
       "name" : "This site",
       "note" : "the portfolio you are reading",
       "address" : "../",
-      "count" : "332"
+      "count" : "331"
     }, {
       "language" : "Spanish",
       "position" : "4",
@@ -1124,7 +1124,7 @@
       "count" : "889"
     }, {
       "position" : "3",
-      "count" : "332"
+      "count" : "331"
     }, {
       "position" : "5",
       "count" : "48"

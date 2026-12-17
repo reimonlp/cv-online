@@ -604,30 +604,6 @@
       "line" : "Never more than 3 minutes in a row, whoever turned it on."
     } ]
   }, {
-    "name" : "Germinator page 21",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Germinator project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the heater cycle of the Germinator project page draws 4 runs of 180 seconds with pauses of 30 seconds"
-    }, {
-      "keyword" : "And",
-      "text" : "the drawing of the heater cycle of the Germinator project page is hidden from screen readers"
-    }, {
-      "keyword" : "And",
-      "text" : "the heater cycle of the Germinator project page is captioned \"<caption>\"",
-      "parameters" : [ "caption" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "caption" : "El calefactor a pleno: tandas de 3 minutos con 30 segundos de pausa, hasta llegar a la temperatura máxima."
-    }, {
-      "language" : "English",
-      "caption" : "The heater at full demand: 3-minute runs with 30-second pauses, until it reaches the maximum temperature."
-    } ]
-  }, {
     "name" : "Germinator page 22",
     "steps" : [ {
       "keyword" : "Given",

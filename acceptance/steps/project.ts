@@ -201,7 +201,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     }
     // Every text printed outside the window frame and the logos is dark ink on a light ground.
     const holders = Array.from(body.querySelectorAll('*')).filter((node) => Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? ''))
-      && shownElement(w.sheet, node, w.media) && !node.closest('figure:not(.cycle), .cycle .track, .bdd-mark, script, style'));
+      && shownElement(w.sheet, node, w.media) && !node.closest('figure, .bdd-mark, script, style'));
     if (!holders.length) fail('The page prints no text');
     for (const node of holders) {
       const { colours } = h.inkOf(w, node);
@@ -872,23 +872,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const cut = nth(cuts, at, 'heater cut');
       same(text(cut.querySelector('h3')), title, `Heater cut ${at}`);
       same(lineOf(cut), line, `Heater cut ${at}'s line`);
-    } },
-    { pattern: /^the heater cycle of the Germinator project page draws (\d+) runs of (\d+) seconds with pauses of (\d+) seconds$/, run: (w, runs, on, off) => {
-      const strip = section(w, '04').querySelector('figure .track') ?? fail('The cycle has no drawing');
-      if (!laysInRow(w, strip)) fail('The runs are not side by side');
-      // To scale: each piece grows with its seconds, from nothing.
-      const drawn = Array.from(strip.children).map((piece) => `${piece.className} ${/flex-grow:\s*(\d+)/.exec(piece.getAttribute('style') ?? '')?.[1]}`);
-      const expected = Array.from({ length: Number(runs) }, () => [`on ${on}`, `off ${off}`]).flat();
-      if (JSON.stringify(drawn) !== JSON.stringify(expected)) fail(`The cycle draws ${drawn}`);
-      for (const piece of Array.from(strip.children)) if (lengthDeclared(w, piece, 'flex-basis') !== 0) fail('A piece of the cycle does not grow from nothing: it is not to scale');
-    } },
-    { pattern: /^the heater cycle of the Germinator project page is captioned "(.+)"$/, run: (w, caption) => {
-      const spoken = section(w, '04').querySelector('figure figcaption') ?? fail('The cycle has no caption');
-      same(text(spoken), caption, 'The caption');
-      if (!inAccessibilityTree(w.sheet, spoken, w.media)) fail('The caption is hidden from screen readers');
-    } },
-    { pattern: /^the drawing of the heater cycle of the Germinator project page is hidden from screen readers$/, run: (w) => {
-      if (inAccessibilityTree(w.sheet, section(w, '04').querySelector('figure .track') ?? fail('The cycle has no drawing'), w.media)) fail('The drawing is read by screen readers');
     } },
     { pattern: /^section 05 of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, section(w, '05'), alt, 'section 05') },
     { pattern: /^app screen (.+) of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, at, alt) => {
