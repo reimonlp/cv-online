@@ -1846,6 +1846,13 @@ html:has(.viewer[open]) { overflow: hidden; }
   .title-row { display: contents; }
   .title-row > .built-badge { position: absolute; right: clamp(16px, 4vw, 56px); bottom: 28px; z-index: 3; }
 }
+/* Up to 1100px a four-digit count (Germinator's) keeps the badge clear of the last capture caption. */
+@media screen and (min-width: 601px) and (max-width: 1100px) {
+  .title-row > .built-badge { gap: 12px; }
+  .title-row > .built-badge .count { gap: 8px; }
+  .title-row > .built-badge .count > b { font-size: 26px; }
+  .title-row > .built-badge .badge-logo { padding-left: 12px; }
+}
 /* The landscape phone lets its panels scroll: a badged panel keeps room under its content, so the badge
    holds the bottom right corner without covering the captures. */
 @media screen and (min-width: 720px) and (max-height: 600px) {
@@ -1855,12 +1862,13 @@ html:has(.viewer[open]) { overflow: hidden; }
 @media screen and (max-width: 600px) {
   .title-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
   .title-row > h2 { flex: 0 1 auto; min-width: 0; }
-  .title-row > .built-badge { flex: none; gap: 8px; padding: 5px 5px 5px 10px; border-radius: 11px; box-shadow: none; }
-  .title-row > .built-badge .count { gap: 6px; }
-  .title-row > .built-badge .count > b { font-size: 19px; }
+  .title-row > .built-badge { flex: none; gap: 5px; padding: 5px 5px 5px 7px; border-radius: 11px; box-shadow: none; }
+  .title-row > .built-badge .count { gap: 4px; }
+  /* Four digits (Germinator's count) still leave the title its whole word beside the badge at 360px. */
+  .title-row > .built-badge .count > b { font-size: 16px; letter-spacing: -.04em; }
   .title-row > .built-badge .count-text > span { max-width: 9ch; font-size: 10.5px; line-height: 1.1; }
   .title-row > .built-badge .count-text > small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .title-row > .built-badge .badge-logo { padding-left: 8px; }
+  .title-row > .built-badge .badge-logo { padding-left: 6px; }
   .title-row > .built-badge img { width: 30px; height: 30px; filter: none; }
 }
 

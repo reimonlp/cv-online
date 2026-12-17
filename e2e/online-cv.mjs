@@ -2836,8 +2836,13 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
   const dark = await (await fetch(`${ORIGIN}/assets/site/${DARK_PLATE}`)).text();
   const pale = await (await fetch(`${ORIGIN}/assets/site/${LIGHT_PLATE}`)).text();
   const platinum = await (await fetch(`${ORIGIN}/assets/site/${PLATINUM_PLATE}`)).text();
-  assert.ok(/<rect[^>]*fill="#0f172a"/.test(dark) && /stroke="#ffffff"/.test(dark), 'the dark plate: navy with white BDD');
-  assert.ok(/<rect[^>]*fill="#f1f5f9"/.test(pale) && /stroke="#0f172a"/.test(pale), 'the light plate: near-white with navy BDD');
+  // The plate and the BDD ink are gradients: read the solid stops (rims and auras fade, so they carry opacity) of what each fill or stroke points at.
+  const stops = (svg, attribute) => [...svg.matchAll(new RegExp(`${attribute}="url\\(#([\\w-]+)\\)"`, 'g'))]
+    .map(([, id]) => svg.match(new RegExp(`<linearGradient[^>]*id="${id}"[\\s\\S]*?</linearGradient>`))?.[0] ?? '')
+    .filter((body) => body && !body.includes('stop-opacity'))
+    .flatMap((body) => [...body.matchAll(/stop-color="(#[0-9a-f]{6})"/gi)].map((match) => match[1].toLowerCase()));
+  assert.ok(stops(dark, 'fill').includes('#0f172a') && stops(dark, 'stroke')[0] === '#ffffff', 'the dark plate: navy with white BDD');
+  assert.ok(stops(pale, 'fill').includes('#f1f5f9') && stops(pale, 'stroke')[0] === '#0f172a', 'the light plate: near-white with navy BDD');
   assert.ok(/linearGradient/.test(platinum), 'the platinum plate: a metallic gradient');
   // Step 11: the badge's count and lines read on its dark box.
   for (const language of ['es', 'en']) {
@@ -3171,14 +3176,14 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.equal(hasForbiddenText(source), false);
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
-    // Step 13: each bar is its count over 889.
+    // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [889, 237, 217, 93, 48]);
-    for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 889) < 0.005, `${language}: the bar of ${uses} is ${share}`);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 292, 93, 48]);
+    for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
     assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', 'https://github.com/reimonlp/bdd-pipeline _blank', '#contacto',
-      '../#neurohogar', '../', '../#proyectos', '../#disparate', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
+      '../#proyectos', '../#neurohogar', '../', '../#disparate', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
 
     // Step 4: the Software colour, the light plate, the emerald word. Step 7: the bold lead words and the frame's header, whose glyphs do nothing.
     const head = await evaluate(`(() => { const shown = (node) => getComputedStyle(node).display !== 'none';
@@ -3262,7 +3267,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   await clickOn('.intro .actions a:last-child');
   await sleep(200);
   assert.deepEqual(await evaluate(`[location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight && document.querySelector('#contacto h2').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom]`), ['#contacto', true]);
-  for (const [index, hash] of ['#neurohogar', '', '#proyectos', '#disparate'].entries()) {
+  for (const [index, hash] of ['#proyectos', '#neurohogar', '', '#disparate'].entries()) {
     await open({ path: PATH });
     await follow(`.bars li:nth-child(${index + 1}) a`);
     assert.equal(await evaluate('location.pathname + location.hash'), `/${hash}`);
