@@ -6,3 +6,7 @@ language
 android-phone
 reibot-panel
 design
+project-page
+bdd-pipeline-panel
+bdd-logo
+panel-format

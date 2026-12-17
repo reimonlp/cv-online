@@ -280,7 +280,7 @@ Feature: bdd-pipeline logo
     Then the phase numbers of the bdd-pipeline case sit on the logo's dark plate #0f172a
     And the ghost "Given When Then" of the bdd-pipeline panel is drawn in outline
 
-  # Every text of the bdd-pipeline panel, the repository link and the detail link included, reaches 4.5 to 1 against the plate or ground behind it, in both languages (R40, R11, R44).
+  # Every text of the bdd-pipeline panel, the detail link included, reaches 4.5 to 1 against the plate or ground behind it, in both languages (R40, R11, R44).
   @s102 @s18 @s70 @s12
   # bdd-pipeline logo 20
   Scenario: bdd-pipeline logo 20
@@ -293,7 +293,6 @@ Feature: bdd-pipeline logo
       | title                        |
       | emphasised word of the title |
       | lead                         |
-      | repository link              |
       | detail link                  |
       | chips                        |
       | role names                   |

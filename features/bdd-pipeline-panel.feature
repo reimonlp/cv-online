@@ -5,26 +5,26 @@
 
 Feature: bdd-pipeline panel
 
-  # The panel links its public repository, shown without the scheme, in a new tab without access to the opener; the address is not translated (R44, R5).
-  @s11 @s69 @s70
+  # The panel does not link its repository: no link of it leads outside the site, and no text of it names the repository address; the project page links it (R44, R48, R5).
+  @s38
   # bdd-pipeline panel 1
   Scenario: bdd-pipeline panel 1
     Given I open the portfolio in <language>
-    Then the bdd-pipeline panel's repository link reads "github.com/reimonlp/bdd-pipeline"
-    And the bdd-pipeline panel links to https://github.com/reimonlp/bdd-pipeline in a new tab without access to the opener
+    Then no link of the bdd-pipeline panel leads outside the site
+    And no text of the bdd-pipeline panel names github.com/reimonlp/bdd-pipeline
 
     Examples:
       | language |
       | Spanish  |
       | English  |
 
-  # The repository link sits under the lead and before the case, at every size, the short phone with the insignia beside the title included (R44).
-  @s70 @s73
+  # The detail link sits under the lead and before the case at every size, the short phone with the insignia beside the title included (R44, R40).
+  @s9 @s12 @s13
   # bdd-pipeline panel 2
   Scenario: bdd-pipeline panel 2
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the bdd-pipeline repository link sits under the lead and before the case
+    Then the bdd-pipeline detail link sits under the lead and before the case
 
     Examples:
       | size     |
@@ -33,13 +33,14 @@ Feature: bdd-pipeline panel
       | 390x844  |
       | 360x640  |
 
-  # The repository link never drops (R44, R24).
-  @s25 @s70
+  # The detail link never drops and has a touch target of at least 44 by 44 pixels (R44, R24, R10).
+  @s12 @s13
   # bdd-pipeline panel 3
   Scenario: bdd-pipeline panel 3
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the bdd-pipeline repository link is shown
+    Then the bdd-pipeline detail link is shown
+    And the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels
 
     Examples:
       | size      |
@@ -84,7 +85,7 @@ Feature: bdd-pipeline panel
     And cv.pdf says what the bdd-pipeline entry of cv.html says
     And cv.pdf is two A4 pages
 
-  # Under the repository link, a second link reads "Ver el proyecto en detalle →" / "See the project in detail →": a plain link, not a button, to bdd-pipeline/ that opens in the same tab (R44, R48).
+  # The panel's one link reads "Ver el proyecto en detalle →" / "See the project in detail →": a plain link to bdd-pipeline/ that opens in the same tab (R44, R48).
   @s3 @s12
   # bdd-pipeline panel 7
   Scenario: bdd-pipeline panel 7
@@ -97,63 +98,40 @@ Feature: bdd-pipeline panel
       | Spanish  | Ver el proyecto en detalle → |
       | English  | See the project in detail →  |
 
-  # The detail link leads inside the site, so the page still has 10 links that lead outside it (R5, R44).
+  # The detail link leads inside the site, so the page has 9 links that lead outside it (R5, R44).
   @s4 @s12
   # bdd-pipeline panel 8
   Scenario: bdd-pipeline panel 8
     Given I open the portfolio with no stored language
-    Then the page has 10 links that lead outside the site
+    Then the page has 9 links that lead outside the site
     And the bdd-pipeline panel's detail link leads inside the site
 
-  # The detail link sits under the repository link and before the case at every size, the short phone with the insignia beside the title included (R44, R40).
-  @s9 @s12 @s13
+  # The detail link is the panel's one call to action: drawn as a button filled with the panel's emerald, with dark text that reaches 4.5 to 1 on it (R44, R40, R11).
+  @s39
   # bdd-pipeline panel 9
   Scenario: bdd-pipeline panel 9
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the bdd-pipeline detail link sits under the repository link and before the case
+    Then the bdd-pipeline panel's detail link is drawn as a button filled with the emerald #34d399
+    And the text of the bdd-pipeline panel's detail link is dark and reaches 4.5 to 1 on that fill
 
     Examples:
       | size     |
       | 1440x900 |
-      | 768x1024 |
       | 390x844  |
-      | 360x640  |
 
-  # The detail link never drops and has a touch target of at least 44 by 44 pixels (R44, R24, R10).
-  @s12 @s13
+  # The panel prints the link to its detail page (R7, R44).
+  @s8 @s12
   # bdd-pipeline panel 10
   Scenario: bdd-pipeline panel 10
-    Given the screen is <size>
-    And I open the portfolio with no stored language
-    Then the bdd-pipeline detail link is shown
-    And the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels
-
-    Examples:
-      | size      |
-      | 360x640   |
-      | 390x844   |
-      | 768x1024  |
-      | 1024x768  |
-      | 1280x720  |
-      | 1366x768  |
-      | 1440x900  |
-      | 1920x1080 |
-      | 844x390   |
-
-  # The panel prints the link to its repository and the link to its detail page (R7, R44).
-  @s8 @s12
-  # bdd-pipeline panel 11
-  Scenario: bdd-pipeline panel 11
     Given I open the portfolio with no stored language
     When I print the portfolio
-    Then the bdd-pipeline repository link is printed
-    And the bdd-pipeline detail link is printed
+    Then the bdd-pipeline detail link is printed
 
   # Following the detail link opens the bdd-pipeline project page in the language of the portfolio (R44, R48).
   @s12 @s17
-  # bdd-pipeline panel 12
-  Scenario: bdd-pipeline panel 12
+  # bdd-pipeline panel 11
+  Scenario: bdd-pipeline panel 11
     Given I open the portfolio in <language>
     When I activate the bdd-pipeline panel's detail link
     Then the bdd-pipeline project page is open in the same tab
