@@ -5,22 +5,22 @@
 
 Feature: Project page
 
-  # The build ships the bdd-pipeline project page at bdd-pipeline/index.html, the address /bdd-pipeline/, and no page for any other project (R48, R18, §7).
+  # The build ships the bdd-pipeline project page at bdd-pipeline/index.html, the address /bdd-pipeline/, the Germinator one at germinator/index.html, and no page for any other project (R48, R49, R18, §7).
   @s1 @s2 @s6 @s16 @s34 @s35 @s36
   # Project page 1
   Scenario: Project page 1
     Given I build the portfolio
     Then dist/ ships bdd-pipeline/index.html
-    And dist/ ships no project page other than bdd-pipeline/
+    And dist/ ships no project page other than bdd-pipeline/ and germinator/
 
-  # No page links to or announces a project page other than bdd-pipeline/ (R48).
+  # No page links to or announces a project page other than bdd-pipeline/ and germinator/ (R48, R49).
   @s16
   # Project page 2
   Scenario: Project page 2
     Given I open the portfolio with no stored language
-    Then no link of the portfolio leads to a project page other than bdd-pipeline/
+    Then no link of the portfolio leads to a project page other than bdd-pipeline/ and germinator/
     When I open the bdd-pipeline project page
-    Then no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/
+    Then no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/ and germinator/
 
   # Every text the project page shows comes from the bdd-pipeline page data in src/core, in the page language, rendered by the one project page template (R48).
   @s2 @s16
@@ -179,7 +179,7 @@ Feature: Project page
       | English  | View the code on GitHub ↗ | Let's talk |
 
   # Four figures, each a number and a line, in the page language (R48).
-  @s21 @s5 @s6
+  @s21 @s5 @s6 @s9
   # Project page 17
   Scenario: Project page 17
     Given I open the bdd-pipeline project page in <language>
@@ -187,8 +187,8 @@ Feature: Project page
 
     Examples:
       | language | position | number | line                                          |
-      | Spanish  | 1        | 2.422  | escenarios Gherkin verificados en 5 proyectos |
-      | English  | 1        | 2,422  | verified Gherkin scenarios across 5 projects  |
+      | Spanish  | 1        | 2.458  | escenarios Gherkin verificados en 5 proyectos |
+      | English  | 1        | 2,458  | verified Gherkin scenarios across 5 projects  |
       | Spanish  | 2        | 10     | roles, cada uno con su propio gate            |
       | English  | 2        | 10     | roles, each with its own gate                 |
       | Spanish  | 3        | 0      | dependencias en tiempo de ejecución           |
@@ -528,8 +528,8 @@ Feature: Project page
       | English  | 1        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#proyectos                            | 1100  |
       | Spanish  | 2        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#neurohogar                           | 889   |
       | English  | 2        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#neurohogar                           | 889   |
-      | Spanish  | 3        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 292   |
-      | English  | 3        | This site               | the portfolio you are reading                   | ../                                      | 292   |
+      | Spanish  | 3        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 328   |
+      | English  | 3        | This site               | the portfolio you are reading                   | ../                                      | 328   |
       | Spanish  | 4        | Mate, Tinta y Disparate | sitio en producción de un taller literario      | ../#disparate                            | 93    |
       | English  | 4        | Mate, Tinta y Disparate | a writing workshop's site, live in production   | ../#disparate                            | 93    |
       | Spanish  | 5        | bdd-pipeline            | se desarrolla con su propia copia estable       | https://github.com/reimonlp/bdd-pipeline | 48    |
@@ -547,7 +547,7 @@ Feature: Project page
       | position | count |
       | 1        | 1100  |
       | 2        | 889   |
-      | 3        | 292   |
+      | 3        | 328   |
       | 5        | 48    |
 
   # Built with: the chips, names that are not translated, then the paragraph (R48, R1).

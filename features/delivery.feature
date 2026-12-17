@@ -130,6 +130,7 @@ Feature: Delivery
       | fan controller's board render                                 |
       | Tareas Hogar repository link                                  |
       | bdd-pipeline detail link                                      |
+      | Germinator detail link                                        |
       | detail after the colon of the Tareas Hogar bullets            |
       | Tareas Hogar bullets from the third on                        |
       | Germinator bullets from the third on                          |

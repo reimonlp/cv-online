@@ -6,3 +6,6 @@ language
 android-phone
 reibot-panel
 design
+germinator-page
+germinator
+project-page
