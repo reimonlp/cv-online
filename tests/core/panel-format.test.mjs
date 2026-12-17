@@ -361,12 +361,12 @@ test('R40 (S38, S39): the platinum plate is a self-hosted SVG with a graphite BD
   assert.equal(IMAGES['bdd-logo-platinum.svg'], undefined);
 });
 
-test('R40 (S89): both logo plates are self-hosted SVGs, the dark one on #0f172a and the light one on #f1f5f9', () => {
+test('R40 (S89, S1, S2): both logo plates are self-hosted SVGs, the dark one through #0f172a and the light one through #f1f5f9', () => {
   const dark = readFileSync('assets/site/bdd-logo.svg', 'utf8');
   const light = readFileSync('assets/site/bdd-logo-light.svg', 'utf8');
   for (const file of [dark, light]) assert.match(file, /^\s*(<\?xml[^>]*>\s*)?<svg\b/);
-  assert.match(dark, /fill="#0f172a"/i);
-  assert.match(light, /fill="#f1f5f9"/i);
+  assert.match(dark, /(fill|stop-color)="#0f172a"/i);
+  assert.match(light, /(fill|stop-color)="#f1f5f9"/i);
   assert.equal(IMAGES['bdd-logo.svg'], undefined);
   assert.equal(IMAGES['bdd-logo-light.svg'], undefined);
 });
