@@ -38,4 +38,8 @@ describe("Germinator page", () => {
 	scenario(feature, 30, "Germinator page 31");
 	scenario(feature, 31, "Germinator page 32");
 	scenario(feature, 32, "Germinator page 33");
+	scenario(feature, 33, "Germinator page 34");
+	scenario(feature, 34, "Germinator page 35");
+	scenario(feature, 35, "Germinator page 36");
+	scenario(feature, 36, "Germinator page 37");
 });

@@ -702,11 +702,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // ---------- The steps of Germinator's own content (R49) ----------
 
   // A layer, a cut, a screen or an area is an item of its section's list; the links between layers are the items with no title.
-  const layerItems = (w: World) => Array.from(section(w, '02').querySelectorAll('ol > li'));
+  const layerItems = (w: World) => Array.from(section(w, '03').querySelectorAll('ol > li'));
   const layers = (w: World) => layerItems(w).filter((item) => item.querySelector('h3'));
   const layer = (w: World, at: string) => nth(layers(w), at, 'layer');
   const cardsOf = (w: World, number: string) => Array.from(section(w, number).querySelectorAll('li')).filter((item) => item.querySelector('h3'));
-  const areasOf = (w: World) => Array.from(section(w, '06').querySelectorAll('li'));
+  const areasOf = (w: World) => Array.from(section(w, '07').querySelectorAll('li'));
   const areaCount = (row: Element) => Number(text(Array.from(row.querySelectorAll('*')).find((node) => !node.children.length && /^\d+$/.test(text(node)))) || NaN);
   // What an item says in paragraphs: its first one is its line.
   const lineOf = (item: Element) => text(item.querySelector('p'));
@@ -728,8 +728,91 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (!shownElement(w.sheet, phones[0], w.media)) fail(`The phone of ${what} is not shown`);
   };
   const detailLink = (w: World) => query(w, '#proyectos a[href="germinator/"]');
+  // The cabinet's render (section 02): the figure that holds the image, its list of parts and the numbered markers over it.
+  const cabinet = (w: World) => section(w, '02');
+  const cabinetFigure = (w: World) => {
+    const found = Array.from(cabinet(w).querySelectorAll('figure')).filter((node) => node.querySelector('img'));
+    return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
+  };
+  const cabinetImage = (w: World) => cabinetFigure(w).querySelector('img')!;
+  const cabinetList = (w: World) => stepsOf(w, '02')[0]?.parentElement ?? fail('Section 02 has no list');
+  // A marker is a piece of the figure, other than its caption, whose whole text is a number.
+  const markersOf = (w: World) => Array.from(cabinetFigure(w).querySelectorAll('*'))
+    .filter((node) => !node.closest('figcaption') && !node.children.length && /^\d+$/.test(text(node)));
+  // Where a node is drawn among the children of a box: their `order`, then their place in the document.
+  const drawnBefore = (w: World, box: Element, first: Element, second: Element) => {
+    const childOf = (node: Element) => Array.from(box.children).find((child) => child.contains(node)) ?? fail('The node is not in the box');
+    const key = (node: Element) => [Number(declared(w, childOf(node), 'order') ?? 0), Array.from(box.children).indexOf(childOf(node))];
+    const [a, b] = [key(first), key(second)];
+    return a[0] !== b[0] ? a[0] < b[0] : a[1] < b[1];
+  };
+  // A percentage the stylesheet or the style attribute declares for one side of a marker.
+  const percentOf = (w: World, node: Element, side: string) => {
+    const value = declared(w, node, side) ?? fail(`A marker declares no ${side}`);
+    const match = /^(-?\d*\.?\d+)%$/.exec(value) ?? fail(`A marker's ${side} is ${value}, not a percentage of the image`);
+    return Number(match[1]);
+  };
 
   const germinator: StepDefinition[] = [
+    { pattern: /^section 02 of the Germinator project page lists (\d+) steps$/, run: (w, count) => {
+      if (stepsOf(w, '02').length !== Number(count)) fail(`Section 02 lists ${stepsOf(w, '02').length} steps, not ${count}`);
+    } },
+    { pattern: /^section 02 of the Germinator project page shows the image (\S+) with the alternative "(.+)"$/, run: (w, address, alt) => {
+      const image = cabinetImage(w);
+      const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
+      if (file !== normalize(address) || !existsSync(file)) fail(`Section 02 shows ${file}, not ${address}`);
+      same(image.getAttribute('alt') ?? '', alt, 'The image of section 02');
+      if (image.closest('button, a')) fail('The image of section 02 is a control');
+      if (!shownElement(w.sheet, image, w.media)) fail('The image of section 02 is not shown');
+    } },
+    { pattern: /^the image of section 02 of the Germinator project page offers a narrower copy for phones$/, run: (w) => {
+      const image = cabinetImage(w);
+      const candidates = (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(/\s+/)).filter(([file]) => file);
+      const widths = candidates.map(([, width]) => Number(/^(\d+)w$/.exec(width ?? '')?.[1] ?? NaN));
+      if (candidates.length < 2 || widths.some(Number.isNaN)) fail(`The image offers ${candidates.length} copies by width`);
+      for (const [file] of candidates) if (!existsSync(normalize(join(idOf(w), file)))) fail(`${file} does not lead to a file`);
+      if (Math.min(...widths) > 640) fail(`The narrowest copy is ${Math.min(...widths)}px wide`);
+      if (!/max-width/.test(image.getAttribute('sizes') ?? '')) fail('The image does not say how wide phones show it');
+    } },
+    { pattern: /^the caption of the image of section 02 of the Germinator project page reads "(.+)"$/, run: (w, caption) => {
+      const spoken = cabinetFigure(w).querySelector('figcaption') ?? fail('The image has no caption');
+      same(text(spoken), caption, 'The caption');
+      if (!inAccessibilityTree(w.sheet, spoken, w.media)) fail('The caption is hidden from screen readers');
+    } },
+    { pattern: /^the image of section 02 of the Germinator project page carries (\d+) markers numbered 1 to (\d+), in order$/, run: (w, count, last) => {
+      const numbers = markersOf(w).map(text);
+      const expected = Array.from({ length: Number(last) }, (_, index) => String(index + 1));
+      if (numbers.length !== Number(count) || numbers.join() !== expected.join()) fail(`The markers read ${numbers.join(', ')}`);
+      if (numbers.length !== data(w).sections.find((item) => item.id === 'cabinet')?.parts.length) fail('The markers are not one per part');
+    } },
+    { pattern: /^every marker of section 02 of the Germinator project page lies inside the image$/, run: (w) => {
+      const image = cabinetImage(w);
+      const markers = markersOf(w);
+      if (!markers.length) fail('The image has no markers');
+      const parts = data(w).sections.find((item) => item.id === 'cabinet')?.parts ?? fail('The page data has no cabinet');
+      markers.forEach((marker, index) => {
+        // Placed over the image's own box, in percent of it, where the data puts its part.
+        const placed = [marker, ...h.ancestorsUntil(marker, undefined)].find((node) => ['absolute'].includes(declared(w, node, 'position') ?? '')) ?? fail(`Marker ${index + 1} is not placed over the image`);
+        const box = placed.parentElement!;
+        if (!box.contains(image) || !['relative', 'absolute'].includes(declared(w, box, 'position') ?? '')) fail(`Marker ${index + 1} is not placed in the image's box`);
+        const [x, y] = [percentOf(w, placed, 'left'), percentOf(w, placed, 'top')];
+        if (x < 0 || x > 100 || y < 0 || y > 100) fail(`Marker ${index + 1} lies at ${x}%, ${y}%, outside the image`);
+        if (x !== parts[index].marker.x || y !== parts[index].marker.y) fail(`Marker ${index + 1} lies at ${x}%, ${y}%, not on its part`);
+      });
+    } },
+    { pattern: /^the markers of section 02 of the Germinator project page are hidden from screen readers$/, run: (w) => {
+      const markers = markersOf(w);
+      if (!markers.length) fail('The image has no markers');
+      if (markers.some((marker) => inAccessibilityTree(w.sheet, marker, w.media))) fail('A marker is read by screen readers');
+    } },
+    { pattern: /^the image of section 02 of the Germinator project page stands (above the list|on the right of the list|<place>)$/, run: (w, place) => {
+      if (place === '<place>') fail('Unknown place "<place>"');
+      const [figure, list] = [cabinetFigure(w), cabinetList(w)];
+      const box = [figure, ...h.ancestorsUntil(figure, undefined)].find((node) => node.contains(list)) ?? fail('The image and the list share no box');
+      const inRow = laysInRow(w, box);
+      if (place === 'above the list' && (inRow || !drawnBefore(w, box, figure, list))) fail('The image does not stand above the list');
+      if (place === 'on the right of the list' && (!inRow || !drawnBefore(w, box, list, figure))) fail('The image does not stand on the right of the list');
+    } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
     { pattern: /^the title of the Germinator project page is a first-level heading reading "(.+)"$/, run: (w, title) => {
@@ -784,14 +867,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the control layer of the Germinator project page lists, in order, "(.+)"$/, run: (w, parts) =>
       same(Array.from(layer(w, '3').querySelectorAll('li')).map(text).join(', '), parts, 'The control layer\'s parts') },
     { pattern: /^heater cut (.+) of the Germinator project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      const cuts = cardsOf(w, '03');
+      const cuts = cardsOf(w, '04');
       if (cuts.length !== 5 || cuts.some((cut) => cut.parentElement!.tagName !== 'OL')) fail(`${cuts.length} cuts, or not in a numbered list`);
       const cut = nth(cuts, at, 'heater cut');
       same(text(cut.querySelector('h3')), title, `Heater cut ${at}`);
       same(lineOf(cut), line, `Heater cut ${at}'s line`);
     } },
     { pattern: /^the heater cycle of the Germinator project page draws (\d+) runs of (\d+) seconds with pauses of (\d+) seconds$/, run: (w, runs, on, off) => {
-      const strip = section(w, '03').querySelector('figure .track') ?? fail('The cycle has no drawing');
+      const strip = section(w, '04').querySelector('figure .track') ?? fail('The cycle has no drawing');
       if (!laysInRow(w, strip)) fail('The runs are not side by side');
       // To scale: each piece grows with its seconds, from nothing.
       const drawn = Array.from(strip.children).map((piece) => `${piece.className} ${/flex-grow:\s*(\d+)/.exec(piece.getAttribute('style') ?? '')?.[1]}`);
@@ -800,25 +883,25 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       for (const piece of Array.from(strip.children)) if (lengthDeclared(w, piece, 'flex-basis') !== 0) fail('A piece of the cycle does not grow from nothing: it is not to scale');
     } },
     { pattern: /^the heater cycle of the Germinator project page is captioned "(.+)"$/, run: (w, caption) => {
-      const spoken = section(w, '03').querySelector('figure figcaption') ?? fail('The cycle has no caption');
+      const spoken = section(w, '04').querySelector('figure figcaption') ?? fail('The cycle has no caption');
       same(text(spoken), caption, 'The caption');
       if (!inAccessibilityTree(w.sheet, spoken, w.media)) fail('The caption is hidden from screen readers');
     } },
     { pattern: /^the drawing of the heater cycle of the Germinator project page is hidden from screen readers$/, run: (w) => {
-      if (inAccessibilityTree(w.sheet, section(w, '03').querySelector('figure .track') ?? fail('The cycle has no drawing'), w.media)) fail('The drawing is read by screen readers');
+      if (inAccessibilityTree(w.sheet, section(w, '04').querySelector('figure .track') ?? fail('The cycle has no drawing'), w.media)) fail('The drawing is read by screen readers');
     } },
-    { pattern: /^section 04 of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, section(w, '04'), alt, 'section 04') },
+    { pattern: /^section 05 of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, section(w, '05'), alt, 'section 05') },
     { pattern: /^app screen (.+) of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, at, alt) => {
-      if (cardsOf(w, '05').length !== 4) fail(`${cardsOf(w, '05').length} app screens`);
-      capturedIn(w, nth(cardsOf(w, '05'), at, 'app screen'), alt, `app screen ${at}`);
+      if (cardsOf(w, '06').length !== 4) fail(`${cardsOf(w, '06').length} app screens`);
+      capturedIn(w, nth(cardsOf(w, '06'), at, 'app screen'), alt, `app screen ${at}`);
     } },
     { pattern: /^app screen (.+) of the Germinator project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      const screen = nth(cardsOf(w, '05'), at, 'app screen');
+      const screen = nth(cardsOf(w, '06'), at, 'app screen');
       same(text(screen.querySelector('h3')), title, `App screen ${at}`);
       same(lineOf(screen), line, `App screen ${at}'s line`);
     } },
     { pattern: /^the app screens of the Germinator project page are in (.+) columns$/, run: (w, count) => {
-      const found = columns(w, cardsOf(w, '05')[0].parentElement!);
+      const found = columns(w, (cardsOf(w, '06')[0] ?? fail('The page has no app screen')).parentElement!);
       if (found !== Number(count)) fail(`The app screens are in ${found} columns, not ${count}`);
     } },
     { pattern: /^area row (.+) of the Germinator project page reads "(.+)" and shows the count (.+)$/, run: (w, at, area, count) => {
@@ -832,11 +915,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       barIs(row, Number(count), LARGEST_AREA);
       if (inAccessibilityTree(w.sheet, row.querySelector('.track')!, w.media)) fail(`The bar of area row ${at} is read by screen readers`);
     } },
-    { pattern: /^the link of section 06 of the Germinator project page reads "(.+)" and leads to (\S+)$/, run: (w, label, address) => {
-      const links = Array.from(section(w, '06').querySelectorAll('a'));
-      if (links.length !== 1) fail(`Section 06 has ${links.length} links`);
-      same(text(links[0]), label, 'The link of section 06');
-      same(links[0].getAttribute('href') ?? '', address, 'The link of section 06 leads to');
+    { pattern: /^the link of section 07 of the Germinator project page reads "(.+)" and leads to (\S+)$/, run: (w, label, address) => {
+      const links = Array.from(section(w, '07').querySelectorAll('a'));
+      if (links.length !== 1) fail(`Section 07 has ${links.length} links`);
+      same(text(links[0]), label, 'The link of section 07');
+      same(links[0].getAttribute('href') ?? '', address, 'The link of section 07 leads to');
       if (!(areasOf(w).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
     } },
 

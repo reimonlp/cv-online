@@ -306,10 +306,10 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Arquitectura, 03 · Seguridad, 04 · Asesor, 05 · La app, 06 · Cómo está probado, 07 · Con qué está hecho"
+      "sections" : "01 · El problema, 02 · El gabinete, 03 · Arquitectura, 04 · Seguridad, 05 · Asesor, 06 · La app, 07 · Cómo está probado, 08 · Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · Architecture, 03 · Safety, 04 · Advisor, 05 · The app, 06 · How it is tested, 07 · What it is built with"
+      "sections" : "01 · The problem, 02 · The cabinet, 03 · Architecture, 04 · Safety, 05 · Advisor, 06 · The app, 07 · How it is tested, 08 · What it is built with"
     } ]
   }, {
     "name" : "Germinator page 15",
@@ -333,50 +333,58 @@
     }, {
       "language" : "Spanish",
       "section" : "02",
-      "heading" : "Cada capa sigue funcionando si se cae la de arriba"
+      "heading" : "Un clima completo en un gabinete hecho a medida"
     }, {
       "language" : "English",
       "section" : "02",
+      "heading" : "A complete climate in a cabinet built to measure"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "heading" : "Cada capa sigue funcionando si se cae la de arriba"
+    }, {
+      "language" : "English",
+      "section" : "03",
       "heading" : "Each layer keeps working if the one above goes down"
     }, {
       "language" : "Spanish",
-      "section" : "03",
+      "section" : "04",
       "heading" : "Cinco motivos para cortar, ninguno para saltearlos"
     }, {
       "language" : "English",
-      "section" : "03",
+      "section" : "04",
       "heading" : "Five reasons to cut the heat, none to skip them"
     }, {
       "language" : "Spanish",
-      "section" : "04",
+      "section" : "05",
       "heading" : "La IA propone, una persona decide"
     }, {
       "language" : "English",
-      "section" : "04",
+      "section" : "05",
       "heading" : "The AI proposes, a person decides"
     }, {
       "language" : "Spanish",
-      "section" : "05",
+      "section" : "06",
       "heading" : "Todo el cultivo en el bolsillo"
     }, {
       "language" : "English",
-      "section" : "05",
+      "section" : "06",
       "heading" : "The whole grow in your pocket"
     }, {
       "language" : "Spanish",
-      "section" : "06",
+      "section" : "07",
       "heading" : "1.100 escenarios, del relé a la pantalla"
     }, {
       "language" : "English",
-      "section" : "06",
+      "section" : "07",
       "heading" : "1,100 scenarios, from the relay to the screen"
     }, {
       "language" : "Spanish",
-      "section" : "07",
+      "section" : "08",
       "heading" : "Todas las capas, un solo autor"
     }, {
       "language" : "English",
-      "section" : "07",
+      "section" : "08",
       "heading" : "Every layer, a single author"
     } ]
   }, {
@@ -400,27 +408,27 @@
       "body" : "A seedling needs steady heat, light and humidity around the clock, in a room that drops to about 4 °C in winter. Automating that is easy; the hard part is keeping it safe when the network goes down, a sensor fails or someone presses the wrong button. Germinator is designed around those cases."
     }, {
       "language" : "Spanish",
-      "section" : "03",
+      "section" : "04",
       "body" : "Toda orden de calor, sea automática, manual o de la IA, pasa por la misma compuerta en el firmware. Se evalúan en este orden y basta con una."
     }, {
       "language" : "English",
-      "section" : "03",
+      "section" : "04",
       "body" : "Every request for heat, whether automatic, manual or from the AI, goes through the same gate in the firmware. They are checked in this order, and one is enough."
     }, {
       "language" : "Spanish",
-      "section" : "06",
+      "section" : "07",
       "body" : "Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación. Los escenarios del asesor todavía están en validación."
     }, {
       "language" : "English",
-      "section" : "06",
+      "section" : "07",
       "body" : "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated."
     }, {
       "language" : "Spanish",
-      "section" : "07",
+      "section" : "08",
       "body" : "Diseñé la placa, escribí el firmware, el servidor y la web. La lógica de seguridad no depende del hardware, así que se prueba en la computadora antes de llegar a la placa."
     }, {
       "language" : "English",
-      "section" : "07",
+      "section" : "08",
       "body" : "I designed the board and wrote the firmware, the server and the web app. The safety logic does not depend on the hardware, so it is tested on a computer before it reaches the board."
     } ]
   }, {
@@ -627,11 +635,11 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "step <position> of section 04 of the Germinator project page reads \"<step>\", with \"<lead>\" in bold",
+      "text" : "step <position> of section 05 of the Germinator project page reads \"<step>\", with \"<lead>\" in bold",
       "parameters" : [ "position", "step", "lead" ]
     }, {
       "keyword" : "And",
-      "text" : "section 04 of the Germinator project page shows the capture \"<capture>\" in the Android phone",
+      "text" : "section 05 of the Germinator project page shows the capture \"<capture>\" in the Android phone",
       "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
@@ -898,7 +906,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the link of section 06 of the Germinator project page reads \"<label>\" and leads to ../bdd-pipeline/",
+      "text" : "the link of section 07 of the Germinator project page reads \"<label>\" and leads to ../bdd-pipeline/",
       "parameters" : [ "label" ]
     } ],
     "examples" : [ {
@@ -915,7 +923,7 @@
       "text" : "I open the Germinator project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the chips of section 07 of the Germinator project page read, in order, \"C++, ESP32-C3, PlatformIO, KiCad, Python, SQLite, Arch Linux ARM, TypeScript, Vite, Gemini, Web Push, Tailscale\""
+      "text" : "the chips of section 08 of the Germinator project page read, in order, \"C++, ESP32-C3, PlatformIO, KiCad, Python, SQLite, Arch Linux ARM, TypeScript, Vite, Gemini, Web Push, Tailscale\""
     } ],
     "examples" : [ ]
   }, {
@@ -1056,6 +1064,151 @@
       "piece" : "buttons of the contact call to action"
     }, {
       "piece" : "leaf"
+    } ]
+  }, {
+    "name" : "Germinator page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section 02 of the Germinator project page lists 6 steps"
+    }, {
+      "keyword" : "And",
+      "text" : "step <position> of section 02 of the Germinator project page reads \"<step>\", with \"<lead>\" in bold",
+      "parameters" : [ "position", "step", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "lead" : "Calefactor infrarrojo de 250 W.",
+      "step" : "Calefactor infrarrojo de 250 W. En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "lead" : "250 W infrared heater.",
+      "step" : "250 W infrared heater. In the middle, pointing down. It goes through the five safety cuts."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "lead" : "Ocho focos LED de cultivo.",
+      "step" : "Ocho focos LED de cultivo. Dos grupos de cuatro, a cada lado del calefactor."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "lead" : "Eight LED grow bulbs.",
+      "step" : "Eight LED grow bulbs. Two groups of four, one on each side of the heater."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "lead" : "Extractor de 120 mm a 3.000 rpm.",
+      "step" : "Extractor de 120 mm a 3.000 rpm. Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "lead" : "120 mm exhaust fan at 3,000 rpm.",
+      "step" : "120 mm exhaust fan at 3,000 rpm. A relay drives it: it renews the air and brings the temperature down when it goes over the range."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "lead" : "ESP32-C3 y relés.",
+      "step" : "ESP32-C3 y relés. La placa decide; los relés encienden y cortan la potencia."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "lead" : "ESP32-C3 and relays.",
+      "step" : "ESP32-C3 and relays. The board decides; the relays switch the power on and off."
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "lead" : "El teléfono servidor.",
+      "step" : "El teléfono servidor. Guarda el historial, sirve la web app y saca el timelapse desde su brazo."
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "lead" : "The server phone.",
+      "step" : "The server phone. It keeps the history, serves the web app and takes the timelapse from its arm."
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "lead" : "Dos ventiladores de entrada de 80 mm a 5.000 rpm.",
+      "step" : "Dos ventiladores de entrada de 80 mm a 5.000 rpm. Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir."
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "lead" : "Two 80 mm intake fans at 5,000 rpm.",
+      "step" : "Two 80 mm intake fans at 5,000 rpm. Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves."
+    } ]
+  }, {
+    "name" : "Germinator page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section 02 of the Germinator project page shows the image assets/site/germinator-gabinete.webp with the alternative \"<alternative>\"",
+      "parameters" : [ "alternative" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the image of section 02 of the Germinator project page offers a narrower copy for phones"
+    }, {
+      "keyword" : "And",
+      "text" : "the caption of the image of section 02 of the Germinator project page reads \"<caption>\"",
+      "parameters" : [ "caption" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "alternative" : "Modelo 3D del gabinete de Germinator",
+      "caption" : "Con un lateral abierto para ver el interior."
+    }, {
+      "language" : "English",
+      "alternative" : "3D model of Germinator's cabinet",
+      "caption" : "With one side cut open to show the inside."
+    } ]
+  }, {
+    "name" : "Germinator page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the image of section 02 of the Germinator project page carries 6 markers numbered 1 to 6, in order"
+    }, {
+      "keyword" : "And",
+      "text" : "every marker of section 02 of the Germinator project page lies inside the image"
+    }, {
+      "keyword" : "And",
+      "text" : "the markers of section 02 of the Germinator project page are hidden from screen readers"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Germinator page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the image of section 02 of the Germinator project page stands <place>",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "above the list"
+    }, {
+      "size" : "768x1024",
+      "place" : "above the list"
+    }, {
+      "size" : "1024x768",
+      "place" : "on the right of the list"
+    }, {
+      "size" : "1440x900",
+      "place" : "on the right of the list"
     } ]
   } ]
 }
