@@ -31,6 +31,7 @@ Approved visual direction: the isolated sample `tmp/pipeline-refresh-sample/` (l
 
 ## Artifacts
 
+- Gherkin: `features/project-page.feature` (S5, S6, S7, S8, S9, S10, S11); `features/bdd-logo.feature` (S1, S2, S3); `features/germinator.feature` (S4).
 - Gherkin, rewritten: `features/project-page.feature` (17: figures 2.422 / 2,422 and 163, S5, S6; 37: seven speed rows, `acceptance-mutate` third, S7, S8; 40: usage rows from the largest count down, Germinator 1100 first, this site 292, S9, S11; 41: bars over 1100, S10); `features/bdd-logo.feature` (23, 24, 25, 26 — the badge scenarios that read Germinator's count — now 1100, S3; 29 new: each plate is drawn as a gradient through its colour with a glowing light, S1, S2); `features/germinator.feature` (7, 8: the CV entry names «1.100 escenarios BDD», S4).
 - QA: `qa/online-cv.md` Flow 29 (steps 4 and 9: Germinator's badge 1100, the plates of the current logo), Flow 32 (step 6: the CV's 1.100 BDD scenarios), Flow 35 (steps 4, 12, 13: the logo, figures 2.422 and 163, seven speed rows, the usage rows from Germinator down, bars over 1100).
 - Not covered by Gherkin, by QA only: how the new logo looks at 16px in the gates and at 44px beside the title (Flow 29 step 11, zoom 200%); the badge with a four-digit count still fits every R14 size (`npm run fit`, Flow 29 step 13).
