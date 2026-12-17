@@ -334,7 +334,7 @@ test('property: every project page has both languages in every text, its first f
   }
 });
 
-test('property: every image of a project page is a registered capture of its panel or a described figure its sections declare, and every link stays relative to its folder', () => {
+test('property: every image of a project page is a registered capture of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -349,7 +349,10 @@ test('property: every image of a project page is a registered capture of its pan
     assert.ok(panelOf, `${page.id} has a panel that links to it`);
     const figures = page.sections.map((section) => section.figure).filter(Boolean);
     for (const item of walk(page)) {
-      if (figures.includes(item)) assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described figure`);
+      if (figures.includes(item)) {
+        assert.ok(item.alt.es && item.alt.en && item.caption.es && item.caption.en, `${page.id}: ${item.src} is a described, captioned figure`);
+        assert.ok(imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is registered with a narrower copy`);
+      }
       else if (item.src) {
         const shot = (panelOf.shots ?? []).find((candidate) => candidate.src === item.src);
         assert.ok(shot && imageEntry(item.src), `${page.id}: ${item.src} is a capture of its panel`);
@@ -357,5 +360,17 @@ test('property: every image of a project page is a registered capture of its pan
       }
       if (item.href) assert.match(item.href, /^(\.\.\/|#|mailto:|https:\/\/)/, `${page.id}: ${item.href} is relative to its folder or leaves the site`);
     }
+  }
+});
+
+test('property: a section that draws its parts over a figure has one marker per part, each inside the image and in a place of its own', () => {
+  const drawn = PAGES.flatMap((page) => page.sections.filter((section) => section.figure && section.parts).map((section) => [page.id, section]));
+  assert.ok(drawn.length >= 1, 'some section draws its parts');
+  for (const [id, { parts }] of drawn) {
+    const markers = parts.map((part) => part.marker);
+    assert.ok(markers.every(Boolean), `${id}: every part has a marker`);
+    for (const { x, y } of markers) assert.ok([x, y].every((value) => Number.isFinite(value) && value >= 0 && value <= 100), `${id}: ${x}%, ${y}% lies inside the image`);
+    assert.equal(new Set(markers.map(({ x, y }) => `${x},${y}`)).size, markers.length, `${id}: no two markers share a place`);
+    for (const { lead, text } of parts) assert.ok(lead.es && lead.en && text.es && text.en, `${id}: every part has its lead and line in both languages`);
   }
 });
