@@ -120,7 +120,7 @@ Figures on the page and where they come from (2026-12-16): 1.484 verified Gherki
 - S39: `acceptance/generated/bdd-pipeline-panel.acceptance.test.ts` — bdd-pipeline panel 9; QA Flow 15, 30
 
 ## core
-**Allowed edits**: `src/core/panels.mjs`, `src/core/rules.mjs`, one new data module in `src/core/` for the project pages if the data does not go in `panels.mjs` (for example `src/core/pages.mjs`), `tests/core/`, `src/ui/render.mjs` and `tests/ui/render.test.mjs` (only what the shortened lead and the new data break; ui owns the rest)
+**Allowed edits**: `src/core/panels.mjs`, `src/core/rules.mjs`, one new data module in `src/core/` for the project pages if the data does not go in `panels.mjs` (for example `src/core/pages.mjs`), `tests/core/`, `src/ui/render.mjs`, `tests/ui/render.test.mjs` and `tests/ui/project.test.mjs` (only what the shortened lead and the new data break; ui owns the rest)
 **Rules**: S2, S3, S4, S7, S10, S11, S12, S16, S38, S18, S20, S21, S22, S26–S32 (the data, both languages).
 - Lead (S7, S11): the `bdd-pipeline` lead is the first sentence of R34 only, in both languages; the estimate and the reopen leave the panel. `cv.html` and `cv.pdf` do not change: the CV entry keeps "por rol", "reabre la cadena", "TS, Flutter o Python" and "lo que cambió" (S10).
 - Detail link (S3, S12): the `bdd-pipeline` panel gains its page, `bdd-pipeline/`, and the copy "Ver el proyecto en detalle →" / "See the project in detail →". It is not added to `externalLinks()`. The panel loses its repository `link` (S38): the outside links of the portfolio are 9 (S4), and the repository address moves to the page's data, still a public link (R48).
