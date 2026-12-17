@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { JSDOM } from 'jsdom';
-import { panel } from '../../src/core/panels.mjs';
+import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { barPercent, coloursIn, columnsOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
@@ -33,6 +33,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const text = (node: Element | null | undefined) => words(node?.textContent ?? '');
   const same = (actual: string, expected: string, what: string) => { if (actual !== expected) fail(`${what} reads "${actual}", not "${expected}"`); };
   const position = (value: string) => Number(value) - 1;
+  // The author's name, or one of its words, exactly as written: a scenario cannot look for a name that is no one's.
+  const knowsName = (name: string) => { if (name !== PROFILE.name && !PROFILE.name.split(' ').includes(name)) fail(`"${name}" is not the author's name`); };
+  const PLACES = ['under the steps of section 02', 'beside the steps of section 02 and stays in view while they scroll'];
 
   // ---------- Where things are on the page ----------
 
@@ -393,11 +396,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const got = rows(w, 'main figure');
       if (JSON.stringify(got) !== JSON.stringify(expected) || !got.length) fail(`The page's case is ${JSON.stringify(got)}, not the panel's`);
     } },
-    { pattern: /^the window frame of the bdd-pipeline project page sits (under the steps of section 02|beside the steps of section 02 and stays in view while they scroll|<place>)$/, run: (w, place) => {
+    { pattern: /^the window frame of the bdd-pipeline project page sits (.+)$/, run: (w, place) => {
       const figure = frame(w);
       const steps = Array.from(section(w, '02').querySelectorAll('ol')).find((item) => !item.closest('figure')) ?? fail('Section 02 has no steps');
       const common = Array.from(h.ancestorsUntil(figure, undefined)).find((node) => node.contains(steps)) ?? fail('The steps and the frame share no container');
-      if (!/^(under|beside)/.test(place)) fail(`Unknown place "${place}"`);
+      if (!PLACES.includes(place)) fail(`Unknown place "${place}"`);
       if (place.startsWith('under')) {
         if (laysInRow(w, common) || !(steps.compareDocumentPosition(figure) & 4)) fail('The frame is not under the steps');
         return;
@@ -475,12 +478,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
     } },
     { pattern: /^no text, title, description or image alternative of the bdd-pipeline project page names "(.+)"$/, run: (w, name) => {
+      knowsName(name);
       const document = open(w);
       const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
         .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
       if (seen.toLowerCase().includes(name.toLowerCase())) fail(`The page names "${name}": ${seen.slice(Math.max(0, seen.toLowerCase().indexOf(name.toLowerCase()) - 30), seen.toLowerCase().indexOf(name.toLowerCase()) + 40)}`);
     } },
     { pattern: /^the hero is the only visible text of the portfolio that names "(.+)"$/, run: (w, name) => {
+      knowsName(name);
       if (w.kind !== 'portfolio') fail('The portfolio is not open');
       // What a visitor reads: the texts that are shown, joined as the page lays them out, the hero left out.
       const walker = w.document.createTreeWalker(w.document.body, 4);
