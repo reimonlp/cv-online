@@ -65,6 +65,7 @@ Figures on the page and where they come from (2026-12-16): 1.484 verified Gherki
 
 ## Artifacts
 
+- Gherkin: `features/project-page.feature` (S1, S2, S5, S6, S8, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36); `features/bdd-pipeline-panel.feature` (S3, S4, S8, S9, S10, S12, S13, S17); `features/bdd-logo.feature` (S7, S11, S12); `features/panel-format.feature` (S7, S11).
 - Gherkin, new file: `features/project-page.feature` (Project page 1–48: S1, S2, S5, S6, S8, S14–S36).
 - Gherkin, extended: `features/bdd-pipeline-panel.feature` (5 retagged S10, comment now says the CV keeps the estimate and the reopen; 7–12 new: the detail link's text, plain same-tab link to `bdd-pipeline/`, inside the site with 10 outside links unchanged, its place under the repository link and before the case, never dropping, its 44x44 target, print, and following it to the project page in the portfolio's language: S3, S4, S8, S9, S10, S12, S13, S17).
 - Gherkin, rewritten: `features/bdd-logo.feature` (10: the bdd-pipeline lead is its first sentence only, S7, S11; 20: new row "detail link" for the 4.5 to 1 contrast, S12), `features/panel-format.feature` (11: the bdd-pipeline rows are the first sentence only, S7, S11). The CV scenarios of the bdd-pipeline entry (bdd-pipeline panel 5, 6) keep "por rol", "reabre la cadena", "TS, Flutter o Python" and "lo que cambió".
