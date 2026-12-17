@@ -23,3 +23,42 @@ Figures on the page and where they come from (2026-12-16): 1.484 verified Gherki
   1. «mira tengo la intencion de crear una pagina aparte para algunos de los proyectos, bdd-pipeline seria uno asi q podriamos resumir la informacion y dentro de su propia pagina largar todo en detalle. te parece?»
   2. Approval of the design proposed in reply (panel summarized with a «Ver el proyecto en detalle →» link; page `reimon.dev/bdd-pipeline` with header and figures, the problem, how it works, what each gate checks, speed, where it is used, contact; a reusable template): «dale».
   3. Design gate approval of the sample `tmp/project-sample/`: «aprobado, implementalo con tests y commit».
+
+## Specs
+
+- **S1** (§1 Summary): «a download of the printable A4 CV and, for bdd-pipeline, a scrolling detail page of its own (R48).»
+- **S2** (§2 Glossary): «**Project page**: the detail page of one project, a page of the same static site that scrolls instead of fitting one screen; the first is `/bdd-pipeline/` (R48). Its content lives in `src/core` data, so another project can get one later.»
+- **S3** (§3 Content model): «its lead, the link to its public repository and the link to its detail page (R44, R48)»
+- **S4** (§4 R5): «The link of the bdd-pipeline panel to its detail page (R48) leads inside the site and does not count among them.»
+- **S5** (§4 R14): «A project page (R48) is not a panel: it scrolls, and only its horizontal scroll is ruled by this list.»
+- **S6** (§4 R18): «The project page of bdd-pipeline has the address `/bdd-pipeline/` (R48).»
+- **S7** (§4 R34): «Each lead is about as long as the one it replaces, so its panel still fits 360x640 (R14, R31). The leads, exact text:»
+- **S8** (§4 R7): «The bdd-pipeline panel prints the link to its repository and the link to its detail page (R44). A project page prints under the same rules (R48).»
+- **S9** (§4 R40): «so that the lead and the link to the detail page (R34, R44) fit;»
+- **S10** (§4 R42): «its repository (the estimate per role and the reopen of the chain stay in the CV entry, even though the panel's lead no longer says them, R44),»
+- **S11** (§4 R44): «**Lead**: the lead of R34 keeps only its first sentence, in both languages;»
+- **S12** (§4 R44): «reading "Ver el proyecto en detalle →" / "See the project in detail →". It points to `bdd-pipeline/`»
+- **S13** (§4 R44): «the panel, with its two links, fits one screen at every R14 size in both languages»
+- **S14** (§4 R48): «It is a page of the same static site (R8, R9): no backend, no third-party scripts, no analytics and no externally fetched fonts»
+- **S15** (§4 R48): «It is not a panel: the page scrolls, with no panel snapping, and R14's one-screen rule stays for the portfolio panels only»
+- **S16** (§4 R48): «**Content as data**: the page's content (header, figures, sections, chips, usage rows and their links) lives in `src/core` data next to the panels, in both languages, and one template renders it»
+- **S17** (§4 R48): «it opens in the language the portfolio stored (R2): the same stored choice, so switching on one is switching on the other»
+- **S18** (§4 R48): «Title and description, per language: "bdd-pipeline — Ramón Ligorria" in both;»
+- **S19** (§4 R48): «**Top bar**: always in view at the top, with the back link and the language toggle.»
+- **S20** (§4 R48): «**Header**: the label "Software · Proyecto propio · 2026" / "Software · My own project · 2026"»
+- **S21** (§4 R48): «**Figures**, each a number and a line: "1.484" / "1,484"»
+- **S22** (§4 R48): «**Sections**, in this order, each with a number and name line, a heading and its body.»
+- **S23** (§4 R48): «The diagram is animated as on the panel: R22's rows, order and gate states apply»
+- **S24** (§4 R48): «It is hidden from assistive technology and has the same text alternative as the panel's case (R25), in the page language.»
+- **S25** (§4 R48): «The rows keep their panel styling inside the frame, the approval row»
+- **S26** (§4 R48): «**The gates** ("03 · Los gates" / "03 · The gates"»
+- **S27** (§4 R48): «**Speed** ("04 · Velocidad" / "04 · Speed"»
+- **S28** (§4 R48): «**Where it is used** ("05 · En uso" / "05 · In use"»
+- **S29** (§4 R48): «**Built with** ("06 · Con qué está hecho" / "06 · What it is built with"»
+- **S30** (§4 R48): «**Contact call to action** (`#contacto` of the page, no number)»
+- **S31** (§4 R48): «**Links**: the page's anchors are the top bar's back link»
+- **S32** (§4 R48): «**Facts**: the page states facts about its own project»
+- **S33** (§4 R48): «**Print**: the page prints under R7»
+- **S34** (§5 States): «| Project page | A page of the site of its own, `/bdd-pipeline/` (R48), that scrolls; it shares the language choice with the portfolio (R2). |»
+- **S35** (§6 Screens): «**Project page**: `/bdd-pipeline/`, the detail page of bdd-pipeline»
+- **S36** (§7 Delivery): «the project pages (`bdd-pipeline/index.html`, R48)»
