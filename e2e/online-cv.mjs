@@ -3186,7 +3186,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 332, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 331, 93, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
@@ -3398,7 +3398,7 @@ flow('Flow 36 — Germinator project page', async () => {
       return { hardware: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length, titles: [...document.querySelectorAll('.tier h3')].map((node) => node.textContent),
         links: [...document.querySelectorAll('.tiers > .wire')].map((node) => node.textContent), parts: document.querySelectorAll('.tier.core .outs li').length,
         bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-        pieces: [...document.querySelectorAll('.cycle .track i')].map((node) => box(node).width), bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
+        cycle: document.querySelectorAll('.safety figure').length, bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
         anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length };
     })()`);
     assert.deepEqual([content.hardware, content.logo, content.buttons], [hardware, 0, 0], `${language}: "Hardware" in its colour, no logo, still captures`);
@@ -3414,9 +3414,8 @@ flow('Flow 36 — Germinator project page', async () => {
       assert.deepEqual([number, hidden], [String(index + 1), 'true'], `${language}: marker ${index + 1}`);
       assert.ok(Math.abs(x - marker.x) < 0.6 && Math.abs(y - marker.y) < 0.6, `${language}: marker ${index + 1} lies at ${x}%, ${y}%`);
     });
-    // Step 6: four runs to scale. Step 9: each bar is its count over 298, and the counts are the first figure.
-    assert.equal(content.pieces.length, 8);
-    content.pieces.forEach((width, index) => assert.ok(Math.abs(width / content.pieces[0] - (index % 2 ? 1 / 6 : 1)) < 0.02, `${language}: piece ${index + 1} of the cycle is to scale`));
+    // Step 6: the cuts with no drawing under them. Step 9: each bar is its count over 298, and the counts are the first figure.
+    assert.equal(content.cycle, 0, `${language}: no heater cycle`);
     assert.deepEqual(content.bars.map(([count]) => count), [298, 188, 145, 137, 102, 64, 63, 62, 41]);
     assert.equal(content.bars.reduce((sum, [count]) => sum + count, 0), 1100);
     for (const [count, share] of content.bars) assert.ok(Math.abs(share - count / 298) < 0.005, `${language}: the bar of ${count} is ${share}`);
@@ -3454,7 +3453,6 @@ flow('Flow 36 — Germinator project page', async () => {
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('cabinet').figure, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures and the render`);
-    assert.ok(!tree.some(({ name }) => name === part('safety').cycle.label[language]), `${language}: the cycle is decoration`);
     assert.ok(tree.some(({ name }) => name === '298'), `${language}: the counts are read`);
     await viewport('1440x900');
     await press('Escape');

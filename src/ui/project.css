@@ -164,11 +164,6 @@ body.germinator {
 .cuts li { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--edge); counter-increment: cut; }
 .cuts li::before { content: counter(cut); grid-row: span 2; color: var(--warn); font: 700 28px/1.1 var(--font-display); }
 .cuts h3 { margin: 0 0 4px; font-size: 18px; }
-.cycle { margin: 28px 0 0; }
-.cycle .track { display: flex; height: 34px; overflow: hidden; border-radius: 8px; background: #12211a; }
-.cycle i { flex-basis: 0; min-width: 0; font: normal 600 12px/34px var(--font-mono); text-align: center; }
-.cycle .on { background: #e0862b linear-gradient(#ffb020, #e0862b); color: #1d1002; }
-.cycle figcaption { margin-top: 10px; color: var(--soft); font-size: 14px; line-height: 1.5; }
 
 /* 02: the cabinet's parts and its render, a numbered marker over each part; the render comes first on phones. */
 .cabinet { display: flex; flex-direction: column; }
@@ -223,7 +218,7 @@ body.germinator {
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }
   /* Every text outside the window frame and the logo prints dark on the page's white; the frame prints as on screen. */
-  .topbar *, .project main :not(figure:not(.cycle), figure:not(.cycle) *, .bdd-mark, .bdd-mark *, .track, .track *) {
+  .topbar *, .project main :not(figure, figure *, .bdd-mark, .bdd-mark *, .track, .track *) {
     background: transparent !important;
     color: #111 !important;
     box-shadow: none !important;
@@ -242,8 +237,7 @@ body.germinator {
   .block, .intro { padding: 6mm 0; }
   .how { display: block; }
   .case-frame { margin-top: 6mm; break-inside: avoid; }
-  .cards li, .rows li, .bars li, .figures div, .tier, .cuts li, .cycle, .views li, .still, .model { break-inside: avoid; }
+  .cards li, .rows li, .bars li, .figures div, .tier, .cuts li, .views li, .still, .model { break-inside: avoid; }
   .cuts li::before { color: #111; }
-  .cycle .track { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .more { display: inline; }
 }
