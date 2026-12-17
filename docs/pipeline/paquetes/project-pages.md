@@ -2,7 +2,7 @@
 
 This package gives some projects a detail page of their own, bdd-pipeline first: its portfolio panel is summarized and links to a scrolling case-study page at `reimon.dev/bdd-pipeline/`, built so other projects can get one later.
 
-- **Panel:** the bdd-pipeline lead keeps only its first sentence; under the repository link a second link reads «Ver el proyecto en detalle →» / «See the project in detail →». The animated case stays.
+- **Panel:** the bdd-pipeline lead keeps only its first sentence; under it, one link drawn as an emerald button reads «Ver el proyecto en detalle →» / «See the project in detail →»; the repository link is only on the page (L3). The animated case stays.
 - **Page:** a case study for someone who would hire Ramón, in both languages, in the panel's palette: header with label, logo, title, pitch, two buttons (GitHub, contact) and four figures; then the problem, how it works (the case diagram, animated, in a window frame), what each gate checks, speed, where it is used (one bar per project with its scenario count and a link to its panel), what it is built with, and a contact call to action.
 
 Approved design: `docs/superpowers/specs/2026-12-16-project-pages-design.md` (commit 9edcdb9).
@@ -24,22 +24,23 @@ Figures on the page and where they come from (2026-12-16): 1.484 verified Gherki
   2. Approval of the design proposed in reply (panel summarized with a «Ver el proyecto en detalle →» link; page `reimon.dev/bdd-pipeline` with header and figures, the problem, how it works, what each gate checks, speed, where it is used, contact; a reusable template): «dale».
   3. Design gate approval of the sample `tmp/project-sample/`: «aprobado, implementalo con tests y commit».
 - L2 (2026-12-16): correction on reviewing the scenarios: «mi nombre tiene q aparecer solamente en el hero del index».
+- L3 (2026-12-17): corrections on seeing the real panel, during hardening: «en el panel de bdd no pongas el link a github, eso q este en detalles»; «y una algun acento para el link o boton de ver detalles». Design gate approval of the sample `tmp/panel-cta-sample/` (the repository link gone from the panel, the detail link as a filled emerald button): «si».
 
 ## Specs
 
 - **S1** (§1 Summary): «a download of the printable A4 CV and, for bdd-pipeline, a scrolling detail page of its own (R48).»
 - **S2** (§2 Glossary): «**Project page**: the detail page of one project, a page of the same static site that scrolls instead of fitting one screen; the first is `/bdd-pipeline/` (R48). Its content lives in `src/core` data, so another project can get one later.»
-- **S3** (§3 Content model): «its lead, the link to its public repository and the link to its detail page (R44, R48)»
+- **S3** (§3 Content model): «its lead and the button that leads to its detail page (R44, R48)»
 - **S4** (§4 R5): «The link of the bdd-pipeline panel to its detail page (R48) leads inside the site and does not count among them.»
 - **S5** (§4 R14): «A project page (R48) is not a panel: it scrolls, and only its horizontal scroll is ruled by this list.»
 - **S6** (§4 R18): «The project page of bdd-pipeline has the address `/bdd-pipeline/` (R48).»
 - **S7** (§4 R34): «Each lead is about as long as the one it replaces, so its panel still fits 360x640 (R14, R31). The leads, exact text:»
-- **S8** (§4 R7): «The bdd-pipeline panel prints the link to its repository and the link to its detail page (R44). A project page prints under the same rules (R48).»
+- **S8** (§4 R7): «The bdd-pipeline panel prints the link to its detail page (R44). A project page prints under the same rules (R48).»
 - **S9** (§4 R40): «so that the lead and the link to the detail page (R34, R44) fit;»
 - **S10** (§4 R42): «its repository (the estimate per role and the reopen of the chain stay in the CV entry, even though the panel's lead no longer says them, R44),»
 - **S11** (§4 R44): «**Lead**: the lead of R34 keeps only its first sentence, in both languages;»
 - **S12** (§4 R44): «reading "Ver el proyecto en detalle →" / "See the project in detail →". It points to `bdd-pipeline/`»
-- **S13** (§4 R44): «the panel, with its two links, fits one screen at every R14 size in both languages»
+- **S13** (§4 R44): «the panel, with its detail link, fits one screen at every R14 size in both languages»
 - **S14** (§4 R48): «It is a page of the same static site (R8, R9): no backend, no third-party scripts, no analytics and no externally fetched fonts»
 - **S15** (§4 R48): «It is not a panel: the page scrolls, with no panel snapping, and R14's one-screen rule stays for the portfolio panels only»
 - **S16** (§4 R48): «**Content as data**: the page's content (header, figures, sections, chips, usage rows and their links) lives in `src/core` data next to the panels, in both languages, and one template renders it»
@@ -64,6 +65,8 @@ Figures on the page and where they come from (2026-12-16): 1.484 verified Gherki
 - **S35** (§6 Screens): «**Project page**: `/bdd-pipeline/`, the detail page of bdd-pipeline»
 - **S36** (§7 Delivery): «the project pages (`bdd-pipeline/index.html`, R48)»
 - **S37** (§4 R48): «**Name**: the author's name is read in one place only, the hero of the portfolio.»
+- **S38** (§4 R44): «**No repository link**: the panel has no link that leads outside the site and does not name its repository;»
+- **S39** (§4 R44): «drawn as a button filled with the emerald #34d399 of the panel (R40), with dark text that meets R11 on that fill»
 
 ## Artifacts
 
@@ -116,9 +119,9 @@ Figures on the page and where they come from (2026-12-16): 1.484 verified Gherki
 
 ## core
 **Allowed edits**: `src/core/panels.mjs`, `src/core/rules.mjs`, one new data module in `src/core/` for the project pages if the data does not go in `panels.mjs` (for example `src/core/pages.mjs`), `tests/core/`, `src/ui/render.mjs` and `tests/ui/render.test.mjs` (only what the shortened lead and the new data break; ui owns the rest)
-**Rules**: S2, S3, S7, S10, S11, S12, S16, S18, S20, S21, S22, S26–S32 (the data, both languages).
+**Rules**: S2, S3, S4, S7, S10, S11, S12, S16, S38, S18, S20, S21, S22, S26–S32 (the data, both languages).
 - Lead (S7, S11): the `bdd-pipeline` lead is the first sentence of R34 only, in both languages; the estimate and the reopen leave the panel. `cv.html` and `cv.pdf` do not change: the CV entry keeps "por rol", "reabre la cadena", "TS, Flutter o Python" and "lo que cambió" (S10).
-- Detail link (S3, S12): the `bdd-pipeline` panel gains its page, `bdd-pipeline/`, and the copy "Ver el proyecto en detalle →" / "See the project in detail →". It is not added to `externalLinks()`: the outside links stay 10 (S4).
+- Detail link (S3, S12): the `bdd-pipeline` panel gains its page, `bdd-pipeline/`, and the copy "Ver el proyecto en detalle →" / "See the project in detail →". It is not added to `externalLinks()`. The panel loses its repository `link` (S38): the outside links of the portfolio are 9 (S4), and the repository address moves to the page's data, still a public link (R48).
 - Page data (S16): every text and figure of R48 in both languages, verbatim: title and description, back link, label, pitch, the two header buttons, the four figures ("1.484" / "1,484"; 10; 0; 158) with their lines, the six sections (number and name line, heading, body, the four steps with their lead word, the window caption, the gates lead and six cards, the six speed rows with their tags, the usage lead and five rows with name, note, count and address, the chips and paragraph), and the contact call to action. The usage counts are those of the badges (889, 217, 93) plus this site 237 and bdd-pipeline 48; the first figure is their sum. Only `bdd-pipeline` has a page. The sample `tmp/project-sample-build.mjs` holds the Spanish text; R48 holds both.
 
 ## acceptance
@@ -134,8 +137,8 @@ New step forms:
 
 ## ui
 **Allowed edits**: `bdd-pipeline/index.html` (new: the page's shell), a new entry script `src/project.mjs` (or another name in `src/`), `src/ui/render.mjs`, one new UI module in `src/ui/` for the page template if it does not go in `render.mjs` (for example `src/ui/project.mjs`), `src/ui/case.mjs` (only so the case player can run on the page's diagram), `src/ui/styles.css`, one new stylesheet in `src/ui/` for the page if it does not go in `styles.css`, `src/ui/build.mjs` (copy `bdd-pipeline/index.html` into `dist/`, include it in the `?v=` hash and stamp its code URLs, §7), `tests/ui/`, `e2e/online-cv.mjs` (Flows 6, 9, 10, 11, 15, 17, 29, 30 as amended and the new Flow 35), `scripts/fit.mjs` and `scripts/shot.mjs` (only to measure or capture the project page)
-**Rules**: S1, S2, S4–S6, S8, S9, S12–S25, S30, S31, S33–S37 (the panel's links on screen and in print, and the page: template, language, layout, case, readers, print, build).
+**Rules**: S1, S2, S4–S6, S8, S9, S12–S25, S30, S31, S33–S39 (the panel's links on screen and in print, and the page: template, language, layout, case, readers, print, build).
 - Approved direction: redo, with tests, the sample `tmp/project-sample/` (the `item.page` line in `artCopy` of its `src/ui/render.mjs`, the two `.art .repo.detail` rules at the end of its `src/ui/styles.css`, its `bdd-pipeline/index.html` and `bdd-pipeline/page.css`); the sample is not committed. Fix its known defect: inside the frame the approval row and the close row keep their panel styling (S25).
-- Panel (S3, S4, S9, S12, S13): under the repository link, a plain `<a href="bdd-pipeline/">` with no `target`, never dropping, printed, at least 44x44, 4.5 to 1; the panel still fits every R14 size in both languages, with the insignia beside the title at 360x640 (`npm run fit`).
+- Panel (S3, S4, S9, S12, S13, S38, S39): no repository link; under the lead and the chips, one `<a href="bdd-pipeline/">` with no `target`, drawn as a filled emerald button (sample `tmp/panel-cta-sample/`: `.art .to-page` in its `src/ui/styles.css`), never dropping, printed, at least 44x44, 4.5 to 1; the panel still fits every R14 size in both languages, with the insignia beside the title at 360x640 (`npm run fit`).
 - Page (S14–S33): rendered from the `src/core` data by one template, in the stored language (`STORAGE_KEYS.language`, first visit Spanish), `lang`, title and description per language, the site's favicon and self-hosted fonts, one `main`; top bar always in view with the back link and the portfolio's language toggle (same label rule, focus kept); no scroll snapping; no horizontal scroll at the eight R14 sizes; figures four in a row from 720px, gate cards 1/2/3 columns (720px, 960px), speed tags beside from 720px, the logo 72px below 960px and 96px from 960px, the window frame beside and in view from 960px; the panel's case markup in the `windowBar` frame (R43) with the caption, played by the case player while about a third of it shows, finished with reduced motion and in print, hidden from readers with the panel's text alternative; usage bars decorative (count over 889); every link and control 44x44 with a focus ring; print per R7 (toggle and buttons hidden, sections whole, case finished, logo on the dark plate).
 - Build (S6, S36): `dist/bdd-pipeline/index.html`, stamped like `index.html`; no page for any other project.
