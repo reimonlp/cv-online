@@ -108,6 +108,24 @@
 			},
 			"e2e": {
 				"command": "npm run build && npm run qa"
+			},
+			"mutate": {
+				"kind": "perChangedFile",
+				"batch": true,
+				"match": "^src/core/.+\\.mjs$",
+				"name": "mutate {{files}}",
+				"command": "bdd-pipeline mutate {{files}} --since {{featureBase}}",
+				"check": "mutantsMeasured",
+				"inputs": ["tests/core/", "tests/hardening/"]
+			},
+			"acceptance:mutate": {
+				"kind": "perChangedFile",
+				"parallel": true,
+				"match": "^features/[^/]+\\.feature$",
+				"skipPending": true,
+				"name": "acceptance:mutate {{file}}",
+				"command": "bdd-pipeline acceptance-mutate {{file}} --level soft",
+				"check": "nothingLeftToMutate"
 			}
 		},
 		"roles": {
@@ -162,7 +180,9 @@
 			},
 			"hardener": {
 				"steps": [
-					"test"
+					"test",
+					"mutate",
+					"acceptance:mutate"
 				]
 			},
 			"qa": {
