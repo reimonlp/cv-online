@@ -209,6 +209,10 @@ function bddPipelinePage() {
   };
 }
 
+// R49 (S28): a part of Germinator's cabinet: where its marker sits on the render, in percent of its width (x) and
+// height (y), then its lead in bold and the rest of its line.
+const cabinetPart = (x, y, lead, text) => ({ lead, text, marker: { x, y } });
+
 function germinatorPage() {
   const project = panel('proyectos');
   const scenarios = groupedNumber(project.scenarios);
@@ -271,43 +275,25 @@ function germinatorPage() {
         id: 'cabinet',
         name: t('02 · El gabinete', '02 · The cabinet'),
         title: t('Un clima completo en un gabinete hecho a medida', 'A complete climate in a cabinet built to measure'),
-        // The 3D render; each part's marker is where it sits on the image, in percent of its width (x) and height (y).
+        // The 3D render of the cabinet, with a marker over each part.
         figure: {
           src: 'assets/site/germinator-gabinete.webp',
           alt: t('Modelo 3D del gabinete de Germinator', "3D model of Germinator's cabinet"),
           caption: t('Con un lateral abierto para ver el interior.', 'With one side cut open to show the inside.')
         },
         parts: [
-          {
-            lead: t('Calefactor infrarrojo de 250 W.', '250 W infrared heater.'),
-            text: t('En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.', 'In the middle, pointing down. It goes through the five safety cuts.'),
-            marker: { x: 50.8, y: 22.6 }
-          },
-          {
-            lead: t('Ocho focos LED de cultivo.', 'Eight LED grow bulbs.'),
-            text: t('Dos grupos de cuatro, a cada lado del calefactor.', 'Two groups of four, one on each side of the heater.'),
-            marker: { x: 28.2, y: 38.3 }
-          },
-          {
-            lead: t('Extractor de 120 mm a 3.000 rpm.', '120 mm exhaust fan at 3,000 rpm.'),
-            text: t('Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.', 'A relay drives it: it renews the air and brings the temperature down when it goes over the range.'),
-            marker: { x: 75.4, y: 33.9 }
-          },
-          {
-            lead: t('ESP32-C3 y relés.', 'ESP32-C3 and relays.'),
-            text: t('La placa decide; los relés encienden y cortan la potencia.', 'The board decides; the relays switch the power on and off.'),
-            marker: { x: 41.1, y: 26.4 }
-          },
-          {
-            lead: t('El teléfono servidor.', 'The server phone.'),
-            text: t('Guarda el historial, sirve la web app y saca el timelapse desde su brazo.', 'It keeps the history, serves the web app and takes the timelapse from its arm.'),
-            marker: { x: 65.1, y: 51.7 }
-          },
-          {
-            lead: t('Dos ventiladores de entrada de 80 mm a 5.000 rpm.', 'Two 80 mm intake fans at 5,000 rpm.'),
-            text: t('Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir.', 'Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.'),
-            marker: { x: 31.1, y: 76.6 }
-          }
+          cabinetPart(50.8, 22.6, t('Calefactor infrarrojo de 250 W.', '250 W infrared heater.'),
+            t('En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.', 'In the middle, pointing down. It goes through the five safety cuts.')),
+          cabinetPart(28.2, 38.3, t('Ocho focos LED de cultivo.', 'Eight LED grow bulbs.'),
+            t('Dos grupos de cuatro, a cada lado del calefactor.', 'Two groups of four, one on each side of the heater.')),
+          cabinetPart(75.4, 33.9, t('Extractor de 120 mm a 3.000 rpm.', '120 mm exhaust fan at 3,000 rpm.'),
+            t('Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.', 'A relay drives it: it renews the air and brings the temperature down when it goes over the range.')),
+          cabinetPart(41.1, 26.4, t('ESP32-C3 y relés.', 'ESP32-C3 and relays.'),
+            t('La placa decide; los relés encienden y cortan la potencia.', 'The board decides; the relays switch the power on and off.')),
+          cabinetPart(65.1, 51.7, t('El teléfono servidor.', 'The server phone.'),
+            t('Guarda el historial, sirve la web app y saca el timelapse desde su brazo.', 'It keeps the history, serves the web app and takes the timelapse from its arm.')),
+          cabinetPart(31.1, 76.6, t('Dos ventiladores de entrada de 80 mm a 5.000 rpm.', 'Two 80 mm intake fans at 5,000 rpm.'),
+            t('Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir.', 'Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.'))
         ]
       },
       {

@@ -792,7 +792,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const parts = data(w).sections.find((item) => item.id === 'cabinet')?.parts ?? fail('The page data has no cabinet');
       markers.forEach((marker, index) => {
         // Placed over the image's own box, in percent of it, where the data puts its part.
-        const placed = [marker, ...h.ancestorsUntil(marker, undefined)].find((node) => ['absolute'].includes(declared(w, node, 'position') ?? '')) ?? fail(`Marker ${index + 1} is not placed over the image`);
+        const placed = [marker, ...h.ancestorsUntil(marker, undefined)].find((node) => declared(w, node, 'position') === 'absolute') ?? fail(`Marker ${index + 1} is not placed over the image`);
         const box = placed.parentElement!;
         if (!box.contains(image) || !['relative', 'absolute'].includes(declared(w, box, 'position') ?? '')) fail(`Marker ${index + 1} is not placed in the image's box`);
         const [x, y] = [percentOf(w, placed, 'left'), percentOf(w, placed, 'top')];
