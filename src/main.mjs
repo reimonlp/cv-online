@@ -1,17 +1,10 @@
-import { STORAGE_KEYS as STORAGE } from './core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from './ui/render.mjs';
 import { enableViewer } from './ui/viewer.mjs';
 import { createCasePlayer, watchCase } from './ui/case.mjs';
-
-const read = (key) => {
-  try { return localStorage.getItem(key); } catch { return null; }
-};
-const write = (key, value) => {
-  try { localStorage.setItem(key, value); } catch { /* private mode: the choice lasts for this visit */ }
-};
+import { storeLanguage, storedLanguage } from './ui/storage.mjs';
 
 // One theme, dark (R20): a theme stored by an earlier visit is not read.
-const state = { language: read(STORAGE.language), panel: 0 };
+const state = { language: storedLanguage(), panel: 0 };
 
 // Shows the panel that crosses the middle of the screen in the address.
 const observer = new IntersectionObserver((entries) => {
@@ -45,7 +38,7 @@ track();
 updateProgress(document);
 
 document.addEventListener('portfolio:change', ({ detail }) => {
-  write(STORAGE.language, detail.language);
+  storeLanguage(detail.language);
   track();
   updateProgress(document);
 });
