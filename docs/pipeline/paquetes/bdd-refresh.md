@@ -31,6 +31,24 @@ Approved visual direction: the isolated sample `tmp/pipeline-refresh-sample/` (l
 
 ## Artifacts
 
+- Gherkin, rewritten: `features/project-page.feature` (17: figures 2.422 / 2,422 and 163, S5, S6; 37: seven speed rows, `acceptance-mutate` third, S7, S8; 40: usage rows from the largest count down, Germinator 1100 first, this site 292, S9, S11; 41: bars over 1100, S10); `features/bdd-logo.feature` (23, 24, 25, 26 — the badge scenarios that read Germinator's count — now 1100, S3; 29 new: each plate is drawn as a gradient through its colour with a glowing light, S1, S2); `features/germinator.feature` (7, 8: the CV entry names «1.100 escenarios BDD», S4).
+- QA: `qa/online-cv.md` Flow 29 (steps 4 and 9: Germinator's badge 1100, the plates of the current logo), Flow 32 (step 6: the CV's 1.100 BDD scenarios), Flow 35 (steps 4, 12, 13: the logo, figures 2.422 and 163, seven speed rows, the usage rows from Germinator down, bars over 1100).
+- Not covered by Gherkin, by QA only: how the new logo looks at 16px in the gates and at 44px beside the title (Flow 29 step 11, zoom 200%); the badge with a four-digit count still fits every R14 size (`npm run fit`, Flow 29 step 13).
+
+### Traceability (@s ↔ test)
+
+- S1: `acceptance/generated/bdd-logo.acceptance.test.ts` — bdd-pipeline logo 29; QA Flow 29, 35
+- S2: `acceptance/generated/bdd-logo.acceptance.test.ts` — bdd-pipeline logo 29; QA Flow 29
+- S3: `acceptance/generated/bdd-logo.acceptance.test.ts` — bdd-pipeline logo 23, 24, 25, 26; QA Flow 29
+- S4: `acceptance/generated/germinator.acceptance.test.ts` — Germinator 7, 8; QA Flow 32
+- S5: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17; QA Flow 35
+- S6: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17; QA Flow 35
+- S7: `acceptance/generated/project-page.acceptance.test.ts` — Project page 37; QA Flow 35
+- S8: `acceptance/generated/project-page.acceptance.test.ts` — Project page 37; QA Flow 35
+- S9: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40; QA Flow 35
+- S10: `acceptance/generated/project-page.acceptance.test.ts` — Project page 41; QA Flow 35
+- S11: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40; QA Flow 35
+
 ## core
 **Allowed edits**: `src/core/panels.mjs`, `src/core/pages.mjs`, `tests/core/`, `cv.html`, `cv.pdf`
 **Rules**: S3–S11 (data and CV).
@@ -40,6 +58,8 @@ Approved visual direction: the isolated sample `tmp/pipeline-refresh-sample/` (l
 ## acceptance
 **Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
 **Rules**: S1–S11.
+- New step: `<file> draws its plate as a gradient through <plate> with a glowing <light> light` — the SVG's plate fill is a gradient with a stop of that colour, and the light is drawn with a gradient or glow that holds the light's colour.
+- Changed: the speed rows are seven; the usage bars are a count over 1100, the largest (`barPercent`); any handler or oracle that fixes 889 as the largest, or six speed rows, follows the data.
 
 ## ui
 **Allowed edits**: `assets/site/bdd-logo.svg`, `assets/site/bdd-logo-light.svg`, `tests/ui/`, `e2e/online-cv.mjs`, `src/ui/`

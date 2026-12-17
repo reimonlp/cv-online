@@ -92,24 +92,24 @@ Feature: Germinator
     Then no bullet of the Germinator panel has a bold head
     And the Germinator stack chips read, in order, "C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, JavaScript"
 
-  # The CV's Germinator entry gains the advisor that locates each plant, the autonomous climate over Tailscale and the 217 BDD scenarios, and keeps its Python and JavaScript chips (R42).
-  @s58 @s59
+  # The CV's Germinator entry gains the advisor that locates each plant, the autonomous climate over Tailscale and the 1.100 BDD scenarios, and keeps its Python and JavaScript chips (R42).
+  @s58 @s59 @s4
   # Germinator 7
   Scenario: Germinator 7
     Given I open the printable CV
     Then the Germinator entry of cv.html names "<claim>"
 
     Examples:
-      | claim              |
-      | cada planta        |
-      | sin modos manuales |
-      | Tailscale          |
-      | 217 escenarios BDD |
-      | Python             |
-      | JavaScript         |
+      | claim                |
+      | cada planta          |
+      | sin modos manuales   |
+      | Tailscale            |
+      | 1.100 escenarios BDD |
+      | Python               |
+      | JavaScript           |
 
-  # The test suite sentence gives way to the 217 BDD scenarios; cv.pdf says what the entry says and stays two A4 pages (R42).
-  @s58 @s59
+  # The test suite sentence gives way to the 1.100 BDD scenarios; cv.pdf says what the entry says and stays two A4 pages (R42).
+  @s58 @s59 @s4
   # Germinator 8
   Scenario: Germinator 8
     Given I open the printable CV

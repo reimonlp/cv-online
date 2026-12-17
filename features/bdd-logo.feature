@@ -331,7 +331,7 @@ Feature: bdd-pipeline logo
       | English  | Built with bdd-pipeline     |
 
   # Wider than 600px the badge is a dark box: on one side the project's scenario count, large, beside two lines of explanation; on the other, past a thin divider, the logo. The count is the project's own, kept as data on its panel (R40, R41).
-  @s4 @s42 @s43 @s57
+  @s4 @s42 @s43 @s57 @s3
   # bdd-pipeline logo 23
   Scenario: bdd-pipeline logo 23
     Given the screen is <size>
@@ -341,12 +341,12 @@ Feature: bdd-pipeline logo
     Examples:
       | size     | language | panel                   | count | first_line         | second_line                  |
       | 1440x900 | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
-      | 768x1024 | English  | Germinator              | 217   | Gherkin scenarios  | verified with bdd-pipeline   |
+      | 768x1024 | English  | Germinator              | 1100  | Gherkin scenarios  | verified with bdd-pipeline   |
       | 601x900  | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
       | 844x390  | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
 
   # At 600px wide and below the badge is compact: the count, the first line and the logo show; the second line is hidden visually (R40).
-  @s44
+  @s44 @s3
   # bdd-pipeline logo 24
   Scenario: bdd-pipeline logo 24
     Given the screen is <size>
@@ -358,10 +358,10 @@ Feature: bdd-pipeline logo
       | size    | language | panel                   | count | first_line         | second_line                  |
       | 600x900 | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
       | 390x844 | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
-      | 360x640 | Spanish  | Germinator              | 217   | escenarios Gherkin | verificados con bdd-pipeline |
+      | 360x640 | Spanish  | Germinator              | 1100  | escenarios Gherkin | verificados con bdd-pipeline |
 
   # Screen readers read the badge as text, its count and both lines, at every size; its logo is decorative and hidden from them (R40, R25).
-  @s27 @s44 @s46
+  @s27 @s44 @s46 @s3
   # bdd-pipeline logo 25
   Scenario: bdd-pipeline logo 25
     Given the screen is <size>
@@ -373,11 +373,11 @@ Feature: bdd-pipeline logo
       | size     | language | panel                   | name                                                 |
       | 1440x900 | Spanish  | Tareas Hogar            | 889 escenarios Gherkin, verificados con bdd-pipeline |
       | 768x1024 | English  | Mate, Tinta y Disparate | 93 Gherkin scenarios, verified with bdd-pipeline     |
-      | 390x844  | Spanish  | Germinator              | 217 escenarios Gherkin, verificados con bdd-pipeline |
+      | 390x844  | Spanish  | Germinator              | 1100 escenarios Gherkin, verificados con bdd-pipeline |
       | 360x640  | English  | Tareas Hogar            | 889 Gherkin scenarios, verified with bdd-pipeline    |
 
   # In print each badge stands in the flow at the end of its panel, with its count and both lines in dark ink and no box, shadow or blur (R40, R7).
-  @s14 @s48
+  @s14 @s48 @s3
   # bdd-pipeline logo 26
   Scenario: bdd-pipeline logo 26
     Given I open the portfolio in <language>
@@ -389,7 +389,7 @@ Feature: bdd-pipeline logo
       | language | panel                   | count | first_line         | second_line                  |
       | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
       | English  | Mate, Tinta y Disparate | 93    | Gherkin scenarios  | verified with bdd-pipeline   |
-      | Spanish  | Germinator              | 217   | escenarios Gherkin | verificados con bdd-pipeline |
+      | Spanish  | Germinator              | 1100  | escenarios Gherkin | verificados con bdd-pipeline |
 
   # At every size, the landscape phone included, the badge covers no text, link, chip, capture or caption of its panel and does not make it overflow its screen (R40, R14).
   @s47
@@ -427,3 +427,15 @@ Feature: bdd-pipeline logo
       | 1440x900 | Mate, Tinta y Disparate |
       | 1440x900 | Germinator              |
       | 390x844  | Germinator              |
+
+  # The two plates are the repository's current logo: a plate drawn as a gradient through its colour, and a glowing light (R40).
+  @s1 @s2
+  # bdd-pipeline logo 29
+  Scenario: bdd-pipeline logo 29
+    Given I build the portfolio
+    Then <file> draws its plate as a gradient through <plate> with a glowing <light> light
+
+    Examples:
+      | file                           | plate   | light   |
+      | assets/site/bdd-logo.svg       | #0f172a | #10b981 |
+      | assets/site/bdd-logo-light.svg | #f1f5f9 | #059669 |

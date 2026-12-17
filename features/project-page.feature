@@ -179,7 +179,7 @@ Feature: Project page
       | English  | View the code on GitHub ↗ | Let's talk |
 
   # Four figures, each a number and a line, in the page language (R48).
-  @s21
+  @s21 @s5 @s6
   # Project page 17
   Scenario: Project page 17
     Given I open the bdd-pipeline project page in <language>
@@ -187,14 +187,14 @@ Feature: Project page
 
     Examples:
       | language | position | number | line                                          |
-      | Spanish  | 1        | 1.484  | escenarios Gherkin verificados en 5 proyectos |
-      | English  | 1        | 1,484  | verified Gherkin scenarios across 5 projects  |
+      | Spanish  | 1        | 2.422  | escenarios Gherkin verificados en 5 proyectos |
+      | English  | 1        | 2,422  | verified Gherkin scenarios across 5 projects  |
       | Spanish  | 2        | 10     | roles, cada uno con su propio gate            |
       | English  | 2        | 10     | roles, each with its own gate                 |
       | Spanish  | 3        | 0      | dependencias en tiempo de ejecución           |
       | English  | 3        | 0      | runtime dependencies                          |
-      | Spanish  | 4        | 158    | commits en 6 semanas                          |
-      | English  | 4        | 158    | commits in 6 weeks                            |
+      | Spanish  | 4        | 163    | commits en 6 semanas                          |
+      | English  | 4        | 163    | commits in 6 weeks                            |
 
   # The first figure is the sum of the counts of the five usage rows (R48).
   @s21 @s28
@@ -466,8 +466,8 @@ Feature: Project page
       | 768x1024 | 2       |
       | 1024x768 | 3       |
 
-  # Speed: six rows, each a tag in code and a line; command and setting tags are not translated (R48, R1).
-  @s27
+  # Speed: seven rows, each a tag in code and a line; command and setting tags are not translated (R48, R1).
+  @s27 @s7 @s8
   # Project page 37
   Scenario: Project page 37
     Given I open the bdd-pipeline project page in <language>
@@ -479,14 +479,16 @@ Feature: Project page
       | English  | 1        | already passed, never repeated | A gate that already passed on a commit does not run again, and files that already passed in the feature are skipped.  |
       | Spanish  | 2        | mutate                         | La mutación se limita a las líneas cambiadas, corta en el primer test que falla y no repite mutantes ya eliminados.   |
       | English  | 2        | mutate                         | Mutation is limited to the changed lines, stops at the first failing test and does not repeat mutants already killed. |
-      | Spanish  | 3        | skip                           | Un rol sin trabajo se saltea con un commit vacío que su gate verifica igual.                                          |
-      | English  | 3        | skip                           | A role with no work is skipped with an empty commit that its gate verifies all the same.                              |
-      | Spanish  | 4        | roles.parallel                 | Los roles independientes corren en paralelo, cada uno en su propio worktree.                                          |
-      | English  | 4        | roles.parallel                 | Independent roles run in parallel, each in its own worktree.                                                          |
-      | Spanish  | 5        | eta                            | Estima cuánto falta por rol con tiempos medidos y registra cuánto se desvió cada estimación.                          |
-      | English  | 5        | eta                            | It estimates the time left for each role from measured timings and records how far each estimate was off.             |
-      | Spanish  | 6        | init --preset                  | Arranca en proyectos TypeScript, Flutter o Python con la configuración de su stack.                                   |
-      | English  | 6        | init --preset                  | It starts on TypeScript, Flutter or Python projects with their stack's configuration.                                 |
+      | Spanish  | 3        | acceptance-mutate              | La mutación del Gherkin corre en el mismo proceso, cada worker en su propia copia del proyecto, y puede repetir solo los mutantes que sobrevivieron: en una feature de este sitio bajó de 42 s a 2 s. |
+      | English  | 3        | acceptance-mutate              | Gherkin mutation runs in-process, each worker in its own copy of the project, and can rerun only the mutants that survived: on a feature of this site it went from 42 s to 2 s. |
+      | Spanish  | 4        | skip                           | Un rol sin trabajo se saltea con un commit vacío que su gate verifica igual.                                          |
+      | English  | 4        | skip                           | A role with no work is skipped with an empty commit that its gate verifies all the same.                              |
+      | Spanish  | 5        | roles.parallel                 | Los roles independientes corren en paralelo, cada uno en su propio worktree.                                          |
+      | English  | 5        | roles.parallel                 | Independent roles run in parallel, each in its own worktree.                                                          |
+      | Spanish  | 6        | eta                            | Estima cuánto falta por rol con tiempos medidos y registra cuánto se desvió cada estimación.                          |
+      | English  | 6        | eta                            | It estimates the time left for each role from measured timings and records how far each estimate was off.             |
+      | Spanish  | 7        | init --preset                  | Arranca en proyectos TypeScript, Flutter o Python con la configuración de su stack.                                   |
+      | English  | 7        | init --preset                  | It starts on TypeScript, Flutter or Python projects with their stack's configuration.                                 |
 
   # Each speed tag sits beside its line from 720px and above it below (R48).
   @s27
@@ -513,8 +515,8 @@ Feature: Project page
       | Spanish  | Todo lo que lleva el sello de bdd-pipeline en este portfolio pasó por estos gates.        |
       | English  | Everything that carries the bdd-pipeline seal in this portfolio went through these gates. |
 
-  # The five usage rows, in order: the name and the note are one link, and the count is shown as text (R48, R5).
-  @s28 @s31
+  # The five usage rows, from the largest count to the smallest: the name and the note are one link, and the count is shown as text (R48, R5).
+  @s28 @s31 @s9 @s11
   # Project page 40
   Scenario: Project page 40
     Given I open the bdd-pipeline project page in <language>
@@ -522,29 +524,30 @@ Feature: Project page
 
     Examples:
       | language | position | name                    | note                                            | address                                  | count |
-      | Spanish  | 1        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#neurohogar                           | 889   |
-      | English  | 1        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#neurohogar                           | 889   |
-      | Spanish  | 2        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 237   |
-      | English  | 2        | This site               | the portfolio you are reading                   | ../                                      | 237   |
-      | Spanish  | 3        | Germinator              | IoT de punta a punta: firmware, gateway y web   | ../#proyectos                            | 217   |
-      | English  | 3        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#proyectos                            | 217   |
+      | Spanish  | 1        | Germinator              | IoT de punta a punta: firmware, gateway y web   | ../#proyectos                            | 1100  |
+      | English  | 1        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#proyectos                            | 1100  |
+      | Spanish  | 2        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#neurohogar                           | 889   |
+      | English  | 2        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#neurohogar                           | 889   |
+      | Spanish  | 3        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 292   |
+      | English  | 3        | This site               | the portfolio you are reading                   | ../                                      | 292   |
       | Spanish  | 4        | Mate, Tinta y Disparate | sitio en producción de un taller literario      | ../#disparate                            | 93    |
       | English  | 4        | Mate, Tinta y Disparate | a writing workshop's site, live in production   | ../#disparate                            | 93    |
       | Spanish  | 5        | bdd-pipeline            | se desarrolla con su propia copia estable       | https://github.com/reimonlp/bdd-pipeline | 48    |
       | English  | 5        | bdd-pipeline            | developed with its own stable copy              | https://github.com/reimonlp/bdd-pipeline | 48    |
 
-  # Each usage bar's length is its count over the largest, 889 the full bar; the bar is decoration and screen readers get the count as text (R48, R25).
-  @s28
+  # Each usage bar's length is its count over the largest, 1100 the full bar; the bar is decoration and screen readers get the count as text (R48, R25).
+  @s28 @s10
   # Project page 41
   Scenario: Project page 41
     Given I open the bdd-pipeline project page with no stored language
-    Then the bar of usage row <position> of the bdd-pipeline project page is <count>/889 of the full bar
+    Then the bar of usage row <position> of the bdd-pipeline project page is <count>/1100 of the full bar
     And the bar of usage row <position> of the bdd-pipeline project page is hidden from screen readers
 
     Examples:
       | position | count |
-      | 1        | 889   |
-      | 2        | 237   |
+      | 1        | 1100  |
+      | 2        | 889   |
+      | 3        | 292   |
       | 5        | 48    |
 
   # Built with: the chips, names that are not translated, then the paragraph (R48, R1).
