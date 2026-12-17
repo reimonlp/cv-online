@@ -253,7 +253,7 @@ export const PANELS = [
     eyebrow: t('Hardware · Proyecto propio · 2026', 'Hardware · My own project · 2026'),
     title: t('Germinator'),
     builtWith: true,
-    scenarios: 217,
+    scenarios: 1100,
     lead: t(
       'Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
       "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."

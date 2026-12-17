@@ -53,10 +53,10 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('1.484', '1,484'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.422', '2,422'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
-    { value: both('158'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
+    { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
   ]);
 });
 
@@ -70,7 +70,7 @@ test('R48 (S21, S28): the first figure is the sum of the usage counts, and the b
   const { uses } = section('used');
   const total = uses.reduce((sum, use) => sum + use.count, 0);
   assert.deepEqual(page.figures[0].value, groupedNumber(total));
-  assert.deepEqual([uses[0].count, uses[2].count, uses[3].count], ['neurohogar', 'proyectos', 'disparate'].map((id) => panel(id).scenarios));
+  assert.deepEqual([uses[0].count, uses[1].count, uses[3].count], ['proyectos', 'neurohogar', 'disparate'].map((id) => panel(id).scenarios));
 });
 
 test('R48 (S22, S26–S29): six numbered sections in order, each with its heading', () => {
@@ -111,18 +111,25 @@ test('R48 (S26): six gate cards in order, each a title and a line', () => {
   for (const { text } of cards) assert.ok(text.es && text.en);
 });
 
-test('R48 (S27): six speed rows, whose command and setting tags are not translated', () => {
+test('R48 (S8): the acceptance-mutate row tells the in-process Gherkin mutation and its measured speed-up', () => {
+  assert.deepEqual(section('speed').rows[2].text, both(
+    'La mutación del Gherkin corre en el mismo proceso, cada worker en su propia copia del proyecto, y puede repetir solo los mutantes que sobrevivieron: en una feature de este sitio bajó de 42 s a 2 s.',
+    'Gherkin mutation runs in-process, each worker in its own copy of the project, and can rerun only the mutants that survived: on a feature of this site it went from 42 s to 2 s.'
+  ));
+});
+
+test('R48 (S27, S7): seven speed rows, whose command and setting tags are not translated', () => {
   assert.deepEqual(section('speed').rows.map((row) => row.tag), [
     both('ya pasó, no se repite', 'already passed, never repeated'),
-    both('mutate'), both('skip'), both('roles.parallel'), both('eta'), both('init --preset')
+    both('mutate'), both('acceptance-mutate'), both('skip'), both('roles.parallel'), both('eta'), both('init --preset')
   ]);
 });
 
-test('R48 (S28, S31): five usage rows in order, inside the site but for the public repository', () => {
+test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, inside the site but for the public repository', () => {
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
+    ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 237, '../'],
-    ['Germinator', 'Germinator', 217, '../#proyectos'],
+    ['Este sitio', 'This site', 292, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -130,7 +137,7 @@ test('R48 (S28, S31): five usage rows in order, inside the site but for the publ
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 237 / 889, 217 / 889, 93 / 889, 48 / 889]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 292 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {

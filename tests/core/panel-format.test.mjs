@@ -269,7 +269,7 @@ test('R40 (S46, S50): the badge tooltip and the hero seal are named "Construido 
 
 test('R40 (S42, S57): each built-with badge counts the Gherkin scenarios of its own repository; no other panel has a count', () => {
   const counts = Object.fromEntries(PANELS.filter((item) => item.scenarios !== undefined).map((item) => [item.id, item.scenarios]));
-  assert.deepEqual(counts, { neurohogar: 889, disparate: 93, proyectos: 217 });
+  assert.deepEqual(counts, { neurohogar: 889, disparate: 93, proyectos: 1100 });
   for (const item of PANELS) assert.equal(item.scenarios !== undefined, logoPlacement(item) === 'badge', item.id);
 });
 
@@ -288,7 +288,7 @@ const badgeText = (item, language) => {
 test('R40 (S46): a badge reads as its count with both lines, and only the badge panels have one', () => {
   assert.equal(badgeText(panel('neurohogar'), 'es'), '889 escenarios Gherkin, verificados con bdd-pipeline');
   assert.equal(badgeText(panel('neurohogar'), 'en'), '889 Gherkin scenarios, verified with bdd-pipeline');
-  assert.equal(badgeText(panel('proyectos'), 'es'), '217 escenarios Gherkin, verificados con bdd-pipeline');
+  assert.equal(badgeText(panel('proyectos'), 'es'), '1100 escenarios Gherkin, verificados con bdd-pipeline');
   assert.equal(badgeText(panel('disparate'), 'es'), '93 escenarios Gherkin, verificados con bdd-pipeline');
   for (const id of ['hero', 'bdd-pipeline', 'contacto']) assert.equal(badgeParts(panel(id), 'es'), null, id);
 });

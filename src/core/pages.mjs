@@ -32,14 +32,15 @@ function bddPipelinePage() {
   const roles = project.loop.phases.flatMap((phase) => phase.roles);
   // A project of the portfolio: its badge's count (R40) and its panel.
   const portfolioUse = (id, note) => ({ name: panel(id).title, note, count: panel(id).scenarios, href: panelAddress(id) });
-  // The counts with no badge are the `Scenario` lines of each repository's features/ on 2026-12-16.
+  // The counts with no badge are the `Scenario` lines of each repository's features/ on 2026-12-17.
+  // The rows go from the largest count to the smallest (R48).
   const uses = usageRows([
     portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 237, href: PORTFOLIO },
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 292, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
-  ]);
+  ].sort((a, b) => b.count - a.count));
   const scenarios = uses.reduce((sum, use) => sum + use.count, 0);
 
   return {
@@ -62,12 +63,12 @@ function bddPipelinePage() {
       { href: BDD_PIPELINE_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") }
     ],
-    // The project's own figures on 2026-12-16 (R48 names the source of each).
+    // The project's own figures on 2026-12-17 (R48 names the source of each).
     figures: [
       { value: groupedNumber(scenarios), label: t(`escenarios Gherkin verificados en ${uses.length} proyectos`, `verified Gherkin scenarios across ${uses.length} projects`) },
       { value: groupedNumber(roles.length), label: t('roles, cada uno con su propio gate', 'roles, each with its own gate') },
       { value: groupedNumber(0), label: t('dependencias en tiempo de ejecución', 'runtime dependencies') },
-      { value: groupedNumber(158), label: t('commits en 6 semanas', 'commits in 6 weeks') }
+      { value: groupedNumber(163), label: t('commits en 6 semanas', 'commits in 6 weeks') }
     ],
     sections: [
       {
@@ -152,6 +153,10 @@ function bddPipelinePage() {
           { tag: t('mutate'), text: t(
             'La mutación se limita a las líneas cambiadas, corta en el primer test que falla y no repite mutantes ya eliminados.',
             'Mutation is limited to the changed lines, stops at the first failing test and does not repeat mutants already killed.'
+          ) },
+          { tag: t('acceptance-mutate'), text: t(
+            'La mutación del Gherkin corre en el mismo proceso, cada worker en su propia copia del proyecto, y puede repetir solo los mutantes que sobrevivieron: en una feature de este sitio bajó de 42 s a 2 s.',
+            'Gherkin mutation runs in-process, each worker in its own copy of the project, and can rerun only the mutants that survived: on a feature of this site it went from 42 s to 2 s.'
           ) },
           { tag: t('skip'), text: t(
             'Un rol sin trabajo se saltea con un commit vacío que su gate verifica igual.',
