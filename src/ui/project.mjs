@@ -144,8 +144,11 @@ const BODIES = {
   ]
 };
 
+// A section with no body of its own shows its number and heading only.
+const headOnly = (document, section, language, head) => head;
+
 const numbered = (document, section, language, page) => h(document, 'section', { class: `block ${section.id}`, 'aria-labelledby': `${section.id}-title` },
-  BODIES[section.id](document, section, language, [
+  (BODIES[section.id] ?? headOnly)(document, section, language, [
     h(document, 'p', { class: 'num' }, section.name[language]),
     h(document, 'h2', { id: `${section.id}-title` }, section.title[language])
   ], page).flat());

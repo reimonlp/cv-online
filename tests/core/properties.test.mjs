@@ -334,7 +334,7 @@ test('property: every project page has both languages in every text, its first f
   }
 });
 
-test('property: every capture of a project page is a registered capture of its panel, and every link stays relative to its folder', () => {
+test('property: every image of a project page is a registered capture of its panel or a described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -347,8 +347,10 @@ test('property: every capture of a project page is a registered capture of its p
   for (const page of PAGES) {
     const panelOf = PANELS.find((item) => item.page?.href === `${page.id}/`);
     assert.ok(panelOf, `${page.id} has a panel that links to it`);
+    const figures = page.sections.map((section) => section.figure).filter(Boolean);
     for (const item of walk(page)) {
-      if (item.src) {
+      if (figures.includes(item)) assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described figure`);
+      else if (item.src) {
         const shot = (panelOf.shots ?? []).find((candidate) => candidate.src === item.src);
         assert.ok(shot && imageEntry(item.src), `${page.id}: ${item.src} is a capture of its panel`);
         assert.deepEqual(item.alt, shot.alt);

@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.458', '2,458'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.462', '2,462'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 328, '../'],
+    ['Este sitio', 'This site', 332, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 328 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 332 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -177,10 +177,34 @@ test('R49 (S15): the four figures; the first is the count of the badge', () => {
   assert.deepEqual(germinator.figures[0].value, both('1.100', '1,100'));
 });
 
-test('R49 (S16): seven numbered sections in order', () => {
-  assert.deepEqual(germinator.sections.map((item) => item.id), ['problem', 'layers', 'safety', 'advisor', 'app', 'tested', 'stack']);
+test('R49 (S16): eight numbered sections in order', () => {
+  assert.deepEqual(germinator.sections.map((item) => item.id), ['problem', 'cabinet', 'layers', 'safety', 'advisor', 'app', 'tested', 'stack']);
+  assert.deepEqual(part('cabinet').name, both('02 · El gabinete', '02 · The cabinet'));
+  assert.deepEqual(part('cabinet').title, both('Un clima completo en un gabinete hecho a medida', 'A complete climate in a cabinet built to measure'));
   germinator.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
   assert.deepEqual(part('tested').title, both('1.100 escenarios, del relé a la pantalla', '1,100 scenarios, from the relay to the screen'));
+});
+
+test('R49 (S28): the cabinet\'s six parts in order, each with its bold lead and a marker inside the image', () => {
+  const { parts } = part('cabinet');
+  assert.deepEqual(parts.map(({ lead, text }) => [`${lead.es} ${text.es}`, `${lead.en} ${text.en}`]), [
+    ['Calefactor infrarrojo de 250 W. En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.', '250 W infrared heater. In the middle, pointing down. It goes through the five safety cuts.'],
+    ['Ocho focos LED de cultivo. Dos grupos de cuatro, a cada lado del calefactor.', 'Eight LED grow bulbs. Two groups of four, one on each side of the heater.'],
+    ['Extractor de 120 mm a 3.000 rpm. Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.', '120 mm exhaust fan at 3,000 rpm. A relay drives it: it renews the air and brings the temperature down when it goes over the range.'],
+    ['ESP32-C3 y relés. La placa decide; los relés encienden y cortan la potencia.', 'ESP32-C3 and relays. The board decides; the relays switch the power on and off.'],
+    ['El teléfono servidor. Guarda el historial, sirve la web app y saca el timelapse desde su brazo.', 'The server phone. It keeps the history, serves the web app and takes the timelapse from its arm.'],
+    ['Dos ventiladores de entrada de 80 mm a 5.000 rpm. Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir.', 'Two 80 mm intake fans at 5,000 rpm. Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.']
+  ]);
+  assert.deepEqual(parts.map(({ marker }) => [marker.x, marker.y]), [[50.8, 22.6], [28.2, 38.3], [75.4, 33.9], [41.1, 26.4], [65.1, 51.7], [31.1, 76.6]]);
+});
+
+test('R49 (S28): the cabinet\'s render, its alternative and its caption', () => {
+  const { figure } = part('cabinet');
+  assert.deepEqual(figure, {
+    src: 'assets/site/germinator-gabinete.webp',
+    alt: both('Modelo 3D del gabinete de Germinator', "3D model of Germinator's cabinet"),
+    caption: both('Con un lateral abierto para ver el interior.', 'With one side cut open to show the inside.')
+  });
 });
 
 test('R49 (S17): three layers, each with what happens when it fails, and a link between each two', () => {

@@ -36,7 +36,7 @@ function bddPipelinePage() {
   // The rows go from the largest count to the smallest (R48).
   const uses = usageRows([
     portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 328, href: PORTFOLIO },
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 332, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
@@ -268,8 +268,51 @@ function germinatorPage() {
         )
       },
       {
+        id: 'cabinet',
+        name: t('02 · El gabinete', '02 · The cabinet'),
+        title: t('Un clima completo en un gabinete hecho a medida', 'A complete climate in a cabinet built to measure'),
+        // The 3D render; each part's marker is where it sits on the image, in percent of its width (x) and height (y).
+        figure: {
+          src: 'assets/site/germinator-gabinete.webp',
+          alt: t('Modelo 3D del gabinete de Germinator', "3D model of Germinator's cabinet"),
+          caption: t('Con un lateral abierto para ver el interior.', 'With one side cut open to show the inside.')
+        },
+        parts: [
+          {
+            lead: t('Calefactor infrarrojo de 250 W.', '250 W infrared heater.'),
+            text: t('En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.', 'In the middle, pointing down. It goes through the five safety cuts.'),
+            marker: { x: 50.8, y: 22.6 }
+          },
+          {
+            lead: t('Ocho focos LED de cultivo.', 'Eight LED grow bulbs.'),
+            text: t('Dos grupos de cuatro, a cada lado del calefactor.', 'Two groups of four, one on each side of the heater.'),
+            marker: { x: 28.2, y: 38.3 }
+          },
+          {
+            lead: t('Extractor de 120 mm a 3.000 rpm.', '120 mm exhaust fan at 3,000 rpm.'),
+            text: t('Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.', 'A relay drives it: it renews the air and brings the temperature down when it goes over the range.'),
+            marker: { x: 75.4, y: 33.9 }
+          },
+          {
+            lead: t('ESP32-C3 y relés.', 'ESP32-C3 and relays.'),
+            text: t('La placa decide; los relés encienden y cortan la potencia.', 'The board decides; the relays switch the power on and off.'),
+            marker: { x: 41.1, y: 26.4 }
+          },
+          {
+            lead: t('El teléfono servidor.', 'The server phone.'),
+            text: t('Guarda el historial, sirve la web app y saca el timelapse desde su brazo.', 'It keeps the history, serves the web app and takes the timelapse from its arm.'),
+            marker: { x: 65.1, y: 51.7 }
+          },
+          {
+            lead: t('Dos ventiladores de entrada de 80 mm a 5.000 rpm.', 'Two 80 mm intake fans at 5,000 rpm.'),
+            text: t('Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir.', 'Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.'),
+            marker: { x: 31.1, y: 76.6 }
+          }
+        ]
+      },
+      {
         id: 'layers',
-        name: t('02 · Arquitectura', '02 · Architecture'),
+        name: t('03 · Arquitectura', '03 · Architecture'),
         title: t('Cada capa sigue funcionando si se cae la de arriba', 'Each layer keeps working if the one above goes down'),
         layers: [
           {
@@ -300,7 +343,7 @@ function germinatorPage() {
       },
       {
         id: 'safety',
-        name: t('03 · Seguridad', '03 · Safety'),
+        name: t('04 · Seguridad', '04 · Safety'),
         title: t('Cinco motivos para cortar, ninguno para saltearlos', 'Five reasons to cut the heat, none to skip them'),
         lead: t(
           'Toda orden de calor, sea automática, manual o de la IA, pasa por la misma compuerta en el firmware. Se evalúan en este orden y basta con una.',
@@ -325,7 +368,7 @@ function germinatorPage() {
       },
       {
         id: 'advisor',
-        name: t('04 · Asesor', '04 · Advisor'),
+        name: t('05 · Asesor', '05 · Advisor'),
         title: t('La IA propone, una persona decide', 'The AI proposes, a person decides'),
         steps: [
           { lead: t('Mira.', 'It looks.'), text: t('Antes de diagnosticar, busca en el timelapse un cuadro con las luces encendidas y revisa maceta por maceta.', 'Before diagnosing, it finds a timelapse frame taken with the lights on and checks pot by pot.') },
@@ -337,7 +380,7 @@ function germinatorPage() {
       },
       {
         id: 'app',
-        name: t('05 · La app', '05 · The app'),
+        name: t('06 · La app', '06 · The app'),
         title: t('Todo el cultivo en el bolsillo', 'The whole grow in your pocket'),
         screens: [
           { ...capture('clima-mobile'), title: t('Clima', 'Climate'), text: t('Temperatura, humedad y VPD contra el rango del programa activo.', 'Temperature, humidity and VPD against the range of the active programme.') },
@@ -348,7 +391,7 @@ function germinatorPage() {
       },
       {
         id: 'tested',
-        name: t('06 · Cómo está probado', '06 · How it is tested'),
+        name: t('07 · Cómo está probado', '07 · How it is tested'),
         title: t(`${scenarios.es} escenarios, del relé a la pantalla`, `${scenarios.en} scenarios, from the relay to the screen`),
         lead: t(
           'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación. Los escenarios del asesor todavía están en validación.',
@@ -359,7 +402,7 @@ function germinatorPage() {
       },
       {
         id: 'stack',
-        name: t('07 · Con qué está hecho', '07 · What it is built with'),
+        name: t('08 · Con qué está hecho', '08 · What it is built with'),
         title: t('Todas las capas, un solo autor', 'Every layer, a single author'),
         chips: tech('C++', 'ESP32-C3', 'PlatformIO', 'KiCad', 'Python', 'SQLite', 'Arch Linux ARM', 'TypeScript', 'Vite', 'Gemini', 'Web Push', 'Tailscale'),
         body: t(
