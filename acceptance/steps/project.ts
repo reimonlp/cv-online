@@ -1,16 +1,16 @@
-// The steps of the project page (R48): `bdd-pipeline/index.html`, a second document of the site that opens against the same storage as the
-// portfolio. The page is read through its DOM and the stylesheets it links, never through the code that renders it; its texts are
-// the ones of `src/core/pages.mjs`, the spec's data, and its case is compared with the panel's.
+// The steps of the project pages (R48, R49): `bdd-pipeline/index.html` and `germinator/index.html`, documents of the site of their own that
+// open against the same storage as the portfolio. A page is read through its DOM and the stylesheets it links, never through the code that renders it; its texts are
+// the ones of `src/core/pages.mjs`, the spec's data, and bdd-pipeline's case is compared with the panel's.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { LARGEST_USE, SPEED_ROWS, barPercent, coloursIn, columnsOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, coloursIn, columnsOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
-import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
-import { PAGE_ADDRESS, createWorld, type PortfolioWorld } from './world';
+import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
+import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
 import type * as Index from './index';
 
 type World = PortfolioWorld;
@@ -21,13 +21,24 @@ type StepDefinition = { pattern: RegExp; run: (world: World, ...values: string[]
 export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared' | 'lengthDeclared' | 'sidesOf' | 'laysInRow' | 'ancestorsUntil' | 'readText'
   | 'languageCode' | 'inBothLanguages' | 'textsReachContrast' | 'chapterColour' | 'logoSize' | 'hexes' | 'inkOf' | 'backdropsOf' | 'print' | 'activate' | 'record'>;
 
+// What tells the two pages apart for the steps they share: the name the scenarios give each, its folder, its panel on the portfolio, the
+// chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.
+const SUBJECTS = [
+  { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
+  { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 }
+];
+type Subject = (typeof SUBJECTS)[number];
+// A shared step is written once with `<page>` in its pattern, and stands for the same step of each page.
+const PAGE_MARK = '<page>';
+
 const SHARES = { half: 0.5, 'a tenth': 0.1 } as Record<string, number>;
 
 export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage: (w: World) => void } {
   const { query, words, fail, declared, lengthDeclared, laysInRow, readText, languageCode } = h;
-  const data = () => projectPage('bdd-pipeline') ?? fail('The page data has no bdd-pipeline page');
+  const idOf = (w: World) => (w.kind === 'page' && new URL(w.dom.window.location.href).pathname.replaceAll('/', '')) || fail('No project page is open');
+  const data = (w: World) => projectPage(idOf(w)) ?? fail(`The page data has no ${idOf(w)} page`);
   const code = (w: World): Language => (w.document.documentElement.lang === 'en' ? 'en' : 'es');
-  const open = (w: World) => (w.kind === 'page' ? w.document : fail('The bdd-pipeline project page is not open'));
+  const open = (w: World) => (w.kind === 'page' ? w.document : fail('No project page is open'));
   const main = (w: World) => query(w, 'main');
   const all = (w: World, selector: string) => Array.from(open(w).querySelectorAll(selector));
   const text = (node: Element | null | undefined) => words(node?.textContent ?? '');
@@ -49,7 +60,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.closest('li, figure, .actions'));
     return found.length === 1 ? found[0] : fail(`Section "${text(node.querySelector('h2'))}" has ${found.length} paragraphs of its own`);
   };
-  const stepsOf = (w: World) => Array.from(section(w, '02').querySelectorAll('ol > li')).filter((item) => !item.closest('figure'));
+  const stepsOf = (w: World, number = '02') => Array.from(section(w, number).querySelectorAll('ol > li')).filter((item) => !item.closest('figure'));
   const frame = (w: World) => query(w, 'main figure');
   const contact = (w: World) => query(w, '#contacto');
   const listOf = (w: World, number: string) => Array.from(section(w, number).querySelectorAll('li')).filter((item) => !item.closest('figure'));
@@ -62,7 +73,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     world.open();
     return world;
   };
-  const allowedTexts = (language: Language) => {
+  const allowedTexts = (w: World, language: Language) => {
     const found = new Set<string>();
     const clean = (value: string) => words(value.replaceAll('`', ''));
     const walk = (node: unknown) => {
@@ -74,7 +85,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         else Object.values(node).forEach(walk);
       }
     };
-    walk(data());
+    walk(data(w));
     return found;
   };
 
@@ -134,15 +145,48 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     return isFocusRing(resolve(value('outline')), resolve(value('box-shadow')));
   };
 
+  // ---------- What both pages, and their panels' buttons, are checked for ----------
+
+  const groundNames = (w: World, colours: string[]) => {
+    const names = h.hexes(coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, open(w).body, property) ?? '').join(' ')));
+    for (const colour of colours) if (!names.includes(colour)) fail(`The page's ground names ${JSON.stringify(names)}, not ${colour}`);
+  };
+  const accentIs = (w: World, nodes: Element[], accent: string) => {
+    for (const node of nodes) {
+      const found = w.sheet.inherited(node, 'color', w.media);
+      if (!h.hexes(coloursIn(found === undefined ? '' : w.sheet.resolve(node, found, w.media))).includes(accent)) fail(`${node.className || node.tagName} is not in the accent: ${found}`);
+    }
+  };
+  const barIs = (row: Element, count: number, largest: number) => {
+    const style = (row.querySelector('.track > *') ?? fail('The row has no bar')).getAttribute('style') ?? '';
+    const percent = Number(/(?:--w|width)\s*:\s*([\d.]+)%/.exec(style)?.[1]);
+    const expected = barPercent(count, largest);
+    if (Number.isNaN(percent) || Math.abs(percent - expected) > 0.1) fail(`The bar is ${style || 'unset'}, not ${expected.toFixed(1)}%`);
+  };
+  const filledButton = (w: World, link: Element, colour: string) => {
+    const fill = declared(w, link, 'background-color') ?? declared(w, link, 'background') ?? fail('The detail link has no fill');
+    const painted = h.hexes(coloursIn(w.sheet.resolve(link, fill, w.media)));
+    if (painted.length !== 1 || painted[0] !== colour) fail(`The detail link is filled with "${fill}", not only ${colour}`);
+    if ((lengthDeclared(w, link, 'border-radius') ?? 0) <= 0) fail('The detail link has no rounded corners');
+    if (declared(w, link, 'text-decoration') !== 'none') fail('The detail link is underlined like a text link');
+    const padding = h.sidesOf(w, link, 'padding');
+    const inline = splitSpaces(declared(w, link, 'padding-inline') ?? '').map((part) => lengthOf(part, w.media) ?? 0);
+    if (Math.max(padding[1], ...inline) <= 0) fail('The fill is tight around the words, not a button');
+  };
+  const darkOnFill = (w: World, link: Element) => {
+    if (!h.inkOf(w, link).colours.every(isDarkInk)) fail('The text of the detail link is not dark');
+    h.textsReachContrast(w, link.parentElement!, 'The detail link');
+  };
+
   // ---------- What a visitor gets when the page is open: a link, followed in the same tab ----------
 
   const leadsToOtherPage = (address: string, base: string) => {
     const url = new URL(address, base);
-    if (url.origin !== new URL(PAGE_ADDRESS).origin) return false;
+    if (url.origin !== new URL(SITE_ADDRESS).origin) return false;
     const [first] = url.pathname.split('/').filter(Boolean);
-    return !!first && !/\./.test(first) && first !== 'assets' && first !== 'src' && first !== 'bdd-pipeline';
+    return !!first && !/\./.test(first) && first !== 'assets' && first !== 'src' && !PROJECT_PAGES.includes(first);
   };
-  const unknownPageIds = () => PAGES.map((page: { id: string }) => page.id).filter((id: string) => id !== 'bdd-pipeline');
+  const unknownPageIds = () => PAGES.map((page: { id: string }) => page.id).filter((id: string) => !PROJECT_PAGES.includes(id));
 
   // ---------- The printed page (R7, R48) ----------
 
@@ -157,7 +201,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     }
     // Every text printed outside the window frame and the logos is dark ink on a light ground.
     const holders = Array.from(body.querySelectorAll('*')).filter((node) => Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? ''))
-      && shownElement(w.sheet, node, w.media) && !node.closest('figure, .bdd-mark, script, style'));
+      && shownElement(w.sheet, node, w.media) && !node.closest('figure:not(.cycle), .cycle .track, .bdd-mark, script, style'));
     if (!holders.length) fail('The page prints no text');
     for (const node of holders) {
       const { colours } = h.inkOf(w, node);
@@ -166,29 +210,262 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     }
   };
 
-  const steps: StepDefinition[] = [
-    // ---------- Opening ----------
+  // ---------- Reaching a page, and the steps every project page shares (R48) ----------
 
-    { pattern: /^I open the bdd-pipeline project page$/, run: (w) => w.openPage() },
-    { pattern: /^I open the bdd-pipeline project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.openPage(); } },
-    { pattern: /^I open the bdd-pipeline project page in (.+)$/, run: (w, name) => { w.storage.set(STORAGE_KEYS.language, languageCode(name)); w.openPage(); } },
-    { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
-    { pattern: /^I print the bdd-pipeline project page$/, run: (w) => { open(w); h.print(w); } },
-    { pattern: /^I activate the back link of the bdd-pipeline project page$/, run: (w) => h.activate(w, query(w, '.topbar a')) },
-    { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
-    { pattern: /^the bdd-pipeline project page is open in the same tab$/, run: (w) => {
-      if (w.kind !== 'page' || w.dom.window.location.href !== PAGE_ADDRESS) fail(`This tab is at ${w.dom.window.location.href}`);
-    } },
-    { pattern: /^the bdd-pipeline project page is in (.+)$/, run: (w, name) => {
+  const entrances = (page: Subject): StepDefinition[] => [
+    { pattern: /^I open the <page> project page$/, run: (w) => w.openPage(page.id) },
+    { pattern: /^I open the <page> project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.openPage(page.id); } },
+    { pattern: /^I open the <page> project page in (.+)$/, run: (w, name) => { w.storage.set(STORAGE_KEYS.language, languageCode(name)); w.openPage(page.id); } },
+    { pattern: /^I activate the back link of the <page> project page$/, run: (w) => h.activate(w, query(w, '.topbar a')) },
+    { pattern: /^the <page> project page is open in the same tab$/, run: (w) => {
+      if (w.kind !== 'page' || w.dom.window.location.href !== pageAddress(page.id)) fail(`This tab is at ${w.dom.window.location.href}`);
+    } }
+  ];
+  const shared = (page: Subject): StepDefinition[] => [
+    { pattern: /^I print the <page> project page$/, run: (w) => { open(w); h.print(w); } },
+    { pattern: /^the <page> project page is in (.+)$/, run: (w, name) => {
       const expected = languageCode(name);
       if (code(w) !== expected || open(w).documentElement.lang !== expected) fail(`The page's lang is "${open(w).documentElement.lang}"`);
-      same(text(query(w, '.topbar a')), data().back.label[expected], 'The back link');
-      same(text(query(w, '.pitch')), data().pitch[expected], 'The pitch');
+      same(text(query(w, '.topbar a')), data(w).back.label[expected], 'The back link');
+      same(text(query(w, '.pitch')), data(w).pitch[expected], 'The pitch');
     } },
+    { pattern: /^every text of the <page> project page is the (.+) text of its page data in src\/core$/, run: (w, name) => {
+      const language = languageCode(name);
+      const other: Language = language === 'es' ? 'en' : 'es';
+      if (code(w) !== language) fail(`The page is in ${code(w)}`);
+      const document = open(w);
+      const allowed = [...allowedTexts(w, language)];
+      const counts = new Set(data(w).sections.flatMap((item: { uses?: unknown[] }) => item.uses ?? []).map((use: { count: number }) => String(use.count)));
+      // Every text node on the page, but the case's own, which comes from the panel and has its steps, and the clock of a phone's status bar.
+      const walker = document.createTreeWalker(document.body, 4);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const holder = node.parentElement!;
+        const spoken = words(node.textContent ?? '');
+        if (!spoken || holder.closest('script, style, .loop, .narration, .sr-only, .android .status')) continue;
+        if (!allowed.some((item) => item.includes(spoken)) && !counts.has(spoken)) fail(`"${spoken}" is no text of the page data`);
+      }
+      const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
+        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
+      for (const [pair, wanted] of (pageStrings(data(w)) as Record<Language, string>[]).map((item) => [item, words(item[language].replaceAll('`', ''))] as const)) {
+        if (!read.includes(wanted)) fail(`The page does not show "${wanted}"`);
+        const left = words(pair[other].replaceAll('`', ''));
+        if (left !== wanted && left.length >= 8 && read.includes(left) && !allowed.some((item) => item.includes(left))) fail(`Untranslated: "${left}"`);
+      }
+    } },
+    { pattern: /^the <page> project page loads nothing from outside the site$/, run: (w) => {
+      if (BUILD.backend || BUILD.runtimeFetch || BUILD.thirdPartyScripts || BUILD.analytics || BUILD.externalFonts) fail('Runtime dependency');
+      const outside = (address: string) => /^(https?:)?\/\//.test(address);
+      for (const node of all(w, '[src], link[href], form[action]')) {
+        const address = node.getAttribute('src') ?? node.getAttribute('href') ?? node.getAttribute('action') ?? '';
+        if (outside(address)) fail(`The page loads ${address}`);
+      }
+      const scripts = all(w, 'script');
+      if (!scripts.length || scripts.some((script) => !script.getAttribute('src'))) fail('The page has no script of its own, or one written inline');
+      const entry = normalize(join(idOf(w), scripts[0].getAttribute('src')!.replace(/\?.*$/, '')));
+      for (const [name, source] of [['the entry script', readFileSync(entry, 'utf8')], ['its stylesheets', w.cssSource]] as const) {
+        if (/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}/i.test(source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''))) fail(`${name} names an address outside the site`);
+        if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\b/.test(source)) fail(`${name} asks the network for something`);
+      }
+    } },
+    { pattern: /^the <page> project page uses Space Grotesk, Inter and JetBrains Mono served from assets\/fonts$/, run: (w) => {
+      const files = all(w, 'link[rel="stylesheet"][href]').map((link) => normalize(join(idOf(w), link.getAttribute('href')!.replace(/\?.*$/, ''))));
+      const faces = files.flatMap((file) => Array.from(readFileSync(file, 'utf8').matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"[^}]*url\("([^"]+)"\)/g))
+        .map((face) => ({ family: face[1], file: normalize(join(dirname(file), face[2])) })));
+      for (const family of ['Space Grotesk', 'Inter', 'JetBrains Mono']) {
+        const own = faces.filter((face) => face.family === family);
+        if (!own.length) fail(`${family} is not declared by the page's stylesheets`);
+        for (const face of own) if (!face.file.startsWith('assets/fonts/') || !existsSync(face.file)) fail(`${family} is served from ${face.file}`);
+      }
+      const body = open(w).body;
+      for (const [node, family] of [[body, 'Inter'], [query(w, 'h1'), 'Space Grotesk'], [query(w, page.mono), 'JetBrains Mono']] as const) {
+        const used = words(w.sheet.resolve(node, familyOf(w, node), w.media));
+        if (!used.includes(family)) fail(`${node.tagName.toLowerCase()} is set in ${used || 'no declared font'}, not ${family}`);
+      }
+    } },
+    { pattern: /^the <page> project page has a single main landmark$/, run: (w) => {
+      if (all(w, 'main, [role="main"]').length !== 1) fail(`${all(w, 'main, [role="main"]').length} main landmarks`);
+    } },
+    { pattern: /^the <page> project page scrolls with no panel snapping$/, run: (w) => {
+      for (const node of [open(w).documentElement, ...all(w, '*')]) {
+        const type = w.sheet.value(node, 'scroll-snap-type', w.media);
+        if (type !== undefined && !/^none\b/.test(type.trim())) fail(`${node.tagName.toLowerCase()}${node.className ? `.${node.className}` : ''} snaps (${type})`);
+        const align = w.sheet.value(node, 'scroll-snap-align', w.media);
+        if (align !== undefined && align.trim() !== 'none') fail(`${node.tagName.toLowerCase()}${node.className ? `.${node.className}` : ''} is a snap point (${align})`);
+      }
+    } },
+    { pattern: /^the <page> project page is titled "(.+)"$/, run: (w, title) => same(open(w).title, title, 'The title') },
+    { pattern: /^the <page> project page has the description "(.+)"$/, run: (w, description) => {
+      same(query(w, 'meta[name="description"]').getAttribute('content') ?? '', description, 'The description');
+      if (description !== data(w).description[code(w)]) fail('The description is not the page data');
+    } },
+    { pattern: /^the <page> project page has the site's favicon$/, run: (w) => {
+      const own = normalize(join(idOf(w), query(w, 'link[rel="icon"]').getAttribute('href') ?? ''));
+      const site = normalize(readFileSync('index.html', 'utf8').match(/<link rel="icon" href="\.\/([^"]+)"/)?.[1] ?? '');
+      if (own !== site || !existsSync(own)) fail(`The favicon is ${own}, the site's is ${site}`);
+    } },
+    // ---------- Top bar and header ----------
+    { pattern: /^the top bar of the <page> project page stays in view at the top while the page scrolls$/, run: (w) => {
+      const bar = query(w, '.topbar');
+      if (main(w).contains(bar)) fail('The top bar is inside the scrolling content');
+      if (!['sticky', 'fixed'].includes(declared(w, bar, 'position') ?? '')) fail(`The top bar is ${declared(w, bar, 'position') ?? 'in the flow'}`);
+      if (lengthDeclared(w, bar, 'top') !== 0) fail(`The top bar sits ${declared(w, bar, 'top')} from the top`);
+    } },
+    { pattern: /^the top bar of the <page> project page holds, in order, the back link and the language toggle$/, run: (w) => {
+      const [back, toggle, ...rest] = Array.from(query(w, '.topbar').children);
+      if (!back?.matches('a[href]') || !toggle?.matches('button[data-role="language-toggle"]') || rest.length) fail('The top bar is not the back link and the language toggle');
+    } },
+    { pattern: /^the back link of the <page> project page reads "(.+)" and leads to (\S+)$/, run: (w, back, address) => {
+      const link = query(w, '.topbar a');
+      same(text(link), back, 'The back link');
+      same(link.getAttribute('href') ?? '', address, 'The back link leads to');
+      if (address !== `../#${page.panel}`) fail(`${address} is not the address of the ${page.name} panel`);
+    } },
+    { pattern: /^the label of the <page> project page reads "(.+)"$/, run: (w, label) => same(text(query(w, '.kicker')), label, 'The label') },
+    { pattern: /^"(Software|Hardware)" in the label of the <page> project page has the colour of the (?:Software|Hardware) chapter$/, run: (w, chapter) => {
+      if (chapter !== page.chapter) fail(`The ${page.name} panel is of the chapter ${page.chapter}, not ${chapter}`);
+      const mark = query(w, '.kicker .chapter');
+      same(text(mark), chapter, 'The chapter mark');
+      if (mark.getAttribute('data-chapter') !== chapter.toLowerCase()) fail(`The mark is of the chapter ${mark.getAttribute('data-chapter')}`);
+      const home = panelIn(code(w));
+      const panelMark = home.document.querySelector(`#${page.panel} .chapter`) ?? fail('The panel marks no chapter');
+      if (h.chapterColour(w, mark) !== h.chapterColour(home, panelMark)) fail(`The page's ${chapter} is ${h.chapterColour(w, mark)}, the panel's ${h.chapterColour(home, panelMark)}`);
+    } },
+    { pattern: /^the pitch of the <page> project page reads "(.+)"$/, run: (w, pitch) => same(text(query(w, '.pitch')), pitch, 'The pitch') },
+    { pattern: /^the header button "(.+)" jumps to #contacto of the <page> project page$/, run: (w, label) => {
+      const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
+      same(button.getAttribute('href') ?? '', '#contacto', `The button "${label}" leads to`);
+      if (button.hasAttribute('target') || !open(w).getElementById('contacto')) fail('The jump does not land on the contact call to action in this tab');
+    } },
+    { pattern: /^figure (.+) of the <page> project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
+      const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
+      same(text(figure.querySelector('dt')), number, `Figure ${at}`);
+      same(text(figure.querySelector('dd')), line, `Figure ${at}'s line`);
+    } },
+    { pattern: /^the figures of the <page> project page sit (two by two|four in a row|<layout>)$/, run: (w, layout) => {
+      const count = columns(w, query(w, '.figures'));
+      if (layout !== 'two by two' && layout !== 'four in a row') fail(`Unknown layout "${layout}"`);
+      const expected = layout === 'two by two' ? 2 : 4;
+      if (count !== expected) fail(`The figures are in ${count} columns, not ${expected}`);
+    } },
+    // ---------- Sections ----------
+    { pattern: /^the number and name lines of the <page> project page's sections read, in order, "(.+)"$/, run: (w, lines) => {
+      same(all(w, 'main .num').map(text).join(', '), lines, 'The name lines');
+      if (sections(w).filter((node) => node.querySelector('.num')).length !== data(w).sections.length) fail('The name lines do not belong to one section each');
+    } },
+    { pattern: /^the contact call to action closes the <page> project page, with no number and name line$/, run: (w) => {
+      const last = main(w).lastElementChild;
+      if (last?.id !== 'contacto' || last.querySelector('.num')) fail('The page does not end on the call to action with no name line');
+      if (all(w, 'main .num').some((node) => last.contains(node))) fail('The call to action has a number');
+    } },
+    { pattern: /^the heading of section (.+) of the <page> project page reads "(.+)"$/, run: (w, number, heading) => same(text(section(w, number).querySelector('h2')), heading, `Section ${number}'s heading`) },
+    { pattern: /^the (body|lead) of section (.+) of the <page> project page reads "(.+)"$/, run: (w, kind, number, body) => same(text(paragraph(section(w, number))), body, `The ${kind} of section ${number}`) },
+    { pattern: /^step (.+) of section (\d+) of the <page> project page reads "(.+)", with "(.+)" in bold$/, run: (w, at, number, step, lead) => {
+      const item = nth(stepsOf(w, number), at, 'step');
+      same(text(item), step, `Step ${at}`);
+      const bold = item.firstElementChild;
+      if (!bold || text(bold) !== lead) fail(`Step ${at} does not open with "${lead}" set apart`);
+      if (!['B', 'STRONG'].includes(bold.tagName) && Number(declared(w, bold, 'font-weight') ?? 400) < 600) fail(`"${lead}" is not bold`);
+    } },
+    { pattern: /^the (.+) of the <page> project page is not printed$/, run: (w, piece) => {
+      const selector = ({
+        leaf: '.leaf',
+        'language toggle': '[data-role="language-toggle"]',
+        'header buttons': 'main > section:first-child .actions a',
+        'buttons of the contact call to action': '#contacto .actions a'
+      } as Record<string, string>)[piece] ?? fail(`Unknown piece "${piece}"`);
+      const found = all(w, selector);
+      if (!found.length) fail(`The page has no ${piece}`);
+      if (w.media.type !== 'print') fail('The page is not printing');
+      for (const node of found) if (shownElement(w.sheet, node, w.media)) fail(`The ${piece} is printed`);
+    } },
+    { pattern: /^the chips of section (\d+) of the <page> project page read, in order, "(.+)"$/, run: (w, number, chips) => same(Array.from(section(w, number).querySelectorAll('.chips li')).map(text).join(', '), chips, 'The chips') },
+    { pattern: /^the contact call to action of the <page> project page has the address #contacto$/, run: (w) => {
+      if (contact(w).tagName !== 'SECTION' || all(w, '#contacto').length !== 1) fail('#contacto is not one section');
+    } },
+    { pattern: /^the heading of the contact call to action of the <page> project page reads "(.+)"$/, run: (w, heading) => same(text(contact(w).querySelector('h2')), heading, 'The heading') },
+    { pattern: /^the contact call to action of the <page> project page reads "(.+)"$/, run: (w, line) => same(text(paragraph(contact(w))), line, 'The call to action') },
+    { pattern: /^the contact call to action of the <page> project page has a button "(.+)" to (\S+)$/, run: (w, label, address) => {
+      const button = Array.from(contact(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No button "${label}"`);
+      same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
+    } },
+    { pattern: /^no text, title, description or image alternative of the <page> project page names "(.+)"$/, run: (w, name) => {
+      knowsName(name);
+      const document = open(w);
+      const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
+        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
+      if (seen.toLowerCase().includes(name.toLowerCase())) fail(`The page names "${name}": ${seen.slice(Math.max(0, seen.toLowerCase().indexOf(name.toLowerCase()) - 30), seen.toLowerCase().indexOf(name.toLowerCase()) + 40)}`);
+    } },
+    { pattern: /^no phone number is in the <page> project page's DOM$/, run: (w) => {
+      if (hasPhoneNumber(open(w).documentElement.outerHTML) || all(w, 'a[href^="tel:"]').length) fail('A phone is in the DOM');
+    } },
+    // ---------- Links, facts, access ----------
+    { pattern: /^the <page> project page has (\d+) anchors$/, run: (w, count) => {
+      const anchors = all(w, 'a');
+      if (anchors.length !== Number(count) || anchors.some((link) => !link.getAttribute('href'))) fail(`${anchors.length} anchors`);
+    } },
+    { pattern: /^the <page> project page has (.+) anchors to (\S+) that open (in the same tab|in a new tab without access to the opener|<where>)$/, run: (w, count, address, where) => {
+      if (!/^in (the same tab|a new tab)/.test(where)) fail(`Unknown place "${where}"`);
+      const found = all(w, 'a').filter((link) => link.getAttribute('href') === address);
+      if (found.length !== Number(count)) fail(`${found.length} anchors to ${address}, not ${count}`);
+      for (const link of found) {
+        const outside = link.getAttribute('target') === '_blank' && (link.getAttribute('rel') ?? '').split(/\s+/).includes('noopener');
+        if (where === 'in a new tab without access to the opener' ? !outside : link.hasAttribute('target')) fail(`An anchor to ${address} opens ${outside ? 'a new tab' : 'in the wrong place'}`);
+      }
+    } },
+    { pattern: /^the <page> project page names no endpoint$/, run: (w) => {
+      const seen = [open(w).title, open(w).documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')].join('\n');
+      if (namesEndpoint(seen)) fail(`The page names an endpoint: ${/.{0,30}(\/(admin|api|oauth|auth|login|graphql)|workers\.dev).{0,30}/i.exec(seen)?.[0]}`);
+    } },
+    { pattern: /^the <page> project page names no private repository$/, run: (w) => {
+      const seen = open(w).documentElement.outerHTML;
+      if (hasForbiddenText(seen)) fail('The page names a confidential address');
+      for (const address of githubAddresses(seen)) if (!isPublicAddress(address, [...PUBLIC_LINKS, 'https://github.com/reimonlp/bdd-pipeline'])) fail(`The page names ${address}, which is no public link`);
+    } },
+    { pattern: /^text contrast of the <page> project page is at least 4.5 to 1 in both languages$/, run: (w) => {
+      open(w);
+      h.inBothLanguages(w, () => h.textsReachContrast(w, w.document.body, 'The page'));
+    } },
+    { pattern: /^every control and link of the <page> project page has a touch target of at least 44 by 44 pixels$/, run: (w) => {
+      const controls = controlsOf(w);
+      if (controls.length < page.controls) fail(`Only ${controls.length} controls and links`);
+      for (const node of controls) touchTarget(w, node, nameOf(node));
+    } },
+    { pattern: /^every control and link of the <page> project page shows a visible focus ring when focused$/, run: (w) => {
+      for (const node of controlsOf(w)) {
+        if (!reachableByTab(w.sheet, node, w.media)) fail(`${nameOf(node)} cannot be reached with Tab`);
+        if (!hasFocusRing(w, node)) fail(`${nameOf(node)} shows no focus ring`);
+      }
+    } },
+    { pattern: /^every section of the <page> project page is printed whole$/, run: (w) => {
+      if (w.media.type !== 'print') fail('The page is not printing');
+      const parts = sections(w);
+      // The header, the numbered sections and the call to action; the buttons of the header and of the call to action are not printed (R48).
+      if (parts.length !== data(w).sections.length + 2) fail(`${parts.length} sections`);
+      for (const part of parts) {
+        if (!shownElement(w.sheet, part, w.media)) fail(`A section is not printed (${part.id || part.className})`);
+        const [height, clip] = [declared(w, part, 'height') ?? declared(w, part, 'max-height'), declared(w, part, 'overflow') ?? ''];
+        if (height !== undefined && height !== 'auto' && /hidden|clip/.test(clip)) fail(`A section is cut at ${height}`);
+        for (const node of Array.from(part.querySelectorAll('*'))) {
+          if (!Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? '')) || node.closest('[aria-hidden="true"], .sr-only, .actions, script, style')) continue;
+          if (!shownElement(w.sheet, node, w.media)) fail(`"${readText(node).slice(0, 40)}" is not printed`);
+        }
+      }
+    } }
+  ];
+  const named = (page: Subject, { pattern, run }: StepDefinition): StepDefinition => ({ pattern: new RegExp(pattern.source.replaceAll(PAGE_MARK, page.name)), run });
+  // A shared step speaks of the page its sentence names: it fails when another one is open.
+  const onItsPage = (page: Subject, step: StepDefinition) => named(page, { pattern: step.pattern, run: (w, ...values) => {
+    if (idOf(w) !== page.id) fail(`The ${page.name} project page is not open`);
+    step.run(w, ...values);
+  } });
 
+  // ---------- The steps of bdd-pipeline's own content, and of the portfolio around the pages ----------
+
+  const pipeline: StepDefinition[] = [
+    { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
+    { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/ and germinator\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -198,128 +475,16 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         }
       };
       walk(BUILD.outputDir);
-      if (JSON.stringify(found.sort()) !== JSON.stringify(['bdd-pipeline/index.html', 'index.html'])) fail(`dist/ ships the pages ${found}`);
+      if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/$/, run: (w, where) => {
-      if ((where === 'portfolio') !== (w.kind === 'portfolio')) fail(`The ${where} is not open`);
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/ and germinator\/$/, run: (w, where) => {
+      if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
       }
     } },
-    { pattern: /^every text of the bdd-pipeline project page is the (.+) text of its page data in src\/core$/, run: (w, name) => {
-      const language = languageCode(name);
-      const other: Language = language === 'es' ? 'en' : 'es';
-      if (code(w) !== language) fail(`The page is in ${code(w)}`);
-      const document = open(w);
-      const allowed = [...allowedTexts(language)];
-      const counts = new Set(data().sections.find((item: { id: string }) => item.id === 'used').uses.map((use: { count: number }) => String(use.count)));
-      // Every text node on the page, but the case's own: that comes from the panel and has its steps.
-      const walker = document.createTreeWalker(document.body, 4);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const holder = node.parentElement!;
-        const spoken = words(node.textContent ?? '');
-        if (!spoken || holder.closest('script, style, .loop, .narration, .sr-only')) continue;
-        if (!allowed.some((item) => item.includes(spoken)) && !counts.has(spoken)) fail(`"${spoken}" is no text of the page data`);
-      }
-      const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
-        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
-      for (const [pair, wanted] of (pageStrings(data()) as Record<Language, string>[]).map((item) => [item, words(item[language].replaceAll('`', ''))] as const)) {
-        if (!read.includes(wanted)) fail(`The page does not show "${wanted}"`);
-        const left = words(pair[other].replaceAll('`', ''));
-        if (left !== wanted && left.length >= 8 && read.includes(left) && !allowed.some((item) => item.includes(left))) fail(`Untranslated: "${left}"`);
-      }
-    } },
-    { pattern: /^the bdd-pipeline project page loads nothing from outside the site$/, run: (w) => {
-      if (BUILD.backend || BUILD.runtimeFetch || BUILD.thirdPartyScripts || BUILD.analytics || BUILD.externalFonts) fail('Runtime dependency');
-      const outside = (address: string) => /^(https?:)?\/\//.test(address);
-      for (const node of all(w, '[src], link[href], form[action]')) {
-        const address = node.getAttribute('src') ?? node.getAttribute('href') ?? node.getAttribute('action') ?? '';
-        if (outside(address)) fail(`The page loads ${address}`);
-      }
-      const scripts = all(w, 'script');
-      if (!scripts.length || scripts.some((script) => !script.getAttribute('src'))) fail('The page has no script of its own, or one written inline');
-      const entry = normalize(join('bdd-pipeline', scripts[0].getAttribute('src')!.replace(/\?.*$/, '')));
-      for (const [name, source] of [['the entry script', readFileSync(entry, 'utf8')], ['its stylesheets', w.cssSource]] as const) {
-        if (/(?:https?:)?\/\/[\w.-]+\.[a-z]{2,}/i.test(source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''))) fail(`${name} names an address outside the site`);
-        if (/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\b/.test(source)) fail(`${name} asks the network for something`);
-      }
-    } },
-    { pattern: /^the bdd-pipeline project page uses Space Grotesk, Inter and JetBrains Mono served from assets\/fonts$/, run: (w) => {
-      const files = all(w, 'link[rel="stylesheet"][href]').map((link) => normalize(join('bdd-pipeline', link.getAttribute('href')!.replace(/\?.*$/, ''))));
-      const faces = files.flatMap((file) => Array.from(readFileSync(file, 'utf8').matchAll(/@font-face\s*\{[^}]*font-family:\s*"([^"]+)"[^}]*url\("([^"]+)"\)/g))
-        .map((face) => ({ family: face[1], file: normalize(join(dirname(file), face[2])) })));
-      for (const family of ['Space Grotesk', 'Inter', 'JetBrains Mono']) {
-        const own = faces.filter((face) => face.family === family);
-        if (!own.length) fail(`${family} is not declared by the page's stylesheets`);
-        for (const face of own) if (!face.file.startsWith('assets/fonts/') || !existsSync(face.file)) fail(`${family} is served from ${face.file}`);
-      }
-      const body = open(w).body;
-      for (const [node, family] of [[body, 'Inter'], [query(w, 'h1'), 'Space Grotesk'], [query(w, 'main code'), 'JetBrains Mono']] as const) {
-        const used = words(w.sheet.resolve(node, familyOf(w, node), w.media));
-        if (!used.includes(family)) fail(`${node.tagName.toLowerCase()} is set in ${used || 'no declared font'}, not ${family}`);
-      }
-    } },
-    { pattern: /^the bdd-pipeline project page has a single main landmark$/, run: (w) => {
-      if (all(w, 'main, [role="main"]').length !== 1) fail(`${all(w, 'main, [role="main"]').length} main landmarks`);
-    } },
-    { pattern: /^the bdd-pipeline project page scrolls with no panel snapping$/, run: (w) => {
-      for (const node of [open(w).documentElement, ...all(w, '*')]) {
-        const type = w.sheet.value(node, 'scroll-snap-type', w.media);
-        if (type !== undefined && !/^none\b/.test(type.trim())) fail(`${node.tagName.toLowerCase()}${node.className ? `.${node.className}` : ''} snaps (${type})`);
-        const align = w.sheet.value(node, 'scroll-snap-align', w.media);
-        if (align !== undefined && align.trim() !== 'none') fail(`${node.tagName.toLowerCase()}${node.className ? `.${node.className}` : ''} is a snap point (${align})`);
-      }
-    } },
-    { pattern: /^the bdd-pipeline project page's ground is the slate #020617 with a #1e293b glow$/, run: (w) => {
-      const names = h.hexes(coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, open(w).body, property) ?? '').join(' ')));
-      for (const colour of ['#020617', '#1e293b']) if (!names.includes(colour)) fail(`The page's ground names ${JSON.stringify(names)}, not ${colour}`);
-    } },
-    { pattern: /^the accent of the bdd-pipeline project page is the emerald #34d399$/, run: (w) => {
-      const title = query(w, 'h1 em');
-      const colour = w.sheet.inherited(title, 'color', w.media);
-      if (!h.hexes(coloursIn(colour === undefined ? '' : w.sheet.resolve(title, colour, w.media))).includes('#34d399')) fail(`The accent word is ${colour}`);
-      for (const node of [query(w, '.figures dt'), query(w, '.num')]) {
-        const found = w.sheet.inherited(node, 'color', w.media);
-        if (!h.hexes(coloursIn(found === undefined ? '' : w.sheet.resolve(node, found, w.media))).includes('#34d399')) fail(`${node.className || node.tagName} is not in the accent: ${found}`);
-      }
-    } },
-    { pattern: /^the bdd-pipeline project page is titled "(.+)"$/, run: (w, title) => same(open(w).title, title, 'The title') },
-    { pattern: /^the bdd-pipeline project page has the description "(.+)"$/, run: (w, description) => {
-      same(query(w, 'meta[name="description"]').getAttribute('content') ?? '', description, 'The description');
-      if (description !== data().description[code(w)]) fail('The description is not the page data');
-    } },
-    { pattern: /^the bdd-pipeline project page has the site's favicon$/, run: (w) => {
-      const own = normalize(join('bdd-pipeline', query(w, 'link[rel="icon"]').getAttribute('href') ?? ''));
-      const site = normalize(readFileSync('index.html', 'utf8').match(/<link rel="icon" href="\.\/([^"]+)"/)?.[1] ?? '');
-      if (own !== site || !existsSync(own)) fail(`The favicon is ${own}, the site's is ${site}`);
-    } },
-
-    // ---------- Top bar and header ----------
-
-    { pattern: /^the top bar of the bdd-pipeline project page stays in view at the top while the page scrolls$/, run: (w) => {
-      const bar = query(w, '.topbar');
-      if (main(w).contains(bar)) fail('The top bar is inside the scrolling content');
-      if (!['sticky', 'fixed'].includes(declared(w, bar, 'position') ?? '')) fail(`The top bar is ${declared(w, bar, 'position') ?? 'in the flow'}`);
-      if (lengthDeclared(w, bar, 'top') !== 0) fail(`The top bar sits ${declared(w, bar, 'top')} from the top`);
-    } },
-    { pattern: /^the top bar of the bdd-pipeline project page holds, in order, the back link and the language toggle$/, run: (w) => {
-      const [back, toggle, ...rest] = Array.from(query(w, '.topbar').children);
-      if (!back?.matches('a[href]') || !toggle?.matches('button[data-role="language-toggle"]') || rest.length) fail('The top bar is not the back link and the language toggle');
-    } },
-    { pattern: /^the back link of the bdd-pipeline project page reads "(.+)" and leads to \.\.\/#bdd-pipeline$/, run: (w, back) => {
-      const link = query(w, '.topbar a');
-      same(text(link), back, 'The back link');
-      same(link.getAttribute('href') ?? '', '../#bdd-pipeline', 'The back link leads to');
-    } },
-    { pattern: /^the label of the bdd-pipeline project page reads "(.+)"$/, run: (w, label) => same(text(query(w, '.kicker')), label, 'The label') },
-    { pattern: /^"Software" in the label of the bdd-pipeline project page has the colour of the Software chapter$/, run: (w) => {
-      const mark = query(w, '.kicker .chapter');
-      same(text(mark), 'Software', 'The chapter mark');
-      if (mark.getAttribute('data-chapter') !== 'software') fail(`The mark is of the chapter ${mark.getAttribute('data-chapter')}`);
-      const home = panelIn(code(w));
-      const panelMark = home.document.querySelector('#bdd-pipeline .chapter') ?? fail('The panel marks no chapter');
-      if (h.chapterColour(w, mark) !== h.chapterColour(home, panelMark)) fail(`The page's Software is ${h.chapterColour(w, mark)}, the panel's ${h.chapterColour(home, panelMark)}`);
-    } },
+    { pattern: /^the bdd-pipeline project page's ground is the slate #020617 with a #1e293b glow$/, run: (w) => groundNames(w, ['#020617', '#1e293b']) },
+    { pattern: /^the accent of the bdd-pipeline project page is the emerald #34d399$/, run: (w) => accentIs(w, [query(w, 'h1 em'), query(w, '.figures dt'), query(w, '.num')], '#34d399') },
     { pattern: /^the title of the bdd-pipeline project page is a first-level heading reading "bdd-pipeline" with "pipeline" in the accent$/, run: (w) => {
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -327,7 +492,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const accent = Array.from(headings[0].querySelectorAll('em, span, strong')).find((node) => text(node) === 'pipeline') ?? fail('"pipeline" is not set apart in the title');
       if (headings[0].textContent?.replace(/\s+/g, '') !== 'bdd-pipeline' || !accent) fail('The title is not "bdd-" and "pipeline"');
     } },
-    { pattern: /^the pitch of the bdd-pipeline project page reads "(.+)"$/, run: (w, pitch) => same(text(query(w, '.pitch')), pitch, 'The pitch') },
     { pattern: /^the logo of the bdd-pipeline project page is decorative, with an empty text alternative$/, run: (w) => {
       const mark = query(w, 'main .bdd-mark');
       const images = Array.from(mark.querySelectorAll('img'));
@@ -341,49 +505,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
       if (button.getAttribute('target') !== '_blank' || !(button.getAttribute('rel') ?? '').split(/\s+/).includes('noopener')) fail('The button does not open a new tab without the opener');
     } },
-    { pattern: /^the header button "(.+)" jumps to #contacto of the bdd-pipeline project page$/, run: (w, label) => {
-      const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
-      same(button.getAttribute('href') ?? '', '#contacto', `The button "${label}" leads to`);
-      if (button.hasAttribute('target') || !open(w).getElementById('contacto')) fail('The jump does not land on the contact call to action in this tab');
-    } },
-    { pattern: /^figure (.+) of the bdd-pipeline project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
-      const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
-      same(text(figure.querySelector('dt')), number, `Figure ${at}`);
-      same(text(figure.querySelector('dd')), line, `Figure ${at}'s line`);
-    } },
     { pattern: /^the first figure of the bdd-pipeline project page is the sum of the counts of its usage rows$/, run: (w) => {
       const shown = Number(text(header(w).querySelector('.figures > * dt')).replace(/[.,]/g, ''));
       const counts = listOf(w, '05').map((row) => Number(Array.from(row.querySelectorAll('*')).filter((node) => !node.children.length).map(text).find((item) => /^\d+$/.test(item))));
       if (counts.length !== 5 || counts.some(Number.isNaN)) fail(`The usage rows show the counts ${counts}`);
       const sum = counts.reduce((total, count) => total + count, 0);
       if (shown !== sum) fail(`The first figure is ${shown}, the counts add up to ${sum}`);
-    } },
-    { pattern: /^the figures of the bdd-pipeline project page sit (two by two|four in a row|<layout>)$/, run: (w, layout) => {
-      const count = columns(w, query(w, '.figures'));
-      if (layout !== 'two by two' && layout !== 'four in a row') fail(`Unknown layout "${layout}"`);
-      const expected = layout === 'two by two' ? 2 : 4;
-      if (count !== expected) fail(`The figures are in ${count} columns, not ${expected}`);
-    } },
-
-    // ---------- Sections ----------
-
-    { pattern: /^the number and name lines of the bdd-pipeline project page's sections read, in order, "(.+)"$/, run: (w, lines) => {
-      same(all(w, 'main .num').map(text).join(', '), lines, 'The name lines');
-      if (sections(w).filter((node) => node.querySelector('.num')).length !== 6) fail('The name lines do not belong to six sections');
-    } },
-    { pattern: /^the contact call to action closes the bdd-pipeline project page, with no number and name line$/, run: (w) => {
-      const last = main(w).lastElementChild;
-      if (last?.id !== 'contacto' || last.querySelector('.num')) fail('The page does not end on the call to action with no name line');
-      if (all(w, 'main .num').some((node) => last.contains(node))) fail('The call to action has a number');
-    } },
-    { pattern: /^the heading of section (.+) of the bdd-pipeline project page reads "(.+)"$/, run: (w, number, heading) => same(text(section(w, number).querySelector('h2')), heading, `Section ${number}'s heading`) },
-    { pattern: /^the (body|lead) of section (.+) of the bdd-pipeline project page reads "(.+)"$/, run: (w, kind, number, body) => same(text(paragraph(section(w, number))), body, `The ${kind} of section ${number}`) },
-    { pattern: /^step (.+) of section 02 of the bdd-pipeline project page reads "(.+)", with "(.+)" in bold$/, run: (w, at, step, lead) => {
-      const item = nth(stepsOf(w), at, 'step');
-      same(text(item), step, `Step ${at}`);
-      const bold = item.firstElementChild;
-      if (!bold || text(bold) !== lead) fail(`Step ${at} does not open with "${lead}" set apart`);
-      if (!['B', 'STRONG'].includes(bold.tagName) && Number(declared(w, bold, 'font-weight') ?? 400) < 600) fail(`"${lead}" is not bold`);
     } },
     { pattern: /^the steps of section 02 of the bdd-pipeline project page show "(.+)" as code$/, run: (w, roles) => {
       same(stepsOf(w).flatMap((item) => Array.from(item.querySelectorAll('code')).map(text)).join(', '), roles, 'The code in the steps');
@@ -448,42 +575,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the bar of usage row (.+) of the bdd-pipeline project page is (.+)\/(\d+) of the full bar$/, run: (w, at, count, largest) => {
       if (Number(largest) !== LARGEST_USE) fail(`The full bar is ${LARGEST_USE}, the largest count, not ${largest}`);
-      const fill = nth(listOf(w, '05'), at, 'usage row').querySelector('.track > *') ?? fail(`Usage row ${at} has no bar`);
-      const style = fill.getAttribute('style') ?? '';
-      const percent = Number(/(?:--w|width)\s*:\s*([\d.]+)%/.exec(style)?.[1]);
-      if (Number.isNaN(percent) || Math.abs(percent - barPercent(Number(count))) > 0.1) fail(`The bar is ${style || 'unset'}, not ${barPercent(Number(count)).toFixed(1)}%`);
+      barIs(nth(listOf(w, '05'), at, 'usage row'), Number(count), LARGEST_USE);
     } },
     { pattern: /^the bar of usage row (.+) of the bdd-pipeline project page is hidden from screen readers$/, run: (w, at) => {
       const bar = nth(listOf(w, '05'), at, 'usage row').querySelector('.track') ?? fail(`Usage row ${at} has no bar`);
       if (inAccessibilityTree(w.sheet, bar, w.media)) fail(`The bar of usage row ${at} is read by screen readers`);
-    } },
-    { pattern: /^the (.+) of the bdd-pipeline project page is not printed$/, run: (w, piece) => {
-      const selector = ({
-        'language toggle': '[data-role="language-toggle"]',
-        'header buttons': 'main > section:first-child .actions a',
-        'buttons of the contact call to action': '#contacto .actions a'
-      } as Record<string, string>)[piece] ?? fail(`Unknown piece "${piece}"`);
-      const found = all(w, selector);
-      if (!found.length) fail(`The page has no ${piece}`);
-      if (w.media.type !== 'print') fail('The page is not printing');
-      for (const node of found) if (shownElement(w.sheet, node, w.media)) fail(`The ${piece} is printed`);
-    } },
-    { pattern: /^the chips of section 06 of the bdd-pipeline project page read, in order, "(.+)"$/, run: (w, chips) => same(Array.from(section(w, '06').querySelectorAll('.chips li')).map(text).join(', '), chips, 'The chips') },
-    { pattern: /^the contact call to action of the bdd-pipeline project page has the address #contacto$/, run: (w) => {
-      if (contact(w).tagName !== 'SECTION' || all(w, '#contacto').length !== 1) fail('#contacto is not one section');
-    } },
-    { pattern: /^the heading of the contact call to action of the bdd-pipeline project page reads "(.+)"$/, run: (w, heading) => same(text(contact(w).querySelector('h2')), heading, 'The heading') },
-    { pattern: /^the contact call to action of the bdd-pipeline project page reads "(.+)"$/, run: (w, line) => same(text(paragraph(contact(w))), line, 'The call to action') },
-    { pattern: /^the contact call to action of the bdd-pipeline project page has a button "(.+)" to (\S+)$/, run: (w, label, address) => {
-      const button = Array.from(contact(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No button "${label}"`);
-      same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
-    } },
-    { pattern: /^no text, title, description or image alternative of the bdd-pipeline project page names "(.+)"$/, run: (w, name) => {
-      knowsName(name);
-      const document = open(w);
-      const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
-        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
-      if (seen.toLowerCase().includes(name.toLowerCase())) fail(`The page names "${name}": ${seen.slice(Math.max(0, seen.toLowerCase().indexOf(name.toLowerCase()) - 30), seen.toLowerCase().indexOf(name.toLowerCase()) + 40)}`);
     } },
     { pattern: /^the hero is the only visible text of the portfolio that names "(.+)"$/, run: (w, name) => {
       knowsName(name);
@@ -511,12 +607,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const elsewhere = words(outside.join(' '));
       if (compact(elsewhere).includes(compact(name))) fail(`The portfolio names "${name}" outside its hero: ${elsewhere.slice(Math.max(0, elsewhere.toLowerCase().indexOf(name.split(' ')[0].toLowerCase()) - 30), elsewhere.toLowerCase().indexOf(name.split(' ')[0].toLowerCase()) + 60)}`);
     } },
-    { pattern: /^no phone number is in the bdd-pipeline project page's DOM$/, run: (w) => {
-      if (hasPhoneNumber(open(w).documentElement.outerHTML) || all(w, 'a[href^="tel:"]').length) fail('A phone is in the DOM');
-    } },
-
     // ---------- The case ----------
-
     { pattern: /^(.+) of the bdd-pipeline project page's case comes on screen$/, run: (w, share) => {
       const loop = query(w, 'main .loop');
       w.showShareOn((target) => target.contains(loop) || loop.contains(target), SHARES[share] ?? fail(`Unknown share "${share}"`));
@@ -564,64 +655,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const [onPage, onPanel] = [heard(w, 'main figure'), heard(panelIn(language), '#bdd-pipeline')];
       if (!onPanel.length || JSON.stringify(onPage) !== JSON.stringify(onPanel)) fail('The page\'s case is not read as the panel\'s');
     } },
-
-    // ---------- Links, facts, access ----------
-
-    { pattern: /^the bdd-pipeline project page has 10 anchors$/, run: (w) => {
-      const anchors = all(w, 'a');
-      if (anchors.length !== 10 || anchors.some((link) => !link.getAttribute('href'))) fail(`${anchors.length} anchors`);
-    } },
-    { pattern: /^the bdd-pipeline project page has (.+) anchors to (\S+) that open (in the same tab|in a new tab without access to the opener|<where>)$/, run: (w, count, address, where) => {
-      if (!/^in (the same tab|a new tab)/.test(where)) fail(`Unknown place "${where}"`);
-      const found = all(w, 'a').filter((link) => link.getAttribute('href') === address);
-      if (found.length !== Number(count)) fail(`${found.length} anchors to ${address}, not ${count}`);
-      for (const link of found) {
-        const outside = link.getAttribute('target') === '_blank' && (link.getAttribute('rel') ?? '').split(/\s+/).includes('noopener');
-        if (where === 'in a new tab without access to the opener' ? !outside : link.hasAttribute('target')) fail(`An anchor to ${address} opens ${outside ? 'a new tab' : 'in the wrong place'}`);
-      }
-    } },
-    { pattern: /^the bdd-pipeline project page names no endpoint$/, run: (w) => {
-      const seen = [open(w).title, open(w).documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')].join('\n');
-      if (namesEndpoint(seen)) fail(`The page names an endpoint: ${/.{0,30}(\/(admin|api|oauth|auth|login|graphql)|workers\.dev).{0,30}/i.exec(seen)?.[0]}`);
-    } },
-    { pattern: /^the bdd-pipeline project page names no private repository$/, run: (w) => {
-      const seen = open(w).documentElement.outerHTML;
-      if (hasForbiddenText(seen)) fail('The page names a confidential address');
-      for (const address of githubAddresses(seen)) if (!isPublicAddress(address, [...PUBLIC_LINKS, 'https://github.com/reimonlp/bdd-pipeline'])) fail(`The page names ${address}, which is no public link`);
-    } },
-    { pattern: /^text contrast of the bdd-pipeline project page is at least 4.5 to 1 in both languages$/, run: (w) => {
-      open(w);
-      h.inBothLanguages(w, () => h.textsReachContrast(w, w.document.body, 'The page'));
-    } },
-    { pattern: /^every control and link of the bdd-pipeline project page has a touch target of at least 44 by 44 pixels$/, run: (w) => {
-      const controls = controlsOf(w);
-      if (controls.length < 10) fail(`Only ${controls.length} controls and links`);
-      for (const node of controls) touchTarget(w, node, nameOf(node));
-    } },
-    { pattern: /^every control and link of the bdd-pipeline project page shows a visible focus ring when focused$/, run: (w) => {
-      for (const node of controlsOf(w)) {
-        if (!reachableByTab(w.sheet, node, w.media)) fail(`${nameOf(node)} cannot be reached with Tab`);
-        if (!hasFocusRing(w, node)) fail(`${nameOf(node)} shows no focus ring`);
-      }
-    } },
-    { pattern: /^every section of the bdd-pipeline project page is printed whole$/, run: (w) => {
-      if (w.media.type !== 'print') fail('The page is not printing');
-      const parts = sections(w);
-      // The header, the six numbered sections and the call to action; the buttons of the header and of the call to action are not printed (R48).
-      if (parts.length !== 8) fail(`${parts.length} sections`);
-      for (const part of parts) {
-        if (!shownElement(w.sheet, part, w.media)) fail(`A section is not printed (${part.id || part.className})`);
-        const [height, clip] = [declared(w, part, 'height') ?? declared(w, part, 'max-height'), declared(w, part, 'overflow') ?? ''];
-        if (height !== undefined && height !== 'auto' && /hidden|clip/.test(clip)) fail(`A section is cut at ${height}`);
-        for (const node of Array.from(part.querySelectorAll('*'))) {
-          if (!Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? '')) || node.closest('[aria-hidden="true"], .sr-only, .actions, script, style')) continue;
-          if (!shownElement(w.sheet, node, w.media)) fail(`"${readText(node).slice(0, 40)}" is not printed`);
-        }
-      }
-    } },
-
     // ---------- The panel's link to the page ----------
-
     { pattern: /^the bdd-pipeline panel's detail link reads "(.+)"$/, run: (w, label) => same(text(query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')), label, 'The detail link') },
     { pattern: /^the bdd-pipeline panel's detail link is a plain link to bdd-pipeline\/ that opens in the same tab$/, run: (w) => {
       const link = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
@@ -632,7 +666,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the bdd-pipeline panel's detail link leads inside the site$/, run: (w) => {
       const link = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
       const target = new URL(link.getAttribute('href')!, w.dom.window.location.href);
-      if (target.origin !== new URL(PAGE_ADDRESS).origin) fail(`The link leads to ${target.href}`);
+      if (target.origin !== new URL(SITE_ADDRESS).origin) fail(`The link leads to ${target.href}`);
       if (PUBLIC_LINKS.some((address: string) => address.includes(link.getAttribute('href')!))) fail('The detail link is one of the links that lead outside the site');
     } },
     { pattern: /^the bdd-pipeline detail link sits under the lead and before the case$/, run: (w) => {
@@ -652,31 +686,178 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const links = Array.from(w.document.querySelectorAll('#bdd-pipeline a[href]'));
       if (!links.length) fail('The panel has no link at all');
       for (const link of links) {
-        const address = new URL(link.getAttribute('href')!, PAGE_ADDRESS);
-        if (address.origin !== new URL(PAGE_ADDRESS).origin) fail(`A link leads to ${address.href}`);
+        const address = new URL(link.getAttribute('href')!, SITE_ADDRESS);
+        if (address.origin !== new URL(SITE_ADDRESS).origin) fail(`A link leads to ${address.href}`);
       }
     } },
     { pattern: /^no text of the bdd-pipeline panel names (github\.com\/\S+)$/, run: (w, address) => {
       const panel = query(w, '#bdd-pipeline');
       if (panel.outerHTML.toLowerCase().includes(address.toLowerCase())) fail(`The panel names ${address}`);
     } },
-    { pattern: /^the bdd-pipeline panel's detail link is drawn as a button filled with the emerald (#[0-9a-f]{6})$/, run: (w, emerald) => {
-      const link = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
-      const fill = declared(w, link, 'background-color') ?? declared(w, link, 'background') ?? fail('The detail link has no fill');
-      const painted = h.hexes(coloursIn(fill));
-      if (painted.length !== 1 || painted[0] !== emerald) fail(`The detail link is filled with "${fill}", not only ${emerald}`);
-      if ((lengthDeclared(w, link, 'border-radius') ?? 0) <= 0) fail('The detail link has no rounded corners');
-      if (declared(w, link, 'text-decoration') !== 'none') fail('The detail link is underlined like a text link');
-      const padding = h.sidesOf(w, link, 'padding');
-      const inline = splitSpaces(declared(w, link, 'padding-inline') ?? '').map((part) => lengthOf(part, w.media) ?? 0);
-      if (Math.max(padding[1], ...inline) <= 0) fail('The fill is tight around the words, not a button');
-    } },
-    { pattern: /^the text of the bdd-pipeline panel's detail link is dark and reaches 4\.5 to 1 on that fill$/, run: (w) => {
-      const link = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
-      if (!h.inkOf(w, link).colours.every(isDarkInk)) fail('The text of the detail link is not dark');
-      h.textsReachContrast(w, link.parentElement!, 'The detail link');
-    } },
+    { pattern: /^the bdd-pipeline panel's detail link is drawn as a button filled with the emerald (#[0-9a-f]{6})$/, run: (w, emerald) => filledButton(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]'), emerald) },
+    { pattern: /^the text of the bdd-pipeline panel's detail link is dark and reaches 4\.5 to 1 on that fill$/, run: (w) => darkOnFill(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     { pattern: /^the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels$/, run: (w) => touchTarget(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]'), 'The detail link') }
+  ];
+
+  // ---------- The steps of Germinator's own content (R49) ----------
+
+  // A layer, a cut, a screen or an area is an item of its section's list; the links between layers are the items with no title.
+  const layerItems = (w: World) => Array.from(section(w, '02').querySelectorAll('ol > li'));
+  const layers = (w: World) => layerItems(w).filter((item) => item.querySelector('h3'));
+  const layer = (w: World, at: string) => nth(layers(w), at, 'layer');
+  const cardsOf = (w: World, number: string) => Array.from(section(w, number).querySelectorAll('li')).filter((item) => item.querySelector('h3'));
+  const areasOf = (w: World) => Array.from(section(w, '06').querySelectorAll('li'));
+  const areaCount = (row: Element) => Number(text(Array.from(row.querySelectorAll('*')).find((node) => !node.children.length && /^\d+$/.test(text(node)))) || NaN);
+  // What an item says in paragraphs: its first one is its line.
+  const lineOf = (item: Element) => text(item.querySelector('p'));
+  const headerPhone = (w: World) => query(w, 'main > section:first-child .android');
+  // A capture of the panel in the site's phone, as a still image with the panel's own description.
+  const capturedIn = (w: World, holder: Element, alt: string, what: string) => {
+    const phones = Array.from(holder.querySelectorAll('.android'));
+    if (phones.length !== 1) fail(`${what} has ${phones.length} phones`);
+    const shot = phones[0].querySelector('.screen-area img') ?? fail(`${what} has no capture in its screen`);
+    same(shot.getAttribute('alt') ?? '', alt, `The capture of ${what}`);
+    const language = code(w);
+    const known = panel('proyectos').shots.find((item: { alt: Record<Language, string> }) => item.alt[language] === alt) ?? fail(`"${alt}" is no capture of the panel`);
+    const file = normalize(join(idOf(w), shot.getAttribute('src') ?? ''));
+    if (file !== normalize(known.src) || !existsSync(file)) fail(`The capture of ${what} is ${file}, not ${known.src}`);
+    for (const candidate of (shot.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
+      if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
+    }
+    if (shot.closest('button, a')) fail(`The capture of ${what} is a control`);
+    if (!shownElement(w.sheet, phones[0], w.media)) fail(`The phone of ${what} is not shown`);
+  };
+  const detailLink = (w: World) => query(w, '#proyectos a[href="germinator/"]');
+
+  const germinator: StepDefinition[] = [
+    { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
+    { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
+    { pattern: /^the title of the Germinator project page is a first-level heading reading "(.+)"$/, run: (w, title) => {
+      const headings = all(w, 'h1');
+      if (headings.length !== 1) fail(`${headings.length} first-level headings`);
+      same(text(headings[0]), title, 'The title');
+    } },
+    { pattern: /^the header of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, header(w), alt, 'the header') },
+    { pattern: /^the header phone of the Germinator project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+      if (place !== 'under' && place !== 'beside') fail(`Unknown place "${place}"`);
+      const [title, phone] = [query(w, 'h1'), headerPhone(w)];
+      const common = h.ancestorsUntil(phone, undefined).find((node) => node.contains(title)) ?? fail('The title and the phone share no container');
+      if (laysInRow(w, common) !== (place === 'beside')) fail(`The phone is not ${place} the title`);
+      for (const before of [title, query(w, 'main > section:first-child .actions')]) if (!(before.compareDocumentPosition(phone) & 4)) fail('The phone comes before the title or the buttons');
+    } },
+    { pattern: /^the header button "(.+)" leads to (\S+) in the same tab$/, run: (w, label, address) => {
+      const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
+      same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
+      if (button.hasAttribute('target')) fail('The button opens another tab');
+    } },
+    { pattern: /^the first figure of the Germinator project page is the sum of the counts of its area rows$/, run: (w) => {
+      const counts = areasOf(w).map(areaCount);
+      const sum = counts.reduce((total, count) => total + count, 0);
+      const shown = Number(text(header(w).querySelector('.figures dt')).replace(/[.,]/g, ''));
+      if (shown !== sum) fail(`The first figure is ${shown}, the counts ${counts} add up to ${sum}`);
+    } },
+    { pattern: /^the first figure of the Germinator project page is the count of the Germinator badge$/, run: (w) => {
+      const counted = badge(panelIn(code(w)).document, 'Germinator');
+      const count = Array.from(counted.querySelectorAll('*')).find((node) => !node.children.length && /^[\d.,]+$/.test(text(node)));
+      // The badge writes its count with no separator, the page as a figure of its language.
+      same(text(header(w).querySelector('.figures dt')).replace(/[.,]/g, ''), text(count), 'The first figure');
+    } },
+    { pattern: /^layer (.+) of the Germinator project page is "(.+)", the "(.+)", and reads "(.+)"$/, run: (w, at, title, kind, line) => {
+      if (layers(w).length !== 3) fail(`${layers(w).length} layers`);
+      const item = layer(w, at);
+      same(text(item.querySelector('h3')), title, `Layer ${at}`);
+      same(text(item.querySelector('small')), kind, `Layer ${at}'s kind`);
+      same(lineOf(item), line, `Layer ${at}'s line`);
+    } },
+    { pattern: /^layer (.+) of the Germinator project page answers "(.+)" with "(.+)"$/, run: (w, at, when, then) => {
+      const note = layer(w, at).querySelector('.fails') ?? fail(`Layer ${at} says nothing of its failure`);
+      same(text(note.querySelector('b')), when, `Layer ${at}'s case`);
+      same(text(note), `${when} ${then}`, `Layer ${at}'s note`);
+    } },
+    { pattern: /^link (.+) between the layers of the Germinator project page reads "(.+)"$/, run: (w, at, line) => {
+      const items = layerItems(w);
+      const found = items.indexOf(layer(w, at));
+      const between = items.slice(found + 1, items.indexOf(nth(layers(w), String(Number(at) + 1), 'layer')));
+      if (between.length !== 1) fail(`${between.length} links between layers ${at} and ${Number(at) + 1}`);
+      same(text(between[0]), line, `Link ${at}`);
+    } },
+    { pattern: /^the control layer of the Germinator project page lists, in order, "(.+)"$/, run: (w, parts) =>
+      same(Array.from(layer(w, '3').querySelectorAll('li')).map(text).join(', '), parts, 'The control layer\'s parts') },
+    { pattern: /^heater cut (.+) of the Germinator project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      const cuts = cardsOf(w, '03');
+      if (cuts.length !== 5 || cuts.some((cut) => cut.parentElement!.tagName !== 'OL')) fail(`${cuts.length} cuts, or not in a numbered list`);
+      const cut = nth(cuts, at, 'heater cut');
+      same(text(cut.querySelector('h3')), title, `Heater cut ${at}`);
+      same(lineOf(cut), line, `Heater cut ${at}'s line`);
+    } },
+    { pattern: /^the heater cycle of the Germinator project page draws (\d+) runs of (\d+) seconds with pauses of (\d+) seconds$/, run: (w, runs, on, off) => {
+      const strip = section(w, '03').querySelector('figure .track') ?? fail('The cycle has no drawing');
+      if (!laysInRow(w, strip)) fail('The runs are not side by side');
+      // To scale: each piece grows with its seconds, from nothing.
+      const drawn = Array.from(strip.children).map((piece) => `${piece.className} ${/flex-grow:\s*(\d+)/.exec(piece.getAttribute('style') ?? '')?.[1]}`);
+      const expected = Array.from({ length: Number(runs) }, () => [`on ${on}`, `off ${off}`]).flat();
+      if (JSON.stringify(drawn) !== JSON.stringify(expected)) fail(`The cycle draws ${drawn}`);
+      for (const piece of Array.from(strip.children)) if (lengthDeclared(w, piece, 'flex-basis') !== 0) fail('A piece of the cycle does not grow from nothing: it is not to scale');
+    } },
+    { pattern: /^the heater cycle of the Germinator project page is captioned "(.+)"$/, run: (w, caption) => {
+      const spoken = section(w, '03').querySelector('figure figcaption') ?? fail('The cycle has no caption');
+      same(text(spoken), caption, 'The caption');
+      if (!inAccessibilityTree(w.sheet, spoken, w.media)) fail('The caption is hidden from screen readers');
+    } },
+    { pattern: /^the drawing of the heater cycle of the Germinator project page is hidden from screen readers$/, run: (w) => {
+      if (inAccessibilityTree(w.sheet, section(w, '03').querySelector('figure .track') ?? fail('The cycle has no drawing'), w.media)) fail('The drawing is read by screen readers');
+    } },
+    { pattern: /^section 04 of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, section(w, '04'), alt, 'section 04') },
+    { pattern: /^app screen (.+) of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, at, alt) => {
+      if (cardsOf(w, '05').length !== 4) fail(`${cardsOf(w, '05').length} app screens`);
+      capturedIn(w, nth(cardsOf(w, '05'), at, 'app screen'), alt, `app screen ${at}`);
+    } },
+    { pattern: /^app screen (.+) of the Germinator project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      const screen = nth(cardsOf(w, '05'), at, 'app screen');
+      same(text(screen.querySelector('h3')), title, `App screen ${at}`);
+      same(lineOf(screen), line, `App screen ${at}'s line`);
+    } },
+    { pattern: /^the app screens of the Germinator project page are in (.+) columns$/, run: (w, count) => {
+      const found = columns(w, cardsOf(w, '05')[0].parentElement!);
+      if (found !== Number(count)) fail(`The app screens are in ${found} columns, not ${count}`);
+    } },
+    { pattern: /^area row (.+) of the Germinator project page reads "(.+)" and shows the count (.+)$/, run: (w, at, area, count) => {
+      if (areasOf(w).length !== 9) fail(`${areasOf(w).length} area rows`);
+      const row = nth(areasOf(w), at, 'area row');
+      same(readText(row).replace(/\s+/g, ' '), `${area} ${count}`, `Area row ${at}`);
+    } },
+    { pattern: /^the bar of area row (.+) of the Germinator project page is (.+)\/(\d+) of the full bar and hidden from screen readers$/, run: (w, at, count, largest) => {
+      if (Number(largest) !== LARGEST_AREA) fail(`The full bar is ${LARGEST_AREA}, the largest count, not ${largest}`);
+      const row = nth(areasOf(w), at, 'area row');
+      barIs(row, Number(count), LARGEST_AREA);
+      if (inAccessibilityTree(w.sheet, row.querySelector('.track')!, w.media)) fail(`The bar of area row ${at} is read by screen readers`);
+    } },
+    { pattern: /^the link of section 06 of the Germinator project page reads "(.+)" and leads to (\S+)$/, run: (w, label, address) => {
+      const links = Array.from(section(w, '06').querySelectorAll('a'));
+      if (links.length !== 1) fail(`Section 06 has ${links.length} links`);
+      same(text(links[0]), label, 'The link of section 06');
+      same(links[0].getAttribute('href') ?? '', address, 'The link of section 06 leads to');
+      if (!(areasOf(w).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
+    } },
+
+    { pattern: /^I activate the Germinator panel's detail link$/, run: (w) => h.activate(w, detailLink(w)) },
+    { pattern: /^the Germinator panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, label, address) => {
+      const links = Array.from(w.document.querySelectorAll('#proyectos a[href]'));
+      if (links.length !== 1) fail(`The panel has ${links.length} links`);
+      same(text(links[0]), label, 'The detail link');
+      same(links[0].getAttribute('href')!, address, 'The detail link leads to');
+      if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
+    } },
+    { pattern: /^the Germinator panel's detail link is a button filled with the green (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, green) => {
+      filledButton(w, detailLink(w), green);
+      darkOnFill(w, detailLink(w));
+    } },
+    { pattern: /^the Germinator detail link has a touch target of at least 44 by 44 pixels$/, run: (w) => touchTarget(w, detailLink(w), 'The detail link') }
+  ];
+
+  const steps = [
+    ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
+    ...pipeline, ...germinator
   ];
   return { steps, printedPage };
 }

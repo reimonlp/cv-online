@@ -111,7 +111,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Germinator panel has 4 bullets"
+      "text" : "the Germinator panel has 3 bullets"
     }, {
       "keyword" : "And",
       "text" : "bullet <position> of the Germinator panel reads \"<bullet>\"",
@@ -128,10 +128,6 @@
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "bullet" : "Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
       "bullet" : "Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale."
     }, {
       "language" : "English",
@@ -144,10 +140,6 @@
     }, {
       "language" : "English",
       "position" : "3",
-      "bullet" : "Temperature, humidity and VPD (how dry the air is for the plant), live and with history."
-    }, {
-      "language" : "English",
-      "position" : "4",
       "bullet" : "Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale."
     } ]
   }, {
@@ -160,7 +152,7 @@
       "text" : "no bullet of the Germinator panel has a bold head"
     }, {
       "keyword" : "And",
-      "text" : "the Germinator stack chips read, in order, \"C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, JavaScript\""
+      "text" : "the Germinator stack chips read, in order, \"C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, TypeScript\""
     } ],
     "examples" : [ ]
   }, {
@@ -184,7 +176,7 @@
     }, {
       "claim" : "Python"
     }, {
-      "claim" : "JavaScript"
+      "claim" : "TypeScript"
     } ]
   }, {
     "name" : "Germinator 8",
@@ -200,6 +192,59 @@
     }, {
       "keyword" : "And",
       "text" : "cv.pdf is two A4 pages"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Germinator 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator panel's detail link reads \"<text>\" and leads to germinator/ in the same tab",
+      "parameters" : [ "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Germinator panel's detail link is a button filled with the green #00d97a, with dark text that reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "the Germinator detail link is shown"
+    }, {
+      "keyword" : "And",
+      "text" : "the Germinator detail link has a touch target of at least 44 by 44 pixels"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "text" : "See the project in detail →"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    } ]
+  }, {
+    "name" : "Germinator 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the Germinator panel's detail link"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the Germinator project page is in English"
     } ],
     "examples" : [ ]
   } ]

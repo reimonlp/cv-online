@@ -24,8 +24,10 @@ function runEntry(file: string) {
 }
 
 /** The project page the build ships, and the address it is served at. */
-export const PAGE_FILE = 'bdd-pipeline/index.html';
-export const PAGE_ADDRESS = 'https://reimon.dev/bdd-pipeline/';
+export const SITE_ADDRESS = 'https://reimon.dev/';
+/** The project pages (R48, R49), by the folder each is served from. */
+export const PROJECT_PAGES = ['bdd-pipeline', 'germinator'];
+export const pageAddress = (id: string) => `${SITE_ADDRESS}${id}/`;
 
 export const SIZES = {
   desktop: { width: 1280, height: 720 },
@@ -65,7 +67,7 @@ export interface PortfolioWorld {
   scrolled: string[];
   timers: { now: number; queue: Timer[]; fired: number };
   open: (address?: string) => void;
-  openPage: (address?: string) => void;
+  openPage: (id: string, address?: string) => void;
   /** Follows an address of the site the way a browser does: the other document opens in the same tab. */
   navigate: (address: string) => void;
   withTimers: <T>(run: () => T) => T;
@@ -260,11 +262,12 @@ export function createWorld(): PortfolioWorld {
     if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, '')))));
   };
   world.open = (address = 'https://reimon.dev/') => launch('index.html', address, 'portfolio');
-  world.openPage = (address = PAGE_ADDRESS) => launch(PAGE_FILE, address, 'page');
+  world.openPage = (id, address = pageAddress(id)) => launch(`${id}/index.html`, address, 'page');
   world.navigate = (address) => {
     const target = new URL(address, world.dom.window.location.href);
     if (target.origin !== 'https://reimon.dev') throw new Error(`${target.href} leads outside the site`);
-    if (target.pathname === new URL(PAGE_ADDRESS).pathname) world.openPage(target.href);
+    const page = PROJECT_PAGES.find((id) => target.pathname === `/${id}/`);
+    if (page) world.openPage(page, target.href);
     else world.open(target.href);
   };
   return world;
