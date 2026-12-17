@@ -76,9 +76,9 @@ test('R42 (S60): the Tareas Hogar entry names the update that asks before instal
   for (const claim of ['antes de instalar', 'sin conexión', '889 escenarios BDD']) assert.ok(text.includes(claim), claim);
 });
 
-test('R42 (S61): the bdd-pipeline entry names the estimate per role, the reopen, and shows its repository as the fan controller does', () => {
+test('R42 (S61): the bdd-pipeline entry names the estimate per role, the reopen, its stacks, its reruns, and shows its repository as the fan controller does', () => {
   const text = entryText('bdd-pipeline');
-  for (const claim of ['por rol', 'reabre la cadena']) assert.ok(text.includes(claim), claim);
+  for (const claim of ['por rol', 'reabre la cadena', 'TS, Flutter o Python', 'lo que cambió']) assert.ok(text.includes(claim), claim);
   assert.match(cvHtml, /<span class="mono-link">github\.com\/reimonlp\/bdd-pipeline<\/span>/);
   assert.match(cvHtml, /<span class="mono-link">github\.com\/reimonlp\/nas-fan-controller<\/span>/);
 });

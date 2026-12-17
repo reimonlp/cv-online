@@ -61,7 +61,7 @@ Feature: bdd-pipeline panel
     Then the bdd-pipeline panel has no terminal window
     And no text of the bdd-pipeline panel names a terminal, in either language, on screen, in print or for screen readers
 
-  # The CV's bdd-pipeline entry gains the sentence of the lead on the estimate per role and the reopen of the chain (R42).
+  # The CV's bdd-pipeline entry gains the sentences of the lead on the estimate per role, the reopen of the chain, the stacks it adapts to and the reruns of only what changed (R42).
   @s58 @s61
   # bdd-pipeline panel 5
   Scenario: bdd-pipeline panel 5
@@ -69,9 +69,11 @@ Feature: bdd-pipeline panel
     Then the bdd-pipeline entry of cv.html names "<claim>"
 
     Examples:
-      | claim            |
-      | por rol          |
-      | reabre la cadena |
+      | claim                        |
+      | por rol                      |
+      | reabre la cadena             |
+      | TS, Flutter o Python         |
+      | lo que cambió                |
 
   # The CV's bdd-pipeline entry shows its repository as text in the mono-link style of the fan controller's repository, and cv.pdf says the same in two A4 pages (R42).
   @s58 @s61

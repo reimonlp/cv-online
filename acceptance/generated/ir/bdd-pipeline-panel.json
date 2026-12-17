@@ -99,6 +99,10 @@
       "claim" : "por rol"
     }, {
       "claim" : "reabre la cadena"
+    }, {
+      "claim" : "TS, Flutter o Python"
+    }, {
+      "claim" : "lo que cambió"
     } ]
   }, {
     "name" : "bdd-pipeline panel 6",
