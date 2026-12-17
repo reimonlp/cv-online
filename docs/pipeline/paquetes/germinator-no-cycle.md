@@ -53,3 +53,7 @@ Core files and features to mutate: `src/core/pages.mjs`; `features/germinator-pa
 
 ## qa
 Changed flows: Flow 36 steps 6 and 12, Flow 35 (the counts 331 and 2.461).
+
+### QA result (2026-12-17)
+- `npm run qa`: 36 flows, all OK. Flow 36 checks the safety section has no figure under its cuts; Flow 35 the counts 331 and 2.461 / 2,461.
+- By eye at 1440x900: section 04 ends on the five cuts.
