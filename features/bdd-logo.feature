@@ -148,17 +148,17 @@ Feature: bdd-pipeline logo
       | 1920x1080 | English  | Built with bdd-pipeline     |
       | 844x390   | Spanish  | Construido con bdd-pipeline |
 
-  # The bdd-pipeline lead lists no projects; it ends with the sentence on the estimate per role and the reopen of the chain, and is the exact text (R40, R34, R44).
-  @s65 @s71 @s94 @s98 @s32 @s72
+  # The bdd-pipeline lead lists no projects and keeps only the first sentence of R34: the estimate per role and the reopen of the chain leave the panel for the project page and the CV; it is the exact text (R40, R34, R44).
+  @s65 @s71 @s94 @s98 @s32 @s72 @s7 @s11
   # bdd-pipeline logo 10
   Scenario: bdd-pipeline logo 10
     Given I open the portfolio in <language>
     Then the <panel> panel's lead reads "<lead>"
 
     Examples:
-      | language | panel        | lead                                                                                                                                                                                                                                                                                                                                  |
-      | Spanish  | bdd-pipeline | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.            |
-      | English  | bdd-pipeline | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role. |
+      | language | panel        | lead                                                                                                                                                                                                                   |
+      | Spanish  | bdd-pipeline | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. |
+      | English  | bdd-pipeline | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.  |
 
   # The three plates are self-hosted files shipped with the site (R40, R8, §7).
   @s89 @s38
@@ -280,8 +280,8 @@ Feature: bdd-pipeline logo
     Then the phase numbers of the bdd-pipeline case sit on the logo's dark plate #0f172a
     And the ghost "Given When Then" of the bdd-pipeline panel is drawn in outline
 
-  # Every text of the bdd-pipeline panel, the repository link included, reaches 4.5 to 1 against the plate or ground behind it, in both languages (R40, R11, R44).
-  @s102 @s18 @s70
+  # Every text of the bdd-pipeline panel, the repository link and the detail link included, reaches 4.5 to 1 against the plate or ground behind it, in both languages (R40, R11, R44).
+  @s102 @s18 @s70 @s12
   # bdd-pipeline logo 20
   Scenario: bdd-pipeline logo 20
     Given I open the portfolio with no stored language
@@ -294,6 +294,7 @@ Feature: bdd-pipeline logo
       | emphasised word of the title |
       | lead                         |
       | repository link              |
+      | detail link                  |
       | chips                        |
       | role names                   |
       | role descriptions            |

@@ -1,0 +1,642 @@
+Feature: Project page
+
+  # The build ships the bdd-pipeline project page at bdd-pipeline/index.html, the address /bdd-pipeline/, and no page for any other project (R48, R18, §7).
+  @s1 @s2 @s6 @s16 @s34 @s35 @s36
+  # Project page 1
+  Scenario: Project page 1
+    Given I build the portfolio
+    Then dist/ ships bdd-pipeline/index.html
+    And dist/ ships no project page other than bdd-pipeline/
+
+  # No page links to or announces a project page other than bdd-pipeline/ (R48).
+  @s16
+  # Project page 2
+  Scenario: Project page 2
+    Given I open the portfolio with no stored language
+    Then no link of the portfolio leads to a project page other than bdd-pipeline/
+    When I open the bdd-pipeline project page
+    Then no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/
+
+  # Every text the project page shows comes from the bdd-pipeline page data in src/core, in the page language, rendered by the one project page template (R48).
+  @s2 @s16
+  # Project page 3
+  Scenario: Project page 3
+    Given I open the bdd-pipeline project page in <language>
+    Then every text of the bdd-pipeline project page is the <language> text of its page data in src/core
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The project page is static: it loads nothing from outside the site, its fonts are self-hosted, and it has one main landmark (R48, R8, R10, R13).
+  @s14
+  # Project page 4
+  Scenario: Project page 4
+    Given I open the bdd-pipeline project page with no stored language
+    Then the bdd-pipeline project page loads nothing from outside the site
+    And the bdd-pipeline project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
+    And the bdd-pipeline project page has a single main landmark
+
+  # The project page is not a panel: it scrolls with no panel snapping (R48, R14).
+  @s5 @s15 @s34
+  # Project page 5
+  Scenario: Project page 5
+    Given I open the bdd-pipeline project page with no stored language
+    Then the bdd-pipeline project page scrolls with no panel snapping
+
+  # The project page is dark in the palette of the bdd-pipeline panel (R48, R40, R20).
+  @s14
+  # Project page 6
+  Scenario: Project page 6
+    Given I open the bdd-pipeline project page with no stored language
+    Then the bdd-pipeline project page's ground is the slate #020617 with a #1e293b glow
+    And the accent of the bdd-pipeline project page is the emerald #34d399
+
+  # On a first visit the project page opens in Spanish, with the page's lang following it (R48, R2).
+  @s17 @s34
+  # Project page 7
+  Scenario: Project page 7
+    Given I open the bdd-pipeline project page with no stored language
+    Then the bdd-pipeline project page is in Spanish
+
+  # The project page opens in the language the portfolio stored: the same stored choice (R48, R2).
+  @s17 @s34
+  # Project page 8
+  Scenario: Project page 8
+    Given I have switched the portfolio to English
+    When I open the bdd-pipeline project page
+    Then the bdd-pipeline project page is in English
+
+  # Switching on the project page switches the stored choice for the portfolio too, keeps focus on the toggle and relabels it (R48, R19).
+  @s17 @s34
+  # Project page 9
+  Scenario: Project page 9
+    Given I open the bdd-pipeline project page with no stored language
+    When I activate the language toggle
+    Then the bdd-pipeline project page is in English
+    And focus is on the language toggle
+    And the language toggle is labelled "Cambiar el idioma a español" in Spanish
+    When I open the portfolio keeping what is stored
+    Then the visible language is English
+
+  # The corner toggle of the project page is labelled in the language it switches to (R48, R19).
+  @s17
+  # Project page 10
+  Scenario: Project page 10
+    Given I open the bdd-pipeline project page in <language>
+    Then the language toggle is labelled "<label>" in <target>
+
+    Examples:
+      | language | label                       | target  |
+      | Spanish  | Switch language to English  | English |
+      | English  | Cambiar el idioma a español | Spanish |
+
+  # Title and description per language, and the site's favicon (R48, R16).
+  @s18
+  # Project page 11
+  Scenario: Project page 11
+    Given I open the bdd-pipeline project page in <language>
+    Then the bdd-pipeline project page is titled "bdd-pipeline — Ramón Ligorria"
+    And the bdd-pipeline project page has the description "<description>"
+    And the bdd-pipeline project page has the site's favicon
+
+    Examples:
+      | language | description                                                                                                                      |
+      | Spanish  | bdd-pipeline: una CLI que obliga a los agentes de IA a demostrar su trabajo. Cómo funciona, qué revisa cada gate y dónde se usa. |
+      | English  | bdd-pipeline: a CLI that makes AI agents prove their work. How it works, what each gate checks and where it is used.             |
+
+  # The top bar stays in view at the top with the back link and the language toggle; the back link leads to the bdd-pipeline panel (R48, R18).
+  @s19 @s31
+  # Project page 12
+  Scenario: Project page 12
+    Given I open the bdd-pipeline project page in <language>
+    Then the top bar of the bdd-pipeline project page stays in view at the top while the page scrolls
+    And the top bar of the bdd-pipeline project page holds, in order, the back link and the language toggle
+    And the back link of the bdd-pipeline project page reads "<back>" and leads to ../#bdd-pipeline
+
+    Examples:
+      | language | back                          |
+      | Spanish  | ← Portfolio de Ramón Ligorria |
+      | English  | ← Ramón Ligorria's portfolio  |
+
+  # Following the back link opens the portfolio at the bdd-pipeline panel (R48, R18).
+  @s19 @s31
+  # Project page 13
+  Scenario: Project page 13
+    Given I open the bdd-pipeline project page with no stored language
+    When I activate the back link of the bdd-pipeline project page
+    Then the bdd-pipeline panel is in view and the address ends in #bdd-pipeline
+
+  # The header: the panel's label with "Software" in the chapter colour, the title "bdd-pipeline" with "pipeline" in the accent, and the pitch (R48, R31, R4).
+  @s20
+  # Project page 14
+  Scenario: Project page 14
+    Given I open the bdd-pipeline project page in <language>
+    Then the label of the bdd-pipeline project page reads "<label>"
+    And "Software" in the label of the bdd-pipeline project page has the colour of the Software chapter
+    And the title of the bdd-pipeline project page is a first-level heading reading "bdd-pipeline" with "pipeline" in the accent
+    And the pitch of the bdd-pipeline project page reads "<pitch>"
+
+    Examples:
+      | language | label                             | pitch                                                                                                                                                |
+      | Spanish  | Software · Proyecto propio · 2026 | Una CLI que obliga a los agentes de IA a demostrar su trabajo: cada rol escribe, un gate determinista lo juzga y el siguiente arranca solo en verde. |
+      | English  | Software · My own project · 2026  | A CLI that makes AI agents prove their work: each role writes, a deterministic gate judges it, and the next one starts only on green.                |
+
+  # The header logo is the light plate, decorative, 72px on screens narrower than 960px and 96px from 960px (R48, R40).
+  @s20
+  # Project page 15
+  Scenario: Project page 15
+    Given the screen is <size>
+    And I open the bdd-pipeline project page with no stored language
+    Then the logo of the bdd-pipeline project page shows the light plate
+    And the logo of the bdd-pipeline project page is decorative, with an empty text alternative
+    And the logo of the bdd-pipeline project page is shown <width>px wide
+
+    Examples:
+      | size      | width |
+      | 360x640   | 72    |
+      | 768x1024  | 72    |
+      | 1024x768  | 96    |
+      | 1920x1080 | 96    |
+
+  # The header's two buttons: the code on GitHub, a public link in a new tab without access to the opener, and "Hablemos" / "Let's talk", a jump to the page's contact call to action (R48, R5).
+  @s20 @s31
+  # Project page 16
+  Scenario: Project page 16
+    Given I open the bdd-pipeline project page in <language>
+    Then the header button "<github>" links to https://github.com/reimonlp/bdd-pipeline in a new tab without access to the opener
+    And the header button "<talk>" jumps to #contacto of the bdd-pipeline project page
+
+    Examples:
+      | language | github                    | talk       |
+      | Spanish  | Ver el código en GitHub ↗ | Hablemos   |
+      | English  | View the code on GitHub ↗ | Let's talk |
+
+  # Four figures, each a number and a line, in the page language (R48).
+  @s21
+  # Project page 17
+  Scenario: Project page 17
+    Given I open the bdd-pipeline project page in <language>
+    Then figure <position> of the bdd-pipeline project page reads "<number>" with "<line>"
+
+    Examples:
+      | language | position | number | line                                          |
+      | Spanish  | 1        | 1.484  | escenarios Gherkin verificados en 5 proyectos |
+      | English  | 1        | 1,484  | verified Gherkin scenarios across 5 projects  |
+      | Spanish  | 2        | 10     | roles, cada uno con su propio gate            |
+      | English  | 2        | 10     | roles, each with its own gate                 |
+      | Spanish  | 3        | 0      | dependencias en tiempo de ejecución           |
+      | English  | 3        | 0      | runtime dependencies                          |
+      | Spanish  | 4        | 158    | commits en 6 semanas                          |
+      | English  | 4        | 158    | commits in 6 weeks                            |
+
+  # The first figure is the sum of the counts of the five usage rows (R48).
+  @s21 @s28
+  # Project page 18
+  Scenario: Project page 18
+    Given I open the bdd-pipeline project page with no stored language
+    Then the first figure of the bdd-pipeline project page is the sum of the counts of its usage rows
+
+  # The figures are four in a row from 720px wide and two by two below (R48).
+  @s21
+  # Project page 19
+  Scenario: Project page 19
+    Given the screen is <size>
+    And I open the bdd-pipeline project page with no stored language
+    Then the figures of the bdd-pipeline project page sit <layout>
+
+    Examples:
+      | size     | layout        |
+      | 390x844  | two by two    |
+      | 768x1024 | four in a row |
+      | 1440x900 | four in a row |
+
+  # Six numbered sections in order, each with its number and name line, then the contact call to action with no number (R48).
+  @s22 @s30 @s35
+  # Project page 20
+  Scenario: Project page 20
+    Given I open the bdd-pipeline project page in <language>
+    Then the number and name lines of the bdd-pipeline project page's sections read, in order, "<sections>"
+    And the contact call to action closes the bdd-pipeline project page, with no number and name line
+
+    Examples:
+      | language | sections                                                                                                   |
+      | Spanish  | 01 · El problema, 02 · Cómo funciona, 03 · Los gates, 04 · Velocidad, 05 · En uso, 06 · Con qué está hecho |
+      | English  | 01 · The problem, 02 · How it works, 03 · The gates, 04 · Speed, 05 · In use, 06 · What it is built with   |
+
+  # Each section has its heading (R48).
+  @s22 @s26 @s27 @s28 @s29
+  # Project page 21
+  Scenario: Project page 21
+    Given I open the bdd-pipeline project page in <language>
+    Then the heading of section <section> of the bdd-pipeline project page reads "<heading>"
+
+    Examples:
+      | language | section | heading                                          |
+      | Spanish  | 01      | Que un agente diga «listo» no prueba nada        |
+      | English  | 01      | An agent saying "done" proves nothing            |
+      | Spanish  | 02      | Dos cadenas de roles y mi aprobación en el medio |
+      | English  | 02      | Two chains of roles and my approval in between   |
+      | Spanish  | 03      | Qué revisa cada gate                             |
+      | English  | 03      | What each gate checks                            |
+      | Spanish  | 04      | Rápido, sin saltear controles                    |
+      | English  | 04      | Fast, without skipping checks                    |
+      | Spanish  | 05      | Dónde se usa                                     |
+      | English  | 05      | Where it is used                                 |
+      | Spanish  | 06      | TypeScript sin build, sin dependencias           |
+      | English  | 06      | TypeScript with no build step, no dependencies   |
+
+  # The problem section's body (R48).
+  @s22
+  # Project page 22
+  Scenario: Project page 22
+    Given I open the bdd-pipeline project page in <language>
+    Then the body of section 01 of the bdd-pipeline project page reads "<body>"
+
+    Examples:
+      | language | body                                                                                                                                                                                                                                                                                                                                                              |
+      | Spanish  | Los agentes de IA escriben código en minutos, pero su propia evaluación no es evidencia: pueden dar por terminada una tarea con tests que no verifican nada o con un requisito a medias. Diseñé bdd-pipeline para reemplazar la confianza por verificación. Entre cada par de roles hay un gate escrito en código, no un modelo, que decide si el trabajo avanza. |
+      | English  | AI agents write code in minutes, but their own assessment is not evidence: they can call a task finished with tests that verify nothing or a requirement half met. I designed bdd-pipeline to replace trust with verification. Between every pair of roles sits a gate written in code, not a model, that decides whether the work moves on.                      |
+
+  # How it works: four numbered steps, each with its lead word in bold (R48).
+  @s22
+  # Project page 23
+  Scenario: Project page 23
+    Given I open the bdd-pipeline project page in <language>
+    Then step <position> of section 02 of the bdd-pipeline project page reads "<step>", with "<lead>" in bold
+
+    Examples:
+      | language | position | lead         | step                                                                                                                                                                                        |
+      | Spanish  | 1        | Especificar. | Especificar. analyst detecta las decisiones abiertas y me las pregunta; spec-writer las convierte en reglas y gherkin-writer en escenarios ejecutables.                                     |
+      | English  | 1        | Specify.     | Specify. analyst finds the open decisions and asks me about them; spec-writer turns them into rules and gherkin-writer into executable scenarios.                                           |
+      | Spanish  | 2        | Aprobar.     | Aprobar. No se escribe una línea de código hasta que apruebo los escenarios.                                                                                                                |
+      | English  | 2        | Approve.     | Approve. Not a line of code is written until I approve the scenarios.                                                                                                                       |
+      | Spanish  | 3        | Implementar. | Implementar. Siete roles, de core a qa, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar. |
+      | English  | 3        | Build.       | Build. Seven roles, from core to qa, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified.                         |
+      | Spanish  | 4        | Corregir.    | Corregir. Si QA encuentra un problema, la cadena se reabre desde el rol afectado.                                                                                                           |
+      | English  | 4        | Fix.         | Fix. If QA finds a problem, the chain reopens from the affected role.                                                                                                                       |
+
+  # The role ids of the steps are code and read the same in both languages (R48, R1).
+  @s22
+  # Project page 24
+  Scenario: Project page 24
+    Given I open the bdd-pipeline project page in <language>
+    Then the steps of section 02 of the bdd-pipeline project page show "analyst, spec-writer, gherkin-writer, core, qa" as code
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The case diagram of the panel stands in section 02 in a window frame with the shared header, its caption in the page language and its controls decorative (R48, R43, R22).
+  @s22 @s23
+  # Project page 25
+  Scenario: Project page 25
+    Given I open the bdd-pipeline project page in <language>
+    Then section 02 of the bdd-pipeline project page shows the case diagram of the bdd-pipeline panel in a window frame
+    And the window frame of the bdd-pipeline project page has the shared dark window header with "<caption>" on the left and the minimise, maximise and close glyphs on the right
+
+    Examples:
+      | language | caption                           |
+      | Spanish  | un caso típico, cuadro por cuadro |
+      | English  | a typical case, frame by frame    |
+
+  # The page's case keeps R22's rows and order (R48, R22).
+  @s23
+  # Project page 26
+  Scenario: Project page 26
+    Given I open the bdd-pipeline project page with no stored language
+    Then row <position> of the bdd-pipeline project page's case is <row>
+
+    Examples:
+      | position | row                          |
+      | 1        | analyst                      |
+      | 2        | spec-writer                  |
+      | 3        | gherkin-writer               |
+      | 4        | my approval of the scenarios |
+      | 5        | core                         |
+      | 6        | acceptance                   |
+      | 7        | ui                           |
+      | 8        | cleaner                      |
+      | 9        | architect                    |
+      | 10       | hardener                     |
+      | 11       | qa                           |
+      | 12       | final review and merge       |
+
+  # Inside the frame every row keeps its panel styling, the approval row and the close row included (R48; a defect of the first sample).
+  @s25
+  # Project page 27
+  Scenario: Project page 27
+    Given I open the bdd-pipeline project page in <language>
+    Then the <row> of the bdd-pipeline project page's case reads "<text>" and is styled as on the bdd-pipeline panel
+
+    Examples:
+      | language | row          | text                    |
+      | Spanish  | approval row | Apruebo los escenarios  |
+      | English  | approval row | I approve the scenarios |
+      | Spanish  | close row    | Revisión final y merge  |
+      | English  | close row    | Final review and merge  |
+      | Spanish  | analyst row  | analyst                 |
+
+  # Played through, the page's case keeps R22's rules and ends all green (R48, R22).
+  @s23
+  # Project page 28
+  Scenario: Project page 28
+    Given I open the bdd-pipeline project page with no stored language
+    When half of the bdd-pipeline project page's case comes on screen
+    And the bdd-pipeline project page's case plays to its end
+    Then no row of the bdd-pipeline project page's case started before every row above it passed
+    And no gate of the bdd-pipeline project page's case passed work it had not just checked
+    And a stronger model took over a row of the bdd-pipeline project page's case only after its second failed gate
+    And every row of the bdd-pipeline project page's case is green
+
+  # The page's case plays only while at least about a third of it is on screen (R48, R22).
+  @s23
+  # Project page 29
+  Scenario: Project page 29
+    Given I open the bdd-pipeline project page with no stored language
+    When <share> of the bdd-pipeline project page's case comes on screen
+    Then the bdd-pipeline project page's case is <state>
+
+    Examples:
+      | share   | state    |
+      | half    | playing  |
+      | a tenth | finished |
+
+  # The page's case starts over from its first step each time it comes back on screen (R48, R22).
+  @s23
+  # Project page 30
+  Scenario: Project page 30
+    Given I open the bdd-pipeline project page with no stored language
+    When half of the bdd-pipeline project page's case comes on screen
+    And the bdd-pipeline project page's case plays 5 steps
+    And the bdd-pipeline project page's case leaves the screen
+    And half of the bdd-pipeline project page's case comes on screen
+    Then the bdd-pipeline project page's case is at its first step
+
+  # With reduced motion nothing moves and the page's case shows finished, even fully on screen (R48, R21).
+  @s23
+  # Project page 31
+  Scenario: Project page 31
+    Given reduced motion is on
+    And I open the bdd-pipeline project page with no stored language
+    When half of the bdd-pipeline project page's case comes on screen
+    Then the bdd-pipeline project page's case is finished
+    And nothing on the bdd-pipeline project page moves on its own
+
+  # The page's case is hidden from screen readers, which get the same text alternative as the panel's case, in the page language (R48, R25).
+  @s24
+  # Project page 32
+  Scenario: Project page 32
+    Given I open the bdd-pipeline project page in <language>
+    Then the case drawing of the bdd-pipeline project page is hidden from screen readers
+    And screen readers get the same text for the bdd-pipeline project page's case as for the bdd-pipeline panel's case in <language>
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Below 960px the window frame goes under the steps; from 960px it stands beside them and stays in view while they scroll (R48).
+  @s22
+  # Project page 33
+  Scenario: Project page 33
+    Given the screen is <size>
+    And I open the bdd-pipeline project page with no stored language
+    Then the window frame of the bdd-pipeline project page sits <place>
+
+    Examples:
+      | size     | place                                                              |
+      | 390x844  | under the steps of section 02                                      |
+      | 768x1024 | under the steps of section 02                                      |
+      | 1024x768 | beside the steps of section 02 and stays in view while they scroll |
+      | 1440x900 | beside the steps of section 02 and stays in view while they scroll |
+
+  # The gates section: its lead and six cards, each a title and a line (R48).
+  @s26
+  # Project page 34
+  Scenario: Project page 34
+    Given I open the bdd-pipeline project page in <language>
+    Then the lead of section 03 of the bdd-pipeline project page reads "<lead>"
+
+    Examples:
+      | language | lead                                                                                                                                                                                                               |
+      | Spanish  | Cada rol tiene sus propios pasos, definidos en la configuración del proyecto. Si uno falla, el rol vuelve con el primer error a la vista; al segundo intento fallido, lo toma un modelo más potente o me pregunta. |
+      | English  | Each role has its own steps, defined in the project's configuration. If one fails, the role comes back with the first error in view; after a second failed attempt, a stronger model takes over or it asks me.     |
+
+  # The six gate cards, in order (R48).
+  @s26
+  # Project page 35
+  Scenario: Project page 35
+    Given I open the bdd-pipeline project page in <language>
+    Then gate card <position> of the bdd-pipeline project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                      | line                                                                                      |
+      | Spanish  | 1        | Tests                      | Unitarios y de aceptación: cada escenario Gherkin corre contra el código real.            |
+      | English  | 1        | Tests                      | Unit and acceptance: every Gherkin scenario runs against the real code.                   |
+      | Spanish  | 2        | Mutación del código        | Altera las líneas que cambió la feature. Un mutante que sobrevive es un test que falta.   |
+      | English  | 2        | Code mutation              | It alters the lines the feature changed. A surviving mutant is a missing test.            |
+      | Spanish  | 3        | Mutación del Gherkin       | Altera los ejemplos de los escenarios y encuentra los que ningún test verifica de verdad. |
+      | English  | 3        | Gherkin mutation           | It alters the examples of the scenarios and finds the ones no test truly verifies.        |
+      | Spanish  | 4        | Complejidad y duplicación  | CRAP ≤ 10 en cada función y nada de código duplicado.                                     |
+      | English  | 4        | Complexity and duplication | CRAP ≤ 10 in every function and no duplicated code.                                       |
+      | Spanish  | 5        | Superficie                 | Cada rol solo toca los archivos que le corresponden.                                      |
+      | English  | 5        | Surface                    | Each role touches only the files that belong to it.                                       |
+      | Spanish  | 6        | Firma                      | Cada commit lleva el rol que lo hizo, y el gate lo verifica.                              |
+      | English  | 6        | Signature                  | Every commit carries the role that made it, and the gate verifies it.                     |
+
+  # The gate cards are in one column below 720px, two from 720px and three from 960px (R48).
+  @s26
+  # Project page 36
+  Scenario: Project page 36
+    Given the screen is <size>
+    And I open the bdd-pipeline project page with no stored language
+    Then the gate cards of the bdd-pipeline project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 768x1024 | 2       |
+      | 1024x768 | 3       |
+
+  # Speed: six rows, each a tag in code and a line; command and setting tags are not translated (R48, R1).
+  @s27
+  # Project page 37
+  Scenario: Project page 37
+    Given I open the bdd-pipeline project page in <language>
+    Then speed row <position> of the bdd-pipeline project page has the code tag "<tag>" and reads "<line>"
+
+    Examples:
+      | language | position | tag                            | line                                                                                                                  |
+      | Spanish  | 1        | ya pasó, no se repite          | Un gate que ya pasó en un commit no vuelve a correr, y los archivos que ya pasaron en la feature se saltean.          |
+      | English  | 1        | already passed, never repeated | A gate that already passed on a commit does not run again, and files that already passed in the feature are skipped.  |
+      | Spanish  | 2        | mutate                         | La mutación se limita a las líneas cambiadas, corta en el primer test que falla y no repite mutantes ya eliminados.   |
+      | English  | 2        | mutate                         | Mutation is limited to the changed lines, stops at the first failing test and does not repeat mutants already killed. |
+      | Spanish  | 3        | skip                           | Un rol sin trabajo se saltea con un commit vacío que su gate verifica igual.                                          |
+      | English  | 3        | skip                           | A role with no work is skipped with an empty commit that its gate verifies all the same.                              |
+      | Spanish  | 4        | roles.parallel                 | Los roles independientes corren en paralelo, cada uno en su propio worktree.                                          |
+      | English  | 4        | roles.parallel                 | Independent roles run in parallel, each in its own worktree.                                                          |
+      | Spanish  | 5        | eta                            | Estima cuánto falta por rol con tiempos medidos y registra cuánto se desvió cada estimación.                          |
+      | English  | 5        | eta                            | It estimates the time left for each role from measured timings and records how far each estimate was off.             |
+      | Spanish  | 6        | init --preset                  | Arranca en proyectos TypeScript, Flutter o Python con la configuración de su stack.                                   |
+      | English  | 6        | init --preset                  | It starts on TypeScript, Flutter or Python projects with their stack's configuration.                                 |
+
+  # Each speed tag sits beside its line from 720px and above it below (R48).
+  @s27
+  # Project page 38
+  Scenario: Project page 38
+    Given the screen is <size>
+    And I open the bdd-pipeline project page with no stored language
+    Then the tag of every speed row of the bdd-pipeline project page sits <place> its line
+
+    Examples:
+      | size     | place  |
+      | 390x844  | above  |
+      | 768x1024 | beside |
+
+  # Where it is used: the lead and five rows in order, each a name and a note as one link, and the count (R48, R40).
+  @s28
+  # Project page 39
+  Scenario: Project page 39
+    Given I open the bdd-pipeline project page in <language>
+    Then the lead of section 05 of the bdd-pipeline project page reads "<lead>"
+
+    Examples:
+      | language | lead                                                                                      |
+      | Spanish  | Todo lo que lleva el sello de bdd-pipeline en este portfolio pasó por estos gates.        |
+      | English  | Everything that carries the bdd-pipeline seal in this portfolio went through these gates. |
+
+  # The five usage rows, in order: the name and the note are one link, and the count is shown as text (R48, R5).
+  @s28 @s31
+  # Project page 40
+  Scenario: Project page 40
+    Given I open the bdd-pipeline project page in <language>
+    Then usage row <position> of the bdd-pipeline project page links "<name>" and "<note>" to <address> and shows the count <count>
+
+    Examples:
+      | language | position | name                    | note                                            | address                                  | count |
+      | Spanish  | 1        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#neurohogar                           | 889   |
+      | English  | 1        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#neurohogar                           | 889   |
+      | Spanish  | 2        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 237   |
+      | English  | 2        | This site               | the portfolio you are reading                   | ../                                      | 237   |
+      | Spanish  | 3        | Germinator              | IoT de punta a punta: firmware, gateway y web   | ../#proyectos                            | 217   |
+      | English  | 3        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#proyectos                            | 217   |
+      | Spanish  | 4        | Mate, Tinta y Disparate | sitio en producción de un taller literario      | ../#disparate                            | 93    |
+      | English  | 4        | Mate, Tinta y Disparate | a writing workshop's site, live in production   | ../#disparate                            | 93    |
+      | Spanish  | 5        | bdd-pipeline            | se desarrolla con su propia copia estable       | https://github.com/reimonlp/bdd-pipeline | 48    |
+      | English  | 5        | bdd-pipeline            | developed with its own stable copy              | https://github.com/reimonlp/bdd-pipeline | 48    |
+
+  # Each usage bar's length is its count over the largest, 889 the full bar; the bar is decoration and screen readers get the count as text (R48, R25).
+  @s28
+  # Project page 41
+  Scenario: Project page 41
+    Given I open the bdd-pipeline project page with no stored language
+    Then the bar of usage row <position> of the bdd-pipeline project page is <count>/889 of the full bar
+    And the bar of usage row <position> of the bdd-pipeline project page is hidden from screen readers
+
+    Examples:
+      | position | count |
+      | 1        | 889   |
+      | 2        | 237   |
+      | 5        | 48    |
+
+  # Built with: the chips, names that are not translated, then the paragraph (R48, R1).
+  @s29
+  # Project page 42
+  Scenario: Project page 42
+    Given I open the bdd-pipeline project page in <language>
+    Then the chips of section 06 of the bdd-pipeline project page read, in order, "TypeScript, Node 24, Claude Code, Gherkin / APS, Vitest, Mutation testing, GPLv3"
+    And the body of section 06 of the bdd-pipeline project page reads "<body>"
+
+    Examples:
+      | language | body                                                                                                                                                                                                                                                                                      |
+      | Spanish  | Corre TypeScript directo sobre Node 24, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates. |
+      | English  | It runs TypeScript directly on Node 24, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates.          |
+
+  # The contact call to action at #contacto of the page: heading, line, the address as a mailto link and the way back to the panel; no phone number (R48, R3).
+  @s30 @s31
+  # Project page 43
+  Scenario: Project page 43
+    Given I open the bdd-pipeline project page in <language>
+    Then the contact call to action of the bdd-pipeline project page has the address #contacto
+    And the heading of the contact call to action of the bdd-pipeline project page reads "<heading>"
+    And the contact call to action of the bdd-pipeline project page reads "<line>"
+    And the contact call to action of the bdd-pipeline project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
+    And the contact call to action of the bdd-pipeline project page has a button "<back>" to ../#bdd-pipeline
+    And no phone number is in the bdd-pipeline project page's DOM
+
+    Examples:
+      | language | heading                               | line                                                   | back                  |
+      | Spanish  | ¿Tu equipo trabaja con agentes de IA? | Puedo ayudarte a que lo que entregan llegue probado.   | Volver al portfolio   |
+      | English  | Does your team work with AI agents?   | I can help make sure what they deliver arrives tested. | Back to the portfolio |
+
+  # The page's anchors are exactly these: inside the site in the same tab, the two GitHub links in a new tab without access to the opener, the mailto and the jump (R48, R5).
+  @s31
+  # Project page 44
+  Scenario: Project page 44
+    Given I open the bdd-pipeline project page with no stored language
+    Then the bdd-pipeline project page has 10 anchors
+    And the bdd-pipeline project page has <count> anchors to <address> that open <where>
+
+    Examples:
+      | address                                  | count | where                                     |
+      | ../#bdd-pipeline                         | 2     | in the same tab                           |
+      | #contacto                                | 1     | in the same tab                           |
+      | ../#neurohogar                           | 1     | in the same tab                           |
+      | ../                                      | 1     | in the same tab                           |
+      | ../#proyectos                            | 1     | in the same tab                           |
+      | ../#disparate                            | 1     | in the same tab                           |
+      | https://github.com/reimonlp/bdd-pipeline | 2     | in a new tab without access to the opener |
+      | mailto:contacto@reimon.dev               | 1     | in the same tab                           |
+
+  # The page states facts about its own project: it names no endpoint and no private repository (R48, R47, R5).
+  @s32
+  # Project page 45
+  Scenario: Project page 45
+    Given I open the bdd-pipeline project page in <language>
+    Then the bdd-pipeline project page names no endpoint
+    And the bdd-pipeline project page names no private repository
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Text contrast is at least 4.5 to 1, and every control and link has a touch target of at least 44 by 44 pixels and a visible focus ring (R48, R10, R11).
+  @s14
+  # Project page 46
+  Scenario: Project page 46
+    Given I open the bdd-pipeline project page with no stored language
+    Then text contrast of the bdd-pipeline project page is at least 4.5 to 1 in both languages
+    And every control and link of the bdd-pipeline project page has a touch target of at least 44 by 44 pixels
+    And every control and link of the bdd-pipeline project page shows a visible focus ring when focused
+
+  # The page prints under R7: dark ink on a light background in A4 portrait, every section whole and the case finished with its window header (R48, R7).
+  @s8 @s33
+  # Project page 47
+  Scenario: Project page 47
+    Given I open the bdd-pipeline project page with no stored language
+    When half of the bdd-pipeline project page's case comes on screen
+    And the bdd-pipeline project page's case plays 5 steps
+    And I print the bdd-pipeline project page
+    Then the printed page is A4 portrait with dark ink on a light background
+    And every section of the bdd-pipeline project page is printed whole
+    And the bdd-pipeline project page's case is finished
+    And the window frame of the bdd-pipeline project page is printed with its header
+    And the logo of the bdd-pipeline project page is printed with the dark plate
+
+  # In print the corner toggle and the buttons are hidden (R48, R7).
+  @s8 @s33
+  # Project page 48
+  Scenario: Project page 48
+    Given I open the bdd-pipeline project page with no stored language
+    When I print the bdd-pipeline project page
+    Then the <piece> of the bdd-pipeline project page is not printed
+
+    Examples:
+      | piece                                 |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |

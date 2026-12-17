@@ -61,19 +61,19 @@ Feature: bdd-pipeline panel
     Then the bdd-pipeline panel has no terminal window
     And no text of the bdd-pipeline panel names a terminal, in either language, on screen, in print or for screen readers
 
-  # The CV's bdd-pipeline entry gains the sentences of the lead on the estimate per role, the reopen of the chain, the stacks it adapts to and the reruns of only what changed (R42).
-  @s58 @s61
+  # The CV's bdd-pipeline entry keeps the estimate per role and the reopen of the chain, even though the panel's lead no longer says them, and names the stacks it adapts to and the reruns of only what changed (R42, R44).
+  @s58 @s61 @s10
   # bdd-pipeline panel 5
   Scenario: bdd-pipeline panel 5
     Given I open the printable CV
     Then the bdd-pipeline entry of cv.html names "<claim>"
 
     Examples:
-      | claim                        |
-      | por rol                      |
-      | reabre la cadena             |
-      | TS, Flutter o Python         |
-      | lo que cambió                |
+      | claim                |
+      | por rol              |
+      | reabre la cadena     |
+      | TS, Flutter o Python |
+      | lo que cambió        |
 
   # The CV's bdd-pipeline entry shows its repository as text in the mono-link style of the fan controller's repository, and cv.pdf says the same in two A4 pages (R42).
   @s58 @s61
@@ -83,3 +83,83 @@ Feature: bdd-pipeline panel
     Then the bdd-pipeline entry of cv.html shows the repository "github.com/reimonlp/bdd-pipeline" as the fan controller entry shows its own
     And cv.pdf says what the bdd-pipeline entry of cv.html says
     And cv.pdf is two A4 pages
+
+  # Under the repository link, a second link reads "Ver el proyecto en detalle →" / "See the project in detail →": a plain link, not a button, to bdd-pipeline/ that opens in the same tab (R44, R48).
+  @s3 @s12
+  # bdd-pipeline panel 7
+  Scenario: bdd-pipeline panel 7
+    Given I open the portfolio in <language>
+    Then the bdd-pipeline panel's detail link reads "<text>"
+    And the bdd-pipeline panel's detail link is a plain link to bdd-pipeline/ that opens in the same tab
+
+    Examples:
+      | language | text                         |
+      | Spanish  | Ver el proyecto en detalle → |
+      | English  | See the project in detail →  |
+
+  # The detail link leads inside the site, so the page still has 10 links that lead outside it (R5, R44).
+  @s4 @s12
+  # bdd-pipeline panel 8
+  Scenario: bdd-pipeline panel 8
+    Given I open the portfolio with no stored language
+    Then the page has 10 links that lead outside the site
+    And the bdd-pipeline panel's detail link leads inside the site
+
+  # The detail link sits under the repository link and before the case at every size, the short phone with the insignia beside the title included (R44, R40).
+  @s9 @s12 @s13
+  # bdd-pipeline panel 9
+  Scenario: bdd-pipeline panel 9
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the bdd-pipeline detail link sits under the repository link and before the case
+
+    Examples:
+      | size     |
+      | 1440x900 |
+      | 768x1024 |
+      | 390x844  |
+      | 360x640  |
+
+  # The detail link never drops and has a touch target of at least 44 by 44 pixels (R44, R24, R10).
+  @s12 @s13
+  # bdd-pipeline panel 10
+  Scenario: bdd-pipeline panel 10
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the bdd-pipeline detail link is shown
+    And the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels
+
+    Examples:
+      | size      |
+      | 360x640   |
+      | 390x844   |
+      | 768x1024  |
+      | 1024x768  |
+      | 1280x720  |
+      | 1366x768  |
+      | 1440x900  |
+      | 1920x1080 |
+      | 844x390   |
+
+  # The panel prints the link to its repository and the link to its detail page (R7, R44).
+  @s8 @s12
+  # bdd-pipeline panel 11
+  Scenario: bdd-pipeline panel 11
+    Given I open the portfolio with no stored language
+    When I print the portfolio
+    Then the bdd-pipeline repository link is printed
+    And the bdd-pipeline detail link is printed
+
+  # Following the detail link opens the bdd-pipeline project page in the language of the portfolio (R44, R48).
+  @s12 @s17
+  # bdd-pipeline panel 12
+  Scenario: bdd-pipeline panel 12
+    Given I open the portfolio in <language>
+    When I activate the bdd-pipeline panel's detail link
+    Then the bdd-pipeline project page is open in the same tab
+    And the bdd-pipeline project page is in <language>
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
