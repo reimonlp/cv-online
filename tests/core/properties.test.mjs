@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage } from '../../src/core/rules.mjs';
+import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
@@ -331,5 +331,29 @@ test('property: every project page has both languages in every text, its first f
     assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
     assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
     for (const action of [...page.actions, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
+  }
+});
+
+test('property: every capture of a project page is a registered capture of its panel, and every link stays relative to its folder', () => {
+  const walk = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => walk(item, found));
+    else if (node && typeof node === 'object') {
+      if (typeof node.src === 'string') found.push(node);
+      if (typeof node.href === 'string') found.push(node);
+      Object.values(node).forEach((item) => walk(item, found));
+    }
+    return found;
+  };
+  for (const page of PAGES) {
+    const panelOf = PANELS.find((item) => item.page?.href === `${page.id}/`);
+    assert.ok(panelOf, `${page.id} has a panel that links to it`);
+    for (const item of walk(page)) {
+      if (item.src) {
+        const shot = (panelOf.shots ?? []).find((candidate) => candidate.src === item.src);
+        assert.ok(shot && imageEntry(item.src), `${page.id}: ${item.src} is a capture of its panel`);
+        assert.deepEqual(item.alt, shot.alt);
+      }
+      if (item.href) assert.match(item.href, /^(\.\.\/|#|mailto:|https:\/\/)/, `${page.id}: ${item.href} is relative to its folder or leaves the site`);
+    }
   }
 });
