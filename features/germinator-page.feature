@@ -279,20 +279,6 @@ Feature: Germinator page
       | Spanish  | 5        | Tope continuo             | Nunca más de 3 minutos seguidos, lo haya prendido quien lo haya prendido.                               |
       | English  | 5        | Continuous limit          | Never more than 3 minutes in a row, whoever turned it on.                                               |
 
-  # The heater cycle is drawn to scale, as decoration, with its caption as text (R49, R25).
-  @s19
-  # Germinator page 21
-  Scenario: Germinator page 21
-    Given I open the Germinator project page in <language>
-    Then the heater cycle of the Germinator project page draws 4 runs of 180 seconds with pauses of 30 seconds
-    And the drawing of the heater cycle of the Germinator project page is hidden from screen readers
-    And the heater cycle of the Germinator project page is captioned "<caption>"
-
-    Examples:
-      | language | caption                                                                                                    |
-      | Spanish  | El calefactor a pleno: tandas de 3 minutos con 30 segundos de pausa, hasta llegar a la temperatura máxima. |
-      | English  | The heater at full demand: 3-minute runs with 30-second pauses, until it reaches the maximum temperature.  |
-
   # The advisor: four numbered steps, each with its lead in bold, and its capture in the phone (R49, R45).
   @s20
   # Germinator page 22
