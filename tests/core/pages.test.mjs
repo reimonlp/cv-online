@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, usageRows } from '../../src/core/pages.mjs';
-import { PUBLIC_LINKS, hasForbiddenText } from '../../src/core/rules.mjs';
+import { hasForbiddenText } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
 const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
@@ -126,7 +126,6 @@ test('R48 (S28, S31): five usage rows in order, inside the site but for the publ
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
-  assert.ok(PUBLIC_LINKS.includes(REPOSITORY));
 });
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {

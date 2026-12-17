@@ -109,9 +109,7 @@ export const PANELS = [
       'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
       'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'
     ),
-    // R44 (S70): its public repository, under the lead.
-    link: 'https://github.com/reimonlp/bdd-pipeline',
-    // R44 (S12): its project page (src/core/pages.mjs), under the repository link; it leads inside the site.
+    // R44 (S12, S38): its project page (src/core/pages.mjs), inside the site; that page, not the panel, links the repository.
     page: { href: 'bdd-pipeline/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
     stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
     // The real loop of the CLI: role names are its agent ids; the retry rules come from its orchestration guide.

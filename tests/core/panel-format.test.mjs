@@ -237,9 +237,9 @@ test('R37, R17 (S79, S80): the capture is registered at its 2x size with a narro
   assert.equal(IMAGES['curso-grilla-desktop.webp'], undefined);
 });
 
-test('R5, R44 (S11, S12): the bdd-pipeline repository leads the outside links, and there are ten', () => {
-  assert.equal(PUBLIC_LINKS.length, 10);
-  assert.equal(PUBLIC_LINKS[0], 'https://github.com/reimonlp/bdd-pipeline');
+test('R5, R44 (S4, S38): the portfolio has nine outside links, and the bdd-pipeline repository is not one of them', () => {
+  assert.equal(PUBLIC_LINKS.length, 9);
+  assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/bdd-pipeline'));
   assert.ok(PUBLIC_LINKS.includes('https://disparate.com.ar/'));
   assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/ingreso_info_unlp'));
   assert.deepEqual(externalLinks(), PUBLIC_LINKS);
@@ -334,9 +334,10 @@ test('R44, R48 (S3, S12): the bdd-pipeline panel, and no other, links to its det
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
-test('R44 (S69–S71): the bdd-pipeline panel links its public repository and has no terminal commands', () => {
+test('R44 (S38, S69, S71): the bdd-pipeline panel names no repository and has no terminal commands', () => {
   const pipeline = panel('bdd-pipeline');
-  assert.equal(pipeline.link, 'https://github.com/reimonlp/bdd-pipeline');
+  assert.equal(pipeline.link, undefined);
+  assert.doesNotMatch(JSON.stringify(pipeline), /github\.com/i);
   assert.equal(pipeline.commands, undefined);
   assert.doesNotMatch(JSON.stringify(pipeline), /terminal/i);
 });

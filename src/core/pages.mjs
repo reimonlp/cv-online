@@ -23,6 +23,9 @@ export function codeParts(text) {
   return text.split('`').map((part, index) => ({ text: part, code: index % 2 === 1 })).filter((part) => part.text);
 }
 
+// R5, R48: the public repository, linked from the project page only.
+const BDD_PIPELINE_REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
+
 function bddPipelinePage() {
   const project = panel('bdd-pipeline');
   const contactId = 'contacto';
@@ -35,7 +38,7 @@ function bddPipelinePage() {
     { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 237, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
-    { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: project.link }
+    { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
   ]);
   const scenarios = uses.reduce((sum, use) => sum + use.count, 0);
 
@@ -56,7 +59,7 @@ function bddPipelinePage() {
       'A CLI that makes AI agents prove their work: each role writes, a deterministic gate judges it, and the next one starts only on green.'
     ),
     actions: [
-      { href: project.link, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
+      { href: BDD_PIPELINE_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") }
     ],
     // The project's own figures on 2026-12-16 (R48 names the source of each).
