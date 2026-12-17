@@ -95,11 +95,11 @@ test('R3 (S35): the contact lead drops the hedge', () => {
   ));
 });
 
-test('R34, R44 (S40–S52, S65, S66, S72): every project lead is the approved text, the bdd-pipeline one with its estimate and its reopen', () => {
+test('R34, R44 (S40–S52, S65, S66, S72): every project lead is the approved text, the bdd-pipeline one a single sentence', () => {
   const leads = {
     'bdd-pipeline': both(
-      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.',
-      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.'),
+      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
+      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'),
     neurohogar: both(
       'Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.',
       'I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.'),
@@ -323,6 +323,15 @@ test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that as
     'No-surprise updates: it asks before installing a new version and never stops working offline.'));
   assert.deepEqual(bullets.slice(0, 5).map(({ es }) => es.split(':')[0]), ['Lo que importa ahora, primero', 'Lo recurrente no se pierde', 'Empezar cuesta menos', 'Hacer menos también cuenta', 'Sin culpa']);
   for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
+});
+
+test('R44, R48 (S3, S12): the bdd-pipeline panel, and no other, links to its detail page inside the site', () => {
+  assert.deepEqual(panel('bdd-pipeline').page, {
+    href: 'bdd-pipeline/',
+    label: both('Ver el proyecto en detalle →', 'See the project in detail →')
+  });
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline']);
+  assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
 test('R44 (S69–S71): the bdd-pipeline panel links its public repository and has no terminal commands', () => {

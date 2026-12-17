@@ -1,9 +1,9 @@
 // Copy of the one-pager, panel by panel. Each text keeps both languages side by side.
 // `stack` lists technologies (the printed CV must name each one); `tags` lists features or duties.
-const t = (es, en = es) => ({ es, en });
+export const t = (es, en = es) => ({ es, en });
 const site = (file) => `assets/site/${file}`;
 const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
-const tech = (...names) => names.map((name) => t(name));
+export const tech = (...names) => names.map((name) => t(name));
 const role = (id, does) => ({ id, does });
 const step = (row, state, es, en) => (es ? { row, state, say: t(es, en) } : { row, state });
 const cents = (amount) => Math.round(amount * 100) / 100;
@@ -106,11 +106,13 @@ export const PANELS = [
     title: t('bdd-pipeline'),
     highlight: t('pipeline'),
     lead: t(
-      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.',
-      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.'
+      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
+      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'
     ),
     // R44 (S70): its public repository, under the lead.
     link: 'https://github.com/reimonlp/bdd-pipeline',
+    // R44 (S12): its project page (src/core/pages.mjs), under the repository link; it leads inside the site.
+    page: { href: 'bdd-pipeline/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
     stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
     // The real loop of the CLI: role names are its agent ids; the retry rules come from its orchestration guide.
     loop: {
@@ -614,9 +616,9 @@ export function badgeParts(item, language) {
   return { count: String(item.scenarios), scenarios: UI.badge.scenarios[language], verified: UI.badge.verified[language] };
 }
 
-// Every { es, en } pair in the page copy, wherever it is nested.
+// Every { es, en } pair in the portfolio copy.
 export function panelStrings() {
-  return collect([UI, PANELS]);
+  return textPairs([UI, PANELS]);
 }
 
 // Every technology the page names, once: project stacks, programming languages and skill groups.
@@ -639,8 +641,9 @@ export function externalLinks() {
   return [...PANELS.flatMap(links), ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
 }
 
-function collect(node) {
+// Every { es, en } pair of a piece of copy, wherever it is nested.
+export function textPairs(node) {
   if (!node || typeof node !== 'object') return [];
   if ('es' in node) return [node];
-  return Object.values(node).flatMap((child) => collect(child));
+  return Object.values(node).flatMap((child) => textPairs(child));
 }
