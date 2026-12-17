@@ -49,10 +49,10 @@ Approved visual direction: the sample in `tmp/muestra-indoor/` (its `muestra.js`
 - S9: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17, Project page 40, Project page 41; QA Flow 35
 
 ## core
-**Allowed edits**: `src/core/`, `tests/core/`, `assets/site/`
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/project.mjs`
 **Rules**: S1–S5, S9.
-- The section, its six parts, the image and its markers' positions are data in `src/core/pages.mjs`; the image joins `IMAGES` in `src/core/rules.mjs` with a 600px copy (`npm run images`).
-- The image is the approved render: `~/Work/germinator-3d/renders/pagina.png` resized to 1200px wide, WebP.
+- The section, its six parts, the image's address, alternative and caption, and its markers' positions are data in `src/core/pages.mjs`.
+- The core gate runs the ui suite, so the template keeps rendering: a section with no body of its own shows its number and heading only (`src/ui/project.mjs`).
 - "Este sitio" counts 332; the first figure of the bdd-pipeline page follows from the rows.
 
 ## acceptance
@@ -61,10 +61,11 @@ Approved visual direction: the sample in `tmp/muestra-indoor/` (its `muestra.js`
 - The step "step <n> of section NN … with … in bold" already serves section 04; it serves 02 and 05 the same way.
 
 ## ui
-**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `src/core/rules.mjs`, `tests/core/`, `assets/site/`
 **Rules**: S3–S8; `npm run fit` at every R14 size in both languages.
 QA flows to run before the gate: 9, 11, 14, 35 and 36.
 - The image is not one of R17's screenshots: it opens no viewer.
+- The image is the approved render: `~/Work/germinator-3d/renders/pagina.png` resized to 1200px wide, WebP. It joins `IMAGES` in `src/core/rules.mjs` with a 600px copy (`npm run images`) in the same commit that draws it, since the ui suite checks every registered image is rendered.
 
 ## cleaner
 Files to clean: `src/core/pages.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `acceptance/steps/project.ts`.
