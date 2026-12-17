@@ -97,7 +97,7 @@ Feature: Project page
   # Project page 11
   Scenario: Project page 11
     Given I open the bdd-pipeline project page in <language>
-    Then the bdd-pipeline project page is titled "bdd-pipeline — Ramón Ligorria"
+    Then the bdd-pipeline project page is titled "bdd-pipeline — reimon.dev"
     And the bdd-pipeline project page has the description "<description>"
     And the bdd-pipeline project page has the site's favicon
 
@@ -116,9 +116,9 @@ Feature: Project page
     And the back link of the bdd-pipeline project page reads "<back>" and leads to ../#bdd-pipeline
 
     Examples:
-      | language | back                          |
-      | Spanish  | ← Portfolio de Ramón Ligorria |
-      | English  | ← Ramón Ligorria's portfolio  |
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
 
   # Following the back link opens the portfolio at the bdd-pipeline panel (R48, R18).
   @s19 @s31
@@ -640,3 +640,29 @@ Feature: Project page
       | language toggle                       |
       | header buttons                        |
       | buttons of the contact call to action |
+
+  # The author's name is not on the project page: not in its text, title, description or image alternatives (R48).
+  @s37
+  # Project page 49
+  Scenario: Project page 49
+    Given I open the bdd-pipeline project page in <language>
+    Then no text, title, description or image alternative of the bdd-pipeline project page names "<name>"
+
+    Examples:
+      | language | name     |
+      | Spanish  | Ramón    |
+      | Spanish  | Ligorria |
+      | English  | Ramón    |
+      | English  | Ligorria |
+
+  # On the portfolio the hero is the only visible text with the author's name (R48).
+  @s37
+  # Project page 50
+  Scenario: Project page 50
+    Given I open the portfolio in <language>
+    Then the hero is the only visible text of the portfolio that names "<name>"
+
+    Examples:
+      | language | name           |
+      | Spanish  | Ramón Ligorria |
+      | English  | Ramón Ligorria |
