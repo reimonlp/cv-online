@@ -276,7 +276,7 @@ flow('Flow 2 — Language toggle', async () => {
   assert.ok(chat.text.includes('!g b taller') && chat.text.includes('Para ser invitado utiliza'), 'the chat still reads in Spanish');
   assert.equal(chat.lang, 'es');
   const body = await evaluate('document.body.innerText');
-  for (const same of ['gherkin-writer', 'github.com/reimonlp/bdd-pipeline', 'TypeScript', 'PlatformIO', 'Curso Inicial 2022 - UNLP Informática', 'disparate.com.ar']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
+  for (const same of ['gherkin-writer', 'github.com/neurohogar/tareas-hogar', 'TypeScript', 'PlatformIO', 'Curso Inicial 2022 - UNLP Informática', 'disparate.com.ar']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
   const phone = await evaluate(`(() => { const head = document.querySelector('#reibot .wa-head'); return { title: head.querySelector('b').textContent, status: head.querySelector('small').textContent,
     input: document.querySelector('#reibot .wa-input').textContent.trim(), pills: [...document.querySelectorAll('#disparate .bar .addr, #disparate .omni')].map((pill) => pill.textContent.trim()) }; })()`);
   assert.deepEqual(phone, { title: 'reiBOT', status: panel('reibot').chat.status.es, input: panel('reibot').chat.input.es, pills: ['disparate.com.ar', 'disparate.com.ar'] }, 'reiBOT\'s phone and the Mate window read as in Spanish');
@@ -489,7 +489,7 @@ flow('Flow 9 — Browser print', async () => {
     '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .repo a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
+    '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
     '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips',
     '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
@@ -524,7 +524,7 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.paper, 'rgb(255, 255, 255)');
     assert.equal(result.ink, 'rgb(17, 17, 17)');
     assert.deepEqual(result.cut, [], `${size}: everything that should print does`);
-    assert.equal(await count('#bdd-pipeline .repo a'), 2, `${size}: both links of the bdd-pipeline panel print`);
+    assert.equal(await count('#bdd-pipeline a'), 1, `${size}: the bdd-pipeline panel prints its one link`);
     assert.equal(result.bullets, 0, `${size}: every bullet prints`);
     assert.equal(result.costing, 1, `${size}: the Margarita costing capture prints once`);
     assert.deepEqual(result.taught.headings, panel('leadership').lessons.map((course) => `${course.title.es} · ${course.meta.es}`), `${size}: both course headings print with their meta`);
@@ -592,7 +592,7 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail link leads inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`(() => { const link = document.querySelector('#bdd-pipeline .detail a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })()`), ['bdd-pipeline/', false]);
+  assert.deepEqual(await evaluate(`(() => { const link = document.querySelector('#bdd-pipeline .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })()`), ['bdd-pipeline/', false]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -989,7 +989,7 @@ flow('Flow 15 — bdd-pipeline case', async () => {
     const indigo = painted.filter((value) => { const [r, g, b, a = 1] = value.match(/[\\d.]+/g).map(Number); const high = Math.max(r, g, b); const low = Math.min(r, g, b);
       if (a === 0 || high === low || high < 90) return false; const sat = (high - low) / high; const hue = high === b ? 240 + 60 * (r - g) / (high - low) : 0; return high === b && sat > 0.45 && hue >= 225 && hue <= 285; });
     return { states, indigo, ground: getComputedStyle(panel).backgroundColor, glow: getComputedStyle(panel).backgroundImage,
-      accent: { title: pick('h2 em', 'color'), narration: pick('.narration', 'borderLeftColor') }, terminal: /terminal/i.test(panel.innerText), repo: panel.querySelector('.repo a')?.textContent,
+      accent: { title: pick('h2 em', 'color'), narration: pick('.narration', 'borderLeftColor') }, terminal: /terminal/i.test(panel.innerText), links: [...panel.querySelectorAll('a')].map((link) => link.getAttribute('href')), button: pick('.to-page a', 'backgroundColor'),
       chip: pick('.chips li', 'color'), chipBorder: pick('.chips li', 'borderTopColor'),
       steps: [...panel.querySelectorAll('.step')].map((step) => { const style = getComputedStyle(step); return { plate: style.backgroundColor, ratio: (() => { const [x, y] = [luminance(parse(style.color)), luminance(parse(style.backgroundColor))]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); })(), text: step.textContent }; }),
       ghost: (() => { const node = panel.querySelector('.ghost'); if (!node || !node.getClientRects().length) return null; const style = getComputedStyle(node); return { fill: style.color, stroke: parseFloat(style.webkitTextStrokeWidth) }; })() };
@@ -1014,9 +1014,9 @@ flow('Flow 15 — bdd-pipeline case', async () => {
       assert.equal(found.states.escalate.light, 'rgb(251, 191, 36)', `${at}: a stronger model, an amber light`);
       assert.deepEqual([found.states.working.plate, found.states.working.light, found.states.working.animation], [NAVY, 'rgb(226, 232, 240)', 'gate-pulse'], `${at}: working, dark plate, white light that pulses`);
       assert.deepEqual([found.states.pending.plate, found.states.pending.light, found.states.pending.animation], ['rgb(30, 41, 59)', 'rgb(51, 65, 85)', 'none'], `${at}: not run yet, dark plate with a dim light`);
-      // Accent: emerald on the title's word, the narration line and the chips; no terminal, the repository link instead (Flow 30).
+      // Accent: emerald on the title's word, the narration line and the chips; no terminal, the detail button instead (Flow 30).
       assert.equal(found.terminal, false, `${at}: no terminal`);
-      assert.equal(found.repo, 'github.com/reimonlp/bdd-pipeline', `${at}: the repository link`);
+      assert.deepEqual([found.links, found.button], [['bdd-pipeline/'], EMERALD], `${at}: the detail button, the only link`);
       assert.equal(found.accent.title, EMERALD, `${at}: the emphasised word`);
       assert.equal(found.accent.narration, EMERALD, `${at}: the narration line`);
       assert.ok(found.chip === EMERALD || found.chipBorder.includes('52, 211, 153'), `${at}: the chips (${found.chip} / ${found.chipBorder})`);
@@ -1144,7 +1144,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     assert.equal(await evaluate(`${SEEN}(document.querySelector('#neurohogar .repo a'))`), true, `${size}: the repository link shows`);
     assert.equal(await evaluate(`document.querySelector('#neurohogar .repo').innerText.trim()`), 'github.com/neurohogar/tareas-hogar', `${size}: the link shows alone`);
     assert.equal(await evaluate(`document.querySelector('#neurohogar .repo a').getAttribute('href')`), 'https://github.com/neurohogar/tareas-hogar');
-    assert.deepEqual(await seenAll('#bdd-pipeline .repo a'), [true, true], `${size}: the bdd-pipeline repository and detail links show`);
+    assert.deepEqual(await seenAll('#bdd-pipeline a'), [true], `${size}: the bdd-pipeline detail link shows`);
   }
 
   // Step 6: what a trimmed size drops is still read by screen readers.
@@ -2875,19 +2875,15 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
   assert.deepEqual(loaded.filter((url) => !url.startsWith(ORIGIN)), [], 'no request leaves the site');
 });
 
-flow('Flow 30 — bdd-pipeline panel: repository and detail links, no terminal', async () => {
+flow('Flow 30 — bdd-pipeline panel: the detail button, no repository link, no terminal', async () => {
   const REPO = 'github.com/reimonlp/bdd-pipeline';
   const read = () => evaluate(`(() => {
-    const root = document.querySelector('#bdd-pipeline'); const link = root.querySelector('.repo a'); const lead = root.querySelector('.lead'); const loop = root.querySelector('.loop');
+    const root = document.querySelector('#bdd-pipeline'); const link = root.querySelector('a'); const lead = root.querySelector('.lead'); const loop = root.querySelector('.loop');
     const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
-    // The line of text of a link, without the padding of its touch target.
-    const line = (node) => { const range = document.createRange(); range.selectNodeContents(node); return box(range); };
-    const detail = root.querySelector('.detail a');
     // How much of a link's own box a finger reaches: nothing else answers inside it.
     const reach = (node) => { node.scrollIntoView({ block: 'center', behavior: 'instant' }); const { left, top, bottom } = node.getBoundingClientRect(); let own = 0;
       for (let y = top + 0.5; y < bottom; y += 1) if (node.contains(document.elementFromPoint(left + 20, y))) own += 1; return own; };
-    return { text: link.textContent.trim(), href: link.getAttribute('href'), shown: ${SEEN}(link), link: line(link),
-      detail: { text: detail.textContent, shown: ${SEEN}(detail), line: line(detail), width: detail.getBoundingClientRect().width }, reach: [reach(link), reach(detail)], lead: box(lead), loop: box(loop), leadText: lead.textContent,
+    return { links: root.querySelectorAll('a').length, text: link.textContent, href: link.getAttribute('href'), shown: ${SEEN}(link), link: box(link), fill: getComputedStyle(link).backgroundColor, reach: reach(link), lead: box(lead), loop: box(loop), leadText: lead.textContent,
       terminal: root.querySelectorAll('.term').length, words: root.innerText };
   })()`);
   for (const language of ['es', 'en']) {
@@ -2897,14 +2893,11 @@ flow('Flow 30 — bdd-pipeline panel: repository and detail links, no terminal',
       await settle();
       const at = `${size} ${language}`;
       const m = await read();
-      assert.deepEqual([m.text, m.href, m.shown], [REPO, `https://${REPO}`, true], `${at}: the repository link shows`);
+      assert.deepEqual([m.links, m.text, m.href, m.shown, m.fill], [1, panel('bdd-pipeline').page.label[language], 'bdd-pipeline/', true, 'rgb(52, 211, 153)'], `${at}: the detail button shows, the panel's only link`);
+      assert.ok(!m.words.includes(REPO), `${at}: the repository is not named`);
       assert.ok(m.link.top >= m.lead.bottom - 1 && m.link.left < m.lead.right, `${at}: under the lead`);
       assert.ok(m.link.bottom <= m.loop.top + 1 || m.loop.left >= m.link.right - 1, `${at}: before the case (above it, or with the case in the next column)`);
-      const { detail } = m;
-      assert.deepEqual([detail.text, detail.shown], [panel('bdd-pipeline').page.label[language], true], `${at}: the detail link shows`);
-      assert.ok(detail.line.top >= m.link.bottom - 1 && Math.abs(detail.line.left - m.link.left) < 2, `${at}: the detail link is under the repository link`);
-      assert.ok(detail.line.bottom <= m.loop.top + 1 || m.loop.left >= detail.line.right - 1, `${at}: the detail link is before the case`);
-      assert.ok(detail.width >= 44 && m.reach.every((own) => own >= 44), `${at}: each link answers on 44px of its own (${m.reach})`);
+      assert.ok(m.link.right - m.link.left >= 44 && m.reach >= 44, `${at}: the link answers on 44px (${m.reach})`);
       assert.equal(m.terminal, 0, `${at}: no terminal window`);
       assert.ok(!/terminal|bdd-pipeline gate|acceptance-mutate/i.test(m.words), `${at}: nothing names a terminal or a command`);
       assert.equal(m.leadText, panel('bdd-pipeline').lead[language], `${at}: the one-sentence lead`);
@@ -2913,11 +2906,9 @@ flow('Flow 30 — bdd-pipeline panel: repository and detail links, no terminal',
     await viewport('1440x900');
     await settle();
     await scrollToPanel(panelAt('bdd-pipeline'));
-    const tab = await clickOpensTab('#bdd-pipeline .repo a');
-    assert.equal(tab.canAccessOpener, false, `${language}: the repository cannot reach back`);
     const visited = await tabThrough('bdd-pipeline');
-    assert.deepEqual(visited, [REPO, panel('bdd-pipeline').page.label[language]], `${language}: Tab reaches both links`);
-    await follow('#bdd-pipeline .detail a');
+    assert.deepEqual(visited, [panel('bdd-pipeline').page.label[language]], `${language}: Tab reaches the detail link only`);
+    await follow('#bdd-pipeline .to-page a');
     assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/bdd-pipeline/', language], `${language}: the project page opens in the same tab`);
     const back = once('Page.loadEventFired');
     await evaluate('history.back()');
@@ -2927,9 +2918,9 @@ flow('Flow 30 — bdd-pipeline panel: repository and detail links, no terminal',
   }
   await open({ fresh: true, hash: '#bdd-pipeline' });
   await send('Emulation.setEmulatedMedia', { media: 'print' });
-  const printed = await seenAll('#bdd-pipeline .repo a');
+  const printed = await seenAll('#bdd-pipeline a');
   await send('Emulation.setEmulatedMedia', { media: '' });
-  assert.deepEqual(printed, [true, true], 'both links print');
+  assert.deepEqual(printed, [true], 'the detail link prints');
 });
 
 flow('Flow 31 — Window frames', async () => {
@@ -3127,7 +3118,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
 
   // Step 2: one stored language for both pages, switched on either.
   await openIn('en', '#bdd-pipeline');
-  await follow('#bdd-pipeline .detail a');
+  await follow('#bdd-pipeline .to-page a');
   assert.equal(await page.language(), 'en', 'the page opens in the portfolio\'s language');
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused(), await evaluate('document.activeElement.ariaLabel')], ['es', 'language-toggle', 'Switch language to English']);

@@ -181,8 +181,8 @@ function artCopy(document, item, language, id, { beforeChips, afterChips } = {})
     beforeChips,
     chips(document, item.stack, language, UI.stack),
     item.link && h(document, 'p', { class: 'repo' }, repoLink(document, item)),
-    // Its project page (R44, R48): a plain link inside the site, under the repository link.
-    item.page && h(document, 'p', { class: 'repo detail' }, h(document, 'a', { href: item.page.href }, item.page.label[language])),
+    // Its project page (R44, R48): a link inside the site, drawn as the panel's one button.
+    item.page && h(document, 'p', { class: 'to-page' }, h(document, 'a', { class: 'btn', href: item.page.href }, item.page.label[language])),
     afterChips);
 }
 

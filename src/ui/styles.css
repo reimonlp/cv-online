@@ -498,14 +498,12 @@ a { color: inherit; }
 /* The repository link; the padding grows its touch target to 44px without moving the text. */
 .art .repo { margin: 12px 0 0; font: 13px var(--font-mono); }
 .art .repo a { display: inline-block; margin-block: -14px; padding-block: 14px; color: var(--c); text-underline-offset: 3px; }
-/* The link to the project's own page, under the repository link (R44, R48). The two lines are closer
-   than 44px, so each touch target grows away from the other: the upper one up, the lower one down, over
-   the case, which has no controls. */
-.art .repo.detail { margin-top: 6px; }
-.art .repo.detail a { font-weight: 500; }
+/* The way into the project's own page: the panel's one call to action, filled in its colour like the
+   main button of that page (R44, R48). */
+.art .to-page { margin: 14px 0 0; }
+.art .to-page .btn { padding-inline: 18px; background: var(--c); color: #022c22; font-weight: 600; }
+.art .to-page .btn:hover { box-shadow: 0 0 0 4px #34d39933; }
 #bdd-pipeline .art-copy { z-index: 2; }
-#bdd-pipeline .repo a { min-height: 44px; margin-block: -26px -3px; padding-block: 26px 3px; }
-#bdd-pipeline .repo.detail a { margin-block: -3px -26px; padding-block: 3px 26px; }
 
 .ghost { position: absolute; font: 700 clamp(120px, 26vw, 420px) / .86 var(--font-display); letter-spacing: -.06em; color: rgba(255, 255, 255, .035); }
 

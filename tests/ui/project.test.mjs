@@ -95,13 +95,13 @@ test('the case plays from about a third on screen, and stops for reduced motion 
   }
 });
 
-test('only the bdd-pipeline panel links to a detail page: its only link', () => {
+test('only the bdd-pipeline panel links to a detail page: its only link, drawn as a button', () => {
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    const [link, ...rest] = document.querySelectorAll('.repo.detail a');
+    const [link, ...rest] = document.querySelectorAll('.to-page a');
     assert.equal(rest.length, 0);
-    assert.equal(link.outerHTML, `<a href="bdd-pipeline/">${panel('bdd-pipeline').page.label[language]}</a>`);
+    assert.equal(link.outerHTML, `<a class="btn" href="bdd-pipeline/">${panel('bdd-pipeline').page.label[language]}</a>`);
     assert.equal(document.querySelectorAll('#bdd-pipeline a').length, 1);
   }
 });
