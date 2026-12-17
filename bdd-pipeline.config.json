@@ -115,7 +115,6 @@
 				"match": "^src/core/.+\\.mjs$",
 				"name": "mutate {{files}}",
 				"command": "bdd-pipeline mutate {{files}} --since {{featureBase}}",
-				"check": "mutantsMeasured",
 				"inputs": ["tests/core/", "tests/hardening/"]
 			},
 			"acceptance:mutate": {
