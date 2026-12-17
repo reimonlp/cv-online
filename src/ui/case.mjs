@@ -1,4 +1,4 @@
-// Plays the bdd-pipeline case (src/core/pipeline.mjs) on its panel. Each frame sets every row's
+// Plays the bdd-pipeline case (src/core/pipeline.mjs) on its panel, or on the project page's frame. Each frame sets every row's
 // data-state, which the stylesheet turns into line, gate and pictogram colours, and rewrites the
 // narration. The page renders the last frame, so print, reduced motion and no script see it whole.
 import { panel } from '../core/panels.mjs';
@@ -22,8 +22,8 @@ export function narrationNodes(document, frame, language) {
   return [who, ` ${text}`];
 }
 
-function paintFrame(document, frame) {
-  const section = document.getElementById('bdd-pipeline');
+function paintFrame(document, scope, frame) {
+  const section = document.querySelector(scope);
   if (!section) return;
   for (const [id, state] of Object.entries(frame.states)) {
     const row = section.querySelector(`[data-row="${id}"]`);
@@ -32,14 +32,15 @@ function paintFrame(document, frame) {
   section.querySelector('.narration')?.replaceChildren(...narrationNodes(document, frame, resolveLanguage(document.documentElement.lang)));
 }
 
-// Steps through the frames on a timer while playing. It looks the panel up on every frame, so it
-// keeps working after a language switch renders the page again.
-export function createCasePlayer(document, { schedule = setTimeout, cancel = clearTimeout } = {}) {
+// Steps through the frames on a timer while playing. It looks the case up on every frame, so it
+// keeps working after a language switch renders the page again. `scope` holds the case: the panel by
+// default, the window frame on the project page.
+export function createCasePlayer(document, { schedule = setTimeout, cancel = clearTimeout, scope = '#bdd-pipeline' } = {}) {
   let index = -1;
   let timer = null;
   const step = () => {
     index = (index + 1) % CASE_FRAMES.length;
-    paintFrame(document, CASE_FRAMES[index]);
+    paintFrame(document, scope, CASE_FRAMES[index]);
     return index;
   };
   const delay = () => {
@@ -62,7 +63,32 @@ export function createCasePlayer(document, { schedule = setTimeout, cancel = cle
     reset: () => {
       pause();
       index = -1;
-      paintFrame(document, CASE_FRAMES.at(-1));
+      paintFrame(document, scope, CASE_FRAMES.at(-1));
+    }
+  };
+}
+
+// About a third of the case on screen (R22): the share itself, since any overlap counts as intersecting.
+const CASE_SHARE = 0.35;
+
+// Plays the case while about a third of what holds it is on screen and restarts it each time it comes
+// back; with reduced motion, off screen and on paper it shows finished (R21, R22, §5). `watch` points it
+// at the element that holds the case, again after every render.
+export function watchCase(player) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let inView = false;
+  const update = () => (inView && !still.matches ? player.play() : player.reset());
+  const observer = new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= CASE_SHARE;
+    update();
+  }, { threshold: CASE_SHARE });
+  still.addEventListener('change', update);
+  addEventListener('beforeprint', () => player.reset());
+  addEventListener('afterprint', update);
+  return {
+    watch: (target) => {
+      observer.disconnect();
+      if (target) observer.observe(target);
     }
   };
 }

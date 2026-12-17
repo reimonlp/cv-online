@@ -1,0 +1,116 @@
+// The one template of the project pages (R48): it renders the page data of src/core/pages.mjs in the
+// page language. The case diagram is the panel's own markup in a window frame (R43), so ui/case plays it.
+import { codeParts } from '../core/pages.mjs';
+import { panel } from '../core/panels.mjs';
+import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
+import { agentCase, emphasised, h, label, languageToggle, windowBar } from './render.mjs';
+
+// What holds the case on a project page: the player and the observer look it up by this.
+export const CASE_FRAME = 'main figure.case-frame';
+
+// The site's own files, seen from a page one level below the portfolio.
+const SITE = '../';
+
+// A text with its role ids between backticks set as code.
+const withCode = (document, text) => codeParts(text).map((part) => (part.code ? h(document, 'code', {}, part.text) : part.text));
+
+// The external links open in a new tab without access to the opener (R5); the others stay in this tab.
+const outside = (href) => /^https?:/.test(href);
+const anchor = (document, href, attributes, ...children) =>
+  h(document, 'a', { href, ...(outside(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {}), ...attributes }, ...children);
+const link = (document, { href, label: text }, language, attributes = {}) => anchor(document, href, attributes, text[language]);
+
+// The project's logo, decoration: the light plate on screen, the dark plate on paper (R40).
+const logo = (document) => h(document, 'span', { class: 'bdd-mark' },
+  h(document, 'img', { class: 'on-light', src: `${SITE}assets/site/bdd-logo.svg`, alt: '', width: 96, height: 96, decoding: 'async' }),
+  h(document, 'img', { class: 'on-dark', src: `${SITE}assets/site/bdd-logo-light.svg`, alt: '', width: 96, height: 96, decoding: 'async' }));
+
+const actions = (document, items, language) =>
+  h(document, 'p', { class: 'actions' }, items.map((item, index) => link(document, item, language, { class: index === 0 ? 'btn' : 'btn outline' })));
+
+function intro(document, page, language) {
+  return h(document, 'section', { class: 'intro', 'aria-labelledby': `${page.id}-title` },
+    h(document, 'div', { class: 'grid-bg', 'aria-hidden': 'true' }),
+    label(document, page, language, 'kicker'),
+    logo(document),
+    h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
+    h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+    actions(document, page.actions, language),
+    h(document, 'dl', { class: 'figures' }, page.figures.map((figure) => h(document, 'div', {},
+      h(document, 'dt', {}, figure.value[language]),
+      h(document, 'dd', {}, figure.label[language])))));
+}
+
+// What each kind of section holds: `head` is its number and name line with its heading.
+const BODIES = {
+  problem: (document, section, language, head) => [head, h(document, 'p', {}, section.body[language])],
+  // The steps beside the case from 960px: the copy is one column, the window frame the other.
+  how: (document, section, language, head, page) => [
+    h(document, 'div', { class: 'how-copy' }, head,
+      h(document, 'ol', { class: 'stages' }, section.steps.map((step) =>
+        h(document, 'li', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))))),
+    h(document, 'figure', { class: 'case-frame' },
+      windowBar(document, section.caption[language]),
+      h(document, 'div', { class: 'case-body' }, agentCase(document, panel(page.id).loop, language)))
+  ],
+  gates: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    h(document, 'ul', { class: 'cards' }, section.cards.map((card) =>
+      h(document, 'li', {}, h(document, 'h3', {}, card.title[language]), h(document, 'p', {}, card.text[language]))))
+  ],
+  speed: (document, section, language, head) => [head, h(document, 'ul', { class: 'rows' }, section.rows.map((row) =>
+    h(document, 'li', {}, h(document, 'code', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))],
+  // Each use: its name and note as one link, the bar as decoration and the count as text (R25).
+  used: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    h(document, 'ul', { class: 'bars' }, section.uses.map((use) => h(document, 'li', {},
+      anchor(document, use.href, {},
+        h(document, 'span', { class: 'name' }, use.name[language]),
+        h(document, 'span', { class: 'note' }, use.note[language])),
+      h(document, 'span', { class: 'track', 'aria-hidden': 'true' }, h(document, 'span', { class: 'fill', style: `--w:${(use.share * 100).toFixed(1)}%` })),
+      h(document, 'b', {}, String(use.count)))))
+  ],
+  stack: (document, section, language, head) => [
+    head,
+    h(document, 'ul', { class: 'chips' }, section.chips.map((chip) => h(document, 'li', {}, chip[language]))),
+    h(document, 'p', {}, section.body[language])
+  ]
+};
+
+const numbered = (document, section, language, page) => h(document, 'section', { class: `block ${section.id}`, 'aria-labelledby': `${section.id}-title` },
+  BODIES[section.id](document, section, language, [
+    h(document, 'p', { class: 'num' }, section.name[language]),
+    h(document, 'h2', { id: `${section.id}-title` }, section.title[language])
+  ], page).flat());
+
+const contact = (document, { id, title, text, actions: items }, language) => h(document, 'section', { class: 'block cta', id, 'aria-labelledby': `${id}-title` },
+  h(document, 'h2', { id: `${id}-title` }, title[language]),
+  h(document, 'p', {}, text[language]),
+  actions(document, items, language));
+
+// Renders a project page in the state's language: the document's language, title and description, the
+// top bar with the way back and the language toggle, then the header, the numbered sections and the call to action.
+export function renderProjectPage(document, state, page) {
+  state.language = resolveLanguage(state.language);
+  const { language } = state;
+  document.documentElement.lang = language;
+  document.title = page.documentTitle[language];
+  document.querySelector('meta[name="description"]')?.setAttribute('content', page.description[language]);
+
+  const main = h(document, 'main', {},
+    intro(document, page, language),
+    page.sections.map((section) => numbered(document, section, language, page)),
+    contact(document, page.contact, language));
+  const toggle = languageToggle(document, language);
+  (document.querySelector('#app') ?? document.body).replaceChildren(
+    h(document, 'header', { class: 'topbar' }, link(document, page.back, language, { class: 'back' }), toggle),
+    main);
+  toggle.addEventListener('click', () => {
+    state.language = nextLanguage(state.language);
+    renderProjectPage(document, state, page);
+    document.querySelector('[data-role="language-toggle"]').focus();
+    document.dispatchEvent(new document.defaultView.CustomEvent('project:change', { detail: { language: state.language } }));
+  });
+}

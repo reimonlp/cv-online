@@ -1,0 +1,150 @@
+/* The project pages (R48): a scrolling case study in the palette of its project's panel, here the
+   bdd-pipeline slate with its emerald light. It builds on styles.css (fonts, tokens, the window header,
+   the case and the logo) and is not a panel: no snapping, no one-screen rule, no horizontal scroll.
+   Breakpoints as the portfolio's: 720px (tablet), 960px (desktop). */
+
+/* A jump to a section stops under the top bar. */
+html { scroll-snap-type: none; scroll-padding-top: 64px; overflow-x: clip; }
+body.project {
+  /* The bdd-pipeline panel's own palette, so the case inside the frame is drawn as on the panel. */
+  --c: #34d399;
+  --plate: #0f172a;
+  --plate-light: #f1f5f9;
+  --line: #334155;
+  overflow-x: clip;
+  background: radial-gradient(circle at 80% 0, #1e293b 0, transparent 45%) no-repeat, #020617;
+  color: #f5f3ee;
+}
+.project :focus-visible, .project .btn:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; box-shadow: 0 0 0 2px #020617; }
+.project main { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+
+/* ---------- Top bar: the way back and the language toggle, always in view ---------- */
+
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px max(20px, 50% - 540px); background: linear-gradient(#020617 70%, #02061700); }
+.topbar .back { display: inline-flex; align-items: center; min-height: 44px; color: #cbd5e1; font: 13px var(--font-mono); text-decoration: none; }
+.topbar .back:hover { color: var(--c); }
+
+/* ---------- Header: label, logo, title, pitch, two buttons and four figures ---------- */
+
+.intro { position: relative; isolation: isolate; padding: 28px 0 40px; }
+.grid-bg { position: absolute; inset: -40px -50vw 0; z-index: -1; background-image: linear-gradient(rgba(148, 163, 184, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .06) 1px, transparent 1px); background-size: 36px 36px; mask-image: linear-gradient(#000 60%, transparent); }
+.project .kicker { margin: 0 0 18px; color: #94a3b8; font: 12px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
+.intro .bdd-mark { display: flex; width: 72px; height: 72px; margin-bottom: 14px; filter: drop-shadow(0 18px 40px #10b98126); }
+.intro h1 { margin: 0; font-size: clamp(44px, 12vw, 88px); line-height: 1; color: #fff; }
+.intro h1 em { font-style: normal; color: var(--c); }
+.pitch { max-width: 36ch; margin: 18px 0 24px; font-size: clamp(18px, 4.6vw, 24px); line-height: 1.4; color: #e2e8f0; }
+.project .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+.project .btn { padding: 0 18px; border: 1px solid var(--c); background: var(--c); color: #022c22; font: 600 14px var(--font); }
+.project .btn.outline { background: transparent; color: var(--c); box-shadow: none; }
+.project .btn.outline:hover { background: #34d3991a; }
+
+.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 32px 0 0; }
+.figures div { padding: 14px 16px; border: 1px solid #1e293b; border-radius: 12px; background: #0f172acc; }
+.figures dt { font: 700 clamp(28px, 8vw, 40px) var(--font-display); color: var(--c); }
+.figures dd { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #94a3b8; }
+
+/* ---------- Sections: a number and name line, a heading and its body ---------- */
+
+.block { padding: 48px 0; border-top: 1px solid #1e293b; }
+.block .num { margin: 0 0 10px; color: var(--c); font: 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.block h2 { margin: 0 0 16px; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; color: #fff; }
+.block > p { max-width: 64ch; margin: 0 0 12px; font-size: 16px; line-height: 1.65; color: #cbd5e1; }
+:is(.stages, .rows) code { padding: 1px 6px; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; font: 13px var(--font-mono); }
+
+/* 02: the steps, then the case in its window frame; beside them from 960px. */
+.how { display: grid; gap: 28px; container-type: inline-size; }
+.stages { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: stage; }
+.stages > li { position: relative; padding-left: 40px; font-size: 16px; line-height: 1.6; color: #cbd5e1; counter-increment: stage; }
+.stages > li::before { content: counter(stage); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--c); border-radius: 8px; color: var(--c); font: 600 13px var(--font-mono); }
+.stages b { color: #fff; }
+/* The window (R43): the site's dark header over the case, drawn on the panel's slate. */
+.case-frame {
+  --chrome: clamp(9px, 2.2cqi, 12px);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #ffffff2e;
+  border-radius: 12px;
+  background: #020617;
+  color: #f5f3ee;
+}
+.case-body { padding: 20px 18px 18px; }
+
+/* 03: the gate cards, one, two and three columns. */
+.cards { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.cards li { padding: 18px; border: 1px solid #1e293b; border-radius: 12px; background: linear-gradient(#0f172a, #020617); }
+.cards h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+.cards h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.cards p { margin: 0; font-size: 14px; line-height: 1.55; color: #94a3b8; }
+
+/* 04: a tag over its line, beside it from 720px. */
+.rows { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
+.rows li { display: grid; gap: 6px; padding: 16px 0; border-bottom: 1px dashed #1e293b; }
+.rows code { justify-self: start; color: var(--c); }
+.rows p { margin: 0; font-size: 15px; line-height: 1.55; color: #cbd5e1; }
+
+/* 05: one bar per project, its count over the largest (R48). */
+.bars { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; }
+.bars a { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; color: #fff; text-decoration: none; }
+.bars a:hover .name { color: var(--c); }
+.bars .name { font: 600 16px var(--font); }
+.bars .note { font-size: 13px; color: #94a3b8; }
+.bars .track { height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; }
+.bars .fill { display: block; width: var(--w); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #059669, var(--c)); }
+.bars b { font: 600 15px var(--font-mono); color: var(--c); }
+
+/* 06: the chips, then the paragraph. */
+.stack .chips { gap: 6px; margin: 0 0 18px; }
+.stack .chips li { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
+
+/* The contact call to action closes the page. */
+.cta { text-align: center; }
+.cta > p { margin-inline: auto; }
+.project .cta .actions { justify-content: center; max-width: none; margin-top: 20px; }
+
+@media (min-width: 720px) {
+  .project main { padding-inline: 40px; }
+  .topbar { padding-inline: max(40px, 50% - 520px); }
+  .intro { padding: 56px 0 64px; }
+  .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rows li { grid-template-columns: 210px minmax(0, 1fr); align-items: baseline; gap: 24px; }
+  .block { padding: 72px 0; }
+}
+@media (min-width: 960px) {
+  .how { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 48px; }
+  .how .case-frame { position: sticky; top: 80px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .intro { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: end; }
+  .intro .kicker, .intro .pitch, .intro .actions, .figures { grid-column: 1 / -1; }
+  .intro .bdd-mark { width: 96px; height: 96px; margin: 0; }
+}
+
+/* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
+
+@media print {
+  body.project { background: #fff; color: #111; }
+  .topbar { position: static; padding: 0 0 4mm; background: none; }
+  .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg { display: none; }
+  .project main { max-width: none; padding: 0; }
+  /* Every text outside the window frame and the logo prints dark on the page's white; the frame prints as on screen. */
+  .topbar *, .project main :not(figure, figure *, .bdd-mark, .bdd-mark *, .track, .track *) {
+    background: transparent !important;
+    color: #111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  .project main :is(.figures div, .cards li, .stages code, .rows code, .stack .chips li) { border-color: #999 !important; }
+  .stages > li::before { color: #111; border-color: #999; }
+  .cards h3::before { display: none; }
+  /* A heading never ends a page without its body. */
+  .num, .block h2 { break-after: avoid; }
+  .intro .bdd-mark { filter: none; }
+  .bars .track { background: #e2e8f0; }
+  .bars .fill { background: #059669; }
+  .case-frame, .bars .track { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .block, .intro { padding: 6mm 0; }
+  .how { display: block; }
+  .case-frame { margin-top: 6mm; break-inside: avoid; }
+  .cards li, .rows li, .bars li, .figures div { break-inside: avoid; }
+}

@@ -3,11 +3,12 @@
 // Run `npm run build` first. Set CHROME_PATH to pick the browser binary.
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
+import { pageStrings, projectPage } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, chromiumBinary, fitProblems, serve } from '../scripts/browser.mjs';
@@ -113,7 +114,8 @@ const NO_STORAGE = `(() => {
   Object.defineProperty(window, 'localStorage', { get: refuse });
 })()`;
 
-async function open({ size = '1440x900', fresh = false, hash = '', scripts = [] } = {}) {
+// `path` is the page under the site's origin: the portfolio by default, a project page as 'bdd-pipeline/'.
+async function open({ size = '1440x900', fresh = false, path = '', hash = '', scripts = [] } = {}) {
   await viewport(size);
   while (injected.length) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: injected.pop() });
   for (const source of scripts) injected.push((await send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
@@ -125,7 +127,7 @@ async function open({ size = '1440x900', fresh = false, hash = '', scripts = [] 
     await left;
   }
   const loaded = once('Page.loadEventFired');
-  await send('Page.navigate', { url: `${ORIGIN}/${hash}` });
+  await send('Page.navigate', { url: `${ORIGIN}/${path}${hash}` });
   await loaded;
   await settle();
 }
@@ -522,6 +524,7 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.paper, 'rgb(255, 255, 255)');
     assert.equal(result.ink, 'rgb(17, 17, 17)');
     assert.deepEqual(result.cut, [], `${size}: everything that should print does`);
+    assert.equal(await count('#bdd-pipeline .repo a'), 2, `${size}: both links of the bdd-pipeline panel print`);
     assert.equal(result.bullets, 0, `${size}: every bullet prints`);
     assert.equal(result.costing, 1, `${size}: the Margarita costing capture prints once`);
     assert.deepEqual(result.taught.headings, panel('leadership').lessons.map((course) => `${course.title.es} · ${course.meta.es}`), `${size}: both course headings print with their meta`);
@@ -588,15 +591,20 @@ flow('Flow 10 — Contact, facts and links', async () => {
     await send('Target.closeTarget', { targetId: targetInfo.targetId });
   }
   await send('Target.setDiscoverTargets', { discover: false });
+  // The detail link leads inside the site, in the same tab.
+  assert.deepEqual(await evaluate(`(() => { const link = document.querySelector('#bdd-pipeline .detail a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })()`), ['bdd-pipeline/', false]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
 flow('Flow 11 — Static delivery', async () => {
-  for (const file of ['index.html', 'src/main.mjs', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2']) {
+  for (const file of ['index.html', 'bdd-pipeline/index.html', 'src/main.mjs', 'src/project.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2']) {
     assert.ok(existsSync(join(DIST, file)), `dist/${file} missing`);
   }
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
+  // One project page and no other: the only folders are the page's, the code and the assets.
+  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'src']);
+  assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
   }
@@ -1136,6 +1144,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     assert.equal(await evaluate(`${SEEN}(document.querySelector('#neurohogar .repo a'))`), true, `${size}: the repository link shows`);
     assert.equal(await evaluate(`document.querySelector('#neurohogar .repo').innerText.trim()`), 'github.com/neurohogar/tareas-hogar', `${size}: the link shows alone`);
     assert.equal(await evaluate(`document.querySelector('#neurohogar .repo a').getAttribute('href')`), 'https://github.com/neurohogar/tareas-hogar');
+    assert.deepEqual(await seenAll('#bdd-pipeline .repo a'), [true, true], `${size}: the bdd-pipeline repository and detail links show`);
   }
 
   // Step 6: what a trimmed size drops is still read by screen readers.
@@ -2109,6 +2118,17 @@ async function clickOpensTab(selector) {
   return info;
 }
 
+// Follows a link that opens another page of the site in the same tab.
+async function follow(selector) {
+  const loaded = once('Page.loadEventFired');
+  await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await sleep(100);
+  await clickOn(selector);
+  await loaded;
+  await settle();
+  await sleep(250);
+}
+
 // The real width of the file the browser picked for an image, which naturalWidth hides behind the srcset density.
 const fileWidth = (url) => evaluate(`fetch(${JSON.stringify(url)}).then((reply) => reply.blob()).then(createImageBitmap).then((bitmap) => bitmap.width)`);
 const focusRingNow = () => evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0; })()`);
@@ -2299,7 +2319,7 @@ flow('Flow 24 — Panel labels', async () => {
     assert.deepEqual(halfLeads, [panel('ventiladores').nas.lead[code], panel('ventiladores').lead[code]], `${code}: both leads of the fans panel`);
     const everyLead = [...Object.values(leads), ...halfLeads].join('\n');
     assert.ok(!/intent[eé]|ayud[eé] a|appcita|peque[nñ]|\bunos\b|little|\bsmall\b|\btried\b|helped/i.test(everyLead), `${code}: no hedging or childish wording in any lead`);
-    assert.ok(leads['bdd-pipeline'].endsWith(code === 'es' ? 'lo prueban. Estima cuánto falta por rol y, si QA encuentra un problema, reabre la cadena desde el rol afectado.' : 'prove it. It estimates the time left for each role and, when QA finds a defect, reopens the chain from the affected role.'), `${code}: the bdd-pipeline lead ends with the added sentence`);
+    assert.ok(leads['bdd-pipeline'].endsWith(code === 'es' ? 'lo prueban.' : 'prove it.') && !/Estima|reabre|estimates|reopens/.test(leads['bdd-pipeline']), `${code}: the bdd-pipeline lead is its first sentence only`);
     assert.ok(!/Tareas Hogar|Pyzza|Mate|Germinator|Turnero|reiBOT/.test(leads['bdd-pipeline']), `${code}: the bdd-pipeline lead names no project`);
     for (const [id, needles] of Object.entries({ turnero: ['(CED)', code === 'es' ? 'Centro de Estudiantes de Derecho' : 'Law School Student Union'], neurohogar: ['AGPL-3.0'], proyectos: ['edge'],
       reibot: ['(CEFI)'], cinema: ['(CEFI)', 'CEFI'], 'curso-inicial': ['(CEFI)'], leadership: ['(CEFI)', '2024'], friends: ['La Plata'] })) {
@@ -2855,12 +2875,19 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
   assert.deepEqual(loaded.filter((url) => !url.startsWith(ORIGIN)), [], 'no request leaves the site');
 });
 
-flow('Flow 30 — bdd-pipeline panel: repository link, no terminal', async () => {
+flow('Flow 30 — bdd-pipeline panel: repository and detail links, no terminal', async () => {
   const REPO = 'github.com/reimonlp/bdd-pipeline';
   const read = () => evaluate(`(() => {
     const root = document.querySelector('#bdd-pipeline'); const link = root.querySelector('.repo a'); const lead = root.querySelector('.lead'); const loop = root.querySelector('.loop');
     const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
-    return { text: link.textContent.trim(), href: link.getAttribute('href'), shown: ${SEEN}(link), link: box(link), lead: box(lead), loop: box(loop), leadText: lead.textContent,
+    // The line of text of a link, without the padding of its touch target.
+    const line = (node) => { const range = document.createRange(); range.selectNodeContents(node); return box(range); };
+    const detail = root.querySelector('.detail a');
+    // How much of a link's own box a finger reaches: nothing else answers inside it.
+    const reach = (node) => { node.scrollIntoView({ block: 'center', behavior: 'instant' }); const { left, top, bottom } = node.getBoundingClientRect(); let own = 0;
+      for (let y = top + 0.5; y < bottom; y += 1) if (node.contains(document.elementFromPoint(left + 20, y))) own += 1; return own; };
+    return { text: link.textContent.trim(), href: link.getAttribute('href'), shown: ${SEEN}(link), link: line(link),
+      detail: { text: detail.textContent, shown: ${SEEN}(detail), line: line(detail), width: detail.getBoundingClientRect().width }, reach: [reach(link), reach(detail)], lead: box(lead), loop: box(loop), leadText: lead.textContent,
       terminal: root.querySelectorAll('.term').length, words: root.innerText };
   })()`);
   for (const language of ['es', 'en']) {
@@ -2871,12 +2898,16 @@ flow('Flow 30 — bdd-pipeline panel: repository link, no terminal', async () =>
       const at = `${size} ${language}`;
       const m = await read();
       assert.deepEqual([m.text, m.href, m.shown], [REPO, `https://${REPO}`, true], `${at}: the repository link shows`);
-      // The link's 44px touch box may tuck a few pixels under the lead's last line box; its text sits below.
-      assert.ok(m.link.top >= m.lead.bottom - 4 && m.link.left < m.lead.right, `${at}: under the lead`);
+      assert.ok(m.link.top >= m.lead.bottom - 1 && m.link.left < m.lead.right, `${at}: under the lead`);
       assert.ok(m.link.bottom <= m.loop.top + 1 || m.loop.left >= m.link.right - 1, `${at}: before the case (above it, or with the case in the next column)`);
+      const { detail } = m;
+      assert.deepEqual([detail.text, detail.shown], [panel('bdd-pipeline').page.label[language], true], `${at}: the detail link shows`);
+      assert.ok(detail.line.top >= m.link.bottom - 1 && Math.abs(detail.line.left - m.link.left) < 2, `${at}: the detail link is under the repository link`);
+      assert.ok(detail.line.bottom <= m.loop.top + 1 || m.loop.left >= detail.line.right - 1, `${at}: the detail link is before the case`);
+      assert.ok(detail.width >= 44 && m.reach.every((own) => own >= 44), `${at}: each link answers on 44px of its own (${m.reach})`);
       assert.equal(m.terminal, 0, `${at}: no terminal window`);
       assert.ok(!/terminal|bdd-pipeline gate|acceptance-mutate/i.test(m.words), `${at}: nothing names a terminal or a command`);
-      assert.equal(m.leadText, panel('bdd-pipeline').lead[language], `${at}: the longer lead`);
+      assert.equal(m.leadText, panel('bdd-pipeline').lead[language], `${at}: the one-sentence lead`);
       await panelFits('bdd-pipeline', at);
     }
     await viewport('1440x900');
@@ -2884,12 +2915,21 @@ flow('Flow 30 — bdd-pipeline panel: repository link, no terminal', async () =>
     await scrollToPanel(panelAt('bdd-pipeline'));
     const tab = await clickOpensTab('#bdd-pipeline .repo a');
     assert.equal(tab.canAccessOpener, false, `${language}: the repository cannot reach back`);
+    const visited = await tabThrough('bdd-pipeline');
+    assert.deepEqual(visited, [REPO, panel('bdd-pipeline').page.label[language]], `${language}: Tab reaches both links`);
+    await follow('#bdd-pipeline .detail a');
+    assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/bdd-pipeline/', language], `${language}: the project page opens in the same tab`);
+    const back = once('Page.loadEventFired');
+    await evaluate('history.back()');
+    await Promise.race([back, sleep(1500)]);
+    await sleep(300);
+    assert.equal(await evaluate('location.pathname'), '/', `${language}: Back returns to the portfolio`);
   }
   await open({ fresh: true, hash: '#bdd-pipeline' });
   await send('Emulation.setEmulatedMedia', { media: 'print' });
-  const printed = await seen('#bdd-pipeline .repo a');
+  const printed = await seenAll('#bdd-pipeline .repo a');
   await send('Emulation.setEmulatedMedia', { media: '' });
-  assert.equal(printed, true, 'the link prints');
+  assert.deepEqual(printed, [true, true], 'both links print');
 });
 
 flow('Flow 31 — Window frames', async () => {
@@ -3063,6 +3103,193 @@ flow('Flow 34 — reiBOT panel', async () => {
   const printed = { chat: await seen('#reibot .chat'), phone: await seen('#reibot .android'), chips: await seen('#reibot .chips'), eye: await seen('#reibot .eye'), head: await seen('#reibot .wa-head'), input: await seen('#reibot .wa-input') };
   await send('Emulation.setEmulatedMedia', { media: '' });
   assert.deepEqual(printed, { chat: true, phone: true, chips: true, eye: false, head: false, input: false }, 'print: the chat in its phone and the chips; no eye, header or input bar');
+});
+
+flow('Flow 35 — bdd-pipeline project page', async () => {
+  const PATH = 'bdd-pipeline/';
+  const data = projectPage('bdd-pipeline');
+  const plain = (text) => text.replaceAll('`', '').replace(/\s+/g, ' ').trim();
+  // Through the toggle, as a visitor: the choice is the one the portfolio stores.
+  const openPage = async (language, options = {}) => {
+    await open({ fresh: true, path: PATH, ...options });
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    assert.equal(await page.language(), language);
+  };
+  const rows = () => evaluate(`[...document.querySelectorAll('main .loop [data-row]')].map((row) => row.dataset.state)`);
+
+  // Step 1: first visit in Spanish, dark slate, with its title, description and favicon.
+  await open({ fresh: true, path: PATH });
+  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, description: document.querySelector('meta[name="description"]').content,
+    icon: new URL(document.querySelector('link[rel="icon"]').href).pathname, ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('h1 em')).color })`);
+  assert.deepEqual([first.lang, first.title, first.description, first.icon], ['es', 'bdd-pipeline — reimon.dev', data.description.es, '/assets/icon.svg']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(2, 6, 23)', 'rgb(52, 211, 153)']);
+  assert.ok(first.glow.includes('rgb(30, 41, 59)'), 'the slate glow');
+
+  // Step 2: one stored language for both pages, switched on either.
+  await openIn('en', '#bdd-pipeline');
+  await follow('#bdd-pipeline .detail a');
+  assert.equal(await page.language(), 'en', 'the page opens in the portfolio\'s language');
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused(), await evaluate('document.activeElement.ariaLabel')], ['es', 'language-toggle', 'Switch language to English']);
+  await reload();
+  assert.equal(await page.language(), 'es', 'the language holds');
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#bdd-pipeline', 'es']);
+  assert.ok(await evaluate(`Math.abs(document.getElementById('bdd-pipeline').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Steps 3, 4, 6, 7, 11 to 16: every text of the data in this language, none of the other, and no name, phone or endpoint.
+    const body = plain(await evaluate(`document.title + ' ' + document.querySelector('meta[name="description"]').content + ' ' + document.body.textContent`));
+    for (const pair of pageStrings(data)) {
+      assert.ok(body.includes(plain(pair[language])), `${language}: shows "${pair[language]}"`);
+      if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(plain(pair[other])), `${language}: "${pair[other]}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:/i, `${language}: neither the author's name nor a phone`);
+    assert.equal(hasForbiddenText(source), false);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
+    // Step 13: each bar is its count over 889.
+    const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
+    assert.deepEqual(bars.map(([uses]) => uses), [889, 237, 217, 93, 48]);
+    for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 889) < 0.005, `${language}: the bar of ${uses} is ${share}`);
+    // Step 16: ten links; only the two to GitHub open a new tab.
+    const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
+    assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', 'https://github.com/reimonlp/bdd-pipeline _blank', '#contacto',
+      '../#neurohogar', '../', '../#proyectos', '../#disparate', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
+
+    // Steps 4, 7, 11, 12, 18: the layout by width, the bar in view to the foot, nothing past the sides.
+    for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const width = widthOf(size);
+      await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+      const m = await evaluate(`(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const [tag, line] = [box('.rows code'), box('.rows p')]; const [steps, frame] = [box('.stages'), box('.case-frame')];
+        return { wide: document.documentElement.scrollWidth - innerWidth, scrolls: document.documentElement.scrollHeight > innerHeight, bar: box('.topbar').top, foot: scrollY + innerHeight - document.documentElement.scrollHeight,
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && !node.closest('.sr-only') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          logo: box('.bdd-mark').width, figures: inFirstRow('.figures > div'), cards: inFirstRow('.cards li'), tagBeside: tag.right <= line.left, frameBeside: steps.right <= frame.left, frameUnder: frame.top >= steps.bottom };
+      })()`);
+      assert.deepEqual([m.wide, m.scrolls, m.bar, m.past], [0, true, 0, []], `${at}: it scrolls, only down, under its bar`);
+      assert.ok(Math.abs(m.foot) < 2, `${at}: no snapping holds the scroll`);
+      assert.deepEqual([m.logo, m.figures, m.cards, m.tagBeside], [width >= 960 ? 96 : 72, width >= 720 ? 4 : 2, width >= 960 ? 3 : width >= 720 ? 2 : 1, width >= 720], `${at}: the layout`);
+      assert.deepEqual([m.frameBeside, m.frameUnder], [width >= 960, width < 960], `${at}: the frame beside or under the steps`);
+      if (size === '390x844') {
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+      }
+      // Step 19: contrast.
+      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+    }
+
+    // Step 19: one main landmark, the decoration out of the tree, the case and the counts read.
+    const tree = await readerTree();
+    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
+    assert.ok(!tree.some(({ role }) => role === 'image' || role === 'img'), `${language}: the logo and the drawing are decoration`);
+    for (const text of [panel('bdd-pipeline').loop.label[language], '889']) assert.ok(tree.some(({ name }) => name === text), `${language}: "${text}" is read`);
+    await viewport('1440x900');
+    // From the first control, so a toggle clicked earlier is not where Tab starts.
+    await press('Escape');
+    await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
+    const reached = [];
+    for (let step = 0; step < 11; step++) {
+      if (step) await press('Tab');
+      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
+      reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
+    }
+    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(11).keys()], `${language}: Tab reaches every control`);
+  }
+
+  // Steps 5 and 13: the jump, the two new tabs and the usage rows that open the portfolio on their panel.
+  await openPage('es');
+  for (const selector of ['.intro .actions a', '.bars li:last-child a']) {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    assert.equal((await clickOpensTab(selector)).canAccessOpener, false, `${selector} cannot reach back`);
+  }
+  await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
+  await clickOn('.intro .actions a:last-child');
+  await sleep(200);
+  assert.deepEqual(await evaluate(`[location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight && document.querySelector('#contacto h2').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom]`), ['#contacto', true]);
+  for (const [index, hash] of ['#neurohogar', '', '#proyectos', '#disparate'].entries()) {
+    await open({ path: PATH });
+    await follow(`.bars li:nth-child(${index + 1}) a`);
+    assert.equal(await evaluate('location.pathname + location.hash'), `/${hash}`);
+    assert.ok(await evaluate(`Math.abs(document.querySelector('${hash || '#hero'}').getBoundingClientRect().top) < 2`), `${hash || 'the portfolio'} is in view`);
+  }
+
+  // Step 8: at one same width each row is drawn inside the frame as on the panel.
+  const drawn = (scope) => evaluate(`[...document.querySelectorAll('${scope} .loop [data-row]')].map((row) => [row, ...row.querySelectorAll('.gate, svg, code, span')].map((node) => { const style = getComputedStyle(node);
+    return ['display', 'color', 'fontSize', 'fontFamily', 'fontWeight', 'padding', 'borderTop', 'borderRadius', 'backgroundColor', 'backgroundImage', 'stroke', 'gap', 'alignItems'].map((name) => style[name]).join('|'); }))`);
+  for (const size of ['1440x900', '390x844']) {
+    await open({ fresh: true, size, hash: '#bdd-pipeline', scripts: [CLOCK] });
+    await evaluate(`dispatchEvent(new Event('beforeprint'))`);
+    await sleep(600);
+    const onPanel = await drawn('#bdd-pipeline');
+    await open({ fresh: true, size, path: PATH, scripts: [CLOCK] });
+    assert.deepEqual(await drawn('main'), onPanel, `${size}: the rows keep their panel styling`);
+  }
+
+  // Step 9: the case plays while a third of the frame shows, stops at a tenth and starts over.
+  await open({ fresh: true, path: PATH, scripts: [CLOCK] });
+  const show = async (share) => { await evaluate(`(() => { const box = document.querySelector('.case-frame').getBoundingClientRect(); scrollBy({ top: box.top - innerHeight + box.height * ${share}, behavior: 'instant' }); })()`); await sleep(250); };
+  assert.ok((await rows()).every((state) => state === 'pass'), 'off screen it shows finished');
+  await show(0.5);
+  let seenStates = await rows();
+  assert.deepEqual([seenStates[0], new Set(seenStates.slice(1)).size, seenStates[1]], ['working', 1, 'pending'], 'it starts at the analyst');
+  for (let step = 0; step < 200 && !seenStates.every((state) => state === 'pass'); step++) {
+    await advance(500);
+    seenStates = await rows();
+    const open = seenStates.findIndex((state) => state !== 'pass');
+    if (open >= 0) assert.ok(seenStates.slice(open + 1).every((state) => state === 'pending'), `no row starts early (${seenStates})`);
+  }
+  assert.ok(seenStates.every((state) => state === 'pass'), 'it ends all green');
+  await advance(9000);
+  assert.ok(!(await rows()).every((state) => state === 'pass'), 'it starts over');
+  await show(0.1);
+  const stopped = await rows();
+  await advance(9000);
+  assert.deepEqual(await rows(), stopped, 'at a tenth it does not play');
+  await show(0.5);
+  assert.deepEqual((await rows()).slice(0, 2), ['working', 'pending'], 'it starts over from the analyst');
+
+  // Step 10: reduced motion.
+  await reduceMotion(true);
+  await open({ fresh: true, path: PATH, scripts: [CLOCK] });
+  await show(1);
+  await advance(20000);
+  assert.ok((await rows()).every((state) => state === 'pass'), 'reduced motion: the finished case');
+  assert.equal(await evaluate('document.getAnimations().length'), 0, 'reduced motion: nothing moves');
+  await reduceMotion(false);
+
+  // Step 17: nothing from outside the site.
+  assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
+
+  // Step 20: print from a desktop and a phone window, the case mid-play.
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '390x844']) {
+      await openPage(language, { size, scripts: [CLOCK] });
+      await show(0.5);
+      await advance(9000);
+      assert.ok(!(await rows()).every((state) => state === 'pass'), 'the case is mid-play');
+      await evaluate(`window.__printed = null; addEventListener('beforeprint', () => { window.__printed = [...document.querySelectorAll('main .loop [data-row]')].every((row) => row.dataset.state === 'pass'); }); true`);
+      await send('Emulation.setEmulatedMedia', { media: 'print' });
+      const { data: file } = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: false });
+      const media = [...Buffer.from(file, 'base64').toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map(([, width, height]) => `${Math.round(width)}x${Math.round(height)}`);
+      assert.deepEqual([...new Set(media)], ['595x842'], 'A4 portrait');
+      const paper = await evaluate(`({ green: window.__printed, ground: getComputedStyle(document.body).backgroundColor,
+        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
+        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, bar: ${SEEN}(document.querySelector('.case-frame .bar')),
+        logo: [...document.querySelectorAll('.bdd-mark img')].filter((node) => node.getClientRects().length).map((node) => node.src.split('/').at(-1)),
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, code, a)')].filter((node) => !node.closest('figure')).map((node) => getComputedStyle(node).color))],
+        frame: getComputedStyle(document.querySelector('.case-frame .phase > b')).color })`);
+      assert.deepEqual(paper, { green: true, ground: 'rgb(255, 255, 255)', controls: 0, sections: 8, bar: true, logo: ['bdd-logo.svg'], ink: ['rgb(17, 17, 17)'], frame: 'rgb(245, 243, 238)' }, `${size} ${language}: the printed page`);
+      await send('Emulation.setEmulatedMedia', { media: '' });
+    }
+  }
 });
 
 // ---------- Run ----------

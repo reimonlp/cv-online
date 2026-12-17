@@ -5,7 +5,7 @@ import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
 // ---------- DOM helpers ----------
 
-function h(document, tag, attributes = {}, ...children) {
+export function h(document, tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) {
     if (value === undefined || value === false) continue;
@@ -15,7 +15,7 @@ function h(document, tag, attributes = {}, ...children) {
   return node;
 }
 
-function svg(document, markup) {
+export function svg(document, markup) {
   const template = document.createElement('template');
   template.innerHTML = markup;
   return template.content.firstElementChild;
@@ -40,7 +40,7 @@ const zoomable = (document, language, shot, extra = {}) =>
     image(document, shot.src, shot.alt[language], extra));
 
 // A title with one emphasised fragment, e.g. "bdd-" + <em>pipeline</em>.
-function emphasised(document, title, highlight) {
+export function emphasised(document, title, highlight) {
   if (!highlight) return [title];
   const at = title.indexOf(highlight);
   if (at < 0) return [title];
@@ -58,7 +58,7 @@ function heading(document, panel, language, tag = 'h2') {
 }
 
 // A panel's label; a project names its chapter first ("Software · …"), marked so each chapter keeps one colour.
-function label(document, item, language, kind) {
+export function label(document, item, language, kind) {
   if (!item.eyebrow) return null;
   const text = item.eyebrow[language];
   const at = text.indexOf(' · ');
@@ -181,6 +181,8 @@ function artCopy(document, item, language, id, { beforeChips, afterChips } = {})
     beforeChips,
     chips(document, item.stack, language, UI.stack),
     item.link && h(document, 'p', { class: 'repo' }, repoLink(document, item)),
+    // Its project page (R44, R48): a plain link inside the site, under the repository link.
+    item.page && h(document, 'p', { class: 'repo detail' }, h(document, 'a', { href: item.page.href }, item.page.label[language])),
     afterChips);
 }
 
@@ -193,7 +195,7 @@ function art(document, panel, language, { background, beforeChips, afterChips, f
 
 // The one window header of the site (R43): a title or address on the left, then minimise, maximise
 // and close drawn as glyphs. `attributes` makes it the caption or hides it from screen readers.
-const windowBar = (document, title, tag = 'div', attributes = {}) => h(document, tag, { class: 'bar', ...attributes },
+export const windowBar = (document, title, tag = 'div', attributes = {}) => h(document, tag, { class: 'bar', ...attributes },
   h(document, 'span', { class: 'addr' }, title),
   h(document, 'span', { class: 'ctl', 'aria-hidden': 'true' }, h(document, 'i', { class: 'min' }), h(document, 'i', { class: 'max' }), h(document, 'i', { class: 'cls' })));
 
@@ -201,7 +203,7 @@ const windowBar = (document, title, tag = 'div', attributes = {}) => h(document,
 // pictogram and gate. It renders the finished case; ui/case plays it frame by frame. The drawing is
 // hidden from screen readers, which get what each role does and the same case as a list of gate
 // results (R25).
-function agentCase(document, loop, language) {
+export function agentCase(document, loop, language) {
   const last = CASE_FRAMES.at(-1);
   const row = (id, ...content) => h(document, 'li', { 'data-row': id, 'data-state': last.states[id] },
     h(document, 'i', { class: 'gate' }), svg(document, CASE_ICONS[id]), ...content);
@@ -543,14 +545,18 @@ function brand(document, panel, language, node) {
 
 // ---------- Page chrome ----------
 
-function cornerControls(document, state) {
+// The language toggle, named in the language it switches to; the project pages carry the same one (R19, R48).
+export function languageToggle(document, language) {
   const { label, lang } = UI.language;
-  const languageButton = h(document, 'button', {
+  return h(document, 'button', {
     type: 'button', class: 'icon-btn', 'data-role': 'language-toggle',
-    'aria-label': label[state.language], title: label[state.language], lang: lang[state.language]
+    'aria-label': label[language], title: label[language], lang: lang[language]
   }, svg(document, ICONS.globe));
+}
+
+function cornerControls(document, state) {
   return h(document, 'div', { class: 'corner-controls', role: 'group', 'aria-label': UI.controls[state.language] },
-    languageButton);
+    languageToggle(document, state.language));
 }
 
 

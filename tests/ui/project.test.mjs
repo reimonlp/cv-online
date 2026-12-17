@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { PAGES, projectPage } from '../../src/core/pages.mjs';
+import { panel } from '../../src/core/panels.mjs';
+import { createCasePlayer, watchCase } from '../../src/ui/case.mjs';
+import { CASE_FRAME, renderProjectPage } from '../../src/ui/project.mjs';
+import { renderPage } from '../../src/ui/render.mjs';
+
+const page = projectPage('bdd-pipeline');
+const setup = (language = 'es') => {
+  const { document } = new JSDOM(readFileSync('bdd-pipeline/index.html', 'utf8'), { url: 'https://reimon.dev/bdd-pipeline/' }).window;
+  const state = { language };
+  renderProjectPage(document, state, page);
+  return { document, state };
+};
+const states = (document) => [...document.querySelectorAll('main .loop [data-row]')].map((row) => row.dataset.state);
+
+test('every project page has a shell that names its project and starts with its Spanish title and description', () => {
+  for (const { id, documentTitle, description } of PAGES) {
+    const { document } = new JSDOM(readFileSync(`${id}/index.html`, 'utf8')).window;
+    assert.equal(document.documentElement.dataset.project, id);
+    assert.equal(document.title, documentTitle.es);
+    assert.equal(document.querySelector('meta[name="description"]').content, description.es);
+  }
+});
+
+test('the template renders the data in either language; any other one falls back to Spanish', () => {
+  for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
+    const { document, state } = setup(asked);
+    assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
+    assert.equal(document.querySelector('.pitch').textContent, page.pitch[language]);
+    assert.deepEqual([...document.querySelectorAll('.num')].map((node) => node.textContent), page.sections.map((section) => section.name[language]));
+    assert.equal(document.querySelectorAll('main > section').length, page.sections.length + 2);
+  }
+});
+
+test('role ids are code and only the links out of the site open a new tab', () => {
+  const { document } = setup();
+  assert.deepEqual([...document.querySelectorAll('.stages code')].map((node) => node.textContent), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
+  for (const link of document.querySelectorAll('a')) {
+    const out = link.getAttribute('href').startsWith('https://');
+    assert.deepEqual([link.getAttribute('target'), link.getAttribute('rel')], out ? ['_blank', 'noopener noreferrer'] : [null, null], link.outerHTML);
+  }
+});
+
+test('the toggle switches the page, keeps focus, announces the choice and leaves the entry script in place', () => {
+  const { document, state } = setup();
+  const announced = [];
+  document.addEventListener('project:change', ({ detail }) => announced.push(detail.language));
+  for (const language of ['en', 'es']) {
+    document.querySelector('[data-role="language-toggle"]').click();
+    assert.deepEqual([state.language, document.documentElement.lang], [language, language]);
+    assert.equal(document.activeElement, document.querySelector('[data-role="language-toggle"]'));
+  }
+  assert.deepEqual(announced, ['en', 'es']);
+  assert.equal(document.querySelectorAll('script[src]').length, 1);
+});
+
+test('the frame holds the panel\'s own case and the player paints it there', () => {
+  const { document } = setup();
+  const portfolio = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window.document;
+  renderPage(portfolio, { language: 'es', panel: 0 });
+  assert.equal(document.querySelector(`${CASE_FRAME} .loop`).outerHTML, portfolio.querySelector('#bdd-pipeline .loop').outerHTML);
+  const player = createCasePlayer(document, { scope: CASE_FRAME, schedule: () => 1, cancel: () => {} });
+  player.play();
+  assert.deepEqual(states(document).slice(0, 2), ['working', 'pending']);
+  player.reset();
+  assert.ok(states(document).every((state) => state === 'pass'));
+});
+
+test('the case plays from about a third on screen, and stops for reduced motion and paper', () => {
+  const calls = [];
+  const on = {};
+  const still = { matches: false, addEventListener: (_, run) => { on.still = run; } };
+  const before = { matchMedia: globalThis.matchMedia, IntersectionObserver: globalThis.IntersectionObserver, addEventListener: globalThis.addEventListener };
+  const observed = [];
+  Object.assign(globalThis, {
+    matchMedia: () => still,
+    addEventListener: (name, run) => { on[name] = run; },
+    IntersectionObserver: class { constructor(report) { on.share = (intersectionRatio) => report([{ intersectionRatio }]); } observe(target) { observed.push(target); } disconnect() { observed.length = 0; } }
+  });
+  try {
+    const view = watchCase({ play: () => calls.push('play'), reset: () => calls.push('reset') });
+    view.watch('first');
+    view.watch('second');
+    assert.deepEqual(observed, ['second'], 'one target at a time');
+    view.watch(null);
+    assert.deepEqual(observed, []);
+    for (const step of [() => on.share(0.34), () => on.share(0.35), on.beforeprint, on.afterprint, () => { still.matches = true; on.still(); }, () => on.share(1)]) step();
+    assert.deepEqual(calls, ['reset', 'play', 'reset', 'play', 'reset', 'reset']);
+  } finally {
+    Object.assign(globalThis, before);
+  }
+});
+
+test('only the bdd-pipeline panel links to a detail page: a plain link after the repository', () => {
+  const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
+  for (const language of ['es', 'en']) {
+    renderPage(document, { language, panel: 0 });
+    const [link, ...rest] = document.querySelectorAll('.repo.detail a');
+    assert.equal(rest.length, 0);
+    assert.equal(link.outerHTML, `<a href="bdd-pipeline/">${panel('bdd-pipeline').page.label[language]}</a>`);
+    assert.ok(link.parentElement.previousElementSibling.querySelector('a[href="https://github.com/reimonlp/bdd-pipeline"]'));
+  }
+});

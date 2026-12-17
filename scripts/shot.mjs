@@ -1,9 +1,10 @@
 // Screenshot pages at exact viewports, all in one browser session.
 // usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--lang es|en]
 //   A local file is served over HTTP from its folder, so its modules load: dist/index.html#formacion.
+//   A project page is served from the site it belongs to: dist/bdd-pipeline/index.html#how-title.
 //   Several captures in one call share one Chromium: launching it per capture costs time and memory.
 import { existsSync, writeFileSync } from 'node:fs';
-import { basename, dirname, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, serve, SETTLE } from './browser.mjs';
 
@@ -36,9 +37,11 @@ const servers = new Map();
 async function urlOf(target) {
   const [file, hash = ''] = target.split('#');
   if (!existsSync(file)) return target;
-  const folder = resolve(dirname(file));
+  // A project page's folder holds no src/ of its own: its modules sit next to the folder, in the site.
+  const own = resolve(dirname(file));
+  const folder = !existsSync(join(own, 'src')) && existsSync(join(dirname(own), 'src')) ? dirname(own) : own;
   if (!servers.has(folder)) servers.set(folder, await serve(folder));
-  return `${servers.get(folder).origin}/${basename(file)}${hash ? `#${hash}` : ''}`;
+  return `${servers.get(folder).origin}/${relative(folder, resolve(file))}${hash ? `#${hash}` : ''}`;
 }
 
 // The same page at another panel or size needs no reload: resize, scroll to the panel and let the

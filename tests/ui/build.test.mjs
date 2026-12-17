@@ -30,3 +30,12 @@ test('the version follows the source content and leaves the source files untouch
   assert.doesNotMatch(readFileSync('index.html', 'utf8'), /\?v=/);
   assert.doesNotMatch(readFileSync('src/main.mjs', 'utf8'), /\?v=/);
 });
+
+test('the build ships each project page with the version of the portfolio on its stylesheets and script', () => {
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  const version = readFileSync('dist/index.html', 'utf8').match(/\?v=([0-9a-f]{10})/)[1];
+  const urls = [...readFileSync('dist/bdd-pipeline/index.html', 'utf8').matchAll(/(?:href|src)="(\.\.\/src\/[^"]+)"/g)].map(([, url]) => url);
+  assert.deepEqual(urls, ['../src/ui/styles.css', '../src/ui/project.css', '../src/project.mjs'].map((url) => `${url}?v=${version}`));
+  assert.deepEqual(readdirSync('dist/bdd-pipeline'), ['index.html']);
+  assert.doesNotMatch(readFileSync('bdd-pipeline/index.html', 'utf8'), /\?v=/);
+});

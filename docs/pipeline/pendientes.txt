@@ -1,11 +1,8 @@
 tareas-hogar-panel
 window-frames
-bdd-logo
 screen-sizes
 delivery
 language
 android-phone
 reibot-panel
 design
-project-page
-bdd-pipeline-panel

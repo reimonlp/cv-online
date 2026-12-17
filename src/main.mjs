@@ -1,7 +1,7 @@
 import { STORAGE_KEYS as STORAGE } from './core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from './ui/render.mjs';
 import { enableViewer } from './ui/viewer.mjs';
-import { createCasePlayer } from './ui/case.mjs';
+import { createCasePlayer, watchCase } from './ui/case.mjs';
 
 const read = (key) => {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -22,27 +22,12 @@ const observer = new IntersectionObserver((entries) => {
 }, { rootMargin: '-50% 0px -50% 0px' });
 
 // The bdd-pipeline case plays while its panel is on screen; with reduced motion it stays finished.
-const player = createCasePlayer(document);
-const still = matchMedia('(prefers-reduced-motion: reduce)');
-let caseInView = false;
-const playCase = () => (caseInView && !still.matches ? player.play() : player.reset());
-// About a third of the panel on screen (R22): the share itself, since any overlap counts as intersecting.
-const CASE_SHARE = 0.35;
-const caseObserver = new IntersectionObserver(([entry]) => {
-  caseInView = entry.intersectionRatio >= CASE_SHARE;
-  playCase();
-}, { threshold: CASE_SHARE });
-still.addEventListener('change', playCase);
-// Paper shows the finished case (§5); the screen picks up again after printing.
-addEventListener('beforeprint', () => player.reset());
-addEventListener('afterprint', playCase);
+const caseView = watchCase(createCasePlayer(document));
 
 function track() {
   observer.disconnect();
   document.querySelectorAll('main > section').forEach((section) => observer.observe(section));
-  caseObserver.disconnect();
-  const pipeline = document.getElementById('bdd-pipeline');
-  if (pipeline) caseObserver.observe(pipeline);
+  caseView.watch(document.getElementById('bdd-pipeline'));
 }
 
 let pending = false;
