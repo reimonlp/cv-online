@@ -559,6 +559,10 @@ flow('Flow 10 — Contact, facts and links', async () => {
     assert.doesNotMatch(await evaluate('document.body.innerText'), /\bPHP\b|Clojure|27[- ](celdas|cell)|licenciado/i);
     const links = await evaluate(`[...document.querySelectorAll('a[href^="http"]')].map((link) => [link.getAttribute('href'), link.target, link.rel])`);
     assert.deepEqual(links.map(([href]) => href), PUBLIC_LINKS);
+    // Independent of the data: nine in all, and none is the bdd-pipeline repository (the project page links it, the panel does not).
+    assert.equal(links.length, 9, `${language}: nine links leave the site`);
+    assert.ok(!links.some(([href]) => /bdd-pipeline/.test(href)), `${language}: no link to the bdd-pipeline repository on the portfolio`);
+    assert.ok(!(await evaluate(`document.querySelector('#bdd-pipeline').innerHTML`)).includes('github.com'), `${language}: the bdd-pipeline panel names no repository`);
     for (const [href, target, rel] of links) assert.ok(target === '_blank' && /\bnoopener\b/.test(rel), href);
   }
   await clickOn('[data-role="language-toggle"]');
@@ -1212,6 +1216,14 @@ flow('Flow 19 — Printable CV', async () => {
   assert.deepEqual(CLASSES_LINE.filter((claim) => !cv.presidency[0].text.includes(claim)), [], 'cv.html names the two courses, their technologies and the views');
   assert.equal(cv.presidency[0].links, 0, 'the line has no link');
   assert.ok(!cv.links.some((link) => /youtube/i.test(link)), 'no link to YouTube in the CV');
+  // Step 4: the bdd-pipeline entry keeps the claims the panel's lead dropped, and its repository as unlinked monospaced text.
+  const entry = await evaluate(`(() => { const card = [...document.querySelectorAll('.mini-card')].find((item) => item.querySelector('.mini-title')?.textContent.includes('bdd-pipeline'));
+    return card ? { text: card.innerText.replace(/\\s+/g, ' '), links: card.querySelectorAll('a').length, mono: [...card.querySelectorAll('.mono-link')].map((node) => node.textContent) } : null; })()`);
+  assert.ok(entry, 'cv.html has the bdd-pipeline entry');
+  const CLAIMS = ['TS, Flutter o Python', 'por rol', 'reabre la cadena', 'lo que cambió', 'Tareas Hogar, Germinator, Mate, Tinta y Disparate y este sitio'];
+  assert.deepEqual(CLAIMS.filter((claim) => !entry.text.includes(claim)), [], 'cv.html: the bdd-pipeline entry claims');
+  assert.ok(!entry.text.includes('integrada en Tareas Hogar'), 'cv.html: no longer "integrada en Tareas Hogar"');
+  assert.deepEqual([entry.links, entry.mono], [0, ['github.com/reimonlp/bdd-pipeline']], 'cv.html: the repository in the unlinked monospaced style');
   const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
   assert.equal(pdf.status, 200);
   assert.equal(pdf.headers.get('content-type'), 'application/pdf');
@@ -1225,6 +1237,10 @@ flow('Flow 19 — Printable CV', async () => {
     assert.ok(PYZZA_LINE.every((claim) => converted.stdout.replace(/\s+/g, ' ').includes(claim)), 'cv.pdf says the same about Pyzza!');
     assert.ok(!PYZZA_EXAMPLES.some((example) => converted.stdout.includes(example)), 'cv.pdf names no panel example');
     assert.ok(CLASSES_LINE.every((claim) => converted.stdout.replace(/\s+/g, ' ').includes(claim)), 'cv.pdf says the same about the classes');
+    // The layout mode interleaves the two columns, so the entry's lines are read in the file's own order.
+    const flat = spawnSync('pdftotext', [file, '-'], { encoding: 'utf8' }).stdout.replace(/\s+/g, ' ');
+    assert.deepEqual([...CLAIMS, 'github.com/reimonlp/bdd-pipeline'].filter((claim) => !flat.includes(claim)), [], 'cv.pdf says the same about bdd-pipeline');
+    assert.ok(!flat.includes('integrada en Tareas Hogar'), 'cv.pdf: no longer "integrada en Tareas Hogar"');
     assert.equal(converted.stdout.split('\f').filter((page) => page.trim()).length, 2, 'cv.pdf is still two pages');
     for (const kept of [PROFILE.email, 'Ligorria']) assert.ok(converted.stdout.includes(kept), `the CV still reads ${kept}`);
   }
@@ -2908,6 +2924,19 @@ flow('Flow 30 — bdd-pipeline panel: the detail button, no repository link, no 
     await scrollToPanel(panelAt('bdd-pipeline'));
     const visited = await tabThrough('bdd-pipeline');
     assert.deepEqual(visited, [panel('bdd-pipeline').page.label[language]], `${language}: Tab reaches the detail link only`);
+    // Step 1: the label and the place after the hero; the button's ink is dark on the emerald fill. Step 6: its contrast, in both languages.
+    assert.deepEqual(await evaluate(`(() => { const root = document.querySelector('#bdd-pipeline'); const link = root.querySelector('a');
+      return [root.previousElementSibling.id, root.querySelector('.eyebrow, .kicker').textContent.trim(), getComputedStyle(link).color]; })()`),
+      ['hero', panel('bdd-pipeline').eyebrow[language], 'rgb(2, 44, 34)'], `${language}: after the hero, its label, dark ink on the button`);
+    assert.deepEqual(await evaluate(contrastAudit('#bdd-pipeline *')), [], `${language}: the panel's text, the button included, has 4.5 to 1`);
+    // Step 7: the reader's tree names the link and no terminal or command, and the print preview shows the link and names neither.
+    const tree = await readerTree();
+    assert.ok(tree.some(({ role, name }) => role === 'link' && name === panel('bdd-pipeline').page.label[language]), `${language}: the accessibility tree lists the detail button as a link`);
+    assert.ok(!tree.some(({ name }) => /bdd-pipeline gate|acceptance-mutate/.test(name)), `${language}: no command in the tree`);
+    await send('Emulation.setEmulatedMedia', { media: 'print' });
+    const onPaper = await evaluate(`({ shown: ${SEEN}(document.querySelector('#bdd-pipeline a')), text: document.querySelector('#bdd-pipeline').innerText })`);
+    await send('Emulation.setEmulatedMedia', { media: '' });
+    assert.ok(onPaper.shown && !/terminal|bdd-pipeline gate|acceptance-mutate|github\.com/i.test(onPaper.text), `${language}: the print preview shows the link and names no terminal, command or repository`);
     await follow('#bdd-pipeline .to-page a');
     assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/bdd-pipeline/', language], `${language}: the project page opens in the same tab`);
     const back = once('Page.loadEventFired');
@@ -3151,6 +3180,24 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', 'https://github.com/reimonlp/bdd-pipeline _blank', '#contacto',
       '../#neurohogar', '../', '../#proyectos', '../#disparate', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
 
+    // Step 4: the Software colour, the light plate, the emerald word. Step 7: the bold lead words and the frame's header, whose glyphs do nothing.
+    const head = await evaluate(`(() => { const shown = (node) => getComputedStyle(node).display !== 'none';
+      return { chapter: getComputedStyle(document.querySelector('.kicker .chapter')).color, plates: [...document.querySelectorAll('.intro .bdd-mark img')].map((img) => [img.src.split('/').at(-1), shown(img)]),
+        word: document.querySelector('h1 em').textContent, bold: [...document.querySelectorAll('.stages b')].map((node) => node.textContent), bolder: [...document.querySelectorAll('.stages b')].every((node) => Number(getComputedStyle(node).fontWeight) >= 600),
+        bar: [document.querySelector('.case-frame .addr').textContent, [...document.querySelectorAll('.case-frame .ctl i')].map((glyph) => glyph.className), document.querySelectorAll('.case-frame .bar i[style*="radius"]').length] };
+    })()`);
+    await open({ hash: '#neurohogar' });
+    assert.equal(head.chapter, await evaluate(`getComputedStyle(document.querySelector('#bdd-pipeline .chapter')).color`), `${language}: "Software" in the portfolio's Software colour`);
+    await openPage(language);
+    assert.deepEqual(head.plates.filter(([, shown]) => shown), [['bdd-logo-light.svg', true]], `${language}: the light plate on screen`);
+    assert.equal(head.word, 'pipeline');
+    assert.deepEqual(head.bold, data.sections.find((section) => section.steps).steps.map((step) => step.lead[language]));
+    assert.ok(head.bolder, `${language}: the lead words are bold`);
+    assert.deepEqual(head.bar, [data.sections.find((section) => section.steps).caption[language], ['min', 'max', 'cls'], 0], `${language}: the frame's header, glyphs and no dots`);
+    const before = await evaluate(`location.href + document.body.innerHTML.length`);
+    for (const glyph of ['min', 'max', 'cls']) await clickOn(`.case-frame .ctl .${glyph}`);
+    await sleep(150);
+    assert.equal(await evaluate(`location.href + document.body.innerHTML.length`), before, `${language}: the frame's glyphs do nothing`);
     // Steps 4, 7, 11, 12, 18: the layout by width, the bar in view to the foot, nothing past the sides.
     for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
@@ -3170,6 +3217,14 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
       assert.ok(Math.abs(m.foot) < 2, `${at}: no snapping holds the scroll`);
       assert.deepEqual([m.logo, m.figures, m.cards, m.tagBeside], [width >= 960 ? 96 : 72, width >= 720 ? 4 : 2, width >= 960 ? 3 : width >= 720 ? 2 : 1, width >= 720], `${at}: the layout`);
       assert.deepEqual([m.frameBeside, m.frameUnder], [width >= 960, width < 960], `${at}: the frame beside or under the steps`);
+      if (width >= 960) {
+        // Step 7: scrolling through the steps, the frame stays in view beside them.
+        for (let step = 0; step < 4; step++) {
+          await evaluate(`document.querySelectorAll('.stages li')[${step}].scrollIntoView({ block: 'center', behavior: 'instant' })`);
+          await sleep(100);
+          assert.ok(await evaluate(`(() => { const box = document.querySelector('.case-frame').getBoundingClientRect(); return (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / box.height > 0.5; })()`), `${at}: the frame stays in view at step ${step + 1}`);
+        }
+      }
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -3199,7 +3254,9 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   await openPage('es');
   for (const selector of ['.intro .actions a', '.bars li:last-child a']) {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
-    assert.equal((await clickOpensTab(selector)).canAccessOpener, false, `${selector} cannot reach back`);
+    const tab = await clickOpensTab(selector);
+    assert.equal(tab.canAccessOpener, false, `${selector} cannot reach back`);
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`), 'https://github.com/reimonlp/bdd-pipeline', `${selector} leads to the repository`);
   }
   await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
   await clickOn('.intro .actions a:last-child');
