@@ -79,6 +79,7 @@
 		],
 		"equivalenceModule": "acceptance/equivalence.ts",
 		"mutationWorkDir": "tmp/acceptance-mutation",
+		"mutationRunner": "in-process",
 		"mutationWorkers": 2
 	},
 	"gate": {
