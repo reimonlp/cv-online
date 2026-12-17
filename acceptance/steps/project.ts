@@ -806,12 +806,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (markers.some((marker) => inAccessibilityTree(w.sheet, marker, w.media))) fail('A marker is read by screen readers');
     } },
     { pattern: /^the image of section 02 of the Germinator project page stands (above the list|on the right of the list|<place>)$/, run: (w, place) => {
-      if (place === '<place>') fail('Unknown place "<place>"');
+      const right = place === 'on the right of the list';
+      if (!right && place !== 'above the list') fail(`Unknown place "${place}"`);
       const [figure, list] = [cabinetFigure(w), cabinetList(w)];
       const box = [figure, ...h.ancestorsUntil(figure, undefined)].find((node) => node.contains(list)) ?? fail('The image and the list share no box');
-      const inRow = laysInRow(w, box);
-      if (place === 'above the list' && (inRow || !drawnBefore(w, box, figure, list))) fail('The image does not stand above the list');
-      if (place === 'on the right of the list' && (!inRow || !drawnBefore(w, box, list, figure))) fail('The image does not stand on the right of the list');
+      // Above: one column, the image drawn first; on the right: a row, the list drawn first.
+      if (laysInRow(w, box) !== right || !drawnBefore(w, box, right ? list : figure, right ? figure : list)) fail(`The image does not stand ${place}`);
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
