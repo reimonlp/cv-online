@@ -1,7 +1,0 @@
-tareas-hogar-panel
-window-frames
-screen-sizes
-language
-android-phone
-reibot-panel
-design
