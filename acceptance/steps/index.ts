@@ -714,7 +714,6 @@ const PANEL_TEXTS: Record<string, string[]> = {
   'role names': ['.roles code'],
   'role descriptions': ['.roles span'],
   narration: ['.narration', '.narration code'],
-  'repository link': ['a[href="https://github.com/reimonlp/bdd-pipeline"]'],
   'detail link': ['a[href="bdd-pipeline/"]'],
   'phase numbers': ['.step']
 };
@@ -2619,22 +2618,6 @@ const definitions: StepDefinition[] = [
 
   // ---------- The bdd-pipeline panel (R44) ----------
 
-  { pattern: /^the bdd-pipeline panel's repository link reads "(.+)"$/, run: (w, text) => {
-    const link = query(w, '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]');
-    if (words(link.textContent ?? '') !== text) fail(`The link reads "${words(link.textContent ?? '')}"`);
-  } },
-  { pattern: /^the bdd-pipeline repository link sits under the lead and before the case$/, run: (w) => {
-    const link = query(w, '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]');
-    const lead = query(w, '#bdd-pipeline .lead');
-    const rest = query(w, '#bdd-pipeline .loop');
-    if (!(lead.compareDocumentPosition(link) & 4)) fail('The link does not come after the lead');
-    if (!(link.compareDocumentPosition(rest) & 4)) fail('The link does not come before the case');
-    for (const node of [link, lead, rest]) {
-      for (const holder of [node, ...ancestorsUntil(node, 'bdd-pipeline')]) {
-        if (declared(w, holder, 'order') !== undefined || ['absolute', 'fixed'].includes(declared(w, holder, 'position') ?? '')) fail(`${holder.className || holder.tagName} is moved out of the reading order`);
-      }
-    }
-  } },
   { pattern: /^the bdd-pipeline panel has no terminal window$/, run: (w) => {
     if (w.document.querySelector('#bdd-pipeline .term, #bdd-pipeline [class*="terminal"], #bdd-pipeline [data-role*="terminal"]')) fail('The panel has a terminal window');
     if ('commands' in panel('bdd-pipeline')) fail('The panel still carries the data of a terminal');

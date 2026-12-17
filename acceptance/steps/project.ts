@@ -581,7 +581,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the bdd-pipeline project page names no private repository$/, run: (w) => {
       const seen = open(w).documentElement.outerHTML;
       if (hasForbiddenText(seen)) fail('The page names a confidential address');
-      for (const address of githubAddresses(seen)) if (!isPublicAddress(address, PUBLIC_LINKS)) fail(`The page names ${address}, which is no public link`);
+      for (const address of githubAddresses(seen)) if (!isPublicAddress(address, [...PUBLIC_LINKS, 'https://github.com/reimonlp/bdd-pipeline'])) fail(`The page names ${address}, which is no public link`);
     } },
     { pattern: /^text contrast of the bdd-pipeline project page is at least 4.5 to 1 in both languages$/, run: (w) => {
       open(w);
@@ -629,18 +629,46 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (target.origin !== new URL(PAGE_ADDRESS).origin) fail(`The link leads to ${target.href}`);
       if (PUBLIC_LINKS.some((address: string) => address.includes(link.getAttribute('href')!))) fail('The detail link is one of the links that lead outside the site');
     } },
-    { pattern: /^the bdd-pipeline detail link sits under the repository link and before the case$/, run: (w) => {
+    { pattern: /^the bdd-pipeline detail link sits under the lead and before the case$/, run: (w) => {
       const detail = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
-      const repository = query(w, '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]');
+      const lead = query(w, '#bdd-pipeline .lead');
       const rest = query(w, '#bdd-pipeline .loop');
-      if (!(repository.compareDocumentPosition(detail) & 4)) fail('The detail link does not come after the repository link');
+      if (!(lead.compareDocumentPosition(detail) & 4)) fail('The detail link does not come after the lead');
       if (!(detail.compareDocumentPosition(rest) & 4)) fail('The detail link does not come before the case');
-      for (const holder of [detail, ...h.ancestorsUntil(detail, 'bdd-pipeline')]) {
+      for (const node of [detail, lead, rest]) for (const holder of [node, ...h.ancestorsUntil(node, 'bdd-pipeline')]) {
         if (declared(w, holder, 'order') !== undefined || ['absolute', 'fixed'].includes(declared(w, holder, 'position') ?? '')) fail(`${holder.className || holder.tagName} is moved out of the reading order`);
       }
-      // Under, not beside: the two links do not share a row.
-      const row = repository.parentElement;
-      if (row && row.contains(detail) && row !== query(w, '#bdd-pipeline') && laysInRow(w, row)) fail('The two links share a row');
+      // Under, not beside: the lead and the link do not share a row.
+      const copy = lead.parentElement!;
+      if (copy.contains(detail) && laysInRow(w, copy)) fail('The lead and the detail link share a row');
+    } },
+    { pattern: /^no link of the bdd-pipeline panel leads outside the site$/, run: (w) => {
+      const links = Array.from(w.document.querySelectorAll('#bdd-pipeline a[href]'));
+      if (!links.length) fail('The panel has no link at all');
+      for (const link of links) {
+        const address = new URL(link.getAttribute('href')!, PAGE_ADDRESS);
+        if (address.origin !== new URL(PAGE_ADDRESS).origin) fail(`A link leads to ${address.href}`);
+      }
+    } },
+    { pattern: /^no text of the bdd-pipeline panel names (github\.com\/\S+)$/, run: (w, address) => {
+      const panel = query(w, '#bdd-pipeline');
+      if (panel.outerHTML.toLowerCase().includes(address.toLowerCase())) fail(`The panel names ${address}`);
+    } },
+    { pattern: /^the bdd-pipeline panel's detail link is drawn as a button filled with the emerald (#[0-9a-f]{6})$/, run: (w, emerald) => {
+      const link = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
+      const fill = declared(w, link, 'background-color') ?? declared(w, link, 'background') ?? fail('The detail link has no fill');
+      const painted = h.hexes(coloursIn(fill));
+      if (painted.length !== 1 || painted[0] !== emerald) fail(`The detail link is filled with "${fill}", not only ${emerald}`);
+      if ((lengthDeclared(w, link, 'border-radius') ?? 0) <= 0) fail('The detail link has no rounded corners');
+      if (declared(w, link, 'text-decoration') !== 'none') fail('The detail link is underlined like a text link');
+      const padding = h.sidesOf(w, link, 'padding');
+      const inline = splitSpaces(declared(w, link, 'padding-inline') ?? '').map((part) => lengthOf(part, w.media) ?? 0);
+      if (Math.max(padding[1], ...inline) <= 0) fail('The fill is tight around the words, not a button');
+    } },
+    { pattern: /^the text of the bdd-pipeline panel's detail link is dark and reaches 4\.5 to 1 on that fill$/, run: (w) => {
+      const link = query(w, '#bdd-pipeline a[href="bdd-pipeline/"]');
+      if (!h.inkOf(w, link).colours.every(isDarkInk)) fail('The text of the detail link is not dark');
+      h.textsReachContrast(w, link.parentElement!, 'The detail link');
     } },
     { pattern: /^the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels$/, run: (w) => touchTarget(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]'), 'The detail link') }
   ];

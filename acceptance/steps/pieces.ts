@@ -18,9 +18,7 @@ const SELECTORS: Record<string, string> = {
   'fan': '.fan',
   'golden diagonal': '.seam',
   'contact watermark': '#contacto .mark',
-  // The bdd-pipeline panel's public repository link, under the lead (R44).
-  'bdd-pipeline repository link': '#bdd-pipeline a[href="https://github.com/reimonlp/bdd-pipeline"]',
-  // The link under it to the project page, a plain link inside the site (R44, R48).
+  // The bdd-pipeline panel's only link, to the project page (R44, R48).
   'bdd-pipeline detail link': '#bdd-pipeline a[href="bdd-pipeline/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',

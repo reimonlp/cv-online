@@ -8,10 +8,10 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline panel's repository link reads \"github.com/reimonlp/bdd-pipeline\""
+      "text" : "no link of the bdd-pipeline panel leads outside the site"
     }, {
       "keyword" : "And",
-      "text" : "the bdd-pipeline panel links to https://github.com/reimonlp/bdd-pipeline in a new tab without access to the opener"
+      "text" : "no text of the bdd-pipeline panel names github.com/reimonlp/bdd-pipeline"
     } ],
     "examples" : [ {
       "language" : "Spanish"
@@ -29,7 +29,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline repository link sits under the lead and before the case"
+      "text" : "the bdd-pipeline detail link sits under the lead and before the case"
     } ],
     "examples" : [ {
       "size" : "1440x900"
@@ -51,7 +51,10 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline repository link is shown"
+      "text" : "the bdd-pipeline detail link is shown"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels"
     } ],
     "examples" : [ {
       "size" : "360x640"
@@ -148,7 +151,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 10 links that lead outside the site"
+      "text" : "the page has 9 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the bdd-pipeline panel's detail link leads inside the site"
@@ -165,54 +168,18 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline detail link sits under the repository link and before the case"
+      "text" : "the bdd-pipeline panel's detail link is drawn as a button filled with the emerald #34d399"
+    }, {
+      "keyword" : "And",
+      "text" : "the text of the bdd-pipeline panel's detail link is dark and reaches 4.5 to 1 on that fill"
     } ],
     "examples" : [ {
       "size" : "1440x900"
     }, {
-      "size" : "768x1024"
-    }, {
       "size" : "390x844"
-    }, {
-      "size" : "360x640"
     } ]
   }, {
     "name" : "bdd-pipeline panel 10",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the bdd-pipeline detail link is shown"
-    }, {
-      "keyword" : "And",
-      "text" : "the bdd-pipeline detail link has a touch target of at least 44 by 44 pixels"
-    } ],
-    "examples" : [ {
-      "size" : "360x640"
-    }, {
-      "size" : "390x844"
-    }, {
-      "size" : "768x1024"
-    }, {
-      "size" : "1024x768"
-    }, {
-      "size" : "1280x720"
-    }, {
-      "size" : "1366x768"
-    }, {
-      "size" : "1440x900"
-    }, {
-      "size" : "1920x1080"
-    }, {
-      "size" : "844x390"
-    } ]
-  }, {
-    "name" : "bdd-pipeline panel 11",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio with no stored language"
@@ -221,14 +188,11 @@
       "text" : "I print the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline repository link is printed"
-    }, {
-      "keyword" : "And",
       "text" : "the bdd-pipeline detail link is printed"
     } ],
     "examples" : [ ]
   }, {
-    "name" : "bdd-pipeline panel 12",
+    "name" : "bdd-pipeline panel 11",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the portfolio in <language>",

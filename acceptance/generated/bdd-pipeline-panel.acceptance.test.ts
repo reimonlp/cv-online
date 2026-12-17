@@ -16,5 +16,4 @@ describe("bdd-pipeline panel", () => {
 	scenario(feature, 8, "bdd-pipeline panel 9");
 	scenario(feature, 9, "bdd-pipeline panel 10");
 	scenario(feature, 10, "bdd-pipeline panel 11");
-	scenario(feature, 11, "bdd-pipeline panel 12");
 });
