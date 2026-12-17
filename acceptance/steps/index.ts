@@ -450,7 +450,7 @@ const textColourOf = (w: PortfolioWorld, node: Element, pseudo = false) => {
 function backdropsOf(w: PortfolioWorld, node: Element): Rgba[] {
   const layers: Rgba[][] = [];
   for (let at: Element | null = node; at; at = at.parentElement) {
-    const text = ['background-color', 'background'].map((property) => declared(w, at!, property)).filter(Boolean).join(' ').replace(/url\([^)]*\)/g, '');
+    const text = ['background-color', 'background', 'background-image'].map((property) => declared(w, at!, property)).filter(Boolean).join(' ').replace(/url\([^)]*\)/g, '');
     const colours = coloursIn(text).filter((colour) => colour[3] > 0);
     if (!colours.length) continue;
     layers.push(colours);
@@ -462,6 +462,18 @@ function backdropsOf(w: PortfolioWorld, node: Element): Rgba[] {
   let candidates = [...solid, ...ground.filter((colour) => colour[3] < 1).flatMap((top) => solid.map((under) => over(top, under)))];
   for (const layer of layers.slice(0, -1).reverse()) candidates = [...candidates, ...layer.flatMap((top) => candidates.map((under) => over(top, under)))];
   return candidates;
+}
+// The base colour behind a node's text: what is painted where a gradient or a picture is not, and all the browser's audit sees.
+function baseOf(w: PortfolioWorld, node: Element): Rgba | undefined {
+  const layers: Rgba[] = [];
+  for (let at: Element | null = node; at; at = at.parentElement) {
+    const own = declared(w, at, 'background-color') ?? splitList(declared(w, at, 'background') ?? '').at(-1);
+    const [colour] = coloursIn((own ?? '').replace(/[\w-]+-gradient\((?:[^()]|\([^()]*\))*\)|url\([^)]*\)/g, ''));
+    if (!colour || colour[3] === 0) continue;
+    layers.push(colour);
+    if (colour[3] === 1) return layers.reverse().reduce((under, top) => over(top, under));
+  }
+  return undefined;
 }
 const contrastOf = (w: PortfolioWorld, node: Element, colour: Rgba) =>
   Math.min(...backdropsOf(w, node).map((behind) => ratio(over(colour, behind), behind)));
@@ -580,6 +592,11 @@ function textsReachContrast(w: PortfolioWorld, container: Element, what: string)
     if (declared(w, node, '-webkit-text-stroke') !== undefined && textColourOf(w, node)[3] === 0) continue;
     const got = inkContrast(w, node);
     if (got < 4.5) fail(`"${words(node.textContent ?? '').slice(0, 40)}" (${node.className || node.tagName}) reaches ${got.toFixed(2)} to 1`);
+    // A gradient needs a solid colour under it that carries the text too.
+    const { colours, clipped } = inkOf(w, node);
+    const base = baseOf(w, clipped ? node.parentElement! : node);
+    const onBase = base ? Math.min(...colours.map((colour) => ratio(over(colour, base), base))) : Infinity;
+    if (onBase < 4.5) fail(`"${words(node.textContent ?? '').slice(0, 40)}" (${node.className || node.tagName}) reaches ${onBase.toFixed(2)} to 1 on the solid colour under its gradient; give the gradient a background colour`);
   }
 }
 // The badge covers nothing. jsdom lays nothing out (QA's flow measures the pixels), so the steps hold the placement that makes
