@@ -13,7 +13,7 @@ import { FIT_MEASURE, fitProblems, launch, serve } from './browser.mjs';
 // so the scroll width alone would hide content cut at the edge: each element is measured.
 const PAGE_OVERFLOW = `(() => {
   const past = [...document.body.querySelectorAll('*')].filter((element) => {
-    if (element.matches('.grid-bg') || element.closest('.sr-only')) return false;
+    if (element.matches('.grid-bg, .leaf') || element.closest('.sr-only')) return false;
     const box = element.getBoundingClientRect();
     return box.width && (box.right > innerWidth + 1 || box.left < -1);
   });

@@ -1,9 +1,10 @@
 // The one template of the project pages (R48): it renders the page data of src/core/pages.mjs in the
-// page language. The case diagram is the panel's own markup in a window frame (R43), so ui/case plays it.
+// page language. The case diagram is the panel's own markup in a window frame (R43), so ui/case plays it;
+// a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { codeParts } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, emphasised, h, label, languageToggle, windowBar } from './render.mjs';
+import { agentCase, android, emphasised, h, image, label, languageToggle, windowBar } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -28,18 +29,42 @@ const logo = (document) => h(document, 'span', { class: 'bdd-mark' },
 const actions = (document, items, language) =>
   h(document, 'p', { class: 'actions' }, items.map((item, index) => link(document, item, language, { class: index === 0 ? 'btn' : 'btn outline' })));
 
+// A capture of the panel in the phone: a still image, as the viewer belongs to the portfolio (R49).
+const PHONE_WIDTH = '250px';
+const phone = (document, { src, alt }, language, extra = {}) =>
+  android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
+
+// The header: label, logo or not, title, pitch and buttons, with the page's capture beside them when it
+// has one (over the panel's leaf, as decoration), then the figures.
 function intro(document, page, language) {
-  return h(document, 'section', { class: 'intro', 'aria-labelledby': `${page.id}-title` },
-    h(document, 'div', { class: 'grid-bg', 'aria-hidden': 'true' }),
+  const copy = [
     label(document, page, language, 'kicker'),
-    logo(document),
+    page.capture ? null : logo(document),
     h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
     h(document, 'p', { class: 'pitch' }, page.pitch[language]),
-    actions(document, page.actions, language),
+    actions(document, page.actions, language)
+  ];
+  return h(document, 'section', { class: 'intro', 'aria-labelledby': `${page.id}-title` },
+    h(document, 'div', { class: 'grid-bg', 'aria-hidden': 'true' }),
+    page.capture ? [
+      h(document, 'div', { class: 'leaf', 'aria-hidden': 'true' }),
+      h(document, 'div', { class: 'intro-copy' }, copy),
+      h(document, 'figure', { class: 'still' }, phone(document, page.capture, language, { loading: 'eager' }))
+    ] : copy,
     h(document, 'dl', { class: 'figures' }, page.figures.map((figure) => h(document, 'div', {},
       h(document, 'dt', {}, figure.value[language]),
       h(document, 'dd', {}, figure.label[language])))));
 }
+
+// Numbered steps, each opening with its lead in bold.
+const stages = (document, steps, language) => h(document, 'ol', { class: 'stages' }, steps.map((step) =>
+  h(document, 'li', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))));
+
+// A bar as decoration: the share of the largest count (R25).
+const track = (document, share) => h(document, 'span', { class: 'track', 'aria-hidden': 'true' },
+  h(document, 'span', { class: 'fill', style: `--w:${(share * 100).toFixed(1)}%` }));
+
+const titled = (document, { title, text }, language) => [h(document, 'h3', {}, title[language]), h(document, 'p', {}, text[language])];
 
 // What each kind of section holds: `head` is its number and name line with its heading.
 const BODIES = {
@@ -47,8 +72,7 @@ const BODIES = {
   // The steps beside the case from 960px: the copy is one column, the window frame the other.
   how: (document, section, language, head, page) => [
     h(document, 'div', { class: 'how-copy' }, head,
-      h(document, 'ol', { class: 'stages' }, section.steps.map((step) =>
-        h(document, 'li', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))))),
+      stages(document, section.steps, language)),
     h(document, 'figure', { class: 'case-frame' },
       windowBar(document, section.caption[language]),
       h(document, 'div', { class: 'case-body' }, agentCase(document, panel(page.id).loop, language)))
@@ -57,7 +81,7 @@ const BODIES = {
     head,
     h(document, 'p', {}, section.lead[language]),
     h(document, 'ul', { class: 'cards' }, section.cards.map((card) =>
-      h(document, 'li', {}, h(document, 'h3', {}, card.title[language]), h(document, 'p', {}, card.text[language]))))
+      h(document, 'li', {}, titled(document, card, language))))
   ],
   speed: (document, section, language, head) => [head, h(document, 'ul', { class: 'rows' }, section.rows.map((row) =>
     h(document, 'li', {}, h(document, 'code', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))],
@@ -69,8 +93,49 @@ const BODIES = {
       anchor(document, use.href, {},
         h(document, 'span', { class: 'name' }, use.name[language]),
         h(document, 'span', { class: 'note' }, use.note[language])),
-      h(document, 'span', { class: 'track', 'aria-hidden': 'true' }, h(document, 'span', { class: 'fill', style: `--w:${(use.share * 100).toFixed(1)}%` })),
+      track(document, use.share),
       h(document, 'b', {}, String(use.count)))))
+  ],
+  // Germinator's layers, from the interface down to the board, with the link to the next one between them.
+  layers: (document, section, language, head) => [head, h(document, 'ol', { class: 'tiers' }, section.layers.flatMap((layer) => [
+    h(document, 'li', { class: layer.parts ? 'tier core' : 'tier' },
+      h(document, 'div', {},
+        h(document, 'small', {}, layer.kind[language]),
+        titled(document, layer, language),
+        layer.parts && h(document, 'ul', { class: 'outs' }, layer.parts.map((part) => h(document, 'li', {}, part[language])))),
+      h(document, 'p', { class: 'fails' }, h(document, 'b', {}, layer.when[language]), ' ', layer.then[language])),
+    layer.link && h(document, 'li', { class: 'wire' }, layer.link[language])
+  ]))],
+  // The heater's cuts, and a full-heat run drawn to scale: every piece grows with its seconds.
+  safety: (document, section, language, head) => {
+    const { on, off, runs, label: text, caption } = section.cycle;
+    const run = () => [
+      h(document, 'i', { class: 'on', style: `flex-grow:${on}` }, text[language]),
+      h(document, 'i', { class: 'off', style: `flex-grow:${off}` })
+    ];
+    return [
+      head,
+      h(document, 'p', {}, section.lead[language]),
+      h(document, 'ol', { class: 'cuts' }, section.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language)))),
+      h(document, 'figure', { class: 'cycle' },
+        h(document, 'div', { class: 'track', 'aria-hidden': 'true' }, Array.from({ length: runs }, run).flat()),
+        h(document, 'figcaption', {}, caption[language]))
+    ];
+  },
+  advisor: (document, section, language, head) => [
+    h(document, 'div', {}, head, stages(document, section.steps, language)),
+    h(document, 'figure', { class: 'still' }, phone(document, section.capture, language))
+  ],
+  app: (document, section, language, head) => [head, h(document, 'ul', { class: 'views' }, section.screens.map((screen) =>
+    h(document, 'li', {}, h(document, 'figure', {}, phone(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))))],
+  tested: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    h(document, 'ul', { class: 'bars areas' }, section.uses.map((area) => h(document, 'li', {},
+      h(document, 'span', { class: 'name' }, area.name[language]), ' ',
+      track(document, area.share),
+      h(document, 'b', {}, String(area.count))))),
+    link(document, section.more, language, { class: 'more' })
   ],
   stack: (document, section, language, head) => [
     head,

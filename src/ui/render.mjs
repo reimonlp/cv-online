@@ -21,17 +21,18 @@ export function svg(document, markup) {
   return template.content.firstElementChild;
 }
 
-// Narrower copies and the shown width, for the images that have them (see IMAGES).
-function responsive(src) {
+// Narrower copies and the shown width, for the images that have them (see IMAGES); `site` is the way to
+// the site's root from the page that shows them.
+function responsive(src, site = '') {
   const entry = imageEntry(src);
   if (!entry) return {};
   const base = src.replace(/\.webp$/, '');
-  const srcset = [...entry.variants.map((width) => `${base}-${width}.webp ${width}w`), `${src} ${entry.width}w`].join(', ');
+  const srcset = [...entry.variants.map((width) => `${site}${base}-${width}.webp ${width}w`), `${site}${src} ${entry.width}w`].join(', ');
   return { srcset, sizes: entry.sizes };
 }
 
-const image = (document, src, alt = '', extra = {}) =>
-  h(document, 'img', { src, alt, loading: 'lazy', decoding: 'async', ...responsive(src), ...extra });
+export const image = (document, src, alt = '', extra = {}, site = '') =>
+  h(document, 'img', { src: `${site}${src}`, alt, loading: 'lazy', decoding: 'async', ...responsive(src, site), ...extra });
 
 // A screenshot the viewer can enlarge: activating it opens the full file in ui/viewer.
 // `extra` reaches the image, e.g. the width and height that reserve the box of a capture shown whole.
@@ -131,6 +132,10 @@ const screens = (document, panel, language) => h(document, 'div', { class: 'scre
 const repoLink = (document, panel) =>
   panel.link && h(document, 'a', { href: panel.link, target: '_blank', rel: 'noopener noreferrer' }, panel.link.replace('https://', ''));
 
+// A panel's link to its project page (R41, R44, R48): inside the site, drawn as the panel's one button.
+const pageLink = (document, { page }, language) =>
+  page && h(document, 'p', { class: 'to-page' }, h(document, 'a', { class: 'btn', href: page.href }, page.label[language]));
+
 // `heads` splits each bullet into a bold head and its detail, as Tareas Hogar reads (R41).
 function feature(document, panel, language, media, { heads = false } = {}) {
   const link = repoLink(document, panel);
@@ -142,6 +147,7 @@ function feature(document, panel, language, media, { heads = false } = {}) {
       : h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     chips(document, panel.stack ?? panel.tags, language, panel.stack ? UI.stack : UI.features),
     link && h(document, 'p', { class: 'repo' }, link),
+    pageLink(document, panel, language),
     media);
 }
 
@@ -149,7 +155,7 @@ function feature(document, panel, language, media, { heads = false } = {}) {
 // signal, wifi and battery), Chrome's address pill when the capture is a website, the screen and the
 // gesture bar. The bars are decoration; the screen holds the capture, a button when it is an app
 // screenshot (R17). The host is the container whose width sizes every part of the phone.
-const android = (document, screen, address) => h(document, 'div', { class: 'droid' }, h(document, 'div', { class: 'android' },
+export const android = (document, screen, address) => h(document, 'div', { class: 'droid' }, h(document, 'div', { class: 'android' },
   h(document, 'div', { class: 'status', 'aria-hidden': 'true' },
     h(document, 'span', {}, '10:41'),
     h(document, 'i', { class: 'cam' }),
@@ -181,8 +187,7 @@ function artCopy(document, item, language, id, { beforeChips, afterChips } = {})
     beforeChips,
     chips(document, item.stack, language, UI.stack),
     item.link && h(document, 'p', { class: 'repo' }, repoLink(document, item)),
-    // Its project page (R44, R48): a link inside the site, drawn as the panel's one button.
-    item.page && h(document, 'p', { class: 'to-page' }, h(document, 'a', { class: 'btn', href: item.page.href }, item.page.label[language])),
+    pageLink(document, item, language),
     afterChips);
 }
 

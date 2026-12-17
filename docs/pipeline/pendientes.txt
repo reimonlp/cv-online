@@ -1,11 +1,7 @@
 tareas-hogar-panel
 window-frames
 screen-sizes
-delivery
 language
 android-phone
 reibot-panel
 design
-germinator-page
-germinator
-project-page

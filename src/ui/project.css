@@ -1,5 +1,5 @@
-/* The project pages (R48): a scrolling case study in the palette of its project's panel, here the
-   bdd-pipeline slate with its emerald light. It builds on styles.css (fonts, tokens, the window header,
+/* The project pages (R48, R49): a scrolling case study in the palette of its project's panel: the
+   bdd-pipeline slate with its emerald light, and Germinator's near-black green (below). It builds on styles.css (fonts, tokens, the window header,
    the case and the logo) and is not a panel: no snapping, no one-screen rule, no horizontal scroll.
    Breakpoints as the portfolio's: 720px (tablet), 960px (desktop). */
 
@@ -120,21 +120,101 @@ body.project {
   .intro .bdd-mark { width: 96px; height: 96px; margin: 0; }
 }
 
+/* ---------- Germinator (R49): near-black green, its bright green, and amber for what fails ---------- */
+
+body.germinator {
+  --c: #38e28d;
+  --warn: #ffc53d;
+  --edge: #1a3a28;
+  --text: #c3d2c8;
+  --soft: #9db3a5;
+  background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
+}
+.germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
+.germinator :is(.kicker, .figures dd) { color: var(--soft); }
+.germinator :is(.block, .figures div) { border-color: var(--edge); }
+.germinator .figures div { background: #0c1610cc; }
+.germinator :is(.block > p:not(.num), .stages > li) { color: var(--text); }
+.germinator .btn { color: #04140b; }
+.germinator .btn.outline { color: var(--c); }
+.germinator .btn.outline:hover { background: #38e28d1a; }
+.germinator .grid-bg { background-image: linear-gradient(#38e28d0d 1px, transparent 1px), linear-gradient(90deg, #38e28d0d 1px, transparent 1px); }
+/* The panel's leaf, drawn as PCB traces, faint behind the header. */
+.leaf { position: absolute; inset: 0 -12vw 0 auto; z-index: -1; width: 60%; background: url("../../assets/site/pcb-leaf.svg") 100% 40% / cover no-repeat; opacity: .28; mask-image: linear-gradient(90deg, transparent, #000 40%, #000 80%, transparent); pointer-events: none; }
+/* A capture on its own, in the phone: under its copy, beside it from 960px. */
+.still { width: min(230px, 70%); margin: 28px auto 0; }
+:is(.still, .views figure) img { display: block; width: 100%; height: auto; }
+
+/* 02: the layers from the interface down to the board, joined by their links. */
+.tiers { max-width: 880px; margin: 28px 0 0; padding: 0; list-style: none; }
+.tier { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(#0e1a13, #0a110d); }
+.tier.core { border-color: var(--c); box-shadow: 0 0 40px #38e28d1f; }
+.tier small { color: var(--c); font: 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+:is(.tier, .cuts, .views) h3 { margin: 4px 0 6px; color: #fff; font-size: 20px; }
+:is(.tier, .cuts, .views) p { margin: 0; color: var(--text); font-size: 15px; line-height: 1.55; }
+.tier .fails { align-self: center; padding: 12px 14px; border-left: 2px solid var(--warn); background: #ffc53d0d; color: #e6e1cf; font-size: 14px; line-height: 1.5; }
+.fails b { display: block; color: var(--warn); font: 12px var(--font-mono); }
+.wire { position: relative; padding: 16px 0 16px 46px; color: var(--soft); font: 12px/1.5 var(--font-mono); }
+.wire::before { content: ""; position: absolute; inset: 0 auto 0 26px; border-left: 2px dashed #38e28d80; }
+.outs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
+.outs li { padding: 4px 10px; border: 1px solid #2a5f42; border-radius: 6px; color: #dfeae2; font: 12px var(--font-mono); }
+
+/* 03: the five cuts in the order the firmware checks them, and a full-heat run to scale. */
+.cuts { display: grid; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: cut; }
+.cuts li { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--edge); counter-increment: cut; }
+.cuts li::before { content: counter(cut); grid-row: span 2; color: var(--warn); font: 700 28px/1.1 var(--font-display); }
+.cuts h3 { margin: 0 0 4px; font-size: 18px; }
+.cycle { margin: 28px 0 0; }
+.cycle .track { display: flex; height: 34px; overflow: hidden; border-radius: 8px; background: #12211a; }
+.cycle i { flex-basis: 0; min-width: 0; font: normal 600 12px/34px var(--font-mono); text-align: center; }
+.cycle .on { background: #e0862b linear-gradient(#ffb020, #e0862b); color: #1d1002; }
+.cycle figcaption { margin-top: 10px; color: var(--soft); font-size: 14px; line-height: 1.5; }
+
+/* 04: the advisor's steps and its capture. */
+.advisor { display: grid; gap: 4px; }
+
+/* 05: the app's screens, each beside its text on phones and over it in a row from 720px. */
+.views { display: grid; gap: 22px; margin: 24px 0 0; padding: 0; list-style: none; }
+.views li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 18px; align-items: center; }
+.views figure { margin: 0; }
+
+/* 06: a bar per area, its name over it on phones and beside it from 720px. */
+.germinator .bars .track { display: block; background: #12211a; }
+.areas .name { grid-column: 1 / -1; }
+.more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
+
+@media (min-width: 720px) {
+  .tier { grid-template-columns: minmax(0, 1fr) 230px; padding: 22px 24px; }
+  .cuts li { grid-template-columns: 56px 240px minmax(0, 1fr); align-items: baseline; }
+  .cuts li::before { grid-row: auto; }
+  .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+  .areas { gap: 12px; }
+  .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
+  .areas .name { grid-column: auto; }
+}
+@media (min-width: 960px) {
+  .germinator .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  .germinator .still { width: 250px; margin: 0; }
+  .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
+}
+
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project { background: #fff; color: #111; }
+  body.project, body.germinator { background: #fff; color: #111; }
+  .germinator .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
-  .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg { display: none; }
+  .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }
   /* Every text outside the window frame and the logo prints dark on the page's white; the frame prints as on screen. */
-  .topbar *, .project main :not(figure, figure *, .bdd-mark, .bdd-mark *, .track, .track *) {
+  .topbar *, .project main :not(figure:not(.cycle), figure:not(.cycle) *, .bdd-mark, .bdd-mark *, .track, .track *) {
     background: transparent !important;
     color: #111 !important;
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  .project main :is(.figures div, .cards li, .stages code, .rows code, .stack .chips li) { border-color: #999 !important; }
+  .project main :is(.figures div, .cards li, .stages code, .rows code, .stack .chips li, .tier, .fails, .outs li, .cuts li) { border-color: #999 !important; }
   .stages > li::before { color: #111; border-color: #999; }
   .cards h3::before { display: none; }
   /* A heading never ends a page without its body. */
@@ -146,5 +226,8 @@ body.project {
   .block, .intro { padding: 6mm 0; }
   .how { display: block; }
   .case-frame { margin-top: 6mm; break-inside: avoid; }
-  .cards li, .rows li, .bars li, .figures div { break-inside: avoid; }
+  .cards li, .rows li, .bars li, .figures div, .tier, .cuts li, .cycle, .views li, .still { break-inside: avoid; }
+  .cuts li::before { color: #111; }
+  .cycle .track { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .more { display: inline; }
 }

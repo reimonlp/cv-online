@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PAGES, projectPage } from '../../src/core/pages.mjs';
 import { panel } from '../../src/core/panels.mjs';
@@ -8,9 +8,8 @@ import { createCasePlayer, watchCase } from '../../src/ui/case.mjs';
 import { CASE_FRAME, renderProjectPage } from '../../src/ui/project.mjs';
 import { renderPage } from '../../src/ui/render.mjs';
 
-const page = projectPage('bdd-pipeline');
-const setup = (language = 'es') => {
-  const { document } = new JSDOM(readFileSync('bdd-pipeline/index.html', 'utf8'), { url: 'https://reimon.dev/bdd-pipeline/' }).window;
+const setup = (language = 'es', page = projectPage('bdd-pipeline')) => {
+  const { document } = new JSDOM(readFileSync(`${page.id}/index.html`, 'utf8'), { url: `https://reimon.dev/${page.id}/` }).window;
   const state = { language };
   renderProjectPage(document, state, page);
   return { document, state };
@@ -27,8 +26,8 @@ test('every project page has a shell that names its project and starts with its 
 });
 
 test('the template renders the data in either language; any other one falls back to Spanish', () => {
-  for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
-    const { document, state } = setup(asked);
+  for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
+    const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
     assert.equal(document.querySelector('.pitch').textContent, page.pitch[language]);
     assert.deepEqual([...document.querySelectorAll('.num')].map((node) => node.textContent), page.sections.map((section) => section.name[language]));
@@ -95,13 +94,33 @@ test('the case plays from about a third on screen, and stops for reduced motion 
   }
 });
 
-test('only the bdd-pipeline panel links to a detail page: its only link, drawn as a button', () => {
+test('the panels of the projects with a page link to it: their only link, drawn as a button', () => {
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    const [link, ...rest] = document.querySelectorAll('.to-page a');
-    assert.equal(rest.length, 0);
-    assert.equal(link.outerHTML, `<a class="btn" href="bdd-pipeline/">${panel('bdd-pipeline').page.label[language]}</a>`);
-    assert.equal(document.querySelectorAll('#bdd-pipeline a').length, 1);
+    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'proyectos']);
+    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['proyectos', 'germinator/']]) {
+      assert.deepEqual([...document.querySelectorAll(`#${id} a`)].map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
+    }
   }
+});
+
+test('the Germinator page shows six still captures whose files, narrower copies included, lead out of its folder', () => {
+  const { document } = setup('en', projectPage('germinator'));
+  const images = [...document.querySelectorAll('.android img')];
+  assert.equal(images.length, 6);
+  for (const image of images) {
+    const files = [image.getAttribute('src'), ...image.getAttribute('srcset').split(', ').map((part) => part.split(' ')[0])];
+    for (const file of files) assert.ok(file.startsWith('../') && existsSync(file.slice(3)), file);
+    assert.equal(image.closest('button, a'), null);
+  }
+  assert.deepEqual(images.map((image) => image.getAttribute('loading')), ['eager', ...Array(5).fill('lazy')]);
+  assert.deepEqual([document.querySelectorAll('.bdd-mark').length, document.querySelectorAll(CASE_FRAME).length], [0, 0]);
+});
+
+test('the Germinator page draws its layers with a link between them and the heater cycle to scale', () => {
+  const { document } = setup('es', projectPage('germinator'));
+  assert.deepEqual([...document.querySelectorAll('.tiers > li')].map((item) => item.className), ['tier', 'wire', 'tier', 'wire', 'tier core']);
+  assert.deepEqual([...document.querySelectorAll('.cycle .track i')].map((piece) => `${piece.className} ${piece.getAttribute('style')}`), Array(4).fill(['on flex-grow:180', 'off flex-grow:30']).flat());
+  assert.deepEqual([...document.querySelectorAll('.areas .fill')].slice(0, 2).map((bar) => bar.getAttribute('style')), ['--w:100.0%', '--w:63.1%']);
 });

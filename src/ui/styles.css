@@ -452,6 +452,11 @@ a { color: inherit; }
   pointer-events: none;
 }
 
+/* The way into the project's own page (R41, R49), filled in the panel's green. */
+#proyectos .to-page { margin: 12px 0 0; }
+#proyectos .to-page .btn { padding-inline: 18px; background: var(--accent); color: #04140b; font-weight: 600; box-shadow: none; }
+#proyectos .to-page .btn:hover { box-shadow: 0 0 0 4px #00d97a33; }
+
 /* The six captures in one row, all still (R23); the viewer shows each whole. Phones close the gaps so
    each capture stays a 44px touch target (R10). */
 .phones { display: flex; justify-content: center; gap: 12px; width: 100%; margin-top: 14px; }
