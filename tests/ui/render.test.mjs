@@ -6,6 +6,8 @@ import { PANELS, PROFILE, UI, badgeParts } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
 import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
 import { createCasePlayer } from '../../src/ui/case.mjs';
+import { renderProjectPage } from '../../src/ui/project.mjs';
+import { PAGES } from '../../src/core/pages.mjs';
 
 function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url });
@@ -486,8 +488,16 @@ test('every responsive image has its narrower copies on disk at the declared wid
 
 test('large images offer their narrower copies and say how wide they are shown', () => {
   const { document } = setup();
+  // The project pages draw images of their own, from one folder below the portfolio.
+  const pages = PAGES.map((page) => {
+    const { document: own } = new JSDOM(readFileSync(`${page.id}/index.html`, 'utf8'), { url: `https://reimon.dev/${page.id}/` }).window;
+    renderProjectPage(own, { language: 'es' }, page);
+    return own;
+  });
   const files = new Set();
-  for (const img of document.querySelectorAll('img')) {
+  // A project page shows the panel's captures in its own phone, so it says its own width for them.
+  const ownWidth = (img) => img.closest('.android') && img.ownerDocument !== document;
+  for (const img of [document, ...pages].flatMap((each) => [...each.querySelectorAll('img')])) {
     const src = img.getAttribute('src');
     const entry = IMAGES[src.split('/').pop()];
     if (!entry) {
@@ -498,7 +508,8 @@ test('large images offer their narrower copies and say how wide they are shown',
     const base = src.replace(/\.webp$/, '');
     assert.equal(img.getAttribute('srcset'),
       [...entry.variants.map((variant) => `${base}-${variant}.webp ${variant}w`), `${src} ${entry.width}w`].join(', '), src);
-    assert.equal(img.getAttribute('sizes'), entry.sizes, src);
+    if (ownWidth(img)) assert.ok(img.getAttribute('sizes'), src);
+    else assert.equal(img.getAttribute('sizes'), entry.sizes, src);
   }
   assert.deepEqual([...files].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });

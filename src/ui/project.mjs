@@ -122,6 +122,17 @@ const BODIES = {
         h(document, 'figcaption', {}, caption[language]))
     ];
   },
+  // The cabinet's parts, then its render with a numbered marker over each part, as decoration: the list is the text.
+  cabinet: (document, section, language, head) => [
+    head,
+    stages(document, section.parts, language),
+    h(document, 'figure', { class: 'model' },
+      h(document, 'div', { class: 'shot' },
+        image(document, section.figure.src, section.figure.alt[language], {}, SITE),
+        section.parts.map(({ marker }, index) =>
+          h(document, 'span', { class: 'pin', 'aria-hidden': 'true', style: `left:${marker.x}%;top:${marker.y}%` }, String(index + 1)))),
+      h(document, 'figcaption', {}, section.figure.caption[language]))
+  ],
   advisor: (document, section, language, head) => [
     h(document, 'div', {}, head, stages(document, section.steps, language)),
     h(document, 'figure', { class: 'still' }, phone(document, section.capture, language))

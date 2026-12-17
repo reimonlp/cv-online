@@ -118,6 +118,23 @@ test('the Germinator page shows six still captures whose files, narrower copies 
   assert.deepEqual([document.querySelectorAll('.bdd-mark').length, document.querySelectorAll(CASE_FRAME).length], [0, 0]);
 });
 
+test('the Germinator cabinet: its list, its render with a narrower copy, numbered markers hidden from screen readers and a caption', () => {
+  const { document } = setup('en', projectPage('germinator'));
+  const section = document.querySelector('section.cabinet');
+  assert.deepEqual([...section.children].map((node) => node.tagName.toLowerCase()), ['p', 'h2', 'ol', 'figure']);
+  assert.deepEqual([...section.querySelectorAll('ol.stages > li > b')].map((bold) => bold.textContent), ['250 W infrared heater.', 'Eight LED grow bulbs.', '120 mm exhaust fan at 3,000 rpm.', 'ESP32-C3 and relays.', 'The server phone.', 'Two 80 mm intake fans at 5,000 rpm.']);
+  const image = section.querySelector('figure .shot > img');
+  assert.equal(image.getAttribute('src'), '../assets/site/germinator-gabinete.webp');
+  assert.equal(image.getAttribute('alt'), "3D model of Germinator's cabinet");
+  assert.equal(image.getAttribute('srcset'), '../assets/site/germinator-gabinete-600.webp 600w, ../assets/site/germinator-gabinete.webp 1200w');
+  for (const file of image.getAttribute('srcset').split(', ').map((part) => part.split(' ')[0])) assert.ok(existsSync(file.slice(3)), file);
+  assert.equal(image.closest('button, a'), null);
+  const pins = [...section.querySelectorAll('.shot > .pin')];
+  assert.deepEqual(pins.map((pin) => [pin.textContent, pin.getAttribute('aria-hidden'), pin.getAttribute('style')]),
+    projectPage('germinator').sections[1].parts.map(({ marker }, index) => [String(index + 1), 'true', `left:${marker.x}%;top:${marker.y}%`]));
+  assert.equal(section.querySelector('figure > figcaption').textContent, 'With one side cut open to show the inside.');
+});
+
 test('the Germinator page draws its layers with a link between them and the heater cycle to scale', () => {
   const { document } = setup('es', projectPage('germinator'));
   assert.deepEqual([...document.querySelectorAll('.tiers > li')].map((item) => item.className), ['tier', 'wire', 'tier', 'wire', 'tier core']);

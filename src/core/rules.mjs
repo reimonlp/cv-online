@@ -75,6 +75,8 @@ export const IMAGES = {
   'clase-compuertas.webp': { width: 1280, height: 590, variants: [640], sizes: CLASS_FRAME },
   'clase-nand.webp': { width: 1280, height: 600, variants: [640], sizes: CLASS_FRAME },
   'clase-memoria.webp': { width: 1270, height: 600, variants: [640], sizes: CLASS_FRAME },
+  // R49 (S28): the 3D render of Germinator's cabinet, above its list on phones and beside it from 960px.
+  'germinator-gabinete.webp': { width: 1200, height: 1354, variants: [600], sizes: '(max-width: 959px) 92vw, 520px' },
   'avatar.webp': { width: 900, height: 982, variants: [450], sizes: '(max-width: 959px) 320px, 590px' }
 };
 

@@ -3186,7 +3186,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 328, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 332, 93, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
@@ -3403,7 +3403,17 @@ flow('Flow 36 — Germinator project page', async () => {
     })()`);
     assert.deepEqual([content.hardware, content.logo, content.buttons], [hardware, 0, 0], `${language}: "Hardware" in its colour, no logo, still captures`);
     assert.deepEqual([content.titles, content.links, content.parts], [part('layers').layers.map((layer) => layer.title[language]), part('layers').layers.slice(0, 2).map((layer) => layer.link[language]), 4], `${language}: the layers and their links`);
-    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
+    assert.deepEqual(content.bold, [...part('cabinet').parts, ...part('advisor').steps].map((step) => step.lead[language]));
+    // Step 4a: six numbered markers, each over the render, where the data puts its part.
+    const cabinet = await evaluate(`(() => { const shot = document.querySelector('.cabinet .shot img').getBoundingClientRect();
+      return [...document.querySelectorAll('.cabinet .pin')].map((pin) => { const own = pin.getBoundingClientRect(); const [x, y] = [own.left + own.width / 2, own.top + own.height / 2];
+        return [pin.textContent, Math.round((x - shot.left) / shot.width * 1000) / 10, Math.round((y - shot.top) / shot.height * 1000) / 10, pin.getAttribute('aria-hidden')]; }); })()`);
+    assert.equal(cabinet.length, 6, `${language}: six markers`);
+    cabinet.forEach(([number, x, y, hidden], index) => {
+      const { marker } = part('cabinet').parts[index];
+      assert.deepEqual([number, hidden], [String(index + 1), 'true'], `${language}: marker ${index + 1}`);
+      assert.ok(Math.abs(x - marker.x) < 0.6 && Math.abs(y - marker.y) < 0.6, `${language}: marker ${index + 1} lies at ${x}%, ${y}%`);
+    });
     // Step 6: four runs to scale. Step 9: each bar is its count over 298, and the counts are the first figure.
     assert.equal(content.pieces.length, 8);
     content.pieces.forEach((width, index) => assert.ok(Math.abs(width / content.pieces[0] - (index % 2 ? 1 / 6 : 1)) < 0.02, `${language}: piece ${index + 1} of the cycle is to scale`));
@@ -3426,12 +3436,14 @@ flow('Flow 36 — Germinator project page', async () => {
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg, .leaf') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
           figures: inFirstRow('.figures > div'), views: inFirstRow('.views > li'), bars: [...document.querySelectorAll('.areas .fill')].every((node) => node.getBoundingClientRect().width > 20 && node.getBoundingClientRect().height > 4),
-          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], advisor: [beside('.stages', '.advisor .android'), under('.stages', '.advisor .android')],
+          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], advisor: [beside('.advisor .stages', '.advisor .android'), under('.advisor .stages', '.advisor .android')],
+          cabinet: [beside('.cabinet .stages', '.cabinet .model'), under('.cabinet .model', '.cabinet .stages'), under('.cabinet h2', '.cabinet .model')],
           note: [beside('.tier h3', '.tier .fails'), under('.tier h3', '.tier .fails')], view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')] };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
       assert.deepEqual([m.wide, m.past, m.figures, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 4 : 1, true], `${at}: the layout`);
       assert.deepEqual([m.phone, m.advisor, m.note, m.view], [[wide, !wide], [wide, !wide], [tablet, !tablet], [!tablet, tablet]], `${at}: the phones and the notes beside or under their text`);
+      assert.deepEqual(m.cabinet, [wide, !wide, !wide], `${at}: the render beside the list, or first under the heading`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -3441,7 +3453,7 @@ flow('Flow 36 — Germinator project page', async () => {
     // Step 12: one main landmark, the captures described, the drawings out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]), `${language}: the captures`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('cabinet').figure, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures and the render`);
     assert.ok(!tree.some(({ name }) => name === part('safety').cycle.label[language]), `${language}: the cycle is decoration`);
     assert.ok(tree.some(({ name }) => name === '298'), `${language}: the counts are read`);
     await viewport('1440x900');
@@ -3455,6 +3467,13 @@ flow('Flow 36 — Germinator project page', async () => {
     }
     assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(7).keys()], `${language}: Tab reaches every control`);
   }
+
+  // Step 4a: a phone that has not seen the render loads its narrower copy.
+  await send('Network.clearBrowserCache');
+  await open({ size: '390x844', path: PATH });
+  await evaluate(`document.querySelector('.cabinet .model').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await sleep(400);
+  assert.match(await evaluate(`document.querySelector('.cabinet .model img').currentSrc`), /germinator-gabinete-600\.webp$/, '390x844: the narrower copy');
 
   // Steps 3, 9 and 10: the jump stays here, and both bdd-pipeline links and the last button lead inside the site.
   await open({ fresh: true, path: PATH });
@@ -3478,7 +3497,7 @@ flow('Flow 36 — Germinator project page', async () => {
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption)')].filter((node) => !node.closest('.android')).map((node) => getComputedStyle(node).color))],
         bezel: getComputedStyle(document.querySelector('.android')).backgroundColor })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 9, phones: 6, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 10, phones: 6, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
     }
   }
 });
