@@ -79,10 +79,11 @@ The repository of Germinator is not linked or named: the user was asked and did 
 - S27: `acceptance/generated/germinator-page.acceptance.test.ts` — Germinator page 33; QA Flow 36
 
 ## core
-**Allowed edits**: `src/core/`, `tests/core/`, `cv.html`, `cv.pdf`
+**Allowed edits**: `src/core/`, `tests/core/`, `cv.html`, `cv.pdf`, `germinator/index.html`
 **Rules**: S1–S6, S8, S9, and the data of S10–S26.
 - The page is data in `src/core/pages.mjs`; the captures reuse the panel's `shots`; the first figure and section 06's heading read the panel's `scenarios`.
 - `cv.html`: only Germinator's chip changes; rebuild `cv.pdf` (two A4 pages).
+- The shell `germinator/index.html` comes with the data: the build copies one shell per page, so it cannot run without it.
 
 ## acceptance
 **Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
