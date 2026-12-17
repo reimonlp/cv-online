@@ -67,7 +67,7 @@ function entryText(title) {
 
 test('R42 (S59): the Germinator entry names the advisor that locates each plant, the autonomous climate over Tailscale and its 1.100 BDD scenarios', () => {
   const text = entryText('Germinator');
-  for (const claim of ['cada planta', 'sin modos manuales', 'Tailscale', '1.100 escenarios BDD', 'Python', 'JavaScript']) assert.ok(text.includes(claim), claim);
+  for (const claim of ['cada planta', 'sin modos manuales', 'Tailscale', '1.100 escenarios BDD', 'Python', 'TypeScript']) assert.ok(text.includes(claim), claim);
   assert.ok(!text.includes('suite de tests en Python y JavaScript'));
 });
 

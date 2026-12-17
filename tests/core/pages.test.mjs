@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROFILE, panel } from '../../src/core/panels.mjs';
+import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, usageRows } from '../../src/core/pages.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
 
@@ -9,14 +9,14 @@ const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
 const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
-test('R48 (S2, S16): only bdd-pipeline has a project page, and it is the one its panel links to', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline']);
-  assert.equal(panel('bdd-pipeline').page.href, `${page.id}/`);
+test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['proyectos', 'germinator/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
 test('R48 (S16, S32, S37): every page text is in both languages, states nothing forbidden and never names the author', () => {
-  const strings = pageStrings(page);
+  const strings = PAGES.flatMap(pageStrings);
   assert.ok(strings.includes(page.pitch) && strings.includes(section('speed').rows[5].text), 'nested texts are listed');
   for (const { es, en } of strings) {
     assert.ok(es && en, `missing translation: ${es || en}`);
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.422', '2,422'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.458', '2,458'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 292, '../'],
+    ['Este sitio', 'This site', 328, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 292 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 328 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -156,4 +156,68 @@ test('R48, R3 (S30): the contact call to action is where the header jumps, with 
       { href: '../#bdd-pipeline', label: both('Volver al portfolio', 'Back to the portfolio') }
     ]
   });
+});
+
+// ---------- The Germinator page (R49) ----------
+
+const germinator = projectPage('germinator');
+const part = (id) => germinator.sections.find((item) => item.id === id);
+
+test('R49 (S12, S13, S14): the header is the panel\'s, with the way back to it, the contact and the bdd-pipeline page', () => {
+  const home = panel('proyectos');
+  assert.deepEqual([germinator.title, germinator.eyebrow, germinator.chapter], [home.title, home.eyebrow, 'hardware']);
+  assert.deepEqual(germinator.documentTitle, both('Germinator — reimon.dev'));
+  assert.equal(germinator.back.href, '../#proyectos');
+  assert.deepEqual(germinator.actions.map((action) => action.href), [`#${germinator.contact.id}`, '../bdd-pipeline/']);
+  assert.deepEqual(germinator.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
+});
+
+test('R49 (S15): the four figures; the first is the count of the badge', () => {
+  assert.deepEqual(germinator.figures.map((figure) => figure.value), [groupedNumber(panel('proyectos').scenarios), both('2 s'), both('5'), both('90 días', '90 days')]);
+  assert.deepEqual(germinator.figures[0].value, both('1.100', '1,100'));
+});
+
+test('R49 (S16): seven numbered sections in order', () => {
+  assert.deepEqual(germinator.sections.map((item) => item.id), ['problem', 'layers', 'safety', 'advisor', 'app', 'tested', 'stack']);
+  germinator.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  assert.deepEqual(part('tested').title, both('1.100 escenarios, del relé a la pantalla', '1,100 scenarios, from the relay to the screen'));
+});
+
+test('R49 (S17): three layers, each with what happens when it fails, and a link between each two', () => {
+  const { layers } = part('layers');
+  assert.deepEqual(layers.map((layer) => layer.title.es), ['Web app', 'Moto E5 con Arch Linux ARM', 'ESP32-C3 con firmware en C++']);
+  assert.ok(layers.every((layer) => layer.when && layer.then));
+  assert.deepEqual(layers.map((layer) => Boolean(layer.link)), [true, true, false]);
+  assert.deepEqual(layers.map((layer) => layer.parts?.length), [undefined, undefined, 4]);
+});
+
+test('R49 (S18, S19): as many cuts as the figure says, in the order of the firmware, and its 3 minutes on and 30 seconds off', () => {
+  const { cuts, cycle } = part('safety');
+  assert.deepEqual(cuts.map((cut) => cut.title.es), ['Sensor sin lectura válida', 'Sensor trabado', 'Sobretemperatura', 'Pausa obligatoria', 'Tope continuo']);
+  assert.equal(germinator.figures[2].value.es, String(cuts.length));
+  assert.deepEqual([cycle.on, cycle.off, cycle.runs], [180, 30, 4]);
+});
+
+test('R49 (S20, S21): the advisor\'s four steps and the captures, all of them the panel\'s', () => {
+  assert.deepEqual(part('advisor').steps.map((step) => step.lead.es), ['Mira.', 'Fundamenta.', 'Propone.', 'Tiene un techo.']);
+  const { shots } = panel('proyectos');
+  assert.deepEqual([part('advisor').capture, ...part('app').screens].map(({ src }) => shots.findIndex((shot) => shot.src === src)), [3, 0, 1, 2, 4]);
+  for (const { src, alt } of part('app').screens) assert.deepEqual(alt, shots.find((shot) => shot.src === src).alt);
+});
+
+test('R49 (S22): nine areas from the largest count down that add up to the badge, each bar over the largest', () => {
+  const { uses, more } = part('tested');
+  assert.deepEqual(uses.map((use) => use.count), [298, 188, 145, 137, 102, 64, 63, 62, 41]);
+  assert.equal(uses.reduce((sum, use) => sum + use.count, 0), panel('proyectos').scenarios);
+  assert.deepEqual([uses[0].share, uses[8].share], [1, 41 / 298]);
+  assert.equal(more.href, '../bdd-pipeline/');
+});
+
+test('R49, R3 (S23, S24): the chips are names, and the contact has the address and the way back', () => {
+  assert.ok(part('stack').chips.every((chip) => chip.es === chip.en));
+  assert.deepEqual(germinator.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#proyectos']);
+});
+
+test('R49, R5 (S26): no text of the page names or links a repository', () => {
+  assert.doesNotMatch(JSON.stringify(germinator), /github/i);
 });

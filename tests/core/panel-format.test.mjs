@@ -304,15 +304,14 @@ test('R47 (S84): no page text names an endpoint', () => {
   }
 });
 
-test('R41 (S53): Germinator has four plain bullets in order, the Moto E5 advisor and the autonomous climate, and its chips unchanged', () => {
+test('R41 (S53): Germinator has three plain bullets in order, the Moto E5 advisor and the autonomous climate, and TypeScript in its chips', () => {
   const germinator = panel('proyectos');
   assert.deepEqual(germinator.bullets, [
     both('Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.', 'ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.'),
     both('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.'),
-    both('Temperatura, humedad y VPD (qué tan seco está el aire para la planta), en vivo y con historial.', 'Temperature, humidity and VPD (how dry the air is for the plant), live and with history.'),
     both('Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.', 'Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale.')
   ]);
-  assert.deepEqual(germinator.stack.map(({ es }) => es), ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'JavaScript']);
+  assert.deepEqual(germinator.stack.map(({ es }) => es), ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'TypeScript']);
 });
 
 test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that asks first last', () => {
@@ -325,12 +324,12 @@ test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that as
   for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
 });
 
-test('R44, R48 (S3, S12): the bdd-pipeline panel, and no other, links to its detail page inside the site', () => {
+test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator one does, and no other', () => {
   assert.deepEqual(panel('bdd-pipeline').page, {
     href: 'bdd-pipeline/',
     label: both('Ver el proyecto en detalle →', 'See the project in detail →')
   });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'proyectos']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
