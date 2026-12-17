@@ -78,3 +78,8 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/rules.mjs`; `
 
 ## qa
 New or changed flows, and what only QA covers: Flow 36 step 4a (each marker over its part), Flow 35 (the counts 332 and 2.462).
+
+### QA result (2026-12-17)
+- `npm run qa`: 36 flows, all OK. Flow 36 step 4a checks each marker at its data position over the render (within 0.6 %), the render beside the list from 960px and first under the heading below it, the 600px copy on a 390x844 phone with an empty cache, and the alternative in the accessibility tree without the markers. Flow 35: 332 and 2.462 / 2,462.
+- By eye at 1440x900 and 390x844: the markers sit beside their parts, as in the approved sample; marker 6 sits at the top corner of the intake strip, next to the fans rather than on them, so it does not hide them.
+- The core gate runs the ui suite, so the package moved the image's registration to ui and core added a heading-only fallback for a section with no body (see the core and ui sections).
