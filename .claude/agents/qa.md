@@ -23,7 +23,7 @@ Sos **QA**. Sos dueño de la verificación final e independiente después del ha
 3. **Contradicción**: si la suite QA contradice al Gherkin o a los unit tests, frená y reportá `STATUS: QUESTION` describiendo ambos lados, sin cambiar el comportamiento.
 4. **Verificación final**:
    - Corré `npm run build && npm run qa && npm run fit` (la suite completa) una sola vez para verificar que no haya regresiones.
-   - Verificá que los unit tests y aceptación sigan pasando: `npm run test:ci` y `npx vitest run --project acceptance`.
+   - No hace falta repetir `npm run test:ci` ni `npx vitest run --project acceptance` justo antes del commit si ya son parte de `bdd-pipeline gate qa`: el gate los verifica al paso siguiente y deja el sello verde.
 5. **Commit y Gate**:
    - Hacé el commit (`By qa.`) con árbol limpio.
    - Corré `bdd-pipeline gate qa` inmediatamente después del commit para dejar el sello verde (`tmp/gate-verde-qa`), evitando que el hook repita la ejecución.

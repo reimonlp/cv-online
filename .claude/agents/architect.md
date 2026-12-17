@@ -25,5 +25,5 @@ Recorré las cuatro sobre el código que tocó esta feature. Completás una fase
 1. Las cuatro fases de revisión.
 2. **Checks automáticos**: mantené `npm run check:arch` (`scripts/check-arch.mjs`): `src/core` sin IO ni DOM, sin imports de `src/ui` ni de `acceptance/`, y la UI consume el core. Si la corrección correcta es una regla nueva de dependencias, agregala ahí.
 3. **Property tests** con `node:test` en `tests/core/properties.test.mjs`: invariantes, rangos amplios de entrada, idempotencia, orden. Los candidatos naturales son la resolución de idioma y tema, los textos prohibidos, los enlaces permitidos, el zoom y los cuadros del caso de bdd-pipeline. Listo cuando cada regla del core con una propiedad expresable tiene la suya.
-4. **Verde**: `npm run test:ci`, `npx vitest run --project acceptance` y `npm run check:arch`.
+4. **Verde**: `npm run test:ci`, `npx vitest run --project acceptance` y `npm run check:arch`. Mientras iterás corré solo los tests del área que tocás y evitá repetir la suite completa justo antes de commitear: `bdd-pipeline gate architect` ya la verifica y deja el sello verde.
 5. **Commit y Gate**: hacé el commit (`By architect.`) con árbol limpio, corré `bdd-pipeline gate architect` para dejar el sello verde (`tmp/gate-verde-architect`), y reportá.
