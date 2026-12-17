@@ -159,7 +159,7 @@ Feature: Germinator page
       | Spanish  | 4        | 90 días | de historial de clima, minuto a minuto            |
       | English  | 4        | 90 days | of climate history, minute by minute              |
 
-  # Seven numbered sections in order, then the contact call to action with no number (R49).
+  # Eight numbered sections in order, then the contact call to action with no number (R49).
   @s16
   # Germinator page 14
   Scenario: Germinator page 14
@@ -168,9 +168,9 @@ Feature: Germinator page
     And the contact call to action closes the Germinator project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                        |
-      | Spanish  | 01 · El problema, 02 · Arquitectura, 03 · Seguridad, 04 · Asesor, 05 · La app, 06 · Cómo está probado, 07 · Con qué está hecho  |
-      | English  | 01 · The problem, 02 · Architecture, 03 · Safety, 04 · Advisor, 05 · The app, 06 · How it is tested, 07 · What it is built with |
+      | language | sections                                                                                                                                             |
+      | Spanish  | 01 · El problema, 02 · El gabinete, 03 · Arquitectura, 04 · Seguridad, 05 · Asesor, 06 · La app, 07 · Cómo está probado, 08 · Con qué está hecho     |
+      | English  | 01 · The problem, 02 · The cabinet, 03 · Architecture, 04 · Safety, 05 · Advisor, 06 · The app, 07 · How it is tested, 08 · What it is built with |
 
   # Each section has its heading (R49).
   @s16
@@ -183,18 +183,20 @@ Feature: Germinator page
       | language | section | heading                                             |
       | Spanish  | 01      | Un calefactor de 250 W no puede depender del wifi   |
       | English  | 01      | A 250 W heater cannot depend on the Wi-Fi           |
-      | Spanish  | 02      | Cada capa sigue funcionando si se cae la de arriba  |
-      | English  | 02      | Each layer keeps working if the one above goes down |
-      | Spanish  | 03      | Cinco motivos para cortar, ninguno para saltearlos  |
-      | English  | 03      | Five reasons to cut the heat, none to skip them     |
-      | Spanish  | 04      | La IA propone, una persona decide                   |
-      | English  | 04      | The AI proposes, a person decides                   |
-      | Spanish  | 05      | Todo el cultivo en el bolsillo                      |
-      | English  | 05      | The whole grow in your pocket                       |
-      | Spanish  | 06      | 1.100 escenarios, del relé a la pantalla            |
-      | English  | 06      | 1,100 scenarios, from the relay to the screen       |
-      | Spanish  | 07      | Todas las capas, un solo autor                      |
-      | English  | 07      | Every layer, a single author                        |
+      | Spanish  | 02      | Un clima completo en un gabinete hecho a medida     |
+      | English  | 02      | A complete climate in a cabinet built to measure    |
+      | Spanish  | 03      | Cada capa sigue funcionando si se cae la de arriba  |
+      | English  | 03      | Each layer keeps working if the one above goes down |
+      | Spanish  | 04      | Cinco motivos para cortar, ninguno para saltearlos  |
+      | English  | 04      | Five reasons to cut the heat, none to skip them     |
+      | Spanish  | 05      | La IA propone, una persona decide                   |
+      | English  | 05      | The AI proposes, a person decides                   |
+      | Spanish  | 06      | Todo el cultivo en el bolsillo                      |
+      | English  | 06      | The whole grow in your pocket                       |
+      | Spanish  | 07      | 1.100 escenarios, del relé a la pantalla            |
+      | English  | 07      | 1,100 scenarios, from the relay to the screen       |
+      | Spanish  | 08      | Todas las capas, un solo autor                      |
+      | English  | 08      | Every layer, a single author                        |
 
   # The bodies and leads of the sections that have one (R49).
   @s16 @s19 @s22 @s23
@@ -207,12 +209,12 @@ Feature: Germinator page
       | language | section | body                                                                                                                                                                                                                                                                                                      |
       | Spanish  | 01      | Una plántula necesita calor, luz y humedad estables las 24 horas, en un ambiente que en invierno ronda los 4 °C. Automatizarlo es fácil; lo difícil es que siga siendo seguro cuando se cae la red, falla un sensor o alguien toca el botón equivocado. Germinator está diseñado alrededor de esos casos. |
       | English  | 01      | A seedling needs steady heat, light and humidity around the clock, in a room that drops to about 4 °C in winter. Automating that is easy; the hard part is keeping it safe when the network goes down, a sensor fails or someone presses the wrong button. Germinator is designed around those cases.     |
-      | Spanish  | 03      | Toda orden de calor, sea automática, manual o de la IA, pasa por la misma compuerta en el firmware. Se evalúan en este orden y basta con una.                                                                                                                                                             |
-      | English  | 03      | Every request for heat, whether automatic, manual or from the AI, goes through the same gate in the firmware. They are checked in this order, and one is enough.                                                                                                                                          |
-      | Spanish  | 06      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación. Los escenarios del asesor todavía están en validación.                                                                                                                     |
-      | English  | 06      | Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated.                                                                                                                                   |
-      | Spanish  | 07      | Diseñé la placa, escribí el firmware, el servidor y la web. La lógica de seguridad no depende del hardware, así que se prueba en la computadora antes de llegar a la placa.                                                                                                                               |
-      | English  | 07      | I designed the board and wrote the firmware, the server and the web app. The safety logic does not depend on the hardware, so it is tested on a computer before it reaches the board.                                                                                                                     |
+      | Spanish  | 04      | Toda orden de calor, sea automática, manual o de la IA, pasa por la misma compuerta en el firmware. Se evalúan en este orden y basta con una.                                                                                                                                                             |
+      | English  | 04      | Every request for heat, whether automatic, manual or from the AI, goes through the same gate in the firmware. They are checked in this order, and one is enough.                                                                                                                                          |
+      | Spanish  | 07      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación. Los escenarios del asesor todavía están en validación.                                                                                                                     |
+      | English  | 07      | Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated.                                                                                                                                   |
+      | Spanish  | 08      | Diseñé la placa, escribí el firmware, el servidor y la web. La lógica de seguridad no depende del hardware, así que se prueba en la computadora antes de llegar a la placa.                                                                                                                               |
+      | English  | 08      | I designed the board and wrote the firmware, the server and the web app. The safety logic does not depend on the hardware, so it is tested on a computer before it reaches the board.                                                                                                                     |
 
   # The architecture: three layers from the interface to the control board, each with what happens when it fails (R49).
   @s17
@@ -296,8 +298,8 @@ Feature: Germinator page
   # Germinator page 22
   Scenario: Germinator page 22
     Given I open the Germinator project page in <language>
-    Then step <position> of section 04 of the Germinator project page reads "<step>", with "<lead>" in bold
-    And section 04 of the Germinator project page shows the capture "<capture>" in the Android phone
+    Then step <position> of section 05 of the Germinator project page reads "<step>", with "<lead>" in bold
+    And section 05 of the Germinator project page shows the capture "<capture>" in the Android phone
 
     Examples:
       | language | position | lead                  | step                                                                                                                           | capture                                            |
@@ -385,7 +387,7 @@ Feature: Germinator page
   # Germinator page 27
   Scenario: Germinator page 27
     Given I open the Germinator project page in <language>
-    Then the link of section 06 of the Germinator project page reads "<label>" and leads to ../bdd-pipeline/
+    Then the link of section 07 of the Germinator project page reads "<label>" and leads to ../bdd-pipeline/
 
     Examples:
       | language | label                            |
@@ -397,7 +399,7 @@ Feature: Germinator page
   # Germinator page 28
   Scenario: Germinator page 28
     Given I open the Germinator project page with no stored language
-    Then the chips of section 07 of the Germinator project page read, in order, "C++, ESP32-C3, PlatformIO, KiCad, Python, SQLite, Arch Linux ARM, TypeScript, Vite, Gemini, Web Push, Tailscale"
+    Then the chips of section 08 of the Germinator project page read, in order, "C++, ESP32-C3, PlatformIO, KiCad, Python, SQLite, Arch Linux ARM, TypeScript, Vite, Gemini, Web Push, Tailscale"
 
   # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R49, R3).
   @s24
@@ -472,3 +474,64 @@ Feature: Germinator page
       | header buttons                        |
       | buttons of the contact call to action |
       | leaf                                  |
+
+  # The cabinet: six numbered parts, each with its lead in bold (R49).
+  @s28
+  # Germinator page 34
+  Scenario: Germinator page 34
+    Given I open the Germinator project page in <language>
+    Then section 02 of the Germinator project page lists 6 steps
+    And step <position> of section 02 of the Germinator project page reads "<step>", with "<lead>" in bold
+
+    Examples:
+      | language | position | lead                                              | step                                                                                                                                                                                 |
+      | Spanish  | 1        | Calefactor infrarrojo de 250 W.                   | Calefactor infrarrojo de 250 W. En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.                                                                       |
+      | English  | 1        | 250 W infrared heater.                            | 250 W infrared heater. In the middle, pointing down. It goes through the five safety cuts.                                                                                           |
+      | Spanish  | 2        | Ocho focos LED de cultivo.                        | Ocho focos LED de cultivo. Dos grupos de cuatro, a cada lado del calefactor.                                                                                                         |
+      | English  | 2        | Eight LED grow bulbs.                             | Eight LED grow bulbs. Two groups of four, one on each side of the heater.                                                                                                            |
+      | Spanish  | 3        | Extractor de 120 mm a 3.000 rpm.                  | Extractor de 120 mm a 3.000 rpm. Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.                                                                 |
+      | English  | 3        | 120 mm exhaust fan at 3,000 rpm.                  | 120 mm exhaust fan at 3,000 rpm. A relay drives it: it renews the air and brings the temperature down when it goes over the range.                                                  |
+      | Spanish  | 4        | ESP32-C3 y relés.                                 | ESP32-C3 y relés. La placa decide; los relés encienden y cortan la potencia.                                                                                                         |
+      | English  | 4        | ESP32-C3 and relays.                              | ESP32-C3 and relays. The board decides; the relays switch the power on and off.                                                                                                      |
+      | Spanish  | 5        | El teléfono servidor.                             | El teléfono servidor. Guarda el historial, sirve la web app y saca el timelapse desde su brazo.                                                                                      |
+      | English  | 5        | The server phone.                                 | The server phone. It keeps the history, serves the web app and takes the timelapse from its arm.                                                                                     |
+      | Spanish  | 6        | Dos ventiladores de entrada de 80 mm a 5.000 rpm. | Dos ventiladores de entrada de 80 mm a 5.000 rpm. Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir.                 |
+      | English  | 6        | Two 80 mm intake fans at 5,000 rpm.               | Two 80 mm intake fans at 5,000 rpm. Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.                                       |
+
+  # The render of the cabinet, with its alternative and caption; a narrower copy serves phones (R49, R17).
+  @s28
+  # Germinator page 35
+  Scenario: Germinator page 35
+    Given I open the Germinator project page in <language>
+    Then section 02 of the Germinator project page shows the image assets/site/germinator-gabinete.webp with the alternative "<alternative>"
+    And the image of section 02 of the Germinator project page offers a narrower copy for phones
+    And the caption of the image of section 02 of the Germinator project page reads "<caption>"
+
+    Examples:
+      | language | alternative                          | caption                                      |
+      | Spanish  | Modelo 3D del gabinete de Germinator | Con un lateral abierto para ver el interior. |
+      | English  | 3D model of Germinator's cabinet     | With one side cut open to show the inside.   |
+
+  # Six numbered markers on the image, one per part; they are decoration, the list is the text (R49).
+  @s28
+  # Germinator page 36
+  Scenario: Germinator page 36
+    Given I open the Germinator project page with no stored language
+    Then the image of section 02 of the Germinator project page carries 6 markers numbered 1 to 6, in order
+    And every marker of section 02 of the Germinator project page lies inside the image
+    And the markers of section 02 of the Germinator project page are hidden from screen readers
+
+  # The list and the image side by side from 960px, the image on the right; below, the image first (R49).
+  @s28
+  # Germinator page 37
+  Scenario: Germinator page 37
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then the image of section 02 of the Germinator project page stands <place>
+
+    Examples:
+      | size     | place                    |
+      | 390x844  | above the list           |
+      | 768x1024 | above the list           |
+      | 1024x768 | on the right of the list |
+      | 1440x900 | on the right of the list |

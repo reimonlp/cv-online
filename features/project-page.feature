@@ -187,8 +187,8 @@ Feature: Project page
 
     Examples:
       | language | position | number | line                                          |
-      | Spanish  | 1        | 2.458  | escenarios Gherkin verificados en 5 proyectos |
-      | English  | 1        | 2,458  | verified Gherkin scenarios across 5 projects  |
+      | Spanish  | 1        | 2.462  | escenarios Gherkin verificados en 5 proyectos |
+      | English  | 1        | 2,462  | verified Gherkin scenarios across 5 projects  |
       | Spanish  | 2        | 10     | roles, cada uno con su propio gate            |
       | English  | 2        | 10     | roles, each with its own gate                 |
       | Spanish  | 3        | 0      | dependencias en tiempo de ejecución           |
@@ -528,8 +528,8 @@ Feature: Project page
       | English  | 1        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#proyectos                            | 1100  |
       | Spanish  | 2        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#neurohogar                           | 889   |
       | English  | 2        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#neurohogar                           | 889   |
-      | Spanish  | 3        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 328   |
-      | English  | 3        | This site               | the portfolio you are reading                   | ../                                      | 328   |
+      | Spanish  | 3        | Este sitio              | el portfolio que estás leyendo                  | ../                                      | 332   |
+      | English  | 3        | This site               | the portfolio you are reading                   | ../                                      | 332   |
       | Spanish  | 4        | Mate, Tinta y Disparate | sitio en producción de un taller literario      | ../#disparate                            | 93    |
       | English  | 4        | Mate, Tinta y Disparate | a writing workshop's site, live in production   | ../#disparate                            | 93    |
       | Spanish  | 5        | bdd-pipeline            | se desarrolla con su propia copia estable       | https://github.com/reimonlp/bdd-pipeline | 48    |
@@ -547,7 +547,7 @@ Feature: Project page
       | position | count |
       | 1        | 1100  |
       | 2        | 889   |
-      | 3        | 328   |
+      | 3        | 332   |
       | 5        | 48    |
 
   # Built with: the chips, names that are not translated, then the paragraph (R48, R1).
