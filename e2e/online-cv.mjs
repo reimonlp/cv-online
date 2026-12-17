@@ -12,10 +12,11 @@ import { pageStrings, projectPage } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, chromiumBinary, fitProblems, serve } from '../scripts/browser.mjs';
+import { assertFreshDist } from '../scripts/fresh-dist.mjs';
 
 const DIST = resolve(BUILD.outputDir);
 
-assert.ok(existsSync(join(DIST, 'index.html')), 'dist/index.html missing; run npm run build first');
+assertFreshDist();
 
 // ---------- Static server ----------
 
@@ -612,6 +613,9 @@ flow('Flow 11 — Static delivery', async () => {
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
   }
+  // Opened here, so the flow also checks something when it runs alone.
+  await open({ fresh: true });
+  await evaluate('document.fonts.ready.then(() => true)');
   const foreign = requests.filter((url) => !url.startsWith(ORIGIN) && !url.startsWith('data:'));
   assert.deepEqual(foreign, [], 'the page fetched something outside the site');
   const fonts = await evaluate(`[...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))].sort()`);

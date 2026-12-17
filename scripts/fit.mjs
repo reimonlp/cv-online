@@ -3,11 +3,11 @@
 // usage: npm run fit -- [url] [--size 390x844]... [--lang es|en] [--panels]
 //   With no url it serves dist/ (run npm run build first). Without --size it checks every FIT_SIZES
 //   entry; without --lang, both languages. --panels prints how far down each panel's content reaches.
-import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { PAGES } from '../src/core/pages.mjs';
 import { BUILD, FIT_SIZES, LANGUAGES } from '../src/core/rules.mjs';
 import { FIT_MEASURE, fitProblems, launch, serve } from './browser.mjs';
+import { assertFreshDist } from './fresh-dist.mjs';
 
 // What a project page shows past the sides of the screen. The page clips the bleed of its background,
 // so the scroll width alone would hide content cut at the edge: each element is measured.
@@ -28,7 +28,7 @@ const { values, positionals } = parseArgs({
 const sizes = values.size ?? FIT_SIZES;
 const languages = values.lang ? [values.lang] : LANGUAGES;
 
-if (!positionals[0] && !existsSync(`${BUILD.outputDir}/index.html`)) throw new Error(`${BUILD.outputDir}/index.html missing; run npm run build first`);
+if (!positionals[0]) assertFreshDist();
 const server = positionals[0] ? null : await serve(BUILD.outputDir);
 const url = positionals[0] ?? `${server.origin}/`;
 const tab = await launch();

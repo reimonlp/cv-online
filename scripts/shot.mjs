@@ -7,6 +7,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, serve, SETTLE } from './browser.mjs';
+import { assertFreshDist, inDist } from './fresh-dist.mjs';
 
 const USAGE = 'usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--lang es|en]';
 const SIZE = /^\d+x\d+$/;
@@ -32,6 +33,8 @@ if (!shots.length) {
   console.error(USAGE);
   process.exit(1);
 }
+
+if (shots.some(({ target }) => inDist(target.split('#')[0]))) assertFreshDist();
 
 const servers = new Map();
 async function urlOf(target) {
