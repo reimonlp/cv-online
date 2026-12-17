@@ -150,11 +150,17 @@ export interface Stylesheet {
 
 export function createStylesheet(source: string): Stylesheet {
   const rules = parseStylesheet(source);
+  // The rules that hold under a media state and set a property, worked out once per state.
+  const applying = new Map<string, Rule[]>();
+  const rulesFor = (property: string, media: Media) => {
+    const key = `${property}|${JSON.stringify(media)}`;
+    if (!applying.has(key)) applying.set(key, rules.filter((rule) => rule.declarations.has(property) && rule.conditions.every((condition) => mediaMatches(condition, media))));
+    return applying.get(key)!;
+  };
   const value: Stylesheet['value'] = (element, property, media, { pseudo = false } = {}) => {
     let best: { declaration: Declaration; weight: number[] } | undefined;
-    for (const rule of rules) {
-      const declaration = rule.declarations.get(property);
-      if (!declaration || !rule.conditions.every((condition) => mediaMatches(condition, media))) continue;
+    for (const rule of rulesFor(property, media)) {
+      const declaration = rule.declarations.get(property)!;
       for (const selector of rule.selectors) {
         const isPseudo = PSEUDO_ELEMENT.test(selector);
         if (isPseudo !== pseudo || !selectorMatches(element, selector)) continue;
