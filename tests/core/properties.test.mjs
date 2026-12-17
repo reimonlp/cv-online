@@ -4,6 +4,7 @@ import { IMAGES, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbidden
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, usageRows } from '../../src/core/pages.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -272,4 +273,63 @@ test('property: the theme is not a choice, so no value of any kind selects anoth
   assert.deepEqual(Object.keys(rules.STORAGE_KEYS), ['language']);
   for (const name of ['THEMES', 'DEFAULT_THEME', 'resolveTheme', 'nextTheme']) assert.equal(name in rules, false, name);
   assert.equal('theme' in UI, false);
+});
+
+test('property: usage rows keep their order, shares stay in 0..1 and the largest count fills the bar', () => {
+  const next = random(7);
+  for (let round = 0; round < 200; round += 1) {
+    const uses = Array.from({ length: 1 + Math.floor(next() * 8) }, (_, index) => ({ name: String(index), count: Math.floor(next() * 500) }));
+    const rows = usageRows(uses);
+    assert.deepEqual(rows.map((row) => row.name), uses.map((use) => use.name));
+    for (const row of rows) assert.ok(row.share >= 0 && row.share <= 1);
+    const largest = Math.max(...uses.map((use) => use.count));
+    if (largest > 0) {
+      assert.ok(rows.some((row) => row.share === 1));
+      for (const row of rows) assert.equal(row.share, row.count / largest);
+    } else {
+      assert.ok(rows.every((row) => row.share === 0));
+    }
+  }
+  assert.deepEqual(usageRows([]), []);
+});
+
+test('property: grouped numbers read back to the number in both languages', () => {
+  const next = random(11);
+  for (const number of [0, 1, 999, 1000, 1234567, ...Array.from({ length: 200 }, () => Math.floor(next() * 1e9))]) {
+    const { es, en } = groupedNumber(number);
+    assert.equal(Number(en.replaceAll(',', '')), number);
+    assert.equal(Number(es.replaceAll('.', '')), number);
+    assert.equal(es.replaceAll('.', ','), en);
+  }
+});
+
+test('property: code parts rejoin to the text without backticks', () => {
+  const next = random(13);
+  const alphabet = ['a', 'b ', 'core', '`', '`', 'é', ' '];
+  for (let round = 0; round < 300; round += 1) {
+    const text = Array.from({ length: Math.floor(next() * 12) }, () => alphabet[Math.floor(next() * alphabet.length)]).join('');
+    const parts = codeParts(text);
+    assert.equal(parts.map((part) => part.text).join(''), text.replaceAll('`', ''));
+    assert.ok(parts.every((part) => part.text !== ''));
+  }
+  assert.deepEqual(codeParts('un `rol` aquí'), [{ text: 'un ', code: false }, { text: 'rol', code: true }, { text: ' aquí', code: false }]);
+});
+
+test('property: every project page has both languages in every text, its first figure sums the usage rows and its shares are bars', () => {
+  assert.ok(PAGES.length > 0);
+  for (const page of PAGES) {
+    for (const pair of pageStrings(page)) {
+      assert.equal(typeof pair.es, 'string');
+      assert.equal(typeof pair.en, 'string');
+      assert.ok(pair.es.trim() && pair.en.trim());
+      assert.equal(hasForbiddenText(pair.es) || hasForbiddenText(pair.en), false);
+    }
+    assert.equal(projectPage(page.id), page);
+    const used = page.sections.find((section) => section.uses);
+    const total = used.uses.reduce((sum, use) => sum + use.count, 0);
+    assert.equal(page.figures[0].value.en.replaceAll(',', ''), String(total));
+    assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
+    assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
+    for (const action of [...page.actions, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
+  }
 });
