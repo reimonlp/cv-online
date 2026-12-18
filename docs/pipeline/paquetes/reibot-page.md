@@ -12,6 +12,31 @@ Approved visual direction: the sample in `tmp/muestra-reibot/` (built site), its
 
 ## Specs
 
+- **S1** (§4 R52): «The reiBOT project page is the fifth one, at `reimon.dev/reibot/`»
+- **S2** (§4 R52): «It is dark in the palette of the reiBOT panel: a near-black #0c0203 ground with a deep red #5a0d08 glow and the red accent #ff5a45»
+- **S3** (§4 R52): «Its repository is private: the page neither links nor names it (R6).»
+- **S4** (§4 R52): «**Title and description**: "reiBOT — reimon.dev"»
+- **S5** (§4 R52): «**Back link**: "← Volver al portfolio" / "← Back to the portfolio", to `../#reibot`»
+- **S6** (§4 R52): «**Page header**: the panel's label (R31) with "UNLP" in the chapter colour (R4); the title `h1` "reiBOT" (a name, not translated), with the "i" in the accent, with no logo»
+- **S7** (§4 R52): «the panel's sample chat in the site's Android phone, as WhatsApp (R46, R45), with its header and input bar, beside the title from 960px wide and under the buttons below»
+- **S8** (§4 R52): «**reiBOT figures**, four, laid out as R48's»
+- **S9** (§4 R52): «**Five sections**, each with a number and name line and a heading»
+- **S10** (§4 R52): «**reiBOT problem**»
+- **S11** (§4 R52): «**reiBOT commands**: four numbered steps, each with its lead in bold and its commands in monospace»
+- **S12** (§4 R52): «the panel's avatar of the bot in a round frame, with no phone or window»
+- **S13** (§4 R52): «**reiBOT moderation**»
+- **S14** (§4 R52): «**reiBOT API**»
+- **S15** (§4 R52): «**reiBOT stack**»
+- **S16** (§4 R52): «**reiBOT contact**»
+- **S17** (§4 R52): «**reiBOT links**: five anchors, all in the same tab»
+- **S18** (§4 R52): «**reiBOT print**»
+- **S19** (§4 R52): «**reiBOT panel**: under its lead, feature list and chips, the panel's one link, "Ver el proyecto en detalle →" / "See the project in detail →", to `reibot/` in the same tab»
+- **S20** (§1 R5): «The links of the bdd-pipeline, Germinator, Tareas Hogar, Turnero del CED and reiBOT panels to their detail pages (R48, R49, R50, R51, R52) lead inside the site and do not count among them.»
+- **S21** (§1 R18): «the one of reiBOT `/reibot/` (R52)»
+- **S22** (§4 R24): «reiBOT's feature list and chips (hidden visually, still read by assistive technology, R46)»
+- **S23** (§4 R46): «The phone is 262px wide on desktops and 196px on tablets.»
+- **S24** (§4 R46): «the phone runs past the bottom edge with its input bar out of view, its conversation scrolled to the newest message, as WhatsApp keeps it»
+
 ## Decisions
 
 - D1 (2026-12-18, user): «Sí, leelo con gh»: the facts come from the bot's code in its private repository, read with `gh`; nothing of it is copied into the site, and its `.env`, contact lists and preferences are not read.
