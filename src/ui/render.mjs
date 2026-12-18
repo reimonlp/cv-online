@@ -498,6 +498,7 @@ const RENDERERS = {
   hero,
   turnero: work,
   neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language), { heads: true }),
+  menu: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language), { heads: true }),
   disparate,
   'bdd-pipeline': bddPipeline,
   proyectos: (document, panel, language) => feature(document, panel, language, phones(document, panel, language)),

@@ -33,7 +33,7 @@
     color: var(--ink);
     font-family: var(--sans);
     font-size: 9.1pt;
-    line-height: 1.28;
+    line-height: 1.25;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -326,17 +326,21 @@
   }
 
   .page-2 h2 {
-    margin: 3.2mm 0 1.8mm;
+    margin: 2.4mm 0 1.4mm;
   }
 
   .page-2 .skill-group,
   .page-2 .mini-card {
-    padding: 2mm 3mm;
+    padding: 1.6mm 3mm;
+  }
+
+  .page-2 .mini-card p {
+    line-height: 1.25;
   }
 
   .page-2 .grid-2,
   .page-2 .grid-3 {
-    gap: 2mm;
+    gap: 1.6mm;
   }
 
   .mini-card.span-2 {
@@ -672,12 +676,20 @@
         <p>Diseñé y puse en producción el sitio de un taller de lectura y escritura de La Plata y Berisso: Astro en GitHub Pages con dominio propio, GitHub Actions, panel Decap CMS y proxy OAuth propio en Cloudflare Workers; su coordinadora publica sin tocar código. Lo respaldan 93 escenarios BDD.</p>
       </div>
 
+      <div class="mini-card span-2">
+        <div class="mini-title">
+          <span>Menú — recetas compartidas en tiempo real · <span class="mono-link">menu.reimon.dev</span> · <span class="mono-link">github.com/neurohogar/meal-planner</span></span>
+          <span class="mini-year">2026</span>
+        </div>
+        <p>PWA de Neurohogar (AGPL-3.0) con Svelte 5, TypeScript y Supabase (Postgres, Realtime y Row Level Security): si dos personas editan la misma receta, los cambios se combinan campo por campo. 92 escenarios BDD y 145 pruebas pgTAP; calendario y compras en desarrollo.</p>
+      </div>
+
       <div class="mini-card">
         <div class="mini-title">
           <span>bdd-pipeline — CLI BDD multi-rol en TypeScript</span>
           <span class="mini-year">2026</span>
         </div>
-        <p>Lleva cada cambio (TS, Flutter o Python) por escenario BDD, código y mutation testing, y no avanza sin pasarlos. Estima cuánto falta por rol; si QA falla, reabre la cadena en el rol afectado. Solo revalida lo que cambió. Gobierna Tareas Hogar, Germinator, Mate, Tinta y Disparate y este sitio. <span class="mono-link">github.com/reimonlp/bdd-pipeline</span></p>
+        <p>Lleva cada cambio (TS, Flutter o Python) por escenario BDD, código y mutation testing, y no avanza sin pasarlos. Estima cuánto falta por rol; si QA falla, reabre la cadena en el rol afectado. Solo revalida lo que cambió. Gobierna Tareas Hogar, Menú, Germinator, Mate, Tinta y Disparate y este sitio. <span class="mono-link">github.com/reimonlp/bdd-pipeline</span></p>
       </div>
 
       <div class="mini-card">
@@ -693,7 +705,7 @@
           <span>Controlador de ventiladores de NAS</span>
           <span class="mini-year">2026</span>
         </div>
-        <p>Placa para Arduino Nano, enchufada directo al header USB de la mother, que regula los ventiladores de un NAS con PWM a 25 kHz (inaudible) según un termistor NTC; el firmware en C++ los lleva al 100% si falla el sensor o se traba uno. Diseñada en KiCad, de una cara, y armada. <span class="mono-link">github.com/reimonlp/nas-fan-controller</span></p>
+        <p>Placa para Arduino Nano en el header USB de la mother que regula los ventiladores de un NAS por un termistor NTC, con PWM inaudible a 25 kHz; su firmware en C++ los lleva al 100% si falla el sensor o se traba uno. Diseñada en KiCad, de una cara, y armada. <span class="mono-link">github.com/reimonlp/nas-fan-controller</span></p>
       </div>
 
       <div class="mini-card">
@@ -706,7 +718,7 @@
 
       <div class="mini-card">
         <div class="mini-title">
-          <span>reiBOT — bot de WhatsApp para gestión de grupos estudiantiles (UNLP)</span>
+          <span>reiBOT — bot de WhatsApp para grupos estudiantiles</span>
           <span class="mini-year">2023</span>
         </div>
         <p><strong>Franja Morada Informática · Facultad de Informática, UNLP:</strong> Bot en Node.js con whatsapp-web.js y Puppeteer para moderación, FAQ y gestión de grupos por materia con códigos de invitación y permisos; API REST con Express y persistencia en MongoDB.</p>

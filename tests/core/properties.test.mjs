@@ -448,7 +448,7 @@ test('property: a crop on a project page is part of the capture it names: no lar
   }
 });
 
-test('property: a project page links only inside the site, to a page the build ships or a panel of the portfolio, and outside it only to the mail, its own panel\'s links or the public repository only it links (R5, R48, R50, R56)', () => {
+test('property: a project page links only inside the site, to a page the build ships or a panel of the portfolio, and outside it only to the mail, its own panel\'s links or the public repository only it links (R5, R48, R50, R56, R57)', () => {
   const addresses = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => addresses(item, found));
     else if (node && typeof node === 'object') {
@@ -459,7 +459,7 @@ test('property: a project page links only inside the site, to a page the build s
   };
   const ids = PAGES.map((page) => page.id);
   const panelIds = PANELS.map((item) => item.id);
-  const ownRepository = { 'bdd-pipeline': ['https://github.com/reimonlp/bdd-pipeline'], 'tareas-hogar': ['https://github.com/neurohogar/tareas-hogar'] };
+  const ownRepository = { 'bdd-pipeline': ['https://github.com/reimonlp/bdd-pipeline'], 'tareas-hogar': ['https://github.com/neurohogar/tareas-hogar'], menu: ['https://github.com/neurohogar/meal-planner', 'https://menu.reimon.dev/'] };
   for (const id of ids) {
     const home = PANELS.find((item) => item.page?.href === `${id}/`);
     assert.ok(home, `${id}: a panel leads to it`);

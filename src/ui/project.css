@@ -132,10 +132,10 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) :is(.kicker, .figures dd) { color: var(--soft); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block, .figures div) { border-color: var(--edge); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .menu) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
-:is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
@@ -268,9 +268,9 @@ body.pyzza {
 .pyzza .cards p { color: var(--soft); }
 @media (min-width: 960px) { .pyzza .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pyzza! and Centro de Estudiantes: no leaf, the outlined button and the title's word in the accent. */
-:is(.pyzza, .centro-estudiantes) .btn.outline { color: var(--c); }
-:is(.pyzza, .centro-estudiantes) .leaf { display: none; }
-:is(.pyzza, .centro-estudiantes) h1 em { font-style: normal; color: var(--c); }
+:is(.pyzza, .centro-estudiantes, .menu) .btn.outline { color: var(--c); }
+:is(.pyzza, .centro-estudiantes, .menu) .leaf { display: none; }
+:is(.pyzza, .centro-estudiantes, .menu) h1 em { font-style: normal; color: var(--c); }
 /* Centro de Estudiantes: the panel's night violet with a violet and a gold glow, and its lilac accent. */
 body.centro-estudiantes {
   --c: #c59bff;
@@ -287,6 +287,24 @@ body.centro-estudiantes {
 .centro-estudiantes .grid-bg { background-image: linear-gradient(#c59bff0b 1px, transparent 1px), linear-gradient(90deg, #c59bff0b 1px, transparent 1px); }
 .centro-estudiantes .intro .still { width: 100%; }
 .centro-estudiantes h1 { font-size: clamp(44px, 5vw, 68px); }
+/* Menú: the app's own warm dark ground and its terracotta accent. */
+body.menu {
+  --c: #f58e5b;
+  --warn: #f7d486;
+  --edge: #3a2f29;
+  --text: #ece3d9;
+  --soft: #d2c4b6;
+  background: radial-gradient(circle at 82% 0, #f58e5b30 0, transparent 46%) no-repeat, #161311;
+}
+.menu .topbar { background: linear-gradient(#161311 70%, #16131100); }
+.menu .figures div { background: #221d1999; }
+.menu .btn { color: #1c120c; }
+.menu .btn.outline:hover { background: #f58e5b1a; }
+.menu .grid-bg { background-image: linear-gradient(#f58e5b0b 1px, transparent 1px), linear-gradient(90deg, #f58e5b0b 1px, transparent 1px); }
+.menu .bars .track { background: #2a221d; }
+.menu .rows li { border-bottom-color: var(--edge); }
+.menu .rows code { border-color: var(--edge); background: #221d1999; color: var(--c); }
+.menu .cards li { border-color: var(--edge); background: linear-gradient(#241d18, #1a1512); }
 .votes { max-width: 880px; }
 .votes li { grid-template-columns: minmax(0, 1fr) 150px; }
 .votes .name { grid-column: 1 / -1; font-size: 18px; }
@@ -418,8 +436,8 @@ body.centro-estudiantes {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza, body.centro-estudiantes { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .centro-estudiantes) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza, body.centro-estudiantes, body.menu { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .centro-estudiantes, .menu) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }

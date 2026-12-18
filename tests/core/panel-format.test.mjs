@@ -19,9 +19,9 @@ const projectLabels = () => PROJECTS.flatMap((id) => {
   return [item, ...(item.nas ? [item.nas] : [])].map((part) => ({ id, chapter: part.chapter, eyebrow: part.eyebrow }));
 });
 
-test('D24 (S57, S58): seventeen panels, bdd-pipeline first after the hero and Turnero first in UNLP', () => {
+test('D24, R57 (S57, S58): eighteen panels, bdd-pipeline first after the hero and Turnero first in UNLP', () => {
   assert.deepEqual(PANELS.map((item) => item.id), [
-    'hero', 'bdd-pipeline', 'neurohogar', 'disparate', 'proyectos', 'ventiladores', 'turnero', 'reibot', 'cinema',
+    'hero', 'bdd-pipeline', 'neurohogar', 'menu', 'disparate', 'proyectos', 'ventiladores', 'turnero', 'reibot', 'cinema',
     'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas', 'conocimientos', 'formacion', 'contacto'
   ]);
 });
@@ -258,8 +258,8 @@ test('R38 (S84): Restobar Friends: its five chips, its photo and two captioned p
   assert.equal(friends.areas, undefined);
 });
 
-test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, Mate, Tinta y Disparate and Germinator only; Contacto carries none', () => {
-  assert.deepEqual(PANELS.filter((item) => item.builtWith).map((item) => item.id), ['hero', 'neurohogar', 'disparate', 'proyectos']);
+test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, Menú, Mate, Tinta y Disparate and Germinator only; Contacto carries none', () => {
+  assert.deepEqual(PANELS.filter((item) => item.builtWith).map((item) => item.id), ['hero', 'neurohogar', 'menu', 'disparate', 'proyectos']);
   assert.equal(panel('contacto').builtWith, undefined);
   for (const item of PANELS) assert.ok(item.builtWith === undefined || item.builtWith === true, item.id);
 });
@@ -270,7 +270,7 @@ test('R40 (S46, S50): the badge tooltip and the hero seal are named "Construido 
 
 test('R40 (S42, S57): each built-with badge counts the Gherkin scenarios of its own repository; no other panel has a count', () => {
   const counts = Object.fromEntries(PANELS.filter((item) => item.scenarios !== undefined).map((item) => [item.id, item.scenarios]));
-  assert.deepEqual(counts, { neurohogar: 889, disparate: 93, proyectos: 1100 });
+  assert.deepEqual(counts, { neurohogar: 889, menu: 92, disparate: 93, proyectos: 1100 });
   for (const item of PANELS) assert.equal(item.scenarios !== undefined, logoPlacement(item) === 'badge', item.id);
 });
 
@@ -325,12 +325,12 @@ test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that as
   for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
 });
 
-test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Turnero, reiBOT, Cinema CEFI, Curso Inicial and Pyzza! ones do, and no other', () => {
+test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Menú, Turnero, reiBOT, Cinema CEFI, Curso Inicial, Centro de Estudiantes and Pyzza! ones do, and no other', () => {
   assert.deepEqual(panel('bdd-pipeline').page, {
     href: 'bdd-pipeline/',
     label: both('Ver el proyecto en detalle →', 'See the project in detail →')
   });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'menu', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 

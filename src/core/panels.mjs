@@ -222,6 +222,36 @@ export const PANELS = [
     ]
   },
   {
+    id: 'menu',
+    chapter: 'software',
+    eyebrow: t('Software · Proyecto propio · 2026', 'Software · My own project · 2026'),
+    title: t('Menú'),
+    builtWith: true,
+    scenarios: 92,
+    lead: t(
+      'Creé Menú, una PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: lo que carga una persona aparece al instante en el teléfono de las demás.',
+      'I created Menú, an open-source (AGPL-3.0) PWA where a household shares its recipes in real time: what one person adds shows up instantly on everyone else’s phone.'
+    ),
+    bullets: [
+      t('Sin fricción para entrar: cuenta de Google y un link de invitación; el grupo se arma en un minuto.', 'No friction to join: a Google account and an invitation link; the group is set up in a minute.'),
+      t('Dos personas, la misma receta: si editan a la vez, los cambios se combinan campo por campo y fila por fila.', 'Two people, one recipe: when both edit at once, the changes merge field by field and row by row.'),
+      t('Recetas completas: ingredientes, porciones, carbohidratos por porción y nota, con buscador y sugerencias del grupo.', 'Complete recipes: ingredients, servings, carbs per serving and a note, with search and the group’s suggestions.'),
+      t('Cada grupo ve solo lo suyo: Row Level Security en Postgres, con 145 pruebas de la base.', 'Each group sees only its own: Row Level Security in Postgres, with 145 database tests.'),
+      t('En desarrollo: el calendario del mes, con almuerzo y cena, y la lista de compras.', 'In progress: the month’s calendar, with lunch and dinner, and the shopping list.')
+    ],
+    tags: [
+      t('Tiempo real', 'Real time'), t('Merge por campo', 'Field-level merge'), t('Link de invitación', 'Invitation link'),
+      t('Entrar con Google', 'Google sign-in'), t('Row Level Security'), t('Supabase'), t('PWA'), t('Instalable', 'Installable')
+    ],
+    page: { href: 'menu/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
+    shots: [
+      shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button'), t('Recetas · buscador', 'Recipes · search')),
+      shot('menu-receta.webp', t('Receta abierta con ingredientes, porciones, carbohidratos por porción y nota', 'An open recipe with ingredients, servings, carbs per serving and a note'), t('Receta · todos sus datos', 'Recipe · all its data'))
+    ],
+    // R57: the desktop capture, shown only by the project page's header, in the site's window.
+    app: shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'))
+  },
+  {
     id: 'disparate',
     chapter: 'software',
     eyebrow: t('Software · Taller literario · 2026', 'Software · Writing workshop · 2026'),

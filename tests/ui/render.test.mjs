@@ -302,8 +302,8 @@ test('Germinator shows its six phone captures in one still row, each a screensho
 test('R45 (S74-S79): every phone capture sits in the one Android phone: bezel, status bar, address pill for a website, screen and gesture bar', () => {
   const { document } = setup();
   const phones = [...document.querySelectorAll('.android')];
-  assert.deepEqual(['disparate', 'neurohogar', 'proyectos', 'reibot'].map((id) => document.querySelectorAll(`#${id} .android`).length), [1, 3, 6, 1]);
-  assert.equal(phones.length, 11);
+  assert.deepEqual(['disparate', 'neurohogar', 'menu', 'proyectos', 'reibot'].map((id) => document.querySelectorAll(`#${id} .android`).length), [1, 3, 2, 6, 1]);
+  assert.equal(phones.length, 13);
   for (const phone of phones) {
     const parts = [...phone.children].map((child) => child.className);
     assert.deepEqual(parts, phone.closest('#disparate') ? ['status', 'omni', 'screen-area', 'gesture'] : ['status', 'screen-area', 'gesture']);
@@ -316,8 +316,8 @@ test('R45 (S74-S79): every phone capture sits in the one Android phone: bezel, s
   }
   assert.equal(document.querySelector('#disparate .omni').textContent, 'disparate.com.ar');
   assert.equal(document.querySelectorAll('.device').length, 0, 'no other phone mockup');
-  // Tareas Hogar's and Germinator's captures stay screenshot buttons, inside the screen.
-  for (const id of ['neurohogar', 'proyectos']) {
+  // Tareas Hogar's, Menú's and Germinator's captures stay screenshot buttons, inside the screen.
+  for (const id of ['neurohogar', 'menu', 'proyectos']) {
     for (const button of document.querySelectorAll(`#${id} [data-role="zoom"]`)) assert.ok(button.parentElement.matches('.android > .screen-area'), id);
   }
   const css = STYLES();
@@ -595,7 +595,7 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
     const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
-    const expected = [...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'proyectos').shots, ...PANELS.find((p) => p.id === 'turnero').shots,
+    const expected = [...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'menu').shots, ...PANELS.find((p) => p.id === 'proyectos').shots, ...PANELS.find((p) => p.id === 'turnero').shots,
       ...PANELS.find((p) => p.id === 'cinema').shots, PANELS.find((p) => p.id === 'cinema').app,
       PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'leadership').lessons.flatMap((course) => course.shots),
       ...PANELS.find((p) => p.id === 'pizzas').shots,
@@ -888,7 +888,7 @@ test('the skills panel lists one row per field with its tools, all in the accent
 
 test('the bdd-pipeline logo: the insignia opens its title row, the hero carries the seal and the panels built with it a badge', () => {
   const built = PANELS.filter((p) => p.builtWith).map((p) => p.id);
-  assert.deepEqual(built, ['hero', 'neurohogar', 'disparate', 'proyectos']);
+  assert.deepEqual(built, ['hero', 'neurohogar', 'menu', 'disparate', 'proyectos']);
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');

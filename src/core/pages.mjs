@@ -32,13 +32,14 @@ function bddPipelinePage() {
   const roles = project.loop.phases.flatMap((phase) => phase.roles);
   // A project of the portfolio: its badge's count (R40) and its panel.
   const portfolioUse = (id, note) => ({ name: panel(id).title, note, count: panel(id).scenarios, href: panelAddress(id) });
-  // The counts with no badge are the `Scenario` lines of each repository's features/ on 2026-12-17.
+  // The counts with no badge are the `Scenario` lines of each repository's features/ on 2026-12-18.
   // The rows go from the largest count to the smallest (R48).
   const uses = usageRows([
     portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 544, href: PORTFOLIO },
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 590, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
+    portfolioUse('menu', t('PWA de recetas compartidas en tiempo real', 'a PWA for recipes shared in real time')),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
   ].sort((a, b) => b.count - a.count));
   const scenarios = uses.reduce((sum, use) => sum + use.count, 0);
@@ -1179,8 +1180,146 @@ function centroPage() {
   };
 }
 
+const MENU_REPOSITORY = 'https://github.com/neurohogar/meal-planner';
+const MENU_APP = 'https://menu.reimon.dev/';
+
+function menuPage() {
+  const project = panel('menu');
+  const scenarios = groupedNumber(project.scenarios);
+  const contactId = 'contacto';
+  const capture = (name) => {
+    const { src, alt } = project.shots.find((shot) => shot.src.endsWith(`/${name}.webp`));
+    return { src, alt };
+  };
+  // The `Scenario` lines of the implemented features of the repository's features/ on 2026-12-18; they add up to the badge's count.
+  const areas = usageRows([
+    { name: t('Entrar, grupos e invitaciones', 'Sign-in, groups and invitations'), count: 32 },
+    { name: t('Cargar, editar y borrar recetas', 'Adding, editing and deleting recipes'), count: 28 },
+    { name: t('Lista, buscador y sugerencias', 'List, search and suggestions'), count: 18 },
+    { name: t('Dos personas editando la misma receta', 'Two people editing the same recipe'), count: 14 }
+  ]);
+
+  return {
+    id: 'menu',
+    documentTitle: t('Menú — reimon.dev'),
+    description: t(
+      'Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras.',
+      'Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list.'
+    ),
+    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
+    chapter: project.chapter,
+    eyebrow: project.eyebrow,
+    title: project.title,
+    pitch: t(
+      '«¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás.',
+      '“What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.'
+    ),
+    capture: { src: project.app.src, alt: project.app.alt, caption: project.app.caption, frame: 'window' },
+    actions: [
+      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      { href: MENU_APP, label: t('Abrir Menú ↗', 'Open Menú ↗') },
+      { href: MENU_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
+    ],
+    figures: [
+      { value: scenarios, label: t('escenarios Gherkin, cada uno probado por mutación', 'Gherkin scenarios, each one tested by mutation') },
+      { value: t('145'), label: t('pruebas de permisos y funciones en la base', 'permission and function tests in the database') },
+      { value: t('6'), label: t('casos de edición simultánea, resueltos fila por fila', 'simultaneous-editing cases, resolved row by row') },
+      { value: t('0'), label: t('reglas o avisos sobre lo que se come', 'rules or warnings about what you eat') }
+    ],
+    sections: [
+      {
+        id: 'problem',
+        name: t('01 · El problema', '01 · The problem'),
+        title: t('Qué comemos y qué compramos', 'What we eat and what we buy'),
+        body: t(
+          'Antes, el menú de la casa vivía en archivos de texto y un script de Python con validaciones: funcionaba, pero había que abrir una terminal para decidir la cena. Menú lo reemplaza por algo que se usa desde el teléfono, entre varias personas, sin reglas sobre la comida: los carbohidratos y las porciones son solo datos.',
+          'The household menu used to live in text files and a Python script with validations: it worked, but deciding dinner meant opening a terminal. Menú replaces it with something used from a phone, by several people, with no rules about food: carbs and servings are just data.'
+        )
+      },
+      {
+        id: 'advisor',
+        name: t('02 · Cómo se usa', '02 · How it works'),
+        title: t('Del link de invitación a la receta', 'From the invitation link to the recipe'),
+        steps: [
+          { lead: t('Entrar.', 'Sign in.'), text: t('Con la cuenta de Google, sin registrarse ni esperar aprobación.', 'With a Google account, with no sign-up and no approval to wait for.') },
+          { lead: t('Invitar.', 'Invite.'), text: t('Cada grupo tiene un link; quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.', 'Every group has a link; whoever opens it is in. “New link” voids the old one at once.') },
+          { lead: t('Cargar.', 'Add.'), text: t('Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.', 'Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.') },
+          { lead: t('Buscar.', 'Search.'), text: t('«limon» encuentra «Limonada» por su ingrediente: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota.', '“limon” finds “Limonada” through its ingredient: ignoring case and accents, in the name, the ingredients and the note.') }
+        ],
+        capture: capture('menu-receta')
+      },
+      {
+        id: 'gates',
+        name: t('03 · En tiempo real', '03 · In real time'),
+        title: t('Dos personas, la misma receta', 'Two people, one recipe'),
+        lead: t(
+          'Si alguien guarda una receta mientras otra persona la está editando, el formulario abierto se actualiza sin perder lo que esa persona escribió:',
+          'If someone saves a recipe while another person is editing it, the open form updates without losing what that person typed:'
+        ),
+        cards: [
+          { title: t('Lo tuyo se queda', 'Yours stays'), text: t('Un campo que tocaste conserva tu valor, aunque el otro también lo haya cambiado.', 'A field you touched keeps your value, even if the other person changed it too.') },
+          { title: t('Lo del otro llega', 'Theirs arrives'), text: t('Lo que cambió solo la otra persona aparece en tu formulario, sin recargar.', 'What only the other person changed shows up in your form, with no reload.') },
+          { title: t('Fila por fila', 'Row by row'), text: t('Cada ingrediente se combina como una unidad: agregados, cambios y borrados de los dos quedan en un orden previsible.', 'Each ingredient merges as one unit: both people’s additions, changes and deletions end up in a predictable order.') },
+          { title: t('Un aviso, solo si hace falta', 'One notice, only when needed'), text: t('«Otro miembro cambió esta receta.» sale solo si cambió algo de lo que ves.', '“Another member changed this recipe.” shows only if something you see changed.') }
+        ]
+      },
+      {
+        id: 'app',
+        name: t('04 · La app', '04 · The app'),
+        title: t('Pensada para el teléfono', 'Built for the phone'),
+        screens: [
+          { ...capture('menu-recetas'), title: t('Recetas', 'Recipes'), text: t('El buscador filtra mientras se escribe; «+» agrega una receta nueva.', 'The search filters as you type; “+” adds a new recipe.') },
+          { ...capture('menu-receta'), title: t('Receta', 'Recipe'), text: t('Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota.', 'Ingredients in the order they were added, servings, carbs and a note.') }
+        ]
+      },
+      {
+        id: 'speed',
+        name: t('05 · Cómo avanza', '05 · How it is going'),
+        title: t('Lo que ya funciona y lo que sigue', 'What already works and what comes next'),
+        rows: [
+          { tag: t('16 dic', '16 Dec'), text: t('Diseño: grupos con link de invitación, Supabase y el pipeline BDD.', 'Design: groups with an invitation link, Supabase and the BDD pipeline.') },
+          { tag: t('17 dic', '17 Dec'), text: t('Entrar con Google, grupos, invitaciones, sacar a un miembro y salir.', 'Google sign-in, groups, invitations, removing a member and leaving.') },
+          { tag: t('18 dic', '18 Dec'), text: t('Recetas, buscador, sugerencias y edición simultánea.', 'Recipes, search, suggestions and simultaneous editing.') },
+          { tag: t('Ahora', 'Now'), text: t('El calendario del mes, con almuerzo y cena y varias recetas por comida.', 'The month’s calendar, with lunch and dinner and several recipes per meal.') },
+          { tag: t('Después', 'Next'), text: t('La lista de compras por semana o por mes, y la lectura sin conexión.', 'The shopping list by week or month, and offline reading.') }
+        ]
+      },
+      {
+        id: 'tested',
+        name: t('06 · Cómo está probado', '06 · How it is tested'),
+        title: t(`${scenarios.es} escenarios, del link de invitación al formulario`, `${scenarios.en} scenarios, from the invitation link to the form`),
+        lead: t(
+          'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, pruebas de propiedades, pgTAP sobre los permisos de la base y Playwright contra Supabase local.',
+          'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase.'
+        ),
+        uses: areas,
+        more: { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') }
+      },
+      {
+        id: 'stack',
+        name: t('07 · Con qué está hecho', '07 · What it is built with'),
+        title: t('Un core puro y cáscaras finas', 'A pure core and thin shells'),
+        chips: tech('Svelte 5', 'TypeScript', 'Vite', 'Supabase', 'Postgres', 'Realtime', 'Row Level Security', 'PWA', 'Vitest', 'fast-check', 'Playwright', 'pgTAP', 'AGPL-3.0'),
+        body: t(
+          'Las reglas viven en TypeScript puro, sin Svelte, Supabase ni navegador, y un chequeo de arquitectura lo verifica. Los permisos están en la base: cada fila es visible solo para su grupo, y crear, unirse o salir son funciones de Postgres, no escrituras directas.',
+          'The rules live in plain TypeScript, with no Svelte, Supabase or browser, and an architecture check enforces it. Permissions live in the database: every row is visible only to its group, and creating, joining or leaving are Postgres functions, not direct writes.'
+        )
+      }
+    ],
+    contact: {
+      id: contactId,
+      title: t('¿Una app que varias personas usan a la vez?', 'An app several people use at once?'),
+      text: t('Puedo diseñar la sincronización, los permisos y las reglas, y probarlos uno por uno.', 'I can design the sync, the permissions and the rules, and test them one by one.'),
+      actions: [
+        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
+        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
+      ]
+    }
+  };
+}
+
 // R48 (S2, S16): the projects with a page of their own; each is served at `<id>/`.
-export const PAGES = [bddPipelinePage(), germinatorPage(), tareasHogarPage(), turneroPage(), reibotPage(), cursoInicialPage(), cinemaPage(), pyzzaPage(), centroPage()];
+export const PAGES = [bddPipelinePage(), germinatorPage(), tareasHogarPage(), turneroPage(), reibotPage(), cursoInicialPage(), cinemaPage(), pyzzaPage(), centroPage(), menuPage()];
 
 // R48 (S16): the page of a project by its address; undefined when it has none.
 export const projectPage = (id) => PAGES.find((page) => page.id === id);

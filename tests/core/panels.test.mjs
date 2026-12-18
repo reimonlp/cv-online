@@ -177,3 +177,17 @@ test('R5 (S2): the two playlists sit among the external links in page order, aft
   assert.deepEqual(links.slice(links.indexOf(panel('ventiladores').link), links.indexOf(panel('ventiladores').link) + 3),
     [panel('ventiladores').link, WORKSHOP, COC]);
 });
+
+test('R57 (S3–S9): the Menú panel: its label, five bullets with heads, eight tags, two phone captures, its page and no outside link', () => {
+  const menu = panel('menu');
+  assert.deepEqual(menu.eyebrow, { es: 'Software · Proyecto propio · 2026', en: 'Software · My own project · 2026' });
+  assert.equal(menu.chapter, 'software');
+  assert.equal(menu.bullets.length, 5);
+  for (const bullet of menu.bullets) for (const text of [bullet.es, bullet.en]) assert.match(text, /^[^:]+: /);
+  assert.match(menu.bullets[4].es, /^En desarrollo: /);
+  assert.equal(menu.tags.length, 8);
+  assert.deepEqual(menu.shots.map((shot) => shot.src), ['assets/site/menu-recetas.webp', 'assets/site/menu-receta.webp']);
+  assert.equal(menu.page.href, 'menu/');
+  assert.equal(menu.link, undefined);
+  assert.doesNotMatch(JSON.stringify({ ...menu, app: undefined }), /github|menu\.reimon\.dev/);
+});

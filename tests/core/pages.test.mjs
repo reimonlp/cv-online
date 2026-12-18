@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['leadership', 'centro-estudiantes/'], ['pizzas', 'pyzza/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['menu', 'menu/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['leadership', 'centro-estudiantes/'], ['pizzas', 'pyzza/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.674', '2,674'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.812', '2,812'), label: both('escenarios Gherkin verificados en 6 proyectos', 'verified Gherkin scenarios across 6 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -70,7 +70,7 @@ test('R48 (S21, S28): the first figure is the sum of the usage counts, and the b
   const { uses } = section('used');
   const total = uses.reduce((sum, use) => sum + use.count, 0);
   assert.deepEqual(page.figures[0].value, groupedNumber(total));
-  assert.deepEqual([uses[0].count, uses[1].count, uses[3].count], ['proyectos', 'neurohogar', 'disparate'].map((id) => panel(id).scenarios));
+  assert.deepEqual([uses[0].count, uses[1].count, uses[3].count, uses[4].count], ['proyectos', 'neurohogar', 'disparate', 'menu'].map((id) => panel(id).scenarios));
 });
 
 test('R48 (S22, S26–S29): six numbered sections in order, each with its heading', () => {
@@ -125,19 +125,20 @@ test('R48 (S27, S7): seven speed rows, whose command and setting tags are not tr
   ]);
 });
 
-test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, inside the site but for the public repository', () => {
+test('R48, R57 (S28, S31, S9, S11, S37): six usage rows from the largest count down, inside the site but for the public repository', () => {
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 544, '../'],
+    ['Este sitio', 'This site', 590, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
+    ['Menú', 'Menú', 92, '../#menu'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
 });
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 544 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 590 / 1100, 93 / 1100, 92 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -526,4 +527,39 @@ test('R56 (S12, S14, S16, S17): the systems lead to their own pages, the courses
   assert.deepEqual(centroPart('lessons').courses, panel('leadership').lessons);
   assert.deepEqual(centro.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#leadership']);
   assert.doesNotMatch(JSON.stringify(centro), /github|reimonlp|instagram|blanco|blank/i);
+});
+
+const menu = projectPage('menu');
+const menuPart = (id) => menu.sections.find((item) => item.id === id);
+
+test('R57 (S1, S4, S12–S17): the Menú page: its title, back link, window capture, three buttons and figures, and the panel links to it', () => {
+  const home = panel('menu');
+  assert.deepEqual([menu.title, menu.eyebrow, menu.chapter], [home.title, home.eyebrow, 'software']);
+  assert.deepEqual(menu.documentTitle, both('Menú — reimon.dev'));
+  assert.equal(menu.back.href, '../#menu');
+  assert.deepEqual(menu.actions.map((action) => action.href), ['#contacto', 'https://menu.reimon.dev/', 'https://github.com/neurohogar/meal-planner']);
+  assert.deepEqual([menu.capture.src, menu.capture.frame, menu.capture.caption], ['assets/site/menu-escritorio.webp', 'window', both('menu.reimon.dev')]);
+  assert.deepEqual(menu.figures.map((figure) => figure.value.es), ['92', '145', '6', '0']);
+  assert.equal(home.scenarios, 92);
+  assert.deepEqual(home.page, { href: 'menu/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+});
+
+test('R57 (S18, S20–S24): seven sections; four steps, four cards, two screens, five progress rows, four areas that add up to the badge', () => {
+  assert.equal(menu.sections.length, 7);
+  menu.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  assert.equal(menuPart('advisor').steps.length, 4);
+  assert.equal(menuPart('gates').cards.length, 4);
+  assert.deepEqual(menuPart('app').screens.map((screen) => screen.src), panel('menu').shots.map((shot) => shot.src));
+  assert.deepEqual(menuPart('speed').rows.map((row) => row.tag.es), ['16 dic', '17 dic', '18 dic', 'Ahora', 'Después']);
+  const { uses, more } = menuPart('tested');
+  assert.deepEqual(uses.map((use) => use.count), [32, 28, 18, 14]);
+  assert.equal(uses.reduce((sum, use) => sum + use.count, 0), panel('menu').scenarios);
+  assert.deepEqual(uses.map((use) => use.share), [1, 28 / 32, 18 / 32, 14 / 32]);
+  assert.equal(more.href, '../bdd-pipeline/');
+});
+
+test('R57 (S2, S26, S27): the contact leads back to the panel; nothing names the author, an endpoint or the private notes', () => {
+  assert.deepEqual(menu.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#menu']);
+  assert.doesNotMatch(JSON.stringify(menu), /Ramón|Ligorria|Agus|service_role|supabase\.co|localhost/i);
+  assert.match(menuPart('speed').rows[3].text.es, /calendario/);
 });
