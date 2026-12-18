@@ -1079,6 +1079,10 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (.+) panel still shows "(.+)"$/, run: (w, name, text) => {
     if (!(panelNode(w, name).textContent ?? '').includes(text)) fail(`${name} does not show "${text}"`);
   } },
+  { pattern: /^the (.+) panel does not show "(.+)"$/, run: (w, name, text) => {
+    const node = panelNode(w, name);
+    if ((node.textContent ?? '').includes(text) || node.innerHTML.includes(text)) fail(`${name} shows "${text}"`);
+  } },
   { pattern: /^every message of reiBOT's sample chat is in Spanish and marked as Spanish$/, run: (w) => {
     const spanish = createWorld();
     spanish.open();
@@ -1171,7 +1175,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (.+) is printed$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
   } },
-  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
   } },
   { pattern: /^every panel is printed$/, run: (w) => {
@@ -1328,11 +1332,6 @@ const definitions: StepDefinition[] = [
     if (Math.abs(width - 595.28) > 2 || Math.abs(height - 841.89) > 2) fail(`cv.pdf pages are ${width} x ${height} pt, not A4`);
   } },
 
-  { pattern: /^the Tareas Hogar repository link (\S+) is shown alone$/, run: (w, address) => {
-    const link = query(w, `#neurohogar a[href="${address}"]`);
-    if (!shownElement(w.sheet, link, w.media)) fail('The repository link is not shown');
-    if (w.document.querySelector('#neurohogar .note')) fail('The panel has a note');
-  } },
   { pattern: /^nothing that drops on phones is hidden$/, run: (w) => {
     for (const name of [...PHONE_DROPS, ...SHORT_PHONE_DROPS]) if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is hidden`);
   } },
@@ -1809,7 +1808,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);

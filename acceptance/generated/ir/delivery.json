@@ -11,9 +11,6 @@
       "parameters" : [ "panel", "address" ]
     } ],
     "examples" : [ {
-      "panel" : "Tareas Hogar",
-      "address" : "https://github.com/neurohogar/tareas-hogar"
-    }, {
       "panel" : "archnas and fan controller",
       "address" : "https://github.com/reimonlp/nas-fan-controller"
     }, {
@@ -120,7 +117,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 9 links that lead outside the site"
+      "text" : "the page has 8 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the <panel> panel has no link that leads outside the site",
@@ -130,6 +127,8 @@
       "panel" : "Turnero del CED"
     }, {
       "panel" : "Germinator"
+    }, {
+      "panel" : "Tareas Hogar"
     }, {
       "panel" : "reiBOT"
     }, {
@@ -210,7 +209,7 @@
     "examples" : [ {
       "piece" : "fan controller's board render"
     }, {
-      "piece" : "Tareas Hogar repository link"
+      "piece" : "Tareas Hogar detail link"
     }, {
       "piece" : "bdd-pipeline detail link"
     }, {

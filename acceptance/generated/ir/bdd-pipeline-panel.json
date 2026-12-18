@@ -151,7 +151,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 9 links that lead outside the site"
+      "text" : "the page has 8 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the bdd-pipeline panel's detail link leads inside the site"

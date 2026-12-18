@@ -55,7 +55,7 @@ const SELECTORS: Record<string, string> = {
   'captions under the Centro de Estudiantes class frames': '#leadership .frames figcaption',
   'Centro de Estudiantes course headings': '#leadership h3',
   'Centro de Estudiantes class frames': '#leadership .frames [data-role="zoom"]',
-  'Tareas Hogar repository link': '#neurohogar a[href="https://github.com/neurohogar/tareas-hogar"]',
+  'Tareas Hogar detail link': '#neurohogar a[href="tareas-hogar/"]',
   // Tareas Hogar's bullets are "Head: detail": the head in bold, the detail after the colon (R41).
   'detail after the colon of the Tareas Hogar bullets': '#neurohogar .why li > span',
   'heads of the Tareas Hogar bullets': '#neurohogar .why li > strong',

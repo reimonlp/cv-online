@@ -1,4 +1,4 @@
-// The steps of the project pages (R48, R49): `bdd-pipeline/index.html` and `germinator/index.html`, documents of the site of their own that
+// The steps of the project pages (R48, R49, R50): `bdd-pipeline/index.html`, `germinator/index.html` and `tareas-hogar/index.html`, documents of the site of their own that
 // open against the same storage as the portfolio. A page is read through its DOM and the stylesheets it links, never through the code that renders it; its texts are
 // the ones of `src/core/pages.mjs`, the spec's data, and bdd-pipeline's case is compared with the panel's.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -25,8 +25,18 @@ export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared'
 // chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.
 const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
-  { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 }
+  { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 },
+  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 }
 ];
+// Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
+// the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
+const APPS = {
+  Germinator: { screens: '06', screenCount: 4, areas: '07', areaCount: 9, largest: LARGEST_AREA },
+  'Tareas Hogar': { screens: '04', screenCount: 3, areas: '06', areaCount: 8, largest: 173 }
+} as Record<string, { screens: string; screenCount: number; areas: string; areaCount: number; largest: number }>;
+const APP_NAMES = '(Germinator|Tareas Hogar)';
+const appOf = (name: string) => APPS[name];
+const subjectOf = (name: string) => SUBJECTS.find((page) => page.name === name)!;
 type Subject = (typeof SUBJECTS)[number];
 // A shared step is written once with `<page>` in its pattern, and stands for the same step of each page.
 const PAGE_MARK = '<page>';
@@ -369,6 +379,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the (.+) of the <page> project page is not printed$/, run: (w, piece) => {
       const selector = ({
         leaf: '.leaf',
+        stones: '.leaf',
         'language toggle': '[data-role="language-toggle"]',
         'header buttons': 'main > section:first-child .actions a',
         'buttons of the contact call to action': '#contacto .actions a'
@@ -403,7 +414,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const anchors = all(w, 'a');
       if (anchors.length !== Number(count) || anchors.some((link) => !link.getAttribute('href'))) fail(`${anchors.length} anchors`);
     } },
-    { pattern: /^the <page> project page has (.+) anchors to (\S+) that open (in the same tab|in a new tab without access to the opener|<where>)$/, run: (w, count, address, where) => {
+    { pattern: /^the <page> project page has (.+) anchors? to (\S+) that opens? (in the same tab|in a new tab without access to the opener|<where>)$/, run: (w, count, address, where) => {
       if (!/^in (the same tab|a new tab)/.test(where)) fail(`Unknown place "${where}"`);
       const found = all(w, 'a').filter((link) => link.getAttribute('href') === address);
       if (found.length !== Number(count)) fail(`${found.length} anchors to ${address}, not ${count}`);
@@ -465,7 +476,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
     { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/ and germinator\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/ and tareas-hogar\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -477,7 +488,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       walk(BUILD.outputDir);
       if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/ and germinator\/$/, run: (w, where) => {
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/ and tareas-hogar\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
@@ -706,7 +717,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const layers = (w: World) => layerItems(w).filter((item) => item.querySelector('h3'));
   const layer = (w: World, at: string) => nth(layers(w), at, 'layer');
   const cardsOf = (w: World, number: string) => Array.from(section(w, number).querySelectorAll('li')).filter((item) => item.querySelector('h3'));
-  const areasOf = (w: World) => Array.from(section(w, '07').querySelectorAll('li'));
+  const areasOf = (w: World, name = 'Germinator') => Array.from(section(w, appOf(name).areas).querySelectorAll('li'));
   const areaCount = (row: Element) => Number(text(Array.from(row.querySelectorAll('*')).find((node) => !node.children.length && /^\d+$/.test(text(node)))) || NaN);
   // What an item says in paragraphs: its first one is its line.
   const lineOf = (item: Element) => text(item.querySelector('p'));
@@ -718,7 +729,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const shot = phones[0].querySelector('.screen-area img') ?? fail(`${what} has no capture in its screen`);
     same(shot.getAttribute('alt') ?? '', alt, `The capture of ${what}`);
     const language = code(w);
-    const known = panel('proyectos').shots.find((item: { alt: Record<Language, string> }) => item.alt[language] === alt) ?? fail(`"${alt}" is no capture of the panel`);
+    const owner = SUBJECTS.find((page) => page.id === idOf(w))?.panel ?? fail('No page built on a panel is open');
+    const known = panel(owner).shots.find((item: { alt: Record<Language, string> }) => item.alt[language] === alt) ?? fail(`"${alt}" is no capture of the panel`);
     const file = normalize(join(idOf(w), shot.getAttribute('src') ?? ''));
     if (file !== normalize(known.src) || !existsSync(file)) fail(`The capture of ${what} is ${file}, not ${known.src}`);
     for (const candidate of (shot.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
@@ -727,7 +739,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (shot.closest('button, a')) fail(`The capture of ${what} is a control`);
     if (!shownElement(w.sheet, phones[0], w.media)) fail(`The phone of ${what} is not shown`);
   };
-  const detailLink = (w: World) => query(w, '#proyectos a[href="germinator/"]');
+  const detailLink = (w: World, name = 'Germinator') => query(w, `#${subjectOf(name).panel} a[href="${subjectOf(name).id}/"]`);
+  // A page built on a panel: the step names it, and fails when another one is open.
+  const onApp = (w: World, name: string) => { if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`); return appOf(name); };
   // The cabinet's render (section 02): the figure that holds the image, its list of parts and the numbered markers over it.
   const cabinet = (w: World) => section(w, '02');
   const cabinetFigure = (w: World) => {
@@ -815,13 +829,15 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
-    { pattern: /^the title of the Germinator project page is a first-level heading reading "(.+)"$/, run: (w, title) => {
+    { pattern: /^the title of the (Germinator|Tareas Hogar) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
+      onApp(w, name);
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
       same(text(headings[0]), title, 'The title');
     } },
-    { pattern: /^the header of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, header(w), alt, 'the header') },
-    { pattern: /^the header phone of the Germinator project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+    { pattern: /^the header of the (Germinator|Tareas Hogar) project page shows the capture "(.+)" in the Android phone$/, run: (w, name, alt) => { onApp(w, name); capturedIn(w, header(w), alt, 'the header'); } },
+    { pattern: /^the header phone of the (Germinator|Tareas Hogar) project page sits (under|beside|<place>) the title$/, run: (w, name, place) => {
+      onApp(w, name);
       if (place !== 'under' && place !== 'beside') fail(`Unknown place "${place}"`);
       const [title, phone] = [query(w, 'h1'), headerPhone(w)];
       const common = h.ancestorsUntil(phone, undefined).find((node) => node.contains(title)) ?? fail('The title and the phone share no container');
@@ -833,14 +849,16 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
       if (button.hasAttribute('target')) fail('The button opens another tab');
     } },
-    { pattern: /^the first figure of the Germinator project page is the sum of the counts of its area rows$/, run: (w) => {
-      const counts = areasOf(w).map(areaCount);
+    { pattern: /^the first figure of the (Germinator|Tareas Hogar) project page is the sum of the counts of its area rows$/, run: (w, name) => {
+      onApp(w, name);
+      const counts = areasOf(w, name).map(areaCount);
       const sum = counts.reduce((total, count) => total + count, 0);
       const shown = Number(text(header(w).querySelector('.figures dt')).replace(/[.,]/g, ''));
       if (shown !== sum) fail(`The first figure is ${shown}, the counts ${counts} add up to ${sum}`);
     } },
-    { pattern: /^the first figure of the Germinator project page is the count of the Germinator badge$/, run: (w) => {
-      const counted = badge(panelIn(code(w)).document, 'Germinator');
+    { pattern: /^the first figure of the (Germinator|Tareas Hogar) project page is the count of the (?:Germinator|Tareas Hogar) badge$/, run: (w, name) => {
+      onApp(w, name);
+      const counted = badge(panelIn(code(w)).document, name);
       const count = Array.from(counted.querySelectorAll('*')).find((node) => !node.children.length && /^[\d.,]+$/.test(text(node)));
       // The badge writes its count with no separator, the page as a figure of its language.
       same(text(header(w).querySelector('.figures dt')).replace(/[.,]/g, ''), text(count), 'The first figure');
@@ -873,57 +891,98 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(cut.querySelector('h3')), title, `Heater cut ${at}`);
       same(lineOf(cut), line, `Heater cut ${at}'s line`);
     } },
-    { pattern: /^section 05 of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, alt) => capturedIn(w, section(w, '05'), alt, 'section 05') },
-    { pattern: /^app screen (.+) of the Germinator project page shows the capture "(.+)" in the Android phone$/, run: (w, at, alt) => {
-      if (cardsOf(w, '06').length !== 4) fail(`${cardsOf(w, '06').length} app screens`);
-      capturedIn(w, nth(cardsOf(w, '06'), at, 'app screen'), alt, `app screen ${at}`);
+    { pattern: /^section (\d+) of the (Germinator|Tareas Hogar) project page shows the capture "(.+)" in the Android phone$/, run: (w, number, name, alt) => {
+      onApp(w, name);
+      capturedIn(w, section(w, number), alt, `section ${number}`);
     } },
-    { pattern: /^app screen (.+) of the Germinator project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      const screen = nth(cardsOf(w, '06'), at, 'app screen');
+    { pattern: /^app screen (.+) of the (Germinator|Tareas Hogar) project page shows the capture "(.+)" in the Android phone$/, run: (w, at, name, alt) => {
+      const app = onApp(w, name);
+      if (cardsOf(w, app.screens).length !== app.screenCount) fail(`${cardsOf(w, app.screens).length} app screens`);
+      capturedIn(w, nth(cardsOf(w, app.screens), at, 'app screen'), alt, `app screen ${at}`);
+    } },
+    { pattern: /^app screen (.+) of the (Germinator|Tareas Hogar) project page reads "(.+)" with "(.+)"$/, run: (w, at, name, title, line) => {
+      const screen = nth(cardsOf(w, onApp(w, name).screens), at, 'app screen');
       same(text(screen.querySelector('h3')), title, `App screen ${at}`);
       same(lineOf(screen), line, `App screen ${at}'s line`);
     } },
-    { pattern: /^the app screens of the Germinator project page are in (.+) columns$/, run: (w, count) => {
-      const found = columns(w, (cardsOf(w, '06')[0] ?? fail('The page has no app screen')).parentElement!);
+    { pattern: /^the app screens of the (Germinator|Tareas Hogar) project page are in (.+) columns$/, run: (w, name, count) => {
+      const found = columns(w, (cardsOf(w, onApp(w, name).screens)[0] ?? fail('The page has no app screen')).parentElement!);
       if (found !== Number(count)) fail(`The app screens are in ${found} columns, not ${count}`);
     } },
-    { pattern: /^area row (.+) of the Germinator project page reads "(.+)" and shows the count (.+)$/, run: (w, at, area, count) => {
-      if (areasOf(w).length !== 9) fail(`${areasOf(w).length} area rows`);
-      const row = nth(areasOf(w), at, 'area row');
+    { pattern: /^area row (.+) of the (Germinator|Tareas Hogar) project page reads "(.+)" and shows the count (.+)$/, run: (w, at, name, area, count) => {
+      const app = onApp(w, name);
+      if (areasOf(w, name).length !== app.areaCount) fail(`${areasOf(w, name).length} area rows`);
+      const row = nth(areasOf(w, name), at, 'area row');
       same(readText(row).replace(/\s+/g, ' '), `${area} ${count}`, `Area row ${at}`);
     } },
-    { pattern: /^the bar of area row (.+) of the Germinator project page is (.+)\/(\d+) of the full bar and hidden from screen readers$/, run: (w, at, count, largest) => {
-      if (Number(largest) !== LARGEST_AREA) fail(`The full bar is ${LARGEST_AREA}, the largest count, not ${largest}`);
-      const row = nth(areasOf(w), at, 'area row');
-      barIs(row, Number(count), LARGEST_AREA);
+    { pattern: /^the bar of area row (.+) of the (Germinator|Tareas Hogar) project page is (.+)\/(\d+) of the full bar and hidden from screen readers$/, run: (w, at, name, count, largest) => {
+      const app = onApp(w, name);
+      if (Number(largest) !== app.largest) fail(`The full bar is ${app.largest}, the largest count, not ${largest}`);
+      const row = nth(areasOf(w, name), at, 'area row');
+      barIs(row, Number(count), app.largest);
       if (inAccessibilityTree(w.sheet, row.querySelector('.track')!, w.media)) fail(`The bar of area row ${at} is read by screen readers`);
     } },
-    { pattern: /^the link of section 07 of the Germinator project page reads "(.+)" and leads to (\S+)$/, run: (w, label, address) => {
-      const links = Array.from(section(w, '07').querySelectorAll('a'));
-      if (links.length !== 1) fail(`Section 07 has ${links.length} links`);
-      same(text(links[0]), label, 'The link of section 07');
-      same(links[0].getAttribute('href') ?? '', address, 'The link of section 07 leads to');
-      if (!(areasOf(w).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
+    { pattern: /^the link of section (\d+) of the (Germinator|Tareas Hogar) project page reads "(.+)" and leads to (\S+)$/, run: (w, number, name, label, address) => {
+      if (onApp(w, name).areas !== number) fail(`Section ${number} is not the section of the area rows`);
+      const links = Array.from(section(w, number).querySelectorAll('a'));
+      if (links.length !== 1) fail(`Section ${number} has ${links.length} links`);
+      same(text(links[0]), label, `The link of section ${number}`);
+      same(links[0].getAttribute('href') ?? '', address, `The link of section ${number} leads to`);
+      if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
     } },
 
-    { pattern: /^I activate the Germinator panel's detail link$/, run: (w) => h.activate(w, detailLink(w)) },
-    { pattern: /^the Germinator panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, label, address) => {
-      const links = Array.from(w.document.querySelectorAll('#proyectos a[href]'));
+    { pattern: /^I activate the (Germinator|Tareas Hogar) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
+    { pattern: /^the (Germinator|Tareas Hogar) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
+      const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`));
       if (links.length !== 1) fail(`The panel has ${links.length} links`);
       same(text(links[0]), label, 'The detail link');
       same(links[0].getAttribute('href')!, address, 'The detail link leads to');
       if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
     } },
-    { pattern: /^the Germinator panel's detail link is a button filled with the green (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, green) => {
-      filledButton(w, detailLink(w), green);
-      darkOnFill(w, detailLink(w));
+    { pattern: /^the (Germinator|Tareas Hogar) panel's detail link is a button filled with the (?:green|sage) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
+      filledButton(w, detailLink(w, name), colour);
+      darkOnFill(w, detailLink(w, name));
     } },
-    { pattern: /^the Germinator detail link has a touch target of at least 44 by 44 pixels$/, run: (w) => touchTarget(w, detailLink(w), 'The detail link') }
+    { pattern: /^the (Germinator|Tareas Hogar) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
+  ];
+
+  // ---------- The steps of Tareas Hogar's own content (R50) ----------
+
+  const tareasHogar: StepDefinition[] = [
+    { pattern: /^the Tareas Hogar project page's ground is the deep green #0b221a with a #26543e glow$/, run: (w) => { onApp(w, 'Tareas Hogar'); groundNames(w, ['#0b221a', '#26543e']); } },
+    { pattern: /^the accent of the Tareas Hogar project page is the sage #9ed0b4$/, run: (w) => { onApp(w, 'Tareas Hogar'); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#9ed0b4'); } },
+    // The rules of the research (section 02) are a numbered list of titled items, as Germinator's cuts.
+    { pattern: /^research rule (.+) of the Tareas Hogar project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      onApp(w, 'Tareas Hogar');
+      const rules = cardsOf(w, '02');
+      if (rules.length !== 4 || rules.some((rule) => rule.parentElement!.tagName !== 'OL')) fail(`${rules.length} research rules, or not in a numbered list`);
+      const rule = nth(rules, at, 'research rule');
+      same(text(rule.querySelector('h3')), title, `Research rule ${at}`);
+      same(lineOf(rule), line, `Research rule ${at}'s line`);
+    } },
+    // The evolution (section 05) is a list of rows, each a date set as code before its line.
+    { pattern: /^evolution row (.+) of the Tareas Hogar project page has the code tag "(.+)" and reads "(.+)"$/, run: (w, at, date, line) => {
+      onApp(w, 'Tareas Hogar');
+      const row = nth(listOf(w, '05'), at, 'evolution row');
+      same(text(row.querySelector('code') ?? fail(`Evolution row ${at} has no code tag`)), date, `Evolution row ${at}'s date`);
+      same(text(row.querySelector('p')), line, `Evolution row ${at}'s line`);
+    } },
+    { pattern: /^the date of every evolution row of the Tareas Hogar project page sits (above|beside|<place>) its line$/, run: (w, place) => {
+      onApp(w, 'Tareas Hogar');
+      if (place !== 'above' && place !== 'beside') fail(`Unknown place "${place}"`);
+      const rows = listOf(w, '05');
+      if (!rows.length) fail('Section 05 has no rows');
+      for (const row of rows) {
+        const [tag, line] = [row.querySelector('code') ?? fail('A row has no date'), row.querySelector('p') ?? fail('A row has no line')];
+        if (!(tag.compareDocumentPosition(line) & 4)) fail('A date does not come before its line');
+        if (laysInRow(w, row) !== (place === 'beside')) fail(`A date sits ${place === 'beside' ? 'above' : 'beside'} its line`);
+      }
+    } }
   ];
 
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator
+    ...pipeline, ...germinator, ...tareasHogar
   ];
   return { steps, printedPage };
 }

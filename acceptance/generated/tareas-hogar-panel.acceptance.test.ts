@@ -12,4 +12,6 @@ describe("Tareas Hogar panel", () => {
 	scenario(feature, 4, "Tareas Hogar panel 5");
 	scenario(feature, 5, "Tareas Hogar panel 6");
 	scenario(feature, 6, "Tareas Hogar panel 7");
+	scenario(feature, 7, "Tareas Hogar panel 8");
+	scenario(feature, 8, "Tareas Hogar panel 9");
 });

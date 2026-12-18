@@ -187,7 +187,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Tareas Hogar repository link https://github.com/neurohogar/tareas-hogar is shown alone"
+      "text" : "the Tareas Hogar detail link is shown"
     } ],
     "examples" : [ {
       "size" : "360x640"
