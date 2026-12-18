@@ -312,6 +312,8 @@ export const PANELS = [
       "I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge."
     ),
     stack: tech('React', 'JavaScript', 'MySQL', 'Docker', 'Ubuntu', 'Java'),
+    // R41, R51: the panel's one link, to its project page.
+    page: { href: 'turnero/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
     photos: [site('turnero-ced.webp')],
     shots: [
       shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),

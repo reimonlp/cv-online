@@ -131,10 +131,10 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar) :is(.kicker, .figures dd) { color: var(--soft); }
-:is(.germinator, .tareas-hogar) :is(.block, .figures div) { border-color: var(--edge); }
+:is(.germinator, .tareas-hogar, .turnero) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
-:is(.germinator, .tareas-hogar) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
+:is(.germinator, .tareas-hogar, .turnero) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
@@ -161,6 +161,34 @@ body.tareas-hogar {
 .tareas-hogar .rows li { border-bottom-color: var(--edge); }
 .tareas-hogar .rows code { border-color: var(--edge); background: #10302399; }
 @media (min-width: 720px) { .tareas-hogar .rows li { grid-template-columns: 96px minmax(0, 1fr); } }
+/* Turnero del CED: the near-black of its panel with a plum glow, its orchid accent and the gold of the app's own screens. */
+body.turnero {
+  --c: #d986cf;
+  --warn: #e2b457;
+  --edge: #3d2a40;
+  --text: #ddd3de;
+  --soft: #c4b6c6;
+  background: radial-gradient(circle at 80% 0, #3a1838 0, transparent 50%) no-repeat, #0b080d;
+}
+.turnero .topbar { background: linear-gradient(#0b080d 70%, #0b080d00); }
+.turnero .figures div { background: #1a111c99; }
+.turnero .btn { color: #1a0b19; }
+.turnero .btn.outline { color: var(--c); }
+.turnero .btn.outline:hover { background: #d986cf1a; }
+.turnero .grid-bg { background-image: linear-gradient(#d986cf0d 1px, transparent 1px), linear-gradient(90deg, #d986cf0d 1px, transparent 1px); }
+.turnero .leaf { display: none; }
+/* A desktop capture in the site's window frame; a photo with rounded corners. */
+.still.wide { width: 100%; margin: 28px 0 0; container-type: inline-size; }
+.views .browser { container-type: normal; }
+.views figure { container-type: inline-size; }
+/* The flat television: a thin black bezel around a 16:9 panel, on a low stand. */
+.tv { position: relative; padding-bottom: 22px; }
+.tv-panel { aspect-ratio: 16 / 9; overflow: hidden; padding: 1.4%; border: 1px solid #2a2a2e; border-radius: 10px; background: linear-gradient(#141417, #070708); box-shadow: 0 30px 60px #000b, inset 0 0 0 1px #ffffff0d; }
+.tv-panel img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+.tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
+.screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 24px 60px #000a; }
+.turnero .views li { grid-template-columns: minmax(0, 1fr); }
 /* The panel's leaf, drawn as PCB traces, faint behind the header. */
 .leaf { position: absolute; inset: 0 -12vw 0 auto; z-index: -1; width: 60%; background: url("../../assets/site/pcb-leaf.svg") 100% 40% / cover no-repeat; opacity: .28; mask-image: linear-gradient(90deg, transparent, #000 40%, #000 80%, transparent); pointer-events: none; }
 /* A capture on its own, in the phone: under its copy, beside it from 960px. */
@@ -206,7 +234,7 @@ body.tareas-hogar {
 .views figure { margin: 0; }
 
 /* 06: a bar per area, its name over it on phones and beside it from 720px. */
-:is(.germinator, .tareas-hogar) .bars .track { display: block; background: #12211a; }
+:is(.germinator, .tareas-hogar, .turnero) .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
@@ -216,14 +244,17 @@ body.tareas-hogar {
   .cuts li::before { grid-row: auto; }
   .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.tareas-hogar .views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.turnero .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
   .areas { gap: 12px; }
   .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar) .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar, .turnero) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar, .turnero) .still { width: 250px; margin: 0; }
+  .turnero .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
+  .turnero .intro .still.wide { width: 100%; }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
   .cabinet > .num { grid-area: 2 / 1; }
@@ -235,8 +266,8 @@ body.tareas-hogar {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }

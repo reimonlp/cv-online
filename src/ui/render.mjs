@@ -108,7 +108,8 @@ function work(document, panel, language) {
       heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
-      panel.shots && screens(document, panel, language)),
+      panel.shots && screens(document, panel, language),
+      pageLink(document, panel, language)),
     panel.lessons && lessons(document, panel, language));
 }
 

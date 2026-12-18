@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.493', '2,493'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.521', '2,521'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 363, '../'],
+    ['Este sitio', 'This site', 391, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 363 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 391 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -289,4 +289,41 @@ test('R50 (S12): eight areas from the largest count down that add up to the badg
 test('R50 (S13–S15): the chips are names, and the contact has the address and the way back', () => {
   assert.deepEqual(hogarPart('stack').chips.map((chip) => chip.es), ['SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0']);
   assert.deepEqual(hogar.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#neurohogar']);
+});
+
+// ---------- R51: the Turnero del CED page ----------
+
+const turnero = projectPage('turnero');
+const turneroPart = (id) => turnero.sections.find((item) => item.id === id);
+
+test('R51 (S4–S8, S19): the header follows the panel, shows the monitor in a television and jumps to the screens; the panel links the page', () => {
+  const home = panel('turnero');
+  assert.deepEqual([turnero.title, turnero.eyebrow, turnero.chapter], [home.title, home.eyebrow, 'unlp']);
+  assert.deepEqual(turnero.documentTitle, both('Turnero del CED — reimon.dev'));
+  assert.equal(turnero.back.href, '../#turnero');
+  assert.deepEqual(turnero.actions.map((action) => action.href), ['#contacto', '#app-title']);
+  assert.deepEqual(turnero.capture, { src: home.shots[0].src, alt: home.shots[0].alt, frame: 'tv' });
+  assert.deepEqual(turnero.figures.map((figure) => figure.value.es), ['3', '+5', '6', '5 s']);
+  assert.deepEqual(home.page, { href: 'turnero/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.equal(home.link, undefined);
+});
+
+test('R51 (S9): five numbered sections in order', () => {
+  assert.deepEqual(turnero.sections.map((item) => item.id), ['problem', 'advisor', 'app', 'safety', 'stack']);
+  turnero.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+});
+
+test('R51 (S11–S14): four steps beside the kiosk photo, the desk and settings in windows, and four ticket steps', () => {
+  const { shots, photos } = panel('turnero');
+  assert.deepEqual(turneroPart('advisor').steps.map((step) => step.lead.es), ['Sacar turno.', 'Esperar sentado.', 'Llamar.', 'Ajustar.']);
+  assert.deepEqual([turneroPart('advisor').capture.src, turneroPart('advisor').capture.frame], [photos[0], 'photo']);
+  assert.deepEqual(turneroPart('app').screens.map(({ src, frame, caption }) => [shots.findIndex((shot) => shot.src === src), frame, caption]), [[1, 'window', shots[1].caption], [2, 'window', shots[2].caption]]);
+  assert.deepEqual(turneroPart('app').screens.map((screen) => screen.title.es), ['Puesto de atención', 'Configuración']);
+  assert.deepEqual(turneroPart('safety').cuts.map((cut) => cut.title.es), ['El tótem pide el turno', 'La base lo numera', 'El puente lo imprime', 'Sale el ticket']);
+});
+
+test('R51 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links a repository', () => {
+  assert.deepEqual(turneroPart('stack').chips.map((chip) => chip.es), ['React', 'Vite', 'JavaScript', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker', 'Ubuntu']);
+  assert.deepEqual(turnero.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#turnero']);
+  assert.doesNotMatch(JSON.stringify(turnero), /github|https?:/i);
 });

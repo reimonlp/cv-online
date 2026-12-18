@@ -98,8 +98,8 @@ test('the panels of the projects with a page link to it: their only link, drawn 
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos']);
-    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/']]) {
+    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero']);
+    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/']]) {
       assert.deepEqual([...document.querySelectorAll(`#${id} a`)].map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
     }
   }
@@ -140,4 +140,16 @@ test('the Germinator page draws its layers with a link between them, and its cut
   assert.deepEqual([...document.querySelectorAll('.tiers > li')].map((item) => item.className), ['tier', 'wire', 'tier', 'wire', 'tier core']);
   assert.deepEqual([...document.querySelector('section.safety').children].map((node) => node.className || node.tagName.toLowerCase()), ['num', 'h2', 'p', 'cuts']);
   assert.deepEqual([...document.querySelectorAll('.areas .fill')].slice(0, 2).map((bar) => bar.getAttribute('style')), ['--w:100.0%', '--w:63.1%']);
+});
+
+test('R51 (S7, S12, S13): the Turnero page frames the monitor in a television, the desk and settings in windows, and the kiosk photo in nothing', () => {
+  const { document } = setup('en', projectPage('turnero'));
+  const tv = document.querySelector('.intro .tv');
+  assert.equal(tv.querySelector('.tv-panel > img').getAttribute('alt'), panel('turnero').shots[0].alt.en);
+  assert.equal(tv.querySelector('.tv-stand').getAttribute('aria-hidden'), 'true');
+  assert.deepEqual([...document.querySelectorAll('section.app .browser')].map((frame) => frame.querySelector('.bar').textContent.trim().split(/\s+/)[0]), ['Desk', 'Settings']);
+  const photo = document.querySelector('section.advisor .photo > img');
+  assert.equal(photo.getAttribute('alt'), 'The copy centre kiosk with its six queues to choose from');
+  assert.equal(photo.closest('.android, .browser, .tv'), null);
+  assert.deepEqual([document.querySelectorAll('.android').length, document.querySelectorAll('a[target="_blank"]').length], [0, 0]);
 });

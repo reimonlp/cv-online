@@ -302,6 +302,10 @@ a { color: inherit; }
 
 #turnero .work-photo img { object-position: center 67%; }
 #turnero .chips li:last-child { border-color: #806639; background: #302614; color: #e2b457; }
+/* The way into the project's own page (R41, R51), filled in the panel's orchid. */
+#turnero .to-page { margin: 14px 0 0; }
+#turnero .to-page .btn { padding-inline: 18px; background: #d986cf; color: #1a0b19; font-weight: 600; box-shadow: none; }
+#turnero .to-page .btn:hover { box-shadow: 0 0 0 4px #d986cf33; }
 /* The three apps of the system, small enough to sit in the card; the viewer shows them whole. */
 .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
 .screens figure { margin: 0; }

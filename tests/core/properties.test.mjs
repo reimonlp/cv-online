@@ -315,7 +315,7 @@ test('property: code parts rejoin to the text without backticks', () => {
   assert.deepEqual(codeParts('un `rol` aquí'), [{ text: 'un ', code: false }, { text: 'rol', code: true }, { text: ' aquí', code: false }]);
 });
 
-test('property: every project page has both languages in every text, its first figure sums the usage rows and its shares are bars', () => {
+test('property: every project page has both languages in every text and, when it counts usage rows, its first figure sums them and its shares are bars', () => {
   assert.ok(PAGES.length > 0);
   for (const page of PAGES) {
     for (const pair of pageStrings(page)) {
@@ -326,15 +326,17 @@ test('property: every project page has both languages in every text, its first f
     }
     assert.equal(projectPage(page.id), page);
     const used = page.sections.find((section) => section.uses);
-    const total = used.uses.reduce((sum, use) => sum + use.count, 0);
-    assert.equal(page.figures[0].value.en.replaceAll(',', ''), String(total));
-    assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
-    assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
+    if (used) {
+      const total = used.uses.reduce((sum, use) => sum + use.count, 0);
+      assert.equal(page.figures[0].value.en.replaceAll(',', ''), String(total));
+      assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
+      assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
+    }
     for (const action of [...page.actions, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
   }
 });
 
-test('property: every image of a project page is a registered capture of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
+test('property: every image of a project page is a registered capture of its panel, a described photo of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -352,6 +354,9 @@ test('property: every image of a project page is a registered capture of its pan
       if (figures.includes(item)) {
         assert.ok(item.alt.es && item.alt.en && item.caption.es && item.caption.en, `${page.id}: ${item.src} is a described, captioned figure`);
         assert.ok(imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is registered with a narrower copy`);
+      }
+      else if (item.src && (panelOf.photos ?? []).includes(item.src)) {
+        assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described photo of its panel`);
       }
       else if (item.src) {
         const shot = (panelOf.shots ?? []).find((candidate) => candidate.src === item.src);

@@ -33,6 +33,21 @@ const actions = (document, items, language) =>
 const PHONE_WIDTH = '250px';
 const phone = (document, { src, alt }, language, extra = {}) =>
   android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
+// A desktop capture sits in the site's window frame, titled by its caption (R43), in a television or bare; a photo sits on its own.
+const WINDOW_WIDTH = '(min-width: 960px) 640px, 100vw';
+const still = (document, capture, language, extra = {}) => {
+  if (capture.frame === 'window') return h(document, 'div', { class: 'browser' },
+    windowBar(document, capture.caption[language]),
+    image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
+  // The waiting-room monitor as the flat 16:9 television it ran on; a desk screen bare, with no window around it.
+  if (capture.frame === 'tv') return h(document, 'div', { class: 'tv' },
+    h(document, 'div', { class: 'tv-panel' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE)),
+    h(document, 'span', { class: 'tv-stand', 'aria-hidden': 'true' }));
+  if (capture.frame === 'screen') return h(document, 'div', { class: 'screen' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
+  if (capture.frame === 'photo') return h(document, 'div', { class: 'photo' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
+  return phone(document, capture, language, extra);
+};
+const stillClass = (capture) => (['window', 'tv', 'screen'].includes(capture.frame) ? 'still wide' : 'still');
 
 // The header: label, logo or not, title, pitch and buttons, with the page's capture beside them when it
 // has one (over the panel's leaf, as decoration), then the figures.
@@ -49,7 +64,7 @@ function intro(document, page, language) {
     page.capture ? [
       h(document, 'div', { class: 'leaf', 'aria-hidden': 'true' }),
       h(document, 'div', { class: 'intro-copy' }, copy),
-      h(document, 'figure', { class: 'still' }, phone(document, page.capture, language, { loading: 'eager' }))
+      h(document, 'figure', { class: stillClass(page.capture) }, still(document, page.capture, language, { loading: 'eager' }))
     ] : copy,
     h(document, 'dl', { class: 'figures' }, page.figures.map((figure) => h(document, 'div', {},
       h(document, 'dt', {}, figure.value[language]),
@@ -125,10 +140,10 @@ const BODIES = {
   ],
   advisor: (document, section, language, head) => [
     h(document, 'div', {}, head, stages(document, section.steps, language)),
-    h(document, 'figure', { class: 'still' }, phone(document, section.capture, language))
+    h(document, 'figure', { class: stillClass(section.capture) }, still(document, section.capture, language))
   ],
   app: (document, section, language, head) => [head, h(document, 'ul', { class: 'views' }, section.screens.map((screen) =>
-    h(document, 'li', {}, h(document, 'figure', {}, phone(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))))],
+    h(document, 'li', {}, h(document, 'figure', {}, still(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))))],
   tested: (document, section, language, head) => [
     head,
     h(document, 'p', {}, section.lead[language]),
