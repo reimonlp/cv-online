@@ -336,6 +336,19 @@ test('property: every project page has both languages in every text and, when it
   }
 });
 
+test('property: a bdd-pipeline usage row that points at a portfolio panel counts that panel\'s badge, and every badged panel has its row (R48, R57)', () => {
+  const used = projectPage('bdd-pipeline').sections.find((section) => section.uses).uses;
+  const linked = used.filter((use) => use.href?.startsWith('../#'));
+  assert.ok(linked.length >= 4, 'the rows point at their panels');
+  for (const use of linked) {
+    const item = panel(use.href.slice('../#'.length));
+    assert.equal(use.count, item.scenarios, item.id);
+    assert.deepEqual(use.name, item.title, item.id);
+  }
+  const badged = PANELS.filter((item) => logoPlacement(item) === 'badge').map((item) => `../#${item.id}`);
+  assert.deepEqual(badged.filter((href) => !linked.some((use) => use.href === href)), [], 'every badged panel has its usage row');
+});
+
 test('property: every image of a project page is a registered capture of its panel (its projected app capture included), a registered crop of one that names it (R55), a class frame of its courses (R56), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
