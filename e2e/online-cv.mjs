@@ -490,7 +490,7 @@ flow('Flow 9 — Browser print', async () => {
     '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .feats li', '#reibot .chips li', '#reibot .to-page a', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
+    '#reibot .feats li', '#reibot .chips li', '#reibot .to-page a', '#curso-inicial .to-page a', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
     '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips',
     '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
@@ -597,8 +597,8 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail links lead inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero', '#reibot'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
-    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false], ['reibot/', false]]);
+  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero', '#reibot', '#curso-inicial'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
+    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false]]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -609,7 +609,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other: the only folders are the pages', the code and the assets.
-  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'germinator', 'reibot', 'src', 'tareas-hogar', 'turnero']);
+  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'curso-inicial', 'germinator', 'reibot', 'src', 'tareas-hogar', 'turnero']);
   assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
@@ -2488,7 +2488,7 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     const eyebrow = root.querySelector('.eyebrow, .kicker'); const zoom = root.querySelector('[data-role="zoom"]'); const image = zoom.querySelector('img'); const seal = root.querySelector('img.seal');
     const box = (node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     return { label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), colour: getComputedStyle(eyebrow.querySelector('.chapter')).color, title: root.querySelector('h2').textContent, lead: root.querySelector('.lead').textContent,
-      links: root.querySelectorAll('a').length, notes: root.querySelectorAll('.place, .note, .repo').length, built: root.querySelectorAll('h3, table, .fc, [class*="week"], [class*="grid"]').length, zooms: root.querySelectorAll('[data-role="zoom"]').length, images: zoom.querySelectorAll('img').length,
+      links: [...root.querySelectorAll('a')].map((link) => link.getAttribute('href')), notes: root.querySelectorAll('.place, .note, .repo').length, built: root.querySelectorAll('h3, table, .fc, [class*="week"], [class*="grid"]').length, zooms: root.querySelectorAll('[data-role="zoom"]').length, images: zoom.querySelectorAll('img').length,
       label2: zoom.getAttribute('aria-label'), alt: image.alt, natural: [image.naturalWidth, image.naturalHeight], image: box(image), zoom: box(zoom), loaded: image.complete && image.naturalWidth > 0, fit: getComputedStyle(image).objectFit, file: image.currentSrc,
       heads: text('.gains li > strong'), bullets: text('.gains li'), details: [...root.querySelectorAll('.gains li > span')].map(shown), chips: text('.chips li'), chipsShown: shown(root.querySelector('.chips')),
       seal: { alt: seal.alt, inZoom: zoom.contains(seal), box: box(seal), parentButton: seal.closest('button') !== null }, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
@@ -2500,13 +2500,13 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     const m = await read();
     const width = widthOf(size);
     const phone = width < 720 && size !== '844x390';
-    // Step 1: label, title, lead; no old screenshot, rotation chips, repository link or note.
+    // Step 1: label, title, lead; no old screenshot, rotation chips, repository link or note; the one link leads to its page.
     assert.equal(m.label, 'UNLP · CEFI · 2022', `${at}: the label`);
     assert.equal(m.colour, CHAPTER_COLOUR.unlp);
     assert.equal(m.title, language === 'es' ? 'Curso Inicial 2022' : 'Intro Course 2022');
     assert.equal(m.lead, curso.lead[language]);
     assert.ok(m.lead.includes(language === 'es' ? '16 comisiones' : '16 groups'), `${at}: sixteen groups`);
-    assert.equal(m.links, 0, `${at}: no link at all`);
+    assert.deepEqual(m.links, ['curso-inicial/'], `${at}: its one link is its detail page (R53)`);
     assert.equal(m.notes, 0, `${at}: no note and no repository`);
     // Step 2: one crisp capture of the real page, shown whole; nothing built around it.
     assert.equal(m.zooms, 1, `${at}: one capture`);
@@ -2541,12 +2541,12 @@ flow('Flow 26 — Curso Inicial panel', async () => {
       await settle();
       await check(size, language);
     }
-    // Steps 3 and 4: Tab to the capture, open it, zoom, close with Escape.
+    // Steps 3 and 4: Tab to the detail link and the capture, open it, zoom, close with Escape.
     await viewport('1440x900');
     await settle();
     await scrollToPanel(panelAt('curso-inicial'));
     const visited = await tabThrough('curso-inicial');
-    assert.deepEqual(visited, [`${UI.viewer.open[language]}: ${capture.alt[language]}`], `${language}: Tab reaches the capture and nothing else`);
+    assert.deepEqual(visited, [panel('curso-inicial').page.label[language], `${UI.viewer.open[language]}: ${capture.alt[language]}`], `${language}: Tab reaches the detail link and the capture, nothing else`);
     const point = await evaluate(`(() => { const control = document.querySelector('#curso-inicial [data-role="zoom"]'); control.scrollIntoView({ block: 'center', behavior: 'instant' }); const { x, y, width, height } = control.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
     await clickAt(point);
     await sleep(300);
@@ -3199,7 +3199,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 420, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 450, 93, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
@@ -3928,6 +3928,152 @@ flow('Flow 39 — reiBOT project page', async () => {
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, messages: chat.length, chrome: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+    }
+  }
+});
+
+flow('Flow 40 — Curso Inicial project page', async () => {
+  const PATH = 'curso-inicial/';
+  const data = projectPage('curso-inicial');
+  const part = (id) => data.sections.find((section) => section.id === id);
+  const openPage = projectPageAt(PATH);
+  const FRAMES = '.browser, .avatar';
+  const HEADER = 'Curso Inicial 2022 - UNLP Informática';
+
+  // Steps 1 and 12: first visit in Spanish, deep violet with its glow and gold accent, its title and favicon; nothing from outside the site.
+  await open({ fresh: true, path: PATH });
+  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+  assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Curso Inicial 2022 — reimon.dev', '/assets/icon.svg']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(22, 2, 31)', 'rgb(255, 197, 15)']);
+  assert.ok(first.glow.includes('rgb(106, 26, 134)'), 'the violet glow');
+  await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+  await sleep(300);
+  assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
+
+  // Step 2: the panel's gold button under its copy, at every size, with the panel still on one screen; it opens the page in the stored language; the toggle and the way back.
+  for (const size of FIT_SIZES) {
+    await openIn('en', '#curso-inicial', size);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#curso-inicial .to-page a'); const own = link.getBoundingClientRect();
+      return [${SEEN}(link), document.querySelector('#curso-inicial .lead').getBoundingClientRect().bottom <= own.top]; })()`);
+    assert.deepEqual(shown, [true, true], `${size}: the detail button shows, under the copy`);
+    await panelFits('curso-inicial', `${size} en`);
+  }
+  await openIn('en', '#curso-inicial');
+  const button = await evaluate(`(() => { const link = document.querySelector('#curso-inicial .to-page a'); const style = getComputedStyle(link);
+    return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#curso-inicial a').length }; })()`);
+  assert.deepEqual(button, { text: panel('curso-inicial').page.label.en, fill: 'rgb(255, 197, 15)', ink: 'rgb(28, 6, 40)', links: 1 });
+  await follow('#curso-inicial .to-page a');
+  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/curso-inicial/', 'en']);
+  assert.equal(await evaluate('document.title'), 'Intro Course 2022 — reimon.dev');
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#curso-inicial', 'es']);
+  assert.ok(await evaluate(`Math.abs(document.getElementById('curso-inicial').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+  const unlp = await evaluate(`getComputedStyle(document.querySelector('#curso-inicial .chapter')).color`);
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+    for (const pair of pageStrings(data)) {
+      const wanted = pair[language].replaceAll('`', '');
+      assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
+      const left = pair[other].replaceAll('`', '');
+      if (left.length > 20 && left !== wanted) assert.ok(!body.includes(left), `${language}: "${left}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|ingreso_info_unlp|\/buscar|\/c\//i, `${language}: no author's name, phone, repository or endpoint`);
+    assert.equal(hasForbiddenText(source), false);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
+      title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
+      window: [document.querySelectorAll('.intro .browser').length, document.querySelector('.intro .browser .addr').textContent, document.querySelectorAll('.intro .browser img').length,
+        document.querySelectorAll('.intro .browser :is(a, button)').length, document.querySelectorAll('.intro :is(.android, .tv)').length],
+      seal: [document.querySelectorAll('.advisor .avatar img').length, getComputedStyle(document.querySelector('.advisor .avatar img')).borderRadius, document.querySelectorAll('.advisor :is(.android, .browser, .tv)').length],
+      bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
+      mono: [...document.querySelectorAll('.stages code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
+      cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.safety ol li h3')].map((node) => node.textContent),
+      chips: [...document.querySelectorAll('.stack .chips li')].map((node) => node.textContent),
+      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+    assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
+    assert.deepEqual(content.title, [data.title[language], '2022', 'rgb(255, 197, 15)'], `${language}: the title with its gold "2022"`);
+    assert.deepEqual(content.window, [1, HEADER, 1, 0, 0], `${language}: the capture alone in its window, untranslated header, not a control`);
+    assert.deepEqual(content.seal, [1, '50%', 0], `${language}: the round seal with no frame`);
+    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
+    assert.deepEqual(content.mono, [['M7A', true]], `${language}: the group code alone in monospace`);
+    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four cards`);
+    assert.deepEqual(content.pass, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four pass items`);
+    assert.deepEqual(content.chips, ['Python', 'Flask', 'Jinja', 'FullCalendar', 'JavaScript', 'Bootstrap', 'jQuery']);
+    assert.deepEqual(content.anchors, ['../#curso-inicial', '#contacto', '#advisor-title', `mailto:${PROFILE.email}`, '../#curso-inicial'], `${language}: five links, all in this tab`);
+
+    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const wide = widthOf(size) >= 960;
+      const m = await evaluate(`(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
+        const under = (above, below) => box(below).top >= box(above).bottom;
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        return { wide: document.documentElement.scrollWidth - innerWidth,
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          cards: inFirstRow('.gates .cards > li'), windowWidth: box('.intro .browser').width,
+          window: [beside('.intro h1', '.intro .browser'), under('.intro .actions', '.intro .browser')], seal: [beside('.advisor .stages', '.advisor .avatar'), under('.advisor .stages', '.advisor .avatar')] };
+      })()`);
+      assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
+      assert.deepEqual([m.window, m.seal], [[wide, !wide], [wide, !wide]], `${at}: the window and the seal beside or under their text`);
+      if (wide) assert.ok(m.windowWidth <= 600.5, `${at}: the window is ${m.windowWidth}px wide`);
+      if (size === '390x844') {
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+      }
+      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+    }
+
+    // Step 11: one main landmark, the capture and the seal described, the window's controls out of the tree, and every control by keyboard.
+    const tree = await readerTree();
+    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language]], `${language}: the capture and the seal`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.intro .browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the window's controls are not read`);
+    await viewport('1440x900');
+    await press('Escape');
+    await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
+    const reached = [];
+    for (let step = 0; step < 6; step++) {
+      if (step) await press('Tab');
+      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
+      reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
+    }
+    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(6).keys()], `${language}: Tab reaches every control`);
+  }
+
+  // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
+  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#advisor-title', '#advisor-title']]) {
+    await open({ fresh: true, path: PATH });
+    await clickOn(selector);
+    await sleep(200);
+    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/curso-inicial/', hash, true]);
+  }
+  await open({ path: PATH });
+  await follow('#contacto .actions a:last-child');
+  assert.equal(await evaluate('location.pathname + location.hash'), '/#curso-inicial');
+
+  // Step 13: print from a desktop and a phone window: the capture in its window with its header, and the seal.
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '390x844']) {
+      await openPage(language, { size });
+      await send('Emulation.setEmulatedMedia', { media: 'print' });
+      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
+        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
+        header: [...document.querySelectorAll('.intro .browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
+      await send('Emulation.setEmulatedMedia', { media: '' });
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, header: 1, images: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
     }
   }
 });

@@ -1088,6 +1088,10 @@ a { color: inherit; }
 @media (max-width: 959px) {
   #curso-inicial .art-figure { order: -1; }
 }
+/* On phones the capture narrows a little so the detail button fits under the copy on one screen (R53). */
+@media (max-width: 719px) {
+  #curso-inicial .art-figure { max-width: 300px; }
+}
 
 /* ---------- Pizza venture: Pyzza!, its costing capture and the Margarita receipt, in the app's colours ---------- */
 
