@@ -211,7 +211,7 @@ flow('Flow 1 — First visit', async () => {
   assert.equal(await page.theme(), undefined, 'one theme: the page carries no theme attribute');
   assert.equal(await evaluate('document.title'), UI.title.es);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => section.id)`), PANELS.map((item) => item.id));
-  assert.equal(PANELS.length, 17, 'seventeen full-screen panels');
+  assert.equal(PANELS.length, 18, 'eighteen full-screen panels');
   assert.equal(await evaluate('document.querySelectorAll("main").length'), 1);
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => Math.round(section.getBoundingClientRect().height))`), PANELS.map(() => 900), 'each panel is one screen tall');
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#ventiladores .half')].map((half) => half.querySelector('h2').textContent)`), [panel('ventiladores').nas.title.es, panel('ventiladores').title.es], 'archnas and its fan controller share one panel');
@@ -520,7 +520,7 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.rowsGreen, true, `${size}: the printed case is the finished one, every row green`);
     assert.equal(result.callouts, 0, `${size}: the FAU photo prints with no callout`);
     assert.equal(result.terminal, false, `${size}: nothing printed in the bdd-pipeline panel names a terminal`);
-    assert.deepEqual(result.badges, ['neurohogar', 'disparate', 'proyectos'].map((id) => [id, `${panel(id).scenarios}${UI.badge.scenarios.es}${UI.badge.verified.es}`, 'none', 'none', 'rgb(17, 17, 17)'].join(' | ')), `${size}: each badge prints its count and two lines in dark ink, with no box or shadow`);
+    assert.deepEqual(result.badges, ['neurohogar', 'menu', 'disparate', 'proyectos'].map((id) => [id, `${panel(id).scenarios}${UI.badge.scenarios.es}${UI.badge.verified.es}`, 'none', 'none', 'rgb(17, 17, 17)'].join(' | ')), `${size}: each badge prints its count and two lines in dark ink, with no box or shadow`);
     await send('Emulation.setEmulatedMedia', { media: '' });
   }
   assert.deepEqual(entries[0], entries[1], 'the result is the same from a desktop and a phone window');
@@ -583,8 +583,8 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail links lead inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero', '#reibot', '#curso-inicial', '#cinema', '#pizzas', '#leadership'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
-    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false], ['cinema/', false], ['pyzza/', false], ['centro-estudiantes/', false]]);
+  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#menu', '#turnero', '#reibot', '#curso-inicial', '#cinema', '#pizzas', '#leadership'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
+    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['menu/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false], ['cinema/', false], ['pyzza/', false], ['centro-estudiantes/', false]]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -595,7 +595,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other: the only folders are the pages', the code and the assets.
-  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'germinator', 'pyzza', 'reibot', 'src', 'tareas-hogar', 'turnero']);
+  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'germinator', 'menu', 'pyzza', 'reibot', 'src', 'tareas-hogar', 'turnero']);
   assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
@@ -753,9 +753,9 @@ flow('Flow 13 — Screenshot viewer', async () => {
 
   // Step 7: which pictures open the viewer. The Pyzza! costing capture is drawn in two places, one per size: count the one shown.
   const openers = await evaluate(`[...document.querySelectorAll('[data-role="zoom"]')].filter((button) => button.getClientRects().length).map((button) => button.closest('section').id)`);
-  assert.equal(openers.length, 30, 'thirty screenshots in all');
+  assert.equal(openers.length, 32, 'thirty-two screenshots in all');
   assert.deepEqual(Object.fromEntries([...new Set(openers)].map((id) => [id, openers.filter((other) => other === id).length])),
-    { turnero: 3, neurohogar: 3, proyectos: 6, cinema: panel('cinema').shots.length + 1, 'curso-inicial': 1, leadership: 9, pizzas: panel('pizzas').shots.length + 1 });
+    { turnero: 3, neurohogar: 3, menu: 2, proyectos: 6, cinema: panel('cinema').shots.length + 1, 'curso-inicial': 1, leadership: 9, pizzas: panel('pizzas').shots.length + 1 });
   assert.equal(await count('.work-photo [data-role="zoom"], .polaroid [data-role="zoom"], .seal [data-role="zoom"], .board [data-role="zoom"], #formacion [data-role="zoom"], #hero [data-role="zoom"]'), 0);
   assert.equal(await evaluate(`[...document.querySelectorAll('.work-photo img, .polaroid img, .seal, .board, .avatar, #formacion img, #hero img')].filter((image) => image.closest('[data-role="zoom"]')).length`), 0, 'photos, logos, polaroids, the board render and the figure do not open');
 
@@ -1085,11 +1085,11 @@ flow('Flow 17 — What drops by screen size', async () => {
     leadershipChips: '#leadership .chips', leadershipCaptions: '#leadership .frames figcaption',
     fauTiles: '#fau .scope', fauChips: '#fau .chips', mateFlow: '#disparate .mtd-flow', mateChips: '#disparate .chips', mateDetails: '#disparate .gains li > span',
     cursoChips: '#curso-inicial .chips', cursoDetails: '#curso-inicial .gains li > span', tareasDetails: '#neurohogar .why li > span', logos: '.bdd-mark, .built-badge',
-    tareasHeads: '#neurohogar .why li:nth-child(-n + 2) > strong', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote' };
-  const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
+    tareasHeads: '#neurohogar .why li:nth-child(-n + 2) > strong', menuDetails: '#menu .why li > span', menuHeads: '#menu .why li:nth-child(-n + 2) > strong', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote' };
+  const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', menuBullets: '#menu .why li:nth-child(n + 3)', menuChips: '#menu .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
     turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
     pyzzaReceipt: '#pizzas .ticket', reibotFeats: '#reibot .feats', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
-  const phone = new Set(['email', 'tareasDetails', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
+  const phone = new Set(['email', 'tareasDetails', 'menuDetails', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
     'fauTiles', 'fauChips', 'mateFlow', 'mateChips', 'mateDetails', 'cursoChips', 'cursoDetails']);
   const hiddenAt = (size) => {
     if (size === '844x390') return new Set();
@@ -1105,6 +1105,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     mateDetails: panel('disparate').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
     tareasDetails: panel('neurohogar').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), reibotChips: panel('reibot').stack.map((item) => item.es), reibotFeats: panel('reibot').bullets.map((item) => item.es),
     cursoChips: panel('curso-inicial').stack.map((item) => item.es), cursoDetails: panel('curso-inicial').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
+    menuDetails: panel('menu').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), menuBullets: panel('menu').bullets.slice(2).map((item) => item.es.split(': ')[0]), menuChips: panel('menu').tags.map((item) => item.es),
     tareasBullets: panel('neurohogar').bullets.slice(2).map((item) => item.es.split(': ')[0]), tareasChips: (panel('neurohogar').stack ?? panel('neurohogar').tags).map((item) => item.es),
     germinatorBullets: panel('proyectos').bullets.slice(2).map((item) => item.es), germinatorChips: panel('proyectos').stack.map((item) => item.es),
     turneroCaptions: panel('turnero').shots.map((shot) => shot.caption.es), cinemaCaptions: panel('cinema').shots.map((shot) => shot.caption.es),
@@ -1130,7 +1131,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     // Step 5: every link out and every app screenshot is on screen, wherever the page is scrolled to.
     // The Pyzza! costing capture is drawn twice, one copy per size: the copy a size does not render is not counted.
     const links = await evaluate(`[...document.querySelectorAll('a[href^="http"], [data-role="zoom"]')].filter((control) => !control.closest('#pizzas') || control.getClientRects().length).map((control) => { control.scrollIntoView({ block: 'center', behavior: 'instant' }); return ${SEEN}(control); })`);
-    assert.equal(links.length, PUBLIC_LINKS.length + 30);
+    assert.equal(links.length, PUBLIC_LINKS.length + 32);
     assert.ok(links.every(Boolean), `links and screenshots on screen at ${size}`);
   }
   // The Tareas Hogar detail link shows at every size, and the panel names no repository (R41, R50).
@@ -1211,7 +1212,7 @@ flow('Flow 19 — Printable CV', async () => {
   const entry = await evaluate(`(() => { const card = [...document.querySelectorAll('.mini-card')].find((item) => item.querySelector('.mini-title')?.textContent.includes('bdd-pipeline'));
     return card ? { text: card.innerText.replace(/\\s+/g, ' '), links: card.querySelectorAll('a').length, mono: [...card.querySelectorAll('.mono-link')].map((node) => node.textContent) } : null; })()`);
   assert.ok(entry, 'cv.html has the bdd-pipeline entry');
-  const CLAIMS = ['TS, Flutter o Python', 'por rol', 'reabre la cadena', 'lo que cambió', 'Tareas Hogar, Germinator, Mate, Tinta y Disparate y este sitio'];
+  const CLAIMS = ['TS, Flutter o Python', 'por rol', 'reabre la cadena', 'lo que cambió', 'Tareas Hogar, Menú, Germinator, Mate, Tinta y Disparate y este sitio'];
   assert.deepEqual(CLAIMS.filter((claim) => !entry.text.includes(claim)), [], 'cv.html: the bdd-pipeline entry claims');
   assert.ok(!entry.text.includes('integrada en Tareas Hogar'), 'cv.html: no longer "integrada en Tareas Hogar"');
   assert.deepEqual([entry.links, entry.mono], [0, ['github.com/reimonlp/bdd-pipeline']], 'cv.html: the repository in the unlinked monospaced style');
@@ -2378,7 +2379,8 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     const width = widthOf(size);
     const phone = width < 720 && size !== '844x390';
     // Step 1: order, label, title with the mark inside its emphasised part, the R34 lead.
-    assert.equal(m.order[m.order.indexOf('disparate') - 1], 'neurohogar', `${at}: after Tareas Hogar`);
+    assert.equal(m.order[m.order.indexOf('disparate') - 1], 'menu', `${at}: after Menú`);
+    assert.equal(m.order[m.order.indexOf('menu') - 1], 'neurohogar', `${at}: Menú after Tareas Hogar`);
     assert.equal(m.order[m.order.indexOf('disparate') + 1], 'proyectos', `${at}: before Germinator`);
     assert.equal(m.label, language === 'es' ? 'Software · Taller literario · 2026' : 'Software · Writing workshop · 2026', `${at}: the label`);
     assert.equal(m.colour, CHAPTER_COLOUR.software, `${at}: the Software colour`);
@@ -2696,7 +2698,7 @@ flow('Flow 28 — Skills panel', async () => {
 flow('Flow 29 — bdd-pipeline logo', async () => {
   const BUILT = UI.builtWith;
   // The three project badges (R40) and the hero's quality seal (D37); Contacto carries none.
-  const BADGED = ['neurohogar', 'disparate', 'proyectos'];
+  const BADGED = ['neurohogar', 'menu', 'disparate', 'proyectos'];
   const DARK_PLATE = 'bdd-logo.svg';
   const LIGHT_PLATE = 'bdd-logo-light.svg';
   const PLATINUM_PLATE = 'bdd-logo-platinum.svg';
@@ -2856,7 +2858,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
         // The tree lists nodes in no guaranteed order: each part is read, as text; the DOM keeps them in order.
         assert.deepEqual(parts.filter((part) => !names.includes(part)), [], `a11y ${size} ${language}: ${id} read as "${parts.join(' ')}"`);
       }
-      assert.equal(names.filter((name) => name === UI.badge.verified[language]).length, 3, `a11y ${size} ${language}: each badge's second line once`);
+      assert.equal(names.filter((name) => name === UI.badge.verified[language]).length, 4, `a11y ${size} ${language}: each badge's second line once`);
     }
   }
   // Step 15: print, with the dark plate on every logo; badges in the flow with no box.
@@ -3040,7 +3042,7 @@ flow('Flow 33 — Android phone', async () => {
       const at = `${size} ${language}`;
       const phones = await read();
       assert.deepEqual(Object.fromEntries([...new Set(phones.map((phone) => phone.id))].map((id) => [id, phones.filter((phone) => phone.id === id).length])),
-        { neurohogar: 3, disparate: 1, proyectos: 6, reibot: 1 }, `${at}: 11 phones`);
+        { neurohogar: 3, menu: 2, disparate: 1, proyectos: 6, reibot: 1 }, `${at}: 13 phones`);
       assert.equal(await count('.device, .notch'), 0, `${at}: no other phone mockup`);
       for (const [index, phone] of phones.entries()) {
         const name = `${at}: ${phone.id} phone ${index}`;
@@ -3050,7 +3052,7 @@ flow('Flow 33 — Android phone', async () => {
         assert.ok(phone.hidden, `${name}: the bars are hidden from readers`);
         // On the short phone reiBOT's phone takes the height left and runs past the panel's edge (R46), so it has no phone proportions to keep.
         if (phone.id === 'reibot') assert.ok(Math.abs(phone.phoneRatio - 19.5 / 9) < 0.15 || !phone.shown || ['844x390', '360x640'].includes(size), `${name}: phone proportions (${phone.phoneRatio.toFixed(2)})`);
-        else assert.ok(phone.ratio > 2 && phone.ratio < 2.3, `${name}: a tall, narrow screen (${phone.ratio.toFixed(2)})`);
+        else assert.ok(phone.ratio > (phone.id === 'menu' ? 1.95 : 2) && phone.ratio < 2.3, `${name}: a tall, narrow screen (${phone.ratio.toFixed(2)})`);
         bezels[`${phone.id}${index} ${size}`] = [phone.bezel, phone.width];
       }
     }
@@ -3077,7 +3079,7 @@ flow('Flow 33 — Android phone', async () => {
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const printed = await seenAll('.android');
   await send('Emulation.setEmulatedMedia', { media: '' });
-  assert.ok(printed.length === 11 && printed.every(Boolean), 'every phone prints');
+  assert.ok(printed.length === 13 && printed.every(Boolean), 'every phone prints');
 });
 
 flow('Flow 34 — reiBOT panel', async () => {
@@ -3185,12 +3187,12 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 544, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 590, 93, 92, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
-    // Step 16: ten links; only the two to GitHub open a new tab.
+    // Step 16: eleven links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
     assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', 'https://github.com/reimonlp/bdd-pipeline _blank', '#contacto',
-      '../#proyectos', '../#neurohogar', '../', '../#disparate', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
+      '../#proyectos', '../#neurohogar', '../', '../#disparate', '../#menu', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
 
     // Step 4: the Software colour, the light plate, the emerald word. Step 7: the bold lead words and the frame's header, whose glyphs do nothing.
     const head = await evaluate(`(() => { const shown = (node) => getComputedStyle(node).display !== 'none';
@@ -4543,6 +4545,131 @@ flow('Flow 44 — Section jumps clear the top bar', async () => {
       assert.ok(place.label >= place.bar && place.title > place.label, `${size} ${id}: the section number at ${place.label}px sits below the top bar at ${place.bar}px`);
     }
   }
+});
+
+flow('Flow 45 — Menú panel and project page', async () => {
+  const PATH = 'menu/';
+  const data = projectPage('menu');
+  const home = panel('menu');
+  const openPage = projectPageAt(PATH);
+
+  // Steps 1 and 2: the panel after Tareas Hogar, its label, five bullets, chips, badge, terracotta button as its only link, and two captures in phones.
+  await openIn('es', '#menu');
+  const shown = await evaluate(`(() => { const section = document.getElementById('menu'); const link = section.querySelector('.to-page a'); const style = getComputedStyle(link);
+    return { before: section.previousElementSibling.id, after: section.nextElementSibling.id, label: section.querySelector('.kicker, .eyebrow').textContent.replace(/\\s+/g, ' ').trim(),
+      ground: getComputedStyle(section).backgroundImage, bullets: section.querySelectorAll('.why li').length, heads: [...section.querySelectorAll('.why li > strong')].map((node) => Number(getComputedStyle(node).fontWeight) >= 600),
+      chips: [...section.querySelectorAll('.chips li')].map((node) => node.textContent), badge: section.querySelector('.built-badge').textContent.replace(/\\s+/g, ''),
+      links: [...section.querySelectorAll('a')].map((node) => node.getAttribute('href')), button: [link.textContent, style.backgroundColor, style.color],
+      phones: section.querySelectorAll('.android').length, captions: [...section.querySelectorAll('figcaption')].map((node) => node.textContent),
+      text: section.innerText }; })()`);
+  assert.deepEqual([shown.before, shown.after], ['neurohogar', 'disparate'], 'Menú after Tareas Hogar and before Mate, Tinta y Disparate');
+  assert.equal(shown.label, home.eyebrow.es);
+  assert.ok(shown.ground.includes('linear-gradient') && shown.ground.includes('rgb(22, 19, 17)'), 'the warm gradient');
+  assert.deepEqual([shown.bullets, shown.heads], [5, [true, true, true, true, true]], 'five bullets with bold heads');
+  assert.deepEqual(shown.chips, home.tags.map((tag) => tag.es));
+  assert.ok(shown.badge.startsWith('92'), `the badge counts 92: ${shown.badge}`);
+  assert.deepEqual(shown.links, ['menu/'], 'the detail button is the panel\'s only link');
+  assert.deepEqual(shown.button, [home.page.label.es, 'rgb(245, 142, 91)', 'rgb(28, 18, 12)']);
+  assert.deepEqual([shown.phones, shown.captions], [2, home.shots.map((shot) => shot.caption.es)]);
+  assert.doesNotMatch(shown.text, /github|menu\.reimon\.dev/i, 'the panel shows neither the repository nor the live app');
+  await clickOn('#menu [data-role="zoom"]');
+  await sleep(250);
+  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] img')?.getAttribute('src')`), home.shots[0].src, 'a capture opens in the viewer');
+  await press('Escape');
+
+  // Step 3: phones show the bullet heads, the short phone two of them and no chips; the button and captures stay; the panel fits every size.
+  for (const size of FIT_SIZES) {
+    await openIn('en', '#menu', size);
+    const m = await evaluate(`(() => { const section = document.getElementById('menu');
+      return { details: [...section.querySelectorAll('.why li > span')].some(${SEEN}), heads: [...section.querySelectorAll('.why li')].filter((item) => ${SEEN}(item) && ${SEEN}(item.querySelector('strong'))).length,
+        chips: ${SEEN}(section.querySelector('.chips')), button: ${SEEN}(section.querySelector('.to-page a')),
+        captures: [...section.querySelectorAll('[data-role="zoom"] img')].map((img) => ${SEEN}(img) && Math.abs(img.getBoundingClientRect().width / img.getBoundingClientRect().height - 0.5) < 0.02) }; })()`);
+    const phone = widthOf(size) < 720;
+    const short = size === '360x640';
+    assert.deepEqual(m, { details: !phone, heads: short ? 2 : 5, chips: !short, button: true, captures: [true, true] }, `${size}: what the Menú panel shows`);
+    await panelFits('menu', `${size} en`);
+  }
+
+  // Step 4: the page opens in the stored language, its ground, glow and accent; the toggle and the way back.
+  await openIn('en', '#menu');
+  await follow('#menu .to-page a');
+  assert.deepEqual([await evaluate('location.pathname'), await page.language(), await evaluate('document.title')], ['/menu/', 'en', 'Menú — reimon.dev']);
+  const look = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color,
+    icon: new URL(document.querySelector('link[rel="icon"]').href).pathname })`);
+  assert.deepEqual([look.ground, look.accent, look.icon], ['rgb(22, 19, 17)', 'rgb(245, 142, 91)', '/assets/icon.svg']);
+  assert.ok(look.glow.includes('rgba(245, 142, 91'), 'the terracotta glow');
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#menu', 'es']);
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Steps 5 to 11: every text of the data in this language; no author, endpoint, key or private detail.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+    for (const pair of pageStrings(data)) {
+      assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
+      if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|Agus|service_role|supabase\.co|\/admin|\/login/i, `${language}: no author, phone, endpoint, key or private detail`);
+    assert.equal(hasForbiddenText(source), false);
+    const content = await evaluate(`(() => { const box = (node) => node.getBoundingClientRect(); const bar = (row) => box(row.querySelector('.fill')).width / box(row.querySelector('.track')).width;
+      return { nums: [...document.querySelectorAll('main .num')].map((node) => node.textContent), logo: document.querySelectorAll('.intro svg, .bdd-mark').length,
+        window: [document.querySelectorAll('.intro .browser').length, document.querySelector('.intro .browser .addr')?.textContent, document.querySelector('.intro .browser img')?.alt],
+        figures: [...document.querySelectorAll('.figures dt')].map((node) => node.textContent), cards: [...document.querySelectorAll('.cards h3')].map((node) => node.textContent),
+        views: [...document.querySelectorAll('.views h3')].map((node) => node.textContent), dates: [...document.querySelectorAll('.rows code')].map((node) => node.textContent),
+        bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), Math.round(1000 * bar(row)) / 1000]),
+        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main button').length }; })()`);
+    const part = (id) => data.sections.find((section) => section.id === id);
+    assert.deepEqual(content.nums, data.sections.map((section) => section.name[language]), `${language}: seven sections`);
+    assert.deepEqual([content.logo, content.buttons], [0, 0], `${language}: no logo, still captures`);
+    assert.deepEqual(content.window, [1, 'menu.reimon.dev', data.capture.alt[language]], `${language}: the desktop capture in its window`);
+    assert.deepEqual(content.figures, ['92', '145', '6', '0']);
+    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]));
+    assert.deepEqual(content.views, part('app').screens.map((screen) => screen.title[language]));
+    assert.deepEqual(content.dates, part('speed').rows.map((row) => row.tag[language]));
+    assert.deepEqual(content.bars, [[32, 1], [28, 0.875], [18, 0.563], [14, 0.438]], `${language}: the areas over 32`);
+    assert.deepEqual(content.anchors, ['../#menu', '#contacto', 'https://menu.reimon.dev/ _blank noopener noreferrer', 'https://github.com/neurohogar/meal-planner _blank noopener noreferrer', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#menu'], `${language}: seven links`);
+
+    // Steps 5, 8, 12, 13: the window beside or under the title, the cards in three columns or one, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const wide = widthOf(size) >= 960;
+      const m = await evaluate(`(() => { const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        return { wide: document.documentElement.scrollWidth - innerWidth, cards: inFirstRow('.cards > li'),
+          beside: box('.intro h1').right <= box('.intro .browser').left, under: box('.intro .browser').top >= box('.intro .actions').bottom }; })()`);
+      assert.deepEqual([m.wide, m.cards, m.beside, m.under], [0, wide ? 3 : widthOf(size) >= 720 ? 2 : 1, wide, !wide], `${at}: the layout`);
+      if (size === '390x844') {
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+      }
+      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+    }
+    const tree = await readerTree();
+    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.areas .track')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the bars are not read`);
+  }
+
+  // Step 15: print: dark ink on white, no controls, every section, the window and the phones.
+  for (const size of ['1440x900', '390x844']) {
+    await openPage('es', { size });
+    await send('Emulation.setEmulatedMedia', { media: 'print' });
+    const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+      controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
+      sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, window: ${SEEN}(document.querySelector('.intro .browser')),
+      phones: [...document.querySelectorAll('main .android')].filter(${SEEN}).length })`);
+    await send('Emulation.setEmulatedMedia', { media: '' });
+    assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 9, window: true, phones: 3 }, `${size}: the printed page`);
+  }
+
+  // Step 16: the CV entry after Mate, Tinta y Disparate, and the bdd-pipeline entry names Menú.
+  const cv = readFileSync(join(DIST, 'cv.html'), 'utf8');
+  for (const text of ['Menú — recetas compartidas en tiempo real', 'github.com/neurohogar/meal-planner', '92 escenarios BDD y 145 pruebas pgTAP', 'Gobierna Tareas Hogar, Menú, Germinator']) assert.ok(cv.includes(text), `cv.html names "${text}"`);
+  assert.ok(cv.indexOf('Mate, Tinta y Disparate — sitio') < cv.indexOf('Menú — recetas'), 'the Menú entry follows Mate, Tinta y Disparate');
 });
 
 let ran = 0;
