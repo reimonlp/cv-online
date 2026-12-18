@@ -3100,7 +3100,7 @@ flow('Flow 34 — reiBOT panel', async () => {
     const box = (node) => { const { left, right, top, bottom, width } = node.getBoundingClientRect(); return { left, right, top, bottom, width }; };
     return { width: Math.round(phone.getBoundingClientRect().width), phone: box(phone), panel: box(root), lead: box(root.querySelector('.lead')),
       head: [head.querySelector('.back') !== null, head.querySelector('img') !== null, head.querySelector('b').textContent, head.querySelector('small').textContent, head.querySelectorAll('.acts i').length],
-      headBox: box(head), input: root.querySelector('.wa-input span').textContent, send: root.querySelector('.wa-input i') !== null,
+      headBox: box(head), first: box(root.querySelector('.chat > li')), input: root.querySelector('.wa-input span').textContent, send: root.querySelector('.wa-input i') !== null,
       eye: seen(root.querySelector('.eye')), columns: getComputedStyle(root.querySelector('.feats')).gridTemplateColumns.split(' ').length, chips: seen(root.querySelector('.chips')),
       feats: seen(root.querySelector('.feats')), inputBox: box(root.querySelector('.wa-input')), last: box(root.querySelector('.chat > li:last-child')),
       messages: [...root.querySelectorAll('.chat li')].map(seen), quotes: [...root.querySelectorAll('.chat blockquote')].map(seen), background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage };
@@ -3117,6 +3117,7 @@ flow('Flow 34 — reiBOT panel', async () => {
       assert.deepEqual([m.input, m.send], ['Mensaje', true], `${at}: the input bar`);
       assert.equal(m.width, desktopWidth[size], `${at}: the phone width`);
       assert.ok(m.messages.every(Boolean) && m.quotes.every(Boolean), `${at}: the whole conversation, quotes included`);
+      assert.ok(m.first.top >= m.headBox.bottom - 1, `${at}: the chat stays under the phone's header`);
       if (widthOf(size) >= 720) {
         assert.equal(m.eye, true, `${at}: the eye behind the phone`);
         assert.equal(m.columns, 2, `${at}: the features in two columns`);
