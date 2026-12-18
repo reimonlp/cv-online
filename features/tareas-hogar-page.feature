@@ -34,7 +34,7 @@ Feature: Tareas Hogar page
   # Tareas Hogar page 4
   Scenario: Tareas Hogar page 4
     Given I open the Tareas Hogar project page with no stored language
-    Then the Tareas Hogar project page's ground is the deep green #0b221a with a #2b5c45 glow
+    Then the Tareas Hogar project page's ground is the deep green #0b221a with a #26543e glow
     And the accent of the Tareas Hogar project page is the sage #9ed0b4
 
   # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R50, R2, R19).
