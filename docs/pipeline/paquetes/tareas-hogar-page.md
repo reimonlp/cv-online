@@ -25,7 +25,7 @@ Approved visual direction: the sample in `tmp/muestra-tareas-hogar/` (built site
 - **S12** (§4 R50): «**Tareas Hogar scenarios by area**»
 - **S13** (§4 R50): «**Tareas Hogar stack**»
 - **S14** (§4 R50): «**Tareas Hogar contact**»
-- **S15** (§4 R50): «**Tareas Hogar links**: seven anchors»
+- **S15** (§4 R50): «**Tareas Hogar links**: six anchors»
 - **S16** (§4 R50): «**Tareas Hogar print**»
 - **S17** (§4 R41): «Under the tags, the panel's one link leads to the project page (R50)»
 - **S18** (§4 R41): «The panel no longer links or shows its repository address: the project page links it (R50).»
