@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/turnero-page.feature",
+  "ir_path": "acceptance/generated/ir/turnero-page.json",
+  "implementation_hash": "sha256:7bc680d31ceb7bffb170b3058899a44918deb8f8cad4ac7f9aff5da8a6e7d622",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/turnero-page.acceptance.test.ts"
+  ]
+}

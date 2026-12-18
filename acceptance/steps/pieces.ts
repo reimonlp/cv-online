@@ -22,6 +22,8 @@ const SELECTORS: Record<string, string> = {
   'bdd-pipeline detail link': '#bdd-pipeline a[href="bdd-pipeline/"]',
   // The Germinator panel's only link, to its project page (R41, R49).
   'Germinator detail link': '#proyectos a[href="germinator/"]',
+  'Turnero detail link': '#turnero a[href="turnero/"]',
+  'Turnero del CED detail link': '#turnero a[href="turnero/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',

@@ -1,0 +1,797 @@
+{
+  "name" : "Turnero page",
+  "scenarios" : [ {
+    "name" : "Turnero page 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ ships turnero/index.html"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the Turnero project page is the <language> text of its page data in src/core",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Turnero page 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page loads nothing from outside the site"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has a single main landmark"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page scrolls with no panel snapping"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow"
+    }, {
+      "keyword" : "And",
+      "text" : "the accent of the Turnero project page is the orchid #d986cf"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page is in English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page is in Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the language toggle"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the portfolio keeping what is stored"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page is titled \"Turnero del CED — reimon.dev\""
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has the description \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has the site's favicon"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "description" : "Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso."
+    }, {
+      "language" : "English",
+      "description" : "CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket."
+    } ]
+  }, {
+    "name" : "Turnero page 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the top bar of the Turnero project page stays in view at the top while the page scrolls"
+    }, {
+      "keyword" : "And",
+      "text" : "the top bar of the Turnero project page holds, in order, the back link and the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the back link of the Turnero project page reads \"<back>\" and leads to ../#turnero",
+      "parameters" : [ "back" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "back" : "← Volver al portfolio"
+    }, {
+      "language" : "English",
+      "back" : "← Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Turnero page 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the back link of the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero panel is in view and the address ends in #turnero"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the label of the Turnero project page reads \"UNLP · CED · 2023\""
+    }, {
+      "keyword" : "And",
+      "text" : "\"UNLP\" in the label of the Turnero project page has the colour of the UNLP chapter"
+    }, {
+      "keyword" : "And",
+      "text" : "the title of the Turnero project page is a first-level heading reading \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the pitch of the Turnero project page reads \"<pitch>\"",
+      "parameters" : [ "pitch" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Turnero del CED",
+      "pitch" : "La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había."
+    }, {
+      "language" : "English",
+      "title" : "CED queue system",
+      "pitch" : "The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there."
+    } ]
+  }, {
+    "name" : "Turnero page 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the header of the Turnero project page shows the capture \"Monitor de la sala con el turno llamado, el puesto y los turnos previos\" in a 16:9 television"
+    }, {
+      "keyword" : "And",
+      "text" : "the header television of the Turnero project page sits <place> the title",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "under"
+    }, {
+      "size" : "768x1024",
+      "place" : "under"
+    }, {
+      "size" : "1440x900",
+      "place" : "beside"
+    } ]
+  }, {
+    "name" : "Turnero page 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header button \"<talk>\" jumps to #contacto of the Turnero project page",
+      "parameters" : [ "talk" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header button \"<screens>\" jumps to #app-title of the Turnero project page",
+      "parameters" : [ "screens" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "talk" : "Hablemos",
+      "screens" : "Ver las pantallas ↓"
+    }, {
+      "language" : "English",
+      "talk" : "Let's talk",
+      "screens" : "See the screens ↓"
+    } ]
+  }, {
+    "name" : "Turnero page 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "figure <position> of the Turnero project page reads \"<number>\" with \"<line>\"",
+      "parameters" : [ "position", "number", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "number" : "3",
+      "line" : "aplicaciones: tótem, puesto de atención y monitor"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "number" : "3",
+      "line" : "apps: kiosk, service desk and monitor"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "number" : "+5",
+      "line" : "puestos de atención llamando a la vez"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "number" : "+5",
+      "line" : "service desks calling at the same time"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "number" : "6",
+      "line" : "colas en el tótem, una de atención prioritaria"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "number" : "6",
+      "line" : "queues on the kiosk, one of them for priority service"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "number" : "5 s",
+      "line" : "entre cada actualización del monitor"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "number" : "5 s",
+      "line" : "between updates of the monitor"
+    } ]
+  }, {
+    "name" : "Turnero page 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number and name lines of the Turnero project page's sections read, in order, \"<sections>\"",
+      "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the Turnero project page, with no number and name line"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "sections" : "01 · El problema, 02 · Cómo funciona, 03 · Las pantallas, 04 · El ticket, 05 · Con qué está hecho"
+    }, {
+      "language" : "English",
+      "sections" : "01 · The problem, 02 · How it works, 03 · The screens, 04 · The ticket, 05 · What it is built with"
+    } ]
+  }, {
+    "name" : "Turnero page 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the heading of section <section> of the Turnero project page reads \"<heading>\"",
+      "parameters" : [ "section", "heading" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "heading" : "Una fila que nadie ordenaba"
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "heading" : "A line nobody kept in order"
+    }, {
+      "language" : "Spanish",
+      "section" : "02",
+      "heading" : "Del botón al puesto, sin fila"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "heading" : "From the button to the desk, with no line"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "heading" : "Una pantalla para cada lado del mostrador"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "heading" : "One screen for each side of the counter"
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "heading" : "Una impresora que solo hablaba con un Ubuntu viejo"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "heading" : "A printer that only spoke to an old Ubuntu"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "heading" : "Tres aplicaciones web y un puente al hardware"
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "heading" : "Three web apps and a bridge to the hardware"
+    } ]
+  }, {
+    "name" : "Turnero page 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the body of section <section> of the Turnero project page reads \"<body>\"",
+      "parameters" : [ "section", "body" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "body" : "Fotocopias, librería, programas, encargues y retiro de pedidos compartían una sola fila frente al mostrador. Nadie sabía quién seguía, algunos se colaban y cada puesto atendía al que tenía más cerca. Hacía falta que cada estudiante tuviera su número, que cada puesto llamara al siguiente de lo suyo y que la sala supiera a quién le tocaba."
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "body" : "Copies, the bookshop, course programmes, orders and pick-ups all shared one line at the counter. Nobody knew who was next, some people cut in, and each desk served whoever stood closest. Every student needed a number, every desk needed to call the next one in its own queues, and the room needed to see whose turn it was."
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "body" : "La impresora térmica de tickets solo tenía driver para una versión antigua de Ubuntu. En lugar de atar el sistema a esa máquina, encapsulé el driver en Docker y lo expuse con un puente en Java:"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "body" : "The thermal ticket printer only had a driver for an old Ubuntu release. Instead of tying the system to that machine, I wrapped the driver in Docker and exposed it through a Java bridge:"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "body" : "El tótem, el puesto y el monitor son aplicaciones React servidas por una API en Node.js con Express sobre MySQL; los puestos entran con usuario y contraseña. La impresora queda detrás de su propio servicio, así el resto del sistema no depende de su driver."
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "body" : "The kiosk, the desk and the monitor are React apps served by a Node.js and Express API on MySQL; desks sign in with a username and password. The printer sits behind its own service, so the rest of the system does not depend on its driver."
+    } ]
+  }, {
+    "name" : "Turnero page 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "step <position> of section 02 of the Turnero project page reads \"<step>\", with \"<lead>\" in bold",
+      "parameters" : [ "position", "step", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "lead" : "Sacar turno.",
+      "step" : "Sacar turno. En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "lead" : "Take a ticket.",
+      "step" : "Take a ticket. At the kiosk each student picks what they came for and takes a ticket with their number and the time."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "lead" : "Esperar sentado.",
+      "step" : "Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "lead" : "Wait seated.",
+      "step" : "Wait seated. The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "lead" : "Llamar.",
+      "step" : "Llamar. Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "lead" : "Call.",
+      "step" : "Call. Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "lead" : "Ajustar.",
+      "step" : "Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "lead" : "Adjust.",
+      "step" : "Adjust. From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code."
+    } ]
+  }, {
+    "name" : "Turnero page 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section 02 of the Turnero project page shows the photo \"<photo>\" with no frame",
+      "parameters" : [ "photo" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the kiosk photo of the Turnero project page sits <place> the steps",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "place" : "under",
+      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "place" : "under",
+      "photo" : "The copy centre kiosk with its six queues to choose from"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "place" : "beside",
+      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
+    } ]
+  }, {
+    "name" : "Turnero page 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "screen <position> of the Turnero project page shows the capture \"<capture>\" in a window titled \"<window>\"",
+      "parameters" : [ "position", "capture", "window" ]
+    }, {
+      "keyword" : "And",
+      "text" : "screen <position> of the Turnero project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "window" : "Puesto · cola",
+      "title" : "Puesto de atención",
+      "line" : "La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.",
+      "capture" : "Puesto de atención con la cola de turnos en espera"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "window" : "Desk · queue",
+      "title" : "Service desk",
+      "line" : "The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away.",
+      "capture" : "Service desk with the queue of waiting tickets"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "window" : "Configuración",
+      "title" : "Configuración",
+      "line" : "Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.",
+      "capture" : "Configuración de las colas que ofrece el totem"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "window" : "Settings",
+      "title" : "Settings",
+      "line" : "The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.",
+      "capture" : "Settings for the queues the kiosk offers"
+    } ]
+  }, {
+    "name" : "Turnero page 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the screens of the Turnero project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "columns" : "2"
+    }, {
+      "size" : "1440x900",
+      "columns" : "2"
+    } ]
+  }, {
+    "name" : "Turnero page 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "ticket step <position> of the Turnero project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "title" : "El tótem pide el turno",
+      "line" : "Manda la cola elegida al servidor."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "title" : "The kiosk asks for a ticket",
+      "line" : "It sends the chosen queue to the server."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "title" : "La base lo numera",
+      "line" : "Un procedimiento de MySQL le suma uno al último número de esa cola: F12, F13."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "title" : "The database numbers it",
+      "line" : "A MySQL procedure adds one to the last number of that queue: F12, F13."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "title" : "El puente lo imprime",
+      "line" : "Un servicio en Java, dentro del contenedor con el driver, recibe el número y le habla a la impresora."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "title" : "The bridge prints it",
+      "line" : "A Java service, inside the container with the driver, receives the number and talks to the printer."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "title" : "Sale el ticket",
+      "line" : "Logo, fecha y hora, el número en grande y el corte del papel."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "title" : "The ticket comes out",
+      "line" : "Logo, date and time, the number in large type, and the paper cut."
+    } ]
+  }, {
+    "name" : "Turnero page 21",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the chips of section 05 of the Turnero project page read, in order, \"React, Vite, JavaScript, Node.js, Express, MySQL, Java, Docker, Ubuntu\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 22",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact call to action of the Turnero project page has the address #contacto"
+    }, {
+      "keyword" : "And",
+      "text" : "the heading of the contact call to action of the Turnero project page reads \"<heading>\"",
+      "parameters" : [ "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Turnero project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Turnero project page has a button \"contacto@reimon.dev\" to mailto:contacto@reimon.dev"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Turnero project page has a button \"<back>\" to ../#turnero",
+      "parameters" : [ "back" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no phone number is in the Turnero project page's DOM"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "¿Tu atención al público todavía depende de una fila?",
+      "line" : "Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.",
+      "back" : "Volver al portfolio"
+    }, {
+      "language" : "English",
+      "heading" : "Does your front desk still depend on a line?",
+      "line" : "I can design the system and get it running on the hardware you already have.",
+      "back" : "Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Turnero page 23",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page has 5 anchors"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page has <count> anchors to <address> that open in the same tab",
+      "parameters" : [ "count", "address" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no anchor of the Turnero project page leads outside the site, the mailto link aside"
+    } ],
+    "examples" : [ {
+      "count" : "2",
+      "address" : "../#turnero"
+    }, {
+      "count" : "1",
+      "address" : "#contacto"
+    }, {
+      "count" : "1",
+      "address" : "#app-title"
+    }, {
+      "count" : "1",
+      "address" : "mailto:contacto@reimon.dev"
+    } ]
+  }, {
+    "name" : "Turnero page 24",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page names no endpoint"
+    }, {
+      "keyword" : "And",
+      "text" : "no text, title, description or image alternative of the Turnero project page names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Ramón"
+    }, {
+      "language" : "English",
+      "name" : "Ligorria"
+    }, {
+      "language" : "Spanish",
+      "name" : "github"
+    } ]
+  }, {
+    "name" : "Turnero page 25",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "text contrast of the Turnero project page is at least 4.5 to 1 in both languages"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Turnero project page has a touch target of at least 44 by 44 pixels"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Turnero project page shows a visible focus ring when focused"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Turnero page 26",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the Turnero project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the printed page is A4 portrait with dark ink on a light background"
+    }, {
+      "keyword" : "And",
+      "text" : "every section of the Turnero project page is printed whole"
+    }, {
+      "keyword" : "And",
+      "text" : "the <piece> of the Turnero project page is not printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "language toggle"
+    }, {
+      "piece" : "header buttons"
+    }, {
+      "piece" : "buttons of the contact call to action"
+    } ]
+  }, {
+    "name" : "Turnero page 27",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero panel's detail link reads \"<text>\" and leads to turnero/ in the same tab",
+      "parameters" : [ "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero panel's detail link is a button filled with the orchid #d986cf, with dark text that reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero detail link is shown"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero detail link has a touch target of at least 44 by 44 pixels"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "text" : "See the project in detail →"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    } ]
+  }, {
+    "name" : "Turnero page 28",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the Turnero panel's detail link"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero project page is in English"
+    } ],
+    "examples" : [ ]
+  } ]
+}

@@ -26,7 +26,8 @@ export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared'
 const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
   { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 },
-  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 }
+  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 },
+  { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .num', controls: 6 }
 ];
 // Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
 // the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
@@ -331,7 +332,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (address !== `../#${page.panel}`) fail(`${address} is not the address of the ${page.name} panel`);
     } },
     { pattern: /^the label of the <page> project page reads "(.+)"$/, run: (w, label) => same(text(query(w, '.kicker')), label, 'The label') },
-    { pattern: /^"(Software|Hardware)" in the label of the <page> project page has the colour of the (?:Software|Hardware) chapter$/, run: (w, chapter) => {
+    { pattern: /^"(Software|Hardware|UNLP)" in the label of the <page> project page has the colour of the (?:Software|Hardware|UNLP) chapter$/, run: (w, chapter) => {
       if (chapter !== page.chapter) fail(`The ${page.name} panel is of the chapter ${page.chapter}, not ${chapter}`);
       const mark = query(w, '.kicker .chapter');
       same(text(mark), chapter, 'The chapter mark');
@@ -341,10 +342,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (h.chapterColour(w, mark) !== h.chapterColour(home, panelMark)) fail(`The page's ${chapter} is ${h.chapterColour(w, mark)}, the panel's ${h.chapterColour(home, panelMark)}`);
     } },
     { pattern: /^the pitch of the <page> project page reads "(.+)"$/, run: (w, pitch) => same(text(query(w, '.pitch')), pitch, 'The pitch') },
-    { pattern: /^the header button "(.+)" jumps to #contacto of the <page> project page$/, run: (w, label) => {
+    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title) of the <page> project page$/, run: (w, label, target) => {
       const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
-      same(button.getAttribute('href') ?? '', '#contacto', `The button "${label}" leads to`);
-      if (button.hasAttribute('target') || !open(w).getElementById('contacto')) fail('The jump does not land on the contact call to action in this tab');
+      same(button.getAttribute('href') ?? '', `#${target}`, `The button "${label}" leads to`);
+      if (button.hasAttribute('target') || !open(w).getElementById(target)) fail(`The jump does not land on #${target} in this tab`);
     } },
     { pattern: /^figure (.+) of the <page> project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
       const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
@@ -400,7 +401,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
     } },
     { pattern: /^no text, title, description or image alternative of the <page> project page names "(.+)"$/, run: (w, name) => {
-      knowsName(name);
+      // The author's name, or the host of the repositories, which a page with a private one must not name either (R51).
+      if (name !== 'github') knowsName(name);
       const document = open(w);
       const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
         .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
@@ -476,7 +478,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
     { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/ and tareas-hogar\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/ and turnero\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -488,7 +490,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       walk(BUILD.outputDir);
       if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/ and tareas-hogar\/$/, run: (w, where) => {
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/ and turnero\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
@@ -829,7 +831,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
-    { pattern: /^the title of the (Germinator|Tareas Hogar) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
+    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
       onApp(w, name);
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -931,19 +933,19 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
     } },
 
-    { pattern: /^I activate the (Germinator|Tareas Hogar) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
-    { pattern: /^the (Germinator|Tareas Hogar) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
+    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
       const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`));
       if (links.length !== 1) fail(`The panel has ${links.length} links`);
       same(text(links[0]), label, 'The detail link');
       same(links[0].getAttribute('href')!, address, 'The detail link leads to');
       if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
     } },
-    { pattern: /^the (Germinator|Tareas Hogar) panel's detail link is a button filled with the (?:green|sage) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero) panel's detail link is a button filled with the (?:green|sage|orchid) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
       filledButton(w, detailLink(w, name), colour);
       darkOnFill(w, detailLink(w, name));
     } },
-    { pattern: /^the (Germinator|Tareas Hogar) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
   ];
 
   // ---------- The steps of Tareas Hogar's own content (R50) ----------
@@ -980,9 +982,121 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- The steps of the Turnero's own content (R51) ----------
+
+  const onTurnero = (w: World) => { if (idOf(w) !== 'turnero') fail('The Turnero project page is not open'); };
+  // One still image of the panel inside a holder: the panel's own file, its narrower copies on disk, no control around it.
+  const panelImage = (w: World, holder: Element, alt: string, what: string) => {
+    const images = Array.from(holder.querySelectorAll('img'));
+    if (images.length !== 1) fail(`${what} has ${images.length} images`);
+    const image = images[0];
+    same(image.getAttribute('alt') ?? '', alt, `The image of ${what}`);
+    const home = panel('turnero');
+    const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
+    const known = [...home.shots.map((shot: { src: string }) => shot.src), ...home.photos].map((src: string) => normalize(src));
+    if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the panel`);
+    for (const candidate of (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
+      if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
+    }
+    if (image.closest('button, a')) fail(`The image of ${what} is a control`);
+    if (!shownElement(w.sheet, image, w.media)) fail(`The image of ${what} is not shown`);
+    return image;
+  };
+  // The frames a capture can stand in: the site's phone, its window and the television.
+  const FRAMES = '.android, .browser, .tv';
+  const television = (w: World) => {
+    const found = Array.from(header(w).querySelectorAll('.tv'));
+    return found.length === 1 ? found[0] : fail(`The header has ${found.length} televisions`);
+  };
+  const kiosk = (w: World) => {
+    const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
+    return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
+  };
+  // Whether a piece sits beside or under another, by the box that holds both, the first coming earlier in the document.
+  const placed = (w: World, first: Element, second: Element, place: string, what: string) => {
+    if (place !== 'under' && place !== 'beside') fail(`Unknown place "${place}"`);
+    const common = h.ancestorsUntil(second, undefined).find((node) => node.contains(first)) ?? fail(`${what} shares no container`);
+    if (laysInRow(w, common) !== (place === 'beside')) fail(`${what} is not ${place}`);
+    if (!(first.compareDocumentPosition(second) & 4)) fail(`${what} comes first in the document`);
+  };
+  const screensOf = (w: World) => {
+    const found = cardsOf(w, '03');
+    return found.length === 2 ? found : fail(`${found.length} screens`);
+  };
+
+  const turneroSteps: StepDefinition[] = [
+    { pattern: /^the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow$/, run: (w) => { onTurnero(w); groundNames(w, ['#0b080d', '#3a1838']); } },
+    { pattern: /^the accent of the Turnero project page is the orchid #d986cf$/, run: (w) => { onTurnero(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#d986cf'); } },
+    // The monitor stands in a flat television: a 16:9 screen with its stand, which screen readers skip.
+    { pattern: /^the header of the Turnero project page shows the capture "(.+)" in a 16:9 television$/, run: (w, alt) => {
+      onTurnero(w);
+      const tv = television(w);
+      const screen = tv.querySelector('.tv-panel') ?? fail('The television has no screen');
+      if (words(declared(w, screen, 'aspect-ratio') ?? '').replace(/\s/g, '') !== '16/9') fail(`The television's screen is ${declared(w, screen, 'aspect-ratio')}, not 16:9`);
+      panelImage(w, screen, alt, 'the television');
+      const stand = tv.querySelector('.tv-stand') ?? fail('The television has no stand');
+      if (inAccessibilityTree(w.sheet, stand, w.media)) fail('The television\'s stand is read by screen readers');
+      if (header(w).querySelector('.android, .browser')) fail('The header has a phone or a window too');
+    } },
+    { pattern: /^the header television of the Turnero project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+      onTurnero(w);
+      placed(w, query(w, 'h1'), television(w), place, 'The television');
+      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(television(w)) & 4)) fail('The television comes before the buttons');
+    } },
+    { pattern: /^section 02 of the Turnero project page shows the photo "(.+)" with no frame$/, run: (w, alt) => {
+      onTurnero(w);
+      const figure = kiosk(w);
+      const image = panelImage(w, figure, alt, 'the kiosk photo');
+      if (image.closest(FRAMES)) fail('The kiosk photo stands in a frame');
+      if (section(w, '02').querySelector(FRAMES)) fail('Section 02 holds a frame');
+    } },
+    { pattern: /^the kiosk photo of the Turnero project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
+      onTurnero(w);
+      placed(w, stepsOf(w, '02')[0]?.parentElement ?? fail('Section 02 has no steps'), kiosk(w), place, 'The kiosk photo');
+    } },
+    { pattern: /^screen (.+) of the Turnero project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, alt, title) => {
+      onTurnero(w);
+      const item = nth(screensOf(w), at, 'screen');
+      const windows = Array.from(item.querySelectorAll('.browser'));
+      if (windows.length !== 1) fail(`Screen ${at} has ${windows.length} windows`);
+      same(text(windows[0].querySelector('.bar .addr')), title, `The window of screen ${at}`);
+      panelImage(w, windows[0], alt, `screen ${at}`);
+    } },
+    { pattern: /^screen (.+) of the Turnero project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      onTurnero(w);
+      const item = nth(screensOf(w), at, 'screen');
+      same(text(item.querySelector('h3')), title, `Screen ${at}`);
+      same(lineOf(item), line, `Screen ${at}'s line`);
+    } },
+    { pattern: /^the screens of the Turnero project page are in (.+) columns$/, run: (w, count) => {
+      onTurnero(w);
+      const found = columns(w, screensOf(w)[0].parentElement!);
+      if (found !== Number(count)) fail(`The screens are in ${found} columns, not ${count}`);
+    } },
+    // The ticket's way (section 04) is a numbered list of titled items, as Germinator's cuts.
+    { pattern: /^ticket step (.+) of the Turnero project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      onTurnero(w);
+      const items = cardsOf(w, '04');
+      if (items.length !== 4 || items.some((item) => item.parentElement!.tagName !== 'OL')) fail(`${items.length} ticket steps, or not in a numbered list`);
+      const item = nth(items, at, 'ticket step');
+      same(text(item.querySelector('h3')), title, `Ticket step ${at}`);
+      same(lineOf(item), line, `Ticket step ${at}'s line`);
+    } },
+    { pattern: /^no anchor of the Turnero project page leads outside the site, the mailto link aside$/, run: (w) => {
+      onTurnero(w);
+      for (const link of all(w, 'a')) {
+        const href = link.getAttribute('href') ?? fail('An anchor has no address');
+        if (href.startsWith('mailto:')) continue;
+        const address = new URL(href, pageAddress('turnero'));
+        if (address.origin !== new URL(SITE_ADDRESS).origin) fail(`An anchor leads to ${address.href}`);
+        if (link.hasAttribute('target')) fail(`The anchor to ${href} opens another tab`);
+      }
+    } }
+  ];
+
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps
   ];
   return { steps, printedPage };
 }
