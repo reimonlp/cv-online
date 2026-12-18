@@ -325,12 +325,12 @@ test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that as
   for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
 });
 
-test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Turnero, reiBOT, Cinema CEFI and Curso Inicial ones do, and no other', () => {
+test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Turnero, reiBOT, Cinema CEFI, Curso Inicial and Pyzza! ones do, and no other', () => {
   assert.deepEqual(panel('bdd-pipeline').page, {
     href: 'bdd-pipeline/',
     label: both('Ver el proyecto en detalle →', 'See the project in detail →')
   });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'pizzas']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 

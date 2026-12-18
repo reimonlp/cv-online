@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['pizzas', 'pyzza/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.610', '2,610'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.642', '2,642'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 480, '../'],
+    ['Este sitio', 'This site', 512, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 480 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 512 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -437,4 +437,50 @@ test('R54 (S3, S15–S17): the chips are names; the contact has the address and 
   assert.deepEqual(cinemaPart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'SQLite', 'Google OAuth', 'Trello', 'Bootstrap']);
   assert.deepEqual(cinema.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#cinema']);
   assert.doesNotMatch(JSON.stringify(cinema), /github|cine_cefi|https?:/i);
+});
+
+// ---------- R55: the Pyzza! page ----------
+
+const pyzza = projectPage('pyzza');
+const pyzzaPart = (id) => pyzza.sections.find((item) => item.id === id);
+
+test('R55 (S4–S8, S19, S23): the header follows the panel, shows its costing capture in a window and jumps to the cost rules; the panel links the page', () => {
+  const home = panel('pizzas');
+  assert.deepEqual([pyzza.title, pyzza.eyebrow, pyzza.chapter], [home.title, home.eyebrow, 'food']);
+  assert.deepEqual(pyzza.highlight, both('Py'));
+  assert.deepEqual(pyzza.documentTitle, both('Pyzza! — reimon.dev'));
+  assert.equal(pyzza.back.href, '../#pizzas');
+  assert.deepEqual(pyzza.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
+  assert.deepEqual(pyzza.actions[1].label, both('Ver cómo se calcula ↓', 'See how it is worked out ↓'));
+  assert.deepEqual(pyzza.capture, { src: home.app.src, alt: home.app.alt, caption: both('Costeo', 'Costing'), frame: 'window' });
+  assert.deepEqual(pyzza.figures.map((figure) => figure.value.es), ['11', '12', '53', '$50']);
+  assert.deepEqual(home.page, { href: 'pyzza/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+});
+
+test('R55 (S9): five numbered sections in order', () => {
+  assert.deepEqual(pyzza.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'stack']);
+  pyzza.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+});
+
+test('R55 (S11–S14): four steps with no code beside the cropped ingredients window; four rule cards and four recalculation items', () => {
+  const ingredients = panel('pizzas').shots.find((item) => item.src.endsWith('/pyzza-ingredientes.webp'));
+  const steps = pyzzaPart('advisor').steps;
+  assert.deepEqual(steps.map((step) => step.lead.es), ['Cargar.', 'Actualizar.', 'Armar.', 'Vender.']);
+  assert.deepEqual(steps.map((step) => step.lead.en), ['Enter.', 'Update.', 'Build.', 'Sell.']);
+  assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code)), []);
+  assert.deepEqual(pyzzaPart('advisor').capture, {
+    src: ingredients.src.replace('pyzza-ingredientes.webp', 'pyzza-ingredientes-lista.webp'),
+    from: ingredients.src,
+    alt: ingredients.alt,
+    caption: both('Ingredientes', 'Ingredients'),
+    frame: 'window'
+  });
+  assert.deepEqual(pyzzaPart('gates').cards.map((card) => card.title.es), ['La merma también se paga', 'Recetas dentro de recetas', 'El gas por minuto', 'Margen y redondeo']);
+  assert.deepEqual(pyzzaPart('safety').cuts.map((cut) => cut.title.es), ['Guarda el precio', 'Recalcula las preparaciones', 'Recalcula las pizzas', 'Actualiza la carta']);
+});
+
+test('R55 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository or the image host', () => {
+  assert.deepEqual(pyzzaPart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript']);
+  assert.deepEqual(pyzza.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#pizzas']);
+  assert.doesNotMatch(JSON.stringify(pyzza), /github|reimonlp|imgur|https?:/i);
 });

@@ -404,6 +404,11 @@ a { color: inherit; }
 #cinema .to-page { margin: 12px 0 0; }
 #cinema .to-page .btn { padding-inline: 18px; background: #ffc65c; color: #1a1205; font-weight: 600; box-shadow: none; }
 #cinema .to-page .btn:hover { box-shadow: 0 0 0 4px #ffc65c33; }
+/* The stack chips and the page button share one row, so the panel keeps its single screen (R48). */
+#pizzas .art-copy .chips { display: inline-flex; vertical-align: middle; margin: 0 14px 0 0; }
+#pizzas .to-page { display: inline-block; vertical-align: middle; margin: 0; }
+#pizzas .to-page .btn { padding-inline: 18px; background: #8bbce8; color: #0f1a24; font-weight: 600; box-shadow: none; }
+#pizzas .to-page .btn:hover { box-shadow: 0 0 0 4px #8bbce833; }
 #neurohogar .to-page .btn { padding-inline: 18px; background: #9ed0b4; color: #0b221a; font-weight: 600; box-shadow: none; }
 #neurohogar .to-page .btn:hover { box-shadow: 0 0 0 4px #9ed0b433; }
 
@@ -1481,7 +1486,7 @@ a { color: inherit; }
 @media screen and (max-width: 719px) {
   #fau .scope, #fau .chips, #disparate .mtd-flow, #disparate .chips, #disparate .gains li > span,
   #curso-inicial .chips, #curso-inicial .gains li > span, #neurohogar .why li > span,
-  #bdd-pipeline .chips, #pizzas .polaroids, #pizzas .gains li > span {
+  #bdd-pipeline .chips, #pizzas .polaroids, #pizzas .gains li > span, #pizzas .chips {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   /* Lists near a panel's bottom: their boxes start at its top corner so the clipped items never run past it. */
@@ -1964,4 +1969,9 @@ html:has(.viewer[open]) { overflow: hidden; }
   #pizzas .gains li { padding-block: 2px; }
   #pizzas .under { margin-top: 14px; }
   #pizzas .polaroids { margin-top: 16px; }
+  /* Short screens: the page button joins the copy, so the strip of captures is smaller. */
+  #pizzas .gains { margin-bottom: 10px; }
+  #pizzas .screens { max-width: 330px; margin-top: 10px; }
+  #pizzas h2.wordmark { font-size: 80px; }
+  #pizzas .gains li { padding-block: 1px; }
 }

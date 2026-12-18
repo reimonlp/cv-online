@@ -131,7 +131,7 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) :is(.kicker, .figures dd) { color: var(--soft); }
 :is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
 :is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
@@ -248,6 +248,28 @@ body.cinema {
 .cinema .intro .screen img { border: 0; border-radius: 2px; box-shadow: none; }
 @media (min-width: 960px) { .cinema .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .cinema .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); } }
+/* Pyzza!: the panel's charcoal with its tomato-red and Python-blue glows and its sky-blue accent. */
+body.pyzza {
+  --c: #8bbce8;
+  --warn: #c7def3;
+  --edge: #353b41;
+  --text: #e2e6ea;
+  --soft: #c3cad1;
+  background: radial-gradient(circle at 82% 0, #dc354540 0, transparent 48%) no-repeat, radial-gradient(circle at 0 60%, #3776ab33 0, transparent 40%) no-repeat, #141719;
+}
+.pyzza .topbar { background: linear-gradient(#141719 70%, #14171900); }
+.pyzza .figures div { background: #22272b99; }
+.pyzza .btn { color: #0f1a24; }
+.pyzza .btn.outline { color: var(--c); }
+.pyzza .btn.outline:hover { background: #8bbce81a; }
+.pyzza .grid-bg { background-image: linear-gradient(#8bbce80b 1px, transparent 1px), linear-gradient(90deg, #8bbce80b 1px, transparent 1px); }
+.pyzza .leaf { display: none; }
+.pyzza h1 em { font-style: normal; color: var(--c); }
+.pyzza .stages code { color: var(--c); }
+.pyzza .cards { grid-template-columns: 1fr; }
+.pyzza .cards li { border-color: var(--edge); background: linear-gradient(#22272b, #16191c); }
+.pyzza .cards p { color: var(--soft); }
+@media (min-width: 960px) { .pyzza .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
 .project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
 .project .still .wa-head img { width: 32px; height: 32px; }
@@ -326,17 +348,20 @@ body.cinema {
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
   .turnero .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
   .turnero .intro .still.wide { width: 100%; }
-  :is(.curso-inicial, .cinema) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
-  :is(.curso-inicial, .cinema) .intro .still.wide { width: 100%; }
+  :is(.curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
+  :is(.curso-inicial, .cinema, .pyzza) .intro .still.wide { width: 100%; }
   /* The projected results are shorter than the text beside them: they start level with the title. */
-  .cinema .intro .still { align-self: start; margin-top: 56px; }
+  :is(.cinema, .pyzza) .intro .still { align-self: start; margin-top: 56px; }
   /* Up to 1199px the title needs the room: the screen's column is narrower until then. */
-  .cinema .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
+  :is(.cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
+  /* Pyzza!'s ingredients table needs the width to be read. */
+  .pyzza .advisor { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 56px; }
+  .pyzza .advisor .still { width: 100%; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
   .cabinet > .num { grid-area: 2 / 1; }
   .cabinet > h2 { grid-area: 3 / 1; }
@@ -347,8 +372,8 @@ body.cinema {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }

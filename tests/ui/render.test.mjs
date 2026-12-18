@@ -684,7 +684,7 @@ test('the Pyzza! panel: its wordmark, its five "Head: detail" bullets and the Ma
     assert.equal(title.querySelector('.py').textContent, 'Py');
     assert.equal(title.querySelector('.zza').textContent, 'zza!');
     assert.equal(title.textContent, 'Pyzza!');
-    assert.equal(panel.querySelector('a'), null, 'no link to the app (R5)');
+    assert.deepEqual([...panel.querySelectorAll('a')].map((link) => link.getAttribute('href')), ['pyzza/'], 'its one link is its detail page, none to the app (R5, R55)');
 
     const items = [...panel.querySelectorAll('.gains li')];
     assert.deepEqual(items.map((item) => item.textContent), pizzas.bullets.map((bullet) => bullet[language]));
@@ -702,16 +702,16 @@ test('the Pyzza! panel: its wordmark, its five "Head: detail" bullets and the Ma
   }
 });
 
-test('the stylesheet shows the Pyzza! costing capture once per size and trims phones off the picture, not out of reach', () => {
+test('the stylesheet shows the Pyzza! costing capture once per size and trims phones off the picture, its chips included (R55), not out of reach', () => {
   const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   // A rule inside a given @media block (no other @media between them).
   const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
   assert.match(css, /#pizzas \.browser \{ display: none;/);
   inBlock('(min-width: 960px)', '#pizzas \\.screens \\.costing \\{ display: none; \\}');
   inBlock('(min-width: 960px)', '#pizzas \\.browser \\{ display: block; \\}');
-  inBlock('screen and (max-width: 719px)', '#pizzas \\.polaroids, #pizzas \\.gains li > span \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
+  inBlock('screen and (max-width: 719px)', '#pizzas \\.polaroids, #pizzas \\.gains li > span, #pizzas \\.chips \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
   inBlock('screen and (max-width: 719px) and (max-height: 700px)', '#pizzas \\.ticket,[^{]*\\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
-  assert.doesNotMatch(css, /#pizzas \.(ticket|polaroids|gains li > span)[^{]*\{[^}]*display: none/);
+  assert.doesNotMatch(css, /#pizzas \.(ticket|polaroids|gains li > span|chips)[^{]*\{[^}]*display: none/);
 });
 
 test('the receipt\'s leader dots are drawn but not announced: every generated content on a receipt label carries empty alternative text', () => {

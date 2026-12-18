@@ -533,7 +533,8 @@ export const PANELS = [
         alt: t('Pizza de tomate en rodajas con ajo y perejil, la de mi primera venta', 'A pizza of sliced tomato with garlic and parsley, the one of my first sale'),
         caption: t('Mi primera venta', 'My first sale')
       }
-    ]
+    ],
+    page: { href: 'pyzza/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') }
   },
   {
     id: 'conocimientos',
