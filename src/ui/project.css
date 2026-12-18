@@ -247,7 +247,6 @@ body.cinema {
 .cinema .intro .screen { padding: 6px; border-radius: 4px; background: #000; box-shadow: 0 0 0 1px #ffffff1a, 0 0 80px #ffe2a82e, 0 30px 60px #000c; }
 .cinema .intro .screen img { border: 0; border-radius: 2px; box-shadow: none; }
 @media (min-width: 960px) { .cinema .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1200px) { .cinema .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); } }
 /* Pyzza!: the panel's charcoal with its tomato-red and Python-blue glows and its sky-blue accent. */
 body.pyzza {
   --c: #8bbce8;
@@ -368,6 +367,8 @@ body.pyzza {
   .cabinet .stages { grid-area: 4 / 1; order: 0; margin-top: 20px; }
   .cabinet .model { grid-area: 1 / 2 / -1; align-self: center; margin: 0; }
 }
+/* From 1200px the title has room: the header capture's column widens to 600px (R54, R55). */
+@media (min-width: 1200px) { :is(.cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); } }
 
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
