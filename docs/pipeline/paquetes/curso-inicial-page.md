@@ -107,3 +107,8 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; 
 
 ## qa
 New or changed flows: Flow 40 (new), Flows 6 and 9 (the Curso Inicial detail link), Flows 10 and 26 (its one link), Flow 35 (the counts 450 and 2.580, the six pages).
+
+### QA result (2026-12-18)
+- `npm run qa`: 40 flows, all OK. Flow 40 walks the Curso Inicial page: its palette (#16021f, the #6a1a86 glow, the gold #ffc50f), the panel's gold detail button as its only link at every size with the panel still on one screen, and the way back; every text in both languages; the calendar capture in its Linux-style window with its caption; the round seal beside or under the steps; the cards in one or two columns; no repository linked or named; the layout from 360x640 to 1920x1080; 44px targets, contrast, keyboard, the accessibility tree and print.
+- Flows 6, 9 and 10 print and link the Curso Inicial detail button; Flow 11 ships `curso-inicial/`; Flow 26 finds the panel's one link and reaches it by Tab; Flow 35 counts 450 and 2.580.
+- By eye at 1440x900, 768x1024 and 390x844: the calendar beside the title on the desktop and under the buttons on tablet and phone; on the panel at 390px the capture narrows to 300px so the gold button fits on one screen.
