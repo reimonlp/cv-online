@@ -1,0 +1,382 @@
+Feature: Turnero page
+
+  # The build ships the page at turnero/index.html, the address /turnero/ (R51, R18, §7).
+  @s1 @s21
+  # Turnero page 1
+  Scenario: Turnero page 1
+    Given I build the portfolio
+    Then dist/ ships turnero/index.html
+
+  # Every text of the page comes from its data in src/core, in the page language (R51, R48).
+  @s1
+  # Turnero page 2
+  Scenario: Turnero page 2
+    Given I open the Turnero project page in <language>
+    Then every text of the Turnero project page is the <language> text of its page data in src/core
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R51, R8, R10, R13).
+  @s1
+  # Turnero page 3
+  Scenario: Turnero page 3
+    Given I open the Turnero project page with no stored language
+    Then the Turnero project page loads nothing from outside the site
+    And the Turnero project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
+    And the Turnero project page has a single main landmark
+    And the Turnero project page scrolls with no panel snapping
+
+  # It is dark in the palette of the Turnero panel (R51, R20).
+  @s2
+  # Turnero page 4
+  Scenario: Turnero page 4
+    Given I open the Turnero project page with no stored language
+    Then the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow
+    And the accent of the Turnero project page is the orchid #d986cf
+
+  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R51, R2, R19).
+  @s1
+  # Turnero page 5
+  Scenario: Turnero page 5
+    Given I have switched the portfolio to English
+    When I open the Turnero project page
+    Then the Turnero project page is in English
+    When I activate the language toggle
+    Then the Turnero project page is in Spanish
+    And focus is on the language toggle
+    When I open the portfolio keeping what is stored
+    Then the visible language is Spanish
+
+  # Title and description per language, and the site's favicon (R51, R16).
+  @s4
+  # Turnero page 6
+  Scenario: Turnero page 6
+    Given I open the Turnero project page in <language>
+    Then the Turnero project page is titled "Turnero del CED — reimon.dev"
+    And the Turnero project page has the description "<description>"
+    And the Turnero project page has the site's favicon
+
+    Examples:
+      | language | description                                                                                                                                                              |
+      | Spanish  | Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso. |
+      | English  | CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.     |
+
+  # The top bar: the back link to the Turnero panel and the language toggle, always in view (R51, R18).
+  @s5
+  # Turnero page 7
+  Scenario: Turnero page 7
+    Given I open the Turnero project page in <language>
+    Then the top bar of the Turnero project page stays in view at the top while the page scrolls
+    And the top bar of the Turnero project page holds, in order, the back link and the language toggle
+    And the back link of the Turnero project page reads "<back>" and leads to ../#turnero
+
+    Examples:
+      | language | back                      |
+      | Spanish  | ← Volver al portfolio     |
+      | English  | ← Back to the portfolio   |
+
+  # Following the back link opens the portfolio at the Turnero panel (R51, R18).
+  @s5
+  # Turnero page 8
+  Scenario: Turnero page 8
+    Given I open the Turnero project page with no stored language
+    When I activate the back link of the Turnero project page
+    Then the Turnero panel is in view and the address ends in #turnero
+
+  # The header: the label with "UNLP" in its chapter colour, the title and the pitch (R51, R31, R4).
+  @s6
+  # Turnero page 9
+  Scenario: Turnero page 9
+    Given I open the Turnero project page in <language>
+    Then the label of the Turnero project page reads "UNLP · CED · 2023"
+    And "UNLP" in the label of the Turnero project page has the colour of the UNLP chapter
+    And the title of the Turnero project page is a first-level heading reading "<title>"
+    And the pitch of the Turnero project page reads "<pitch>"
+
+    Examples:
+      | language | title            | pitch                                                                                                                                                                                       |
+      | Spanish  | Turnero del CED  | La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había. |
+      | English  | CED queue system | The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.       |
+
+  # The header shows the monitor capture in a flat 16:9 television, beside the title from 960px and under it below (R51).
+  @s7
+  # Turnero page 10
+  Scenario: Turnero page 10
+    Given the screen is <size>
+    And I open the Turnero project page with no stored language
+    Then the header of the Turnero project page shows the capture "Monitor de la sala con el turno llamado, el puesto y los turnos previos" in a 16:9 television
+    And the header television of the Turnero project page sits <place> the title
+
+    Examples:
+      | size     | place  |
+      | 390x844  | under  |
+      | 768x1024 | under  |
+      | 1440x900 | beside |
+
+  # The header's two buttons: the jump to the contact and the jump to the screens (R51).
+  @s6 @s17
+  # Turnero page 11
+  Scenario: Turnero page 11
+    Given I open the Turnero project page in <language>
+    Then the header button "<talk>" jumps to #contacto of the Turnero project page
+    And the header button "<screens>" jumps to #app-title of the Turnero project page
+
+    Examples:
+      | language | talk       | screens              |
+      | Spanish  | Hablemos   | Ver las pantallas ↓  |
+      | English  | Let's talk | See the screens ↓    |
+
+  # Four figures, each a number and a line (R51).
+  @s8
+  # Turnero page 12
+  Scenario: Turnero page 12
+    Given I open the Turnero project page in <language>
+    Then figure <position> of the Turnero project page reads "<number>" with "<line>"
+
+    Examples:
+      | language | position | number | line                                                   |
+      | Spanish  | 1        | 3      | aplicaciones: tótem, puesto de atención y monitor      |
+      | English  | 1        | 3      | apps: kiosk, service desk and monitor                  |
+      | Spanish  | 2        | +5     | puestos de atención llamando a la vez                  |
+      | English  | 2        | +5     | service desks calling at the same time                 |
+      | Spanish  | 3        | 6      | colas en el tótem, una de atención prioritaria         |
+      | English  | 3        | 6      | queues on the kiosk, one of them for priority service  |
+      | Spanish  | 4        | 5 s    | entre cada actualización del monitor                   |
+      | English  | 4        | 5 s    | between updates of the monitor                         |
+
+  # Five numbered sections in order, then the contact call to action with no number (R51).
+  @s9
+  # Turnero page 13
+  Scenario: Turnero page 13
+    Given I open the Turnero project page in <language>
+    Then the number and name lines of the Turnero project page's sections read, in order, "<sections>"
+    And the contact call to action closes the Turnero project page, with no number and name line
+
+    Examples:
+      | language | sections                                                                                       |
+      | Spanish  | 01 · El problema, 02 · Cómo funciona, 03 · Las pantallas, 04 · El ticket, 05 · Con qué está hecho |
+      | English  | 01 · The problem, 02 · How it works, 03 · The screens, 04 · The ticket, 05 · What it is built with |
+
+  # Each section has its heading (R51).
+  @s9
+  # Turnero page 14
+  Scenario: Turnero page 14
+    Given I open the Turnero project page in <language>
+    Then the heading of section <section> of the Turnero project page reads "<heading>"
+
+    Examples:
+      | language | section | heading                                            |
+      | Spanish  | 01      | Una fila que nadie ordenaba                        |
+      | English  | 01      | A line nobody kept in order                        |
+      | Spanish  | 02      | Del botón al puesto, sin fila                      |
+      | English  | 02      | From the button to the desk, with no line          |
+      | Spanish  | 03      | Una pantalla para cada lado del mostrador          |
+      | English  | 03      | One screen for each side of the counter            |
+      | Spanish  | 04      | Una impresora que solo hablaba con un Ubuntu viejo |
+      | English  | 04      | A printer that only spoke to an old Ubuntu         |
+      | Spanish  | 05      | Tres aplicaciones web y un puente al hardware      |
+      | English  | 05      | Three web apps and a bridge to the hardware        |
+
+  # The bodies and leads of the sections that have one (R51).
+  @s10 @s14 @s15
+  # Turnero page 15
+  Scenario: Turnero page 15
+    Given I open the Turnero project page in <language>
+    Then the body of section <section> of the Turnero project page reads "<body>"
+
+    Examples:
+      | language | section | body |
+      | Spanish  | 01      | Fotocopias, librería, programas, encargues y retiro de pedidos compartían una sola fila frente al mostrador. Nadie sabía quién seguía, algunos se colaban y cada puesto atendía al que tenía más cerca. Hacía falta que cada estudiante tuviera su número, que cada puesto llamara al siguiente de lo suyo y que la sala supiera a quién le tocaba. |
+      | English  | 01      | Copies, the bookshop, course programmes, orders and pick-ups all shared one line at the counter. Nobody knew who was next, some people cut in, and each desk served whoever stood closest. Every student needed a number, every desk needed to call the next one in its own queues, and the room needed to see whose turn it was. |
+      | Spanish  | 04      | La impresora térmica de tickets solo tenía driver para una versión antigua de Ubuntu. En lugar de atar el sistema a esa máquina, encapsulé el driver en Docker y lo expuse con un puente en Java: |
+      | English  | 04      | The thermal ticket printer only had a driver for an old Ubuntu release. Instead of tying the system to that machine, I wrapped the driver in Docker and exposed it through a Java bridge: |
+      | Spanish  | 05      | El tótem, el puesto y el monitor son aplicaciones React servidas por una API en Node.js con Express sobre MySQL; los puestos entran con usuario y contraseña. La impresora queda detrás de su propio servicio, así el resto del sistema no depende de su driver. |
+      | English  | 05      | The kiosk, the desk and the monitor are React apps served by a Node.js and Express API on MySQL; desks sign in with a username and password. The printer sits behind its own service, so the rest of the system does not depend on its driver. |
+
+  # How it works: four numbered steps, each with its lead in bold (R51).
+  @s11
+  # Turnero page 16
+  Scenario: Turnero page 16
+    Given I open the Turnero project page in <language>
+    Then step <position> of section 02 of the Turnero project page reads "<step>", with "<lead>" in bold
+
+    Examples:
+      | language | position | lead              | step                                                                                                                                                  |
+      | Spanish  | 1        | Sacar turno.      | Sacar turno. En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora.                                                |
+      | English  | 1        | Take a ticket.    | Take a ticket. At the kiosk each student picks what they came for and takes a ticket with their number and the time.                                  |
+      | Spanish  | 2        | Esperar sentado.  | Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando. |
+      | English  | 2        | Wait seated.      | Wait seated. The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices.        |
+      | Spanish  | 3        | Llamar.           | Llamar. Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último.                 |
+      | English  | 3        | Call.             | Call. Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call.                  |
+      | Spanish  | 4        | Ajustar.          | Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.                         |
+      | English  | 4        | Adjust.           | Adjust. From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code.                 |
+
+  # Beside the steps from 960px and under them below, the kiosk photo with no frame: no phone, window or television around it (R51).
+  @s12
+  # Turnero page 17
+  Scenario: Turnero page 17
+    Given the screen is <size>
+    And I open the Turnero project page in <language>
+    Then section 02 of the Turnero project page shows the photo "<photo>" with no frame
+    And the kiosk photo of the Turnero project page sits <place> the steps
+
+    Examples:
+      | size     | language | place  | photo                                                         |
+      | 390x844  | Spanish  | under  | El tótem de la fotocopiadora con las seis colas para elegir   |
+      | 768x1024 | English  | under  | The copy centre kiosk with its six queues to choose from      |
+      | 1440x900 | Spanish  | beside | El tótem de la fotocopiadora con las seis colas para elegir   |
+
+  # The screens: the desk and settings captures, each in the site's window frame titled by the panel's caption, with a title and a line (R51, R43).
+  @s13
+  # Turnero page 18
+  Scenario: Turnero page 18
+    Given I open the Turnero project page in <language>
+    Then screen <position> of the Turnero project page shows the capture "<capture>" in a window titled "<window>"
+    And screen <position> of the Turnero project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | window        | title              | line                                                                                                     | capture                                          |
+      | Spanish  | 1        | Puesto · cola | Puesto de atención | La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.     | Puesto de atención con la cola de turnos en espera |
+      | English  | 1        | Desk · queue  | Service desk       | The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away. | Service desk with the queue of waiting tickets |
+      | Spanish  | 2        | Configuración | Configuración      | Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.           | Configuración de las colas que ofrece el totem   |
+      | English  | 2        | Settings      | Settings           | The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates. | Settings for the queues the kiosk offers         |
+
+  # The two screens are in a row from 720px and one under the other below (R51).
+  @s13
+  # Turnero page 19
+  Scenario: Turnero page 19
+    Given the screen is <size>
+    And I open the Turnero project page with no stored language
+    Then the screens of the Turnero project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 768x1024 | 2       |
+      | 1440x900 | 2       |
+
+  # The ticket: four numbered steps, each a title and a line, from the kiosk to the printed ticket (R51).
+  @s14
+  # Turnero page 20
+  Scenario: Turnero page 20
+    Given I open the Turnero project page in <language>
+    Then ticket step <position> of the Turnero project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                       | line                                                                                                  |
+      | Spanish  | 1        | El tótem pide el turno      | Manda la cola elegida al servidor.                                                                    |
+      | English  | 1        | The kiosk asks for a ticket | It sends the chosen queue to the server.                                                              |
+      | Spanish  | 2        | La base lo numera           | Un procedimiento de MySQL le suma uno al último número de esa cola: F12, F13.                         |
+      | English  | 2        | The database numbers it     | A MySQL procedure adds one to the last number of that queue: F12, F13.                                |
+      | Spanish  | 3        | El puente lo imprime        | Un servicio en Java, dentro del contenedor con el driver, recibe el número y le habla a la impresora. |
+      | English  | 3        | The bridge prints it        | A Java service, inside the container with the driver, receives the number and talks to the printer.   |
+      | Spanish  | 4        | Sale el ticket              | Logo, fecha y hora, el número en grande y el corte del papel.                                         |
+      | English  | 4        | The ticket comes out        | Logo, date and time, the number in large type, and the paper cut.                                     |
+
+  # Built with: the chips, names that are not translated (R51, R1).
+  @s15
+  # Turnero page 21
+  Scenario: Turnero page 21
+    Given I open the Turnero project page with no stored language
+    Then the chips of section 05 of the Turnero project page read, in order, "React, Vite, JavaScript, Node.js, Express, MySQL, Java, Docker, Ubuntu"
+
+  # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R51, R3).
+  @s16
+  # Turnero page 22
+  Scenario: Turnero page 22
+    Given I open the Turnero project page in <language>
+    Then the contact call to action of the Turnero project page has the address #contacto
+    And the heading of the contact call to action of the Turnero project page reads "<heading>"
+    And the contact call to action of the Turnero project page reads "<line>"
+    And the contact call to action of the Turnero project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
+    And the contact call to action of the Turnero project page has a button "<back>" to ../#turnero
+    And no phone number is in the Turnero project page's DOM
+
+    Examples:
+      | language | heading                                              | line                                                                              | back                  |
+      | Spanish  | ¿Tu atención al público todavía depende de una fila? | Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.          | Volver al portfolio   |
+      | English  | Does your front desk still depend on a line?         | I can design the system and get it running on the hardware you already have.      | Back to the portfolio |
+
+  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R51, R5).
+  @s3 @s17
+  # Turnero page 23
+  Scenario: Turnero page 23
+    Given I open the Turnero project page with no stored language
+    Then the Turnero project page has 5 anchors
+    And the Turnero project page has <count> anchors to <address> that open in the same tab
+    And no anchor of the Turnero project page leads outside the site, the mailto link aside
+
+    Examples:
+      | count | address                     |
+      | 2     | ../#turnero                 |
+      | 1     | #contacto                   |
+      | 1     | #app-title                  |
+      | 1     | mailto:contacto@reimon.dev  |
+
+  # It names no endpoint, no repository and not the author (R51, R47, R48).
+  @s1 @s3
+  # Turnero page 24
+  Scenario: Turnero page 24
+    Given I open the Turnero project page in <language>
+    Then the Turnero project page names no endpoint
+    And no text, title, description or image alternative of the Turnero project page names "<name>"
+
+    Examples:
+      | language | name     |
+      | Spanish  | Ramón    |
+      | English  | Ligorria |
+      | Spanish  | github   |
+
+  # Contrast, touch targets and focus rings (R51, R10, R11).
+  @s1 @s2
+  # Turnero page 25
+  Scenario: Turnero page 25
+    Given I open the Turnero project page with no stored language
+    Then text contrast of the Turnero project page is at least 4.5 to 1 in both languages
+    And every control and link of the Turnero project page has a touch target of at least 44 by 44 pixels
+    And every control and link of the Turnero project page shows a visible focus ring when focused
+
+  # It prints under R7: dark ink on a light background, every section whole, without controls (R51, R7).
+  @s18
+  # Turnero page 26
+  Scenario: Turnero page 26
+    Given I open the Turnero project page with no stored language
+    When I print the Turnero project page
+    Then the printed page is A4 portrait with dark ink on a light background
+    And every section of the Turnero project page is printed whole
+    And the <piece> of the Turnero project page is not printed
+
+    Examples:
+      | piece                                    |
+      | language toggle                          |
+      | header buttons                           |
+      | buttons of the contact call to action    |
+
+  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's orchid, shown at every size (R51, R20, R10, R11, R14).
+  @s19 @s20
+  # Turnero page 27
+  Scenario: Turnero page 27
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Turnero panel's detail link reads "<text>" and leads to turnero/ in the same tab
+    And the Turnero panel's detail link is a button filled with the orchid #d986cf, with dark text that reaches 4.5 to 1
+    And the Turnero detail link is shown
+    And the Turnero detail link has a touch target of at least 44 by 44 pixels
+
+    Examples:
+      | size     | language | text                          |
+      | 360x640  | Spanish  | Ver el proyecto en detalle →  |
+      | 390x844  | English  | See the project in detail →   |
+      | 1440x900 | Spanish  | Ver el proyecto en detalle →  |
+
+  # Following it opens the Turnero project page in the language of the portfolio (R51).
+  @s19
+  # Turnero page 28
+  Scenario: Turnero page 28
+    Given I have switched the portfolio to English
+    When I activate the Turnero panel's detail link
+    Then the Turnero project page is open in the same tab
+    And the Turnero project page is in English

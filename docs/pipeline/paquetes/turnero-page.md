@@ -46,3 +46,66 @@ Approved visual direction: the sample in `tmp/muestra-turnero/` (built site), it
 - D5 (2026-12-17, user): L2 and L4: the monitor in a flat 16:9 television; the desk and settings screens in the window frame; the kiosk photo with no frame.
 - D6 (2026-12-17, orchestrator): the facts come from the system's code (kiosk, desk, monitor, settings, the stored procedure that numbers each queue, the Java bridge to the thermal printer) and the panel's captures; the page names no machine, address or count of PCs (no-infra rule).
 - D7 (2026-12-17, orchestrator): the panel's detail button is filled with the panel's orchid #d986cf, as the other panels' buttons take their panel's accent.
+
+## Artifacts
+
+- Gherkin: `features/turnero-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21), new, 28 scenarios; the panel's detail link lives there, as the Turnero panel has no feature of its own. `features/project-page.feature` (S21, S22, S23): the four project pages, 2.521 and "This site" 391. `features/delivery.feature` (S19): the Turnero del CED detail link prints.
+- QA: `qa/online-cv.md` new Flow 38; Flows 6 and 9 name the Turnero detail link; Flow 35 the counts and the four pages.
+
+### Traceability (@s ↔ test)
+
+- S1: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 1, Turnero page 2, Turnero page 3, Turnero page 5, Turnero page 24, Turnero page 25; QA Flow 38
+- S2: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 4, Turnero page 25; QA Flow 38
+- S3: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 23, Turnero page 24; QA Flow 38
+- S4: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 6; QA Flow 38
+- S5: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 7, Turnero page 8; QA Flow 38
+- S6: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 9, Turnero page 11; QA Flow 38
+- S7: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 10; QA Flow 38
+- S8: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 12; QA Flow 38
+- S9: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 13, Turnero page 14; QA Flow 38
+- S10: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 15; QA Flow 38
+- S11: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 16; QA Flow 38
+- S12: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 17; QA Flow 38
+- S13: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 18, Turnero page 19; QA Flow 38
+- S14: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 15, Turnero page 20; QA Flow 38
+- S15: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 15, Turnero page 21; QA Flow 38
+- S16: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 22; QA Flow 38
+- S17: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 11, Turnero page 23; QA Flow 38
+- S18: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 26; QA Flow 38
+- S19: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 27, Turnero page 28; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flow 38
+- S20: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 27; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 10
+- S21: `acceptance/generated/turnero-page.acceptance.test.ts` — Turnero page 1; `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2; QA Flow 38
+- S22: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17; QA Flow 35
+- S23: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40, Project page 41; QA Flow 35
+
+## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `turnero/index.html`
+**Rules**: S1–S23, the data.
+- The page is data in `src/core/pages.mjs`, as `tmp/muestra-turnero.diff` shows; its captures reuse the panel's `shots` and its kiosk photo the panel's `photos`, each with its frame (`tv`, `window`, `photo`).
+- The panel gains `page` to `turnero/`; it had no outside link, so R5's count stays 8.
+- "Este sitio" counts 391 and the first figure 2.521.
+- The core gate runs the ui suite: the shell `turnero/index.html` comes with the data, and the template's frames (`still()` in `src/ui/project.mjs`) and the panel's `pageLink` in `work()` come in the same commit, as the sample.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps of `project.ts` gain the Turnero subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the negative lookaheads of `index.ts`); the new steps cover the television, the unframed photo, the windowed screens, the ticket steps and the page with no outside anchor.
+
+## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `turnero/`
+**Rules**: S1–S23; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 6, 9, 10, 11, 35, 36, 37 and 38.
+- The palette, the television, the windows and the photo as in the sample (`tmp/muestra-turnero.diff`); the two screens in a row from 720px.
+- The panel's detail button is filled with its orchid, as the other panels' with their accent.
+
+## cleaner
+Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.mjs`, `src/ui/render.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures or photos; every panel with a page links to it; a page with a private repository links nothing outside the site but the mail.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/turnero-page.feature`, `features/project-page.feature`, `features/delivery.feature`.
+
+## qa
+New or changed flows: Flow 38 (new), Flows 6 and 9 (the Turnero detail link), Flow 35 (the counts 391 and 2.521, the four pages).
