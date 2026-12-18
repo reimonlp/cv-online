@@ -426,3 +426,24 @@ test("property: a capture that draws a panel's chat names a panel of the page th
     }
   }
 });
+
+test('property: a crop on a project page is part of the capture it names: no larger in either side, named after it, and described as it (R55)', () => {
+  const crops = [];
+  const walk = (node) => {
+    if (Array.isArray(node)) node.forEach(walk);
+    else if (node && typeof node === 'object') {
+      if (typeof node.from === 'string') crops.push(node);
+      Object.values(node).forEach(walk);
+    }
+  };
+  PAGES.forEach(walk);
+  assert.ok(crops.length >= 1, 'some page shows a crop');
+  for (const crop of crops) {
+    const [part, whole] = [imageEntry(crop.src), imageEntry(crop.from)];
+    assert.ok(part && whole, `${crop.src} and ${crop.from} are registered`);
+    assert.ok(part.width <= whole.width && part.height <= whole.height, `${crop.src} fits inside ${crop.from}`);
+    assert.ok(crop.src.replace(/\.webp$/, '').startsWith(crop.from.replace(/\.webp$/, '') + '-'), `${crop.src} is named after ${crop.from}`);
+    const owner = PANELS.flatMap((item) => [...(item.shots ?? []), item.app].filter(Boolean)).find((shot) => shot.src === crop.from);
+    assert.deepEqual(crop.alt, owner?.alt, `${crop.src} is described as its capture`);
+  }
+});
