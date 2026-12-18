@@ -1,0 +1,418 @@
+Feature: Curso Inicial page
+
+  # The build ships the page at curso-inicial/index.html, the address /curso-inicial/ (R53, R18, §7).
+  @s1 @s21
+  # Curso Inicial page 1
+  Scenario: Curso Inicial page 1
+    Given I build the portfolio
+    Then dist/ ships curso-inicial/index.html
+
+  # Every text of the page comes from its data in src/core, in the page language (R53, R48).
+  @s1
+  # Curso Inicial page 2
+  Scenario: Curso Inicial page 2
+    Given I open the Curso Inicial project page in <language>
+    Then every text of the Curso Inicial project page is the <language> text of its page data in src/core
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R53, R8, R10, R13).
+  @s1
+  # Curso Inicial page 3
+  Scenario: Curso Inicial page 3
+    Given I open the Curso Inicial project page with no stored language
+    Then the Curso Inicial project page loads nothing from outside the site
+    And the Curso Inicial project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
+    And the Curso Inicial project page has a single main landmark
+    And the Curso Inicial project page scrolls with no panel snapping
+
+  # It is dark in the palette of the Curso Inicial panel (R53, R20).
+  @s2
+  # Curso Inicial page 4
+  Scenario: Curso Inicial page 4
+    Given I open the Curso Inicial project page with no stored language
+    Then the Curso Inicial project page's ground is the deep violet #16021f with a #6a1a86 glow
+    And the accent of the Curso Inicial project page is the gold #ffc50f
+
+  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R53, R2, R19).
+  @s1
+  # Curso Inicial page 5
+  Scenario: Curso Inicial page 5
+    Given I have switched the portfolio to English
+    When I open the Curso Inicial project page
+    Then the Curso Inicial project page is in English
+    When I activate the language toggle
+    Then the Curso Inicial project page is in Spanish
+    And focus is on the language toggle
+    When I open the portfolio keeping what is stored
+    Then the visible language is Spanish
+
+  # Title and description per language, and the site's favicon (R53, R16).
+  @s4
+  # Curso Inicial page 6
+  Scenario: Curso Inicial page 6
+    Given I open the Curso Inicial project page in <language>
+    Then the Curso Inicial project page is titled "<title>"
+    And the Curso Inicial project page has the description "<description>"
+    And the Curso Inicial project page has the site's favicon
+
+    Examples:
+      | language | title                            | description                                                                                                                                                                                 |
+      | Spanish  | Curso Inicial 2022 — reimon.dev  | Curso Inicial 2022: la aplicación web que publicó los horarios del ingreso a la Facultad de Informática de la UNLP. Cada ingresante escribía su comisión y veía su mes, en el aula o por Webex. |
+      | English  | Intro Course 2022 — reimon.dev   | Intro Course 2022: the web app that published the timetables of the intake at the School of Computer Science, UNLP. Each incoming student typed their group and saw their month, in the classroom or on Webex. |
+
+  # The top bar: the back link to the Curso Inicial panel and the language toggle, always in view (R53, R18).
+  @s5
+  # Curso Inicial page 7
+  Scenario: Curso Inicial page 7
+    Given I open the Curso Inicial project page in <language>
+    Then the top bar of the Curso Inicial project page stays in view at the top while the page scrolls
+    And the top bar of the Curso Inicial project page holds, in order, the back link and the language toggle
+    And the back link of the Curso Inicial project page reads "<back>" and leads to ../#curso-inicial
+
+    Examples:
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
+
+  # Following the back link opens the portfolio at the Curso Inicial panel (R53, R18).
+  @s5
+  # Curso Inicial page 8
+  Scenario: Curso Inicial page 8
+    Given I open the Curso Inicial project page with no stored language
+    When I activate the back link of the Curso Inicial project page
+    Then the Curso Inicial 2022 panel is in view and the address ends in #curso-inicial
+
+  # The header: the label with "UNLP" in its chapter colour, the title with "2022" in the accent, and the pitch (R53, R31, R4).
+  @s6
+  # Curso Inicial page 9
+  Scenario: Curso Inicial page 9
+    Given I open the Curso Inicial project page in <language>
+    Then the label of the Curso Inicial project page reads "UNLP · CEFI · 2022"
+    And "UNLP" in the label of the Curso Inicial project page has the colour of the UNLP chapter
+    And the title of the Curso Inicial project page is a first-level heading reading "<title>"
+    And "2022" in the title of the Curso Inicial project page is in the gold #ffc50f
+    And the pitch of the Curso Inicial project page reads "<pitch>"
+
+    Examples:
+      | language | title              | pitch                                                                                                                                                                                                                                                  |
+      | Spanish  | Curso Inicial 2022 | Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión. |
+      | English  | Intro Course 2022  | After the pandemic, the School of Computer Science's intake went back to the classroom only halfway: each class could be in person or on Webex depending on the division, the day and the week. I built the app that showed every incoming student their whole month from nothing but their group. |
+
+  # The header shows the panel's capture of the original app in the site's window frame, untranslated header, beside the title from 960px and under it below; it is not enlarged (R53, R37, R43, R1).
+  @s7
+  # Curso Inicial page 10
+  Scenario: Curso Inicial page 10
+    Given the screen is <size>
+    And I open the Curso Inicial project page in <language>
+    Then the header of the Curso Inicial project page shows the image "<capture>" in a window frame headed "Curso Inicial 2022 - UNLP Informática"
+    And the capture of the Curso Inicial project page's header is not a button
+    And the header window of the Curso Inicial project page sits <place> the title
+
+    Examples:
+      | size     | language | place  | capture                                                                                                   |
+      | 390x844  | Spanish  | under  | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3       |
+      | 768x1024 | English  | under  | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar      |
+      | 1440x900 | English  | beside | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar      |
+
+  # Beside the title, the window is at most 600px wide (R53).
+  @s7
+  # Curso Inicial page 11
+  Scenario: Curso Inicial page 11
+    Given the screen is <size>
+    And I open the Curso Inicial project page with no stored language
+    Then the header window of the Curso Inicial project page is at most 600 pixels wide
+
+    Examples:
+      | size      |
+      | 1440x900  |
+      | 1920x1080 |
+
+  # The header's two buttons: the jump to the contact and the jump to how it is used (R53).
+  @s6 @s17
+  # Curso Inicial page 12
+  Scenario: Curso Inicial page 12
+    Given I open the Curso Inicial project page in <language>
+    Then the header button "<talk>" jumps to #contacto of the Curso Inicial project page
+    And the header button "<usage>" jumps to #advisor-title of the Curso Inicial project page
+
+    Examples:
+      | language | talk       | usage               |
+      | Spanish  | Hablemos   | Ver cómo se usa ↓   |
+      | English  | Let's talk | See how it works ↓  |
+
+  # Four figures, each a number and a line; facts of the course and the app, no usage figures (R53).
+  @s8
+  # Curso Inicial page 13
+  Scenario: Curso Inicial page 13
+    Given I open the Curso Inicial project page in <language>
+    Then figure <position> of the Curso Inicial project page reads "<number>" with "<line>"
+
+    Examples:
+      | language | position | number | line                                       |
+      | Spanish  | 1        | 16     | comisiones, cada una con su propio horario |
+      | English  | 1        | 16     | groups, each with its own timetable        |
+      | Spanish  | 2        | 5      | semanas de cursada, del 1/2 al 4/3         |
+      | English  | 2        | 5      | weeks of classes, from 1 Feb to 4 Mar      |
+      | Spanish  | 3        | 3      | materias: MAT0, EPA y COC                  |
+      | English  | 3        | 3      | subjects: MAT0, EPA and COC                |
+      | Spanish  | 4        | 2      | modalidades: el aula y Webex               |
+      | English  | 4        | 2      | modes: the classroom and Webex             |
+
+  # Five numbered sections in order, then the contact call to action with no number (R53).
+  @s9
+  # Curso Inicial page 14
+  Scenario: Curso Inicial page 14
+    Given I open the Curso Inicial project page in <language>
+    Then the number and name lines of the Curso Inicial project page's sections read, in order, "<sections>"
+    And the contact call to action closes the Curso Inicial project page, with no number and name line
+
+    Examples:
+      | language | sections                                                                                                         |
+      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Del código al calendario, 05 · Con qué está hecho      |
+      | English  | 01 · The problem, 02 · How it is used, 03 · The rules, 04 · From the code to the calendar, 05 · What it is built with |
+
+  # Each section has its heading (R53).
+  @s9
+  # Curso Inicial page 15
+  Scenario: Curso Inicial page 15
+    Given I open the Curso Inicial project page in <language>
+    Then the heading of section <section> of the Curso Inicial project page reads "<heading>"
+
+    Examples:
+      | language | section | heading                                |
+      | Spanish  | 01      | Un horario distinto para cada comisión |
+      | English  | 01      | A different timetable for every group  |
+      | Spanish  | 02      | Tu comisión, tu mes                    |
+      | English  | 02      | Your group, your month                 |
+      | Spanish  | 03      | La alternancia, calculada              |
+      | English  | 03      | The rotation, worked out               |
+      | Spanish  | 04      | Un mes armado en una sola pasada       |
+      | English  | 04      | A month built in a single pass         |
+      | Spanish  | 05      | Sin base de datos ni cuentas           |
+      | English  | 05      | No database, no accounts               |
+
+  # The bodies and leads of the sections that have one (R53).
+  @s10 @s13 @s14 @s15
+  # Curso Inicial page 16
+  Scenario: Curso Inicial page 16
+    Given I open the Curso Inicial project page in <language>
+    Then the body of section <section> of the Curso Inicial project page reads "<body>"
+
+    Examples:
+      | language | section | body |
+      | Spanish  | 01      | Tres materias, prácticas y teorías, mañana y tarde, y dos divisiones que se turnaban el aula: ninguna comisión cursaba igual que otra y ninguna semana se repetía del todo. Cada ingresante necesitaba ver su propio mes, con el día, la hora y si cada clase era en el aula o por Webex, sin descifrar la grilla de todo el curso. |
+      | English  | 01      | Three subjects, practice classes and lectures, morning and afternoon, and two divisions taking turns in the classroom: no group had the same schedule as another and no week quite repeated. Every incoming student needed their own month, with the day, the time and whether each class was in the classroom or on Webex, without decoding the grid of the whole course. |
+      | Spanish  | 03      | La app no guarda ningún horario: arma el de cada comisión a partir de una sola grilla semanal y de estas reglas: |
+      | English  | 03      | The app stores no timetable: it builds each group's from a single weekly grid and these rules: |
+      | Spanish  | 04      | Todo pasa en el servidor, cada vez que alguien busca su comisión: |
+      | English  | 04      | It all happens on the server, every time someone looks up their group: |
+      | Spanish  | 05      | Una aplicación Flask con plantillas Jinja: la grilla de la semana vive en el código, el servidor arma los eventos de cada comisión y FullCalendar los muestra con Bootstrap. No hay base de datos ni usuarios: escribir la comisión alcanza. |
+      | English  | 05      | A Flask app with Jinja templates: the weekly grid lives in the code, the server builds each group's events and FullCalendar shows them with Bootstrap. There is no database and no sign-in: typing the group is enough. |
+
+  # How it is used: four numbered steps, each with its lead in bold (R53).
+  @s11
+  # Curso Inicial page 17
+  Scenario: Curso Inicial page 17
+    Given I open the Curso Inicial project page in <language>
+    Then step <position> of section 02 of the Curso Inicial project page reads "<step>", with "<lead>" in bold
+
+    Examples:
+      | language | position | lead          | step                                                                                                                                                                                     |
+      | Spanish  | 1        | Escribir.     | Escribir. El ingresante escribe su comisión, M7A por ejemplo; la app la pasa a mayúsculas y, si no existe, vuelve al inicio.                                                              |
+      | English  | 1        | Type.         | Type. The incoming student types their group, M7A for instance; the app turns it to capitals and, if it does not exist, goes back to the start.                                         |
+      | Spanish  | 2        | Ver el mes.   | Ver el mes. El calendario muestra del 1/2 al 4/3 cada clase con su materia, su horario y un ícono: un edificio para el aula, una cámara para Webex, un diagrama para la teoría.           |
+      | English  | 2        | See the month.| See the month. The calendar shows every class from 1 Feb to 4 Mar with its subject, its time and an icon: a building for the classroom, a camera for Webex, a diagram for lectures.       |
+      | Spanish  | 3        | Compartir.    | Compartir. Cada horario tiene su propia dirección, así el mismo enlace sirve para todo el grupo.                                                                                        |
+      | English  | 3        | Share.        | Share. Every timetable has an address of its own, so one link serves the whole group.                                                                                                   |
+      | Spanish  | 4        | Imprimir.     | Imprimir. Al imprimir, el mes sale sobre fondo blanco y sin el botón de búsqueda.                                                                                                       |
+      | English  | 4        | Print.        | Print. Printed, the month comes out on a white background, without the search button.                                                                                                   |
+
+  # The group code is the one text of the steps in monospace (R53).
+  @s11
+  # Curso Inicial page 18
+  Scenario: Curso Inicial page 18
+    Given I open the Curso Inicial project page in <language>
+    Then the only monospace text of the steps of section 02 of the Curso Inicial project page is "M7A"
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Beside the steps from 960px and under them below, the panel's seal in a round frame: no phone, window or television around it (R53).
+  @s12
+  # Curso Inicial page 19
+  Scenario: Curso Inicial page 19
+    Given the screen is <size>
+    And I open the Curso Inicial project page in <language>
+    Then section 02 of the Curso Inicial project page shows the image "<seal>" in a round frame, with no phone, window or television
+    And the seal of the Curso Inicial project page sits <place> the steps
+
+    Examples:
+      | size     | language | place  | seal         |
+      | 390x844  | Spanish  | under  | Ingreso 2022 |
+      | 768x1024 | English  | under  | 2022 intake  |
+      | 1440x900 | Spanish  | beside | Ingreso 2022 |
+
+  # The rules: four cards, each a title and a line (R53).
+  @s13
+  # Curso Inicial page 20
+  Scenario: Curso Inicial page 20
+    Given I open the Curso Inicial project page in <language>
+    Then card <position> of section 03 of the Curso Inicial project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                        | line                                                                                                              |
+      | Spanish  | 1        | Turno y división             | Mañana o tarde, A o B: la comisión elige su fila de la grilla y sus horarios.                                     |
+      | English  | 1        | Shift and division           | Morning or afternoon, A or B: the group picks its row of the grid and its times.                                  |
+      | Spanish  | 2        | Dos divisiones, un aula      | A y B comparten horario: mientras una cursa en el aula, la otra sigue por Webex, y otro día de la semana se invierten. |
+      | English  | 2        | Two divisions, one classroom | A and B share a time slot: while one is in the classroom the other follows on Webex, and another day of the week they swap. |
+      | Spanish  | 3        | Teoría por Webex             | Las clases de teoría van siempre por Webex, para todas las comisiones.                                            |
+      | English  | 3        | Lectures on Webex            | Lectures are always on Webex, for every group.                                                                    |
+      | Spanish  | 4        | COC semana por medio         | Los miércoles de COC alternan aula y Webex cada semana y terminan después de la cuarta.                           |
+      | English  | 4        | COC every other week         | The Wednesday COC classes switch between classroom and Webex every week and end after the fourth.                 |
+
+  # The four cards are two in a row from 960px and one under the other below (R53).
+  @s13
+  # Curso Inicial page 21
+  Scenario: Curso Inicial page 21
+    Given the screen is <size>
+    And I open the Curso Inicial project page with no stored language
+    Then the cards of section 03 of the Curso Inicial project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 768x1024 | 1       |
+      | 1440x900 | 2       |
+
+  # The pass: four numbered items, each a title and a line; no endpoint is named (R53, R47).
+  @s14
+  # Curso Inicial page 22
+  Scenario: Curso Inicial page 22
+    Given I open the Curso Inicial project page in <language>
+    Then item <position> of section 04 of the Curso Inicial project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                | line                                                                    |
+      | Spanish  | 1        | Lee la comisión      | Flask valida el código y lo traduce a su horario.                       |
+      | English  | 1        | Reads the group      | Flask validates the code and maps it to its timetable.                  |
+      | Spanish  | 2        | Recorre el curso     | Día por día, del 1/2 al 4/3, toma de la grilla las clases que le tocan. |
+      | English  | 2        | Walks the course     | Day by day, from 1 Feb to 4 Mar, it takes the classes that belong to it from the grid. |
+      | Spanish  | 3        | Decide la modalidad  | Aula o Webex, según la división, el día y la semana.                    |
+      | English  | 3        | Decides the mode     | Classroom or Webex, by division, day and week.                          |
+      | Spanish  | 4        | Entrega el mes       | FullCalendar dibuja cada clase con su ícono y su horario, en español.   |
+      | English  | 4        | Hands over the month | FullCalendar draws each class with its icon and time, in Spanish.       |
+
+  # Built with: the chips, names that are not translated (R53, R1).
+  @s15
+  # Curso Inicial page 23
+  Scenario: Curso Inicial page 23
+    Given I open the Curso Inicial project page with no stored language
+    Then the chips of section 05 of the Curso Inicial project page read, in order, "Python, Flask, Jinja, FullCalendar, JavaScript, Bootstrap, jQuery"
+
+  # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R53, R3).
+  @s16
+  # Curso Inicial page 24
+  Scenario: Curso Inicial page 24
+    Given I open the Curso Inicial project page in <language>
+    Then the contact call to action of the Curso Inicial project page has the address #contacto
+    And the heading of the contact call to action of the Curso Inicial project page reads "<heading>"
+    And the contact call to action of the Curso Inicial project page reads "<line>"
+    And the contact call to action of the Curso Inicial project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
+    And the contact call to action of the Curso Inicial project page has a button "<back>" to ../#curso-inicial
+    And no phone number is in the Curso Inicial project page's DOM
+
+    Examples:
+      | language | heading                                                 | line                                                                          | back                  |
+      | Spanish  | ¿Tus horarios cambian según quién los mire?             | Puedo convertir una grilla complicada en la vista que cada persona necesita. | Volver al portfolio   |
+      | English  | Do your timetables change depending on who reads them?  | I can turn a complicated grid into the view each person needs.               | Back to the portfolio |
+
+  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R53, R5).
+  @s3 @s17
+  # Curso Inicial page 25
+  Scenario: Curso Inicial page 25
+    Given I open the Curso Inicial project page with no stored language
+    Then the Curso Inicial project page has 5 anchors
+    And the Curso Inicial project page has <count> anchors to <address> that open in the same tab
+    And no anchor of the Curso Inicial project page leads outside the site, the mailto link aside
+
+    Examples:
+      | count | address                    |
+      | 2     | ../#curso-inicial          |
+      | 1     | #contacto                  |
+      | 1     | #advisor-title             |
+      | 1     | mailto:contacto@reimon.dev |
+
+  # It names no endpoint, not the repository and not the author (R53, R47, R48).
+  @s1 @s3
+  # Curso Inicial page 26
+  Scenario: Curso Inicial page 26
+    Given I open the Curso Inicial project page in <language>
+    Then the Curso Inicial project page names no endpoint
+    And no text, title, description or image alternative of the Curso Inicial project page names "<name>"
+
+    Examples:
+      | language | name              |
+      | Spanish  | Ramón             |
+      | English  | Ligorria          |
+      | Spanish  | github            |
+      | English  | ingreso_info_unlp |
+
+  # Contrast, touch targets and focus rings (R53, R10, R11).
+  @s1 @s2
+  # Curso Inicial page 27
+  Scenario: Curso Inicial page 27
+    Given I open the Curso Inicial project page with no stored language
+    Then text contrast of the Curso Inicial project page is at least 4.5 to 1 in both languages
+    And every control and link of the Curso Inicial project page has a touch target of at least 44 by 44 pixels
+    And every control and link of the Curso Inicial project page shows a visible focus ring when focused
+
+  # It prints under R7: dark ink on a light background, every section whole, the window with its header and the seal, and no controls (R53, R7, R43).
+  @s18
+  # Curso Inicial page 28
+  Scenario: Curso Inicial page 28
+    Given I open the Curso Inicial project page with no stored language
+    When I print the Curso Inicial project page
+    Then the printed page is A4 portrait with dark ink on a light background
+    And every section of the Curso Inicial project page is printed whole
+    And the capture of the Curso Inicial project page is printed inside its window frame, with its header
+    And the seal of the Curso Inicial project page is printed
+    And the <piece> of the Curso Inicial project page is not printed
+
+    Examples:
+      | piece                                 |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |
+
+  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's gold, shown at every size (R53, R37, R20, R10, R11, R14).
+  @s19 @s20 @s22
+  # Curso Inicial page 29
+  Scenario: Curso Inicial page 29
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Curso Inicial panel's detail link reads "<text>" and leads to curso-inicial/ in the same tab
+    And the Curso Inicial panel's detail link is a button filled with the gold #ffc50f, with dark text that reaches 4.5 to 1
+    And the Curso Inicial detail link is shown
+    And the Curso Inicial detail link has a touch target of at least 44 by 44 pixels
+
+    Examples:
+      | size     | language | text                         |
+      | 360x640  | Spanish  | Ver el proyecto en detalle → |
+      | 390x844  | English  | See the project in detail →  |
+      | 768x1024 | Spanish  | Ver el proyecto en detalle → |
+      | 1440x900 | Spanish  | Ver el proyecto en detalle → |
+
+  # Following it opens the Curso Inicial project page in the language of the portfolio (R53).
+  @s19
+  # Curso Inicial page 30
+  Scenario: Curso Inicial page 30
+    Given I have switched the portfolio to English
+    When I activate the Curso Inicial panel's detail link
+    Then the Curso Inicial project page is open in the same tab
+    And the Curso Inicial project page is in English

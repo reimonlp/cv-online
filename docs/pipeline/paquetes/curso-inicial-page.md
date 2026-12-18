@@ -47,4 +47,63 @@ Approved visual direction: the diff `tmp/muestra-curso-inicial.diff` (its shell 
 
 ## Artifacts
 
+- Gherkin: `features/curso-inicial-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22), new, 30 scenarios; the panel's detail link lives there. `features/intro-course-panel.feature` (S22): the panel's only link is its detail link. `features/project-page.feature` (S21, S23, S24): the six project pages, 2.580 and "This site" 450. `features/delivery.feature` (S19, S20): Curso Inicial links only its project page, and its detail link prints.
+- QA: `qa/online-cv.md` new Flow 40; Flows 6 and 9 name the Curso Inicial detail link; Flow 10 and Flow 26 its one link; Flow 35 the counts and the six pages.
+
 ### Traceability (@s ↔ test)
+
+- S1: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 1, Curso Inicial page 2, Curso Inicial page 3, Curso Inicial page 5, Curso Inicial page 26, Curso Inicial page 27; QA Flow 40
+- S2: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 4, Curso Inicial page 27; QA Flow 40
+- S3: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 25, Curso Inicial page 26; QA Flow 40
+- S4: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 6; QA Flow 40
+- S5: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 7, Curso Inicial page 8; QA Flow 40
+- S6: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 9, Curso Inicial page 12; QA Flow 40
+- S7: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 10, Curso Inicial page 11; QA Flow 40
+- S8: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 13; QA Flow 40
+- S9: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 14, Curso Inicial page 15; QA Flow 40
+- S10: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 16; QA Flow 40
+- S11: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 17, Curso Inicial page 18; QA Flow 40
+- S12: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 19; QA Flow 40
+- S13: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 16, Curso Inicial page 20, Curso Inicial page 21; QA Flow 40
+- S14: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 16, Curso Inicial page 22; QA Flow 40
+- S15: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 16, Curso Inicial page 23; QA Flow 40
+- S16: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 24; QA Flow 40
+- S17: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 12, Curso Inicial page 25; QA Flow 40
+- S18: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 28; QA Flow 40
+- S19: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 29, Curso Inicial page 30; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flow 40
+- S20: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 29; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 10
+- S21: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 1; `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2; QA Flow 40
+- S22: `acceptance/generated/curso-inicial-page.acceptance.test.ts` — Curso Inicial page 29; `acceptance/generated/intro-course-panel.acceptance.test.ts` — Intro course panel 1; QA Flow 26
+- S23: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17; QA Flow 35
+- S24: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40, Project page 41; QA Flow 35
+
+## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `curso-inicial/index.html`
+**Rules**: S1–S24, the data.
+- The page is data in `src/core/pages.mjs`, as `tmp/muestra-curso-inicial.diff` shows: the header capture is the panel's shot with the window caption "Curso Inicial 2022 - UNLP Informática" (frame `window`), and section 02 reuses the panel's seal (frame `avatar`).
+- The panel gains `page` to `curso-inicial/`; it had no outside link, so R5's count stays 8.
+- "Este sitio" counts 450 and the first figure 2.580.
+- The core gate runs the ui suite: the shell `curso-inicial/index.html` comes with the data, in the same commit.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps of `project.ts` gain the Curso Inicial subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the negative lookaheads of `index.ts`); the new steps cover the header window with its untranslated header and no zoom button, its 600px cap, the round seal, the one monospace code, the cards, the pass items, the panel's only link and the printed window and seal.
+
+## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `curso-inicial/`
+**Rules**: S1–S24; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 6, 9, 10, 11, 26, 35, 36, 37, 38, 39 and 40.
+- The palette, the wide header window, the seal and the cards as in the sample (`tmp/muestra-curso-inicial.diff`); the panel's button in its gold.
+
+## cleaner
+Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures, photos or seal; every panel with a page links to it; a page that links no repository links nothing outside the site but the mail.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/curso-inicial-page.feature`, `features/intro-course-panel.feature`, `features/project-page.feature`, `features/delivery.feature`.
+
+## qa
+New or changed flows: Flow 40 (new), Flows 6 and 9 (the Curso Inicial detail link), Flows 10 and 26 (its one link), Flow 35 (the counts 450 and 2.580, the six pages).

@@ -5,13 +5,13 @@
 
 Feature: Intro course panel
 
-  # The panel keeps its title; the old screenshot, the rotation chips and the repository link are gone, so it has no link (R37).
+  # The panel keeps its title; the old screenshot, the rotation chips and the repository link are gone, so its one link leads to its project page (R37, R53).
   @s54 @s78
   # Intro course panel 1
   Scenario: Intro course panel 1
     Given I open the portfolio in <language>
     Then the Curso Inicial 2022 panel's title reads "<title>"
-    And the Curso Inicial 2022 panel has no link
+    And the Curso Inicial 2022 panel's only link is its detail link to curso-inicial/
 
     Examples:
       | language | title              |
