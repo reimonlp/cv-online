@@ -106,3 +106,29 @@ Feature: Tareas Hogar panel
     Given I open the printable CV
     Then cv.pdf says what the Tareas Hogar entry of cv.html says
     And cv.pdf is two A4 pages
+
+  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's sage; the panel no longer shows its repository (R41, R50, R5, R10, R11).
+  @s17 @s18
+  # Tareas Hogar panel 8
+  Scenario: Tareas Hogar panel 8
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Tareas Hogar panel's detail link reads "<text>" and leads to tareas-hogar/ in the same tab
+    And the Tareas Hogar panel's detail link is a button filled with the sage #9ed0b4, with dark text that reaches 4.5 to 1
+    And the Tareas Hogar detail link has a touch target of at least 44 by 44 pixels
+    And the Tareas Hogar panel does not show "github.com/neurohogar/tareas-hogar"
+
+    Examples:
+      | size     | language | text                          |
+      | 360x640  | Spanish  | Ver el proyecto en detalle →  |
+      | 390x844  | English  | See the project in detail →   |
+      | 1440x900 | Spanish  | Ver el proyecto en detalle →  |
+
+  # Following it opens the Tareas Hogar project page in the language of the portfolio (R41, R50).
+  @s17
+  # Tareas Hogar panel 9
+  Scenario: Tareas Hogar panel 9
+    Given I have switched the portfolio to English
+    When I activate the Tareas Hogar panel's detail link
+    Then the Tareas Hogar project page is open in the same tab
+    And the Tareas Hogar project page is in English

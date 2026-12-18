@@ -14,7 +14,6 @@ Feature: Delivery
 
     Examples:
       | panel                      | address                                                                  |
-      | Tareas Hogar               | https://github.com/neurohogar/tareas-hogar                               |
       | archnas and fan controller | https://github.com/reimonlp/nas-fan-controller                           |
       | Mate, Tinta y Disparate    | https://disparate.com.ar/                                                |
       | Centro de Estudiantes      | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
@@ -66,18 +65,19 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors, the two class playlists included: 9 links lead outside the site; private or internal projects, the FAU panel and Curso Inicial are text without a link (R5, R29, R32, R37, R44).
+  # Only the public links are anchors, the two class playlists included: 8 links lead outside the site; the Tareas Hogar panel links its project page, not its repository; private or internal projects, the FAU panel and Curso Inicial are text without a link (R5, R29, R32, R37, R44).
   @s3 @s12
   # Delivery 8
   Scenario: Delivery 8
     Given I open the portfolio with no stored language
-    Then the page has 9 links that lead outside the site
+    Then the page has 8 links that lead outside the site
     And the <panel> panel has no link that leads outside the site
 
     Examples:
       | panel                 |
       | Turnero del CED       |
       | Germinator            |
+      | Tareas Hogar          |
       | reiBOT                |
       | Cinema CEFI           |
       | Curso Inicial 2022    |
@@ -128,7 +128,7 @@ Feature: Delivery
     Examples:
       | piece                                                         |
       | fan controller's board render                                 |
-      | Tareas Hogar repository link                                  |
+      | Tareas Hogar detail link                                      |
       | bdd-pipeline detail link                                      |
       | Germinator detail link                                        |
       | detail after the colon of the Tareas Hogar bullets            |

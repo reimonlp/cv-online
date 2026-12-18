@@ -63,7 +63,6 @@ Feature: Language
     Examples:
       | panel                   | text                                  |
       | bdd-pipeline            | gherkin-writer                        |
-      | Tareas Hogar            | github.com/neurohogar/tareas-hogar    |
       | reiBOT                  | whatsapp-web.js                       |
       | Centro de Estudiantes   | Git                                   |
       | Centro de Estudiantes   | socket.io                             |

@@ -79,13 +79,13 @@ Feature: Screen sizes
       | 1920x1080 |
       | 844x390   |
 
-  # The Tareas Hogar repository link stays and shows alone at every size: the panel has no note (R24, R31).
+  # The Tareas Hogar detail link never drops (R24, R41).
   @s12
   # Screen sizes 3
   Scenario: Screen sizes 3
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the Tareas Hogar repository link https://github.com/neurohogar/tareas-hogar is shown alone
+    Then the Tareas Hogar detail link is shown
 
     Examples:
       | size      |

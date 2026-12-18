@@ -1,0 +1,6 @@
+tareas-hogar-page
+tareas-hogar-panel
+delivery
+language
+screen-sizes
+project-page

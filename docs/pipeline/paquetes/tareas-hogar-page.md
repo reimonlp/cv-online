@@ -40,4 +40,60 @@ Approved visual direction: the sample in `tmp/muestra-tareas-hogar/` (built site
 
 ## Artifacts
 
+- Gherkin: `features/tareas-hogar-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16), new, 30 scenarios. `features/tareas-hogar-panel.feature` (S17, S18): Tareas Hogar panel 8 and 9 new. `features/delivery.feature` (S17, S19): Delivery 1 loses the Tareas Hogar row, Delivery 8 counts 8 links and lists Tareas Hogar, the printed pieces name the detail link. `features/screen-sizes.feature` (S17): Screen sizes 3 is the detail link. `features/language.feature`: Language 7 loses the repository address row. `features/project-page.feature` (S20): the three project pages, 2.493 and "This site" 363.
+- QA: `qa/online-cv.md` new Flow 37; Flows 6, 9, 10 and 32 lose the repository link; Flow 35 the counts.
+
 ### Traceability (@s ↔ test)
+
+- S1: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 1, Tareas Hogar page 2, Tareas Hogar page 3, Tareas Hogar page 5, Tareas Hogar page 28, Tareas Hogar page 29; QA Flow 37
+- S2: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 4; QA Flow 37
+- S3: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 6; QA Flow 37
+- S4: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 7, Tareas Hogar page 8; QA Flow 37
+- S5: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 9, Tareas Hogar page 10, Tareas Hogar page 11; QA Flow 37
+- S6: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 12, Tareas Hogar page 23; QA Flow 37
+- S7: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 13, Tareas Hogar page 14, Tareas Hogar page 15; QA Flow 37
+- S8: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 15, Tareas Hogar page 16; QA Flow 37
+- S9: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 17; QA Flow 37
+- S10: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 18, Tareas Hogar page 19; QA Flow 37
+- S11: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 20, Tareas Hogar page 21; QA Flow 37
+- S12: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 15, Tareas Hogar page 22, Tareas Hogar page 23, Tareas Hogar page 24; QA Flow 37
+- S13: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 15, Tareas Hogar page 25; QA Flow 37
+- S14: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 26; QA Flow 37
+- S15: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 11, Tareas Hogar page 27; QA Flow 37
+- S16: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 30; QA Flow 37
+- S17: `acceptance/generated/tareas-hogar-panel.acceptance.test.ts` — Tareas Hogar panel 8, Tareas Hogar panel 9; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 3; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 37
+- S18: `acceptance/generated/tareas-hogar-panel.acceptance.test.ts` — Tareas Hogar panel 8; QA Flow 37
+- S19: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 1, Delivery 8; QA Flow 10
+- S20: `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2, Project page 17, Project page 40, Project page 41; QA Flow 35
+
+## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `tareas-hogar/index.html`, `cv.html`, `cv.pdf`
+**Rules**: S1–S20, the data.
+- The page is data in `src/core/pages.mjs`, as `tmp/muestra-tareas-hogar.diff` shows, plus section 04 (the three captures); the captures reuse the panel's `shots`; the first figure and section 06's heading read the panel's `scenarios`.
+- The panel: `page` to `tareas-hogar/` replaces `link`; R5's public links drop the repository from the portfolio (`PUBLIC_LINKS` keeps what the page uses).
+- "Este sitio" counts 363.
+- The core gate runs the ui suite: the shell `tareas-hogar/index.html` comes with the data (the build copies one shell per page), and the template tests that pin the panel's repository link change in the same commit.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps of `project.ts` (`<page>`) gain the Tareas Hogar subject; the Germinator-only steps that Tareas Hogar repeats (figures, app screens, area rows, the section link, the detail link) take the page's name.
+
+## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `tareas-hogar/`
+**Rules**: S1–S20; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 6, 9, 10, 11, 32, 35, 36 and 37.
+- The palette and the stones behind the header as in the sample (`tmp/muestra-tareas-hogar.diff`); three app screens in a row from 720px; the evolution dates in a 96px column from 720px.
+- The panel's detail button is filled with its sage, as Germinator's.
+
+## cleaner
+Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures; every page's area rows add up to its panel's badge; every panel with a page links to it and to no repository the page links.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`; `features/tareas-hogar-page.feature`, `features/tareas-hogar-panel.feature`, `features/delivery.feature`, `features/screen-sizes.feature`, `features/language.feature`, `features/project-page.feature`.
+
+## qa
+New or changed flows: Flow 37 (new), Flows 6, 9, 10 and 32 (the repository link out of the portfolio), Flow 35 (the counts 363 and 2.493).
