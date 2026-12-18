@@ -49,18 +49,64 @@ Approved visual direction: the diff `tmp/muestra-centro.diff` (with its shell `c
 
 ## Artifacts
 
+- Gherkin: `features/centro-estudiantes-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24), new, 32 scenarios. `features/project-page.feature` (S21, S23): the nine project pages, 2.674 and "This site" 544 (R48 follows: 1100 + 889 + 544 + 93 + 48). `features/delivery.feature` (S22): the Student Union detail link prints.
+- QA: `qa/online-cv.md` new Flow 43; Flows 6 and 9 name the Student Union detail link; Flow 10 its links; Flow 35 the counts.
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 1, Centro de Estudiantes page 2, Centro de Estudiantes page 3, Centro de Estudiantes page 5, Centro de Estudiantes page 26, Centro de Estudiantes page 28; QA Flow 43
+- S2: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 4, Centro de Estudiantes page 28; QA Flow 43
+- S3: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 3, Centro de Estudiantes page 25, Centro de Estudiantes page 26, Centro de Estudiantes page 27; QA Flow 43
+- S4: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 6; QA Flow 43
+- S5: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 7, Centro de Estudiantes page 8; QA Flow 43
+- S6: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 9, Centro de Estudiantes page 12; QA Flow 43
+- S7: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 10, Centro de Estudiantes page 11; QA Flow 43
+- S8: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 13; QA Flow 43
+- S9: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 14, Centro de Estudiantes page 15; QA Flow 43
+- S10: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 16, Centro de Estudiantes page 17, Centro de Estudiantes page 18; QA Flow 43
+- S11: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 18; QA Flow 43
+- S12: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 16, Centro de Estudiantes page 19; QA Flow 43
+- S13: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 20; QA Flow 43
+- S14: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 16, Centro de Estudiantes page 21, Centro de Estudiantes page 22; QA Flow 43
+- S15: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 23; QA Flow 43
+- S16: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 24; QA Flow 43
+- S17: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 12, Centro de Estudiantes page 25; QA Flow 43
+- S18: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 29; QA Flow 43
+- S19: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 30, Centro de Estudiantes page 32; QA Flow 43
+- S20: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 31; QA Flows 7 and 43
+- S21: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 30; `acceptance/generated/project-page.acceptance.test.ts` — Project page 2; QA Flow 10
+- S22: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 30; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flows 6 and 9
+- S23: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 1; `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2; QA Flow 11
+- S24: `acceptance/generated/centro-estudiantes-page.acceptance.test.ts` — Centro de Estudiantes page 30; QA Flow 43
+
 ## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `centro-estudiantes/index.html`
+**Rules**: every S; the data.
+- The page is data in `src/core/pages.mjs`, as `tmp/muestra-centro.diff` shows: the header capture is the panel's team photo (frame `photo`, described as R56 says), section 01 the two lists, section 02 the three systems with their pages, section 03 the panel's own `lessons`.
+- The panel gains `page` to `centro-estudiantes/`; its playlists stay, so R5's count stays 8.
+- "Este sitio" counts 544 and the first figure 2.674.
+- The sample's `#leadership .chips` line in the phones' drop list is redundant (R29 already drops them): leave it out.
+- The core gate runs the ui suite: the shell `centro-estudiantes/index.html` comes with the data, in the same commit.
 
 ## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps of `project.ts` gain the Centro de Estudiantes subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the name map of `index.ts`, the UNLP chapter); the new steps cover the header photo (no window frame, its width cap, beside or under the title), the election rows and bars, the cards with their links, the courses with their playlists and still frames, the ten anchors with their tabs, `cv.html` without the figures, and the panel's button above the courses with its playlists kept.
 
 ## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `centro-estudiantes/`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 6, 7, 9, 10, 11, 17, 35, 41, 42 and 43.
+- The palette, the header photo, the bars, the cards and the class frames as in the sample (`tmp/muestra-centro.diff`); the panel's button in lilac and the short-phone tightening.
 
 ## cleaner
+Files to clean: `src/core/pages.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
 
 ## architect
+Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures, photos or frames; every link of a page to another project page leads to a page the build ships; a page links outside the site only addresses its panel already links (R5).
 
 ## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/centro-estudiantes-page.feature`, `features/project-page.feature`, `features/delivery.feature`.
 
 ## qa
+New or changed flows: Flow 43 (new), Flows 6 and 9 (the Student Union detail link), Flow 10 (its links), Flow 35 (the counts 544 and 2.674, the nine pages).
