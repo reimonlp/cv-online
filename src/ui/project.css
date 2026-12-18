@@ -269,6 +269,52 @@ body.pyzza {
 .pyzza .cards li { border-color: var(--edge); background: linear-gradient(#22272b, #16191c); }
 .pyzza .cards p { color: var(--soft); }
 @media (min-width: 960px) { .pyzza .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Centro de Estudiantes: the panel's night violet with a violet and a gold glow, and its lilac accent. */
+body.centro-estudiantes {
+  --c: #c59bff;
+  --warn: #e6d4ff;
+  --edge: #352c47;
+  --text: #e6e1ef;
+  --soft: #c9c1d6;
+  background: radial-gradient(circle at 82% 0, #7c3aed44 0, transparent 48%) no-repeat, radial-gradient(circle at 0 60%, #f5c51826 0, transparent 40%) no-repeat, #100d18;
+}
+.centro-estudiantes .topbar { background: linear-gradient(#100d18 70%, #100d1800); }
+.centro-estudiantes .figures div { background: #1d172b99; }
+.centro-estudiantes .btn { color: #160d26; }
+.centro-estudiantes .btn.outline { color: var(--c); }
+.centro-estudiantes .btn.outline:hover { background: #c59bff1a; }
+.centro-estudiantes .grid-bg { background-image: linear-gradient(#c59bff0b 1px, transparent 1px), linear-gradient(90deg, #c59bff0b 1px, transparent 1px); }
+.centro-estudiantes .leaf { display: none; }
+.centro-estudiantes h1 em { font-style: normal; color: var(--c); }
+.centro-estudiantes .intro .still { width: 100%; }
+.centro-estudiantes h1 { font-size: clamp(44px, 5vw, 68px); }
+.votes { max-width: 880px; }
+.votes li { grid-template-columns: minmax(0, 1fr) 150px; }
+.votes .name { grid-column: 1 / -1; font-size: 18px; }
+.votes .note { margin-left: 8px; }
+.votes .track { display: block; height: 18px; background: #1d172b; }
+.votes .fill { background: linear-gradient(90deg, #7c3aed, var(--c)); }
+.votes li + li .fill { background: linear-gradient(90deg, #5b5170, #8d82a3); }
+.votes b { font-size: 20px; color: #fff; }
+.votes b small { margin-left: 6px; font-size: 14px; color: var(--c); }
+.apps { grid-template-columns: 1fr; }
+.apps li { display: flex; flex-direction: column; border-color: var(--edge); background: linear-gradient(#1d172b, #130f1d); }
+.apps p { color: var(--soft); }
+.apps .more { margin-top: auto; padding-top: 10px; }
+.course-taught { margin-top: 28px; }
+.course-taught h3 { margin: 0 0 12px; font-size: 20px; }
+.course-taught h3 a { color: #fff; text-decoration-color: var(--c); text-underline-offset: 5px; }
+.course-taught h3 small { margin-left: 10px; color: var(--soft); font: 13px var(--font-mono); }
+.class-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.class-frames figure { margin: 0; }
+.class-frames img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: top; border: 1px solid var(--edge); border-radius: 8px; }
+.class-frames figcaption { margin-top: 6px; color: var(--soft); font-size: 13px; }
+@media (min-width: 960px) {
+  .centro-estudiantes .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); column-gap: 48px; align-items: start; }
+  .centro-estudiantes .intro .still { margin: 56px 0 0; }
+  .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .class-frames { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 /* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
 .project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
 .project .still .wa-head img { width: 32px; height: 32px; }

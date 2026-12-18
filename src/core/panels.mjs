@@ -414,6 +414,7 @@ export const PANELS = [
     tags: [t('Representación estudiantil', 'Student representation'), t('Gestión institucional', 'Institutional management'), t('Trabajo en equipo', 'Teamwork')],
     tagsLabel: t('Responsabilidades', 'Responsibilities'),
     photos: [site('centro-estudiantes.webp')],
+    page: { href: 'centro-estudiantes/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
     // R29 (S14, S15): the open classes taught, oldest first; each title links to its playlist (R5), the frames are self-hosted (R8).
     lessons: [
       {

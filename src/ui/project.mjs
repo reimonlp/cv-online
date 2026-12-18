@@ -156,6 +156,33 @@ const BODIES = {
       h(document, 'b', {}, String(area.count))))),
     link(document, section.more, language, { class: 'more' })
   ],
+  // The votes of each list: its name and note, the bar as decoration, the count and share as text.
+  election: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    h(document, 'ul', { class: 'bars votes' }, section.lists.map((list) => h(document, 'li', {},
+      h(document, 'span', { class: 'name' }, list.name[language], ' ', h(document, 'span', { class: 'note' }, list.note[language])),
+      track(document, list.share),
+      h(document, 'b', {}, list.count[language], ' ', h(document, 'small', {}, list.percent[language])))))
+  ],
+  // The apps built for the union, each a card that leads to its own page.
+  built: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    h(document, 'ul', { class: 'cards apps' }, section.apps.map((app) => h(document, 'li', {},
+      titled(document, app, language),
+      anchor(document, app.href, { class: 'more' }, section.more[language]))))
+  ],
+  // The courses taught: the title links to its playlist, then its frames, still, each named under it.
+  lessons: (document, section, language, head) => [
+    head,
+    h(document, 'p', {}, section.lead[language]),
+    section.courses.map((course) => h(document, 'div', { class: 'course-taught' },
+      h(document, 'h3', {}, anchor(document, course.link, {}, course.title[language]), ' ', h(document, 'small', {}, course.meta[language])),
+      h(document, 'ul', { class: 'class-frames' }, course.shots.map((shot) => h(document, 'li', {}, h(document, 'figure', {},
+        image(document, shot.src, shot.alt[language], { sizes: '(min-width: 960px) 300px, 50vw' }, SITE),
+        h(document, 'figcaption', {}, shot.caption[language])))))))
+  ],
   stack: (document, section, language, head) => [
     head,
     h(document, 'ul', { class: 'chips' }, section.chips.map((chip) => h(document, 'li', {}, chip[language]))),

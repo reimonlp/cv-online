@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['pizzas', 'pyzza/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['leadership', 'centro-estudiantes/'], ['pizzas', 'pyzza/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.642', '2,642'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.674', '2,674'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 512, '../'],
+    ['Este sitio', 'This site', 544, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 512 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 544 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -483,4 +483,46 @@ test('R55 (S3, S15–S17): the chips are names; the contact has the address and 
   assert.deepEqual(pyzzaPart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript']);
   assert.deepEqual(pyzza.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#pizzas']);
   assert.doesNotMatch(JSON.stringify(pyzza), /github|reimonlp|imgur|https?:/i);
+});
+
+const centro = projectPage('centro-estudiantes');
+const centroPart = (id) => centro.sections.find((item) => item.id === id);
+
+test('R56 (S1, S4, S5, S6, S7, S8, S19): the Centro de Estudiantes page: its title, back link, header photo and figures, and the panel links to it', () => {
+  const home = panel('leadership');
+  assert.deepEqual([centro.title, centro.eyebrow, centro.chapter], [home.title, home.eyebrow, 'unlp']);
+  assert.deepEqual(centro.highlight, both('Centro', 'Student'));
+  assert.deepEqual(centro.documentTitle, both('Centro de Estudiantes — reimon.dev', 'Student Union — reimon.dev'));
+  assert.equal(centro.back.href, '../#leadership');
+  assert.deepEqual(centro.actions.map((action) => action.href), ['#contacto', '#election-title']);
+  assert.deepEqual(centro.actions[1].label, both('Ver la elección ↓', 'See the election ↓'));
+  assert.deepEqual(centro.capture, {
+    src: home.photos[0],
+    alt: both('El equipo de Franja Morada frente a la Facultad de Informática', 'The Franja Morada team in front of the School of Computer Science'),
+    frame: 'photo'
+  });
+  assert.deepEqual(centro.figures.map((figure) => [figure.value.es, figure.value.en]), [['1.670', '1,670'], ['61,92 %', '61.92%'], ['+888', '+888'], ['+3.500', '+3,500']]);
+  assert.deepEqual(home.page, { href: 'centro-estudiantes/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+});
+
+test('R56 (S9, S10, S11): three sections; the election rows give each list its votes and share, the bar its votes over the larger count', () => {
+  assert.deepEqual(centro.sections.map((item) => item.id), ['election', 'built', 'lessons']);
+  centro.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  const rows = centroPart('election').lists;
+  assert.deepEqual(rows.map((row) => [row.name.es, row.note.es, row.note.en, row.count.es, row.count.en, row.percent.es, row.percent.en]), [
+    ['Franja Morada', 'mi lista', 'my list', '1.670', '1,670', '61,92 %', '61.92%'],
+    ['La Fuente', 'la segunda lista', 'the runner-up list', '782', '782', '29 %', '29%']
+  ]);
+  assert.deepEqual(rows.map((row) => row.share), [1, 782 / 1670]);
+  // The margin of the third figure is the difference of the two lists.
+  assert.equal(centro.figures[2].value.es, `+${1670 - 782}`);
+});
+
+test('R56 (S12, S14, S16, S17): the systems lead to their own pages, the courses are the panel\'s own, the contact leads back to the panel', () => {
+  const cards = centroPart('built').apps;
+  assert.deepEqual(cards.map((card) => [card.title, card.href]), [[panel('reibot').title, '../reibot/'], [panel('cinema').title, '../cinema/'], [panel('curso-inicial').title, '../curso-inicial/']]);
+  assert.deepEqual(centroPart('built').more, both('Ver el proyecto →', 'See the project →'));
+  assert.deepEqual(centroPart('lessons').courses, panel('leadership').lessons);
+  assert.deepEqual(centro.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#leadership']);
+  assert.doesNotMatch(JSON.stringify(centro), /github|reimonlp|instagram|blanco|blank/i);
 });

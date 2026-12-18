@@ -494,8 +494,8 @@ test('large images offer their narrower copies and say how wide they are shown',
     return own;
   });
   const files = new Set();
-  // A project page shows the panel's captures in its own phone, window, television, projection screen or bare photo, so it says its own width for them.
-  const ownWidth = (img) => img.closest('.android, .browser, .tv, .screen, .photo') && img.ownerDocument !== document;
+  // A project page shows the panel's captures in its own phone, window, television, projection screen, bare photo or row of class frames, so it says its own width for them.
+  const ownWidth = (img) => img.closest('.android, .browser, .tv, .screen, .photo, .class-frames') && img.ownerDocument !== document;
   for (const img of [document, ...pages].flatMap((each) => [...each.querySelectorAll('img')])) {
     const src = img.getAttribute('src');
     const entry = IMAGES[src.split('/').pop()];

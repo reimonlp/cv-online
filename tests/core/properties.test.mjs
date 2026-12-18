@@ -336,7 +336,7 @@ test('property: every project page has both languages in every text and, when it
   }
 });
 
-test('property: every image of a project page is a registered capture of its panel (its projected app capture included), a registered crop of one that names it (R55), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
+test('property: every image of a project page is a registered capture of its panel (its projected app capture included), a registered crop of one that names it (R55), a class frame of its courses (R56), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -364,7 +364,7 @@ test('property: every image of a project page is a registered capture of its pan
       else if (item.src) {
         // A crop names the capture it was cut from, and is registered as an image of its own (R55).
         if (item.from) assert.ok(item.src !== item.from && imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is a registered crop`);
-        const shot = [...(panelOf.shots ?? []), panelOf.app].filter(Boolean).find((candidate) => candidate.src === (item.from ?? item.src));
+        const shot = [...(panelOf.shots ?? []), ...(panelOf.lessons ?? []).flatMap((course) => course.shots), panelOf.app].filter(Boolean).find((candidate) => candidate.src === (item.from ?? item.src));
         assert.ok(shot, `${page.id}: ${item.src} is a capture of its panel`);
         assert.deepEqual(item.alt, shot.alt);
       }

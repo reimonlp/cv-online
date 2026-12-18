@@ -94,13 +94,16 @@ test('the case plays from about a third on screen, and stops for reduced motion 
   }
 });
 
-test('the panels of the projects with a page link to it: their only link, drawn as a button', () => {
+test('the panels of the projects with a page link to it, drawn as a button; only the Student Union keeps other links, its playlists', () => {
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'pizzas']);
-    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['pizzas', 'pyzza/']]) {
-      assert.deepEqual([...document.querySelectorAll(`#${id} a`)].map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
+    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas']);
+    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['leadership', 'centro-estudiantes/'], ['pizzas', 'pyzza/']]) {
+      const playlists = id === 'leadership' ? panel(id).lessons.map((course) => course.link) : [];
+      const links = [...document.querySelectorAll(`#${id} a`)];
+      assert.deepEqual(links.filter((link) => !link.closest('.taught-head')).map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
+      assert.deepEqual(links.filter((link) => link.closest('.taught-head')).map((link) => link.getAttribute('href')), playlists);
     }
   }
 });
@@ -164,4 +167,22 @@ test("R52 (S7, S12): the reiBOT page shows the panel's sample chat in its phone 
   assert.equal(avatar.closest('.android, .browser, .tv'), null);
   assert.deepEqual([...document.querySelectorAll('section.advisor .stages code')].map((code) => code.textContent).slice(0, 2), ['!g b <subject>', '!g i <code>']);
   assert.equal(document.querySelectorAll('a[target="_blank"]').length, 0);
+});
+
+test('R56 (S10, S11, S13, S14, S15): the Centro de Estudiantes page draws the votes with decorative bars, the systems as linked cards and the courses with still frames', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, projectPage('centro-estudiantes'));
+    const intro = document.querySelector('.intro .still .photo img');
+    assert.ok(intro && !intro.closest('button, .browser'), 'the team photo, bare and still');
+    const rows = [...document.querySelectorAll('.election .bars li')];
+    assert.deepEqual(rows.map((row) => row.querySelector('b').textContent), language === 'es' ? ['1.670 61,92 %', '782 29 %'] : ['1,670 61.92%', '782 29%']);
+    assert.ok(rows.every((row) => row.querySelector('.track').getAttribute('aria-hidden') === 'true'));
+    assert.deepEqual([...document.querySelectorAll('.built .cards li a')].map((link) => [link.getAttribute('href'), link.target]), [['../reibot/', ''], ['../cinema/', ''], ['../curso-inicial/', '']]);
+    const courses = [...document.querySelectorAll('.lessons .course-taught')];
+    assert.deepEqual(courses.map((course) => [course.querySelector('h3 a').getAttribute('href'), course.querySelector('h3 a').target, course.querySelector('h3 a').rel]),
+      panel('leadership').lessons.map((course) => [course.link, '_blank', 'noopener noreferrer']));
+    assert.equal(document.querySelectorAll('.lessons figure img').length, 9);
+    assert.equal(document.querySelectorAll('.lessons button, .lessons [data-role="zoom"]').length, 0, 'the frames are still');
+    assert.deepEqual([...document.querySelectorAll('.lessons figcaption')].map((caption) => caption.textContent), panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption[language])));
+  }
 });

@@ -36,7 +36,7 @@ function bddPipelinePage() {
   // The rows go from the largest count to the smallest (R48).
   const uses = usageRows([
     portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 512, href: PORTFOLIO },
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 544, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
@@ -1090,8 +1090,96 @@ function pyzzaPage() {
   };
 }
 
+function centroPage() {
+  const project = panel('leadership');
+  const contactId = 'contacto';
+  const [photo] = project.photos;
+  // The 2023 election as the list's own reel showed it: votes and share of each list.
+  const lists = [
+    { name: t('Franja Morada'), note: t('mi lista', 'my list'), votes: 1670, percent: t('61,92 %', '61.92%') },
+    { name: t('La Fuente'), note: t('la segunda lista', 'the runner-up list'), votes: 782, percent: t('29 %', '29%') }
+  ];
+  const largest = Math.max(...lists.map((list) => list.votes));
+  const built = (id, text) => ({ title: panel(id).title, text, href: `${PORTFOLIO}${id}/` });
+
+  return {
+    id: 'centro-estudiantes',
+    documentTitle: t('Centro de Estudiantes — reimon.dev', 'Student Union — reimon.dev'),
+    description: t(
+      'Centro de Estudiantes de la Facultad de Informática de la UNLP: la elección de 2023, ganada con el 61,92 % de los votos, la presidencia en 2024, las clases abiertas y el software hecho para los estudiantes.',
+      "The Student Union of the UNLP School of Computer Science: the 2023 election, won with 61.92% of the vote, the 2024 presidency, the open classes and the software built for the students."
+    ),
+    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
+    chapter: project.chapter,
+    eyebrow: project.eyebrow,
+    title: project.title,
+    highlight: t('Centro', 'Student'),
+    pitch: t(
+      'En noviembre de 2023 nuestra lista, Franja Morada, ganó la elección del Centro de Estudiantes de la Facultad de Informática con más del doble de votos que la segunda, y en 2024 lo presidí. Además di clases abiertas y desarrollé el software que usaron los estudiantes.',
+      'In November 2023 our list, Franja Morada, won the election of the Student Union of the School of Computer Science with more than twice the votes of the runner-up, and in 2024 I presided over it. I also taught open classes and built the software the students used.'
+    ),
+    capture: { src: photo, alt: t('El equipo de Franja Morada frente a la Facultad de Informática', 'The Franja Morada team in front of the School of Computer Science'), frame: 'photo' },
+    actions: [
+      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      { href: '#election-title', label: t('Ver la elección ↓', 'See the election ↓') }
+    ],
+    figures: [
+      { value: groupedNumber(1670), label: t('votos para nuestra lista en 2023', 'votes for our list in 2023') },
+      { value: t('61,92 %', '61.92%'), label: t('de los votos emitidos', 'of the votes cast') },
+      { value: t('+888'), label: t('votos de ventaja sobre la segunda lista', 'votes ahead of the runner-up list') },
+      { value: t('+3.500', '+3,500'), label: t('vistas de las clases abiertas grabadas', 'views of the recorded open classes') }
+    ],
+    sections: [
+      {
+        id: 'election',
+        name: t('01 · La elección', '01 · The election'),
+        title: t('Más del doble que la segunda lista', 'More than twice the runner-up'),
+        lead: t(
+          'Elección del Centro de Estudiantes de la Facultad de Informática, noviembre de 2023. Votos de cada lista:',
+          'Election of the Student Union of the School of Computer Science, November 2023. Votes for each list:'
+        ),
+        lists: lists.map((list) => ({ ...list, count: groupedNumber(list.votes), share: list.votes / largest }))
+      },
+      {
+        id: 'built',
+        name: t('02 · Software para el CEFI', '02 · Software for the union'),
+        title: t('Tres sistemas para los estudiantes', 'Three systems for the students'),
+        lead: t(
+          'Además de representar, construí las herramientas que el Centro de Estudiantes necesitaba:',
+          'Besides representing the students, I built the tools the union needed:'
+        ),
+        apps: [
+          built('reibot', t('El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.', "The WhatsApp bot that ran the School's student groups.")),
+          built('cinema', t('La web que elegía por votación la película de cada miércoles en la Sala CEFI.', 'The web app where students voted the film shown every Wednesday in the CEFI room.')),
+          built('curso-inicial', t('Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.', 'The timetables of the 16 groups of the intake course, online and on site.'))
+        ],
+        more: t('Ver el proyecto →', 'See the project →')
+      },
+      {
+        id: 'lessons',
+        name: t('03 · Clases abiertas', '03 · Open classes'),
+        title: t('Lo que enseñé, grabado', 'What I taught, on record'),
+        lead: t(
+          'Dos cursos abiertos para toda la Facultad, grabados en el canal de la agrupación:',
+          "Two courses open to the whole School, recorded on the group's channel:"
+        ),
+        courses: project.lessons
+      }
+    ],
+    contact: {
+      id: contactId,
+      title: t('¿Necesitás a alguien que lidere y también construya?', 'Need someone who leads and also builds?'),
+      text: t('Coordiné un equipo, representé a miles de estudiantes y escribí el software que usaban. Puedo hacer lo mismo en tu equipo.', 'I coordinated a team, represented thousands of students and wrote the software they used. I can do the same in your team.'),
+      actions: [
+        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
+        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
+      ]
+    }
+  };
+}
+
 // R48 (S2, S16): the projects with a page of their own; each is served at `<id>/`.
-export const PAGES = [bddPipelinePage(), germinatorPage(), tareasHogarPage(), turneroPage(), reibotPage(), cursoInicialPage(), cinemaPage(), pyzzaPage()];
+export const PAGES = [bddPipelinePage(), germinatorPage(), tareasHogarPage(), turneroPage(), reibotPage(), cursoInicialPage(), cinemaPage(), pyzzaPage(), centroPage()];
 
 // R48 (S16): the page of a project by its address; undefined when it has none.
 export const projectPage = (id) => PAGES.find((page) => page.id === id);

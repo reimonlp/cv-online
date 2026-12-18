@@ -318,6 +318,9 @@ a { color: inherit; }
 
 #leadership { --work-accent: #c59bff; --work-copy: rgba(18, 14, 27, .9); --work-wash: rgba(10, 8, 15, .12); background: #100d18; }
 #leadership .work-photo { background: #100d18; }
+#leadership .to-page { margin: 12px 0 0; }
+#leadership .to-page .btn { padding-inline: 18px; background: #c59bff; color: #160d26; font-weight: 600; box-shadow: none; }
+#leadership .to-page .btn:hover { box-shadow: 0 0 0 4px #c59bff33; }
 /* Zoomed in on the group, trimming the gate, stairs and pavement around it. */
 #leadership .work-photo img { filter: saturate(.92) contrast(1.02); scale: 1.2; transform-origin: 55% 50%; }
 
@@ -339,6 +342,8 @@ a { color: inherit; }
   #leadership h2 { font-size: 38px; }
   #leadership .lead { margin-top: 8px; }
   #leadership .chips { margin-top: 12px; }
+  #leadership .to-page { margin-top: 8px; }
+  #leadership .lead { font-size: 13px; line-height: 1.45; }
 }
 
 @media (min-width: 720px) {

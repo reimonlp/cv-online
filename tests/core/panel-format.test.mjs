@@ -330,7 +330,7 @@ test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside
     href: 'bdd-pipeline/',
     label: both('Ver el proyecto en detalle →', 'See the project in detail →')
   });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'pizzas']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
