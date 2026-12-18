@@ -109,3 +109,8 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; 
 
 ## qa
 New or changed flows: Flow 38 (new), Flows 6 and 9 (the Turnero detail link), Flow 35 (the counts 391 and 2.521, the four pages).
+
+### QA result (2026-12-18)
+- `npm run qa`: 38 flows, all OK. Flow 38 walks the Turnero page: its palette (#0b080d, the #3a1838 glow, the orchid #d986cf), the panel's orchid button under its captures at every size and the way back, every text in both languages, the monitor in a 16:9 television, the desk and settings in windows titled by their captions, the kiosk photo with no frame, the five anchors all in this tab and no repository named, the layout from 360x640 to 1920x1080, 44px targets, contrast, keyboard, the accessibility tree and print.
+- Flows 6 and 9 reach and print the Turnero detail link; Flow 11 ships `turnero/`; Flow 35 counts 391 and 2.521.
+- By eye at 1440x900 and 390x844: the television beside the title on the desktop and under the buttons on the phone; the panel's orchid button under its three captures.
