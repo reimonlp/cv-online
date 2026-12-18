@@ -447,3 +447,31 @@ test('property: a crop on a project page is part of the capture it names: no lar
     assert.deepEqual(crop.alt, owner?.alt, `${crop.src} is described as its capture`);
   }
 });
+
+test('property: a project page links only inside the site, to a page the build ships or a panel of the portfolio, and outside it only to the mail, its own panel\'s links or the public repository only it links (R5, R48, R50, R56)', () => {
+  const addresses = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => addresses(item, found));
+    else if (node && typeof node === 'object') {
+      for (const key of ['href', 'link']) if (typeof node[key] === 'string') found.push(node[key]);
+      Object.values(node).forEach((item) => addresses(item, found));
+    }
+    return found;
+  };
+  const ids = PAGES.map((page) => page.id);
+  const panelIds = PANELS.map((item) => item.id);
+  const ownRepository = { 'bdd-pipeline': ['https://github.com/reimonlp/bdd-pipeline'], 'tareas-hogar': ['https://github.com/neurohogar/tareas-hogar'] };
+  for (const id of ids) {
+    const home = PANELS.find((item) => item.page?.href === `${id}/`);
+    assert.ok(home, `${id}: a panel leads to it`);
+    const own = [home.link, home.live?.href, ...(home.lessons ?? []).map((course) => course.link)].filter(Boolean);
+    for (const address of addresses(projectPage(id))) {
+      const page = /^\.\.\/([a-z-]+)\/$/.exec(address)?.[1];
+      const hash = /^\.\.\/#([a-z-]+)$/.exec(address)?.[1];
+      if (page) assert.ok(ids.includes(page), `${id}: ${address} is no page the build ships`);
+      else if (hash) assert.ok(panelIds.includes(hash), `${id}: ${address} names no panel`);
+      else if (address === '../' || address.startsWith('#') || address.startsWith('mailto:')) continue;
+      else assert.ok([...own, ...(ownRepository[id] ?? [])].includes(address) && PUBLIC_LINKS.concat(ownRepository[id] ?? []).some((link) => address.startsWith(link)),
+        `${id}: ${address} is no link of its panel`);
+    }
+  }
+});
