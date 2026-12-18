@@ -131,6 +131,7 @@ Feature: Mate panel
     Examples:
       | project                 |
       | Tareas Hogar            |
+      | Menú                    |
       | Germinator              |
       | Mate, Tinta y Disparate |
 

@@ -187,8 +187,8 @@ Feature: Project page
 
     Examples:
       | language | position | number | line                                          |
-      | Spanish  | 1        | 2.720  | escenarios Gherkin verificados en 5 proyectos |
-      | English  | 1        | 2,720  | verified Gherkin scenarios across 5 projects  |
+      | Spanish  | 1        | 2.812  | escenarios Gherkin verificados en 6 proyectos |
+      | English  | 1        | 2,812  | verified Gherkin scenarios across 6 projects  |
       | Spanish  | 2        | 10     | roles, cada uno con su propio gate            |
       | English  | 2        | 10     | roles, each with its own gate                 |
       | Spanish  | 3        | 0      | dependencias en tiempo de ejecución           |
@@ -196,7 +196,7 @@ Feature: Project page
       | Spanish  | 4        | 163    | commits en 6 semanas                          |
       | English  | 4        | 163    | commits in 6 weeks                            |
 
-  # The first figure is the sum of the counts of the five usage rows (R48).
+  # The first figure is the sum of the counts of the six usage rows (R48).
   @s21 @s28
   # Project page 18
   Scenario: Project page 18
@@ -503,7 +503,7 @@ Feature: Project page
       | 390x844  | above  |
       | 768x1024 | beside |
 
-  # Where it is used: the lead and five rows in order, each a name and a note as one link, and the count (R48, R40).
+  # Where it is used: the lead and six rows in order, each a name and a note as one link, and the count (R48, R40).
   @s28
   # Project page 39
   Scenario: Project page 39
@@ -515,7 +515,7 @@ Feature: Project page
       | Spanish  | Todo lo que lleva el sello de bdd-pipeline en este portfolio pasó por estos gates.        |
       | English  | Everything that carries the bdd-pipeline seal in this portfolio went through these gates. |
 
-  # The five usage rows, from the largest count to the smallest: the name and the note are one link, and the count is shown as text (R48, R5).
+  # The six usage rows, from the largest count to the smallest: the name and the note are one link, and the count is shown as text (R48, R5).
   @s28 @s31 @s9 @s11
   # Project page 40
   Scenario: Project page 40
@@ -532,8 +532,10 @@ Feature: Project page
       | English  | 3        | This site               | the portfolio you are reading                   | ../                                      | 590   |
       | Spanish  | 4        | Mate, Tinta y Disparate | sitio en producción de un taller literario      | ../#disparate                            | 93    |
       | English  | 4        | Mate, Tinta y Disparate | a writing workshop's site, live in production   | ../#disparate                            | 93    |
-      | Spanish  | 5        | bdd-pipeline            | se desarrolla con su propia copia estable       | https://github.com/reimonlp/bdd-pipeline | 48    |
-      | English  | 5        | bdd-pipeline            | developed with its own stable copy              | https://github.com/reimonlp/bdd-pipeline | 48    |
+      | Spanish  | 5        | Menú                    | PWA de recetas compartidas en tiempo real       | ../#menu                                 | 92    |
+      | English  | 5        | Menú                    | a PWA for recipes shared in real time           | ../#menu                                 | 92    |
+      | Spanish  | 6        | bdd-pipeline            | se desarrolla con su propia copia estable       | https://github.com/reimonlp/bdd-pipeline | 48    |
+      | English  | 6        | bdd-pipeline            | developed with its own stable copy              | https://github.com/reimonlp/bdd-pipeline | 48    |
 
   # Each usage bar's length is its count over the largest, 1100 the full bar; the bar is decoration and screen readers get the count as text (R48, R25).
   @s28 @s10
@@ -548,7 +550,8 @@ Feature: Project page
       | 1        | 1100  |
       | 2        | 889   |
       | 3        | 590   |
-      | 5        | 48    |
+      | 5        | 92    |
+      | 6        | 48    |
 
   # Built with: the chips, names that are not translated, then the paragraph (R48, R1).
   @s29
@@ -585,7 +588,7 @@ Feature: Project page
   # Project page 44
   Scenario: Project page 44
     Given I open the bdd-pipeline project page with no stored language
-    Then the bdd-pipeline project page has 10 anchors
+    Then the bdd-pipeline project page has 11 anchors
     And the bdd-pipeline project page has <count> anchors to <address> that open <where>
 
     Examples:
@@ -596,6 +599,7 @@ Feature: Project page
       | ../                                      | 1     | in the same tab                           |
       | ../#proyectos                            | 1     | in the same tab                           |
       | ../#disparate                            | 1     | in the same tab                           |
+      | ../#menu                                 | 1     | in the same tab                           |
       | https://github.com/reimonlp/bdd-pipeline | 2     | in a new tab without access to the opener |
       | mailto:contacto@reimon.dev               | 1     | in the same tab                           |
 

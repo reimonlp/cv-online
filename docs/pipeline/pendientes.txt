@@ -8,3 +8,4 @@ screen-sizes
 android-phone
 design
 panel-format
+mate-panel

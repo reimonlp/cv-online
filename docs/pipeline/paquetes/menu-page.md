@@ -70,8 +70,8 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 
 ## Artifacts
 
-- Gherkin: `features/menu-panel.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S29, S30, S31, S32, S33, S34, S35, S36), new, 16 scenarios; `features/menu-page.feature` (S1, S2, S4, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S32), new, 30 scenarios. Shared features follow the eighteenth panel and the tenth page: `features/navigation.feature` (S31, S33) eighteen panels, `#menu`, the order; `features/design.feature` (S3, S8, S34) dark, two screenshot buttons, 32 in all; `features/panel-format.feature` (S3) the label, its chapter, no place or note line; `features/android-phone.feature` (S8) 13 phones, two in Menú; `features/bdd-logo.feature` (S4, S36) four badges, Menú's 92; `features/delivery.feature` (S7, S9, S10) no outside link in the panel, its detail link, bullets, chips and captures print; `features/screen-sizes.feature` (S10, S35) the phone drops, still read by screen readers; `features/project-page.feature` (S1) the ten project pages, 2.720 and "This site" 590 (R48 follows: 1100 + 889 + 590 + 93 + 48).
-- QA: `qa/online-cv.md` new Flow 45; Flows 1, 4, 6, 9, 13, 17, 29 and 33 name the Menú panel, its detail link, captures and badge; Flow 35 the counts 590 and 2.720 and the ten pages.
+- Gherkin: `features/menu-panel.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S29, S30, S31, S32, S33, S34, S35, S36), new, 16 scenarios; `features/menu-page.feature` (S1, S2, S4, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S32), new, 30 scenarios. Shared features follow the eighteenth panel and the tenth page: `features/navigation.feature` (S31, S33) eighteen panels, `#menu`, the order; `features/design.feature` (S3, S8, S34) dark, two screenshot buttons, 32 in all; `features/panel-format.feature` (S3) the label, its chapter, no place or note line; `features/android-phone.feature` (S8) 13 phones, two in Menú; `features/bdd-logo.feature` (S4, S36) four badges, Menú's 92; `features/delivery.feature` (S7, S9, S10) no outside link in the panel, its detail link, bullets, chips and captures print; `features/screen-sizes.feature` (S10, S35) the phone drops, still read by screen readers; `features/project-page.feature` (S1, S37, S38) the ten project pages, 2.812 over 6 projects, "This site" 590 and the Menú usage row with its bar and anchor (R48 follows: 1100 + 889 + 590 + 93 + 92 + 48); `features/mate-panel.feature` (S39) the CV's bdd-pipeline entry names Menú.
+- QA: `qa/online-cv.md` new Flow 45; Flows 1, 4, 6, 9, 13, 17, 29 and 33 name the Menú panel, its detail link, captures and badge; Flow 35 the counts 590 and 2.812, the Menú usage row and 11 anchors; Flow 19 the CV's bdd-pipeline entry names Menú.
 
 ### Traceability (@s ↔ test)
 
@@ -111,18 +111,21 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 - S34: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 8; `acceptance/generated/design.acceptance.test.ts` — Design 8; QA Flows 13 and 45
 - S35: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 12; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1; QA Flows 17 and 45
 - S36: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 5; `acceptance/generated/bdd-logo.acceptance.test.ts` — bdd-pipeline logo 3, bdd-pipeline logo 5, bdd-pipeline logo 6, bdd-pipeline logo 7, bdd-pipeline logo 25, bdd-pipeline logo 27, bdd-pipeline logo 28; QA Flow 29
+- S37: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40, Project page 41, Project page 44; QA Flow 35
+- S38: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17, Project page 18; QA Flow 35
+- S39: `acceptance/generated/mate-panel.acceptance.test.ts` — Mate panel 9; QA Flow 19
 
 ## core
 **Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `menu/index.html`, `assets/site/`, `cv.html`, `cv.pdf`, `docs/spec.md`
 **Rules**: every S; the data.
 - Apply the approved sample (`tmp/muestra-menu.diff`, `git apply --binary`): the `menu` panel after `neurohogar` in `src/core/panels.mjs` (92, five bullets, eight chips, `page: {href: 'menu/'}`, two captures); `menuPage()` in `src/core/pages.mjs` with `MENU_REPOSITORY` and `MENU_APP`, added to `PAGES`; the `menu` entry of `RENDERERS` in `src/ui/render.mjs`; the palette in `src/ui/project.css` and `src/ui/styles.css`; the shell `menu/index.html`; the three WebP captures in `assets/site/`; the `cv.html` entry and the page-2 tightening, then `npm run build:cv` and `npm run check:cv`.
-- "Este sitio" counts 590 and the first figure 2.720: update `src/core/pages.mjs` and R48's two figures in `docs/spec.md` (2.674 → 2.720, 544 → 590).
+- "Este sitio" counts 590, and the usage rows gain `portfolioUse('menu', …)` with the note of R48, so the first figure reads 2.812 over 6 projects; the CV's bdd-pipeline entry reads "Gobierna Tareas Hogar, Menú, Germinator, Mate, Tinta y Disparate y este sitio." and `cv.pdf` stays two A4 pages.
 - The core gate runs the ui suite: the shell `menu/index.html` comes with the data, in the same commit.
 
 ## acceptance
 **Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
 **Rules**: every S.
-- The shared steps gain the Menú subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the name map of `index.ts`, the Software chapter, the pieces map for its bullet details, bullets from the third on and chips) and the CV entry `Menú` in `CV_ENTRIES`; the new steps cover the panel's eight chips, the terracotta button and its contrast, the gradient, the two captures in phones with their labels, the page's three header buttons, the window capture captioned `menu.reimon.dev`, the four real-time cards, the progress rows, the four area rows over 32, the seven anchors with their tabs, and the absence of the endpoint and private details.
+- The shared steps gain the Menú subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the name map of `index.ts`, the Software chapter, the pieces map for its bullet details, bullets from the third on and chips) and the CV entry `Menú` in `CV_ENTRIES`, and the `../#menu` usage row and anchor of the bdd-pipeline page; the new steps cover the panel's eight chips, the terracotta button and its contrast, the gradient, the two captures in phones with their labels, the page's three header buttons, the window capture captioned `menu.reimon.dev`, the four real-time cards, the progress rows, the four area rows over 32, the seven anchors with their tabs, and the absence of the endpoint and private details.
 
 ## ui
 **Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `menu/`
@@ -137,7 +140,7 @@ Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.css
 Boundaries to check, and the invariants worth a property test: every built-with badge's count is its panel's data and the bdd-pipeline usage rows add up to the first figure; a page links outside the site only addresses its own repository or live app, which the portfolio never links (R5).
 
 ## hardener
-Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/menu-panel.feature`, `features/menu-page.feature`, `features/project-page.feature`, `features/navigation.feature`, `features/bdd-logo.feature`.
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/menu-panel.feature`, `features/menu-page.feature`, `features/project-page.feature`, `features/navigation.feature`, `features/bdd-logo.feature`, `features/mate-panel.feature`.
 
 ## qa
-New or changed flows: Flow 45 (new), Flows 1, 4, 6, 9, 13, 17, 29 and 33 (the Menú panel, its detail link, captures and badge), Flow 35 (the counts 590 and 2.720, the ten pages).
+New or changed flows: Flow 45 (new), Flows 1, 4, 6, 9, 13, 17, 29 and 33 (the Menú panel, its detail link, captures and badge), Flow 35 (the counts 590 and 2.812, the Menú usage row, 11 anchors), Flow 19 (the CV's bdd-pipeline entry).
