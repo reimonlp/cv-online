@@ -213,7 +213,8 @@ export const PANELS = [
       t('Versión mínima', 'Minimum version'), t('Posponer / pausar', 'Snooze / pause'), t('Historial + deshacer', 'History + undo'),
       t('Offline-first'), t('Instalable', 'Installable'), t('Tipografía legible', 'Readable type')
     ],
-    link: 'https://github.com/neurohogar/tareas-hogar',
+    // R41, R50: the panel's one link, to its project page; that page, not the panel, links the repository.
+    page: { href: 'tareas-hogar/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
     shots: [
       shot('th-pending.webp', t('Lista de pendientes con fecha sin culpa, primer paso y versión mínima', 'Pending list with guilt-free dates, first step and minimum version'), t('Pendientes · sin culpa', 'Pending · no guilt')),
       shot('th-panel.webp', t('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), t('Panel · pasos y mínima', 'Panel · steps and minimum')),

@@ -353,12 +353,11 @@ test('R43 (S63-S68): the three window frames share one header: title, then minim
   assert.doesNotMatch(css, /\.bar i \{[^}]*border-radius: 50%/, 'no macOS dots');
 });
 
-test('the Tareas Hogar repository link shows alone, with no note beside it', () => {
+test('R50: the Tareas Hogar panel names no repository and has no note', () => {
   const { document } = setup();
   assert.equal(document.querySelector('#neurohogar .note'), null);
-  const repo = document.querySelector('#neurohogar .repo');
-  assert.equal(repo.textContent, 'github.com/neurohogar/tareas-hogar');
-  assert.equal(repo.querySelector(':scope > a').getAttribute('href'), 'https://github.com/neurohogar/tareas-hogar');
+  assert.equal(document.querySelector('#neurohogar .repo'), null);
+  assert.ok(!document.querySelector('#neurohogar').textContent.includes('github.com/neurohogar/tareas-hogar'));
 });
 
 test('the language button switches the whole page, keeps focus and announces the change', () => {

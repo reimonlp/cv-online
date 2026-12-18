@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['proyectos', 'germinator/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.461', '2,461'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.493', '2,493'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 331, '../'],
+    ['Este sitio', 'This site', 363, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 331 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 363 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -244,4 +244,49 @@ test('R49, R3 (S23, S24): the chips are names, and the contact has the address a
 
 test('R49, R5 (S26): no text of the page names or links a repository', () => {
   assert.doesNotMatch(JSON.stringify(germinator), /github/i);
+});
+
+// ---------- R50: the Tareas Hogar page ----------
+
+const hogar = projectPage('tareas-hogar');
+const hogarPart = (id) => hogar.sections.find((item) => item.id === id);
+
+test('R50 (S3–S6): the header follows the panel; the repository is the page\'s, the panel links the page and not the repository', () => {
+  const home = panel('neurohogar');
+  assert.deepEqual([hogar.title, hogar.eyebrow, hogar.chapter], [home.title, home.eyebrow, 'software']);
+  assert.deepEqual(hogar.documentTitle, both('Tareas Hogar — reimon.dev'));
+  assert.equal(hogar.back.href, '../#neurohogar');
+  assert.deepEqual(hogar.actions.map((action) => action.href), ['#contacto', 'https://github.com/neurohogar/tareas-hogar']);
+  assert.deepEqual(hogar.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
+  assert.deepEqual(hogar.figures.map((figure) => figure.value.es), ['889', '4', '0', '2']);
+  assert.deepEqual(home.page, { href: 'tareas-hogar/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.equal(home.link, undefined);
+});
+
+test('R50 (S7): seven numbered sections in order', () => {
+  assert.deepEqual(hogar.sections.map((item) => item.id), ['problem', 'safety', 'advisor', 'app', 'speed', 'tested', 'stack']);
+  hogar.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  assert.deepEqual(hogarPart('tested').title, both('889 escenarios, de la fila al historial', '889 scenarios, from the row to the history'));
+});
+
+test('R50 (S8–S11): four rules, four steps with the panel capture, the three captures as screens and six dated rows', () => {
+  assert.deepEqual(hogarPart('safety').cuts.map((rule) => rule.title.es), ['Empezar cuesta menos', 'Cero culpa', 'Invitar, no ordenar', 'Tono adulto']);
+  assert.deepEqual(hogarPart('advisor').steps.map((step) => step.lead.es), ['Primer paso.', 'Versión mínima.', 'Sin culpa.', 'Vuelve sola.']);
+  const { shots } = panel('neurohogar');
+  assert.deepEqual([hogarPart('advisor').capture, ...hogarPart('app').screens].map(({ src }) => shots.findIndex((shot) => shot.src === src)), [1, 0, 1, 2]);
+  assert.deepEqual(hogarPart('app').screens.map((screen) => screen.title.es), ['Pendientes', 'Panel de tarea', 'Historial']);
+  assert.deepEqual(hogarPart('speed').rows.map((row) => row.tag.es), ['12 nov', '13 nov', '15 nov', '17 nov', '20 nov', '24 nov']);
+});
+
+test('R50 (S12): eight areas from the largest count down that add up to the badge, each bar over the largest', () => {
+  const { uses, more } = hogarPart('tested');
+  assert.deepEqual(uses.map((use) => use.count), [173, 135, 135, 125, 99, 85, 81, 56]);
+  assert.equal(uses.reduce((sum, use) => sum + use.count, 0), panel('neurohogar').scenarios);
+  assert.deepEqual([uses[0].share, uses[7].share], [1, 56 / 173]);
+  assert.equal(more.href, '../bdd-pipeline/');
+});
+
+test('R50 (S13–S15): the chips are names, and the contact has the address and the way back', () => {
+  assert.deepEqual(hogarPart('stack').chips.map((chip) => chip.es), ['SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0']);
+  assert.deepEqual(hogar.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#neurohogar']);
 });

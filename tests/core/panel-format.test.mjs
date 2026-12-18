@@ -237,8 +237,9 @@ test('R37, R17 (S79, S80): the capture is registered at its 2x size with a narro
   assert.equal(IMAGES['curso-grilla-desktop.webp'], undefined);
 });
 
-test('R5, R44 (S4, S38): the portfolio has nine outside links, and the bdd-pipeline repository is not one of them', () => {
-  assert.equal(PUBLIC_LINKS.length, 9);
+test('R5, R44, R50 (S4, S38): the portfolio has eight outside links, and neither the bdd-pipeline nor the Tareas Hogar repository is one of them', () => {
+  assert.equal(PUBLIC_LINKS.length, 8);
+  assert.ok(!PUBLIC_LINKS.includes('https://github.com/neurohogar/tareas-hogar'));
   assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/bdd-pipeline'));
   assert.ok(PUBLIC_LINKS.includes('https://disparate.com.ar/'));
   assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/ingreso_info_unlp'));
@@ -324,12 +325,12 @@ test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that as
   for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
 });
 
-test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator one does, and no other', () => {
+test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator and Tareas Hogar ones do, and no other', () => {
   assert.deepEqual(panel('bdd-pipeline').page, {
     href: 'bdd-pipeline/',
     label: both('Ver el proyecto en detalle →', 'See the project in detail →')
   });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'proyectos']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'proyectos']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
