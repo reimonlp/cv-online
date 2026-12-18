@@ -397,7 +397,8 @@ export const PANELS = [
       )
     }],
     // R37 (S82): artwork over the window's corner, not enlarged.
-    seal: { src: site('curso-sello.webp'), alt: t('Ingreso 2022', '2022 intake') }
+    seal: { src: site('curso-sello.webp'), alt: t('Ingreso 2022', '2022 intake') },
+    page: { href: 'curso-inicial/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') }
   },
   {
     id: 'leadership',

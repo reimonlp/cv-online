@@ -131,7 +131,7 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) :is(.kicker, .figures dd) { color: var(--soft); }
 :is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
 :is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
@@ -200,6 +200,29 @@ body.reibot {
 .reibot .cards li { border-color: var(--edge); background: linear-gradient(#1f0907, #120403); }
 .reibot .cards p { color: var(--soft); }
 @media (min-width: 960px) { .reibot .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Curso Inicial: the panel's deep violet with its glow and the intake's gold. */
+body.curso-inicial {
+  --c: #ffc50f;
+  --warn: #ffe08a;
+  --edge: #3f1a55;
+  --text: #e3d8ec;
+  --soft: #cbbcd8;
+  background: radial-gradient(circle at 80% 0, #6a1a86 0, transparent 50%) no-repeat, #16021f;
+}
+.curso-inicial .topbar { background: linear-gradient(#16021f 70%, #16021f00); }
+.curso-inicial .figures div { background: #26093599; }
+.curso-inicial .btn { color: #1c0628; }
+.curso-inicial .btn.outline { color: var(--c); }
+.curso-inicial .btn.outline:hover { background: #ffc50f1a; }
+.curso-inicial .grid-bg { background-image: linear-gradient(#ffc50f0d 1px, transparent 1px), linear-gradient(90deg, #ffc50f0d 1px, transparent 1px); }
+.curso-inicial .leaf { display: none; }
+.curso-inicial h1 em { font-style: normal; color: var(--c); }
+.curso-inicial .stages code { color: var(--c); }
+.curso-inicial .cards { grid-template-columns: 1fr; }
+.curso-inicial .cards li { border-color: var(--edge); background: linear-gradient(#260935, #170421); }
+.curso-inicial .cards p { color: var(--soft); }
+.curso-inicial .avatar img { filter: drop-shadow(0 0 48px #ffc50f40); }
+@media (min-width: 960px) { .curso-inicial .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
 .project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
 .project .still .wa-head img { width: 32px; height: 32px; }
@@ -278,10 +301,12 @@ body.reibot {
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar, .turnero, .reibot) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot) .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) .still { width: 250px; margin: 0; }
   .turnero .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
   .turnero .intro .still.wide { width: 100%; }
+  .curso-inicial .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
+  .curso-inicial .intro .still.wide { width: 100%; }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
   .cabinet > .num { grid-area: 2 / 1; }
@@ -293,8 +318,8 @@ body.reibot {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }

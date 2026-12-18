@@ -98,8 +98,8 @@ test('the panels of the projects with a page link to it: their only link, drawn 
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot']);
-    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/']]) {
+    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot', 'curso-inicial']);
+    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['curso-inicial', 'curso-inicial/']]) {
       assert.deepEqual([...document.querySelectorAll(`#${id} a`)].map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
     }
   }

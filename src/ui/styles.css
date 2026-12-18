@@ -398,6 +398,9 @@ a { color: inherit; }
 #neurohogar .why strong { font-weight: 600; color: #fff; }
 /* The way into the project's own page (R41, R50), filled in the page's sage. */
 #neurohogar .to-page { margin: 12px 0 0; }
+#curso-inicial .to-page { margin: 12px 0 0; }
+#curso-inicial .to-page .btn { padding-inline: 18px; background: #ffc50f; color: #1c0628; font-weight: 600; box-shadow: none; }
+#curso-inicial .to-page .btn:hover { box-shadow: 0 0 0 4px #ffc50f33; }
 #neurohogar .to-page .btn { padding-inline: 18px; background: #9ed0b4; color: #0b221a; font-weight: 600; box-shadow: none; }
 #neurohogar .to-page .btn:hover { box-shadow: 0 0 0 4px #9ed0b433; }
 

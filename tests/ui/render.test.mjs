@@ -838,7 +838,7 @@ test('the Curso Inicial window frame holds only the capture of the original app,
     const seal = document.querySelector('#curso-inicial .seal');
     assert.equal(seal.getAttribute('alt'), curso.seal.alt[language]);
     assert.equal(seal.closest('button, a'), null);
-    assert.equal(document.querySelector('#curso-inicial a'), null);
+    assert.deepEqual([...document.querySelectorAll('#curso-inicial a')].map((link) => link.getAttribute('href')), ['curso-inicial/'], 'its one link is its detail page (R53)');
   }
   // Shown whole: scaled to the frame's width, never cropped to a height.
   assert.match(STYLES(), /#curso-inicial \.browser img \{ display: block; width: 100%; height: auto; \}/);

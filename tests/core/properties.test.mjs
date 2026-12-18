@@ -336,7 +336,7 @@ test('property: every project page has both languages in every text and, when it
   }
 });
 
-test('property: every image of a project page is a registered capture of its panel, a described photo of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
+test('property: every image of a project page is a registered capture of its panel, a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -354,6 +354,9 @@ test('property: every image of a project page is a registered capture of its pan
       if (figures.includes(item)) {
         assert.ok(item.alt.es && item.alt.en && item.caption.es && item.caption.en, `${page.id}: ${item.src} is a described, captioned figure`);
         assert.ok(imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is registered with a narrower copy`);
+      }
+      else if (item.src && item.src === panelOf.seal?.src) {
+        assert.deepEqual(item.alt, panelOf.seal.alt, `${page.id}: ${item.src} is its panel's seal, described as there`);
       }
       else if (item.src && (panelOf.photos ?? []).includes(item.src)) {
         assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described photo of its panel`);
@@ -380,7 +383,7 @@ test('property: a section that draws its parts over a figure has one marker per 
   }
 });
 
-test('property: a project page built on a private repository links nothing outside the site but the mail (R49, R51, R52)', () => {
+test('property: a project page built on a private repository, or linking none, links nothing outside the site but the mail (R49, R51, R52, R53)', () => {
   const hrefs = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => hrefs(item, found));
     else if (node && typeof node === 'object') {
@@ -389,7 +392,7 @@ test('property: a project page built on a private repository links nothing outsi
     }
     return found;
   };
-  for (const id of ['germinator', 'turnero', 'reibot']) {
+  for (const id of ['germinator', 'turnero', 'reibot', 'curso-inicial']) {
     const outside = hrefs(projectPage(id)).filter((address) => !/^(\.\.\/|#)/.test(address));
     assert.ok(outside.length > 0 && outside.every((address) => address.startsWith('mailto:')), `${id}: ${outside}`);
   }
