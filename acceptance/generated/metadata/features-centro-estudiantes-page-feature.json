@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/centro-estudiantes-page.feature",
+  "ir_path": "acceptance/generated/ir/centro-estudiantes-page.json",
+  "implementation_hash": "sha256:7ad320e00a78e46ec288b193dadbce97c603065a96cbaa1e494657c1120939b9",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/centro-estudiantes-page.acceptance.test.ts"
+  ]
+}

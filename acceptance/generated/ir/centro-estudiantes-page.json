@@ -1,0 +1,999 @@
+{
+  "name" : "Centro de Estudiantes page",
+  "scenarios" : [ {
+    "name" : "Centro de Estudiantes page 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ ships centro-estudiantes/index.html"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the Centro de Estudiantes project page is the <language> text of its page data in src/core",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page loads nothing from outside the site"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page has a single main landmark"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page scrolls with no panel snapping"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page's ground is #100d18 with a violet #7c3aed glow and a gold #f5c518 glow"
+    }, {
+      "keyword" : "And",
+      "text" : "the accent of the Centro de Estudiantes project page is the lilac #c59bff"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Centro de Estudiantes project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page is in English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page is in Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the language toggle"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the portfolio keeping what is stored"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page is titled \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page has the description \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page has the site's favicon"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Centro de Estudiantes — reimon.dev",
+      "description" : "Centro de Estudiantes de la Facultad de Informática de la UNLP: la elección de 2023, ganada con el 61,92 % de los votos, la presidencia en 2024, las clases abiertas y el software hecho para los estudiantes."
+    }, {
+      "language" : "English",
+      "title" : "Student Union — reimon.dev",
+      "description" : "The Student Union of the UNLP School of Computer Science: the 2023 election, won with 61.92% of the vote, the 2024 presidency, the open classes and the software built for the students."
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the top bar of the Centro de Estudiantes project page stays in view at the top while the page scrolls"
+    }, {
+      "keyword" : "And",
+      "text" : "the top bar of the Centro de Estudiantes project page holds, in order, the back link and the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the back link of the Centro de Estudiantes project page reads \"<back>\" and leads to ../#leadership",
+      "parameters" : [ "back" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "back" : "← Volver al portfolio"
+    }, {
+      "language" : "English",
+      "back" : "← Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the back link of the Centro de Estudiantes project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes panel is in view and the address ends in #leadership"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the label of the Centro de Estudiantes project page reads \"UNLP · CEFI · 2023–2024\""
+    }, {
+      "keyword" : "And",
+      "text" : "\"UNLP\" in the label of the Centro de Estudiantes project page has the colour of the UNLP chapter"
+    }, {
+      "keyword" : "And",
+      "text" : "the title of the Centro de Estudiantes project page is a first-level heading reading \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"<accent>\" in the title of the Centro de Estudiantes project page is in the lilac #c59bff",
+      "parameters" : [ "accent" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header of the Centro de Estudiantes project page shows no logo"
+    }, {
+      "keyword" : "And",
+      "text" : "the pitch of the Centro de Estudiantes project page reads \"<pitch>\"",
+      "parameters" : [ "pitch" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "Centro de Estudiantes",
+      "accent" : "Centro",
+      "pitch" : "En noviembre de 2023 nuestra lista, Franja Morada, ganó la elección del Centro de Estudiantes de la Facultad de Informática con más del doble de votos que la segunda, y en 2024 lo presidí. Además di clases abiertas y desarrollé el software que usaron los estudiantes."
+    }, {
+      "language" : "English",
+      "title" : "Student Union",
+      "accent" : "Student",
+      "pitch" : "In November 2023 our list, Franja Morada, won the election of the Student Union of the School of Computer Science with more than twice the votes of the runner-up, and in 2024 I presided over it. I also taught open classes and built the software the students used."
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header of the Centro de Estudiantes project page shows the panel's team photo described as \"<photo>\"",
+      "parameters" : [ "photo" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the photo of the Centro de Estudiantes project page's header has rounded corners and no window frame"
+    }, {
+      "keyword" : "And",
+      "text" : "the photo of the Centro de Estudiantes project page's header is not a button"
+    }, {
+      "keyword" : "And",
+      "text" : "the photo of the Centro de Estudiantes project page's header sits <place> the title",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "place" : "under",
+      "photo" : "El equipo de Franja Morada frente a la Facultad de Informática"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "place" : "under",
+      "photo" : "The Franja Morada team in front of the School of Computer Science"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "place" : "beside",
+      "photo" : "El equipo de Franja Morada frente a la Facultad de Informática"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "place" : "beside",
+      "photo" : "The Franja Morada team in front of the School of Computer Science"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the photo of the Centro de Estudiantes project page's header is at most 460 pixels wide"
+    }, {
+      "keyword" : "And",
+      "text" : "the photo of the Centro de Estudiantes project page's header starts no higher than the title"
+    } ],
+    "examples" : [ {
+      "size" : "960x900"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header button \"<talk>\" jumps to #contacto of the Centro de Estudiantes project page",
+      "parameters" : [ "talk" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header button \"<election>\" jumps to #election-title of the Centro de Estudiantes project page",
+      "parameters" : [ "election" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "talk" : "Hablemos",
+      "election" : "Ver la elección ↓"
+    }, {
+      "language" : "English",
+      "talk" : "Let's talk",
+      "election" : "See the election ↓"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "figure <position> of the Centro de Estudiantes project page reads \"<number>\" with \"<line>\"",
+      "parameters" : [ "position", "number", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "number" : "1.670",
+      "line" : "votos para nuestra lista en 2023"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "number" : "1,670",
+      "line" : "votes for our list in 2023"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "number" : "61,92 %",
+      "line" : "de los votos emitidos"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "number" : "61.92%",
+      "line" : "of the votes cast"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "number" : "+888",
+      "line" : "votos de ventaja sobre la segunda lista"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "number" : "+888",
+      "line" : "votes ahead of the runner-up list"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "number" : "+3.500",
+      "line" : "vistas de las clases abiertas grabadas"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "number" : "+3,500",
+      "line" : "views of the recorded open classes"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number and name lines of the Centro de Estudiantes project page's sections read, in order, \"<sections>\"",
+      "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the Centro de Estudiantes project page, with no number and name line"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "sections" : "01 · La elección, 02 · Software para el CEFI, 03 · Clases abiertas"
+    }, {
+      "language" : "English",
+      "sections" : "01 · The election, 02 · Software for the union, 03 · Open classes"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the heading of section <section> of the Centro de Estudiantes project page reads \"<heading>\"",
+      "parameters" : [ "section", "heading" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "heading" : "Más del doble que la segunda lista"
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "heading" : "More than twice the runner-up"
+    }, {
+      "language" : "Spanish",
+      "section" : "02",
+      "heading" : "Tres sistemas para los estudiantes"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "heading" : "Three systems for the students"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "heading" : "Lo que enseñé, grabado"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "heading" : "What I taught, on record"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the body of section <section> of the Centro de Estudiantes project page reads \"<body>\"",
+      "parameters" : [ "section", "body" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "body" : "Elección del Centro de Estudiantes de la Facultad de Informática, noviembre de 2023. Votos de cada lista:"
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "body" : "Election of the Student Union of the School of Computer Science, November 2023. Votes for each list:"
+    }, {
+      "language" : "Spanish",
+      "section" : "02",
+      "body" : "Además de representar, construí las herramientas que el Centro de Estudiantes necesitaba:"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "body" : "Besides representing the students, I built the tools the union needed:"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "body" : "Dos cursos abiertos para toda la Facultad, grabados en el canal de la agrupación:"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "body" : "Two courses open to the whole School, recorded on the group's channel:"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "row <position> of section 01 of the Centro de Estudiantes project page reads \"<list>\" with \"<note>\", \"<votes>\" votes and \"<share>\"",
+      "parameters" : [ "position", "list", "note", "votes", "share" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "list" : "Franja Morada",
+      "note" : "mi lista",
+      "votes" : "1.670",
+      "share" : "61,92 %"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "list" : "Franja Morada",
+      "note" : "my list",
+      "votes" : "1,670",
+      "share" : "61.92%"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "list" : "La Fuente",
+      "note" : "la segunda lista",
+      "votes" : "782",
+      "share" : "29 %"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "list" : "La Fuente",
+      "note" : "the runner-up list",
+      "votes" : "782",
+      "share" : "29%"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bar of row <position> of section 01 of the Centro de Estudiantes project page is <votes>/1670 of the full bar",
+      "parameters" : [ "position", "votes" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the bar of row <position> of section 01 of the Centro de Estudiantes project page is hidden from screen readers",
+      "parameters" : [ "position" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "votes" : "1670"
+    }, {
+      "position" : "2",
+      "votes" : "782"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "card <position> of section 02 of the Centro de Estudiantes project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "card <position> of section 02 of the Centro de Estudiantes project page links \"<more>\" to <address> in the same tab",
+      "parameters" : [ "position", "more", "address" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "title" : "reiBOT",
+      "line" : "El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.",
+      "more" : "Ver el proyecto →",
+      "address" : "../reibot/"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "title" : "reiBOT",
+      "line" : "The WhatsApp bot that ran the School's student groups.",
+      "more" : "See the project →",
+      "address" : "../reibot/"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "title" : "Cinema CEFI",
+      "line" : "La web que elegía por votación la película de cada miércoles en la Sala CEFI.",
+      "more" : "Ver el proyecto →",
+      "address" : "../cinema/"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "title" : "Cinema CEFI",
+      "line" : "The web app where students voted the film shown every Wednesday in the CEFI room.",
+      "more" : "See the project →",
+      "address" : "../cinema/"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "title" : "Curso Inicial 2022",
+      "line" : "Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.",
+      "more" : "Ver el proyecto →",
+      "address" : "../curso-inicial/"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "title" : "Curso Inicial 2022",
+      "line" : "The timetables of the 16 groups of the intake course, online and on site.",
+      "more" : "See the project →",
+      "address" : "../curso-inicial/"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the cards of section 02 of the Centro de Estudiantes project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "columns" : "1"
+    }, {
+      "size" : "1440x900",
+      "columns" : "3"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 21",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "course <position> of section 03 of the Centro de Estudiantes project page is headed \"<course>\" with \"<meta>\"",
+      "parameters" : [ "position", "course", "meta" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the title of course <position> of section 03 of the Centro de Estudiantes project page links to <playlist> in a new tab without access to the opener",
+      "parameters" : [ "position", "playlist" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "course" : "Taller Fullstack con React",
+      "meta" : "5 clases · 10 h · 2023",
+      "playlist" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "course" : "Fullstack workshop with React",
+      "meta" : "5 classes · 10 h · 2023",
+      "playlist" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "course" : "Organización de Computadoras",
+      "meta" : "3 prácticas · ingreso 2023",
+      "playlist" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "course" : "Computer Organization",
+      "meta" : "3 practice classes · 2023 intake",
+      "playlist" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 22",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "frame <position> of course <course> of the Centro de Estudiantes project page is described as \"<description>\" with the caption \"<caption>\"",
+      "parameters" : [ "position", "course", "description", "caption" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "course" : "1",
+      "position" : "1",
+      "description" : "Ramas de git dibujadas en clase",
+      "caption" : "Git"
+    }, {
+      "language" : "English",
+      "course" : "1",
+      "position" : "2",
+      "description" : "From file to repository: stage, commit and push",
+      "caption" : "Commits"
+    }, {
+      "language" : "Spanish",
+      "course" : "1",
+      "position" : "3",
+      "description" : "HTML y CSS con el resultado al lado",
+      "caption" : "CSS"
+    }, {
+      "language" : "English",
+      "course" : "1",
+      "position" : "4",
+      "description" : "HTTP upgraded to WebSocket between client and server",
+      "caption" : "WebSocket"
+    }, {
+      "language" : "Spanish",
+      "course" : "1",
+      "position" : "5",
+      "description" : "Servidor de chat con Express y socket.io, comentado línea por línea",
+      "caption" : "socket.io"
+    }, {
+      "language" : "English",
+      "course" : "2",
+      "position" : "1",
+      "description" : "Binary to decimal: each bit times its power of 2",
+      "caption" : "Binary"
+    }, {
+      "language" : "Spanish",
+      "course" : "2",
+      "position" : "2",
+      "description" : "Tablas de verdad de las compuertas lógicas",
+      "caption" : "Compuertas"
+    }, {
+      "language" : "English",
+      "course" : "2",
+      "position" : "3",
+      "description" : "AND, OR and NOT built only from NAND",
+      "caption" : "NAND"
+    }, {
+      "language" : "Spanish",
+      "course" : "2",
+      "position" : "4",
+      "description" : "Memoria que necesita una terminal, en bits y bytes",
+      "caption" : "Memoria"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 23",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "section 03 of the Centro de Estudiantes project page shows 9 class frames"
+    }, {
+      "keyword" : "And",
+      "text" : "no class frame of the Centro de Estudiantes project page is a button"
+    }, {
+      "keyword" : "And",
+      "text" : "the class frames of the Centro de Estudiantes project page are <columns> in a row",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "2"
+    }, {
+      "size" : "768x1024",
+      "columns" : "2"
+    }, {
+      "size" : "1440x900",
+      "columns" : "5"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 24",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact call to action of the Centro de Estudiantes project page has the address #contacto"
+    }, {
+      "keyword" : "And",
+      "text" : "the heading of the contact call to action of the Centro de Estudiantes project page reads \"<heading>\"",
+      "parameters" : [ "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Centro de Estudiantes project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Centro de Estudiantes project page has a button \"contacto@reimon.dev\" to mailto:contacto@reimon.dev"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Centro de Estudiantes project page has a button \"<back>\" to ../#leadership",
+      "parameters" : [ "back" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no phone number is in the Centro de Estudiantes project page's DOM"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "¿Necesitás a alguien que lidere y también construya?",
+      "line" : "Coordiné un equipo, representé a miles de estudiantes y escribí el software que usaban. Puedo hacer lo mismo en tu equipo.",
+      "back" : "Volver al portfolio"
+    }, {
+      "language" : "English",
+      "heading" : "Need someone who leads and also builds?",
+      "line" : "I coordinated a team, represented thousands of students and wrote the software they used. I can do the same in your team.",
+      "back" : "Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 25",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page has 10 anchors"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page has <count> anchors to <address> that open in <tab>",
+      "parameters" : [ "count", "address", "tab" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no anchor of the Centro de Estudiantes project page leads outside the site, the mailto link and the two playlists aside"
+    } ],
+    "examples" : [ {
+      "count" : "2",
+      "address" : "../#leadership",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "#contacto",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "#election-title",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "mailto:contacto@reimon.dev",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "../reibot/",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "../cinema/",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "../curso-inicial/",
+      "tab" : "the same tab"
+    }, {
+      "count" : "1",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym",
+      "tab" : "a new tab"
+    }, {
+      "count" : "1",
+      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_",
+      "tab" : "a new tab"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 26",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page names no endpoint"
+    }, {
+      "keyword" : "And",
+      "text" : "no text, title, description or image alternative of the Centro de Estudiantes project page names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Ramón"
+    }, {
+      "language" : "English",
+      "name" : "Ligorria"
+    }, {
+      "language" : "Spanish",
+      "name" : "github"
+    }, {
+      "language" : "English",
+      "name" : "reimonlp"
+    }, {
+      "language" : "Spanish",
+      "name" : "instagram"
+    }, {
+      "language" : "English",
+      "name" : "blanco"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 27",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv.html does not contain \"<text>\"",
+      "parameters" : [ "text" ]
+    } ],
+    "examples" : [ {
+      "text" : "1.670"
+    }, {
+      "text" : "61,92"
+    }, {
+      "text" : "La Fuente"
+    }, {
+      "text" : "+888"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 28",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "text contrast of the Centro de Estudiantes project page is at least 4.5 to 1 in both languages"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Centro de Estudiantes project page has a touch target of at least 44 by 44 pixels"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Centro de Estudiantes project page shows a visible focus ring when focused"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 29",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the Centro de Estudiantes project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the printed page is A4 portrait with dark ink on a light background"
+    }, {
+      "keyword" : "And",
+      "text" : "every section of the Centro de Estudiantes project page is printed whole"
+    }, {
+      "keyword" : "And",
+      "text" : "the photo, the bars and the class frames of the Centro de Estudiantes project page are printed"
+    }, {
+      "keyword" : "And",
+      "text" : "the <piece> of the Centro de Estudiantes project page is not printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "language toggle"
+    }, {
+      "piece" : "header buttons"
+    }, {
+      "piece" : "buttons of the contact call to action"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 30",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes panel's detail link reads \"<text>\" and leads to centro-estudiantes/ in the same tab",
+      "parameters" : [ "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes panel's detail link is a button filled with the lilac #c59bff, with dark text that reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes detail link is shown"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes detail link has a touch target of at least 44 by 44 pixels"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes detail link sits above the courses of the Centro de Estudiantes panel"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes panel still links its two playlists"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "text" : "See the project in detail →"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "1024x768",
+      "language" : "English",
+      "text" : "See the project in detail →"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of the Centro de Estudiantes panel is <font> pixels",
+      "parameters" : [ "font" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes panel fits one screen"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "font" : "13"
+    }, {
+      "size" : "390x844",
+      "font" : "14"
+    }, {
+      "size" : "1440x900",
+      "font" : "17"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the Centro de Estudiantes panel's detail link"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Centro de Estudiantes project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the Centro de Estudiantes project page is in English"
+    } ],
+    "examples" : [ ]
+  } ]
+}

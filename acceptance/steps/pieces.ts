@@ -29,6 +29,7 @@ const SELECTORS: Record<string, string> = {
   'Cinema CEFI detail link': '#cinema a[href="cinema/"]',
   'Pyzza! detail link': '#pizzas a[href="pyzza/"]',
   'Pyzza! stack chips': '#pizzas .chips',
+  'Centro de Estudiantes detail link': '#leadership a[href="centro-estudiantes/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',

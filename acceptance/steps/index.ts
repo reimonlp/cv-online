@@ -1175,7 +1175,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (?!.* of the Curso Inicial project page is printed$)(.+) is printed$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
   } },
-  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
   } },
   { pattern: /^every panel is printed$/, run: (w) => {
@@ -1357,7 +1357,7 @@ const definitions: StepDefinition[] = [
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
     if (/ (descriptions?|text alternative)$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
-  { pattern: /^the (?!logo of the built-with badge|bar of usage row |drawing of the heater cycle )(.+) is hidden from screen readers$/, run: (w, name) => {
+  { pattern: /^the (?!logo of the built-with badge|bar of usage row |bar of row |drawing of the heater cycle )(.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
   } },
@@ -1808,7 +1808,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
@@ -2196,7 +2196,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the built-with badge of the (.+) panel sits clear of every text, link, chip, capture and caption of its panel$/, run: (w, name) => {
     badgeIsClear(w, name);
   } },
-  { pattern: /^the (.+) panel does not overflow its screen$/, run: (w, name) => {
+  { pattern: /^the (.+) panel (?:does not overflow its screen|fits one screen)$/, run: (w, name) => {
     const node = panelNode(w, name);
     // jsdom lays nothing out (QA's fit measures the pixels): what the stylesheet can prove is that nothing of the panel
     // asks for more than the screen: its height is at most the screen's, and the badge does not add height to the flow.

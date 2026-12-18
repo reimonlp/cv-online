@@ -33,7 +33,8 @@ const SUBJECTS = [
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
-  { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .num', controls: 6 }
+  { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .num', controls: 6 },
+  { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'leadership', chapter: 'UNLP', mono: 'main .num', controls: 10 }
 ];
 // Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
 // the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
@@ -230,6 +231,17 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   // ---------- Reaching a page, and the steps every project page shares (R48) ----------
 
+  // Every anchor to an address opens where the sentence says: this tab, or a new one without the opener.
+  const anchorsTo = (w: World, count: string, address: string, where: string) => {
+    if (!/^in (the same tab|a new tab)/.test(where)) fail(`Unknown place "${where}"`);
+    const found = all(w, 'a').filter((link) => link.getAttribute('href') === address);
+    if (found.length !== Number(count)) fail(`${found.length} anchors to ${address}, not ${count}`);
+    for (const link of found) {
+      const outside = link.getAttribute('target') === '_blank' && (link.getAttribute('rel') ?? '').split(/\s+/).includes('noopener');
+      if (where.startsWith('in a new tab') ? !outside : link.hasAttribute('target')) fail(`An anchor to ${address} opens ${outside ? 'a new tab' : 'in the wrong place'}`);
+    }
+  };
+
   const entrances = (page: Subject): StepDefinition[] => [
     { pattern: /^I open the <page> project page$/, run: (w) => w.openPage(page.id) },
     { pattern: /^I open the <page> project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.openPage(page.id); } },
@@ -351,7 +363,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (h.chapterColour(w, mark) !== h.chapterColour(home, panelMark)) fail(`The page's ${chapter} is ${h.chapterColour(w, mark)}, the panel's ${h.chapterColour(home, panelMark)}`);
     } },
     { pattern: /^the pitch of the <page> project page reads "(.+)"$/, run: (w, pitch) => same(text(query(w, '.pitch')), pitch, 'The pitch') },
-    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title|advisor-title) of the <page> project page$/, run: (w, label, target) => {
+    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title|advisor-title|election-title) of the <page> project page$/, run: (w, label, target) => {
       const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
       same(button.getAttribute('href') ?? '', `#${target}`, `The button "${label}" leads to`);
       if (button.hasAttribute('target') || !open(w).getElementById(target)) fail(`The jump does not land on #${target} in this tab`);
@@ -415,7 +427,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^no text, title, description or image alternative of the <page> project page names "(.+)"$/, run: (w, name) => {
       // The author's name, the host of the repositories, which a page with a private one must not name either (R51), or the name of the
       // repository of a page that links none (R53, R54).
-      if (!['github', 'ingreso_info_unlp', 'cine_cefi', 'reimonlp', 'imgur'].includes(name)) knowsName(name);
+      // The reel's host and the blank votes the Centro de Estudiantes page leaves out (R56).
+      if (!['github', 'ingreso_info_unlp', 'cine_cefi', 'reimonlp', 'imgur', 'instagram', 'blanco'].includes(name)) knowsName(name);
       const document = open(w);
       const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
         .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
@@ -429,16 +442,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const anchors = all(w, 'a');
       if (anchors.length !== Number(count) || anchors.some((link) => !link.getAttribute('href'))) fail(`${anchors.length} anchors`);
     } },
-    { pattern: /^the <page> project page has (.+) anchors? to (\S+) that opens? (in the same tab|in a new tab without access to the opener|<where>)$/, run: (w, count, address, where) => {
-      if (!/^in (the same tab|a new tab)/.test(where)) fail(`Unknown place "${where}"`);
-      const found = all(w, 'a').filter((link) => link.getAttribute('href') === address);
-      if (found.length !== Number(count)) fail(`${found.length} anchors to ${address}, not ${count}`);
-      for (const link of found) {
-        const outside = link.getAttribute('target') === '_blank' && (link.getAttribute('rel') ?? '').split(/\s+/).includes('noopener');
-        if (where === 'in a new tab without access to the opener' ? !outside : link.hasAttribute('target')) fail(`An anchor to ${address} opens ${outside ? 'a new tab' : 'in the wrong place'}`);
-      }
-    } },
-    { pattern: /^the <page> project page names no endpoint$/, run: (w) => {
+    // The Centro de Estudiantes page names the tab alone in its table: "in <tab>" (R56).
+    { pattern: /^the <page> project page has (.+) anchors? to (\S+) that open in (<tab>)$/, run: (w, count, address, tab) => anchorsTo(w, count, address, `in ${tab}`) },
+    { pattern: /^the <page> project page has (.+) anchors? to (\S+) that opens? (in the same tab|in a new tab without access to the opener|<where>)$/, run: (w, count, address, where) => anchorsTo(w, count, address, where) },    { pattern: /^the <page> project page names no endpoint$/, run: (w) => {
       const seen = [open(w).title, open(w).documentElement.outerHTML.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')].join('\n');
       if (namesEndpoint(seen)) fail(`The page names an endpoint: ${/.{0,30}(\/(admin|api|oauth|auth|login|graphql)|workers\.dev).{0,30}/i.exec(seen)?.[0]}`);
     } },
@@ -491,7 +497,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
     { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/ and pyzza\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/ and centro-estudiantes\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -503,7 +509,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       walk(BUILD.outputDir);
       if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/ and pyzza\/$/, run: (w, where) => {
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/ and centro-estudiantes\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
@@ -848,7 +854,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
-    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
+    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
       onApp(w, name);
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -950,19 +956,20 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
     } },
 
-    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
-      const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`));
+    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
+      // The Student Union panel keeps its course playlists beside its detail link (R29, R56).
+      const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`)).filter((link) => !link.closest('.taught-head'));
       if (links.length !== 1) fail(`The panel has ${links.length} links`);
       same(text(links[0]), label, 'The detail link');
       same(links[0].getAttribute('href')!, address, 'The detail link leads to');
       if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) panel's detail link is a button filled with the (?:green|sage|orchid|red|gold|amber|light blue) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) panel's detail link is a button filled with the (?:green|sage|orchid|red|gold|amber|light blue|lilac) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
       filledButton(w, detailLink(w, name), colour);
       darkOnFill(w, detailLink(w, name));
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
   ];
 
   // ---------- The steps of Tareas Hogar's own content (R50) ----------
@@ -1011,7 +1018,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     // A page shows its panel's captures; Pyzza!'s page is not named as its panel (R55).
     const home = panel(SUBJECTS.find((page) => page.id === idOf(w))?.panel ?? idOf(w));
     const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
-    const known = [...home.shots.map((shot: { src: string }) => shot.src), ...(home.photos ?? []), ...(home.seal ? [home.seal.src] : []), ...(home.app ? [home.app.src] : [])].map((src: string) => normalize(src));
+    const known = [...(home.shots ?? []).map((shot: { src: string }) => shot.src), ...(home.photos ?? []), ...(home.seal ? [home.seal.src] : []), ...(home.app ? [home.app.src] : [])].map((src: string) => normalize(src));
     if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the panel`);
     copiesOnDisk(w, image);
     if (image.closest('button, a')) fail(`The image of ${what} is a control`);
@@ -1494,9 +1501,203 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- The steps of the Centro de Estudiantes page's own content (R56) ----------
+
+  const onCentro = (w: World) => { if (idOf(w) !== 'centro-estudiantes') fail('The Centro de Estudiantes project page is not open'); };
+  // The header's team photo: the panel's photo, bare, with no phone, window, television or screen around it.
+  const teamPhoto = (w: World) => {
+    const found = Array.from(header(w).querySelectorAll('.photo'));
+    return found.length === 1 ? found[0] : fail(`The header has ${found.length} photos`);
+  };
+  const voteRows = (w: World) => {
+    const found = Array.from(section(w, '01').querySelectorAll('.bars > li'));
+    return found.length === 2 ? found : fail(`Section 01 has ${found.length} rows`);
+  };
+  const systemCards = (w: World) => {
+    const found = cardsOf(w, '02');
+    return found.length === 3 ? found : fail(`Section 02 has ${found.length} cards`);
+  };
+  // A course: its heading, whose title links its playlist, and its row of frames.
+  const coursesOf = (w: World) => {
+    const found = Array.from(section(w, '03').querySelectorAll('h3')).map((heading) => heading.parentElement!);
+    return found.length === 2 ? found : fail(`Section 03 has ${found.length} courses`);
+  };
+  const framesOf = (course: Element) => Array.from(course.querySelectorAll('figure')).filter((node) => node.querySelector('img'));
+  const classFrames = (w: World) => coursesOf(w).flatMap(framesOf);
+  const playlists = () => panel('leadership').lessons.map((course: { link: string }) => course.link);
+  // The election as the list's reel gives it: the larger count fills the bar (R56).
+  const LARGER_COUNT = 1670;
+
+  const centroSteps: StepDefinition[] = [
+    { pattern: /^the Centro de Estudiantes project page's ground is #100d18 with a violet #7c3aed glow and a gold #f5c518 glow$/, run: (w) => { onCentro(w); groundNames(w, ['#100d18', '#7c3aed', '#f5c518']); } },
+    { pattern: /^the accent of the Centro de Estudiantes project page is the lilac #c59bff$/, run: (w) => { onCentro(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#c59bff'); } },
+    { pattern: /^"(.+)" in the title of the Centro de Estudiantes project page is in the lilac (#[0-9a-f]{6})$/, run: (w, word, colour) => {
+      onCentro(w);
+      same(word, data(w).highlight[code(w)], 'The word of the title set in the accent');
+      titleMarks(w, word, colour);
+    } },
+    { pattern: /^the header of the Centro de Estudiantes project page shows no logo$/, run: (w) => {
+      onCentro(w);
+      const drawn = Array.from(header(w).querySelectorAll('img, svg')).filter((node) => !teamPhoto(w).contains(node) && shownElement(w.sheet, node, w.media));
+      if (drawn.length) fail(`The header draws ${drawn.length} images beside its photo`);
+    } },
+    { pattern: /^the header of the Centro de Estudiantes project page shows the panel's team photo described as "(.+)"$/, run: (w, alt) => {
+      onCentro(w);
+      const image = panelImage(w, teamPhoto(w), alt, 'the header photo');
+      if (normalize(join(idOf(w), image.getAttribute('src') ?? '')) !== normalize(panel('leadership').photos[0])) fail('The header photo is not the panel\'s team photo');
+    } },
+    { pattern: /^the photo of the Centro de Estudiantes project page's header has rounded corners and no window frame$/, run: (w) => {
+      onCentro(w);
+      const image = teamPhoto(w).querySelector('img') ?? fail('The photo holds no image');
+      if (!((lengthDeclared(w, image, 'border-radius') ?? 0) > 0)) fail('The photo has square corners');
+      if (header(w).querySelector(`${FRAMES}, .screen`)) fail('The header has a phone, a window, a television or a screen');
+    } },
+    { pattern: /^the photo of the Centro de Estudiantes project page's header is not a button$/, run: (w) => {
+      onCentro(w);
+      stillCapture(teamPhoto(w));
+    } },
+    { pattern: /^the photo of the Centro de Estudiantes project page's header sits (under|beside|<place>) the title$/, run: (w, place) => {
+      onCentro(w);
+      placed(w, query(w, 'h1'), teamPhoto(w), place, 'The photo');
+      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(teamPhoto(w)) & 4)) fail('The photo comes before the buttons');
+    } },
+    { pattern: /^the photo of the Centro de Estudiantes project page's header is at most (\d+) pixels wide$/, run: (w, most) => {
+      onCentro(w);
+      cappedBeside(w, teamPhoto(w), most, 'The photo');
+      if (lastTrackCap(w, header(w)) !== Number(most)) fail(`The photo's column is capped at ${lastTrackCap(w, header(w))}px, not ${most}px`);
+    } },
+    // Beside the title, the photo is laid at the top of its row and below the label, not centred on the copy.
+    { pattern: /^the photo of the Centro de Estudiantes project page's header starts no higher than the title$/, run: (w) => {
+      onCentro(w);
+      const holder = teamPhoto(w).closest('figure') ?? fail('The photo stands in no figure');
+      const aligned = declared(w, holder, 'align-self') ?? declared(w, header(w), 'align-items');
+      if (aligned !== 'start') fail(`The photo aligns "${aligned}", not at the start`);
+      if (!(h.sidesOf(w, holder, 'margin')[0] > 0)) fail('The photo starts above the title, at the label');
+    } },
+    { pattern: /^row (.+) of section 01 of the Centro de Estudiantes project page reads "(.+)" with "(.+)", "(.+)" votes and "(.+)"$/, run: (w, at, list, note, votes, share) => {
+      onCentro(w);
+      const row = nth(voteRows(w), at, 'row');
+      same(text(row.querySelector('.name')), `${list} ${note}`, `Row ${at}'s list`);
+      same(text(row.querySelector('.note')), note, `Row ${at}'s note`);
+      same(text(row.querySelector('b small')), share, `Row ${at}'s share`);
+      same(text(row.querySelector('b')), `${votes} ${share}`, `Row ${at}'s votes`);
+    } },
+    { pattern: /^the bar of row (.+) of section 01 of the Centro de Estudiantes project page is (\d+|<votes>)\/(\d+) of the full bar$/, run: (w, at, votes, largest) => {
+      onCentro(w);
+      if (Number(largest) !== LARGER_COUNT) fail(`The full bar is ${LARGER_COUNT}, the larger count, not ${largest}`);
+      barIs(nth(voteRows(w), at, 'row'), Number(votes), LARGER_COUNT);
+    } },
+    { pattern: /^the bar of row (.+) of section 01 of the Centro de Estudiantes project page is hidden from screen readers$/, run: (w, at) => {
+      onCentro(w);
+      const row = nth(voteRows(w), at, 'row');
+      if (inAccessibilityTree(w.sheet, row.querySelector('.track') ?? fail(`Row ${at} has no bar`), w.media)) fail(`The bar of row ${at} is read by screen readers`);
+      if (!inAccessibilityTree(w.sheet, row.querySelector('b') ?? fail(`Row ${at} shows no votes`), w.media)) fail(`The votes of row ${at} are hidden from screen readers`);
+    } },
+    { pattern: /^card (.+) of section 02 of the Centro de Estudiantes project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      onCentro(w);
+      readsTitled(nth(systemCards(w), at, 'card'), title, line, `Card ${at}`);
+    } },
+    { pattern: /^card (.+) of section 02 of the Centro de Estudiantes project page links "(.+)" to (\S+) in the same tab$/, run: (w, at, label, address) => {
+      onCentro(w);
+      const links = Array.from(nth(systemCards(w), at, 'card').querySelectorAll('a'));
+      if (links.length !== 1) fail(`Card ${at} has ${links.length} links`);
+      same(text(links[0]), label, `The link of card ${at}`);
+      same(links[0].getAttribute('href') ?? '', address, `The link of card ${at} leads to`);
+      if (links[0].hasAttribute('target')) fail(`The link of card ${at} opens another tab`);
+      const page = /^\.\.\/([a-z-]+)\/$/.exec(address)?.[1];
+      if (!page || !PROJECT_PAGES.includes(page)) fail(`${address} is no project page the site ships`);
+    } },
+    { pattern: /^the cards of section 02 of the Centro de Estudiantes project page are in (.+) columns$/, run: (w, count) => {
+      onCentro(w);
+      const found = columns(w, systemCards(w)[0].parentElement!);
+      if (found !== Number(count)) fail(`The cards are in ${found} columns, not ${count}`);
+    } },
+    { pattern: /^course (.+) of section 03 of the Centro de Estudiantes project page is headed "(.+)" with "(.+)"$/, run: (w, at, title, meta) => {
+      onCentro(w);
+      const heading = nth(coursesOf(w), at, 'course').querySelector('h3')!;
+      same(text(heading.querySelector('a')), title, `Course ${at}'s title`);
+      same(text(heading.querySelector('small')), meta, `Course ${at}'s meta`);
+      same(text(heading), `${title} ${meta}`, `Course ${at}'s heading`);
+    } },
+    { pattern: /^the title of course (.+) of section 03 of the Centro de Estudiantes project page links to (\S+) in a new tab without access to the opener$/, run: (w, at, address) => {
+      onCentro(w);
+      const link = nth(coursesOf(w), at, 'course').querySelector('h3 a') ?? fail(`Course ${at}'s title links nothing`);
+      same(link.getAttribute('href') ?? '', address, `Course ${at}'s title leads to`);
+      if (address !== playlists()[position(at)]) fail(`${address} is not the playlist of the panel's course ${at}`);
+      if (link.getAttribute('target') !== '_blank' || !(link.getAttribute('rel') ?? '').split(/\s+/).includes('noopener')) fail(`Course ${at}'s title does not open a new tab without the opener`);
+    } },
+    { pattern: /^frame (.+) of course (.+) of the Centro de Estudiantes project page is described as "(.+)" with the caption "(.+)"$/, run: (w, at, course, alt, caption) => {
+      onCentro(w);
+      const frameEl = nth(framesOf(nth(coursesOf(w), course, 'course')), at, 'frame');
+      same(frameEl.querySelector('img')!.getAttribute('alt') ?? '', alt, `Frame ${at} of course ${course}`);
+      same(text(frameEl.querySelector('figcaption')), caption, `The caption of frame ${at} of course ${course}`);
+    } },
+    { pattern: /^section 03 of the Centro de Estudiantes project page shows (\d+) class frames$/, run: (w, count) => {
+      onCentro(w);
+      const frames = classFrames(w);
+      if (frames.length !== Number(count)) fail(`Section 03 shows ${frames.length} class frames`);
+      const known = panel('leadership').lessons.flatMap((course: { shots: { src: string }[] }) => course.shots.map((shot) => normalize(shot.src)));
+      frames.forEach((frameEl, index) => {
+        const image = frameEl.querySelector('img')!;
+        const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
+        if (file !== known[index] || !existsSync(file)) fail(`Frame ${index + 1} is ${file}, not the panel's ${known[index]}`);
+        copiesOnDisk(w, image);
+        if (!shownElement(w.sheet, image, w.media)) fail(`Frame ${index + 1} is not shown`);
+      });
+    } },
+    { pattern: /^no class frame of the Centro de Estudiantes project page is a button$/, run: (w) => {
+      onCentro(w);
+      for (const frameEl of classFrames(w)) stillCapture(frameEl);
+    } },
+    { pattern: /^the class frames of the Centro de Estudiantes project page are (\d+|<columns>) in a row$/, run: (w, count) => {
+      onCentro(w);
+      for (const course of coursesOf(w)) {
+        const row = framesOf(course)[0]?.closest('ul') ?? fail('A course has no row of frames');
+        if (columns(w, row) !== Number(count)) fail(`The frames are ${columns(w, row)} in a row, not ${count}`);
+      }
+    } },
+    { pattern: /^no anchor of the Centro de Estudiantes project page leads outside the site, the mailto link and the two playlists aside$/, run: (w) => {
+      onCentro(w);
+      for (const link of all(w, 'a')) {
+        const href = link.getAttribute('href') ?? fail('An anchor has no address');
+        if (href.startsWith('mailto:')) continue;
+        if (playlists().includes(href)) {
+          if (link.getAttribute('target') !== '_blank') fail(`The playlist ${href} opens in this tab`);
+          continue;
+        }
+        const address = new URL(href, pageAddress(idOf(w)));
+        if (address.origin !== new URL(SITE_ADDRESS).origin) fail(`An anchor leads to ${address.href}`);
+        if (link.hasAttribute('target')) fail(`The anchor to ${href} opens another tab`);
+      }
+    } },
+    { pattern: /^cv\.html does not contain "(.+)"$/, run: (_, wanted) => {
+      if (!projectPage('centro-estudiantes') || !JSON.stringify(projectPage('centro-estudiantes')).includes(wanted)) fail(`"${wanted}" is no text of the Centro de Estudiantes page`);
+      if (readFileSync('cv.html', 'utf8').includes(wanted)) fail(`cv.html contains "${wanted}"`);
+    } },
+    { pattern: /^the photo, the bars and the class frames of the Centro de Estudiantes project page are printed$/, run: (w) => {
+      onCentro(w);
+      printsWhole(w, [teamPhoto(w).querySelector('img') ?? fail('The photo holds no image'),
+        ...voteRows(w).map((row) => row.querySelector('.track > *') ?? fail('A row has no bar')),
+        ...classFrames(w).map((frameEl) => frameEl.querySelector('img')!)]);
+    } },
+    // The panel: the button above the courses, which keep their playlists; the lead set smaller on the short phone (R24, R56).
+    { pattern: /^the Centro de Estudiantes detail link sits above the courses of the Centro de Estudiantes panel$/, run: (w) => {
+      const link = detailLink(w, 'Centro de Estudiantes');
+      if (!(link.compareDocumentPosition(query(w, '#leadership .lessons')) & 4)) fail('The courses come before the detail link');
+    } },
+    { pattern: /^the Centro de Estudiantes panel still links its two playlists$/, run: (w) => {
+      const found = Array.from(w.document.querySelectorAll('#leadership .taught-head a')).map((link) => link.getAttribute('href'));
+      if (JSON.stringify(found) !== JSON.stringify(playlists())) fail(`The panel links ${JSON.stringify(found)}`);
+    } },
+    { pattern: /^the lead of the Centro de Estudiantes panel is (\d+|<font>) pixels$/, run: (w, size) => {
+      const found = fontSize(w, query(w, '#leadership .lead'));
+      if (found !== Number(size)) fail(`The lead is ${found}px, not ${size}px`);
+    } }
+  ];
+
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...roundSteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...centroSteps, ...roundSteps
   ];
   return { steps, printedPage };
 }
