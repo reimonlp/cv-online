@@ -10,7 +10,7 @@
       "text" : "dist/ ships bdd-pipeline/index.html"
     }, {
       "keyword" : "And",
-      "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/ and reibot/"
+      "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/ and curso-inicial/"
     } ],
     "examples" : [ ]
   }, {
@@ -20,13 +20,13 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/ and reibot/"
+      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/ and curso-inicial/"
     }, {
       "keyword" : "When",
       "text" : "I open the bdd-pipeline project page"
     }, {
       "keyword" : "Then",
-      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/ and reibot/"
+      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/ and curso-inicial/"
     } ],
     "examples" : [ ]
   }, {
@@ -314,12 +314,12 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "2.550",
+      "number" : "2.580",
       "line" : "escenarios Gherkin verificados en 5 proyectos"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "2,550",
+      "number" : "2,580",
       "line" : "verified Gherkin scenarios across 5 projects"
     }, {
       "language" : "Spanish",
@@ -1065,14 +1065,14 @@
       "name" : "Este sitio",
       "note" : "el portfolio que estás leyendo",
       "address" : "../",
-      "count" : "420"
+      "count" : "450"
     }, {
       "language" : "English",
       "position" : "3",
       "name" : "This site",
       "note" : "the portfolio you are reading",
       "address" : "../",
-      "count" : "420"
+      "count" : "450"
     }, {
       "language" : "Spanish",
       "position" : "4",
@@ -1124,7 +1124,7 @@
       "count" : "889"
     }, {
       "position" : "3",
-      "count" : "420"
+      "count" : "450"
     }, {
       "position" : "5",
       "count" : "48"

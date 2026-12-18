@@ -12,7 +12,7 @@
       "parameters" : [ "title" ]
     }, {
       "keyword" : "And",
-      "text" : "the Curso Inicial 2022 panel has no link"
+      "text" : "the Curso Inicial 2022 panel's only link is its detail link to curso-inicial/"
     } ],
     "examples" : [ {
       "language" : "Spanish",

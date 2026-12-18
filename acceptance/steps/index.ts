@@ -1172,10 +1172,10 @@ const definitions: StepDefinition[] = [
 
   // ---------- Print, screen sizes and motion ----------
 
-  { pattern: /^the (.+) is printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the Curso Inicial project page is printed$)(.+) is printed$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
   } },
-  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
   } },
   { pattern: /^every panel is printed$/, run: (w) => {
@@ -1808,10 +1808,15 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
+  } },
+  // R53: a panel with a project page links only to it.
+  { pattern: /^the (.+) panel's only link is its detail link to (\S+)$/, run: (w, name, address) => {
+    const links = Array.from(panelNode(w, name).querySelectorAll('a')).map((link) => link.getAttribute('href'));
+    if (JSON.stringify(links) !== JSON.stringify([address])) fail(`${name} links ${JSON.stringify(links)}`);
   } },
   { pattern: /^the (.+) panel has no link$/, run: (w, name) => {
     const link = panelNode(w, name).querySelector('a');

@@ -25,6 +25,7 @@ const SELECTORS: Record<string, string> = {
   'Turnero detail link': '#turnero a[href="turnero/"]',
   'Turnero del CED detail link': '#turnero a[href="turnero/"]',
   'reiBOT detail link': '#reibot a[href="reibot/"]',
+  'Curso Inicial detail link': '#curso-inicial a[href="curso-inicial/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',
