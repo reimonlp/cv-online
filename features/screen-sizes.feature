@@ -5,7 +5,7 @@
 
 Feature: Screen sizes
 
-  # Secondary content drops to fit one screen, by screen size; the bdd-pipeline terminal is gone, so nothing drops on the landscape phone, and phones show only the heads of the Tareas Hogar bullets, and the short phone hides reiBOT's feature list and chips (R14, R24, R41, R44, R46).
+  # Secondary content drops to fit one screen, by screen size; the bdd-pipeline terminal is gone, so nothing drops on the landscape phone, and phones show only the heads of the Tareas Hogar and Menú bullets, and the short phone hides reiBOT's feature list and chips (R14, R24, R41, R44, R46, R57).
   @s12 @s22 @s23 @s24
   # Screen sizes 1
   Scenario: Screen sizes 1
@@ -25,6 +25,7 @@ Feature: Screen sizes
       | 390x844 | Mate, Tinta y Disparate chips                                 |
       | 390x844 | detail after the colon of the Mate, Tinta y Disparate bullets |
       | 390x844 | detail after the colon of the Tareas Hogar bullets            |
+      | 390x844 | detail after the colon of the Menú bullets                    |
       | 390x844 | Curso Inicial chips                                           |
       | 390x844 | detail after the colon of the Curso Inicial bullets           |
       | 390x844 | Pyzza! polaroids                                              |
@@ -41,6 +42,7 @@ Feature: Screen sizes
       | 360x640 | Mate, Tinta y Disparate chips                                 |
       | 360x640 | detail after the colon of the Mate, Tinta y Disparate bullets |
       | 360x640 | detail after the colon of the Tareas Hogar bullets            |
+      | 360x640 | detail after the colon of the Menú bullets                    |
       | 360x640 | Curso Inicial chips                                           |
       | 360x640 | detail after the colon of the Curso Inicial bullets           |
       | 360x640 | Pyzza! polaroids                                              |
@@ -50,6 +52,8 @@ Feature: Screen sizes
       | 360x640 | Tareas Hogar bullets from the third on                        |
       | 360x640 | Germinator bullets from the third on                          |
       | 360x640 | Tareas Hogar chips                                            |
+      | 360x640 | Menú bullets from the third on                                |
+      | 360x640 | Menú chips                                                    |
       | 360x640 | Germinator stack chips                                        |
       | 360x640 | captions under the Turnero screenshots                        |
       | 360x640 | captions under the Cinema CEFI screenshots                    |
@@ -152,6 +156,9 @@ Feature: Screen sizes
       | Tareas Hogar bullets from the third on                        |
       | Germinator bullets from the third on                          |
       | Tareas Hogar chips                                            |
+      | detail after the colon of the Menú bullets                    |
+      | Menú bullets from the third on                                |
+      | Menú chips                                                    |
       | Germinator stack chips                                        |
       | captions under the Turnero screenshots                        |
       | captions under the Cinema CEFI screenshots                    |

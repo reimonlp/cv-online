@@ -5,12 +5,12 @@
 
 Feature: Navigation
 
-  # Seventeen full-screen panels in order, with nothing collapsed (R4, §3).
+  # Eighteen full-screen panels in order, with nothing collapsed (R4, §3).
   @s15
   # Navigation 1
   Scenario: Navigation 1
     Given I open the portfolio with no stored language
-    Then the page shows the seventeen panels in order with nothing collapsed
+    Then the page shows the eighteen panels in order with nothing collapsed
 
   # A top progress bar replaces the dots; the address names the panel in view without adding history entries (R4).
   # Navigation 2
@@ -64,6 +64,7 @@ Feature: Navigation
       | hash           | panel                      |
       | #turnero       | Turnero del CED            |
       | #neurohogar    | Tareas Hogar               |
+      | #menu          | Menú                       |
       | #disparate     | Mate, Tinta y Disparate    |
       | #bdd-pipeline  | bdd-pipeline               |
       | #proyectos     | Germinator                 |
@@ -132,17 +133,18 @@ Feature: Navigation
       | 1        | hero                       |
       | 2        | bdd-pipeline               |
       | 3        | Tareas Hogar               |
-      | 4        | Mate, Tinta y Disparate    |
-      | 5        | Germinator                 |
-      | 6        | archnas and fan controller |
-      | 7        | Turnero del CED            |
-      | 8        | reiBOT                     |
-      | 9        | Cinema CEFI                |
-      | 10       | Curso Inicial 2022         |
-      | 11       | Centro de Estudiantes      |
-      | 12       | FAU technical support      |
-      | 13       | Restobar Friends           |
-      | 14       | vegan pizza venture        |
-      | 15       | skills                     |
-      | 16       | education                  |
-      | 17       | contact                    |
+      | 4        | Menú                       |
+      | 5        | Mate, Tinta y Disparate    |
+      | 6        | Germinator                 |
+      | 7        | archnas and fan controller |
+      | 8        | Turnero del CED            |
+      | 9        | reiBOT                     |
+      | 10       | Cinema CEFI                |
+      | 11       | Curso Inicial 2022         |
+      | 12       | Centro de Estudiantes      |
+      | 13       | FAU technical support      |
+      | 14       | Restobar Friends           |
+      | 15       | vegan pizza venture        |
+      | 16       | skills                     |
+      | 17       | education                  |
+      | 18       | contact                    |

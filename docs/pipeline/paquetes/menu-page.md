@@ -65,18 +65,74 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 
 ## Artifacts
 
+- Gherkin: `features/menu-panel.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S29, S30, S31, S32, S33, S34, S35, S36), new, 16 scenarios; `features/menu-page.feature` (S1, S2, S4, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S32), new, 30 scenarios. Shared features follow the eighteenth panel and the tenth page: `features/navigation.feature` (S31, S33) eighteen panels, `#menu`, the order; `features/design.feature` (S3, S8, S34) dark, two screenshot buttons, 32 in all; `features/panel-format.feature` (S3) the label, its chapter, no place or note line; `features/android-phone.feature` (S8) 13 phones, two in Menú; `features/bdd-logo.feature` (S4, S36) four badges, Menú's 92; `features/delivery.feature` (S7, S9, S10) no outside link in the panel, its detail link, bullets, chips and captures print; `features/screen-sizes.feature` (S10, S35) the phone drops, still read by screen readers; `features/project-page.feature` (S1) the ten project pages, 2.720 and "This site" 590 (R48 follows: 1100 + 889 + 590 + 93 + 48).
+- QA: `qa/online-cv.md` new Flow 45; Flows 1, 4, 6, 9, 13, 17, 29 and 33 name the Menú panel, its detail link, captures and badge; Flow 35 the counts 590 and 2.720 and the ten pages.
+
 ### Traceability (@s ↔ test)
 
+- S1: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 1; `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 1, Menú page 2, Menú page 3, Menú page 5, Menú page 27, Menú page 29; `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2; QA Flows 1, 11 and 45
+- S2: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 3; `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 20; QA Flow 45
+- S3: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 1, Menú panel 2, Menú panel 9, Menú panel 14; `acceptance/generated/design.acceptance.test.ts` — Design 6; `acceptance/generated/panel-format.acceptance.test.ts` — Panel format 1, Panel format 4, Panel format 10; QA Flow 45
+- S4: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 5; `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 22; `acceptance/generated/bdd-logo.acceptance.test.ts` — bdd-pipeline logo 3, bdd-pipeline logo 23, bdd-pipeline logo 24, bdd-pipeline logo 26; QA Flows 29 and 45
+- S5: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 3; QA Flow 45
+- S6: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 4; QA Flow 45
+- S7: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 6, Menú panel 7; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flows 6, 9 and 45
+- S8: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 8; `acceptance/generated/android-phone.acceptance.test.ts` — Android phone 1; `acceptance/generated/design.acceptance.test.ts` — Design 8; QA Flows 13, 33 and 45
+- S9: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 6; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 45
+- S10: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 10, Menú panel 11, Menú panel 13; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1, Screen sizes 6; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flows 17 and 45
+- S11: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 4; QA Flow 45
+- S12: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 6; QA Flow 45
+- S13: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 7, Menú page 8; QA Flow 45
+- S14: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 9; QA Flow 45
+- S15: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 11; QA Flow 45
+- S16: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 10, Menú page 28; QA Flow 45
+- S17: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 12, Menú page 22; QA Flow 45
+- S18: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 13, Menú page 14; QA Flow 45
+- S19: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 15; QA Flow 45
+- S20: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 16; QA Flow 45
+- S21: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 15, Menú page 17, Menú page 18; QA Flow 45
+- S22: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 19, Menú page 28; QA Flow 45
+- S23: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 20; QA Flow 45
+- S24: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 15, Menú page 21, Menú page 22, Menú page 23; QA Flow 45
+- S25: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 15, Menú page 24; QA Flow 45
+- S26: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 25; QA Flow 45
+- S27: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 11, Menú page 26; QA Flow 45
+- S28: `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 30; QA Flow 45
+- S29: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 15; QA Flows 19 and 45
+- S30: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 16; QA Flows 19 and 45
+- S31: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 1; `acceptance/generated/navigation.acceptance.test.ts` — Navigation 1, Navigation 12; QA Flows 1, 9 and 45
+- S32: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 6; `acceptance/generated/menu-page.acceptance.test.ts` — Menú page 11, Menú page 26; QA Flows 10 and 45
+- S33: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 1; `acceptance/generated/navigation.acceptance.test.ts` — Navigation 7; QA Flows 4 and 45
+- S34: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 8; `acceptance/generated/design.acceptance.test.ts` — Design 8; QA Flows 13 and 45
+- S35: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 12; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 1; QA Flows 17 and 45
+- S36: `acceptance/generated/menu-panel.acceptance.test.ts` — Menú panel 5; `acceptance/generated/bdd-logo.acceptance.test.ts` — bdd-pipeline logo 3, bdd-pipeline logo 5, bdd-pipeline logo 6, bdd-pipeline logo 7, bdd-pipeline logo 25, bdd-pipeline logo 27, bdd-pipeline logo 28; QA Flow 29
+
 ## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `menu/index.html`, `assets/site/`, `cv.html`, `cv.pdf`, `docs/spec.md`
+**Rules**: every S; the data.
+- Apply the approved sample (`tmp/muestra-menu.diff`, `git apply --binary`): the `menu` panel after `neurohogar` in `src/core/panels.mjs` (92, five bullets, eight chips, `page: {href: 'menu/'}`, two captures); `menuPage()` in `src/core/pages.mjs` with `MENU_REPOSITORY` and `MENU_APP`, added to `PAGES`; the `menu` entry of `RENDERERS` in `src/ui/render.mjs`; the palette in `src/ui/project.css` and `src/ui/styles.css`; the shell `menu/index.html`; the three WebP captures in `assets/site/`; the `cv.html` entry and the page-2 tightening, then `npm run build:cv` and `npm run check:cv`.
+- "Este sitio" counts 590 and the first figure 2.720: update `src/core/pages.mjs` and R48's two figures in `docs/spec.md` (2.674 → 2.720, 544 → 590).
+- The core gate runs the ui suite: the shell `menu/index.html` comes with the data, in the same commit.
 
 ## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps gain the Menú subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the name map of `index.ts`, the Software chapter, the pieces map for its bullet details, bullets from the third on and chips) and the CV entry `Menú` in `CV_ENTRIES`; the new steps cover the panel's eight chips, the terracotta button and its contrast, the gradient, the two captures in phones with their labels, the page's three header buttons, the window capture captioned `menu.reimon.dev`, the four real-time cards, the progress rows, the four area rows over 32, the seven anchors with their tabs, and the absence of the endpoint and private details.
 
 ## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `menu/`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 1, 4, 6, 7, 9, 10, 11, 13, 17, 29, 33, 35, 37 and 45.
+- The palette, the panel's terracotta button, the window capture, the cards and the bars as in the sample (`tmp/muestra-menu.diff`); the phone drops as Tareas Hogar's.
 
 ## cleaner
+Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
 
 ## architect
+Boundaries to check, and the invariants worth a property test: every built-with badge's count is its panel's data and the bdd-pipeline usage rows add up to the first figure; a page links outside the site only addresses its own repository or live app, which the portfolio never links (R5).
 
 ## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/menu-panel.feature`, `features/menu-page.feature`, `features/project-page.feature`, `features/navigation.feature`, `features/bdd-logo.feature`.
 
 ## qa
+New or changed flows: Flow 45 (new), Flows 1, 4, 6, 9, 13, 17, 29 and 33 (the Menú panel, its detail link, captures and badge), Flow 35 (the counts 590 and 2.720, the ten pages).

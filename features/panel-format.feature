@@ -18,6 +18,8 @@ Feature: Panel format
       | English  | bdd-pipeline            | Software · My own project · 2026           |
       | Spanish  | Tareas Hogar            | Software · Proyecto propio · 2026          |
       | English  | Tareas Hogar            | Software · My own project · 2026           |
+      | Spanish  | Menú                    | Software · Proyecto propio · 2026          |
+      | English  | Menú                    | Software · My own project · 2026           |
       | Spanish  | Mate, Tinta y Disparate | Software · Taller literario · 2026         |
       | English  | Mate, Tinta y Disparate | Software · Writing workshop · 2026         |
       | Spanish  | Germinator              | Hardware · Proyecto propio · 2026          |
@@ -77,6 +79,7 @@ Feature: Panel format
       | panel                      | chapter     |
       | bdd-pipeline               | Software    |
       | Tareas Hogar               | Software    |
+      | Menú                       | Software    |
       | Mate, Tinta y Disparate    | Software    |
       | Germinator                 | Hardware    |
       | archnas and fan controller | Hardware    |
@@ -164,6 +167,7 @@ Feature: Panel format
       | language | panel                      |
       | Spanish  | bdd-pipeline               |
       | Spanish  | Tareas Hogar               |
+      | Spanish  | Menú                       |
       | Spanish  | Mate, Tinta y Disparate    |
       | Spanish  | Germinator                 |
       | Spanish  | archnas and fan controller |

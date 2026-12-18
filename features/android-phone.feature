@@ -5,18 +5,19 @@
 
 Feature: Android phone
 
-  # Every phone capture on the site is shown in the one simulated Android phone: Mate, Tinta y Disparate's phone version, the three Tareas Hogar captures, the six Germinator captures and reiBOT's conversation, and no other phone mockup exists (R45).
+  # Every phone capture on the site is shown in the one simulated Android phone: Mate, Tinta y Disparate's phone version, the three Tareas Hogar captures, the two Menú captures, the six Germinator captures and reiBOT's conversation, and no other phone mockup exists (R45).
   @s3 @s4 @s5 @s55 @s74 @s75
   # Android phone 1
   Scenario: Android phone 1
     Given I open the portfolio with no stored language
-    Then the page has 11 Android phones
+    Then the page has 13 Android phones
     And the <panel> panel shows <count> Android phones
 
     Examples:
       | panel                   | count |
       | Mate, Tinta y Disparate | 1     |
       | Tareas Hogar            | 3     |
+      | Menú                    | 2     |
       | Germinator              | 6     |
       | reiBOT                  | 1     |
 

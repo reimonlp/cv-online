@@ -65,7 +65,7 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors, the two class playlists included: 8 links lead outside the site; the Tareas Hogar panel links its project page, not its repository; private or internal projects and the FAU panel are text without a link, and Curso Inicial, Cinema CEFI and the vegan pizza venture link only their project pages (R5, R29, R32, R37, R44, R53, R54, R55).
+  # Only the public links are anchors, the two class playlists included: 8 links lead outside the site; the Tareas Hogar and Menú panels link their project pages, not their repositories or the live Menú app; private or internal projects and the FAU panel are text without a link, and Curso Inicial, Cinema CEFI and the vegan pizza venture link only their project pages (R5, R29, R32, R37, R44, R53, R54, R55, R57).
   @s3 @s12
   # Delivery 8
   Scenario: Delivery 8
@@ -78,6 +78,7 @@ Feature: Delivery
       | Turnero del CED       |
       | Germinator            |
       | Tareas Hogar          |
+      | Menú                  |
       | reiBOT                |
       | Cinema CEFI           |
       | Curso Inicial 2022    |
@@ -117,7 +118,7 @@ Feature: Delivery
       | contact watermark     |
       | Pyzza! browser window |
 
-  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, its stack chips, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions and its chips; the FAU panel prints its checklist, chips, tiles and the photo; Mate, Tinta y Disparate prints its flow, chips, bullets whole and both captures, the desktop one in its window with its header and the phone version in its Android phone; Curso Inicial prints its capture of the timetable in its window with its header, its chips and its bullets whole; bdd-pipeline prints its detail link; Turnero del CED prints its detail link; reiBOT prints its detail link; Curso Inicial prints its detail link; Cinema CEFI prints its detail link; Pyzza! prints its detail link; Centro de Estudiantes prints its detail link; Tareas Hogar prints its bullets whole; reiBOT prints its feature list, its chips and its sample chat, the quoted messages included (R7, R29, R32, R35, R37, R41, R43, R44, R45, R46).
+  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, its stack chips, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions and its chips; the FAU panel prints its checklist, chips, tiles and the photo; Mate, Tinta y Disparate prints its flow, chips, bullets whole and both captures, the desktop one in its window with its header and the phone version in its Android phone; Curso Inicial prints its capture of the timetable in its window with its header, its chips and its bullets whole; bdd-pipeline prints its detail link; Turnero del CED prints its detail link; reiBOT prints its detail link; Curso Inicial prints its detail link; Cinema CEFI prints its detail link; Pyzza! prints its detail link; Centro de Estudiantes prints its detail link; Menú prints its detail link, its bullets whole, its chips and both captures; Tareas Hogar prints its bullets whole; reiBOT prints its feature list, its chips and its sample chat, the quoted messages included (R7, R29, R32, R35, R37, R41, R43, R44, R45, R46, R57).
   @s4 @s13 @s16
   # Delivery 11
   Scenario: Delivery 11
@@ -137,6 +138,10 @@ Feature: Delivery
       | Cinema CEFI detail link                                       |
       | Pyzza! detail link                                            |
       | Centro de Estudiantes detail link                             |
+      | Menú detail link                                              |
+      | detail after the colon of the Menú bullets                    |
+      | Menú bullets from the third on                                |
+      | Menú chips                                                    |
       | detail after the colon of the Tareas Hogar bullets            |
       | Tareas Hogar bullets from the third on                        |
       | Germinator bullets from the third on                          |

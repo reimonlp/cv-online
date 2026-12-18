@@ -43,12 +43,12 @@ Feature: bdd-pipeline logo
       | 360x640  | Spanish  | Germinator              | at the end of its title row, beside the title | Construido con bdd-pipeline |
       | 360x640  | English  | Mate, Tinta y Disparate | at the end of its title row, beside the title | Built with bdd-pipeline     |
 
-  # Three project badges and the hero's quality seal and nothing else, so Contacto carries none (R40).
+  # Four project badges and the hero's quality seal and nothing else, so Contacto carries none (R40).
   @s92 @s99 @s49
   # bdd-pipeline logo 3
   Scenario: bdd-pipeline logo 3
     Given I open the portfolio with no stored language
-    Then the page carries 3 built-with badges and 1 quality seal
+    Then the page carries 4 built-with badges and 1 quality seal
 
   # At every size the insignia is 120px from 768px wide up, 72px on the phone taller than 700px and 44px on the short phone; the logo of every badge is 46px wider than 600px and 30px at 600px and below; the hero's quality seal is 72px on desktops and tablets and 56px on phones: the logos never drop and are never under 16px (R40, R24).
   @s89 @s91 @s92 @s94 @s96 @s99 @s25 @s41 @s43 @s44
@@ -83,6 +83,7 @@ Feature: bdd-pipeline logo
       | logo                                                  | plate    |
       | bdd-pipeline insignia                                 | light    |
       | built-with badge of the Tareas Hogar panel            | platinum |
+      | built-with badge of the Menú panel                    | platinum |
       | built-with badge of the Mate, Tinta y Disparate panel | platinum |
       | built-with badge of the Germinator panel              | platinum |
       | built-with mark of the hero panel                     | light    |
@@ -100,6 +101,7 @@ Feature: bdd-pipeline logo
       | logo                                                  | plate    |
       | bdd-pipeline insignia                                 | light    |
       | built-with badge of the Tareas Hogar panel            | platinum |
+      | built-with badge of the Menú panel                    | platinum |
       | built-with badge of the Mate, Tinta y Disparate panel | platinum |
       | built-with badge of the Germinator panel              | platinum |
       | built-with mark of the hero panel                     | light    |
@@ -116,6 +118,7 @@ Feature: bdd-pipeline logo
       | logo                                                  |
       | bdd-pipeline insignia                                 |
       | built-with badge of the Tareas Hogar panel            |
+      | built-with badge of the Menú panel                    |
       | built-with badge of the Mate, Tinta y Disparate panel |
       | built-with badge of the Germinator panel              |
       | built-with mark of the hero panel                     |
@@ -344,6 +347,7 @@ Feature: bdd-pipeline logo
       | 768x1024 | English  | Germinator              | 1100  | Gherkin scenarios  | verified with bdd-pipeline   |
       | 601x900  | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
       | 844x390  | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
+      | 1280x720 | Spanish  | Menú                    | 92    | escenarios Gherkin | verificados con bdd-pipeline |
 
   # At 600px wide and below the badge is compact: the count, the first line and the logo show; the second line is hidden visually (R40).
   @s44 @s3
@@ -359,6 +363,7 @@ Feature: bdd-pipeline logo
       | 600x900 | Spanish  | Mate, Tinta y Disparate | 93    | escenarios Gherkin | verificados con bdd-pipeline |
       | 390x844 | English  | Tareas Hogar            | 889   | Gherkin scenarios  | verified with bdd-pipeline   |
       | 360x640 | Spanish  | Germinator              | 1100  | escenarios Gherkin | verificados con bdd-pipeline |
+      | 390x844 | Spanish  | Menú                    | 92    | escenarios Gherkin | verificados con bdd-pipeline |
 
   # Screen readers read the badge as text, its count and both lines, at every size; its logo is decorative and hidden from them (R40, R25).
   @s27 @s44 @s46 @s3
@@ -390,6 +395,7 @@ Feature: bdd-pipeline logo
       | Spanish  | Tareas Hogar            | 889   | escenarios Gherkin | verificados con bdd-pipeline |
       | English  | Mate, Tinta y Disparate | 93    | Gherkin scenarios  | verified with bdd-pipeline   |
       | Spanish  | Germinator              | 1100  | escenarios Gherkin | verificados con bdd-pipeline |
+      | English  | Menú                    | 92    | Gherkin scenarios  | verified with bdd-pipeline   |
 
   # At every size, the landscape phone included, the badge covers no text, link, chip, capture or caption of its panel and does not make it overflow its screen (R40, R14).
   @s47
@@ -412,6 +418,8 @@ Feature: bdd-pipeline logo
       | 1920x1080 | English  | Mate, Tinta y Disparate |
       | 844x390   | Spanish  | Germinator              |
       | 844x390   | English  | Tareas Hogar            |
+      | 390x844   | English  | Menú                    |
+      | 1440x900  | Spanish  | Menú                    |
 
   # The count and both lines of the badge reach 4.5 to 1 against its dark box (R40, R11).
   @s45
@@ -427,6 +435,8 @@ Feature: bdd-pipeline logo
       | 1440x900 | Mate, Tinta y Disparate |
       | 1440x900 | Germinator              |
       | 390x844  | Germinator              |
+      | 1440x900 | Menú                    |
+      | 390x844  | Menú                    |
 
   # The two plates are the repository's current logo: a plate drawn as a gradient through its colour, and a glowing light (R40).
   @s1 @s2

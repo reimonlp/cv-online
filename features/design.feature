@@ -59,6 +59,7 @@ Feature: Design
       | hero                       | dark  |
       | bdd-pipeline               | dark  |
       | Tareas Hogar               | dark  |
+      | Menú                       | dark  |
       | Mate, Tinta y Disparate    | dark  |
       | Germinator                 | dark  |
       | archnas and fan controller | dark  |
@@ -89,7 +90,7 @@ Feature: Design
       | UNLP        |
       | Gastronomía |
 
-  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included; the Curso Inicial capture of the original app is one: 30 in all (R17, R29, R37).
+  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included; the Curso Inicial capture of the original app is one; Menú has two: 32 in all (R17, R29, R37).
   @s5
   # Design 8
   Scenario: Design 8
@@ -100,6 +101,7 @@ Feature: Design
       | panel                 | count |
       | Turnero del CED       | 3     |
       | Tareas Hogar          | 3     |
+      | Menú                  | 2     |
       | Germinator            | 6     |
       | Cinema CEFI           | 4     |
       | Curso Inicial 2022    | 1     |
