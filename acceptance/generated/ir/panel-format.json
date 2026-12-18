@@ -29,6 +29,14 @@
       "label" : "Software · My own project · 2026"
     }, {
       "language" : "Spanish",
+      "panel" : "Menú",
+      "label" : "Software · Proyecto propio · 2026"
+    }, {
+      "language" : "English",
+      "panel" : "Menú",
+      "label" : "Software · My own project · 2026"
+    }, {
+      "language" : "Spanish",
       "panel" : "Mate, Tinta y Disparate",
       "label" : "Software · Taller literario · 2026"
     }, {
@@ -168,6 +176,9 @@
       "chapter" : "Software"
     }, {
       "panel" : "Tareas Hogar",
+      "chapter" : "Software"
+    }, {
+      "panel" : "Menú",
       "chapter" : "Software"
     }, {
       "panel" : "Mate, Tinta y Disparate",
@@ -330,6 +341,9 @@
     }, {
       "language" : "Spanish",
       "panel" : "Tareas Hogar"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Menú"
     }, {
       "language" : "Spanish",
       "panel" : "Mate, Tinta y Disparate"

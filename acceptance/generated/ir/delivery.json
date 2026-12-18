@@ -130,6 +130,8 @@
     }, {
       "panel" : "Tareas Hogar"
     }, {
+      "panel" : "Menú"
+    }, {
       "panel" : "reiBOT"
     }, {
       "panel" : "Cinema CEFI"
@@ -226,6 +228,14 @@
       "piece" : "Pyzza! detail link"
     }, {
       "piece" : "Centro de Estudiantes detail link"
+    }, {
+      "piece" : "Menú detail link"
+    }, {
+      "piece" : "detail after the colon of the Menú bullets"
+    }, {
+      "piece" : "Menú bullets from the third on"
+    }, {
+      "piece" : "Menú chips"
     }, {
       "piece" : "detail after the colon of the Tareas Hogar bullets"
     }, {

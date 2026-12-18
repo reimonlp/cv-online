@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 11 Android phones"
+      "text" : "the page has 13 Android phones"
     }, {
       "keyword" : "And",
       "text" : "the <panel> panel shows <count> Android phones",
@@ -19,6 +19,9 @@
     }, {
       "panel" : "Tareas Hogar",
       "count" : "3"
+    }, {
+      "panel" : "Menú",
+      "count" : "2"
     }, {
       "panel" : "Germinator",
       "count" : "6"

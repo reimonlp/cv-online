@@ -10,7 +10,7 @@
       "text" : "dist/ ships bdd-pipeline/index.html"
     }, {
       "keyword" : "And",
-      "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/ and centro-estudiantes/"
+      "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
     } ],
     "examples" : [ ]
   }, {
@@ -20,13 +20,13 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/ and centro-estudiantes/"
+      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
     }, {
       "keyword" : "When",
       "text" : "I open the bdd-pipeline project page"
     }, {
       "keyword" : "Then",
-      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/ and centro-estudiantes/"
+      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
     } ],
     "examples" : [ ]
   }, {
@@ -314,13 +314,13 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "2.674",
-      "line" : "escenarios Gherkin verificados en 5 proyectos"
+      "number" : "2.812",
+      "line" : "escenarios Gherkin verificados en 6 proyectos"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "2,674",
-      "line" : "verified Gherkin scenarios across 5 projects"
+      "number" : "2,812",
+      "line" : "verified Gherkin scenarios across 6 projects"
     }, {
       "language" : "Spanish",
       "position" : "2",
@@ -1065,14 +1065,14 @@
       "name" : "Este sitio",
       "note" : "el portfolio que estás leyendo",
       "address" : "../",
-      "count" : "544"
+      "count" : "590"
     }, {
       "language" : "English",
       "position" : "3",
       "name" : "This site",
       "note" : "the portfolio you are reading",
       "address" : "../",
-      "count" : "544"
+      "count" : "590"
     }, {
       "language" : "Spanish",
       "position" : "4",
@@ -1090,13 +1090,27 @@
     }, {
       "language" : "Spanish",
       "position" : "5",
+      "name" : "Menú",
+      "note" : "PWA de recetas compartidas en tiempo real",
+      "address" : "../#menu",
+      "count" : "92"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "name" : "Menú",
+      "note" : "a PWA for recipes shared in real time",
+      "address" : "../#menu",
+      "count" : "92"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
       "name" : "bdd-pipeline",
       "note" : "se desarrolla con su propia copia estable",
       "address" : "https://github.com/reimonlp/bdd-pipeline",
       "count" : "48"
     }, {
       "language" : "English",
-      "position" : "5",
+      "position" : "6",
       "name" : "bdd-pipeline",
       "note" : "developed with its own stable copy",
       "address" : "https://github.com/reimonlp/bdd-pipeline",
@@ -1124,9 +1138,12 @@
       "count" : "889"
     }, {
       "position" : "3",
-      "count" : "544"
+      "count" : "590"
     }, {
       "position" : "5",
+      "count" : "92"
+    }, {
+      "position" : "6",
       "count" : "48"
     } ]
   }, {
@@ -1196,7 +1213,7 @@
       "text" : "I open the bdd-pipeline project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline project page has 10 anchors"
+      "text" : "the bdd-pipeline project page has 11 anchors"
     }, {
       "keyword" : "And",
       "text" : "the bdd-pipeline project page has <count> anchors to <address> that open <where>",
@@ -1224,6 +1241,10 @@
       "where" : "in the same tab"
     }, {
       "address" : "../#disparate",
+      "count" : "1",
+      "where" : "in the same tab"
+    }, {
+      "address" : "../#menu",
       "count" : "1",
       "where" : "in the same tab"
     }, {

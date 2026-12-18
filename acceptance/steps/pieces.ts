@@ -69,6 +69,13 @@ const SELECTORS: Record<string, string> = {
   'detail after the colon of the Tareas Hogar bullets': '#neurohogar .why li > span',
   'heads of the Tareas Hogar bullets': '#neurohogar .why li > strong',
   'heads of the first two Tareas Hogar bullets': '#neurohogar .why li:nth-child(-n+2) > strong',
+  // Menú's panel is laid out as Tareas Hogar's (R57): "Head: detail" bullets, its chips and its detail button.
+  'Menú detail link': '#menu a[href="menu/"]',
+  'detail after the colon of the Menú bullets': '#menu .why li > span',
+  'heads of the Menú bullets': '#menu .why li > strong',
+  'heads of the first two Menú bullets': '#menu .why li:nth-child(-n+2) > strong',
+  'Menú bullets from the third on': '#menu .why li:nth-child(n+3)',
+  'Menú chips': '#menu .chips',
   // The FAU work order: lead, checklist, chips, framed photo with no callout, four icon tiles.
   'FAU lead': '#fau .lead',
   'FAU checklist': '#fau .order',
@@ -103,6 +110,7 @@ const SELECTORS: Record<string, string> = {
 
 // The items a list piece is read item by item (the "read, in order" steps).
 export const ITEMS: Record<string, string> = {
+  'tags of the Menú panel': '#menu .chips li',
   'FAU chips': '#fau .chips li',
   'FAU tiles': '#fau .scope li',
   'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow li',
@@ -117,7 +125,7 @@ export const ITEMS: Record<string, string> = {
 // The bdd-pipeline logos: the insignia and the hero's seal are `.bdd-mark` wrappers holding one image per plate; the
 // built-with badge of a project panel is a `.built-badge` box holding the count, two lines and its own logo images (R40).
 export const LOGO_ID = 'bdd-pipeline insignia';
-const BADGE_PANELS: Record<string, string> = { 'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos' };
+const BADGE_PANELS: Record<string, string> = { 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos' };
 export const BADGE_PANEL_NAMES = Object.keys(BADGE_PANELS);
 export function badge(root: ParentNode, panelName: string): Element {
   const id = BADGE_PANELS[panelName] ?? fail(`Unknown badge panel "${panelName}"`);
@@ -158,12 +166,13 @@ export const PHONE_DROPS = [
   "hero's email button", 'Given/When/Then ghost', 'bdd-pipeline stack chips',
   'line saying what each bdd-pipeline role does',
   'FAU tiles', 'FAU chips', 'Mate, Tinta y Disparate publish flow', 'Mate, Tinta y Disparate chips',
-  'detail after the colon of the Mate, Tinta y Disparate bullets', 'detail after the colon of the Tareas Hogar bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
+  'detail after the colon of the Mate, Tinta y Disparate bullets', 'detail after the colon of the Tareas Hogar bullets', 'detail after the colon of the Menú bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
   'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets', 'Pyzza! stack chips',
   'Centro de Estudiantes chips', 'captions under the Centro de Estudiantes class frames'
 ];
 export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
+  'Menú bullets from the third on', 'Menú chips',
   'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
   'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
   "reiBOT's feature list", "reiBOT's chips", "fan controller's board render"

@@ -220,6 +220,8 @@
     "examples" : [ {
       "project" : "Tareas Hogar"
     }, {
+      "project" : "Menú"
+    }, {
       "project" : "Germinator"
     }, {
       "project" : "Mate, Tinta y Disparate"

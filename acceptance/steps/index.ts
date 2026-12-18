@@ -32,6 +32,7 @@ const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}
 const APP_SCREENSHOTS = [
   ...panel('turnero').shots.map((shot) => ['turnero', shot.src]),
   ...panel('neurohogar').shots.map((shot) => ['neurohogar', shot.src]),
+  ...panel('menu').shots.map((shot) => ['menu', shot.src]),
   ...panel('proyectos').shots.map((shot) => ['proyectos', shot.src]),
   ...panel('cinema').shots.map((shot) => ['cinema', shot.src]),
   ['cinema', panel('cinema').app.src],
@@ -129,6 +130,7 @@ const CV_ENTRIES: Record<string, (title: string) => boolean> = {
   'Mate, Tinta y Disparate': (title) => title.startsWith('Mate, Tinta y Disparate'),
   'bdd-pipeline': (title) => title.startsWith('bdd-pipeline'),
   'Tareas Hogar': (title) => title.startsWith('Tareas Hogar'),
+  'Menú': (title) => title.startsWith('Menú'),
   Germinator: (title) => title.startsWith('Germinator'),
   'fan controller': (title) => title.startsWith('Controlador de ventiladores')
 };
@@ -144,7 +146,7 @@ const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
 
 // The panel names of the features, mapped once to the published panel addresses (S6, S15).
 const PANEL_IDS: Record<string, string> = {
-  hero: 'hero', 'bdd-pipeline': 'bdd-pipeline', 'Tareas Hogar': 'neurohogar', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos',
+  hero: 'hero', 'bdd-pipeline': 'bdd-pipeline', 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos',
   'archnas and fan controller': 'ventiladores', 'Turnero del CED': 'turnero', Turnero: 'turnero', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Pyzza!': 'pizzas', 'Curso Inicial 2022': 'curso-inicial',
   'Centro de Estudiantes': 'leadership', 'FAU technical support': 'fau', 'Restobar Friends': 'friends', 'vegan pizza venture': 'pizzas',
   skills: 'conocimientos', education: 'formacion', contact: 'contacto'
@@ -311,7 +313,7 @@ const panelLabels = (w: PortfolioWorld, id: string) => Array.from(query(w, `#${i
 const labelParts = (item: Element) => words(item.textContent ?? '').split(' · ');
 // The project panels of R31 and the chapter each belongs to.
 const CHAPTER_OF: Record<string, string> = {
-  'bdd-pipeline': 'software', neurohogar: 'software', disparate: 'software', proyectos: 'hardware', ventiladores: 'hardware',
+  'bdd-pipeline': 'software', neurohogar: 'software', menu: 'software', disparate: 'software', proyectos: 'hardware', ventiladores: 'hardware',
   turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp', friends: 'food', pizzas: 'food'
 };
 const CHAPTER_NAMES: Record<string, Record<Language, string>> = {
@@ -488,7 +490,7 @@ function plateOf(w: PortfolioWorld, node: Element) {
 
 const PLATINUM_PLATE = 'assets/site/bdd-logo-platinum.svg';
 // The panels that carry the built-with badge (R40) and the badge's two lines in the page's language.
-const BADGE_IDS = ['neurohogar', 'disparate', 'proyectos'];
+const BADGE_IDS = ['neurohogar', 'menu', 'disparate', 'proyectos'];
 const badgeCopy = (language: Language) => [UI.badge.scenarios[language], UI.badge.verified[language]] as const;
 
 // ---------- Layout the stylesheet declares (jsdom lays nothing out, so the steps read the declarations) ----------
@@ -681,7 +683,7 @@ function followsContainer(w: PortfolioWorld, node: Element, what: string) {
   if (!container) fail(`${what} has no container to measure by`);
 }
 // The root of a phone: the node that holds its bezel, bars and screen.
-const PHONE_PANELS: Record<string, string> = { 'Mate, Tinta y Disparate': 'disparate', 'Tareas Hogar': 'neurohogar', Germinator: 'proyectos', reiBOT: 'reibot' };
+const PHONE_PANELS: Record<string, string> = { 'Mate, Tinta y Disparate': 'disparate', 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', Germinator: 'proyectos', reiBOT: 'reibot' };
 const phonesOf = (w: PortfolioWorld, name: string) => {
   const id = PHONE_PANELS[name] ?? fail(`Unknown phone panel "${name}"`);
   return Array.from(w.document.querySelectorAll(`#${id} .android`));
@@ -808,9 +810,9 @@ const definitions: StepDefinition[] = [
     if (JSON.stringify(sectionIds(w)) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Order: ${sectionIds(w)}`);
   } },
 
-  { pattern: /^the page shows the seventeen panels in order with nothing collapsed$/, run: (w) => {
+  { pattern: /^the page shows the eighteen panels in order with nothing collapsed$/, run: (w) => {
     const ids = sectionIds(w);
-    if (ids.length !== 17 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
+    if (ids.length !== 18 || JSON.stringify(ids) !== JSON.stringify(PANELS.map((item) => item.id))) fail(`Panels: ${ids}`);
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
   } },
   { pattern: /^every app screenshot is a button labelled "([^"]+)" followed by its description$/, run: (w, label) => {
@@ -1175,7 +1177,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (?!.* of the Curso Inicial project page is printed$)(.+) is printed$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
   } },
-  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
   } },
   { pattern: /^every panel is printed$/, run: (w) => {
@@ -1305,7 +1307,7 @@ const definitions: StepDefinition[] = [
     if (found.length !== 1) fail(`The costing capture is announced ${found.length} times`);
   } },
 
-  { pattern: /^the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
+  { pattern: /^the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html names "(.+)"$/, run: (_, name, claim) => {
     if (!cvEntryText(name).includes(claim)) fail(`The entry does not name "${claim}"`);
   } },
   { pattern: /^the presidency entry of cv.html has no link$/, run: () => {
@@ -1316,7 +1318,7 @@ const definitions: StepDefinition[] = [
     if (!JSON.stringify(panel('pizzas')).includes(example)) fail(`"${example}" is not an example of the panel`);
     if (cvEntryText('pizza venture').includes(example)) fail(`The entry names "${example}"`);
   } },
-  { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html says$/, run: (_, name) => {
+  { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html says$/, run: (_, name) => {
     const entry = cvEntry(name);
     const pdf = words(execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }));
     const mini = entry.classList.contains('mini-card');
@@ -1808,7 +1810,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
@@ -2066,10 +2068,10 @@ const definitions: StepDefinition[] = [
     const box = badge(w.document, name);
     if (box.getAttribute('title') !== tooltip) fail(`The tooltip is "${box.getAttribute('title')}"`);
   } },
-  { pattern: /^the page carries 3 built-with badges and 1 quality seal$/, run: (w) => {
+  { pattern: /^the page carries 4 built-with badges and 1 quality seal$/, run: (w) => {
     const badges = w.document.querySelectorAll('.built-badge').length;
     const marks = Array.from(w.document.querySelectorAll('.bdd-mark')).filter((mark) => !mark.classList.contains('insignia'));
-    if (badges !== 3) fail(`${badges} built-with badges`);
+    if (badges !== 4) fail(`${badges} built-with badges`);
     if (marks.length !== 1 || !marks[0].closest('#hero')) fail(`${marks.length} other built-with marks, the seal of the hero being the only one allowed`);
     // No panel carries the inline mark at the end of its title any more, nor Contacto a logo.
     if (w.document.querySelector('#contacto .bdd-mark, #contacto .built-badge')) fail('Contacto carries a logo');
@@ -2078,7 +2080,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the bdd-pipeline insignia is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, LOGO_ID), Number(width)) },
   { pattern: /^the logo of every built-with badge is shown (.+)px wide$/, run: (w, width) => {
     const badges = Array.from(w.document.querySelectorAll('.built-badge'));
-    if (badges.length !== 3) fail(`${badges.length} built-with badges`);
+    if (badges.length !== BADGE_IDS.length) fail(`${badges.length} built-with badges`);
     for (const box of badges) logoSize(w, box, Number(width));
   } },
   { pattern: /^the built-with mark of the hero panel is shown (.+)px wide$/, run: (w, width) => logoSize(w, logo(w.document, 'built-with mark of the hero panel'), Number(width)) },
@@ -2713,8 +2715,8 @@ const definitions: StepDefinition[] = [
       if (root(w).dataset.theme === 'light') fail('The page is in a light theme');
     });
   } },
-  { pattern: /^bullet (.+) of the Tareas Hogar panel has the bold head "(.+)"$/, run: (w, position, head) => {
-    const item = query(w, '#neurohogar').querySelectorAll('.why li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
+  { pattern: /^bullet (.+) of the (Tareas Hogar|Menú) panel has the bold head "(.+)"$/, run: (w, position, name, head) => {
+    const item = panelNode(w, name).querySelectorAll('.why li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
     const bold = Array.from(item.querySelectorAll('strong, b')).find((node) => words(node.textContent ?? '') === head) ?? fail(`Bullet ${position} has no bold head "${head}"`);
     const weight = declared(w, bold, 'font-weight') ?? 'bold';
     if (!(weight === 'bold' || weight === 'bolder' || Number(weight) >= 600)) fail(`The head is not bold (${weight})`);
@@ -2728,9 +2730,9 @@ const definitions: StepDefinition[] = [
       for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) if (['bold', 'bolder'].includes(declared(w, node, 'font-weight') ?? '') || Number(declared(w, node, 'font-weight')) >= 600) fail('A bullet is set in bold');
     }
   } },
-  { pattern: /^every Tareas Hogar capture is shown whole$/, run: (w) => {
-    const images = Array.from(query(w, '#neurohogar').querySelectorAll<HTMLImageElement>('[data-role="zoom"] img'));
-    if (images.length !== 3) fail(`${images.length} captures`);
+  { pattern: /^every (Tareas Hogar|Menú) capture is shown whole$/, run: (w, name) => {
+    const images = Array.from(panelNode(w, name).querySelectorAll<HTMLImageElement>('[data-role="zoom"] img'));
+    if (images.length !== panel(panelId(name)).shots.length) fail(`${images.length} captures`);
     for (const img of images) {
       const get = (node: Element, property: string) => declared(w, node, property);
       const size = IMAGES[(img.getAttribute('src') ?? '').split('/').pop()!] ?? fail('A capture is not in IMAGES');
@@ -2759,7 +2761,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the title of the FAU entry of cv.html names "(.+)"$/, run: (_, text) => {
     if (!words(cvEntry('FAU').querySelector(TITLES)?.textContent ?? '').includes(text)) fail(`The title does not name "${text}"`);
   } },
-  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
+  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
     if (cvEntryText(name).includes(text)) fail(`The ${name} entry names "${text}"`);
   } },
   { pattern: /^the FAU entry of cv.html states no count of machines$/, run: () => {
@@ -2778,6 +2780,63 @@ const definitions: StepDefinition[] = [
   { pattern: /^cv.pdf names "(.+)" once$/, run: (_, word) => {
     const found = execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }).split(word).length - 1;
     if (found !== 1) fail(`cv.pdf names "${word}" ${found} times`);
+  } },
+
+  // ---------- Menú (R57) ----------
+
+  { pattern: /^the portfolio has (\d+) panels$/, run: (w, count) => {
+    if (sectionIds(w).length !== Number(count)) fail(`${sectionIds(w).length} panels`);
+  } },
+  { pattern: /^the (.+) panel comes right after the (.+) panel$/, run: (w, name, before) => {
+    if (panelNode(w, before).nextElementSibling !== panelNode(w, name)) fail(`${name} does not follow ${before}`);
+  } },
+  { pattern: /^the (.+) panel has the address #(\S+)$/, run: (w, name, id) => {
+    if (panelNode(w, name).id !== id) fail(`The panel is #${panelNode(w, name).id}`);
+  } },
+  { pattern: /^the (label|title|lead) of the Menú panel reads "(.+)"$/, run: (w, part, text) => {
+    const selector = { label: '.kicker, .eyebrow', title: '#menu-title', lead: '.lead' }[part]!;
+    const read = words((query(w, '#menu').querySelector(selector) ?? fail(`Menú has no ${part}`)).textContent ?? '');
+    if (read !== text) fail(`The ${part} reads "${read}"`);
+  } },
+  { pattern: /^the Menú panel's built-with badge shows (\d+) with "(.+)"$/, run: (w, count, line) => {
+    const box = badge(w.document, 'Menú');
+    const parts = badgeParts(w, box, count, line, undefined);
+    for (const node of [parts.count, parts.first, parts.logo]) if (!shownElement(w.sheet, node, w.media)) fail(`${node.textContent || 'The logo'} is not shown`);
+  } },
+  { pattern: /^the Menú panel has no other link$/, run: (w) => {
+    const links = Array.from(query(w, '#menu').querySelectorAll('a[href]'));
+    if (links.length !== 1 || links[0].getAttribute('href') !== 'menu/') fail(`The panel links ${JSON.stringify(links.map((link) => link.getAttribute('href')))}`);
+  } },
+  { pattern: /^Menú capture (.+) is in the Android phone, labelled "(.+)" and captioned "(.+)"$/, run: (w, position, label, caption) => {
+    const buttons = Array.from(query(w, '#menu').querySelectorAll('[data-role="zoom"]'));
+    const button = buttons[Number(position) - 1] ?? fail(`No capture ${position}`);
+    if (!button.closest('.android .screen-area')) fail(`Capture ${position} is not in the Android phone's screen`);
+    if (button.getAttribute('aria-label') !== label) fail(`Capture ${position} is labelled "${button.getAttribute('aria-label')}"`);
+    const figure = button.closest('figure') ?? fail(`Capture ${position} stands in no figure`);
+    const read = words(figure.querySelector('figcaption')?.textContent ?? '');
+    if (read !== caption) fail(`Capture ${position} is captioned "${read}"`);
+  } },
+  { pattern: /^the accent of the Menú panel is the terracotta (#[0-9a-f]{6})$/, run: (w, colour) => {
+    const button = query(w, '#menu a[href="menu/"]');
+    const fill = hexes(coloursIn(['background', 'background-color'].map((property) => declared(w, button, property) ?? '').join(' ')));
+    if (!fill.includes(colour)) fail(`The detail button is filled with ${JSON.stringify(fill)}`);
+  } },
+  { pattern: /^the Menú panel's ground is a gradient from (#[0-9a-f]{6}) to (#[0-9a-f]{6})$/, run: (w, from, to) => {
+    const image = declared(w, query(w, '#menu'), 'background-image') ?? declared(w, query(w, '#menu'), 'background') ?? '';
+    if (!/gradient\(/.test(image)) fail(`The panel's ground is "${image}", no gradient`);
+    const names = hexes(coloursIn(image));
+    if (names[0] !== from || !names.includes(to)) fail(`The gradient names ${JSON.stringify(names)}`);
+  } },
+  // An outline step whose state is an example value: the piece is shown or hidden.
+  { pattern: /^the (?!bdd-pipeline )(.+) is (<state>)$/, run: (w, name, state) => {
+    const found = piece(w.document, name);
+    if (state === 'shown' ? !isShown(w.sheet, found, w.media) : state === 'hidden' ? !isHidden(w.sheet, found, w.media) : fail(`Unknown state "${state}"`)) fail(`${name} is not ${state}`);
+  } },
+  { pattern: /^the Menú entry of cv.html is full width and comes right after the Mate, Tinta y Disparate entry$/, run: () => {
+    const entry = cvEntry('Menú');
+    if (!entry.classList.contains('span-2')) fail('The Menú entry is not full width');
+    const before = entry.previousElementSibling?.querySelector(TITLES)?.textContent?.trim() ?? '';
+    if (!CV_ENTRIES['Mate, Tinta y Disparate'](before)) fail(`The Menú entry follows "${before}"`);
   } },
 ];
 

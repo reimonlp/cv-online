@@ -94,6 +94,9 @@
       "panel" : "Tareas Hogar",
       "shade" : "dark"
     }, {
+      "panel" : "Menú",
+      "shade" : "dark"
+    }, {
       "panel" : "Mate, Tinta y Disparate",
       "shade" : "dark"
     }, {
@@ -174,6 +177,9 @@
     }, {
       "panel" : "Tareas Hogar",
       "count" : "3"
+    }, {
+      "panel" : "Menú",
+      "count" : "2"
     }, {
       "panel" : "Germinator",
       "count" : "6"

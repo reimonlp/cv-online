@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page shows the seventeen panels in order with nothing collapsed"
+      "text" : "the page shows the eighteen panels in order with nothing collapsed"
     } ],
     "examples" : [ ]
   }, {
@@ -107,6 +107,9 @@
     }, {
       "hash" : "#neurohogar",
       "panel" : "Tareas Hogar"
+    }, {
+      "hash" : "#menu",
+      "panel" : "Menú"
     }, {
       "hash" : "#disparate",
       "panel" : "Mate, Tinta y Disparate"
@@ -236,45 +239,48 @@
       "panel" : "Tareas Hogar"
     }, {
       "position" : "4",
-      "panel" : "Mate, Tinta y Disparate"
+      "panel" : "Menú"
     }, {
       "position" : "5",
-      "panel" : "Germinator"
+      "panel" : "Mate, Tinta y Disparate"
     }, {
       "position" : "6",
-      "panel" : "archnas and fan controller"
+      "panel" : "Germinator"
     }, {
       "position" : "7",
-      "panel" : "Turnero del CED"
+      "panel" : "archnas and fan controller"
     }, {
       "position" : "8",
-      "panel" : "reiBOT"
+      "panel" : "Turnero del CED"
     }, {
       "position" : "9",
-      "panel" : "Cinema CEFI"
+      "panel" : "reiBOT"
     }, {
       "position" : "10",
-      "panel" : "Curso Inicial 2022"
+      "panel" : "Cinema CEFI"
     }, {
       "position" : "11",
-      "panel" : "Centro de Estudiantes"
+      "panel" : "Curso Inicial 2022"
     }, {
       "position" : "12",
-      "panel" : "FAU technical support"
+      "panel" : "Centro de Estudiantes"
     }, {
       "position" : "13",
-      "panel" : "Restobar Friends"
+      "panel" : "FAU technical support"
     }, {
       "position" : "14",
-      "panel" : "vegan pizza venture"
+      "panel" : "Restobar Friends"
     }, {
       "position" : "15",
-      "panel" : "skills"
+      "panel" : "vegan pizza venture"
     }, {
       "position" : "16",
-      "panel" : "education"
+      "panel" : "skills"
     }, {
       "position" : "17",
+      "panel" : "education"
+    }, {
+      "position" : "18",
       "panel" : "contact"
     } ]
   } ]

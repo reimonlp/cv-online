@@ -118,7 +118,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page carries 3 built-with badges and 1 quality seal"
+      "text" : "the page carries 4 built-with badges and 1 quality seal"
     } ],
     "examples" : [ ]
   }, {
@@ -206,6 +206,9 @@
       "logo" : "built-with badge of the Tareas Hogar panel",
       "plate" : "platinum"
     }, {
+      "logo" : "built-with badge of the Menú panel",
+      "plate" : "platinum"
+    }, {
       "logo" : "built-with badge of the Mate, Tinta y Disparate panel",
       "plate" : "platinum"
     }, {
@@ -238,6 +241,9 @@
       "logo" : "built-with badge of the Tareas Hogar panel",
       "plate" : "platinum"
     }, {
+      "logo" : "built-with badge of the Menú panel",
+      "plate" : "platinum"
+    }, {
       "logo" : "built-with badge of the Mate, Tinta y Disparate panel",
       "plate" : "platinum"
     }, {
@@ -264,6 +270,8 @@
       "logo" : "bdd-pipeline insignia"
     }, {
       "logo" : "built-with badge of the Tareas Hogar panel"
+    }, {
+      "logo" : "built-with badge of the Menú panel"
     }, {
       "logo" : "built-with badge of the Mate, Tinta y Disparate panel"
     }, {
@@ -708,6 +716,13 @@
       "count" : "889",
       "first_line" : "Gherkin scenarios",
       "second_line" : "verified with bdd-pipeline"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish",
+      "panel" : "Menú",
+      "count" : "92",
+      "first_line" : "escenarios Gherkin",
+      "second_line" : "verificados con bdd-pipeline"
     } ]
   }, {
     "name" : "bdd-pipeline logo 24",
@@ -747,6 +762,13 @@
       "language" : "Spanish",
       "panel" : "Germinator",
       "count" : "1100",
+      "first_line" : "escenarios Gherkin",
+      "second_line" : "verificados con bdd-pipeline"
+    }, {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "panel" : "Menú",
+      "count" : "92",
       "first_line" : "escenarios Gherkin",
       "second_line" : "verificados con bdd-pipeline"
     } ]
@@ -826,6 +848,12 @@
       "count" : "1100",
       "first_line" : "escenarios Gherkin",
       "second_line" : "verificados con bdd-pipeline"
+    }, {
+      "language" : "English",
+      "panel" : "Menú",
+      "count" : "92",
+      "first_line" : "Gherkin scenarios",
+      "second_line" : "verified with bdd-pipeline"
     } ]
   }, {
     "name" : "bdd-pipeline logo 27",
@@ -886,6 +914,14 @@
       "size" : "844x390",
       "language" : "English",
       "panel" : "Tareas Hogar"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "panel" : "Menú"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "panel" : "Menú"
     } ]
   }, {
     "name" : "bdd-pipeline logo 28",
@@ -913,6 +949,12 @@
     }, {
       "size" : "390x844",
       "panel" : "Germinator"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Menú"
+    }, {
+      "size" : "390x844",
+      "panel" : "Menú"
     } ]
   }, {
     "name" : "bdd-pipeline logo 29",

@@ -46,6 +46,9 @@
       "piece" : "detail after the colon of the Tareas Hogar bullets"
     }, {
       "size" : "390x844",
+      "piece" : "detail after the colon of the Menú bullets"
+    }, {
+      "size" : "390x844",
       "piece" : "Curso Inicial chips"
     }, {
       "size" : "390x844",
@@ -94,6 +97,9 @@
       "piece" : "detail after the colon of the Tareas Hogar bullets"
     }, {
       "size" : "360x640",
+      "piece" : "detail after the colon of the Menú bullets"
+    }, {
+      "size" : "360x640",
       "piece" : "Curso Inicial chips"
     }, {
       "size" : "360x640",
@@ -119,6 +125,12 @@
     }, {
       "size" : "360x640",
       "piece" : "Tareas Hogar chips"
+    }, {
+      "size" : "360x640",
+      "piece" : "Menú bullets from the third on"
+    }, {
+      "size" : "360x640",
+      "piece" : "Menú chips"
     }, {
       "size" : "360x640",
       "piece" : "Germinator stack chips"
@@ -292,6 +304,12 @@
       "piece" : "Germinator bullets from the third on"
     }, {
       "piece" : "Tareas Hogar chips"
+    }, {
+      "piece" : "detail after the colon of the Menú bullets"
+    }, {
+      "piece" : "Menú bullets from the third on"
+    }, {
+      "piece" : "Menú chips"
     }, {
       "piece" : "Germinator stack chips"
     }, {
