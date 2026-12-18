@@ -2,16 +2,15 @@
 // DevTools protocol with real keys and clicks, and checks the flows of qa/online-cv.md.
 // Run `npm run build` first. Set CHROME_PATH to pick the browser binary.
 import assert from 'node:assert/strict';
-import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
 import { pageStrings, projectPage } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
-import { FIT_MEASURE, SETTLE, chromiumBinary, fitProblems, serve } from '../scripts/browser.mjs';
+import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
 import { assertFreshDist } from '../scripts/fresh-dist.mjs';
 
 const DIST = resolve(BUILD.outputDir);
@@ -25,13 +24,7 @@ const ORIGIN = server.origin;
 
 // ---------- Browser ----------
 
-const binary = chromiumBinary();
-
-const profile = mkdtempSync(join(tmpdir(), 'cv-qa-'));
-const browser = spawn(binary, [
-  '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
-  '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'
-], { stdio: 'ignore' });
+const { browser, profile, port: devtoolsPort } = await startChromium('cv-qa-');
 
 const problems = [];
 const requests = [];
@@ -58,14 +51,7 @@ async function evaluate(expression) {
 }
 
 async function connect() {
-  const portFile = join(profile, 'DevToolsActivePort');
-  for (let waited = 0; !existsSync(portFile); waited += 100) {
-    assert.ok(waited < 20000, 'Chromium did not start');
-    await sleep(100);
-  }
-  await sleep(100);
-  const port = readFileSync(portFile, 'utf8').split('\n')[0];
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const targets = await (await fetch(`http://127.0.0.1:${devtoolsPort}/json/list`)).json();
   socket = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl);
   await new Promise((done) => { socket.onopen = done; });
   socket.onmessage = ({ data }) => {
@@ -1934,7 +1920,7 @@ flow('Flow 22 — Student Union classes', async () => {
     return m;
   };
   // Step 4: the course titles open the playlists in a tab that cannot reach back; nothing comes from YouTube while browsing.
-  const tabs = new WebSocket((await (await fetch(`http://127.0.0.1:${readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]}/json/version`)).json()).webSocketDebuggerUrl);
+  const tabs = new WebSocket((await (await fetch(`http://127.0.0.1:${devtoolsPort}/json/version`)).json()).webSocketDebuggerUrl);
   await new Promise((done) => { tabs.onopen = done; });
   const created = [];
   let tabId = 0;
@@ -2119,7 +2105,7 @@ const paintsDark = (paint) => { const stops = [...paint.matchAll(/rgba?\(([^)]*)
 
 // A link opened by a click goes to a new tab that cannot reach back: the browser's own list of targets says so.
 async function clickOpensTab(selector) {
-  const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+  const port = devtoolsPort;
   const link = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
   await new Promise((done) => { link.onopen = done; });
   const created = [];

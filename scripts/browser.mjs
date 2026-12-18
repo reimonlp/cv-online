@@ -39,28 +39,50 @@ export function chromiumBinary() {
 
 // Opens one headless tab. `chromium --window-size` clamps to 500px wide, so the viewport is
 // emulated through the DevTools protocol instead.
-export async function launch() {
-  const profile = mkdtempSync(join(tmpdir(), 'cv-browser-'));
-  const browser = spawn(chromiumBinary(), [
-    '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
-    '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'
-  ], { stdio: 'ignore' });
-  const close = async () => {
-    if (browser.exitCode === null && browser.signalCode === null) {
-      const exited = new Promise((done) => browser.once('exit', done));
-      browser.kill();
-      await exited;
+// Starts headless Chromium on a fresh profile and returns it once its DevTools port is open.
+// A cold CI machine now and then never brings Chromium up, so each attempt waits up to a minute,
+// a failed one is retried on a new profile, and the error keeps Chromium's last output.
+export async function startChromium(prefix, attempts = 3) {
+  const binary = chromiumBinary();
+  const failures = [];
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const profile = mkdtempSync(join(tmpdir(), prefix));
+    const browser = spawn(binary, [
+      '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
+      '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let output = '';
+    browser.stderr.on('data', (chunk) => { output = (output + chunk).slice(-2000); });
+    const portFile = join(profile, 'DevToolsActivePort');
+    for (let waited = 0; !existsSync(portFile) && running(browser) && waited < 60000; waited += 100) await sleep(100);
+    if (existsSync(portFile)) {
+      await sleep(100);
+      const port = readFileSync(portFile, 'utf8').split('\n')[0];
+      if (port) return { browser, profile, port };
     }
+    failures.push(`attempt ${attempt}: ${running(browser) ? 'no DevTools port after 60s' : `exited (${browser.exitCode ?? browser.signalCode})`}\n${output.trim()}`);
+    await stop(browser);
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+  throw new Error(`Chromium did not start (${binary})\n${failures.join('\n')}`);
+}
+
+const running = (browser) => browser.exitCode === null && browser.signalCode === null;
+
+async function stop(browser) {
+  if (!running(browser)) return;
+  const exited = new Promise((done) => browser.once('exit', done));
+  browser.kill();
+  await exited;
+}
+
+export async function launch() {
+  const { browser, profile, port } = await startChromium('cv-browser-');
+  const close = async () => {
+    await stop(browser);
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   };
   try {
-    const portFile = join(profile, 'DevToolsActivePort');
-    for (let waited = 0; !existsSync(portFile); waited += 100) {
-      if (waited > 20000 || browser.exitCode !== null) throw new Error('Chromium did not start');
-      await sleep(100);
-    }
-    await sleep(100);
-    const port = readFileSync(portFile, 'utf8').split('\n')[0];
     const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     const socket = new WebSocket(pages.find((page) => page.type === 'page').webSocketDebuggerUrl);
     await new Promise((done, fail) => { socket.onopen = done; socket.onerror = fail; });
