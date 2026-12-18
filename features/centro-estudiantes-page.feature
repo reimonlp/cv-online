@@ -388,7 +388,7 @@ Feature: Centro de Estudiantes page
       | 1.670         |
       | 61,92         |
       | La Fuente     |
-      | Franja Morada |
+      | +888          |
 
   # Contrast, touch targets and focus rings (R56, R10, R11).
   @s1 @s2
