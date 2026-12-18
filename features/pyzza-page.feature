@@ -1,0 +1,459 @@
+Feature: Pyzza! page
+
+  # The build ships the page at pyzza/index.html, the address /pyzza/ (R55, R18, §7).
+  @s1 @s22
+  # Pyzza! page 1
+  Scenario: Pyzza! page 1
+    Given I build the portfolio
+    Then dist/ ships pyzza/index.html
+
+  # Every text of the page comes from its data in src/core, in the page language (R55, R48).
+  @s1
+  # Pyzza! page 2
+  Scenario: Pyzza! page 2
+    Given I open the Pyzza! project page in <language>
+    Then every text of the Pyzza! project page is the <language> text of its page data in src/core
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R55, R8, R10, R13).
+  @s1
+  # Pyzza! page 3
+  Scenario: Pyzza! page 3
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page loads nothing from outside the site
+    And the Pyzza! project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
+    And the Pyzza! project page has a single main landmark
+    And the Pyzza! project page scrolls with no panel snapping
+
+  # It is dark in the palette of the Pyzza! panel (R55, R27, R20).
+  @s2
+  # Pyzza! page 4
+  Scenario: Pyzza! page 4
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow
+    And the accent of the Pyzza! project page is the light blue #8bbce8
+
+  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R55, R2, R19).
+  @s1
+  # Pyzza! page 5
+  Scenario: Pyzza! page 5
+    Given I have switched the portfolio to English
+    When I open the Pyzza! project page
+    Then the Pyzza! project page is in English
+    When I activate the language toggle
+    Then the Pyzza! project page is in Spanish
+    And focus is on the language toggle
+    When I open the portfolio keeping what is stored
+    Then the visible language is Spanish
+
+  # Title and description per language, and the site's favicon (R55, R16).
+  @s4
+  # Pyzza! page 6
+  Scenario: Pyzza! page 6
+    Given I open the Pyzza! project page in <language>
+    Then the Pyzza! project page is titled "<title>"
+    And the Pyzza! project page has the description "<description>"
+    And the Pyzza! project page has the site's favicon
+
+    Examples:
+      | language | title               | description                                                                                                                                                                     |
+      | Spanish  | Pyzza! — reimon.dev | Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio. |
+      | English  | Pyzza! — reimon.dev | Pyzza!: the app that worked out the real cost of every vegan pizza of a business of my own in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.     |
+
+  # The top bar: the back link to the Pyzza! panel and the language toggle, always in view (R55, R18).
+  @s5
+  # Pyzza! page 7
+  Scenario: Pyzza! page 7
+    Given I open the Pyzza! project page in <language>
+    Then the top bar of the Pyzza! project page stays in view at the top while the page scrolls
+    And the top bar of the Pyzza! project page holds, in order, the back link and the language toggle
+    And the back link of the Pyzza! project page reads "<back>" and leads to ../#pizzas
+
+    Examples:
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
+
+  # Following the back link opens the portfolio at the Pyzza! panel (R55, R18).
+  @s5
+  # Pyzza! page 8
+  Scenario: Pyzza! page 8
+    Given I open the Pyzza! project page with no stored language
+    When I activate the back link of the Pyzza! project page
+    Then the Pyzza! panel is in view and the address ends in #pizzas
+
+  # The header: the label with its chapter in the chapter colour, the title with "Py" in the accent and no logo, and the pitch (R55, R31, R4).
+  @s6
+  # Pyzza! page 9
+  Scenario: Pyzza! page 9
+    Given I open the Pyzza! project page in <language>
+    Then the label of the Pyzza! project page reads "<label>"
+    And "<chapter>" in the label of the Pyzza! project page has the colour of the food chapter
+    And the title of the Pyzza! project page is a first-level heading reading "Pyzza!"
+    And "Py" in the title of the Pyzza! project page is in the light blue #8bbce8
+    And the header of the Pyzza! project page shows no logo
+    And the pitch of the Pyzza! project page reads "<pitch>"
+
+    Examples:
+      | language | label                                    | chapter     | pitch                                                                                                                                                                                                                         |
+      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Gastronomía | Vendía pizzas veganas con quesos vegetales de producción propia y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé Pyzza!, la aplicación que suma ingredientes, preparaciones, merma, caja y gas, y propone el precio de venta. |
+      | English  | Food · My own business · 2018–2022       | Food        | I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built Pyzza!, the app that adds up ingredients, preparations, trim waste, the box and the gas, and proposes the sale price. |
+
+  # The header shows the panel's Margarita costing capture in the site's window frame headed with its caption, beside the title from 960px and under it below; it is not enlarged (R55, R17, R43).
+  @s7
+  # Pyzza! page 10
+  Scenario: Pyzza! page 10
+    Given the screen is <size>
+    And I open the Pyzza! project page in <language>
+    Then the header of the Pyzza! project page shows the image "<capture>" in a window frame headed "<header>"
+    And the capture of the Pyzza! project page's header is not a button
+    And the window of the Pyzza! project page's header sits <place> the title
+
+    Examples:
+      | size     | language | place  | header  | capture                                                                     |
+      | 390x844  | Spanish  | under  | Costeo  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
+      | 768x1024 | English  | under  | Costing | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
+      | 960x900  | Spanish  | beside | Costeo  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
+      | 1440x900 | English  | beside | Costing | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
+
+  # Beside the title, the window starts level with it and is at most 440px wide below 1200px and 600px from 1200px (R55).
+  @s7
+  # Pyzza! page 11
+  Scenario: Pyzza! page 11
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the window of the Pyzza! project page's header is at most <width> pixels wide
+    And the window of the Pyzza! project page's header starts no higher than the title
+
+    Examples:
+      | size      | width |
+      | 960x900   | 440   |
+      | 1024x768  | 440   |
+      | 1440x900  | 600   |
+      | 1920x1080 | 600   |
+
+  # The header's two buttons: the jump to the contact and the jump to how it is worked out (R55).
+  @s6 @s17
+  # Pyzza! page 12
+  Scenario: Pyzza! page 12
+    Given I open the Pyzza! project page in <language>
+    Then the header button "<talk>" jumps to #contacto of the Pyzza! project page
+    And the header button "<how>" jumps to #advisor-title of the Pyzza! project page
+
+    Examples:
+      | language | talk       | how                         |
+      | Spanish  | Hablemos   | Ver cómo se calcula ↓       |
+      | English  | Let's talk | See how it is worked out ↓  |
+
+  # Four figures, each a number and a line, counted in the app's data; no sales or customer figures (R55).
+  @s8
+  # Pyzza! page 13
+  Scenario: Pyzza! page 13
+    Given I open the Pyzza! project page in <language>
+    Then figure <position> of the Pyzza! project page reads "<number>" with "<line>"
+
+    Examples:
+      | language | position | number | line                                          |
+      | Spanish  | 1        | 11     | pizzas en la carta, cada una con su costo     |
+      | English  | 1        | 11     | pizzas on the menu, each with its cost        |
+      | Spanish  | 2        | 12     | preparaciones propias con costo por unidad    |
+      | English  | 2        | 12     | own preparations with a cost per unit         |
+      | Spanish  | 3        | 53     | ingredientes con precio fechado y merma       |
+      | English  | 3        | 53     | ingredients with a dated price and trim waste |
+      | Spanish  | 4        | $50    | el redondeo del precio de venta               |
+      | English  | 4        | $50    | the rounding of the sale price                |
+
+  # Five numbered sections in order, then the contact call to action with no number (R55).
+  @s9
+  # Pyzza! page 14
+  Scenario: Pyzza! page 14
+    Given I open the Pyzza! project page in <language>
+    Then the number and name lines of the Pyzza! project page's sections read, in order, "<sections>"
+    And the contact call to action closes the Pyzza! project page, with no number and name line
+
+    Examples:
+      | language | sections                                                                                                  |
+      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Un precio cambia, 05 · Con qué está hecho          |
+      | English  | 01 · The problem, 02 · How it is used, 03 · The rules, 04 · One price changes, 05 · What it is built with   |
+
+  # Each section has its heading (R55).
+  @s9
+  # Pyzza! page 15
+  Scenario: Pyzza! page 15
+    Given I open the Pyzza! project page in <language>
+    Then the heading of section <section> of the Pyzza! project page reads "<heading>"
+
+    Examples:
+      | language | section | heading                                          |
+      | Spanish  | 01      | Cuánto cuesta una pizza de verdad                |
+      | English  | 01      | What a pizza really costs                        |
+      | Spanish  | 02      | Del precio de la harina al de la pizza           |
+      | English  | 02      | From the price of flour to the price of a pizza  |
+      | Spanish  | 03      | Cómo se calcula el costo                         |
+      | English  | 03      | How the cost is worked out                       |
+      | Spanish  | 04      | De un precio nuevo a la carta                    |
+      | English  | 04      | From a new price to the menu                     |
+      | Spanish  | 05      | Una app a medida, sin planillas                  |
+      | English  | 05      | A tailor-made app, no spreadsheets               |
+
+  # The bodies and leads of the sections that have one (R55).
+  @s10 @s13 @s14 @s15
+  # Pyzza! page 16
+  Scenario: Pyzza! page 16
+    Given I open the Pyzza! project page in <language>
+    Then the body of section <section> of the Pyzza! project page reads "<body>"
+
+    Examples:
+      | language | section | body |
+      | Spanish  | 01      | Una pizza vegana casera no es harina más tomate: lleva una prepizza, una salsa y un queso vegetal que son recetas en sí mismas, ingredientes que pierden peso al limpiarlos, una caja y minutos de horno a gas. Los precios de los insumos cambiaban seguido, y recalcular a mano el costo de once pizzas no se podía sostener. |
+      | English  | 01      | A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand could not be kept up. |
+      | Spanish  | 03      | Pyzza! no guarda ningún costo: lo calcula cada vez, con el último precio de cada ingrediente y estas reglas: |
+      | English  | 03      | Pyzza! stores no cost: it works it out every time, from the latest price of each ingredient and these rules: |
+      | Spanish  | 04      | Un solo precio cambia y todo se recalcula, en cada página: |
+      | English  | 04      | One price changes and everything is worked out again, on every page: |
+      | Spanish  | 05      | Una aplicación Flask con plantillas Jinja y Bootstrap sobre MySQL. Las consultas calculan el costo de cada ingrediente con su merma, y Python arma el de cada preparación y cada pizza. Las fotos de la carta se suben desde la misma aplicación. |
+      | English  | 05      | A Flask app with Jinja templates and Bootstrap on MySQL. The queries work out the cost of each ingredient with its trim waste, and Python builds that of each preparation and each pizza. The menu photos are uploaded from the app itself. |
+
+  # How it is used: four numbered steps, each with its lead in bold (R55).
+  @s11
+  # Pyzza! page 17
+  Scenario: Pyzza! page 17
+    Given I open the Pyzza! project page in <language>
+    Then step <position> of section 02 of the Pyzza! project page reads "<step>", with "<lead>" in bold
+
+    Examples:
+      | language | position | lead        | step                                                                                                                               |
+      | Spanish  | 1        | Cargar.     | Cargar. Cada ingrediente tiene su presentación, su unidad (gramos, mililitros o unidades) y su rendimiento: la cebolla rinde 80 %. |
+      | English  | 1        | Enter.      | Enter. Every ingredient has its pack size, its unit (grams, millilitres or units) and its yield: onion yields 80%.                 |
+      | Spanish  | 2        | Actualizar. | Actualizar. Un precio nuevo se guarda con su fecha; la lista muestra hace cuántos días se cargó cada uno y marca los que faltan.    |
+      | English  | 2        | Update.     | Update. A new price is saved with its date; the list shows how many days ago each one was entered and flags the missing ones.      |
+      | Spanish  | 3        | Armar.      | Armar. Cada receta suma ingredientes y preparaciones, con su cantidad y sus minutos de horno.                                      |
+      | English  | 3        | Build.      | Build. Every recipe adds up ingredients and preparations, with their amounts and its minutes in the oven.                          |
+      | Spanish  | 4        | Vender.     | Vender. La carta pública muestra cada pizza con su foto y su precio; el detalle de costos queda detrás del inicio de sesión.       |
+      | English  | 4        | Sell.       | Sell. The public menu shows every pizza with its photo and price; the cost breakdown stays behind the sign-in.                     |
+
+  # The steps carry no monospace text (R55).
+  @s11
+  # Pyzza! page 18
+  Scenario: Pyzza! page 18
+    Given I open the Pyzza! project page in <language>
+    Then the steps of section 02 of the Pyzza! project page have no monospace text
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Beside the steps from 960px and under them below, the ingredients table cropped from the panel's ingredients capture, in the site's window frame headed with its caption (R55, R17, R43).
+  @s12
+  # Pyzza! page 19
+  Scenario: Pyzza! page 19
+    Given the screen is <size>
+    And I open the Pyzza! project page in <language>
+    Then section 02 of the Pyzza! project page shows the image "<table>" in a window frame headed "<header>"
+    And the image of section 02 of the Pyzza! project page is cropped from the Pyzza! panel's ingredients capture
+    And the window of section 02 of the Pyzza! project page sits <place> the steps
+
+    Examples:
+      | size     | language | place  | header       | table                                            |
+      | 390x844  | Spanish  | under  | Ingredientes | Ingredientes con cantidad, rendimiento y precio  |
+      | 768x1024 | English  | under  | Ingredients  | Ingredients with quantity, yield and price       |
+      | 1440x900 | Spanish  | beside | Ingredientes | Ingredientes con cantidad, rendimiento y precio  |
+
+  # Beside the steps, the ingredients window is wider than 250px and at most 420px, so its rows read (R55).
+  @s12
+  # Pyzza! page 20
+  Scenario: Pyzza! page 20
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the window of section 02 of the Pyzza! project page is more than 250 and at most 420 pixels wide
+
+    Examples:
+      | size      |
+      | 1024x768  |
+      | 1440x900  |
+      | 1920x1080 |
+
+  # The rules: four cards, each a title and a line (R55).
+  @s13
+  # Pyzza! page 21
+  Scenario: Pyzza! page 21
+    Given I open the Pyzza! project page in <language>
+    Then card <position> of section 03 of the Pyzza! project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                      | line                                                                                                                             |
+      | Spanish  | 1        | La merma también se paga   | Cada ingrediente cuesta según lo que se usa dividido por su rendimiento: si la cebolla rinde 80 %, cada 80 g usados cuestan como 100. |
+      | English  | 1        | Trim waste is paid for too | Each ingredient costs what is used divided by its yield: if onion yields 80%, every 80 g used costs as much as 100.               |
+      | Spanish  | 2        | Recetas dentro de recetas  | Una preparación tiene su propio rendimiento, como la prepizza, que rinde 4 unidades; cada pizza paga solo la parte que usa.       |
+      | English  | 2        | Recipes inside recipes     | A preparation has its own yield, like the pizza base, which makes 4 units; each pizza pays only for the part it uses.            |
+      | Spanish  | 3        | El gas por minuto          | Cada receta y cada preparación suman el gas de sus minutos de horno, según el consumo y el precio del gas configurados.            |
+      | English  | 3        | Gas by the minute          | Every recipe and every preparation add the gas of their minutes in the oven, from the configured gas consumption and price.       |
+      | Spanish  | 4        | Margen y redondeo          | Al costo con gas se le suma el margen configurado y el precio se redondea a los $50 más cercanos.                                 |
+      | English  | 4        | Margin and rounding        | The configured margin goes on top of the cost with gas, and the price is rounded to the nearest $50.                             |
+
+  # The four cards are two in a row from 960px and one under the other below (R55).
+  @s13
+  # Pyzza! page 22
+  Scenario: Pyzza! page 22
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the cards of section 03 of the Pyzza! project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 768x1024 | 1       |
+      | 1440x900 | 2       |
+
+  # One price changes: four numbered items, each a title and a line; no endpoint is named (R55, R47).
+  @s14
+  # Pyzza! page 23
+  Scenario: Pyzza! page 23
+    Given I open the Pyzza! project page in <language>
+    Then item <position> of section 04 of the Pyzza! project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                       | line                                                                                                |
+      | Spanish  | 1        | Guarda el precio            | MySQL agrega el precio con su fecha y lo marca como el vigente del ingrediente; el historial queda. |
+      | English  | 1        | Saves the price             | MySQL adds the price with its date and marks it as the ingredient's current one; the history stays. |
+      | Spanish  | 2        | Recalcula las preparaciones | Cada preparación vuelve a sumar sus ingredientes y su gas, y obtiene su costo por unidad.           |
+      | English  | 2        | Recalculates the preparations | Each preparation adds up its ingredients and its gas again, and gets its cost per unit.           |
+      | Spanish  | 3        | Recalcula las pizzas        | Cada pizza suma sus ingredientes, sus preparaciones, la caja y su gas.                              |
+      | English  | 3        | Recalculates the pizzas     | Each pizza adds up its ingredients, its preparations, the box and its gas.                          |
+      | Spanish  | 4        | Actualiza la carta          | La carta pública muestra los nuevos precios, de la pizza más barata a la más cara.                  |
+      | English  | 4        | Updates the menu            | The public menu shows the new prices, from the cheapest pizza to the dearest.                       |
+
+  # Built with: the chips, names that are not translated (R55, R1).
+  @s15
+  # Pyzza! page 24
+  Scenario: Pyzza! page 24
+    Given I open the Pyzza! project page with no stored language
+    Then the chips of section 05 of the Pyzza! project page read, in order, "Python, Flask, Jinja, MySQL, Bootstrap, JavaScript"
+
+  # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R55, R3).
+  @s16
+  # Pyzza! page 25
+  Scenario: Pyzza! page 25
+    Given I open the Pyzza! project page in <language>
+    Then the contact call to action of the Pyzza! project page has the address #contacto
+    And the heading of the contact call to action of the Pyzza! project page reads "<heading>"
+    And the contact call to action of the Pyzza! project page reads "<line>"
+    And the contact call to action of the Pyzza! project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
+    And the contact call to action of the Pyzza! project page has a button "<back>" to ../#pizzas
+    And no phone number is in the Pyzza! project page's DOM
+
+    Examples:
+      | language | heading                                           | line                                                                                                       | back                  |
+      | Spanish  | ¿Sabés cuánto te cuesta de verdad lo que vendés?  | Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta. | Volver al portfolio   |
+      | English  | Do you know what what you sell really costs you?  | I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.        | Back to the portfolio |
+
+  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R55, R5).
+  @s3 @s17
+  # Pyzza! page 26
+  Scenario: Pyzza! page 26
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page has 5 anchors
+    And the Pyzza! project page has <count> anchors to <address> that open in the same tab
+    And no anchor of the Pyzza! project page leads outside the site, the mailto link aside
+
+    Examples:
+      | count | address                    |
+      | 2     | ../#pizzas                 |
+      | 1     | #contacto                  |
+      | 1     | #advisor-title             |
+      | 1     | mailto:contacto@reimon.dev |
+
+  # It names no endpoint, not the repository, not the image host and not the author (R55, R47, R48).
+  @s1 @s3
+  # Pyzza! page 27
+  Scenario: Pyzza! page 27
+    Given I open the Pyzza! project page in <language>
+    Then the Pyzza! project page names no endpoint
+    And no text, title, description or image alternative of the Pyzza! project page names "<name>"
+
+    Examples:
+      | language | name      |
+      | Spanish  | Ramón     |
+      | English  | Ligorria  |
+      | Spanish  | github    |
+      | English  | reimonlp  |
+      | Spanish  | imgur     |
+
+  # Contrast, touch targets and focus rings (R55, R10, R11).
+  @s1 @s2
+  # Pyzza! page 28
+  Scenario: Pyzza! page 28
+    Given I open the Pyzza! project page with no stored language
+    Then text contrast of the Pyzza! project page is at least 4.5 to 1 in both languages
+    And every control and link of the Pyzza! project page has a touch target of at least 44 by 44 pixels
+    And every control and link of the Pyzza! project page shows a visible focus ring when focused
+
+  # It prints under R7: dark ink on a light background, every section whole, both windows with their headers, and no controls (R55, R7, R43).
+  @s18
+  # Pyzza! page 29
+  Scenario: Pyzza! page 29
+    Given I open the Pyzza! project page with no stored language
+    When I print the Pyzza! project page
+    Then the printed page is A4 portrait with dark ink on a light background
+    And every section of the Pyzza! project page is printed whole
+    And the capture of the Pyzza! project page's header is printed inside its window frame, with its header
+    And the capture of section 02 of the Pyzza! project page is printed inside its window frame, with its header
+    And the <piece> of the Pyzza! project page is not printed
+
+    Examples:
+      | piece                                 |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |
+
+  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's light blue, shown at every size (R55, R27, R10, R11, R14).
+  @s19 @s20 @s21 @s23
+  # Pyzza! page 30
+  Scenario: Pyzza! page 30
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Pyzza! panel's only link is its detail link to pyzza/
+    And the Pyzza! panel's detail link reads "<text>" and leads to pyzza/ in the same tab
+    And the Pyzza! panel's detail link is a button filled with the light blue #8bbce8, with dark text that reaches 4.5 to 1
+    And the Pyzza! detail link is shown
+    And the Pyzza! detail link has a touch target of at least 44 by 44 pixels
+    And the Pyzza! detail link sits above the strip of thumbnails of the Pyzza! panel
+
+    Examples:
+      | size      | language | text                         |
+      | 360x640   | Spanish  | Ver el proyecto en detalle → |
+      | 390x844   | English  | See the project in detail →  |
+      | 768x1024  | Spanish  | Ver el proyecto en detalle → |
+      | 1024x768  | English  | See the project in detail →  |
+      | 1280x720  | Spanish  | Ver el proyecto en detalle → |
+      | 1440x900  | Spanish  | Ver el proyecto en detalle → |
+
+  # The stack chips share the button's row where the copy column is wide enough, and drop on phones, still read by screen readers (R55, R24, R25).
+  @s19 @s26
+  # Pyzza! page 31
+  Scenario: Pyzza! page 31
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the stack chips of the Pyzza! panel are <state>
+
+    Examples:
+      | size      | state                                                     |
+      | 360x640   | hidden visually and still read by screen readers          |
+      | 390x844   | hidden visually and still read by screen readers          |
+      | 1280x720  | shown on the same row as the Pyzza! detail link           |
+      | 1440x900  | shown on the same row as the Pyzza! detail link           |
+      | 1920x1080 | shown on the same row as the Pyzza! detail link           |
+
+  # Following it opens the Pyzza! project page in the language of the portfolio (R55).
+  @s19
+  # Pyzza! page 32
+  Scenario: Pyzza! page 32
+    Given I have switched the portfolio to English
+    When I activate the Pyzza! panel's detail link
+    Then the Pyzza! project page is open in the same tab
+    And the Pyzza! project page is in English

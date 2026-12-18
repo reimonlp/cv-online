@@ -47,3 +47,68 @@ Approved visual direction: the diff `tmp/muestra-pyzza.diff` (its shell `pyzza/i
 - D5 (2026-12-18, orchestrator): section 02 shows the ingredients table cropped from the panel's full-page ingredients capture (`pyzza-ingredientes-lista.webp`, 1118x1214, with a 560px copy), since the whole page shrunk to the column was unreadable (olive backdrop, tiny rows); its column is 420px instead of R48's 250px.
 - D6 (2026-12-18, orchestrator): the header capture is the panel's Margarita costing capture (its `app` capture) in a window headed by its caption "Costeo", as the panel draws it; from 960px to 1199px its column narrows to 440px and starts level with the title, as on the Cinema CEFI page, so "Pyzza!" fits.
 - D7 (2026-12-18, orchestrator): the stack chips add Jinja, Bootstrap and JavaScript, used by the app's templates, to the panel's Python, Flask and MySQL; the image host the app uploads photos to is not named.
+
+## Artifacts
+
+- Gherkin: `features/pyzza-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S26), new, 32 scenarios; the panel's detail link, its only link, and its chips row live there. `features/project-page.feature` (S22, S24, S25): the eight project pages, 2.642 and "This site" 512. `features/delivery.feature` (S19, S20): the vegan pizza venture links only its project page, and its detail link and stack chips print.
+- QA: `qa/online-cv.md` new Flow 42; Flows 6 and 9 name the Pyzza! detail link; Flow 10 its one link; Flow 35 the counts.
+
+### Traceability (@s ↔ test)
+
+- S1: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 1, Pyzza! page 2, Pyzza! page 3, Pyzza! page 5, Pyzza! page 27, Pyzza! page 28; QA Flow 42
+- S2: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 4, Pyzza! page 28; QA Flow 42
+- S3: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 26, Pyzza! page 27; QA Flow 42
+- S4: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 6; QA Flow 42
+- S5: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 7, Pyzza! page 8; QA Flow 42
+- S6: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 9, Pyzza! page 12; QA Flow 42
+- S7: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 10, Pyzza! page 11; QA Flow 42
+- S8: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 13; QA Flow 42
+- S9: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 14, Pyzza! page 15; QA Flow 42
+- S10: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 16; QA Flow 42
+- S11: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 17, Pyzza! page 18; QA Flow 42
+- S12: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 19, Pyzza! page 20; QA Flow 42
+- S13: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 16, Pyzza! page 21, Pyzza! page 22; QA Flow 42
+- S14: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 16, Pyzza! page 23; QA Flow 42
+- S15: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 16, Pyzza! page 24; QA Flow 42
+- S16: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 25; QA Flow 42
+- S17: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 12, Pyzza! page 26; QA Flow 42
+- S18: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 29; QA Flow 42
+- S19: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 30, Pyzza! page 31, Pyzza! page 32; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flow 42
+- S20: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 30; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 10
+- S21: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 30; QA Flows 6 and 42
+- S22: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 1; `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2; QA Flow 42
+- S23: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 30; QA Flow 42
+- S24: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17; QA Flow 35
+- S25: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40, Project page 41; QA Flow 35
+- S26: `acceptance/generated/pyzza-page.acceptance.test.ts` — Pyzza! page 31; QA Flow 42
+
+## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `pyzza/index.html`, `assets/site/pyzza-ingredientes-lista.webp`, `assets/site/pyzza-ingredientes-lista-560.webp`
+**Rules**: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26; the data.
+- The page is data in `src/core/pages.mjs`, as `tmp/muestra-pyzza.diff` shows: the header capture is the panel's `app` (the Margarita costing, frame `window`, captioned "Costeo"), and section 02 the ingredients table cropped from the panel's ingredients shot, registered in `IMAGES` of `src/core/rules.mjs`.
+- The panel gains `page` to `pyzza/`; it had no outside link, so R5's count stays 8.
+- "Este sitio" counts 512 and the first figure 2.642.
+- The core gate runs the ui suite: the shell `pyzza/index.html` and the cropped images come with the data, in the same commit. Only the two new images are added; `npm run images` must not re-encode the others (restore them if it does).
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps of `project.ts` gain the Pyzza! subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the negative lookaheads of `index.ts`); the new steps cover the header window (its header, its width caps, beside or under the title and starting no higher than it), the cropped ingredients window and its width, the panel's button above the strip, and the chips on its row or dropped.
+
+## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `pyzza/`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 6, 7, 9, 10, 11, 17, 35, 36, 37, 38, 39, 40, 41 and 42.
+- The palette, the header window, the wide ingredients window and the cards as in the sample (`tmp/muestra-pyzza.diff`); the panel's button in its light blue, the chips on its row, dropped on phones, and the short-desktop tightening.
+
+## cleaner
+Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures (its `app` capture included), a declared crop of one of them, photos or seal; every panel with a page links to it; a page that links no repository links nothing outside the site but the mail.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/pyzza-page.feature`, `features/project-page.feature`, `features/delivery.feature`.
+
+## qa
+New or changed flows: Flow 42 (new), Flows 6 and 9 (the Pyzza! detail link), Flow 10 (its one link), Flow 35 (the counts 512 and 2.642, the eight pages).
