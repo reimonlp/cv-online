@@ -214,6 +214,9 @@ function bddPipelinePage() {
 // height (y), then its lead in bold and the rest of its line.
 const cabinetPart = (x, y, lead, text) => ({ lead, text, marker: { x, y } });
 
+// A capture drawn in a desktop window, captioned by its address unless another caption is given.
+const windowCapture = (shot, caption = shot.caption) => ({ src: shot.src, alt: shot.alt, caption, frame: 'window' });
+
 function germinatorPage() {
   const project = panel('proyectos');
   const scenarios = groupedNumber(project.scenarios);
@@ -785,7 +788,7 @@ function cursoInicialPage() {
       'Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión.',
       "After the pandemic, the School of Computer Science's intake went back to the classroom only halfway: each class could be in person or on Webex depending on the division, the day and the week. I built the app that showed every incoming student their whole month from nothing but their group."
     ),
-    capture: { src: timetable.src, alt: timetable.alt, caption: t('Curso Inicial 2022 - UNLP Informática'), frame: 'window' },
+    capture: windowCapture(timetable, t('Curso Inicial 2022 - UNLP Informática')),
     actions: [
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
       { href: '#advisor-title', label: t('Ver cómo se usa ↓', 'See how it works ↓') }
@@ -925,7 +928,7 @@ function cinemaPage() {
           { lead: t('Votar.', 'Vote.'), text: t('Tres votos por semana, uno por película; un voto se puede retirar y usar en otra antes del cierre.', 'Three votes a week, one per film; a vote can be withdrawn and spent on another before the close.') },
           { lead: t('Seguir.', 'Follow.'), text: t('Los resultados muestran el porcentaje de cada película en vivo y el podio de esta semana y de la anterior.', "The results show each film's share live and the podium of this week and the last.") }
         ],
-        capture: { src: film.src, alt: film.alt, caption: t('Cinema CEFI'), frame: 'window' }
+        capture: windowCapture(film, t('Cinema CEFI'))
       },
       {
         id: 'gates',
@@ -1005,7 +1008,7 @@ function pyzzaPage() {
       'Vendía pizzas veganas con quesos vegetales de producción propia y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé Pyzza!, la aplicación que suma ingredientes, preparaciones, merma, caja y gas, y propone el precio de venta.',
       'I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built Pyzza!, the app that adds up ingredients, preparations, trim waste, the box and the gas, and proposes the sale price.'
     ),
-    capture: { src: project.app.src, alt: project.app.alt, caption: project.app.caption, frame: 'window' },
+    capture: windowCapture(project.app),
     actions: [
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
       { href: '#advisor-title', label: t('Ver cómo se calcula ↓', 'See how it is worked out ↓') }
@@ -1214,7 +1217,7 @@ function menuPage() {
       '«¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás.',
       '“What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.'
     ),
-    capture: { src: project.app.src, alt: project.app.alt, caption: project.app.caption, frame: 'window' },
+    capture: windowCapture(project.app),
     actions: [
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
       { href: MENU_APP, label: t('Abrir Menú ↗', 'Open Menú ↗') },
