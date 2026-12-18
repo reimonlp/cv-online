@@ -1978,7 +1978,7 @@ flow('Flow 22 — Student Union classes', async () => {
       visited.push(await evaluate(`document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent`));
       assert.equal(await focusRing(), true, `${at}: a visible focus ring on ${visited.at(-1)}`);
     }
-    assert.deepEqual(visited, [courses[0].title[language], ...framesOf(language).slice(0, 5).map(({ label }) => label), courses[1].title[language], ...framesOf(language).slice(5).map(({ label }) => label)], `${at}: focus visits the titles and the nine frames in reading order`);
+    assert.deepEqual(visited, [panel('leadership').page.label[language], courses[0].title[language], ...framesOf(language).slice(0, 5).map(({ label }) => label), courses[1].title[language], ...framesOf(language).slice(5).map(({ label }) => label)], `${at}: focus visits the detail link, the titles and the nine frames in reading order`);
   };
 
   for (const language of ['es', 'en']) {
