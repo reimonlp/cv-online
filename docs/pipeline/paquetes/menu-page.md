@@ -13,6 +13,43 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 
 ## Specs
 
+- **S1** (§4 R57): «It gets a portfolio panel, after Tareas Hogar, and the tenth project page, at `reimon.dev/menu/`»
+- **S2** (§4 R57): «what is built is sold as working, and the month's calendar and the shopping list, specified but not built, are named only as in progress»
+- **S3** (§4 R57): «**Menú panel**, `#menu` (R18), laid out as the Tareas Hogar panel (R41) in its own palette: a warm gradient from #161311 to #4a2a1a with the app's terracotta accent #f58e5b»
+- **S4** (§4 R57): «the built-with badge with 92 (R40)»
+- **S5** (§4 R57): «five bullets, each "Head: detail" with the head in bold»
+- **S6** (§4 R57): «eight tags»
+- **S7** (§4 R57): «the panel's one link, "Ver el proyecto en detalle →" / "See the project in detail →", to `menu/` in the same tab, drawn as a button filled with the terracotta #f58e5b with dark text #1c120c that reaches 4.5 to 1 (R11)»
+- **S8** (§4 R57): «a strip of two captures in the site's Android phone (R45), enlargeable (R17)»
+- **S9** (§4 R57): «The panel links neither the repository nor the live app: its project page does.»
+- **S10** (§4 R57): «**Menú panel screen sizes**, as Tareas Hogar's (R41): phones (360x640, 390x844) show only the bullet heads»
+- **S11** (§4 R57): «It is dark in the app's own palette: the #161311 ground with a terracotta #f58e5b glow, and the terracotta accent #f58e5b.»
+- **S12** (§4 R57): «**Menú title and description**: "Menú — reimon.dev"»
+- **S13** (§4 R57): «**Menú back link**: "← Volver al portfolio" / "← Back to the portfolio", to `../#menu`»
+- **S14** (§4 R57): «**Menú page header**: the panel's label (R31) with "Software" in the chapter colour (R4); the title `h1` "Menú", with no logo»
+- **S15** (§4 R57): «three buttons»
+- **S16** (§4 R57): «the desktop capture»
+- **S17** (§4 R57): «**Menú figures**, four, laid out as R48's»
+- **S18** (§4 R57): «**Menú sections**, seven, each with a number and name line and a heading»
+- **S19** (§4 R57): «**Menú problem**»
+- **S20** (§4 R57): «**Menú how it works**: four numbered steps, each with its lead in bold»
+- **S21** (§4 R57): «**Menú real time**»
+- **S22** (§4 R57): «**Menú screens**»
+- **S23** (§4 R57): «**Menú progress**: five rows»
+- **S24** (§4 R57): «**Menú scenarios by area**»
+- **S25** (§4 R57): «**Menú stack**»
+- **S26** (§4 R57): «**Menú contact**»
+- **S27** (§4 R57): «**Menú links**: seven anchors»
+- **S28** (§4 R57): «**Menú print**»
+- **S29** (§4 R57): «**Menú in the CV**: `cv.html` gains a full-width entry in "Otros proyectos técnicos", after Mate, Tinta y Disparate»
+- **S30** (§4 R57): «`cv.pdf` is regenerated with `npm run build:cv`, stays two A4 pages and `npm run check:cv` passes (R42)»
+- **S31** (§1 R4): «The page is one scroll of eighteen full-screen panels»
+- **S32** (§1 R5): «and the Menú repository, github.com/neurohogar/meal-planner, are public too, and only their project pages link them»
+- **S33** (§1 R18): «`#menu` (Menú)»
+- **S34** (§1 R17): «Menú: its recipe list and an open recipe (R57)»
+- **S35** (§1 R24): «the Menú detail link and its two captures (R57)»
+- **S36** (§2 R40): «the panels of Tareas Hogar, Menú, Mate, Tinta y Disparate and Germinator»
+
 ## Decisions
 
 - D1 (2026-12-18, user): «Panel + página de detalle»: Menú gets a project panel in the portfolio and a detail page at `/menu/`, like Tareas Hogar.
