@@ -382,7 +382,7 @@ Feature: Tareas Hogar page
   # Tareas Hogar page 27
   Scenario: Tareas Hogar page 27
     Given I open the Tareas Hogar project page with no stored language
-    Then the Tareas Hogar project page has 7 anchors
+    Then the Tareas Hogar project page has 6 anchors
     And the Tareas Hogar project page has <count> anchors to <address> that open in the same tab
     And the Tareas Hogar project page has 1 anchor to https://github.com/neurohogar/tareas-hogar that opens in a new tab without access to the opener
 

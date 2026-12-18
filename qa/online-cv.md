@@ -364,7 +364,7 @@ Open `reimon.dev/tareas-hogar/` in Spanish, then repeat in English. Sizes as in 
 7. The app: three captures in phones (Pendientes, Panel de tarea, Historial), each with its title and line; in a row at 720x900 and wider, one under the other, with the text beside the phone, below.
 8. Evolution: six rows dated 12 nov to 24 nov, the date as code beside its line at 720x900 and wider and above it below.
 9. Scenarios: eight rows from Estado y textos sin culpa 173 to Carga y actualizaciones 56; the bars are visible at every size, the first one full and every other its count over 173; the counts add up to 889. "Ver cómo funciona bdd-pipeline →" opens `/bdd-pipeline/` in the same tab.
-10. Contact: the button `contacto@reimon.dev`, readable on its sage, and "Volver al portfolio". The page has seven anchors; only the repository opens a new tab. The author's name and any endpoint are nowhere.
+10. Contact: the button `contacto@reimon.dev`, readable on its sage, and "Volver al portfolio". The page has six anchors; only the repository opens a new tab. The author's name and any endpoint are nowhere.
 11. Sizes: at every size of Flow 7, in both languages, the page never scrolls sideways and nothing sticks out of the screen's width.
 12. Contrast and keyboard: every text reaches 4.5 to 1; every link and button is reached with Tab, shows a focus ring and measures at least 44 by 44 pixels on the 390x844 phone. In the accessibility tree there is one main landmark, the captures have their descriptions, and the bars and the stones are absent.
 13. The console shows no errors and nothing is requested outside the site.
