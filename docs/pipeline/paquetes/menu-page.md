@@ -144,3 +144,9 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; 
 
 ## qa
 New or changed flows: Flow 45 (new), Flows 1, 4, 6, 9, 13, 17, 29 and 33 (the Menú panel, its detail link, captures and badge), Flow 35 (the counts 590 and 2.812, the Menú usage row, 11 anchors), Flow 19 (the CV's bdd-pipeline entry).
+
+### QA result (2026-12-18)
+- `npm run qa`: 45 flows, all OK. Flow 45 walks the Menú panel after Tareas Hogar (label, five bold-headed bullets, chips, the 92 badge, the terracotta detail button as its only link, two 1:2 captures in phones) and its page (the warm #161311 ground, the terracotta #f58e5b accent and glow, the desktop capture in its window, the cards in one, two or three columns, nine printed sections with three phones).
+- Flows 1, 9, 10, 11, 13, 17, 25, 29 and 33 count Menú: eighteen panels, four badges, its detail link and `menu/` build, 32 screenshots, its short-phone drops, 13 phones (its screens 1:2); Flow 35 counts 590 and 2.812 over six usage rows and links `../#menu`; Flow 19 reads Menú in the CV's bdd-pipeline entry.
+- `npm test` (265 core and ui, 2333 acceptance), `npm run fit` (menu/ at every size) and `npm run check:cv` (2 A4 pages) OK.
+- By eye at 1440x900 and 390x844: the panel's phones show each capture whole; the page's window capture sits beside the title on wide screens and under the buttons on phones.
