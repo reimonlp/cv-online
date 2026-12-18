@@ -277,7 +277,7 @@ flow('Flow 2 — Language toggle', async () => {
   assert.ok(chat.text.includes('!g b taller') && chat.text.includes('Para ser invitado utiliza'), 'the chat still reads in Spanish');
   assert.equal(chat.lang, 'es');
   const body = await evaluate('document.body.innerText');
-  for (const same of ['gherkin-writer', 'github.com/neurohogar/tareas-hogar', 'TypeScript', 'PlatformIO', 'Curso Inicial 2022 - UNLP Informática', 'disparate.com.ar']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
+  for (const same of ['gherkin-writer', 'TypeScript', 'PlatformIO', 'Curso Inicial 2022 - UNLP Informática', 'disparate.com.ar']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
   const phone = await evaluate(`(() => { const head = document.querySelector('#reibot .wa-head'); return { title: head.querySelector('b').textContent, status: head.querySelector('small').textContent,
     input: document.querySelector('#reibot .wa-input').textContent.trim(), pills: [...document.querySelectorAll('#disparate .bar .addr, #disparate .omni')].map((pill) => pill.textContent.trim()) }; })()`);
   assert.deepEqual(phone, { title: 'reiBOT', status: panel('reibot').chat.status.es, input: panel('reibot').chat.input.es, pills: ['disparate.com.ar', 'disparate.com.ar'] }, 'reiBOT\'s phone and the Mate window read as in Spanish');
@@ -420,7 +420,7 @@ flow('Flow 7 — One panel per screen', async () => {
       await settle();
       assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size} ${language}`);
       if (size === '360x640') {
-        for (const [id, selector, expected] of [['proyectos', '#proyectos .phone [data-role="zoom"]', 6], ['neurohogar', '#neurohogar .repo a', 1]]) {
+        for (const [id, selector, expected] of [['proyectos', '#proyectos .phone [data-role="zoom"]', 6], ['neurohogar', '#neurohogar .to-page a', 1]]) {
           await scrollToPanel(panelAt(id));
           assert.deepEqual(await evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((control) => { const box = control.getBoundingClientRect();
             return ${SEEN}(control) && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight; })`), Array(expected).fill(true), `${id} at 360x640 ${language}`);
@@ -484,7 +484,7 @@ flow('Flow 8 — Contrast', async () => {
 
 flow('Flow 9 — Browser print', async () => {
   const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];
-  const printed = ['#ventiladores .board', '#neurohogar .repo a',
+  const printed = ['#ventiladores .board', '#neurohogar .to-page a',
     '#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img',
     '#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-phone img', '#disparate .mtd-desk .bar', '#disparate .mtd-phone .android',
     '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
@@ -560,10 +560,10 @@ flow('Flow 10 — Contact, facts and links', async () => {
     assert.doesNotMatch(await evaluate('document.body.innerText'), /\bPHP\b|Clojure|27[- ](celdas|cell)|licenciado/i);
     const links = await evaluate(`[...document.querySelectorAll('a[href^="http"]')].map((link) => [link.getAttribute('href'), link.target, link.rel])`);
     assert.deepEqual(links.map(([href]) => href), PUBLIC_LINKS);
-    // Independent of the data: nine in all, and none is the bdd-pipeline repository (the project page links it, the panel does not).
-    assert.equal(links.length, 9, `${language}: nine links leave the site`);
-    assert.ok(!links.some(([href]) => /bdd-pipeline/.test(href)), `${language}: no link to the bdd-pipeline repository on the portfolio`);
-    assert.ok(!(await evaluate(`document.querySelector('#bdd-pipeline').innerHTML`)).includes('github.com'), `${language}: the bdd-pipeline panel names no repository`);
+    // Independent of the data: eight in all, and neither the bdd-pipeline nor the Tareas Hogar repository (their project pages link them, the panels do not).
+    assert.equal(links.length, 8, `${language}: eight links leave the site`);
+    assert.ok(!links.some(([href]) => /bdd-pipeline|tareas-hogar/.test(href)), `${language}: no link to the bdd-pipeline or Tareas Hogar repository on the portfolio`);
+    for (const id of ['bdd-pipeline', 'neurohogar']) assert.ok(!(await evaluate(`document.querySelector('#${id}').innerHTML`)).includes('github.com'), `${language}: the ${id} panel names no repository`);
     for (const [href, target, rel] of links) assert.ok(target === '_blank' && /\bnoopener\b/.test(rel), href);
   }
   await clickOn('[data-role="language-toggle"]');
@@ -596,8 +596,9 @@ flow('Flow 10 — Contact, facts and links', async () => {
     await send('Target.closeTarget', { targetId: targetInfo.targetId });
   }
   await send('Target.setDiscoverTargets', { discover: false });
-  // The detail link leads inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`(() => { const link = document.querySelector('#bdd-pipeline .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })()`), ['bdd-pipeline/', false]);
+  // The detail links lead inside the site, in the same tab.
+  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
+    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false]]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -608,7 +609,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other: the only folders are the pages', the code and the assets.
-  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'germinator', 'src']);
+  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'germinator', 'src', 'tareas-hogar']);
   assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
@@ -1146,12 +1147,12 @@ flow('Flow 17 — What drops by screen size', async () => {
     assert.equal(links.length, PUBLIC_LINKS.length + 30);
     assert.ok(links.every(Boolean), `links and screenshots on screen at ${size}`);
   }
-  // The Tareas Hogar repository link shows alone, with no note, at every size (R31).
+  // The Tareas Hogar detail link shows at every size, and the panel names no repository (R41, R50).
   for (const size of [...FIT_SIZES, '844x390']) {
     await viewport(size);
-    assert.equal(await evaluate(`${SEEN}(document.querySelector('#neurohogar .repo a'))`), true, `${size}: the repository link shows`);
-    assert.equal(await evaluate(`document.querySelector('#neurohogar .repo').innerText.trim()`), 'github.com/neurohogar/tareas-hogar', `${size}: the link shows alone`);
-    assert.equal(await evaluate(`document.querySelector('#neurohogar .repo a').getAttribute('href')`), 'https://github.com/neurohogar/tareas-hogar');
+    assert.deepEqual(await seenAll('#neurohogar a'), [true], `${size}: the Tareas Hogar detail link shows`);
+    assert.equal(await evaluate(`document.querySelector('#neurohogar a').getAttribute('href')`), 'tareas-hogar/');
+    assert.equal(await evaluate(`document.querySelector('#neurohogar .repo')`), null, `${size}: no repository address`);
     assert.deepEqual(await seenAll('#bdd-pipeline a'), [true], `${size}: the bdd-pipeline detail link shows`);
   }
 
@@ -3186,7 +3187,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 331, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 363, 93, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
@@ -3496,6 +3497,143 @@ flow('Flow 36 — Germinator project page', async () => {
         bezel: getComputedStyle(document.querySelector('.android')).backgroundColor })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 10, phones: 6, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
+    }
+  }
+});
+
+flow('Flow 37 — Tareas Hogar project page', async () => {
+  const PATH = 'tareas-hogar/';
+  const data = projectPage('tareas-hogar');
+  const part = (id) => data.sections.find((section) => section.id === id);
+  const openPage = projectPageAt(PATH);
+  const REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
+  const COUNTS = [173, 135, 135, 125, 99, 85, 81, 56];
+
+  // Steps 1 and 13: first visit in Spanish, deep green with its glow and its stones, its title and favicon; nothing from outside the site.
+  await open({ fresh: true, path: PATH });
+  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color,
+    stones: getComputedStyle(document.querySelector('.leaf')).backgroundImage })`);
+  assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Tareas Hogar — reimon.dev', '/assets/icon.svg']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(11, 34, 26)', 'rgb(158, 208, 180)']);
+  assert.ok(first.glow.includes('rgb(38, 84, 62)'), 'the green glow');
+  assert.match(first.stones, /stones-bg\.webp/, 'the panel\'s stones behind the header');
+  await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+  await sleep(300);
+  assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
+
+  // Step 2: the panel's sage button, with no repository address, opens the page in the stored language; the toggle and the way back.
+  await openIn('en', '#neurohogar');
+  const button = await evaluate(`(() => { const link = document.querySelector('#neurohogar .to-page a'); const style = getComputedStyle(link);
+    return { text: link.textContent, fill: style.backgroundColor, ink: style.color, repository: document.getElementById('neurohogar').innerHTML.includes('github.com/neurohogar') }; })()`);
+  assert.deepEqual(button, { text: panel('neurohogar').page.label.en, fill: 'rgb(158, 208, 180)', ink: 'rgb(11, 34, 26)', repository: false });
+  await follow('#neurohogar .to-page a');
+  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/tareas-hogar/', 'en']);
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#neurohogar', 'es']);
+  assert.ok(await evaluate(`Math.abs(document.getElementById('neurohogar').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+  const software = await evaluate(`getComputedStyle(document.querySelector('#neurohogar .chapter')).color`);
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Steps 3 to 10: every text of the data in this language, none of the other; no name, phone or endpoint, and the one repository.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+    for (const pair of pageStrings(data)) {
+      assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
+      if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:/i, `${language}: no author's name or phone`);
+    assert.deepEqual([...new Set(source.match(/github\.com\/[\w.\/-]+/g))], ['github.com/neurohogar/tareas-hogar'], `${language}: the one repository`);
+    assert.equal(hasForbiddenText(source), false);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    const content = await evaluate(`(() => { const box = (node) => node.getBoundingClientRect(); const bar = (row) => box(row.querySelector('.fill')).width / box(row.querySelector('.track')).width;
+      return { software: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
+        rules: [...document.querySelectorAll('.safety li h3')].map((node) => node.textContent), screens: [...document.querySelectorAll('.views h3')].map((node) => node.textContent),
+        bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
+        dates: [...document.querySelectorAll('.rows code')].map((node) => node.textContent), bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
+        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main button').length };
+    })()`);
+    assert.deepEqual([content.software, content.logo, content.buttons], [software, 0, 0], `${language}: "Software" in its colour, no logo, still captures`);
+    assert.deepEqual(content.rules, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four rules`);
+    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
+    assert.deepEqual(content.screens, part('app').screens.map((screen) => screen.title[language]), `${language}: the three screens`);
+    assert.deepEqual(content.dates, part('speed').rows.map((row) => row.tag[language]), `${language}: the evolution's dates`);
+    // Step 9: each bar is its count over 173, and the counts are the first figure.
+    assert.deepEqual(content.bars.map(([count]) => count), COUNTS);
+    assert.equal(content.bars.reduce((sum, [count]) => sum + count, 0), 889);
+    for (const [count, share] of content.bars) assert.ok(Math.abs(share - count / 173) < 0.005, `${language}: the bar of ${count} is ${share}`);
+    assert.deepEqual(content.anchors, ['../#neurohogar', '#contacto', `${REPOSITORY} _blank noopener noreferrer`, '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#neurohogar'], `${language}: six links, only the repository in a new tab`);
+
+    // Steps 3, 6, 7, 8, 9, 11, 12: the layout by width, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const width = widthOf(size);
+      const m = await evaluate(`(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
+        const under = (above, below) => box(below).top >= box(above).bottom;
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        return { wide: document.documentElement.scrollWidth - innerWidth,
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg, .leaf') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          figures: inFirstRow('.figures > div'), views: inFirstRow('.views > li'), bars: [...document.querySelectorAll('.areas .fill')].every((node) => node.getBoundingClientRect().width > 20 && node.getBoundingClientRect().height > 4),
+          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], advisor: [beside('.advisor .stages', '.advisor .android'), under('.advisor .stages', '.advisor .android')],
+          view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')], date: [beside('.rows code', '.rows p'), under('.rows code', '.rows p')] };
+      })()`);
+      const [wide, tablet] = [width >= 960, width >= 720];
+      assert.deepEqual([m.wide, m.past, m.figures, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 3 : 1, true], `${at}: the layout`);
+      assert.deepEqual([m.phone, m.advisor, m.view, m.date], [[wide, !wide], [wide, !wide], [!tablet, tablet], [tablet, !tablet]], `${at}: the phones and the dates beside or under their text`);
+      if (size === '390x844') {
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+      }
+      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+    }
+
+    // Step 12: one main landmark, the captures described, the bars and the stones out of the tree, and every control by keyboard.
+    const tree = await readerTree();
+    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures`);
+    assert.ok(tree.some(({ name }) => name === '173'), `${language}: the counts are read`);
+    await viewport('1440x900');
+    await press('Escape');
+    await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
+    const reached = [];
+    for (let step = 0; step < 7; step++) {
+      if (step) await press('Tab');
+      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
+      reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
+    }
+    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(7).keys()], `${language}: Tab reaches every control`);
+  }
+
+  // Steps 3, 9 and 10: the jump stays here, and the bdd-pipeline link and the last button lead inside the site.
+  await open({ fresh: true, path: PATH });
+  await clickOn('.intro .actions a:first-child');
+  await sleep(200);
+  assert.deepEqual(await evaluate(`[location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['#contacto', true]);
+  for (const [selector, address] of [['.tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#neurohogar']]) {
+    await open({ path: PATH });
+    await follow(selector);
+    assert.equal(await evaluate('location.pathname + location.hash'), address, `${selector} leads to ${address}`);
+  }
+
+  // Step 14: print from a desktop and a phone window.
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '390x844']) {
+      await openPage(language, { size });
+      await send('Emulation.setEmulatedMedia', { media: 'print' });
+      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a, .leaf')].filter((node) => node.getClientRects().length).length,
+        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, phones: [...document.querySelectorAll('.android')].filter(${SEEN}).length,
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('.android')).map((node) => getComputedStyle(node).color))],
+        bezel: getComputedStyle(document.querySelector('.android')).backgroundColor })`);
+      await send('Emulation.setEmulatedMedia', { media: '' });
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 9, phones: 5, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
     }
   }
 });

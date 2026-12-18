@@ -131,14 +131,36 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-.germinator :is(.kicker, .figures dd) { color: var(--soft); }
-.germinator :is(.block, .figures div) { border-color: var(--edge); }
+:is(.germinator, .tareas-hogar) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
-.germinator :is(.block > p:not(.num), .stages > li) { color: var(--text); }
+:is(.germinator, .tareas-hogar) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
 .germinator .grid-bg { background-image: linear-gradient(#38e28d0d 1px, transparent 1px), linear-gradient(90deg, #38e28d0d 1px, transparent 1px); }
+
+/* Tareas Hogar: the deep green and soft sage of its panel, calmer than Germinator's. */
+body.tareas-hogar {
+  --c: #9ed0b4;
+  --warn: #e6c98f;
+  --edge: #2c5443;
+  --text: #d3e2d8;
+  --soft: #b9d3c3;
+  background: radial-gradient(circle at 80% 0, #26543e 0, transparent 50%) no-repeat, #0b221a;
+}
+.tareas-hogar .topbar { background: linear-gradient(#0b221a 70%, #0b221a00); }
+.tareas-hogar .figures div { background: #10302399; }
+.tareas-hogar .btn { color: #0b221a; }
+.tareas-hogar .btn.outline { color: #b0dcc3; }
+.tareas-hogar .btn.outline:hover { background: #9ed0b41a; }
+.tareas-hogar .grid-bg { background-image: linear-gradient(#9ed0b40d 1px, transparent 1px), linear-gradient(90deg, #9ed0b40d 1px, transparent 1px); }
+.tareas-hogar .rows code { color: var(--c); }
+.tareas-hogar .bars .track { background: #163a2b; }
+.tareas-hogar .leaf { background: url("../../assets/site/stones-bg.webp") 100% 50% / cover no-repeat; opacity: .35; }
+.tareas-hogar .rows li { border-bottom-color: var(--edge); }
+.tareas-hogar .rows code { border-color: var(--edge); background: #10302399; }
+@media (min-width: 720px) { .tareas-hogar .rows li { grid-template-columns: 96px minmax(0, 1fr); } }
 /* The panel's leaf, drawn as PCB traces, faint behind the header. */
 .leaf { position: absolute; inset: 0 -12vw 0 auto; z-index: -1; width: 60%; background: url("../../assets/site/pcb-leaf.svg") 100% 40% / cover no-repeat; opacity: .28; mask-image: linear-gradient(90deg, transparent, #000 40%, #000 80%, transparent); pointer-events: none; }
 /* A capture on its own, in the phone: under its copy, beside it from 960px. */
@@ -184,7 +206,7 @@ body.germinator {
 .views figure { margin: 0; }
 
 /* 06: a bar per area, its name over it on phones and beside it from 720px. */
-.germinator .bars .track { display: block; background: #12211a; }
+:is(.germinator, .tareas-hogar) .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
@@ -193,14 +215,15 @@ body.germinator {
   .cuts li { grid-template-columns: 56px 240px minmax(0, 1fr); align-items: baseline; }
   .cuts li::before { grid-row: auto; }
   .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.tareas-hogar .views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
   .areas { gap: 12px; }
   .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  .germinator .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  .germinator .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar) .still { width: 250px; margin: 0; }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
   .cabinet > .num { grid-area: 2 / 1; }
@@ -212,8 +235,8 @@ body.germinator {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator { background: #fff; color: #111; }
-  .germinator .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }
