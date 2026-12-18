@@ -10,6 +10,7 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 - L2 (2026-12-18): answers, verbatim: «Panel + página de detalle», «Público, linkear», «Sí, te paso la URL» then «menu.reimon.dev», «Mencionar como en desarrollo (Recommended)»
 - L3 (2026-12-18): design gate approval, verbatim: «aprobado, implementalo»
 - L4 (2026-12-18): the CV rule (§3) asks every panel fact and technology to be in the printable CV; answer, verbatim: «Agregar Menú al CV (Recommended)»
+- L5 (2026-12-18): after the scenarios were shown, with the note that the bdd-pipeline page and the CV entry do not list Menú, verbatim: «quiero q actualices bdd-pipeline tmb»
 
 ## Specs
 
@@ -49,6 +50,9 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 - **S34** (§1 R17): «Menú: its recipe list and an open recipe (R57)»
 - **S35** (§1 R24): «the Menú detail link and its two captures (R57)»
 - **S36** (§2 R40): «the panels of Tareas Hogar, Menú, Mate, Tinta y Disparate and Germinator»
+- **S37** (§4 R57): «the bdd-pipeline page counts Menú among the projects it drives: a "Dónde se usa" row with its badge's 92, linked to `../#menu`, and the first figure over six projects (R48)»
+- **S38** (§2 R48): «"2.812" / "2,812" with "escenarios Gherkin verificados en 6 proyectos" / "verified Gherkin scenarios across 6 projects"»
+- **S39** (§2 R36): «it today drives the development of Tareas Hogar, Menú, Germinator, Mate, Tinta y Disparate and this site (R57)»
 
 ## Decisions
 
@@ -62,6 +66,7 @@ Approved visual direction: the diff `tmp/muestra-menu.diff` (with its shell `men
 - D8 (2026-12-18, orchestrator): the panel is laid out as Tareas Hogar's (R41): five bullets "Head: detail", phones (narrower than 720px) keep only the heads, the short phone (360x640) also drops the bullets from the third on and the tags; tablets and desktops drop nothing. The detail button is filled with the app's terracotta #f58e5b with dark text #1c120c. Its ground is a warm gradient from #161311 to #4a2a1a.
 - D9 (2026-12-18, orchestrator): the page is dark in the app's own palette: the #161311 ground with a terracotta #f58e5b glow, and the terracotta accent #f58e5b. Its header capture is the desktop capture in the site's window frame (R43) captioned "menu.reimon.dev"; the phone captures are in the site's Android phone (R45). Every capture is enlargeable on the portfolio (R17) and still on the page, as every project page's (R48).
 - D10 (2026-12-18, orchestrator): the facts of the page and the panel come from the app's spec, design notes and README. The design notes' private details (the people of the author's group, the service key and the import script) are left out. The earlier planner is told only as "archivos de texto y un script de Python".
+- D11 (2026-12-18, user): «quiero q actualices bdd-pipeline tmb»: the bdd-pipeline page gains the row "Menú", 92, "PWA de recetas compartidas en tiempo real" / "a PWA for recipes shared in real time", to `../#menu`, between Mate, Tinta y Disparate (93) and bdd-pipeline (48); its first figure becomes 2.812 over 6 projects (1100 + 889 + 590 + 93 + 92 + 48); the CV's bdd-pipeline entry reads "Gobierna Tareas Hogar, Menú, Germinator, Mate, Tinta y Disparate y este sitio." and `cv.pdf` stays two A4 pages.
 
 ## Artifacts
 
