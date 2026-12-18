@@ -50,7 +50,7 @@ Approved visual direction: the sample in `tmp/muestra-reibot/` (built site), its
 
 ## Artifacts
 
-- Gherkin: `features/reibot-page.feature` (S1–S21), new, 28 scenarios; the panel's detail link lives there, as the reiBOT panel feature is about the phone. `features/reibot-panel.feature` (S23, S24): the tablet phone 196px wide, and the new reiBOT panel 6 for the short phone. `features/screen-sizes.feature` (S22): the short phone hides reiBOT's feature list, still read by screen readers. `features/project-page.feature` (S21, S25, S26): the five project pages, 2.550 and "This site" 420. `features/delivery.feature` (S19, S20, S22): the reiBOT detail link and feature list print.
+- Gherkin: `features/reibot-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21), new, 28 scenarios; the panel's detail link lives there, as the reiBOT panel feature is about the phone. `features/reibot-panel.feature` (S23, S24): the tablet phone 196px wide, and the new reiBOT panel 6 for the short phone. `features/screen-sizes.feature` (S22): the short phone hides reiBOT's feature list, still read by screen readers. `features/project-page.feature` (S21, S25, S26): the five project pages, 2.550 and "This site" 420. `features/delivery.feature` (S19, S20, S22): the reiBOT detail link and feature list print.
 - QA: `qa/online-cv.md` new Flow 39; Flows 6 and 9 name the reiBOT detail link; Flow 7 the feature list; Flow 34 the 196px tablet phone and the short phone; Flow 35 the counts and the five pages.
 
 ### Traceability (@s ↔ test)
