@@ -97,3 +97,8 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`, 
 
 ## qa
 New or changed flows: Flow 37 (new), Flows 6, 9, 10 and 32 (the repository link out of the portfolio), Flow 35 (the counts 363 and 2.493).
+
+### QA result (2026-12-18)
+- `npm run qa`: 37 flows, all OK. Flow 37 walks the Tareas Hogar page: its palette (#0b221a, the #26543e glow, the sage #9ed0b4) and stones, the panel's sage button and the way back, every text in both languages, the six anchors with only the repository in a new tab, the bars over 173 adding up to 889, the layout from 360x640 to 1920x1080, 44px targets, contrast, keyboard, the accessibility tree and print.
+- Flows 6, 7, 9, 10, 17 and 32 follow the detail button instead of the repository link; Flow 10 counts 8 links out; Flow 11 ships `tareas-hogar/`; Flow 35 counts 363 and 2.493.
+- By eye at 1440x900 and 390x844: the page's header with the stones behind the phone, the three screens in a row, the panel's sage button where the repository address was.
