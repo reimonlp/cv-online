@@ -3062,7 +3062,8 @@ flow('Flow 33 — Android phone', async () => {
         assert.equal(phone.omni, phone.id === 'disparate' ? 'disparate.com.ar' : null, `${name}: the address pill on Mate only`);
         assert.equal(phone.bar, false, `${name}: no window header`);
         assert.ok(phone.hidden, `${name}: the bars are hidden from readers`);
-        if (phone.id === 'reibot') assert.ok(Math.abs(phone.phoneRatio - 19.5 / 9) < 0.15 || !phone.shown || size === '844x390', `${name}: phone proportions (${phone.phoneRatio.toFixed(2)})`);
+        // On the short phone reiBOT's phone takes the height left and runs past the panel's edge (R46), so it has no phone proportions to keep.
+        if (phone.id === 'reibot') assert.ok(Math.abs(phone.phoneRatio - 19.5 / 9) < 0.15 || !phone.shown || ['844x390', '360x640'].includes(size), `${name}: phone proportions (${phone.phoneRatio.toFixed(2)})`);
         else assert.ok(phone.ratio > 2 && phone.ratio < 2.3, `${name}: a tall, narrow screen (${phone.ratio.toFixed(2)})`);
         bezels[`${phone.id}${index} ${size}`] = [phone.bezel, phone.width];
       }
