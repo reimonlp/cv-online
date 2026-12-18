@@ -11,6 +11,30 @@ Approved visual direction: the sample in `tmp/muestra-turnero/` (built site), it
 - L3 (2026-12-17): design gate approval, verbatim: «aprobado, implementalo»
 - L4 (2026-12-17): design gate change, verbatim: «las pantallas de los puestos si pueden tener decoracion de ventana»
 
+## Specs
+
+- **S1** (§4 R51): «The Turnero del CED project page is the fourth one, at `reimon.dev/turnero/`»
+- **S2** (§4 R51): «It is dark in the palette of the Turnero panel: a near-black #0b080d ground with a plum #3a1838 glow, the orchid accent #d986cf»
+- **S3** (§4 R51): «Its repository is private: the page neither links nor names it.»
+- **S4** (§4 R51): «**Title and description**: "Turnero del CED — reimon.dev"»
+- **S5** (§4 R51): «**Back link**: "← Volver al portfolio" / "← Back to the portfolio", to `../#turnero`»
+- **S6** (§4 R51): «**Page header**: the panel's label (R31) with "UNLP" in the chapter colour (R4); the title `h1` "Turnero del CED" / "CED queue system", with no logo»
+- **S7** (§4 R51): «the panel's monitor capture in a flat 16:9 television»
+- **S8** (§4 R51): «**Turnero figures**, four, laid out as R48's»
+- **S9** (§4 R51): «**Five sections**, each with a number and name line and a heading»
+- **S10** (§4 R51): «**Turnero problem**»
+- **S11** (§4 R51): «**Turnero steps**: four numbered steps, each with its lead in bold»
+- **S12** (§4 R51): «the panel's photo of the kiosk, with no frame»
+- **S13** (§4 R51): «**Turnero screens**: the panel's desk and settings captures, each in the site's window frame (R43)»
+- **S14** (§4 R51): «**Ticket steps**»
+- **S15** (§4 R51): «**Turnero stack**»
+- **S16** (§4 R51): «**Turnero contact**»
+- **S17** (§4 R51): «**Turnero links**: five anchors, all in the same tab»
+- **S18** (§4 R51): «**Turnero print**»
+- **S19** (§4 R51): «**Turnero panel**: under its three captures, the panel's one link, "Ver el proyecto en detalle →" / "See the project in detail →", to `turnero/` in the same tab»
+- **S20** (§1 R5): «The links of the bdd-pipeline, Germinator, Tareas Hogar and Turnero del CED panels to their detail pages (R48, R49, R50, R51) lead inside the site and do not count among them.»
+- **S21** (§1 R18): «the one of the Turnero del CED `/turnero/` (R51)»
+
 ## Decisions
 
 - D1 (2026-12-17, user): before the system there was «Fila física y desorden»: one line at the counter, people cutting in, nobody knowing who was next.
