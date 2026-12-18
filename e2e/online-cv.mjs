@@ -1612,7 +1612,7 @@ flow('Flow 21 — Pyzza! panel', async () => {
     return {
       wordmark, kicker: kicker.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(chapter).color, kickerColour: getComputedStyle(kicker).color,
       background: getComputedStyle(root).backgroundImage, light: document.documentElement.dataset.theme,
-      lead: root.querySelector('.lead').innerText, links: root.querySelectorAll('a').length,
+      lead: root.querySelector('.lead').innerText, links: [...root.querySelectorAll('a')].map((link) => link.getAttribute('href')),
       bullets: lis.map((li) => li.innerText.replace(/\\s+/g, ' ').trim()), bold: lis.map((li) => Number(getComputedStyle(li.querySelector('strong')).fontWeight)),
       boldHeads: lis.map((li) => li.querySelector('strong').innerText), dots: lis.map(before), listStyle: getComputedStyle(root.querySelector('.gains')).listStyleType,
       rules: lis.map((li) => getComputedStyle(li).borderBottomWidth), ruleTop: getComputedStyle(root.querySelector('.gains')).borderTopWidth,
@@ -1674,7 +1674,7 @@ flow('Flow 21 — Pyzza! panel', async () => {
     assert.equal(m.listStyle, 'none', `${at}: a plain list`);
     assert.ok(m.rules.every((width) => width === '1px') && m.ruleTop === '1px', `${at}: thin rules between the bullets`);
     assert.deepEqual(m.boxed, [], `${at}: no boxed card around the text`);
-    assert.equal(m.links, 0, `${at}: no link to the app`);
+    assert.deepEqual(m.links, ['pyzza/'], `${at}: its one link is its detail page, none to the app (R55)`);
     // Step 4: the browser window, the receipt and the polaroids.
     assert.ok(m.browser, `${at}: the browser window shows`);
     assert.deepEqual(m.browser.bar, { title: spanish.app.caption[language], controls: ['min', 'max', 'cls'], dots: 0, hidden: 'true' }, `${at}: the shared window header, caption on the left, three glyphs on the right, no coloured dots`);
