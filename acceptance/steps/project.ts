@@ -1479,9 +1479,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(link.compareDocumentPosition(strip) & 4)) fail('The strip comes before the detail link');
     } },
     { pattern: /^the stack chips of the Pyzza! panel are (hidden visually and still read by screen readers|shown on the same row as the Pyzza! detail link|<state>)$/, run: (w, state) => {
+      const STATES = ['hidden visually and still read by screen readers', 'shown on the same row as the Pyzza! detail link'];
+      if (!STATES.includes(state)) fail(`Unknown state of the chips "${state}"`);
       const chips = query(w, '#pizzas .chips');
       const holder = detailLink(w, 'Pyzza!').closest('.to-page') ?? fail('The detail link has no holder');
-      if (state.startsWith('hidden')) {
+      if (state === STATES[0]) {
         if (shownElement(w.sheet, chips, w.media)) fail('The chips are shown');
         if (!inAccessibilityTree(w.sheet, chips, w.media)) fail('The chips are hidden from screen readers too');
         return;
