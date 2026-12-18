@@ -465,3 +465,7 @@ Open `reimon.dev/centro-estudiantes/` in Spanish, then repeat in English. Sizes 
 11. Contrast and keyboard: every text reaches 4.5 to 1; every link and button is reached with Tab, shows a focus ring and measures at least 44 by 44 pixels on the 390x844 phone. In the accessibility tree there is one main landmark, the photo and the frames have their descriptions, the bars are absent and the votes and shares are read as text.
 12. The console shows no errors and nothing is requested outside the site.
 13. Print preview from 1440x900 and 390x844: dark ink on white, no toggle or buttons, every section whole, the photo, the bars and the class frames printed.
+
+## Flow 44 — Section jumps clear the top bar
+On every project page whose header has a button that jumps to a numbered section (Turnero del CED, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes), at 1440x900 and 390x844:
+1. Activate the jump button ("Ver las pantallas ↓", "Ver los comandos ↓", "Ver cómo se usa ↓", "Ver cómo se vota ↓", "Ver cómo se calcula ↓" or "Ver la elección ↓"): the address gains the section's anchor, and the section number (for example "01 · La elección") and its title show whole below the sticky top bar, the number above the title.

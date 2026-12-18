@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'no
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
-import { pageStrings, projectPage } from '../src/core/pages.mjs';
+import { PAGES, pageStrings, projectPage } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
@@ -4523,6 +4523,24 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption)')].filter((node) => !node.closest('figure')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 5, images: 10, bars: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+    }
+  }
+});
+
+flow('Flow 44 — Section jumps clear the top bar', async () => {
+  // Every in-page jump to a numbered section lands with the section number and its title below the sticky top bar.
+  const jumps = PAGES.flatMap((page) => page.actions.filter(({ href }) => /^#.+-title$/.test(href)).map(({ href }) => [page.id, href]));
+  assert.ok(jumps.length >= 6, 'every page with a section jump');
+  for (const size of ['1440x900', '390x844']) {
+    for (const [id, href] of jumps) {
+      await open({ size, path: `${id}/` });
+      await clickOn(`.intro .actions a[href="${href}"]`);
+      await sleep(300);
+      const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num');
+        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom),
+          label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top) }; })()`);
+      assert.equal(place.hash, href, `${size} ${id}: the jump`);
+      assert.ok(place.label >= place.bar && place.title > place.label, `${size} ${id}: the section number at ${place.label}px sits below the top bar at ${place.bar}px`);
     }
   }
 });

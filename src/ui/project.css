@@ -47,6 +47,7 @@ body.project {
 
 .block { padding: 48px 0; border-top: 1px solid #1e293b; }
 .block .num { margin: 0 0 10px; color: var(--c); font: 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.block .num ~ h2 { scroll-margin-top: 32px; }
 .block h2 { margin: 0 0 16px; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; color: #fff; }
 .block > p { max-width: 64ch; margin: 0 0 12px; font-size: 16px; line-height: 1.65; color: #cbd5e1; }
 :is(.stages, .rows) code { padding: 1px 6px; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; font: 13px var(--font-mono); }
