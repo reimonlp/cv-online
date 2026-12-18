@@ -98,12 +98,12 @@ Feature: bdd-pipeline panel
       | Spanish  | Ver el proyecto en detalle → |
       | English  | See the project in detail →  |
 
-  # The detail link leads inside the site, so the page has 9 links that lead outside it (R5, R44).
+  # The detail link leads inside the site, so the page has 8 links that lead outside it (R5, R44, R50).
   @s4 @s12
   # bdd-pipeline panel 8
   Scenario: bdd-pipeline panel 8
     Given I open the portfolio with no stored language
-    Then the page has 9 links that lead outside the site
+    Then the page has 8 links that lead outside the site
     And the bdd-pipeline panel's detail link leads inside the site
 
   # The detail link is the panel's one call to action: drawn as a button filled with the panel's emerald, with dark text that reaches 4.5 to 1 on it (R44, R40, R11).

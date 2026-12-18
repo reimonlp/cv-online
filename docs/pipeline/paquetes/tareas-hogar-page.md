@@ -40,7 +40,7 @@ Approved visual direction: the sample in `tmp/muestra-tareas-hogar/` (built site
 
 ## Artifacts
 
-- Gherkin: `features/tareas-hogar-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16), new, 30 scenarios. `features/tareas-hogar-panel.feature` (S17, S18): Tareas Hogar panel 8 and 9 new. `features/delivery.feature` (S17, S19): Delivery 1 loses the Tareas Hogar row, Delivery 8 counts 8 links and lists Tareas Hogar, the printed pieces name the detail link. `features/screen-sizes.feature` (S17): Screen sizes 3 is the detail link. `features/language.feature`: Language 7 loses the repository address row. `features/project-page.feature` (S20): the three project pages, 2.493 and "This site" 363.
+- Gherkin: `features/tareas-hogar-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16), new, 30 scenarios. `features/tareas-hogar-panel.feature` (S17, S18): Tareas Hogar panel 8 and 9 new. `features/delivery.feature` (S17, S19): Delivery 1 loses the Tareas Hogar row, Delivery 8 counts 8 links and lists Tareas Hogar, the printed pieces name the detail link. `features/screen-sizes.feature` (S17): Screen sizes 3 is the detail link. `features/language.feature`: Language 7 loses the repository address row. `features/project-page.feature` (S20): the three project pages, 2.493 and "This site" 363. `features/bdd-pipeline-panel.feature` (S19): bdd-pipeline panel 8 counts 8 links.
 - QA: `qa/online-cv.md` new Flow 37; Flows 6, 9, 10 and 32 lose the repository link; Flow 35 the counts.
 
 ### Traceability (@s ↔ test)
@@ -63,7 +63,7 @@ Approved visual direction: the sample in `tmp/muestra-tareas-hogar/` (built site
 - S16: `acceptance/generated/tareas-hogar-page.acceptance.test.ts` — Tareas Hogar page 30; QA Flow 37
 - S17: `acceptance/generated/tareas-hogar-panel.acceptance.test.ts` — Tareas Hogar panel 8, Tareas Hogar panel 9; `acceptance/generated/screen-sizes.acceptance.test.ts` — Screen sizes 3; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 37
 - S18: `acceptance/generated/tareas-hogar-panel.acceptance.test.ts` — Tareas Hogar panel 8; QA Flow 37
-- S19: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 1, Delivery 8; QA Flow 10
+- S19: `acceptance/generated/delivery.acceptance.test.ts` — Delivery 1, Delivery 8; `acceptance/generated/bdd-pipeline-panel.acceptance.test.ts` — bdd-pipeline panel 8; QA Flow 10
 - S20: `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2, Project page 17, Project page 40, Project page 41; QA Flow 35
 
 ## core
@@ -93,7 +93,7 @@ Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.mjs
 Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures; every page's area rows add up to its panel's badge; every panel with a page links to it and to no repository the page links.
 
 ## hardener
-Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`; `features/tareas-hogar-page.feature`, `features/tareas-hogar-panel.feature`, `features/delivery.feature`, `features/screen-sizes.feature`, `features/language.feature`, `features/project-page.feature`.
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`; `features/tareas-hogar-page.feature`, `features/tareas-hogar-panel.feature`, `features/delivery.feature`, `features/screen-sizes.feature`, `features/language.feature`, `features/project-page.feature`, `features/bdd-pipeline-panel.feature`.
 
 ## qa
 New or changed flows: Flow 37 (new), Flows 6, 9, 10 and 32 (the repository link out of the portfolio), Flow 35 (the counts 363 and 2.493).

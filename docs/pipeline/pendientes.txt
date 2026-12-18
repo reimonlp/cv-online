@@ -4,3 +4,4 @@ delivery
 language
 screen-sizes
 project-page
+bdd-pipeline-panel
