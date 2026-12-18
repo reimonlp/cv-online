@@ -1168,29 +1168,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(codes.map(text).join(', '), commands, `The commands of step ${at}`);
       for (const node of codes) if (!monoFamily(w, node).includes('JetBrains Mono')) fail(`"${text(node)}" is set in ${monoFamily(w, node)}`);
     } },
-    { pattern: /^section 02 of the reiBOT project page shows the image "(.+)" in a round frame, with no phone, window or television$/, run: (w, alt) => {
-      onReibot(w);
-      const image = panelImage(w, stepsFigure(w), alt, 'the avatar');
-      if (image.closest(FRAMES) || section(w, '02').querySelector(FRAMES)) fail('The avatar stands in a phone, a window or a television');
-      const round = [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
-      if (!round) fail('The avatar is not in a round frame');
-    } },
     { pattern: /^the avatar of the reiBOT project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onReibot(w);
       besideSteps(w, place, 'The avatar');
-    } },
-    { pattern: /^card (.+) of section 03 of the reiBOT project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      onReibot(w);
-      readsTitled(nth(titledItems(w, '03', 'cards'), at, 'card'), title, line, `Card ${at}`);
-    } },
-    { pattern: /^the cards of section 03 of the reiBOT project page are in (.+) columns$/, run: (w, count) => {
-      onReibot(w);
-      const found = columns(w, titledItems(w, '03', 'cards')[0].parentElement!);
-      if (found !== Number(count)) fail(`The cards are in ${found} columns, not ${count}`);
-    } },
-    { pattern: /^item (.+) of section 04 of the reiBOT project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      onReibot(w);
-      readsTitled(nth(titledItems(w, '04', 'items'), at, 'item'), title, line, `Item ${at}`);
     } },
     { pattern: /^the sample chat of the reiBOT project page is printed inside its phone$/, run: (w) => {
       onReibot(w);
@@ -1202,6 +1182,40 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- What reiBOT's and the Curso Inicial's pages share (R52, R53) ----------
+
+  // The page the step names must be the open one.
+  const onNamed = (w: World, name: string) => { if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`); };
+  const roundFrame = (w: World, image: Element) =>
+    [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
+  const ROUND_PAGES = '(reiBOT|Curso Inicial)';
+
+  const roundSteps: StepDefinition[] = [
+    // reiBOT's avatar and the Curso Inicial seal: the panel's own image, in a round frame, with no phone, window or television.
+    { pattern: new RegExp(`^section 02 of the ${ROUND_PAGES} project page shows the image "(.+)" in a round frame, with no phone, window or television$`), run: (w, name, alt) => {
+      onNamed(w, name);
+      const image = panelImage(w, stepsFigure(w), alt, 'the round image');
+      if (image.closest(FRAMES) || section(w, '02').querySelector(FRAMES)) fail('The round image stands in a phone, a window or a television');
+      if (!roundFrame(w, image)) fail('The image is not in a round frame');
+    } },
+    { pattern: new RegExp(`^card (.+) of section 03 of the ${ROUND_PAGES} project page reads "(.+)" with "(.+)"$`), run: (w, at, name, title, line) => {
+      onNamed(w, name);
+      readsTitled(nth(titledItems(w, '03', 'cards'), at, 'card'), title, line, `Card ${at}`);
+    } },
+    { pattern: new RegExp(`^the cards of section 03 of the ${ROUND_PAGES} project page are in (.+) columns$`), run: (w, name, count) => {
+      onNamed(w, name);
+      const found = columns(w, titledItems(w, '03', 'cards')[0].parentElement!);
+      if (found !== Number(count)) fail(`The cards are in ${found} columns, not ${count}`);
+    } },
+    // reiBOT's API items and the Curso Inicial's pass: four titled items in a numbered list.
+    { pattern: new RegExp(`^item (.+) of section 04 of the ${ROUND_PAGES} project page reads "(.+)" with "(.+)"$`), run: (w, at, name, title, line) => {
+      onNamed(w, name);
+      const items = titledItems(w, '04', 'items');
+      if (items.some((item) => item.parentElement!.tagName !== 'OL')) fail('The items are not a numbered list');
+      readsTitled(nth(items, at, 'item'), title, line, `Item ${at}`);
+    } }
+  ];
+
   // ---------- The steps of the Curso Inicial's own content (R53) ----------
 
   const onCourse = (w: World) => { if (idOf(w) !== 'curso-inicial') fail('The Curso Inicial project page is not open'); };
@@ -1210,8 +1224,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const found = Array.from(header(w).querySelectorAll('.browser'));
     return found.length === 1 ? found[0] : fail(`The header has ${found.length} windows`);
   };
-  const roundFrame = (w: World, image: Element) =>
-    [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
 
   const courseSteps: StepDefinition[] = [
     { pattern: /^the Curso Inicial project page's ground is the deep violet #16021f with a #6a1a86 glow$/, run: (w) => { onCourse(w); groundNames(w, ['#16021f', '#6a1a86']); } },
@@ -1255,30 +1267,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(codes.map(text).join(', '), only, 'The monospace text of the steps');
       for (const node of codes) if (!monoFamily(w, node).includes('JetBrains Mono')) fail(`"${text(node)}" is set in ${monoFamily(w, node)}`);
     } },
-    { pattern: /^section 02 of the Curso Inicial project page shows the image "(.+)" in a round frame, with no phone, window or television$/, run: (w, alt) => {
-      onCourse(w);
-      const image = panelImage(w, stepsFigure(w), alt, 'the seal');
-      if (image.closest(FRAMES) || section(w, '02').querySelector(FRAMES)) fail('The seal stands in a phone, a window or a television');
-      if (!roundFrame(w, image)) fail('The seal is not in a round frame');
-    } },
     { pattern: /^the seal of the Curso Inicial project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onCourse(w);
       besideSteps(w, place, 'The seal');
-    } },
-    { pattern: /^card (.+) of section 03 of the Curso Inicial project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      onCourse(w);
-      readsTitled(nth(titledItems(w, '03', 'cards'), at, 'card'), title, line, `Card ${at}`);
-    } },
-    { pattern: /^the cards of section 03 of the Curso Inicial project page are in (.+) columns$/, run: (w, count) => {
-      onCourse(w);
-      const found = columns(w, titledItems(w, '03', 'cards')[0].parentElement!);
-      if (found !== Number(count)) fail(`The cards are in ${found} columns, not ${count}`);
-    } },
-    { pattern: /^item (.+) of section 04 of the Curso Inicial project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      onCourse(w);
-      const items = titledItems(w, '04', 'items');
-      if (items.some((item) => item.parentElement!.tagName !== 'OL')) fail('The items are not a numbered list');
-      readsTitled(nth(items, at, 'item'), title, line, `Item ${at}`);
     } },
     { pattern: /^the capture of the Curso Inicial project page is printed inside its window frame, with its header$/, run: (w) => {
       onCourse(w);
@@ -1298,7 +1289,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...roundSteps
   ];
   return { steps, printedPage };
 }
