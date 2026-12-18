@@ -379,3 +379,18 @@ test('property: a section that draws its parts over a figure has one marker per 
     for (const { lead, text } of parts) assert.ok(lead.es && lead.en && text.es && text.en, `${id}: every part has its lead and line in both languages`);
   }
 });
+
+test('property: a project page built on a private repository links nothing outside the site but the mail (R49, R51)', () => {
+  const hrefs = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => hrefs(item, found));
+    else if (node && typeof node === 'object') {
+      if (typeof node.href === 'string') found.push(node.href);
+      Object.values(node).forEach((item) => hrefs(item, found));
+    }
+    return found;
+  };
+  for (const id of ['germinator', 'turnero']) {
+    const outside = hrefs(projectPage(id)).filter((address) => !/^(\.\.\/|#)/.test(address));
+    assert.ok(outside.length > 0 && outside.every((address) => address.startsWith('mailto:')), `${id}: ${outside}`);
+  }
+});
