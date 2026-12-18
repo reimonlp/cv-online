@@ -36,6 +36,8 @@ Approved visual direction: the sample in `tmp/muestra-reibot/` (built site), its
 - **S22** (§4 R24): «reiBOT's feature list and chips (hidden visually, still read by assistive technology, R46)»
 - **S23** (§4 R46): «The phone is 262px wide on desktops and 196px on tablets.»
 - **S24** (§4 R46): «the phone runs past the bottom edge with its input bar out of view, its conversation scrolled to the newest message, as WhatsApp keeps it»
+- **S25** (§4 R48): «"2.550" / "2,550" with "escenarios Gherkin verificados en 5 proyectos"»
+- **S26** (§4 R48): «"Este sitio" / "This site", 420»
 
 ## Decisions
 
