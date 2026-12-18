@@ -33,6 +33,8 @@ Approved visual direction: the diff `tmp/muestra-curso-inicial.diff` (its shell 
 - **S20** (§1 R5): «The links of the bdd-pipeline, Germinator, Tareas Hogar, Turnero del CED, reiBOT and Curso Inicial panels to their detail pages (R48, R49, R50, R51, R52, R53) lead inside the site and do not count among them.»
 - **S21** (§1 R18): «the one of the Curso Inicial `/curso-inicial/` (R53)»
 - **S22** (§4 R37): «the panel's one link leads to its detail page (R53)»
+- **S23** (§4 R48): «"2.580" / "2,580" with "escenarios Gherkin verificados en 5 proyectos"»
+- **S24** (§4 R48): «"Este sitio" / "This site", 450»
 
 ## Decisions
 
