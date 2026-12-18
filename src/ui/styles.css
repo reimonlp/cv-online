@@ -1420,7 +1420,7 @@ a { color: inherit; }
   #reibot .eye { width: 180px; }
   .rb-phone .chat li { padding: 4px 8px 5px; }
   /* The phone runs past the bottom of the screen and the chat keeps its newest messages, as WhatsApp scrolls. */
-  .rb-phone { height: calc(100% + 64px); }
+  .rb-phone { height: calc(100% + 72px); }
   .rb-phone :is(.droid, .android) { height: 100%; }
   .rb-phone .android { aspect-ratio: auto; }
   .rb-phone .chat { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: end; }

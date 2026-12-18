@@ -490,7 +490,7 @@ flow('Flow 9 — Browser print', async () => {
     '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
+    '#reibot .feats li', '#reibot .chips li', '#reibot .to-page a', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
     '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips',
     '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
@@ -597,8 +597,8 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail links lead inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
-    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false]]);
+  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero', '#reibot'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
+    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false], ['reibot/', false]]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -609,7 +609,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other: the only folders are the pages', the code and the assets.
-  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'germinator', 'src', 'tareas-hogar', 'turnero']);
+  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'germinator', 'reibot', 'src', 'tareas-hogar', 'turnero']);
   assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
@@ -1102,7 +1102,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     tareasHeads: '#neurohogar .why li:nth-child(-n + 2) > strong', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote' };
   const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
     turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
-    pyzzaReceipt: '#pizzas .ticket', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
+    pyzzaReceipt: '#pizzas .ticket', reibotFeats: '#reibot .feats', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
   const phone = new Set(['email', 'tareasDetails', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
     'fauTiles', 'fauChips', 'mateFlow', 'mateChips', 'mateDetails', 'cursoChips', 'cursoDetails']);
   const hiddenAt = (size) => {
@@ -1117,7 +1117,7 @@ flow('Flow 17 — What drops by screen size', async () => {
     fauTiles: panel('fau').tiles.map((tile) => tile.name.es), fauChips: panel('fau').tags.map((item) => item.es),
     mateFlow: panel('disparate').flow.map((step) => step.es), mateChips: panel('disparate').stack.map((item) => item.es),
     mateDetails: panel('disparate').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
-    tareasDetails: panel('neurohogar').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), reibotChips: panel('reibot').stack.map((item) => item.es),
+    tareasDetails: panel('neurohogar').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), reibotChips: panel('reibot').stack.map((item) => item.es), reibotFeats: panel('reibot').bullets.map((item) => item.es),
     cursoChips: panel('curso-inicial').stack.map((item) => item.es), cursoDetails: panel('curso-inicial').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
     tareasBullets: panel('neurohogar').bullets.slice(2).map((item) => item.es.split(': ')[0]), tareasChips: (panel('neurohogar').stack ?? panel('neurohogar').tags).map((item) => item.es),
     germinatorBullets: panel('proyectos').bullets.slice(2).map((item) => item.es), germinatorChips: panel('proyectos').stack.map((item) => item.es),
@@ -3101,9 +3101,10 @@ flow('Flow 34 — reiBOT panel', async () => {
       head: [head.querySelector('.back') !== null, head.querySelector('img') !== null, head.querySelector('b').textContent, head.querySelector('small').textContent, head.querySelectorAll('.acts i').length],
       headBox: box(head), input: root.querySelector('.wa-input span').textContent, send: root.querySelector('.wa-input i') !== null,
       eye: seen(root.querySelector('.eye')), columns: getComputedStyle(root.querySelector('.feats')).gridTemplateColumns.split(' ').length, chips: seen(root.querySelector('.chips')),
+      feats: seen(root.querySelector('.feats')), inputBox: box(root.querySelector('.wa-input')), last: box(root.querySelector('.chat > li:last-child')),
       messages: [...root.querySelectorAll('.chat li')].map(seen), quotes: [...root.querySelectorAll('.chat blockquote')].map(seen), background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage };
   })()`);
-  const desktopWidth = { '1024x768': 262, '1280x720': 262, '1366x768': 262, '1440x900': 262, '1920x1080': 262, '768x1024': 210, '390x844': 216, '360x640': 216 };
+  const desktopWidth = { '1024x768': 262, '1280x720': 262, '1366x768': 262, '1440x900': 262, '1920x1080': 262, '768x1024': 196, '390x844': 216, '360x640': 216 };
   for (const language of ['es', 'en']) {
     await openIn(language, '#reibot');
     for (const size of FIT_SIZES) {
@@ -3122,6 +3123,8 @@ flow('Flow 34 — reiBOT panel', async () => {
         assert.ok(m.phone.top >= m.lead.bottom - 1, `${at}: the copy stays on top`);
         assert.ok(m.phone.bottom >= m.panel.bottom - 1 && m.headBox.top >= m.panel.top && m.headBox.bottom <= m.panel.bottom, `${at}: the phone rises from the bottom edge, its header in view`);
         assert.equal(m.chips, size !== '360x640', `${at}: the chips ${size === '360x640' ? 'are not shown' : 'show'}`);
+        assert.equal(m.feats, size !== '360x640', `${at}: the feature list ${size === '360x640' ? 'is not shown' : 'shows'}`);
+        if (size === '360x640') assert.ok(m.inputBox.top >= m.panel.bottom - 1 && m.last.bottom <= m.panel.bottom, `${at}: the input bar past the bottom edge, the newest message in view`);
       }
       assert.ok(paintsDark(m.background), `${at}: dark`);
       await panelFits('reibot', at);
@@ -3187,7 +3190,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 391, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 420, 93, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
@@ -3771,6 +3774,151 @@ flow('Flow 38 — Turnero del CED project page', async () => {
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 4, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+    }
+  }
+});
+
+flow('Flow 39 — reiBOT project page', async () => {
+  const PATH = 'reibot/';
+  const data = projectPage('reibot');
+  const part = (id) => data.sections.find((section) => section.id === id);
+  const openPage = projectPageAt(PATH);
+  const FRAMES = '.android, .avatar';
+
+  // Steps 1 and 12: first visit in Spanish, near-black with its deep red glow and red accent, its title and favicon; nothing from outside the site.
+  await open({ fresh: true, path: PATH });
+  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+  assert.deepEqual([first.lang, first.title, first.icon], ['es', 'reiBOT — reimon.dev', '/assets/icon.svg']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(12, 2, 3)', 'rgb(255, 90, 69)']);
+  assert.ok(first.glow.includes('rgb(90, 13, 8)'), 'the deep red glow');
+  await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+  await sleep(300);
+  assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
+
+  // Step 2: the panel's red button under its copy, at every size, with the panel still on one screen; it opens the page in the stored language; the toggle and the way back.
+  for (const size of FIT_SIZES) {
+    await openIn('en', '#reibot', size);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#reibot .to-page a'); const own = link.getBoundingClientRect();
+      return [${SEEN}(link), document.querySelector('#reibot .lead').getBoundingClientRect().bottom <= own.top]; })()`);
+    assert.deepEqual(shown, [true, true], `${size}: the detail button shows, under the copy`);
+    await panelFits('reibot', `${size} en`);
+  }
+  await openIn('en', '#reibot');
+  const button = await evaluate(`(() => { const link = document.querySelector('#reibot .to-page a'); const style = getComputedStyle(link);
+    return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#reibot a').length }; })()`);
+  assert.deepEqual(button, { text: panel('reibot').page.label.en, fill: 'rgb(255, 90, 69)', ink: 'rgb(26, 5, 3)', links: 1 });
+  await follow('#reibot .to-page a');
+  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/reibot/', 'en']);
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#reibot', 'es']);
+  assert.ok(await evaluate(`Math.abs(document.getElementById('reibot').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+  const unlp = await evaluate(`getComputedStyle(document.querySelector('#reibot .chapter')).color`);
+  const chat = panel('reibot').chat.messages.map((message) => message.text);
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+    for (const pair of pageStrings(data)) {
+      const wanted = pair[language].replaceAll('`', '');
+      assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
+      const left = pair[other].replaceAll('`', '');
+      if (left.length > 20 && left !== wanted) assert.ok(!body.includes(left), `${language}: "${left}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|\/action\//i, `${language}: no author's name, phone, repository or endpoint`);
+    assert.equal(hasForbiddenText(source), false);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
+      title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
+      phone: [document.querySelectorAll('.intro .android').length, document.querySelectorAll('.intro .wa-head, .intro .wa-input').length, document.querySelectorAll('.intro :is(.browser, .tv)').length],
+      chat: [...document.querySelectorAll('.intro .chat > li')].map((item) => [item.lang, [...item.querySelectorAll('.text')].map((node) => node.textContent.replace(/\\s+/g, ' ').trim()).at(-1)]),
+      avatar: [document.querySelectorAll('.advisor .avatar img').length, getComputedStyle(document.querySelector('.advisor .avatar img')).borderRadius, document.querySelectorAll('.advisor :is(.android, .browser, .tv)').length],
+      bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
+      mono: [...document.querySelectorAll('.stages code')].every((node) => getComputedStyle(node).fontFamily.includes('JetBrains Mono')),
+      cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), api: [...document.querySelectorAll('.safety li h3')].map((node) => node.textContent),
+      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+    assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
+    assert.deepEqual(content.title, ['reiBOT', 'i', 'rgb(255, 90, 69)'], `${language}: the title with its red "i"`);
+    assert.deepEqual(content.phone, [1, 2, 0], `${language}: the chat in the phone, with its header and input bar, alone`);
+    assert.deepEqual(content.chat.map(([lang]) => lang), chat.map(() => 'es'), `${language}: the chat in Spanish`);
+    assert.equal(content.chat.at(-1)[1], chat.at(-1), `${language}: the panel's chat`);
+    assert.deepEqual(content.avatar, [1, '50%', 0], `${language}: the round avatar with no frame`);
+    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
+    assert.equal(content.mono, true, `${language}: the commands in monospace`);
+    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four cards`);
+    assert.deepEqual(content.api, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four API items`);
+    assert.deepEqual(content.anchors, ['../#reibot', '#contacto', '#advisor-title', `mailto:${PROFILE.email}`, '../#reibot'], `${language}: five links, all in this tab`);
+
+    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const wide = widthOf(size) >= 960;
+      const m = await evaluate(`(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
+        const under = (above, below) => box(below).top >= box(above).bottom;
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        return { wide: document.documentElement.scrollWidth - innerWidth,
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          cards: inFirstRow('.gates .cards > li'),
+          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], avatar: [beside('.advisor .stages', '.advisor .avatar'), under('.advisor .stages', '.advisor .avatar')] };
+      })()`);
+      assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
+      assert.deepEqual([m.phone, m.avatar], [[wide, !wide], [wide, !wide]], `${at}: the phone and the avatar beside or under their text`);
+      if (size === '390x844') {
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+      }
+      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+    }
+
+    // Step 11: one main landmark, the chat announced as the panel's, the avatar described, the phone's chrome out of the tree, and every control by keyboard.
+    const tree = await readerTree();
+    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
+    assert.ok(tree.some(({ role, name }) => role === 'list' && name === panel('reibot').chat.label[language]), `${language}: the chat is announced`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [part('advisor').capture.alt[language]], `${language}: the avatar`);
+    assert.ok(!tree.some(({ name }) => [panel('reibot').chat.status.es, panel('reibot').chat.input.es].includes(name)), `${language}: the phone's header and input bar are not in the tree`);
+    await viewport('1440x900');
+    await press('Escape');
+    await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
+    const reached = [];
+    for (let step = 0; step < 6; step++) {
+      if (step) await press('Tab');
+      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
+      reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
+    }
+    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(6).keys()], `${language}: Tab reaches every control`);
+  }
+
+  // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
+  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#advisor-title', '#advisor-title']]) {
+    await open({ fresh: true, path: PATH });
+    await clickOn(selector);
+    await sleep(200);
+    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/reibot/', hash, true]);
+  }
+  await open({ path: PATH });
+  await follow('#contacto .actions a:last-child');
+  assert.equal(await evaluate('location.pathname + location.hash'), '/#reibot');
+
+  // Step 13: print from a desktop and a phone window: the chat in its phone without the app's header and input bar.
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '390x844']) {
+      await openPage(language, { size });
+      await send('Emulation.setEmulatedMedia', { media: 'print' });
+      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
+        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
+        messages: [...document.querySelectorAll('.intro .chat > li')].filter(${SEEN}).length, chrome: [...document.querySelectorAll('.wa-head, .wa-input')].filter(${SEEN}).length,
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
+      await send('Emulation.setEmulatedMedia', { media: '' });
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, messages: chat.length, chrome: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
     }
   }
 });
