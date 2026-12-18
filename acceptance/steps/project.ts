@@ -1015,10 +1015,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const found = Array.from(header(w).querySelectorAll('.tv'));
     return found.length === 1 ? found[0] : fail(`The header has ${found.length} televisions`);
   };
-  const kiosk = (w: World) => {
+  // The one figure with an image beside a page's steps: the Turnero's kiosk photo, reiBOT's avatar.
+  const stepsFigure = (w: World) => {
     const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
     return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
   };
+  const besideSteps = (w: World, place: string, what: string) => placed(w, stepsOf(w, '02')[0]?.parentElement ?? fail('Section 02 has no steps'), stepsFigure(w), place, what);
   // Whether a piece sits beside or under another, by the box that holds both, the first coming earlier in the document.
   const placed = (w: World, first: Element, second: Element, place: string, what: string) => {
     if (place !== 'under' && place !== 'beside') fail(`Unknown place "${place}"`);
@@ -1052,14 +1054,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^section 02 of the Turnero project page shows the photo "(.+)" with no frame$/, run: (w, alt) => {
       onTurnero(w);
-      const figure = kiosk(w);
+      const figure = stepsFigure(w);
       const image = panelImage(w, figure, alt, 'the kiosk photo');
       if (image.closest(FRAMES)) fail('The kiosk photo stands in a frame');
       if (section(w, '02').querySelector(FRAMES)) fail('Section 02 holds a frame');
     } },
     { pattern: /^the kiosk photo of the Turnero project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onTurnero(w);
-      placed(w, stepsOf(w, '02')[0]?.parentElement ?? fail('Section 02 has no steps'), kiosk(w), place, 'The kiosk photo');
+      besideSteps(w, place, 'The kiosk photo');
     } },
     { pattern: /^screen (.+) of the Turnero project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, alt, title) => {
       onTurnero(w);
@@ -1111,13 +1113,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   };
   // What a message says: its texts, without the name of whom it quotes, which follows the page language.
   const said = (message: Element) => Array.from(message.querySelectorAll('.text')).map((item) => words(item.textContent ?? '')).join(' | ');
-  const avatarOf = (w: World) => {
-    const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
-    return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
-  };
   const titledItems = (w: World, number: string, what: string) => {
     const found = cardsOf(w, number);
     return found.length === 4 ? found : fail(`Section ${number} has ${found.length} ${what}`);
+  };
+  const readsTitled = (item: Element, title: string, line: string, what: string) => {
+    same(text(item.querySelector('h3')), title, what);
+    same(lineOf(item), line, `${what}'s line`);
   };
   const monoFamily = (w: World, node: Element) => words(w.sheet.resolve(node, familyOf(w, node), w.media));
 
@@ -1166,20 +1168,18 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^section 02 of the reiBOT project page shows the image "(.+)" in a round frame, with no phone, window or television$/, run: (w, alt) => {
       onReibot(w);
-      const image = panelImage(w, avatarOf(w), alt, 'the avatar');
+      const image = panelImage(w, stepsFigure(w), alt, 'the avatar');
       if (image.closest(FRAMES) || section(w, '02').querySelector(FRAMES)) fail('The avatar stands in a phone, a window or a television');
       const round = [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
       if (!round) fail('The avatar is not in a round frame');
     } },
     { pattern: /^the avatar of the reiBOT project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onReibot(w);
-      placed(w, stepsOf(w, '02')[0]?.parentElement ?? fail('Section 02 has no steps'), avatarOf(w), place, 'The avatar');
+      besideSteps(w, place, 'The avatar');
     } },
     { pattern: /^card (.+) of section 03 of the reiBOT project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
       onReibot(w);
-      const item = nth(titledItems(w, '03', 'cards'), at, 'card');
-      same(text(item.querySelector('h3')), title, `Card ${at}`);
-      same(lineOf(item), line, `Card ${at}'s line`);
+      readsTitled(nth(titledItems(w, '03', 'cards'), at, 'card'), title, line, `Card ${at}`);
     } },
     { pattern: /^the cards of section 03 of the reiBOT project page are in (.+) columns$/, run: (w, count) => {
       onReibot(w);
@@ -1188,9 +1188,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^item (.+) of section 04 of the reiBOT project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
       onReibot(w);
-      const item = nth(titledItems(w, '04', 'items'), at, 'item');
-      same(text(item.querySelector('h3')), title, `Item ${at}`);
-      same(lineOf(item), line, `Item ${at}'s line`);
+      readsTitled(nth(titledItems(w, '04', 'items'), at, 'item'), title, line, `Item ${at}`);
     } },
     { pattern: /^the sample chat of the reiBOT project page is printed inside its phone$/, run: (w) => {
       onReibot(w);
