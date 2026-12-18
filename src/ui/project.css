@@ -247,6 +247,7 @@ body.cinema {
 .cinema .intro .screen { padding: 6px; border-radius: 4px; background: #000; box-shadow: 0 0 0 1px #ffffff1a, 0 0 80px #ffe2a82e, 0 30px 60px #000c; }
 .cinema .intro .screen img { border: 0; border-radius: 2px; box-shadow: none; }
 @media (min-width: 960px) { .cinema .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .cinema .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); } }
 /* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
 .project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
 .project .still .wa-head img { width: 32px; height: 32px; }
@@ -331,6 +332,10 @@ body.cinema {
   .turnero .intro .still.wide { width: 100%; }
   :is(.curso-inicial, .cinema) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
   :is(.curso-inicial, .cinema) .intro .still.wide { width: 100%; }
+  /* The projected results are shorter than the text beside them: they start level with the title. */
+  .cinema .intro .still { align-self: start; margin-top: 56px; }
+  /* Up to 1199px the title needs the room: the screen's column is narrower until then. */
+  .cinema .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
   .cabinet > .num { grid-area: 2 / 1; }
