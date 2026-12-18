@@ -272,6 +272,25 @@ function whatsappText(document, text) {
   ]));
 }
 
+// reiBOT's sample conversation as WhatsApp (R46): the header and the input bar are decoration, the list is
+// the conversation. `site` is the way to the site's root from the page that shows it.
+export const whatsapp = (document, panel, language, site = '') => {
+  const [avatar] = panel.shots;
+  return h(document, 'div', { class: 'wa' },
+    h(document, 'div', { class: 'wa-head', 'aria-hidden': 'true' },
+      h(document, 'i', { class: 'back' }),
+      image(document, avatar.src, '', {}, site),
+      h(document, 'p', {}, h(document, 'b', {}, panel.title[language]), h(document, 'small', {}, panel.chat.status[language])),
+      h(document, 'span', { class: 'acts' }, h(document, 'i'), h(document, 'i'), h(document, 'i'))),
+    h(document, 'ol', { class: 'chat', 'aria-label': panel.chat.label[language] }, panel.chat.messages.map((message) =>
+      h(document, 'li', { class: message.from, lang: 'es' },
+        message.quote && h(document, 'blockquote', {}, h(document, 'b', {}, panel.chat.you[language]), whatsappText(document, message.quote)),
+        whatsappText(document, message.text),
+        h(document, 'span', { class: 'time' }, message.time),
+        message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction)))),
+    h(document, 'div', { class: 'wa-input', 'aria-hidden': 'true' }, h(document, 'span', {}, panel.chat.input[language]), h(document, 'i')));
+};
+
 function reibot(document, panel, language) {
   const [avatar] = panel.shots;
   return art(document, panel, language, {
@@ -279,20 +298,7 @@ function reibot(document, panel, language) {
     beforeChips: h(document, 'ul', { class: 'feats' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     figure: [
       h(document, 'div', { class: 'eye' }, image(document, avatar.src, avatar.alt[language])),
-      // WhatsApp on the site's phone (R46): the header and the input bar are decoration, the list is the conversation.
-      h(document, 'div', { class: 'rb-phone' }, android(document, h(document, 'div', { class: 'wa' },
-        h(document, 'div', { class: 'wa-head', 'aria-hidden': 'true' },
-          h(document, 'i', { class: 'back' }),
-          image(document, avatar.src),
-          h(document, 'p', {}, h(document, 'b', {}, panel.title[language]), h(document, 'small', {}, panel.chat.status[language])),
-          h(document, 'span', { class: 'acts' }, h(document, 'i'), h(document, 'i'), h(document, 'i'))),
-        h(document, 'ol', { class: 'chat', 'aria-label': panel.chat.label[language] }, panel.chat.messages.map((message) =>
-          h(document, 'li', { class: message.from, lang: 'es' },
-            message.quote && h(document, 'blockquote', {}, h(document, 'b', {}, panel.chat.you[language]), whatsappText(document, message.quote)),
-            whatsappText(document, message.text),
-            h(document, 'span', { class: 'time' }, message.time),
-            message.reaction && h(document, 'span', { class: 'reaction' }, message.reaction)))),
-        h(document, 'div', { class: 'wa-input', 'aria-hidden': 'true' }, h(document, 'span', {}, panel.chat.input[language]), h(document, 'i')))))
+      h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel, language)))
     ]
   });
 }

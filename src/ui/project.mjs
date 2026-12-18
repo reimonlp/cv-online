@@ -4,7 +4,7 @@
 import { codeParts } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, android, emphasised, h, image, label, languageToggle, windowBar } from './render.mjs';
+import { agentCase, android, emphasised, h, image, label, languageToggle, whatsapp, windowBar } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -45,6 +45,9 @@ const still = (document, capture, language, extra = {}) => {
     h(document, 'span', { class: 'tv-stand', 'aria-hidden': 'true' }));
   if (capture.frame === 'screen') return h(document, 'div', { class: 'screen' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
   if (capture.frame === 'photo') return h(document, 'div', { class: 'photo' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
+  // reiBOT's sample conversation, the panel's own, in the site's phone (R46); its avatar on its own, as the panel's eye.
+  if (capture.frame === 'chat') return h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel(capture.of), language, SITE)));
+  if (capture.frame === 'avatar') return h(document, 'div', { class: 'avatar' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
   return phone(document, capture, language, extra);
 };
 const stillClass = (capture) => (['window', 'tv', 'screen'].includes(capture.frame) ? 'still wide' : 'still');

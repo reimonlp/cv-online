@@ -304,6 +304,9 @@ a { color: inherit; }
 #turnero .chips li:last-child { border-color: #806639; background: #302614; color: #e2b457; }
 /* The way into the project's own page (R41, R51), filled in the panel's orchid. */
 #turnero .to-page { margin: 14px 0 0; }
+#reibot .to-page { margin: 12px 0 0; }
+#reibot .to-page .btn { padding-inline: 18px; background: #ff5a45; color: #1a0503; font-weight: 600; box-shadow: none; }
+#reibot .to-page .btn:hover { box-shadow: 0 0 0 4px #ff5a4533; }
 #turnero .to-page .btn { padding-inline: 18px; background: #d986cf; color: #1a0b19; font-weight: 600; box-shadow: none; }
 #turnero .to-page .btn:hover { box-shadow: 0 0 0 4px #d986cf33; }
 /* The three apps of the system, small enough to sit in the card; the viewer shows them whole. */
@@ -988,7 +991,8 @@ a { color: inherit; }
 @media (max-width: 959px) {
   #reibot .art-figure { display: flex; justify-content: flex-start; }
   #reibot .eye { position: absolute; top: 50%; right: -40px; width: min(62vw, 300px); translate: 0 -50%; }
-  .rb-phone { width: 210px; margin: 0; align-self: auto; }
+  .rb-phone { width: 196px; margin: 0; align-self: auto; }
+  #reibot .feats { margin-bottom: 10px; }
 }
 
 @media (min-width: 960px) {
@@ -1411,9 +1415,15 @@ a { color: inherit; }
   .screens { margin-top: 12px; }
 
   #reibot h2 { font-size: 44px; }
-  #reibot .feats { margin-bottom: 8px; }
+  #reibot .to-page { margin: 10px 0 4px; }
+  #reibot .lead { font-size: 13px; line-height: 1.45; }
   #reibot .eye { width: 180px; }
   .rb-phone .chat li { padding: 4px 8px 5px; }
+  /* The phone runs past the bottom of the screen and the chat keeps its newest messages, as WhatsApp scrolls. */
+  .rb-phone { height: calc(100% + 64px); }
+  .rb-phone :is(.droid, .android) { height: 100%; }
+  .rb-phone .android { aspect-ratio: auto; }
+  .rb-phone .chat { flex: 1 1 0; min-height: 0; overflow: hidden; align-content: end; }
 
   .duo .lead { font-size: 12px; line-height: 1.4; }
   .half-nas .art-figure { width: 56px; }
@@ -1467,7 +1477,7 @@ a { color: inherit; }
   #neurohogar .why li:nth-child(n + 3), #neurohogar .chips,
   #proyectos .why li:nth-child(n + 3), #proyectos .chips, #proyectos figcaption,
   #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .ticket,
-  #reibot .chips, #ventiladores .half-fan .art-figure {
+  #reibot :is(.feats, .chips), #ventiladores .half-fan .art-figure {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 }

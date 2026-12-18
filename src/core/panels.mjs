@@ -348,6 +348,8 @@ export const PANELS = [
         { from: 'student', time: '10:42', text: '!g i c41e9a', reaction: '💜' }
       ]
     },
+    // R52: the panel's one link, to its project page.
+    page: { href: 'reibot/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
     shots: [shot('reibot-avatar.webp', t('Avatar de reiBOT', 'reiBOT avatar'))]
   },
   {

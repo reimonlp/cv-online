@@ -131,10 +131,10 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero) :is(.kicker, .figures dd) { color: var(--soft); }
-:is(.germinator, .tareas-hogar, .turnero) :is(.block, .figures div) { border-color: var(--edge); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
-:is(.germinator, .tareas-hogar, .turnero) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
@@ -177,6 +177,33 @@ body.turnero {
 .turnero .btn.outline:hover { background: #d986cf1a; }
 .turnero .grid-bg { background-image: linear-gradient(#d986cf0d 1px, transparent 1px), linear-gradient(90deg, #d986cf0d 1px, transparent 1px); }
 .turnero .leaf { display: none; }
+/* reiBOT: the near-black of its panel with a deep red glow, its signal red and the eye of its avatar. */
+body.reibot {
+  --c: #ff5a45;
+  --warn: #ffb4a8;
+  --edge: #3d1714;
+  --text: #e6d6d4;
+  --soft: #c9b3b0;
+  background: radial-gradient(circle at 80% 0, #5a0d08 0, transparent 50%) no-repeat, #0c0203;
+}
+.reibot .topbar { background: linear-gradient(#0c0203 70%, #0c020300); }
+.reibot .figures div { background: #1a0807cc; }
+.reibot .btn { color: #1a0503; }
+.reibot .btn.outline { color: var(--c); }
+.reibot .btn.outline:hover { background: #ff5a451a; }
+.reibot .grid-bg { background-image: linear-gradient(#ff5a450d 1px, transparent 1px), linear-gradient(90deg, #ff5a450d 1px, transparent 1px); }
+.reibot .leaf { display: none; }
+.reibot h1 { font-family: var(--font-mono); letter-spacing: -.08em; }
+.reibot h1 em { font-style: normal; color: var(--c); }
+.reibot .stages code { color: var(--c); }
+.reibot .cards { grid-template-columns: 1fr; }
+.reibot .cards li { border-color: var(--edge); background: linear-gradient(#1f0907, #120403); }
+.reibot .cards p { color: var(--soft); }
+@media (min-width: 960px) { .reibot .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
+.project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
+.project .still .wa-head img { width: 32px; height: 32px; }
+.avatar img { display: block; width: 100%; height: auto; border-radius: 50%; filter: drop-shadow(0 0 48px #ff5a4555); }
 /* A desktop capture in the site's window frame; a photo with rounded corners. */
 .still.wide { width: 100%; margin: 28px 0 0; container-type: inline-size; }
 .views .browser { container-type: normal; }
@@ -234,7 +261,7 @@ body.turnero {
 .views figure { margin: 0; }
 
 /* 06: a bar per area, its name over it on phones and beside it from 720px. */
-:is(.germinator, .tareas-hogar, .turnero) .bars .track { display: block; background: #12211a; }
+:is(.germinator, .tareas-hogar, .turnero, .reibot) .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
@@ -251,8 +278,8 @@ body.turnero {
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar, .turnero) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar, .turnero) .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot) .still { width: 250px; margin: 0; }
   .turnero .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
   .turnero .intro .still.wide { width: 100%; }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
@@ -266,8 +293,8 @@ body.turnero {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar, body.turnero { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar, .turnero) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }

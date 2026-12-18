@@ -98,8 +98,8 @@ test('the panels of the projects with a page link to it: their only link, drawn 
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero']);
-    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/']]) {
+    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'neurohogar', 'proyectos', 'turnero', 'reibot']);
+    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/']]) {
       assert.deepEqual([...document.querySelectorAll(`#${id} a`)].map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
     }
   }
@@ -152,4 +152,16 @@ test('R51 (S7, S12, S13): the Turnero page frames the monitor in a television, t
   assert.equal(photo.getAttribute('alt'), 'The copy centre kiosk with its six queues to choose from');
   assert.equal(photo.closest('.android, .browser, .tv'), null);
   assert.deepEqual([document.querySelectorAll('.android').length, document.querySelectorAll('a[target="_blank"]').length], [0, 0]);
+});
+
+test("R52 (S7, S12): the reiBOT page shows the panel's sample chat in its phone and the avatar in a round frame, in nothing else", () => {
+  const { document } = setup('en', projectPage('reibot'));
+  const phone = document.querySelector('.intro .rb-phone .android');
+  assert.ok(phone.querySelector('.wa-head') && phone.querySelector('.wa-input'));
+  assert.deepEqual([...phone.querySelectorAll('.chat > li')].map((message) => message.getAttribute('lang')), panel('reibot').chat.messages.map(() => 'es'));
+  const avatar = document.querySelector('section.advisor .avatar > img');
+  assert.equal(avatar.getAttribute('alt'), panel('reibot').shots[0].alt.en);
+  assert.equal(avatar.closest('.android, .browser, .tv'), null);
+  assert.deepEqual([...document.querySelectorAll('section.advisor .stages code')].map((code) => code.textContent).slice(0, 2), ['!g b <subject>', '!g i <code>']);
+  assert.equal(document.querySelectorAll('a[target="_blank"]').length, 0);
 });

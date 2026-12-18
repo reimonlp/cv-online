@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.521', '2,521'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.550', '2,550'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 391, '../'],
+    ['Este sitio', 'This site', 420, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 391 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 420 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -326,4 +326,40 @@ test('R51 (S3, S15–S17): the chips are names; the contact has the address and 
   assert.deepEqual(turneroPart('stack').chips.map((chip) => chip.es), ['React', 'Vite', 'JavaScript', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker', 'Ubuntu']);
   assert.deepEqual(turnero.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#turnero']);
   assert.doesNotMatch(JSON.stringify(turnero), /github|https?:/i);
+});
+
+// ---------- R52: the reiBOT page ----------
+
+const reibot = projectPage('reibot');
+const reibotPart = (id) => reibot.sections.find((item) => item.id === id);
+
+test('R52 (S4–S8, S19): the header follows the panel, shows its sample chat in the phone and jumps to the commands; the panel links the page', () => {
+  const home = panel('reibot');
+  assert.deepEqual([reibot.title, reibot.eyebrow, reibot.chapter, reibot.highlight], [home.title, home.eyebrow, 'unlp', home.highlight]);
+  assert.deepEqual(reibot.documentTitle, both('reiBOT — reimon.dev'));
+  assert.equal(reibot.back.href, '../#reibot');
+  assert.deepEqual(reibot.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
+  assert.deepEqual(reibot.capture, { of: 'reibot', frame: 'chat' });
+  assert.deepEqual(reibot.figures.map((figure) => figure.value.es), ['22', '6', '1', '4']);
+  assert.deepEqual(home.page, { href: 'reibot/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.equal(home.link, undefined);
+});
+
+test('R52 (S9): five numbered sections in order', () => {
+  assert.deepEqual(reibot.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'stack']);
+  reibot.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+});
+
+test('R52 (S11–S14): four command steps beside the round avatar, four moderation cards and four API items', () => {
+  const { shots } = panel('reibot');
+  assert.deepEqual(reibotPart('advisor').steps.map((step) => step.lead.es), ['Buscar.', 'Sumarse.', 'Preguntar.', 'Sumar respuestas.']);
+  assert.deepEqual(reibotPart('advisor').capture, { src: shots[0].src, alt: shots[0].alt, frame: 'avatar' });
+  assert.deepEqual(reibotPart('gates').cards.map((card) => card.title.es), ['Lista negra', 'Limpieza con confirmación', 'Enlaces vigilados', 'Grupos cerrados']);
+  assert.deepEqual(reibotPart('safety').cuts.map((cut) => cut.title.es), ['Crea los grupos', 'Los cierra', 'Les da un código', 'Los renombra']);
+});
+
+test('R52 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links a repository', () => {
+  assert.deepEqual(reibotPart('stack').chips.map((chip) => chip.es), ['Node.js', 'JavaScript', 'whatsapp-web.js', 'Puppeteer', 'Express', 'MongoDB', 'Mongoose']);
+  assert.deepEqual(reibot.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#reibot']);
+  assert.doesNotMatch(JSON.stringify(reibot), /github|https?:/i);
 });

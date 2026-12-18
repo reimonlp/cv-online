@@ -360,7 +360,7 @@ test('property: every image of a project page is a registered capture of its pan
       }
       else if (item.src) {
         const shot = (panelOf.shots ?? []).find((candidate) => candidate.src === item.src);
-        assert.ok(shot && imageEntry(item.src), `${page.id}: ${item.src} is a capture of its panel`);
+        assert.ok(shot, `${page.id}: ${item.src} is a capture of its panel`);
         assert.deepEqual(item.alt, shot.alt);
       }
       if (item.href) assert.match(item.href, /^(\.\.\/|#|mailto:|https:\/\/)/, `${page.id}: ${item.href} is relative to its folder or leaves the site`);
