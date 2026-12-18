@@ -1211,6 +1211,26 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     for (const node of nodes) if (!shownElement(w.sheet, node, w.media)) fail(`${node.className || node.tagName} does not print`);
   };
   const windowParts = (frameEl: Element) => [frameEl, frameEl.querySelector('.bar') ?? fail('The window has no header'), frameEl.querySelector('img') ?? fail('The window holds no image')];
+  // The one window of a part of the page: a header's window, section 02's window (R53, R54, R55).
+  const onlyWindow = (holder: Element, what: string) => {
+    const found = Array.from(holder.querySelectorAll('.browser'));
+    return found.length === 1 ? found[0] : fail(`${what} has ${found.length} windows`);
+  };
+  // The one word of the title set in the page's accent (R53, R54, R55).
+  const titleMarks = (w: World, word: string, colour: string) => {
+    const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
+    if (marks.length !== 1 || text(marks[0]) !== word) fail(`The title marks ${JSON.stringify(marks.map(text))}, not "${word}"`);
+    accentIs(w, marks, colour);
+  };
+  // A header capture is shown, not enlarged: neither it nor its frame holds a control.
+  const stillCapture = (frameEl: Element) => {
+    const image = frameEl.querySelector('img') ?? fail('The frame holds no image');
+    if (image.closest('button, a, [data-role="zoom"]') || frameEl.querySelector('button, a, [data-role="zoom"]')) fail('The capture is a control');
+  };
+  const noMonospaceSteps = (w: World) => {
+    const codes = stepsOf(w, '02').flatMap((step) => Array.from(step.querySelectorAll('code, kbd, samp')));
+    if (codes.length) fail(`The steps set ${JSON.stringify(codes.map(text))} in monospace`);
+  };
 
   const roundSteps: StepDefinition[] = [
     // reiBOT's avatar and the Curso Inicial seal: the panel's own image, in a round frame, with no phone, window or television.
@@ -1242,19 +1262,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const onCourse = (w: World) => { if (idOf(w) !== 'curso-inicial') fail('The Curso Inicial project page is not open'); };
   // The header's window: the site's window frame holding the panel's capture of the original app.
-  const courseWindow = (w: World) => {
-    const found = Array.from(header(w).querySelectorAll('.browser'));
-    return found.length === 1 ? found[0] : fail(`The header has ${found.length} windows`);
-  };
+  const courseWindow = (w: World) => onlyWindow(header(w), 'The header');
 
   const courseSteps: StepDefinition[] = [
     { pattern: /^the Curso Inicial project page's ground is the deep violet #16021f with a #6a1a86 glow$/, run: (w) => { onCourse(w); groundNames(w, ['#16021f', '#6a1a86']); } },
     { pattern: /^the accent of the Curso Inicial project page is the gold #ffc50f$/, run: (w) => { onCourse(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#ffc50f'); } },
     { pattern: /^"2022" in the title of the Curso Inicial project page is in the gold (#[0-9a-f]{6})$/, run: (w, colour) => {
       onCourse(w);
-      const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
-      if (marks.length !== 1 || text(marks[0]) !== '2022') fail(`The title marks ${JSON.stringify(marks.map(text))}, not "2022"`);
-      accentIs(w, marks, colour);
+      titleMarks(w, '2022', colour);
     } },
     { pattern: /^the header of the Curso Inicial project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
       onCourse(w);
@@ -1265,8 +1280,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the capture of the Curso Inicial project page's header is not a button$/, run: (w) => {
       onCourse(w);
-      const image = courseWindow(w).querySelector('img') ?? fail('The window holds no image');
-      if (image.closest('button, a, [data-role="zoom"]') || courseWindow(w).querySelector('button, a, [data-role="zoom"]')) fail('The capture is a control');
+      stillCapture(courseWindow(w));
     } },
     { pattern: /^the header window of the Curso Inicial project page sits (under|beside|<place>) the title$/, run: (w, place) => {
       onCourse(w);
@@ -1308,19 +1322,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     return found.length === 1 ? found[0] : fail(`The header has ${found.length} projection screens`);
   };
   // Section 02's window: the site's window frame holding the panel's films capture.
-  const filmsWindow = (w: World) => {
-    const found = Array.from(section(w, '02').querySelectorAll('.browser'));
-    return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} windows`);
-  };
+  const filmsWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
 
   const cinemaSteps: StepDefinition[] = [
     { pattern: /^the Cinema CEFI project page's ground is the midnight blue #050915 with a #14244f glow$/, run: (w) => { onCinema(w); groundNames(w, ['#050915', '#14244f']); } },
     { pattern: /^the accent of the Cinema CEFI project page is the amber #ffc65c$/, run: (w) => { onCinema(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#ffc65c'); } },
     { pattern: /^"CEFI" in the title of the Cinema CEFI project page is in the amber (#[0-9a-f]{6})$/, run: (w, colour) => {
       onCinema(w);
-      const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
-      if (marks.length !== 1 || text(marks[0]) !== 'CEFI') fail(`The title marks ${JSON.stringify(marks.map(text))}, not "CEFI"`);
-      accentIs(w, marks, colour);
+      titleMarks(w, 'CEFI', colour);
     } },
     { pattern: /^the header of the Cinema CEFI project page shows the image "(.+)" on a projection screen, with no phone, window or television$/, run: (w, alt) => {
       onCinema(w);
@@ -1329,8 +1338,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the capture of the Cinema CEFI project page's header is not a button$/, run: (w) => {
       onCinema(w);
-      const image = projection(w).querySelector('img') ?? fail('The screen holds no image');
-      if (image.closest('button, a, [data-role="zoom"]') || projection(w).querySelector('button, a, [data-role="zoom"]')) fail('The capture is a control');
+      stillCapture(projection(w));
     } },
     { pattern: /^the projection screen of the Cinema CEFI project page sits (under|beside|<place>) the title$/, run: (w, place) => {
       onCinema(w);
@@ -1343,8 +1351,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the steps of section 02 of the Cinema CEFI project page have no monospace text$/, run: (w) => {
       onCinema(w);
-      const codes = stepsOf(w, '02').flatMap((step) => Array.from(step.querySelectorAll('code, kbd, samp')));
-      if (codes.length) fail(`The steps set ${JSON.stringify(codes.map(text))} in monospace`);
+      noMonospaceSteps(w);
     } },
     { pattern: /^section 02 of the Cinema CEFI project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
       onCinema(w);
@@ -1369,11 +1376,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // ---------- The steps of Pyzza!'s own content (R55) ----------
 
   const onPyzza = (w: World) => { if (idOf(w) !== 'pyzza') fail('The Pyzza! project page is not open'); };
-  // The one window of a part of the page: the header's costing window, section 02's ingredients window.
-  const onlyWindow = (holder: Element, what: string) => {
-    const found = Array.from(holder.querySelectorAll('.browser'));
-    return found.length === 1 ? found[0] : fail(`${what} has ${found.length} windows`);
-  };
   const costingWindow = (w: World) => onlyWindow(header(w), 'The header');
   const tableWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
   const headedWindow = (frameEl: Element, title: string) => same(text(frameEl.querySelector('.bar .addr')), title, 'The window\'s header');
@@ -1388,9 +1390,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the accent of the Pyzza! project page is the light blue #8bbce8$/, run: (w) => { onPyzza(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#8bbce8'); } },
     { pattern: /^"Py" in the title of the Pyzza! project page is in the light blue (#[0-9a-f]{6})$/, run: (w, colour) => {
       onPyzza(w);
-      const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
-      if (marks.length !== 1 || text(marks[0]) !== 'Py') fail(`The title marks ${JSON.stringify(marks.map(text))}, not "Py"`);
-      accentIs(w, marks, colour);
+      titleMarks(w, 'Py', colour);
     } },
     // The panel's wordmark has a slice and the site a leaf; the page's header draws neither, only the capture in its window.
     { pattern: /^the header of the Pyzza! project page shows no logo$/, run: (w) => {
@@ -1406,8 +1406,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the capture of the Pyzza! project page's header is not a button$/, run: (w) => {
       onPyzza(w);
-      const image = costingWindow(w).querySelector('img') ?? fail('The window holds no image');
-      if (image.closest('button, a, [data-role="zoom"]') || costingWindow(w).querySelector('button, a, [data-role="zoom"]')) fail('The capture is a control');
+      stillCapture(costingWindow(w));
     } },
     { pattern: /^the window of the Pyzza! project page's header sits (under|beside|<place>) the title$/, run: (w, place) => {
       onPyzza(w);
@@ -1428,8 +1427,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the steps of section 02 of the Pyzza! project page have no monospace text$/, run: (w) => {
       onPyzza(w);
-      const codes = stepsOf(w, '02').flatMap((step) => Array.from(step.querySelectorAll('code, kbd, samp')));
-      if (codes.length) fail(`The steps set ${JSON.stringify(codes.map(text))} in monospace`);
+      noMonospaceSteps(w);
     } },
     // The table is a crop of the panel's capture: the page shows the crop, described as the capture is in the panel.
     { pattern: /^section 02 of the Pyzza! project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
