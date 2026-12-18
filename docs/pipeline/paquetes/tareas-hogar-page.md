@@ -12,7 +12,7 @@ Approved visual direction: the sample in `tmp/muestra-tareas-hogar/` (built site
 ## Specs
 
 - **S1** (§4 R50): «The Tareas Hogar project page is the third one, at `reimon.dev/tareas-hogar/`»
-- **S2** (§4 R50): «It is dark in the palette of the Tareas Hogar panel: a deep green #0b221a ground with a #2b5c45 glow, the sage accent #9ed0b4»
+- **S2** (§4 R50): «It is dark in the palette of the Tareas Hogar panel: a deep green #0b221a ground with a #26543e glow (a shade under the panel's #2b5c45, so the sage accent reaches 4.5 to 1 on it), the sage accent #9ed0b4»
 - **S3** (§4 R50): «**Title and description**: "Tareas Hogar — reimon.dev"»
 - **S4** (§4 R50): «**Back link**: "← Volver al portfolio" / "← Back to the portfolio", to `../#neurohogar`»
 - **S5** (§4 R50): «**Page header**: the panel's label (R31) with "Software" in the chapter colour (R4); the title `h1` "Tareas Hogar", with no logo»
