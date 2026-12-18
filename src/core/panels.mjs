@@ -248,7 +248,7 @@ export const PANELS = [
       shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button'), t('Recetas · buscador', 'Recipes · search')),
       shot('menu-receta.webp', t('Receta abierta con ingredientes, porciones, carbohidratos por porción y nota', 'An open recipe with ingredients, servings, carbs per serving and a note'), t('Receta · todos sus datos', 'Recipe · all its data'))
     ],
-    // R57: the desktop capture, shown only by the project page's header, in the site's window.
+    // R57: the desktop capture, shown only by the project page's header, framed as a desktop window
     app: shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'))
   },
   {
