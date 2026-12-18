@@ -110,3 +110,8 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; 
 
 ## qa
 New or changed flows: Flow 41 (new), Flows 6 and 9 (the Cinema CEFI detail link), Flow 10 (its one link), Flow 35 (the counts 480 and 2.610, the seven pages).
+
+### QA result (2026-12-18)
+- `npm run qa`: 41 flows, all OK. Flow 41 walks the Cinema CEFI page: its palette (#050915, the #14244f glow, the amber #ffc65c), the panel's amber detail button as its only link at every size with the panel still on one screen, and the way back; every text in both languages; the projected results on their screen with no window, beside the title from 960px and at most 600px wide; the films capture in its Linux-style window headed "Cinema CEFI" beside or under the steps; no monospace in the steps; the cards in one or two columns; no repository linked or named; the layout from 360x640 to 1920x1080; 44px targets, contrast, keyboard, the accessibility tree and print.
+- Flows 6, 9 and 10 measure, print and link the Cinema CEFI detail button; Flow 11 ships `cinema/`; Flow 35 counts 480 and 2.610.
+- By eye at 960x900, 1280x720, 1440x900, 768x1024, 390x844 and the panel at 360x640: from 960px to 1199px the screen's column narrows to 440px and the screen starts level with the title, so "Cinema" never runs under it; below 960px the screen and the films window sit under their text.
