@@ -27,6 +27,8 @@ const SELECTORS: Record<string, string> = {
   'reiBOT detail link': '#reibot a[href="reibot/"]',
   'Curso Inicial detail link': '#curso-inicial a[href="curso-inicial/"]',
   'Cinema CEFI detail link': '#cinema a[href="cinema/"]',
+  'Pyzza! detail link': '#pizzas a[href="pyzza/"]',
+  'Pyzza! stack chips': '#pizzas .chips',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',
@@ -156,7 +158,7 @@ export const PHONE_DROPS = [
   'line saying what each bdd-pipeline role does',
   'FAU tiles', 'FAU chips', 'Mate, Tinta y Disparate publish flow', 'Mate, Tinta y Disparate chips',
   'detail after the colon of the Mate, Tinta y Disparate bullets', 'detail after the colon of the Tareas Hogar bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
-  'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets',
+  'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets', 'Pyzza! stack chips',
   'Centro de Estudiantes chips', 'captions under the Centro de Estudiantes class frames'
 ];
 export const SHORT_PHONE_DROPS = [

@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, coloursIn, columnsOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, coloursIn, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
@@ -31,7 +31,9 @@ const SUBJECTS = [
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .num', controls: 6, display: 'main h2' },
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .num', controls: 6 },
-  { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .num', controls: 6 }
+  { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .num', controls: 6 },
+  // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
+  { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .num', controls: 6 }
 ];
 // Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
 // the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
@@ -162,8 +164,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   // ---------- What both pages, and their panels' buttons, are checked for ----------
 
+  // A glow may be translucent: the ground names a colour whatever its alpha.
   const groundNames = (w: World, colours: string[]) => {
-    const names = h.hexes(coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, open(w).body, property) ?? '').join(' ')));
+    const names = coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, open(w).body, property) ?? '').join(' ')).map(hexOf);
     for (const colour of colours) if (!names.includes(colour)) fail(`The page's ground names ${JSON.stringify(names)}, not ${colour}`);
   };
   const accentIs = (w: World, nodes: Element[], accent: string) => {
@@ -336,10 +339,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (address !== `../#${page.panel}`) fail(`${address} is not the address of the ${page.name} panel`);
     } },
     { pattern: /^the label of the <page> project page reads "(.+)"$/, run: (w, label) => same(text(query(w, '.kicker')), label, 'The label') },
-    { pattern: /^"(Software|Hardware|UNLP)" in the label of the <page> project page has the colour of the (?:Software|Hardware|UNLP) chapter$/, run: (w, chapter) => {
+    // The food chapter is named in the page language; the others by their own name (R4, R55).
+    { pattern: /^"(.+)" in the label of the <page> project page has the colour of the (Software|Hardware|UNLP|food) chapter$/, run: (w, shown, chapter) => {
       if (chapter !== page.chapter) fail(`The ${page.name} panel is of the chapter ${page.chapter}, not ${chapter}`);
+      if (chapter !== 'food' && shown !== chapter) fail(`"${shown}" is not the name of the ${chapter} chapter`);
       const mark = query(w, '.kicker .chapter');
-      same(text(mark), chapter, 'The chapter mark');
+      same(text(mark), shown, 'The chapter mark');
       if (mark.getAttribute('data-chapter') !== chapter.toLowerCase()) fail(`The mark is of the chapter ${mark.getAttribute('data-chapter')}`);
       const home = panelIn(code(w));
       const panelMark = home.document.querySelector(`#${page.panel} .chapter`) ?? fail('The panel marks no chapter');
@@ -410,7 +415,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^no text, title, description or image alternative of the <page> project page names "(.+)"$/, run: (w, name) => {
       // The author's name, the host of the repositories, which a page with a private one must not name either (R51), or the name of the
       // repository of a page that links none (R53, R54).
-      if (!['github', 'ingreso_info_unlp', 'cine_cefi'].includes(name)) knowsName(name);
+      if (!['github', 'ingreso_info_unlp', 'cine_cefi', 'reimonlp', 'imgur'].includes(name)) knowsName(name);
       const document = open(w);
       const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
         .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
@@ -486,7 +491,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
     { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/ and cinema\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/ and pyzza\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -498,7 +503,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       walk(BUILD.outputDir);
       if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/ and cinema\/$/, run: (w, where) => {
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/ and pyzza\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
@@ -843,7 +848,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
-    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
+    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
       onApp(w, name);
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -945,19 +950,19 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
     } },
 
-    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
+    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
       const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`));
       if (links.length !== 1) fail(`The panel has ${links.length} links`);
       same(text(links[0]), label, 'The detail link');
       same(links[0].getAttribute('href')!, address, 'The detail link leads to');
       if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI) panel's detail link is a button filled with the (?:green|sage|orchid|red|gold|amber) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) panel's detail link is a button filled with the (?:green|sage|orchid|red|gold|amber|light blue) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
       filledButton(w, detailLink(w, name), colour);
       darkOnFill(w, detailLink(w, name));
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
   ];
 
   // ---------- The steps of Tareas Hogar's own content (R50) ----------
@@ -1003,7 +1008,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (images.length !== 1) fail(`${what} has ${images.length} images`);
     const image = images[0];
     same(image.getAttribute('alt') ?? '', alt, `The image of ${what}`);
-    const home = panel(idOf(w));
+    // A page shows its panel's captures; Pyzza!'s page is not named as its panel (R55).
+    const home = panel(SUBJECTS.find((page) => page.id === idOf(w))?.panel ?? idOf(w));
     const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
     const known = [...home.shots.map((shot: { src: string }) => shot.src), ...(home.photos ?? []), ...(home.seal ? [home.seal.src] : []), ...(home.app ? [home.app.src] : [])].map((src: string) => normalize(src));
     if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the panel`);
@@ -1094,7 +1100,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(item.querySelector('h3')), title, `Ticket step ${at}`);
       same(lineOf(item), line, `Ticket step ${at}'s line`);
     } },
-    { pattern: /^no anchor of the (Turnero|reiBOT|Curso Inicial|Cinema CEFI) project page leads outside the site, the mailto link aside$/, run: (w, name) => {
+    { pattern: /^no anchor of the (Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!) project page leads outside the site, the mailto link aside$/, run: (w, name) => {
       if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`);
       for (const link of all(w, 'a')) {
         const href = link.getAttribute('href') ?? fail('An anchor has no address');
@@ -1183,13 +1189,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
-  // ---------- What reiBOT's, the Curso Inicial's and Cinema CEFI's pages share (R52, R53, R54) ----------
+  // ---------- What reiBOT's, the Curso Inicial's, Cinema CEFI's and Pyzza!'s pages share (R52, R53, R54, R55) ----------
 
   // The page the step names must be the open one.
   const onNamed = (w: World, name: string) => { if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`); };
   const roundFrame = (w: World, image: Element) =>
     [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
-  const ROUND_PAGES = '(reiBOT|Curso Inicial|Cinema CEFI)';
+  const ROUND_PAGES = '(reiBOT|Curso Inicial|Cinema CEFI|Pyzza!)';
   // Beside the title the header lays two columns: the frame's track is capped, and the frame's figure fills no more than it (R53, R54).
   const cappedBeside = (w: World, frameEl: Element, most: string, what: string) => {
     const tracks = words(declared(w, header(w), 'grid-template-columns') ?? '');
@@ -1360,9 +1366,137 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- The steps of Pyzza!'s own content (R55) ----------
+
+  const onPyzza = (w: World) => { if (idOf(w) !== 'pyzza') fail('The Pyzza! project page is not open'); };
+  // The one window of a part of the page: the header's costing window, section 02's ingredients window.
+  const onlyWindow = (holder: Element, what: string) => {
+    const found = Array.from(holder.querySelectorAll('.browser'));
+    return found.length === 1 ? found[0] : fail(`${what} has ${found.length} windows`);
+  };
+  const costingWindow = (w: World) => onlyWindow(header(w), 'The header');
+  const tableWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
+  const headedWindow = (frameEl: Element, title: string) => same(text(frameEl.querySelector('.bar .addr')), title, 'The window\'s header');
+  // The px cap of the last track a box declares, at the open size.
+  const lastTrackCap = (w: World, node: Element) => {
+    const tracks = words(declared(w, node, 'grid-template-columns') ?? '');
+    return Number(/(\d+(?:\.\d+)?)px\)?$/.exec(tracks)?.[1] ?? NaN);
+  };
+
+  const pyzzaSteps: StepDefinition[] = [
+    { pattern: /^the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow$/, run: (w) => { onPyzza(w); groundNames(w, ['#141719', '#dc3545', '#3776ab']); } },
+    { pattern: /^the accent of the Pyzza! project page is the light blue #8bbce8$/, run: (w) => { onPyzza(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#8bbce8'); } },
+    { pattern: /^"Py" in the title of the Pyzza! project page is in the light blue (#[0-9a-f]{6})$/, run: (w, colour) => {
+      onPyzza(w);
+      const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
+      if (marks.length !== 1 || text(marks[0]) !== 'Py') fail(`The title marks ${JSON.stringify(marks.map(text))}, not "Py"`);
+      accentIs(w, marks, colour);
+    } },
+    // The panel's wordmark has a slice and the site a leaf; the page's header draws neither, only the capture in its window.
+    { pattern: /^the header of the Pyzza! project page shows no logo$/, run: (w) => {
+      onPyzza(w);
+      const drawn = Array.from(header(w).querySelectorAll('img, svg')).filter((node) => !costingWindow(w).contains(node) && shownElement(w.sheet, node, w.media));
+      if (drawn.length) fail(`The header draws ${drawn.length} images beside its capture`);
+    } },
+    { pattern: /^the header of the Pyzza! project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
+      onPyzza(w);
+      headedWindow(costingWindow(w), title);
+      panelImage(w, costingWindow(w), alt, 'the header window');
+      if (header(w).querySelector('.android, .tv, .screen')) fail('The header has a phone, a television or a screen too');
+    } },
+    { pattern: /^the capture of the Pyzza! project page's header is not a button$/, run: (w) => {
+      onPyzza(w);
+      const image = costingWindow(w).querySelector('img') ?? fail('The window holds no image');
+      if (image.closest('button, a, [data-role="zoom"]') || costingWindow(w).querySelector('button, a, [data-role="zoom"]')) fail('The capture is a control');
+    } },
+    { pattern: /^the window of the Pyzza! project page's header sits (under|beside|<place>) the title$/, run: (w, place) => {
+      onPyzza(w);
+      placed(w, query(w, 'h1'), costingWindow(w), place, 'The window');
+      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(costingWindow(w)) & 4)) fail('The window comes before the buttons');
+    } },
+    { pattern: /^the window of the Pyzza! project page's header is at most (\d+|<width>) pixels wide$/, run: (w, most) => {
+      onPyzza(w);
+      cappedBeside(w, costingWindow(w), most, 'The window');
+      if (lastTrackCap(w, header(w)) !== Number(most)) fail(`The window's column is capped at ${lastTrackCap(w, header(w))}px, not ${most}px`);
+    } },
+    // Beside the title, the window's figure is laid at the top of its row, not centred on the copy.
+    { pattern: /^the window of the Pyzza! project page's header starts no higher than the title$/, run: (w) => {
+      onPyzza(w);
+      const holder = costingWindow(w).closest('figure') ?? fail('The window stands in no figure');
+      if (declared(w, holder, 'align-self') !== 'start') fail(`The window's figure aligns "${declared(w, holder, 'align-self')}", not at the start`);
+      if (!((lengthDeclared(w, holder, 'margin-top') ?? 0) > 0)) fail('The window starts above the title, at the label');
+    } },
+    { pattern: /^the steps of section 02 of the Pyzza! project page have no monospace text$/, run: (w) => {
+      onPyzza(w);
+      const codes = stepsOf(w, '02').flatMap((step) => Array.from(step.querySelectorAll('code, kbd, samp')));
+      if (codes.length) fail(`The steps set ${JSON.stringify(codes.map(text))} in monospace`);
+    } },
+    // The table is a crop of the panel's capture: the page shows the crop, described as the capture is in the panel.
+    { pattern: /^section 02 of the Pyzza! project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
+      onPyzza(w);
+      headedWindow(tableWindow(w), title);
+      const images = Array.from(tableWindow(w).querySelectorAll('img'));
+      if (images.length !== 1) fail(`The window has ${images.length} images`);
+      same(images[0].getAttribute('alt') ?? '', alt, 'The image of the ingredients window');
+      if (images[0].closest('button, a')) fail('The image of the ingredients window is a control');
+      if (!shownElement(w.sheet, images[0], w.media)) fail('The image of the ingredients window is not shown');
+      copiesOnDisk(w, images[0]);
+      if (tableWindow(w).closest('figure') !== stepsFigure(w)) fail('The window is not the figure beside the steps');
+    } },
+    { pattern: /^the image of section 02 of the Pyzza! project page is cropped from the Pyzza! panel's ingredients capture$/, run: (w) => {
+      onPyzza(w);
+      const image = tableWindow(w).querySelector('img') ?? fail('The window holds no image');
+      const file = normalize(join('pyzza', image.getAttribute('src') ?? ''));
+      const capture = panel('pizzas').shots.find((shot: { src: string }) => shot.src.endsWith('/pyzza-ingredientes.webp')) ?? fail('The panel has no ingredients capture');
+      if (file === normalize(capture.src)) fail('The window shows the whole capture, not its table');
+      if (!existsSync(file) || !existsSync(normalize(capture.src))) fail(`${file} or the capture is not on disk`);
+      if (!/^assets\/site\/pyzza-ingredientes-[a-z]+\.webp$/.test(file)) fail(`${file} is not a crop named after the ingredients capture`);
+      if (![capture.alt.es, capture.alt.en].includes(image.getAttribute('alt') ?? '')) fail('The crop is not described as the capture');
+    } },
+    { pattern: /^the window of section 02 of the Pyzza! project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
+      onPyzza(w);
+      besideSteps(w, place, 'The window');
+    } },
+    { pattern: /^the window of section 02 of the Pyzza! project page is more than 250 and at most 420 pixels wide$/, run: (w) => {
+      onPyzza(w);
+      const advisor = tableWindow(w).closest('figure')?.parentElement ?? fail('The window stands in no figure');
+      const cap = lastTrackCap(w, advisor);
+      if (!(cap > 250 && cap <= 420)) fail(`The window's column is capped at ${cap}px`);
+      const holder = tableWindow(w).closest('figure')!;
+      const width = declared(w, holder, 'width') ?? '';
+      if (width && width !== '100%') fail(`The window's figure is ${width} wide, not its column's width`);
+    } },
+    { pattern: /^the capture of the Pyzza! project page's header is printed inside its window frame, with its header$/, run: (w) => {
+      onPyzza(w);
+      printsWhole(w, windowParts(costingWindow(w)));
+    } },
+    { pattern: /^the capture of section 02 of the Pyzza! project page is printed inside its window frame, with its header$/, run: (w) => {
+      onPyzza(w);
+      printsWhole(w, windowParts(tableWindow(w)));
+    } },
+    // The panel: the button above the strip of thumbnails, the chips on its row or dropped (R24, R55).
+    { pattern: /^the Pyzza! detail link sits above the strip of thumbnails of the Pyzza! panel$/, run: (w) => {
+      const link = detailLink(w, 'Pyzza!');
+      const strip = query(w, '#pizzas .screens');
+      if (!(link.compareDocumentPosition(strip) & 4)) fail('The strip comes before the detail link');
+    } },
+    { pattern: /^the stack chips of the Pyzza! panel are (hidden visually and still read by screen readers|shown on the same row as the Pyzza! detail link|<state>)$/, run: (w, state) => {
+      const chips = query(w, '#pizzas .chips');
+      const holder = detailLink(w, 'Pyzza!').closest('.to-page') ?? fail('The detail link has no holder');
+      if (state.startsWith('hidden')) {
+        if (shownElement(w.sheet, chips, w.media)) fail('The chips are shown');
+        if (!inAccessibilityTree(w.sheet, chips, w.media)) fail('The chips are hidden from screen readers too');
+        return;
+      }
+      if (!shownElement(w.sheet, chips, w.media)) fail('The chips are not shown');
+      if (!/inline/.test(declared(w, chips, 'display') ?? '') || !/inline/.test(declared(w, holder, 'display') ?? '')) fail('The chips and the detail link do not share a row');
+      if (chips.nextElementSibling !== holder) fail('The detail link does not follow the chips');
+    } }
+  ];
+
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...roundSteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...roundSteps
   ];
   return { steps, printedPage };
 }

@@ -26,7 +26,7 @@ function runEntry(file: string) {
 /** The project page the build ships, and the address it is served at. */
 export const SITE_ADDRESS = 'https://reimon.dev/';
 /** The project pages (R48, R49), by the folder each is served from. */
-export const PROJECT_PAGES = ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema'];
+export const PROJECT_PAGES = ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza'];
 export const pageAddress = (id: string) => `${SITE_ADDRESS}${id}/`;
 
 export const SIZES = {

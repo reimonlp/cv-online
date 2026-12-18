@@ -127,8 +127,11 @@ export function mediaMatches(query: string, media: Media): boolean {
 // What the browser would call a pseudo-element rule applies to the element that generates it.
 const PSEUDO_ELEMENT = /::?(before|after|first-line|first-letter|marker|placeholder|backdrop)\s*$/;
 
-function specificity(selector: string) {
-  const text = selector.replace(PSEUDO_ELEMENT, '').replace(/:where\([^)]*\)/g, '');
+function specificity(selector: string): number {
+  // :is() and :not() weigh as their most specific argument, as the browser counts them; :where() weighs nothing.
+  const flat = selector.replace(PSEUDO_ELEMENT, '').replace(/:where\([^)]*\)/g, '');
+  const text = flat.replace(/:(?:is|not)\(([^()]*)\)/g, (_, list: string) =>
+    ' ' + list.split(',').map((part) => part.trim()).reduce((best, part) => (specificity(part) > specificity(best) ? part : best), ''));
   const ids = (text.match(/#[\w-]+/g) ?? []).length;
   const classes = (text.match(/\.[\w-]+|\[[^\]]*\]|:(?!is\b|not\b|where\b)[\w-]+/g) ?? []).length;
   const types = (text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').match(/(^|[\s>+~(])[a-z][\w-]*/gi) ?? []).length;
