@@ -112,3 +112,9 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; 
 
 ## qa
 New or changed flows: Flow 42 (new), Flows 6 and 9 (the Pyzza! detail link), Flow 10 (its one link), Flow 35 (the counts 512 and 2.642, the eight pages).
+
+### QA result (2026-12-18)
+- `npm run qa`: 42 flows, all OK. Flow 42 walks the Pyzza! page: its palette (#141719, the soft red #dc3545 and Python blue #3776ab glows, the light blue #8bbce8), the panel's light blue detail button as its only link, after the bullets and above the strip at every size, its chips on the button's row from 1280px and off the picture on phones (still read), the panel still on one screen, and the way back; every text in both languages; the Margarita costing capture in its window headed "Costeo" / "Costing", beside the title from 960px, starting level with it, at most 440px wide below 1200px and 600px from 1200px; the ingredients table cropped from the panel's capture in its window headed "Ingredientes" / "Ingredients", between 250 and 420px wide beside the steps; no monospace in the steps; the cards in one or two columns; no repository, image host or author named; the layout from 360x640 to 1920x1080; 44px targets, contrast, keyboard, the accessibility tree and print.
+- Flows 6, 9 and 10 measure, print and link the Pyzza! detail button; Flow 11 ships `pyzza/`; Flow 21 finds the panel's one link, its detail page; Flow 35 counts 512 and 2.642.
+- Found and fixed on the way: the 1200px rule that widens the header capture's column to 600px came before the 960px rule that narrows it to 440px, so Cinema CEFI's projection screen never went past 440px; it now comes after and serves both pages. The acceptance CSS oracle counted every class inside `:is()`; it now weighs as its most specific argument, as the browser does.
+- By eye at 960x900, 1280x720 and 1440x900: "Pyzza!" and "Cinema" never run under their captures; the ingredients rows read, the onion at 80 % included.
