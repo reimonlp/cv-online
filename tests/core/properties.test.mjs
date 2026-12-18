@@ -398,7 +398,7 @@ test('property: a project page built on a private repository, or linking none, l
   }
 });
 
-test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a round frame a described image, and a frame is one the template knows (R52, R53, R54)", () => {
+test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a round frame and a projection screen a described image, and a frame is one the template knows (R52, R53, R54)", () => {
   const FRAMES = ['window', 'tv', 'screen', 'photo', 'chat', 'avatar', undefined];
   const captures = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => captures(item, found));
@@ -419,6 +419,8 @@ test("property: a capture that draws a panel's chat names a panel of the page th
       if (capture.frame === 'window') assert.ok(capture.caption?.es && capture.caption?.en, `${page.id}: the window of ${capture.src} has a title`);
       // A round frame holds a still image of the panel: never a chat or a window's caption.
       if (capture.frame === 'avatar') assert.ok(capture.src && capture.alt?.es && capture.alt?.en && !capture.caption && !capture.of, `${page.id}: the round image ${capture.src} is described`);
+      // A projection screen shows a bare, described capture: no window header and no chat (R54).
+      if (capture.frame === 'screen') assert.ok(capture.src && capture.alt?.es && capture.alt?.en && !capture.caption && !capture.of, `${page.id}: the projected ${capture.src} is described and bare`);
     }
   }
 });
