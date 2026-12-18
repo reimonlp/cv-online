@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { PANELS, UI, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
+import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, usageRows } from '../../src/core/pages.mjs';
 
@@ -380,7 +380,7 @@ test('property: a section that draws its parts over a figure has one marker per 
   }
 });
 
-test('property: a project page built on a private repository links nothing outside the site but the mail (R49, R51)', () => {
+test('property: a project page built on a private repository links nothing outside the site but the mail (R49, R51, R52)', () => {
   const hrefs = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => hrefs(item, found));
     else if (node && typeof node === 'object') {
@@ -389,8 +389,29 @@ test('property: a project page built on a private repository links nothing outsi
     }
     return found;
   };
-  for (const id of ['germinator', 'turnero']) {
+  for (const id of ['germinator', 'turnero', 'reibot']) {
     const outside = hrefs(projectPage(id)).filter((address) => !/^(\.\.\/|#)/.test(address));
     assert.ok(outside.length > 0 && outside.every((address) => address.startsWith('mailto:')), `${id}: ${outside}`);
+  }
+});
+
+test("property: a capture that draws a panel's chat names a panel of the page that has one, and a frame is one the template knows (R52)", () => {
+  const FRAMES = ['window', 'tv', 'photo', 'chat', 'avatar', undefined];
+  const captures = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => captures(item, found));
+    else if (node && typeof node === 'object') {
+      if ('frame' in node || 'of' in node) found.push(node);
+      Object.values(node).forEach((item) => captures(item, found));
+    }
+    return found;
+  };
+  for (const page of PAGES) {
+    for (const capture of captures(page)) {
+      assert.ok(FRAMES.includes(capture.frame), `${page.id}: the frame ${capture.frame}`);
+      if (capture.frame === 'chat') {
+        assert.equal(capture.of, page.id, `${page.id}: the chat is its own panel's`);
+        assert.ok(panel(capture.of).chat?.messages.length, `${page.id}: its panel has a chat`);
+      }
+    }
   }
 });
