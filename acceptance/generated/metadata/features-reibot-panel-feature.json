@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/reibot-panel.feature",
   "ir_path": "acceptance/generated/ir/reibot-panel.json",
-  "implementation_hash": "sha256:63cf41c240153dbf188e29b2c1aaf0fd6796154c604bfdc5100fd290ead0b6b2",
+  "implementation_hash": "sha256:aa500aea5787584da7eac202fdeeaeacd393eecc0ee6d34e58051ea111a62da7",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/reibot-panel.acceptance.test.ts"

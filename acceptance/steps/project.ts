@@ -27,7 +27,9 @@ const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
   { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 },
   { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 },
-  { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .num', controls: 6 }
+  { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .num', controls: 6 },
+  // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
+  { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .num', controls: 6, display: 'main h2' }
 ];
 // Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
 // the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
@@ -247,12 +249,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const document = open(w);
       const allowed = [...allowedTexts(w, language)];
       const counts = new Set(data(w).sections.flatMap((item: { uses?: unknown[] }) => item.uses ?? []).map((use: { count: number }) => String(use.count)));
-      // Every text node on the page, but the case's own, which comes from the panel and has its steps, and the clock of a phone's status bar.
+      // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
       const walker = document.createTreeWalker(document.body, 4);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const holder = node.parentElement!;
         const spoken = words(node.textContent ?? '');
-        if (!spoken || holder.closest('script, style, .loop, .narration, .sr-only, .android .status')) continue;
+        if (!spoken || holder.closest('script, style, .loop, .narration, .wa, .sr-only, .android .status')) continue;
         if (!allowed.some((item) => item.includes(spoken)) && !counts.has(spoken)) fail(`"${spoken}" is no text of the page data`);
       }
       const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
@@ -288,7 +290,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         for (const face of own) if (!face.file.startsWith('assets/fonts/') || !existsSync(face.file)) fail(`${family} is served from ${face.file}`);
       }
       const body = open(w).body;
-      for (const [node, family] of [[body, 'Inter'], [query(w, 'h1'), 'Space Grotesk'], [query(w, page.mono), 'JetBrains Mono']] as const) {
+      for (const [node, family] of [[body, 'Inter'], [query(w, 'display' in page ? page.display : 'h1'), 'Space Grotesk'], [query(w, page.mono), 'JetBrains Mono']] as const) {
         const used = words(w.sheet.resolve(node, familyOf(w, node), w.media));
         if (!used.includes(family)) fail(`${node.tagName.toLowerCase()} is set in ${used || 'no declared font'}, not ${family}`);
       }
@@ -342,7 +344,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (h.chapterColour(w, mark) !== h.chapterColour(home, panelMark)) fail(`The page's ${chapter} is ${h.chapterColour(w, mark)}, the panel's ${h.chapterColour(home, panelMark)}`);
     } },
     { pattern: /^the pitch of the <page> project page reads "(.+)"$/, run: (w, pitch) => same(text(query(w, '.pitch')), pitch, 'The pitch') },
-    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title) of the <page> project page$/, run: (w, label, target) => {
+    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title|advisor-title) of the <page> project page$/, run: (w, label, target) => {
       const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
       same(button.getAttribute('href') ?? '', `#${target}`, `The button "${label}" leads to`);
       if (button.hasAttribute('target') || !open(w).getElementById(target)) fail(`The jump does not land on #${target} in this tab`);
@@ -383,7 +385,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         stones: '.leaf',
         'language toggle': '[data-role="language-toggle"]',
         'header buttons': 'main > section:first-child .actions a',
-        'buttons of the contact call to action': '#contacto .actions a'
+        'buttons of the contact call to action': '#contacto .actions a',
+        // reiBOT's phone prints its chat without the app's header and input bar, as the panel's (R46).
+        'phone header': 'main .wa-head',
+        'phone input bar': 'main .wa-input'
       } as Record<string, string>)[piece] ?? fail(`Unknown piece "${piece}"`);
       const found = all(w, selector);
       if (!found.length) fail(`The page has no ${piece}`);
@@ -478,7 +483,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
     { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/ and turnero\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/ and reibot\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -490,7 +495,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       walk(BUILD.outputDir);
       if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/ and turnero\/$/, run: (w, where) => {
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/ and reibot\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
@@ -835,7 +840,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
-    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
+    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
       onApp(w, name);
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -937,19 +942,19 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
     } },
 
-    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
+    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
       const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`));
       if (links.length !== 1) fail(`The panel has ${links.length} links`);
       same(text(links[0]), label, 'The detail link');
       same(links[0].getAttribute('href')!, address, 'The detail link leads to');
       if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero) panel's detail link is a button filled with the (?:green|sage|orchid) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT) panel's detail link is a button filled with the (?:green|sage|orchid|red) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
       filledButton(w, detailLink(w, name), colour);
       darkOnFill(w, detailLink(w, name));
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
   ];
 
   // ---------- The steps of Tareas Hogar's own content (R50) ----------
@@ -995,9 +1000,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (images.length !== 1) fail(`${what} has ${images.length} images`);
     const image = images[0];
     same(image.getAttribute('alt') ?? '', alt, `The image of ${what}`);
-    const home = panel('turnero');
+    const home = panel(idOf(w));
     const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
-    const known = [...home.shots.map((shot: { src: string }) => shot.src), ...home.photos].map((src: string) => normalize(src));
+    const known = [...home.shots.map((shot: { src: string }) => shot.src), ...(home.photos ?? [])].map((src: string) => normalize(src));
     if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the panel`);
     copiesOnDisk(w, image);
     if (image.closest('button, a')) fail(`The image of ${what} is a control`);
@@ -1084,21 +1089,122 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(item.querySelector('h3')), title, `Ticket step ${at}`);
       same(lineOf(item), line, `Ticket step ${at}'s line`);
     } },
-    { pattern: /^no anchor of the Turnero project page leads outside the site, the mailto link aside$/, run: (w) => {
-      onTurnero(w);
+    { pattern: /^no anchor of the (Turnero|reiBOT) project page leads outside the site, the mailto link aside$/, run: (w, name) => {
+      if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`);
       for (const link of all(w, 'a')) {
         const href = link.getAttribute('href') ?? fail('An anchor has no address');
         if (href.startsWith('mailto:')) continue;
-        const address = new URL(href, pageAddress('turnero'));
+        const address = new URL(href, pageAddress(idOf(w)));
         if (address.origin !== new URL(SITE_ADDRESS).origin) fail(`An anchor leads to ${address.href}`);
         if (link.hasAttribute('target')) fail(`The anchor to ${href} opens another tab`);
       }
     } }
   ];
 
+  // ---------- The steps of reiBOT's own content (R52) ----------
+
+  const onReibot = (w: World) => { if (idOf(w) !== 'reibot') fail('The reiBOT project page is not open'); };
+  // The header's phone: the site's Android phone holding the panel's chat, as WhatsApp.
+  const chatPhone = (w: World) => {
+    const found = Array.from(header(w).querySelectorAll('.android'));
+    return found.length === 1 ? found[0] : fail(`The header has ${found.length} phones`);
+  };
+  // What a message says: its texts, without the name of whom it quotes, which follows the page language.
+  const said = (message: Element) => Array.from(message.querySelectorAll('.text')).map((item) => words(item.textContent ?? '')).join(' | ');
+  const avatarOf = (w: World) => {
+    const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
+    return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
+  };
+  const titledItems = (w: World, number: string, what: string) => {
+    const found = cardsOf(w, number);
+    return found.length === 4 ? found : fail(`Section ${number} has ${found.length} ${what}`);
+  };
+  const monoFamily = (w: World, node: Element) => words(w.sheet.resolve(node, familyOf(w, node), w.media));
+
+  const reibotSteps: StepDefinition[] = [
+    { pattern: /^the reiBOT project page's ground is the near-black #0c0203 with a #5a0d08 glow$/, run: (w) => { onReibot(w); groundNames(w, ['#0c0203', '#5a0d08']); } },
+    { pattern: /^the accent of the reiBOT project page is the red #ff5a45$/, run: (w) => { onReibot(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#ff5a45'); } },
+    { pattern: /^the "i" of the title of the reiBOT project page is in the red (#[0-9a-f]{6})$/, run: (w, colour) => {
+      onReibot(w);
+      const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
+      if (marks.length !== 1 || text(marks[0]) !== 'i') fail(`The title marks ${JSON.stringify(marks.map(text))}, not the "i"`);
+      accentIs(w, marks, colour);
+    } },
+    { pattern: /^the header of the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar$/, run: (w) => {
+      onReibot(w);
+      const phone = chatPhone(w);
+      const parts = ['.wa-head', '.chat', '.wa-input'].map((selector) => phone.querySelector(selector) ?? fail(`The phone shows no ${selector}`));
+      for (let i = 1; i < parts.length; i += 1) if (!(parts[i - 1].compareDocumentPosition(parts[i]) & 4)) fail('The phone does not show its header, chat and input bar in order');
+      for (const part of [parts[0], parts[2]]) if (inAccessibilityTree(w.sheet, part, w.media)) fail('The phone\'s header or input bar is read by screen readers');
+      const portfolio = panelIn(code(w));
+      const original = Array.from(portfolio.document.querySelectorAll('#reibot .chat > li')).map(said);
+      const shown = Array.from(parts[1].querySelectorAll(':scope > li')).map(said);
+      if (!original.length || JSON.stringify(shown) !== JSON.stringify(original)) fail(`The phone's chat is not the panel's: ${JSON.stringify(shown)}`);
+      same(parts[1].getAttribute('aria-label') ?? '', portfolio.document.querySelector('#reibot .chat')!.getAttribute('aria-label') ?? '', 'The chat\'s label');
+      if (header(w).querySelector('.browser, .tv')) fail('The header has a window or a television too');
+    } },
+    { pattern: /^every message of the sample chat of the reiBOT project page is in Spanish and marked as Spanish$/, run: (w) => {
+      onReibot(w);
+      const spanish = Array.from(panelIn('es').document.querySelectorAll('#reibot .chat > li')).map(said);
+      const messages = Array.from(chatPhone(w).querySelectorAll('.chat > li'));
+      if (!messages.length || messages.length !== spanish.length) fail(`${messages.length} messages`);
+      messages.forEach((message, index) => {
+        if (message.getAttribute('lang') !== 'es') fail(`Message ${index + 1} is not marked as Spanish`);
+        if (said(message) !== spanish[index]) fail(`Message ${index + 1} is not the Spanish original`);
+      });
+    } },
+    { pattern: /^the header phone of the reiBOT project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+      onReibot(w);
+      placed(w, query(w, 'h1'), chatPhone(w), place, 'The phone');
+      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(chatPhone(w)) & 4)) fail('The phone comes before the buttons');
+    } },
+    { pattern: /^step (.+) of section 02 of the reiBOT project page shows "(.+)" in monospace$/, run: (w, at, commands) => {
+      onReibot(w);
+      const codes = Array.from(nth(stepsOf(w, '02'), at, 'step').querySelectorAll('code'));
+      same(codes.map(text).join(', '), commands, `The commands of step ${at}`);
+      for (const node of codes) if (!monoFamily(w, node).includes('JetBrains Mono')) fail(`"${text(node)}" is set in ${monoFamily(w, node)}`);
+    } },
+    { pattern: /^section 02 of the reiBOT project page shows the image "(.+)" in a round frame, with no phone, window or television$/, run: (w, alt) => {
+      onReibot(w);
+      const image = panelImage(w, avatarOf(w), alt, 'the avatar');
+      if (image.closest(FRAMES) || section(w, '02').querySelector(FRAMES)) fail('The avatar stands in a phone, a window or a television');
+      const round = [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
+      if (!round) fail('The avatar is not in a round frame');
+    } },
+    { pattern: /^the avatar of the reiBOT project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
+      onReibot(w);
+      placed(w, stepsOf(w, '02')[0]?.parentElement ?? fail('Section 02 has no steps'), avatarOf(w), place, 'The avatar');
+    } },
+    { pattern: /^card (.+) of section 03 of the reiBOT project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      onReibot(w);
+      const item = nth(titledItems(w, '03', 'cards'), at, 'card');
+      same(text(item.querySelector('h3')), title, `Card ${at}`);
+      same(lineOf(item), line, `Card ${at}'s line`);
+    } },
+    { pattern: /^the cards of section 03 of the reiBOT project page are in (.+) columns$/, run: (w, count) => {
+      onReibot(w);
+      const found = columns(w, titledItems(w, '03', 'cards')[0].parentElement!);
+      if (found !== Number(count)) fail(`The cards are in ${found} columns, not ${count}`);
+    } },
+    { pattern: /^item (.+) of section 04 of the reiBOT project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
+      onReibot(w);
+      const item = nth(titledItems(w, '04', 'items'), at, 'item');
+      same(text(item.querySelector('h3')), title, `Item ${at}`);
+      same(lineOf(item), line, `Item ${at}'s line`);
+    } },
+    { pattern: /^the sample chat of the reiBOT project page is printed inside its phone$/, run: (w) => {
+      onReibot(w);
+      if (w.media.type !== 'print') fail('The page is not printing');
+      const phone = chatPhone(w);
+      const chat = phone.querySelector('.chat') ?? fail('The chat is not inside the phone');
+      if (!shownElement(w.sheet, phone, w.media) || !shownElement(w.sheet, chat, w.media)) fail('The chat does not print inside its phone');
+      for (const message of Array.from(chat.querySelectorAll(':scope > li'))) if (!shownElement(w.sheet, message, w.media)) fail('A message does not print');
+    } }
+  ];
+
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps
   ];
   return { steps, printedPage };
 }

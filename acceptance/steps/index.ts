@@ -1175,7 +1175,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (.+) is printed$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not printed`);
   } },
-  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
+  { pattern: /^the (?!.* of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT) project page is not printed$)(.+) is not printed$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is printed`);
   } },
   { pattern: /^every panel is printed$/, run: (w) => {
@@ -1808,7 +1808,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
@@ -2642,6 +2642,25 @@ const definitions: StepDefinition[] = [
     if (messages.length !== panel('reibot').chat.messages.length) fail(`${messages.length} messages`);
     for (const node of [...messages, ...Array.from(phone.querySelectorAll('.chat blockquote'))]) if (!shownElement(w.sheet, node, w.media)) fail(`A message is not shown: ${words(node.textContent ?? '').slice(0, 30)}`);
     if (!phone.querySelector('.chat blockquote')) fail('The chat shows no quoted message');
+  } },
+  // R46: on short phones the phone is taller than the room left by the copy, so the panel's edge cuts it below the chat.
+  { pattern: /^the reiBOT phone runs past the panel's bottom edge, with its input bar out of view$/, run: (w) => {
+    const panelEl = query(w, '#reibot');
+    if (!['hidden', 'clip'].includes(declared(w, panelEl, 'overflow') ?? '')) fail('The panel does not clip the phone');
+    const holder = query(w, '#reibot .rb-phone');
+    const past = Number(/^calc\(100% \+ (\d+(?:\.\d+)?)px\)$/.exec(words(declared(w, holder, 'height') ?? ''))?.[1] ?? 0);
+    if (past <= 0) fail(`The phone is ${declared(w, holder, 'height') ?? 'no height'} tall: it does not run past its figure`);
+    if ((lengthDeclared(w, holder, 'bottom') ?? -1) >= 0) fail('The phone is pinned above the bottom edge');
+    const input = query(w, '#reibot .wa-input');
+    if (declared(w, input, 'margin-top') !== 'auto') fail('The input bar does not sit at the phone\'s foot, where the edge cuts it');
+  } },
+  { pattern: /^the newest message of reiBOT's sample chat is in view, above the panel's bottom edge$/, run: (w) => {
+    const chat = query(w, '#reibot .chat');
+    if (declared(w, chat, 'align-content') !== 'end') fail('The chat does not keep its newest message at its foot');
+    if (!['hidden', 'clip'].includes(declared(w, chat, 'overflow') ?? '')) fail('The chat does not scroll its oldest messages out of view');
+    const last = chat.lastElementChild ?? fail('The chat has no messages');
+    if (!shownElement(w.sheet, last, w.media)) fail('The newest message is not shown');
+    if (!said(last).includes(panel('reibot').chat.messages.at(-1).text)) fail(`The chat ends on "${said(last)}", not on its newest message`);
   } },
   { pattern: /^the reiBOT sample chat is printed inside its phone$/, run: (w) => {
     const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');

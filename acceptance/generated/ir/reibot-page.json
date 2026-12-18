@@ -1,0 +1,843 @@
+{
+  "name" : "reiBOT page",
+  "scenarios" : [ {
+    "name" : "reiBOT page 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ ships reibot/index.html"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the reiBOT project page is the <language> text of its page data in src/core",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "reiBOT page 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page loads nothing from outside the site"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page has a single main landmark"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page scrolls with no panel snapping"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page's ground is the near-black #0c0203 with a #5a0d08 glow"
+    }, {
+      "keyword" : "And",
+      "text" : "the accent of the reiBOT project page is the red #ff5a45"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the reiBOT project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page is in English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page is in Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the language toggle"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the portfolio keeping what is stored"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page is titled \"reiBOT — reimon.dev\""
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page has the description \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page has the site's favicon"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "description" : "reiBOT: el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad de Informática de la UNLP. Grupos por comisión con código de invitación, respuestas frecuentes y moderación."
+    }, {
+      "language" : "English",
+      "description" : "reiBOT: the WhatsApp bot that ran the student groups of the School of Computer Science at UNLP. One group per class section with an invite code, frequent answers and moderation."
+    } ]
+  }, {
+    "name" : "reiBOT page 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the top bar of the reiBOT project page stays in view at the top while the page scrolls"
+    }, {
+      "keyword" : "And",
+      "text" : "the top bar of the reiBOT project page holds, in order, the back link and the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the back link of the reiBOT project page reads \"<back>\" and leads to ../#reibot",
+      "parameters" : [ "back" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "back" : "← Volver al portfolio"
+    }, {
+      "language" : "English",
+      "back" : "← Back to the portfolio"
+    } ]
+  }, {
+    "name" : "reiBOT page 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the back link of the reiBOT project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT panel is in view and the address ends in #reibot"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the label of the reiBOT project page reads \"UNLP · CEFI · 2023\""
+    }, {
+      "keyword" : "And",
+      "text" : "\"UNLP\" in the label of the reiBOT project page has the colour of the UNLP chapter"
+    }, {
+      "keyword" : "And",
+      "text" : "the title of the reiBOT project page is a first-level heading reading \"reiBOT\""
+    }, {
+      "keyword" : "And",
+      "text" : "the \"i\" of the title of the reiBOT project page is in the red #ff5a45"
+    }, {
+      "keyword" : "And",
+      "text" : "the pitch of the reiBOT project page reads \"<pitch>\"",
+      "parameters" : [ "pitch" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "pitch" : "Los grupos de WhatsApp de cada materia de la Facultad de Informática se administraban a mano. Desarrollé el bot que los ordenó: encuentra el grupo de cada comisión, suma al estudiante con un código y modera sin que nadie esté mirando."
+    }, {
+      "language" : "English",
+      "pitch" : "The WhatsApp groups for every subject at the School of Computer Science were run by hand. I built the bot that put them in order: it finds each class section's group, adds the student with a code and moderates with nobody watching."
+    } ]
+  }, {
+    "name" : "reiBOT page 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header of the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar"
+    }, {
+      "keyword" : "And",
+      "text" : "every message of the sample chat of the reiBOT project page is in Spanish and marked as Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "the header phone of the reiBOT project page sits <place> the title",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "place" : "under"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "place" : "under"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "place" : "beside"
+    } ]
+  }, {
+    "name" : "reiBOT page 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header button \"<talk>\" jumps to #contacto of the reiBOT project page",
+      "parameters" : [ "talk" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header button \"<commands>\" jumps to #advisor-title of the reiBOT project page",
+      "parameters" : [ "commands" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "talk" : "Hablemos",
+      "commands" : "Ver los comandos ↓"
+    }, {
+      "language" : "English",
+      "talk" : "Let's talk",
+      "commands" : "See the commands ↓"
+    } ]
+  }, {
+    "name" : "reiBOT page 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "figure <position> of the reiBOT project page reads \"<number>\" with \"<line>\"",
+      "parameters" : [ "position", "number", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "number" : "22",
+      "line" : "respuestas frecuentes, cada una a un comando de distancia"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "number" : "22",
+      "line" : "frequent answers, each one command away"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "number" : "6",
+      "line" : "caracteres en el código de cada grupo"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "number" : "6",
+      "line" : "characters in each group's code"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "number" : "1",
+      "line" : "grupo por comisión, creado desde la API"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "number" : "1",
+      "line" : "group per class section, created from the API"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "number" : "4",
+      "line" : "comandos de lista negra para los administradores"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "number" : "4",
+      "line" : "blacklist commands for the admins"
+    } ]
+  }, {
+    "name" : "reiBOT page 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the number and name lines of the reiBOT project page's sections read, in order, \"<sections>\"",
+      "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the reiBOT project page, with no number and name line"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "sections" : "01 · El problema, 02 · Cómo se usa, 03 · Moderación, 04 · La API, 05 · Con qué está hecho"
+    }, {
+      "language" : "English",
+      "sections" : "01 · The problem, 02 · How it is used, 03 · Moderation, 04 · The API, 05 · What it is built with"
+    } ]
+  }, {
+    "name" : "reiBOT page 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the heading of section <section> of the reiBOT project page reads \"<heading>\"",
+      "parameters" : [ "section", "heading" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "heading" : "Grupos que había que ordenar a mano"
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "heading" : "Groups that had to be kept in order by hand"
+    }, {
+      "language" : "Spanish",
+      "section" : "02",
+      "heading" : "Un comando y estás en el grupo"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "heading" : "One command and you are in the group"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "heading" : "Moderación sin mirar el teléfono"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "heading" : "Moderation without watching the phone"
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "heading" : "Una API que arma los grupos de cada materia"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "heading" : "An API that sets up each subject's groups"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "heading" : "WhatsApp Web, sin nadie frente a la pantalla"
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "heading" : "WhatsApp Web, with nobody at the screen"
+    } ]
+  }, {
+    "name" : "reiBOT page 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the body of section <section> of the reiBOT project page reads \"<body>\"",
+      "parameters" : [ "section", "body" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "body" : "Cada materia tenía un grupo de WhatsApp por comisión. Encontrar el propio, pedir el enlace por privado, frenar el spam y contestar una y otra vez dónde estaba el SIU o cómo funcionaban las becas era trabajo manual de los administradores del Centro de Estudiantes."
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "body" : "Every subject had one WhatsApp group per class section. Finding yours, asking for the link in private, stopping spam and answering over and over where the SIU was or how grants worked was manual work for the Student Union's admins."
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "body" : "Solo los administradores usan los comandos de moderación; el resto, el bot lo hace solo, en cada grupo donde es administrador:"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "body" : "Only the admins use the moderation commands; the bot does the rest on its own, in every group where it is an admin:"
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "body" : "Las materias viven en MongoDB con su cantidad de comisiones y sus etiquetas de búsqueda. Desde una API REST en Express, el bot completa lo que falta:"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "body" : "The subjects live in MongoDB with their number of class sections and their search tags. Through a REST API in Express, the bot fills in what is missing:"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "body" : "reiBOT maneja WhatsApp Web desde un Chromium sin ventana, con Puppeteer y whatsapp-web.js. Express expone la API que crea y renombra los grupos; MongoDB guarda las materias con sus comisiones y códigos, y las respuestas frecuentes y la lista negra viven en archivos JSON."
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "body" : "reiBOT drives WhatsApp Web from a headless Chromium, with Puppeteer and whatsapp-web.js. Express serves the API that creates and renames the groups; MongoDB stores the subjects with their class sections and codes, and the frequent answers and the blacklist live in JSON files."
+    } ]
+  }, {
+    "name" : "reiBOT page 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "step <position> of section 02 of the reiBOT project page reads \"<step>\", with \"<lead>\" in bold",
+      "parameters" : [ "position", "step", "lead" ]
+    }, {
+      "keyword" : "And",
+      "text" : "step <position> of section 02 of the reiBOT project page shows \"<commands>\" in monospace",
+      "parameters" : [ "position", "commands" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "lead" : "Buscar.",
+      "commands" : "!g b <materia>",
+      "step" : "Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "lead" : "Search.",
+      "commands" : "!g b <subject>",
+      "step" : "Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "lead" : "Sumarse.",
+      "commands" : "!g i <código>",
+      "step" : "Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "lead" : "Join.",
+      "commands" : "!g i <code>",
+      "step" : "Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "lead" : "Preguntar.",
+      "commands" : "!becas, !siu, !wifi",
+      "step" : "Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "lead" : "Ask.",
+      "commands" : "!becas, !siu, !wifi",
+      "step" : "Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "lead" : "Sumar respuestas.",
+      "commands" : "!faq <nombre>",
+      "step" : "Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "lead" : "Add answers.",
+      "commands" : "!faq <name>",
+      "step" : "Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer."
+    } ]
+  }, {
+    "name" : "reiBOT page 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section 02 of the reiBOT project page shows the image \"<avatar>\" in a round frame, with no phone, window or television",
+      "parameters" : [ "avatar" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the avatar of the reiBOT project page sits <place> the steps",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "place" : "under",
+      "avatar" : "Avatar de reiBOT"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "place" : "under",
+      "avatar" : "reiBOT avatar"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "place" : "beside",
+      "avatar" : "Avatar de reiBOT"
+    } ]
+  }, {
+    "name" : "reiBOT page 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "card <position> of section 03 of the reiBOT project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "title" : "Lista negra",
+      "line" : "Un número bloqueado sale del grupo apenas entra."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "title" : "Blacklist",
+      "line" : "A blocked number is removed the moment it joins."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "title" : "Limpieza con confirmación",
+      "line" : "Revisa todos los grupos y muestra a quién sacaría; los saca solo cuando un administrador lo confirma."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "title" : "Cleanup with confirmation",
+      "line" : "It checks every group and shows whom it would remove; it removes them only once an admin confirms."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "title" : "Enlaces vigilados",
+      "line" : "Cada enlace publicado en un grupo llega al grupo de administradores, con el grupo y el autor."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "title" : "Watched links",
+      "line" : "Every link posted in a group reaches the admins' group, with the group and the author."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "title" : "Grupos cerrados",
+      "line" : "Solo los administradores cambian el nombre, la descripción o la foto de cada grupo."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "title" : "Locked groups",
+      "line" : "Only the admins change each group's name, description or picture."
+    } ]
+  }, {
+    "name" : "reiBOT page 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the cards of section 03 of the reiBOT project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "columns" : "1"
+    }, {
+      "size" : "1440x900",
+      "columns" : "2"
+    } ]
+  }, {
+    "name" : "reiBOT page 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "item <position> of section 04 of the reiBOT project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "title" : "Crea los grupos",
+      "line" : "Uno por comisión, con el nombre de la materia y su número."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "title" : "Creates the groups",
+      "line" : "One per class section, named after the subject and its number."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "title" : "Los cierra",
+      "line" : "Solo los administradores editan su información."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "title" : "Locks them",
+      "line" : "Only the admins can edit their info."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "title" : "Les da un código",
+      "line" : "Seis caracteres del hash SHA-256 de su identificador, guardados con la materia."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "title" : "Gives each a code",
+      "line" : "Six characters of the SHA-256 hash of its ID, stored with the subject."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "title" : "Los renombra",
+      "line" : "Un cambio de nombre en la base llega al grupo de WhatsApp."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "title" : "Renames them",
+      "line" : "A rename in the database reaches the WhatsApp group."
+    } ]
+  }, {
+    "name" : "reiBOT page 21",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the chips of section 05 of the reiBOT project page read, in order, \"Node.js, JavaScript, whatsapp-web.js, Puppeteer, Express, MongoDB, Mongoose\""
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 22",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact call to action of the reiBOT project page has the address #contacto"
+    }, {
+      "keyword" : "And",
+      "text" : "the heading of the contact call to action of the reiBOT project page reads \"<heading>\"",
+      "parameters" : [ "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the reiBOT project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the reiBOT project page has a button \"contacto@reimon.dev\" to mailto:contacto@reimon.dev"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the reiBOT project page has a button \"<back>\" to ../#reibot",
+      "parameters" : [ "back" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no phone number is in the reiBOT project page's DOM"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "¿Tu comunidad vive en grupos de WhatsApp?",
+      "line" : "Puedo automatizar lo repetitivo y dejarles a los administradores lo que importa.",
+      "back" : "Volver al portfolio"
+    }, {
+      "language" : "English",
+      "heading" : "Does your community live in WhatsApp groups?",
+      "line" : "I can automate the repetitive part and leave the admins what matters.",
+      "back" : "Back to the portfolio"
+    } ]
+  }, {
+    "name" : "reiBOT page 23",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page has 5 anchors"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page has <count> anchors to <address> that open in the same tab",
+      "parameters" : [ "count", "address" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no anchor of the reiBOT project page leads outside the site, the mailto link aside"
+    } ],
+    "examples" : [ {
+      "count" : "2",
+      "address" : "../#reibot"
+    }, {
+      "count" : "1",
+      "address" : "#contacto"
+    }, {
+      "count" : "1",
+      "address" : "#advisor-title"
+    }, {
+      "count" : "1",
+      "address" : "mailto:contacto@reimon.dev"
+    } ]
+  }, {
+    "name" : "reiBOT page 24",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page names no endpoint"
+    }, {
+      "keyword" : "And",
+      "text" : "no text, title, description or image alternative of the reiBOT project page names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Ramón"
+    }, {
+      "language" : "English",
+      "name" : "Ligorria"
+    }, {
+      "language" : "Spanish",
+      "name" : "github"
+    } ]
+  }, {
+    "name" : "reiBOT page 25",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "text contrast of the reiBOT project page is at least 4.5 to 1 in both languages"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the reiBOT project page has a touch target of at least 44 by 44 pixels"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the reiBOT project page shows a visible focus ring when focused"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 26",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the reiBOT project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the printed page is A4 portrait with dark ink on a light background"
+    }, {
+      "keyword" : "And",
+      "text" : "every section of the reiBOT project page is printed whole"
+    }, {
+      "keyword" : "And",
+      "text" : "the sample chat of the reiBOT project page is printed inside its phone"
+    }, {
+      "keyword" : "And",
+      "text" : "the <piece> of the reiBOT project page is not printed",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "language toggle"
+    }, {
+      "piece" : "header buttons"
+    }, {
+      "piece" : "buttons of the contact call to action"
+    }, {
+      "piece" : "phone header"
+    }, {
+      "piece" : "phone input bar"
+    } ]
+  }, {
+    "name" : "reiBOT page 27",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT panel's detail link reads \"<text>\" and leads to reibot/ in the same tab",
+      "parameters" : [ "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT panel's detail link is a button filled with the red #ff5a45, with dark text that reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT detail link is shown"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT detail link has a touch target of at least 44 by 44 pixels"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "text" : "See the project in detail →"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "text" : "Ver el proyecto en detalle →"
+    } ]
+  }, {
+    "name" : "reiBOT page 28",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the reiBOT panel's detail link"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT project page is in English"
+    } ],
+    "examples" : [ ]
+  } ]
+}

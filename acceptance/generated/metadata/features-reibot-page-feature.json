@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/reibot-page.feature",
+  "ir_path": "acceptance/generated/ir/reibot-page.json",
+  "implementation_hash": "sha256:2e0ee0ebdd613be60c0f19ddfde9c14b2b8fa7bf167ce5250a0d5b5c9b16ff73",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/reibot-page.acceptance.test.ts"
+  ]
+}

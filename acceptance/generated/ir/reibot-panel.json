@@ -52,7 +52,7 @@
       "width" : "262"
     }, {
       "size" : "768x1024",
-      "width" : "210"
+      "width" : "196"
     } ]
   }, {
     "name" : "reiBOT panel 3",
@@ -148,6 +148,27 @@
       "piece" : "reiBOT's phone header"
     }, {
       "piece" : "reiBOT's phone input bar"
+    } ]
+  }, {
+    "name" : "reiBOT panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is 360x640"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT phone runs past the panel's bottom edge, with its input bar out of view"
+    }, {
+      "keyword" : "And",
+      "text" : "the newest message of reiBOT's sample chat is in view, above the panel's bottom edge"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
     } ]
   } ]
 }

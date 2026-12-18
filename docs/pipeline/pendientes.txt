@@ -1,5 +1,0 @@
-reibot-page
-reibot-panel
-project-page
-delivery
-screen-sizes

@@ -24,6 +24,7 @@ const SELECTORS: Record<string, string> = {
   'Germinator detail link': '#proyectos a[href="germinator/"]',
   'Turnero detail link': '#turnero a[href="turnero/"]',
   'Turnero del CED detail link': '#turnero a[href="turnero/"]',
+  'reiBOT detail link': '#reibot a[href="reibot/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',
@@ -46,6 +47,7 @@ const SELECTORS: Record<string, string> = {
   'Pyzza! browser window': '#pizzas .browser',
   "Pyzza! wordmark's pizza slice": '#pizzas h2 svg',
   // reiBOT's phone: the WhatsApp header and input bar are decoration, the glowing eye is artwork behind the phone (R46).
+  "reiBOT's feature list": '#reibot .feats',
   "reiBOT's chips": '#reibot .chips',
   "reiBOT's quoted messages": '#reibot .chat blockquote',
   "reiBOT's phone header": '#reibot .wa-head',
@@ -159,7 +161,7 @@ export const SHORT_PHONE_DROPS = [
   'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
   'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
   'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
-  "reiBOT's chips", "fan controller's board render"
+  "reiBOT's feature list", "reiBOT's chips", "fan controller's board render"
 ];
 
 // ---------- What the stylesheet makes of an element ----------
