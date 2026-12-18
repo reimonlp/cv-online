@@ -49,4 +49,64 @@ Approved visual direction: the diff `tmp/muestra-cinema.diff` (its shell `cinema
 
 ## Artifacts
 
+- Gherkin: `features/cinema-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23), new, 30 scenarios; the panel's detail link, its only link, lives there. `features/project-page.feature` (S22, S24, S25): the seven project pages, 2.610 and "This site" 480. `features/delivery.feature` (S19, S20): Cinema CEFI links only its project page, and its detail link prints.
+- QA: `qa/online-cv.md` new Flow 41; Flows 6 and 9 name the Cinema CEFI detail link; Flow 10 its one link; Flow 35 the counts and the seven pages.
+
 ### Traceability (@s ↔ test)
+
+- S1: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 1, Cinema CEFI page 2, Cinema CEFI page 3, Cinema CEFI page 5, Cinema CEFI page 26, Cinema CEFI page 27; QA Flow 41
+- S2: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 4, Cinema CEFI page 27; QA Flow 41
+- S3: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 25, Cinema CEFI page 26; QA Flow 41
+- S4: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 6; QA Flow 41
+- S5: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 7, Cinema CEFI page 8; QA Flow 41
+- S6: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 9, Cinema CEFI page 12; QA Flow 41
+- S7: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 10, Cinema CEFI page 11; QA Flow 41
+- S8: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 13; QA Flow 41
+- S9: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 14, Cinema CEFI page 15; QA Flow 41
+- S10: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 16; QA Flow 41
+- S11: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 17, Cinema CEFI page 18; QA Flow 41
+- S12: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 19; QA Flow 41
+- S13: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 16, Cinema CEFI page 20, Cinema CEFI page 21; QA Flow 41
+- S14: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 16, Cinema CEFI page 22; QA Flow 41
+- S15: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 16, Cinema CEFI page 23; QA Flow 41
+- S16: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 24; QA Flow 41
+- S17: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 12, Cinema CEFI page 25; QA Flow 41
+- S18: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 28; QA Flow 41
+- S19: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 29, Cinema CEFI page 30; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 11; QA Flow 41
+- S20: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 29; `acceptance/generated/delivery.acceptance.test.ts` — Delivery 8; QA Flow 10
+- S21: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 29; QA Flows 6 and 41
+- S22: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 1; `acceptance/generated/project-page.acceptance.test.ts` — Project page 1, Project page 2; QA Flow 41
+- S23: `acceptance/generated/cinema-page.acceptance.test.ts` — Cinema CEFI page 29; QA Flow 41
+- S24: `acceptance/generated/project-page.acceptance.test.ts` — Project page 17; QA Flow 35
+- S25: `acceptance/generated/project-page.acceptance.test.ts` — Project page 40, Project page 41; QA Flow 35
+
+## core
+**Allowed edits**: `src/core/`, `tests/core/`, `src/ui/`, `tests/ui/`, `cinema/index.html`
+**Rules**: S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25; the data.
+- The page is data in `src/core/pages.mjs`, as `tmp/muestra-cinema.diff` shows: the header capture is the panel's `app` (the projected results, frame `screen`), and section 02 the panel's films shot in the window frame captioned "Cinema CEFI".
+- The panel gains `page` to `cinema/`; it had no outside link, so R5's count stays 8.
+- "Este sitio" counts 480 and the first figure 2.610.
+- The core gate runs the ui suite: the shell `cinema/index.html` comes with the data, in the same commit.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The shared steps of `project.ts` gain the Cinema CEFI subject (`SUBJECTS`, `PROJECT_PAGES` in `world.ts`, the negative lookaheads of `index.ts`); the new steps cover the projection screen (no window header, no zoom button, the 600px cap, beside or under the title), the films window beside or under the steps, steps with no monospace, the cards, the pass items, the panel's only link and the printed screen and window.
+
+## ui
+**Allowed edits**: `src/ui/`, `scripts/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`, `cinema/`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate: 6, 7, 9, 10, 11, 17, 35, 36, 37, 38, 39, 40 and 41.
+- The palette, the wide projection screen, the films window and the cards as in the sample (`tmp/muestra-cinema.diff`); the panel's button in its amber.
+
+## cleaner
+Files to clean: `src/core/pages.mjs`, `src/core/panels.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/project.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every project page's images are its panel's captures (its `app` capture included), photos or seal; every panel with a page links to it; a page that links no repository links nothing outside the site but the mail.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; `features/cinema-page.feature`, `features/project-page.feature`, `features/delivery.feature`.
+
+## qa
+New or changed flows: Flow 41 (new), Flows 6 and 9 (the Cinema CEFI detail link), Flow 10 (its one link), Flow 35 (the counts 480 and 2.610, the seven pages).

@@ -1,0 +1,419 @@
+Feature: Cinema CEFI page
+
+  # The build ships the page at cinema/index.html, the address /cinema/ (R54, R18, §7).
+  @s1 @s22
+  # Cinema CEFI page 1
+  Scenario: Cinema CEFI page 1
+    Given I build the portfolio
+    Then dist/ ships cinema/index.html
+
+  # Every text of the page comes from its data in src/core, in the page language (R54, R48).
+  @s1
+  # Cinema CEFI page 2
+  Scenario: Cinema CEFI page 2
+    Given I open the Cinema CEFI project page in <language>
+    Then every text of the Cinema CEFI project page is the <language> text of its page data in src/core
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R54, R8, R10, R13).
+  @s1
+  # Cinema CEFI page 3
+  Scenario: Cinema CEFI page 3
+    Given I open the Cinema CEFI project page with no stored language
+    Then the Cinema CEFI project page loads nothing from outside the site
+    And the Cinema CEFI project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
+    And the Cinema CEFI project page has a single main landmark
+    And the Cinema CEFI project page scrolls with no panel snapping
+
+  # It is dark in the palette of the Cinema CEFI panel (R54, R20).
+  @s2
+  # Cinema CEFI page 4
+  Scenario: Cinema CEFI page 4
+    Given I open the Cinema CEFI project page with no stored language
+    Then the Cinema CEFI project page's ground is the midnight blue #050915 with a #14244f glow
+    And the accent of the Cinema CEFI project page is the amber #ffc65c
+
+  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R54, R2, R19).
+  @s1
+  # Cinema CEFI page 5
+  Scenario: Cinema CEFI page 5
+    Given I have switched the portfolio to English
+    When I open the Cinema CEFI project page
+    Then the Cinema CEFI project page is in English
+    When I activate the language toggle
+    Then the Cinema CEFI project page is in Spanish
+    And focus is on the language toggle
+    When I open the portfolio keeping what is stored
+    Then the visible language is Spanish
+
+  # Title and description per language, and the site's favicon (R54, R16).
+  @s4
+  # Cinema CEFI page 6
+  Scenario: Cinema CEFI page 6
+    Given I open the Cinema CEFI project page in <language>
+    Then the Cinema CEFI project page is titled "<title>"
+    And the Cinema CEFI project page has the description "<description>"
+    And the Cinema CEFI project page has the site's favicon
+
+    Examples:
+      | language | title                     | description                                                                                                                                                                                         |
+      | Spanish  | Cinema CEFI — reimon.dev  | Cinema CEFI: la web que elegía la película de cada miércoles en la Sala CEFI de la Facultad de Informática de la UNLP. Votación semanal con cuenta de Google, cartelera en Trello y resultados en vivo. |
+      | English  | Cinema CEFI — reimon.dev  | Cinema CEFI: the site that picked the Wednesday film in the CEFI room of the School of Computer Science at UNLP. A weekly vote with a Google account, the line-up on Trello and live results.          |
+
+  # The top bar: the back link to the Cinema CEFI panel and the language toggle, always in view (R54, R18).
+  @s5
+  # Cinema CEFI page 7
+  Scenario: Cinema CEFI page 7
+    Given I open the Cinema CEFI project page in <language>
+    Then the top bar of the Cinema CEFI project page stays in view at the top while the page scrolls
+    And the top bar of the Cinema CEFI project page holds, in order, the back link and the language toggle
+    And the back link of the Cinema CEFI project page reads "<back>" and leads to ../#cinema
+
+    Examples:
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
+
+  # Following the back link opens the portfolio at the Cinema CEFI panel (R54, R18).
+  @s5
+  # Cinema CEFI page 8
+  Scenario: Cinema CEFI page 8
+    Given I open the Cinema CEFI project page with no stored language
+    When I activate the back link of the Cinema CEFI project page
+    Then the Cinema CEFI panel is in view and the address ends in #cinema
+
+  # The header: the label with "UNLP" in its chapter colour, the title with "CEFI" in the accent, and the pitch (R54, R31, R4).
+  @s6
+  # Cinema CEFI page 9
+  Scenario: Cinema CEFI page 9
+    Given I open the Cinema CEFI project page in <language>
+    Then the label of the Cinema CEFI project page reads "UNLP · CEFI · 2022"
+    And "UNLP" in the label of the Cinema CEFI project page has the colour of the UNLP chapter
+    And the title of the Cinema CEFI project page is a first-level heading reading "Cinema CEFI"
+    And "CEFI" in the title of the Cinema CEFI project page is in the amber #ffc65c
+    And the pitch of the Cinema CEFI project page reads "<pitch>"
+
+    Examples:
+      | language | pitch                                                                                                                                                                                                                                                                       |
+      | Spanish  | Cada miércoles, la Sala CEFI proyectaba una película elegida por los propios estudiantes. Desarrollé la web de la votación: cada alumno entraba con su cuenta de Google, repartía sus votos entre las candidatas y seguía los resultados en vivo hasta el día de la función. |
+      | English  | Every Wednesday the CEFI room screened a film chosen by the students themselves. I built the voting site: each student signed in with their Google account, spread their votes across the candidates and followed the results live until screening day.                     |
+
+  # The header shows the panel's capture of the week's results on a projection screen, with no window around it, beside the title from 960px and under it below; it is not enlarged (R54, R17).
+  @s7
+  # Cinema CEFI page 10
+  Scenario: Cinema CEFI page 10
+    Given the screen is <size>
+    And I open the Cinema CEFI project page in <language>
+    Then the header of the Cinema CEFI project page shows the image "<capture>" on a projection screen, with no phone, window or television
+    And the capture of the Cinema CEFI project page's header is not a button
+    And the projection screen of the Cinema CEFI project page sits <place> the title
+
+    Examples:
+      | size     | language | place  | capture                                                                                 |
+      | 390x844  | Spanish  | under  | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
+      | 768x1024 | English  | under  | The week's results: each film's share and the podium of this week and the last          |
+      | 1440x900 | English  | beside | The week's results: each film's share and the podium of this week and the last          |
+
+  # Beside the title, the projection screen is at most 600px wide (R54).
+  @s7
+  # Cinema CEFI page 11
+  Scenario: Cinema CEFI page 11
+    Given the screen is <size>
+    And I open the Cinema CEFI project page with no stored language
+    Then the projection screen of the Cinema CEFI project page is at most 600 pixels wide
+
+    Examples:
+      | size      |
+      | 1440x900  |
+      | 1920x1080 |
+
+  # The header's two buttons: the jump to the contact and the jump to how the vote works (R54).
+  @s6 @s17
+  # Cinema CEFI page 12
+  Scenario: Cinema CEFI page 12
+    Given I open the Cinema CEFI project page in <language>
+    Then the header button "<talk>" jumps to #contacto of the Cinema CEFI project page
+    And the header button "<vote>" jumps to #advisor-title of the Cinema CEFI project page
+
+    Examples:
+      | language | talk       | vote                      |
+      | Spanish  | Hablemos   | Ver cómo se vota ↓        |
+      | English  | Let's talk | See how the vote works ↓  |
+
+  # Four figures, each a number and a line; rules of the vote, no usage figures (R54).
+  @s8
+  # Cinema CEFI page 13
+  Scenario: Cinema CEFI page 13
+    Given I open the Cinema CEFI project page in <language>
+    Then figure <position> of the Cinema CEFI project page reads "<number>" with "<line>"
+
+    Examples:
+      | language | position | number | line                                                  |
+      | Spanish  | 1        | 3      | votos por alumno cada semana                          |
+      | English  | 1        | 3      | votes per student every week                          |
+      | Spanish  | 2        | 1      | voto como máximo por película                         |
+      | English  | 2        | 1      | vote at most per film                                 |
+      | Spanish  | 3        | 3      | puestos en el podio; el 2º y el 3º siguen en carrera  |
+      | English  | 3        | 3      | places on the podium; 2nd and 3rd stay in the race    |
+      | Spanish  | 4        | 1      | función por semana, los miércoles                     |
+      | English  | 4        | 1      | screening a week, on Wednesdays                       |
+
+  # Five numbered sections in order, then the contact call to action with no number (R54).
+  @s9
+  # Cinema CEFI page 14
+  Scenario: Cinema CEFI page 14
+    Given I open the Cinema CEFI project page in <language>
+    Then the number and name lines of the Cinema CEFI project page's sections read, in order, "<sections>"
+    And the contact call to action closes the Cinema CEFI project page, with no number and name line
+
+    Examples:
+      | language | sections                                                                                                         |
+      | Spanish  | 01 · El problema, 02 · Cómo se vota, 03 · Las reglas, 04 · De Trello a la pantalla, 05 · Con qué está hecho      |
+      | English  | 01 · The problem, 02 · How the vote works, 03 · The rules, 04 · From Trello to the screen, 05 · What it is built with |
+
+  # Each section has its heading (R54).
+  @s9
+  # Cinema CEFI page 15
+  Scenario: Cinema CEFI page 15
+    Given I open the Cinema CEFI project page in <language>
+    Then the heading of section <section> of the Cinema CEFI project page reads "<heading>"
+
+    Examples:
+      | language | section | heading                                                  |
+      | Spanish  | 01      | Una sala, una función, muchas opiniones                  |
+      | English  | 01      | One room, one screening, many opinions                   |
+      | Spanish  | 02      | De la cartelera al podio                                 |
+      | English  | 02      | From the line-up to the podium                           |
+      | Spanish  | 03      | Una semana de jueves a miércoles                         |
+      | English  | 03      | A week from Thursday to Wednesday                        |
+      | Spanish  | 04      | El equipo cambia la cartelera, la web se actualiza sola  |
+      | English  | 04      | The team edits the line-up, the site updates itself      |
+      | Spanish  | 05      | Sin contraseñas ni panel de carga                        |
+      | English  | 05      | No passwords, no admin panel                             |
+
+  # The bodies and leads of the sections that have one (R54).
+  @s10 @s13 @s14 @s15
+  # Cinema CEFI page 16
+  Scenario: Cinema CEFI page 16
+    Given I open the Cinema CEFI project page in <language>
+    Then the body of section <section> of the Cinema CEFI project page reads "<body>"
+
+    Examples:
+      | language | section | body |
+      | Spanish  | 01      | La película de cada semana tenía que salir de los estudiantes, con reglas que nadie pudiera discutir: una persona, tres votos, uno por película, y un resultado a la vista de todos. La cartelera ya la armaba el equipo del Centro de Estudiantes en un tablero de Trello, y la votación tenía que leerla de ahí, sin cargar nada dos veces. |
+      | English  | 01      | Each week's film had to come from the students, under rules nobody could argue with: one person, three votes, one per film, and a result in plain sight. The Student Union team already kept the line-up on a Trello board, and the vote had to read it from there, without entering anything twice. |
+      | Spanish  | 03      | Las reglas de la votación viven en el código, no en la buena voluntad de nadie: |
+      | English  | 03      | The voting rules live in the code, not in anyone's goodwill: |
+      | Spanish  | 04      | Nadie toca el código para cambiar las candidatas: |
+      | English  | 04      | Nobody touches the code to change the candidates: |
+      | Spanish  | 05      | Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba. |
+      | English  | 05      | A Flask app with Jinja templates and Bootstrap. Google OAuth identifies each voter without asking for a password, SQLite keeps the votes and Trello serves as the line-up: the Student Union team changes the candidates from the board it already used. |
+
+  # How the vote works: four numbered steps, each with its lead in bold (R54).
+  @s11
+  # Cinema CEFI page 17
+  Scenario: Cinema CEFI page 17
+    Given I open the Cinema CEFI project page in <language>
+    Then step <position> of section 02 of the Cinema CEFI project page reads "<step>", with "<lead>" in bold
+
+    Examples:
+      | language | position | lead      | step                                                                                                                         |
+      | Spanish  | 1        | Entrar.   | Entrar. El alumno inicia sesión con su cuenta de Google y vuelve a la misma página en la que estaba.                          |
+      | English  | 1        | Sign in.  | Sign in. The student signs in with their Google account and lands back on the page they were on.                             |
+      | Spanish  | 2        | Elegir.   | Elegir. La cartelera muestra las candidatas con su póster; cada película tiene su tráiler y su sinopsis.                      |
+      | English  | 2        | Choose.   | Choose. The line-up shows the candidates with their posters; every film has its trailer and synopsis.                        |
+      | Spanish  | 3        | Votar.    | Votar. Tres votos por semana, uno por película; un voto se puede retirar y usar en otra antes del cierre.                     |
+      | English  | 3        | Vote.     | Vote. Three votes a week, one per film; a vote can be withdrawn and spent on another before the close.                       |
+      | Spanish  | 4        | Seguir.   | Seguir. Los resultados muestran el porcentaje de cada película en vivo y el podio de esta semana y de la anterior.            |
+      | English  | 4        | Follow.   | Follow. The results show each film's share live and the podium of this week and the last.                                    |
+
+  # The steps carry no monospace text (R54).
+  @s11
+  # Cinema CEFI page 18
+  Scenario: Cinema CEFI page 18
+    Given I open the Cinema CEFI project page in <language>
+    Then the steps of section 02 of the Cinema CEFI project page have no monospace text
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Beside the steps from 960px and under them below, the panel's capture of the films up for the vote in the site's window frame headed "Cinema CEFI" (R54, R43).
+  @s12
+  # Cinema CEFI page 19
+  Scenario: Cinema CEFI page 19
+    Given the screen is <size>
+    And I open the Cinema CEFI project page in <language>
+    Then section 02 of the Cinema CEFI project page shows the image "<films>" in a window frame headed "Cinema CEFI"
+    And the window of section 02 of the Cinema CEFI project page sits <place> the steps
+
+    Examples:
+      | size     | language | place  | films                                     |
+      | 390x844  | Spanish  | under  | Películas en votación, con sus pósters    |
+      | 768x1024 | English  | under  | Films up for the vote, with their posters |
+      | 1440x900 | Spanish  | beside | Películas en votación, con sus pósters    |
+
+  # The rules: four cards, each a title and a line (R54).
+  @s13
+  # Cinema CEFI page 20
+  Scenario: Cinema CEFI page 20
+    Given I open the Cinema CEFI project page in <language>
+    Then card <position> of section 03 of the Cinema CEFI project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                               | line                                                                                                                          |
+      | Spanish  | 1        | Abre el jueves, cierra el miércoles | La votación abre a las 0 h del jueves y cierra a las 0 h del miércoles, el día de la función; ese día los votos quedan en pausa. |
+      | English  | 1        | Opens Thursday, closes Wednesday    | The vote opens at midnight on Thursday and closes at midnight on Wednesday, screening day; that day voting is paused.          |
+      | Spanish  | 2        | Tres votos, uno por película        | El servidor cuenta los votos de cada cuenta en la semana y rechaza el cuarto o un segundo voto a la misma película.           |
+      | English  | 2        | Three votes, one per film           | The server counts each account's votes for the week and refuses a fourth, or a second vote for the same film.                 |
+      | Spanish  | 3        | El 2º y el 3º siguen                | La más votada se proyecta; la segunda y la tercera pasan a la votación siguiente.                                             |
+      | English  | 3        | 2nd and 3rd stay on                 | The most voted film is screened; the second and third move on to the next vote.                                               |
+      | Spanish  | 4        | Semanas sin función                 | Una semana sin función cierra la cartelera y la web avisa que no hay votación.                                                |
+      | English  | 4        | Weeks with no screening             | A week with no screening closes the line-up, and the site says there is no vote.                                              |
+
+  # The four cards are two in a row from 960px and one under the other below (R54).
+  @s13
+  # Cinema CEFI page 21
+  Scenario: Cinema CEFI page 21
+    Given the screen is <size>
+    And I open the Cinema CEFI project page with no stored language
+    Then the cards of section 03 of the Cinema CEFI project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 768x1024 | 1       |
+      | 1440x900 | 2       |
+
+  # From Trello to the screen: four numbered items, each a title and a line; no endpoint is named (R54, R47).
+  @s14
+  # Cinema CEFI page 22
+  Scenario: Cinema CEFI page 22
+    Given I open the Cinema CEFI project page in <language>
+    Then item <position> of section 04 of the Cinema CEFI project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                 | line                                                                                                         |
+      | Spanish  | 1        | Lee el tablero        | Las tarjetas con la etiqueta Votación son las candidatas; la web vuelve a leer el tablero cada minuto.       |
+      | English  | 1        | Reads the board       | The cards labelled Votación are the candidates; the site reads the board again every minute.                 |
+      | Spanish  | 2        | Prepara cada película | Saca el tráiler de YouTube de la descripción y guarda el póster una sola vez, en WebP.                       |
+      | English  | 2        | Prepares each film    | It takes the YouTube trailer from the description and saves the poster once, as WebP.                        |
+      | Spanish  | 3        | Cuenta los votos      | SQLite guarda cada voto con su semana, en hora argentina, y solo el identificador de Google del votante.     |
+      | English  | 3        | Counts the votes      | SQLite keeps every vote with its week, in Argentine time, and only the voter's Google ID.                    |
+      | Spanish  | 4        | Publica               | Porcentajes, podio y estadísticas de la semana, del mes y totales, en cada visita.                           |
+      | English  | 4        | Publishes             | Shares, podium and stats for the week, the month and overall, on every visit.                                |
+
+  # Built with: the chips, names that are not translated (R54, R1).
+  @s15
+  # Cinema CEFI page 23
+  Scenario: Cinema CEFI page 23
+    Given I open the Cinema CEFI project page with no stored language
+    Then the chips of section 05 of the Cinema CEFI project page read, in order, "Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap"
+
+  # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R54, R3).
+  @s16
+  # Cinema CEFI page 24
+  Scenario: Cinema CEFI page 24
+    Given I open the Cinema CEFI project page in <language>
+    Then the contact call to action of the Cinema CEFI project page has the address #contacto
+    And the heading of the contact call to action of the Cinema CEFI project page reads "<heading>"
+    And the contact call to action of the Cinema CEFI project page reads "<line>"
+    And the contact call to action of the Cinema CEFI project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
+    And the contact call to action of the Cinema CEFI project page has a button "<back>" to ../#cinema
+    And no phone number is in the Cinema CEFI project page's DOM
+
+    Examples:
+      | language | heading                                                     | line                                                                                     | back                  |
+      | Spanish  | ¿Tu comunidad tiene que decidir algo cada semana?           | Puedo construir una votación simple, con reglas claras y resultados a la vista de todos. | Volver al portfolio   |
+      | English  | Does your community have to decide something every week?    | I can build a simple vote, with clear rules and results in plain sight.                  | Back to the portfolio |
+
+  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R54, R5).
+  @s3 @s17
+  # Cinema CEFI page 25
+  Scenario: Cinema CEFI page 25
+    Given I open the Cinema CEFI project page with no stored language
+    Then the Cinema CEFI project page has 5 anchors
+    And the Cinema CEFI project page has <count> anchors to <address> that open in the same tab
+    And no anchor of the Cinema CEFI project page leads outside the site, the mailto link aside
+
+    Examples:
+      | count | address                    |
+      | 2     | ../#cinema                 |
+      | 1     | #contacto                  |
+      | 1     | #advisor-title             |
+      | 1     | mailto:contacto@reimon.dev |
+
+  # It names no endpoint, not the repository and not the author (R54, R47, R48).
+  @s1 @s3
+  # Cinema CEFI page 26
+  Scenario: Cinema CEFI page 26
+    Given I open the Cinema CEFI project page in <language>
+    Then the Cinema CEFI project page names no endpoint
+    And no text, title, description or image alternative of the Cinema CEFI project page names "<name>"
+
+    Examples:
+      | language | name      |
+      | Spanish  | Ramón     |
+      | English  | Ligorria  |
+      | Spanish  | github    |
+      | English  | cine_cefi |
+
+  # Contrast, touch targets and focus rings (R54, R10, R11).
+  @s1 @s2
+  # Cinema CEFI page 27
+  Scenario: Cinema CEFI page 27
+    Given I open the Cinema CEFI project page with no stored language
+    Then text contrast of the Cinema CEFI project page is at least 4.5 to 1 in both languages
+    And every control and link of the Cinema CEFI project page has a touch target of at least 44 by 44 pixels
+    And every control and link of the Cinema CEFI project page shows a visible focus ring when focused
+
+  # It prints under R7: dark ink on a light background, every section whole, the projection screen and the window with its header, and no controls (R54, R7, R43).
+  @s18
+  # Cinema CEFI page 28
+  Scenario: Cinema CEFI page 28
+    Given I open the Cinema CEFI project page with no stored language
+    When I print the Cinema CEFI project page
+    Then the printed page is A4 portrait with dark ink on a light background
+    And every section of the Cinema CEFI project page is printed whole
+    And the capture of the Cinema CEFI project page is printed on its projection screen
+    And the capture of section 02 of the Cinema CEFI project page is printed inside its window frame, with its header
+    And the <piece> of the Cinema CEFI project page is not printed
+
+    Examples:
+      | piece                                 |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |
+
+  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's amber, shown at every size (R54, R20, R10, R11, R14).
+  @s19 @s20 @s21 @s23
+  # Cinema CEFI page 29
+  Scenario: Cinema CEFI page 29
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Cinema CEFI panel's only link is its detail link to cinema/
+    And the Cinema CEFI panel's detail link reads "<text>" and leads to cinema/ in the same tab
+    And the Cinema CEFI panel's detail link is a button filled with the amber #ffc65c, with dark text that reaches 4.5 to 1
+    And the Cinema CEFI detail link is shown
+    And the Cinema CEFI detail link has a touch target of at least 44 by 44 pixels
+
+    Examples:
+      | size     | language | text                         |
+      | 360x640  | Spanish  | Ver el proyecto en detalle → |
+      | 390x844  | English  | See the project in detail →  |
+      | 768x1024 | Spanish  | Ver el proyecto en detalle → |
+      | 1440x900 | Spanish  | Ver el proyecto en detalle → |
+
+  # Following it opens the Cinema CEFI project page in the language of the portfolio (R54).
+  @s19
+  # Cinema CEFI page 30
+  Scenario: Cinema CEFI page 30
+    Given I have switched the portfolio to English
+    When I activate the Cinema CEFI panel's detail link
+    Then the Cinema CEFI project page is open in the same tab
+    And the Cinema CEFI project page is in English
