@@ -724,6 +724,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // What an item says in paragraphs: its first one is its line.
   const lineOf = (item: Element) => text(item.querySelector('p'));
   const headerPhone = (w: World) => query(w, 'main > section:first-child .android');
+  // Every narrower copy an image offers leads to a file next to the page.
+  const copiesOnDisk = (w: World, image: Element) => {
+    for (const candidate of (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
+      if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
+    }
+  };
   // A capture of the panel in the site's phone, as a still image with the panel's own description.
   const capturedIn = (w: World, holder: Element, alt: string, what: string) => {
     const phones = Array.from(holder.querySelectorAll('.android'));
@@ -735,9 +741,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const known = panel(owner).shots.find((item: { alt: Record<Language, string> }) => item.alt[language] === alt) ?? fail(`"${alt}" is no capture of the panel`);
     const file = normalize(join(idOf(w), shot.getAttribute('src') ?? ''));
     if (file !== normalize(known.src) || !existsSync(file)) fail(`The capture of ${what} is ${file}, not ${known.src}`);
-    for (const candidate of (shot.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
-      if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
-    }
+    copiesOnDisk(w, shot);
     if (shot.closest('button, a')) fail(`The capture of ${what} is a control`);
     if (!shownElement(w.sheet, phones[0], w.media)) fail(`The phone of ${what} is not shown`);
   };
@@ -995,9 +999,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
     const known = [...home.shots.map((shot: { src: string }) => shot.src), ...home.photos].map((src: string) => normalize(src));
     if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the panel`);
-    for (const candidate of (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
-      if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
-    }
+    copiesOnDisk(w, image);
     if (image.closest('button, a')) fail(`The image of ${what} is a control`);
     if (!shownElement(w.sheet, image, w.media)) fail(`The image of ${what} is not shown`);
     return image;
