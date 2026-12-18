@@ -619,6 +619,8 @@ a { color: inherit; }
 .android .zoom { display: block; width: 100%; border-radius: 0; }
 /* The capture fills the screen from the top at a phone's proportions (390x844, about 9:19.5). */
 .android .screen-area > img, .android .screen-area > .zoom > img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 390 / 844; margin: 0; border: 0; border-radius: 0; object-fit: cover; object-position: top; }
+/* R57: Menú's captures are 780x1560; their screens keep that shape, so each capture shows whole. */
+#menu .android .screen-area > .zoom > img { aspect-ratio: 780 / 1560; }
 .android .gesture { padding: .55em 0 .6em; border-radius: 0 0 1.85em 1.85em; }
 .android .gesture i { display: block; width: 32%; height: .28em; margin: 0 auto; border-radius: .2em; background: #e6e1cf99; }
 
