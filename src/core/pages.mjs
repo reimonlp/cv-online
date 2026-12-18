@@ -1100,7 +1100,8 @@ function centroPage() {
     { name: t('La Fuente'), note: t('la segunda lista', 'the runner-up list'), votes: 782, percent: t('29 %', '29%') }
   ];
   const largest = Math.max(...lists.map((list) => list.votes));
-  const built = (id, text) => ({ title: panel(id).title, text, href: `${PORTFOLIO}${id}/` });
+  // A card names its project as the panel does, unless R56 gives it another title.
+  const built = (id, text, title = panel(id).title) => ({ title, text, href: `${PORTFOLIO}${id}/` });
 
   return {
     id: 'centro-estudiantes',
@@ -1151,7 +1152,7 @@ function centroPage() {
         apps: [
           built('reibot', t('El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.', "The WhatsApp bot that ran the School's student groups.")),
           built('cinema', t('La web que elegía por votación la película de cada miércoles en la Sala CEFI.', 'The web app where students voted the film shown every Wednesday in the CEFI room.')),
-          built('curso-inicial', t('Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.', 'The timetables of the 16 groups of the intake course, online and on site.'))
+          built('curso-inicial', t('Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.', 'The timetables of the 16 groups of the intake course, online and on site.'), t('Curso Inicial 2022', 'Curso Inicial 2022'))
         ],
         more: t('Ver el proyecto →', 'See the project →')
       },

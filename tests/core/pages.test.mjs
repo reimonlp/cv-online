@@ -520,7 +520,8 @@ test('R56 (S9, S10, S11): three sections; the election rows give each list its v
 
 test('R56 (S12, S14, S16, S17): the systems lead to their own pages, the courses are the panel\'s own, the contact leads back to the panel', () => {
   const cards = centroPart('built').apps;
-  assert.deepEqual(cards.map((card) => [card.title, card.href]), [[panel('reibot').title, '../reibot/'], [panel('cinema').title, '../cinema/'], [panel('curso-inicial').title, '../curso-inicial/']]);
+  assert.deepEqual(cards.map((card) => [card.title, card.href]), [[panel('reibot').title, '../reibot/'], [panel('cinema').title, '../cinema/'], [both('Curso Inicial 2022', 'Curso Inicial 2022'), '../curso-inicial/']]);
+  // R56 names the third card by the course, in Spanish in both languages, not by the panel's English title.
   assert.deepEqual(centroPart('built').more, both('Ver el proyecto →', 'See the project →'));
   assert.deepEqual(centroPart('lessons').courses, panel('leadership').lessons);
   assert.deepEqual(centro.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#leadership']);

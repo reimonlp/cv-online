@@ -303,7 +303,7 @@ body.centro-estudiantes {
 .apps .more { margin-top: auto; padding-top: 10px; }
 .course-taught { margin-top: 28px; }
 .course-taught h3 { margin: 0 0 12px; font-size: 20px; }
-.course-taught h3 a { color: #fff; text-decoration-color: var(--c); text-underline-offset: 5px; }
+.course-taught h3 a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration-color: var(--c); text-underline-offset: 5px; }
 .course-taught h3 small { margin-left: 10px; color: var(--soft); font: 13px var(--font-mono); }
 .class-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .class-frames figure { margin: 0; }
@@ -419,8 +419,8 @@ body.centro-estudiantes {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza, body.centro-estudiantes { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .centro-estudiantes) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }
