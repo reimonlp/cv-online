@@ -259,16 +259,17 @@ body.pyzza {
 .pyzza .topbar { background: linear-gradient(#141719 70%, #14171900); }
 .pyzza .figures div { background: #22272b99; }
 .pyzza .btn { color: #0f1a24; }
-.pyzza .btn.outline { color: var(--c); }
 .pyzza .btn.outline:hover { background: #8bbce81a; }
 .pyzza .grid-bg { background-image: linear-gradient(#8bbce80b 1px, transparent 1px), linear-gradient(90deg, #8bbce80b 1px, transparent 1px); }
-.pyzza .leaf { display: none; }
-.pyzza h1 em { font-style: normal; color: var(--c); }
 .pyzza .stages code { color: var(--c); }
 .pyzza .cards { grid-template-columns: 1fr; }
 .pyzza .cards li { border-color: var(--edge); background: linear-gradient(#22272b, #16191c); }
 .pyzza .cards p { color: var(--soft); }
 @media (min-width: 960px) { .pyzza .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Pyzza! and Centro de Estudiantes: no leaf, the outlined button and the title's word in the accent. */
+:is(.pyzza, .centro-estudiantes) .btn.outline { color: var(--c); }
+:is(.pyzza, .centro-estudiantes) .leaf { display: none; }
+:is(.pyzza, .centro-estudiantes) h1 em { font-style: normal; color: var(--c); }
 /* Centro de Estudiantes: the panel's night violet with a violet and a gold glow, and its lilac accent. */
 body.centro-estudiantes {
   --c: #c59bff;
@@ -281,11 +282,8 @@ body.centro-estudiantes {
 .centro-estudiantes .topbar { background: linear-gradient(#100d18 70%, #100d1800); }
 .centro-estudiantes .figures div { background: #1d172b99; }
 .centro-estudiantes .btn { color: #160d26; }
-.centro-estudiantes .btn.outline { color: var(--c); }
 .centro-estudiantes .btn.outline:hover { background: #c59bff1a; }
 .centro-estudiantes .grid-bg { background-image: linear-gradient(#c59bff0b 1px, transparent 1px), linear-gradient(90deg, #c59bff0b 1px, transparent 1px); }
-.centro-estudiantes .leaf { display: none; }
-.centro-estudiantes h1 em { font-style: normal; color: var(--c); }
 .centro-estudiantes .intro .still { width: 100%; }
 .centro-estudiantes h1 { font-size: clamp(44px, 5vw, 68px); }
 .votes { max-width: 880px; }
