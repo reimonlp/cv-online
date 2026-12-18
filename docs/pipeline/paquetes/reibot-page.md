@@ -112,3 +112,8 @@ Core files and features to mutate: `src/core/pages.mjs`, `src/core/panels.mjs`; 
 
 ## qa
 New or changed flows: Flow 39 (new), Flows 6 and 9 (the reiBOT detail link), Flow 7 (the feature list), Flow 34 (the tablet phone and the short phone), Flow 35 (the counts 420 and 2.550, the five pages).
+
+### QA result (2026-12-18)
+- `npm run qa`: 39 flows, all OK. Flow 39 walks the reiBOT page: its palette (#0c0203, the #5a0d08 glow, the red #ff5a45), the panel's red button under its copy at every size with the panel still on one screen, and the way back; every text in both languages; the title's red "i"; the panel's chat in the header phone, in Spanish, with its header and input bar; the round avatar beside or under the steps; the commands in monospace; the four cards in one or two columns; the four API items; the five anchors, all in this tab, with no repository or endpoint named; the layout from 360x640 to 1920x1080; 44px targets, contrast, keyboard, the accessibility tree and print (the chat in its phone without the app's header and input bar).
+- Flow 34 measures the 196px tablet phone and, at 360x640, the input bar past the bottom edge with the newest message in view; Flow 17 hides the feature list at 360x640; Flows 9 and 10 print and link the reiBOT detail button; Flow 11 ships `reibot/`; Flow 35 counts 420 and 2.550.
+- By eye at 1440x900, 390x844 and 360x640: the phone beside the title on the desktop and under the buttons on the phone; the panel's red button under its copy.
