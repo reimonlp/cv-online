@@ -336,7 +336,7 @@ test('property: every project page has both languages in every text and, when it
   }
 });
 
-test('property: every image of a project page is a registered capture of its panel, a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
+test('property: every image of a project page is a registered capture of its panel (its projected app capture included), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -362,7 +362,7 @@ test('property: every image of a project page is a registered capture of its pan
         assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described photo of its panel`);
       }
       else if (item.src) {
-        const shot = (panelOf.shots ?? []).find((candidate) => candidate.src === item.src);
+        const shot = [...(panelOf.shots ?? []), panelOf.app].filter(Boolean).find((candidate) => candidate.src === item.src);
         assert.ok(shot, `${page.id}: ${item.src} is a capture of its panel`);
         assert.deepEqual(item.alt, shot.alt);
       }
@@ -383,7 +383,7 @@ test('property: a section that draws its parts over a figure has one marker per 
   }
 });
 
-test('property: a project page built on a private repository, or linking none, links nothing outside the site but the mail (R49, R51, R52, R53)', () => {
+test('property: a project page built on a private repository, or linking none, links nothing outside the site but the mail (R49, R51, R52, R53, R54)', () => {
   const hrefs = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => hrefs(item, found));
     else if (node && typeof node === 'object') {
@@ -392,14 +392,14 @@ test('property: a project page built on a private repository, or linking none, l
     }
     return found;
   };
-  for (const id of ['germinator', 'turnero', 'reibot', 'curso-inicial']) {
+  for (const id of ['germinator', 'turnero', 'reibot', 'curso-inicial', 'cinema']) {
     const outside = hrefs(projectPage(id)).filter((address) => !/^(\.\.\/|#)/.test(address));
     assert.ok(outside.length > 0 && outside.every((address) => address.startsWith('mailto:')), `${id}: ${outside}`);
   }
 });
 
-test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a round frame a described image, and a frame is one the template knows (R52, R53)", () => {
-  const FRAMES = ['window', 'tv', 'photo', 'chat', 'avatar', undefined];
+test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a round frame a described image, and a frame is one the template knows (R52, R53, R54)", () => {
+  const FRAMES = ['window', 'tv', 'screen', 'photo', 'chat', 'avatar', undefined];
   const captures = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => captures(item, found));
     else if (node && typeof node === 'object') {

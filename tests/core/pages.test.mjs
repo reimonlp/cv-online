@@ -10,8 +10,8 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['curso-inicial', 'curso-inicial/']]);
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -53,7 +53,7 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
 
 test('R48 (S21): the four figures, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.580', '2,580'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
+    { value: both('2.610', '2,610'), label: both('escenarios Gherkin verificados en 5 proyectos', 'verified Gherkin scenarios across 5 projects') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
     { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
     { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
@@ -129,7 +129,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
   assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
     ['Germinator', 'Germinator', 1100, '../#proyectos'],
     ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 450, '../'],
+    ['Este sitio', 'This site', 480, '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
     ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
   ]);
@@ -137,7 +137,7 @@ test('R48 (S28, S31, S9, S11): five usage rows from the largest count down, insi
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 450 / 1100, 93 / 1100, 48 / 1100]);
+  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 480 / 1100, 93 / 1100, 48 / 1100]);
 });
 
 test('R48 (S29): the chips are names, the same in both languages', () => {
@@ -400,4 +400,41 @@ test('R53 (S3, S15–S17): the chips are names; the contact has the address and 
   assert.deepEqual(coursePart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'FullCalendar', 'JavaScript', 'Bootstrap', 'jQuery']);
   assert.deepEqual(course.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#curso-inicial']);
   assert.doesNotMatch(JSON.stringify(course), /github|ingreso_info_unlp|https?:/i);
+});
+
+// ---------- R54: the Cinema CEFI page ----------
+
+const cinema = projectPage('cinema');
+const cinemaPart = (id) => cinema.sections.find((item) => item.id === id);
+
+test('R54 (S4–S8, S19, S23): the header follows the panel, shows its projected results on a screen and jumps to the vote; the panel links the page', () => {
+  const home = panel('cinema');
+  assert.deepEqual([cinema.title, cinema.eyebrow, cinema.chapter, cinema.highlight], [home.title, home.eyebrow, 'unlp', home.highlight]);
+  assert.deepEqual(cinema.documentTitle, both('Cinema CEFI — reimon.dev'));
+  assert.equal(cinema.back.href, '../#cinema');
+  assert.deepEqual(cinema.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
+  assert.deepEqual(cinema.capture, { src: home.app.src, alt: home.app.alt, frame: 'screen' });
+  assert.deepEqual(cinema.figures.map((figure) => figure.value.es), ['3', '1', '3', '1']);
+  assert.deepEqual(home.page, { href: 'cinema/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+});
+
+test('R54 (S9): five numbered sections in order', () => {
+  assert.deepEqual(cinema.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'stack']);
+  cinema.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+});
+
+test('R54 (S11–S14): four steps with no code beside the films window; four rule cards and four pass items', () => {
+  const films = panel('cinema').shots.find((item) => item.src.endsWith('/cine-peliculas.webp'));
+  const steps = cinemaPart('advisor').steps;
+  assert.deepEqual(steps.map((step) => step.lead.es), ['Entrar.', 'Elegir.', 'Votar.', 'Seguir.']);
+  assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code)), []);
+  assert.deepEqual(cinemaPart('advisor').capture, { src: films.src, alt: films.alt, caption: both('Cinema CEFI'), frame: 'window' });
+  assert.deepEqual(cinemaPart('gates').cards.map((card) => card.title.es), ['Abre el jueves, cierra el miércoles', 'Tres votos, uno por película', 'El 2º y el 3º siguen', 'Semanas sin función']);
+  assert.deepEqual(cinemaPart('safety').cuts.map((cut) => cut.title.es), ['Lee el tablero', 'Prepara cada película', 'Cuenta los votos', 'Publica']);
+});
+
+test('R54 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository', () => {
+  assert.deepEqual(cinemaPart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'SQLite', 'Google OAuth', 'Trello', 'Bootstrap']);
+  assert.deepEqual(cinema.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#cinema']);
+  assert.doesNotMatch(JSON.stringify(cinema), /github|cine_cefi|https?:/i);
 });

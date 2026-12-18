@@ -369,7 +369,8 @@ export const PANELS = [
       shot('cine-peliculas.webp', t('Películas en votación, con sus pósters', 'Films up for the vote, with their posters'), t('Películas', 'Films')),
       shot('cine-pelicula.webp', t('Una película: tráiler, sinopsis y botón para votarla', 'One film: trailer, synopsis and the button to vote for it'), t('Votar', 'Vote')),
       shot('cine-estadisticas.webp', t('Votos y participantes de la semana, del mes y en total', 'Votes and voters this week, this month and overall'), t('Estadísticas', 'Stats'))
-    ]
+    ],
+    page: { href: 'cinema/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') }
   },
   {
     id: 'curso-inicial',

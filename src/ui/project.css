@@ -131,7 +131,7 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) :is(.kicker, .figures dd) { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) :is(.kicker, .figures dd) { color: var(--soft); }
 :is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block, .figures div) { border-color: var(--edge); }
 .germinator .figures div { background: #0c1610cc; }
 :is(.germinator, .tareas-hogar, .turnero, .reibot) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
@@ -223,6 +223,30 @@ body.curso-inicial {
 .curso-inicial .cards p { color: var(--soft); }
 .curso-inicial .avatar img { filter: drop-shadow(0 0 48px #ffc50f40); }
 @media (min-width: 960px) { .curso-inicial .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Cinema CEFI: the panel's midnight-blue theatre, the projector's glow and the marquee amber. */
+body.cinema {
+  --c: #ffc65c;
+  --warn: #ffe2a8;
+  --edge: #24346a;
+  --text: #dde3f2;
+  --soft: #c2cbe2;
+  background: radial-gradient(circle at 80% 0, #14244f 0, transparent 55%) no-repeat, #050915;
+}
+.cinema .topbar { background: linear-gradient(#050915 70%, #05091500); }
+.cinema .figures div { background: #0d143399; }
+.cinema .btn { color: #1a1205; }
+.cinema .btn.outline { color: var(--c); }
+.cinema .btn.outline:hover { background: #ffc65c1a; }
+.cinema .grid-bg { background-image: linear-gradient(#ffc65c0b 1px, transparent 1px), linear-gradient(90deg, #ffc65c0b 1px, transparent 1px); }
+.cinema .leaf { display: none; }
+.cinema h1 em { font-style: normal; color: var(--c); }
+.cinema .stages code { color: var(--c); }
+.cinema .cards { grid-template-columns: 1fr; }
+.cinema .cards li { border-color: var(--edge); background: linear-gradient(#0f1838, #070c1d); }
+.cinema .cards p { color: var(--soft); }
+.cinema .intro .screen { padding: 6px; border-radius: 4px; background: #000; box-shadow: 0 0 0 1px #ffffff1a, 0 0 80px #ffe2a82e, 0 30px 60px #000c; }
+.cinema .intro .screen img { border: 0; border-radius: 2px; box-shadow: none; }
+@media (min-width: 960px) { .cinema .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
 .project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
 .project .still .wa-head img { width: 32px; height: 32px; }
@@ -301,12 +325,12 @@ body.curso-inicial {
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) .still { width: 250px; margin: 0; }
   .turnero .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
   .turnero .intro .still.wide { width: 100%; }
-  .curso-inicial .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
-  .curso-inicial .intro .still.wide { width: 100%; }
+  :is(.curso-inicial, .cinema) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
+  :is(.curso-inicial, .cinema) .intro .still.wide { width: 100%; }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
   .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
   .cabinet > .num { grid-area: 2 / 1; }
@@ -318,8 +342,8 @@ body.curso-inicial {
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
 @media print {
-  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial { background: #fff; color: #111; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial) .topbar { background: none; }
+  body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema { background: #fff; color: #111; }
+  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
   .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
   .project main { max-width: none; padding: 0; }

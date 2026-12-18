@@ -36,7 +36,7 @@ function bddPipelinePage() {
   // The rows go from the largest count to the smallest (R48).
   const uses = usageRows([
     portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 450, href: PORTFOLIO },
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 480, href: PORTFOLIO },
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
@@ -870,8 +870,117 @@ function cursoInicialPage() {
   };
 }
 
+// The Cinema CEFI page, the case of the web app that picked the Wednesday film of the CEFI room.
+// Its facts come from the app's code; it gives no usage figures and does not link its private repository.
+function cinemaPage() {
+  const project = panel('cinema');
+  const contactId = 'contacto';
+  const film = project.shots.find((item) => item.src.endsWith('/cine-peliculas.webp'));
+
+  return {
+    id: 'cinema',
+    documentTitle: t('Cinema CEFI — reimon.dev'),
+    description: t(
+      'Cinema CEFI: la web que elegía la película de cada miércoles en la Sala CEFI de la Facultad de Informática de la UNLP. Votación semanal con cuenta de Google, cartelera en Trello y resultados en vivo.',
+      "Cinema CEFI: the site that picked the Wednesday film in the CEFI room of the School of Computer Science at UNLP. A weekly vote with a Google account, the line-up on Trello and live results."
+    ),
+    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
+    chapter: project.chapter,
+    eyebrow: project.eyebrow,
+    title: project.title,
+    highlight: project.highlight,
+    pitch: t(
+      'Cada miércoles, la Sala CEFI proyectaba una película elegida por los propios estudiantes. Desarrollé la web de la votación: cada alumno entraba con su cuenta de Google, repartía sus votos entre las candidatas y seguía los resultados en vivo hasta el día de la función.',
+      'Every Wednesday the CEFI room screened a film chosen by the students themselves. I built the voting site: each student signed in with their Google account, spread their votes across the candidates and followed the results live until screening day.'
+    ),
+    capture: { src: project.app.src, alt: project.app.alt, frame: 'screen' },
+    actions: [
+      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      { href: '#advisor-title', label: t('Ver cómo se vota ↓', 'See how the vote works ↓') }
+    ],
+    figures: [
+      { value: t('3'), label: t('votos por alumno cada semana', 'votes per student every week') },
+      { value: t('1'), label: t('voto como máximo por película', 'vote at most per film') },
+      { value: t('3'), label: t('puestos en el podio; el 2º y el 3º siguen en carrera', 'places on the podium; 2nd and 3rd stay in the race') },
+      { value: t('1'), label: t('función por semana, los miércoles', 'screening a week, on Wednesdays') }
+    ],
+    sections: [
+      {
+        id: 'problem',
+        name: t('01 · El problema', '01 · The problem'),
+        title: t('Una sala, una función, muchas opiniones', 'One room, one screening, many opinions'),
+        body: t(
+          'La película de cada semana tenía que salir de los estudiantes, con reglas que nadie pudiera discutir: una persona, tres votos, uno por película, y un resultado a la vista de todos. La cartelera ya la armaba el equipo del Centro de Estudiantes en un tablero de Trello, y la votación tenía que leerla de ahí, sin cargar nada dos veces.',
+          "Each week's film had to come from the students, under rules nobody could argue with: one person, three votes, one per film, and a result in plain sight. The Student Union team already kept the line-up on a Trello board, and the vote had to read it from there, without entering anything twice."
+        )
+      },
+      {
+        id: 'advisor',
+        name: t('02 · Cómo se vota', '02 · How the vote works'),
+        title: t('De la cartelera al podio', 'From the line-up to the podium'),
+        steps: [
+          { lead: t('Entrar.', 'Sign in.'), text: t('El alumno inicia sesión con su cuenta de Google y vuelve a la misma página en la que estaba.', 'The student signs in with their Google account and lands back on the page they were on.') },
+          { lead: t('Elegir.', 'Choose.'), text: t('La cartelera muestra las candidatas con su póster; cada película tiene su tráiler y su sinopsis.', 'The line-up shows the candidates with their posters; every film has its trailer and synopsis.') },
+          { lead: t('Votar.', 'Vote.'), text: t('Tres votos por semana, uno por película; un voto se puede retirar y usar en otra antes del cierre.', 'Three votes a week, one per film; a vote can be withdrawn and spent on another before the close.') },
+          { lead: t('Seguir.', 'Follow.'), text: t('Los resultados muestran el porcentaje de cada película en vivo y el podio de esta semana y de la anterior.', "The results show each film's share live and the podium of this week and the last.") }
+        ],
+        capture: { src: film.src, alt: film.alt, caption: t('Cinema CEFI'), frame: 'window' }
+      },
+      {
+        id: 'gates',
+        name: t('03 · Las reglas', '03 · The rules'),
+        title: t('Una semana de jueves a miércoles', 'A week from Thursday to Wednesday'),
+        lead: t(
+          'Las reglas de la votación viven en el código, no en la buena voluntad de nadie:',
+          "The voting rules live in the code, not in anyone's goodwill:"
+        ),
+        cards: [
+          { title: t('Abre el jueves, cierra el miércoles', 'Opens Thursday, closes Wednesday'), text: t('La votación abre a las 0 h del jueves y cierra a las 0 h del miércoles, el día de la función; ese día los votos quedan en pausa.', 'The vote opens at midnight on Thursday and closes at midnight on Wednesday, screening day; that day voting is paused.') },
+          { title: t('Tres votos, uno por película', 'Three votes, one per film'), text: t('El servidor cuenta los votos de cada cuenta en la semana y rechaza el cuarto o un segundo voto a la misma película.', "The server counts each account's votes for the week and refuses a fourth, or a second vote for the same film.") },
+          { title: t('El 2º y el 3º siguen', '2nd and 3rd stay on'), text: t('La más votada se proyecta; la segunda y la tercera pasan a la votación siguiente.', 'The most voted film is screened; the second and third move on to the next vote.') },
+          { title: t('Semanas sin función', 'Weeks with no screening'), text: t('Una semana sin función cierra la cartelera y la web avisa que no hay votación.', 'A week with no screening closes the line-up, and the site says there is no vote.') }
+        ]
+      },
+      {
+        id: 'safety',
+        name: t('04 · De Trello a la pantalla', '04 · From Trello to the screen'),
+        title: t('El equipo cambia la cartelera, la web se actualiza sola', 'The team edits the line-up, the site updates itself'),
+        lead: t(
+          'Nadie toca el código para cambiar las candidatas:',
+          'Nobody touches the code to change the candidates:'
+        ),
+        cuts: [
+          { title: t('Lee el tablero', 'Reads the board'), text: t('Las tarjetas con la etiqueta Votación son las candidatas; la web vuelve a leer el tablero cada minuto.', 'The cards labelled Votación are the candidates; the site reads the board again every minute.') },
+          { title: t('Prepara cada película', 'Prepares each film'), text: t('Saca el tráiler de YouTube de la descripción y guarda el póster una sola vez, en WebP.', 'It takes the YouTube trailer from the description and saves the poster once, as WebP.') },
+          { title: t('Cuenta los votos', 'Counts the votes'), text: t('SQLite guarda cada voto con su semana, en hora argentina, y solo el identificador de Google del votante.', "SQLite keeps every vote with its week, in Argentine time, and only the voter's Google ID.") },
+          { title: t('Publica', 'Publishes'), text: t('Porcentajes, podio y estadísticas de la semana, del mes y totales, en cada visita.', 'Shares, podium and stats for the week, the month and overall, on every visit.') }
+        ]
+      },
+      {
+        id: 'stack',
+        name: t('05 · Con qué está hecho', '05 · What it is built with'),
+        title: t('Sin contraseñas ni panel de carga', 'No passwords, no admin panel'),
+        chips: tech('Python', 'Flask', 'Jinja', 'SQLite', 'Google OAuth', 'Trello', 'Bootstrap'),
+        body: t(
+          'Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba.',
+          'A Flask app with Jinja templates and Bootstrap. Google OAuth identifies each voter without asking for a password, SQLite keeps the votes and Trello serves as the line-up: the Student Union team changes the candidates from the board it already used.'
+        )
+      }
+    ],
+    contact: {
+      id: contactId,
+      title: t('¿Tu comunidad tiene que decidir algo cada semana?', 'Does your community have to decide something every week?'),
+      text: t('Puedo construir una votación simple, con reglas claras y resultados a la vista de todos.', 'I can build a simple vote, with clear rules and results in plain sight.'),
+      actions: [
+        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
+        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
+      ]
+    }
+  };
+}
+
 // R48 (S2, S16): the projects with a page of their own; each is served at `<id>/`.
-export const PAGES = [bddPipelinePage(), germinatorPage(), tareasHogarPage(), turneroPage(), reibotPage(), cursoInicialPage()];
+export const PAGES = [bddPipelinePage(), germinatorPage(), tareasHogarPage(), turneroPage(), reibotPage(), cursoInicialPage(), cinemaPage()];
 
 // R48 (S16): the page of a project by its address; undefined when it has none.
 export const projectPage = (id) => PAGES.find((page) => page.id === id);

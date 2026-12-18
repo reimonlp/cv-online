@@ -401,6 +401,9 @@ a { color: inherit; }
 #curso-inicial .to-page { margin: 12px 0 0; }
 #curso-inicial .to-page .btn { padding-inline: 18px; background: #ffc50f; color: #1c0628; font-weight: 600; box-shadow: none; }
 #curso-inicial .to-page .btn:hover { box-shadow: 0 0 0 4px #ffc50f33; }
+#cinema .to-page { margin: 12px 0 0; }
+#cinema .to-page .btn { padding-inline: 18px; background: #ffc65c; color: #1a1205; font-weight: 600; box-shadow: none; }
+#cinema .to-page .btn:hover { box-shadow: 0 0 0 4px #ffc65c33; }
 #neurohogar .to-page .btn { padding-inline: 18px; background: #9ed0b4; color: #0b221a; font-weight: 600; box-shadow: none; }
 #neurohogar .to-page .btn:hover { box-shadow: 0 0 0 4px #9ed0b433; }
 
