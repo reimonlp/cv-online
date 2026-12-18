@@ -1010,6 +1010,9 @@ a { color: inherit; }
 @media (min-width: 720px) and (max-height: 600px) {
   .eye { width: 240px; }
   .rb-phone { width: 150px; }
+  /* The conversation is taller than this phone: it scrolls to the newest message, as WhatsApp keeps it,
+     and the older ones slide under the header instead of painting over it. */
+  .rb-phone .chat { overflow: hidden; }
 }
 
 /* Phones: a real phone does not fit under the copy, so it rises from the panel's bottom edge: the figure

@@ -3103,6 +3103,8 @@ flow('Flow 34 — reiBOT panel', async () => {
       headBox: box(head), first: box(root.querySelector('.chat > li')), input: root.querySelector('.wa-input span').textContent, send: root.querySelector('.wa-input i') !== null,
       eye: seen(root.querySelector('.eye')), columns: getComputedStyle(root.querySelector('.feats')).gridTemplateColumns.split(' ').length, chips: seen(root.querySelector('.chips')),
       feats: seen(root.querySelector('.feats')), inputBox: box(root.querySelector('.wa-input')), last: box(root.querySelector('.chat > li:last-child')),
+      named: (() => { const { left, top, width, height } = head.querySelector('b').getBoundingClientRect(); return head.contains(document.elementFromPoint(left + width / 2, top + height / 2)); })(),
+      chatBox: box(root.querySelector('.chat')),
       messages: [...root.querySelectorAll('.chat li')].map(seen), quotes: [...root.querySelectorAll('.chat blockquote')].map(seen), background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage };
   })()`);
   const desktopWidth = { '1024x768': 262, '1280x720': 262, '1366x768': 262, '1440x900': 262, '1920x1080': 262, '768x1024': 196, '390x844': 216, '360x640': 216 };
@@ -3131,6 +3133,11 @@ flow('Flow 34 — reiBOT panel', async () => {
       assert.ok(paintsDark(m.background), `${at}: dark`);
       await panelFits('reibot', at);
     }
+    await viewport('844x390');
+    await settle();
+    const landscape = await read();
+    assert.equal(landscape.named, true, `844x390 ${language}: no message covers the phone's header`);
+    assert.ok(landscape.last.bottom <= landscape.chatBox.bottom + 1, `844x390 ${language}: the newest message in view`);
     const tree = await readerTree();
     assert.ok(tree.some(({ role, name }) => role === 'list' && name === panel('reibot').chat.label[language]), `${language}: the chat is announced`);
     assert.equal(await evaluate(`[...document.querySelectorAll('#reibot .chat li')].every((item) => item.lang === 'es')`), true, `${language}: each message in Spanish`);
