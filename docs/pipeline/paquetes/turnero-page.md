@@ -34,6 +34,8 @@ Approved visual direction: the sample in `tmp/muestra-turnero/` (built site), it
 - **S19** (§4 R51): «**Turnero panel**: under its three captures, the panel's one link, "Ver el proyecto en detalle →" / "See the project in detail →", to `turnero/` in the same tab»
 - **S20** (§1 R5): «The links of the bdd-pipeline, Germinator, Tareas Hogar and Turnero del CED panels to their detail pages (R48, R49, R50, R51) lead inside the site and do not count among them.»
 - **S21** (§1 R18): «the one of the Turnero del CED `/turnero/` (R51)»
+- **S22** (§4 R48): «"2.521" / "2,521" with "escenarios Gherkin verificados en 5 proyectos"»
+- **S23** (§4 R48): «"Este sitio" / "This site", 391»
 
 ## Decisions
 
