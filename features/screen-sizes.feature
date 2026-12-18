@@ -5,7 +5,7 @@
 
 Feature: Screen sizes
 
-  # Secondary content drops to fit one screen, by screen size; the bdd-pipeline terminal is gone, so nothing drops on the landscape phone, and phones show only the heads of the Tareas Hogar bullets, and the short phone hides reiBOT's chips (R14, R24, R41, R44, R46).
+  # Secondary content drops to fit one screen, by screen size; the bdd-pipeline terminal is gone, so nothing drops on the landscape phone, and phones show only the heads of the Tareas Hogar bullets, and the short phone hides reiBOT's feature list and chips (R14, R24, R41, R44, R46).
   @s12 @s22 @s23 @s24
   # Screen sizes 1
   Scenario: Screen sizes 1
@@ -56,6 +56,7 @@ Feature: Screen sizes
       | 360x640 | captions under the Pyzza! screenshots                         |
       | 360x640 | captions under the Germinator screenshots                     |
       | 360x640 | Pyzza! receipt                                                |
+      | 360x640 | reiBOT's feature list                                         |
       | 360x640 | reiBOT's chips                                                |
       | 360x640 | fan controller's board render                                 |
 
@@ -162,6 +163,7 @@ Feature: Screen sizes
       | Pyzza! polaroid captions                                      |
       | Centro de Estudiantes chips                                   |
       | captions under the Centro de Estudiantes class frames         |
+      | reiBOT's feature list                                         |
       | reiBOT's chips                                                |
       | fan controller's board render description                     |
 

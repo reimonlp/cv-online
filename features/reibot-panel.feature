@@ -19,7 +19,7 @@ Feature: reiBOT panel
       | Spanish  |
       | English  |
 
-  # On tablets and desktops the phone stands in front of the bot's glowing eye, 262px wide on desktops and 210px on tablets, and the feature list goes in two columns (R46, R45).
+  # On tablets and desktops the phone stands in front of the bot's glowing eye, 262px wide on desktops and 196px on tablets, and the feature list goes in two columns (R46, R45).
   @s78 @s82
   # reiBOT panel 2
   Scenario: reiBOT panel 2
@@ -34,7 +34,7 @@ Feature: reiBOT panel
       | 1920x1080 | 262   |
       | 1440x900  | 262   |
       | 1024x768  | 262   |
-      | 768x1024  | 210   |
+      | 768x1024  | 196   |
 
   # On phones the copy keeps its place and the phone, 216px wide, rises from the panel's bottom edge, clipped by it, showing its header and the whole conversation, the quoted messages included (R46, R45).
   @s78 @s83
@@ -87,3 +87,17 @@ Feature: reiBOT panel
       | reiBOT's glowing eye     |
       | reiBOT's phone header    |
       | reiBOT's phone input bar |
+
+  # On short phones the phone runs past the panel's bottom edge, its input bar out of view, with the newest message of the sample chat in view, as WhatsApp keeps it (R46, R24).
+  @s24
+  # reiBOT panel 6
+  Scenario: reiBOT panel 6
+    Given the screen is 360x640
+    And I open the portfolio in <language>
+    Then the reiBOT phone runs past the panel's bottom edge, with its input bar out of view
+    And the newest message of reiBOT's sample chat is in view, above the panel's bottom edge
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |

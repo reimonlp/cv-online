@@ -1,0 +1,394 @@
+Feature: reiBOT page
+
+  # The build ships the page at reibot/index.html, the address /reibot/ (R52, R18, §7).
+  @s1 @s21
+  # reiBOT page 1
+  Scenario: reiBOT page 1
+    Given I build the portfolio
+    Then dist/ ships reibot/index.html
+
+  # Every text of the page comes from its data in src/core, in the page language (R52, R48).
+  @s1
+  # reiBOT page 2
+  Scenario: reiBOT page 2
+    Given I open the reiBOT project page in <language>
+    Then every text of the reiBOT project page is the <language> text of its page data in src/core
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R52, R8, R10, R13).
+  @s1
+  # reiBOT page 3
+  Scenario: reiBOT page 3
+    Given I open the reiBOT project page with no stored language
+    Then the reiBOT project page loads nothing from outside the site
+    And the reiBOT project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
+    And the reiBOT project page has a single main landmark
+    And the reiBOT project page scrolls with no panel snapping
+
+  # It is dark in the palette of the reiBOT panel (R52, R20).
+  @s2
+  # reiBOT page 4
+  Scenario: reiBOT page 4
+    Given I open the reiBOT project page with no stored language
+    Then the reiBOT project page's ground is the near-black #0c0203 with a #5a0d08 glow
+    And the accent of the reiBOT project page is the red #ff5a45
+
+  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R52, R2, R19).
+  @s1
+  # reiBOT page 5
+  Scenario: reiBOT page 5
+    Given I have switched the portfolio to English
+    When I open the reiBOT project page
+    Then the reiBOT project page is in English
+    When I activate the language toggle
+    Then the reiBOT project page is in Spanish
+    And focus is on the language toggle
+    When I open the portfolio keeping what is stored
+    Then the visible language is Spanish
+
+  # Title and description per language, and the site's favicon (R52, R16).
+  @s4
+  # reiBOT page 6
+  Scenario: reiBOT page 6
+    Given I open the reiBOT project page in <language>
+    Then the reiBOT project page is titled "reiBOT — reimon.dev"
+    And the reiBOT project page has the description "<description>"
+    And the reiBOT project page has the site's favicon
+
+    Examples:
+      | language | description                                                                                                                                                                   |
+      | Spanish  | reiBOT: el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad de Informática de la UNLP. Grupos por comisión con código de invitación, respuestas frecuentes y moderación. |
+      | English  | reiBOT: the WhatsApp bot that ran the student groups of the School of Computer Science at UNLP. One group per class section with an invite code, frequent answers and moderation.                |
+
+  # The top bar: the back link to the reiBOT panel and the language toggle, always in view (R52, R18).
+  @s5
+  # reiBOT page 7
+  Scenario: reiBOT page 7
+    Given I open the reiBOT project page in <language>
+    Then the top bar of the reiBOT project page stays in view at the top while the page scrolls
+    And the top bar of the reiBOT project page holds, in order, the back link and the language toggle
+    And the back link of the reiBOT project page reads "<back>" and leads to ../#reibot
+
+    Examples:
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
+
+  # Following the back link opens the portfolio at the reiBOT panel (R52, R18).
+  @s5
+  # reiBOT page 8
+  Scenario: reiBOT page 8
+    Given I open the reiBOT project page with no stored language
+    When I activate the back link of the reiBOT project page
+    Then the reiBOT panel is in view and the address ends in #reibot
+
+  # The header: the label with "UNLP" in its chapter colour, the title with its "i" in the accent, and the pitch (R52, R31, R4).
+  @s6
+  # reiBOT page 9
+  Scenario: reiBOT page 9
+    Given I open the reiBOT project page in <language>
+    Then the label of the reiBOT project page reads "UNLP · CEFI · 2023"
+    And "UNLP" in the label of the reiBOT project page has the colour of the UNLP chapter
+    And the title of the reiBOT project page is a first-level heading reading "reiBOT"
+    And the "i" of the title of the reiBOT project page is in the red #ff5a45
+    And the pitch of the reiBOT project page reads "<pitch>"
+
+    Examples:
+      | language | pitch                                                                                                                                                                                                                       |
+      | Spanish  | Los grupos de WhatsApp de cada materia de la Facultad de Informática se administraban a mano. Desarrollé el bot que los ordenó: encuentra el grupo de cada comisión, suma al estudiante con un código y modera sin que nadie esté mirando. |
+      | English  | The WhatsApp groups for every subject at the School of Computer Science were run by hand. I built the bot that put them in order: it finds each class section's group, adds the student with a code and moderates with nobody watching.       |
+
+  # The header shows the panel's sample chat in the site's Android phone, as WhatsApp, in Spanish in both languages, beside the title from 960px and under it below (R52, R46, R45, R1).
+  @s7
+  # reiBOT page 10
+  Scenario: reiBOT page 10
+    Given the screen is <size>
+    And I open the reiBOT project page in <language>
+    Then the header of the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar
+    And every message of the sample chat of the reiBOT project page is in Spanish and marked as Spanish
+    And the header phone of the reiBOT project page sits <place> the title
+
+    Examples:
+      | size     | language | place  |
+      | 390x844  | Spanish  | under  |
+      | 768x1024 | English  | under  |
+      | 1440x900 | English  | beside |
+
+  # The header's two buttons: the jump to the contact and the jump to the commands (R52).
+  @s6 @s17
+  # reiBOT page 11
+  Scenario: reiBOT page 11
+    Given I open the reiBOT project page in <language>
+    Then the header button "<talk>" jumps to #contacto of the reiBOT project page
+    And the header button "<commands>" jumps to #advisor-title of the reiBOT project page
+
+    Examples:
+      | language | talk       | commands            |
+      | Spanish  | Hablemos   | Ver los comandos ↓  |
+      | English  | Let's talk | See the commands ↓  |
+
+  # Four figures, each a number and a line; facts of the bot, no usage figures (R52).
+  @s8
+  # reiBOT page 12
+  Scenario: reiBOT page 12
+    Given I open the reiBOT project page in <language>
+    Then figure <position> of the reiBOT project page reads "<number>" with "<line>"
+
+    Examples:
+      | language | position | number | line                                                      |
+      | Spanish  | 1        | 22     | respuestas frecuentes, cada una a un comando de distancia |
+      | English  | 1        | 22     | frequent answers, each one command away                   |
+      | Spanish  | 2        | 6      | caracteres en el código de cada grupo                     |
+      | English  | 2        | 6      | characters in each group's code                           |
+      | Spanish  | 3        | 1      | grupo por comisión, creado desde la API                   |
+      | English  | 3        | 1      | group per class section, created from the API             |
+      | Spanish  | 4        | 4      | comandos de lista negra para los administradores          |
+      | English  | 4        | 4      | blacklist commands for the admins                         |
+
+  # Five numbered sections in order, then the contact call to action with no number (R52).
+  @s9
+  # reiBOT page 13
+  Scenario: reiBOT page 13
+    Given I open the reiBOT project page in <language>
+    Then the number and name lines of the reiBOT project page's sections read, in order, "<sections>"
+    And the contact call to action closes the reiBOT project page, with no number and name line
+
+    Examples:
+      | language | sections                                                                                      |
+      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Moderación, 04 · La API, 05 · Con qué está hecho     |
+      | English  | 01 · The problem, 02 · How it is used, 03 · Moderation, 04 · The API, 05 · What it is built with |
+
+  # Each section has its heading (R52).
+  @s9
+  # reiBOT page 14
+  Scenario: reiBOT page 14
+    Given I open the reiBOT project page in <language>
+    Then the heading of section <section> of the reiBOT project page reads "<heading>"
+
+    Examples:
+      | language | section | heading                                      |
+      | Spanish  | 01      | Grupos que había que ordenar a mano          |
+      | English  | 01      | Groups that had to be kept in order by hand  |
+      | Spanish  | 02      | Un comando y estás en el grupo               |
+      | English  | 02      | One command and you are in the group         |
+      | Spanish  | 03      | Moderación sin mirar el teléfono             |
+      | English  | 03      | Moderation without watching the phone        |
+      | Spanish  | 04      | Una API que arma los grupos de cada materia  |
+      | English  | 04      | An API that sets up each subject's groups    |
+      | Spanish  | 05      | WhatsApp Web, sin nadie frente a la pantalla |
+      | English  | 05      | WhatsApp Web, with nobody at the screen      |
+
+  # The bodies and leads of the sections that have one (R52).
+  @s10 @s13 @s14 @s15
+  # reiBOT page 15
+  Scenario: reiBOT page 15
+    Given I open the reiBOT project page in <language>
+    Then the body of section <section> of the reiBOT project page reads "<body>"
+
+    Examples:
+      | language | section | body |
+      | Spanish  | 01      | Cada materia tenía un grupo de WhatsApp por comisión. Encontrar el propio, pedir el enlace por privado, frenar el spam y contestar una y otra vez dónde estaba el SIU o cómo funcionaban las becas era trabajo manual de los administradores del Centro de Estudiantes. |
+      | English  | 01      | Every subject had one WhatsApp group per class section. Finding yours, asking for the link in private, stopping spam and answering over and over where the SIU was or how grants worked was manual work for the Student Union's admins. |
+      | Spanish  | 03      | Solo los administradores usan los comandos de moderación; el resto, el bot lo hace solo, en cada grupo donde es administrador: |
+      | English  | 03      | Only the admins use the moderation commands; the bot does the rest on its own, in every group where it is an admin: |
+      | Spanish  | 04      | Las materias viven en MongoDB con su cantidad de comisiones y sus etiquetas de búsqueda. Desde una API REST en Express, el bot completa lo que falta: |
+      | English  | 04      | The subjects live in MongoDB with their number of class sections and their search tags. Through a REST API in Express, the bot fills in what is missing: |
+      | Spanish  | 05      | reiBOT maneja WhatsApp Web desde un Chromium sin ventana, con Puppeteer y whatsapp-web.js. Express expone la API que crea y renombra los grupos; MongoDB guarda las materias con sus comisiones y códigos, y las respuestas frecuentes y la lista negra viven en archivos JSON. |
+      | English  | 05      | reiBOT drives WhatsApp Web from a headless Chromium, with Puppeteer and whatsapp-web.js. Express serves the API that creates and renames the groups; MongoDB stores the subjects with their class sections and codes, and the frequent answers and the blacklist live in JSON files. |
+
+  # How it is used: four numbered steps, each with its lead in bold and its commands in monospace (R52).
+  @s11
+  # reiBOT page 16
+  Scenario: reiBOT page 16
+    Given I open the reiBOT project page in <language>
+    Then step <position> of section 02 of the reiBOT project page reads "<step>", with "<lead>" in bold
+    And step <position> of section 02 of the reiBOT project page shows "<commands>" in monospace
+
+    Examples:
+      | language | position | lead              | commands               | step                                                                                                                                    |
+      | Spanish  | 1        | Buscar.           | !g b <materia>         | Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código.              |
+      | English  | 1        | Search.           | !g b <subject>         | Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code.                        |
+      | Spanish  | 2        | Sumarse.          | !g i <código>          | Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado.     |
+      | English  | 2        | Join.             | !g i <code>            | Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private. |
+      | Spanish  | 3        | Preguntar.        | !becas, !siu, !wifi    | Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi.                                                          |
+      | English  | 3        | Ask.              | !becas, !siu, !wifi    | Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi.                                                                |
+      | Spanish  | 4        | Sumar respuestas. | !faq <nombre>          | Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva.                             |
+      | English  | 4        | Add answers.      | !faq <name>            | Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer.                                                |
+
+  # Beside the steps from 960px and under them below, the bot's avatar in a round frame: no phone, window or television around it (R52).
+  @s12
+  # reiBOT page 17
+  Scenario: reiBOT page 17
+    Given the screen is <size>
+    And I open the reiBOT project page in <language>
+    Then section 02 of the reiBOT project page shows the image "<avatar>" in a round frame, with no phone, window or television
+    And the avatar of the reiBOT project page sits <place> the steps
+
+    Examples:
+      | size     | language | place  | avatar           |
+      | 390x844  | Spanish  | under  | Avatar de reiBOT |
+      | 768x1024 | English  | under  | reiBOT avatar    |
+      | 1440x900 | Spanish  | beside | Avatar de reiBOT |
+
+  # Moderation: four cards, each a title and a line (R52).
+  @s13
+  # reiBOT page 18
+  Scenario: reiBOT page 18
+    Given I open the reiBOT project page in <language>
+    Then card <position> of section 03 of the reiBOT project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title                     | line                                                                                                |
+      | Spanish  | 1        | Lista negra               | Un número bloqueado sale del grupo apenas entra.                                                    |
+      | English  | 1        | Blacklist                 | A blocked number is removed the moment it joins.                                                    |
+      | Spanish  | 2        | Limpieza con confirmación | Revisa todos los grupos y muestra a quién sacaría; los saca solo cuando un administrador lo confirma. |
+      | English  | 2        | Cleanup with confirmation | It checks every group and shows whom it would remove; it removes them only once an admin confirms.  |
+      | Spanish  | 3        | Enlaces vigilados         | Cada enlace publicado en un grupo llega al grupo de administradores, con el grupo y el autor.       |
+      | English  | 3        | Watched links             | Every link posted in a group reaches the admins' group, with the group and the author.              |
+      | Spanish  | 4        | Grupos cerrados           | Solo los administradores cambian el nombre, la descripción o la foto de cada grupo.                 |
+      | English  | 4        | Locked groups             | Only the admins change each group's name, description or picture.                                   |
+
+  # The four cards are two in a row from 960px and one under the other below (R52).
+  @s13
+  # reiBOT page 19
+  Scenario: reiBOT page 19
+    Given the screen is <size>
+    And I open the reiBOT project page with no stored language
+    Then the cards of section 03 of the reiBOT project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 768x1024 | 1       |
+      | 1440x900 | 2       |
+
+  # The API: four items, each a title and a line; no endpoint is named (R52, R47).
+  @s14
+  # reiBOT page 20
+  Scenario: reiBOT page 20
+    Given I open the reiBOT project page in <language>
+    Then item <position> of section 04 of the reiBOT project page reads "<title>" with "<line>"
+
+    Examples:
+      | language | position | title              | line                                                                             |
+      | Spanish  | 1        | Crea los grupos    | Uno por comisión, con el nombre de la materia y su número.                       |
+      | English  | 1        | Creates the groups | One per class section, named after the subject and its number.                   |
+      | Spanish  | 2        | Los cierra         | Solo los administradores editan su información.                                  |
+      | English  | 2        | Locks them         | Only the admins can edit their info.                                             |
+      | Spanish  | 3        | Les da un código   | Seis caracteres del hash SHA-256 de su identificador, guardados con la materia.  |
+      | English  | 3        | Gives each a code  | Six characters of the SHA-256 hash of its ID, stored with the subject.           |
+      | Spanish  | 4        | Los renombra       | Un cambio de nombre en la base llega al grupo de WhatsApp.                       |
+      | English  | 4        | Renames them       | A rename in the database reaches the WhatsApp group.                             |
+
+  # Built with: the chips, names that are not translated (R52, R1).
+  @s15
+  # reiBOT page 21
+  Scenario: reiBOT page 21
+    Given I open the reiBOT project page with no stored language
+    Then the chips of section 05 of the reiBOT project page read, in order, "Node.js, JavaScript, whatsapp-web.js, Puppeteer, Express, MongoDB, Mongoose"
+
+  # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R52, R3).
+  @s16
+  # reiBOT page 22
+  Scenario: reiBOT page 22
+    Given I open the reiBOT project page in <language>
+    Then the contact call to action of the reiBOT project page has the address #contacto
+    And the heading of the contact call to action of the reiBOT project page reads "<heading>"
+    And the contact call to action of the reiBOT project page reads "<line>"
+    And the contact call to action of the reiBOT project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
+    And the contact call to action of the reiBOT project page has a button "<back>" to ../#reibot
+    And no phone number is in the reiBOT project page's DOM
+
+    Examples:
+      | language | heading                                      | line                                                                           | back                  |
+      | Spanish  | ¿Tu comunidad vive en grupos de WhatsApp?    | Puedo automatizar lo repetitivo y dejarles a los administradores lo que importa. | Volver al portfolio   |
+      | English  | Does your community live in WhatsApp groups? | I can automate the repetitive part and leave the admins what matters.          | Back to the portfolio |
+
+  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R52, R5, R6).
+  @s3 @s17
+  # reiBOT page 23
+  Scenario: reiBOT page 23
+    Given I open the reiBOT project page with no stored language
+    Then the reiBOT project page has 5 anchors
+    And the reiBOT project page has <count> anchors to <address> that open in the same tab
+    And no anchor of the reiBOT project page leads outside the site, the mailto link aside
+
+    Examples:
+      | count | address                    |
+      | 2     | ../#reibot                 |
+      | 1     | #contacto                  |
+      | 1     | #advisor-title             |
+      | 1     | mailto:contacto@reimon.dev |
+
+  # It names no endpoint, no repository and not the author (R52, R47, R48).
+  @s1 @s3
+  # reiBOT page 24
+  Scenario: reiBOT page 24
+    Given I open the reiBOT project page in <language>
+    Then the reiBOT project page names no endpoint
+    And no text, title, description or image alternative of the reiBOT project page names "<name>"
+
+    Examples:
+      | language | name     |
+      | Spanish  | Ramón    |
+      | English  | Ligorria |
+      | Spanish  | github   |
+
+  # Contrast, touch targets and focus rings (R52, R10, R11).
+  @s1 @s2
+  # reiBOT page 25
+  Scenario: reiBOT page 25
+    Given I open the reiBOT project page with no stored language
+    Then text contrast of the reiBOT project page is at least 4.5 to 1 in both languages
+    And every control and link of the reiBOT project page has a touch target of at least 44 by 44 pixels
+    And every control and link of the reiBOT project page shows a visible focus ring when focused
+
+  # It prints under R7: dark ink on a light background, every section whole, the chat in its phone without its header and input bar, and no controls (R52, R7, R46).
+  @s18
+  # reiBOT page 26
+  Scenario: reiBOT page 26
+    Given I open the reiBOT project page with no stored language
+    When I print the reiBOT project page
+    Then the printed page is A4 portrait with dark ink on a light background
+    And every section of the reiBOT project page is printed whole
+    And the sample chat of the reiBOT project page is printed inside its phone
+    And the <piece> of the reiBOT project page is not printed
+
+    Examples:
+      | piece                                 |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |
+      | phone header                          |
+      | phone input bar                       |
+
+  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's red, shown at every size (R52, R20, R10, R11, R14).
+  @s19 @s20
+  # reiBOT page 27
+  Scenario: reiBOT page 27
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the reiBOT panel's detail link reads "<text>" and leads to reibot/ in the same tab
+    And the reiBOT panel's detail link is a button filled with the red #ff5a45, with dark text that reaches 4.5 to 1
+    And the reiBOT detail link is shown
+    And the reiBOT detail link has a touch target of at least 44 by 44 pixels
+
+    Examples:
+      | size     | language | text                         |
+      | 360x640  | Spanish  | Ver el proyecto en detalle → |
+      | 390x844  | English  | See the project in detail →  |
+      | 768x1024 | Spanish  | Ver el proyecto en detalle → |
+      | 1440x900 | Spanish  | Ver el proyecto en detalle → |
+
+  # Following it opens the reiBOT project page in the language of the portfolio (R52).
+  @s19
+  # reiBOT page 28
+  Scenario: reiBOT page 28
+    Given I have switched the portfolio to English
+    When I activate the reiBOT panel's detail link
+    Then the reiBOT project page is open in the same tab
+    And the reiBOT project page is in English
