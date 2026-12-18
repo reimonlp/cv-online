@@ -1190,6 +1190,21 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const roundFrame = (w: World, image: Element) =>
     [image, ...h.ancestorsUntil(image, undefined)].slice(0, 3).some((node) => /^50%$/.test(words(declared(w, node, 'border-radius') ?? '')));
   const ROUND_PAGES = '(reiBOT|Curso Inicial|Cinema CEFI)';
+  // Beside the title the header lays two columns: the frame's track is capped, and the frame's figure fills no more than it (R53, R54).
+  const cappedBeside = (w: World, frameEl: Element, most: string, what: string) => {
+    const tracks = words(declared(w, header(w), 'grid-template-columns') ?? '');
+    const cap = Number(/(\d+(?:\.\d+)?)px\)?$/.exec(tracks)?.[1] ?? NaN);
+    if (!(cap <= Number(most))) fail(`${what}'s column is "${tracks}", not capped at ${most}px`);
+    const holder = frameEl.closest('figure') ?? fail(`${what} stands in no figure`);
+    const width = declared(w, holder, 'width') ?? '';
+    if (width && width !== '100%' && !((lengthDeclared(w, holder, 'width') ?? Infinity) <= Number(most))) fail(`${what}'s figure is ${width} wide`);
+  };
+  // A frame prints with every part named, on the printed page.
+  const printsWhole = (w: World, nodes: Element[]) => {
+    if (w.media.type !== 'print') fail('The page is not printing');
+    for (const node of nodes) if (!shownElement(w.sheet, node, w.media)) fail(`${node.className || node.tagName} does not print`);
+  };
+  const windowParts = (frameEl: Element) => [frameEl, frameEl.querySelector('.bar') ?? fail('The window has no header'), frameEl.querySelector('img') ?? fail('The window holds no image')];
 
   const roundSteps: StepDefinition[] = [
     // reiBOT's avatar and the Curso Inicial seal: the panel's own image, in a round frame, with no phone, window or television.
@@ -1252,15 +1267,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       placed(w, query(w, 'h1'), courseWindow(w), place, 'The window');
       if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(courseWindow(w)) & 4)) fail('The window comes before the buttons');
     } },
-    // Beside the title the header lays two columns: the window's track is capped, and the window fills no more than it.
     { pattern: /^the header window of the Curso Inicial project page is at most (\d+) pixels wide$/, run: (w, most) => {
       onCourse(w);
-      const tracks = words(declared(w, header(w), 'grid-template-columns') ?? '');
-      const cap = Number(/(\d+(?:\.\d+)?)px\)?$/.exec(tracks)?.[1] ?? NaN);
-      if (!(cap <= Number(most))) fail(`The window's column is "${tracks}", not capped at ${most}px`);
-      const holder = courseWindow(w).closest('figure') ?? fail('The window stands in no figure');
-      const width = declared(w, holder, 'width') ?? '';
-      if (width && width !== '100%' && !((lengthDeclared(w, holder, 'width') ?? Infinity) <= Number(most))) fail(`The window's figure is ${width} wide`);
+      cappedBeside(w, courseWindow(w), most, 'The window');
     } },
     { pattern: /^the only monospace text of the steps of section 02 of the Curso Inicial project page is "(.+)"$/, run: (w, only) => {
       onCourse(w);
@@ -1274,11 +1283,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the capture of the Curso Inicial project page is printed inside its window frame, with its header$/, run: (w) => {
       onCourse(w);
-      if (w.media.type !== 'print') fail('The page is not printing');
-      const frameEl = courseWindow(w);
-      for (const node of [frameEl, frameEl.querySelector('.bar') ?? fail('The window has no header'), frameEl.querySelector('img') ?? fail('The window holds no image')]) {
-        if (!shownElement(w.sheet, node, w.media)) fail(`${node.className || node.tagName} does not print`);
-      }
+      printsWhole(w, windowParts(courseWindow(w)));
     } },
     { pattern: /^the seal of the Curso Inicial project page is printed$/, run: (w) => {
       onCourse(w);
@@ -1300,10 +1305,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const filmsWindow = (w: World) => {
     const found = Array.from(section(w, '02').querySelectorAll('.browser'));
     return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} windows`);
-  };
-  const printsWhole = (w: World, nodes: Element[]) => {
-    if (w.media.type !== 'print') fail('The page is not printing');
-    for (const node of nodes) if (!shownElement(w.sheet, node, w.media)) fail(`${node.className || node.tagName} does not print`);
   };
 
   const cinemaSteps: StepDefinition[] = [
@@ -1330,15 +1331,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       placed(w, query(w, 'h1'), projection(w), place, 'The projection screen');
       if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(projection(w)) & 4)) fail('The screen comes before the buttons');
     } },
-    // Beside the title the header lays two columns: the screen's track is capped, and the screen fills no more than it.
     { pattern: /^the projection screen of the Cinema CEFI project page is at most (\d+) pixels wide$/, run: (w, most) => {
       onCinema(w);
-      const tracks = words(declared(w, header(w), 'grid-template-columns') ?? '');
-      const cap = Number(/(\d+(?:\.\d+)?)px\)?$/.exec(tracks)?.[1] ?? NaN);
-      if (!(cap <= Number(most))) fail(`The screen's column is "${tracks}", not capped at ${most}px`);
-      const holder = projection(w).closest('figure') ?? fail('The screen stands in no figure');
-      const width = declared(w, holder, 'width') ?? '';
-      if (width && width !== '100%' && !((lengthDeclared(w, holder, 'width') ?? Infinity) <= Number(most))) fail(`The screen's figure is ${width} wide`);
+      cappedBeside(w, projection(w), most, 'The screen');
     } },
     { pattern: /^the steps of section 02 of the Cinema CEFI project page have no monospace text$/, run: (w) => {
       onCinema(w);
@@ -1361,8 +1356,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the capture of section 02 of the Cinema CEFI project page is printed inside its window frame, with its header$/, run: (w) => {
       onCinema(w);
-      const frameEl = filmsWindow(w);
-      printsWhole(w, [frameEl, frameEl.querySelector('.bar') ?? fail('The window has no header'), frameEl.querySelector('img') ?? fail('The window holds no image')]);
+      printsWhole(w, windowParts(filmsWindow(w)));
     } }
   ];
 
