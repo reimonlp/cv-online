@@ -384,14 +384,14 @@ flow('Flow 6 — Touch targets', async () => {
       .map(({ control, box }) => control.outerHTML.slice(0, 70) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height))`));
   }
   assert.deepEqual([...new Set(small)], []);
-  // Step 2: on both phones the nine Student Union class frames and the two course titles measure at least 44 by 44, and the panel fits.
+  // Step 2: on both phones the nine Student Union class frames, the two course titles and the detail link measure at least 44 by 44, and the panel fits.
   for (const size of ['360x640', '390x844']) {
     await viewport(size);
     await settle();
     await scrollToPanel(panelAt('leadership'));
-    const targets = await evaluate(`[...document.querySelectorAll('#leadership .frames [data-role="zoom"], #leadership .taught h3 a')]
+    const targets = await evaluate(`[...document.querySelectorAll('#leadership .frames [data-role="zoom"], #leadership .taught h3 a, #leadership .to-page a')]
       .map((control) => { const box = control.getBoundingClientRect(); return [control.tagName, Math.round(box.width), Math.round(box.height)]; })`);
-    assert.equal(targets.length, 11, `${size}: nine frames and two titles`);
+    assert.equal(targets.length, 12, `${size}: nine frames, two titles and the detail link`);
     assert.deepEqual(targets.filter(([, width, height]) => width < 44 || height < 44), [], `${size}: every class frame and course title is at least 44 by 44`);
     assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size}: the panel fits one screen`);
   }
@@ -476,7 +476,7 @@ flow('Flow 9 — Browser print', async () => {
     '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
     '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .feats li', '#reibot .chips li', '#reibot .to-page a', '#curso-inicial .to-page a', '#cinema .to-page a', '#pizzas .to-page a', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
+    '#reibot .feats li', '#reibot .chips li', '#reibot .to-page a', '#curso-inicial .to-page a', '#cinema .to-page a', '#pizzas .to-page a', '#leadership .to-page a', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
     '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips',
     '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
@@ -583,8 +583,8 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail links lead inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero', '#reibot', '#curso-inicial', '#cinema', '#pizzas'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
-    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false], ['cinema/', false], ['pyzza/', false]]);
+  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#proyectos', '#neurohogar', '#turnero', '#reibot', '#curso-inicial', '#cinema', '#pizzas', '#leadership'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
+    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false], ['cinema/', false], ['pyzza/', false], ['centro-estudiantes/', false]]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -595,7 +595,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other: the only folders are the pages', the code and the assets.
-  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'cinema', 'curso-inicial', 'germinator', 'pyzza', 'reibot', 'src', 'tareas-hogar', 'turnero']);
+  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'germinator', 'pyzza', 'reibot', 'src', 'tareas-hogar', 'turnero']);
   assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
@@ -3185,7 +3185,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
     // Step 13: each bar is its count over 1100, the largest.
     const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 512, 93, 48]);
+    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 544, 93, 48]);
     for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
     // Step 16: ten links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
@@ -4366,6 +4366,163 @@ flow('Flow 42 — Pyzza! project page', async () => {
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, header: 2, images: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+    }
+  }
+});
+
+flow('Flow 43 — Centro de Estudiantes project page', async () => {
+  const PATH = 'centro-estudiantes/';
+  const data = projectPage('centro-estudiantes');
+  const part = (id) => data.sections.find((section) => section.id === id);
+  const openPage = projectPageAt(PATH);
+  const lessons = panel('leadership').lessons;
+  const playlists = lessons.map((course) => course.link);
+
+  // Steps 1 and 12: first visit in Spanish, the night violet ground with its violet and gold glows and lilac accent, its title and favicon; nothing from outside the site.
+  await open({ fresh: true, path: PATH });
+  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+  assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Centro de Estudiantes — reimon.dev', '/assets/icon.svg']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(16, 13, 24)', 'rgb(197, 155, 255)']);
+  assert.ok(first.glow.includes('rgba(124, 58, 237') && first.glow.includes('rgba(245, 197, 24'), 'the violet and the gold glows');
+  await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+  await sleep(300);
+  assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
+
+  // Step 2: the panel's lilac button after its chips and above the courses, at every size, with the panel still on one screen and its lead at 13px on the short phone;
+  // the playlists stay; it opens the page in the stored language; the toggle and the way back.
+  for (const size of FIT_SIZES) {
+    await openIn('en', '#leadership', size);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#leadership .to-page a'); const own = link.getBoundingClientRect();
+      // From the tablet's landscape on, the courses stand in the photo's column: the button tops them only when they share its column.
+      const lessons = document.querySelector('#leadership .lessons').getBoundingClientRect(); const shared = lessons.left < own.right && own.left < lessons.right;
+      return [${SEEN}(link), !shared || own.bottom <= lessons.top,
+        [...document.querySelectorAll('#leadership .taught-head a')].map((node) => node.getAttribute('href')), parseFloat(getComputedStyle(document.querySelector('#leadership .lead')).fontSize)]; })()`);
+    assert.deepEqual(shown.slice(0, 3), [true, true, playlists], `${size}: the detail button shows above the courses, and the playlists stay`);
+    if (size === '360x640') assert.equal(shown[3], 13, `${size}: the lead is 13px`);
+    await panelFits('leadership', `${size} en`);
+  }
+  await openIn('en', '#leadership');
+  const button = await evaluate(`(() => { const link = document.querySelector('#leadership .to-page a'); const style = getComputedStyle(link);
+    return { text: link.textContent, fill: style.backgroundColor, ink: style.color }; })()`);
+  assert.deepEqual(button, { text: panel('leadership').page.label.en, fill: 'rgb(197, 155, 255)', ink: 'rgb(22, 13, 38)' });
+  await follow('#leadership .to-page a');
+  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/centro-estudiantes/', 'en']);
+  assert.equal(await evaluate('document.title'), 'Student Union — reimon.dev');
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#leadership', 'es']);
+  assert.ok(await evaluate(`Math.abs(document.getElementById('leadership').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+  const unlp = await evaluate(`getComputedStyle(document.querySelector('#leadership .chapter')).color`);
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Steps 3 to 8: every text of the data in this language, none of the other; no name, phone, endpoint, repository or the reel's host.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+    for (const pair of pageStrings(data)) {
+      const wanted = pair[language].replaceAll('`', '');
+      assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
+      const left = pair[other].replaceAll('`', '');
+      if (left.length > 20 && left !== wanted) assert.ok(!body.includes(left), `${language}: "${left}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|reimonlp|instagram|\/admin|\/login/i, `${language}: no author's name, phone, repository, endpoint or the reel's host`);
+    assert.equal(hasForbiddenText(source), false);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.intro svg, .bdd-mark').length,
+      title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
+      photo: [document.querySelectorAll('.intro img').length, document.querySelector('.intro img').alt, parseFloat(getComputedStyle(document.querySelector('.intro img')).borderTopLeftRadius) > 0,
+        document.querySelectorAll('.intro :is(.android, .browser, .tv, .screen)').length, document.querySelector('.intro img').closest('a, button') === null],
+      figures: [...document.querySelectorAll('.figures dt')].map((node) => node.textContent),
+      rows: [...document.querySelectorAll('.votes > li')].map((row) => [row.querySelector('.name').textContent.replace(/\\s+/g, ' ').trim(), row.querySelector('b').textContent.replace(/\\s+/g, ' ').trim(),
+        Math.round(1000 * row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width) / 1000]),
+      cards: [...document.querySelectorAll('.apps > li')].map((card) => [card.querySelector('h3').textContent, card.querySelector('a').getAttribute('href'), card.querySelector('a').target]),
+      courses: [...document.querySelectorAll('.course-taught h3')].map((head) => [head.querySelector('a').textContent, head.querySelector('a').getAttribute('href'), head.querySelector('a').target, head.querySelector('a').relList.contains('noopener')]),
+      frames: [...document.querySelectorAll('.class-frames figure')].map((figure) => [figure.querySelector('img').alt, figure.querySelector('figcaption').textContent]),
+      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+    assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: the chapter in its colour, no logo, still pictures`);
+    assert.deepEqual(content.title, [data.title[language], data.highlight[language], 'rgb(197, 155, 255)'], `${language}: the title with its lilac word`);
+    assert.deepEqual(content.photo, [1, data.capture.alt[language], true, 0, true], `${language}: the team photo, rounded, unframed, not a control`);
+    assert.deepEqual(content.figures, data.figures.map((figure) => figure.value[language]));
+    assert.deepEqual(content.rows, part('election').lists.map((list) => [`${list.name[language]} ${list.note[language]}`, `${list.count[language]} ${list.percent[language]}`, Math.round(1000 * list.share) / 1000]),
+      `${language}: the two lists, each bar its votes over 1670`);
+    assert.deepEqual(content.cards, [['reiBOT', '../reibot/', ''], ['Cinema CEFI', '../cinema/', ''], ['Curso Inicial 2022', '../curso-inicial/', '']], `${language}: the three systems in this tab`);
+    assert.deepEqual(content.courses, lessons.map((course) => [course.title[language], course.link, '_blank', true]), `${language}: each course title opens its playlist`);
+    assert.deepEqual(content.frames, lessons.flatMap((course) => course.shots.map((shot) => [shot.alt[language], shot.caption[language]])), `${language}: the nine frames`);
+    assert.deepEqual(content.anchors, ['../#leadership', '#contacto', '#election-title', '../reibot/', '../cinema/', '../curso-inicial/', ...playlists.map((link) => `${link} _blank`), `mailto:${PROFILE.email}`, '../#leadership'],
+      `${language}: ten links, the playlists in a new tab`);
+
+    // Steps 3, 6, 7, 10, 11: the layout by width, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const wide = widthOf(size) >= 960;
+      const m = await evaluate(`(() => {
+        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        return { wide: document.documentElement.scrollWidth - innerWidth,
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          cards: inFirstRow('.apps > li'), frames: inFirstRow('.course-taught:first-of-type .class-frames figure'), photoWidth: box('.intro .photo').width,
+          beside: box('.intro h1').right <= box('.intro .photo').left && box('.intro h1').bottom > box('.intro .photo').top,
+          under: box('.intro .photo').top >= box('.intro .actions').bottom, level: box('.intro .photo').top >= box('.intro h1').top - 1 };
+      })()`);
+      assert.deepEqual([m.wide, m.past, m.cards, m.frames], [0, [], wide ? 3 : 1, wide ? 5 : 2], `${at}: the layout`);
+      assert.deepEqual([m.beside, m.under], [wide, !wide], `${at}: the photo beside or under the title`);
+      if (wide) assert.ok(m.photoWidth <= 460.5 && m.level, `${at}: the photo is ${m.photoWidth}px wide and starts no higher than the title`);
+      if (size === '390x844') {
+        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
+      }
+      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+    }
+
+    // Step 11: one main landmark, the photo and the frames described, the bars out of the tree, and every control by keyboard.
+    const tree = await readerTree();
+    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], ...lessons.flatMap((course) => course.shots.map((shot) => shot.alt[language]))],
+      `${language}: the photo and the nine frames`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.votes .track')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the bars are not read`);
+    await viewport('1440x900');
+    await press('Escape');
+    await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
+    const reached = [];
+    for (let step = 0; step < 11; step++) {
+      if (step) await press('Tab');
+      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
+      reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
+    }
+    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(11).keys()], `${language}: Tab reaches every control`);
+  }
+
+  // Steps 3 and 8: the two jumps stay here, and the last button leads back to the panel.
+  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#election-title', '#election-title']]) {
+    await open({ fresh: true, path: PATH });
+    await clickOn(selector);
+    await sleep(200);
+    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/centro-estudiantes/', hash, true]);
+  }
+  await open({ path: PATH });
+  await follow('#contacto .actions a:last-child');
+  assert.equal(await evaluate('location.pathname + location.hash'), '/#leadership');
+
+  // Step 9: the printable CV does not give the election figures.
+  const cv = readFileSync(join(DIST, 'cv.html'), 'utf8');
+  for (const text of ['1.670', '1,670', '61,92', '61.92', 'La Fuente', '+888']) assert.ok(!cv.includes(text), `cv.html gives "${text}"`);
+
+  // Step 13: print from a desktop and a phone window: the photo, the bars and the frames print.
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '390x844']) {
+      await openPage(language, { size });
+      await send('Emulation.setEmulatedMedia', { media: 'print' });
+      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
+        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
+        bars: [...document.querySelectorAll('.votes .fill')].filter(${SEEN}).length,
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption)')].filter((node) => !node.closest('figure')).map((node) => getComputedStyle(node).color))] })`);
+      await send('Emulation.setEmulatedMedia', { media: '' });
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 5, images: 10, bars: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
     }
   }
 });
