@@ -19,141 +19,85 @@ Feature: Pyzza panel
       | Spanish  |
       | English  |
 
-  # The panel keeps its label; its lead, the exact text of R34, tells the vegan pizza business that Pyzza! priced, and five bullets follow (R27, R34).
-  @s11 @s14 @s15
+  # The panel keeps its label; its lead is the shorter one of R34, telling the vegan pizza business that Pyzza! priced (R27, R34).
+  @s18 @s36 @s37
   # Pyzza panel 2
   Scenario: Pyzza panel 2
     Given I open the portfolio in <language>
     Then the vegan pizza venture panel's label reads "<label>"
     And the vegan pizza venture panel's lead reads "<lead>"
-    And the vegan pizza venture panel has 5 bullets
 
     Examples:
-      | language | label                                    | lead                                                                                                                                                                                                                                                                    |
-      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Elaboré y vendí pizzas veganas en La Plata, con quesos vegetales de producción propia: Paparella de papa, mozzarella de girasol y queso de maní. Para fijar sus precios con datos reales, desarrollé Pyzza!, una aplicación propia que calcula el costo de cada receta. |
-      | English  | Food · My own business · 2018–2022       | I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe.    |
+      | language | label                                    | lead                                                                                                                                                     |
+      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno. |
+      | English  | Food · My own business · 2018–2022       | Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.     |
 
-  # Five benefit bullets, each "Head: detail", counting eleven pizzas (R27).
-  @s15 @s56
+  # The panel shows one capture of the app, the costing, and nothing else: no bullets, no chips, no receipt, no thumbnails and no polaroids; the receipt moved to the project page and the polaroids left the site (R27, R58).
+  @s16 @s17 @s80
   # Pyzza panel 3
   Scenario: Pyzza panel 3
-    Given I open the portfolio in <language>
-    Then bullet <position> of the vegan pizza venture panel reads "<bullet>"
+    Given I open the portfolio with no stored language
+    Then the vegan pizza venture panel has no <content>
 
     Examples:
-      | language | position | bullet                                                                                                                       |
-      | Spanish  | 1        | El costo real de cada pizza: suma sus ingredientes, sus preparaciones, la caja y el gas de sus minutos de horno.             |
-      | Spanish  | 2        | Recetas dentro de recetas: la Paparella o la prepizza tienen su propio costo por unidad y entran en cualquier pizza.         |
-      | Spanish  | 3        | Lo que se tira también se paga: cada ingrediente lleva su merma, como la cebolla, que rinde 80 %.                            |
-      | Spanish  | 4        | Un precio cambia y todo se recalcula: cargás la harina nueva y se actualizan las once pizzas, con cada precio fechado.       |
-      | Spanish  | 5        | Lista para vender: margen configurable, precio redondeado a $50 y una carta pública con foto y precio.                       |
-      | English  | 1        | The real cost of every pizza: it adds up its ingredients, its preparations, the box and the gas for its minutes in the oven. |
-      | English  | 2        | Recipes inside recipes: Paparella or the pizza base have their own cost per unit and go into any pizza.                      |
-      | English  | 3        | What gets thrown away is paid for too: every ingredient carries its trim waste, like onion, which yields 80%.                |
-      | English  | 4        | One price changes and everything follows: enter the new flour price and all eleven pizzas update, every price dated.         |
-      | English  | 5        | Ready to sell: an adjustable margin, prices rounded to $50 and a public menu with photo and price.                           |
+      | content    |
+      | bullets    |
+      | chips      |
+      | receipt    |
+      | thumbnails |
+      | polaroids  |
 
-  # The Margarita receipt is titled after the pizza, has seven rows and a note on the rounding and the prices' year (R27).
-  @s16
-  # Pyzza panel 4
-  Scenario: Pyzza panel 4
-    Given I open the portfolio in <language>
-    Then the Pyzza! receipt is titled "<title>"
-    And the Pyzza! receipt has 7 rows
-    And the Pyzza! receipt's note reads "<note>"
-
-    Examples:
-      | language | title                  | note                                          |
-      | Spanish  | Margarita · costo real | Redondeado a $50 · precios de 2021            |
-      | English  | Margarita · real cost  | Rounded to $50 · Argentine pesos, 2021 prices |
-
-  # The receipt's rows follow the app's order, with decimal commas in Spanish and decimal points in English (R27).
-  @s16
-  # Pyzza panel 5
-  Scenario: Pyzza panel 5
-    Given I open the portfolio in <language>
-    Then row <position> of the Pyzza! receipt reads "<label>" and "<amount>"
-
-    Examples:
-      | language | position | label                 | amount  |
-      | Spanish  | 1        | Ingredientes (5)      | $67,92  |
-      | Spanish  | 2        | Preparaciones (3)     | $74,84  |
-      | Spanish  | 3        | Caja                  | $23,00  |
-      | Spanish  | 4        | Costo                 | $165,76 |
-      | Spanish  | 5        | Gas · 20 min de horno | $1,06   |
-      | Spanish  | 6        | Con margen de 200 %   | $500,46 |
-      | Spanish  | 7        | Precio de venta       | $500    |
-      | English  | 1        | Ingredients (5)       | $67.92  |
-      | English  | 2        | Preparations (3)      | $74.84  |
-      | English  | 3        | Box                   | $23.00  |
-      | English  | 4        | Cost                  | $165.76 |
-      | English  | 5        | Gas · 20 oven minutes | $1.06   |
-      | English  | 6        | With a 200% margin    | $500.46 |
-      | English  | 7        | Sale price            | $500    |
-
-  # Screen readers get the receipt as label and value pairs in the page language (R25).
-  @s10
-  # Pyzza panel 6
-  Scenario: Pyzza panel 6
-    Given I open the portfolio in <language>
-    Then screen readers get the Pyzza! receipt as label and value pairs
-
-    Examples:
-      | language |
-      | Spanish  |
-      | English  |
-
-  # At 960px wide or more the costing capture shows in the browser window and the strip holds the other three screens (R17, R27).
-  @s1 @s6 @s17
+  # From 960px wide the costing capture shows whole in the browser window headed "Costeo · Margarita" / "Costing · Margarita", with nothing over it; the window is at the left, turned about 8deg around its vertical axis and rotated -1deg, and the wordmark, the lead and the button are on the right (R17, R27, R43, R58).
+  @s16 @s19 @s54
   # Pyzza panel 7
   Scenario: Pyzza panel 7
     Given the screen is <size>
-    And I open the portfolio in Spanish
-    Then the Pyzza! costing capture shows in the browser window
-    And the Pyzza! strip shows the screenshots captioned, in order, "Recetas, Preparaciones, Ingredientes"
+    And I open the portfolio in <language>
+    Then the Pyzza! costing capture shows whole in the browser window headed "<caption>", with nothing over it
+    And the Pyzza! browser window is at the left of the copy, turned about 8deg around its vertical axis and rotated -1deg
 
     Examples:
-      | size      |
-      | 1024x768  |
-      | 1280x720  |
-      | 1366x768  |
-      | 1440x900  |
-      | 1920x1080 |
+      | size      | language | caption             |
+      | 1024x768  | Spanish  | Costeo · Margarita  |
+      | 1280x720  | English  | Costing · Margarita |
+      | 1366x768  | Spanish  | Costeo · Margarita  |
+      | 1440x900  | English  | Costing · Margarita |
+      | 1920x1080 | Spanish  | Costeo · Margarita  |
 
-  # Below 960px wide there is no browser window: the costing capture is the fourth thumbnail of the strip (R17, R24, R27).
-  @s6 @s7 @s9 @s18
+  # Below 960px wide the window goes on top, full width and not rotated, and shows the capture cropped to a square from its top left corner, so the pizza and its ingredients read larger (R27, R24, R58).
+  @s13 @s20
   # Pyzza panel 8
   Scenario: Pyzza panel 8
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then the Pyzza! browser window is not shown
-    And the Pyzza! strip shows the screenshots captioned, in order, "<captions>"
+    Then the Pyzza! browser window headed "<caption>" is on top of the copy, full width and not rotated
+    And the Pyzza! browser window shows the costing capture cropped to a square from its top left corner
 
     Examples:
-      | size     | language | captions                                     |
-      | 360x640  | Spanish  | Recetas, Preparaciones, Ingredientes, Costeo |
-      | 390x844  | Spanish  | Recetas, Preparaciones, Ingredientes, Costeo |
-      | 768x1024 | Spanish  | Recetas, Preparaciones, Ingredientes, Costeo |
-      | 844x390  | Spanish  | Recetas, Preparaciones, Ingredientes, Costeo |
-      | 390x844  | English  | Recipes, Preparations, Ingredients, Costing  |
+      | size     | language | caption             |
+      | 360x640  | Spanish  | Costeo · Margarita  |
+      | 390x844  | English  | Costing · Margarita |
+      | 768x1024 | Spanish  | Costeo · Margarita  |
+      | 844x390  | English  | Costing · Margarita |
 
-  # The costing capture opens the viewer, captioned "Costeo", wherever it shows (R17, R27).
-  @s6 @s18
+  # The costing capture opens the viewer with the whole capture, captioned "Costeo · Margarita", at every size (R17, R27).
+  @s7 @s20 @s54
   # Pyzza panel 9
   Scenario: Pyzza panel 9
     Given the screen is <size>
-    And I open the portfolio in Spanish
-    When I activate the screenshot "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio"
-    Then the viewer is open with the largest file of "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio" at 1x
-    And the viewer shows the title "Costeo"
+    And I open the portfolio in <language>
+    When I activate the screenshot "<description>"
+    Then the viewer is open with the largest file of "<description>" at 1x
+    And the viewer shows the title "<caption>"
 
     Examples:
-      | size     |
-      | 390x844  |
-      | 1440x900 |
+      | size     | language | description                                                                | caption             |
+      | 390x844  | Spanish  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio | Costeo · Margarita  |
+      | 768x1024 | English  | Cost of the Margarita pizza: ingredients, preparations, baking and price   | Costing · Margarita |
+      | 1440x900 | Spanish  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio | Costeo · Margarita  |
 
-  # The costing capture is announced once at each size, not twice (R25).
-  @s10
+  # The costing capture is announced once, and so is its window header (R25, R43).
+  @s14
   # Pyzza panel 10
   Scenario: Pyzza panel 10
     Given the screen is <size>
@@ -163,21 +107,24 @@ Feature: Pyzza panel
     Examples:
       | size     |
       | 360x640  |
+      | 390x844  |
       | 768x1024 |
       | 1024x768 |
 
-  # Below 720px wide each bullet keeps its head; the detail after the colon is not shown (R24, R27).
-  @s7 @s18
-  # Pyzza panel 11
-  Scenario: Pyzza panel 11
+  # In print the window prints whole, uncropped and without the tilt, with its header, and the lead prints (R7, R27, R43).
+  @s5 @s55
+  # Pyzza panel 15
+  Scenario: Pyzza panel 15
     Given the screen is <size>
-    And I open the portfolio in Spanish
-    Then the heads of the five Pyzza! bullets are shown
+    And I open the portfolio with no stored language
+    When I print the portfolio
+    Then the Pyzza! costing capture is printed whole, uncropped and without the tilt, in its window with its header
+    And the vegan pizza venture panel's lead is printed
 
     Examples:
-      | size    |
-      | 360x640 |
-      | 390x844 |
+      | size     |
+      | 390x844  |
+      | 1440x900 |
 
   # The CV's pizza venture entry gains one line naming what Pyzza! does (R28).
   @s20
@@ -203,8 +150,8 @@ Feature: Pyzza panel
       | foto y precio             |
       | once pizzas               |
 
-  # The panel's worked examples from the app's data illustrate the CV line and stay out of the CV (R28, §3).
-  @s2 @s20
+  # The worked examples of the Pyzza! page, from the app's data, illustrate the CV line and stay out of the CV (R28, §3).
+  @s22 @s72
   # Pyzza panel 13
   Scenario: Pyzza panel 13
     Given I open the printable CV

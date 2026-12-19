@@ -13,8 +13,8 @@ Feature: Menú panel
     And the Menú panel comes right after the Tareas Hogar panel
     And the Menú panel has the address #menu
 
-  # The label in its strict format, the title and the lead (R57, R31).
-  @s3
+  # The label in its strict format, the title and the shorter lead of R34 (R57, R31, R34).
+  @s36 @s37 @s39
   # Menú panel 2
   Scenario: Menú panel 2
     Given I open the portfolio in <language>
@@ -23,43 +23,21 @@ Feature: Menú panel
     And the lead of the Menú panel reads "<lead>"
 
     Examples:
-      | language | label                             | lead                                                                                                                                                        |
-      | Spanish  | Software · Proyecto propio · 2026 | Creé Menú, una PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: lo que carga una persona aparece al instante en el teléfono de las demás. |
-      | English  | Software · My own project · 2026  | I created Menú, an open-source (AGPL-3.0) PWA where a household shares its recipes in real time: what one person adds shows up instantly on everyone else’s phone.          |
+      | language | label                             | lead                                                                                                                                                                       |
+      | Spanish  | Software · Proyecto propio · 2026 | PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: dos personas pueden editar la misma receta y sus cambios se combinan campo por campo. |
+      | English  | Software · My own project · 2026  | Open-source (AGPL-3.0) PWA where a household shares its recipes in real time: two people can edit the same recipe and their changes merge field by field.                  |
 
-  # Five bullets, each "Head: detail" with the head in bold; the last one names what is still in progress (R57).
-  @s2 @s5
+  # The panel has no bullets and no tags: what they said is on the project page (R57, R58).
+  @s78 @s80
   # Menú panel 3
   Scenario: Menú panel 3
-    Given I open the portfolio in <language>
-    Then the Menú panel has 5 bullets
-    And bullet <position> of the Menú panel reads "<bullet>"
-    And bullet <position> of the Menú panel has the bold head "<head>"
+    Given I open the portfolio with no stored language
+    Then the Menú panel has no <content>
 
     Examples:
-      | language | position | head                          | bullet                                                                                                                  |
-      | Spanish  | 1        | Sin fricción para entrar      | Sin fricción para entrar: cuenta de Google y un link de invitación; el grupo se arma en un minuto.                      |
-      | Spanish  | 2        | Dos personas, la misma receta | Dos personas, la misma receta: si editan a la vez, los cambios se combinan campo por campo y fila por fila.             |
-      | Spanish  | 3        | Recetas completas             | Recetas completas: ingredientes, porciones, carbohidratos por porción y nota, con buscador y sugerencias del grupo.     |
-      | Spanish  | 4        | Cada grupo ve solo lo suyo    | Cada grupo ve solo lo suyo: Row Level Security en Postgres, con 145 pruebas de la base.                                 |
-      | Spanish  | 5        | En desarrollo                 | En desarrollo: el calendario del mes, con almuerzo y cena, y la lista de compras.                                       |
-      | English  | 1        | No friction to join           | No friction to join: a Google account and an invitation link; the group is set up in a minute.                          |
-      | English  | 2        | Two people, one recipe        | Two people, one recipe: when both edit at once, the changes merge field by field and row by row.                        |
-      | English  | 3        | Complete recipes              | Complete recipes: ingredients, servings, carbs per serving and a note, with search and the group’s suggestions.         |
-      | English  | 4        | Each group sees only its own  | Each group sees only its own: Row Level Security in Postgres, with 145 database tests.                                  |
-      | English  | 5        | In progress                   | In progress: the month’s calendar, with lunch and dinner, and the shopping list.                                        |
-
-  # Eight tags, in order (R57).
-  @s6
-  # Menú panel 4
-  Scenario: Menú panel 4
-    Given I open the portfolio in <language>
-    Then the tags of the Menú panel read, in order, "<tags>"
-
-    Examples:
-      | language | tags                                                                                                   |
-      | Spanish  | Tiempo real, Merge por campo, Link de invitación, Entrar con Google, Row Level Security, Supabase, PWA, Instalable |
-      | English  | Real time, Field-level merge, Invitation link, Google sign-in, Row Level Security, Supabase, PWA, Installable     |
+      | content |
+      | bullets |
+      | tags    |
 
   # The built-with badge counts the 92 scenarios of the app's repository (R57, R40).
   @s4 @s36
@@ -74,8 +52,8 @@ Feature: Menú panel
       | 1440x900 | Spanish  | escenarios Gherkin |
       | 390x844  | English  | Gherkin scenarios  |
 
-  # The panel's one link leads to the project page in the same tab, drawn as a terracotta button; the panel shows neither the repository nor the live app (R57, R5, R10, R11).
-  @s7 @s9 @s32
+  # The panel's one link, "Explorar la app →" / "Explore the app →", leads to the project page in the same tab, drawn as a terracotta button; the panel shows neither the repository nor the live app (R57, R5, R10, R11, R58).
+  @s77 @s83
   # Menú panel 6
   Scenario: Menú panel 6
     Given the screen is <size>
@@ -88,10 +66,10 @@ Feature: Menú panel
     And the Menú panel does not show "menu.reimon.dev"
 
     Examples:
-      | size     | language | text                         |
-      | 360x640  | Spanish  | Ver el proyecto en detalle → |
-      | 390x844  | English  | See the project in detail →  |
-      | 1440x900 | Spanish  | Ver el proyecto en detalle → |
+      | size     | language | text              |
+      | 360x640  | Spanish  | Explorar la app → |
+      | 390x844  | English  | Explore the app → |
+      | 1440x900 | Spanish  | Explorar la app → |
 
   # Following it opens the Menú project page in the language of the portfolio (R57).
   @s7
@@ -102,20 +80,22 @@ Feature: Menú panel
     Then the Menú project page is open in the same tab
     And the Menú project page is in English
 
-  # Two captures in the site's Android phone, each an enlargeable screenshot with its caption (R57, R17, R45).
-  @s8 @s34
+  # One capture in the site's Android phone, the open recipe, an enlargeable screenshot; its caption is neither shown nor read on the panel, and the viewer shows it; the recipe list and the desktop window are on the project page (R57, R17, R25, R45, R58).
+  @s15 @s78 @s79
   # Menú panel 8
   Scenario: Menú panel 8
-    Given I open the portfolio in <language>
-    Then the Menú panel has 2 screenshot buttons
-    And Menú capture <position> is in the Android phone, labelled "<label>" and captioned "<caption>"
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Menú panel has 1 screenshot buttons
+    And the Menú capture is in the Android phone, labelled "<label>: <description>"
+    And the caption of the Menú capture is neither shown nor read
+    When I activate the screenshot "<description>"
+    Then the viewer shows the title "<caption>"
 
     Examples:
-      | language | position | label                                                                                          | caption                  |
-      | Spanish  | 1        | Ampliar captura: Lista de recetas del grupo con buscador y botón para agregar                  | Recetas · buscador       |
-      | English  | 1        | Enlarge screenshot: The group’s recipe list with search and an add button                      | Recipes · search         |
-      | Spanish  | 2        | Ampliar captura: Receta abierta con ingredientes, porciones, carbohidratos por porción y nota   | Receta · todos sus datos |
-      | English  | 2        | Enlarge screenshot: An open recipe with ingredients, servings, carbs per serving and a note    | Recipe · all its data    |
+      | size     | language | label              | description                                                                  | caption                  |
+      | 1440x900 | Spanish  | Ampliar captura    | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota | Receta · todos sus datos |
+      | 390x844  | English  | Enlarge screenshot | An open recipe with ingredients, servings, carbs per serving and a note      | Recipe · all its data    |
 
   # The panel is dark in its own warm palette with the terracotta accent (R57).
   @s3
@@ -125,42 +105,8 @@ Feature: Menú panel
     Then the Menú panel's ground is a gradient from #161311 to #4a2a1a
     And the accent of the Menú panel is the terracotta #f58e5b
 
-  # Phones show the bullet heads; the short phone shows the heads of the first two bullets and drops the chips (R57, R24).
-  @s10
-  # Menú panel 10
-  Scenario: Menú panel 10
-    Given the screen is <size>
-    And I open the portfolio with no stored language
-    Then the <piece> is <state>
-
-    Examples:
-      | size    | piece                                       | state  |
-      | 390x844 | heads of the Menú bullets                   | shown  |
-      | 390x844 | detail after the colon of the Menú bullets  | hidden |
-      | 360x640 | heads of the first two Menú bullets         | shown  |
-      | 360x640 | Menú bullets from the third on              | hidden |
-      | 360x640 | Menú chips                                  | hidden |
-
-  # Tablets and desktops drop nothing of the panel (R57, R24).
-  @s10
-  # Menú panel 11
-  Scenario: Menú panel 11
-    Given the screen is <size>
-    And I open the portfolio with no stored language
-    Then the <piece> is shown
-
-    Examples:
-      | size      | piece                                      |
-      | 768x1024  | detail after the colon of the Menú bullets |
-      | 768x1024  | Menú bullets from the third on             |
-      | 1024x768  | Menú chips                                 |
-      | 1280x720  | detail after the colon of the Menú bullets |
-      | 1366x768  | Menú bullets from the third on             |
-      | 1440x900  | Menú chips                                 |
-      | 1920x1080 | detail after the colon of the Menú bullets |
-
-  # The detail link and the two captures never drop (R57, R24).
-  @s35
+  # The panel drops nothing at any size: the button and the capture, whole, stay (R57, R24).
+  @s76
   # Menú panel 12
   Scenario: Menú panel 12
     Given the screen is <size>
@@ -175,14 +121,6 @@ Feature: Menú panel
       | 768x1024  |
       | 1366x768  |
       | 1920x1080 |
-
-  # On phones, screen readers still get the bullet details (R25, R57).
-  @s10
-  # Menú panel 13
-  Scenario: Menú panel 13
-    Given the screen is 390x844
-    And I open the portfolio with no stored language
-    Then the detail after the colon of the Menú bullets is still read by screen readers
 
   # The panel fits one screen at every size, in both languages (R14, R57).
   @s3
@@ -212,17 +150,17 @@ Feature: Menú panel
     And the Menú entry of cv.html names "<claim>"
 
     Examples:
-      | claim                                |
-      | menu.reimon.dev                      |
-      | github.com/neurohogar/meal-planner   |
-      | AGPL-3.0                             |
-      | Svelte 5                             |
-      | Supabase                             |
-      | Row Level Security                   |
-      | campo por campo                      |
-      | 92 escenarios BDD                    |
-      | 145 pruebas pgTAP                    |
-      | calendario y compras en desarrollo   |
+      | claim                              |
+      | menu.reimon.dev                    |
+      | github.com/neurohogar/meal-planner |
+      | AGPL-3.0                           |
+      | Svelte 5                           |
+      | Supabase                           |
+      | Row Level Security                 |
+      | campo por campo                    |
+      | 92 escenarios BDD                  |
+      | 145 pruebas pgTAP                  |
+      | calendario y compras en desarrollo |
 
   # cv.pdf is regenerated: it says what the Menú entry says and stays two A4 pages (R57, R42).
   @s30

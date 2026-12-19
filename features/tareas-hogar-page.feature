@@ -65,9 +65,9 @@ Feature: Tareas Hogar page
     And the Tareas Hogar project page has the site's favicon
 
     Examples:
-      | language | description                                                                                                                                                                 |
+      | language | description                                                                                                                                                                                  |
       | Spanish  | Tareas Hogar: una lista de tareas del hogar para cabezas que olvidan, se traban o se saturan. Una PWA offline-first diseñada desde la investigación sobre TDAH, autismo y altas capacidades. |
-      | English  | Tareas Hogar: a household task list for minds that forget, freeze or get overwhelmed. An offline-first PWA designed from research on ADHD, autism and giftedness.           |
+      | English  | Tareas Hogar: a household task list for minds that forget, freeze or get overwhelmed. An offline-first PWA designed from research on ADHD, autism and giftedness.                            |
 
   # The top bar: the back link to the Tareas Hogar panel and the language toggle, always in view (R50, R18).
   @s4
@@ -79,9 +79,9 @@ Feature: Tareas Hogar page
     And the back link of the Tareas Hogar project page reads "<back>" and leads to ../#neurohogar
 
     Examples:
-      | language | back                      |
-      | Spanish  | ← Volver al portfolio     |
-      | English  | ← Back to the portfolio   |
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
 
   # Following the back link opens the portfolio at the Tareas Hogar panel (R50, R18).
   @s4
@@ -102,9 +102,9 @@ Feature: Tareas Hogar page
     And the pitch of the Tareas Hogar project page reads "<pitch>"
 
     Examples:
-      | language | label                              | pitch                                                                                                                                                                       |
-      | Spanish  | Software · Proyecto propio · 2026  | Una lista de tareas del hogar tranquila, para cabezas que olvidan, se traban o se saturan. Cada decisión de diseño sale de la investigación sobre TDAH, autismo y altas capacidades. |
-      | English  | Software · My own project · 2026   | A calm household task list for minds that forget, freeze or get overwhelmed. Every design decision comes from research on ADHD, autism and giftedness.                     |
+      | language | label                             | pitch                                                                                                                                                                                |
+      | Spanish  | Software · Proyecto propio · 2026 | Una lista de tareas del hogar tranquila, para cabezas que olvidan, se traban o se saturan. Cada decisión de diseño sale de la investigación sobre TDAH, autismo y altas capacidades. |
+      | English  | Software · My own project · 2026  | A calm household task list for minds that forget, freeze or get overwhelmed. Every design decision comes from research on ADHD, autism and giftedness.                               |
 
   # The header shows the pending list capture in the site's Android phone, beside the title from 960px and under it below (R50, R45).
   @s5
@@ -130,9 +130,9 @@ Feature: Tareas Hogar page
     And the header button "<github>" links to https://github.com/neurohogar/tareas-hogar in a new tab without access to the opener
 
     Examples:
-      | language | talk       | github                     |
-      | Spanish  | Hablemos   | Ver el código en GitHub ↗  |
-      | English  | Let's talk | View the code on GitHub ↗  |
+      | language | talk       | github                    |
+      | Spanish  | Hablemos   | Ver el código en GitHub ↗ |
+      | English  | Let's talk | View the code on GitHub ↗ |
 
   # Four figures, each a number and a line (R50).
   @s6
@@ -142,15 +142,15 @@ Feature: Tareas Hogar page
     Then figure <position> of the Tareas Hogar project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number | line                                               |
-      | Spanish  | 1        | 889    | escenarios Gherkin, cada uno probado por mutación  |
-      | English  | 1        | 889    | Gherkin scenarios, each one tested by mutation     |
-      | Spanish  | 2        | 4      | informes de investigación detrás del diseño        |
-      | English  | 2        | 4      | research reports behind the design                 |
-      | Spanish  | 3        | 0      | rachas, puntos o contadores de atrasadas           |
-      | English  | 3        | 0      | streaks, points or overdue counters                |
-      | Spanish  | 4        | 2      | funciones retiradas porque no se usaban            |
-      | English  | 4        | 2      | features retired because nobody used them          |
+      | language | position | number | line                                              |
+      | Spanish  | 1        | 889    | escenarios Gherkin, cada uno probado por mutación |
+      | English  | 1        | 889    | Gherkin scenarios, each one tested by mutation    |
+      | Spanish  | 2        | 4      | informes de investigación detrás del diseño       |
+      | English  | 2        | 4      | research reports behind the design                |
+      | Spanish  | 3        | 0      | rachas, puntos o contadores de atrasadas          |
+      | English  | 3        | 0      | streaks, points or overdue counters               |
+      | Spanish  | 4        | 2      | funciones retiradas porque no se usaban           |
+      | English  | 4        | 2      | features retired because nobody used them         |
 
   # Seven numbered sections in order, then the contact call to action with no number (R50).
   @s7
@@ -161,9 +161,9 @@ Feature: Tareas Hogar page
     And the contact call to action closes the Tareas Hogar project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                                  |
+      | language | sections                                                                                                                                                |
       | Spanish  | 01 · El problema, 02 · Diseño basado en evidencia, 03 · Cómo se usa, 04 · La app, 05 · Cómo evoluciona, 06 · Cómo está probado, 07 · Con qué está hecho |
-      | English  | 01 · The problem, 02 · Evidence-based design, 03 · How it works, 04 · The app, 05 · How it evolves, 06 · How it is tested, 07 · What it is built with     |
+      | English  | 01 · The problem, 02 · Evidence-based design, 03 · How it works, 04 · The app, 05 · How it evolves, 06 · How it is tested, 07 · What it is built with   |
 
   # Each section has its heading (R50).
   @s7
@@ -173,21 +173,21 @@ Feature: Tareas Hogar page
     Then the heading of section <section> of the Tareas Hogar project page reads "<heading>"
 
     Examples:
-      | language | section | heading                                           |
-      | Spanish  | 01      | Lo difícil no es acordarse: es empezar            |
-      | English  | 01      | The hard part is not remembering: it is starting  |
-      | Spanish  | 02      | Cuatro reglas que salen de la investigación       |
-      | English  | 02      | Four rules that come from the research            |
-      | Spanish  | 03      | Cada tarea dice por dónde empezar                 |
-      | English  | 03      | Every task says where to start                    |
-      | Spanish  | 04      | Tres pantallas, nada de ruido                     |
-      | English  | 04      | Three screens, no noise                           |
-      | Spanish  | 05      | Lo que no se usa, se saca                         |
-      | English  | 05      | What nobody uses comes out                        |
-      | Spanish  | 06      | 889 escenarios, de la fila al historial           |
-      | English  | 06      | 889 scenarios, from the row to the history        |
-      | Spanish  | 07      | Funciona sin conexión, en cualquier teléfono      |
-      | English  | 07      | It works offline, on any phone                    |
+      | language | section | heading                                          |
+      | Spanish  | 01      | Lo difícil no es acordarse: es empezar           |
+      | English  | 01      | The hard part is not remembering: it is starting |
+      | Spanish  | 02      | Cuatro reglas que salen de la investigación      |
+      | English  | 02      | Four rules that come from the research           |
+      | Spanish  | 03      | Cada tarea dice por dónde empezar                |
+      | English  | 03      | Every task says where to start                   |
+      | Spanish  | 04      | Tres pantallas, nada de ruido                    |
+      | English  | 04      | Three screens, no noise                          |
+      | Spanish  | 05      | Lo que no se usa, se saca                        |
+      | English  | 05      | What nobody uses comes out                       |
+      | Spanish  | 06      | 889 escenarios, de la fila al historial          |
+      | English  | 06      | 889 scenarios, from the row to the history       |
+      | Spanish  | 07      | Funciona sin conexión, en cualquier teléfono     |
+      | English  | 07      | It works offline, on any phone                   |
 
   # The bodies and leads of the sections that have one (R50).
   @s7 @s8 @s12 @s13
@@ -197,15 +197,15 @@ Feature: Tareas Hogar page
     Then the body of section <section> of the Tareas Hogar project page reads "<body>"
 
     Examples:
-      | language | section | body |
+      | language | section | body                                                                                                                                                                                                                                                                                                                                   |
       | Spanish  | 01      | Casi todas las apps de tareas dan por hecho que el problema es la memoria. Para muchas personas con TDAH, autismo o altas capacidades, lo difícil es arrancar, y lo segundo es no sentirse mal por lo que quedó atrás. Tareas Hogar está diseñada alrededor de esas dos cosas, para una persona sola o para quienes comparten la casa. |
-      | English  | 01      | Nearly every task app assumes the problem is memory. For many people with ADHD, autism or giftedness, the hard part is getting started, and the second hardest is not feeling bad about what slipped. Tareas Hogar is designed around both, for one person or for people who share a home. |
-      | Spanish  | 02      | Antes de escribir código reuní cuatro informes sobre investigación publicada: TDAH, autismo, altas capacidades y doble excepcionalidad, y hogares compartidos. Cada hallazgo lleva sus fuentes y la solidez de su evidencia. Toda función respeta estas reglas: |
-      | English  | 02      | Before writing code I put together four reports on published research: ADHD, autism, giftedness and twice-exceptionality, and shared homes. Every finding carries its sources and the strength of its evidence. Every feature follows these rules: |
-      | Spanish  | 06      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, complejidad, duplicación y una suite de Playwright contra los emuladores de Firebase. |
-      | English  | 06      | Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, complexity, duplication, and a Playwright suite against the Firebase emulators. |
-      | Spanish  | 07      | Funciona sin conexión y sincroniza entre dispositivos cuando vuelve. Trae su propia tipografía, Atkinson Hyperlegible, y sus emoji, así se ve igual en cualquier teléfono. Es software libre: cualquiera puede publicar su propia copia con un proyecto gratuito de Firebase. |
-      | English  | 07      | It works offline and syncs across devices when the connection comes back. It bundles its own typeface, Atkinson Hyperlegible, and its emoji, so it looks the same on every phone. It is free software: anyone can publish their own copy with a free Firebase project. |
+      | English  | 01      | Nearly every task app assumes the problem is memory. For many people with ADHD, autism or giftedness, the hard part is getting started, and the second hardest is not feeling bad about what slipped. Tareas Hogar is designed around both, for one person or for people who share a home.                                             |
+      | Spanish  | 02      | Antes de escribir código reuní cuatro informes sobre investigación publicada: TDAH, autismo, altas capacidades y doble excepcionalidad, y hogares compartidos. Cada hallazgo lleva sus fuentes y la solidez de su evidencia. Toda función respeta estas reglas:                                                                        |
+      | English  | 02      | Before writing code I put together four reports on published research: ADHD, autism, giftedness and twice-exceptionality, and shared homes. Every finding carries its sources and the strength of its evidence. Every feature follows these rules:                                                                                     |
+      | Spanish  | 06      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, complejidad, duplicación y una suite de Playwright contra los emuladores de Firebase.                                                                                                                                           |
+      | English  | 06      | Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, complexity, duplication, and a Playwright suite against the Firebase emulators.                                                                                                                                                           |
+      | Spanish  | 07      | Funciona sin conexión y sincroniza entre dispositivos cuando vuelve. Trae su propia tipografía, Atkinson Hyperlegible, y sus emoji, así se ve igual en cualquier teléfono. Es software libre: cualquiera puede publicar su propia copia con un proyecto gratuito de Firebase.                                                          |
+      | English  | 07      | It works offline and syncs across devices when the connection comes back. It bundles its own typeface, Atkinson Hyperlegible, and its emoji, so it looks the same on every phone. It is free software: anyone can publish their own copy with a free Firebase project.                                                                 |
 
   # The four research rules, numbered, each with its title and line (R50).
   @s8
@@ -215,51 +215,53 @@ Feature: Tareas Hogar page
     Then research rule <position> of the Tareas Hogar project page reads "<title>" with "<line>"
 
     Examples:
-      | language | position | title                 | line                                                                                 |
-      | Spanish  | 1        | Empezar cuesta menos  | Un primer paso concreto y una tarea por vez.                                         |
-      | English  | 1        | Starting costs less   | A concrete first step, and one task at a time.                                       |
-      | Spanish  | 2        | Cero culpa            | Sin rachas que se rompen ni contadores de atrasadas que crecen.                      |
-      | English  | 2        | Zero guilt            | No streaks to break and no overdue counters that keep growing.                       |
-      | Spanish  | 3        | Invitar, no ordenar   | La persona decide de qué se entera y cuándo; la app no cambia nada por su cuenta.    |
-      | English  | 3        | Invite, do not order  | The person decides what they hear about and when; the app changes nothing on its own. |
-      | Spanish  | 4        | Tono adulto           | Sin puntos, medallas ni mascotas: describe hechos, no felicita ni reta.              |
-      | English  | 4        | Adult tone            | No points, badges or mascots: it states facts, and neither praises nor scolds.       |
+      | language | position | title                | line                                                                                  |
+      | Spanish  | 1        | Empezar cuesta menos | Un primer paso concreto y una tarea por vez.                                          |
+      | English  | 1        | Starting costs less  | A concrete first step, and one task at a time.                                        |
+      | Spanish  | 2        | Cero culpa           | Sin rachas que se rompen ni contadores de atrasadas que crecen.                       |
+      | English  | 2        | Zero guilt           | No streaks to break and no overdue counters that keep growing.                        |
+      | Spanish  | 3        | Invitar, no ordenar  | La persona decide de qué se entera y cuándo; la app no cambia nada por su cuenta.     |
+      | English  | 3        | Invite, do not order | The person decides what they hear about and when; the app changes nothing on its own. |
+      | Spanish  | 4        | Tono adulto          | Sin puntos, medallas ni mascotas: describe hechos, no felicita ni reta.               |
+      | English  | 4        | Adult tone           | No points, badges or mascots: it states facts, and neither praises nor scolds.        |
 
-  # How it works: four numbered steps, each with its lead in bold, and the task panel capture in the phone (R50, R45).
-  @s9
+  # How it works: four numbered steps, each with its lead in bold, and the task panel capture in the phone, which lives on this page and not on the panel (R50, R45, R58).
+  @s8 @s84
   # Tareas Hogar page 17
   Scenario: Tareas Hogar page 17
     Given I open the Tareas Hogar project page in <language>
     Then step <position> of section 03 of the Tareas Hogar project page reads "<step>", with "<lead>" in bold
     And section 03 of the Tareas Hogar project page shows the capture "<capture>" in the Android phone
+    And the portfolio does not show the capture "<capture>"
 
     Examples:
-      | language | position | lead             | step                                                                                                                                              | capture                                                      |
-      | Spanish  | 1        | Primer paso.     | Primer paso. La fila muestra el primer paso concreto, y las tareas largas avanzan de a un paso con «Hecho».                                     | Panel de tarea con primer paso, otros pasos y versión mínima |
-      | English  | 1        | First step.      | First step. The row shows the first concrete step, and long tasks move forward one step at a time with "Done".                                  | Task panel with first step, further steps and minimum version |
-      | Spanish  | 2        | Versión mínima.  | Versión mínima. «Solo el inodoro» también cuenta: «Hice la mínima» la marca como hecha y el historial lo recuerda.                              | Panel de tarea con primer paso, otros pasos y versión mínima |
-      | English  | 2        | Minimum version. | Minimum version. "Just the toilet" counts too: "I did the minimum" marks it done, and the history remembers it.                                 | Task panel with first step, further steps and minimum version |
-      | Spanish  | 3        | Sin culpa.       | Sin culpa. Lo atrasado se lee «Tocaba el lunes 13 20:00 · hace 2 días»: un dato, no una advertencia.                                           | Panel de tarea con primer paso, otros pasos y versión mínima |
-      | English  | 3        | No guilt.        | No guilt. An overdue task reads "Was due Monday 13 20:00 · 2 days ago": a fact, not a warning.                                                  | Task panel with first step, further steps and minimum version |
-      | Spanish  | 4        | Vuelve sola.     | Vuelve sola. Las recurrentes vuelven cada tantos días u horas, o ciertos días de la semana o del mes, con franja horaria si hace falta.         | Panel de tarea con primer paso, otros pasos y versión mínima |
-      | English  | 4        | It comes back.   | It comes back. Recurring tasks come back every so many days or hours, or on chosen days of the week or month, with a time window when needed.   | Task panel with first step, further steps and minimum version |
+      | language | position | lead             | step                                                                                                                                          | capture                                                       |
+      | Spanish  | 1        | Primer paso.     | Primer paso. La fila muestra el primer paso concreto, y las tareas largas avanzan de a un paso con «Hecho».                                   | Panel de tarea con primer paso, otros pasos y versión mínima  |
+      | English  | 1        | First step.      | First step. The row shows the first concrete step, and long tasks move forward one step at a time with "Done".                                | Task panel with first step, further steps and minimum version |
+      | Spanish  | 2        | Versión mínima.  | Versión mínima. «Solo el inodoro» también cuenta: «Hice la mínima» la marca como hecha y el historial lo recuerda.                            | Panel de tarea con primer paso, otros pasos y versión mínima  |
+      | English  | 2        | Minimum version. | Minimum version. "Just the toilet" counts too: "I did the minimum" marks it done, and the history remembers it.                               | Task panel with first step, further steps and minimum version |
+      | Spanish  | 3        | Sin culpa.       | Sin culpa. Lo atrasado se lee «Tocaba el lunes 13 20:00 · hace 2 días»: un dato, no una advertencia.                                          | Panel de tarea con primer paso, otros pasos y versión mínima  |
+      | English  | 3        | No guilt.        | No guilt. An overdue task reads "Was due Monday 13 20:00 · 2 days ago": a fact, not a warning.                                                | Task panel with first step, further steps and minimum version |
+      | Spanish  | 4        | Vuelve sola.     | Vuelve sola. Las recurrentes vuelven cada tantos días u horas, o ciertos días de la semana o del mes, con franja horaria si hace falta.       | Panel de tarea con primer paso, otros pasos y versión mínima  |
+      | English  | 4        | It comes back.   | It comes back. Recurring tasks come back every so many days or hours, or on chosen days of the week or month, with a time window when needed. | Task panel with first step, further steps and minimum version |
 
-  # The app: the panel's three captures in the phone, each with its title and line (R50, R45).
-  @s10
+  # The app: three captures in the phone, each with its title and line: the pending list of the panel and two that live only on this page (R50, R45, R58).
+  @s8 @s62 @s84
   # Tareas Hogar page 18
   Scenario: Tareas Hogar page 18
     Given I open the Tareas Hogar project page in <language>
     Then app screen <position> of the Tareas Hogar project page shows the capture "<capture>" in the Android phone
     And app screen <position> of the Tareas Hogar project page reads "<title>" with "<line>"
+    And the portfolio <portfolio> the capture "<capture>"
 
     Examples:
-      | language | position | title          | line                                                                                   | capture                                                                  |
-      | Spanish  | 1        | Pendientes     | Lo que toca ahora, con su primer paso y su versión mínima a mano.                      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima    |
-      | English  | 1        | Pending        | What is due now, with its first step and its minimum version at hand.                  | Pending list with guilt-free dates, first step and minimum version       |
-      | Spanish  | 2        | Panel de tarea | El primer paso, los pasos siguientes y la versión mínima de cada tarea.                | Panel de tarea con primer paso, otros pasos y versión mínima             |
-      | English  | 2        | Task panel     | The first step, the next steps and the minimum version of each task.                   | Task panel with first step, further steps and minimum version            |
-      | Spanish  | 3        | Historial      | Lo hecho, agrupado por día, con las mínimas marcadas y la opción de deshacer.          | Historial agrupado por día con una mínima marcada                        |
-      | English  | 3        | History        | What was done, grouped by day, with the minimum ones marked and the option to undo.   | History grouped by day with one minimum marked                           |
+      | language | position | title          | line                                                                                | capture                                                               | portfolio     |
+      | Spanish  | 1        | Pendientes     | Lo que toca ahora, con su primer paso y su versión mínima a mano.                   | Lista de pendientes con fecha sin culpa, primer paso y versión mínima | shows         |
+      | English  | 1        | Pending        | What is due now, with its first step and its minimum version at hand.               | Pending list with guilt-free dates, first step and minimum version    | shows         |
+      | Spanish  | 2        | Panel de tarea | El primer paso, los pasos siguientes y la versión mínima de cada tarea.             | Panel de tarea con primer paso, otros pasos y versión mínima          | does not show |
+      | English  | 2        | Task panel     | The first step, the next steps and the minimum version of each task.                | Task panel with first step, further steps and minimum version         | does not show |
+      | Spanish  | 3        | Historial      | Lo hecho, agrupado por día, con las mínimas marcadas y la opción de deshacer.       | Historial agrupado por día con una mínima marcada                     | does not show |
+      | English  | 3        | History        | What was done, grouped by day, with the minimum ones marked and the option to undo. | History grouped by day with one minimum marked                        | does not show |
 
   # The three app screens are in a row from 720px and one under the other below (R50).
   @s10
@@ -283,19 +285,19 @@ Feature: Tareas Hogar page
     Then evolution row <position> of the Tareas Hogar project page has the code tag "<date>" and reads "<line>"
 
     Examples:
-      | language | position | date   | line                                                                                                              |
-      | Spanish  | 1        | 12 nov | Publicación con licencia AGPL-3.0 y un plan de doce épicas ordenadas a partir de la investigación.                |
-      | English  | 1        | 12 Nov | Public release under AGPL-3.0, and a plan of twelve epics ordered from the research.                              |
-      | Spanish  | 2        | 13 nov | Estado sin culpa y primer paso: lo atrasado deja de decir «Atrasada».                                             |
-      | English  | 2        | 13 Nov | Guilt-free status and first step: overdue tasks stop saying "Overdue".                                            |
-      | Spanish  | 3        | 15 nov | Versión mínima, que queda marcada en el historial.                                                                |
-      | English  | 3        | 15 Nov | Minimum version, marked as such in the history.                                                                   |
+      | language | position | date   | line                                                                                                             |
+      | Spanish  | 1        | 12 nov | Publicación con licencia AGPL-3.0 y un plan de doce épicas ordenadas a partir de la investigación.               |
+      | English  | 1        | 12 Nov | Public release under AGPL-3.0, and a plan of twelve epics ordered from the research.                             |
+      | Spanish  | 2        | 13 nov | Estado sin culpa y primer paso: lo atrasado deja de decir «Atrasada».                                            |
+      | English  | 2        | 13 Nov | Guilt-free status and first step: overdue tasks stop saying "Overdue".                                           |
+      | Spanish  | 3        | 15 nov | Versión mínima, que queda marcada en el historial.                                                               |
+      | English  | 3        | 15 Nov | Minimum version, marked as such in the history.                                                                  |
       | Spanish  | 4        | 17 nov | Etiquetas y esfuerzo, fuera: nadie los usaba. Se borraron del código, de los tests y de los datos guardados.     |
-      | English  | 4        | 17 Nov | Labels and effort, out: nobody used them. They were deleted from the code, the tests and the stored data.         |
+      | English  | 4        | 17 Nov | Labels and effort, out: nobody used them. They were deleted from the code, the tests and the stored data.        |
       | Spanish  | 5        | 20 nov | Las anotaciones, fuera: cada función se evalúa por lo que cuentan quienes la usan y por los datos que ya guarda. |
       | English  | 5        | 20 Nov | Annotations, out: every feature is judged by what its users report and by the data it already stores.            |
       | Spanish  | 6        | 24 nov | Reprogramar en bloque: todas las recurrentes vencidas de una vez, con vista previa y 5 segundos para deshacer.   |
-      | English  | 6        | 24 Nov | Block rescheduling: every overdue recurring task at once, with a preview and 5 seconds to undo.                   |
+      | English  | 6        | 24 Nov | Block rescheduling: every overdue recurring task at once, with a preview and 5 seconds to undo.                  |
 
   # The date sits beside its line from 720px and above it below (R50).
   @s11
@@ -306,10 +308,10 @@ Feature: Tareas Hogar page
     Then the date of every evolution row of the Tareas Hogar project page sits <place> its line
 
     Examples:
-      | size     | place      |
-      | 390x844  | above      |
-      | 768x1024 | beside     |
-      | 1440x900 | beside     |
+      | size     | place  |
+      | 390x844  | above  |
+      | 768x1024 | beside |
+      | 1440x900 | beside |
 
   # Eight areas from the largest count to the smallest, each with its count as text and its bar over the largest (R50, R25).
   @s12
@@ -378,9 +380,9 @@ Feature: Tareas Hogar page
     And no phone number is in the Tareas Hogar project page's DOM
 
     Examples:
-      | language | heading                                                   | line                                                           | back                    |
-      | Spanish  | ¿Un producto que tiene que cuidar a quien lo usa?         | Puedo diseñarlo desde la evidencia y probarlo regla por regla. | Volver al portfolio     |
-      | English  | A product that has to look after the people who use it?  | I can design it from the evidence and test it rule by rule.    | Back to the portfolio   |
+      | language | heading                                                 | line                                                           | back                  |
+      | Spanish  | ¿Un producto que tiene que cuidar a quien lo usa?       | Puedo diseñarlo desde la evidencia y probarlo regla por regla. | Volver al portfolio   |
+      | English  | A product that has to look after the people who use it? | I can design it from the evidence and test it rule by rule.    | Back to the portfolio |
 
   # The page has exactly these anchors; only the repository opens a new tab (R50, R5).
   @s15
@@ -392,11 +394,11 @@ Feature: Tareas Hogar page
     And the Tareas Hogar project page has 1 anchor to https://github.com/neurohogar/tareas-hogar that opens in a new tab without access to the opener
 
     Examples:
-      | count | address                     |
-      | 2     | ../#neurohogar              |
-      | 1     | #contacto                   |
-      | 1     | ../bdd-pipeline/            |
-      | 1     | mailto:contacto@reimon.dev  |
+      | count | address                    |
+      | 2     | ../#neurohogar             |
+      | 1     | #contacto                  |
+      | 1     | ../bdd-pipeline/           |
+      | 1     | mailto:contacto@reimon.dev |
 
   # It names no endpoint and not the author (R50, R47, R48).
   @s1
@@ -431,8 +433,8 @@ Feature: Tareas Hogar page
     And the <piece> of the Tareas Hogar project page is not printed
 
     Examples:
-      | piece                                    |
-      | stones                                   |
-      | language toggle                          |
-      | header buttons                           |
-      | buttons of the contact call to action    |
+      | piece                                 |
+      | stones                                |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |

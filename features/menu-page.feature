@@ -64,9 +64,9 @@ Feature: Menú page
     And the Menú project page has the site's favicon
 
     Examples:
-      | language | description                                                                                                                                  |
-      | Spanish  | Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras.     |
-      | English  | Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list.          |
+      | language | description                                                                                                                               |
+      | Spanish  | Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras. |
+      | English  | Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list.      |
 
   # The top bar: the back link to the Menú panel and the language toggle, always in view (R57, R18).
   @s13
@@ -102,24 +102,25 @@ Feature: Menú page
     And the pitch of the Menú project page reads "<pitch>"
 
     Examples:
-      | language | label                             | pitch                                                                                                                                                                                                  |
+      | language | label                             | pitch                                                                                                                                                                                                                        |
       | Spanish  | Software · Proyecto propio · 2026 | «¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás. |
-      | English  | Software · My own project · 2026  | “What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.  |
+      | English  | Software · My own project · 2026  | “What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.   |
 
-  # The header shows the desktop capture in the site's window frame, beside the title from 960px and under it below (R57, R43).
-  @s16
+  # The header shows the desktop capture in the site's window frame, beside the title from 960px and under it below; it lives only on this page, not on the panel (R57, R43, R58).
+  @s8 @s84
   # Menú page 10
   Scenario: Menú page 10
     Given the screen is <size>
     And I open the Menú project page in <language>
     Then the header of the Menú project page shows the capture "<capture>" in a window frame captioned "menu.reimon.dev"
     And the header window of the Menú project page sits <place> the title
+    And the portfolio does not show the capture "<capture>"
 
     Examples:
-      | size     | language | place  | capture                                                                                  |
-      | 390x844  | Spanish  | under  | Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba   |
-      | 768x1024 | English  | under  | Menú on a computer: the recipe list with search and the tab bar at the top               |
-      | 1440x900 | Spanish  | beside | Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba   |
+      | size     | language | place  | capture                                                                                |
+      | 390x844  | Spanish  | under  | Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba |
+      | 768x1024 | English  | under  | Menú on a computer: the recipe list with search and the tab bar at the top             |
+      | 1440x900 | Spanish  | beside | Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba |
 
   # The header's three buttons: the jump to the contact, the live app and the repository, both in a new tab (R57, R5).
   @s15 @s27 @s32
@@ -131,9 +132,9 @@ Feature: Menú page
     And the header button "<github>" links to https://github.com/neurohogar/meal-planner in a new tab without access to the opener
 
     Examples:
-      | language | talk       | app            | github                    |
-      | Spanish  | Hablemos   | Abrir Menú ↗   | Ver el código en GitHub ↗ |
-      | English  | Let's talk | Open Menú ↗    | View the code on GitHub ↗ |
+      | language | talk       | app          | github                    |
+      | Spanish  | Hablemos   | Abrir Menú ↗ | Ver el código en GitHub ↗ |
+      | English  | Let's talk | Open Menú ↗  | View the code on GitHub ↗ |
 
   # Four figures, each a number and a line (R57).
   @s17
@@ -143,15 +144,15 @@ Feature: Menú page
     Then figure <position> of the Menú project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number | line                                                |
-      | Spanish  | 1        | 92     | escenarios Gherkin, cada uno probado por mutación   |
-      | English  | 1        | 92     | Gherkin scenarios, each one tested by mutation      |
-      | Spanish  | 2        | 145    | pruebas de permisos y funciones en la base          |
-      | English  | 2        | 145    | permission and function tests in the database       |
+      | language | position | number | line                                                 |
+      | Spanish  | 1        | 92     | escenarios Gherkin, cada uno probado por mutación    |
+      | English  | 1        | 92     | Gherkin scenarios, each one tested by mutation       |
+      | Spanish  | 2        | 145    | pruebas de permisos y funciones en la base           |
+      | English  | 2        | 145    | permission and function tests in the database        |
       | Spanish  | 3        | 6      | casos de edición simultánea, resueltos fila por fila |
-      | English  | 3        | 6      | simultaneous-editing cases, resolved row by row     |
-      | Spanish  | 4        | 0      | reglas o avisos sobre lo que se come                |
-      | English  | 4        | 0      | rules or warnings about what you eat                |
+      | English  | 3        | 6      | simultaneous-editing cases, resolved row by row      |
+      | Spanish  | 4        | 0      | reglas o avisos sobre lo que se come                 |
+      | English  | 4        | 0      | rules or warnings about what you eat                 |
 
   # Seven numbered sections in order, then the contact call to action with no number (R57).
   @s18
@@ -162,8 +163,8 @@ Feature: Menú page
     And the contact call to action closes the Menú project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                 |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · En tiempo real, 04 · La app, 05 · Cómo avanza, 06 · Cómo está probado, 07 · Con qué está hecho |
+      | language | sections                                                                                                                                      |
+      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · En tiempo real, 04 · La app, 05 · Cómo avanza, 06 · Cómo está probado, 07 · Con qué está hecho       |
       | English  | 01 · The problem, 02 · How it works, 03 · In real time, 04 · The app, 05 · How it is going, 06 · How it is tested, 07 · What it is built with |
 
   # Each section has its heading (R57).
@@ -174,21 +175,21 @@ Feature: Menú page
     Then the heading of section <section> of the Menú project page reads "<heading>"
 
     Examples:
-      | language | section | heading                                            |
-      | Spanish  | 01      | Qué comemos y qué compramos                        |
-      | English  | 01      | What we eat and what we buy                        |
-      | Spanish  | 02      | Del link de invitación a la receta                 |
-      | English  | 02      | From the invitation link to the recipe             |
-      | Spanish  | 03      | Dos personas, la misma receta                      |
-      | English  | 03      | Two people, one recipe                             |
-      | Spanish  | 04      | Pensada para el teléfono                           |
-      | English  | 04      | Built for the phone                                |
-      | Spanish  | 05      | Lo que ya funciona y lo que sigue                  |
-      | English  | 05      | What already works and what comes next             |
+      | language | section | heading                                             |
+      | Spanish  | 01      | Qué comemos y qué compramos                         |
+      | English  | 01      | What we eat and what we buy                         |
+      | Spanish  | 02      | Del link de invitación a la receta                  |
+      | English  | 02      | From the invitation link to the recipe              |
+      | Spanish  | 03      | Dos personas, la misma receta                       |
+      | English  | 03      | Two people, one recipe                              |
+      | Spanish  | 04      | Pensada para el teléfono                            |
+      | English  | 04      | Built for the phone                                 |
+      | Spanish  | 05      | Lo que ya funciona y lo que sigue                   |
+      | English  | 05      | What already works and what comes next              |
       | Spanish  | 06      | 92 escenarios, del link de invitación al formulario |
-      | English  | 06      | 92 scenarios, from the invitation link to the form |
-      | Spanish  | 07      | Un core puro y cáscaras finas                      |
-      | English  | 07      | A pure core and thin shells                        |
+      | English  | 06      | 92 scenarios, from the invitation link to the form  |
+      | Spanish  | 07      | Un core puro y cáscaras finas                       |
+      | English  | 07      | A pure core and thin shells                         |
 
   # The bodies and leads of the sections that have one (R57).
   @s19 @s21 @s24 @s25
@@ -198,15 +199,15 @@ Feature: Menú page
     Then the body of section <section> of the Menú project page reads "<body>"
 
     Examples:
-      | language | section | body |
+      | language | section | body                                                                                                                                                                                                                                                                                                                           |
       | Spanish  | 01      | Antes, el menú de la casa vivía en archivos de texto y un script de Python con validaciones: funcionaba, pero había que abrir una terminal para decidir la cena. Menú lo reemplaza por algo que se usa desde el teléfono, entre varias personas, sin reglas sobre la comida: los carbohidratos y las porciones son solo datos. |
-      | English  | 01      | The household menu used to live in text files and a Python script with validations: it worked, but deciding dinner meant opening a terminal. Menú replaces it with something used from a phone, by several people, with no rules about food: carbs and servings are just data. |
-      | Spanish  | 03      | Si alguien guarda una receta mientras otra persona la está editando, el formulario abierto se actualiza sin perder lo que esa persona escribió: |
-      | English  | 03      | If someone saves a recipe while another person is editing it, the open form updates without losing what that person typed: |
-      | Spanish  | 06      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, pruebas de propiedades, pgTAP sobre los permisos de la base y Playwright contra Supabase local. |
-      | English  | 06      | Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase. |
-      | Spanish  | 07      | Las reglas viven en TypeScript puro, sin Svelte, Supabase ni navegador, y un chequeo de arquitectura lo verifica. Los permisos están en la base: cada fila es visible solo para su grupo, y crear, unirse o salir son funciones de Postgres, no escrituras directas. |
-      | English  | 07      | The rules live in plain TypeScript, with no Svelte, Supabase or browser, and an architecture check enforces it. Permissions live in the database: every row is visible only to its group, and creating, joining or leaving are Postgres functions, not direct writes. |
+      | English  | 01      | The household menu used to live in text files and a Python script with validations: it worked, but deciding dinner meant opening a terminal. Menú replaces it with something used from a phone, by several people, with no rules about food: carbs and servings are just data.                                                 |
+      | Spanish  | 03      | Si alguien guarda una receta mientras otra persona la está editando, el formulario abierto se actualiza sin perder lo que esa persona escribió:                                                                                                                                                                                |
+      | English  | 03      | If someone saves a recipe while another person is editing it, the open form updates without losing what that person typed:                                                                                                                                                                                                     |
+      | Spanish  | 06      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, pruebas de propiedades, pgTAP sobre los permisos de la base y Playwright contra Supabase local.                                                                                                                         |
+      | English  | 06      | Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase.                                                                                                                                       |
+      | Spanish  | 07      | Las reglas viven en TypeScript puro, sin Svelte, Supabase ni navegador, y un chequeo de arquitectura lo verifica. Los permisos están en la base: cada fila es visible solo para su grupo, y crear, unirse o salir son funciones de Postgres, no escrituras directas.                                                           |
+      | English  | 07      | The rules live in plain TypeScript, with no Svelte, Supabase or browser, and an architecture check enforces it. Permissions live in the database: every row is visible only to its group, and creating, joining or leaving are Postgres functions, not direct writes.                                                          |
 
   # How it works: four numbered steps, each with its lead in bold, and the open recipe capture in the phone (R57, R45).
   @s20
@@ -217,15 +218,15 @@ Feature: Menú page
     And section 02 of the Menú project page shows the capture "<capture>" in the Android phone
 
     Examples:
-      | language | position | lead     | step                                                                                                                                         | capture                                                                     |
-      | Spanish  | 1        | Entrar.  | Entrar. Con la cuenta de Google, sin registrarse ni esperar aprobación.                                                                      | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 1        | Sign in. | Sign in. With a Google account, with no sign-up and no approval to wait for.                                                                 | An open recipe with ingredients, servings, carbs per serving and a note     |
-      | Spanish  | 2        | Invitar. | Invitar. Cada grupo tiene un link; quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.                               | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 2        | Invite.  | Invite. Every group has a link; whoever opens it is in. “New link” voids the old one at once.                                                | An open recipe with ingredients, servings, carbs per serving and a note     |
-      | Spanish  | 3        | Cargar.  | Cargar. Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.                     | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 3        | Add.     | Add. Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.                      | An open recipe with ingredients, servings, carbs per serving and a note     |
-      | Spanish  | 4        | Buscar.  | Buscar. «limon» encuentra «Limonada» por su ingrediente: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota.    | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 4        | Search.  | Search. “limon” finds “Limonada” through its ingredient: ignoring case and accents, in the name, the ingredients and the note.               | An open recipe with ingredients, servings, carbs per serving and a note     |
+      | language | position | lead     | step                                                                                                                                     | capture                                                                      |
+      | Spanish  | 1        | Entrar.  | Entrar. Con la cuenta de Google, sin registrarse ni esperar aprobación.                                                                  | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | English  | 1        | Sign in. | Sign in. With a Google account, with no sign-up and no approval to wait for.                                                             | An open recipe with ingredients, servings, carbs per serving and a note      |
+      | Spanish  | 2        | Invitar. | Invitar. Cada grupo tiene un link; quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.                           | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | English  | 2        | Invite.  | Invite. Every group has a link; whoever opens it is in. “New link” voids the old one at once.                                            | An open recipe with ingredients, servings, carbs per serving and a note      |
+      | Spanish  | 3        | Cargar.  | Cargar. Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.                 | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | English  | 3        | Add.     | Add. Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.                  | An open recipe with ingredients, servings, carbs per serving and a note      |
+      | Spanish  | 4        | Buscar.  | Buscar. «limon» encuentra «Limonada» por su ingrediente: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota. | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | English  | 4        | Search.  | Search. “limon” finds “Limonada” through its ingredient: ignoring case and accents, in the name, the ingredients and the note.           | An open recipe with ingredients, servings, carbs per serving and a note      |
 
   # Real time: four cards, each with its title and line (R57).
   @s21
@@ -259,20 +260,21 @@ Feature: Menú page
       | 960x900  | 3       |
       | 1440x900 | 3       |
 
-  # The app: the panel's two captures in the phone, each with its title and line (R57, R45).
-  @s22
+  # The app: two captures in the phone, each with its title and line: the recipe list, which lives only on this page, and the open recipe of the panel (R57, R45, R58).
+  @s8 @s79 @s84
   # Menú page 19
   Scenario: Menú page 19
     Given I open the Menú project page in <language>
     Then app screen <position> of the Menú project page shows the capture "<capture>" in the Android phone
     And app screen <position> of the Menú project page reads "<title>" with "<line>"
+    And the portfolio <portfolio> the capture "<capture>"
 
     Examples:
-      | language | position | title   | line                                                                            | capture                                                                      |
-      | Spanish  | 1        | Recetas | El buscador filtra mientras se escribe; «+» agrega una receta nueva.            | Lista de recetas del grupo con buscador y botón para agregar                 |
-      | English  | 1        | Recipes | The search filters as you type; “+” adds a new recipe.                          | The group’s recipe list with search and an add button                        |
-      | Spanish  | 2        | Receta  | Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota.   | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 2        | Recipe  | Ingredients in the order they were added, servings, carbs and a note.           | An open recipe with ingredients, servings, carbs per serving and a note      |
+      | language | position | title   | line                                                                          | capture                                                                      | portfolio     |
+      | Spanish  | 1        | Recetas | El buscador filtra mientras se escribe; «+» agrega una receta nueva.          | Lista de recetas del grupo con buscador y botón para agregar                 | does not show |
+      | English  | 1        | Recipes | The search filters as you type; “+” adds a new recipe.                        | The group’s recipe list with search and an add button                        | does not show |
+      | Spanish  | 2        | Receta  | Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota. | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota | shows         |
+      | English  | 2        | Recipe  | Ingredients in the order they were added, servings, carbs and a note.         | An open recipe with ingredients, servings, carbs per serving and a note      | shows         |
 
   # Progress: five rows, the tag as code; the last two name what comes next (R57).
   @s2 @s23
@@ -282,17 +284,17 @@ Feature: Menú page
     Then evolution row <position> of the Menú project page has the code tag "<tag>" and reads "<line>"
 
     Examples:
-      | language | position | tag     | line                                                                       |
-      | Spanish  | 1        | 16 dic  | Diseño: grupos con link de invitación, Supabase y el pipeline BDD.         |
-      | English  | 1        | 16 Dec  | Design: groups with an invitation link, Supabase and the BDD pipeline.     |
-      | Spanish  | 2        | 17 dic  | Entrar con Google, grupos, invitaciones, sacar a un miembro y salir.       |
-      | English  | 2        | 17 Dec  | Google sign-in, groups, invitations, removing a member and leaving.        |
-      | Spanish  | 3        | 18 dic  | Recetas, buscador, sugerencias y edición simultánea.                       |
-      | English  | 3        | 18 Dec  | Recipes, search, suggestions and simultaneous editing.                     |
-      | Spanish  | 4        | Ahora   | El calendario del mes, con almuerzo y cena y varias recetas por comida.    |
-      | English  | 4        | Now     | The month’s calendar, with lunch and dinner and several recipes per meal.  |
-      | Spanish  | 5        | Después | La lista de compras por semana o por mes, y la lectura sin conexión.       |
-      | English  | 5        | Next    | The shopping list by week or month, and offline reading.                   |
+      | language | position | tag     | line                                                                      |
+      | Spanish  | 1        | 16 dic  | Diseño: grupos con link de invitación, Supabase y el pipeline BDD.        |
+      | English  | 1        | 16 Dec  | Design: groups with an invitation link, Supabase and the BDD pipeline.    |
+      | Spanish  | 2        | 17 dic  | Entrar con Google, grupos, invitaciones, sacar a un miembro y salir.      |
+      | English  | 2        | 17 Dec  | Google sign-in, groups, invitations, removing a member and leaving.       |
+      | Spanish  | 3        | 18 dic  | Recetas, buscador, sugerencias y edición simultánea.                      |
+      | English  | 3        | 18 Dec  | Recipes, search, suggestions and simultaneous editing.                    |
+      | Spanish  | 4        | Ahora   | El calendario del mes, con almuerzo y cena y varias recetas por comida.   |
+      | English  | 4        | Now     | The month’s calendar, with lunch and dinner and several recipes per meal. |
+      | Spanish  | 5        | Después | La lista de compras por semana o por mes, y la lectura sin conexión.      |
+      | English  | 5        | Next    | The shopping list by week or month, and offline reading.                  |
 
   # Four areas from the largest count to the smallest, each with its count as text and its bar over the largest (R57, R25).
   @s24
@@ -353,9 +355,9 @@ Feature: Menú page
     And no phone number is in the Menú project page's DOM
 
     Examples:
-      | language | heading                                    | line                                                                                  | back                  |
+      | language | heading                                     | line                                                                                 | back                  |
       | Spanish  | ¿Una app que varias personas usan a la vez? | Puedo diseñar la sincronización, los permisos y las reglas, y probarlos uno por uno. | Volver al portfolio   |
-      | English  | An app several people use at once?         | I can design the sync, the permissions and the rules, and test them one by one.       | Back to the portfolio |
+      | English  | An app several people use at once?          | I can design the sync, the permissions and the rules, and test them one by one.      | Back to the portfolio |
 
   # The page has exactly these anchors; only the live app and the repository open a new tab (R57, R5).
   @s27 @s32
@@ -383,10 +385,10 @@ Feature: Menú page
     And no text, title, description or image alternative of the Menú project page names "<name>"
 
     Examples:
-      | language | name        |
-      | Spanish  | Ramón       |
-      | English  | Ligorria    |
-      | Spanish  | Agus        |
+      | language | name         |
+      | Spanish  | Ramón        |
+      | English  | Ligorria     |
+      | Spanish  | Agus         |
       | English  | service_role |
 
   # Every capture of the page is a still image, not a button (R57, R48).

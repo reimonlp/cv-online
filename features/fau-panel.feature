@@ -5,8 +5,8 @@
 
 Feature: FAU panel
 
-  # The FAU panel keeps its title and gains the lead of R34, which spells out the CEFAU, in English a "Student Union" (R32, R31, R34).
-  @s4 @s26 @s27 @s50
+  # The FAU panel keeps its title; its lead is the shorter one of R34 (R32, R31, R34).
+  @s32 @s36 @s37
   # FAU panel 1
   Scenario: FAU panel 1
     Given I open the portfolio in <language>
@@ -14,17 +14,17 @@ Feature: FAU panel
     And the FAU technical support panel's lead reads "<lead>"
 
     Examples:
-      | language | title             | lead                                                                                                                                                                                                                                                                             |
-      | Spanish  | Soporte técnico   | Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes. |
-      | English  | Technical support | I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers.                   |
+      | language | title             | lead                                                                                                                                                             |
+      | Spanish  | Soporte técnico   | A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público. |
+      | English  | Technical support | In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.                 |
 
-  # A "Trabajo realizado" checklist of five rows (R32).
-  @s4 @s28
+  # A "Trabajo realizado" work order of four rows; one row left the panel (R32, R58).
+  @s33 @s84
   # FAU panel 2
   Scenario: FAU panel 2
     Given I open the portfolio in <language>
     Then the FAU checklist is titled "<heading>"
-    And the FAU checklist has 5 rows
+    And the FAU checklist has 4 rows
 
     Examples:
       | language | heading           |
@@ -32,38 +32,35 @@ Feature: FAU panel
       | English  | Work done         |
 
   # The checklist rows, in order, with the neutral "discos a SATA" (R32).
-  @s28
+  @s33
   # FAU panel 3
   Scenario: FAU panel 3
     Given I open the portfolio in <language>
     Then row <position> of the FAU checklist reads "<row>"
 
     Examples:
-      | language | position | row                                                             |
-      | Spanish  | 1        | Migración de los discos a SATA                                  |
-      | Spanish  | 2        | Reinstalación de los sistemas operativos en todos los equipos   |
-      | Spanish  | 3        | Mantenimiento preventivo: pasta térmica y limpieza de gabinetes |
-      | Spanish  | 4        | Reorganización de las conexiones de red                         |
-      | Spanish  | 5        | Tendido Ethernet de los puestos de atención al público          |
-      | English  | 1        | Drives migrated to SATA                                         |
-      | English  | 2        | Operating systems reinstalled on every machine                  |
-      | English  | 3        | Preventive maintenance: thermal paste and case cleaning         |
-      | English  | 4        | Network connections reorganised                                 |
-      | English  | 5        | Ethernet cabling for the public service stations                |
+      | language | position | row                                      |
+      | Spanish  | 1        | Migración de los discos a SATA           |
+      | Spanish  | 2        | Reinstalación de sistemas operativos     |
+      | Spanish  | 3        | Pasta térmica y limpieza de gabinetes    |
+      | Spanish  | 4        | Tendido Ethernet y reorganización de red |
+      | English  | 1        | Drives migrated to SATA                  |
+      | English  | 2        | Operating systems reinstalled            |
+      | English  | 3        | Thermal paste and case cleaning          |
+      | English  | 4        | Ethernet cabling and network tidy-up     |
 
-  # Five chips and four icon tiles, in order (R32).
-  @s4 @s29 @s31
+  # Four icon tiles, in order; the panel has no chips (R32, R58).
+  @s34 @s35
   # FAU panel 4
   Scenario: FAU panel 4
     Given I open the portfolio in <language>
-    Then the <piece> read, in order, "<items>"
+    Then the FAU tiles read, in order, "<items>"
+    And the FAU technical support panel has no chips
 
     Examples:
-      | language | piece     | items                                                                             |
-      | Spanish  | FAU chips | Hardware, Redes, Cableado Ethernet, Mantenimiento preventivo, Atención al público |
-      | English  | FAU chips | Hardware, Networking, Ethernet cabling, Preventive maintenance, Customer service  |
-      | Spanish  | FAU tiles | Puestos de trabajo, Puestos de librería, Servidor de archivos, Plotters           |
-      | English  | FAU tiles | Workstations, Bookshop stations, File server, Plotters                            |
+      | language | items                                                        |
+      | Spanish  | Puestos de trabajo, Librería, Servidor de archivos, Plotters |
+      | English  | Workstations, Bookshop, File server, Plotters                |
 
   # Each tile's icon is an SVG and is decorative (R32, R25).
   @s31
@@ -99,8 +96,8 @@ Feature: FAU panel
       | Spanish  |
       | English  |
 
-  # Tablets and the landscape phone drop nothing of the panel: its tiles and chips show (R24, R32).
-  @s9 @s12 @s33
+  # Tablets and the landscape phone drop nothing of the panel: its tiles show (R24, R32).
+  @s34
   # FAU panel 8
   Scenario: FAU panel 8
     Given the screen is <size>
@@ -110,12 +107,10 @@ Feature: FAU panel
     Examples:
       | size     | piece     |
       | 768x1024 | FAU tiles |
-      | 768x1024 | FAU chips |
       | 844x390  | FAU tiles |
-      | 844x390  | FAU chips |
 
-  # Phones drop only the tiles and chips: the lead, the checklist and the photo show, the short phone included (R24, R32).
-  @s12 @s33 @s31
+  # Phones drop only the tiles: the lead, the checklist and the photo show, the short phone included (R24, R32).
+  @s34
   # FAU panel 9
   Scenario: FAU panel 9
     Given the screen is <size>
@@ -123,20 +118,20 @@ Feature: FAU panel
     Then the <piece> is shown
 
     Examples:
-      | size    | piece               |
-      | 360x640 | FAU lead            |
-      | 360x640 | FAU checklist       |
-      | 360x640 | FAU photo           |
-      | 390x844 | FAU checklist       |
-      | 390x844 | FAU photo           |
+      | size    | piece         |
+      | 360x640 | FAU lead      |
+      | 360x640 | FAU checklist |
+      | 360x640 | FAU photo     |
+      | 390x844 | FAU checklist |
+      | 390x844 | FAU photo     |
 
-  # Screen readers get the lead, the checklist, the chips and the four tiles at every size, and the photo only as its description (R25, R32).
-  @s13 @s30 @s33 @s31
+  # Screen readers get the lead, the checklist and the four tiles at every size, and the photo only as its description (R25, R32).
+  @s34
   # FAU panel 10
   Scenario: FAU panel 10
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then screen readers get the FAU lead, checklist, chips and four tiles
+    Then screen readers get the FAU lead, checklist and four tiles
     And screen readers get the FAU photo only as its description
 
     Examples:

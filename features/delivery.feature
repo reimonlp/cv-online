@@ -5,23 +5,21 @@
 
 Feature: Delivery
 
-  # Each public project, live site, school, profile and class playlist link is an anchor in its panel and opens in a new tab without the opener; the bdd-pipeline repository comes first; Curso Inicial no longer links its repository (R5, R29, R35, R37, R44).
-  @s3 @s11 @s70
+  # Each public project, live site, school and profile link is an anchor in its panel and opens in a new tab without the opener; Curso Inicial no longer links its repository, and the class playlists are linked by the Centro de Estudiantes project page, not by the portfolio (R5, R29, R35, R37, R44, R56).
+  @s3 @s4
   # Delivery 1
   Scenario: Delivery 1
     Given I open the portfolio with no stored language
     Then the <panel> panel links to <address> in a new tab without access to the opener
 
     Examples:
-      | panel                      | address                                                                  |
-      | archnas and fan controller | https://github.com/reimonlp/nas-fan-controller                           |
-      | Mate, Tinta y Disparate    | https://disparate.com.ar/                                                |
-      | Centro de Estudiantes      | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
-      | Centro de Estudiantes      | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ |
-      | education                  | https://www.info.unlp.edu.ar/                                            |
-      | education                  | https://igalaplata.com.ar/                                               |
-      | education                  | https://www.instagram.com/aguasgrandes/                                  |
-      | contact                    | https://github.com/reimonlp                                              |
+      | panel                      | address                                        |
+      | archnas and fan controller | https://github.com/reimonlp/nas-fan-controller |
+      | Mate, Tinta y Disparate    | https://disparate.com.ar/                      |
+      | education                  | https://www.info.unlp.edu.ar/                  |
+      | education                  | https://igalaplata.com.ar/                     |
+      | education                  | https://www.instagram.com/aguasgrandes/        |
+      | contact                    | https://github.com/reimonlp                    |
 
   # Printing keeps every panel and prints dark on light A4 portrait (R7).
   @s4
@@ -65,12 +63,12 @@ Feature: Delivery
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors, the two class playlists included: 8 links lead outside the site; the Tareas Hogar and Menú panels link their project pages, not their repositories or the live Menú app; private or internal projects and the FAU panel are text without a link, and Curso Inicial, Cinema CEFI and the vegan pizza venture link only their project pages (R5, R29, R32, R37, R44, R53, R54, R55, R57).
-  @s3 @s12
+  # Only the public links are anchors: 6 links lead outside the site; the Tareas Hogar and Menú panels link their project pages, not their repositories or the live Menú app; private or internal projects and the FAU panel are text without a link; Curso Inicial, Cinema CEFI and the vegan pizza venture link only their project pages, and the Student Union panel links only its project page, not the class playlists (R5, R29, R32, R37, R44, R53, R54, R55, R56, R57).
+  @s3 @s4 @s26
   # Delivery 8
   Scenario: Delivery 8
     Given I open the portfolio with no stored language
-    Then the page has 8 links that lead outside the site
+    Then the page has 6 links that lead outside the site
     And the <panel> panel has no link that leads outside the site
 
     Examples:
@@ -84,6 +82,7 @@ Feature: Delivery
       | Curso Inicial 2022    |
       | FAU technical support |
       | vegan pizza venture   |
+      | Centro de Estudiantes |
 
   # The IGA and Aguas Grandes links are the logos in the education panel, each labelled with its destination (R5).
   @s3
@@ -97,8 +96,8 @@ Feature: Delivery
       | IGA           | https://igalaplata.com.ar/              | Sitio de IGA La Plata      |
       | Aguas Grandes | https://www.instagram.com/aguasgrandes/ | Aguas Grandes en Instagram |
 
-  # Print hides the controls, the hero buttons and portrait, decorative artwork and the big Pyzza! browser window with its header (R7, R27, R43).
-  @s4 @s17
+  # Print hides the controls, the hero buttons and portrait, and decorative artwork (R7).
+  @s55
   # Delivery 10
   Scenario: Delivery 10
     Given I open the portfolio with no stored language
@@ -116,10 +115,9 @@ Feature: Delivery
       | fan                   |
       | golden diagonal       |
       | contact watermark     |
-      | Pyzza! browser window |
 
-  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; Pyzza! prints its bullets whole, its stack chips, the receipt, the costing capture and the polaroids with their captions; the Student Union panel prints its course headings with their meta, the nine class frames with their captions and its chips; the FAU panel prints its checklist, chips, tiles and the photo; Mate, Tinta y Disparate prints its flow, chips, bullets whole and both captures, the desktop one in its window with its header and the phone version in its Android phone; Curso Inicial prints its capture of the timetable in its window with its header, its chips and its bullets whole; bdd-pipeline prints its detail link; Turnero del CED prints its detail link; reiBOT prints its detail link; Curso Inicial prints its detail link; Cinema CEFI prints its detail link; Pyzza! prints its detail link; Centro de Estudiantes prints its detail link; Menú prints its detail link, its bullets whole, its chips and both captures; Tareas Hogar prints its bullets whole; reiBOT prints its feature list, its chips and its sample chat, the quoted messages included (R7, R29, R32, R35, R37, R41, R43, R44, R45, R46, R57).
-  @s4 @s13 @s16
+  # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; every project panel with a link to its project page prints it; Pyzza! prints its costing capture in its window with its header; the Student Union panel prints its photo, lead and two figures; the FAU panel prints its checklist, tiles and the photo; Mate, Tinta y Disparate prints its flow and its desktop window with its header; Curso Inicial prints its capture of the timetable in its window with its header and its seal; reiBOT prints its chips and its sample chat, the quoted messages included (R7, R29, R32, R35, R37, R43, R46, R58).
+  @s5 @s6 @s55 @s83
   # Delivery 11
   Scenario: Delivery 11
     Given I open the portfolio with no stored language
@@ -127,55 +125,35 @@ Feature: Delivery
     Then the <piece> is printed
 
     Examples:
-      | piece                                                         |
-      | fan controller's board render                                 |
-      | Tareas Hogar detail link                                      |
-      | bdd-pipeline detail link                                      |
-      | Germinator detail link                                        |
-      | Turnero del CED detail link                                   |
-      | reiBOT detail link                                            |
-      | Curso Inicial detail link                                     |
-      | Cinema CEFI detail link                                       |
-      | Pyzza! detail link                                            |
-      | Centro de Estudiantes detail link                             |
-      | Menú detail link                                              |
-      | detail after the colon of the Menú bullets                    |
-      | Menú bullets from the third on                                |
-      | Menú chips                                                    |
-      | detail after the colon of the Tareas Hogar bullets            |
-      | Tareas Hogar bullets from the third on                        |
-      | Germinator bullets from the third on                          |
-      | Tareas Hogar chips                                            |
-      | Germinator stack chips                                        |
-      | bdd-pipeline stack chips                                      |
-      | line saying what each bdd-pipeline role does                  |
-      | captions under the Turnero screenshots                        |
-      | captions under the Cinema CEFI screenshots                    |
-      | captions under the Pyzza! screenshots                         |
-      | captions under the Germinator screenshots                     |
-      | detail after the colon of the Pyzza! bullets                  |
-      | Pyzza! receipt                                                |
-      | Pyzza! costing capture                                        |
-      | Pyzza! polaroids                                              |
-      | Pyzza! stack chips                                            |
-      | Centro de Estudiantes course headings                         |
-      | Centro de Estudiantes class frames                            |
-      | captions under the Centro de Estudiantes class frames         |
-      | Centro de Estudiantes chips                                   |
-      | FAU checklist                                                 |
-      | FAU chips                                                     |
-      | FAU tiles                                                     |
-      | FAU photo                                                     |
-      | Mate, Tinta y Disparate publish flow                          |
-      | Mate, Tinta y Disparate chips                                 |
-      | Mate, Tinta y Disparate captures                              |
-      | detail after the colon of the Mate, Tinta y Disparate bullets |
-      | Curso Inicial capture                                         |
-      | Curso Inicial window header                                   |
-      | Mate, Tinta y Disparate window header                         |
-      | Curso Inicial chips                                           |
-      | detail after the colon of the Curso Inicial bullets           |
-      | Pyzza! polaroid captions                                      |
-      | reiBOT's feature list                                         |
-      | reiBOT's chips                                                |
-      | reiBOT's quoted messages                                      |
+      | piece                                        |
+      | fan controller's board render                |
+      | Tareas Hogar detail link                     |
+      | bdd-pipeline detail link                     |
+      | Germinator detail link                       |
+      | Turnero del CED detail link                  |
+      | reiBOT detail link                           |
+      | Curso Inicial detail link                    |
+      | Cinema CEFI detail link                      |
+      | Pyzza! detail link                           |
+      | Centro de Estudiantes detail link            |
+      | Menú detail link                             |
+      | bdd-pipeline stack chips                     |
+      | line saying what each bdd-pipeline role does |
+      | captions under the Germinator screenshots    |
+      | Pyzza! costing capture                       |
+      | Pyzza! browser window                        |
+      | Pyzza! window header                         |
+      | Centro de Estudiantes photo                  |
+      | Centro de Estudiantes lead                   |
+      | Centro de Estudiantes figures                |
+      | FAU checklist                                |
+      | FAU tiles                                    |
+      | FAU photo                                    |
+      | Mate, Tinta y Disparate publish flow         |
+      | Mate, Tinta y Disparate desktop window       |
+      | Mate, Tinta y Disparate window header        |
+      | Curso Inicial capture                        |
+      | Curso Inicial window header                  |
+      | Curso Inicial seal                           |
+      | reiBOT's chips                               |
+      | reiBOT's quoted messages                     |

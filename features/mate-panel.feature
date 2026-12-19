@@ -5,8 +5,8 @@
 
 Feature: Mate panel
 
-  # The panel is titled with the workshop's name, not translated, and its lead is the exact text of R34 (R35, R34).
-  @s53 @s66 @s68 @s69 @s70
+  # The panel is titled with the workshop's name, not translated, and its lead is the shorter one of R34 (R35, R34).
+  @s36 @s37 @s40
   # Mate panel 1
   Scenario: Mate panel 1
     Given I open the portfolio in <language>
@@ -14,42 +14,36 @@ Feature: Mate panel
     And the Mate, Tinta y Disparate panel's lead reads "<lead>"
 
     Examples:
-      | language | lead                                                                                                                                                                                                                                          |
-      | Spanish  | Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código.     |
-      | English  | I designed, built and shipped the site of Mate, Tinta y Disparate, a reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own admin panel, without touching a line of code. |
+      | language | lead                                                                                                                                                                      |
+      | Spanish  | Sitio en producción del taller de lectura y escritura de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar código.  |
+      | English  | Live site of the reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own panel, without touching code. |
 
-  # Three bullets, each "Head: detail"; none names an endpoint, and the "Calidad verificable" bullet goes, as the 93 scenarios are shown by the badge (R35, R40, R47).
-  @s71 @s33 @s42 @s84
+  # The panel has no bullets and no chips: Astro, Decap CMS, Cloudflare Workers, GitHub Actions and TypeScript left it and stay in the CV (R35, R36, R58).
+  @s41 @s80
   # Mate panel 2
   Scenario: Mate panel 2
-    Given I open the portfolio in <language>
-    Then the Mate, Tinta y Disparate panel has 3 bullets
-    And bullet <position> of the Mate, Tinta y Disparate panel reads "<bullet>"
+    Given I open the portfolio with no stored language
+    Then the Mate, Tinta y Disparate panel has no <content>
 
     Examples:
-      | language | position | bullet                                                                                                                   |
-      | Spanish  | 1        | Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.             |
-      | Spanish  | 2        | Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.     |
-      | Spanish  | 3        | Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.                      |
-      | English  | 1        | Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository. |
-      | English  | 2        | Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS.    |
-      | English  | 3        | Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.                                          |
+      | content |
+      | bullets |
+      | chips   |
 
-  # The publish flow, four steps in a row with no endpoint named, and the chips (R35, R47).
-  @s72 @s73 @s34 @s84
+  # The publish flow, four steps in a row under the window, with no endpoint named (R35, R47).
+  @s41
   # Mate panel 3
   Scenario: Mate panel 3
     Given I open the portfolio in <language>
-    Then the <piece> read, in order, "<items>"
+    Then the Mate, Tinta y Disparate publish flow read, in order, "<items>"
 
     Examples:
-      | language | piece                                | items                                                            |
-      | Spanish  | Mate, Tinta y Disparate publish flow | Edita en Decap, Commit, GitHub Actions, Publicado                |
-      | English  | Mate, Tinta y Disparate publish flow | Edits in Decap, Commit, GitHub Actions, Live                     |
-      | Spanish  | Mate, Tinta y Disparate chips        | Astro, Decap CMS, Cloudflare Workers, GitHub Actions, TypeScript |
+      | language | items                                             |
+      | Spanish  | Edita en Decap, Commit, GitHub Actions, Publicado |
+      | English  | Edits in Decap, Commit, GitHub Actions, Live      |
 
   # The live link is the panel's only link: it opens disparate.com.ar in a new tab without the opener; the repository is not linked (R35, R5).
-  @s59 @s74
+  @s42
   # Mate panel 4
   Scenario: Mate panel 4
     Given I open the portfolio in <language>
@@ -57,20 +51,20 @@ Feature: Mate panel
     And the Mate, Tinta y Disparate panel links to https://disparate.com.ar/ in a new tab without access to the opener
 
     Examples:
-      | language | text                               |
-      | Spanish  | En producción · disparate.com.ar ↗ |
-      | English  | Live · disparate.com.ar ↗          |
+      | language | text                       |
+      | Spanish  | Visitar disparate.com.ar ↗ |
+      | English  | Visit disparate.com.ar ↗   |
 
-  # Two captures of the live site, the desktop window and the phone over its right edge, are decorative and not enlarged (R35, R17).
-  @s75 @s35
+  # One capture of the live site, the desktop window alone, decorative and not enlarged; its phone version left the site (R35, R17, R58).
+  @s43
   # Mate panel 5
   Scenario: Mate panel 5
     Given I open the portfolio with no stored language
-    Then the Mate, Tinta y Disparate panel shows 2 captures of the site, each with an empty text alternative
+    Then the Mate, Tinta y Disparate panel shows one capture of the site, its desktop window, with an empty text alternative
     And no capture of the Mate, Tinta y Disparate panel is a button that enlarges it
 
-  # Phones keep the three bullet heads; tablets and the landscape phone drop nothing (R24, R35).
-  @s12 @s62 @s76
+  # Phones drop only the flow; the live link stays; tablets and the landscape phone drop nothing (R24, R35).
+  @s41
   # Mate panel 6
   Scenario: Mate panel 6
     Given the screen is <size>
@@ -78,29 +72,24 @@ Feature: Mate panel
     Then the <piece> is shown
 
     Examples:
-      | size     | piece                                                         |
-      | 360x640  | heads of the Mate, Tinta y Disparate bullets                  |
-      | 390x844  | heads of the Mate, Tinta y Disparate bullets                  |
-      | 360x640  | Mate, Tinta y Disparate live link                             |
-      | 768x1024 | Mate, Tinta y Disparate publish flow                          |
-      | 768x1024 | Mate, Tinta y Disparate chips                                 |
-      | 768x1024 | detail after the colon of the Mate, Tinta y Disparate bullets |
-      | 844x390  | Mate, Tinta y Disparate publish flow                          |
-      | 844x390  | Mate, Tinta y Disparate chips                                 |
+      | size     | piece                                  |
+      | 360x640  | Mate, Tinta y Disparate live link      |
+      | 390x844  | Mate, Tinta y Disparate desktop window |
+      | 768x1024 | Mate, Tinta y Disparate publish flow   |
+      | 844x390  | Mate, Tinta y Disparate publish flow   |
 
-  # On the taller phone too, screen readers keep the flow, the chips and the bullet details (R25, R35).
-  @s63 @s76
+  # On the phones too, screen readers keep the flow (R25, R35).
+  @s41
   # Mate panel 7
   Scenario: Mate panel 7
-    Given the screen is 390x844
+    Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the <piece> is still read by screen readers
+    Then the Mate, Tinta y Disparate publish flow is still read by screen readers
 
     Examples:
-      | piece                                                         |
-      | Mate, Tinta y Disparate publish flow                          |
-      | Mate, Tinta y Disparate chips                                 |
-      | detail after the colon of the Mate, Tinta y Disparate bullets |
+      | size    |
+      | 360x640 |
+      | 390x844 |
 
   # The CV gains a Mate, Tinta y Disparate entry with the real stack (R36).
   @s77

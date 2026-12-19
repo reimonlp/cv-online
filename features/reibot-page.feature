@@ -65,9 +65,9 @@ Feature: reiBOT page
     And the reiBOT project page has the site's favicon
 
     Examples:
-      | language | description                                                                                                                                                                   |
+      | language | description                                                                                                                                                                                       |
       | Spanish  | reiBOT: el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad de Informática de la UNLP. Grupos por comisión con código de invitación, respuestas frecuentes y moderación. |
-      | English  | reiBOT: the WhatsApp bot that ran the student groups of the School of Computer Science at UNLP. One group per class section with an invite code, frequent answers and moderation.                |
+      | English  | reiBOT: the WhatsApp bot that ran the student groups of the School of Computer Science at UNLP. One group per class section with an invite code, frequent answers and moderation.                 |
 
   # The top bar: the back link to the reiBOT panel and the language toggle, always in view (R52, R18).
   @s5
@@ -103,9 +103,9 @@ Feature: reiBOT page
     And the pitch of the reiBOT project page reads "<pitch>"
 
     Examples:
-      | language | pitch                                                                                                                                                                                                                       |
+      | language | pitch                                                                                                                                                                                                                                      |
       | Spanish  | Los grupos de WhatsApp de cada materia de la Facultad de Informática se administraban a mano. Desarrollé el bot que los ordenó: encuentra el grupo de cada comisión, suma al estudiante con un código y modera sin que nadie esté mirando. |
-      | English  | The WhatsApp groups for every subject at the School of Computer Science were run by hand. I built the bot that put them in order: it finds each class section's group, adds the student with a code and moderates with nobody watching.       |
+      | English  | The WhatsApp groups for every subject at the School of Computer Science were run by hand. I built the bot that put them in order: it finds each class section's group, adds the student with a code and moderates with nobody watching.    |
 
   # The header shows the panel's sample chat in the site's Android phone, as WhatsApp, in Spanish in both languages, beside the title from 960px and under it below (R52, R46, R45, R1).
   @s7
@@ -132,9 +132,9 @@ Feature: reiBOT page
     And the header button "<commands>" jumps to #advisor-title of the reiBOT project page
 
     Examples:
-      | language | talk       | commands            |
-      | Spanish  | Hablemos   | Ver los comandos ↓  |
-      | English  | Let's talk | See the commands ↓  |
+      | language | talk       | commands           |
+      | Spanish  | Hablemos   | Ver los comandos ↓ |
+      | English  | Let's talk | See the commands ↓ |
 
   # Four figures, each a number and a line; facts of the bot, no usage figures (R52).
   @s8
@@ -163,8 +163,8 @@ Feature: reiBOT page
     And the contact call to action closes the reiBOT project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                      |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Moderación, 04 · La API, 05 · Con qué está hecho     |
+      | language | sections                                                                                         |
+      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Moderación, 04 · La API, 05 · Con qué está hecho        |
       | English  | 01 · The problem, 02 · How it is used, 03 · Moderation, 04 · The API, 05 · What it is built with |
 
   # Each section has its heading (R52).
@@ -195,14 +195,14 @@ Feature: reiBOT page
     Then the body of section <section> of the reiBOT project page reads "<body>"
 
     Examples:
-      | language | section | body |
-      | Spanish  | 01      | Cada materia tenía un grupo de WhatsApp por comisión. Encontrar el propio, pedir el enlace por privado, frenar el spam y contestar una y otra vez dónde estaba el SIU o cómo funcionaban las becas era trabajo manual de los administradores del Centro de Estudiantes. |
-      | English  | 01      | Every subject had one WhatsApp group per class section. Finding yours, asking for the link in private, stopping spam and answering over and over where the SIU was or how grants worked was manual work for the Student Union's admins. |
-      | Spanish  | 03      | Solo los administradores usan los comandos de moderación; el resto, el bot lo hace solo, en cada grupo donde es administrador: |
-      | English  | 03      | Only the admins use the moderation commands; the bot does the rest on its own, in every group where it is an admin: |
-      | Spanish  | 04      | Las materias viven en MongoDB con su cantidad de comisiones y sus etiquetas de búsqueda. Desde una API REST en Express, el bot completa lo que falta: |
-      | English  | 04      | The subjects live in MongoDB with their number of class sections and their search tags. Through a REST API in Express, the bot fills in what is missing: |
-      | Spanish  | 05      | reiBOT maneja WhatsApp Web desde un Chromium sin ventana, con Puppeteer y whatsapp-web.js. Express expone la API que crea y renombra los grupos; MongoDB guarda las materias con sus comisiones y códigos, y las respuestas frecuentes y la lista negra viven en archivos JSON. |
+      | language | section | body                                                                                                                                                                                                                                                                                 |
+      | Spanish  | 01      | Cada materia tenía un grupo de WhatsApp por comisión. Encontrar el propio, pedir el enlace por privado, frenar el spam y contestar una y otra vez dónde estaba el SIU o cómo funcionaban las becas era trabajo manual de los administradores del Centro de Estudiantes.              |
+      | English  | 01      | Every subject had one WhatsApp group per class section. Finding yours, asking for the link in private, stopping spam and answering over and over where the SIU was or how grants worked was manual work for the Student Union's admins.                                              |
+      | Spanish  | 03      | Solo los administradores usan los comandos de moderación; el resto, el bot lo hace solo, en cada grupo donde es administrador:                                                                                                                                                       |
+      | English  | 03      | Only the admins use the moderation commands; the bot does the rest on its own, in every group where it is an admin:                                                                                                                                                                  |
+      | Spanish  | 04      | Las materias viven en MongoDB con su cantidad de comisiones y sus etiquetas de búsqueda. Desde una API REST en Express, el bot completa lo que falta:                                                                                                                                |
+      | English  | 04      | The subjects live in MongoDB with their number of class sections and their search tags. Through a REST API in Express, the bot fills in what is missing:                                                                                                                             |
+      | Spanish  | 05      | reiBOT maneja WhatsApp Web desde un Chromium sin ventana, con Puppeteer y whatsapp-web.js. Express expone la API que crea y renombra los grupos; MongoDB guarda las materias con sus comisiones y códigos, y las respuestas frecuentes y la lista negra viven en archivos JSON.      |
       | English  | 05      | reiBOT drives WhatsApp Web from a headless Chromium, with Puppeteer and whatsapp-web.js. Express serves the API that creates and renames the groups; MongoDB stores the subjects with their class sections and codes, and the frequent answers and the blacklist live in JSON files. |
 
   # How it is used: four numbered steps, each with its lead in bold and its commands in monospace (R52).
@@ -214,15 +214,15 @@ Feature: reiBOT page
     And step <position> of section 02 of the reiBOT project page shows "<commands>" in monospace
 
     Examples:
-      | language | position | lead              | commands               | step                                                                                                                                    |
-      | Spanish  | 1        | Buscar.           | !g b <materia>         | Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código.              |
-      | English  | 1        | Search.           | !g b <subject>         | Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code.                        |
-      | Spanish  | 2        | Sumarse.          | !g i <código>          | Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado.     |
-      | English  | 2        | Join.             | !g i <code>            | Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private. |
-      | Spanish  | 3        | Preguntar.        | !becas, !siu, !wifi    | Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi.                                                          |
-      | English  | 3        | Ask.              | !becas, !siu, !wifi    | Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi.                                                                |
-      | Spanish  | 4        | Sumar respuestas. | !faq <nombre>          | Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva.                             |
-      | English  | 4        | Add answers.      | !faq <name>            | Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer.                                                |
+      | language | position | lead              | commands            | step                                                                                                                                   |
+      | Spanish  | 1        | Buscar.           | !g b <materia>      | Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código.            |
+      | English  | 1        | Search.           | !g b <subject>      | Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code.                       |
+      | Spanish  | 2        | Sumarse.          | !g i <código>       | Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado.    |
+      | English  | 2        | Join.             | !g i <code>         | Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private. |
+      | Spanish  | 3        | Preguntar.        | !becas, !siu, !wifi | Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi.                                                         |
+      | English  | 3        | Ask.              | !becas, !siu, !wifi | Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi.                                                               |
+      | Spanish  | 4        | Sumar respuestas. | !faq <nombre>       | Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva.                            |
+      | English  | 4        | Add answers.      | !faq <name>         | Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer.                                               |
 
   # Beside the steps from 960px and under them below, the bot's avatar in a round frame: no phone, window or television around it (R52).
   @s12
@@ -247,15 +247,15 @@ Feature: reiBOT page
     Then card <position> of section 03 of the reiBOT project page reads "<title>" with "<line>"
 
     Examples:
-      | language | position | title                     | line                                                                                                |
-      | Spanish  | 1        | Lista negra               | Un número bloqueado sale del grupo apenas entra.                                                    |
-      | English  | 1        | Blacklist                 | A blocked number is removed the moment it joins.                                                    |
+      | language | position | title                     | line                                                                                                  |
+      | Spanish  | 1        | Lista negra               | Un número bloqueado sale del grupo apenas entra.                                                      |
+      | English  | 1        | Blacklist                 | A blocked number is removed the moment it joins.                                                      |
       | Spanish  | 2        | Limpieza con confirmación | Revisa todos los grupos y muestra a quién sacaría; los saca solo cuando un administrador lo confirma. |
-      | English  | 2        | Cleanup with confirmation | It checks every group and shows whom it would remove; it removes them only once an admin confirms.  |
-      | Spanish  | 3        | Enlaces vigilados         | Cada enlace publicado en un grupo llega al grupo de administradores, con el grupo y el autor.       |
-      | English  | 3        | Watched links             | Every link posted in a group reaches the admins' group, with the group and the author.              |
-      | Spanish  | 4        | Grupos cerrados           | Solo los administradores cambian el nombre, la descripción o la foto de cada grupo.                 |
-      | English  | 4        | Locked groups             | Only the admins change each group's name, description or picture.                                   |
+      | English  | 2        | Cleanup with confirmation | It checks every group and shows whom it would remove; it removes them only once an admin confirms.    |
+      | Spanish  | 3        | Enlaces vigilados         | Cada enlace publicado en un grupo llega al grupo de administradores, con el grupo y el autor.         |
+      | English  | 3        | Watched links             | Every link posted in a group reaches the admins' group, with the group and the author.                |
+      | Spanish  | 4        | Grupos cerrados           | Solo los administradores cambian el nombre, la descripción o la foto de cada grupo.                   |
+      | English  | 4        | Locked groups             | Only the admins change each group's name, description or picture.                                     |
 
   # The four cards are two in a row from 960px and one under the other below (R52).
   @s13
@@ -279,15 +279,15 @@ Feature: reiBOT page
     Then item <position> of section 04 of the reiBOT project page reads "<title>" with "<line>"
 
     Examples:
-      | language | position | title              | line                                                                             |
-      | Spanish  | 1        | Crea los grupos    | Uno por comisión, con el nombre de la materia y su número.                       |
-      | English  | 1        | Creates the groups | One per class section, named after the subject and its number.                   |
-      | Spanish  | 2        | Los cierra         | Solo los administradores editan su información.                                  |
-      | English  | 2        | Locks them         | Only the admins can edit their info.                                             |
-      | Spanish  | 3        | Les da un código   | Seis caracteres del hash SHA-256 de su identificador, guardados con la materia.  |
-      | English  | 3        | Gives each a code  | Six characters of the SHA-256 hash of its ID, stored with the subject.           |
-      | Spanish  | 4        | Los renombra       | Un cambio de nombre en la base llega al grupo de WhatsApp.                       |
-      | English  | 4        | Renames them       | A rename in the database reaches the WhatsApp group.                             |
+      | language | position | title              | line                                                                            |
+      | Spanish  | 1        | Crea los grupos    | Uno por comisión, con el nombre de la materia y su número.                      |
+      | English  | 1        | Creates the groups | One per class section, named after the subject and its number.                  |
+      | Spanish  | 2        | Los cierra         | Solo los administradores editan su información.                                 |
+      | English  | 2        | Locks them         | Only the admins can edit their info.                                            |
+      | Spanish  | 3        | Les da un código   | Seis caracteres del hash SHA-256 de su identificador, guardados con la materia. |
+      | English  | 3        | Gives each a code  | Six characters of the SHA-256 hash of its ID, stored with the subject.          |
+      | Spanish  | 4        | Los renombra       | Un cambio de nombre en la base llega al grupo de WhatsApp.                      |
+      | English  | 4        | Renames them       | A rename in the database reaches the WhatsApp group.                            |
 
   # Built with: the chips, names that are not translated (R52, R1).
   @s15
@@ -309,9 +309,9 @@ Feature: reiBOT page
     And no phone number is in the reiBOT project page's DOM
 
     Examples:
-      | language | heading                                      | line                                                                           | back                  |
+      | language | heading                                      | line                                                                             | back                  |
       | Spanish  | ¿Tu comunidad vive en grupos de WhatsApp?    | Puedo automatizar lo repetitivo y dejarles a los administradores lo que importa. | Volver al portfolio   |
-      | English  | Does your community live in WhatsApp groups? | I can automate the repetitive part and leave the admins what matters.          | Back to the portfolio |
+      | English  | Does your community live in WhatsApp groups? | I can automate the repetitive part and leave the admins what matters.            | Back to the portfolio |
 
   # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R52, R5, R6).
   @s3 @s17
@@ -371,8 +371,8 @@ Feature: reiBOT page
       | phone header                          |
       | phone input bar                       |
 
-  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's red, shown at every size (R52, R20, R10, R11, R14).
-  @s19 @s20
+  # The panel's one link, "Ver comandos →" / "See commands →", leads to the project page in the same tab, drawn as a button filled with the panel's red, shown at every size (R52, R20, R10, R11, R14, R58).
+  @s59 @s65 @s83
   # reiBOT page 27
   Scenario: reiBOT page 27
     Given the screen is <size>
@@ -383,11 +383,11 @@ Feature: reiBOT page
     And the reiBOT detail link has a touch target of at least 44 by 44 pixels
 
     Examples:
-      | size     | language | text                         |
-      | 360x640  | Spanish  | Ver el proyecto en detalle → |
-      | 390x844  | English  | See the project in detail →  |
-      | 768x1024 | Spanish  | Ver el proyecto en detalle → |
-      | 1440x900 | Spanish  | Ver el proyecto en detalle → |
+      | size     | language | text           |
+      | 360x640  | Spanish  | Ver comandos → |
+      | 390x844  | English  | See commands → |
+      | 768x1024 | Spanish  | Ver comandos → |
+      | 1440x900 | Spanish  | Ver comandos → |
 
   # Following it opens the reiBOT project page in the language of the portfolio (R52).
   @s19

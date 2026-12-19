@@ -183,45 +183,45 @@ Feature: Panel format
       | English  | Centro de Estudiantes      |
       | English  | Restobar Friends           |
 
-  # Every project lead is the exact text of R34: it states what he owned, the difficulty or scale and the outcome, keeps the facts of the former place and note lines and spells each union out once; the bdd-pipeline lead keeps only its first sentence (R31, R34, R44).
-  @s22 @s36 @s40 @s41 @s42 @s45 @s46 @s47 @s48 @s51 @s65 @s32 @s72 @s7 @s11
+  # Every project lead is the exact text of R34: one or two sentences that say what the project is and its scale or outcome, shorter than the lead it replaces; the facts it leaves out are on the project pages and in the CV (R31, R34, R44).
+  @s31 @s36 @s37 @s38
   # Panel format 11
   Scenario: Panel format 11
     Given I open the portfolio in <language>
     Then the <panel> panel's lead reads "<lead>"
 
     Examples:
-      | language | panel              | lead                                                                                                                                                                                                                                                                                                                                                                          |
-      | Spanish  | bdd-pipeline       | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.                                                                                                                                                        |
-      | English  | bdd-pipeline       | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.                                                                                                                                                         |
-      | Spanish  | Tareas Hogar       | Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.                                                                                                                                                                                                  |
-      | English  | Tareas Hogar       | I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.                                                                                                                                                                                                             |
-      | Spanish  | Germinator         | Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.                                                                                                                                                                                                      |
-      | English  | Germinator         | I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone.                                                                                                                                                                                                          |
-      | Spanish  | Turnero del CED    | Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java.                                                  |
-      | English  | Turnero del CED    | I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge.                                                         |
-      | Spanish  | reiBOT             | Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB.                                                                                                                                  |
-      | English  | reiBOT             | I built for the Computer Science School Student Union (CEFI) the WhatsApp bot that ran the School's student groups. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB.                                                                                                                                                                    |
-      | Spanish  | Cinema CEFI        | Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) la web que elegía la película de cada miércoles en la Sala CEFI. Cada alumno ingresaba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana. |
-      | English  | Cinema CEFI        | I built for the Computer Science School Student Union (CEFI) the site that picked the film shown every Wednesday in the CEFI room. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium.                        |
-      | Spanish  | Curso Inicial 2022 | Tras la pandemia, el curso de ingreso a la Facultad de Informática combinaba clases virtuales y presenciales, con días rotativos según la comisión. Desarrollé en Flask con FullCalendar la aplicación web que publicó los horarios de sus 16 comisiones, para el Centro de Estudiantes de la Facultad de Informática (CEFI).                                                 |
-      | English  | Curso Inicial 2022 | After the pandemic, the Computer Science School entrance course mixed online and in-person classes, with days rotating by group. I built in Flask with FullCalendar the web app that published the timetables of its 16 groups, for the Computer Science School Student Union (CEFI).                                                                                         |
-      | Spanish  | Restobar Friends   | Restobar familiar en La Plata donde cubrí todas las áreas: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad.                                                                                                                                                                                    |
-      | English  | Restobar Friends   | A family restobar in La Plata where I covered every area: customer service, kitchen and bar, the venue's music and technical support for computers, audio equipment and electrics.                                                                                                                                                                                            |
+      | language | panel              | lead                                                                                                                                                                      |
+      | Spanish  | bdd-pipeline       | Una CLI en TypeScript donde los agentes de IA no dicen «listo»: un gate determinista juzga cada paso y nada avanza hasta que tests y mutation testing lo prueban.         |
+      | English  | bdd-pipeline       | A TypeScript CLI where AI agents do not get to say "done": a deterministic gate judges every step, and nothing moves on until tests and mutation testing prove it.        |
+      | Spanish  | Tareas Hogar       | PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, diseñada desde la evidencia sobre TDAH, autismo y altas capacidades.                        |
+      | English  | Tareas Hogar       | Open-source (AGPL-3.0) offline-first PWA for neurodivergent households, designed from research on ADHD, autism and giftedness.                                            |
+      | Spanish  | Germinator         | Sistema IoT edge diseñado de punta a punta: regula calor y luz de un germinador sin depender del wifi y suma un asesor con Gemini que mira cada planta.                   |
+      | English  | Germinator         | End-to-end edge IoT system: regulates a germinator’s heat and light without depending on Wi-Fi, with a Gemini advisor that checks each plant.                             |
+      | Spanish  | Turnero del CED    | Sistema de turnos en producción para la fotocopiadora de Derecho (UNLP), con más de cinco puestos y un bridge Docker/Java para la impresora térmica de tickets.           |
+      | English  | Turnero del CED    | Production queue system for the UNLP Law School copy centre, serving over five desks with a Docker/Java bridge for the legacy thermal ticket printer.                     |
+      | Spanish  | reiBOT             | Bot de WhatsApp del Centro de Estudiantes de Informática (CEFI): buscaba grupos por materia, invitaba con códigos, respondía FAQ y moderaba sin mirar el teléfono.        |
+      | English  | reiBOT             | WhatsApp bot for the Computer Science Student Union (CEFI): found groups by subject, sent invite codes, answered FAQs and moderated hands-free.                           |
+      | Spanish  | Cinema CEFI        | Web de votación semanal para elegir la película de cada miércoles en la Sala CEFI: Google OAuth, cartelera desde Trello y podio en vivo.                                  |
+      | English  | Cinema CEFI        | Weekly voting web app for Wednesday screenings in the CEFI room: Google OAuth, line-up pulled from Trello and a live podium.                                              |
+      | Spanish  | Curso Inicial 2022 | Tras la pandemia, cada comisión alternaba aula y Webex semana a semana. Armé la web en Flask y FullCalendar para que cada ingresante viera su mes en un clic.             |
+      | English  | Curso Inicial 2022 | After the pandemic, every group rotated between classroom and Webex each week. I built the Flask + FullCalendar app so each incoming student saw their month at a glance. |
+      | Spanish  | Restobar Friends   | Restobar familiar en La Plata donde cubrí servicio, cocina, barra, sonido en vivo y soporte técnico de PCs, audio y electricidad.                                         |
+      | English  | Restobar Friends   | Family restobar in La Plata where I covered service, kitchen, bar, live sound and technical support for PCs, audio and electrics.                                         |
 
   # Each half of #ventiladores has its own lead, the exact text of R34 (R34).
-  @s36 @s43 @s44
+  @s36 @s37
   # Panel format 12
   Scenario: Panel format 12
     Given I open the portfolio in <language>
     Then the lead of the <half> half of the archnas and fan controller panel reads "<lead>"
 
     Examples:
-      | language | half           | lead                                                                                                                                                                                                                                                                                                       |
-      | Spanish  | archnas        | Diseñé y armé mi propio NAS sobre hardware reutilizado, con Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; accedo por Tailscale y comparto carpetas por NFS.             |
-      | English  | archnas        | I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS. |
-      | Spanish  | fan controller | Diseñé en KiCad y armé una placa para Arduino Nano que se enchufa directo al header USB de la mother. Regula los ventiladores de archnas por temperatura con PWM inaudible a 25 kHz y los lleva al 100% si falla el sensor o se traba uno.                                                                 |
-      | English  | fan controller | I designed in KiCad and built an Arduino Nano board that plugs straight into the motherboard's USB header. It drives archnas's fans by temperature with inaudible 25 kHz PWM, and runs them at 100% if the sensor fails or one stalls.                                                                     |
+      | language | half           | lead                                                                                                                                                            |
+      | Spanish  | archnas        | NAS casero sobre hardware reutilizado con Arch Linux: pool bcachefs con caché SSD, discos que se apagan sin uso y servicios en Docker accesibles por Tailscale. |
+      | English  | archnas        | Home NAS on reused hardware with Arch Linux: bcachefs pool with SSD cache, idle disks that spin down and Docker services reached over Tailscale.                |
+      | Spanish  | fan controller | Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %.                         |
+      | English  | fan controller | KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe.                                  |
 
   # The hero's contact jump reads "Contactame" / "Get in touch" instead of "Escribime" / "Email me"; where it leads does not change (R34).
   @s37
@@ -234,3 +234,27 @@ Feature: Panel format
       | language | projects      | contact      |
       | Spanish  | Ver proyectos | Contactame   |
       | English  | See projects  | Get in touch |
+
+  # Every project lead is one or two sentences, in both languages, so the capture of its panel can take the room and the panel still fits one screen (R34, R58).
+  @s31 @s36 @s80
+  # Panel format 15
+  Scenario: Panel format 15
+    Given I open the portfolio in <language>
+    Then the <panel> panel's lead has <sentences> sentences
+    And the <panel> panel fits one screen
+
+    Examples:
+      | language | panel                   | sentences |
+      | Spanish  | bdd-pipeline            | 1         |
+      | English  | Tareas Hogar            | 1         |
+      | Spanish  | Menú                    | 1         |
+      | English  | Mate, Tinta y Disparate | 2         |
+      | Spanish  | Germinator              | 1         |
+      | English  | Turnero del CED         | 1         |
+      | Spanish  | reiBOT                  | 1         |
+      | English  | Cinema CEFI             | 1         |
+      | Spanish  | Curso Inicial 2022      | 2         |
+      | English  | Centro de Estudiantes   | 1         |
+      | Spanish  | FAU technical support   | 1         |
+      | English  | Restobar Friends        | 1         |
+      | Spanish  | vegan pizza venture     | 2         |

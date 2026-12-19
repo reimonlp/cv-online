@@ -5,25 +5,26 @@
 
 Feature: Restobar panel
 
-  # Beside the copy, the panel carries the five area chips (R38).
-  @s55 @s84
+  # Beside the copy, the panel carries its five areas of work as chips; the "Música" chip left it (R38, R58).
+  @s46 @s84
   # Restobar panel 1
   Scenario: Restobar panel 1
     Given I open the portfolio in <language>
     Then the Restobar Friends chips read, in order, "<chips>"
 
     Examples:
-      | language | chips                                            |
-      | Spanish  | Servicio, Cocina, Barra, Soporte técnico, Música |
-      | English  | Service, Kitchen, Bar, Technical support, Music  |
+      | language | chips                                                    |
+      | Spanish  | Servicio, Cocina, Barra, Sonido en vivo, Soporte técnico |
+      | English  | Service, Kitchen, Bar, Live sound, Tech support          |
 
-  # The photo is the protagonist, framed beside the copy: an image, not a background, decorative and not enlarged (R38, R17).
-  @s55 @s84
+  # The photo is the protagonist and the panel's only image, framed beside the copy: an image, not a background, decorative and not enlarged; the two prints of the show night left the site (R38, R17, R58).
+  @s47 @s84
   # Restobar panel 2
   Scenario: Restobar panel 2
     Given I open the portfolio with no stored language
     Then the Restobar Friends photo is an image with an empty text alternative, not a background
     And the Restobar Friends photo is not a button that enlarges it
+    And the Restobar Friends photo is the panel's only image
 
   # Nothing of the panel drops, at any size (R38, R24).
   @s84

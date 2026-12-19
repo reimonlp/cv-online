@@ -5,24 +5,24 @@
 
 Feature: Android phone
 
-  # Every phone capture on the site is shown in the one simulated Android phone: Mate, Tinta y Disparate's phone version, the three Tareas Hogar captures, the two Menú captures, the six Germinator captures and reiBOT's conversation, and no other phone mockup exists (R45).
-  @s3 @s4 @s5 @s55 @s74 @s75
+  # Every phone capture of the portfolio is shown in the one simulated Android phone: the Tareas Hogar capture, the Menú capture, the Germinator capture and reiBOT's conversation; Mate, Tinta y Disparate's phone version left the site, and no other phone mockup exists (R45, R58).
+  @s57 @s43 @s81
   # Android phone 1
   Scenario: Android phone 1
     Given I open the portfolio with no stored language
-    Then the page has 13 Android phones
+    Then the page has 4 Android phones
     And the <panel> panel shows <count> Android phones
 
     Examples:
       | panel                   | count |
-      | Mate, Tinta y Disparate | 1     |
-      | Tareas Hogar            | 3     |
-      | Menú                    | 2     |
-      | Germinator              | 6     |
+      | Mate, Tinta y Disparate | 0     |
+      | Tareas Hogar            | 1     |
+      | Menú                    | 1     |
+      | Germinator              | 1     |
       | reiBOT                  | 1     |
 
-  # A phone is not a window: from top to bottom it has a thin bezel, a status bar with a fixed time, signal, wifi and battery and a punch-hole camera in the middle, Chrome's address pill only for a website, the screen and a gesture bar, and no window header or controls (R45, R43).
-  @s63 @s74 @s76
+  # A phone is not a window: from top to bottom it has a thin bezel, a status bar with a fixed time, signal, wifi and battery and a punch-hole camera in the middle, the screen and a gesture bar, and no window header or controls; none shows Chrome's address pill, since no phone capture of the site is a website any more (R45, R43, R58).
+  @s57 @s43
   # Android phone 2
   Scenario: Android phone 2
     Given the screen is <size>
@@ -30,42 +30,30 @@ Feature: Android phone
     Then every Android phone of the <panel> panel has, from top to bottom, exactly "<parts>"
 
     Examples:
-      | size     | panel                   | parts                                                |
-      | 1440x900 | Mate, Tinta y Disparate | bezel, status bar, address pill, screen, gesture bar |
-      | 1440x900 | Tareas Hogar            | bezel, status bar, screen, gesture bar               |
-      | 1440x900 | Germinator              | bezel, status bar, screen, gesture bar               |
-      | 1440x900 | reiBOT                  | bezel, status bar, screen, gesture bar               |
-      | 390x844  | Mate, Tinta y Disparate | bezel, status bar, address pill, screen, gesture bar |
-      | 390x844  | Germinator              | bezel, status bar, screen, gesture bar               |
+      | size     | panel        | parts                                  |
+      | 1440x900 | Tareas Hogar | bezel, status bar, screen, gesture bar |
+      | 1440x900 | Menú         | bezel, status bar, screen, gesture bar |
+      | 1440x900 | Germinator   | bezel, status bar, screen, gesture bar |
+      | 1440x900 | reiBOT       | bezel, status bar, screen, gesture bar |
+      | 390x844  | Menú         | bezel, status bar, screen, gesture bar |
+      | 390x844  | Germinator   | bezel, status bar, screen, gesture bar |
 
   # The status bar shows a fixed time, signal, wifi and battery, with a punch-hole camera in the middle (R45).
-  @s76
+  @s57
   # Android phone 3
   Scenario: Android phone 3
     Given I open the portfolio with no stored language
     Then the status bar of every Android phone of the <panel> panel shows a fixed time, signal, wifi and battery, with a punch-hole camera in the middle
 
     Examples:
-      | panel                   |
-      | Mate, Tinta y Disparate |
-      | Tareas Hogar            |
-      | Germinator              |
-      | reiBOT                  |
-
-  # Mate, Tinta y Disparate's phone is a website, so its address pill reads disparate.com.ar, not translated, in both languages (R45, R1).
-  @s7 @s35 @s76
-  # Android phone 4
-  Scenario: Android phone 4
-    Given I open the portfolio in <language>
-    Then the address pill of the Mate, Tinta y Disparate phone reads "disparate.com.ar"
-
-    Examples:
-      | language |
-      | Spanish  |
-      | English  |
+      | panel        |
+      | Tareas Hogar |
+      | Menú         |
+      | Germinator   |
+      | reiBOT       |
 
   # Every measure of the phone is in em of one font size that follows the phone's width with container query units, clamped; none is in px, and the screen's corners are rounded (R45).
-  @s77
+  @s57
   # Android phone 5
   Scenario: Android phone 5
     Given the screen is <size>
@@ -74,15 +62,15 @@ Feature: Android phone
     And the screen of every Android phone of the <panel> panel has rounded corners
 
     Examples:
-      | size     | panel                   |
-      | 1440x900 | Mate, Tinta y Disparate |
-      | 360x640  | Mate, Tinta y Disparate |
-      | 768x1024 | Tareas Hogar            |
-      | 390x844  | Germinator              |
-      | 1440x900 | reiBOT                  |
+      | size     | panel        |
+      | 1440x900 | Menú         |
+      | 360x640  | Tareas Hogar |
+      | 768x1024 | Tareas Hogar |
+      | 390x844  | Germinator   |
+      | 1440x900 | reiBOT       |
 
-  # A phone has a phone's proportions at every size: its screen is about 9:19.5, never a wide or squat box, and the capture fills it from the top (R45).
-  @s78
+  # A phone has a phone's proportions at every size: its screen is about 9:19.5, never a wide or squat box, and the capture fills it from the top, also where the phone grows with the panel's height (R45, R58).
+  @s57 @s82
   # Android phone 6
   Scenario: Android phone 6
     Given the screen is <size>
@@ -91,17 +79,17 @@ Feature: Android phone
     And the capture fills the screen of every Android phone of the <panel> panel from the top
 
     Examples:
-      | size      | panel                   |
-      | 1440x900  | Mate, Tinta y Disparate |
-      | 390x844   | Mate, Tinta y Disparate |
-      | 1280x720  | Tareas Hogar            |
-      | 768x1024  | Tareas Hogar            |
-      | 360x640   | Germinator              |
-      | 1920x1080 | Germinator              |
-      | 844x390   | Germinator              |
+      | size      | panel        |
+      | 1440x900  | Menú         |
+      | 390x844   | Menú         |
+      | 1280x720  | Tareas Hogar |
+      | 768x1024  | Tareas Hogar |
+      | 360x640   | Germinator   |
+      | 1920x1080 | Germinator   |
+      | 844x390   | Germinator   |
 
   # The viewer still shows the whole capture of a phone (R45, R17).
-  @s78
+  @s7 @s57
   # Android phone 7
   Scenario: Android phone 7
     Given I open the portfolio with no stored language
@@ -109,12 +97,13 @@ Feature: Android phone
     Then the viewer is open with the largest file of "<screenshot>" at 1x
 
     Examples:
-      | screenshot                                                            |
-      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
-      | Clima en vivo: temperatura, humedad, VPD y gráfico                    |
+      | screenshot                                                                   |
+      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima        |
+      | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | Clima en vivo: temperatura, humedad, VPD y gráfico                           |
 
-  # The status bar, the address pill and the gesture bar are decoration, hidden from screen readers; a capture that is a screenshot button stays a button with its description, inside the screen (R45, R25, R17).
-  @s28 @s79
+  # The status bar, the address pill and the gesture bar are decoration, hidden from screen readers; the one capture of a panel's phone is a screenshot button with its description, inside the screen, and reiBOT's conversation is not one (R45, R25, R17).
+  @s7 @s57
   # Android phone 8
   Scenario: Android phone 8
     Given the screen is <size>
@@ -123,15 +112,16 @@ Feature: Android phone
     And the <panel> panel has <count> screenshot buttons inside the screens of its Android phones
 
     Examples:
-      | size     | panel                   | count |
-      | 1440x900 | Mate, Tinta y Disparate | 0     |
-      | 1440x900 | Tareas Hogar            | 3     |
-      | 390x844  | Tareas Hogar            | 3     |
-      | 1440x900 | Germinator              | 6     |
-      | 360x640  | Germinator              | 6     |
+      | size     | panel        | count |
+      | 1440x900 | reiBOT       | 0     |
+      | 1440x900 | Tareas Hogar | 1     |
+      | 390x844  | Tareas Hogar | 1     |
+      | 1440x900 | Menú         | 1     |
+      | 1440x900 | Germinator   | 1     |
+      | 360x640  | Germinator   | 1     |
 
   # An Android phone prints as on screen (R45, R7).
-  @s13 @s79
+  @s57
   # Android phone 9
   Scenario: Android phone 9
     Given I open the portfolio with no stored language
@@ -139,8 +129,8 @@ Feature: Android phone
     Then the Android phones of the <panel> panel are printed as on screen
 
     Examples:
-      | panel                   |
-      | Mate, Tinta y Disparate |
-      | Tareas Hogar            |
-      | Germinator              |
-      | reiBOT                  |
+      | panel        |
+      | Tareas Hogar |
+      | Menú         |
+      | Germinator   |
+      | reiBOT       |

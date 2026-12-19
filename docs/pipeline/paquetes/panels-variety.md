@@ -105,3 +105,253 @@ What changed, panel by panel (see `src/core/panels.mjs`, `src/ui/render.mjs`, `s
 - **S82** (§4 R58): «**The capture leads the eye**»
 - **S83** (§4 R58): «**Page buttons**»
 - **S84** (§4 R58): «**Where the rest went**»
+
+## Artifacts
+
+- `features/android-phone.feature` (S7, S43, S57, S81, S82)
+- `features/bdd-logo.feature` (S36, S38, S48)
+- `features/bdd-pipeline-panel.feature` (S3, S56, S83)
+- `features/centro-estudiantes-page.feature` (S4, S8, S27, S28, S29, S30, S74, S75, S83)
+- `features/cinema-page.feature` (S8, S67, S68, S69, S83, S84)
+- `features/curso-inicial-page.feature` (S11, S66, S83)
+- `features/delivery.feature` (S3, S4, S5, S6, S26, S55, S83)
+- `features/design.feature` (S7, S81)
+- `features/fau-panel.feature` (S32, S33, S34, S35, S36, S37, S84)
+- `features/germinator.feature` (S9, S10, S49, S50, S51, S80, S83)
+- `features/germinator-page.feature` (S8, S10, S60, S61, S84)
+- `features/intro-course-panel.feature` (S44, S45)
+- `features/language.feature` (S2)
+- `features/leadership-lessons.feature` (S6, S13, S23, S24, S25, S26, S30, S36, S37, S75, S80)
+- `features/mate-panel.feature` (S36, S37, S40, S41, S42, S43, S80)
+- `features/menu-page.feature` (S8, S79, S84)
+- `features/menu-panel.feature` (S15, S36, S37, S39, S76, S77, S78, S79, S80, S83)
+- `features/panel-format.feature` (S31, S36, S37, S38, S80)
+- `features/panels-variety.feature` (S1, S5, S7, S8, S10, S16, S21, S22, S27, S46, S48, S51, S53, S56, S59, S64, S66, S69, S76, S77, S80, S81, S82, S83, S84)
+- `features/pyzza-page.feature` (S8, S21, S22, S70, S71, S72, S73, S83, S84)
+- `features/pyzza-panel.feature` (S5, S7, S13, S14, S16, S17, S18, S19, S20, S22, S36, S37, S54, S55, S72, S80)
+- `features/reibot-page.feature` (S59, S65, S83)
+- `features/reibot-panel.feature` (S58, S65)
+- `features/restobar-panel.feature` (S46, S47, S84)
+- `features/screen-sizes.feature` (S7, S11, S12, S15)
+- `features/tareas-hogar-page.feature` (S8, S62, S84)
+- `features/tareas-hogar-panel.feature` (S15, S49, S52, S53, S80, S83)
+- `features/turnero-page.feature` (S8, S63, S64, S81, S83, S84)
+- `features/window-frames.feature` (S7, S14, S19, S30, S35, S37, S43, S45, S54, S55, S63, S64, S65, S67)
+- `qa/online-cv.md`: Flows 6, 7, 9, 10, 13, 14, 17, 20 to 27, 29 to 34 and 36 to 45 updated; new Flow 46 — Panels variety.
+
+Retired scenarios (their rules left the spec): android-phone 4; intro-course-panel 5; leadership-lessons 2 to 7; menu-panel 4, 10, 11, 13; pyzza-panel 4, 5, 6, 11; pyzza-page 31; tareas-hogar-panel 3, 5. Their indices are not reused.
+
+### Traceability (@s ↔ test)
+
+- S1: panels-variety «Panels variety 1», «Panels variety 5»
+- S2: language «Language 7»
+- S3: bdd-pipeline-panel «bdd-pipeline panel 8»; delivery «Delivery 1», «Delivery 8»
+- S4: centro-estudiantes-page «Centro de Estudiantes page 21»; delivery «Delivery 1», «Delivery 8»
+- S5: delivery «Delivery 11»; panels-variety «Panels variety 15»; pyzza-panel «Pyzza panel 15»
+- S6: delivery «Delivery 11»; leadership-lessons «Leadership lessons 8», «Leadership lessons 13»
+- S7: android-phone «Android phone 7», «Android phone 8»; design «Design 8»; panels-variety «Panels variety 5»; pyzza-panel «Pyzza panel 9»; screen-sizes «Screen sizes 2»; window-frames «Window frames 1»
+- S8: centro-estudiantes-page «Centro de Estudiantes page 23»; cinema-page «Cinema CEFI page 19», «Cinema CEFI page 31»; germinator-page «Germinator page 22», «Germinator page 23»; menu-page «Menú page 10», «Menú page 19»; panels-variety «Panels variety 14»; pyzza-page «Pyzza! page 19», «Pyzza! page 33»; tareas-hogar-page «Tareas Hogar page 17», «Tareas Hogar page 18»; turnero-page «Turnero page 18»
+- S9: germinator «Germinator 1», «Germinator 2», «Germinator 3», «Germinator 4»
+- S10: germinator «Germinator 1»; germinator-page «Germinator page 22», «Germinator page 23»; panels-variety «Panels variety 14»
+- S11: curso-inicial-page «Curso Inicial page 17»; screen-sizes «Screen sizes 1»
+- S12: screen-sizes «Screen sizes 1», «Screen sizes 6», «Screen sizes 10», «Screen sizes 11»
+- S13: leadership-lessons «Leadership lessons 14»; pyzza-panel «Pyzza panel 8»
+- S14: pyzza-panel «Pyzza panel 10»; window-frames «Window frames 10»
+- S15: menu-panel «Menú panel 8»; screen-sizes «Screen sizes 6», «Screen sizes 10»; tareas-hogar-panel «Tareas Hogar panel 2»
+- S16: panels-variety «Panels variety 9»; pyzza-panel «Pyzza panel 3», «Pyzza panel 7»
+- S17: pyzza-panel «Pyzza panel 3»
+- S18: pyzza-panel «Pyzza panel 2»
+- S19: pyzza-panel «Pyzza panel 7»; window-frames «Window frames 8»
+- S20: pyzza-panel «Pyzza panel 8», «Pyzza panel 9»
+- S21: panels-variety «Panels variety 12»; pyzza-page «Pyzza! page 30»
+- S22: panels-variety «Panels variety 15»; pyzza-page «Pyzza! page 35», «Pyzza! page 36»; pyzza-panel «Pyzza panel 13»
+- S23: leadership-lessons «Leadership lessons 9», «Leadership lessons 12», «Leadership lessons 14»
+- S24: leadership-lessons «Leadership lessons 1»
+- S25: leadership-lessons «Leadership lessons 13»
+- S26: delivery «Delivery 8»; leadership-lessons «Leadership lessons 12»
+- S27: centro-estudiantes-page «Centro de Estudiantes page 30»; panels-variety «Panels variety 12»
+- S28: centro-estudiantes-page «Centro de Estudiantes page 21»
+- S29: centro-estudiantes-page «Centro de Estudiantes page 22», «Centro de Estudiantes page 23»
+- S30: centro-estudiantes-page «Centro de Estudiantes page 31»; leadership-lessons «Leadership lessons 8», «Leadership lessons 15»; window-frames «Window frames 1»
+- S31: panel-format «Panel format 11», «Panel format 15»
+- S32: fau-panel «FAU panel 1»
+- S33: fau-panel «FAU panel 2», «FAU panel 3»
+- S34: fau-panel «FAU panel 4», «FAU panel 8», «FAU panel 9», «FAU panel 10»
+- S35: fau-panel «FAU panel 4»; window-frames «Window frames 1»
+- S36: bdd-logo «bdd-pipeline logo 10»; fau-panel «FAU panel 1»; leadership-lessons «Leadership lessons 1»; mate-panel «Mate panel 1»; menu-panel «Menú panel 2»; panel-format «Panel format 11», «Panel format 12», «Panel format 15»; pyzza-panel «Pyzza panel 2»
+- S37: fau-panel «FAU panel 1»; leadership-lessons «Leadership lessons 1»; mate-panel «Mate panel 1»; menu-panel «Menú panel 2»; panel-format «Panel format 11», «Panel format 12»; pyzza-panel «Pyzza panel 2»; window-frames «Window frames 1»
+- S38: bdd-logo «bdd-pipeline logo 10»; panel-format «Panel format 11»
+- S39: menu-panel «Menú panel 2»
+- S40: mate-panel «Mate panel 1»
+- S41: mate-panel «Mate panel 2», «Mate panel 3», «Mate panel 6», «Mate panel 7»
+- S42: mate-panel «Mate panel 4»
+- S43: android-phone «Android phone 1», «Android phone 2»; mate-panel «Mate panel 5»; window-frames «Window frames 7», «Window frames 9»
+- S44: intro-course-panel «Intro course panel 6», «Intro course panel 7», «Intro course panel 9»
+- S45: intro-course-panel «Intro course panel 6»; window-frames «Window frames 8»
+- S46: panels-variety «Panels variety 2»; restobar-panel «Restobar panel 1»
+- S47: restobar-panel «Restobar panel 2»
+- S48: bdd-logo «bdd-pipeline logo 2»; panels-variety «Panels variety 6»
+- S49: germinator «Germinator 5», «Germinator 6»; tareas-hogar-panel «Tareas Hogar panel 1», «Tareas Hogar panel 2», «Tareas Hogar panel 4»
+- S50: germinator «Germinator 5»
+- S51: germinator «Germinator 9»; panels-variety «Panels variety 12»
+- S52: tareas-hogar-panel «Tareas Hogar panel 1»
+- S53: panels-variety «Panels variety 12»; tareas-hogar-panel «Tareas Hogar panel 8»
+- S54: pyzza-panel «Pyzza panel 7», «Pyzza panel 9»; window-frames «Window frames 10»
+- S55: delivery «Delivery 10», «Delivery 11»; pyzza-panel «Pyzza panel 15»; window-frames «Window frames 11»
+- S56: bdd-pipeline-panel «bdd-pipeline panel 7»; panels-variety «Panels variety 12»
+- S57: android-phone «Android phone 1», «Android phone 2», «Android phone 3», «Android phone 5», «Android phone 6», «Android phone 7», «Android phone 8», «Android phone 9»
+- S58: reibot-panel «reiBOT panel 2», «reiBOT panel 7»
+- S59: panels-variety «Panels variety 12»; reibot-page «reiBOT page 27»
+- S60: germinator-page «Germinator page 23», «Germinator page 24»
+- S61: germinator-page «Germinator page 23»
+- S62: tareas-hogar-page «Tareas Hogar page 18»
+- S63: turnero-page «Turnero page 10»; window-frames «Window frames 1»
+- S64: panels-variety «Panels variety 6», «Panels variety 9»; turnero-page «Turnero page 27», «Turnero page 29»; window-frames «Window frames 1»
+- S65: reibot-page «reiBOT page 27»; reibot-panel «reiBOT panel 2», «reiBOT panel 7»; window-frames «Window frames 1»
+- S66: curso-inicial-page «Curso Inicial page 29»; panels-variety «Panels variety 12»
+- S67: cinema-page «Cinema CEFI page 14», «Cinema CEFI page 15», «Cinema CEFI page 16», «Cinema CEFI page 23»; window-frames «Window frames 6»
+- S68: cinema-page «Cinema CEFI page 28», «Cinema CEFI page 31», «Cinema CEFI page 32»
+- S69: cinema-page «Cinema CEFI page 29»; panels-variety «Panels variety 12»
+- S70: pyzza-page «Pyzza! page 14», «Pyzza! page 15», «Pyzza! page 16», «Pyzza! page 24»
+- S71: pyzza-page «Pyzza! page 29», «Pyzza! page 33», «Pyzza! page 34»
+- S72: pyzza-page «Pyzza! page 29», «Pyzza! page 35», «Pyzza! page 36», «Pyzza! page 37»; pyzza-panel «Pyzza panel 13»
+- S73: pyzza-page «Pyzza! page 10»
+- S74: centro-estudiantes-page «Centro de Estudiantes page 21», «Centro de Estudiantes page 22», «Centro de Estudiantes page 23»
+- S75: centro-estudiantes-page «Centro de Estudiantes page 30»; leadership-lessons «Leadership lessons 12»
+- S76: menu-panel «Menú panel 12»; panels-variety «Panels variety 6»
+- S77: menu-panel «Menú panel 6»; panels-variety «Panels variety 12»
+- S78: menu-panel «Menú panel 3», «Menú panel 8»
+- S79: menu-page «Menú page 19»; menu-panel «Menú panel 8»
+- S80: germinator «Germinator 6»; leadership-lessons «Leadership lessons 12»; mate-panel «Mate panel 2»; menu-panel «Menú panel 3»; panel-format «Panel format 15»; panels-variety «Panels variety 1», «Panels variety 2», «Panels variety 3», «Panels variety 4»; pyzza-panel «Pyzza panel 3»; tareas-hogar-panel «Tareas Hogar panel 1»
+- S81: android-phone «Android phone 1»; design «Design 8»; panels-variety «Panels variety 5», «Panels variety 6», «Panels variety 7»; turnero-page «Turnero page 29»
+- S82: android-phone «Android phone 6»; panels-variety «Panels variety 8», «Panels variety 9», «Panels variety 10», «Panels variety 11»
+- S83: bdd-pipeline-panel «bdd-pipeline panel 7»; centro-estudiantes-page «Centro de Estudiantes page 30»; cinema-page «Cinema CEFI page 29»; curso-inicial-page «Curso Inicial page 29»; delivery «Delivery 11»; germinator «Germinator 9»; menu-panel «Menú panel 6»; panels-variety «Panels variety 12», «Panels variety 13»; pyzza-page «Pyzza! page 30»; reibot-page «reiBOT page 27»; tareas-hogar-panel «Tareas Hogar panel 8»; turnero-page «Turnero page 27»
+- S84: cinema-page «Cinema CEFI page 14», «Cinema CEFI page 19», «Cinema CEFI page 31»; fau-panel «FAU panel 2»; germinator-page «Germinator page 22», «Germinator page 23»; menu-page «Menú page 10», «Menú page 19»; panels-variety «Panels variety 14», «Panels variety 15»; pyzza-page «Pyzza! page 14», «Pyzza! page 19», «Pyzza! page 33», «Pyzza! page 35»; restobar-panel «Restobar panel 1», «Restobar panel 2»; tareas-hogar-page «Tareas Hogar page 17», «Tareas Hogar page 18»; turnero-page «Turnero page 10», «Turnero page 18»
+
+## core
+Allowed edits: `src/core/panels.mjs`, `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/panels.test.mjs`, `tests/core/pages.test.mjs`, `tests/core/panel-format.test.mjs`, `tests/core/properties.test.mjs`, `tests/core/cv.test.mjs`
+
+The panels' data already changed in `a65b67e` and `47e4bfd`; core brings its unit tests in line (the 62 failing tests describe bullets, chips, the receipt on the panel, the polaroids, the class frames on the panel and the old button label) and fixes any datum the scenarios contradict. The Margarita receipt, the Student Union courses and frames and the screens of "05 · Las pantallas" (Cinema CEFI, Pyzza!) are data of `src/core/pages.mjs`.
+
+## acceptance
+Allowed edits: `acceptance/steps/index.ts`, `acceptance/steps/pieces.ts`, `acceptance/steps/project.ts`, `acceptance/steps/world.ts`, `acceptance/steps/css.ts`
+
+Many old steps still read the panels' bullets, chips, courses, thumbnails and the old capture counts; rewrite them to the current DOM. New pieces for `pieces.ts`: "Pyzza! browser window", "Pyzza! window header", "Centro de Estudiantes photo", "Centro de Estudiantes lead", "Centro de Estudiantes figures", "Centro de Estudiantes detail link", "Curso Inicial seal", "Mate, Tinta y Disparate desktop window", "caption of the Tareas Hogar capture", "caption of the Menú capture", "Restobar Friends photo", "Restobar Friends chips", "Restobar Friends lead", "FAU tiles", "FAU lead", "FAU checklist", "FAU photo". New step forms (placeholders are `Examples` columns):
+- `Germinator capture 1 in Tab order is the screenshot "<screenshot>"`
+- `I open the <page> in <language>`
+- `I open the <page> project page in <language>`
+- `cv.html still names "<technology>"`
+- `every <panel> capture is shown whole`
+- `every screen of section 05 of the Cinema CEFI project page is printed inside its window frame, with its header`
+- `every screen of section 05 of the Pyzza! project page is printed inside its window frame, with its header`
+- `figure <position> of the Centro de Estudiantes panel reads "<value>" with "<label>"`
+- `no page button reads "<old>"`
+- `no two neighbouring project panels put the same kind of figure on the same side of the copy`
+- `row <position> of the receipt of the Pyzza! project page reads "<label>" and "<amount>"`
+- `screen <position> of the Cinema CEFI project page reads "<title>" with "<line>"`
+- `screen <position> of the Cinema CEFI project page shows the capture "<capture>" in a window titled "Cinema CEFI"`
+- `screen <position> of the Pyzza! project page reads "<title>" with "<line>"`
+- `screen <position> of the Pyzza! project page shows the capture "<capture>" in a window titled "<window>"`
+- `screen readers get the FAU lead, checklist and four tiles`
+- `screen readers get the lead of the Centro de Estudiantes panel and both figures with their lines`
+- `screen readers get the receipt of the Pyzza! project page as label and value pairs`
+- `section 03 of the Pyzza! project page shows the receipt under its cards`
+- `spec row <position> of the Germinator panel reads "<key>" with "<value>" in monospace`
+- `the <page> <shows> the <piece>`
+- `the <page> project page shows the capture "<capture>" as a still image that is not enlarged`
+- `the <panel> panel fits one screen`
+- `the <panel> panel has no <content>`
+- `the <panel> panel has no chips`
+- `the <panel> panel lays out <layout>`
+- `the <panel> panel shows at most 1 capture`
+- `the <panel> panel's chips read, in order, "<chips>"`
+- `the <panel> panel's detail link has at most 20 characters`
+- `the <panel> panel's detail link reads "<label>" and leads to <page> in the same tab`
+- `the <panel> panel's lead has <sentences> sentences`
+- `the Centro de Estudiantes detail link sits under the lead of the Centro de Estudiantes panel`
+- `the Centro de Estudiantes panel has 2 figures`
+- `the Centro de Estudiantes panel has no <content>`
+- `the Centro de Estudiantes photo is <ratio> and at most <share> % of the screen's height`
+- `the Centro de Estudiantes photo is decorative and not a button that enlarges it`
+- `the FAU checklist has 4 rows`
+- `the FAU technical support panel has no chips`
+- `the FAU tiles read, in order, "<items>"`
+- `the Germinator capture is printed`
+- `the Germinator panel has 3 spec rows`
+- `the Germinator panel has no <content>`
+- `the Germinator panel shows only the phone capture "Clima en vivo: temperatura, humedad, VPD y gráfico"`
+- `the Mate, Tinta y Disparate desktop window stands alone, with no phone over it`
+- `the Mate, Tinta y Disparate panel has no <content>`
+- `the Mate, Tinta y Disparate panel shows one capture of the site, its desktop window, with an empty text alternative`
+- `the Mate, Tinta y Disparate publish flow is still read by screen readers`
+- `the Mate, Tinta y Disparate publish flow read, in order, "<items>"`
+- `the Menú capture is in the Android phone, labelled "<label>: <description>"`
+- `the Menú panel has 1 screenshot buttons`
+- `the Menú panel has no <content>`
+- `the Pyzza! browser window headed "<caption>" is on top of the copy, full width and not rotated`
+- `the Pyzza! browser window is at the left of the copy, turned about 8deg around its vertical axis and rotated -1deg`
+- `the Pyzza! browser window shows the costing capture cropped to a square from its top left corner`
+- `the Pyzza! browser window takes at least 55 % of its panel's width`
+- `the Pyzza! costing capture is printed whole, uncropped and without the tilt, in its window with its header`
+- `the Pyzza! costing capture shows whole in the browser window headed "<caption>", with nothing over it`
+- `the Pyzza! detail link sits under the lead of the Pyzza! panel`
+- `the Restobar Friends photo is the panel's only image`
+- `the Tareas Hogar capture is in the Android phone, labelled "<label>: <description>"`
+- `the Tareas Hogar panel has 1 screenshot buttons`
+- `the Tareas Hogar panel has no bullets`
+- `the Tareas Hogar panel has no chips`
+- `the Tareas Hogar panel's callout reads "<callout>"`
+- `the Turnero del CED panel has 0 screenshot buttons`
+- `the Turnero del CED panel's chips read, in order, "React, MySQL, Docker, Java"`
+- `the Turnero del CED panel's only link is its detail link to turnero/`
+- `the Turnero del CED photo covers its whole panel`
+- `the Turnero del CED photo is decorative and not a button that enlarges it`
+- `the caption of the Menú capture is neither shown nor read`
+- `the caption of the Tareas Hogar capture is neither shown nor read`
+- `the captions under the Germinator screenshots is shown`
+- `the chips of section 06 of the Cinema CEFI project page read, in order, "Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap"`
+- `the chips of section 06 of the Pyzza! project page read, in order, "Python, Flask, Jinja, MySQL, Bootstrap, JavaScript"`
+- `the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture`
+- `the labels of the 10 page buttons all differ`
+- `the lead of the Centro de Estudiantes panel is set <relation> than on the 390x844 phone`
+- `the page has 4 Android phones`
+- `the page has 6 links that lead outside the site`
+- `the page has 6 screenshot buttons`
+- `the portfolio <portfolio> the capture "<capture>"`
+- `the portfolio does not show the capture "<capture>"`
+- `the portfolio does not show the capture "<films>"`
+- `the portfolio does not show the capture "<table>"`
+- `the portfolio does not show the capture "Monitor de la sala con el turno llamado, el puesto y los turnos previos"`
+- `the protagonist of the <panel> panel has a soft glow of the panel's colour behind it`
+- `the protagonist of the <panel> panel is <protagonist>`
+- `the protagonist of the <panel> panel is turned about <angle>deg toward <direction>`
+- `the protagonist of the <panel> panel takes at least <share> % of the panel's height`
+- `the receipt of the Pyzza! project page has 7 rows`
+- `the receipt of the Pyzza! project page is printed`
+- `the receipt of the Pyzza! project page is titled "<title>"`
+- `the receipt's note of the Pyzza! project page reads "<note>"`
+- `the reiBOT panel has no feature list`
+- `the reiBOT panel's chips read, in order, "Node.js, Express, MongoDB, Puppeteer"`
+- `the reiBOT panel's only link is its detail link to reibot/`
+- `the screens of the Cinema CEFI project page are in <columns> columns`
+- `the screens of the Pyzza! project page are in <columns> columns`
+- `the vegan pizza venture panel has no <content>`
+- `the vegan pizza venture panel's lead is printed`
+
+## ui
+Allowed edits: `src/ui/render.mjs`, `src/ui/styles.css`, `src/ui/project.mjs`, `src/ui/project.css`, `tests/ui/render.test.mjs`, `tests/ui/project.test.mjs`, `e2e/online-cv.mjs`
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 6, 7, 9, 10, 13, 14, 17, 20 to 27, 29 to 34, 36 to 43, 45 and 46.
+
+Known gaps between the scenarios (which follow the spec) and the current implementation, to fix in the UI: the Menú panel gradient (menu-panel 9: spec #161311 to #4a2a1a); the printed built-with badge at the end of its panel for Tareas Hogar, Germinator and Menú (bdd-logo 26) and the Menú badge at 1440x900 (bdd-logo 27); the five Germinator app screens in one row (germinator-page 24: the CSS lays four).
+
+## cleaner
+Files to clean (the ones this feature changes): `src/core/panels.mjs`, `src/core/pages.mjs`, `src/ui/render.mjs`, `src/ui/styles.css`, `src/ui/project.mjs`, `src/ui/project.css`, `acceptance/steps/index.ts`, `acceptance/steps/pieces.ts`, `acceptance/steps/project.ts`
+
+## architect
+Boundaries to check, and the invariants worth a property test: content stays in `src/core/` (panels and pages data, both languages side by side) and `src/ui/` only renders it; a panel has at most one capture; every page button label is unique and at most 20 characters; every capture that left a panel is on its project page and not on the portfolio; every technology a panel or page names is in `cv.html`.
+
+## hardener
+Core files and features to mutate: `src/core/panels.mjs`, `src/core/pages.mjs`, `src/core/rules.mjs`; the 2 tests in `tests/hardening/` that still describe the old panels. Features: panels-variety, pyzza-panel, pyzza-page, leadership-lessons, germinator, tareas-hogar-panel, menu-panel.
+
+## qa
+New or changed flows, and what only QA covers: Flow 46 (new: layouts side by side, protagonist share of the panel's height measured in DevTools, tilt and glow by eye, the ten page buttons, where each capture went, what left the site); Flows 21 to 23, 25 to 27 and 31 to 34 rewritten for the new panels; Flows 6, 7, 9, 10, 13, 14, 17, 20, 24, 29, 30 and 36 to 45 updated for the labels, counts (6 outside links, 6 screenshot buttons, 4 Android phones), print, the new "05 · Las pantallas" sections and the receipt. Only QA covers that the protagonist reads as lit and draws the eye, and that no panel looks half empty.

@@ -65,9 +65,9 @@ Feature: Centro de Estudiantes page
     And the Centro de Estudiantes project page has the site's favicon
 
     Examples:
-      | language | title                              | description                                                                                                                                                                                       |
+      | language | title                              | description                                                                                                                                                                                                    |
       | Spanish  | Centro de Estudiantes — reimon.dev | Centro de Estudiantes de la Facultad de Informática de la UNLP: la elección de 2023, ganada con el 61,92 % de los votos, la presidencia en 2024, las clases abiertas y el software hecho para los estudiantes. |
-      | English  | Student Union — reimon.dev         | The Student Union of the UNLP School of Computer Science: the 2023 election, won with 61.92% of the vote, the 2024 presidency, the open classes and the software built for the students.                |
+      | English  | Student Union — reimon.dev         | The Student Union of the UNLP School of Computer Science: the 2023 election, won with 61.92% of the vote, the 2024 presidency, the open classes and the software built for the students.                       |
 
   # The top bar: the back link to the Student Union panel and the language toggle, always in view (R56, R18).
   @s5
@@ -104,7 +104,7 @@ Feature: Centro de Estudiantes page
     And the pitch of the Centro de Estudiantes project page reads "<pitch>"
 
     Examples:
-      | language | title                 | accent  | pitch                                                                                                                                                                                                                                                            |
+      | language | title                 | accent  | pitch                                                                                                                                                                                                                                                                       |
       | Spanish  | Centro de Estudiantes | Centro  | En noviembre de 2023 nuestra lista, Franja Morada, ganó la elección del Centro de Estudiantes de la Facultad de Informática con más del doble de votos que la segunda, y en 2024 lo presidí. Además di clases abiertas y desarrollé el software que usaron los estudiantes. |
       | English  | Student Union         | Student | In November 2023 our list, Franja Morada, won the election of the Student Union of the School of Computer Science with more than twice the votes of the runner-up, and in 2024 I presided over it. I also taught open classes and built the software the students used.     |
 
@@ -120,10 +120,10 @@ Feature: Centro de Estudiantes page
     And the photo of the Centro de Estudiantes project page's header sits <place> the title
 
     Examples:
-      | size     | language | place  | photo                                                              |
-      | 390x844  | Spanish  | under  | El equipo de Franja Morada frente a la Facultad de Informática     |
+      | size     | language | place  | photo                                                             |
+      | 390x844  | Spanish  | under  | El equipo de Franja Morada frente a la Facultad de Informática    |
       | 768x1024 | English  | under  | The Franja Morada team in front of the School of Computer Science |
-      | 960x900  | Spanish  | beside | El equipo de Franja Morada frente a la Facultad de Informática     |
+      | 960x900  | Spanish  | beside | El equipo de Franja Morada frente a la Facultad de Informática    |
       | 1440x900 | English  | beside | The Franja Morada team in front of the School of Computer Science |
 
   # Beside the title, the photo starts no higher than it and is at most 460px wide (R56).
@@ -163,15 +163,15 @@ Feature: Centro de Estudiantes page
     Then figure <position> of the Centro de Estudiantes project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number  | line                                     |
-      | Spanish  | 1        | 1.670   | votos para nuestra lista en 2023         |
-      | English  | 1        | 1,670   | votes for our list in 2023               |
-      | Spanish  | 2        | 61,92 % | de los votos emitidos                    |
-      | English  | 2        | 61.92%  | of the votes cast                        |
-      | Spanish  | 3        | +888    | votos de ventaja sobre la segunda lista  |
-      | English  | 3        | +888    | votes ahead of the runner-up list        |
-      | Spanish  | 4        | +3.500  | vistas de las clases abiertas grabadas   |
-      | English  | 4        | +3,500  | views of the recorded open classes       |
+      | language | position | number  | line                                    |
+      | Spanish  | 1        | 1.670   | votos para nuestra lista en 2023        |
+      | English  | 1        | 1,670   | votes for our list in 2023              |
+      | Spanish  | 2        | 61,92 % | de los votos emitidos                   |
+      | English  | 2        | 61.92%  | of the votes cast                       |
+      | Spanish  | 3        | +888    | votos de ventaja sobre la segunda lista |
+      | English  | 3        | +888    | votes ahead of the runner-up list       |
+      | Spanish  | 4        | +3.500  | vistas de las clases abiertas grabadas  |
+      | English  | 4        | +3,500  | views of the recorded open classes      |
 
   # Three numbered sections in order, then the contact call to action with no number (R56).
   @s9
@@ -182,9 +182,9 @@ Feature: Centro de Estudiantes page
     And the contact call to action closes the Centro de Estudiantes project page, with no number and name line
 
     Examples:
-      | language | sections                                                                |
-      | Spanish  | 01 · La elección, 02 · Software para el CEFI, 03 · Clases abiertas      |
-      | English  | 01 · The election, 02 · Software for the union, 03 · Open classes       |
+      | language | sections                                                           |
+      | Spanish  | 01 · La elección, 02 · Software para el CEFI, 03 · Clases abiertas |
+      | English  | 01 · The election, 02 · Software for the union, 03 · Open classes  |
 
   # Each section has its heading (R56).
   @s9
@@ -210,7 +210,7 @@ Feature: Centro de Estudiantes page
     Then the body of section <section> of the Centro de Estudiantes project page reads "<body>"
 
     Examples:
-      | language | section | body                                                                                                       |
+      | language | section | body                                                                                                      |
       | Spanish  | 01      | Elección del Centro de Estudiantes de la Facultad de Informática, noviembre de 2023. Votos de cada lista: |
       | English  | 01      | Election of the Student Union of the School of Computer Science, November 2023. Votes for each list:      |
       | Spanish  | 02      | Además de representar, construí las herramientas que el Centro de Estudiantes necesitaba:                 |
@@ -254,13 +254,13 @@ Feature: Centro de Estudiantes page
     And card <position> of section 02 of the Centro de Estudiantes project page links "<more>" to <address> in the same tab
 
     Examples:
-      | language | position | title              | line                                                                              | more               | address           |
-      | Spanish  | 1        | reiBOT             | El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.     | Ver el proyecto →  | ../reibot/        |
-      | English  | 1        | reiBOT             | The WhatsApp bot that ran the School's student groups.                            | See the project →  | ../reibot/        |
-      | Spanish  | 2        | Cinema CEFI        | La web que elegía por votación la película de cada miércoles en la Sala CEFI.     | Ver el proyecto →  | ../cinema/        |
-      | English  | 2        | Cinema CEFI        | The web app where students voted the film shown every Wednesday in the CEFI room. | See the project →  | ../cinema/        |
-      | Spanish  | 3        | Curso Inicial 2022 | Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.     | Ver el proyecto →  | ../curso-inicial/ |
-      | English  | 3        | Curso Inicial 2022 | The timetables of the 16 groups of the intake course, online and on site.         | See the project →  | ../curso-inicial/ |
+      | language | position | title              | line                                                                              | more              | address           |
+      | Spanish  | 1        | reiBOT             | El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.     | Ver el proyecto → | ../reibot/        |
+      | English  | 1        | reiBOT             | The WhatsApp bot that ran the School's student groups.                            | See the project → | ../reibot/        |
+      | Spanish  | 2        | Cinema CEFI        | La web que elegía por votación la película de cada miércoles en la Sala CEFI.     | Ver el proyecto → | ../cinema/        |
+      | English  | 2        | Cinema CEFI        | The web app where students voted the film shown every Wednesday in the CEFI room. | See the project → | ../cinema/        |
+      | Spanish  | 3        | Curso Inicial 2022 | Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.     | Ver el proyecto → | ../curso-inicial/ |
+      | English  | 3        | Curso Inicial 2022 | The timetables of the 16 groups of the intake course, online and on site.         | See the project → | ../curso-inicial/ |
 
   # The three cards are three in a row from 960px and one under the other below (R56).
   @s13
@@ -276,8 +276,8 @@ Feature: Centro de Estudiantes page
       | 768x1024 | 1       |
       | 1440x900 | 3       |
 
-  # The classes: the panel's two courses in order, each a heading whose title links its playlist in a new tab without the opener, then its meta (R56, R29, R5).
-  @s14
+  # The classes: the two courses R29 defines, in order, each a heading whose title links its playlist in a new tab without the opener, then its meta; they live only on this page, not on the panel (R56, R29, R5, R58).
+  @s4 @s28 @s74
   # Centro de Estudiantes page 21
   Scenario: Centro de Estudiantes page 21
     Given I open the Centro de Estudiantes project page in <language>
@@ -285,33 +285,33 @@ Feature: Centro de Estudiantes page
     And the title of course <position> of section 03 of the Centro de Estudiantes project page links to <playlist> in a new tab without access to the opener
 
     Examples:
-      | language | position | course                        | meta                              | playlist                                                                  |
-      | Spanish  | 1        | Taller Fullstack con React    | 5 clases · 10 h · 2023            | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
-      | English  | 1        | Fullstack workshop with React | 5 classes · 10 h · 2023           | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
-      | Spanish  | 2        | Organización de Computadoras  | 3 prácticas · ingreso 2023        | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ |
-      | English  | 2        | Computer Organization         | 3 practice classes · 2023 intake  | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ |
+      | language | position | course                        | meta                             | playlist                                                                 |
+      | Spanish  | 1        | Taller Fullstack con React    | 5 clases · 10 h · 2023           | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
+      | English  | 1        | Fullstack workshop with React | 5 classes · 10 h · 2023          | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym |
+      | Spanish  | 2        | Organización de Computadoras  | 3 prácticas · ingreso 2023       | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ |
+      | English  | 2        | Computer Organization         | 3 practice classes · 2023 intake | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ |
 
-  # Each course shows its class frames, described and captioned as in the panel (R56, R29).
-  @s14
+  # Each course shows its class frames, described and captioned as R29 defines them (R56, R29).
+  @s29 @s74
   # Centro de Estudiantes page 22
   Scenario: Centro de Estudiantes page 22
     Given I open the Centro de Estudiantes project page in <language>
     Then frame <position> of course <course> of the Centro de Estudiantes project page is described as "<description>" with the caption "<caption>"
 
     Examples:
-      | language | course | position | description                                                     | caption    |
-      | Spanish  | 1      | 1        | Ramas de git dibujadas en clase                                 | Git        |
-      | English  | 1      | 2        | From file to repository: stage, commit and push                 | Commits    |
-      | Spanish  | 1      | 3        | HTML y CSS con el resultado al lado                             | CSS        |
-      | English  | 1      | 4        | HTTP upgraded to WebSocket between client and server            | WebSocket  |
-      | Spanish  | 1      | 5        | Servidor de chat con Express y socket.io, comentado línea por línea | socket.io |
-      | English  | 2      | 1        | Binary to decimal: each bit times its power of 2                | Binary     |
-      | Spanish  | 2      | 2        | Tablas de verdad de las compuertas lógicas                      | Compuertas |
-      | English  | 2      | 3        | AND, OR and NOT built only from NAND                            | NAND       |
-      | Spanish  | 2      | 4        | Memoria que necesita una terminal, en bits y bytes              | Memoria    |
+      | language | course | position | description                                                         | caption    |
+      | Spanish  | 1      | 1        | Ramas de git dibujadas en clase                                     | Git        |
+      | English  | 1      | 2        | From file to repository: stage, commit and push                     | Commits    |
+      | Spanish  | 1      | 3        | HTML y CSS con el resultado al lado                                 | CSS        |
+      | English  | 1      | 4        | HTTP upgraded to WebSocket between client and server                | WebSocket  |
+      | Spanish  | 1      | 5        | Servidor de chat con Express y socket.io, comentado línea por línea | socket.io  |
+      | English  | 2      | 1        | Binary to decimal: each bit times its power of 2                    | Binary     |
+      | Spanish  | 2      | 2        | Tablas de verdad de las compuertas lógicas                          | Compuertas |
+      | English  | 2      | 3        | AND, OR and NOT built only from NAND                                | NAND       |
+      | Spanish  | 2      | 4        | Memoria que necesita una terminal, en bits y bytes                  | Memoria    |
 
-  # The nine frames are still images, not buttons, five in a row from 960px and two below (R56, R17).
-  @s15
+  # The nine frames are still images, not buttons, five in a row from 960px and two below; they live only on this page (R56, R17, R58).
+  @s8 @s29 @s74
   # Centro de Estudiantes page 23
   Scenario: Centro de Estudiantes page 23
     Given the screen is <size>
@@ -339,9 +339,9 @@ Feature: Centro de Estudiantes page
     And no phone number is in the Centro de Estudiantes project page's DOM
 
     Examples:
-      | language | heading                                               | line                                                                                                                          | back                  |
-      | Spanish  | ¿Necesitás a alguien que lidere y también construya?  | Coordiné un equipo, representé a miles de estudiantes y escribí el software que usaban. Puedo hacer lo mismo en tu equipo. | Volver al portfolio   |
-      | English  | Need someone who leads and also builds?               | I coordinated a team, represented thousands of students and wrote the software they used. I can do the same in your team.   | Back to the portfolio |
+      | language | heading                                              | line                                                                                                                       | back                  |
+      | Spanish  | ¿Necesitás a alguien que lidere y también construya? | Coordiné un equipo, representé a miles de estudiantes y escribí el software que usaban. Puedo hacer lo mismo en tu equipo. | Volver al portfolio   |
+      | English  | Need someone who leads and also builds?              | I coordinated a team, represented thousands of students and wrote the software they used. I can do the same in your team.  | Back to the portfolio |
 
   # The page has exactly these ten anchors: the inner ones in the same tab, the two playlists in a new tab; no repository and no other address outside the site (R56, R5).
   @s3 @s17
@@ -353,16 +353,16 @@ Feature: Centro de Estudiantes page
     And no anchor of the Centro de Estudiantes project page leads outside the site, the mailto link and the two playlists aside
 
     Examples:
-      | count | address                                                                   | tab           |
-      | 2     | ../#leadership                                                            | the same tab  |
-      | 1     | #contacto                                                                 | the same tab  |
-      | 1     | #election-title                                                           | the same tab  |
-      | 1     | mailto:contacto@reimon.dev                                                | the same tab  |
-      | 1     | ../reibot/                                                                | the same tab  |
-      | 1     | ../cinema/                                                                | the same tab  |
-      | 1     | ../curso-inicial/                                                         | the same tab  |
-      | 1     | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym | a new tab     |
-      | 1     | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ | a new tab     |
+      | count | address                                                                  | tab          |
+      | 2     | ../#leadership                                                           | the same tab |
+      | 1     | #contacto                                                                | the same tab |
+      | 1     | #election-title                                                          | the same tab |
+      | 1     | mailto:contacto@reimon.dev                                               | the same tab |
+      | 1     | ../reibot/                                                               | the same tab |
+      | 1     | ../cinema/                                                               | the same tab |
+      | 1     | ../curso-inicial/                                                        | the same tab |
+      | 1     | https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym | a new tab    |
+      | 1     | https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_ | a new tab    |
 
   # It names no endpoint, not the author, no repository and not the reel's host (R56, R47, R48).
   @s1 @s3
@@ -389,11 +389,11 @@ Feature: Centro de Estudiantes page
     Then cv.html does not contain "<text>"
 
     Examples:
-      | text          |
-      | 1.670         |
-      | 61,92         |
-      | La Fuente     |
-      | +888          |
+      | text      |
+      | 1.670     |
+      | 61,92     |
+      | La Fuente |
+      | +888      |
 
   # Contrast, touch targets and focus rings (R56, R10, R11).
   @s1 @s2
@@ -421,8 +421,8 @@ Feature: Centro de Estudiantes page
       | header buttons                        |
       | buttons of the contact call to action |
 
-  # The panel's detail link leads to the project page in the same tab, drawn as a button filled with the panel's lilac, above the courses, shown at every size; the playlists stay (R56, R29, R10, R11, R14).
-  @s19 @s21 @s22 @s24
+  # The panel's one link, "Ver la historia →" / "Read the story →", leads to the project page in the same tab, drawn as a button filled with the panel's lilac, under the lead, shown at every size (R56, R29, R10, R11, R14, R58).
+  @s27 @s75 @s83
   # Centro de Estudiantes page 30
   Scenario: Centro de Estudiantes page 30
     Given the screen is <size>
@@ -431,32 +431,30 @@ Feature: Centro de Estudiantes page
     And the Centro de Estudiantes panel's detail link is a button filled with the lilac #c59bff, with dark text that reaches 4.5 to 1
     And the Centro de Estudiantes detail link is shown
     And the Centro de Estudiantes detail link has a touch target of at least 44 by 44 pixels
-    And the Centro de Estudiantes detail link sits above the courses of the Centro de Estudiantes panel
-    And the Centro de Estudiantes panel still links its two playlists
+    And the Centro de Estudiantes detail link sits under the lead of the Centro de Estudiantes panel
 
     Examples:
-      | size      | language | text                         |
-      | 360x640   | Spanish  | Ver el proyecto en detalle → |
-      | 390x844   | English  | See the project in detail →  |
-      | 768x1024  | Spanish  | Ver el proyecto en detalle → |
-      | 1024x768  | English  | See the project in detail →  |
-      | 1280x720  | Spanish  | Ver el proyecto en detalle → |
-      | 1440x900  | Spanish  | Ver el proyecto en detalle → |
+      | size     | language | text              |
+      | 360x640  | Spanish  | Ver la historia → |
+      | 390x844  | English  | Read the story →  |
+      | 768x1024 | Spanish  | Ver la historia → |
+      | 1024x768 | English  | Read the story →  |
+      | 1280x720 | Spanish  | Ver la historia → |
+      | 1440x900 | Spanish  | Ver la historia → |
 
-  # On the short phone the panel's lead is set at 13px so the panel, with its button, keeps to one screen (R56, R24, R14).
-  @s20
+  # On the short phone the panel's lead is set smaller than on the taller phone, so the panel, with its button, keeps to one screen (R56, R24, R14).
+  @s30
   # Centro de Estudiantes page 31
   Scenario: Centro de Estudiantes page 31
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the lead of the Centro de Estudiantes panel is <font> pixels
+    Then the lead of the Centro de Estudiantes panel is set <relation> than on the 390x844 phone
     And the Centro de Estudiantes panel fits one screen
 
     Examples:
-      | size     | font |
-      | 360x640  | 13   |
-      | 390x844  | 14   |
-      | 1440x900 | 17   |
+      | size     | relation   |
+      | 360x640  | smaller    |
+      | 1440x900 | no smaller |
 
   # Following it opens the Centro de Estudiantes project page in the language of the portfolio (R56).
   @s19

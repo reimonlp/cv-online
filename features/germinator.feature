@@ -5,13 +5,13 @@
 
 Feature: Germinator
 
-  # The six phone captures show at once and never alternate, fade or pause, with or without reduced motion (R21, R23).
-  @s9 @s11
+  # The panel shows one phone capture, the live climate, still: it never alternates, fades or pauses, with or without reduced motion; the other five captures of the app are on the project page (R21, R23, R58).
+  @s9 @s10
   # Germinator 1
   Scenario: Germinator 1
     Given reduced motion is <reduced_motion>
     And I open the portfolio with no stored language
-    Then the Germinator panel shows its six phone captures at once
+    Then the Germinator panel shows only the phone capture "Clima en vivo: temperatura, humedad, VPD y gráfico"
     And no Germinator capture alternates, fades or pauses
 
     Examples:
@@ -19,31 +19,27 @@ Feature: Germinator
       | off            |
       | on             |
 
-  # All six captures are screenshot buttons, reached with Tab in reading order, each opening the viewer (R23).
-  @s11
+  # The capture is a screenshot button, reached with Tab, opening the viewer (R23, R17).
+  @s9
   # Germinator 2
   Scenario: Germinator 2
-    Given I open the portfolio with no stored language
-    Then Germinator capture <position> in Tab order is the screenshot "<screenshot>"
+    Given I open the portfolio in <language>
+    Then Germinator capture 1 in Tab order is the screenshot "<screenshot>"
     When I activate the screenshot "<screenshot>"
     Then the viewer is open with the largest file of "<screenshot>" at 1x
 
     Examples:
-      | position | screenshot                                         |
-      | 1        | Clima en vivo: temperatura, humedad, VPD y gráfico |
-      | 2        | Macetas activas con etapa y trasplante             |
-      | 3        | Consumo eléctrico: gasto, proyección y equipos     |
-      | 4        | Asesor con Gemini: consultas sobre plantas y clima |
-      | 5        | Historial de cambios con botones de revertir       |
-      | 6        | Historial de plantas: descartadas y cosechadas     |
+      | language | screenshot                                         |
+      | Spanish  | Clima en vivo: temperatura, humedad, VPD y gráfico |
+      | English  | Live climate: temperature, humidity, VPD and chart |
 
-  # The six captures show still at every screen size (R23).
-  @s11
+  # The capture shows still at every screen size (R23).
+  @s9
   # Germinator 3
   Scenario: Germinator 3
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the Germinator panel shows its six phone captures at once
+    Then the Germinator panel shows only the phone capture "Clima en vivo: temperatura, humedad, VPD y gráfico"
 
     Examples:
       | size      |
@@ -57,38 +53,41 @@ Feature: Germinator
       | 1920x1080 |
       | 844x390   |
 
-  # In print all six captures print (R23).
-  @s11
+  # In print the capture prints, still (R23, R7).
+  @s9
   # Germinator 4
   Scenario: Germinator 4
     Given I open the portfolio with no stored language
     When I print the portfolio
-    Then the six Germinator captures are printed
+    Then the Germinator capture is printed
 
-  # Three bullets in a plain list, in order: the ESP32-C3 bullet, the Moto E5 bullet with the advisor that locates each plant, and the autonomous climate (R41).
-  @s42 @s52 @s53 @s57 @s4
+  # Three spec rows, each a key and a value in monospace, in order: control, hub and access (R41).
+  @s49 @s50
   # Germinator 5
   Scenario: Germinator 5
     Given I open the portfolio in <language>
-    Then the Germinator panel has 3 bullets
-    And bullet <position> of the Germinator panel reads "<bullet>"
+    Then the Germinator panel has 3 spec rows
+    And spec row <position> of the Germinator panel reads "<key>" with "<value>" in monospace
 
     Examples:
-      | language | position | bullet                                                                                                                                                       |
-      | Spanish  | 1        | Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.                                             |
-      | Spanish  | 2        | Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.            |
-      | Spanish  | 3        | Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.                  |
-      | English  | 1        | ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.                                      |
-      | English  | 2        | A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.     |
-      | English  | 3        | Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale. |
+      | language | position | key     | value                        |
+      | Spanish  | 1        | Control | ESP32-C3 · firmware C++      |
+      | Spanish  | 2        | Central | Moto E5 · Arch Linux ARM     |
+      | Spanish  | 3        | Acceso  | Web app · Tailscale · Gemini |
+      | English  | 2        | Hub     | Moto E5 · Arch Linux ARM     |
+      | English  | 3        | Access  | Web app · Tailscale · Gemini |
 
-  # The bullets stay a plain list with no bold head, and the stack chips name TypeScript, the language of its web app; Tailscale gets no chip (R41).
-  @s53 @s5
+  # The panel has no bullets and no chips: the advisor, the climate that regulates itself and the stack are told by the project page and the CV (R41, R58).
+  @s49 @s80
   # Germinator 6
   Scenario: Germinator 6
     Given I open the portfolio with no stored language
-    Then no bullet of the Germinator panel has a bold head
-    And the Germinator stack chips read, in order, "C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, TypeScript"
+    Then the Germinator panel has no <content>
+
+    Examples:
+      | content |
+      | bullets |
+      | chips   |
 
   # The CV's Germinator entry gains the advisor that locates each plant, the autonomous climate over Tailscale and the 1.100 BDD scenarios, and has its Python and TypeScript chips (R42).
   @s58 @s59 @s4 @s8
@@ -115,8 +114,8 @@ Feature: Germinator
     And cv.pdf says what the Germinator entry of cv.html says
     And cv.pdf is two A4 pages
 
-  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's green (R41, R49, R10, R11).
-  @s3 @s6 @s7
+  # The panel's one link, "Ver arquitectura →" / "See architecture →", leads to the project page in the same tab, drawn as a button filled with the panel's green (R41, R49, R10, R11, R58).
+  @s51 @s83
   # Germinator 9
   Scenario: Germinator 9
     Given the screen is <size>
@@ -127,10 +126,10 @@ Feature: Germinator
     And the Germinator detail link has a touch target of at least 44 by 44 pixels
 
     Examples:
-      | size     | language | text                          |
-      | 360x640  | Spanish  | Ver el proyecto en detalle →  |
-      | 390x844  | English  | See the project in detail →   |
-      | 1440x900 | Spanish  | Ver el proyecto en detalle →  |
+      | size     | language | text               |
+      | 360x640  | Spanish  | Ver arquitectura → |
+      | 390x844  | English  | See architecture → |
+      | 1440x900 | Spanish  | Ver arquitectura → |
 
   # Following it opens the Germinator project page in the language of the portfolio (R41, R49).
   @s3 @s6 @s10

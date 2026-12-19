@@ -168,8 +168,8 @@ Feature: Germinator page
     And the contact call to action closes the Germinator project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                             |
-      | Spanish  | 01 · El problema, 02 · El gabinete, 03 · Arquitectura, 04 · Seguridad, 05 · Asesor, 06 · La app, 07 · Cómo está probado, 08 · Con qué está hecho     |
+      | language | sections                                                                                                                                          |
+      | Spanish  | 01 · El problema, 02 · El gabinete, 03 · Arquitectura, 04 · Seguridad, 05 · Asesor, 06 · La app, 07 · Cómo está probado, 08 · Con qué está hecho  |
       | English  | 01 · The problem, 02 · The cabinet, 03 · Architecture, 04 · Safety, 05 · Advisor, 06 · The app, 07 · How it is tested, 08 · What it is built with |
 
   # Each section has its heading (R49).
@@ -279,13 +279,14 @@ Feature: Germinator page
       | Spanish  | 5        | Tope continuo             | Nunca más de 3 minutos seguidos, lo haya prendido quien lo haya prendido.                               |
       | English  | 5        | Continuous limit          | Never more than 3 minutes in a row, whoever turned it on.                                               |
 
-  # The advisor: four numbered steps, each with its lead in bold, and its capture in the phone (R49, R45).
-  @s20
+  # The advisor: four numbered steps, each with its lead in bold, and its capture in the phone, which lives on this page and not on the panel (R49, R45, R58).
+  @s8 @s10 @s84
   # Germinator page 22
   Scenario: Germinator page 22
     Given I open the Germinator project page in <language>
     Then step <position> of section 05 of the Germinator project page reads "<step>", with "<lead>" in bold
     And section 05 of the Germinator project page shows the capture "<capture>" in the Android phone
+    And the portfolio does not show the capture "<capture>"
 
     Examples:
       | language | position | lead                  | step                                                                                                                           | capture                                            |
@@ -298,27 +299,30 @@ Feature: Germinator page
       | Spanish  | 4        | Tiene un techo.       | Tiene un techo. El gateway rechaza toda propuesta fuera de rango: la IA no puede subir los topes térmicos por encima de 32 °C. | Asesor con Gemini: consultas sobre plantas y clima |
       | English  | 4        | It has a ceiling.     | It has a ceiling. The gateway rejects any proposal out of range: the AI cannot raise the thermal limits above 32 °C.           | Gemini advisor: questions about plants and climate |
 
-  # The app: four captures in the phone, each with its title and line (R49, R45).
-  @s21
+  # The app: five captures in the phone, each with its title and line; only the live climate is also on the panel, the other four live only on this page (R49, R45, R58).
+  @s8 @s10 @s60 @s61 @s84
   # Germinator page 23
   Scenario: Germinator page 23
     Given I open the Germinator project page in <language>
     Then app screen <position> of the Germinator project page shows the capture "<capture>" in the Android phone
     And app screen <position> of the Germinator project page reads "<title>" with "<line>"
+    And the portfolio <portfolio> the capture "<capture>"
 
     Examples:
-      | language | position | capture                                            | title     | line                                                                          |
-      | Spanish  | 1        | Clima en vivo: temperatura, humedad, VPD y gráfico | Clima     | Temperatura, humedad y VPD contra el rango del programa activo.               |
-      | English  | 1        | Live climate: temperature, humidity, VPD and chart | Climate   | Temperature, humidity and VPD against the range of the active programme.      |
-      | Spanish  | 2        | Macetas activas con etapa y trasplante             | Plantas   | Cada maceta con su etapa, su edad y su próximo trasplante.                    |
-      | English  | 2        | Active pots with stage and transplant              | Plants    | Every pot with its stage, its age and its next transplant.                    |
-      | Spanish  | 3        | Consumo eléctrico: gasto, proyección y equipos     | Energía   | Lo gastado, la proyección del período y qué equipo consume más.               |
-      | English  | 3        | Power use: cost, projection and devices            | Energy    | What was spent, the projection for the period and which device uses the most. |
-      | Spanish  | 4        | Historial de cambios con botones de revertir       | Historial | Cada cambio con su valor anterior y un botón para revertirlo.                 |
-      | English  | 4        | Change history with revert buttons                 | History   | Every change with its previous value and a button to revert it.               |
+      | language | position | capture                                            | title     | line                                                                          | portfolio     |
+      | Spanish  | 1        | Clima en vivo: temperatura, humedad, VPD y gráfico | Clima     | Temperatura, humedad y VPD contra el rango del programa activo.               | shows         |
+      | English  | 1        | Live climate: temperature, humidity, VPD and chart | Climate   | Temperature, humidity and VPD against the range of the active programme.      | shows         |
+      | Spanish  | 2        | Macetas activas con etapa y trasplante             | Plantas   | Cada maceta con su etapa, su edad y su próximo trasplante.                    | does not show |
+      | English  | 2        | Active pots with stage and transplant              | Plants    | Every pot with its stage, its age and its next transplant.                    | does not show |
+      | Spanish  | 3        | Consumo eléctrico: gasto, proyección y equipos     | Energía   | Lo gastado, la proyección del período y qué equipo consume más.               | does not show |
+      | English  | 3        | Power use: cost, projection and devices            | Energy    | What was spent, the projection for the period and which device uses the most. | does not show |
+      | Spanish  | 4        | Historial de cambios con botones de revertir       | Historial | Cada cambio con su valor anterior y un botón para revertirlo.                 | does not show |
+      | English  | 4        | Change history with revert buttons                 | History   | Every change with its previous value and a button to revert it.               | does not show |
+      | Spanish  | 5        | Historial de plantas: descartadas y cosechadas     | Cosechas  | Historial de plantas cosechadas y descartadas con sus fechas.                 | does not show |
+      | English  | 5        | Plant history: discarded and harvested             | Harvests  | History of harvested and discarded plants with their dates.                   | does not show |
 
-  # The four app screens are in a row from 720px and one under the other below (R49).
-  @s21
+  # The five app screens are in a row from 720px and one under the other below (R49).
+  @s60
   # Germinator page 24
   Scenario: Germinator page 24
     Given the screen is <size>
@@ -328,8 +332,8 @@ Feature: Germinator page
     Examples:
       | size     | columns |
       | 390x844  | 1       |
-      | 768x1024 | 4       |
-      | 1440x900 | 4       |
+      | 768x1024 | 5       |
+      | 1440x900 | 5       |
 
   # Nine areas from the largest count to the smallest, each with its count as text and its bar over the largest (R49, R25).
   @s22
@@ -470,19 +474,19 @@ Feature: Germinator page
     And step <position> of section 02 of the Germinator project page reads "<step>", with "<lead>" in bold
 
     Examples:
-      | language | position | lead                                              | step                                                                                                                                                                                 |
-      | Spanish  | 1        | Calefactor infrarrojo de 250 W.                   | Calefactor infrarrojo de 250 W. En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.                                                                       |
-      | English  | 1        | 250 W infrared heater.                            | 250 W infrared heater. In the middle, pointing down. It goes through the five safety cuts.                                                                                           |
-      | Spanish  | 2        | Ocho focos LED de cultivo.                        | Ocho focos LED de cultivo. Dos grupos de cuatro, a cada lado del calefactor.                                                                                                         |
-      | English  | 2        | Eight LED grow bulbs.                             | Eight LED grow bulbs. Two groups of four, one on each side of the heater.                                                                                                            |
-      | Spanish  | 3        | Extractor de 120 mm a 3.000 rpm.                  | Extractor de 120 mm a 3.000 rpm. Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.                                                                 |
-      | English  | 3        | 120 mm exhaust fan at 3,000 rpm.                  | 120 mm exhaust fan at 3,000 rpm. A relay drives it: it renews the air and brings the temperature down when it goes over the range.                                                  |
-      | Spanish  | 4        | ESP32-C3 y relés.                                 | ESP32-C3 y relés. La placa decide; los relés encienden y cortan la potencia.                                                                                                         |
-      | English  | 4        | ESP32-C3 and relays.                              | ESP32-C3 and relays. The board decides; the relays switch the power on and off.                                                                                                      |
-      | Spanish  | 5        | El teléfono servidor.                             | El teléfono servidor. Guarda el historial, sirve la web app y saca el timelapse desde su brazo.                                                                                      |
-      | English  | 5        | The server phone.                                 | The server phone. It keeps the history, serves the web app and takes the timelapse from its arm.                                                                                     |
-      | Spanish  | 6        | Dos ventiladores de entrada de 80 mm a 5.000 rpm. | Dos ventiladores de entrada de 80 mm a 5.000 rpm. Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir.                 |
-      | English  | 6        | Two 80 mm intake fans at 5,000 rpm.               | Two 80 mm intake fans at 5,000 rpm. Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.                                       |
+      | language | position | lead                                              | step                                                                                                                                                               |
+      | Spanish  | 1        | Calefactor infrarrojo de 250 W.                   | Calefactor infrarrojo de 250 W. En el centro y apuntando hacia abajo. Pasa por los cinco cortes de seguridad.                                                      |
+      | English  | 1        | 250 W infrared heater.                            | 250 W infrared heater. In the middle, pointing down. It goes through the five safety cuts.                                                                         |
+      | Spanish  | 2        | Ocho focos LED de cultivo.                        | Ocho focos LED de cultivo. Dos grupos de cuatro, a cada lado del calefactor.                                                                                       |
+      | English  | 2        | Eight LED grow bulbs.                             | Eight LED grow bulbs. Two groups of four, one on each side of the heater.                                                                                          |
+      | Spanish  | 3        | Extractor de 120 mm a 3.000 rpm.                  | Extractor de 120 mm a 3.000 rpm. Lo maneja un relé: renueva el aire y baja la temperatura cuando se pasa del rango.                                                |
+      | English  | 3        | 120 mm exhaust fan at 3,000 rpm.                  | 120 mm exhaust fan at 3,000 rpm. A relay drives it: it renews the air and brings the temperature down when it goes over the range.                                 |
+      | Spanish  | 4        | ESP32-C3 y relés.                                 | ESP32-C3 y relés. La placa decide; los relés encienden y cortan la potencia.                                                                                       |
+      | English  | 4        | ESP32-C3 and relays.                              | ESP32-C3 and relays. The board decides; the relays switch the power on and off.                                                                                    |
+      | Spanish  | 5        | El teléfono servidor.                             | El teléfono servidor. Guarda el historial, sirve la web app y saca el timelapse desde su brazo.                                                                    |
+      | English  | 5        | The server phone.                                 | The server phone. It keeps the history, serves the web app and takes the timelapse from its arm.                                                                   |
+      | Spanish  | 6        | Dos ventiladores de entrada de 80 mm a 5.000 rpm. | Dos ventiladores de entrada de 80 mm a 5.000 rpm. Abajo y del lado opuesto al extractor, siempre encendidos: el aire fresco cruza todo el gabinete antes de salir. |
+      | English  | 6        | Two 80 mm intake fans at 5,000 rpm.               | Two 80 mm intake fans at 5,000 rpm. Low on the side opposite the exhaust and always on: fresh air crosses the whole cabinet before it leaves.                      |
 
   # The render of the cabinet, with its alternative and caption; a narrower copy serves phones (R49, R17).
   @s28

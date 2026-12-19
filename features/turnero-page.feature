@@ -65,9 +65,9 @@ Feature: Turnero page
     And the Turnero project page has the site's favicon
 
     Examples:
-      | language | description                                                                                                                                                              |
+      | language | description                                                                                                                                                                   |
       | Spanish  | Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso. |
-      | English  | CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.     |
+      | English  | CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.      |
 
   # The top bar: the back link to the Turnero panel and the language toggle, always in view (R51, R18).
   @s5
@@ -79,9 +79,9 @@ Feature: Turnero page
     And the back link of the Turnero project page reads "<back>" and leads to ../#turnero
 
     Examples:
-      | language | back                      |
-      | Spanish  | ← Volver al portfolio     |
-      | English  | ← Back to the portfolio   |
+      | language | back                    |
+      | Spanish  | ← Volver al portfolio   |
+      | English  | ← Back to the portfolio |
 
   # Following the back link opens the portfolio at the Turnero panel (R51, R18).
   @s5
@@ -102,18 +102,19 @@ Feature: Turnero page
     And the pitch of the Turnero project page reads "<pitch>"
 
     Examples:
-      | language | title            | pitch                                                                                                                                                                                       |
+      | language | title            | pitch                                                                                                                                                                                                                |
       | Spanish  | Turnero del CED  | La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había. |
-      | English  | CED queue system | The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.       |
+      | English  | CED queue system | The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.                  |
 
-  # The header shows the monitor capture in a flat 16:9 television, beside the title from 960px and under it below (R51).
-  @s7
+  # The header shows the monitor capture in a flat 16:9 television, beside the title from 960px and under it below; it lives on this page and not on the panel (R51, R58).
+  @s63 @s84
   # Turnero page 10
   Scenario: Turnero page 10
     Given the screen is <size>
     And I open the Turnero project page with no stored language
     Then the header of the Turnero project page shows the capture "Monitor de la sala con el turno llamado, el puesto y los turnos previos" in a 16:9 television
     And the header television of the Turnero project page sits <place> the title
+    And the portfolio does not show the capture "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
 
     Examples:
       | size     | place  |
@@ -130,9 +131,9 @@ Feature: Turnero page
     And the header button "<screens>" jumps to #app-title of the Turnero project page
 
     Examples:
-      | language | talk       | screens              |
-      | Spanish  | Hablemos   | Ver las pantallas ↓  |
-      | English  | Let's talk | See the screens ↓    |
+      | language | talk       | screens             |
+      | Spanish  | Hablemos   | Ver las pantallas ↓ |
+      | English  | Let's talk | See the screens ↓   |
 
   # Four figures, each a number and a line (R51).
   @s8
@@ -142,15 +143,15 @@ Feature: Turnero page
     Then figure <position> of the Turnero project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number | line                                                   |
-      | Spanish  | 1        | 3      | aplicaciones: tótem, puesto de atención y monitor      |
-      | English  | 1        | 3      | apps: kiosk, service desk and monitor                  |
-      | Spanish  | 2        | +5     | puestos de atención llamando a la vez                  |
-      | English  | 2        | +5     | service desks calling at the same time                 |
-      | Spanish  | 3        | 6      | colas en el tótem, una de atención prioritaria         |
-      | English  | 3        | 6      | queues on the kiosk, one of them for priority service  |
-      | Spanish  | 4        | 5 s    | entre cada actualización del monitor                   |
-      | English  | 4        | 5 s    | between updates of the monitor                         |
+      | language | position | number | line                                                  |
+      | Spanish  | 1        | 3      | aplicaciones: tótem, puesto de atención y monitor     |
+      | English  | 1        | 3      | apps: kiosk, service desk and monitor                 |
+      | Spanish  | 2        | +5     | puestos de atención llamando a la vez                 |
+      | English  | 2        | +5     | service desks calling at the same time                |
+      | Spanish  | 3        | 6      | colas en el tótem, una de atención prioritaria        |
+      | English  | 3        | 6      | queues on the kiosk, one of them for priority service |
+      | Spanish  | 4        | 5 s    | entre cada actualización del monitor                  |
+      | English  | 4        | 5 s    | between updates of the monitor                        |
 
   # Five numbered sections in order, then the contact call to action with no number (R51).
   @s9
@@ -161,8 +162,8 @@ Feature: Turnero page
     And the contact call to action closes the Turnero project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                       |
-      | Spanish  | 01 · El problema, 02 · Cómo funciona, 03 · Las pantallas, 04 · El ticket, 05 · Con qué está hecho |
+      | language | sections                                                                                           |
+      | Spanish  | 01 · El problema, 02 · Cómo funciona, 03 · Las pantallas, 04 · El ticket, 05 · Con qué está hecho  |
       | English  | 01 · The problem, 02 · How it works, 03 · The screens, 04 · The ticket, 05 · What it is built with |
 
   # Each section has its heading (R51).
@@ -193,13 +194,13 @@ Feature: Turnero page
     Then the body of section <section> of the Turnero project page reads "<body>"
 
     Examples:
-      | language | section | body |
+      | language | section | body                                                                                                                                                                                                                                                                                                                                                |
       | Spanish  | 01      | Fotocopias, librería, programas, encargues y retiro de pedidos compartían una sola fila frente al mostrador. Nadie sabía quién seguía, algunos se colaban y cada puesto atendía al que tenía más cerca. Hacía falta que cada estudiante tuviera su número, que cada puesto llamara al siguiente de lo suyo y que la sala supiera a quién le tocaba. |
-      | English  | 01      | Copies, the bookshop, course programmes, orders and pick-ups all shared one line at the counter. Nobody knew who was next, some people cut in, and each desk served whoever stood closest. Every student needed a number, every desk needed to call the next one in its own queues, and the room needed to see whose turn it was. |
-      | Spanish  | 04      | La impresora térmica de tickets solo tenía driver para una versión antigua de Ubuntu. En lugar de atar el sistema a esa máquina, encapsulé el driver en Docker y lo expuse con un puente en Java: |
-      | English  | 04      | The thermal ticket printer only had a driver for an old Ubuntu release. Instead of tying the system to that machine, I wrapped the driver in Docker and exposed it through a Java bridge: |
-      | Spanish  | 05      | El tótem, el puesto y el monitor son aplicaciones React servidas por una API en Node.js con Express sobre MySQL; los puestos entran con usuario y contraseña. La impresora queda detrás de su propio servicio, así el resto del sistema no depende de su driver. |
-      | English  | 05      | The kiosk, the desk and the monitor are React apps served by a Node.js and Express API on MySQL; desks sign in with a username and password. The printer sits behind its own service, so the rest of the system does not depend on its driver. |
+      | English  | 01      | Copies, the bookshop, course programmes, orders and pick-ups all shared one line at the counter. Nobody knew who was next, some people cut in, and each desk served whoever stood closest. Every student needed a number, every desk needed to call the next one in its own queues, and the room needed to see whose turn it was.                   |
+      | Spanish  | 04      | La impresora térmica de tickets solo tenía driver para una versión antigua de Ubuntu. En lugar de atar el sistema a esa máquina, encapsulé el driver en Docker y lo expuse con un puente en Java:                                                                                                                                                   |
+      | English  | 04      | The thermal ticket printer only had a driver for an old Ubuntu release. Instead of tying the system to that machine, I wrapped the driver in Docker and exposed it through a Java bridge:                                                                                                                                                           |
+      | Spanish  | 05      | El tótem, el puesto y el monitor son aplicaciones React servidas por una API en Node.js con Express sobre MySQL; los puestos entran con usuario y contraseña. La impresora queda detrás de su propio servicio, así el resto del sistema no depende de su driver.                                                                                    |
+      | English  | 05      | The kiosk, the desk and the monitor are React apps served by a Node.js and Express API on MySQL; desks sign in with a username and password. The printer sits behind its own service, so the rest of the system does not depend on its driver.                                                                                                      |
 
   # How it works: four numbered steps, each with its lead in bold (R51).
   @s11
@@ -209,15 +210,15 @@ Feature: Turnero page
     Then step <position> of section 02 of the Turnero project page reads "<step>", with "<lead>" in bold
 
     Examples:
-      | language | position | lead              | step                                                                                                                                                  |
-      | Spanish  | 1        | Sacar turno.      | Sacar turno. En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora.                                                |
-      | English  | 1        | Take a ticket.    | Take a ticket. At the kiosk each student picks what they came for and takes a ticket with their number and the time.                                  |
-      | Spanish  | 2        | Esperar sentado.  | Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando. |
-      | English  | 2        | Wait seated.      | Wait seated. The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices.        |
-      | Spanish  | 3        | Llamar.           | Llamar. Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último.                 |
-      | English  | 3        | Call.             | Call. Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call.                  |
-      | Spanish  | 4        | Ajustar.          | Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.                         |
-      | English  | 4        | Adjust.           | Adjust. From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code.                 |
+      | language | position | lead             | step                                                                                                                                                  |
+      | Spanish  | 1        | Sacar turno.     | Sacar turno. En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora.                                               |
+      | English  | 1        | Take a ticket.   | Take a ticket. At the kiosk each student picks what they came for and takes a ticket with their number and the time.                                  |
+      | Spanish  | 2        | Esperar sentado. | Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando. |
+      | English  | 2        | Wait seated.     | Wait seated. The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices.        |
+      | Spanish  | 3        | Llamar.          | Llamar. Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último.                 |
+      | English  | 3        | Call.            | Call. Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call.                  |
+      | Spanish  | 4        | Ajustar.         | Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.                         |
+      | English  | 4        | Adjust.          | Adjust. From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code.                  |
 
   # Beside the steps from 960px and under them below, the kiosk photo with no frame: no phone, window or television around it (R51).
   @s12
@@ -229,25 +230,26 @@ Feature: Turnero page
     And the kiosk photo of the Turnero project page sits <place> the steps
 
     Examples:
-      | size     | language | place  | photo                                                         |
-      | 390x844  | Spanish  | under  | El tótem de la fotocopiadora con las seis colas para elegir   |
-      | 768x1024 | English  | under  | The copy centre kiosk with its six queues to choose from      |
-      | 1440x900 | Spanish  | beside | El tótem de la fotocopiadora con las seis colas para elegir   |
+      | size     | language | place  | photo                                                       |
+      | 390x844  | Spanish  | under  | El tótem de la fotocopiadora con las seis colas para elegir |
+      | 768x1024 | English  | under  | The copy centre kiosk with its six queues to choose from    |
+      | 1440x900 | Spanish  | beside | El tótem de la fotocopiadora con las seis colas para elegir |
 
-  # The screens: the desk and settings captures, each in the site's window frame titled by the panel's caption, with a title and a line (R51, R43).
-  @s13
+  # The screens: the desk and settings captures, each in the site's window frame titled by its caption, with a title and a line; they live only on this page, not on the panel (R51, R43, R58).
+  @s8 @s84
   # Turnero page 18
   Scenario: Turnero page 18
     Given I open the Turnero project page in <language>
     Then screen <position> of the Turnero project page shows the capture "<capture>" in a window titled "<window>"
     And screen <position> of the Turnero project page reads "<title>" with "<line>"
+    And the portfolio does not show the capture "<capture>"
 
     Examples:
-      | language | position | window        | title              | line                                                                                                     | capture                                          |
-      | Spanish  | 1        | Puesto · cola | Puesto de atención | La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.     | Puesto de atención con la cola de turnos en espera |
-      | English  | 1        | Desk · queue  | Service desk       | The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away. | Service desk with the queue of waiting tickets |
-      | Spanish  | 2        | Configuración | Configuración      | Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.           | Configuración de las colas que ofrece el totem   |
-      | English  | 2        | Settings      | Settings           | The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates. | Settings for the queues the kiosk offers         |
+      | language | position | window        | title              | line                                                                                                                 | capture                                            |
+      | Spanish  | 1        | Puesto · cola | Puesto de atención | La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.                 | Puesto de atención con la cola de turnos en espera |
+      | English  | 1        | Desk · queue  | Service desk       | The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away. | Service desk with the queue of waiting tickets     |
+      | Spanish  | 2        | Configuración | Configuración      | Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.                      | Configuración de las colas que ofrece el totem     |
+      | English  | 2        | Settings      | Settings           | The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.             | Settings for the queues the kiosk offers           |
 
   # The two screens are in a row from 720px and one under the other below (R51).
   @s13
@@ -301,9 +303,9 @@ Feature: Turnero page
     And no phone number is in the Turnero project page's DOM
 
     Examples:
-      | language | heading                                              | line                                                                              | back                  |
-      | Spanish  | ¿Tu atención al público todavía depende de una fila? | Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.          | Volver al portfolio   |
-      | English  | Does your front desk still depend on a line?         | I can design the system and get it running on the hardware you already have.      | Back to the portfolio |
+      | language | heading                                              | line                                                                         | back                  |
+      | Spanish  | ¿Tu atención al público todavía depende de una fila? | Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.     | Volver al portfolio   |
+      | English  | Does your front desk still depend on a line?         | I can design the system and get it running on the hardware you already have. | Back to the portfolio |
 
   # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R51, R5).
   @s3 @s17
@@ -315,11 +317,11 @@ Feature: Turnero page
     And no anchor of the Turnero project page leads outside the site, the mailto link aside
 
     Examples:
-      | count | address                     |
-      | 2     | ../#turnero                 |
-      | 1     | #contacto                   |
-      | 1     | #app-title                  |
-      | 1     | mailto:contacto@reimon.dev  |
+      | count | address                    |
+      | 2     | ../#turnero                |
+      | 1     | #contacto                  |
+      | 1     | #app-title                 |
+      | 1     | mailto:contacto@reimon.dev |
 
   # It names no endpoint, no repository and not the author (R51, R47, R48).
   @s1 @s3
@@ -355,13 +357,13 @@ Feature: Turnero page
     And the <piece> of the Turnero project page is not printed
 
     Examples:
-      | piece                                    |
-      | language toggle                          |
-      | header buttons                           |
-      | buttons of the contact call to action    |
+      | piece                                 |
+      | language toggle                       |
+      | header buttons                        |
+      | buttons of the contact call to action |
 
-  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's orchid, shown at every size (R51, R20, R10, R11, R14).
-  @s19 @s20
+  # The panel's one link, "Ver las pantallas →" / "See the screens →", leads to the project page in the same tab, drawn as a button filled with the panel's orchid, shown at every size (R51, R20, R10, R11, R14, R58).
+  @s64 @s83
   # Turnero page 27
   Scenario: Turnero page 27
     Given the screen is <size>
@@ -372,10 +374,10 @@ Feature: Turnero page
     And the Turnero detail link has a touch target of at least 44 by 44 pixels
 
     Examples:
-      | size     | language | text                          |
-      | 360x640  | Spanish  | Ver el proyecto en detalle →  |
-      | 390x844  | English  | See the project in detail →   |
-      | 1440x900 | Spanish  | Ver el proyecto en detalle →  |
+      | size     | language | text                |
+      | 360x640  | Spanish  | Ver las pantallas → |
+      | 390x844  | English  | See the screens →   |
+      | 1440x900 | Spanish  | Ver las pantallas → |
 
   # Following it opens the Turnero project page in the language of the portfolio (R51).
   @s19
@@ -385,3 +387,18 @@ Feature: Turnero page
     When I activate the Turnero panel's detail link
     Then the Turnero project page is open in the same tab
     And the Turnero project page is in English
+
+  # The Turnero panel: a full-bleed photo of the kiosk behind the copy, decorative and not enlarged; its lead, four chips and its one link; the monitor, desk and settings captures left it (R51, R17, R58).
+  @s64 @s81
+  # Turnero page 29
+  Scenario: Turnero page 29
+    Given I open the portfolio in <language>
+    Then the Turnero del CED panel's chips read, in order, "React, MySQL, Docker, Java"
+    And the Turnero del CED photo is decorative and not a button that enlarges it
+    And the Turnero del CED panel has 0 screenshot buttons
+    And the Turnero del CED panel's only link is its detail link to turnero/
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |

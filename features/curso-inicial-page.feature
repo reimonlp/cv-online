@@ -65,9 +65,9 @@ Feature: Curso Inicial page
     And the Curso Inicial project page has the site's favicon
 
     Examples:
-      | language | title                            | description                                                                                                                                                                                 |
-      | Spanish  | Curso Inicial 2022 — reimon.dev  | Curso Inicial 2022: la aplicación web que publicó los horarios del ingreso a la Facultad de Informática de la UNLP. Cada ingresante escribía su comisión y veía su mes, en el aula o por Webex. |
-      | English  | Intro Course 2022 — reimon.dev   | Intro Course 2022: the web app that published the timetables of the intake at the School of Computer Science, UNLP. Each incoming student typed their group and saw their month, in the classroom or on Webex. |
+      | language | title                           | description                                                                                                                                                                                                    |
+      | Spanish  | Curso Inicial 2022 — reimon.dev | Curso Inicial 2022: la aplicación web que publicó los horarios del ingreso a la Facultad de Informática de la UNLP. Cada ingresante escribía su comisión y veía su mes, en el aula o por Webex.                |
+      | English  | Intro Course 2022 — reimon.dev  | Intro Course 2022: the web app that published the timetables of the intake at the School of Computer Science, UNLP. Each incoming student typed their group and saw their month, in the classroom or on Webex. |
 
   # The top bar: the back link to the Curso Inicial panel and the language toggle, always in view (R53, R18).
   @s5
@@ -103,8 +103,8 @@ Feature: Curso Inicial page
     And the pitch of the Curso Inicial project page reads "<pitch>"
 
     Examples:
-      | language | title              | pitch                                                                                                                                                                                                                                                  |
-      | Spanish  | Curso Inicial 2022 | Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión. |
+      | language | title              | pitch                                                                                                                                                                                                                                                                                              |
+      | Spanish  | Curso Inicial 2022 | Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión.                    |
       | English  | Intro Course 2022  | After the pandemic, the School of Computer Science's intake went back to the classroom only halfway: each class could be in person or on Webex depending on the division, the day and the week. I built the app that showed every incoming student their whole month from nothing but their group. |
 
   # The header shows the panel's capture of the original app in the site's window frame, untranslated header, beside the title from 960px and under it below; it is not enlarged (R53, R37, R43, R1).
@@ -118,10 +118,10 @@ Feature: Curso Inicial page
     And the header window of the Curso Inicial project page sits <place> the title
 
     Examples:
-      | size     | language | place  | capture                                                                                                   |
-      | 390x844  | Spanish  | under  | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3       |
-      | 768x1024 | English  | under  | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar      |
-      | 1440x900 | English  | beside | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar      |
+      | size     | language | place  | capture                                                                                               |
+      | 390x844  | Spanish  | under  | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
+      | 768x1024 | English  | under  | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
+      | 1440x900 | English  | beside | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
 
   # Beside the title, the window is at most 600px wide (R53).
   @s7
@@ -145,9 +145,9 @@ Feature: Curso Inicial page
     And the header button "<usage>" jumps to #advisor-title of the Curso Inicial project page
 
     Examples:
-      | language | talk       | usage               |
-      | Spanish  | Hablemos   | Ver cómo se usa ↓   |
-      | English  | Let's talk | See how it works ↓  |
+      | language | talk       | usage              |
+      | Spanish  | Hablemos   | Ver cómo se usa ↓  |
+      | English  | Let's talk | See how it works ↓ |
 
   # Four figures, each a number and a line; facts of the course and the app, no usage figures (R53).
   @s8
@@ -176,8 +176,8 @@ Feature: Curso Inicial page
     And the contact call to action closes the Curso Inicial project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                         |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Del código al calendario, 05 · Con qué está hecho      |
+      | language | sections                                                                                                              |
+      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Del código al calendario, 05 · Con qué está hecho           |
       | English  | 01 · The problem, 02 · How it is used, 03 · The rules, 04 · From the code to the calendar, 05 · What it is built with |
 
   # Each section has its heading (R53).
@@ -208,15 +208,15 @@ Feature: Curso Inicial page
     Then the body of section <section> of the Curso Inicial project page reads "<body>"
 
     Examples:
-      | language | section | body |
-      | Spanish  | 01      | Tres materias, prácticas y teorías, mañana y tarde, y dos divisiones que se turnaban el aula: ninguna comisión cursaba igual que otra y ninguna semana se repetía del todo. Cada ingresante necesitaba ver su propio mes, con el día, la hora y si cada clase era en el aula o por Webex, sin descifrar la grilla de todo el curso. |
+      | language | section | body                                                                                                                                                                                                                                                                                                                                                                       |
+      | Spanish  | 01      | Tres materias, prácticas y teorías, mañana y tarde, y dos divisiones que se turnaban el aula: ninguna comisión cursaba igual que otra y ninguna semana se repetía del todo. Cada ingresante necesitaba ver su propio mes, con el día, la hora y si cada clase era en el aula o por Webex, sin descifrar la grilla de todo el curso.                                        |
       | English  | 01      | Three subjects, practice classes and lectures, morning and afternoon, and two divisions taking turns in the classroom: no group had the same schedule as another and no week quite repeated. Every incoming student needed their own month, with the day, the time and whether each class was in the classroom or on Webex, without decoding the grid of the whole course. |
-      | Spanish  | 03      | La app no guarda ningún horario: arma el de cada comisión a partir de una sola grilla semanal y de estas reglas: |
-      | English  | 03      | The app stores no timetable: it builds each group's from a single weekly grid and these rules: |
-      | Spanish  | 04      | Todo pasa en el servidor, cada vez que alguien busca su comisión: |
-      | English  | 04      | It all happens on the server, every time someone looks up their group: |
-      | Spanish  | 05      | Una aplicación Flask con plantillas Jinja: la grilla de la semana vive en el código, el servidor arma los eventos de cada comisión y FullCalendar los muestra con Bootstrap. No hay base de datos ni usuarios: escribir la comisión alcanza. |
-      | English  | 05      | A Flask app with Jinja templates: the weekly grid lives in the code, the server builds each group's events and FullCalendar shows them with Bootstrap. There is no database and no sign-in: typing the group is enough. |
+      | Spanish  | 03      | La app no guarda ningún horario: arma el de cada comisión a partir de una sola grilla semanal y de estas reglas:                                                                                                                                                                                                                                                           |
+      | English  | 03      | The app stores no timetable: it builds each group's from a single weekly grid and these rules:                                                                                                                                                                                                                                                                             |
+      | Spanish  | 04      | Todo pasa en el servidor, cada vez que alguien busca su comisión:                                                                                                                                                                                                                                                                                                          |
+      | English  | 04      | It all happens on the server, every time someone looks up their group:                                                                                                                                                                                                                                                                                                     |
+      | Spanish  | 05      | Una aplicación Flask con plantillas Jinja: la grilla de la semana vive en el código, el servidor arma los eventos de cada comisión y FullCalendar los muestra con Bootstrap. No hay base de datos ni usuarios: escribir la comisión alcanza.                                                                                                                               |
+      | English  | 05      | A Flask app with Jinja templates: the weekly grid lives in the code, the server builds each group's events and FullCalendar shows them with Bootstrap. There is no database and no sign-in: typing the group is enough.                                                                                                                                                    |
 
   # How it is used: four numbered steps, each with its lead in bold (R53).
   @s11
@@ -226,15 +226,15 @@ Feature: Curso Inicial page
     Then step <position> of section 02 of the Curso Inicial project page reads "<step>", with "<lead>" in bold
 
     Examples:
-      | language | position | lead          | step                                                                                                                                                                                     |
-      | Spanish  | 1        | Escribir.     | Escribir. El ingresante escribe su comisión, M7A por ejemplo; la app la pasa a mayúsculas y, si no existe, vuelve al inicio.                                                              |
-      | English  | 1        | Type.         | Type. The incoming student types their group, M7A for instance; the app turns it to capitals and, if it does not exist, goes back to the start.                                         |
-      | Spanish  | 2        | Ver el mes.   | Ver el mes. El calendario muestra del 1/2 al 4/3 cada clase con su materia, su horario y un ícono: un edificio para el aula, una cámara para Webex, un diagrama para la teoría.           |
-      | English  | 2        | See the month.| See the month. The calendar shows every class from 1 Feb to 4 Mar with its subject, its time and an icon: a building for the classroom, a camera for Webex, a diagram for lectures.       |
-      | Spanish  | 3        | Compartir.    | Compartir. Cada horario tiene su propia dirección, así el mismo enlace sirve para todo el grupo.                                                                                        |
-      | English  | 3        | Share.        | Share. Every timetable has an address of its own, so one link serves the whole group.                                                                                                   |
-      | Spanish  | 4        | Imprimir.     | Imprimir. Al imprimir, el mes sale sobre fondo blanco y sin el botón de búsqueda.                                                                                                       |
-      | English  | 4        | Print.        | Print. Printed, the month comes out on a white background, without the search button.                                                                                                   |
+      | language | position | lead           | step                                                                                                                                                                                |
+      | Spanish  | 1        | Escribir.      | Escribir. El ingresante escribe su comisión, M7A por ejemplo; la app la pasa a mayúsculas y, si no existe, vuelve al inicio.                                                        |
+      | English  | 1        | Type.          | Type. The incoming student types their group, M7A for instance; the app turns it to capitals and, if it does not exist, goes back to the start.                                     |
+      | Spanish  | 2        | Ver el mes.    | Ver el mes. El calendario muestra del 1/2 al 4/3 cada clase con su materia, su horario y un ícono: un edificio para el aula, una cámara para Webex, un diagrama para la teoría.     |
+      | English  | 2        | See the month. | See the month. The calendar shows every class from 1 Feb to 4 Mar with its subject, its time and an icon: a building for the classroom, a camera for Webex, a diagram for lectures. |
+      | Spanish  | 3        | Compartir.     | Compartir. Cada horario tiene su propia dirección, así el mismo enlace sirve para todo el grupo.                                                                                    |
+      | English  | 3        | Share.         | Share. Every timetable has an address of its own, so one link serves the whole group.                                                                                               |
+      | Spanish  | 4        | Imprimir.      | Imprimir. Al imprimir, el mes sale sobre fondo blanco y sin el botón de búsqueda.                                                                                                   |
+      | English  | 4        | Print.         | Print. Printed, the month comes out on a white background, without the search button.                                                                                               |
 
   # The group code is the one text of the steps in monospace (R53).
   @s11
@@ -271,15 +271,15 @@ Feature: Curso Inicial page
     Then card <position> of section 03 of the Curso Inicial project page reads "<title>" with "<line>"
 
     Examples:
-      | language | position | title                        | line                                                                                                              |
-      | Spanish  | 1        | Turno y división             | Mañana o tarde, A o B: la comisión elige su fila de la grilla y sus horarios.                                     |
-      | English  | 1        | Shift and division           | Morning or afternoon, A or B: the group picks its row of the grid and its times.                                  |
-      | Spanish  | 2        | Dos divisiones, un aula      | A y B comparten horario: mientras una cursa en el aula, la otra sigue por Webex, y otro día de la semana se invierten. |
+      | language | position | title                        | line                                                                                                                        |
+      | Spanish  | 1        | Turno y división             | Mañana o tarde, A o B: la comisión elige su fila de la grilla y sus horarios.                                               |
+      | English  | 1        | Shift and division           | Morning or afternoon, A or B: the group picks its row of the grid and its times.                                            |
+      | Spanish  | 2        | Dos divisiones, un aula      | A y B comparten horario: mientras una cursa en el aula, la otra sigue por Webex, y otro día de la semana se invierten.      |
       | English  | 2        | Two divisions, one classroom | A and B share a time slot: while one is in the classroom the other follows on Webex, and another day of the week they swap. |
-      | Spanish  | 3        | Teoría por Webex             | Las clases de teoría van siempre por Webex, para todas las comisiones.                                            |
-      | English  | 3        | Lectures on Webex            | Lectures are always on Webex, for every group.                                                                    |
-      | Spanish  | 4        | COC semana por medio         | Los miércoles de COC alternan aula y Webex cada semana y terminan después de la cuarta.                           |
-      | English  | 4        | COC every other week         | The Wednesday COC classes switch between classroom and Webex every week and end after the fourth.                 |
+      | Spanish  | 3        | Teoría por Webex             | Las clases de teoría van siempre por Webex, para todas las comisiones.                                                      |
+      | English  | 3        | Lectures on Webex            | Lectures are always on Webex, for every group.                                                                              |
+      | Spanish  | 4        | COC semana por medio         | Los miércoles de COC alternan aula y Webex cada semana y terminan después de la cuarta.                                     |
+      | English  | 4        | COC every other week         | The Wednesday COC classes switch between classroom and Webex every week and end after the fourth.                           |
 
   # The four cards are two in a row from 960px and one under the other below (R53).
   @s13
@@ -303,15 +303,15 @@ Feature: Curso Inicial page
     Then item <position> of section 04 of the Curso Inicial project page reads "<title>" with "<line>"
 
     Examples:
-      | language | position | title                | line                                                                    |
-      | Spanish  | 1        | Lee la comisión      | Flask valida el código y lo traduce a su horario.                       |
-      | English  | 1        | Reads the group      | Flask validates the code and maps it to its timetable.                  |
-      | Spanish  | 2        | Recorre el curso     | Día por día, del 1/2 al 4/3, toma de la grilla las clases que le tocan. |
+      | language | position | title                | line                                                                                   |
+      | Spanish  | 1        | Lee la comisión      | Flask valida el código y lo traduce a su horario.                                      |
+      | English  | 1        | Reads the group      | Flask validates the code and maps it to its timetable.                                 |
+      | Spanish  | 2        | Recorre el curso     | Día por día, del 1/2 al 4/3, toma de la grilla las clases que le tocan.                |
       | English  | 2        | Walks the course     | Day by day, from 1 Feb to 4 Mar, it takes the classes that belong to it from the grid. |
-      | Spanish  | 3        | Decide la modalidad  | Aula o Webex, según la división, el día y la semana.                    |
-      | English  | 3        | Decides the mode     | Classroom or Webex, by division, day and week.                          |
-      | Spanish  | 4        | Entrega el mes       | FullCalendar dibuja cada clase con su ícono y su horario, en español.   |
-      | English  | 4        | Hands over the month | FullCalendar draws each class with its icon and time, in Spanish.       |
+      | Spanish  | 3        | Decide la modalidad  | Aula o Webex, según la división, el día y la semana.                                   |
+      | English  | 3        | Decides the mode     | Classroom or Webex, by division, day and week.                                         |
+      | Spanish  | 4        | Entrega el mes       | FullCalendar dibuja cada clase con su ícono y su horario, en español.                  |
+      | English  | 4        | Hands over the month | FullCalendar draws each class with its icon and time, in Spanish.                      |
 
   # Built with: the chips, names that are not translated (R53, R1).
   @s15
@@ -333,9 +333,9 @@ Feature: Curso Inicial page
     And no phone number is in the Curso Inicial project page's DOM
 
     Examples:
-      | language | heading                                                 | line                                                                          | back                  |
-      | Spanish  | ¿Tus horarios cambian según quién los mire?             | Puedo convertir una grilla complicada en la vista que cada persona necesita. | Volver al portfolio   |
-      | English  | Do your timetables change depending on who reads them?  | I can turn a complicated grid into the view each person needs.               | Back to the portfolio |
+      | language | heading                                                | line                                                                         | back                  |
+      | Spanish  | ¿Tus horarios cambian según quién los mire?            | Puedo convertir una grilla complicada en la vista que cada persona necesita. | Volver al portfolio   |
+      | English  | Do your timetables change depending on who reads them? | I can turn a complicated grid into the view each person needs.               | Back to the portfolio |
 
   # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R53, R5).
   @s3 @s17
@@ -395,8 +395,8 @@ Feature: Curso Inicial page
       | header buttons                        |
       | buttons of the contact call to action |
 
-  # The panel's one link leads to the project page in the same tab, drawn as a button filled with the panel's gold, shown at every size (R53, R37, R20, R10, R11, R14).
-  @s19 @s20 @s22
+  # The panel's one link, "Ver cómo funcionó →" / "See how it worked →", leads to the project page in the same tab, drawn as a button filled with the panel's gold, shown at every size (R53, R37, R20, R10, R11, R14, R58).
+  @s66 @s83
   # Curso Inicial page 29
   Scenario: Curso Inicial page 29
     Given the screen is <size>
@@ -407,11 +407,11 @@ Feature: Curso Inicial page
     And the Curso Inicial detail link has a touch target of at least 44 by 44 pixels
 
     Examples:
-      | size     | language | text                         |
-      | 360x640  | Spanish  | Ver el proyecto en detalle → |
-      | 390x844  | English  | See the project in detail →  |
-      | 768x1024 | Spanish  | Ver el proyecto en detalle → |
-      | 1440x900 | Spanish  | Ver el proyecto en detalle → |
+      | size     | language | text                |
+      | 360x640  | Spanish  | Ver cómo funcionó → |
+      | 390x844  | English  | See how it worked → |
+      | 768x1024 | Spanish  | Ver cómo funcionó → |
+      | 1440x900 | Spanish  | Ver cómo funcionó → |
 
   # Following it opens the Curso Inicial project page in the language of the portfolio (R53).
   @s19

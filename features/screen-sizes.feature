@@ -5,8 +5,8 @@
 
 Feature: Screen sizes
 
-  # Secondary content drops to fit one screen, by screen size; the bdd-pipeline terminal is gone, so nothing drops on the landscape phone, and phones show only the heads of the Tareas Hogar and Menú bullets, and the short phone hides reiBOT's feature list and chips (R14, R24, R41, R44, R46, R57).
-  @s12 @s22 @s23 @s24
+  # Secondary content drops to fit one screen, by screen size: on phones the hero's email button, the ghost, the bdd-pipeline chips and role line, the FAU tiles and the Mate, Tinta y Disparate flow; on the short phone also the caption under the Germinator capture, reiBOT's chips and the board render. The project panels carry no bullets, tags, thumbnails, receipt or polaroids to trim (R14, R24, R58).
+  @s11 @s12
   # Screen sizes 1
   Scenario: Screen sizes 1
     Given the screen is <size>
@@ -14,58 +14,25 @@ Feature: Screen sizes
     Then the <piece> is not shown
 
     Examples:
-      | size    | piece                                                         |
-      | 390x844 | hero's email button                                           |
-      | 390x844 | Given/When/Then ghost                                         |
-      | 390x844 | bdd-pipeline stack chips                                      |
-      | 390x844 | line saying what each bdd-pipeline role does                  |
-      | 390x844 | FAU tiles                                                     |
-      | 390x844 | FAU chips                                                     |
-      | 390x844 | Mate, Tinta y Disparate publish flow                          |
-      | 390x844 | Mate, Tinta y Disparate chips                                 |
-      | 390x844 | detail after the colon of the Mate, Tinta y Disparate bullets |
-      | 390x844 | detail after the colon of the Tareas Hogar bullets            |
-      | 390x844 | detail after the colon of the Menú bullets                    |
-      | 390x844 | Curso Inicial chips                                           |
-      | 390x844 | detail after the colon of the Curso Inicial bullets           |
-      | 390x844 | Pyzza! polaroids                                              |
-      | 390x844 | detail after the colon of the Pyzza! bullets                  |
-      | 390x844 | Centro de Estudiantes chips                                   |
-      | 390x844 | captions under the Centro de Estudiantes class frames         |
-      | 360x640 | hero's email button                                           |
-      | 360x640 | Given/When/Then ghost                                         |
-      | 360x640 | bdd-pipeline stack chips                                      |
-      | 360x640 | line saying what each bdd-pipeline role does                  |
-      | 360x640 | FAU tiles                                                     |
-      | 360x640 | FAU chips                                                     |
-      | 360x640 | Mate, Tinta y Disparate publish flow                          |
-      | 360x640 | Mate, Tinta y Disparate chips                                 |
-      | 360x640 | detail after the colon of the Mate, Tinta y Disparate bullets |
-      | 360x640 | detail after the colon of the Tareas Hogar bullets            |
-      | 360x640 | detail after the colon of the Menú bullets                    |
-      | 360x640 | Curso Inicial chips                                           |
-      | 360x640 | detail after the colon of the Curso Inicial bullets           |
-      | 360x640 | Pyzza! polaroids                                              |
-      | 360x640 | detail after the colon of the Pyzza! bullets                  |
-      | 360x640 | Centro de Estudiantes chips                                   |
-      | 360x640 | captions under the Centro de Estudiantes class frames         |
-      | 360x640 | Tareas Hogar bullets from the third on                        |
-      | 360x640 | Germinator bullets from the third on                          |
-      | 360x640 | Tareas Hogar chips                                            |
-      | 360x640 | Menú bullets from the third on                                |
-      | 360x640 | Menú chips                                                    |
-      | 360x640 | Germinator stack chips                                        |
-      | 360x640 | captions under the Turnero screenshots                        |
-      | 360x640 | captions under the Cinema CEFI screenshots                    |
-      | 360x640 | captions under the Pyzza! screenshots                         |
-      | 360x640 | captions under the Germinator screenshots                     |
-      | 360x640 | Pyzza! receipt                                                |
-      | 360x640 | reiBOT's feature list                                         |
-      | 360x640 | reiBOT's chips                                                |
-      | 360x640 | fan controller's board render                                 |
+      | size    | piece                                        |
+      | 390x844 | hero's email button                          |
+      | 390x844 | Given/When/Then ghost                        |
+      | 390x844 | bdd-pipeline stack chips                     |
+      | 390x844 | line saying what each bdd-pipeline role does |
+      | 390x844 | FAU tiles                                    |
+      | 390x844 | Mate, Tinta y Disparate publish flow         |
+      | 360x640 | hero's email button                          |
+      | 360x640 | Given/When/Then ghost                        |
+      | 360x640 | bdd-pipeline stack chips                     |
+      | 360x640 | line saying what each bdd-pipeline role does |
+      | 360x640 | FAU tiles                                    |
+      | 360x640 | Mate, Tinta y Disparate publish flow         |
+      | 360x640 | captions under the Germinator screenshots    |
+      | 360x640 | reiBOT's chips                               |
+      | 360x640 | fan controller's board render                |
 
-  # Public links, app screenshots and the Student Union class frames never drop (R24, R29).
-  @s12
+  # Public links and the six app screenshots of the panels never drop (R24, R17).
+  @s7
   # Screen sizes 2
   Scenario: Screen sizes 2
     Given the screen is <size>
@@ -134,8 +101,8 @@ Feature: Screen sizes
       | 390x844 |
       | 844x390 |
 
-  # Screen readers get the full text at every size: what a size trims, and the text alternative of a trimmed image, stay available (R25).
-  @s13 @s24 @s55
+  # Screen readers get the full text at every size: what a size trims, and the text alternative of a trimmed image, stay available; the caption under the Germinator capture is the exception (R25).
+  @s12 @s15
   # Screen sizes 6
   Scenario: Screen sizes 6
     Given the screen is 360x640
@@ -143,36 +110,12 @@ Feature: Screen sizes
     Then the <piece> is still read by screen readers
 
     Examples:
-      | piece                                                         |
-      | bdd-pipeline stack chips                                      |
-      | FAU tiles                                                     |
-      | FAU chips                                                     |
-      | Mate, Tinta y Disparate publish flow                          |
-      | Mate, Tinta y Disparate chips                                 |
-      | detail after the colon of the Mate, Tinta y Disparate bullets |
-      | detail after the colon of the Tareas Hogar bullets            |
-      | Curso Inicial chips                                           |
-      | detail after the colon of the Curso Inicial bullets           |
-      | Tareas Hogar bullets from the third on                        |
-      | Germinator bullets from the third on                          |
-      | Tareas Hogar chips                                            |
-      | detail after the colon of the Menú bullets                    |
-      | Menú bullets from the third on                                |
-      | Menú chips                                                    |
-      | Germinator stack chips                                        |
-      | captions under the Turnero screenshots                        |
-      | captions under the Cinema CEFI screenshots                    |
-      | captions under the Pyzza! screenshots                         |
-      | captions under the Germinator screenshots                     |
-      | detail after the colon of the Pyzza! bullets                  |
-      | Pyzza! receipt                                                |
-      | Pyzza! polaroid descriptions                                  |
-      | Pyzza! polaroid captions                                      |
-      | Centro de Estudiantes chips                                   |
-      | captions under the Centro de Estudiantes class frames         |
-      | reiBOT's feature list                                         |
-      | reiBOT's chips                                                |
-      | fan controller's board render description                     |
+      | piece                                     |
+      | bdd-pipeline stack chips                  |
+      | FAU tiles                                 |
+      | Mate, Tinta y Disparate publish flow      |
+      | reiBOT's chips                            |
+      | fan controller's board render description |
 
   # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
   @s13
@@ -220,3 +163,34 @@ Feature: Screen sizes
       | 1440x900  |
       | 1920x1080 |
       | 844x390   |
+
+  # The caption of the Tareas Hogar and Menú captures, at every size, and of the Germinator capture, on the short phone, is neither shown nor read: the description of the capture is the name of its button, and the viewer still shows the caption (R25, R41, R57).
+  @s12 @s15
+  # Screen sizes 10
+  Scenario: Screen sizes 10
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the <piece> is not shown
+    And the <piece> is hidden from screen readers
+
+    Examples:
+      | size      | piece                                     |
+      | 360x640   | caption of the Tareas Hogar capture       |
+      | 1440x900  | caption of the Tareas Hogar capture       |
+      | 390x844   | caption of the Menú capture               |
+      | 1920x1080 | caption of the Menú capture               |
+      | 360x640   | captions under the Germinator screenshots |
+
+  # Elsewhere the caption under the Germinator capture shows (R24, R41).
+  @s12
+  # Screen sizes 11
+  Scenario: Screen sizes 11
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the captions under the Germinator screenshots is shown
+
+    Examples:
+      | size     |
+      | 390x844  |
+      | 768x1024 |
+      | 1440x900 |

@@ -23,8 +23,8 @@ Feature: bdd-pipeline logo
       | 360x640  | Spanish  | beside |
       | 360x640  | English  | beside |
 
-  # The projects built with the pipeline carry the built-with badge in a place of its own, never inside the title: wider than 600px at the panel's bottom right, out of the content flow; at 600px wide and below at the end of the title row, beside the title. Its tooltip is in the page language at every size, phones included (R40).
-  @s87 @s92 @s4 @s42 @s43 @s44 @s46
+  # The projects built with the pipeline carry the built-with badge in a place of its own, never inside the title: wider than 600px at the panel's bottom right, out of the content flow, except Menú's, whose phone stands at the right, at the bottom left from 960px; at 600px wide and below at the end of the title row, beside the title. Its tooltip is in the page language at every size, phones included (R40, R57).
+  @s48
   # bdd-pipeline logo 2
   Scenario: bdd-pipeline logo 2
     Given the screen is <size>
@@ -42,6 +42,10 @@ Feature: bdd-pipeline logo
       | 390x844  | English  | Mate, Tinta y Disparate | at the end of its title row, beside the title | Built with bdd-pipeline     |
       | 360x640  | Spanish  | Germinator              | at the end of its title row, beside the title | Construido con bdd-pipeline |
       | 360x640  | English  | Mate, Tinta y Disparate | at the end of its title row, beside the title | Built with bdd-pipeline     |
+      | 1440x900 | Spanish  | Menú                    | at its bottom left, out of the content flow   | Construido con bdd-pipeline |
+      | 1024x768 | English  | Menú                    | at its bottom left, out of the content flow   | Built with bdd-pipeline     |
+      | 768x1024 | Spanish  | Menú                    | at its bottom right, out of the content flow  | Construido con bdd-pipeline |
+      | 390x844  | English  | Menú                    | at the end of its title row, beside the title | Built with bdd-pipeline     |
 
   # Four project badges and the hero's quality seal and nothing else, so Contacto carries none (R40).
   @s92 @s99 @s49
@@ -151,17 +155,17 @@ Feature: bdd-pipeline logo
       | 1920x1080 | English  | Built with bdd-pipeline     |
       | 844x390   | Spanish  | Construido con bdd-pipeline |
 
-  # The bdd-pipeline lead lists no projects and keeps only the first sentence of R34: the estimate per role and the reopen of the chain leave the panel for the project page and the CV; it is the exact text (R40, R34, R44).
-  @s65 @s71 @s94 @s98 @s32 @s72 @s7 @s11
+  # The bdd-pipeline lead lists no projects and is the one sentence of R34: the estimate per role and the reopen of the chain are not in the panel, the project page and the CV say them; it is the exact text (R40, R34, R44).
+  @s36 @s38
   # bdd-pipeline logo 10
   Scenario: bdd-pipeline logo 10
     Given I open the portfolio in <language>
     Then the <panel> panel's lead reads "<lead>"
 
     Examples:
-      | language | panel        | lead                                                                                                                                                                                                                   |
-      | Spanish  | bdd-pipeline | Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban. |
-      | English  | bdd-pipeline | I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.  |
+      | language | panel        | lead                                                                                                                                                               |
+      | Spanish  | bdd-pipeline | Una CLI en TypeScript donde los agentes de IA no dicen «listo»: un gate determinista juzga cada paso y nada avanza hasta que tests y mutation testing lo prueban.  |
+      | English  | bdd-pipeline | A TypeScript CLI where AI agents do not get to say "done": a deterministic gate judges every step, and nothing moves on until tests and mutation testing prove it. |
 
   # The three plates are self-hosted files shipped with the site (R40, R8, §7).
   @s89 @s38
@@ -375,11 +379,11 @@ Feature: bdd-pipeline logo
     And the logo of the built-with badge of the <panel> panel is hidden from screen readers
 
     Examples:
-      | size     | language | panel                   | name                                                 |
-      | 1440x900 | Spanish  | Tareas Hogar            | 889 escenarios Gherkin, verificados con bdd-pipeline |
-      | 768x1024 | English  | Mate, Tinta y Disparate | 93 Gherkin scenarios, verified with bdd-pipeline     |
+      | size     | language | panel                   | name                                                  |
+      | 1440x900 | Spanish  | Tareas Hogar            | 889 escenarios Gherkin, verificados con bdd-pipeline  |
+      | 768x1024 | English  | Mate, Tinta y Disparate | 93 Gherkin scenarios, verified with bdd-pipeline      |
       | 390x844  | Spanish  | Germinator              | 1100 escenarios Gherkin, verificados con bdd-pipeline |
-      | 360x640  | English  | Tareas Hogar            | 889 Gherkin scenarios, verified with bdd-pipeline    |
+      | 360x640  | English  | Tareas Hogar            | 889 Gherkin scenarios, verified with bdd-pipeline     |
 
   # In print each badge stands in the flow at the end of its panel, with its count and both lines in dark ink and no box, shadow or blur (R40, R7).
   @s14 @s48 @s3

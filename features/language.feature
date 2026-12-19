@@ -53,8 +53,8 @@ Feature: Language
     Then every message of reiBOT's sample chat is in Spanish and marked as Spanish
     And reiBOT's sample chat is labelled "Sample chat with reiBOT, in Spanish as the bot spoke"
 
-  # Code-like text (role ids, repository addresses, technology names, the class frame captions Git and socket.io) and the text a window header or a phone address pill reproduces from the real app or site are not translated (R1, R29, R43, R45).
-  @s1 @s7
+  # Code-like text (role ids, repository addresses, technology names) and the text a window header reproduces from the real app or site are not translated (R1, R43).
+  @s2
   # Language 7
   Scenario: Language 7
     Given I have switched the portfolio to English
@@ -63,9 +63,8 @@ Feature: Language
     Examples:
       | panel                   | text                                  |
       | bdd-pipeline            | gherkin-writer                        |
-      | reiBOT                  | whatsapp-web.js                       |
-      | Centro de Estudiantes   | Git                                   |
-      | Centro de Estudiantes   | socket.io                             |
+      | reiBOT                  | Puppeteer                             |
+      | Turnero del CED         | MySQL                                 |
       | Curso Inicial 2022      | Curso Inicial 2022 - UNLP Informática |
       | Mate, Tinta y Disparate | disparate.com.ar                      |
 

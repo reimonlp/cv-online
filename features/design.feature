@@ -90,23 +90,24 @@ Feature: Design
       | UNLP        |
       | Gastronomía |
 
-  # Every app screenshot the rule names is enlargeable, the nine Student Union class frames included; the Curso Inicial capture of the original app is one; Menú has two: 32 in all (R17, R29, R37).
-  @s5
+  # Every app screenshot a panel shows is enlargeable: six, one per panel (Tareas Hogar, Menú, Germinator, Cinema CEFI, Curso Inicial and Pyzza!); the Turnero photo and the Student Union photo are not screenshots, and the class frames left the panel (R17, R29, R58).
+  @s7 @s81
   # Design 8
   Scenario: Design 8
     Given I open the portfolio with no stored language
-    Then the <panel> panel has <count> screenshot buttons
+    Then the page has 6 screenshot buttons
+    And the <panel> panel has <count> screenshot buttons
 
     Examples:
       | panel                 | count |
-      | Turnero del CED       | 3     |
-      | Tareas Hogar          | 3     |
-      | Menú                  | 2     |
-      | Germinator            | 6     |
-      | Cinema CEFI           | 4     |
+      | Turnero del CED       | 0     |
+      | Tareas Hogar          | 1     |
+      | Menú                  | 1     |
+      | Germinator            | 1     |
+      | Cinema CEFI           | 1     |
       | Curso Inicial 2022    | 1     |
-      | Centro de Estudiantes | 9     |
-      | vegan pizza venture   | 4     |
+      | Centro de Estudiantes | 0     |
+      | vegan pizza venture   | 1     |
 
   # The skills panel holds programming languages, technology groups and spoken languages (§3).
   @s15

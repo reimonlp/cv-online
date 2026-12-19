@@ -21,8 +21,9 @@ Feature: Window frames
       | 1440x900 | Spanish  | Curso Inicial window                   | Curso Inicial 2022 - UNLP Informática |
       | 1440x900 | English  | Curso Inicial window                   | Curso Inicial 2022 - UNLP Informática |
       | 390x844  | English  | Curso Inicial window                   | Curso Inicial 2022 - UNLP Informática |
-      | 1440x900 | Spanish  | Pyzza! browser window                  | Costeo                                |
-      | 1024x768 | English  | Pyzza! browser window                  | Costing                               |
+      | 1440x900 | Spanish  | Pyzza! browser window                  | Costeo · Margarita                    |
+      | 1024x768 | English  | Pyzza! browser window                  | Costing · Margarita                   |
+      | 390x844  | Spanish  | Pyzza! browser window                  | Costeo · Margarita                    |
 
   # There are exactly three window frames on the page, and none is macOS: no coloured dots (R43).
   @s63 @s64
@@ -87,28 +88,28 @@ Feature: Window frames
     Examples:
       | frame                                  |
       | Mate, Tinta y Disparate desktop window |
-      | Curso Inicial window                   |
       | Pyzza! browser window                  |
+      | Curso Inicial window                   |
 
-  # Mate, Tinta y Disparate's phone overlaps the desktop window's right edge, not tiled beside it; at 960px wide and up the figure sits beside the copy; below it goes on top, the phone over the window's lower right corner, and phones show it as tablets do (R35, R43, R45).
-  @s35 @s36 @s67
+  # Mate, Tinta y Disparate's desktop window stands alone, with no phone over it: from 960px it sits at the left of the copy, below it goes on top (R43, R35, R58).
+  @s43
   # Window frames 7
   Scenario: Window frames 7
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the Mate, Tinta y Disparate phone overlaps the <edge> of its desktop window
+    Then the Mate, Tinta y Disparate desktop window stands alone, with no phone over it
     And the Mate, Tinta y Disparate figure sits <where> the copy
 
     Examples:
-      | size     | edge               | where     |
-      | 1440x900 | right edge         | beside    |
-      | 1024x768 | right edge         | beside    |
-      | 768x1024 | lower right corner | on top of |
-      | 390x844  | lower right corner | on top of |
-      | 360x640  | lower right corner | on top of |
+      | size     | where          |
+      | 1440x900 | at the left of |
+      | 1024x768 | at the left of |
+      | 768x1024 | on top of      |
+      | 390x844  | on top of      |
+      | 360x640  | on top of      |
 
-  # Pyzza!'s window keeps its -1deg rotation with nothing over it, and the Curso Inicial seal stays over the corner of its window (R43, R27, R37).
-  @s30 @s67
+  # Pyzza!'s window is rotated -1deg (and turned on desktops) with nothing over it, and the Curso Inicial seal stays over the corner of its window (R43, R27, R37).
+  @s19 @s45
   # Window frames 8
   Scenario: Window frames 8
     Given the screen is <size>
@@ -121,8 +122,8 @@ Feature: Window frames
       | 1024x768 |
       | 1440x900 |
 
-  # The Mate, Tinta y Disparate figure, window and phone, is decorative and hidden from screen readers; the Curso Inicial header is hidden too (R43, R25).
-  @s28 @s68
+  # The Mate, Tinta y Disparate figure, its window, is decorative and hidden from screen readers; the Curso Inicial header is hidden too (R43, R25).
+  @s43
   # Window frames 9
   Scenario: Window frames 9
     Given the screen is <size>
@@ -136,8 +137,8 @@ Feature: Window frames
       | 1440x900 | Curso Inicial window header    |
       | 390x844  | Curso Inicial window header    |
 
-  # The Pyzza! caption, visible in the window header at 960px wide and up, is read once at each size (R43, R25).
-  @s68
+  # The Pyzza! caption "Costeo · Margarita" / "Costing · Margarita", in the window header at every size, is read once (R43, R25).
+  @s14 @s54
   # Window frames 10
   Scenario: Window frames 10
     Given the screen is <size>
@@ -145,14 +146,14 @@ Feature: Window frames
     Then the Pyzza! caption "<caption>" is announced once by screen readers
 
     Examples:
-      | size     | language | caption |
-      | 1440x900 | Spanish  | Costeo  |
-      | 1024x768 | English  | Costing |
-      | 768x1024 | Spanish  | Costeo  |
-      | 360x640  | English  | Costing |
+      | size     | language | caption             |
+      | 1440x900 | Spanish  | Costeo · Margarita  |
+      | 1024x768 | English  | Costing · Margarita |
+      | 768x1024 | Spanish  | Costeo · Margarita  |
+      | 360x640  | English  | Costing · Margarita |
 
-  # Print shows the Curso Inicial and the Mate, Tinta y Disparate windows with their headers as on screen (R7, R43).
-  @s13 @s68
+  # Print shows the Curso Inicial, the Mate, Tinta y Disparate and the Pyzza! windows with their headers as on screen (R7, R43).
+  @s55
   # Window frames 11
   Scenario: Window frames 11
     Given I open the portfolio with no stored language
@@ -163,3 +164,4 @@ Feature: Window frames
       | frame                                  |
       | Curso Inicial window                   |
       | Mate, Tinta y Disparate desktop window |
+      | Pyzza! browser window                  |

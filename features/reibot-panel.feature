@@ -19,21 +19,21 @@ Feature: reiBOT panel
       | Spanish  |
       | English  |
 
-  # On tablets and desktops the phone stands in front of the bot's glowing eye, 262px wide on desktops and 196px on tablets, and the feature list goes in two columns (R46, R45).
-  @s78 @s82
+  # On tablets and desktops the phone stands in front of the bot's glowing eye, 274px wide on desktops and 196px on tablets; the panel has no feature list (R46, R45, R58).
+  @s58 @s65
   # reiBOT panel 2
   Scenario: reiBOT panel 2
     Given the screen is <size>
     And I open the portfolio with no stored language
     Then the reiBOT phone stands in front of the bot's glowing eye
     And the reiBOT phone is shown <width>px wide
-    And the reiBOT feature list is in 2 columns
+    And the reiBOT panel has no feature list
 
     Examples:
       | size      | width |
-      | 1920x1080 | 262   |
-      | 1440x900  | 262   |
-      | 1024x768  | 262   |
+      | 1920x1080 | 274   |
+      | 1440x900  | 274   |
+      | 1024x768  | 274   |
       | 768x1024  | 196   |
 
   # On phones the copy keeps its place and the phone, 216px wide, rises from the panel's bottom edge, clipped by it, showing its header and the whole conversation, the quoted messages included (R46, R45).
@@ -96,6 +96,19 @@ Feature: reiBOT panel
     And I open the portfolio in <language>
     Then the reiBOT phone runs past the panel's bottom edge, with its input bar out of view
     And the newest message of reiBOT's sample chat is in view, above the panel's bottom edge
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Under its lead the panel has four chips and its one link, and no feature list (R46, R52, R58).
+  @s58 @s65
+  # reiBOT panel 7
+  Scenario: reiBOT panel 7
+    Given I open the portfolio in <language>
+    Then the reiBOT panel's chips read, in order, "Node.js, Express, MongoDB, Puppeteer"
+    And the reiBOT panel's only link is its detail link to reibot/
 
     Examples:
       | language |

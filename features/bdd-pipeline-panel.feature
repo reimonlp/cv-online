@@ -85,8 +85,8 @@ Feature: bdd-pipeline panel
     And cv.pdf says what the bdd-pipeline entry of cv.html says
     And cv.pdf is two A4 pages
 
-  # The panel's one link reads "Ver el proyecto en detalle →" / "See the project in detail →": a plain link to bdd-pipeline/ that opens in the same tab (R44, R48).
-  @s3 @s12
+  # The panel's one link reads "Ver los gates →" / "See the gates →": a plain link to bdd-pipeline/ that opens in the same tab (R44, R48, R58).
+  @s56 @s83
   # bdd-pipeline panel 7
   Scenario: bdd-pipeline panel 7
     Given I open the portfolio in <language>
@@ -94,16 +94,16 @@ Feature: bdd-pipeline panel
     And the bdd-pipeline panel's detail link is a plain link to bdd-pipeline/ that opens in the same tab
 
     Examples:
-      | language | text                         |
-      | Spanish  | Ver el proyecto en detalle → |
-      | English  | See the project in detail →  |
+      | language | text            |
+      | Spanish  | Ver los gates → |
+      | English  | See the gates → |
 
-  # The detail link leads inside the site, so the page has 8 links that lead outside it (R5, R44, R50).
-  @s4 @s12
+  # The detail link leads inside the site, so the page has 6 links that lead outside it (R5, R44, R50).
+  @s3
   # bdd-pipeline panel 8
   Scenario: bdd-pipeline panel 8
     Given I open the portfolio with no stored language
-    Then the page has 8 links that lead outside the site
+    Then the page has 6 links that lead outside the site
     And the bdd-pipeline panel's detail link leads inside the site
 
   # The detail link is the panel's one call to action: drawn as a button filled with the panel's emerald, with dark text that reaches 4.5 to 1 on it (R44, R40, R11).
