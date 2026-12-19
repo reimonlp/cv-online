@@ -12,6 +12,31 @@ What changed (see `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css
 
 ## Specs
 
+- S1 (R48 Content as data; D10): «The layout is a template shared by the project pages, except the pages that have a layout of their own, which are the reiBOT page (R52) and the Pyzza! page (R55): their content is still data of `src/core`, in both languages, and only their layout is theirs. A page without a layout of its own uses the template»
+- S2 (R48 Language; D16, D17): «It arrives in that language from its first frame (R60).»
+- S3 (R52 intro; D2): «its layout is its own and not the template's: it is built around its piece, the bot's chat, with no forced row of figures and no numbered sections, and it continues the look of its panel.»
+- S4 (R52 Page header; D12): «the panel's eye as a round badge over the label and the title, decorative, with an empty text alternative, because the `h1` already names the bot»
+- S5 (R52 Page header; D1, D12): «which is the page's one capture: an `aside` beside the whole story and fixed in view while it scrolls from 960px wide, and under the hero below. The chat stays in Spanish in both languages, as the panel's (R1). The panel's red rings run behind the whole page.»
+- S6 (R52 Five sections; D11): «each with a name line, without its number, and a heading: "El problema" / "The problem"»
+- S7 (R52 Five sections; D11): «The jump "Ver los comandos ↓" leads to the second section.»
+- S8 (R52 commands; D12): «The page has no avatar beside the commands: the phone with the sample chat is its one capture.»
+- S9 (R52 print; D14): «it prints as R48's page: dark ink on a light background, the toggle and the buttons hidden and every section whole; the rings, the glows and the dark grounds of the bubbles and notices do not print;»
+- S10 (R55 intro; D2): «its layout is its own and not the template's: it is built around its piece, the costing, with no forced row of figures and no numbered sections.»
+- S11 (R55 Page header; D13): «the hero is centred: the label, the title `h1`, which is the panel's wordmark (the slice, "Py" in the accent and "zza")»
+- S12 (R55 Page header; D13): «centred and wider than R48's captures, straightened (not rotated) and not enlarged, at every size.»
+- S13 (R55 sections; D11): «each with a name line, without its number, and a heading: "El problema" / "The problem"»
+- S14 (R55 sections; D11): «The jump "Ver cómo se calcula ↓" leads to the second section.»
+- S15 (R55 print; D14): «it prints as R48's page: dark ink on a light background, the toggle and the buttons hidden and every section whole; the glows do not print;»
+- S16 (R59 Shared elements; D1, D4): «on arrival the panel's shared elements travel and resize into a composition of the page's own, not a copy of the panel, and the same elements go back into their panel on the way back.»
+- S17 (R59 Shared elements; D6): «They are reiBOT's rings, eye, phone, title and label, and Pyzza!'s costing window, title (the wordmark) and label, and no others; everything else of both pages crosses with a fade.»
+- S18 (R59 Ways; D7): «the panel's button, the top bar's back link, the contact's "Volver al portfolio" / "Back to the portfolio" button and the browser's back and forward all animate»
+- S19 (R59 Without animation; D8): «with reduced motion (R21), in a browser without cross-document view transitions, on a direct visit and when the page opens in a new tab, nothing animates: the page appears in place, whole and usable»
+- S20 (R59 The other pages; D3, D9): «the other eight project pages and their panels have no shared elements; going to or from them is the plain crossfade of a same-site navigation»
+- S21 (R60; D16, D17): «Every page the build prerenders arrives in the stored language from its first frame: the portfolio and the ten project pages, on a direct visit, a reload, a transition (R59) and the way back after switching the language on a project page»
+- S22 (R60; D18): «With no stored language (a first visit, or a browser that refuses local storage, R2) and with scripts off, the pages arrive in Spanish, the default of R1; with scripts off they are readable but static, with no toggle and no case animation.»
+- S23 (§7 Delivery; D5, D16): «The build prerenders `index.html` and every project page, so each arrives with its content already in the page and, for the stored language, in that language from its first frame (R60); the module loads after the arriving transition is over, or at once when there is none (R59)»
+- S24 (§6 Project pages; D3, D11): «the reiBOT page (R52) and the Pyzza! page (R55) have a layout of their own, with unnumbered sections, and reach their panel and are reached from it with a view transition (R59).»
+
 ## Decisions
 
 - D1 (2026-12-19, usuario): «Se reacomoda»: on arrival the panel's shared elements travel and resize into a composition of the page's own, not a copy of the panel.
