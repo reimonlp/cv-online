@@ -2287,3 +2287,23 @@ html:has(.viewer[open]) { overflow: hidden; }
   #turnero .work-photo { position: relative; inset: auto; width: 100%; height: 60mm; }
   #turnero .work-copy { width: auto; padding: 4mm 0 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
 }
+
+/* ---------- Between the portfolio and a project page: the panel's shared elements travel ---------- */
+/* Same-origin navigations morph the elements that carry the same view-transition-name on both pages.
+   The portfolio names one panel's elements only while it leaves for, or comes back from, its page (ui/flow). */
+@view-transition { navigation: auto; }
+::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+:is(#reibot.flowing .rings, .rb-rings) { view-transition-name: rb-rings; }
+:is(#reibot.flowing .eye, .rb-eye) { view-transition-name: rb-eye; }
+:is(#reibot.flowing .rb-phone, .rb-device .rb-phone) { view-transition-name: rb-phone; }
+:is(#reibot.flowing h2, .bot-page h1) { view-transition-name: rb-title; }
+:is(#reibot.flowing .kicker, .rb-hero .kicker) { view-transition-name: rb-kicker; }
+:is(#pizzas.flowing .browser, .pz-window .browser) { view-transition-name: pz-window; }
+:is(#pizzas.flowing h2.wordmark, .pizza-page h1.wordmark) { view-transition-name: pz-title; }
+:is(#pizzas.flowing .kicker, .pz-hero .kicker) { view-transition-name: pz-kicker; }
+/* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
+.flowing :is(h2, .kicker) { width: fit-content; }

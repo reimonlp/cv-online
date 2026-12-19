@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BUILD, DELIVERY } from '../core/rules.mjs';
-import { PAGES } from '../core/pages.mjs';
+import { JSDOM } from 'jsdom';
+import { PAGES, projectPage } from '../core/pages.mjs';
+import { PANEL_OF, loaderScript } from './flow.mjs';
+import { renderProjectPage } from './project.mjs';
+import { renderPage } from './render.mjs';
 
 const files = (dir) => readdirSync(dir, { withFileTypes: true })
   .flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)]))
@@ -33,6 +37,23 @@ rewrite(`${staging}/index.html`, /((?:href|src)="\.\/src\/[^"?]+\.(?:css|mjs))("
 for (const page of pages) rewrite(`${staging}/${page}`, /((?:href|src)="\.\.\/src\/[^"?]+\.(?:css|mjs))(")/g);
 for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'))) {
   rewrite(file, /(from '\.{1,2}\/[^'?]+\.mjs)(')/g);
+}
+
+// Every page arrives rendered in Spanish, so a view transition has the whole page to show; its module
+// loads afterwards (ui/flow), renders it again and brings it to life in the stored language.
+const prerender = (file, render, panels) => {
+  const dom = new JSDOM(readFileSync(file, 'utf8'));
+  const { document } = dom.window;
+  const script = document.querySelector('script[type="module"][src]');
+  render(document);
+  const loader = document.createElement('script');
+  loader.textContent = loaderScript(script.getAttribute('src'), panels);
+  script.replaceWith(loader);
+  writeFileSync(file, dom.serialize());
+};
+prerender(`${staging}/index.html`, (document) => renderPage(document, { language: 'es', panel: 0 }), PANEL_OF);
+for (const page of PAGES) {
+  prerender(`${staging}/${page.id}/index.html`, (document) => renderProjectPage(document, { language: 'es' }, projectPage(page.id)));
 }
 
 // The finished site takes the place of the last one in a single move, so a build running at the same

@@ -2,6 +2,7 @@ import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from
 import { enableViewer } from './ui/viewer.mjs';
 import { createCasePlayer, watchCase } from './ui/case.mjs';
 import { storeLanguage, storedLanguage } from './ui/storage.mjs';
+import { enableFlow } from './ui/flow.mjs';
 
 // One theme, dark (R20): a theme stored by an earlier visit is not read.
 const state = { language: storedLanguage(), panel: 0 };
@@ -31,6 +32,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 renderPage(document, state);
+enableFlow(window);
 enableViewer(document);
 // Before tracking, so the first report (the hero) does not clear a shared panel address.
 openPanelFromAddress(document, state);
