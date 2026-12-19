@@ -384,9 +384,9 @@ const PIZZA_SLICE = '<svg class="slice" viewBox="0 0 64 64" aria-hidden="true" f
 
 // The app's logotype as the panel title: the slice, then "Py" and the rest in the app's two colours.
 // It is a name, the same in every language, read as one word.
-const wordmark = (document, panel, language) => {
+export const wordmark = (document, panel, language, tag = 'h2') => {
   const name = panel.title[language];
-  return h(document, 'h2', { id: `${panel.id}-title`, class: 'wordmark' },
+  return h(document, tag, { id: `${panel.id}-title`, class: 'wordmark' },
     svg(document, PIZZA_SLICE), h(document, 'span', {}, h(document, 'span', { class: 'py' }, name.slice(0, 2)), h(document, 'span', { class: 'zza' }, name.slice(2))));
 };
 
