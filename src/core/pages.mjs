@@ -1267,7 +1267,7 @@ function menuPage() {
     const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
     return { src, alt };
   };
-  // R57: the desktop capture, shown only by the page's header, framed as a desktop window.
+  // R57: the desktop capture, shown only by the page's header, framed in a desktop frame (R43).
   const desktop = shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'));
   // The `Scenario` lines of the implemented features of the repository's features/ on 2026-12-18; they add up to the badge's count.
   const areas = usageRows([

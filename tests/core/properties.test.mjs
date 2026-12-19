@@ -502,3 +502,26 @@ test('property: a project page links only inside the site, to a page the build s
     }
   }
 });
+
+test('property: every page button label is short, unique in each language and ends in an arrow, and each button leads to its own page (R58)', () => {
+  const buttons = PANELS.filter((item) => item.page).map((item) => item.page);
+  assert.ok(buttons.length >= PAGES.length);
+  for (const language of LANGUAGES) {
+    const labels = buttons.map((button) => button.label[language]);
+    assert.equal(new Set(labels).size, labels.length, `${language}: labels are unique`);
+    for (const label of labels) assert.ok(label.length <= 20 && label.endsWith('→'), `${language}: "${label}" is at most 20 characters and ends in an arrow`);
+  }
+  assert.equal(new Set(buttons.map((button) => button.href)).size, buttons.length, 'each button has its own page');
+  for (const page of PAGES) assert.ok(buttons.some((button) => button.href === `${page.id}/`), `${page.id} has a button`);
+});
+
+test('property: a project panel has at most one capture and every technology a panel names is in cv.html (R58)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { PRINT_ALIASES, technologies } = await import('../../src/core/panels.mjs');
+  const cv = readFileSync(new URL('../../cv.html', import.meta.url), 'utf8').toLowerCase();
+  for (const item of PANELS) {
+    const captures = [...(item.shots ?? []), ...(item.app ? [item.app] : []), ...Object.values(item.captures ?? {})];
+    assert.ok(captures.length <= 1, `${item.id}: ${captures.length} captures`);
+  }
+  for (const name of technologies()) assert.ok(cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase().replace(/&/g, '&amp;')) || cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase()), `${name} is in cv.html`);
+});
