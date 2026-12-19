@@ -1,6 +1,0 @@
-bdd-logo
-cinema-page
-germinator-page
-menu-panel
-pyzza-page
-pyzza-panel

@@ -599,14 +599,16 @@ function badgeIsClear(w: PortfolioWorld, name: string) {
   const box = badge(w.document, name);
   const id = panelId(name);
   if (!shownElement(w.sheet, box, w.media)) fail(`The ${name} badge is not shown`);
-  const anchor = positionedAnchor(w, box, id);
-  if (!anchor) {
+  // Anchored at the panel's bottom right, or at its bottom left where the figure stands at the right (Menú from 960px, R57).
+  const corner = ['right', 'left'].find((side) => positionedAnchor(w, box, id, [side, 'bottom']));
+  const anchor = corner ? positionedAnchor(w, box, id, [corner, 'bottom']) : undefined;
+  if (!anchor || !corner) {
     const row = box.parentElement!;
     if (!laysInRow(w, row) || row.lastElementChild !== box || ['wrap', 'wrap-reverse'].includes(declared(w, row, 'flex-wrap') ?? 'nowrap')) fail('The badge is in the flow but not at the end of a title row that keeps it beside the title');
     return;
   }
-  const [right, bottom] = ['right', 'bottom'].map((side) => lengthDeclared(w, anchor, side));
-  if (right === undefined || bottom === undefined || right < 0 || bottom < 0) fail(`The badge is not inside its panel's corner (right ${right}, bottom ${bottom})`);
+  const [across, bottom] = [corner, 'bottom'].map((side) => lengthDeclared(w, anchor, side));
+  if (across === undefined || bottom === undefined || across < 0 || bottom < 0) fail(`The badge is not inside its panel's corner (${corner} ${across}, bottom ${bottom})`);
   const content = box.closest('.chips, figure, a, button, li, p, [data-role="zoom"]');
   if (content && content !== box) fail(`The badge sits inside ${content.className || content.tagName}`);
 }
