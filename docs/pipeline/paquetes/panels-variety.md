@@ -108,35 +108,7 @@ What changed, panel by panel (see `src/core/panels.mjs`, `src/ui/render.mjs`, `s
 
 ## Artifacts
 
-- `features/android-phone.feature` (S7, S43, S57, S81, S82)
-- `features/bdd-logo.feature` (S36, S38, S48)
-- `features/bdd-pipeline-panel.feature` (S3, S56, S83)
-- `features/centro-estudiantes-page.feature` (S4, S8, S27, S28, S29, S30, S74, S75, S83)
-- `features/cinema-page.feature` (S8, S67, S68, S69, S83, S84)
-- `features/curso-inicial-page.feature` (S11, S66, S83)
-- `features/delivery.feature` (S3, S4, S5, S6, S26, S55, S83)
-- `features/design.feature` (S7, S81)
-- `features/fau-panel.feature` (S32, S33, S34, S35, S36, S37, S84)
-- `features/germinator.feature` (S9, S10, S49, S50, S51, S80, S83)
-- `features/germinator-page.feature` (S8, S10, S60, S61, S84)
-- `features/intro-course-panel.feature` (S44, S45)
-- `features/language.feature` (S2)
-- `features/leadership-lessons.feature` (S6, S13, S23, S24, S25, S26, S30, S36, S37, S75, S80)
-- `features/mate-panel.feature` (S36, S37, S40, S41, S42, S43, S80)
-- `features/menu-page.feature` (S8, S79, S84)
-- `features/menu-panel.feature` (S15, S36, S37, S39, S76, S77, S78, S79, S80, S83)
-- `features/panel-format.feature` (S31, S36, S37, S38, S80)
-- `features/panels-variety.feature` (S1, S5, S7, S8, S10, S16, S21, S22, S27, S46, S48, S51, S53, S56, S59, S64, S66, S69, S76, S77, S80, S81, S82, S83, S84)
-- `features/pyzza-page.feature` (S8, S21, S22, S70, S71, S72, S73, S83, S84)
-- `features/pyzza-panel.feature` (S5, S7, S13, S14, S16, S17, S18, S19, S20, S22, S36, S37, S54, S55, S72, S80)
-- `features/reibot-page.feature` (S59, S65, S83)
-- `features/reibot-panel.feature` (S58, S65)
-- `features/restobar-panel.feature` (S46, S47, S84)
-- `features/screen-sizes.feature` (S7, S11, S12, S15)
-- `features/tareas-hogar-page.feature` (S8, S62, S84)
-- `features/tareas-hogar-panel.feature` (S15, S49, S52, S53, S80, S83)
-- `features/turnero-page.feature` (S8, S63, S64, S81, S83, S84)
-- `features/window-frames.feature` (S7, S14, S19, S30, S35, S37, S43, S45, S54, S55, S63, S64, S65, S67)
+- Gherkin: `features/android-phone.feature` (S7, S43, S57, S81, S82), `features/bdd-logo.feature` (S36, S38, S48), `features/bdd-pipeline-panel.feature` (S3, S56, S83), `features/centro-estudiantes-page.feature` (S4, S8, S27, S28, S29, S30, S74, S75, S83), `features/cinema-page.feature` (S8, S67, S68, S69, S83, S84), `features/curso-inicial-page.feature` (S11, S66, S83), `features/delivery.feature` (S3, S4, S5, S6, S26, S55, S83), `features/design.feature` (S7, S81), `features/fau-panel.feature` (S32, S33, S34, S35, S36, S37, S84), `features/germinator.feature` (S9, S10, S49, S50, S51, S80, S83), `features/germinator-page.feature` (S8, S10, S60, S61, S84), `features/intro-course-panel.feature` (S44, S45), `features/language.feature` (S2), `features/leadership-lessons.feature` (S6, S13, S23, S24, S25, S26, S30, S36, S37, S75, S80), `features/mate-panel.feature` (S36, S37, S40, S41, S42, S43, S80), `features/menu-page.feature` (S8, S79, S84), `features/menu-panel.feature` (S15, S36, S37, S39, S76, S77, S78, S79, S80, S83), `features/panel-format.feature` (S31, S36, S37, S38, S80), `features/panels-variety.feature` (S1, S5, S7, S8, S10, S16, S21, S22, S27, S46, S48, S51, S53, S56, S59, S64, S66, S69, S76, S77, S80, S81, S82, S83, S84), `features/pyzza-page.feature` (S8, S21, S22, S70, S71, S72, S73, S83, S84), `features/pyzza-panel.feature` (S5, S7, S13, S14, S16, S17, S18, S19, S20, S22, S36, S37, S54, S55, S72, S80), `features/reibot-page.feature` (S59, S65, S83), `features/reibot-panel.feature` (S58, S65), `features/restobar-panel.feature` (S46, S47, S84), `features/screen-sizes.feature` (S7, S11, S12, S15), `features/tareas-hogar-page.feature` (S8, S62, S84), `features/tareas-hogar-panel.feature` (S15, S49, S52, S53, S80, S83), `features/turnero-page.feature` (S8, S63, S64, S81, S83, S84), `features/window-frames.feature` (S7, S14, S19, S30, S35, S37, S43, S45, S54, S55, S63, S64, S65, S67)
 - `qa/online-cv.md`: Flows 6, 7, 9, 10, 13, 14, 17, 20 to 27, 29 to 34 and 36 to 45 updated; new Flow 46 — Panels variety.
 
 Retired scenarios (their rules left the spec): android-phone 4; intro-course-panel 5; leadership-lessons 2 to 7; menu-panel 4, 10, 11, 13; pyzza-panel 4, 5, 6, 11; pyzza-page 31; tareas-hogar-panel 3, 5. Their indices are not reused.
