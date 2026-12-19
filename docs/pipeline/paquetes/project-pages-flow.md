@@ -29,6 +29,7 @@ What changed (see `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css
 - D13 (2026-12-19, analyst): the Pyzza! page's `h1` is the panel's wordmark, slice included (R55 said "with no logo or slice"), and its costing window sits centred under the buttons, wider than R55's 440/600px, not rotated, not enlarged. Why: the approved sample (D5), so the title and the window are the same elements as the panel's and can travel (D1).
 - D14 (2026-12-19, analyst): both pages still print under R48: dark ink on a light background, toggle and buttons hidden, every section whole; the rings, the glows and the bubbles' and notices' dark grounds do not print; the phone prints its chat without header and input bar (R7, R46), and the Pyzza! windows and receipt print as on screen. Why: D2 changes the screen layout, not R7's print rule.
 - D15 (2026-12-19, analyst): the rest of R48 holds for both pages unchanged: no horizontal scroll at any R14 size, R10's touch targets and focus rings, R11's contrast, the top bar, the stored language and its toggle, the titles, descriptions, links and no author name. Why: D2 is about structure and look, none of these.
+- D16 (2026-12-19, usuario): «Inglés desde el inicio» — a visitor whose stored language is English sees the page in English from its first frame, transition included: the page arrives in the stored language and the travelling text is already English; the pages may carry both languages and weigh a little more, and the language never flips in view.
 
 ## Artifacts
 
@@ -62,3 +63,4 @@ New or changed flows, and what only QA covers:
 - L2 (2026-12-19): answers to the design gate questions (first view, body, scope, way back), verbatim: «Se reacomoda», «Estructura propia», «Muestra con 2 páginas», «Sí, ida y vuelta».
 - L3 (2026-12-19): after the sample was shown, verbatim: «si, aprobado, seguí con el pipeline»
 - L4 (2026-12-19, analyst): known consequence of the prerender, open as a question: the pages are prerendered in Spanish, so a visitor whose stored language is English sees Spanish during the transition (and on the portfolio's first paint) until the module renders again in English.
+- L5 (2026-12-19): answer to L4, verbatim: «Inglés desde el inicio (Recomendado)» (D16).
