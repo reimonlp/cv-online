@@ -49,6 +49,7 @@ export function emphasised(document, title, highlight) {
 }
 
 function chips(document, items, language, label) {
+  if (!items?.length) return null;
   return h(document, 'ul', { class: 'chips', 'aria-label': label[language] },
     items.map((item) => h(document, 'li', {}, item[language])));
 }
@@ -99,6 +100,7 @@ function hero(document, panel, language) {
     }));
 }
 
+// A documentary photo behind the copy: full-bleed at 960px or more, the card anchored bottom-left.
 function work(document, panel, language) {
   const [photo] = panel.photos;
   return section(document, panel, 'work',
@@ -108,26 +110,24 @@ function work(document, panel, language) {
       heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.stack ?? panel.tags, language, panel.tagsLabel ?? UI.stack),
-      panel.shots && screens(document, panel, language),
-      pageLink(document, panel, language)),
-    panel.lessons && lessons(document, panel, language));
+      pageLink(document, panel, language)));
 }
 
-// The classes taught: a card per course, its title linking to the playlist with its meta beside it
-// (the " · " between them is read, not shown), over a row of frames the viewer enlarges.
-const lessons = (document, panel, language) => h(document, 'div', { class: 'lessons' }, panel.lessons.map((course) =>
-  h(document, 'div', { class: 'taught' },
-    h(document, 'h3', { class: 'taught-head' },
-      h(document, 'a', { href: course.link, target: '_blank', rel: 'noopener noreferrer' }, course.title[language]),
-      h(document, 'span', { class: 'sr-only' }, ' · '),
-      h(document, 'span', { class: 'taught-meta' }, course.meta[language])),
-    h(document, 'ul', { class: 'frames', style: `--n: ${course.shots.length}` }, course.shots.map((shot) =>
-      h(document, 'li', {}, h(document, 'figure', {}, zoomable(document, language, shot),
-        h(document, 'figcaption', {}, shot.caption[language]))))))));
-
-// A row of small screenshots the viewer enlarges, each named under it.
-const screens = (document, panel, language) => h(document, 'div', { class: 'screens' }, panel.shots.map((shot) =>
-  h(document, 'figure', {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language]))));
+// An editorial poster: the group photo on top, the copy and two figures below it.
+function poster(document, panel, language) {
+  const [photo] = panel.photos;
+  return section(document, panel, 'poster',
+    h(document, 'div', { class: 'poster-band' },
+      h(document, 'div', { class: 'poster-copy' },
+        label(document, panel, language, 'eyebrow'),
+        heading(document, panel, language),
+        h(document, 'p', { class: 'lead' }, panel.lead[language]),
+        pageLink(document, panel, language)),
+      h(document, 'dl', { class: 'poster-stats' }, panel.stats.map((stat) => h(document, 'div', {},
+        h(document, 'dt', {}, stat.value[language]),
+        h(document, 'dd', {}, stat.label[language]))))),
+    h(document, 'figure', { class: 'poster-photo', 'aria-hidden': 'true' }, image(document, photo)));
+}
 
 // A project's public repository, named by its address without the scheme.
 const repoLink = (document, panel) =>
@@ -136,21 +136,6 @@ const repoLink = (document, panel) =>
 // A panel's link to its project page (R41, R44, R48): inside the site, drawn as the panel's one button.
 const pageLink = (document, { page }, language) =>
   page && h(document, 'p', { class: 'to-page' }, h(document, 'a', { class: 'btn', href: page.href }, page.label[language]));
-
-// `heads` splits each bullet into a bold head and its detail, as Tareas Hogar reads (R41).
-function feature(document, panel, language, media, { heads = false } = {}) {
-  const link = repoLink(document, panel);
-  return section(document, panel, 'feature',
-    label(document, panel, language, 'kicker'),
-    heading(document, panel, language),
-    panel.lead && h(document, 'p', { class: 'lead' }, panel.lead[language]),
-    heads ? gains(document, panel.bullets, language, 'why')
-      : h(document, 'ul', { class: 'why' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
-    chips(document, panel.stack ?? panel.tags, language, panel.stack ? UI.stack : UI.features),
-    link && h(document, 'p', { class: 'repo' }, link),
-    pageLink(document, panel, language),
-    media);
-}
 
 // The site's one Android phone (R45): a bezel round a status bar (fixed time, punch-hole camera,
 // signal, wifi and battery), Chrome's address pill when the capture is a website, the screen and the
@@ -165,18 +150,37 @@ export const android = (document, screen, address) => h(document, 'div', { class
   h(document, 'div', { class: 'screen-area' }, screen),
   h(document, 'div', { class: 'gesture', 'aria-hidden': 'true' }, h(document, 'i'))));
 
-function screenshotStrip(document, panel, language) {
-  return h(document, 'div', { class: 'strip' }, panel.shots.map((shot) =>
-    h(document, 'figure', {},
-      android(document, zoomable(document, language, shot)),
-      h(document, 'figcaption', {}, shot.caption[language]))));
+// One phone capture as the panel's protagonist beside the copy and its callout; `flip` swaps the sides
+// at 960px or more, so two such panels in a row do not look alike.
+function spotlightPhone(document, panel, language, { flip = false } = {}) {
+  const [heroShot] = panel.shots;
+  return section(document, panel, flip ? 'spot spot-flip' : 'spot',
+    h(document, 'div', { class: 'spot-copy' },
+      label(document, panel, language, 'kicker'),
+      heading(document, panel, language),
+      h(document, 'p', { class: 'lead' }, panel.lead[language]),
+      panel.callout && h(document, 'blockquote', { class: 'callout' }, panel.callout[language]),
+      pageLink(document, panel, language)),
+    h(document, 'figure', { class: 'hero-phone' },
+      android(document, zoomable(document, language, heroShot)),
+      heroShot.caption && h(document, 'figcaption', {}, heroShot.caption[language])));
 }
 
-// The six phone captures, all still and all reachable, at every size (R23).
-function phones(document, panel, language) {
-  return h(document, 'div', { class: 'phones' }, panel.shots.map((shot) => h(document, 'figure', { class: 'phone' },
-    android(document, zoomable(document, language, shot)),
-    h(document, 'figcaption', {}, shot.caption[language]))));
+// A hardware blueprint: the copy and its spec rows beside one phone capture.
+function blueprint(document, panel, language) {
+  const [heroShot] = panel.shots;
+  return section(document, panel, 'blueprint',
+    h(document, 'div', { class: 'bp-copy' },
+      label(document, panel, language, 'kicker'),
+      heading(document, panel, language),
+      h(document, 'p', { class: 'lead' }, panel.lead[language]),
+      h(document, 'dl', { class: 'specs' }, panel.specs.map(({ key, val }) => h(document, 'div', {},
+        h(document, 'dt', {}, key[language]),
+        h(document, 'dd', {}, val[language])))),
+      pageLink(document, panel, language)),
+    h(document, 'figure', { class: 'hero-phone' },
+      android(document, zoomable(document, language, heroShot)),
+      heroShot.caption && h(document, 'figcaption', {}, heroShot.caption[language])));
 }
 
 // A project's label, title, text, technologies and repository; `id` names its title for the panel.
@@ -192,8 +196,8 @@ function artCopy(document, item, language, id, { beforeChips, afterChips } = {})
     afterChips);
 }
 
-function art(document, panel, language, { background, beforeChips, afterChips, figure }) {
-  return section(document, panel, 'art',
+function art(document, panel, language, { background, beforeChips, afterChips, figure, modifier = '' }) {
+  return section(document, panel, `art${modifier ? ` ${modifier}` : ''}`,
     h(document, 'div', { class: 'art-bg', 'aria-hidden': 'true' }, background),
     artCopy(document, panel, language, panel.id, { beforeChips, afterChips }),
     h(document, 'div', { class: 'art-figure' }, figure));
@@ -291,11 +295,12 @@ export const whatsapp = (document, panel, language, site = '') => {
     h(document, 'div', { class: 'wa-input', 'aria-hidden': 'true' }, h(document, 'span', {}, panel.chat.input[language]), h(document, 'i')));
 };
 
+// The eye and the chat on the left at 960px or more, the copy on the right.
 function reibot(document, panel, language) {
   const [avatar] = panel.shots;
   return art(document, panel, language, {
+    modifier: 'art-flip',
     background: h(document, 'div', { class: 'rings' }),
-    beforeChips: h(document, 'ul', { class: 'feats' }, panel.bullets.map((bullet) => h(document, 'li', {}, bullet[language]))),
     figure: [
       h(document, 'div', { class: 'eye' }, image(document, avatar.src, avatar.alt[language])),
       h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel, language)))
@@ -312,7 +317,6 @@ function introCourse(document, panel, language) {
   const { width, height } = imageEntry(capture.src);
   return art(document, panel, language, {
     background: h(document, 'span', { class: 'ghost' }, '16'),
-    beforeChips: gains(document, panel.bullets, language),
     figure: [
       h(document, 'div', { class: 'browser' }, windowBar(document, 'Curso Inicial 2022 - UNLP Informática', 'div', { 'aria-hidden': 'true' }), zoomable(document, language, capture, { width, height })),
       image(document, panel.seal.src, panel.seal.alt[language], { class: 'seal' })
@@ -320,9 +324,8 @@ function introCourse(document, panel, language) {
   });
 }
 
-// A site in production: the copy and its live link beside the desktop capture in a browser window,
-// the phone version in the site's Android phone over its right edge, and the publish flow under them.
-// The captures are decorative (R35); both reproduce the site's address, untranslated (R1).
+// A site in production: the desktop capture in a browser window with the publish flow under it, beside
+// the copy and its live link. The capture is decorative (R35) and reproduces the site's address, untranslated (R1).
 function disparate(document, panel, language) {
   const address = new URL(panel.live.href).host;
   return section(document, panel, 'mtd',
@@ -330,14 +333,11 @@ function disparate(document, panel, language) {
       label(document, panel, language, 'eyebrow'),
       heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
-      gains(document, panel.bullets, language),
-      chips(document, panel.stack, language, UI.stack),
       h(document, 'a', { class: 'mtd-live', href: panel.live.href, target: '_blank', rel: 'noopener noreferrer' },
         h(document, 'span', { class: 'mtd-pulse', 'aria-hidden': 'true' }), panel.live.label[language])),
     h(document, 'div', { class: 'mtd-figure' },
       h(document, 'div', { class: 'mtd-tiles', 'aria-hidden': 'true' },
-        h(document, 'div', { class: 'mtd-desk' }, windowBar(document, address), image(document, panel.captures.desktop)),
-        h(document, 'div', { class: 'mtd-phone' }, android(document, image(document, panel.captures.mobile), address))),
+        h(document, 'div', { class: 'mtd-desk' }, windowBar(document, address), image(document, panel.captures.desktop))),
       h(document, 'ol', { class: 'mtd-flow' }, panel.flow.map((step) => h(document, 'li', {}, step[language])))));
 }
 
@@ -359,8 +359,7 @@ function bench(document, panel, language) {
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       h(document, 'figure', { class: 'order' },
         h(document, 'figcaption', {}, checklist.title[language]),
-        h(document, 'ul', {}, checklist.rows.map((row) => h(document, 'li', {}, row[language])))),
-      chips(document, panel.tags, language, panel.tagsLabel)),
+        h(document, 'ul', {}, checklist.rows.map((row) => h(document, 'li', {}, row[language]))))),
     h(document, 'div', { class: 'bench-proof' },
       h(document, 'figure', { class: 'bench-photo' },
         image(document, photo.src, photo.alt[language])),
@@ -377,11 +376,7 @@ function restobar(document, panel, language) {
       heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
       chips(document, panel.tags, language, panel.tagsLabel)),
-    h(document, 'div', { class: 'rb-media' },
-      h(document, 'figure', { class: 'rb-frame', 'aria-hidden': 'true' }, image(document, photo)),
-      h(document, 'div', { class: 'rb-prints' }, panel.prints.map((print) => h(document, 'figure', { class: 'rb-print' },
-        image(document, print.src, print.alt[language]),
-        h(document, 'figcaption', {}, print.caption[language]))))));
+    h(document, 'figure', { class: 'rb-frame', 'aria-hidden': 'true' }, image(document, photo)));
 }
 
 // The app's favicon, a pizza slice, in front of its wordmark; decoration, so screen readers skip it.
@@ -395,48 +390,43 @@ const wordmark = (document, panel, language) => {
     svg(document, PIZZA_SLICE), h(document, 'span', {}, h(document, 'span', { class: 'py' }, name.slice(0, 2)), h(document, 'span', { class: 'zza' }, name.slice(2))));
 };
 
-// Each benefit as "Head: detail": the head stays on every screen, the detail can give way on phones (R24).
-const gains = (document, bullets, language, kind = 'gains') => h(document, 'ul', { class: kind }, bullets.map((bullet) => {
-  const [head, ...detail] = bullet[language].split(': ');
-  return h(document, 'li', {}, h(document, 'strong', {}, head), detail.length > 0 && h(document, 'span', {}, `: ${detail.join(': ')}`));
-}));
-
-// One recipe's costing as a till receipt: a list of label and value pairs, read as such (R25).
-const ticket = (document, receipt, language) => h(document, 'figure', { class: 'ticket' },
+// One recipe's costing as a till receipt: a list of label and value pairs, read as such (R25). The Pyzza! page shows it.
+export const ticket = (document, receipt, language) => h(document, 'figure', { class: 'ticket' },
   h(document, 'figcaption', {}, receipt.title[language]),
   h(document, 'dl', {}, receipt.rows.map((row) => h(document, 'div', { class: row.kind },
     h(document, 'dt', {}, row.label[language]), h(document, 'dd', {}, row.value[language])))),
   h(document, 'p', {}, receipt.note[language]));
 
-// The costing capture is one screenshot shown in one of two places: the browser window at 960px or
-// more, the strip's fourth thumbnail below. The stylesheet removes the other copy, for screen readers too.
+// The Margarita's costing in a browser window beside the wordmark; the receipt and the other screens live on the project page.
 function pizzaVenture(document, panel, language) {
   const node = art(document, panel, language, {
-    beforeChips: gains(document, panel.bullets, language),
-    afterChips: h(document, 'div', { class: 'screens' }, [...panel.shots, panel.app].map((shot) =>
-      h(document, 'figure', shot === panel.app ? { class: 'costing' } : {}, zoomable(document, language, shot), h(document, 'figcaption', {}, shot.caption[language])))),
+    modifier: 'art-flip',
     figure: [
-      // The window's header is the capture's caption, shown and read once (R43).
       h(document, 'figure', { class: 'browser' },
-        windowBar(document, panel.app.caption[language], 'figcaption'),
-        zoomable(document, language, panel.app)),
-      h(document, 'div', { class: 'under' },
-        ticket(document, panel.receipt, language),
-        h(document, 'div', { class: 'polaroids' }, panel.polaroids.map((polaroid) => h(document, 'figure', { class: 'polaroid' },
-          image(document, polaroid.src, polaroid.alt[language]), h(document, 'figcaption', {}, polaroid.caption[language])))))
+        // The window's header is the capture's caption, shown and read once (R43).
+      windowBar(document, panel.app.caption[language], 'figcaption'),
+        zoomable(document, language, panel.app))
     ]
   });
   node.querySelector(`#${panel.id}-title`).replaceWith(wordmark(document, panel, language));
   return node;
 }
 
-// The week's results projected on a screen between velvet curtains, the other pages below to enlarge.
+// The week's results projected on a screen between velvet curtains, the title and the link under it.
 function cinema(document, panel, language) {
-  return art(document, panel, language, {
-    background: [h(document, 'i', { class: 'curtain' }), h(document, 'i', { class: 'curtain' }), h(document, 'i', { class: 'beam' })],
-    afterChips: screens(document, panel, language),
-    figure: h(document, 'div', { class: 'screen' }, zoomable(document, language, panel.app))
-  });
+  return section(document, panel, 'cinema-stage',
+    h(document, 'div', { class: 'art-bg', 'aria-hidden': 'true' },
+      h(document, 'i', { class: 'curtain' }),
+      h(document, 'i', { class: 'curtain' }),
+      h(document, 'i', { class: 'beam' })),
+    h(document, 'div', { class: 'cinema-bar' },
+      h(document, 'div', { class: 'cinema-head' },
+        label(document, panel, language, 'kicker'),
+        heading(document, panel, language),
+        h(document, 'p', { class: 'lead' }, panel.lead[language])),
+      pageLink(document, panel, language)),
+    h(document, 'div', { class: 'cinema-screen' },
+      h(document, 'div', { class: 'screen' }, zoomable(document, language, panel.app))));
 }
 
 // Two columns: the title, the language tiles and the spoken languages; then one row per field with its tools (R39).
@@ -497,16 +487,16 @@ function channel(document, item, language, attributes, address, arrow) {
 const RENDERERS = {
   hero,
   turnero: work,
-  neurohogar: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language), { heads: true }),
-  menu: (document, panel, language) => feature(document, panel, language, screenshotStrip(document, panel, language), { heads: true }),
+  neurohogar: spotlightPhone,
+  menu: (document, panel, language) => spotlightPhone(document, panel, language, { flip: true }),
   disparate,
   'bdd-pipeline': bddPipeline,
-  proyectos: (document, panel, language) => feature(document, panel, language, phones(document, panel, language)),
+  proyectos: blueprint,
   ventiladores: nasAndFan,
   reibot,
   cinema,
   'curso-inicial': introCourse,
-  leadership: work,
+  leadership: poster,
   fau: bench,
   friends: restobar,
   pizzas: pizzaVenture,

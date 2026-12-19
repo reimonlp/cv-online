@@ -1,7 +1,7 @@
 // Copy of the project pages (R48, R49), one entry per project, each text in both languages side by side.
 // One template renders any entry, so another project gets a page by adding its data here.
 // Addresses are relative to the page, which lives one level below the portfolio.
-import { PROFILE, panel, t, tech, textPairs } from './panels.mjs';
+import { PROFILE, margaritaReceipt, panel, shot, site, t, tech, textPairs } from './panels.mjs';
 
 const PORTFOLIO = '../';
 const panelAddress = (id) => `${PORTFOLIO}#${id}`;
@@ -221,9 +221,16 @@ function germinatorPage() {
   const project = panel('proyectos');
   const scenarios = groupedNumber(project.scenarios);
   const contactId = 'contacto';
-  // A capture of the panel, with the panel's own description (R17, R45).
+  const shots = [
+    ...project.shots,
+    shot('plantas-mobile.webp', t('Macetas activas con etapa y trasplante', 'Active pots with stage and transplant'), t('Plantas · en vivo', 'Plants · live')),
+    shot('energia-mobile.webp', t('Consumo eléctrico: gasto, proyección y equipos', 'Power use: cost, projection and devices'), t('Energía · en vivo', 'Energy · live')),
+    shot('asesor-mobile.webp', t('Asesor con Gemini: consultas sobre plantas y clima', 'Gemini advisor: questions about plants and climate'), t('Asesor · en vivo', 'Advisor · live')),
+    shot('clima-historial-mobile.webp', t('Historial de cambios con botones de revertir', 'Change history with revert buttons'), t('Historial · en vivo', 'History · live')),
+    shot('plantas-historial-mobile.webp', t('Historial de plantas: descartadas y cosechadas', 'Plant history: discarded and harvested'), t('Cosechas · en vivo', 'Harvests · live'))
+  ];
   const capture = (name) => {
-    const { src, alt } = project.shots.find((shot) => shot.src.endsWith(`/${name}.webp`));
+    const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
     return { src, alt };
   };
   // The `Scenario` lines of the repository's features/ on 2026-12-17, by area; they add up to the badge's count (R49).
@@ -367,7 +374,8 @@ function germinatorPage() {
           { ...capture('clima-mobile'), title: t('Clima', 'Climate'), text: t('Temperatura, humedad y VPD contra el rango del programa activo.', 'Temperature, humidity and VPD against the range of the active programme.') },
           { ...capture('plantas-mobile'), title: t('Plantas', 'Plants'), text: t('Cada maceta con su etapa, su edad y su próximo trasplante.', 'Every pot with its stage, its age and its next transplant.') },
           { ...capture('energia-mobile'), title: t('Energía', 'Energy'), text: t('Lo gastado, la proyección del período y qué equipo consume más.', 'What was spent, the projection for the period and which device uses the most.') },
-          { ...capture('clima-historial-mobile'), title: t('Historial', 'History'), text: t('Cada cambio con su valor anterior y un botón para revertirlo.', 'Every change with its previous value and a button to revert it.') }
+          { ...capture('clima-historial-mobile'), title: t('Historial', 'History'), text: t('Cada cambio con su valor anterior y un botón para revertirlo.', 'Every change with its previous value and a button to revert it.') },
+          { ...capture('plantas-historial-mobile'), title: t('Cosechas', 'Harvests'), text: t('Historial de plantas cosechadas y descartadas con sus fechas.', 'History of harvested and discarded plants with their dates.') }
         ]
       },
       {
@@ -411,8 +419,13 @@ function tareasHogarPage() {
   const project = panel('neurohogar');
   const scenarios = groupedNumber(project.scenarios);
   const contactId = 'contacto';
+  const shots = [
+    ...project.shots,
+    shot('th-panel.webp', t('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), t('Panel · pasos y mínima', 'Panel · steps and minimum')),
+    shot('th-history.webp', t('Historial agrupado por día con una mínima marcada', 'History grouped by day with one minimum marked'), t('Historial · agrupado por día', 'History · grouped by day'))
+  ];
   const capture = (name) => {
-    const { src, alt } = project.shots.find((shot) => shot.src.endsWith(`/${name}.webp`));
+    const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
     return { src, alt };
   };
   // The `Scenario` lines of the repository's features/ on 2026-12-17, grouped by what they cover; they add up to the badge's count.
@@ -550,9 +563,14 @@ function tareasHogarPage() {
 function turneroPage() {
   const project = panel('turnero');
   const contactId = 'contacto';
-  // A capture of the panel; only a window shows its caption, as the window's title (R43).
-  const shot = (name, frame) => {
-    const { src, alt, caption } = project.shots.find((item) => item.src.endsWith(`/turnero-${name}.webp`));
+  const shots = [
+    shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),
+    shot('turnero-puesto.webp', t('Puesto de atención con la cola de turnos en espera', 'Service desk with the queue of waiting tickets'), t('Puesto · cola', 'Desk · queue')),
+    shot('turnero-config.webp', t('Configuración de las colas que ofrece el totem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'))
+  ];
+  // Only a window shows its caption, as the window's title (R43).
+  const capture = (name, frame) => {
+    const { src, alt, caption } = shots.find((item) => item.src.endsWith(`/turnero-${name}.webp`));
     return frame === 'window' ? { src, alt, caption, frame } : { src, alt, frame };
   };
   const kiosk = {
@@ -576,7 +594,7 @@ function turneroPage() {
       'La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
       'The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.'
     ),
-    capture: shot('monitor', 'tv'),
+    capture: capture('monitor', 'tv'),
     actions: [
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
       { href: '#app-title', label: t('Ver las pantallas ↓', 'See the screens ↓') }
@@ -614,8 +632,8 @@ function turneroPage() {
         name: t('03 · Las pantallas', '03 · The screens'),
         title: t('Una pantalla para cada lado del mostrador', 'One screen for each side of the counter'),
         screens: [
-          { ...shot('puesto', 'window'), title: t('Puesto de atención', 'Service desk'), text: t('La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.', 'The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away.') },
-          { ...shot('config', 'window'), title: t('Configuración', 'Settings'), text: t('Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.', 'The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.') }
+          { ...capture('puesto', 'window'), title: t('Puesto de atención', 'Service desk'), text: t('La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.', 'The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away.') },
+          { ...capture('config', 'window'), title: t('Configuración', 'Settings'), text: t('Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.', 'The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.') }
         ]
       },
       {
@@ -879,7 +897,10 @@ function cursoInicialPage() {
 function cinemaPage() {
   const project = panel('cinema');
   const contactId = 'contacto';
-  const film = project.shots.find((item) => item.src.endsWith('/cine-peliculas.webp'));
+  // The app's other pages: the panel shows only the week's results.
+  const film = shot('cine-peliculas.webp', t('Películas en votación, con sus pósters', 'Films up for the vote, with their posters'), t('Películas', 'Films'));
+  const vote = shot('cine-pelicula.webp', t('Una película: tráiler, sinopsis y botón para votarla', 'One film: trailer, synopsis and the button to vote for it'), t('Votar', 'Vote'));
+  const stats = shot('cine-estadisticas.webp', t('Votos y participantes de la semana, del mes y en total', 'Votes and voters this week, this month and overall'), t('Estadísticas', 'Stats'));
 
   return {
     id: 'cinema',
@@ -961,8 +982,17 @@ function cinemaPage() {
         ]
       },
       {
+        id: 'app',
+        name: t('05 · Las pantallas', '05 · The screens'),
+        title: t('Votar y mirar los números', 'Voting and watching the numbers'),
+        screens: [
+          { ...windowCapture(vote, t('Cinema CEFI')), title: t('Votar', 'Vote'), text: t('El tráiler, la sinopsis y el botón del voto en la misma pantalla.', 'The trailer, the synopsis and the vote button on the same screen.') },
+          { ...windowCapture(stats, t('Cinema CEFI')), title: t('Estadísticas', 'Stats'), text: t('Votos y participantes de la semana, del mes y desde el primer día.', 'Votes and voters this week, this month and since day one.') }
+        ]
+      },
+      {
         id: 'stack',
-        name: t('05 · Con qué está hecho', '05 · What it is built with'),
+        name: t('06 · Con qué está hecho', '06 · What it is built with'),
         title: t('Sin contraseñas ni panel de carga', 'No passwords, no admin panel'),
         chips: tech('Python', 'Flask', 'Jinja', 'SQLite', 'Google OAuth', 'Trello', 'Bootstrap'),
         body: t(
@@ -988,7 +1018,10 @@ function cinemaPage() {
 function pyzzaPage() {
   const project = panel('pizzas');
   const contactId = 'contacto';
-  const ingredients = project.shots.find((item) => item.src.endsWith('/pyzza-ingredientes.webp'));
+  // The app's other screens: the panel shows only the Margarita's costing.
+  const recipes = shot('pyzza-recetas.webp', t('Recetas con foto, ingredientes y precio de venta', 'Recipes with photo, ingredients and sale price'), t('Recetas', 'Recipes'));
+  const preparations = shot('pyzza-preparaciones.webp', t('Preparaciones con su rendimiento y costo por unidad', 'Preparations with their yield and cost per unit'), t('Preparaciones', 'Preparations'));
+  const ingredients = shot('pyzza-ingredientes.webp', t('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), t('Ingredientes', 'Ingredients'));
   // The ingredients table alone, cropped from the full-page capture so it reads at the page width.
   const table = ingredients.src.replace('pyzza-ingredientes.webp', 'pyzza-ingredientes-lista.webp');
 
@@ -1054,7 +1087,9 @@ function pyzzaPage() {
           { title: t('Recetas dentro de recetas', 'Recipes inside recipes'), text: t('Una preparación tiene su propio rendimiento, como la prepizza, que rinde 4 unidades; cada pizza paga solo la parte que usa.', 'A preparation has its own yield, like the pizza base, which makes 4 units; each pizza pays only for the part it uses.') },
           { title: t('El gas por minuto', 'Gas by the minute'), text: t('Cada receta y cada preparación suman el gas de sus minutos de horno, según el consumo y el precio del gas configurados.', 'Every recipe and every preparation add the gas of their minutes in the oven, from the configured gas consumption and price.') },
           { title: t('Margen y redondeo', 'Margin and rounding'), text: t('Al costo con gas se le suma el margen configurado y el precio se redondea a los $50 más cercanos.', 'The configured margin goes on top of the cost with gas, and the price is rounded to the nearest $50.') }
-        ]
+        ],
+        // R27: the Margarita as the app costed it, the rules at work.
+        receipt: margaritaReceipt()
       },
       {
         id: 'safety',
@@ -1072,8 +1107,17 @@ function pyzzaPage() {
         ]
       },
       {
+        id: 'app',
+        name: t('05 · Las pantallas', '05 · The screens'),
+        title: t('Recetas y preparaciones', 'Recipes and preparations'),
+        screens: [
+          { ...windowCapture(recipes), title: t('Recetas', 'Recipes'), text: t('Cada pizza con su foto, sus ingredientes y su precio de venta.', 'Every pizza with its photo, its ingredients and its sale price.') },
+          { ...windowCapture(preparations), title: t('Preparaciones', 'Preparations'), text: t('Cada preparación con su rendimiento y su costo por unidad.', 'Every preparation with its yield and its cost per unit.') }
+        ]
+      },
+      {
         id: 'stack',
-        name: t('05 · Con qué está hecho', '05 · What it is built with'),
+        name: t('06 · Con qué está hecho', '06 · What it is built with'),
         title: t('Una app a medida, sin planillas', 'A tailor-made app, no spreadsheets'),
         chips: tech('Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript'),
         body: t(
@@ -1168,7 +1212,32 @@ function centroPage() {
           'Dos cursos abiertos para toda la Facultad, grabados en el canal de la agrupación:',
           "Two courses open to the whole School, recorded on the group's channel:"
         ),
-        courses: project.lessons
+        // R29 (S14, S15): the open classes taught, oldest first; each title links to its playlist (R5), the frames are self-hosted (R8).
+        courses: [
+          {
+            title: t('Taller Fullstack con React', 'Fullstack workshop with React'),
+            meta: t('5 clases · 10 h · 2023', '5 classes · 10 h · 2023'),
+            link: 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym',
+            shots: [
+              shot('clase-git-ramas.webp', t('Ramas de git dibujadas en clase', 'Git branches drawn in class'), t('Git')),
+              shot('clase-git-flujo.webp', t('Del archivo al repositorio: stage, commit y push', 'From file to repository: stage, commit and push'), t('Commits')),
+              shot('clase-css-cajas.webp', t('HTML y CSS con el resultado al lado', 'HTML and CSS with the result beside it'), t('CSS')),
+              shot('clase-websocket.webp', t('Upgrade de HTTP a WebSocket entre cliente y servidor', 'HTTP upgraded to WebSocket between client and server'), t('WebSocket')),
+              shot('clase-socketio.webp', t('Servidor de chat con Express y socket.io, comentado línea por línea', 'Chat server with Express and socket.io, commented line by line'), t('socket.io'))
+            ]
+          },
+          {
+            title: t('Organización de Computadoras', 'Computer Organization'),
+            meta: t('3 prácticas · ingreso 2023', '3 practice classes · 2023 intake'),
+            link: 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_',
+            shots: [
+              shot('clase-binario.webp', t('Binario a decimal: cada bit por su potencia de 2', 'Binary to decimal: each bit times its power of 2'), t('Binario', 'Binary')),
+              shot('clase-compuertas.webp', t('Tablas de verdad de las compuertas lógicas', 'Truth tables of the logic gates'), t('Compuertas', 'Gates')),
+              shot('clase-nand.webp', t('AND, OR y NOT hechas solo con NAND', 'AND, OR and NOT built only from NAND'), t('NAND')),
+              shot('clase-memoria.webp', t('Memoria que necesita una terminal, en bits y bytes', 'Memory a terminal needs, in bits and bytes'), t('Memoria', 'Memory'))
+            ]
+          }
+        ]
       }
     ],
     contact: {
@@ -1190,10 +1259,16 @@ function menuPage() {
   const project = panel('menu');
   const scenarios = groupedNumber(project.scenarios);
   const contactId = 'contacto';
+  const shots = [
+    ...project.shots,
+    shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button'), t('Recetas · buscador', 'Recipes · search'))
+  ];
   const capture = (name) => {
-    const { src, alt } = project.shots.find((shot) => shot.src.endsWith(`/${name}.webp`));
+    const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
     return { src, alt };
   };
+  // R57: the desktop capture, shown only by the page's header, framed as a desktop window.
+  const desktop = shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'));
   // The `Scenario` lines of the implemented features of the repository's features/ on 2026-12-18; they add up to the badge's count.
   const areas = usageRows([
     { name: t('Entrar, grupos e invitaciones', 'Sign-in, groups and invitations'), count: 32 },
@@ -1217,7 +1292,7 @@ function menuPage() {
       '«¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás.',
       '“What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.'
     ),
-    capture: windowCapture(project.app),
+    capture: windowCapture(desktop),
     actions: [
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
       { href: MENU_APP, label: t('Abrir Menú ↗', 'Open Menú ↗') },

@@ -1,8 +1,8 @@
 // Copy of the one-pager, panel by panel. Each text keeps both languages side by side.
 // `stack` lists technologies (the printed CV must name each one); `tags` lists features or duties.
 export const t = (es, en = es) => ({ es, en });
-const site = (file) => `assets/site/${file}`;
-const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
+export const site = (file) => `assets/site/${file}`;
+export const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
 export const tech = (...names) => names.map((name) => t(name));
 const role = (id, does) => ({ id, does });
 const step = (row, state, es, en) => (es ? { row, state, say: t(es, en) } : { row, state });
@@ -21,7 +21,8 @@ export function salePrice({ cost, gas, margin }) {
 }
 
 // R27 (S16): the Margarita as the app costed it with 2021 prices, its rows in the app's order.
-function margaritaReceipt() {
+// Shown on the Pyzza! project page (src/core/pages.mjs).
+export function margaritaReceipt() {
   const ingredients = 67.92;
   const preparations = 74.84;
   const box = 23;
@@ -106,11 +107,11 @@ export const PANELS = [
     title: t('bdd-pipeline'),
     highlight: t('pipeline'),
     lead: t(
-      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
-      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'
+      'Una CLI en TypeScript donde los agentes de IA no dicen «listo»: un gate determinista juzga cada paso y nada avanza hasta que tests y mutation testing lo prueban.',
+      'A TypeScript CLI where AI agents do not get to say "done": a deterministic gate judges every step, and nothing moves on until tests and mutation testing prove it.'
     ),
     // R44 (S12, S38): its project page (src/core/pages.mjs), inside the site; that page, not the panel, links the repository.
-    page: { href: 'bdd-pipeline/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
+    page: { href: 'bdd-pipeline/', label: t('Ver los gates →', 'See the gates →') },
     stack: tech('TypeScript', 'BDD / Gherkin', 'Mutation Testing'),
     // The real loop of the CLI: role names are its agent ids; the retry rules come from its orchestration guide.
     loop: {
@@ -197,28 +198,17 @@ export const PANELS = [
     // R40 (S42): the Gherkin scenarios of its own repository, shown by its built-with badge.
     scenarios: 889,
     lead: t(
-      'Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.',
-      'I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.'
+      'PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, diseñada desde la evidencia sobre TDAH, autismo y altas capacidades.',
+      'Open-source (AGPL-3.0) offline-first PWA for neurodivergent households, designed from research on ADHD, autism and giftedness.'
     ),
-    bullets: [
-      t('Lo que importa ahora, primero: sin contadores, alertas rojas ni rachas que se rompen.', 'What matters now comes first: no counters, red alerts or streaks to break.'),
-      t('Lo recurrente no se pierde: «¿cuándo limpié el baño?» tiene respuesta y vuelve sola.', 'Recurring chores are not lost: “when did I clean the bathroom?” has an answer and comes back by itself.'),
-      t('Empezar cuesta menos: cada tarea muestra su primer paso concreto, no solo el nombre.', 'Starting is easier: every task shows its first concrete step, not just its name.'),
-      t('Hacer menos también cuenta: la versión mínima también se marca como hecha.', 'Doing less counts too: the minimum version can be marked as done.'),
-      t('Sin culpa: lo atrasado se lee con fecha, no como reto.', 'No guilt: overdue items read as a date, not a scolding.'),
-      t('Actualizaciones sin sorpresas: pide permiso antes de instalar la versión nueva y nunca deja de funcionar sin conexión.', 'No-surprise updates: it asks before installing a new version and never stops working offline.')
-    ],
-    tags: [
-      t('Recurrentes', 'Recurring'), t('Franjas horarias', 'Time slots'), t('Primer paso', 'First step'),
-      t('Versión mínima', 'Minimum version'), t('Posponer / pausar', 'Snooze / pause'), t('Historial + deshacer', 'History + undo'),
-      t('Offline-first'), t('Instalable', 'Installable'), t('Tipografía legible', 'Readable type')
-    ],
+    callout: t(
+      'Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima.',
+      'No streaks, no red alerts: every task shows its first step and accepts its minimum version.'
+    ),
     // R41, R50: the panel's one link, to its project page; that page, not the panel, links the repository.
-    page: { href: 'tareas-hogar/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
+    page: { href: 'tareas-hogar/', label: t('Ver más detalles →', 'See more details →') },
     shots: [
-      shot('th-pending.webp', t('Lista de pendientes con fecha sin culpa, primer paso y versión mínima', 'Pending list with guilt-free dates, first step and minimum version'), t('Pendientes · sin culpa', 'Pending · no guilt')),
-      shot('th-panel.webp', t('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), t('Panel · pasos y mínima', 'Panel · steps and minimum')),
-      shot('th-history.webp', t('Historial agrupado por día con una mínima marcada', 'History grouped by day with one minimum marked'), t('Historial · agrupado por día', 'History · grouped by day'))
+      shot('th-pending.webp', t('Lista de pendientes con fecha sin culpa, primer paso y versión mínima', 'Pending list with guilt-free dates, first step and minimum version'), t('Pendientes · sin culpa', 'Pending · no guilt'))
     ]
   },
   {
@@ -229,27 +219,14 @@ export const PANELS = [
     builtWith: true,
     scenarios: 92,
     lead: t(
-      'Creé Menú, una PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: lo que carga una persona aparece al instante en el teléfono de las demás.',
-      'I created Menú, an open-source (AGPL-3.0) PWA where a household shares its recipes in real time: what one person adds shows up instantly on everyone else’s phone.'
+      'PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: dos personas pueden editar la misma receta y sus cambios se combinan campo por campo.',
+      'Open-source (AGPL-3.0) PWA where a household shares its recipes in real time: two people can edit the same recipe and their changes merge field by field.'
     ),
-    bullets: [
-      t('Sin fricción para entrar: cuenta de Google y un link de invitación; el grupo se arma en un minuto.', 'No friction to join: a Google account and an invitation link; the group is set up in a minute.'),
-      t('Dos personas, la misma receta: si editan a la vez, los cambios se combinan campo por campo y fila por fila.', 'Two people, one recipe: when both edit at once, the changes merge field by field and row by row.'),
-      t('Recetas completas: ingredientes, porciones, carbohidratos por porción y nota, con buscador y sugerencias del grupo.', 'Complete recipes: ingredients, servings, carbs per serving and a note, with search and the group’s suggestions.'),
-      t('Cada grupo ve solo lo suyo: Row Level Security en Postgres, con 145 pruebas de la base.', 'Each group sees only its own: Row Level Security in Postgres, with 145 database tests.'),
-      t('En desarrollo: el calendario del mes, con almuerzo y cena, y la lista de compras.', 'In progress: the month’s calendar, with lunch and dinner, and the shopping list.')
-    ],
-    tags: [
-      t('Tiempo real', 'Real time'), t('Merge por campo', 'Field-level merge'), t('Link de invitación', 'Invitation link'),
-      t('Entrar con Google', 'Google sign-in'), t('Row Level Security'), t('Supabase'), t('PWA'), t('Instalable', 'Installable')
-    ],
-    page: { href: 'menu/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
+    page: { href: 'menu/', label: t('Explorar la app →', 'Explore the app →') },
+    // Single hero phone capture on the portfolio panel; desktop & full gallery live on the project page.
     shots: [
-      shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button'), t('Recetas · buscador', 'Recipes · search')),
       shot('menu-receta.webp', t('Receta abierta con ingredientes, porciones, carbohidratos por porción y nota', 'An open recipe with ingredients, servings, carbs per serving and a note'), t('Receta · todos sus datos', 'Recipe · all its data'))
-    ],
-    // R57: the desktop capture, shown only by the project page's header, framed as a desktop window
-    app: shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'))
+    ]
   },
   {
     id: 'disparate',
@@ -261,22 +238,14 @@ export const PANELS = [
     builtWith: true,
     scenarios: 93,
     lead: t(
-      'Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código.',
-      'I designed, built and shipped the site of Mate, Tinta y Disparate, a reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own admin panel, without touching a line of code.'
+      'Sitio en producción del taller de lectura y escritura de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar código.',
+      'Live site of the reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own panel, without touching code.'
     ),
-    // Each bullet is "Head: detail"; phones show only the head (R24). No bullet or step names an endpoint (R47).
-    bullets: [
-      t('Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.', 'Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.'),
-      t('Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.', 'Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS.'),
-      t('Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.', 'Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.')
-    ],
     // How a change reaches the live site, step by step.
     flow: [t('Edita en Decap', 'Edits in Decap'), t('Commit'), t('GitHub Actions'), t('Publicado', 'Live')],
-    stack: tech('Astro', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'TypeScript'),
     // R35 (S74): the panel's only link, to the live site; the repository is not linked.
-    live: { href: 'https://disparate.com.ar/', label: t('En producción · disparate.com.ar ↗', 'Live · disparate.com.ar ↗') },
-    // R35 (S75): the live site on desktop and on a phone; decorative and not enlarged, the bullets and the flow carry the content.
-    captures: { desktop: site('mtd-desktop.webp'), mobile: site('mtd-mobile.webp') }
+    live: { href: 'https://disparate.com.ar/', label: t('Visitar disparate.com.ar ↗', 'Visit disparate.com.ar ↗') },
+    captures: { desktop: site('mtd-desktop.webp') }
   },
   {
     id: 'proyectos',
@@ -286,24 +255,18 @@ export const PANELS = [
     builtWith: true,
     scenarios: 1100,
     lead: t(
-      'Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
-      "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."
+      'Sistema IoT edge diseñado de punta a punta: regula calor y luz de un germinador sin depender del wifi y suma un asesor con Gemini que mira cada planta.',
+      'End-to-end edge IoT system: regulates a germinator’s heat and light without depending on Wi-Fi, with a Gemini advisor that checks each plant.'
     ),
-    bullets: [
-      t('Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.', 'ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.'),
-      t('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.'),
-      t('Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.', 'Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale.')
+    specs: [
+      { key: t('Control'), val: t('ESP32-C3 · firmware C++') },
+      { key: t('Central', 'Hub'), val: t('Moto E5 · Arch Linux ARM') },
+      { key: t('Acceso', 'Access'), val: t('Web app · Tailscale · Gemini') }
     ],
-    stack: tech('C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'TypeScript'),
     // R41, R49: the panel's one link, to its project page.
-    page: { href: 'germinator/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
+    page: { href: 'germinator/', label: t('Ver arquitectura →', 'See architecture →') },
     shots: [
-      shot('clima-mobile.webp', t('Clima en vivo: temperatura, humedad, VPD y gráfico', 'Live climate: temperature, humidity, VPD and chart'), t('Clima · en vivo', 'Climate · live')),
-      shot('plantas-mobile.webp', t('Macetas activas con etapa y trasplante', 'Active pots with stage and transplant'), t('Plantas · en vivo', 'Plants · live')),
-      shot('energia-mobile.webp', t('Consumo eléctrico: gasto, proyección y equipos', 'Power use: cost, projection and devices'), t('Energía · en vivo', 'Energy · live')),
-      shot('asesor-mobile.webp', t('Asesor con Gemini: consultas sobre plantas y clima', 'Gemini advisor: questions about plants and climate'), t('Asesor · en vivo', 'Advisor · live')),
-      shot('clima-historial-mobile.webp', t('Historial de cambios con botones de revertir', 'Change history with revert buttons'), t('Historial · en vivo', 'History · live')),
-      shot('plantas-historial-mobile.webp', t('Historial de plantas: descartadas y cosechadas', 'Plant history: discarded and harvested'), t('Cosechas · en vivo', 'Harvests · live'))
+      shot('clima-mobile.webp', t('Clima en vivo: temperatura, humedad, VPD y gráfico', 'Live climate: temperature, humidity, VPD and chart'), t('Clima · en vivo', 'Climate · live'))
     ]
   },
   {
@@ -316,17 +279,17 @@ export const PANELS = [
       title: t('archnas'),
       highlight: t('nas'),
       lead: t(
-        'Diseñé y armé mi propio NAS sobre hardware reutilizado, con Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; accedo por Tailscale y comparto carpetas por NFS.',
-        'I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS.'
+        'NAS casero sobre hardware reutilizado con Arch Linux: pool bcachefs con caché SSD, discos que se apagan sin uso y servicios en Docker accesibles por Tailscale.',
+        'Home NAS on reused hardware with Arch Linux: bcachefs pool with SSD cache, idle disks that spin down and Docker services reached over Tailscale.'
       ),
-      stack: tech('Arch Linux', 'bcachefs', 'Docker', 'Tailscale', 'NFS')
+      stack: tech('Arch Linux', 'bcachefs', 'Docker', 'Tailscale')
     },
     eyebrow: t('Hardware · Proyecto propio · 2026', 'Hardware · My own project · 2026'),
     title: t('Controlador de ventiladores', 'Fan controller'),
     highlight: t('ventiladores', 'controller'),
     lead: t(
-      'Diseñé en KiCad y armé una placa para Arduino Nano que se enchufa directo al header USB de la mother. Regula los ventiladores de archnas por temperatura con PWM inaudible a 25 kHz y los lleva al 100% si falla el sensor o se traba uno.',
-      "I designed in KiCad and built an Arduino Nano board that plugs straight into the motherboard's USB header. It drives archnas's fans by temperature with inaudible 25 kHz PWM, and runs them at 100% if the sensor fails or one stalls."
+      'Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %.',
+      'KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe.'
     ),
     stack: tech('KiCad', 'Arduino', 'C++', 'PWM'),
     link: 'https://github.com/reimonlp/nas-fan-controller',
@@ -338,18 +301,13 @@ export const PANELS = [
     eyebrow: t('UNLP · CED · 2023'),
     title: t('Turnero del CED', 'CED queue system'),
     lead: t(
-      'Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java.',
-      "I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge."
+      'Sistema de turnos en producción para la fotocopiadora de Derecho (UNLP), con más de cinco puestos y un bridge Docker/Java para la impresora térmica de tickets.',
+      'Production queue system for the UNLP Law School copy centre, serving over five desks with a Docker/Java bridge for the legacy thermal ticket printer.'
     ),
-    stack: tech('React', 'JavaScript', 'MySQL', 'Docker', 'Ubuntu', 'Java'),
+    stack: tech('React', 'MySQL', 'Docker', 'Java'),
     // R41, R51: the panel's one link, to its project page.
-    page: { href: 'turnero/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
-    photos: [site('turnero-ced.webp')],
-    shots: [
-      shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),
-      shot('turnero-puesto.webp', t('Puesto de atención con la cola de turnos en espera', 'Service desk with the queue of waiting tickets'), t('Puesto · cola', 'Desk · queue')),
-      shot('turnero-config.webp', t('Configuración de las colas que ofrece el totem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'))
-    ]
+    page: { href: 'turnero/', label: t('Ver las pantallas →', 'See the screens →') },
+    photos: [site('turnero-ced.webp')]
   },
   {
     id: 'reibot',
@@ -358,14 +316,12 @@ export const PANELS = [
     title: t('reiBOT'),
     highlight: t('i'),
     lead: t(
-      'Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB.',
-      "I built for the Computer Science School Student Union (CEFI) the WhatsApp bot that ran the School's student groups. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB."
+      'Bot de WhatsApp del Centro de Estudiantes de Informática (CEFI): buscaba grupos por materia, invitaba con códigos, respondía FAQ y moderaba sin mirar el teléfono.',
+      'WhatsApp bot for the Computer Science Student Union (CEFI): found groups by subject, sent invite codes, answered FAQs and moderated hands-free.'
     ),
-    bullets: [t('moderación', 'moderation'), t('FAQ'), t('grupos por materia', 'groups per subject'), t('códigos de invitación', 'invite codes'), t('permisos', 'permissions')],
     stack: tech('Node.js', 'Express', 'MongoDB', 'Puppeteer'),
     // The bot's real group flow, from its source: `!g b` searches, the reply quotes the message,
     // and a successful `!g i` gets a 💜 reaction instead of text. The bot only spoke Spanish.
-    // The subject and the 6-character code are examples; the real ones lived in its database.
     chat: {
       label: t('Ejemplo de conversación con reiBOT', 'Sample chat with reiBOT, in Spanish as the bot spoke'),
       you: t('Tú', 'You'),
@@ -379,7 +335,7 @@ export const PANELS = [
       ]
     },
     // R52: the panel's one link, to its project page.
-    page: { href: 'reibot/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
+    page: { href: 'reibot/', label: t('Ver comandos →', 'See commands →') },
     shots: [shot('reibot-avatar.webp', t('Avatar de reiBOT', 'reiBOT avatar'))]
   },
   {
@@ -389,18 +345,12 @@ export const PANELS = [
     title: t('Cinema CEFI'),
     highlight: t('CEFI'),
     lead: t(
-      'Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) la web que elegía la película de cada miércoles en la Sala CEFI. Cada alumno ingresaba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana.',
-      "I built for the Computer Science School Student Union (CEFI) the site that picked the film shown every Wednesday in the CEFI room. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium."
+      'Web de votación semanal para elegir la película de cada miércoles en la Sala CEFI: Google OAuth, cartelera desde Trello y podio en vivo.',
+      'Weekly voting web app for Wednesday screenings in the CEFI room: Google OAuth, line-up pulled from Trello and a live podium.'
     ),
-    stack: tech('Python', 'Flask', 'SQLite', 'Google OAuth'),
-    // The week's results, projected on the screen; the other pages sit below it to enlarge.
+    // The week's results, projected on the screen; the other pages live on the Cinema CEFI project page.
     app: shot('cine-resultados.webp', t('Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior', "The week's results: each film's share and the podium of this week and the last")),
-    shots: [
-      shot('cine-peliculas.webp', t('Películas en votación, con sus pósters', 'Films up for the vote, with their posters'), t('Películas', 'Films')),
-      shot('cine-pelicula.webp', t('Una película: tráiler, sinopsis y botón para votarla', 'One film: trailer, synopsis and the button to vote for it'), t('Votar', 'Vote')),
-      shot('cine-estadisticas.webp', t('Votos y participantes de la semana, del mes y en total', 'Votes and voters this week, this month and overall'), t('Estadísticas', 'Stats'))
-    ],
-    page: { href: 'cinema/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') }
+    page: { href: 'cinema/', label: t('Seguir leyendo →', 'Keep reading →') }
   },
   {
     id: 'curso-inicial',
@@ -409,16 +359,9 @@ export const PANELS = [
     title: t('Curso Inicial 2022', 'Intro Course 2022'),
     highlight: t('2022'),
     lead: t(
-      'Tras la pandemia, el curso de ingreso a la Facultad de Informática combinaba clases virtuales y presenciales, con días rotativos según la comisión. Desarrollé en Flask con FullCalendar la aplicación web que publicó los horarios de sus 16 comisiones, para el Centro de Estudiantes de la Facultad de Informática (CEFI).',
-      'After the pandemic, the Computer Science School entrance course mixed online and in-person classes, with days rotating by group. I built in Flask with FullCalendar the web app that published the timetables of its 16 groups, for the Computer Science School Student Union (CEFI).'
+      'Tras la pandemia, cada comisión alternaba aula y Webex semana a semana. Armé la web en Flask y FullCalendar para que cada ingresante viera su mes en un clic.',
+      'After the pandemic, every group rotated between classroom and Webex each week. I built the Flask + FullCalendar app so each incoming student saw their month at a glance.'
     ),
-    // Each bullet is "Head: detail"; phones show only the head (R24).
-    bullets: [
-      t('Un buscador por comisión: cada estudiante escribía la suya y veía solo su horario.', 'One search per group: each student typed theirs and saw only their timetable.'),
-      t('Alternancia automática: la app calculaba qué semanas tocaban presenciales y cuáles virtuales.', 'Automatic rotation: the app worked out which weeks were in person and which online.'),
-      t('Todo el ingreso en una página: 16 comisiones durante las 5 semanas del curso.', "The whole intake on one page: 16 groups across the course's 5 weeks.")
-    ],
-    stack: tech('Python', 'Flask', 'FullCalendar', 'JavaScript'),
     // R37 (S79, S80): the original app as it was, a 2x capture of its real page; its description is also the viewer's caption.
     shots: [{
       src: site('curso-original.webp'),
@@ -429,7 +372,7 @@ export const PANELS = [
     }],
     // R37 (S82): artwork over the window's corner, not enlarged.
     seal: { src: site('curso-sello.webp'), alt: t('Ingreso 2022', '2022 intake') },
-    page: { href: 'curso-inicial/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') }
+    page: { href: 'curso-inicial/', label: t('Ver cómo funcionó →', 'See how it worked →') }
   },
   {
     id: 'leadership',
@@ -438,39 +381,15 @@ export const PANELS = [
     eyebrow: t('UNLP · CEFI · 2023–2024'),
     title: t('Centro de Estudiantes', 'Student Union'),
     lead: t(
-      'Ganamos la elección con mi equipo y presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI). También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.',
-      "My team and I won the election, and in 2024 I presided over the Computer Science School Student Union (CEFI). I also taught open classes, recorded on the group's channel: over 3,500 views."
+      'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé las herramientas del equipo.',
+      'I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.'
     ),
-    tags: [t('Representación estudiantil', 'Student representation'), t('Gestión institucional', 'Institutional management'), t('Trabajo en equipo', 'Teamwork')],
-    tagsLabel: t('Responsabilidades', 'Responsibilities'),
+    stats: [
+      { value: t('61,92 %', '61.92%'), label: t('de los votos en 2023', 'of the vote in 2023') },
+      { value: t('+3.500', '+3,500'), label: t('vistas en clases abiertas', 'views on open classes') }
+    ],
     photos: [site('centro-estudiantes.webp')],
-    page: { href: 'centro-estudiantes/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') },
-    // R29 (S14, S15): the open classes taught, oldest first; each title links to its playlist (R5), the frames are self-hosted (R8).
-    lessons: [
-      {
-        title: t('Taller Fullstack con React', 'Fullstack workshop with React'),
-        meta: t('5 clases · 10 h · 2023', '5 classes · 10 h · 2023'),
-        link: 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym',
-        shots: [
-          shot('clase-git-ramas.webp', t('Ramas de git dibujadas en clase', 'Git branches drawn in class'), t('Git')),
-          shot('clase-git-flujo.webp', t('Del archivo al repositorio: stage, commit y push', 'From file to repository: stage, commit and push'), t('Commits')),
-          shot('clase-css-cajas.webp', t('HTML y CSS con el resultado al lado', 'HTML and CSS with the result beside it'), t('CSS')),
-          shot('clase-websocket.webp', t('Upgrade de HTTP a WebSocket entre cliente y servidor', 'HTTP upgraded to WebSocket between client and server'), t('WebSocket')),
-          shot('clase-socketio.webp', t('Servidor de chat con Express y socket.io, comentado línea por línea', 'Chat server with Express and socket.io, commented line by line'), t('socket.io'))
-        ]
-      },
-      {
-        title: t('Organización de Computadoras', 'Computer Organization'),
-        meta: t('3 prácticas · ingreso 2023', '3 practice classes · 2023 intake'),
-        link: 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_',
-        shots: [
-          shot('clase-binario.webp', t('Binario a decimal: cada bit por su potencia de 2', 'Binary to decimal: each bit times its power of 2'), t('Binario', 'Binary')),
-          shot('clase-compuertas.webp', t('Tablas de verdad de las compuertas lógicas', 'Truth tables of the logic gates'), t('Compuertas', 'Gates')),
-          shot('clase-nand.webp', t('AND, OR y NOT hechas solo con NAND', 'AND, OR and NOT built only from NAND'), t('NAND')),
-          shot('clase-memoria.webp', t('Memoria que necesita una terminal, en bits y bytes', 'Memory a terminal needs, in bits and bytes'), t('Memoria', 'Memory'))
-        ]
-      }
-    ]
+    page: { href: 'centro-estudiantes/', label: t('Ver la historia →', 'Read the story →') }
   },
   {
     id: 'fau',
@@ -479,26 +398,23 @@ export const PANELS = [
     title: t('Soporte técnico', 'Technical support'),
     // R32 (S32): no server software and no count of machines, here or in the CV.
     lead: t(
-      'Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes.',
-      'I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers.'
+      'A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público.',
+      'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.'
     ),
     // R32 (S28): the work order beside the photo.
     checklist: {
       title: t('Trabajo realizado', 'Work done'),
       rows: [
         t('Migración de los discos a SATA', 'Drives migrated to SATA'),
-        t('Reinstalación de los sistemas operativos en todos los equipos', 'Operating systems reinstalled on every machine'),
-        t('Mantenimiento preventivo: pasta térmica y limpieza de gabinetes', 'Preventive maintenance: thermal paste and case cleaning'),
-        t('Reorganización de las conexiones de red', 'Network connections reorganised'),
-        t('Tendido Ethernet de los puestos de atención al público', 'Ethernet cabling for the public service stations')
+        t('Reinstalación de sistemas operativos', 'Operating systems reinstalled'),
+        t('Pasta térmica y limpieza de gabinetes', 'Thermal paste and case cleaning'),
+        t('Tendido Ethernet y reorganización de red', 'Ethernet cabling and network tidy-up')
       ]
     },
-    tags: [t('Hardware'), t('Redes', 'Networking'), t('Cableado Ethernet', 'Ethernet cabling'), t('Mantenimiento preventivo', 'Preventive maintenance'), t('Atención al público', 'Customer service')],
-    tagsLabel: t('Tareas y herramientas', 'Duties and tools'),
     // R32 (S31): the equipment in his care, each named and drawn with its own decorative icon.
     tiles: [
       { icon: 'workstation', name: t('Puestos de trabajo', 'Workstations') },
-      { icon: 'bookshop', name: t('Puestos de librería', 'Bookshop stations') },
+      { icon: 'bookshop', name: t('Librería', 'Bookshop') },
       { icon: 'server', name: t('Servidor de archivos', 'File server') },
       { icon: 'plotter', name: t('Plotters') }
     ],
@@ -515,17 +431,12 @@ export const PANELS = [
     eyebrow: t('Gastronomía · Negocio familiar · 2014–2016', 'Food · Family business · 2014–2016'),
     title: t('Restobar Friends'),
     lead: t(
-      'Restobar familiar en La Plata donde cubrí todas las áreas: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad.',
-      "A family restobar in La Plata where I covered every area: customer service, kitchen and bar, the venue's music and technical support for computers, audio equipment and electrics."
+      'Restobar familiar en La Plata donde cubrí servicio, cocina, barra, sonido en vivo y soporte técnico de PCs, audio y electricidad.',
+      'Family restobar in La Plata where I covered service, kitchen, bar, live sound and technical support for PCs, audio and electrics.'
     ),
-    tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Soporte técnico', 'Technical support'), t('Música', 'Music')],
+    tags: [t('Servicio', 'Service'), t('Cocina', 'Kitchen'), t('Barra', 'Bar'), t('Sonido en vivo', 'Live sound'), t('Soporte técnico', 'Tech support')],
     tagsLabel: t('Áreas de trabajo', 'Areas of work'),
-    photos: [site('friends-dance.webp')],
-    // Two prints of a show night in 2015 under the main photo: the venue's sign and Ramón at the sound desk.
-    prints: [
-      shot('friends-sound.webp', t('Ramón operando la consola de sonido del restobar', "Ramón running the restobar's sound desk"), t('Sonido en vivo', 'Live sound')),
-      shot('friends-show.webp', t('Un cantante en el escenario de Friends, con Ramón en la consola al fondo', 'A singer on the Friends stage, with Ramón at the sound desk behind him'), t('Noche de show', 'Show night'))
-    ]
+    photos: [site('friends-dance.webp')]
   },
   {
     id: 'pizzas',
@@ -533,39 +444,12 @@ export const PANELS = [
     eyebrow: t('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022'),
     title: t('Pyzza!'),
     lead: t(
-      'Elaboré y vendí pizzas veganas en La Plata, con quesos vegetales de producción propia: Paparella de papa, mozzarella de girasol y queso de maní. Para fijar sus precios con datos reales, desarrollé Pyzza!, una aplicación propia que calcula el costo de cada receta.',
-      'I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe.'
+      'Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno.',
+      'Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.'
     ),
-    // Each bullet is "Head: detail"; below 720px only the head shows (R24).
-    bullets: [
-      t('El costo real de cada pizza: suma sus ingredientes, sus preparaciones, la caja y el gas de sus minutos de horno.', 'The real cost of every pizza: it adds up its ingredients, its preparations, the box and the gas for its minutes in the oven.'),
-      t('Recetas dentro de recetas: la Paparella o la prepizza tienen su propio costo por unidad y entran en cualquier pizza.', 'Recipes inside recipes: Paparella or the pizza base have their own cost per unit and go into any pizza.'),
-      t('Lo que se tira también se paga: cada ingrediente lleva su merma, como la cebolla, que rinde 80 %.', 'What gets thrown away is paid for too: every ingredient carries its trim waste, like onion, which yields 80%.'),
-      t('Un precio cambia y todo se recalcula: cargás la harina nueva y se actualizan las once pizzas, con cada precio fechado.', 'One price changes and everything follows: enter the new flour price and all eleven pizzas update, every price dated.'),
-      t('Lista para vender: margen configurable, precio redondeado a $50 y una carta pública con foto y precio.', 'Ready to sell: an adjustable margin, prices rounded to $50 and a public menu with photo and price.')
-    ],
-    receipt: margaritaReceipt(),
-    stack: tech('Python', 'Flask', 'MySQL'),
-    // The Margarita costing capture: in a browser window at 960px or more, the strip's fourth thumbnail below.
-    app: shot('pyzza-margarita.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price'), t('Costeo', 'Costing')),
-    shots: [
-      shot('pyzza-recetas.webp', t('Recetas con foto, ingredientes y precio de venta', 'Recipes with photo, ingredients and sale price'), t('Recetas', 'Recipes')),
-      shot('pyzza-preparaciones.webp', t('Preparaciones con su rendimiento y costo por unidad', 'Preparations with their yield and cost per unit'), t('Preparaciones', 'Preparations')),
-      shot('pyzza-ingredientes.webp', t('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), t('Ingredientes', 'Ingredients'))
-    ],
-    polaroids: [
-      {
-        src: site('pizza-paparella.webp'),
-        alt: t('Pizza en su caja: mitad brócoli, morrón y aceitunas, mitad espinaca y tomates cherry', 'A pizza in its box: half broccoli, red pepper and olives, half spinach and cherry tomatoes'),
-        caption: t('Brócoli y espinaca', 'Broccoli and spinach')
-      },
-      {
-        src: site('pizza-primera-venta.webp'),
-        alt: t('Pizza de tomate en rodajas con ajo y perejil, la de mi primera venta', 'A pizza of sliced tomato with garlic and parsley, the one of my first sale'),
-        caption: t('Mi primera venta', 'My first sale')
-      }
-    ],
-    page: { href: 'pyzza/', label: t('Ver el proyecto en detalle →', 'See the project in detail →') }
+    // Single costing capture on the portfolio panel; till receipt, polaroids and other screens live on /pyzza/.
+    app: shot('pyzza-margarita.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price'), t('Costeo · Margarita', 'Costing · Margarita')),
+    page: { href: 'pyzza/', label: t('Continuar leyendo →', 'Continue reading →') }
   },
   {
     id: 'conocimientos',
@@ -673,9 +557,9 @@ export function technologies() {
 export const PRINT_ALIASES = { 'Diseño con IA': 'Diseño asistido por IA', 'Reparación de PC': 'Armado/Reparación PC', 'Prompt engineering': 'Prompt Eng.' };
 
 // R5 (S2, S59): every external URL the page links to, in page order. A project links to its repository once
-// `link` is set on its panel (public repositories only), a live site to itself; a course taught links to its playlist.
+// `link` is set on its panel (public repositories only), a live site to itself.
 export function externalLinks() {
-  const links = (item) => [item.link, item.live?.href, ...(item.lessons ?? []).map((course) => course.link)].filter(Boolean);
+  const links = (item) => [item.link, item.live?.href].filter(Boolean);
   return [...PANELS.flatMap(links), ...panel('formacion').courses.map((course) => course.link).filter(Boolean), PROFILE.github];
 }
 

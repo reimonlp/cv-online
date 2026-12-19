@@ -4,7 +4,7 @@
 import { codeParts } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, android, emphasised, h, image, label, languageToggle, whatsapp, windowBar } from './render.mjs';
+import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -99,7 +99,9 @@ const BODIES = {
     head,
     h(document, 'p', {}, section.lead[language]),
     h(document, 'ul', { class: 'cards' }, section.cards.map((card) =>
-      h(document, 'li', {}, titled(document, card, language))))
+      h(document, 'li', {}, titled(document, card, language)))),
+    // A worked example of the rules, when the page has one: the Margarita's till receipt on the Pyzza! page.
+    section.receipt && ticket(document, section.receipt, language)
   ],
   speed: (document, section, language, head) => [head, h(document, 'ul', { class: 'rows' }, section.rows.map((row) =>
     h(document, 'li', {}, h(document, 'code', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))],

@@ -28,18 +28,14 @@ const languageCode = (name: string): Language => {
   return name === 'Spanish' ? 'es' : 'en';
 };
 const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
-// The app screenshots the viewer enlarges (R17): Tareas Hogar, Germinator, the intro course grid and the Student Union class frames.
+// The app screenshots the viewer enlarges (R17): each project panel shows one; the rest live on its project page.
 const APP_SCREENSHOTS = [
-  ...panel('turnero').shots.map((shot) => ['turnero', shot.src]),
-  ...panel('neurohogar').shots.map((shot) => ['neurohogar', shot.src]),
-  ...panel('menu').shots.map((shot) => ['menu', shot.src]),
-  ...panel('proyectos').shots.map((shot) => ['proyectos', shot.src]),
-  ...panel('cinema').shots.map((shot) => ['cinema', shot.src]),
+  ['neurohogar', panel('neurohogar').shots[0].src],
+  ['menu', panel('menu').shots[0].src],
+  ['proyectos', panel('proyectos').shots[0].src],
   ['cinema', panel('cinema').app.src],
   ['curso-inicial', panel('curso-inicial').shots[0].src],
-  ...panel('pizzas').shots.map((shot) => ['pizzas', shot.src]),
-  ['pizzas', panel('pizzas').app.src],
-  ...panel('leadership').lessons.flatMap((course: { shots: { src: string }[] }) => course.shots.map((shot) => ['leadership', shot.src]))
+  ['pizzas', panel('pizzas').app.src]
 ] as const;
 const sectionIds = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
 

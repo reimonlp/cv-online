@@ -176,8 +176,8 @@ export const FIT_MEASURE = `(() => {
     if (cut.length) problems.push(section.id + ' cuts ' + cut[0].textContent.trim().slice(0, 30));
     // A group photo shows every face: the copy card never sits on top of it.
     if (section.id === 'leadership') {
-      const copy = section.querySelector('.work-copy').getBoundingClientRect();
-      const photo = section.querySelector('.work-photo').getBoundingClientRect();
+      const copy = section.querySelector('.poster-band').getBoundingClientRect();
+      const photo = section.querySelector('.poster-photo').getBoundingClientRect();
       const overlap = Math.min(copy.right, photo.right) - Math.max(copy.left, photo.left) > 0
         && Math.min(copy.bottom, photo.bottom) - Math.max(copy.top, photo.top) > 0;
       if (overlap) problems.push('leadership copy covers the group photo');

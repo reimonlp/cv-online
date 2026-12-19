@@ -465,3 +465,4 @@ body.menu {
   .cuts li::before { color: #111; }
   .more { display: inline; }
 }
+.gates .ticket { margin-top: 28px; }
