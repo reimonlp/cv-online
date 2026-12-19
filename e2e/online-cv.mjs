@@ -189,6 +189,8 @@ const readerText = async () => (await readerTree()).map(({ name }) => name).join
 // Seen on screen: laid out, and not squeezed into the one-pixel box that only screen readers use.
 const SEEN = `((element) => { if (!element) return false; const box = element.getBoundingClientRect(); const style = getComputedStyle(element);
   return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 2 && box.height > 2 && style.clipPath !== 'inset(50%)' && !element.closest('[hidden]'); })`;
+// The ten panels with a button to their project page, in page order (R58).
+const PAGE_BUTTON_PANELS = ['bdd-pipeline', 'neurohogar', 'menu', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas'];
 const seen = (selector, index = 0) => evaluate(`${SEEN}(document.querySelectorAll(${JSON.stringify(selector)})[${index}])`);
 const seenAll = (selector) => evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map(${SEEN})`);
 const count = (selector) => evaluate(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
@@ -255,7 +257,8 @@ flow('Flow 2 — Language toggle', async () => {
   assert.notEqual(await evaluate('document.body.innerText'), spanishText, 'the visible strings changed');
   const englishAlts = await evaluate(`[...document.images].map((image) => image.alt)`);
   assert.equal(englishAlts.length, spanishAlts.length);
-  assert.ok(englishAlts.filter((alt, index) => alt && alt !== spanishAlts[index]).length >= 20, 'image descriptions switch to English');
+  // One capture per panel (R58): fourteen image descriptions differ between the languages.
+  assert.ok(englishAlts.filter((alt, index) => alt && alt !== spanishAlts[index]).length >= 12, 'image descriptions switch to English');
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > section')].map((section) => section.id)`), PANELS.map((item) => item.id));
   const chat = await evaluate(`(() => { const list = document.querySelector('#reibot .chat'); return { label: list.getAttribute('aria-label'), text: list.textContent, lang: list.querySelector('li').lang }; })()`);
   assert.equal(chat.label, panel('reibot').chat.label.en);
@@ -266,14 +269,10 @@ flow('Flow 2 — Language toggle', async () => {
   for (const same of ['gherkin-writer', 'TypeScript', 'PlatformIO', 'Curso Inicial 2022 - UNLP Informática', 'disparate.com.ar']) assert.ok(body.includes(same) || (await readerText()).includes(same), same);
   const phone = await evaluate(`(() => { const head = document.querySelector('#reibot .wa-head'); return { title: head.querySelector('b').textContent, status: head.querySelector('small').textContent,
     input: document.querySelector('#reibot .wa-input').textContent.trim(), pills: [...document.querySelectorAll('#disparate .bar .addr, #disparate .omni')].map((pill) => pill.textContent.trim()) }; })()`);
-  assert.deepEqual(phone, { title: 'reiBOT', status: panel('reibot').chat.status.es, input: panel('reibot').chat.input.es, pills: ['disparate.com.ar', 'disparate.com.ar'] }, 'reiBOT\'s phone and the Mate window read as in Spanish');
+  assert.deepEqual(phone, { title: 'reiBOT', status: panel('reibot').chat.status.es, input: panel('reibot').chat.input.es, pills: ['disparate.com.ar'] }, 'reiBOT\'s phone and the Mate window read as in Spanish');
   assert.deepEqual([panel('reibot').chat.status.es, panel('reibot').chat.input.es], ['en línea', 'Mensaje']);
-  // The Student Union class frame captions that are code-like names read the same in English; the other three translate.
-  const captions = await evaluate(`[...document.querySelectorAll('#leadership .frames figcaption')].map((caption) => caption.textContent)`);
-  const frames = panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption));
-  assert.deepEqual(captions, frames.map((caption) => caption.en), 'the class frame captions in English');
-  assert.deepEqual(frames.filter((caption) => caption.es === caption.en).map((caption) => caption.es), ['Git', 'Commits', 'CSS', 'WebSocket', 'socket.io', 'NAND'], 'captions that read the same in both languages');
-  assert.deepEqual(captions.slice(5), ['Binary', 'Gates', 'NAND', 'Memory'], 'Binario, Compuertas and Memoria translate');
+  // The class frames left the panel for the Centro de Estudiantes page (R58, Flow 43).
+  assert.equal(await evaluate(`document.querySelectorAll('#leadership .frames figcaption').length`), 0, 'no class frame on the portfolio');
   await reload();
   assert.equal(await page.language(), 'en', 'English was not restored');
   await clickOn('[data-role="language-toggle"]');
@@ -384,15 +383,17 @@ flow('Flow 6 — Touch targets', async () => {
       .map(({ control, box }) => control.outerHTML.slice(0, 70) + ' ' + Math.round(box.width) + 'x' + Math.round(box.height))`));
   }
   assert.deepEqual([...new Set(small)], []);
-  // Step 2: on both phones the nine Student Union class frames, the two course titles and the detail link measure at least 44 by 44, and the panel fits.
+  // Step 2: on both phones the Student Union panel shows its photo, lead, two figures and page button, no class frame or course title, and fits.
   for (const size of ['360x640', '390x844']) {
     await viewport(size);
     await settle();
     await scrollToPanel(panelAt('leadership'));
-    const targets = await evaluate(`[...document.querySelectorAll('#leadership .frames [data-role="zoom"], #leadership .taught h3 a, #leadership .to-page a')]
-      .map((control) => { const box = control.getBoundingClientRect(); return [control.tagName, Math.round(box.width), Math.round(box.height)]; })`);
-    assert.equal(targets.length, 12, `${size}: nine frames, two titles and the detail link`);
-    assert.deepEqual(targets.filter(([, width, height]) => width < 44 || height < 44), [], `${size}: every class frame and course title is at least 44 by 44`);
+    const shown = await evaluate(`(() => { const root = document.querySelector('#leadership');
+      return { photo: ${SEEN}(root.querySelector('.poster-photo img')), lead: ${SEEN}(root.querySelector('.lead')), figures: [...root.querySelectorAll('.poster-stats > div')].filter(${SEEN}).length,
+        link: [...root.querySelectorAll('a')].map((link) => [link.textContent, ${SEEN}(link)]), gone: root.querySelectorAll('.frames, .taught, [data-role="zoom"]').length }; })()`);
+    assert.deepEqual(shown, { photo: true, lead: true, figures: 2, link: [[panel('leadership').page.label.es, true]], gone: 0 }, `${size}: the poster`);
+    const link = await evaluate(`(() => { const box = document.querySelector('#leadership .to-page a').getBoundingClientRect(); return [Math.round(box.width), Math.round(box.height)]; })()`);
+    assert.ok(link[0] >= 44 && link[1] >= 44, `${size}: the page button is ${link.join('x')}`);
     assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size}: the panel fits one screen`);
   }
 });
@@ -406,7 +407,7 @@ flow('Flow 7 — One panel per screen', async () => {
       await settle();
       assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size} ${language}`);
       if (size === '360x640') {
-        for (const [id, selector, expected] of [['proyectos', '#proyectos .phone [data-role="zoom"]', 6], ['neurohogar', '#neurohogar .to-page a', 1]]) {
+        for (const [id, selector, expected] of [['proyectos', '#proyectos .hero-phone [data-role="zoom"]', 1], ['neurohogar', '#neurohogar .to-page a', 1]]) {
           await scrollToPanel(panelAt(id));
           assert.deepEqual(await evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map((control) => { const box = control.getBoundingClientRect();
             return ${SEEN}(control) && box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight; })`), Array(expected).fill(true), `${id} at 360x640 ${language}`);
@@ -416,8 +417,8 @@ flow('Flow 7 — One panel per screen', async () => {
   }
   await viewport('844x390');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'landscape phone scrolls sideways');
-  assert.equal(await seen('#proyectos .phone [data-role="zoom"]'), true, 'the landscape phone shows the captures');
-  assert.equal(await count('#proyectos .phone [data-role="zoom"]'), 6);
+  assert.equal(await seen('#proyectos .hero-phone [data-role="zoom"]'), true, 'the landscape phone shows the capture');
+  assert.equal(await count('#proyectos .hero-phone [data-role="zoom"]'), 1);
   await clickOn('[data-role="language-toggle"]');
 });
 
@@ -470,14 +471,15 @@ flow('Flow 8 — Contrast', async () => {
 
 flow('Flow 9 — Browser print', async () => {
   const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];
-  const printed = ['#ventiladores .board', '#neurohogar .to-page a',
-    '#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img',
-    '#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-phone img', '#disparate .mtd-desk .bar', '#disparate .mtd-phone .android',
-    '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > span',
-    '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#turnero figcaption', '#cinema figcaption', '#pizzas .screens figcaption', '#pizzas .polaroid figcaption',
-    '#pizzas .gains li > strong', '#pizzas .gains li > span', '#pizzas .ticket', '#pizzas .ticket dd', '#pizzas .polaroid img',
-    '#reibot .feats li', '#reibot .chips li', '#reibot .to-page a', '#curso-inicial .to-page a', '#cinema .to-page a', '#pizzas .to-page a', '#leadership .to-page a', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote', '#neurohogar .chips', '#neurohogar .android', '#neurohogar .why li > span', '#bdd-pipeline .to-page a', '#proyectos .to-page a', '#proyectos .chips', '#proyectos .phone [data-role="zoom"]',
-    '#leadership .taught h3', '#leadership .taught-meta', '#leadership .frames figure', '#leadership .frames figcaption', '#leadership .chips',
+  // What prints (R7, R58): the ten page buttons, one capture per panel and the pieces each panel keeps.
+  const printed = ['#ventiladores .board', ...PAGE_BUTTON_PANELS.map((id) => `#${id} .to-page a`),
+    '#neurohogar .callout', '#neurohogar .android', '#menu .android', '#proyectos .specs > div', '#proyectos .hero-phone [data-role="zoom"]', '#proyectos .hero-phone figcaption',
+    '#fau .order li', '#fau .scope li', '#fau .bench-photo img',
+    '#disparate .mtd-flow li', '#disparate .mtd-desk img', '#disparate .mtd-desk .bar',
+    '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .seal',
+    '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#pizzas .lead', '#pizzas .browser .bar', '#pizzas .browser img',
+    '#leadership .poster-photo img', '#leadership .lead', '#leadership .poster-stats > div',
+    '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote',
     '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
     hidden: ${JSON.stringify(notPrinted)}.map((selector) => [selector, [...document.querySelectorAll(selector)].every((node) => node.getClientRects().length === 0)]).filter(([, hidden]) => !hidden).map(([selector]) => selector),
@@ -486,9 +488,15 @@ flow('Flow 9 — Browser print', async () => {
     ink: getComputedStyle(document.querySelector('#turnero h2')).color,
     cut: ${JSON.stringify(printed)}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN})),
     costing: [...document.querySelectorAll('#pizzas [data-role="zoom"]')].filter((control) => control.getClientRects().length && ${SEEN}(control) && control.getAttribute('aria-label').includes(${JSON.stringify(panel('pizzas').app.alt.es)})).length,
-    bullets: [...document.querySelectorAll('#neurohogar .why li, #proyectos .why li')].filter((item) => !(${SEEN})(item)).length,
-    taught: { headings: [...document.querySelectorAll('#leadership .taught h3')].map((heading) => heading.textContent.replace(/\\s+/g, ' ').trim()),
-      frames: document.querySelectorAll('#leadership .frames figure').length, captions: [...document.querySelectorAll('#leadership .frames figcaption')].map((caption) => caption.innerText) },
+    // No bullet, feature list, thumbnail, polaroid, receipt or class frame is on the portfolio to print (R58).
+    gone: document.querySelectorAll('main :is(.why, .gains, .feats, .screens, .strip, .phones, .polaroid, .ticket, .frames, .taught)').length,
+    // The Pyzza! capture prints whole, uncropped and without the tilt, in its window (R7, R27).
+    costingWhole: (() => { const image = document.querySelector('#pizzas .browser img'); const box = image.getBoundingClientRect();
+      return getComputedStyle(document.querySelector('#pizzas .browser')).transform === 'none' && Math.abs(box.width / box.height - image.naturalWidth / image.naturalHeight) < 0.02; })(),
+    // Each badge stands at the end of its panel: nothing else of the panel prints below it.
+    badgesLast: [...document.querySelectorAll('.built-badge')].flatMap((badge) => { const section = badge.closest('section'); const bottom = badge.getBoundingClientRect().bottom;
+      return [...section.querySelectorAll('*')].filter((node) => !node.contains(badge) && !badge.contains(node) && node.getClientRects().length && node.getBoundingClientRect().top > bottom + 1)
+        .slice(0, 1).map((node) => section.id + ': ' + node.tagName.toLowerCase() + '.' + (node.getAttribute('class') ?? '') + ' under the badge'); }),
     rowsGreen: window.__printed,
     callouts: document.querySelectorAll('#fau .callout, #fau .bench-photo figcaption').length,
     terminal: /terminal/i.test(document.querySelector('#bdd-pipeline').innerText),
@@ -512,11 +520,12 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.ink, 'rgb(17, 17, 17)');
     assert.deepEqual(result.cut, [], `${size}: everything that should print does`);
     assert.equal(await count('#bdd-pipeline a'), 1, `${size}: the bdd-pipeline panel prints its one link`);
-    assert.equal(result.bullets, 0, `${size}: every bullet prints`);
+    assert.equal(result.gone, 0, `${size}: no bullet, polaroid, receipt or class frame on the portfolio`);
     assert.equal(result.costing, 1, `${size}: the Margarita costing capture prints once`);
-    assert.deepEqual(result.taught.headings, panel('leadership').lessons.map((course) => `${course.title.es} · ${course.meta.es}`), `${size}: both course headings print with their meta`);
-    assert.equal(result.taught.frames, 9, `${size}: the nine class frames print`);
-    assert.deepEqual(result.taught.captions, panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption.es)), `${size}: with their captions`);
+    assert.equal(result.costingWhole, true, `${size}: the costing capture prints whole, uncropped and without the tilt`);
+    assert.deepEqual(result.badgesLast, [], `${size}: each badge prints at the end of its panel`);
+    assert.deepEqual(await evaluate(`${JSON.stringify(PAGE_BUTTON_PANELS)}.map((id) => document.querySelector('#' + id + ' .to-page a').textContent)`),
+      PAGE_BUTTON_PANELS.map((id) => panel(id).page.label.es), `${size}: the ten page buttons print with their labels`);
     assert.equal(result.rowsGreen, true, `${size}: the printed case is the finished one, every row green`);
     assert.equal(result.callouts, 0, `${size}: the FAU photo prints with no callout`);
     assert.equal(result.terminal, false, `${size}: nothing printed in the bdd-pipeline panel names a terminal`);
@@ -546,8 +555,9 @@ flow('Flow 10 — Contact, facts and links', async () => {
     assert.doesNotMatch(await evaluate('document.body.innerText'), /\bPHP\b|Clojure|27[- ](celdas|cell)|licenciado/i);
     const links = await evaluate(`[...document.querySelectorAll('a[href^="http"]')].map((link) => [link.getAttribute('href'), link.target, link.rel])`);
     assert.deepEqual(links.map(([href]) => href), PUBLIC_LINKS);
-    // Independent of the data: eight in all, and neither the bdd-pipeline nor the Tareas Hogar repository (their project pages link them, the panels do not).
-    assert.equal(links.length, 8, `${language}: eight links leave the site`);
+    // Independent of the data: six in all, no class playlist (the Centro de Estudiantes page links them, R58), and neither the bdd-pipeline nor the Tareas Hogar repository (their project pages link them, the panels do not).
+    assert.equal(links.length, 6, `${language}: six links leave the site`);
+    assert.ok(!links.some(([href]) => /youtube\.com|youtu\.be/.test(href)), `${language}: no playlist on the portfolio`);
     assert.ok(!links.some(([href]) => /bdd-pipeline|tareas-hogar/.test(href)), `${language}: no link to the bdd-pipeline or Tareas Hogar repository on the portfolio`);
     for (const id of ['bdd-pipeline', 'neurohogar']) assert.ok(!(await evaluate(`document.querySelector('#${id}').innerHTML`)).includes('github.com'), `${language}: the ${id} panel names no repository`);
     for (const [href, target, rel] of links) assert.ok(target === '_blank' && /\bnoopener\b/.test(rel), href);
@@ -740,6 +750,7 @@ flow('Flow 13 — Screenshot viewer', async () => {
   assert.equal(state.title, panel('cinema').app.alt.es, 'the Cinema CEFI results show their description');
   assert.equal(state.src, panel('cinema').app.src);
   await press('Escape');
+  await sleep(150);
   await clickOn('[data-role="language-toggle"]');
   await scrollToPanel(panelAt('neurohogar'));
   await clickOn(shot);
@@ -751,18 +762,17 @@ flow('Flow 13 — Screenshot viewer', async () => {
   await press('Escape');
   await clickOn('[data-role="language-toggle"]');
 
-  // Step 7: which pictures open the viewer. The Pyzza! costing capture is drawn in two places, one per size: count the one shown.
+  // Step 7: which pictures open the viewer: the six app captures, one per panel (R58).
   const openers = await evaluate(`[...document.querySelectorAll('[data-role="zoom"]')].filter((button) => button.getClientRects().length).map((button) => button.closest('section').id)`);
-  assert.equal(openers.length, 32, 'thirty-two screenshots in all');
-  assert.deepEqual(Object.fromEntries([...new Set(openers)].map((id) => [id, openers.filter((other) => other === id).length])),
-    { turnero: 3, neurohogar: 3, menu: 2, proyectos: 6, cinema: panel('cinema').shots.length + 1, 'curso-inicial': 1, leadership: 9, pizzas: panel('pizzas').shots.length + 1 });
-  assert.equal(await count('.work-photo [data-role="zoom"], .polaroid [data-role="zoom"], .seal [data-role="zoom"], .board [data-role="zoom"], #formacion [data-role="zoom"], #hero [data-role="zoom"]'), 0);
-  assert.equal(await evaluate(`[...document.querySelectorAll('.work-photo img, .polaroid img, .seal, .board, .avatar, #formacion img, #hero img')].filter((image) => image.closest('[data-role="zoom"]')).length`), 0, 'photos, logos, polaroids, the board render and the figure do not open');
+  assert.equal(await count('[data-role="zoom"]'), 6, 'the page has six screenshot buttons');
+  assert.deepEqual(openers, ['neurohogar', 'menu', 'proyectos', 'cinema', 'curso-inicial', 'pizzas'], 'one capture per panel, six in all');
+  assert.equal(await count('.work-photo [data-role="zoom"], .poster-photo [data-role="zoom"], .bench-photo [data-role="zoom"], .rb-frame [data-role="zoom"], .mtd-desk [data-role="zoom"], .seal [data-role="zoom"], .board [data-role="zoom"], #formacion [data-role="zoom"], #hero [data-role="zoom"]'), 0);
+  assert.equal(await evaluate(`[...document.querySelectorAll('.work-photo img, .poster-photo img, .bench-photo img, .rb-frame img, .mtd-desk img, .seal, .board, .avatar, #formacion img, #hero img')].filter((image) => image.closest('[data-role="zoom"]')).length`), 0, 'photos, the Mate capture, logos, the board render and the figure do not open');
 
   // Step 6: on a phone, a pinch zooms, a tap beside a zoomed screenshot keeps it open, a double tap fits it, a tap beside closes it.
   await open({ fresh: true, size: '390x844', hash: '#proyectos' });
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 2 });
-  await clickOn('#proyectos .phone [data-role="zoom"]');
+  await clickOn('#proyectos .hero-phone [data-role="zoom"]');
   await sleep(250);
   state = await viewer();
   assert.equal(state.src, panel('proyectos').shots[0].src, 'the tapped phone opens');
@@ -788,61 +798,59 @@ flow('Flow 13 — Screenshot viewer', async () => {
 });
 
 flow('Flow 14 — Germinator captures', async () => {
-  const captures = panel('proyectos').shots;
-  const onScreen = `[...document.querySelectorAll('#proyectos .phone [data-role="zoom"]')].map((control) => { const box = control.getBoundingClientRect();
-    return ${SEEN}(control) && box.left >= 0 && box.right <= innerWidth; })`;
-  // Step 1: all six at every size of Flow 7 and on the landscape phone.
+  const [capture] = panel('proyectos').shots;
+  const onScreen = `[...document.querySelectorAll('#proyectos [data-role="zoom"]')].map((control) => { const box = control.getBoundingClientRect();
+    return [${SEEN}(control) && box.left >= 0 && box.right <= innerWidth, control.closest('.droid') !== null, control.querySelector('img').getAttribute('src')]; })`;
+  // Step 1: one phone capture, the live climate, beside the three spec rows, at every size of Flow 7 and on the landscape phone.
   await open({ fresh: true });
   for (const size of [...FIT_SIZES, '844x390']) {
     await viewport(size);
     await settle();
     await scrollToPanel(panelAt('proyectos'));
-    assert.deepEqual(await evaluate(onScreen), Array(6).fill(true), `six captures at ${size}`);
+    assert.deepEqual(await evaluate(onScreen), [[true, true, capture.src]], `one capture in the Android phone at ${size}`);
+    assert.deepEqual(await seenAll('#proyectos .specs > div'), [true, true, true], `the three spec rows at ${size}`);
   }
 
-  // Steps 2 and 3, with and without reduced motion.
-  const motion = `(() => { const phones = [...document.querySelectorAll('#proyectos .phone')];
-    return JSON.stringify({ phones: phones.map((phone) => [getComputedStyle(phone).opacity, getComputedStyle(phone).transform, getComputedStyle(phone).visibility, getComputedStyle(phone).display,
-      phone.querySelector('img').getAttribute('src')]), running: document.getAnimations().filter((animation) => animation.effect?.target?.closest?.('#proyectos .phones')).length,
+  // Step 2, with and without reduced motion: nothing alternates, fades or pauses; no carousel, no set indicator.
+  const motion = `(() => { const phone = document.querySelector('#proyectos .hero-phone'); const style = getComputedStyle(phone);
+    return JSON.stringify({ phone: [style.opacity, style.visibility, style.display, phone.querySelector('img').getAttribute('src')],
+      running: document.getAnimations().filter((animation) => animation.effect?.target?.closest?.('#proyectos .hero-phone')).length,
       indicators: document.querySelectorAll('#proyectos [role="tablist"], #proyectos .dots, #proyectos .indicator, #proyectos [aria-roledescription], #proyectos [aria-live]').length,
-      sets: document.querySelectorAll('#proyectos .phone-set').length }); })()`;
+      captures: document.querySelectorAll('#proyectos img').length }); })()`;
   for (const reduced of [false, true]) {
     await reduceMotion(reduced);
     await open({ fresh: true, size: '1440x900', hash: '#proyectos', scripts: [CLOCK] });
     const before = await evaluate(motion);
     for (let second = 0; second < 30; second++) {
       await advance(1000);
-      if (second === 10) await evaluate(`document.querySelector('#proyectos .phones').scrollIntoView({ behavior: 'instant' })`);
       if (second === 12) {
-        const box = await evaluate(`(() => { const { x, y, width, height } = document.querySelector('#proyectos .phones').getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
+        const box = await evaluate(`(() => { const { x, y, width, height } = document.querySelector('#proyectos .hero-phone').getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
       }
-      if (second === 14) await evaluate(`document.querySelectorAll('#proyectos [data-role="zoom"]')[3].focus()`);
-      if (second % 5 === 0) assert.equal(await evaluate(motion), before, `no capture alternates, fades or pauses (second ${second}, reduced motion ${reduced})`);
+      if (second === 14) await evaluate(`document.querySelector('#proyectos [data-role="zoom"]').focus()`);
+      if (second % 5 === 0) assert.equal(await evaluate(motion), before, `the capture does not alternate, fade or pause (second ${second}, reduced motion ${reduced})`);
     }
     assert.equal(await evaluate(motion), before);
     const parsed = JSON.parse(before);
-    assert.equal(parsed.indicators + parsed.sets, 0, 'there is no set indicator');
-    assert.deepEqual(parsed.phones.map((phone) => phone[4]), captures.map((capture) => capture.src), 'six captures in reading order');
-    assert.ok(parsed.phones.every(([opacity, , visibility, display]) => opacity === '1' && visibility === 'visible' && display !== 'none'));
+    assert.equal(parsed.indicators, 0, 'there is no set indicator');
+    assert.equal(parsed.running, 0, 'nothing plays on the capture');
+    assert.deepEqual(parsed.phone, ['1', 'visible', 'grid', capture.src]);
   }
   await reduceMotion(false);
 
-  // Step 3: Tab visits the six in reading order, Enter opens each.
+  // Step 3: after the page button, Tab reaches the capture and Enter opens it.
   await open({ fresh: true, hash: '#proyectos' });
   await sleep(300);
-  // The panel's detail button comes before the captures; Tab goes on from it.
   await evaluate(`document.querySelector('#proyectos .to-page a').focus()`);
-  for (const [index, capture] of captures.entries()) {
-    await press('Tab');
-    assert.equal(await evaluate(`document.activeElement.querySelector('img')?.getAttribute('src')`), capture.src, `Tab ${index + 1} reaches ${capture.caption.es}`);
-    await press('Enter');
-    await sleep(250);
-    assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] .viewer-image').getAttribute('src')`), capture.src, `Enter opens ${capture.caption.es}`);
-    assert.equal(await evaluate(`document.querySelector('[data-role="viewer"]').open`), true);
-    await press('Escape');
-    await sleep(150);
-  }
+  assert.equal(await evaluate(`document.activeElement.textContent`), panel('proyectos').page.label.es);
+  await press('Tab');
+  assert.equal(await evaluate(`document.activeElement.querySelector('img')?.getAttribute('src')`), capture.src, 'Tab reaches the capture after the page button');
+  await press('Enter');
+  await sleep(250);
+  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] .viewer-image').getAttribute('src')`), capture.src, 'Enter opens it');
+  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"]').open`), true);
+  await press('Escape');
+  await sleep(150);
 });
 
 const CASE_ORDER = ['analyst', 'spec-writer', 'gherkin-writer', 'approval', 'core', 'acceptance', 'ui', 'cleaner', 'architect', 'hardener', 'qa', 'done'];
@@ -1081,16 +1089,11 @@ flow('Flow 16 — Reduced motion', async () => {
 
 flow('Flow 17 — What drops by screen size', async () => {
   const everywhere = { email: '.hero [data-role="hero-email"]', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
-    pyzzaPolaroids: '#pizzas .polaroids', pyzzaDetails: '#pizzas .gains li > span',
-    leadershipChips: '#leadership .chips', leadershipCaptions: '#leadership .frames figcaption',
-    fauTiles: '#fau .scope', fauChips: '#fau .chips', mateFlow: '#disparate .mtd-flow', mateChips: '#disparate .chips', mateDetails: '#disparate .gains li > span',
-    cursoChips: '#curso-inicial .chips', cursoDetails: '#curso-inicial .gains li > span', tareasDetails: '#neurohogar .why li > span', logos: '.bdd-mark, .built-badge',
-    tareasHeads: '#neurohogar .why li:nth-child(-n + 2) > strong', menuDetails: '#menu .why li > span', menuHeads: '#menu .why li:nth-child(-n + 2) > strong', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote' };
-  const short = { tareasBullets: '#neurohogar .why li:nth-child(n + 3)', tareasChips: '#neurohogar .chips', menuBullets: '#menu .why li:nth-child(n + 3)', menuChips: '#menu .chips', germinatorBullets: '#proyectos .why li:nth-child(n + 3)', germinatorChips: '#proyectos .chips',
-    turneroCaptions: '#turnero figcaption', cinemaCaptions: '#cinema figcaption', pizzaCaptions: '#pizzas .screens figure:nth-child(-n+3) figcaption', germinatorCaptions: '#proyectos figcaption',
-    pyzzaReceipt: '#pizzas .ticket', reibotFeats: '#reibot .feats', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
-  const phone = new Set(['email', 'tareasDetails', 'menuDetails', 'ghost', 'chips', 'does', 'pyzzaPolaroids', 'pyzzaDetails', 'leadershipChips', 'leadershipCaptions',
-    'fauTiles', 'fauChips', 'mateFlow', 'mateChips', 'mateDetails', 'cursoChips', 'cursoDetails']);
+    fauTiles: '#fau .scope', mateFlow: '#disparate .mtd-flow', logos: '.bdd-mark, .built-badge', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote',
+    leadershipPoster: '#leadership :is(.poster-photo img, .lead, .poster-stats > div)', fauCopy: '#fau :is(.lead, .order li, .bench-photo img)',
+    pageButtons: '.to-page a', captures: '[data-role="zoom"]', pyzzaWindow: '#pizzas .browser' };
+  const short = { germinatorCaption: '#proyectos .hero-phone figcaption', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
+  const phone = new Set(['email', 'ghost', 'chips', 'does', 'fauTiles', 'mateFlow']);
   const hiddenAt = (size) => {
     if (size === '844x390') return new Set();
     if (size === '360x640') return new Set([...phone, ...Object.keys(short)]);
@@ -1098,23 +1101,12 @@ flow('Flow 17 — What drops by screen size', async () => {
     return new Set();
   };
   const everything = { ...everywhere, ...short };
+  // What screen readers still get at 360x640, although not shown.
   const texts = {
     chips: panel('bdd-pipeline').stack.map((item) => item.es),
-    fauTiles: panel('fau').tiles.map((tile) => tile.name.es), fauChips: panel('fau').tags.map((item) => item.es),
-    mateFlow: panel('disparate').flow.map((step) => step.es), mateChips: panel('disparate').stack.map((item) => item.es),
-    mateDetails: panel('disparate').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
-    tareasDetails: panel('neurohogar').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), reibotChips: panel('reibot').stack.map((item) => item.es), reibotFeats: panel('reibot').bullets.map((item) => item.es),
-    cursoChips: panel('curso-inicial').stack.map((item) => item.es), cursoDetails: panel('curso-inicial').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
-    menuDetails: panel('menu').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')), menuBullets: panel('menu').bullets.slice(2).map((item) => item.es.split(': ')[0]), menuChips: panel('menu').tags.map((item) => item.es),
-    tareasBullets: panel('neurohogar').bullets.slice(2).map((item) => item.es.split(': ')[0]), tareasChips: (panel('neurohogar').stack ?? panel('neurohogar').tags).map((item) => item.es),
-    germinatorBullets: panel('proyectos').bullets.slice(2).map((item) => item.es), germinatorChips: panel('proyectos').stack.map((item) => item.es),
-    turneroCaptions: panel('turnero').shots.map((shot) => shot.caption.es), cinemaCaptions: panel('cinema').shots.map((shot) => shot.caption.es),
-    pizzaCaptions: panel('pizzas').shots.map((shot) => shot.caption.es), germinatorCaptions: panel('proyectos').shots.map((shot) => shot.caption.es),
-    pyzzaPolaroids: panel('pizzas').polaroids.flatMap((item) => [item.caption.es, item.alt.es]),
-    pyzzaDetails: panel('pizzas').bullets.map((bullet) => bullet.es.split(': ').slice(1).join(': ')),
-    pyzzaReceipt: [panel('pizzas').receipt.title.es, ...panel('pizzas').receipt.rows.map((row) => row.label.es), panel('pizzas').receipt.note.es], quotes: panel('reibot').chat.messages.filter((message) => message.quote).map((message) => message.quote.replace(/[*`]/g, '').split('\n')[0]),
-    leadershipChips: panel('leadership').tags.map((item) => item.es),
-    leadershipCaptions: panel('leadership').lessons.flatMap((course) => course.shots.map((shot) => shot.caption.es)),
+    fauTiles: panel('fau').tiles.map((tile) => tile.name.es), mateFlow: panel('disparate').flow.map((step) => step.es),
+    reibotChips: panel('reibot').stack.map((item) => item.es),
+    quotes: panel('reibot').chat.messages.filter((message) => message.quote).map((message) => message.quote.replace(/[*`]/g, '').split('\n')[0]),
     board: [panel('ventiladores').shots[0].alt.es]
   };
   await open({ fresh: true });
@@ -1128,10 +1120,12 @@ flow('Flow 17 — What drops by screen size', async () => {
       shown[name] = (await seenAll(selector)).every(Boolean);
     }
     assert.deepEqual(Object.keys(shown).filter((name) => !shown[name]).sort(), [...hidden].filter((name) => name in shown).sort(), `what drops at ${size}`);
+    // Step 4: no panel shows a bullet list, a feature list, thumbnails, a receipt or polaroids at any size; the Tareas Hogar and Menú captions never show.
+    assert.equal(await count('main :is(.why, .gains, .feats, .screens, .strip, .phones, .polaroid, .ticket, .frames)'), 0, `${size}: nothing that left the panels`);
+    assert.deepEqual(await seenAll(':is(#neurohogar, #menu) .hero-phone figcaption'), [false, false], `${size}: the Tareas Hogar and Menú captions are not shown`);
     // Step 5: every link out and every app screenshot is on screen, wherever the page is scrolled to.
-    // The Pyzza! costing capture is drawn twice, one copy per size: the copy a size does not render is not counted.
-    const links = await evaluate(`[...document.querySelectorAll('a[href^="http"], [data-role="zoom"]')].filter((control) => !control.closest('#pizzas') || control.getClientRects().length).map((control) => { control.scrollIntoView({ block: 'center', behavior: 'instant' }); return ${SEEN}(control); })`);
-    assert.equal(links.length, PUBLIC_LINKS.length + 32);
+    const links = await evaluate(`[...document.querySelectorAll('a[href^="http"], [data-role="zoom"]')].map((control) => { control.scrollIntoView({ block: 'center', behavior: 'instant' }); return ${SEEN}(control); })`);
+    assert.equal(links.length, PUBLIC_LINKS.length + 6);
     assert.ok(links.every(Boolean), `links and screenshots on screen at ${size}`);
   }
   // The Tareas Hogar detail link shows at every size, and the panel names no repository (R41, R50).
@@ -1154,6 +1148,9 @@ flow('Flow 17 — What drops by screen size', async () => {
   for (const size of [...FIT_SIZES, '844x390']) {
     await viewport(size);
     const text = await readerText();
+    // The Tareas Hogar and Menú captions are never read; the Germinator caption is read except on the short phone (R25).
+    const captions = ['neurohogar', 'menu', 'proyectos'].map((id) => panel(id).shots[0].caption.es).map((caption) => text.includes(caption));
+    assert.deepEqual(captions, [false, false, size !== '360x640'], `${size}: which capture captions screen readers get`);
     assert.ok(!text.includes(panel('reibot').chat.status.es), `${size}: the chat header is not in the tree`);
     const nodes = (await readerTree()).map(({ name }) => name.trim());
     for (const chrome of [panel('reibot').chat.input.es, 'Curso Inicial 2022 - UNLP Informática']) assert.ok(!nodes.includes(chrome), `${size}: "${chrome}" is not in the tree`);
@@ -1307,11 +1304,9 @@ const which = (file, name) => (file === null ? 'none' : file === `${name}.webp` 
 const showing = (list, name) => list.map(({ file }) => which(file, name));
 const lastFrames = async (count = 3) => { await until(async () => (await evaluate('window.__frames.length')) >= count, 'frames'); await sleep(120); return (await frames()).slice(-count); };
 
-const SHOTS = {
-  pending: { name: 'th-pending', caption: panel('neurohogar').shots[0].caption.es, alt: panel('neurohogar').shots[0].alt.es },
-  panel: { name: 'th-panel', caption: panel('neurohogar').shots[1].caption.es, alt: panel('neurohogar').shots[1].alt.es },
-  history: { name: 'th-history', caption: panel('neurohogar').shots[2].caption.es, alt: panel('neurohogar').shots[2].alt.es }
-};
+// The three phone captures of the portfolio (R58): Tareas Hogar's pending list, Menú's recipe and Germinator's live climate.
+const phoneShot = (id) => { const [shot] = panel(id).shots; return { name: shot.src.split('/').pop().replace('.webp', ''), scope: `#${id}`, caption: shot.caption.es, alt: shot.alt.es }; };
+const SHOTS = { pending: phoneShot('neurohogar'), recipe: phoneShot('menu'), climate: phoneShot('proyectos') };
 const shotCentre = (caption, scope) => evaluate(`(() => { const figure = [...document.querySelectorAll(${JSON.stringify(`${scope} figure`)})].find((item) => item.querySelector('figcaption')?.textContent.trim() === ${JSON.stringify(caption)});
   const control = figure.querySelector('[data-role="zoom"]'); control.scrollIntoView({ block: 'center', behavior: 'instant' });
   const { x, y, width, height } = control.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
@@ -1319,7 +1314,7 @@ async function clickAt({ x, y }) {
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
   await sleep(60);
 }
-const openShot = async (caption, scope = '#neurohogar') => clickAt(await shotCentre(caption, scope));
+const openShot = async (shot) => clickAt(await shotCentre(shot.caption, shot.scope));
 const viewerNow = () => evaluate(`(() => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
   const matrix = image ? new DOMMatrix(getComputedStyle(image).transform) : new DOMMatrix();
   return { open: Boolean(dialog?.open), title: dialog?.querySelector('.viewer-title').textContent, hint: dialog?.querySelector('.viewer-hint').textContent,
@@ -1343,14 +1338,17 @@ const standsStill = (list, what) => {
   assert.ok(list.every(({ opacity }) => opacity === '1'), `${what}: no fade`);
 };
 const hash = async (target) => { await releaseAll(); await open({ fresh: true, hash: `#${target}`, scripts: [RECORDER] }); };
+// Each capture's small copy has shown on the page: scroll to it and wait until it is painted.
+const ready = (...shots) => until(() => evaluate(`${JSON.stringify(shots.map((shot) => shot.scope))}.every((scope) => { const image = document.querySelector(scope + ' [data-role="zoom"] img');
+  if (!(image.complete && image.naturalWidth > 0)) { image.scrollIntoView({ block: 'center', behavior: 'instant' }); return false; } return true; })`), 'the captures on the page');
 
 // Steps 1 and 9: the viewer opens at once with the blurry copy, and the sharp file takes its place in place.
 async function blurryThenSharp(shot, what) {
-  await hash('neurohogar');
-  await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the three screenshots on the page');
+  await hash(shot.scope.slice(1));
+  await ready(shot);
   hold(fullOf(shot.name));
   await mark();
-  await openShot(shot.caption);
+  await openShot(shot);
   const state = await viewerNow();
   assert.equal(state.open, true, `${what}: the viewer opens at once`);
   assert.equal(state.focus, 'viewer-close', `${what}: focus on ×`);
@@ -1382,79 +1380,79 @@ flow('Flow 20 — Screenshot viewer on a slow network', async () => {
     await blurryThenSharp(SHOTS.pending, 'step 1');
 
     // Step 2: another screenshot opened before the first one's file arrives never shows the first.
+    const { pending, recipe, climate } = SHOTS;
     await hash('neurohogar');
-    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
-    hold(fullOf('th-pending'), fullOf('th-panel'), fullOf('th-history'));
-    await openShot(SHOTS.pending.caption);
-    await requested(fullOf('th-pending'));
+    await ready(pending, recipe, climate);
+    hold(fullOf(pending.name), fullOf(recipe.name));
+    await openShot(pending);
+    await requested(fullOf(pending.name));
     await press('Escape');
     await mark();
-    await openShot(SHOTS.panel.caption);
-    await requested(fullOf('th-panel'));
+    await openShot(recipe);
+    await requested(fullOf(recipe.name));
     let state = await viewerNow();
-    assert.equal(state.title, SHOTS.panel.caption);
+    assert.equal(state.title, recipe.caption);
     const first = await lastFrames();
-    assert.ok(showing(first, 'th-panel').every((kind) => kind === 'blurry'), 'step 2: the blurry Panel shows');
-    await arrive(fullOf('th-pending'));
+    assert.ok(showing(first, recipe.name).every((kind) => kind === 'blurry'), 'step 2: the blurry Menú capture shows');
+    await arrive(fullOf(pending.name));
     await sleep(400);
-    assert.deepEqual(showing(await frames(), 'th-panel').filter((kind) => kind !== 'blurry'), [], 'step 2: no frame shows the previous screenshot, not even when its file arrives late');
-    await arrive(fullOf('th-panel'));
-    await until(async () => showing(await lastFrames(1), 'th-panel')[0] === 'sharp', 'the sharp Panel');
-    assert.deepEqual(showing(await frames(), 'th-panel').filter((kind) => kind === 'none' || kind.startsWith('other')), [], 'step 2: only its own files');
+    assert.deepEqual(showing(await frames(), recipe.name).filter((kind) => kind !== 'blurry'), [], 'step 2: no frame shows the previous screenshot, not even when its file arrives late');
+    await arrive(fullOf(recipe.name));
+    await until(async () => showing(await lastFrames(1), recipe.name)[0] === 'sharp', 'the sharp Menú capture');
+    assert.deepEqual(showing(await frames(), recipe.name).filter((kind) => kind === 'none' || kind.startsWith('other')), [], 'step 2: only its own files');
     await press('Escape');
 
     // Step 3: open, close at once, open another; the first one's file arrives and changes nothing.
     await hash('neurohogar');
-    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
-    hold(fullOf('th-pending'), fullOf('th-panel'), fullOf('th-history'));
-    await openShot(SHOTS.pending.caption);
+    await ready(pending, climate);
+    hold(fullOf(pending.name), fullOf(climate.name));
+    await openShot(pending);
     await press('Escape');
     await mark();
-    await openShot(SHOTS.history.caption);
-    await requested(fullOf('th-pending'));
-    await requested(fullOf('th-history'));
-    await arrive(fullOf('th-pending'));
+    await openShot(climate);
+    await requested(fullOf(pending.name));
+    await requested(fullOf(climate.name));
+    await arrive(fullOf(pending.name));
     await sleep(500);
     state = await viewerNow();
-    assert.equal(state.title, SHOTS.history.caption, 'step 3: the viewer stays on Historial');
-    assert.deepEqual(showing(await frames(), 'th-history').filter((kind) => kind !== 'blurry'), [], 'step 3: it never turns into Pendientes');
+    assert.equal(state.title, climate.caption, 'step 3: the viewer stays on the Germinator capture');
+    assert.deepEqual(showing(await frames(), climate.name).filter((kind) => kind !== 'blurry'), [], 'step 3: it never turns into Pendientes');
     await press('Escape');
     await mark();
-    await openShot(SHOTS.history.caption);
+    await openShot(climate);
     await sleep(300);
-    assert.deepEqual(showing(await frames(), 'th-history').filter((kind) => kind !== 'blurry'), [], 'step 3: reopened Historial shows only that screenshot');
+    assert.deepEqual(showing(await frames(), climate.name).filter((kind) => kind !== 'blurry'), [], 'step 3: the reopened Germinator capture shows only that screenshot');
     await press('Escape');
 
     // Step 4: Pendientes already loaded its sharp file in step 3: sharp from the first frame.
     await mark();
-    await openShot(SHOTS.pending.caption);
+    await openShot(pending);
     await sleep(300);
-    assert.deepEqual(showing(await frames(), 'th-pending').filter((kind) => kind !== 'sharp'), [], 'step 4: sharp from the first frame, with no blurry step');
+    assert.deepEqual(showing(await frames(), pending.name).filter((kind) => kind !== 'sharp'), [], 'step 4: sharp from the first frame, with no blurry step');
     assert.ok((await frames()).length > 0);
     await press('Escape');
-    await arrive(filesOf('th-history'));
-    await arrive(filesOf('th-panel'));
+    await arrive(filesOf(climate.name));
 
     // Step 5: zoom and drag while it downloads; the view survives the arrival; × / Escape / a tap beside close.
     await hash('neurohogar');
-    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
-    hold(fullOf('th-history'));
-    await openShot(SHOTS.history.caption);
-    await requested(fullOf('th-history'));
+    await ready(pending, recipe, climate);
+    hold(fullOf(climate.name));
+    await openShot(climate);
+    await requested(fullOf(climate.name));
     await press('Plus');
     await sleep(350);
     await dragAside({ x: -90, y: -70 });
     const moved = await viewerNow();
     assert.ok(moved.scale > 1, 'step 5: + zooms while it downloads');
     assert.ok(moved.x !== 0 || moved.y !== 0, 'step 5: dragging moves it while it downloads');
-    await arrive(fullOf('th-history'));
-    await until(async () => showing(await lastFrames(1), 'th-history')[0] === 'sharp', 'the sharp Historial');
+    await arrive(fullOf(climate.name));
+    await until(async () => showing(await lastFrames(1), climate.name)[0] === 'sharp', 'the sharp Germinator capture');
     same(moved, await viewerNow(), 'step 5: the sharp file keeps the zoom and position');
     await press('Escape');
-    hold(fullOf('th-panel'));
+    hold(fullOf(recipe.name));
     const closing = async (close, what) => {
-      await openShot(SHOTS.panel.caption);
-      await requested(fullOf('th-panel'));
+      await openShot(recipe);
+      await requested(fullOf(recipe.name));
       assert.equal((await viewerNow()).open, true);
       await close();
       await sleep(600);
@@ -1463,7 +1461,7 @@ flow('Flow 20 — Screenshot viewer on a slow network', async () => {
     await closing(() => clickOn('[data-role="viewer-close"]'), '×');
     await closing(() => press('Escape'), 'Escape');
     await closing(() => clickAt({ x: 8, y: 450 }), 'a tap beside the screenshot');
-    await arrive(filesOf('th-panel'));
+    await arrive(filesOf(recipe.name));
 
     // Step 6: a full-size file that fails keeps the blurry copy, with no notice.
     await hash('cinema');
@@ -1492,66 +1490,59 @@ flow('Flow 20 — Screenshot viewer on a slow network', async () => {
     problems.length = reported;
     rules.length = 0;
 
-    // Step 7: thumbnails held too, opened before anything shows on the page.
-    const phones = panel('proyectos').shots;
-    const [one, two] = phones.map(({ src }) => src.split('/').pop().replace('.webp', ''));
-    hold(filesOf(one), filesOf(two));
+    // Step 7: the small copy held too, opened before anything shows on the page: caption, hint and buttons and no image;
+    // the sharp file arrives first and the small copy never replaces it.
+    hold(filesOf(climate.name));
     await send('Page.navigate', { url: 'about:blank' });
     await sleep(200);
     const dom = once('Page.domContentEventFired');
     await send('Page.navigate', { url: `${ORIGIN}/#proyectos` });
     await dom;
-    await until(() => evaluate(`document.querySelectorAll('#proyectos .phone [data-role="zoom"]').length >= 2 && document.querySelector('[data-role="viewer"]') !== null`), 'the page script');
-    await evaluate(`document.querySelector('#proyectos .phone [data-role="zoom"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await until(() => evaluate(`document.querySelector('#proyectos .hero-phone [data-role="zoom"]') !== null && document.querySelector('[data-role="viewer"]') !== null`), 'the page script');
+    await evaluate(`document.querySelector('#proyectos .hero-phone [data-role="zoom"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
     await sleep(300);
     await mark();
-    await clickAt(await shotCentre(phones[0].caption.es, '#proyectos'));
-    await requested(filesOf(one));
+    await openShot(climate);
+    await requested(filesOf(climate.name));
     await sleep(300);
     state = await viewerNow();
     assert.equal(state.open, true);
-    assert.equal(state.title, phones[0].caption.es, 'step 7: its caption');
+    assert.equal(state.title, climate.caption, 'step 7: its caption');
     assert.equal(state.hint, UI.viewer.hint.es, 'step 7: its hint');
     assert.equal(state.text, `− + × ${state.title} ${UI.viewer.hint.es}`, 'step 7: caption, hint and buttons');
-    assert.deepEqual(showing(await frames(), one).filter((kind) => kind !== 'none'), [], 'step 7: no image, never another screenshot');
-    await arrive(thumbOf(one));
-    await until(async () => showing(await lastFrames(1), one)[0] === 'blurry', 'the thumbnail');
-    await press('Escape');
-    await arrive(fullOf(one));
-    // A sharp file that arrives first is not replaced by the small copy.
+    assert.deepEqual(showing(await frames(), climate.name).filter((kind) => kind !== 'none'), [], 'step 7: no image, never another screenshot');
+    await requested(fullOf(climate.name));
+    await arrive(fullOf(climate.name));
+    await until(async () => showing(await lastFrames(1), climate.name)[0] === 'sharp', 'the sharp Germinator capture');
     await mark();
-    await clickAt(await shotCentre(phones[1].caption.es, '#proyectos'));
-    await requested(fullOf(two));
-    await arrive(fullOf(two));
-    await until(async () => showing(await lastFrames(1), two)[0] === 'sharp', 'the sharp second capture');
-    await arrive(thumbOf(two));
+    await arrive(thumbOf(climate.name));
     await sleep(400);
-    assert.deepEqual(showing(await frames(), two).filter((kind) => kind === 'blurry' || kind.startsWith('other')), [], 'step 7: the small copy never replaces the sharp one');
+    assert.deepEqual(showing(await frames(), climate.name).filter((kind) => kind !== 'sharp'), [], 'step 7: the small copy never replaces the sharp one');
     await press('Escape');
     rules.length = 0;
 
     // Step 8: the viewer is named after the screenshot, the same from the first frame to the sharp file.
-    await hash('neurohogar');
-    await until(() => evaluate(`[...document.querySelectorAll('#neurohogar [data-role="zoom"] img')].every((image) => image.complete && image.naturalWidth > 0)`), 'the screenshots');
-    hold(fullOf('th-history'));
-    await openShot(SHOTS.history.caption);
-    await requested(fullOf('th-history'));
-    const treeOf = async () => { const tree = await readerTree(); return { dialogs: tree.filter(({ role }) => role === 'dialog').map(({ name }) => name), images: tree.filter(({ role, name }) => role === 'image' && name === SHOTS.history.alt).length, live: tree.filter(({ role }) => ['status', 'alert', 'log'].includes(role)).length }; };
+    await hash('menu');
+    await ready(recipe);
+    hold(fullOf(recipe.name));
+    await openShot(recipe);
+    await requested(fullOf(recipe.name));
+    const treeOf = async () => { const tree = await readerTree(); return { dialogs: tree.filter(({ role }) => role === 'dialog').map(({ name }) => name), images: tree.filter(({ role, name }) => role === 'image' && name === recipe.alt).length, live: tree.filter(({ role }) => ['status', 'alert', 'log'].includes(role)).length }; };
     const before = await treeOf();
-    assert.deepEqual(before.dialogs, [SHOTS.history.alt], 'step 8: the dialog is named after the screenshot');
+    assert.deepEqual(before.dialogs, [recipe.alt], 'step 8: the dialog is named after the screenshot');
     assert.equal(before.images, 1, 'step 8: its image is described the same');
     assert.equal(before.live, 0, 'step 8: nothing is announced about the loading');
     state = await viewerNow();
     assert.equal(state.live, 0);
-    await arrive(fullOf('th-history'));
-    await until(async () => showing(await lastFrames(1), 'th-history')[0] === 'sharp', 'the sharp Historial');
+    await arrive(fullOf(recipe.name));
+    await until(async () => showing(await lastFrames(1), recipe.name)[0] === 'sharp', 'the sharp Menú capture');
     assert.deepEqual(await treeOf(), before, 'step 8: nothing changes when the sharp file arrives');
     await press('Escape');
 
     // Step 9: reduced motion, step 1 again.
     await reduceMotion(true);
     try {
-      await blurryThenSharp(SHOTS.history, 'step 9 (reduced motion)');
+      await blurryThenSharp(SHOTS.recipe, 'step 9 (reduced motion)');
     } finally {
       await reduceMotion(false);
     }
@@ -1561,80 +1552,75 @@ flow('Flow 20 — Screenshot viewer on a slow network', async () => {
   }
 });
 
+// The turn of a figure around its vertical axis, in degrees, from its computed transform (rotateY, then a small rotate).
+const YAW = `((element) => { const transform = getComputedStyle(element).transform; if (transform === 'none') return 0;
+  const values = transform.match(/\\(([^)]+)\\)/)[1].split(',').map(Number);
+  return values.length === 16 ? Math.sign(values[8] || values[2] * -1 || 1) * Math.acos(Math.min(1, values[10])) * 180 / Math.PI : 0; })`;
+// The in-plane tilt of a figure, in degrees.
+const TILT = `((element) => { const transform = getComputedStyle(element).transform; if (transform === 'none') return 0;
+  const values = transform.match(/\\(([^)]+)\\)/)[1].split(',').map(Number); return Math.atan2(values[1], values[0]) * 180 / Math.PI; })`;
+// A soft glow of the panel's colour behind a figure: a blurred radial gradient under it, painted by its ::before.
+const GLOW = `((figure) => { const style = getComputedStyle(figure, '::before');
+  return style.content !== 'none' && /radial-gradient/.test(style.backgroundImage) && /blur\\(/.test(style.filter) && Number(style.zIndex) < 0 && Number(style.opacity) <= 0.5; })`;
+
 flow('Flow 21 — Pyzza! panel', async () => {
-  // The expected figures come from the spec (R25), not from the page: the receipt as the app computes it.
-  const RECEIPT = {
-    es: { title: 'Margarita · costo real', rows: [['Ingredientes (5)', '$67,92'], ['Preparaciones (3)', '$74,84'], ['Caja', '$23,00'], ['Costo', '$165,76'], ['Gas · 20 min de horno', '$1,06'], ['Con margen de 200 %', '$500,46'], ['Precio de venta', '$500']], note: 'Redondeado a $50 · precios de 2021' },
-    en: { labels: ['Ingredients (5)', 'Preparations (3)', 'Box', 'Cost', 'Gas · 20 oven minutes', 'With a 200% margin', 'Sale price'], title: 'Margarita · real cost', values: ['$67.92', '$74.84', '$23.00', '$165.76', '$1.06', '$500.46', '$500'], note: 'Rounded to $50 · Argentine pesos, 2021 prices' }
-  };
   const KICKER = { es: 'Gastronomía · Negocio propio · 2018–2022', en: 'Food · My own business · 2018–2022' };
-  const THUMBS = { es: ['Recetas', 'Preparaciones', 'Ingredientes', 'Costeo'], en: ['Recipes', 'Preparations', 'Ingredients', 'Costing'] };
   const spanish = panel('pizzas');
-  const labelsOf = (language) => spanish.receipt.rows.map((row) => row.label[language]);
-  const ARIA_SHOT = (language) => spanish.app.alt[language];
   const measure = () => evaluate(`(() => {
     const root = document.querySelector('#pizzas');
-    const visible = (element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
-    const box = (element) => { const { x, y, width, height, right, bottom } = element.getBoundingClientRect(); return { x, y, width, height, right, bottom }; };
+    const box = (element) => { const { x, y, width, height, right, bottom, top, left } = element.getBoundingClientRect(); return { x, y, width, height, right, bottom, top, left }; };
     const title = root.querySelector('h2');
-    const wordmark = { text: title.innerText.replace(/\\s+/g, ''), slice: Boolean(title.querySelector('svg.slice')), sliceHidden: title.querySelector('svg.slice')?.getAttribute('aria-hidden'),
+    const wordmark = { text: title.innerText.replace(/\\s+/g, ''), slice: Boolean(title.querySelector('svg.slice')),
       py: getComputedStyle(title.querySelector('.py')).color, pyText: title.querySelector('.py').textContent, zza: getComputedStyle(title.querySelector('.zza')).color, zzaText: title.querySelector('.zza').textContent,
       style: getComputedStyle(title).fontStyle, weight: getComputedStyle(title).fontWeight, size: parseFloat(getComputedStyle(title).fontSize), family: getComputedStyle(title).fontFamily,
       otherFamily: getComputedStyle(document.querySelector('#turnero h2')).fontFamily };
     const kicker = root.querySelector('.kicker');
-    const chapter = kicker.querySelector('.chapter');
-    const before = (li) => getComputedStyle(li, '::before').backgroundColor;
-    const lis = [...root.querySelectorAll('.gains li')];
-    const copyChildren = [...root.querySelectorAll('.art-copy > *')];
     const browser = root.querySelector('.browser');
-    const bar = root.querySelector('.browser .bar');
-    const ticket = root.querySelector('.ticket');
-    const polaroids = [...root.querySelectorAll('.polaroid')];
-    const strip = [...root.querySelectorAll('.screens figure')].filter(visible);
-    let covered = null;
-    if (browser && visible(browser)) {
-      const image = browser.querySelector('img').getBoundingClientRect();
-      covered = [[.1, .1], [.5, .5], [.9, .1], [.1, .9], [.9, .9]].map(([u, v]) => { const hit = document.elementFromPoint(image.x + image.width * u, image.y + image.height * v); return Boolean(hit && browser.contains(hit)); });
-    }
+    const bar = browser.querySelector('.bar');
+    const image = browser.querySelector('img');
+    const shot = image.getBoundingClientRect();
+    const covered = [[.1, .1], [.5, .5], [.9, .1], [.1, .9], [.9, .9]].map(([u, v]) => { const hit = document.elementFromPoint(shot.x + shot.width * u, shot.y + shot.height * v); return Boolean(hit && browser.contains(hit)); });
     return {
-      wordmark, kicker: kicker.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(chapter).color, kickerColour: getComputedStyle(kicker).color,
-      background: getComputedStyle(root).backgroundImage, light: document.documentElement.dataset.theme,
-      lead: root.querySelector('.lead').innerText, links: [...root.querySelectorAll('a')].map((link) => link.getAttribute('href')),
-      bullets: lis.map((li) => li.innerText.replace(/\\s+/g, ' ').trim()), bold: lis.map((li) => Number(getComputedStyle(li.querySelector('strong')).fontWeight)),
-      boldHeads: lis.map((li) => li.querySelector('strong').innerText), dots: lis.map(before), listStyle: getComputedStyle(root.querySelector('.gains')).listStyleType,
-      rules: lis.map((li) => getComputedStyle(li).borderBottomWidth), ruleTop: getComputedStyle(root.querySelector('.gains')).borderTopWidth,
-      boxed: copyChildren.filter((element) => { const style = getComputedStyle(element); return style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(style.borderLeftWidth) > 0; }).map((element) => element.className),
-      accent: root.querySelector('.screens figcaption') ? getComputedStyle(root.querySelector('.screens figcaption')).color : null,
-      browser: browser && visible(browser) ? { box: box(browser), bar: { title: bar.querySelector('.addr').textContent, controls: [...bar.querySelectorAll('.ctl i')].map((glyph) => glyph.className), dots: [...bar.querySelectorAll('i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length, hidden: bar.querySelector('.ctl').getAttribute('aria-hidden') }, radius: getComputedStyle(browser).borderTopLeftRadius,
-        transform: getComputedStyle(browser).transform, covered, imageVisible: visible(browser.querySelector('img')), ratio: browser.querySelector('img').naturalWidth / browser.querySelector('img').naturalHeight } : null,
-      ticket: visible(ticket) && ticket.getBoundingClientRect().width > 2 && getComputedStyle(ticket).clipPath !== 'inset(50%)' ? { box: box(ticket), background: getComputedStyle(ticket).backgroundColor, title: ticket.querySelector('figcaption').innerText,
-        rows: [...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]), note: ticket.querySelector('p').innerText,
-        totalBackground: getComputedStyle(ticket.querySelector('.total')).backgroundColor, totalLabel: ticket.querySelector('.total dt').textContent } : null,
-      polaroids: polaroids.filter((item) => visible(item) && item.parentElement.getBoundingClientRect().width > 2 && getComputedStyle(item.parentElement).clipPath !== 'inset(50%)').map((item) => ({ box: box(item), alt: item.querySelector('img').alt, caption: item.querySelector('figcaption').innerText, captionShown: visible(item.querySelector('figcaption')) })),
-      strip: strip.map((figure) => ({ caption: figure.querySelector('figcaption').innerText, captionShown: figure.querySelector('figcaption').getBoundingClientRect().height > 2 })),
-      stripTop: strip.length ? Math.min(...strip.map((figure) => figure.getBoundingClientRect().top)) : null, bulletsBottom: box(root.querySelector('.gains')).bottom, copyBox: box(root.querySelector('.art-copy')),
-      details: [...root.querySelectorAll('.gains li > span')].map((span) => span.getBoundingClientRect().width > 2 && getComputedStyle(span).clipPath !== 'inset(50%)'),
-      heads: [...root.querySelectorAll('.gains li > strong')].map((head) => head.getBoundingClientRect().width > 2)
+      wordmark, kicker: kicker.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(kicker.querySelector('.chapter')).color,
+      background: getComputedStyle(root).backgroundImage, accent: getComputedStyle(root.querySelector('.to-page a')).backgroundColor,
+      lead: root.querySelector('.lead').innerText, links: [...root.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent, link.target]),
+      gone: root.querySelectorAll('.gains, .chips, .ticket, .screens, .polaroid, li').length,
+      bar: { title: bar.querySelector('.addr').textContent, controls: [...bar.querySelectorAll('.ctl i')].map((glyph) => glyph.className), dots: [...bar.querySelectorAll('i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length },
+      yaw: ${YAW}(browser), tilt: ${TILT}(browser), glow: ${GLOW}(root.querySelector('.art-figure')), covered,
+      window: box(browser), panel: box(root), copy: box(root.querySelector('.art-copy')), shot: box(image),
+      crop: [getComputedStyle(image).objectFit, getComputedStyle(image).objectPosition, getComputedStyle(image).aspectRatio]
     };
   })()`);
   const rgb = (hex) => `rgb(${[1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(', ')})`;
-  const viewerOn = async (what) => {
-    // Click the capture's visible opener, wherever this size draws it.
-    const centre = await evaluate(`(() => { const control = [...document.querySelectorAll('#pizzas [data-role="zoom"]')].find((item) => item.getClientRects().length && item.getAttribute('aria-label').includes(${JSON.stringify(spanish.app.alt.es)}) || item.getClientRects().length && item.getAttribute('aria-label').includes(${JSON.stringify(spanish.app.alt.en)}));
+  const viewerOn = async (at, language) => {
+    const centre = await evaluate(`(() => { const control = document.querySelector('#pizzas [data-role="zoom"]');
       control.scrollIntoView({ block: 'center', behavior: 'instant' }); const { x, y, width, height } = control.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
     await clickAt(centre);
     await sleep(300);
     const state = await viewerNow();
-    assert.equal(state.open, true, `${what}: the costing capture opens the viewer`);
-    return state;
+    assert.equal(state.open, true, `${at}: the costing capture opens the viewer`);
+    assert.equal(state.title, spanish.app.caption[language], `${at}: captioned ${spanish.app.caption[language]}`);
+    assert.equal(state.alt, spanish.app.alt[language], at);
+    await press('Escape');
+    await sleep(150);
+    assert.equal((await viewerNow()).open, false);
+  };
+  const common = (m, at, language) => {
+    assert.equal(m.wordmark.text, 'Pyzza!', `${at}: the title is Pyzza!`);
+    assert.equal(m.lead, spanish.lead[language], `${at}: the lead`);
+    assert.equal(m.gone, 0, `${at}: no bullets, chips, receipt, thumbnails or polaroids`);
+    assert.deepEqual(m.links, [['pyzza/', spanish.page.label[language], '']], `${at}: its one link is the page button, in the same tab`);
+    assert.deepEqual(m.bar, { title: spanish.app.caption[language], controls: ['min', 'max', 'cls'], dots: 0 }, `${at}: the shared window header`);
+    assert.deepEqual(m.covered, [true, true, true, true, true], `${at}: nothing over the capture`);
   };
   const desktop = async (size, language) => {
     const at = `${size} ${language}`;
     await viewport(size);
     await settle();
+    await scrollToPanel(panelAt('pizzas'));
     const m = await measure();
+    common(m, at, language);
     // Step 1: the wordmark and the label.
-    assert.equal(m.wordmark.text, 'Pyzza!', `${at}: the title is Pyzza!`);
     assert.ok(m.wordmark.slice, `${at}: a pizza slice before the name`);
     assert.deepEqual([m.wordmark.pyText, m.wordmark.zzaText], ['Py', 'zza!'], at);
     assert.equal(m.wordmark.py, rgb('#3776AB'), `${at}: Py in Python blue`);
@@ -1643,97 +1629,34 @@ flow('Flow 21 — Pyzza! panel', async () => {
     assert.ok(Number(m.wordmark.weight) >= 700, `${at}: bold`);
     assert.notEqual(m.wordmark.family, m.wordmark.otherFamily, `${at}: not the heading font`);
     assert.ok(m.wordmark.size >= 48, `${at}: large (${m.wordmark.size}px)`);
-    assert.ok(!/pizzas veganas|vegan pizzas/i.test(await evaluate(`document.querySelector('#pizzas h2').innerText`)), `${at}: the title does not say vegan pizzas`);
     assert.equal(m.kicker, KICKER[language], `${at}: the label`);
     assert.equal(m.chapterColour, rgb('#ff8f66'), `${at}: Gastronomía keeps its chapter colour`);
     // Step 2: the app's dark palette.
     assert.ok(m.background.includes('rgb(43, 48, 53)') && m.background.includes('rgb(20, 23, 25)'), `${at}: dark grey #2b3035 to #141719`);
     assert.ok(/radial-gradient\(.*rgba\(220, 53, 69/.test(m.background), `${at}: a soft red glow`);
-    assert.ok(m.dots.every((dot) => dot === rgb('#5cc98a')), `${at}: basil green dots`);
-    assert.equal(m.accent, rgb('#8bbce8'), `${at}: light blue accents`);
-    // Step 3: lead, five bullets as "Head: detail", a plain list, no card, no link.
-    assert.equal(m.lead, spanish.lead[language], `${at}: the lead`);
-    assert.ok(m.lead.startsWith(language === 'es' ? 'Elaboré y vendí pizzas veganas en La Plata' : 'I made and sold vegan pizzas in La Plata'), at);
-    assert.deepEqual(m.bullets, spanish.bullets.map((bullet) => bullet[language]), `${at}: five bullets, head then detail`);
-    assert.equal(m.bullets.length, 5);
-    assert.deepEqual(m.boldHeads, spanish.bullets.map((bullet) => bullet[language].split(': ')[0]), `${at}: the heads are the strong text`);
-    assert.ok(m.bold.every((weight) => weight >= 600), `${at}: heads in bold`);
-    assert.equal(m.listStyle, 'none', `${at}: a plain list`);
-    assert.ok(m.rules.every((width) => width === '1px') && m.ruleTop === '1px', `${at}: thin rules between the bullets`);
-    assert.deepEqual(m.boxed, [], `${at}: no boxed card around the text`);
-    assert.deepEqual(m.links, ['pyzza/'], `${at}: its one link is its detail page, none to the app (R55)`);
-    // Step 4: the browser window, the receipt and the polaroids.
-    assert.ok(m.browser, `${at}: the browser window shows`);
-    assert.deepEqual(m.browser.bar, { title: spanish.app.caption[language], controls: ['min', 'max', 'cls'], dots: 0, hidden: 'true' }, `${at}: the shared window header, caption on the left, three glyphs on the right, no coloured dots`);
-    assert.ok(parseFloat(m.browser.radius) > 0, `${at}: rounded corners`);
-    const matrix = m.browser.transform.match(/matrix\(([^)]+)\)/)[1].split(',').map(Number);
-    const angle = Math.atan2(matrix[1], matrix[0]) * 180 / Math.PI;
-    assert.ok(Math.abs(Math.abs(angle) - 1) < 0.3, `${at}: tilted about one degree (${angle})`);
-    assert.deepEqual(m.browser.covered, [true, true, true, true, true], `${at}: nothing over the capture`);
-    assert.ok(m.browser.imageVisible && m.browser.box.width > 400, `${at}: large (${m.browser.box.width}px)`);
-    assert.ok(m.ticket, `${at}: the receipt shows`);
-    assert.ok(m.ticket.box.y >= m.browser.box.bottom - 12, `${at}: the receipt is below the window`);
-    assert.equal(m.ticket.background, 'rgb(255, 255, 255)', `${at}: a white receipt`);
-    assert.equal(m.polaroids.length, 2, `${at}: two polaroids`);
-    for (const [index, polaroid] of m.polaroids.entries()) {
-      assert.equal(polaroid.alt, spanish.polaroids[index].alt[language], at);
-      assert.equal(polaroid.caption, spanish.polaroids[index].caption[language], at);
-      assert.ok(polaroid.captionShown, `${at}: its caption shows`);
-      assert.ok(polaroid.box.x >= m.ticket.box.right - 8, `${at}: beside the receipt`);
-    }
-    assert.deepEqual(m.strip.map(({ caption }) => caption), THUMBS[language].slice(0, 3), `${at}: the strip under the text`);
-    assert.ok(m.stripTop >= m.bulletsBottom, `${at}: under the text`);
-    // Step 5: the receipt.
-    if (language === 'es') {
-      assert.deepEqual(m.ticket.rows, RECEIPT.es.rows, `${at}: the receipt rows, in order`);
-      assert.equal(m.ticket.title, RECEIPT.es.title);
-      assert.equal(m.ticket.note, RECEIPT.es.note);
-    } else {
-      assert.deepEqual(m.ticket.rows.map(([, value]) => value), RECEIPT.en.values, `${at}: decimal points`);
-      assert.deepEqual(m.ticket.rows.map(([label]) => label), RECEIPT.en.labels, at);
-      assert.equal(m.ticket.title, RECEIPT.en.title);
-      assert.equal(m.ticket.note, RECEIPT.en.note);
-    }
-    // The figures add up as the app computes them: the three costs give Cost; Cost and gas with a 200 % margin give $500,46, rounded to $50.
-    const [ingredients, preparations, box, cost, gas, margin, price] = m.ticket.rows.map(([, value]) => Number(value.replace('$', '').replace(language === 'es' ? ',' : '', language === 'es' ? '.' : '')));
-    assert.equal(Math.round((ingredients + preparations + box) * 100), Math.round(cost * 100), `${at}: the three costs give Cost`);
-    assert.equal(Math.round((cost + gas) * 3 * 100), Math.round(margin * 100), `${at}: a 200 % margin on cost and gas`);
-    assert.equal(Math.round(margin / 50) * 50, price, `${at}: rounded to $50`);
-    assert.equal(m.ticket.totalLabel, language === 'es' ? 'Precio de venta' : 'Sale price', `${at}: the price row`);
-    assert.equal(m.ticket.totalBackground, rgb('#198754'), `${at}: the sale price on green`);
-    // Step 5, the viewer.
-    const state = await viewerOn(at);
-    assert.equal(state.title, THUMBS[language][3], `${at}: the viewer is captioned ${THUMBS[language][3]}`);
-    assert.equal(state.alt, ARIA_SHOT(language), at);
-    await press('Escape');
-    assert.equal((await viewerNow()).open, false);
+    assert.equal(m.accent, rgb('#8bbce8'), `${at}: light blue accent`);
+    // Step 4: the window at the left of the copy, turned about 8deg, glowing, at least 55 % of the width and 40 % of the height.
+    assert.ok(m.window.right <= m.copy.left + 1, `${at}: the window is at the left of the copy`);
+    assert.ok(Math.abs(m.yaw - 8) < 1.5, `${at}: turned about 8deg (${m.yaw.toFixed(1)})`);
+    assert.equal(m.glow, true, `${at}: a soft glow of the panel's colour behind it`);
+    assert.ok(m.window.width >= 0.55 * m.panel.width, `${at}: ${Math.round(100 * m.window.width / m.panel.width)} % of the panel's width`);
+    assert.ok(m.window.height >= 0.4 * m.panel.height, `${at}: ${Math.round(100 * m.window.height / m.panel.height)} % of the panel's height`);
+    await viewerOn(at, language);
   };
-  const smaller = async (size, language, { tablet, phone, tiny }) => {
+  // Steps 7 and 8: below 960px the window is on top, full width and not rotated, cropped from its top left corner.
+  const smaller = async (size, language, share) => {
     const at = `${size} ${language}`;
     await viewport(size);
     await settle();
+    await scrollToPanel(panelAt('pizzas'));
     const m = await measure();
-    assert.equal(m.browser, null, `${at}: no browser window`);
-    assert.deepEqual(m.strip.map(({ caption }) => caption), THUMBS[language], `${at}: four thumbnails`);
-    assert.equal(m.wordmark.text, 'Pyzza!', at);
-    if (tablet) {
-      assert.ok(m.ticket && m.polaroids.length === 2, `${at}: the receipt with the two polaroids`);
-      assert.ok(m.polaroids.every((polaroid) => polaroid.box.x >= m.ticket.box.right - 8), `${at}: beside the receipt`);
-      assert.ok(m.details.every(Boolean) && m.heads.every(Boolean), `${at}: the bullets show whole`);
-      assert.ok(m.strip.every(({ captionShown }) => captionShown), `${at}: thumbnails captioned`);
-    }
-    if (phone) {
-      assert.equal(m.polaroids.length, 0, `${at}: no polaroids`);
-      assert.ok(m.details.every((shown) => !shown) && m.heads.every(Boolean) && m.heads.length === 5, `${at}: only the five heads`);
-    }
-    if (phone && !tiny) assert.ok(m.ticket, `${at}: the receipt shows`);
-    if (tiny) {
-      assert.equal(m.ticket, null, `${at}: no receipt`);
-      assert.ok(m.strip.every(({ captionShown }) => !captionShown), `${at}: no captions under the thumbnails`);
-    }
-    const state = await viewerOn(at);
-    assert.equal(state.title, THUMBS[language][3], `${at}: Costeo opens the viewer`);
-    await press('Escape');
+    common(m, at, language);
+    assert.ok(m.window.bottom <= m.copy.top + 1, `${at}: the window is on top of the copy`);
+    assert.ok(m.window.width >= m.copy.width - 2, `${at}: full width`);
+    assert.ok(Math.abs(m.yaw) < 0.5 && Math.abs(m.tilt) < 0.5, `${at}: not rotated`);
+    assert.deepEqual(m.crop, ['cover', '0% 0%', '1 / 1'], `${at}: the capture cropped from its top left corner`);
+    if (share) assert.ok(m.window.height >= share * m.panel.height, `${at}: ${Math.round(100 * m.window.height / m.panel.height)} % of the panel's height`);
+    await viewerOn(at, language);
   };
 
   for (const language of ['es', 'en']) {
@@ -1742,12 +1665,12 @@ flow('Flow 21 — Pyzza! panel', async () => {
     assert.equal(await page.language(), language);
     // Steps 1 to 6.
     for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) await desktop(size, language);
-    // Steps 7 to 9.
-    await smaller('768x1024', language, { tablet: true });
-    await smaller('844x390', language, { tablet: true });
-    await smaller('390x844', language, { phone: true });
-    await smaller('360x640', language, { phone: true, tiny: true });
-    // Step 10: every size fits one screen.
+    // Steps 7 and 8; the landscape phone may scroll, so its share is not measured.
+    await smaller('768x1024', language, 0.4);
+    await smaller('844x390', language, 0);
+    await smaller('390x844', language, 0.25);
+    await smaller('360x640', language, 0.25);
+    // Step 9: every size fits one screen.
     for (const size of FIT_SIZES) {
       await viewport(size);
       await settle();
@@ -1755,7 +1678,7 @@ flow('Flow 21 — Pyzza! panel', async () => {
     }
   }
 
-  // Step 11: what screen readers get.
+  // Step 10: what screen readers get: the title, the capture once and its caption once.
   for (const language of ['es', 'en']) {
     await open({ fresh: true, hash: '#pizzas' });
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
@@ -1764,283 +1687,106 @@ flow('Flow 21 — Pyzza! panel', async () => {
       await settle();
       const at = `a11y ${size} ${language}`;
       const tree = await readerTree();
-      const headings = tree.filter(({ role, name }) => role === 'heading' && name.includes('Pyzza'));
-      assert.deepEqual(headings.map(({ name }) => name), ['Pyzza!'], `${at}: the title is Pyzza! and the slice is absent`);
-      assert.equal(tree.filter(({ role, name }) => ['button', 'link'].includes(role) && name.includes(ARIA_SHOT(language))).length, 1, `${at}: the costing capture once`);
-      assert.equal(tree.filter(({ role, name }) => role === 'image' && name === ARIA_SHOT(language)).length, 1, `${at}: its image once`);
-      // The receipt's term and definition nodes, found by its first label, in document order. A definition's text is in its child node.
-      // The dotted leader the page draws after each label is not announced: labels are compared exactly, and no node is made only of dots.
-      const { nodes } = await send('Accessibility.getFullAXTree');
-      const byId = new Map(nodes.map((node) => [node.nodeId, node]));
-      const textOf = (node) => (node.name?.value ? String(node.name.value) : (node.childIds ?? []).map((id) => textOf(byId.get(id))).join(''));
-      const live = nodes.filter((node) => !node.ignored && (node.role?.value === 'term' || node.role?.value === 'definition'));
-      const first = live.findIndex((node) => node.role.value === 'term' && textOf(node).startsWith(labelsOf(language)[0]));
-      assert.ok(first >= 0, `${at}: the receipt is in the tree`);
-      const pairs = live.slice(first, first + 14).map((node) => ({ role: node.role.value, name: textOf(node) }));
-      const terms = pairs.filter(({ role }) => role === 'term').map(({ name }) => name);
-      const definitions = pairs.filter(({ role }) => role === 'definition').map(({ name }) => name);
-      assert.deepEqual(pairs.map(({ role }) => role), Array.from({ length: 14 }, (_, index) => (index % 2 ? 'definition' : 'term')), `${at}: label and value pairs`);
-      assert.deepEqual(terms, labelsOf(language), `${at}: receipt labels read exactly, without dots`);
-      // The receipt is the list that holds its first label; the text nodes under it must be none made only of dots.
-      const under = (node) => [node, ...(node.childIds ?? []).flatMap((id) => under(byId.get(id)))];
-      let list = byId.get(live[first].parentId);
-      while (list && !under(list).includes(live[first + 13])) list = byId.get(list.parentId);
-      const dotOnly = under(list).filter((node) => !node.ignored && /^[\s.]*\.[\s.]*$/.test(String(node.name?.value ?? '')));
-      assert.ok(under(list).includes(live[first + 13]), `${at}: the receipt's whole subtree is checked`);
-      assert.deepEqual(dotOnly.map((node) => node.name.value), [], `${at}: no text node made only of dots`);
-      assert.deepEqual(definitions, spanish.receipt.rows.map((row) => row.value[language]), `${at}: receipt values`);
-      assert.ok(definitions[0] === (language === 'es' ? '$67,92' : '$67.92'), `${at}: in the page language`);
-      if (size === '360x640') {
-        const text = (await readerText()).toLowerCase();
-        const needed = [...spanish.bullets.map((bullet) => bullet[language].split(': ').slice(1).join(': ')), spanish.receipt.title[language], spanish.receipt.note[language],
-          ...spanish.polaroids.flatMap((item) => [item.alt[language], item.caption[language]])];
-        assert.deepEqual(needed.filter((item) => !text.includes(item.toLowerCase())), [], `${at}: hidden details still read`);
-      }
+      assert.deepEqual(tree.filter(({ role, name }) => role === 'heading' && name.includes('Pyzza')).map(({ name }) => name), ['Pyzza!'], `${at}: the title is Pyzza! and the slice is absent`);
+      assert.equal(tree.filter(({ role, name }) => ['button', 'link'].includes(role) && name.includes(spanish.app.alt[language])).length, 1, `${at}: the costing capture once`);
+      assert.equal(tree.filter(({ role, name }) => role === 'image' && name === spanish.app.alt[language]).length, 1, `${at}: its image once`);
+      // Read once as text (the window, a figure, is named after it too).
+      assert.equal(tree.filter(({ role, name }) => role === 'StaticText' && name === spanish.app.caption[language]).length, 1, `${at}: its caption once`);
     }
   }
+
+  // Step 11: print: the lead and the capture whole, uncropped and without the tilt; no receipt on the portfolio.
+  await open({ fresh: true, hash: '#pizzas' });
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const paper = await evaluate(`(() => { const image = document.querySelector('#pizzas .browser img'); const box = image.getBoundingClientRect();
+    return { lead: ${SEEN}(document.querySelector('#pizzas .lead')), header: ${SEEN}(document.querySelector('#pizzas .browser .bar')),
+      whole: Math.abs(box.width / box.height - image.naturalWidth / image.naturalHeight) < 0.02, turned: getComputedStyle(document.querySelector('#pizzas .browser')).transform !== 'none',
+      receipt: document.querySelectorAll('#pizzas .ticket').length }; })()`);
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.deepEqual(paper, { lead: true, header: true, whole: true, turned: false, receipt: 0 }, 'print: the lead and the whole capture in its window, no receipt');
 });
 
 flow('Flow 22 — Student Union classes', async () => {
   const spanish = panel('leadership');
-  const courses = spanish.lessons;
   const rgb = (hex) => `rgb(${[1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(', ')})`;
-  const headingOf = (course, language) => `${course.title[language]} · ${course.meta[language]}`;
-  const framesOf = (language) => courses.flatMap((course) => course.shots.map((shot) => ({ ...shot, label: `${UI.viewer.open[language]}: ${shot.alt[language]}`, caption: shot.caption[language] })));
-  const FILES = /^assets\/site\/clase-[a-z0-9-]+\.webp$/;
   const measure = () => evaluate(`(() => {
     const root = document.querySelector('#leadership');
     const box = (element) => { const { x, y, width, height, left, right, top, bottom } = element.getBoundingClientRect(); return { x, y, width, height, left, right, top, bottom }; };
-    const shown = ${SEEN};
-    const photo = root.querySelector('.work-photo');
-    const copy = root.querySelector('.work-copy');
     const eyebrow = root.querySelector('.eyebrow');
+    const photo = root.querySelector('.poster-photo');
+    const lead = root.querySelector('.lead');
+    const link = root.querySelector('.to-page a');
+    const stats = root.querySelector('.poster-stats');
     return {
       title: root.querySelector('h2').textContent, label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
-      lines: root.querySelectorAll('.place, .note').length, lead: root.querySelector('.lead').textContent, background: getComputedStyle(root).backgroundColor,
-      photo: { box: box(photo), natural: photo.querySelector('img').naturalWidth / photo.querySelector('img').naturalHeight, image: box(photo.querySelector('img')) },
-      copyOverPhoto: Math.min(copy.getBoundingClientRect().right, photo.getBoundingClientRect().right) - Math.max(copy.getBoundingClientRect().left, photo.getBoundingClientRect().left) > 0
-        && Math.min(copy.getBoundingClientRect().bottom, photo.getBoundingClientRect().bottom) - Math.max(copy.getBoundingClientRect().top, photo.getBoundingClientRect().top) > 0,
-      photoIsButton: photo.querySelector('button, [data-role="zoom"]') !== null,
-      chips: shown(root.querySelector('.chips')),
-      embeds: root.querySelectorAll('iframe, video, embed, object').length,
-      lessonsBox: box(root.querySelector('.lessons')), lessonsGap: parseFloat(getComputedStyle(root.querySelector('.lessons')).rowGap),
-      cards: [...root.querySelectorAll('.taught')].map((card) => {
-        const head = card.querySelector('h3'); const link = head.querySelector('a'); const meta = head.querySelector('.taught-meta'); const separator = head.querySelector('.sr-only');
-        const list = card.querySelector('.frames');
-        const figures = [...list.querySelectorAll('figure')];
-        return {
-          heading: head.textContent, anchors: head.querySelectorAll('a').length, linkText: link.textContent, href: link.getAttribute('href'), target: link.target, rel: link.rel,
-          after: getComputedStyle(link, '::after').content, afterColour: getComputedStyle(link, '::after').color, linkColour: getComputedStyle(link).color,
-          separator: separator.textContent, separatorShown: shown(separator), metaInLink: link.contains(meta), metaText: meta.textContent,
-          metaTransform: getComputedStyle(meta).textTransform, metaSize: parseFloat(getComputedStyle(meta).fontSize), metaWeight: getComputedStyle(meta).fontWeight, metaSpacing: getComputedStyle(meta).letterSpacing,
-          linkBox: box(link), metaBox: box(meta), cardBox: box(card), headMargin: parseFloat(getComputedStyle(head).marginBottom), cardPadding: parseFloat(getComputedStyle(card).paddingTop), cardRadius: getComputedStyle(card).borderTopLeftRadius,
-          isList: list.tagName === 'UL', listBox: box(list), rowTop: new Set(figures.map((figure) => Math.round(figure.getBoundingClientRect().top))).size,
-          frames: figures.map((figure) => {
-            const zoom = figure.querySelector('[data-role="zoom"]'); const image = zoom.querySelector('img'); const caption = figure.querySelector('figcaption');
-            return { label: zoom.getAttribute('aria-label'), alt: image.alt, src: image.getAttribute('src'), srcset: image.getAttribute('srcset') ?? '', natural: [image.naturalWidth, image.naturalHeight], loaded: image.complete && image.naturalWidth > 0,
-              figure: box(figure), zoom: box(zoom), image: box(image), radius: getComputedStyle(zoom).borderTopLeftRadius, clips: getComputedStyle(zoom).overflow, shadow: getComputedStyle(figure).boxShadow,
-              caption: caption.textContent, captionShown: shown(caption), captionBox: box(caption), captionPosition: getComputedStyle(caption).position, captionBackground: getComputedStyle(caption).backgroundImage,
-              captionColour: getComputedStyle(caption).color, sourceFrames: [...figure.querySelectorAll('img')].length };
-          })
-        };
-      })
+      lines: root.querySelectorAll('.place, .note').length, lead: lead.textContent, leadSize: parseFloat(getComputedStyle(lead).fontSize),
+      figures: [...stats.querySelectorAll(':scope > div')].map((figure) => [figure.querySelector('dt').textContent, figure.querySelector('dd').textContent, ${SEEN}(figure)]),
+      gone: root.querySelectorAll('.chips, .lessons, .taught, .frames, h3, [data-role="zoom"], iframe, video, embed, object').length,
+      links: [...root.querySelectorAll('a')].map((item) => [item.getAttribute('href'), item.textContent, item.target]),
+      photo: box(photo.querySelector('img')), photoShown: ${SEEN}(photo.querySelector('img')), photoHidden: photo.getAttribute('aria-hidden'), photoButton: photo.closest('button, a, [data-role="zoom"]') !== null || photo.querySelector('button, a') !== null,
+      leadBox: box(lead), linkBox: box(link), statsBox: box(stats), screen: innerHeight, background: getComputedStyle(root).backgroundImage + ' ' + getComputedStyle(root).backgroundColor
     };
   })()`);
-  const focusRing = () => evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0; })()`);
-  // The panel at one size and language, steps 1 and 2 (and, where the size drops nothing, 7 and 10).
   const look = async (size, language) => {
     const at = `${size} ${language}`;
     await viewport(size);
     await settle();
     await scrollToPanel(panelAt('leadership'));
     const m = await measure();
-    const wide = Number(size.split('x')[0]) >= 720;
-    const desktop = Number(size.split('x')[0]) >= 960 && size !== '844x390';
-    // Step 1: title, label in the UNLP colour, no place or note line, lead, dark panel, copy card clear of the photo.
+    // Steps 1 to 4: title, label in the UNLP colour, no place or note, the lead, two figures, one link under the lead, nothing that left the panel.
     assert.equal(m.title, spanish.title[language], `${at}: the title`);
-    assert.equal(m.title, language === 'es' ? 'Centro de Estudiantes' : 'Student Union');
     assert.equal(m.label, 'UNLP · CEFI · 2023–2024', `${at}: the label`);
     assert.equal(m.chapterColour, rgb('#c9a2ff'), `${at}: UNLP in its chapter colour`);
     assert.equal(m.lines, 0, `${at}: no place line and no note line`);
-    assert.ok(m.lead.endsWith(language === 'es' ? 'También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.' : 'I also taught open classes, recorded on the group\'s channel: over 3,500 views.'), `${at}: the lead`);
-    assert.equal(m.lead, spanish.lead[language]);
-    assert.equal(m.background, 'rgb(16, 13, 24)', `${at}: dark`);
-    if (size !== '844x390') assert.equal(m.copyOverPhoto, false, `${at}: the copy card does not cover the photo`);
-    assert.equal(m.photoIsButton, false, `${at}: the team photo does not enlarge`);
-    // Step 2: two cards in order, heading read as "title · meta", the separator not drawn, only the title a link.
-    assert.equal(m.cards.length, 2, `${at}: two course cards`);
-    assert.equal(m.embeds, 0, `${at}: no video player`);
-    for (const [index, card] of m.cards.entries()) {
-      const course = courses[index];
-      assert.equal(card.heading, headingOf(course, language), `${at}: heading ${index + 1} reads title, separator and meta`);
-      assert.equal(card.anchors, 1, `${at}: one link in the heading`);
-      assert.equal(card.linkText, course.title[language], `${at}: only the title is the link`);
-      assert.equal(card.metaInLink, false, `${at}: the meta is plain text`);
-      assert.equal(card.metaText, course.meta[language]);
-      assert.equal(card.href, course.link);
-      assert.deepEqual([card.target, /\bnoopener\b/.test(card.rel)], ['_blank', true], `${at}: new tab, no opener`);
-      assert.equal(card.separator, ' · ', `${at}: the separator is there for readers`);
-      assert.equal(card.separatorShown, false, `${at}: the separator is not drawn`);
-      assert.ok(card.after.includes('↗'), `${at}: an arrow after the title`);
-      assert.equal(card.afterColour, rgb('#c59bff'), `${at}: an accent arrow`);
-      assert.equal(card.metaTransform, 'uppercase', `${at}: meta in small capitals`);
-      assert.ok(card.metaSize <= 11 && Number(card.metaWeight) >= 600 && card.metaSpacing !== 'normal', `${at}: small, spaced meta (${card.metaSize}px)`);
-      // The meta sits at the right on the title's line, or, where the card is too narrow for both, on its own line right under the title (the link's 14px padding overlaps its box), never over it.
-      const beside = card.metaBox.left >= card.linkBox.right;
-      if (beside) assert.ok(wide ? card.cardBox.right - card.metaBox.right < 24 : true, `${at}: course ${index + 1}: beside the title, the meta sits at the right edge (${card.cardBox.right - card.metaBox.right})`);
-      else assert.ok(card.metaBox.top >= card.linkBox.bottom - 15 && card.metaBox.top - card.linkBox.bottom < 12 && Math.abs(card.metaBox.left - card.linkBox.left) < 2, `${at}: course ${index + 1}: the meta wraps to its own line right under the title`);
-      if (desktop && size !== '1024x768') assert.ok(beside, `${at}: course ${index + 1}: the meta sits to the right of the title`);
-      if (size !== '844x390') assert.ok(card.cardBox.top >= m.photo.box.bottom - 4 || card.cardBox.left >= m.photo.box.right - 4 || card.cardBox.right <= m.photo.box.left + 4 || card.cardBox.bottom <= m.photo.box.top + 4, `${at}: the card is not over the photo`);
-      assert.notEqual(card.cardRadius, '0px', `${at}: a card with rounded corners`);
-      assert.equal(card.isList, true, `${at}: the frames are a list`);
-      assert.equal(card.frames.length, course.shots.length, `${at}: ${course.shots.length} frames`);
-      assert.equal(card.rowTop, 1, `${at}: the frames share one row`);
-      const first = card.frames[0].figure; const last = card.frames.at(-1).figure;
-      assert.ok(Math.abs(first.left - card.listBox.left) <= 1 && Math.abs(last.right - card.listBox.right) <= 1, `${at}: the row fills its width`);
-      for (const [number, frame] of card.frames.entries()) {
-        const shot = course.shots[number];
-        assert.equal(frame.label, `${UI.viewer.open[language]}: ${shot.alt[language]}`, `${at}: the button`);
-        assert.equal(frame.alt, shot.alt[language]);
-        assert.ok(FILES.test(frame.src) && frame.srcset.split(',').filter(Boolean).every((entry) => FILES.test(entry.trim().split(' ')[0])), `${at}: a file of the site ${frame.src} / ${frame.srcset}`);
-        assert.ok(frame.loaded && frame.natural[0] / frame.natural[1] > 1.7, `${at}: the picture loads, 16:9 before the crop`);
-        assert.ok(Math.abs(frame.image.width / frame.image.height - 1.6) < 0.03 || !wide, `${at}: cropped to 16:10 (${frame.image.width / frame.image.height})`);
-        assert.ok(frame.zoom.width >= 44 && frame.zoom.height >= 44, `${at}: a 44 pixel target (${frame.zoom.width}x${frame.zoom.height})`);
-        assert.notEqual(frame.radius, '0px', `${at}: rounded corners`);
-        assert.equal(frame.clips, 'hidden', `${at}: the frame clips its picture`);
-        assert.notEqual(frame.shadow, 'none', `${at}: a shadow`);
-        assert.equal(frame.caption, shot.caption[language], `${at}: the caption`);
-        if (wide) {
-          assert.ok(frame.captionShown, `${at}: the caption shows`);
-          assert.equal(frame.captionPosition, 'absolute', `${at}: the caption sits over the frame`);
-          assert.ok(Math.abs(frame.captionBox.bottom - frame.figure.bottom) <= 1 && Math.abs(frame.captionBox.width - frame.figure.width) <= 1, `${at}: on a band across the lower edge`);
-          assert.ok(/linear-gradient\(.*rgba?\(11, 9, 17/.test(frame.captionBackground), `${at}: the band is dark`);
-          assert.equal(frame.captionColour, 'rgb(255, 255, 255)', `${at}: white caption`);
-        }
-      }
-    }
+    assert.equal(m.lead, spanish.lead[language], `${at}: the lead`);
+    assert.deepEqual(m.figures, spanish.stats.map(({ value, label }) => [value[language], label[language], true]), `${at}: the two figures with their lines`);
+    assert.equal(m.gone, 0, `${at}: no chips, course headings, class frames, video or enlargeable picture`);
+    assert.deepEqual(m.links, [[spanish.page.href, spanish.page.label[language], '']], `${at}: its one link is the page button, in the same tab`);
+    assert.ok(m.linkBox.top >= m.leadBox.bottom - 1, `${at}: the page button is under the lead`);
+    // Step 5: the photo on top, decorative, 16:9 at most 36 % of the screen below 960px, 21:9 at most 46 % from 960px.
+    assert.equal(m.photoShown, true, `${at}: the photo shows`);
+    assert.ok(m.photo.bottom <= m.leadBox.top + 1, `${at}: the photo is on top`);
+    assert.deepEqual([m.photoHidden, m.photoButton], ['true', false], `${at}: the photo is decorative, not a button`);
+    const wide = widthOf(size) >= 960;
+    const [ratio, share] = wide ? [21 / 9, 0.46] : [16 / 9, 0.36];
+    assert.ok(m.photo.width / m.photo.height >= ratio - 0.03, `${at}: the photo is at least as wide as ${wide ? '21:9' : '16:9'} (${(m.photo.width / m.photo.height).toFixed(2)})`);
+    assert.ok(m.photo.height <= share * m.screen + 1, `${at}: the photo takes ${Math.round(100 * m.photo.height / m.screen)} % of the screen's height`);
+    // Step 1 and 7: from 960px the lead at the left and the figures at the right; below, the photo, then the copy, then the figures.
+    if (wide) assert.ok(m.statsBox.left >= m.leadBox.right - 1, `${at}: the figures at the right of the lead`);
+    else assert.ok(m.statsBox.top >= m.linkBox.bottom - 1, `${at}: the figures under the copy`);
     return m;
-  };
-  // Step 4: the course titles open the playlists in a tab that cannot reach back; nothing comes from YouTube while browsing.
-  const tabs = new WebSocket((await (await fetch(`http://127.0.0.1:${devtoolsPort}/json/version`)).json()).webSocketDebuggerUrl);
-  await new Promise((done) => { tabs.onopen = done; });
-  const created = [];
-  let tabId = 0;
-  const tabSend = (method, params = {}) => new Promise((done) => { const id = ++tabId; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { tabs.removeEventListener('message', listen); done(message.result); } }; tabs.addEventListener('message', listen); tabs.send(JSON.stringify({ id, method, params })); });
-  tabs.addEventListener('message', ({ data }) => { const message = JSON.parse(data); if (message.method === 'Target.targetCreated') created.push(message.params.targetInfo); });
-  await tabSend('Target.setDiscoverTargets', { discover: true });
-  const playlistTab = async (index) => {
-    const before = created.length;
-    await clickOn(`#leadership .taught:nth-child(${index + 1}) h3 a`);
-    for (let waited = 0; created.length === before && waited < 5000; waited += 100) await sleep(100);
-    const info = created.slice(before).find(({ type }) => type === 'page');
-    assert.ok(info, `the title of course ${index + 1} opens a new tab`);
-    await sleep(200);
-    await tabSend('Target.closeTarget', { targetId: info.targetId });
-    return info;
-  };
-  // Step 5: the viewer, zoom and pan, Escape, and the tab order with its focus rings.
-  const viewerCheck = async (language, { touch = false, size }) => {
-    const at = `${size} ${language}`;
-    const first = framesOf(language)[0];
-    const centre = await shotCentre(first.caption, '#leadership');
-    if (touch) { await tap(centre.x, centre.y); await sleep(300); } else { await clickAt(centre); await sleep(300); }
-    let state = await viewerNow();
-    assert.equal(state.open, true, `${at}: the frame opens the viewer`);
-    assert.equal(state.title, first.caption, `${at}: captioned ${first.caption}`);
-    assert.equal(state.alt, first.alt[language], `${at}: described`);
-    assert.ok(state.hasImage && !state.broken, `${at}: the picture shows`);
-    assert.equal(state.focus, 'viewer-close', `${at}: focus on ×`);
-    if (!touch) {
-      for (let step = 0; step < 3; step++) await press('Plus');
-      await sleep(300);
-      const zoomed = await viewerNow();
-      assert.ok(zoomed.scale > 1, `${at}: + zooms in`);
-      for (const arrow of ['ArrowRight', 'ArrowDown']) await press(arrow);
-      await sleep(300);
-      const moved = await viewerNow();
-      assert.ok(moved.x !== zoomed.x || moved.y !== zoomed.y, `${at}: the arrows move it`);
-      await press('Zero');
-      await sleep(300);
-      assert.equal((await viewerNow()).scale, 1, `${at}: 0 fits it back`);
-    }
-    await press('Escape');
-    state = await viewerNow();
-    assert.equal(state.open, false, `${at}: Escape closes it`);
-    assert.equal(await evaluate(`document.activeElement.getAttribute('aria-label')`), first.label, `${at}: focus returns to the frame`);
-  };
-  const tabOrder = async (language, size) => {
-    const at = `${size} ${language}`;
-    await evaluate(`(() => { const controls = [...document.querySelector('#leadership').previousElementSibling.querySelectorAll('a[href], button')].filter((control) => control.getClientRects().length); controls.at(-1).focus(); })()`);
-    const visited = [];
-    for (let step = 0; step < 14; step++) {
-      await press('Tab');
-      const inside = await evaluate(`document.activeElement.closest('#leadership') !== null`);
-      if (!inside) break;
-      visited.push(await evaluate(`document.activeElement.getAttribute('aria-label') ?? document.activeElement.textContent`));
-      assert.equal(await focusRing(), true, `${at}: a visible focus ring on ${visited.at(-1)}`);
-    }
-    assert.deepEqual(visited, [panel('leadership').page.label[language], courses[0].title[language], ...framesOf(language).slice(0, 5).map(({ label }) => label), courses[1].title[language], ...framesOf(language).slice(5).map(({ label }) => label)], `${at}: focus visits the detail link, the titles and the nine frames in reading order`);
   };
 
   for (const language of ['es', 'en']) {
     await open({ fresh: true, hash: '#leadership' });
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
     assert.equal(await page.language(), language);
-    // Steps 1 to 6 at the desktops.
-    for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) {
-      const m = await look(size, language);
-      assert.ok(m.chips, `${size} ${language}: the chips show`);
-      assert.ok(m.photo.natural > 0);
-      await scrollToPanel(panelAt('leadership'));
-      for (const index of [0, 1]) {
-        const info = await playlistTab(index);
-        assert.ok(info.canAccessOpener === false, `${size} ${language}: the tab for course ${index + 1} cannot reach back (canAccessOpener ${info.canAccessOpener})`);
-        assert.ok(info.url.includes(courses[index].link.split('?list=')[1]) || info.url === '' || info.url === 'about:blank', `${size} ${language}: the playlist ${info.url}`);
-      }
-      assert.deepEqual(requests.filter((url) => /youtu|ytimg|googlevideo|ggpht/.test(url) && !/playlist/.test(url)), [], `${size} ${language}: the page requests nothing from YouTube`);
-      await viewerCheck(language, { size });
-      await tabOrder(language, size);
-    }
-    // Step 1: the one dark theme.
+    // Steps 1 to 6 at the desktops, 7 at the tablet and the phones.
+    const sizes = {};
+    for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080', '768x1024', '390x844', '360x640']) sizes[size] = await look(size, language);
+    assert.ok(paintsDark(sizes['1440x900'].background), `${language}: the panel is dark`);
+    // Clicking the photo opens nothing.
     await viewport('1440x900');
-    assert.ok(paintsDark((await measure()).background), `${language}: the panel is dark`);
-    assert.deepEqual(await evaluate(contrastAudit('#leadership *')), [], `${language}: contrast`);
-    // Step 7: the tablet drops nothing and has a shorter photo.
-    const desktop = await look('1440x900', language);
-    const tablet = await look('768x1024', language);
-    assert.ok(tablet.chips, `${language}: the tablet shows the chips`);
-    assert.ok(tablet.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the tablet shows the nine captions`);
-    assert.ok(tablet.photo.box.width / tablet.photo.box.height > tablet.photo.natural * 1.1, `${language}: the tablet photo is cropped shorter than its picture (${tablet.photo.box.width / tablet.photo.box.height} against ${tablet.photo.natural})`);
-    assert.ok(desktop.photo.box.width / desktop.photo.box.height < tablet.photo.box.width / tablet.photo.box.height, `${language}: shorter than on the desktop`);
-    await viewerCheck(language, { size: '768x1024' });
-    // Step 10: the landscape phone shows the chips, the note and the captions.
-    const landscape = await look('844x390', language);
-    assert.ok(landscape.chips && landscape.cards.flatMap((card) => card.frames).every((frame) => frame.captionShown), `${language}: the landscape phone shows chips and captions`);
-    assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `${language}: no sideways scroll on the landscape phone`);
-    // Steps 8 and 9: the phones.
-    const phone = await look('390x844', language);
-    await viewerCheck(language, { size: '390x844', touch: true });
-    const tiny = await look('360x640', language);
-    await viewerCheck(language, { size: '360x640', touch: true });
-    for (const [size, m] of [['390x844', phone], ['360x640', tiny]]) {
-      assert.equal(m.chips, false, `${size} ${language}: the chips are not shown`);
-      assert.ok(m.cards.flatMap((card) => card.frames).every((frame) => !frame.captionShown), `${size} ${language}: the captions are not shown`);
-      assert.equal(m.cards.flatMap((card) => card.frames).length, 9, `${size} ${language}: nine frames`);
-      assert.ok(m.cards.flatMap((card) => card.frames).every((frame) => frame.zoom.width >= 44 && frame.zoom.height >= 44), `${size} ${language}: nine frames at 44 by 44 or more`);
-    }
-    assert.ok(tiny.photo.box.height < phone.photo.box.height, `${language}: a shorter photo at 360x640 (${tiny.photo.box.height} against ${phone.photo.box.height})`);
-    assert.ok(tiny.lessonsGap < phone.lessonsGap && tiny.cards[0].headMargin < phone.cards[0].headMargin, `${language}: a tighter card at 360x640`);
-    // Step 11: every size fits one screen, and every text keeps its contrast.
+    await settle();
+    await scrollToPanel(panelAt('leadership'));
+    await clickAt(await evaluate(`(() => { const box = document.querySelector('#leadership .poster-photo img').getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`));
+    await sleep(250);
+    assert.equal((await viewerNow()).open, false, `${language}: clicking the photo opens nothing`);
+    // Step 7: at 360x640 the lead is set smaller than at 390x844, and from 960px it is not smaller.
+    assert.ok(sizes['360x640'].leadSize < sizes['390x844'].leadSize, `${language}: a smaller lead at 360x640`);
+    for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) assert.ok(sizes[size].leadSize >= sizes['390x844'].leadSize, `${language}: the lead is not smaller at ${size}`);
+    // Step 8: every size fits one screen, and every text keeps its contrast.
     for (const size of FIT_SIZES) {
       await viewport(size);
       await settle();
+      await scrollToPanel(panelAt('leadership'));
       assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${size} ${language}`);
       assert.deepEqual(await evaluate(contrastAudit('#leadership *')), [], `contrast ${size} ${language}`);
     }
   }
-  tabs.close();
+  assert.deepEqual(requests.filter((url) => /youtu|ytimg|googlevideo|ggpht/.test(url)), [], 'the page requests nothing from YouTube');
 
-  // Step 12: what screen readers get.
+  // Step 9: what screen readers get: the lead and both figures with their lines; no video player.
   for (const language of ['es', 'en']) {
     await open({ fresh: true, hash: '#leadership' });
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
@@ -2049,30 +1795,20 @@ flow('Flow 22 — Student Union classes', async () => {
       await settle();
       const at = `a11y ${size} ${language}`;
       const tree = await readerTree();
-      for (const course of courses) {
-        // Chrome's tree gives the name as drawn, in capitals; the page text (step 2) is read exactly.
-        assert.equal(tree.filter(({ role, name }) => role === 'heading' && name.toLowerCase() === headingOf(course, language).toLowerCase()).length, 1, `${at}: heading "${headingOf(course, language)}" exactly`);
-        assert.equal(tree.filter(({ role, name }) => role === 'link' && name === course.title[language]).length, 1, `${at}: the title is a link`);
-      }
-      for (const frame of framesOf(language)) assert.equal(tree.filter(({ role, name }) => role === 'button' && name === frame.label).length, 1, `${at}: button "${frame.label}"`);
-      const text = (await readerText());
-      for (const frame of framesOf(language)) assert.ok(text.split('\n').includes(frame.caption), `${at}: the caption ${frame.caption} is read`);
-      assert.deepEqual(spanish.tags.map((item) => item[language]).filter((item) => !text.toLowerCase().includes(item.toLowerCase())), [], `${at}: the chips are read`);
+      const text = tree.map(({ name }) => name).join('\n');
+      assert.ok(text.includes(spanish.lead[language]), `${at}: the lead`);
+      for (const { value, label } of spanish.stats) assert.ok(text.includes(value[language]) && text.includes(label[language]), `${at}: ${value[language]} ${label[language]}`);
+      assert.equal(tree.filter(({ role }) => ['video', 'Video', 'Iframe', 'iframe'].includes(role)).length, 0, `${at}: no video player`);
     }
   }
 
-  // Step 13: print preview.
+  // Step 10: print preview: the photo, the lead and the two figures.
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#leadership' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const printed = await evaluate(`(() => { const shown = ${SEEN};
-      return { headings: [...document.querySelectorAll('#leadership .taught h3')].map((head) => [head.textContent, shown(head)]),
-        frames: [...document.querySelectorAll('#leadership .frames figure')].map((figure) => [figure.querySelector('figcaption').textContent, shown(figure), shown(figure.querySelector('figcaption'))]),
-        chips: shown(document.querySelector('#leadership .chips')) }; })()`);
+    const printed = await evaluate(`[document.querySelector('#leadership .poster-photo img'), document.querySelector('#leadership .lead'), ...document.querySelectorAll('#leadership .poster-stats > div')].map(${SEEN})`);
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(printed.headings, courses.map((course) => [headingOf(course, 'es'), true]), `${size}: both course headings print with their meta`);
-    assert.deepEqual(printed.frames, framesOf('es').map(({ caption }) => [caption, true, true]), `${size}: the nine frames print with their captions`);
-    assert.equal(printed.chips, true, `${size}: the chips print`);
+    assert.deepEqual(printed, [true, true, true, true], `${size}: the photo, the lead and the two figures print`);
   }
 });
 
@@ -2185,21 +1921,21 @@ flow('Flow 23 — FAU technical support panel', async () => {
     assert.equal(m.lines, 0, `${at}: no place line and no note`);
     // Step 2: the lead.
     assert.equal(m.lead, language === 'es'
-      ? 'Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes.'
-      : 'I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers.', `${at}: the lead`);
-    // Step 3: the work order with five ticked rows, then the chips.
+      ? 'A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público.'
+      : 'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.', `${at}: the lead`);
+    // Step 3: the work order with four ticked rows, and no chips (R58).
     assert.equal(m.checkTitle, language === 'es' ? 'Trabajo realizado' : 'Work done', `${at}: the checklist title`);
     assert.deepEqual(m.rows, language === 'es'
-      ? ['Migración de los discos a SATA', 'Reinstalación de los sistemas operativos en todos los equipos', 'Mantenimiento preventivo: pasta térmica y limpieza de gabinetes', 'Reorganización de las conexiones de red', 'Tendido Ethernet de los puestos de atención al público']
-      : ['Drives migrated to SATA', 'Operating systems reinstalled on every machine', 'Preventive maintenance: thermal paste and case cleaning', 'Network connections reorganised', 'Ethernet cabling for the public service stations'], `${at}: the five rows, in order`);
-    assert.deepEqual(m.ticks, [true, true, true, true, true], `${at}: every row ticked`);
-    assert.deepEqual(m.chips, language === 'es' ? ['Hardware', 'Redes', 'Cableado Ethernet', 'Mantenimiento preventivo', 'Atención al público'] : ['Hardware', 'Networking', 'Ethernet cabling', 'Preventive maintenance', 'Customer service'], `${at}: the chips`);
+      ? ['Migración de los discos a SATA', 'Reinstalación de sistemas operativos', 'Pasta térmica y limpieza de gabinetes', 'Tendido Ethernet y reorganización de red']
+      : ['Drives migrated to SATA', 'Operating systems reinstalled', 'Thermal paste and case cleaning', 'Ethernet cabling and network tidy-up'], `${at}: the four rows, in order`);
+    assert.deepEqual(m.ticks, [true, true, true, true], `${at}: every row ticked`);
+    assert.deepEqual(m.chips, [], `${at}: no chips`);
     // Step 4: the photo framed as proof with no callout and no caption, not enlarged; four tiles with decorative icons.
     assert.deepEqual([m.captions, m.photoText], [0, ''], `${at}: no callout and no caption on or under the photo`);
     assert.equal(m.alt, language === 'es' ? 'Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé' : "The copy centre's public PC stations, with the Ethernet cabling I installed", `${at}: the photo's description`);
     assert.equal(m.loaded, true, `${at}: the photo loads`);
     assert.equal(m.photoControls, 0, `${at}: the photo opens nothing`);
-    assert.deepEqual(m.tiles, language === 'es' ? ['Puestos de trabajo', 'Puestos de librería', 'Servidor de archivos', 'Plotters'] : ['Workstations', 'Bookshop stations', 'File server', 'Plotters'], `${at}: the four tiles`);
+    assert.deepEqual(m.tiles, language === 'es' ? ['Puestos de trabajo', 'Librería', 'Servidor de archivos', 'Plotters'] : ['Workstations', 'Bookshop', 'File server', 'Plotters'], `${at}: the four tiles`);
     assert.deepEqual(m.icons, [true, true, true, true], `${at}: each tile has a decorative icon`);
     // Step 5: no Samba, no count of machines, no link.
     assert.ok(!/samba/i.test(m.outside), `${at}: no server software named`);
@@ -2207,9 +1943,9 @@ flow('Flow 23 — FAU technical support panel', async () => {
     assert.equal(m.links + m.buttons, 0, `${at}: no link and no button`);
     assert.ok(paintsDark(m.background), `${at}: dark`);
     // Steps 8 to 11: what drops where.
-    assert.equal(m.chipsShown && m.tilesShown, wide, `${at}: tiles and chips ${wide ? 'show' : 'are not shown'}`);
+    assert.equal(m.tilesShown, wide, `${at}: the tiles ${wide ? 'show' : 'are not shown'}`);
     if (widthOf(size) < 960) assert.ok(m.photoTop.bottom <= m.leadBox.top + 1, `${at}: the photo goes on top`);
-    else assert.ok(m.photoTop.left >= m.copyBox.right - 1, `${at}: the photo beside the work order`);
+    else assert.ok(m.photoTop.right <= m.copyBox.left + 1, `${at}: the photo at the left of the work order`);
     // Step 12: fits, with contrast.
     await panelFits('fau', at);
   };
@@ -2249,7 +1985,7 @@ flow('Flow 23 — FAU technical support panel', async () => {
       const at = `a11y ${size} ${language}`;
       const tree = await readerTree();
       const names = tree.map(({ name }) => name);
-      for (const text of [fau.lead[language], fau.checklist.title[language], ...fau.checklist.rows.map((row) => row[language]), ...fau.tags.map((tag) => tag[language]), ...fau.tiles.map((tile) => tile.name[language])]) {
+      for (const text of [fau.lead[language], fau.checklist.title[language], ...fau.checklist.rows.map((row) => row[language]), ...fau.tiles.map((tile) => tile.name[language])]) {
         assert.ok(names.some((name) => name.toLowerCase().includes(text.toLowerCase())), `${at}: ${text}`);
       }
       assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === fau.photo.alt[language]).length, 1, `${at}: the photo is an image with its description`);
@@ -2260,10 +1996,10 @@ flow('Flow 23 — FAU technical support panel', async () => {
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#fau' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const cut = await evaluate(`${JSON.stringify(['#fau .order li', '#fau .chips li', '#fau .scope li', '#fau .bench-photo img'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const cut = await evaluate(`${JSON.stringify(['#fau .order li', '#fau .scope li', '#fau .bench-photo img'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
     const callouts = await count('#fau .callout, #fau .bench-photo figcaption');
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(cut, [], `${size}: the checklist, chips, tiles and the photo print`);
+    assert.deepEqual(cut, [], `${size}: the checklist, the tiles and the photo print`);
     assert.equal(callouts, 0, `${size}: with no callout`);
   }
 });
@@ -2271,14 +2007,14 @@ flow('Flow 23 — FAU technical support panel', async () => {
 flow('Flow 24 — Panel labels', async () => {
   const LABELS = {
     'bdd-pipeline': ['Software · Proyecto propio · 2026', 'Software · My own project · 2026'], neurohogar: ['Software · Proyecto propio · 2026', 'Software · My own project · 2026'],
-    disparate: ['Software · Taller literario · 2026', 'Software · Writing workshop · 2026'],
+    menu: ['Software · Proyecto propio · 2026', 'Software · My own project · 2026'], disparate: ['Software · Taller literario · 2026', 'Software · Writing workshop · 2026'],
     proyectos: ['Hardware · Proyecto propio · 2026', 'Hardware · My own project · 2026'],
     turnero: ['UNLP · CED · 2023', 'UNLP · CED · 2023'], reibot: ['UNLP · CEFI · 2023', 'UNLP · CEFI · 2023'], cinema: ['UNLP · CEFI · 2022', 'UNLP · CEFI · 2022'],
     'curso-inicial': ['UNLP · CEFI · 2022', 'UNLP · CEFI · 2022'], leadership: ['UNLP · CEFI · 2023–2024', 'UNLP · CEFI · 2023–2024'], fau: ['UNLP · CEFAU · 2022–2024', 'UNLP · CEFAU · 2022–2024'],
     friends: ['Gastronomía · Negocio familiar · 2014–2016', 'Food · Family business · 2014–2016'], pizzas: ['Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022']
   };
-  const chapterOf = { 'bdd-pipeline': 'software', neurohogar: 'software', disparate: 'software', proyectos: 'hardware', turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp', friends: 'food', pizzas: 'food' };
-  const leadsOf = { 'bdd-pipeline': 'bdd-pipeline', neurohogar: 'neurohogar', disparate: 'disparate', turnero: 'turnero', reibot: 'reibot', cinema: 'cinema', 'curso-inicial': 'curso-inicial', leadership: 'leadership', fau: 'fau', friends: 'friends', pizzas: 'pizzas' };
+  const chapterOf = { 'bdd-pipeline': 'software', neurohogar: 'software', menu: 'software', disparate: 'software', proyectos: 'hardware', turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp', friends: 'food', pizzas: 'food' };
+  const leadsOf = { 'bdd-pipeline': 'bdd-pipeline', neurohogar: 'neurohogar', menu: 'menu', disparate: 'disparate', proyectos: 'proyectos', turnero: 'turnero', reibot: 'reibot', cinema: 'cinema', 'curso-inicial': 'curso-inicial', leadership: 'leadership', fau: 'fau', friends: 'friends', pizzas: 'pizzas' };
   const barColour = () => evaluate(`getComputedStyle(document.querySelector('[data-role="progress"]')).backgroundColor`);
   for (const language of [0, 1]) {
     const code = ['es', 'en'][language];
@@ -2329,11 +2065,16 @@ flow('Flow 24 — Panel labels', async () => {
     assert.ok(!/intent[eé]|ayud[eé] a|appcita|peque[nñ]|\bunos\b|little|\bsmall\b|\btried\b|helped/i.test(everyLead), `${code}: no hedging or childish wording in any lead`);
     assert.ok(leads['bdd-pipeline'].endsWith(code === 'es' ? 'lo prueban.' : 'prove it.') && !/Estima|reabre|estimates|reopens/.test(leads['bdd-pipeline']), `${code}: the bdd-pipeline lead is its first sentence only`);
     assert.ok(!/Tareas Hogar|Pyzza|Mate|Germinator|Turnero|reiBOT/.test(leads['bdd-pipeline']), `${code}: the bdd-pipeline lead names no project`);
-    for (const [id, needles] of Object.entries({ turnero: ['(CED)', code === 'es' ? 'Centro de Estudiantes de Derecho' : 'Law School Student Union'], neurohogar: ['AGPL-3.0'], proyectos: ['edge'],
-      reibot: ['(CEFI)'], cinema: ['(CEFI)', 'CEFI'], 'curso-inicial': ['(CEFI)'], leadership: ['(CEFI)', '2024'], friends: ['La Plata'] })) {
+    // The R34 leads are one or two sentences that say what the project is and its scale or outcome.
+    for (const [id, needles] of Object.entries({ turnero: ['UNLP'], neurohogar: ['AGPL-3.0'], menu: ['AGPL-3.0'], proyectos: ['edge'],
+      reibot: ['(CEFI)'], cinema: ['CEFI'], leadership: ['(CEFI)', '2024'], fau: ['(CEFAU)'], friends: ['La Plata'], pizzas: ['Pyzza!'] })) {
       for (const needle of needles) assert.ok(leads[id].includes(needle), `${code}: the lead of ${id} says ${needle}`);
     }
     assert.ok(leads.cinema.includes('Sala CEFI') || leads.cinema.includes('CEFI room'), `${code}: Cinema CEFI keeps its room`);
+    for (const id of Object.keys(leadsOf)) {
+      const sentences = leads[id].split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).filter(Boolean).length;
+      assert.ok(sentences >= 1 && sentences <= 2, `${code}: the lead of ${id} has ${sentences} sentences`);
+    }
     assert.ok(!/finanzas|personal finance/i.test(await evaluate(`document.body.textContent`)), `${code}: the personal finance app is named nowhere`);
   }
   // Step 5: every lead fits whole at 360x640 and 768x1024, both languages; the tight panels first.
@@ -2358,18 +2099,17 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     const root = document.querySelector('#disparate'); const shown = ${SEEN};
     const text = (selector) => [...root.querySelectorAll(selector)].map((node) => node.textContent.trim());
     const eyebrow = root.querySelector('.eyebrow'); const live = root.querySelector('.mtd-live'); const figure = root.querySelector('.mtd-figure'); const copy = root.querySelector('.mtd-copy');
-    const badge = root.querySelector('.built-badge'); const desk = root.querySelector('.mtd-desk'); const phone = root.querySelector('.mtd-phone');
+    const badge = root.querySelector('.built-badge'); const desk = root.querySelector('.mtd-desk');
     const box = (node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     return { order: [...document.querySelectorAll('main > section')].map((section) => section.id), label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), colour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
       title: root.querySelector('h2').textContent, markInTitle: root.querySelector('h2 .bdd-mark, h2 .built-badge, h2 img') !== null, badge: badge && [badge.querySelector('.count b').textContent, shown(badge), badge.title],
       words: root.innerText + ' ' + [...root.querySelectorAll('img')].map((image) => image.alt).join(' '),
       window: { address: desk.querySelector('.bar .addr').textContent, controls: desk.querySelectorAll('.bar .ctl i').length, dots: [...desk.querySelectorAll('.bar i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length },
-      phone: { address: phone.querySelector('.omni').textContent.trim(), android: phone.querySelector('.android') !== null, bar: phone.querySelector('.bar') !== null },
-      deskBox: box(desk), phoneBox: box(phone.querySelector('.android')), lead: root.querySelector('.lead').textContent,
-      heads: text('.gains li > strong'), headWeight: [...root.querySelectorAll('.gains li > strong')].map((node) => getComputedStyle(node).fontWeight), bullets: text('.gains li'), details: [...root.querySelectorAll('.gains li > span')].map(shown),
-      flow: text('.mtd-flow li'), flowShown: shown(root.querySelector('.mtd-flow')), chips: text('.chips li'), chipsShown: shown(root.querySelector('.chips')),
-      live: live.textContent.trim(), href: live.getAttribute('href'), target: live.target, rel: live.rel, liveShown: shown(live), links: root.querySelectorAll('a').length, pulse: live.querySelector('.mtd-pulse') !== null,
-      captures: [...root.querySelectorAll('.mtd-desk, .mtd-phone')].map((node) => [String(node.closest('[aria-hidden="true"]') !== null), node.querySelector('img').alt, node.querySelector('img').complete && node.querySelector('img').naturalWidth > 0]),
+      phones: root.querySelectorAll('.mtd-phone, .android, .droid').length, lead: root.querySelector('.lead').textContent,
+      gone: root.querySelectorAll('.gains, .chips, li.bullet').length,
+      flow: text('.mtd-flow li'), flowShown: shown(root.querySelector('.mtd-flow')),
+      live: live.textContent.trim(), href: live.getAttribute('href'), target: live.target, rel: live.rel, liveShown: shown(live), links: root.querySelectorAll('a').length,
+      captures: [...root.querySelectorAll('img')].filter((image) => !image.closest('.built-badge')).map((image) => [String(image.closest('[aria-hidden="true"]') !== null || image.alt === ''), image.alt, image.complete && image.naturalWidth > 0]),
       zoomers: root.querySelectorAll('button, [data-role="zoom"]').length, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
       figureBox: box(figure), copyBox: box(copy), leadBox: box(root.querySelector('.lead')) };
   })()`);
@@ -2378,9 +2118,8 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     const m = await read();
     const width = widthOf(size);
     const phone = width < 720 && size !== '844x390';
-    // Step 1: order, label, title with the mark inside its emphasised part, the R34 lead.
+    // Step 1: order, label, title, no logo in it, the badge, the R34 lead.
     assert.equal(m.order[m.order.indexOf('disparate') - 1], 'menu', `${at}: after Menú`);
-    assert.equal(m.order[m.order.indexOf('menu') - 1], 'neurohogar', `${at}: Menú after Tareas Hogar`);
     assert.equal(m.order[m.order.indexOf('disparate') + 1], 'proyectos', `${at}: before Germinator`);
     assert.equal(m.label, language === 'es' ? 'Software · Taller literario · 2026' : 'Software · Writing workshop · 2026', `${at}: the label`);
     assert.equal(m.colour, CHAPTER_COLOUR.software, `${at}: the Software colour`);
@@ -2388,38 +2127,29 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     assert.equal(m.markInTitle, false, `${at}: no logo inside the title`);
     assert.deepEqual(m.badge, [String(mate.scenarios), true, UI.builtWith[language]], `${at}: the badge counts ${mate.scenarios} scenarios`);
     assert.equal(m.lead, mate.lead[language]);
-    assert.ok(m.lead.startsWith(language === 'es' ? 'Diseñé, construí y puse en producción el sitio del taller' : 'I designed, built and shipped the site of'), `${at}: the lead opens as R34 says`);
-    // Step 2: three bullets, head in bold; no quality bullet.
-    assert.deepEqual(m.heads, language === 'es' ? ['Autonomía total', 'Publicación automática', 'Acceso seguro'] : ['Full autonomy', 'Automatic publishing', 'Secure access'], `${at}: the three heads`);
-    assert.ok(m.headWeight.every((weight) => Number(weight) >= 600), `${at}: heads in bold`);
-    assert.equal(m.bullets[0], language === 'es' ? 'Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.' : 'Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.', `${at}: the autonomy bullet`);
-    assert.ok(!/bdd-pipeline/i.test(m.bullets.join(' ')), `${at}: no bullet names bdd-pipeline`);
-    // Step 3: the publish flow and the chips.
+    assert.ok(m.lead.startsWith(language === 'es' ? 'Sitio en producción del taller de lectura y escritura de La Plata y Berisso.' : 'Live site of the reading and writing workshop in La Plata and Berisso.'), `${at}: the lead opens as R34 says`);
+    // Step 2: no bullets, no chips; the publish flow; no endpoint.
+    assert.equal(m.gone, 0, `${at}: no bullets and no chips`);
     assert.deepEqual(m.flow, language === 'es' ? ['Edita en Decap', 'Commit', 'GitHub Actions', 'Publicado'] : ['Edits in Decap', 'Commit', 'GitHub Actions', 'Live'], `${at}: the flow`);
     assert.ok(!m.words.includes('/admin'), `${at}: no endpoint named`);
-    assert.deepEqual(m.chips, ['Astro', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'TypeScript'], `${at}: the chips`);
-    // Step 4: the one live link, safe.
-    assert.equal(m.live, language === 'es' ? 'En producción · disparate.com.ar ↗' : 'Live · disparate.com.ar ↗', `${at}: the live link`);
+    // Step 3: the one live link, safe.
+    assert.equal(m.live, language === 'es' ? 'Visitar disparate.com.ar ↗' : 'Visit disparate.com.ar ↗', `${at}: the live link`);
     assert.equal(m.href, 'https://disparate.com.ar/');
     assert.equal(m.target, '_blank');
     assert.ok(/\bnoopener\b/.test(m.rel), `${at}: no opener`);
     assert.equal(m.links, 1, `${at}: it is the panel's only link`);
     assert.equal(m.liveShown, true, `${at}: the live link shows`);
-    // Step 5: two decorative captures, nothing enlarges.
-    assert.deepEqual(m.captures, [['true', '', true], ['true', '', true]], `${at}: two decorative captures`);
-    assert.equal(m.zoomers, 0, `${at}: the captures open nothing`);
+    // Step 4: the desktop capture alone, decorative, in its window; no phone; nothing enlarges.
+    assert.deepEqual(m.captures, [['true', '', true]], `${at}: one decorative capture`);
+    assert.equal(m.phones, 0, `${at}: no phone over the window`);
+    assert.equal(m.zoomers, 0, `${at}: the capture opens nothing`);
     assert.deepEqual(m.window, { address: 'disparate.com.ar', controls: 3, dots: 0 }, `${at}: the window wears the shared header`);
-    assert.deepEqual(m.phone, { address: 'disparate.com.ar', android: true, bar: false }, `${at}: the phone version in the Android phone, with no window header`);
-    const overlap = Math.min(m.phoneBox.right, m.deskBox.right) - Math.max(m.phoneBox.left, m.deskBox.left);
-    assert.ok(overlap > 4 && Math.min(m.phoneBox.bottom, m.deskBox.bottom) - Math.max(m.phoneBox.top, m.deskBox.top) > 4, `${at}: the phone overlaps the window`);
-    assert.ok(m.phoneBox.left > m.deskBox.left + m.deskBox.width / 2 && m.phoneBox.right >= m.deskBox.right - 8, `${at}: over the window's right edge`);
     assert.ok(paintsDark(m.background), `${at}: dark`);
-    // Steps 8 to 11: where the figure goes and what drops.
+    // Steps 6 and 7: the figure at the left of the copy from 960px, on top below; the flow drops on the phones only.
     if (width < 960 && size !== '844x390') assert.ok(m.figureBox.bottom <= m.leadBox.top + 1, `${at}: the figure goes on top`);
-    else if (width >= 960) assert.ok(m.figureBox.left >= m.copyBox.right - 1 || m.copyBox.left >= m.figureBox.right - 1, `${at}: the figure beside the copy`);
+    else if (width >= 960) assert.ok(m.figureBox.right <= m.copyBox.left + 1, `${at}: the figure at the left of the copy`);
     assert.equal(m.flowShown, !phone, `${at}: the flow ${phone ? 'is not shown' : 'shows'}`);
-    assert.equal(m.chipsShown, !phone, `${at}: the chips ${phone ? 'are not shown' : 'show'}`);
-    assert.deepEqual(m.details, mate.bullets.map(() => !phone), `${at}: the bullet details ${phone ? 'are not shown' : 'show'}`);
+    // Step 8: fits, with contrast.
     await panelFits('disparate', at);
   };
   for (const language of ['es', 'en']) {
@@ -2432,18 +2162,15 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     await viewport('1440x900');
     await settle();
     await scrollToPanel(panelAt('disparate'));
-    // Step 4: the click opens the live site in a tab that cannot reach back.
+    // Step 3: the click opens the live site in a tab that cannot reach back.
     const tab = await clickOpensTab('#disparate .mtd-live');
     assert.equal(tab.canAccessOpener, false, `${language}: the live site cannot reach back`);
     assert.ok(tab.url === '' || tab.url === 'about:blank' || tab.url.startsWith('https://disparate.com.ar'), `${language}: it goes to disparate.com.ar (${tab.url})`);
-    // Step 5: clicking a capture opens nothing.
-    for (const selector of ['#disparate .mtd-desk img', '#disparate .mtd-phone img']) {
-      await clickOn(selector);
-      assert.equal((await viewerNow()).open, false, `${language}: ${selector} opens nothing`);
-    }
-    assert.ok(paintsDark((await read()).background), `${language}: the panel is dark`);
+    // Step 4: clicking the capture opens nothing.
+    await clickOn('#disparate .mtd-desk img');
+    assert.equal((await viewerNow()).open, false, `${language}: the capture opens nothing`);
   }
-  // Steps 12 and 13: what screen readers get at the phones; the captures have no name.
+  // Step 9: what screen readers get at the phones: the flow steps; the capture has no name.
   for (const language of ['es', 'en']) {
     await openIn(language, '#disparate');
     for (const size of ['360x640', '390x844']) {
@@ -2451,19 +2178,17 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
       await settle();
       const tree = await readerTree();
       const names = tree.map(({ name }) => name.toLowerCase());
-      for (const text of [...mate.flow.map((step) => step[language]), ...mate.stack.map((item) => item[language]), ...mate.bullets.map((bullet) => bullet[language].split(': ').slice(1).join(': '))]) {
-        assert.ok(names.some((name) => name.includes(text.toLowerCase())), `a11y ${size} ${language}: ${text}`);
-      }
-      assert.ok(!tree.some(({ role, name }) => role === 'img' && /mtd-|captura|capture/i.test(name)), `a11y ${size} ${language}: the captures carry no name`);
+      for (const text of mate.flow.map((step) => step[language])) assert.ok(names.some((name) => name.includes(text.toLowerCase())), `a11y ${size} ${language}: ${text}`);
+      assert.ok(!tree.some(({ role, name }) => ['img', 'image'].includes(role) && /mtd-|captura|capture|disparate/i.test(name)), `a11y ${size} ${language}: the capture carries no name`);
     }
   }
-  // Step 14: print.
+  // Step 10: print: the flow and the desktop capture in its window with its header.
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#disparate' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const cut = await evaluate(`${JSON.stringify(['#disparate .mtd-flow li', '#disparate .chips li', '#disparate .gains li > strong', '#disparate .gains li > span', '#disparate .mtd-desk img', '#disparate .mtd-desk .bar', '#disparate .mtd-phone .android', '#disparate .mtd-phone img'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const cut = await evaluate(`${JSON.stringify(['#disparate .mtd-flow li', '#disparate .mtd-desk img', '#disparate .mtd-desk .bar'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(cut, [], `${size}: the flow, chips, three bullets whole and both captures, in their window and phone, print`);
+    assert.deepEqual(cut, [], `${size}: the flow and the desktop capture in its window print`);
   }
 });
 
@@ -2479,7 +2204,7 @@ flow('Flow 26 — Curso Inicial panel', async () => {
       links: [...root.querySelectorAll('a')].map((link) => link.getAttribute('href')), notes: root.querySelectorAll('.place, .note, .repo').length, built: root.querySelectorAll('h3, table, .fc, [class*="week"], [class*="grid"]').length, zooms: root.querySelectorAll('[data-role="zoom"]').length, images: zoom.querySelectorAll('img').length,
       label2: zoom.getAttribute('aria-label'), alt: image.alt, natural: [image.naturalWidth, image.naturalHeight], image: box(image), zoom: box(zoom), loaded: image.complete && image.naturalWidth > 0, fit: getComputedStyle(image).objectFit, file: image.currentSrc,
       heads: text('.gains li > strong'), bullets: text('.gains li'), details: [...root.querySelectorAll('.gains li > span')].map(shown), chips: text('.chips li'), chipsShown: shown(root.querySelector('.chips')),
-      seal: { alt: seal.alt, inZoom: zoom.contains(seal), box: box(seal), parentButton: seal.closest('button') !== null }, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
+      seal: { alt: seal.alt, inZoom: zoom.contains(seal), box: box(seal), parentButton: seal.closest('button') !== null }, panel: box(root), gone: root.querySelectorAll('.gains, .chips').length, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
       figureBox: box(root.querySelector('.art-figure') ?? zoom), leadBox: box(root.querySelector('.lead')), copyBox: box(root.querySelector('.art-copy') ?? root.querySelector('.lead')), headingNames: root.textContent,
       header: (() => { const bar = root.querySelector('.browser .bar'); return bar && { title: bar.querySelector('.addr').textContent, controls: bar.querySelectorAll('.ctl i').length, hidden: bar.getAttribute('aria-hidden'), shown: shown(bar), background: getComputedStyle(bar).backgroundColor }; })() };
   })()`);
@@ -2493,8 +2218,8 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     assert.equal(m.colour, CHAPTER_COLOUR.unlp);
     assert.equal(m.title, language === 'es' ? 'Curso Inicial 2022' : 'Intro Course 2022');
     assert.equal(m.lead, curso.lead[language]);
-    assert.ok(m.lead.includes(language === 'es' ? '16 comisiones' : '16 groups'), `${at}: sixteen groups`);
     assert.deepEqual(m.links, ['curso-inicial/'], `${at}: its one link is its detail page (R53)`);
+    assert.equal(m.gone, 0, `${at}: no bullets and no chips`);
     assert.equal(m.notes, 0, `${at}: no note and no repository`);
     // Step 2: one crisp capture of the real page, shown whole; nothing built around it.
     assert.equal(m.zooms, 1, `${at}: one capture`);
@@ -2509,16 +2234,15 @@ flow('Flow 26 — Curso Inicial panel', async () => {
     // Step 3: a button named with the description.
     assert.equal(m.label2, `${language === 'es' ? 'Ampliar captura' : 'Enlarge screenshot'}: ${capture.alt[language]}`, `${at}: the button's name`);
     assert.equal(m.alt, capture.alt[language], `${at}: the image's description`);
-    // Step 5: bullets, chips, seal.
-    assert.deepEqual(m.heads, language === 'es' ? ['Un buscador por comisión', 'Alternancia automática', 'Todo el ingreso en una página'] : ['One search per group', 'Automatic rotation', 'The whole intake on one page'], `${at}: the bullet heads`);
-    assert.deepEqual(m.chips, ['Python', 'Flask', 'FullCalendar', 'JavaScript'], `${at}: the chips`);
+    // Step 5: the seal.
     assert.equal(m.seal.alt, language === 'es' ? 'Ingreso 2022' : '2022 intake', `${at}: the seal`);
     assert.equal(m.seal.parentButton, false, `${at}: the seal is not a button`);
     assert.ok(paintsDark(m.background), `${at}: dark`);
-    // Steps 7 to 10: the capture goes on top below 960px; the phones drop the chips and details.
+    // Steps 1, 2 and 7: the window at the right of the copy from 960px, on top below; its share of the panel's height.
     if (width < 960 && size !== '844x390') assert.ok(m.zoom.bottom <= m.leadBox.top + 1, `${at}: the capture goes on top`);
-    assert.equal(m.chipsShown, !phone, `${at}: the chips ${phone ? 'are not shown' : 'show'}`);
-    assert.deepEqual(m.details, curso.bullets.map(() => !phone), `${at}: the bullet details ${phone ? 'are not shown' : 'show'}`);
+    else if (width >= 960) assert.ok(m.zoom.left >= m.copyBox.right - 1, `${at}: the window at the right of the copy`);
+    const share = size === '844x390' ? 0 : width >= 960 ? 0.6 : width >= 720 ? 0.35 : 0.25;
+    assert.ok(m.zoom.height >= share * m.panel.height - 1, `${at}: the capture takes ${Math.round(100 * m.zoom.height / m.panel.height)} % of the panel's height`);
     assert.ok(m.zoom.left >= 0 && m.zoom.right <= width + 1, `${at}: the capture is not cut sideways`);
     await panelFits('curso-inicial', at);
   };
@@ -2581,16 +2305,16 @@ flow('Flow 26 — Curso Inicial panel', async () => {
       const tree = await readerTree();
       const names = tree.map(({ name }) => name.toLowerCase());
       assert.equal(tree.filter(({ role, name }) => role === 'button' && name === `${UI.viewer.open[language]}: ${capture.alt[language]}`).length, 1, `a11y ${size} ${language}: the capture's description`);
-      for (const text of [...curso.stack.map((item) => item[language]), ...curso.bullets.map((bullet) => bullet[language].split(': ').slice(1).join(': '))]) assert.ok(names.some((name) => name.includes(text.toLowerCase())), `a11y ${size} ${language}: ${text}`);
+      assert.ok(!names.includes('curso inicial 2022 - unlp informática'), `a11y ${size} ${language}: the window header is absent`);
     }
   }
   // Step 13: print.
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#curso-inicial' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const cut = await evaluate(`${JSON.stringify(['#curso-inicial [data-role="zoom"] img', '#curso-inicial .browser', '#curso-inicial .browser .bar', '#curso-inicial .chips li', '#curso-inicial .gains li > strong', '#curso-inicial .gains li > span'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
+    const cut = await evaluate(`${JSON.stringify(['#curso-inicial [data-role="zoom"] img', '#curso-inicial .browser', '#curso-inicial .browser .bar', '#curso-inicial img.seal'])}.filter((selector) => !document.querySelectorAll(selector).length || ![...document.querySelectorAll(selector)].every(${SEEN}))`);
     await send('Emulation.setEmulatedMedia', { media: '' });
-    assert.deepEqual(cut, [], `${size}: the capture in its window, the chips and the bullets whole print`);
+    assert.deepEqual(cut, [], `${size}: the capture in its window with its header, and the seal, print`);
   }
 });
 
@@ -2603,6 +2327,7 @@ flow('Flow 27 — Restobar Friends panel', async () => {
       chips: [...root.querySelectorAll('.chips li')].map((node) => node.textContent.trim()), chipsShown: [...root.querySelectorAll('.chips li')].every(${SEEN}),
       alt: image.alt, file: image.currentSrc, hidden: frame.getAttribute('aria-hidden'), controls: root.querySelectorAll('a, button, [data-role="zoom"]').length, loaded: image.complete && image.naturalWidth > 0, natural: image.naturalWidth, frame: box(frame), image: box(image),
       framed: getComputedStyle(frame).borderRadius !== '0px' || getComputedStyle(frame).outlineStyle !== 'none' || getComputedStyle(frame).boxShadow !== 'none', isImg: image.tagName === 'IMG', bg: getComputedStyle(frame).backgroundImage,
+      images: [...root.querySelectorAll('img')].length,
       background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage, lead2: box(root.querySelector('.lead')), copy: box(root.querySelector('.rb-copy')) };
   })()`);
   for (const language of ['es', 'en']) {
@@ -2617,7 +2342,8 @@ flow('Flow 27 — Restobar Friends panel', async () => {
       assert.equal(m.title, 'Restobar Friends');
       assert.equal(m.lead, friends.lead[language]);
       assert.ok(m.lead.includes('La Plata'), `${at}: La Plata`);
-      assert.deepEqual(m.chips, language === 'es' ? ['Servicio', 'Cocina', 'Barra', 'Soporte técnico', 'Música'] : ['Service', 'Kitchen', 'Bar', 'Technical support', 'Music'], `${at}: the chips`);
+      assert.deepEqual(m.chips, language === 'es' ? ['Servicio', 'Cocina', 'Barra', 'Sonido en vivo', 'Soporte técnico'] : ['Service', 'Kitchen', 'Bar', 'Live sound', 'Tech support'], `${at}: the chips`);
+      assert.equal(m.images, 1, `${at}: the photo is the panel's only image`);
       assert.equal(m.chipsShown, true, `${at}: nothing drops`);
       // The photo is the protagonist: a sharp, framed image that opens nothing and has no name.
       assert.equal(m.isImg, true);
@@ -2630,7 +2356,7 @@ flow('Flow 27 — Restobar Friends panel', async () => {
       assert.deepEqual([m.alt, m.hidden], ['', 'true'], `${at}: the photo has an empty name`);
       assert.ok(paintsDark(m.background), `${at}: dark`);
       if (widthOf(size) < 960 && size !== '844x390') assert.ok(m.frame.bottom <= m.lead2.top + 1, `${at}: the photo goes on top`);
-      else if (widthOf(size) >= 960) assert.ok(m.frame.left >= m.copy.right - 1 || m.copy.left >= m.frame.right - 1, `${at}: the photo beside the copy`);
+      else if (widthOf(size) >= 960) assert.ok(m.frame.left >= m.copy.right - 1, `${at}: the photo at the right of the copy`);
       await panelFits('friends', at);
     }
     await viewport('1440x900');
@@ -2780,7 +2506,9 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
         if (compact) {
           assert.ok(badge.row && badge.box.left >= badge.heading.right - 1 && badge.box.top < badge.heading.bottom && badge.box.bottom > badge.heading.top, `${at}: ${id} compact, beside the title`);
         } else {
-          assert.ok(badge.box.right <= badge.section.right && badge.box.bottom <= badge.section.bottom && badge.box.right > badge.section.right - width / 4, `${at}: ${id} at the panel's bottom right`);
+          // Menú's phone stands at the right, so from 960px its badge sits at the bottom left (R40, R57).
+          if (id === 'menu' && width >= 960 && size !== '844x390') assert.ok(badge.box.left >= badge.section.left && badge.box.bottom <= badge.section.bottom && badge.box.left < badge.section.left + width / 4, `${at}: ${id} at the panel's bottom left`);
+          else assert.ok(badge.box.right <= badge.section.right && badge.box.bottom <= badge.section.bottom && badge.box.right > badge.section.right - width / 4, `${at}: ${id} at the panel's bottom right`);
         }
         assert.ok(badge.box.left >= 0 && badge.box.right <= width, `${at}: ${id} not cut sideways`);
         // Step 7: clear of the panel's content.
@@ -2968,7 +2696,7 @@ flow('Flow 31 — Window frames', async () => {
       const at = `${size} ${language}`;
       const bars = await read();
       const ids = bars.map((bar) => bar.id);
-      assert.deepEqual(ids, widthOf(size) >= 1024 ? ['disparate', 'curso-inicial', 'pizzas'] : ['disparate', 'curso-inicial'], `${at}: the window frames`);
+      assert.deepEqual(ids, ['disparate', 'curso-inicial', 'pizzas'], `${at}: the window frames`);
       const titles = { disparate: 'disparate.com.ar', 'curso-inicial': 'Curso Inicial 2022 - UNLP Informática', pizzas: panel('pizzas').app.caption[language] };
       for (const bar of bars) {
         assert.equal(bar.title, titles[bar.id], `${at}: ${bar.id} header`);
@@ -2978,6 +2706,17 @@ flow('Flow 31 — Window frames', async () => {
       }
       assert.equal(new Set(bars.map((bar) => bar.paint)).size, 1, `${at}: one header style`);
       assert.deepEqual(await evaluate(contrastAudit('.bar *', { hidden: true })), [], `${at}: the header text contrasts`);
+      // Step 5: Pyzza!'s window turned about 8deg from 960px and not rotated below; the seal over Curso Inicial's window; the Mate window alone.
+      const figures = await evaluate(`(() => { const pizza = document.querySelector('#pizzas .browser'); const seal = document.querySelector('#curso-inicial img.seal').getBoundingClientRect();
+        const window = document.querySelector('#curso-inicial .browser').getBoundingClientRect(); const desk = document.querySelector('#disparate .mtd-desk').getBoundingClientRect(); const copy = document.querySelector('#disparate .mtd-copy').getBoundingClientRect();
+        return { yaw: ${YAW}(pizza), tilt: ${TILT}(pizza), sealOver: seal.left < window.right && seal.right > window.left && seal.top < window.bottom && seal.bottom > window.top,
+          matePhones: document.querySelectorAll('#disparate .android, #disparate .mtd-phone').length, mateLeft: desk.right <= copy.left + 1, mateTop: desk.bottom <= copy.top + 1 }; })()`);
+      const desktop = widthOf(size) >= 960;
+      if (desktop) assert.ok(Math.abs(figures.yaw - 8) < 1.5, `${at}: Pyzza!'s window turned about 8deg (${figures.yaw.toFixed(1)})`);
+      else assert.ok(Math.abs(figures.yaw) < 0.5 && Math.abs(figures.tilt) < 0.5, `${at}: Pyzza!'s window not rotated`);
+      assert.equal(figures.sealOver, true, `${at}: the seal over the Curso Inicial window`);
+      assert.equal(figures.matePhones, 0, `${at}: no phone over the Mate window`);
+      if (size !== '844x390') assert.equal(desktop ? figures.mateLeft : figures.mateTop, true, `${at}: the Mate window ${desktop ? 'at the left of the copy' : 'on top'}`);
     }
     // The header scales with its figure.
     for (const id of ['disparate', 'curso-inicial']) {
@@ -2985,43 +2724,82 @@ flow('Flow 31 — Window frames', async () => {
       if (wide[1] > narrow[1] + 20) assert.ok(wide[0] > narrow[0], `${language}: ${id} header smaller on a narrower figure (${wide} / ${narrow})`);
     }
   }
+  // Step 6: in the accessibility tree the Curso Inicial header and the Mate figure are absent.
   await open({ fresh: true });
+  const tree = await readerTree();
+  assert.ok(!tree.some(({ name }) => name === 'Curso Inicial 2022 - UNLP Informática'), 'the Curso Inicial header is not read');
+  assert.ok(!tree.some(({ name }) => name === 'disparate.com.ar'), 'the Mate window is not read');
+  // Step 7: the three windows print with their headers, as on screen.
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const printed = await evaluate(`[...document.querySelectorAll('.bar')].filter(${SEEN}).map((bar) => bar.closest('section').id)`);
   await send('Emulation.setEmulatedMedia', { media: '' });
-  assert.deepEqual(printed, ['disparate', 'curso-inicial'], 'the Mate and Curso Inicial windows print with their headers; the Pyzza! browser does not');
+  assert.deepEqual(printed, ['disparate', 'curso-inicial', 'pizzas'], 'the Mate, Curso Inicial and Pyzza! windows print with their headers');
 });
 
 flow('Flow 32 — Tareas Hogar and Germinator copy', async () => {
+  const tareas = panel('neurohogar');
+  const germinator = panel('proyectos');
   const read = () => evaluate(`(() => { const seen = ${SEEN};
-    const tareas = [...document.querySelectorAll('#neurohogar .why li')]; const germinator = [...document.querySelectorAll('#proyectos .why li')];
-    return { heads: tareas.map((item) => item.querySelector('strong')?.textContent), headsShown: tareas.map((item) => seen(item) && seen(item.querySelector('strong'))), details: tareas.map((item) => seen(item.querySelector('span'))),
-      whole: tareas.map((item) => item.textContent.replace(/\\s+/g, ' ').trim()), germinator: germinator.map((item) => item.textContent.trim()), bold: germinator.filter((item) => item.querySelector('strong, b')).length,
-      detail: (() => { const link = document.querySelector('#proyectos a'); const own = link.getBoundingClientRect(); return [link.textContent, link.getAttribute('href'), seen(link), getComputedStyle(link).backgroundColor, own.width >= 44 && own.height >= 44, document.querySelectorAll('#proyectos a').length]; })(),
-      body: document.body.innerText };
-  })()`);
+    const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
+    const part = (id) => { const root = document.querySelector('#' + id); const figure = root.querySelector('.hero-phone'); const link = root.querySelector('.to-page a'); const own = link.getBoundingClientRect();
+      return { lead: root.querySelector('.lead').textContent, callout: root.querySelector('.callout')?.textContent ?? null, gone: root.querySelectorAll('.why, .chips, .gains, li.bullet').length,
+        link: [link.textContent, link.getAttribute('href'), link.target, seen(link), own.width >= 44 && own.height >= 44], links: root.querySelectorAll('a').length,
+        captures: [...root.querySelectorAll('[data-role="zoom"] img')].map((image) => [image.getAttribute('src'), image.closest('.droid') !== null, seen(image)]),
+        caption: [root.querySelector('.hero-phone figcaption')?.textContent, seen(root.querySelector('.hero-phone figcaption'))],
+        specs: [...root.querySelectorAll('.specs > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent, /mono/i.test(getComputedStyle(row.querySelector('dd')).fontFamily)]),
+        yaw: ${YAW}(figure.querySelector('.droid')), glow: ${GLOW}(figure), figure: box(figure), copy: box(root.querySelector('.spot-copy, .bp-copy')) }; };
+    return { tareas: part('neurohogar'), germinator: part('proyectos') }; })()`);
   for (const language of ['es', 'en']) {
     await openIn(language, '#neurohogar');
     for (const size of ALL_SIZES) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
-      const m = await read();
-      assert.deepEqual(m.whole, panel('neurohogar').bullets.map((bullet) => bullet[language].replace(/\s+/g, ' ')), `${at}: the six Tareas Hogar bullets`);
-      assert.deepEqual(m.heads, panel('neurohogar').bullets.map((bullet) => bullet[language].split(': ')[0]), `${at}: the bold heads`);
-      assert.deepEqual(m.germinator, panel('proyectos').bullets.map((bullet) => bullet[language]), `${at}: the three Germinator bullets`);
-      assert.equal(m.bold, 0, `${at}: Germinator has no bold head`);
-      assert.deepEqual(m.detail, [panel('proyectos').page.label[language], 'germinator/', true, 'rgb(0, 217, 122)', true, 1], `${at}: the detail button, the panel's only link`);
-      assert.ok(!/Calidad verificable|Verifiable quality/.test(m.body), `${at}: no quality bullet anywhere`);
-      const phone = widthOf(size) < 720 && size !== '844x390';
-      assert.deepEqual(m.details, m.details.map(() => !phone), `${at}: the details ${phone ? 'are not shown' : 'show'}`);
-      assert.deepEqual(m.headsShown, m.heads.map((_, index) => size !== '360x640' || index < 2), `${at}: the heads shown`);
+      const { tareas: t, germinator: g } = await read();
+      const desktop = widthOf(size) >= 960;
+      // Steps 1 and 2: Tareas Hogar: the lead, the callout and the page button; one capture in its phone, its caption neither shown nor read; no bullets or chips.
+      assert.equal(t.lead, tareas.lead[language], `${at}: the Tareas Hogar lead`);
+      assert.equal(t.callout, tareas.callout[language], `${at}: the callout`);
+      assert.equal(t.gone, 0, `${at}: Tareas Hogar has no bullets and no chips`);
+      assert.deepEqual(t.link, [tareas.page.label[language], tareas.page.href, '', true, true], `${at}: the Tareas Hogar page button`);
+      assert.deepEqual(t.captures, [[tareas.shots[0].src, true, true]], `${at}: one capture, whole in its phone`);
+      assert.equal(t.caption[1], false, `${at}: the Tareas Hogar caption is not shown`);
+      if (desktop) {
+        assert.ok(t.figure.right <= t.copy.left + 1, `${at}: the phone at the left of the copy`);
+        assert.ok(Math.abs(t.yaw - 12) < 2, `${at}: turned about 12deg toward the copy (${t.yaw.toFixed(1)})`);
+        assert.equal(t.glow, true, `${at}: a soft glow behind the phone`);
+      } else if (size !== '844x390') assert.ok(t.copy.bottom <= t.figure.top + 1, `${at}: the copy first, then the phone`);
+      // Step 3: Germinator: the lead, three spec rows in monospace, the page button; the live climate capture with its caption; no bullets or chips.
+      assert.equal(g.lead, germinator.lead[language], `${at}: the Germinator lead`);
+      assert.deepEqual(g.specs, germinator.specs.map(({ key, val }) => [key[language], val[language], true]), `${at}: the three spec rows`);
+      assert.equal(g.gone, 0, `${at}: Germinator has no bullets and no chips`);
+      assert.deepEqual(g.link, [germinator.page.label[language], 'germinator/', '', true, true], `${at}: the Germinator page button, in the same tab`);
+      assert.equal(g.links, 1, `${at}: the page button is the Germinator panel's only link`);
+      assert.deepEqual(g.captures, [[germinator.shots[0].src, true, true]], `${at}: the live climate capture in its phone`);
+      assert.deepEqual(g.caption, [germinator.shots[0].caption[language], size !== '360x640'], `${at}: the Germinator caption ${size === '360x640' ? 'drops' : 'shows'}`);
+      if (desktop) assert.ok(g.figure.left >= g.copy.right - 1, `${at}: the Germinator capture at the right`);
+      // Step 4: both panels fit one screen.
       await panelFits('neurohogar', at);
       await panelFits('proyectos', at);
     }
+    // Step 1: the viewer opens the Tareas Hogar capture with its caption; the caption is not read on the page.
+    await viewport('1440x900');
+    await settle();
+    await scrollToPanel(panelAt('neurohogar'));
+    const names = (await readerTree()).filter(({ role }) => role === 'StaticText').map(({ name }) => name);
+    assert.ok(!names.includes(tareas.shots[0].caption[language]), `${language}: the Tareas Hogar caption is not read`);
+    await clickOn('#neurohogar [data-role="zoom"]');
+    await sleep(300);
+    assert.equal((await viewerNow()).title, tareas.shots[0].caption[language], `${language}: the viewer is captioned ${tareas.shots[0].caption[language]}`);
+    await press('Escape');
+    await sleep(150);
   }
-  assert.equal(panel('neurohogar').bullets.length, 6);
-  assert.equal(panel('proyectos').bullets.length, 3);
+  // Step 3: the Germinator page button prints.
+  await open({ fresh: true, hash: '#proyectos' });
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = await seen('#proyectos .to-page a');
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.equal(printed, true, 'the Germinator page button prints');
 });
 
 flow('Flow 33 — Android phone', async () => {
@@ -3042,17 +2820,17 @@ flow('Flow 33 — Android phone', async () => {
       const at = `${size} ${language}`;
       const phones = await read();
       assert.deepEqual(Object.fromEntries([...new Set(phones.map((phone) => phone.id))].map((id) => [id, phones.filter((phone) => phone.id === id).length])),
-        { neurohogar: 3, menu: 2, disparate: 1, proyectos: 6, reibot: 1 }, `${at}: 13 phones`);
+        { neurohogar: 1, menu: 1, proyectos: 1, reibot: 1 }, `${at}: 4 phones, Mate has none`);
       assert.equal(await count('.device, .notch'), 0, `${at}: no other phone mockup`);
       for (const [index, phone] of phones.entries()) {
         const name = `${at}: ${phone.id} phone ${index}`;
         assert.deepEqual(phone.parts, [], `${name}: every part`);
-        assert.equal(phone.omni, phone.id === 'disparate' ? 'disparate.com.ar' : null, `${name}: the address pill on Mate only`);
+        assert.equal(phone.omni, null, `${name}: no address pill`);
         assert.equal(phone.bar, false, `${name}: no window header`);
         assert.ok(phone.hidden, `${name}: the bars are hidden from readers`);
         // On the short phone reiBOT's phone takes the height left and runs past the panel's edge (R46), so it has no phone proportions to keep.
         if (phone.id === 'reibot') assert.ok(Math.abs(phone.phoneRatio - 19.5 / 9) < 0.15 || !phone.shown || ['844x390', '360x640'].includes(size), `${name}: phone proportions (${phone.phoneRatio.toFixed(2)})`);
-        else assert.ok(phone.ratio > (phone.id === 'menu' ? 1.95 : 2) && phone.ratio < 2.3, `${name}: a tall, narrow screen (${phone.ratio.toFixed(2)})`);
+        else assert.ok(phone.ratio > (phone.id === 'menu' ? 1.9 : 2) && phone.ratio < 2.3, `${name}: a tall, narrow screen (${phone.ratio.toFixed(2)})`);
         bezels[`${phone.id}${index} ${size}`] = [phone.bezel, phone.width];
       }
     }
@@ -3064,7 +2842,7 @@ flow('Flow 33 — Android phone', async () => {
   }
   // Step 5 and 6: the captures open whole in the viewer; each is a named button.
   await openIn('es');
-  for (const [scope, item] of [['#neurohogar', panel('neurohogar')], ['#proyectos', panel('proyectos')]]) {
+  for (const [scope, item] of [['#neurohogar', panel('neurohogar')], ['#menu', panel('menu')], ['#proyectos', panel('proyectos')]]) {
     await scrollToPanel(panelAt(scope.slice(1)));
     await clickOn(`${scope} .android [data-role="zoom"]`);
     await sleep(250);
@@ -3075,11 +2853,11 @@ flow('Flow 33 — Android phone', async () => {
     assert.equal(await page.focused(), 'zoom', `${scope}: focus returns`);
   }
   const tree = await readerTree();
-  for (const shot of [...panel('neurohogar').shots.slice(0, 3), ...panel('proyectos').shots]) assert.ok(tree.some(({ role, name }) => role === 'button' && name === `Ampliar captura: ${shot.alt.es}`), `the button for ${shot.alt.es}`);
+  for (const shot of ['neurohogar', 'menu', 'proyectos'].flatMap((id) => panel(id).shots)) assert.ok(tree.some(({ role, name }) => role === 'button' && name === `Ampliar captura: ${shot.alt.es}`), `the button for ${shot.alt.es}`);
   await send('Emulation.setEmulatedMedia', { media: 'print' });
   const printed = await seenAll('.android');
   await send('Emulation.setEmulatedMedia', { media: '' });
-  assert.ok(printed.length === 13 && printed.every(Boolean), 'every phone prints');
+  assert.ok(printed.length === 4 && printed.every(Boolean), 'every phone prints');
 });
 
 flow('Flow 34 — reiBOT panel', async () => {
@@ -3089,13 +2867,13 @@ flow('Flow 34 — reiBOT panel', async () => {
     return { width: Math.round(phone.getBoundingClientRect().width), phone: box(phone), panel: box(root), lead: box(root.querySelector('.lead')),
       head: [head.querySelector('.back') !== null, head.querySelector('img') !== null, head.querySelector('b').textContent, head.querySelector('small').textContent, head.querySelectorAll('.acts i').length],
       headBox: box(head), first: box(root.querySelector('.chat > li')), input: root.querySelector('.wa-input span').textContent, send: root.querySelector('.wa-input i') !== null,
-      eye: seen(root.querySelector('.eye')), columns: getComputedStyle(root.querySelector('.feats')).gridTemplateColumns.split(' ').length, chips: seen(root.querySelector('.chips')),
-      feats: seen(root.querySelector('.feats')), inputBox: box(root.querySelector('.wa-input')), last: box(root.querySelector('.chat > li:last-child')),
+      eye: seen(root.querySelector('.eye')), chips: seen(root.querySelector('.chips')), chipTexts: [...root.querySelectorAll('.chips li')].map((chip) => chip.textContent.trim()),
+      feats: root.querySelectorAll('.feats').length, links: [...root.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent, link.target]), copy: box(root.querySelector('.art-copy')), inputBox: box(root.querySelector('.wa-input')), last: box(root.querySelector('.chat > li:last-child')),
       named: (() => { const { left, top, width, height } = head.querySelector('b').getBoundingClientRect(); return head.contains(document.elementFromPoint(left + width / 2, top + height / 2)); })(),
       chatBox: box(root.querySelector('.chat')),
       messages: [...root.querySelectorAll('.chat li')].map(seen), quotes: [...root.querySelectorAll('.chat blockquote')].map(seen), background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage };
   })()`);
-  const desktopWidth = { '1024x768': 262, '1280x720': 262, '1366x768': 262, '1440x900': 262, '1920x1080': 262, '768x1024': 196, '390x844': 216, '360x640': 216 };
+  const desktopWidth = { '1024x768': 274, '1280x720': 274, '1366x768': 274, '1440x900': 274, '1920x1080': 274, '768x1024': 196, '390x844': 216, '360x640': 216 };
   for (const language of ['es', 'en']) {
     await openIn(language, '#reibot');
     for (const size of FIT_SIZES) {
@@ -3106,16 +2884,19 @@ flow('Flow 34 — reiBOT panel', async () => {
       assert.deepEqual(m.head, [true, true, 'reiBOT', 'en línea', 3], `${at}: the WhatsApp header, in Spanish`);
       assert.deepEqual([m.input, m.send], ['Mensaje', true], `${at}: the input bar`);
       assert.equal(m.width, desktopWidth[size], `${at}: the phone width`);
+      // Step 2: four chips and the page button, its only link; no feature list.
+      assert.deepEqual(m.chipTexts, ['Node.js', 'Express', 'MongoDB', 'Puppeteer'], `${at}: the four chips`);
+      assert.deepEqual(m.links, [[panel('reibot').page.href, panel('reibot').page.label[language], '']], `${at}: the page button, its only link`);
+      assert.equal(m.feats, 0, `${at}: no feature list`);
       assert.ok(m.messages.every(Boolean) && m.quotes.every(Boolean), `${at}: the whole conversation, quotes included`);
       assert.ok(m.first.top >= m.headBox.bottom - 1, `${at}: the chat stays under the phone's header`);
       if (widthOf(size) >= 720) {
         assert.equal(m.eye, true, `${at}: the eye behind the phone`);
-        assert.equal(m.columns, 2, `${at}: the features in two columns`);
+        if (widthOf(size) >= 960) assert.ok(m.phone.right <= m.copy.left + 1, `${at}: the figure at the left of the copy`);
       } else {
         assert.ok(m.phone.top >= m.lead.bottom - 1, `${at}: the copy stays on top`);
         assert.ok(m.phone.bottom >= m.panel.bottom - 1 && m.headBox.top >= m.panel.top && m.headBox.bottom <= m.panel.bottom, `${at}: the phone rises from the bottom edge, its header in view`);
         assert.equal(m.chips, size !== '360x640', `${at}: the chips ${size === '360x640' ? 'are not shown' : 'show'}`);
-        assert.equal(m.feats, size !== '360x640', `${at}: the feature list ${size === '360x640' ? 'is not shown' : 'shows'}`);
         if (size === '360x640') assert.ok(m.inputBox.top >= m.panel.bottom - 1 && m.last.bottom <= m.panel.bottom, `${at}: the input bar past the bottom edge, the newest message in view`);
       }
       assert.ok(paintsDark(m.background), `${at}: dark`);
@@ -3441,7 +3222,7 @@ flow('Flow 36 — Germinator project page', async () => {
           note: [beside('.tier h3', '.tier .fails'), under('.tier h3', '.tier .fails')], view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')] };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
-      assert.deepEqual([m.wide, m.past, m.figures, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 4 : 1, true], `${at}: the layout`);
+      assert.deepEqual([m.wide, m.past, m.figures, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 5 : 1, true], `${at}: the layout`);
       assert.deepEqual([m.phone, m.advisor, m.note, m.view], [[wide, !wide], [wide, !wide], [tablet, !tablet], [!tablet, tablet]], `${at}: the phones and the notes beside or under their text`);
       assert.deepEqual(m.cabinet, [wide, !wide, !wide], `${at}: the render beside the list, or first under the heading`);
       if (size === '390x844') {
@@ -3496,7 +3277,7 @@ flow('Flow 36 — Germinator project page', async () => {
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption)')].filter((node) => !node.closest('.android')).map((node) => getComputedStyle(node).color))],
         bezel: getComputedStyle(document.querySelector('.android')).backgroundColor })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 10, phones: 6, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 10, phones: 7, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
     }
   }
 });
@@ -3659,12 +3440,12 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
 
-  // Step 2: the panel's orchid button under its captures, at every size, opens the page in the stored language; the toggle and the way back.
+  // Step 2: the panel's orchid button in the card over the kiosk photo, at every size, with no screenshot; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#turnero', size);
-    const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const own = link.getBoundingClientRect(); const shots = [...document.querySelectorAll('#turnero [data-role="zoom"]')].filter(${SEEN});
-      return [${SEEN}(link), shots.length > 0 && shots.every((shot) => shot.getBoundingClientRect().top < own.top)]; })()`);
-    assert.deepEqual(shown, [true, true], `${size}: the detail button shows, under the captures`);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a');
+      return [${SEEN}(link), document.querySelectorAll('#turnero [data-role="zoom"]').length, [...document.querySelectorAll('#turnero .chips li')].map((node) => node.textContent)]; })()`);
+    assert.deepEqual(shown, [true, 0, ['React', 'MySQL', 'Docker', 'Java']], `${size}: the detail button shows, with the chips and no screenshot`);
   }
   await openIn('en', '#turnero');
   const button = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
@@ -4088,9 +3869,11 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
   // Step 2: the panel's amber button under its copy, at every size, with the panel still on one screen; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#cinema', size);
-    const shown = await evaluate(`(() => { const link = document.querySelector('#cinema .to-page a'); const own = link.getBoundingClientRect();
-      return [${SEEN}(link), document.querySelector('#cinema .lead').getBoundingClientRect().bottom <= own.top]; })()`);
-    assert.deepEqual(shown, [true, true], `${size}: the detail button shows, under the copy`);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#cinema .to-page a'); const own = link.getBoundingClientRect(); const lead = document.querySelector('#cinema .lead').getBoundingClientRect();
+      return [${SEEN}(link), innerWidth >= 960 ? own.left >= lead.right : lead.bottom <= own.top, document.querySelectorAll('#cinema a').length,
+        document.querySelectorAll('#cinema img').length, document.querySelectorAll('#cinema .chips').length]; })()`);
+    // From 960px the bar sets the button at the right of the title and lead; narrower, it goes under the lead.
+    assert.deepEqual(shown, [true, true, 1, 1, 0], `${size}: the detail button shows in the bar, the only link, the projected results the only capture`);
     await panelFits('cinema', `${size} en`);
   }
   await openIn('en', '#cinema');
@@ -4130,8 +3913,10 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
       bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
       mono: [...document.querySelectorAll('.stages code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
       cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.safety ol li h3')].map((node) => node.textContent),
+      views: [...document.querySelectorAll('.app .views > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length]),
       chips: [...document.querySelectorAll('.stack .chips li')].map((node) => node.textContent),
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+    assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], HEADER, 1, 0]), `${language}: the two screens of section 05 in windows headed "Cinema CEFI", still`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     assert.deepEqual(content.title, [data.title[language], 'CEFI', 'rgb(255, 198, 92)'], `${language}: the title with its amber "CEFI"`);
     assert.deepEqual(content.screen, [1, 1, 0, 0], `${language}: the results alone on their projection screen, no window, not a control`);
@@ -4156,10 +3941,10 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          cards: inFirstRow('.gates .cards > li'), screenWidth: box('.intro .screen').width,
+          cards: inFirstRow('.gates .cards > li'), views: inFirstRow('.app .views > li'), screenWidth: box('.intro .screen').width,
           screen: [beside('.intro h1', '.intro .screen'), under('.intro .actions', '.intro .screen')], films: [beside('.advisor .stages', '.advisor .browser'), under('.advisor .stages', '.advisor .browser')] };
       })()`);
-      assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
+      assert.deepEqual([m.wide, m.past, m.cards, m.views], [0, [], wide ? 2 : 1, widthOf(size) >= 720 ? 2 : 1], `${at}: the layout`);
       assert.deepEqual([m.screen, m.films], [[wide, !wide], [wide, !wide]], `${at}: the screen and the films window beside or under their text`);
       if (wide) assert.ok(m.screenWidth <= 600.5, `${at}: the screen is ${m.screenWidth}px wide`);
       if (size === '390x844') {
@@ -4171,7 +3956,7 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
     // Step 11: one main landmark, both captures described, the window's controls out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language]], `${language}: the results and the films`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language], ...part('app').screens.map((screen) => screen.alt[language])], `${language}: the results, the films and the two screens`);
     assert.equal(await evaluate(`[...document.querySelectorAll('.advisor .browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the window's controls are not read`);
     await viewport('1440x900');
     await press('Escape');
@@ -4204,10 +3989,10 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
       const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
         controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
         sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
-        header: [...document.querySelectorAll('.advisor .browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
+        header: [...document.querySelectorAll('.browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, header: 1, images: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 8, frames: 4, header: 3, images: 4, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
     }
   }
 });
@@ -4230,22 +4015,16 @@ flow('Flow 42 — Pyzza! project page', async () => {
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
 
-  // Step 2: the panel's light blue button after its bullets and above the strip, at every size, with the panel still on one screen;
-  // the chips share its row from 1280px and leave the picture on phones; it opens the page in the stored language; the toggle and the way back.
+  // Step 2: the panel's light blue button under its lead, at every size, the panel's only link; the costing window is its only capture,
+  // and the panel still fits one screen; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#pizzas', size);
     const shown = await evaluate(`(() => { const link = document.querySelector('#pizzas .to-page a'); const own = link.getBoundingClientRect();
-      const chips = document.querySelector('#pizzas .chips'); const row = chips.getBoundingClientRect();
-      return [${SEEN}(link), document.querySelector('#pizzas .gains').getBoundingClientRect().bottom <= own.top, own.bottom <= document.querySelector('#pizzas .screens').getBoundingClientRect().top,
-        row.width > 1 ? Math.abs((row.top + row.bottom) / 2 - (own.top + own.bottom) / 2) < 12 : 'hidden']; })()`);
-    const phone = widthOf(size) < 720;
-    assert.deepEqual(shown.slice(0, 3), [true, true, true], `${size}: the detail button shows, after the bullets and above the strip`);
-    if (phone) assert.equal(shown[3], 'hidden', `${size}: the chips leave the picture on phones`);
-    if (widthOf(size) >= 1280) assert.equal(shown[3], true, `${size}: the chips share the button's row`);
+      return [${SEEN}(link), document.querySelector('#pizzas .lead').getBoundingClientRect().bottom <= own.top, document.querySelectorAll('#pizzas a').length,
+        [...document.querySelectorAll('#pizzas img')].filter(${SEEN}).length, document.querySelectorAll('#pizzas .browser img').length]; })()`);
+    assert.deepEqual(shown, [true, true, 1, 1, 1], `${size}: the detail button shows under the lead, the only link, the costing window the only capture`);
     await panelFits('pizzas', `${size} en`);
   }
-  await openIn('en', '#pizzas', '390x844');
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#pizzas .chips li')].map((node) => node.textContent)`), ['Python', 'Flask', 'MySQL'], 'the phone keeps the chips for screen readers');
   await openIn('en', '#pizzas');
   const button = await evaluate(`(() => { const link = document.querySelector('#pizzas .to-page a'); const style = getComputedStyle(link);
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#pizzas a').length }; })()`);
@@ -4284,8 +4063,10 @@ flow('Flow 42 — Pyzza! project page', async () => {
       bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
       mono: [...document.querySelectorAll('.stages code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
       cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.safety ol li h3')].map((node) => node.textContent),
+      views: [...document.querySelectorAll('.app .views > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length]),
       chips: [...document.querySelectorAll('.stack .chips li')].map((node) => node.textContent),
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+    assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], screen.caption[language], 1, 0]), `${language}: the two screens of section 05 in windows titled by their captions, still`);
     assert.deepEqual([content.food, content.logo, content.buttons], [food, 0, 0], `${language}: the chapter in its colour, no logo, still captures`);
     assert.deepEqual(content.title, [data.title[language], 'Py', 'rgb(139, 188, 232)'], `${language}: the title with its light blue "Py"`);
     assert.equal(await evaluate(`document.querySelectorAll('.intro :is(svg, img):not(.browser *)').length`), 0, `${language}: no logo or slice in the header`);
@@ -4311,11 +4092,11 @@ flow('Flow 42 — Pyzza! project page', async () => {
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          cards: inFirstRow('.gates .cards > li'), costingWidth: box('.intro .browser').width, tableWidth: box('.advisor .browser').width,
+          cards: inFirstRow('.gates .cards > li'), views: inFirstRow('.app .views > li'), costingWidth: box('.intro .browser').width, tableWidth: box('.advisor .browser').width,
           level: box('.intro .browser').top >= box('.intro h1').top - 1,
           costing: [beside('.intro h1', '.intro .browser'), under('.intro .actions', '.intro .browser')], table: [beside('.advisor .stages', '.advisor .browser'), under('.advisor .stages', '.advisor .browser')] };
       })()`);
-      assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
+      assert.deepEqual([m.wide, m.past, m.cards, m.views], [0, [], wide ? 2 : 1, widthOf(size) >= 720 ? 2 : 1], `${at}: the layout`);
       assert.deepEqual([m.costing, m.table], [[wide, !wide], [wide, !wide]], `${at}: the costing and the ingredients windows beside or under their text`);
       if (wide) {
         const cap = widthOf(size) >= 1200 ? 600.5 : 440.5;
@@ -4331,7 +4112,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
     // Step 11: one main landmark, both captures described, the window's controls out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language]], `${language}: the costing and the ingredients table`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language], ...part('app').screens.map((screen) => screen.alt[language])], `${language}: the costing, the ingredients table and the two screens`);
     assert.equal(await evaluate(`[...document.querySelectorAll('.browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the windows' controls are not read`);
     await viewport('1440x900');
     await press('Escape');
@@ -4365,9 +4146,9 @@ flow('Flow 42 — Pyzza! project page', async () => {
         controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
         sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
         header: [...document.querySelectorAll('.browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}, .ticket')).map((node) => getComputedStyle(node).color))], receipt: ${SEEN}(document.querySelector('.gates .ticket')) })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, header: 2, images: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 8, frames: 4, header: 4, images: 4, ink: ['rgb(17, 17, 17)'], receipt: true }, `${size} ${language}: the printed page`);
     }
   }
 });
@@ -4377,8 +4158,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
   const data = projectPage('centro-estudiantes');
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
-  const lessons = panel('leadership').lessons;
-  const playlists = lessons.map((course) => course.link);
+  const playlists = part('lessons').courses.map((course) => course.link);
 
   // Steps 1 and 12: first visit in Spanish, the night violet ground with its violet and gold glows and lilac accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
@@ -4391,17 +4171,14 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
 
-  // Step 2: the panel's lilac button after its chips and above the courses, at every size, with the panel still on one screen and its lead at 13px on the short phone;
-  // the playlists stay; it opens the page in the stored language; the toggle and the way back.
+  // Step 2: the panel's lilac button under its lead, at every size, with no chips, playlist links or class frames, and the panel still on one screen;
+  // it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#leadership', size);
     const shown = await evaluate(`(() => { const link = document.querySelector('#leadership .to-page a'); const own = link.getBoundingClientRect();
-      // From the tablet's landscape on, the courses stand in the photo's column: the button tops them only when they share its column.
-      const lessons = document.querySelector('#leadership .lessons').getBoundingClientRect(); const shared = lessons.left < own.right && own.left < lessons.right;
-      return [${SEEN}(link), !shared || own.bottom <= lessons.top,
-        [...document.querySelectorAll('#leadership .taught-head a')].map((node) => node.getAttribute('href')), parseFloat(getComputedStyle(document.querySelector('#leadership .lead')).fontSize)]; })()`);
-    assert.deepEqual(shown.slice(0, 3), [true, true, playlists], `${size}: the detail button shows above the courses, and the playlists stay`);
-    if (size === '360x640') assert.equal(shown[3], 13, `${size}: the lead is 13px`);
+      return [${SEEN}(link), document.querySelector('#leadership .lead').getBoundingClientRect().bottom <= own.top,
+        document.querySelectorAll('#leadership .chips, #leadership .lessons, #leadership .frames').length, [...document.querySelectorAll('#leadership a')].map((node) => node.getAttribute('href'))]; })()`);
+    assert.deepEqual(shown, [true, true, 0, ['centro-estudiantes/']], `${size}: the detail button shows under the lead, with no chips, playlists or frames`);
     await panelFits('leadership', `${size} en`);
   }
   await openIn('en', '#leadership');
@@ -4451,8 +4228,8 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
     assert.deepEqual(content.rows, part('election').lists.map((list) => [`${list.name[language]} ${list.note[language]}`, `${list.count[language]} ${list.percent[language]}`, Math.round(1000 * list.share) / 1000]),
       `${language}: the two lists, each bar its votes over 1670`);
     assert.deepEqual(content.cards, [['reiBOT', '../reibot/', ''], ['Cinema CEFI', '../cinema/', ''], ['Curso Inicial 2022', '../curso-inicial/', '']], `${language}: the three systems in this tab`);
-    assert.deepEqual(content.courses, lessons.map((course) => [course.title[language], course.link, '_blank', true]), `${language}: each course title opens its playlist`);
-    assert.deepEqual(content.frames, lessons.flatMap((course) => course.shots.map((shot) => [shot.alt[language], shot.caption[language]])), `${language}: the nine frames`);
+    assert.deepEqual(content.courses, part('lessons').courses.map((course) => [course.title[language], course.link, '_blank', true]), `${language}: each course title opens its playlist`);
+    assert.deepEqual(content.frames, part('lessons').courses.flatMap((course) => course.shots.map((shot) => [shot.alt[language], shot.caption[language]])), `${language}: the nine frames`);
     assert.deepEqual(content.anchors, ['../#leadership', '#contacto', '#election-title', '../reibot/', '../cinema/', '../curso-inicial/', ...playlists.map((link) => `${link} _blank`), `mailto:${PROFILE.email}`, '../#leadership'],
       `${language}: ten links, the playlists in a new tab`);
 
@@ -4483,7 +4260,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
     // Step 11: one main landmark, the photo and the frames described, the bars out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], ...lessons.flatMap((course) => course.shots.map((shot) => shot.alt[language]))],
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], ...part('lessons').courses.flatMap((course) => course.shots.map((shot) => shot.alt[language]))],
       `${language}: the photo and the nine frames`);
     assert.equal(await evaluate(`[...document.querySelectorAll('.votes .track')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the bars are not read`);
     await viewport('1440x900');
@@ -4553,40 +4330,44 @@ flow('Flow 45 — Menú panel and project page', async () => {
   const home = panel('menu');
   const openPage = projectPageAt(PATH);
 
-  // Steps 1 and 2: the panel after Tareas Hogar, its label, five bullets, chips, badge, terracotta button as its only link, and two captures in phones.
+  // Steps 1 and 2: the panel after Tareas Hogar, its label, lead, no bullets or tags, badge, terracotta button as its only link, and one capture in a phone.
   await openIn('es', '#menu');
   const shown = await evaluate(`(() => { const section = document.getElementById('menu'); const link = section.querySelector('.to-page a'); const style = getComputedStyle(link);
+    const copy = section.querySelector('.spot-copy, .lead').getBoundingClientRect(); const phone = section.querySelector('.android').getBoundingClientRect(); const badge = section.querySelector('.built-badge').getBoundingClientRect();
     return { before: section.previousElementSibling.id, after: section.nextElementSibling.id, label: section.querySelector('.kicker, .eyebrow').textContent.replace(/\\s+/g, ' ').trim(),
-      ground: getComputedStyle(section).backgroundImage, bullets: section.querySelectorAll('.why li').length, heads: [...section.querySelectorAll('.why li > strong')].map((node) => Number(getComputedStyle(node).fontWeight) >= 600),
-      chips: [...section.querySelectorAll('.chips li')].map((node) => node.textContent), badge: section.querySelector('.built-badge').textContent.replace(/\\s+/g, ''),
+      ground: getComputedStyle(section).backgroundImage, lead: section.querySelector('.lead').textContent.replace(/\\s+/g, ' ').trim(),
+      bullets: section.querySelectorAll('ul:not(.chips) li, .why, .feats').length, chips: section.querySelectorAll('.chips').length, logo: section.querySelectorAll('h2 svg, h2 img').length,
+      badge: section.querySelector('.built-badge').textContent.replace(/\\s+/g, ''), badgeAt: [badge.left - section.getBoundingClientRect().left < innerWidth / 2, section.getBoundingClientRect().bottom - badge.bottom < 80],
       links: [...section.querySelectorAll('a')].map((node) => node.getAttribute('href')), button: [link.textContent, style.backgroundColor, style.color],
-      phones: section.querySelectorAll('.android').length, captions: [...section.querySelectorAll('figcaption')].map((node) => node.textContent),
-      text: section.innerText }; })()`);
+      phones: section.querySelectorAll('.android').length, captures: section.querySelectorAll('[data-role="zoom"]').length, phoneRight: phone.left >= copy.right - 1,
+      captions: [...section.querySelectorAll('figcaption')].filter(${SEEN}).length, text: section.innerText }; })()`);
   assert.deepEqual([shown.before, shown.after], ['neurohogar', 'disparate'], 'Menú after Tareas Hogar and before Mate, Tinta y Disparate');
   assert.equal(shown.label, home.eyebrow.es);
-  assert.ok(shown.ground.includes('linear-gradient') && shown.ground.includes('rgb(22, 19, 17)'), 'the warm gradient');
-  assert.deepEqual([shown.bullets, shown.heads], [5, [true, true, true, true, true]], 'five bullets with bold heads');
-  assert.deepEqual(shown.chips, home.tags.map((tag) => tag.es));
+  assert.ok(shown.ground.includes('linear-gradient') && shown.ground.includes('rgb(22, 19, 17)') && shown.ground.includes('rgb(74, 42, 26)'), `the warm gradient from #161311 to #4a2a1a: ${shown.ground}`);
+  assert.equal(shown.lead, home.lead.es, 'the lead of R34');
+  assert.deepEqual([shown.bullets, shown.chips, shown.logo], [0, 0, 0], 'no bullets, no tags, no logo');
   assert.ok(shown.badge.startsWith('92'), `the badge counts 92: ${shown.badge}`);
+  assert.deepEqual(shown.badgeAt, [true, true], 'the badge at the panel\'s bottom left');
   assert.deepEqual(shown.links, ['menu/'], 'the detail button is the panel\'s only link');
   assert.deepEqual(shown.button, [home.page.label.es, 'rgb(245, 142, 91)', 'rgb(28, 18, 12)']);
-  assert.deepEqual([shown.phones, shown.captions], [2, home.shots.map((shot) => shot.caption.es)]);
+  assert.deepEqual([shown.phones, shown.captures, shown.phoneRight, shown.captions], [1, 1, true, 0], 'one capture in a phone at the right of the copy, its caption not shown');
   assert.doesNotMatch(shown.text, /github|menu\.reimon\.dev/i, 'the panel shows neither the repository nor the live app');
+  assert.ok(!(await readerTree()).some(({ role, name }) => role === 'StaticText' && name === home.shots[0].caption.es), 'the caption is not read');
   await clickOn('#menu [data-role="zoom"]');
   await sleep(250);
-  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] img')?.getAttribute('src')`), home.shots[0].src, 'a capture opens in the viewer');
+  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] img')?.getAttribute('src')`), home.shots[0].src, 'the capture opens in the viewer');
   await press('Escape');
+  await sleep(250);
+  assert.equal(await evaluate(`document.activeElement?.closest('#menu [data-role="zoom"]') !== null`), true, 'Escape returns focus to the capture');
 
-  // Step 3: phones show the bullet heads, the short phone two of them and no chips; the button and captures stay; the panel fits every size.
+  // Step 3: below 960px the copy, then the phone; the button and the capture stay whole; the panel fits every size.
   for (const size of FIT_SIZES) {
     await openIn('en', '#menu', size);
-    const m = await evaluate(`(() => { const section = document.getElementById('menu');
-      return { details: [...section.querySelectorAll('.why li > span')].some(${SEEN}), heads: [...section.querySelectorAll('.why li')].filter((item) => ${SEEN}(item) && ${SEEN}(item.querySelector('strong'))).length,
-        chips: ${SEEN}(section.querySelector('.chips')), button: ${SEEN}(section.querySelector('.to-page a')),
-        captures: [...section.querySelectorAll('[data-role="zoom"] img')].map((img) => ${SEEN}(img) && Math.abs(img.getBoundingClientRect().width / img.getBoundingClientRect().height - 0.5) < 0.02) }; })()`);
-    const phone = widthOf(size) < 720;
-    const short = size === '360x640';
-    assert.deepEqual(m, { details: !phone, heads: short ? 2 : 5, chips: !short, button: true, captures: [true, true] }, `${size}: what the Menú panel shows`);
+    const m = await evaluate(`(() => { const section = document.getElementById('menu'); const img = section.querySelector('[data-role="zoom"] img'); const own = img.getBoundingClientRect();
+      const copy = section.querySelector('.lead').getBoundingClientRect();
+      return { button: ${SEEN}(section.querySelector('.to-page a')), capture: ${SEEN}(img) && Math.abs(own.width / own.height - img.naturalWidth / img.naturalHeight) < 0.03,
+        order: innerWidth >= 960 ? own.left >= copy.right : own.top >= copy.bottom }; })()`);
+    assert.deepEqual(m, { button: true, capture: true, order: true }, `${size}: what the Menú panel shows`);
     await panelFits('menu', `${size} en`);
   }
 
@@ -4670,6 +4451,140 @@ flow('Flow 45 — Menú panel and project page', async () => {
   const cv = readFileSync(join(DIST, 'cv.html'), 'utf8');
   for (const text of ['Menú — recetas compartidas en tiempo real', 'github.com/neurohogar/meal-planner', '92 escenarios BDD y 145 pruebas pgTAP', 'Gobierna Tareas Hogar, Menú, Germinator']) assert.ok(cv.includes(text), `cv.html names "${text}"`);
   assert.ok(cv.indexOf('Mate, Tinta y Disparate — sitio') < cv.indexOf('Menú — recetas'), 'the Menú entry follows Mate, Tinta y Disparate');
+});
+
+flow('Flow 46 — Panels variety', async () => {
+  // Each project panel's protagonist, and the copy it is set against.
+  const HERO = { neurohogar: '.hero-phone .android', menu: '.hero-phone .android', disparate: '.mtd-desk', proyectos: '.hero-phone .android', turnero: '.work-photo',
+    reibot: '.art-figure', cinema: '.screen', 'curso-inicial': '.browser', leadership: '.poster-photo', fau: '.bench-photo', friends: '.rb-frame', pizzas: '.browser' };
+  const PROJECTS = ['bdd-pipeline', 'neurohogar', 'menu', 'disparate', 'proyectos', 'ventiladores', ...Object.keys(HERO).slice(4)];
+  const CHIPS = { 'bdd-pipeline': ['TypeScript', 'BDD / Gherkin', 'Mutation Testing'], ventiladores: ['Arch Linux', 'bcachefs', 'Docker', 'Tailscale', 'KiCad', 'Arduino', 'C++', 'PWM'],
+    turnero: ['React', 'MySQL', 'Docker', 'Java'], reibot: ['Node.js', 'Express', 'MongoDB', 'Puppeteer'] };
+  const measure = () => evaluate(`(() => { const HERO = ${JSON.stringify(HERO)}; const out = {};
+    const box = (node) => node.getBoundingClientRect(); const mid = (rect) => (rect.left + rect.right) / 2;
+    for (const [id, selector] of Object.entries(HERO)) {
+      const section = document.getElementById(id); const own = box(section); const hero = box(section.querySelector(selector)); const title = box(section.querySelector('h2'));
+      const lead = box(section.querySelector('.lead')); const button = section.querySelector('.to-page a');
+      out[id] = { side: mid(hero) < mid(title) ? 'left' : 'right', above: hero.bottom <= title.top + 1, below: hero.top >= lead.bottom - 1,
+        height: hero.height / own.height, width: hero.width / own.width, covers: Math.abs(hero.top - own.top) < 2 && Math.abs(hero.bottom - own.bottom) < 2 && Math.abs(hero.width - own.width) < 2,
+        button: button ? [box(button).left >= lead.right - 1, box(button).top >= lead.bottom - 1] : null };
+    }
+    const card = box(document.querySelector('#turnero .work-copy')); const turnero = box(document.getElementById('turnero'));
+    out.turnero.card = [card.left < mid(turnero), turnero.bottom - card.bottom < 120, card.top >= box(document.querySelector('#turnero .work-photo')).top + 40];
+    const stats = box(document.querySelector('#leadership .poster-stats')); const copy = box(document.querySelector('#leadership .poster-copy'));
+    out.leadership.stats = [stats.left >= copy.right - 1, stats.top >= box(document.querySelector('#leadership .lead')).bottom - 1];
+    out.fau.proof = mid(box(document.querySelector('#fau .bench-proof'))) < mid(box(document.querySelector('#fau .order'))) ? 'left' : 'right';
+    out.reibot.rises = box(document.querySelector('#reibot .rb-phone')).top >= box(document.querySelector('#reibot .to-page')).bottom - 1;
+    return out; })()`);
+
+  for (const language of ['es', 'en']) {
+    await openIn(language, '');
+    // Step 1: no bullets, feature lists, receipts or polaroids on any project panel; chips only where the spec keeps them.
+    const less = await evaluate(`${JSON.stringify(PROJECTS)}.map((id) => { const section = document.getElementById(id);
+      return [id, section.querySelectorAll('.why, .feats, .feature, .gains, .ticket, .polaroid, .polaroids, .screens, .strip, .thumbs, .lessons, .rb-prints').length,
+        [...section.querySelectorAll('.chips li')].map((node) => node.textContent)]; })`);
+    for (const [id, extra, chips] of less) {
+      assert.equal(extra, 0, `${language} ${id}: no bullets, feature list, receipt, polaroids or thumbnails`);
+      if (id === 'friends') assert.equal(chips.length, 5, `${language}: Restobar Friends keeps its five areas of work`);
+      else assert.deepEqual(chips, CHIPS[id] ?? [], `${language} ${id}: its chips`);
+    }
+
+    // Step 2: at most one capture per panel, its protagonist shown.
+    const one = await evaluate(`${JSON.stringify(PROJECTS)}.map((id) => [id, document.querySelectorAll('#' + id + ' [data-role="zoom"]').length]).concat(Object.entries(${JSON.stringify(HERO)}).map(([id, selector]) => [id + ' hero', ${SEEN}(document.querySelector('#' + id + ' ' + selector)) ? 1 : 0]))`);
+    for (const [id, count] of one) {
+      if (id.endsWith(' hero')) assert.equal(count, 1, `${language} ${id}: the protagonist shows`);
+      else assert.ok(count <= 1, `${language} ${id}: ${count} captures`);
+    }
+    assert.ok(await evaluate(`${SEEN}(document.querySelector('#bdd-pipeline .loop')) && ${SEEN}(document.querySelector('#ventiladores .half-nas .art-figure svg')) && ${SEEN}(document.querySelector('#ventiladores .board'))`), `${language}: bdd-pipeline keeps its case, archnas and the fan controller their figures`);
+
+    // Step 3: side by side from 960px; no two neighbours set the same kind of figure on the same side.
+    for (const size of ['960x900', '1440x900']) {
+      await viewport(size);
+      await settle();
+      const m = await measure();
+      const at = `${size} ${language}`;
+      assert.deepEqual(Object.fromEntries(['neurohogar', 'menu', 'disparate', 'proyectos', 'reibot', 'curso-inicial', 'friends', 'pizzas'].map((id) => [id, m[id].side])),
+        { neurohogar: 'left', menu: 'right', disparate: 'left', proyectos: 'right', reibot: 'left', 'curso-inicial': 'right', friends: 'right', pizzas: 'left' }, `${at}: the figure's side`);
+      assert.deepEqual([m.turnero.covers, ...m.turnero.card], [true, true, true, true], `${at}: the Turnero photo full-bleed, the card at the bottom left`);
+      assert.deepEqual([m.cinema.above, m.cinema.button[0]], [true, true], `${at}: the Cinema CEFI screen on top, the button at the right of the lead`);
+      assert.deepEqual([m.leadership.above, m.leadership.stats[0]], [true, true], `${at}: the Student Union photo on top, the figures at the right of the copy`);
+      assert.equal(m.fau.proof, 'left', `${at}: the Soporte técnico photo and tiles at the left of the work order`);
+      const kinds = [['neurohogar', 'phone'], ['menu', 'phone'], ['disparate', 'window'], ['proyectos', 'phone'], ['reibot', 'phone'], ['curso-inicial', 'window'], ['fau', 'photo'], ['friends', 'photo'], ['pizzas', 'window']];
+      for (let index = 1; index < kinds.length; index++) {
+        const [[before, kind], [after, next]] = [kinds[index - 1], kinds[index]];
+        const sides = [before === 'fau' ? m.fau.proof : m[before].side, after === 'fau' ? m.fau.proof : m[after].side];
+        if (kind === next && PROJECTS.indexOf(after) - PROJECTS.indexOf(before) === 1) assert.notEqual(sides[0], sides[1], `${at}: ${before} and ${after} put their ${kind} on different sides`);
+      }
+    }
+
+    // Step 4: below 960px the copy and figure stack in each panel's order.
+    for (const size of ['959x900', '768x1024', '390x844']) {
+      await viewport(size);
+      await settle();
+      const m = await measure();
+      const at = `${size} ${language}`;
+      for (const id of ['neurohogar', 'menu', 'proyectos']) assert.equal(m[id].below, true, `${at} ${id}: the copy, then the phone`);
+      for (const id of ['disparate', 'curso-inicial', 'friends', 'pizzas', 'cinema', 'leadership']) assert.equal(m[id].above, true, `${at} ${id}: the figure on top`);
+      assert.equal(await evaluate(`document.querySelector('#fau .bench-photo').getBoundingClientRect().bottom <= document.querySelector('#fau h2').getBoundingClientRect().top + 1`), true, `${at} fau: the photo on top`);
+      assert.equal(m.turnero.card[2], true, `${at}: the Turnero photo on top, the copy under it`);
+      assert.equal(m.reibot.rises, true, `${at}: the reiBOT phone rises under the copy`);
+      assert.equal(m.cinema.button[1], true, `${at}: Cinema CEFI: screen, title, lead, then the button`);
+      assert.equal(m.leadership.stats[1], true, `${at}: Student Union: photo, copy, figures`);
+    }
+
+    // Step 5: the protagonist's share of its panel.
+    const SHARES = { desktop: { neurohogar: 0.75, menu: 0.75, proyectos: 0.5, pizzas: 0.4, cinema: 0.45, 'curso-inicial': 0.6 },
+      tablet: { neurohogar: 0.4, menu: 0.35, proyectos: 0.4, pizzas: 0.35, cinema: 0.35 }, phone: { neurohogar: 0.25, menu: 0.25, proyectos: 0.25, pizzas: 0.25, cinema: 0.25, 'curso-inicial': 0.25 } };
+    for (const [size, kind] of [['1024x768', 'desktop'], ['1440x900', 'desktop'], ['1920x1080', 'desktop'], ['768x1024', 'tablet'], ['390x844', 'phone'], ['360x640', 'phone']]) {
+      await viewport(size);
+      await settle();
+      const m = await measure();
+      for (const [id, least] of Object.entries(SHARES[kind])) assert.ok(m[id].height >= least - 0.005, `${size} ${language} ${id}: the protagonist is ${Math.round(100 * m[id].height)} % of the panel's height, at least ${100 * least} %`);
+      if (kind === 'desktop') {
+        assert.ok(m.pizzas.width >= 0.55 - 0.005, `${size} ${language}: the Pyzza! window is ${Math.round(100 * m.pizzas.width)} % of the panel's width`);
+        assert.equal(m.turnero.covers, true, `${size} ${language}: the Turnero photo covers its panel`);
+      }
+    }
+    await viewport('1440x900');
+    await settle();
+
+    // Step 7: one short page button per panel, each its own words, in this tab.
+    const buttons = await evaluate(`${JSON.stringify(PAGE_BUTTON_PANELS)}.map((id) => { const link = document.querySelector('#' + id + ' .to-page a'); return [link.textContent, link.getAttribute('href'), link.target, link.classList.contains('btn')]; })`);
+    assert.deepEqual(buttons, PAGE_BUTTON_PANELS.map((id) => [panel(id).page.label[language], panel(id).page.href, '', true]), `${language}: the page buttons`);
+    assert.deepEqual(PAGE_BUTTON_PANELS.map((id) => panel(id).page.href), ['bdd-pipeline/', 'tareas-hogar/', 'menu/', 'germinator/', 'turnero/', 'reibot/', 'cinema/', 'curso-inicial/', 'centro-estudiantes/', 'pyzza/']);
+    for (const [text] of buttons) {
+      assert.ok([...text].length <= 20 && text.endsWith('→'), `${language}: "${text}" is at most 20 characters with its arrow`);
+      assert.doesNotMatch(text, /Ver el proyecto en detalle|See the project in detail/, `${language}: no generic label`);
+    }
+    assert.equal(new Set(buttons.map(([text]) => text)).size, buttons.length, `${language}: no two buttons read the same`);
+  }
+
+  // Steps 8 and 9: what left the panels lives on the project pages as still images, none on the portfolio; the polaroids, the phone version and the prints are gone.
+  const GONE = /pizza-paparella|pizza-primera-venta|mtd-mobile|friends-sound|friends-show|polaroid/;
+  await openIn('es', '');
+  const portfolio = await evaluate(`Object.fromEntries([...document.querySelectorAll('section[id]')].map((section) => [section.id, [...section.querySelectorAll('img')].map((image) => new URL(image.src).pathname)]))`);
+  const anywhere = Object.values(portfolio).flat();
+  assert.doesNotMatch(await evaluate('document.documentElement.outerHTML'), GONE, 'the portfolio shows nothing that left the site');
+  for (const [path, home] of [['tareas-hogar/', 'neurohogar'], ['menu/', 'menu'], ['germinator/', 'proyectos'], ['turnero/', 'turnero'], ['cinema/', 'cinema'], ['pyzza/', 'pizzas'], ['centro-estudiantes/', 'leadership'], ['reibot/', 'reibot'], ['curso-inicial/', 'curso-inicial'], ['bdd-pipeline/', 'bdd-pipeline']]) {
+    await open({ path });
+    const own = await evaluate(`({ images: [...document.querySelectorAll('main img')].map((image) => new URL(image.src).pathname), zoom: document.querySelectorAll('[data-role="zoom"], main button').length,
+      html: document.documentElement.outerHTML })`);
+    // Only the panel's own capture may show again on its page.
+    const shared = own.images.filter((src) => anywhere.includes(src) && !portfolio[home].includes(src));
+    assert.deepEqual([shared, own.zoom], [[], 0], `${path}: its images are still, and none but its panel's capture is on the portfolio`);
+    assert.doesNotMatch(own.html, GONE, `${path}: nothing that left the site`);
+  }
+  await open({ path: 'pyzza/' });
+  assert.deepEqual(await evaluate(`[['recetas', 'preparaciones'].every((name) => [...document.querySelectorAll('.app img')].some((image) => image.src.includes('pyzza-' + name))),
+    [...document.querySelectorAll('.advisor img')].some((image) => image.src.includes('pyzza-ingredientes')), ${SEEN}(document.querySelector('.gates .ticket'))]`), [true, true, true], 'pyzza/: the screens, the ingredients and the receipt');
+
+  // Step 10: the printed portfolio keeps each protagonist and page button.
+  await openIn('es', '');
+  await send('Emulation.setEmulatedMedia', { media: 'print' });
+  const printed = await evaluate(`Object.entries(${JSON.stringify(HERO)}).filter(([id, selector]) => !${SEEN}(document.querySelector('#' + id + ' ' + selector))).map(([id]) => id)
+    .concat(${JSON.stringify(PAGE_BUTTON_PANELS)}.filter((id) => !${SEEN}(document.querySelector('#' + id + ' .to-page a'))).map((id) => id + ' button'))`);
+  await send('Emulation.setEmulatedMedia', { media: '' });
+  assert.deepEqual(printed, [], 'the print keeps every protagonist and page button');
 });
 
 let ran = 0;

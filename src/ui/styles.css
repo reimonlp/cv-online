@@ -309,83 +309,34 @@ a { color: inherit; }
 #reibot .to-page .btn:hover { box-shadow: 0 0 0 4px #ff5a4533; }
 #turnero .to-page .btn { padding-inline: 18px; background: #d986cf; color: #1a0b19; font-weight: 600; box-shadow: none; }
 #turnero .to-page .btn:hover { box-shadow: 0 0 0 4px #d986cf33; }
-/* The three apps of the system, small enough to sit in the card; the viewer shows them whole. */
-.screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
-.screens figure { margin: 0; }
-.screens .zoom { display: block; width: 100%; }
-.screens img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid #806639; border-radius: 6px; }
-.screens figcaption { margin-top: 5px; font-size: 11px; letter-spacing: .04em; color: #e2b457; }
 
-#leadership { --work-accent: #c59bff; --work-copy: rgba(18, 14, 27, .9); --work-wash: rgba(10, 8, 15, .12); background: #100d18; }
-#leadership .work-photo { background: #100d18; }
+#leadership { background: #100d18; }
 #leadership .to-page { margin: 12px 0 0; }
 #leadership .to-page .btn { padding-inline: 18px; background: #c59bff; color: #160d26; font-weight: 600; box-shadow: none; }
 #leadership .to-page .btn:hover { box-shadow: 0 0 0 4px #c59bff33; }
-/* Zoomed in on the group, trimming the gate, stairs and pavement around it. */
-#leadership .work-photo img { filter: saturate(.92) contrast(1.02); scale: 1.2; transform-origin: 55% 50%; }
 
-/* Phones: the group photo on top, cropped to the faces, and the card starting below it.
-   The right strip stays clear for the corner buttons. */
+/* Phones: room for the group photo on top. */
 @media (max-width: 719px) {
   #leadership {
     --shot: min(calc((100vw - 64px) * .708), max(26svh, 100svh - 480px));
     justify-content: flex-start;
     padding-top: calc(var(--shot) + 14px);
   }
-  #leadership .work-photo { width: calc(100% - 64px); height: var(--shot); border-radius: 0 0 16px; }
-  #leadership .work-photo img { object-position: center 45%; }
 }
 
 @media (max-width: 719px) and (max-height: 700px) {
-  #leadership .work-copy { padding: 18px 20px; }
   #leadership .eyebrow { margin-bottom: 10px; }
   #leadership h2 { font-size: 38px; }
   #leadership .lead { margin-top: 8px; }
-  #leadership .chips { margin-top: 12px; }
   #leadership .to-page { margin-top: 8px; }
   #leadership .lead { font-size: 13px; line-height: 1.45; }
 }
 
-@media (min-width: 720px) {
-  #leadership .work-photo { height: 52%; }
-}
-
 @media (min-width: 960px) {
   #turnero .work-photo { width: 50%; }
-  /* A group photo: framed whole on the right, beside the card, so no face hides behind the copy. */
-  #leadership {
-    --gutter: clamp(24px, 7vw, 88px);
-    --card: min(calc((100vw - 2 * var(--gutter)) * .46), 480px);
-  }
-  #leadership .work-copy { width: var(--card); }
-  #leadership .work-photo {
-    inset: 50% var(--gutter) auto auto;
-    width: min(900px, calc(100vw - 2 * var(--gutter) - var(--card) - 40px));
-    height: auto;
-    aspect-ratio: 1400 / 991;
-    border-radius: 16px;
-    box-shadow: 0 30px 60px #0009;
-    translate: 0 -50%;
-  }
-  #leadership .work-photo::after { background: var(--work-wash); }
 }
 
-/* ---------- Feature panels: Tareas Hogar, Germinator ---------- */
-
-.feature { color: var(--ink); }
-.feature .kicker { color: var(--accent); }
-.feature .why { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-.feature .why li { padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 1.35; color: var(--why-ink); }
-.feature .why li::before { content: "· "; color: var(--accent); }
-.feature .chips li { padding: 2px 6px; border: 1px solid var(--chip-line); border-radius: 5px; font-size: 12px; color: var(--chip-ink); }
-.feature .repo { margin: 12px 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
-/* Inline link: the padding grows the touch target to 44px without moving the text. */
-.feature .repo a { display: inline-block; margin-block: -14px; padding-block: 14px; text-underline-offset: 3px; }
-
-@media (min-width: 960px) {
-  .feature .why li { font-size: 15px; }
-  .feature .repo { font-size: 14px; }
-}
+/* ---------- Feature panels: Tareas Hogar, Menú ---------- */
 
 #neurohogar {
   --accent: #9ed0b4;
@@ -398,9 +349,6 @@ a { color: inherit; }
   background: linear-gradient(160deg, #0b221a 0%, #143a2c 45%, #2b5c45 100%);
 }
 :is(#neurohogar, #menu) .lead { max-width: 62ch; margin-bottom: 10px; font-size: 14px; line-height: 1.45; color: inherit; }
-
-/* The bullets are "Head: detail" (R41): the head in bold; phones keep only the heads (R24). */
-:is(#neurohogar, #menu) .why strong { font-weight: 600; color: #fff; }
 /* The way into the project's own page (R41, R50), filled in the page's sage. */
 :is(#neurohogar, #menu) .to-page { margin: 12px 0 0; }
 #curso-inicial .to-page { margin: 12px 0 0; }
@@ -409,32 +357,20 @@ a { color: inherit; }
 #cinema .to-page { margin: 12px 0 0; }
 #cinema .to-page .btn { padding-inline: 18px; background: #ffc65c; color: #1a1205; font-weight: 600; box-shadow: none; }
 #cinema .to-page .btn:hover { box-shadow: 0 0 0 4px #ffc65c33; }
-/* The stack chips and the page button share one row, so the panel keeps its single screen (R48). */
-#pizzas .art-copy .chips { display: inline-flex; vertical-align: middle; margin: 0 14px 0 0; }
 #pizzas .to-page { display: inline-block; vertical-align: middle; margin: 0; }
 #pizzas .to-page .btn { padding-inline: 18px; background: #8bbce8; color: #0f1a24; font-weight: 600; box-shadow: none; }
 #pizzas .to-page .btn:hover { box-shadow: 0 0 0 4px #8bbce833; }
 #neurohogar .to-page .btn { padding-inline: 18px; background: #9ed0b4; color: #0b221a; font-weight: 600; box-shadow: none; }
 #neurohogar .to-page .btn:hover { box-shadow: 0 0 0 4px #9ed0b433; }
 
-/* The three captures, each whole in the site's Android phone (R45, R17). The phone's width follows the
-   height the panel leaves it, so the strip never pushes the panel past one screen (R14). */
-.strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.strip figure { margin: 0; }
-.strip .droid { width: min(100%, 64px); margin: 0 auto; }
-.strip figcaption { margin-top: 6px; padding: 4px 7px; border-radius: 6px; background: #0f2c1ee6; color: #fff; font-size: 12px; line-height: 1.3; }
-
 /* Phones: the detail button is taller than a text link, so the gaps around it close to keep one screen (R14). */
 @media (max-width: 719px) {
   :is(#neurohogar, #menu) .lead { margin-bottom: 6px; }
   :is(#neurohogar, #menu) .to-page { margin-top: 6px; }
-  :is(#neurohogar, #menu) .strip { margin-top: 6px; }
 }
 
 @media (min-width: 720px) {
   :is(#neurohogar, #menu) .lead { font-size: 15px; }
-  .strip { width: 66%; }
-  .strip .droid { width: min(100%, 108px); }
 }
 
 /* The stones photo sits on the right, away from the copy. */
@@ -447,18 +383,12 @@ a { color: inherit; }
       linear-gradient(160deg, #0b221a 0%, #143a2c 45%, #2b5c45 100%);
   }
   :is(#neurohogar, #menu) .lead { font-size: 18px; }
-  :is(#neurohogar, #menu) .why { max-width: 72%; }
-  :is(#neurohogar, #menu) .why li { padding-block: 3px; }
-  .strip { width: 62%; gap: 22px; margin-top: 14px; }
-  .strip .droid { width: min(100%, 15.5vh, 225px); }
 }
 
 @media (min-width: 960px) and (max-height: 820px) {
   :is(#neurohogar, #menu) { padding-top: 24px; padding-bottom: 16px; }
   :is(#neurohogar, #menu) h2 { margin-bottom: 6px; font-size: 44px; }
   :is(#neurohogar, #menu) .lead { font-size: 15px; }
-  :is(#neurohogar, #menu) .why li { padding-block: 2px; font-size: 14px; }
-  .strip .droid { width: min(100%, 11.5vh); }
 }
 
 /* Menú: the app's own warm dark ground and its terracotta accent, laid out as Tareas Hogar. */
@@ -474,7 +404,6 @@ a { color: inherit; }
 }
 #menu .to-page .btn { padding-inline: 18px; background: #f58e5b; color: #1c120c; font-weight: 600; box-shadow: none; }
 #menu .to-page .btn:hover { box-shadow: 0 0 0 4px #f58e5b33; }
-#menu .strip figcaption { background: #2a1d16e6; }
 @media (min-width: 960px) { #menu { padding-top: 44px; padding-bottom: 28px; } }
 
 #proyectos {
@@ -507,20 +436,8 @@ a { color: inherit; }
 #proyectos .to-page .btn { padding-inline: 18px; background: var(--accent); color: #04140b; font-weight: 600; box-shadow: none; }
 #proyectos .to-page .btn:hover { box-shadow: 0 0 0 4px #00d97a33; }
 
-/* The six captures in one row, all still (R23); the viewer shows each whole. Phones close the gaps so
-   each capture stays a 44px touch target (R10). */
-.phones { display: flex; justify-content: center; gap: 12px; width: 100%; margin-top: 14px; }
-@media (max-width: 719px) {
-  .phones { gap: 6px; }
-}
-
-.phone { flex: 1 1 0; min-width: 0; max-width: 140px; margin: 0; }
-.phone figcaption { margin-top: 7px; font-size: 12px; line-height: 1.3; text-align: center; color: var(--muted); }
-
 @media (min-width: 720px) {
   #proyectos::after { background-position: 100% 100%; background-size: cover; opacity: .16; }
-  #proyectos .why li { padding-block: 2px; }
-  .phones { width: 66%; }
 }
 
 @media (min-width: 960px) {
@@ -529,7 +446,6 @@ a { color: inherit; }
 
 @media (min-width: 960px) and (max-height: 820px) {
   #proyectos { padding-top: 36px; padding-bottom: 24px; }
-  .phone { max-width: 120px; }
 }
 
 /* ---------- Art panels: bdd-pipeline, fan controller, reiBOT, intro course ---------- */
@@ -973,10 +889,6 @@ a { color: inherit; }
   border-radius: 50%;
   background: repeating-radial-gradient(circle, transparent 0 46px, #ff5a4522 46px 48px);
 }
-/* The feature list in two columns. */
-.feats { display: grid; grid-template-columns: repeat(2, max-content); gap: 0 28px; margin: 0 0 14px; padding: 0; list-style: none; font: 13px var(--font-mono); }
-.feats li { padding: 3px 0; }
-.feats li::before { content: "> "; color: var(--c); }
 .eye { width: min(100%, 290px); margin: 0 auto; border-radius: 50%; box-shadow: 0 0 60px #ff3b2699, 0 0 160px #ff3b2666; }
 .eye img { display: block; width: 100%; height: auto; border-radius: 50%; }
 
@@ -1026,7 +938,6 @@ a { color: inherit; }
   #reibot .art-figure { display: flex; justify-content: flex-start; }
   #reibot .eye { position: absolute; top: 50%; right: -40px; width: min(62vw, 300px); translate: 0 -50%; }
   .rb-phone { width: 196px; margin: 0; align-self: auto; }
-  #reibot .feats { margin-bottom: 10px; }
   /* A phone this narrow sets the chat in the app's small type, so the conversation stays under its header. */
   .rb-phone .wa { font-size: 11px; }
   .rb-phone .chat :is(code, blockquote) { font-size: 11px; }
@@ -1054,8 +965,8 @@ a { color: inherit; }
 @media screen and (max-width: 719px) {
   #reibot { height: 100svh; justify-content: flex-start; }
   #reibot .art-figure { position: relative; flex: 1 1 0; min-height: 0; }
-  #reibot .feats { gap: 0 16px; font-size: 12px; }
-  .rb-phone { position: absolute; top: 6px; left: 0; width: 216px; }
+  /* The phone rises from the panel's bottom edge, clipped by it, however short the copy above it is (R46). */
+  .rb-phone { position: absolute; top: max(6px, calc(100% + 72px - 216px * 19.5 / 9)); left: 0; width: 216px; }
   .rb-phone .chat { flex: none; align-content: start; gap: 4px; padding: 8px 8px 10px; }
   .rb-phone .wa-input { margin-top: auto; padding: 4px 6px 6px; }
   .rb-phone .wa-input span { padding: 5px 10px; font-size: 11px; }
@@ -1083,10 +994,6 @@ a { color: inherit; }
 #cinema .curtain + .curtain { right: 0; left: auto; transform: scaleX(-1); }
 #cinema .beam { position: absolute; inset: 0; background: conic-gradient(from 158deg at 72% -12%, transparent 0deg, color-mix(in srgb, var(--light) 5%, transparent) 10deg, color-mix(in srgb, var(--light) 12%, transparent) 22deg, color-mix(in srgb, var(--light) 5%, transparent) 34deg, transparent 44deg); }
 #cinema .lead { max-width: 52ch; }
-#cinema .screens { max-width: 420px; margin-top: 14px; }
-#cinema .screens img { object-position: top; border-color: color-mix(in srgb, var(--c) 45%, transparent); }
-#cinema .screens figcaption { color: var(--c); }
-#cinema .art-figure { width: 100%; max-width: 640px; margin: 0 auto; }
 #cinema .screen { padding: 6px; border-radius: 4px; background: #000; box-shadow: 0 0 0 1px #ffffff1a, 0 0 80px color-mix(in srgb, var(--light) 18%, transparent), 0 30px 60px #000c; }
 #cinema .screen .zoom { display: block; width: 100%; }
 #cinema .screen img { display: block; width: 100%; border-radius: 2px; }
@@ -1106,10 +1013,6 @@ a { color: inherit; }
   transform: rotate(-4deg);
 }
 #curso-inicial .art-figure { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
-#curso-inicial .gains { display: grid; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
-#curso-inicial .gains li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.45; color: #d9cfe6; }
-#curso-inicial .gains li::before { content: ""; position: absolute; top: 7px; left: 0; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
-#curso-inicial .gains strong { color: #fff; }
 
 /* The capture is shown whole at every size: scaled to the frame's width, never cropped (R37). */
 #curso-inicial .browser img { display: block; width: 100%; height: auto; }
@@ -1139,23 +1042,11 @@ a { color: inherit; }
 #pizzas h2.wordmark .slice { flex: none; width: .82em; height: .82em; }
 #pizzas .lead { max-width: 56ch; margin-bottom: 10px; }
 
-/* The benefits: a plain list with thin rules, no card (D6). */
-#pizzas .gains { max-width: 56ch; margin: 0 0 14px; padding: 0; list-style: none; border-top: 1px solid #ffffff1a; }
-#pizzas .gains li { position: relative; padding: 4px 0 4px 16px; border-bottom: 1px solid #ffffff12; font-size: 13px; line-height: 1.4; color: rgba(255, 255, 255, .72); }
-#pizzas .gains li::before { content: ""; position: absolute; top: .72em; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--basil); }
-#pizzas .gains strong { font-weight: 600; color: #fff; }
-
-/* The strip: three app screens, and below 960px the costing capture as a fourth. */
-#pizzas .screens { grid-template-columns: repeat(4, 1fr); max-width: 520px; margin-top: 14px; }
-#pizzas .screens img { object-position: top; border-color: color-mix(in srgb, var(--c) 45%, transparent); }
-#pizzas .screens figcaption { color: var(--c); }
-
 #pizzas .art-figure { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
 /* The costing capture in the site's window, its caption as the header, turned -1deg with nothing over it (R27, R43). */
 #pizzas .browser { display: none; margin: 0; transform: rotate(-1deg); }
 
-/* The receipt and, beside it, the two pizzas. */
-#pizzas .under { display: flex; align-items: flex-start; justify-content: center; gap: 22px; }
+/* The Margarita receipt, printed by the Pyzza! project page (R55). */
 .ticket { flex: 1 1 auto; max-width: 340px; margin: 0; padding: 12px 14px 10px; border-radius: 6px; background: #fff; color: #212529; box-shadow: 0 18px 40px #000c; font: 12px / 1.35 var(--font-mono); }
 .ticket figcaption { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #212529; font: 700 13px var(--font); }
 .ticket dl { margin: 0; }
@@ -1168,48 +1059,29 @@ a { color: inherit; }
 .ticket .total dt::after { content: none; }
 .ticket p { margin: 6px 0 0; font-size: 10px; color: #6c757d; text-align: right; }
 
-.polaroids { display: flex; align-items: flex-end; justify-content: center; margin-top: 6px; }
-.polaroid { width: clamp(86px, 24vw, 150px); margin: 0; padding: 5px 5px 0; border-radius: 3px; background: #f4f1ea; box-shadow: 0 18px 40px #000d, 0 0 0 1px #0002; }
-.polaroid + .polaroid { margin-left: 14px; }
-.polaroid:first-child { transform: rotate(-6deg) translateY(4px); }
-.polaroid:last-child { transform: rotate(4deg); }
-.polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; filter: saturate(1.18) contrast(1.06); }
-.polaroid figcaption { padding: 5px 2px 7px; font: 600 10px / 1.2 var(--font-mono); letter-spacing: .02em; color: #1c1a17; }
-
 @media (max-width: 719px) {
   #pizzas .lead { font-size: 13px; line-height: 1.45; }
 }
 
-/* Tablets and landscape phones: the receipt keeps a till's width beside the polaroids. */
+/* From 720px the receipt keeps a till's width. */
 @media (min-width: 720px) {
   .ticket { flex: none; width: 250px; transform: rotate(-1.5deg); }
 }
 
-/* 960px or more: the capture moves from the strip into the big browser window (one copy at a time, R25). */
+/* 960px or more: the big browser window. */
 @media (min-width: 960px) {
-  #pizzas .screens { grid-template-columns: repeat(3, 1fr); max-width: 420px; }
-  #pizzas .screens .costing { display: none; }
   #pizzas .browser { display: block; }
   #pizzas .art-figure { max-width: none; margin: 0; }
-  #pizzas .under { margin-top: 22px; }
-  .polaroids { margin-top: 26px; }
-  .polaroid { width: clamp(140px, 13vw, 200px); padding: 8px 8px 0; }
-  .polaroid figcaption { padding: 7px 2px 9px; font-size: 12px; }
 }
 
-/* Landscape phones (844x390): two columns, so the polaroids stack beside the receipt. */
+/* Landscape phones (844x390). */
 @media (min-width: 720px) and (max-height: 600px) {
   #pizzas h2.wordmark { font-size: 56px; }
   #pizzas .art-figure { max-width: none; }
-  #pizzas .under { gap: 14px; }
-  #pizzas .under .polaroids { flex-direction: column; align-items: center; margin-top: 0; }
-  #pizzas .under .polaroid { width: 92px; }
-  #pizzas .under .polaroid + .polaroid { margin: 10px 0 0; }
 }
 
 @media (min-width: 960px) {
   #curso-inicial .art-figure { max-width: none; margin: 0; }
-  #curso-inicial .gains li { font-size: 15px; }
   .seal { right: -28px; bottom: -40px; width: 120px; }
 }
 
@@ -1445,16 +1317,13 @@ a { color: inherit; }
 
 @media screen and (max-width: 719px) and (max-height: 700px) {
   .panel { gap: 10px; padding-top: 64px; padding-bottom: 16px; }
-  :is(.feature, .art) h2 { margin-bottom: 8px; font-size: 28px; }
+  .art h2 { margin-bottom: 8px; font-size: 28px; }
   .art .lead { margin-bottom: 8px; font-size: 13px; line-height: 1.4; }
-
-  .strip .droid { width: min(100%, 52px); }
 
   #proyectos .lead { font-size: 13px; }
 
   #turnero .work-copy { padding: 18px 20px; }
   #turnero .lead { font-size: 13px; line-height: 1.45; }
-  .screens { margin-top: 12px; }
 
   #reibot h2 { font-size: 44px; }
   #reibot .to-page { margin: 10px 0 4px; }
@@ -1475,14 +1344,8 @@ a { color: inherit; }
   .duo .half-fan { padding-top: 46px; }
 
   #cinema .lead { font-size: 12px; line-height: 1.4; }
-  #cinema .screens { margin-top: 10px; }
-  #cinema .art-figure { max-width: 260px; }
   #pizzas .lead { font-size: 12px; line-height: 1.4; }
-  #pizzas .screens { margin-top: 10px; }
   #pizzas h2.wordmark { margin-bottom: 6px; font-size: 44px; }
-  #pizzas .gains { margin-bottom: 10px; }
-  #pizzas .gains li { padding-block: 3px; }
-  /* The receipt and the polaroids are off the picture here: their box leaves the flow, mid panel. */
   #pizzas .art-figure { position: absolute; top: 50%; left: 0; width: 50%; }
 
   #curso-inicial .lead { font-size: 12px; }
@@ -1507,19 +1370,14 @@ a { color: inherit; }
    once). Print is not a screen size, so none of this reaches it. */
 
 @media screen and (max-width: 719px) {
-  #fau .scope, #fau .chips, #disparate .mtd-flow, #disparate .chips, #disparate .gains li > span,
-  #curso-inicial .chips, #curso-inicial .gains li > span, #neurohogar .why li > span, #menu .why li > span,
-  #bdd-pipeline .chips, #pizzas .polaroids, #pizzas .gains li > span, #pizzas .chips {
+  #fau .scope, #disparate .mtd-flow, #bdd-pipeline .chips {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   /* Lists near a panel's bottom: their boxes start at its top corner so the clipped items never run past it. */
-  #fau .scope, #fau .chips, #disparate .mtd-flow, #disparate .chips, #curso-inicial .chips { top: 0; left: 0; }
+  #fau .scope, #disparate .mtd-flow { top: 0; left: 0; }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
-  #neurohogar .why li:nth-child(n + 3), #neurohogar .chips, #menu .why li:nth-child(n + 3), #menu .chips,
-  #proyectos .why li:nth-child(n + 3), #proyectos .chips, #proyectos figcaption,
-  #turnero figcaption, #cinema figcaption, #pizzas .screens figcaption, #pizzas .ticket,
-  #reibot :is(.feats, .chips), #ventiladores .half-fan .art-figure {
+  #proyectos figcaption, #reibot .chips, #ventiladores .half-fan .art-figure {
     position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 }
@@ -1576,7 +1434,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 @media (min-width: 960px) and (max-height: 780px) {
   .panel { padding-bottom: 24px; }
   .work { padding-top: 48px; padding-bottom: 16px; }
-  .phone { max-width: 108px; }
 }
 
 @media print {
@@ -1596,7 +1453,6 @@ html:has(.viewer[open]) { overflow: hidden; }
   #reibot .eye, .wa-head, .wa-input { display: none; }
   .rb-phone { filter: none; }
   .rb-phone .android { aspect-ratio: auto; }
-  .mtd-phone { filter: none; }
   /* The finished case keeps its gates on paper: the logo's light plate with the emerald light, ringed so
      the plate shows on white (D41e). */
   #bdd-pipeline .loop .gate {
@@ -1620,104 +1476,13 @@ html:has(.viewer[open]) { overflow: hidden; }
   .half-fan .art-figure { aspect-ratio: auto; max-width: 90mm; }
   .duo .half-fan { margin: 0; clip-path: none; }
   .duo .seam { display: none; }
-  /* Pyzza!: the costing capture prints once, as the strip's fourth thumbnail, whatever the window width. */
-  #pizzas .browser { display: none; }
-  #pizzas .screens { grid-template-columns: repeat(4, 1fr); max-width: 520px; }
-  #pizzas .screens .costing { display: block; }
 }
 
-/* ---------- Centro de Estudiantes: the classes taught (R29) ----------
-   A quiet card per course: the title links to its playlist with the meta beside it in small capitals,
-   over a row of frames cropped alike, each named on a band across its foot. The frame clips its own
-   picture, so its focus ring is drawn outside it. */
-#leadership .lessons { position: relative; z-index: 2; display: grid; gap: 10px; margin-top: 14px; }
-#leadership .taught {
-  padding: 10px 12px 12px;
-  border: 1px solid color-mix(in srgb, var(--work-accent) 22%, transparent);
-  border-radius: 14px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--work-accent) 9%, #120e1b), #110d18);
-}
-#leadership .taught-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 0 0 9px; }
-#leadership .taught h3 { font-size: 14px; font-weight: 650; letter-spacing: -.005em; line-height: 1.3; }
-/* The title keeps a 44-pixel target without growing the line, as the repository links do. */
-#leadership .taught h3 a { margin-block: -14px; padding-block: 14px; color: var(--ink); text-decoration: none; }
-#leadership .taught h3 a:hover { text-decoration: underline; text-decoration-color: var(--work-accent); text-underline-offset: 4px; }
-#leadership .taught h3 a::after { content: ' ↗' / ''; color: var(--work-accent); font-weight: 400; }
-/* The meta: the accent mixed 70 % with the ink, written out so contrast reads one plain colour. */
-#leadership .taught-meta { margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #d0b1fa; }
-#leadership .frames { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-#leadership .frames figure { position: relative; margin: 0; border-radius: 8px; box-shadow: 0 0 0 1px #ffffff1f, 0 6px 14px #0007; }
-#leadership .frames .zoom { display: block; width: 100%; overflow: hidden; border-radius: 8px; }
-#leadership .frames .zoom:focus-visible { outline-color: var(--work-accent); }
-#leadership .frames img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: scale .25s ease; }
-#leadership .frames .zoom:hover img { scale: 1.06; }
-#leadership .frames figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 14px 7px 5px;
-  border-radius: 0 0 8px 8px;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: .02em;
-  color: #fff;
-  background: linear-gradient(0deg, #0b0911f2, #0b091100);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  #leadership .frames img { transition: none; }
-}
-/* Phones: the chips and the captions leave the picture but stay for screen readers (R25);
-   the frames keep a 44-pixel target. */
-@media screen and (max-width: 719px) {
-  #leadership .chips, #leadership .frames figcaption {
-    position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
-  #leadership .lessons { gap: 8px; padding: 0 4px 0 25px; }
-  #leadership .taught { padding: 8px 9px 9px; border-radius: 12px; }
-  #leadership .taught-head { margin-bottom: 7px; }
-  #leadership .taught h3 { font-size: 12.5px; }
-  #leadership .taught-meta { font-size: 9.5px; letter-spacing: .1em; }
-  #leadership .frames { gap: 5px; }
-  #leadership .frames figure, #leadership .frames .zoom { border-radius: 6px; }
-  #leadership .frames .zoom { min-width: 44px; min-height: 44px; }
-  #leadership .frames img { height: 100%; min-height: 44px; }
-}
-/* Short phones: a shorter photo and a tighter card leave room for both rows of frames. */
+/* ---------- Centro de Estudiantes: short phones, a shorter photo ---------- */
 @media screen and (max-width: 719px) and (max-height: 700px) {
   #leadership { --shot: min(calc((100vw - 64px) * .42), 124px); }
   #leadership h2 { font-size: 30px; }
-  #leadership .lessons { gap: 6px; margin-top: 10px; }
-  #leadership .taught-head { margin-bottom: 3px; }
   #leadership .lead { font-size: 13px; line-height: 1.45; }
-  #leadership .work-copy { padding: 14px 18px; }
-}
-/* Tablets: nothing drops; the photo is shorter so the card and both rows fit under it. */
-@media screen and (min-width: 720px) and (max-width: 959px) {
-  #leadership .work-photo { height: 28%; }
-  #leadership .work-photo img { object-position: center 30%; }
-  #leadership .lessons { padding: 0 48px 20px 53px; }
-}
-/* Desktops: the two rows sit under the photo, beside the card. */
-@media (min-width: 960px) {
-  #leadership {
-    --right: min(900px, calc(100vw - 2 * var(--gutter) - var(--card) - 40px));
-    --thumb: calc((var(--right) - 24px - 32px) / 5 * .625);
-  }
-  #leadership .work-photo {
-    inset: 48px var(--gutter) auto auto;
-    width: var(--right);
-    height: min(calc(var(--right) / 1.413), calc(100svh - 48px - 32px - 124px - 2.25 * var(--thumb) - 26px));
-    aspect-ratio: auto;
-    translate: none;
-  }
-  #leadership .lessons { position: absolute; right: var(--gutter); bottom: 32px; width: var(--right); gap: 10px; margin: 0; }
-}
-/* Print (R7): both headings with their meta and the nine frames with their captions under them. */
-@media print {
-  #leadership .lessons { position: static; width: auto; margin-top: 4mm; padding: 0; }
-  #leadership .taught { padding: 2mm 0; border: 0; }
-  #leadership .frames figure { break-inside: avoid; }
-  #leadership .frames figcaption { position: static; padding: 1mm 0 0; }
 }
 
 /* ---------- Shared by the FAU, Mate, Tinta y Disparate and Restobar Friends panels: copy beside a figure ---------- */
@@ -1745,8 +1510,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 .bench .order ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .bench .order li { position: relative; padding-left: 26px; font-size: 13.5px; line-height: 1.35; }
 .bench .order li::before { content: "✓" / ""; position: absolute; top: -1px; left: 0; width: 18px; height: 18px; border-radius: 5px; background: var(--acc); color: #1b0d13; font: 700 12px/18px var(--font); text-align: center; }
-.bench .chips { gap: 6px; margin-top: 16px; }
-.bench .chips li { padding: 5px 10px; border: 1px solid #df819066; border-radius: 999px; background: #1b0d13; font-size: 12px; }
 .bench-proof { display: grid; gap: 14px; align-content: center; }
 .bench-photo { position: relative; margin: 0; overflow: hidden; border-radius: 14px; outline: 1px solid #ffffff18; box-shadow: 0 30px 60px #0009; }
 .bench-photo img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 55%; }
@@ -1786,20 +1549,13 @@ html:has(.viewer[open]) { overflow: hidden; }
 .mtd h2 { font: 700 clamp(36px, 10vw, 62px)/.98 "Playfair Display", Georgia, serif; letter-spacing: -.02em; color: var(--c); }
 .mtd h2 em { display: block; font-style: italic; color: var(--m); }
 .mtd .lead { max-width: 54ch; color: #e8e0c8; }
-.mtd .gains { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-.mtd .gains li { position: relative; padding-left: 18px; font-size: 13.5px; line-height: 1.45; color: #e3dbc3; }
-.mtd .gains li::before { content: ""; position: absolute; top: 7px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--m); }
-.mtd .gains strong { color: var(--c); }
-.mtd .chips { gap: 6px; margin-top: 14px; }
-.mtd .chips li { padding: 5px 10px; border: 1px solid #c9922a66; border-radius: 999px; background: #c9922a14; font-size: 12px; color: var(--c); }
 .mtd-live { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; background: var(--m); color: #1a2e1a; font-size: 14px; font-weight: 600; text-decoration: none; }
 .mtd-live:focus-visible { outline-color: var(--c); }
 .mtd-pulse { width: 9px; height: 9px; border-radius: 50%; background: #1a2e1a; box-shadow: 0 0 0 3px #1a2e1a33; }
 .mtd-figure { position: relative; }
-/* The desktop window, and the phone version in the site's Android phone over its right edge (R35). */
+/* The desktop window of the live site, alone (R35). */
 .mtd-tiles { position: relative; }
 .mtd-desk img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-.mtd-phone { position: absolute; top: 14%; right: -14px; width: 23%; }
 .mtd-flow { display: flex; flex-wrap: wrap; gap: 6px; max-width: 74%; margin: 20px 0 0; padding: 0; list-style: none; }
 .mtd-flow li { padding: 6px 10px; border-radius: 8px; outline: 1px solid #f0ebd826; background: #f0ebd814; font: 600 11.5px/1 var(--font-mono); color: var(--c); }
 .mtd-flow li + li::before { content: "→" / ""; margin-right: 6px; color: var(--m); }
@@ -1809,14 +1565,12 @@ html:has(.viewer[open]) { overflow: hidden; }
 /* Below the two columns the figure goes on top. */
 @media (max-width: 959px) {
   .mtd-figure { order: -1; width: min(100%, 560px); }
-  .mtd-phone { top: auto; right: 4px; bottom: -10px; width: 20%; }
   .mtd-figure { margin-bottom: 10px; }
 }
 @media (max-width: 719px) {
   .mtd { gap: 14px; }
   .mtd-figure { width: 88%; }
   .mtd .lead { font-size: 13.5px; }
-  .mtd .gains { gap: 4px; }
   .mtd-live { margin-top: 12px; }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
@@ -1825,8 +1579,6 @@ html:has(.viewer[open]) { overflow: hidden; }
   .mtd .eyebrow { margin-bottom: 6px; }
   .mtd h2 { font-size: 30px; }
   .mtd .lead { margin-top: 6px; font-size: 12.5px; line-height: 1.42; }
-  .mtd .gains { margin-top: 8px; }
-  .mtd .gains li { font-size: 12.5px; }
   .mtd-live { margin-top: 8px; padding-block: 8px; font-size: 13px; }
 }
 
@@ -1839,26 +1591,15 @@ html:has(.viewer[open]) { overflow: hidden; }
 .rb .chips li { padding: 6px 12px; border: 1px solid #ff6b6b55; border-radius: 999px; background: #ff3b4e1f; font-size: 13px; color: #ffd9d2; }
 .rb-frame { align-self: center; height: fit-content; margin: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 40px 90px #000d, 0 0 0 1px #ff3b4e33; line-height: 0; transform: rotate(1.2deg); }
 .rb-frame img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 55% 45%; filter: brightness(1.35) saturate(1.1) contrast(1.05); }
-/* Two prints of a show night, laid over the foot of the main photo. */
-.rb-media { display: grid; align-self: center; min-width: 0; }
-.rb-prints { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 26px); width: 84%; margin: -52px auto 0; }
-.rb-print { margin: 0; padding: 7px 7px 0; border: 1px solid #ff6b6b40; border-radius: 10px; background: #1b0709; box-shadow: 0 26px 60px #000d; transform: rotate(-2.2deg); }
-.rb-print:nth-child(2) { transform: rotate(1.8deg) translateY(10px); }
-.rb-print img { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 5px; object-fit: cover; object-position: 50% 35%; filter: brightness(1.18) saturate(1.05) contrast(1.04); }
-.rb-print figcaption { padding: 8px 4px 9px; font: 700 11px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: #ffd9d2; }
 @media (min-width: 960px) {
   .rb { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .rb .lead { font-size: 17px; }
 }
 @media (max-width: 959px) {
-  .rb-media { display: contents; }
   .rb-frame { order: -1; transform: none; }
-  .rb-prints { order: 1; width: 100%; margin: 0; }
-  .rb-print, .rb-print:nth-child(2) { transform: none; }
 }
 @media (min-width: 720px) and (max-width: 959px) {
   .rb-frame img { aspect-ratio: 2 / 1; }
-  .rb-prints { width: 62%; }
 }
 @media (max-width: 719px) {
   .rb { align-content: start; gap: 16px; }
@@ -1870,9 +1611,6 @@ html:has(.viewer[open]) { overflow: hidden; }
   .rb .lead { margin-top: 8px; font-size: 13px; line-height: 1.5; }
   .rb .chips { margin-top: 12px; }
   .rb-frame img { aspect-ratio: 2 / 1; }
-  .rb-prints { gap: 10px; }
-  .rb-print img { aspect-ratio: 16 / 10; }
-  .rb-print figcaption { padding: 6px 2px 7px; font-size: 10px; }
 }
 
 /* ---------- The bdd-pipeline logo: the insignia, the built-with badges and the hero's seal (R40) ----------
@@ -1973,7 +1711,6 @@ html:has(.viewer[open]) { overflow: hidden; }
   #bdd-pipeline .narration { min-height: calc(3lh + 10px); margin-top: 6px; padding-block: 5px; }
 
   :is(#neurohogar, #menu) .lead { font-size: 13px; line-height: 1.4; }
-  :is(#neurohogar, #menu) .why { margin-bottom: 4px; }
 
   .duo h2 { margin-bottom: 4px; }
   .duo .half { gap: 6px; }
@@ -1989,14 +1726,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   #bdd-pipeline h2 { margin-bottom: 8px; }
 }
 @media (min-width: 960px) and (max-height: 820px) {
-  #pizzas .gains li { padding-block: 2px; }
-  #pizzas .under { margin-top: 14px; }
-  #pizzas .polaroids { margin-top: 16px; }
-  /* Short screens: the page button joins the copy, so the strip of captures is smaller. */
-  #pizzas .gains { margin-bottom: 10px; }
-  #pizzas .screens { max-width: 330px; margin-top: 10px; }
+  /* Short screens: a smaller wordmark leaves the window its room. */
   #pizzas h2.wordmark { font-size: 80px; }
-  #pizzas .gains li { padding-block: 1px; }
 }
 
 /* ==========================================================================
@@ -2046,13 +1777,7 @@ html:has(.viewer[open]) { overflow: hidden; }
     linear-gradient(155deg, #091d16eb 0%, #103125e0 55%, #1d4937d9 100%),
     url("../../assets/site/stones-bg.webp") 100% 50% / cover no-repeat;
 }
-#menu.spot {
-  background:
-    radial-gradient(ellipse 60% 70% at 72% 50%, #f58e5b24 0%, transparent 65%),
-    linear-gradient(165deg, #14100e 0%, #261912 52%, #3d2316 100%);
-}
 #menu .lead { color: #f1e4d9; }
-#menu .callout { border-left-color: #f58e5b; background: #1b100ba6; }
 #menu .hero-phone .droid { filter: drop-shadow(0 28px 54px #000b) drop-shadow(0 0 36px #f58e5b22); }
 #menu .hero-phone figcaption { background: #1b100bd9; border-color: #f58e5b40; color: #f6dccd; }
 .spot .spot-copy { display: grid; align-content: center; max-width: 560px; }
@@ -2163,6 +1888,10 @@ html:has(.viewer[open]) { overflow: hidden; }
   #proyectos .specs > div { grid-template-columns: 92px 1fr; padding: 10px 0; }
   #proyectos .specs dd { font-size: 14.5px; }
   #proyectos .to-page { margin-top: 24px; }
+}
+/* Tablets: room under the caption for the badge at the bottom right (R40). */
+@media (min-width: 720px) and (max-width: 959px) {
+  #proyectos.blueprint { padding-bottom: 112px; }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
   #proyectos.blueprint { gap: 10px; padding-top: 56px; padding-bottom: 12px; }
@@ -2517,6 +2246,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 @media screen and (max-width: 719px) and (max-height: 700px) {
   .spot .hero-phone .droid { width: min(40vw, calc((100svh - 400px) / 2.2), 140px); }
 }
+/* The landscape phone scrolls its panels (R14): the phone, under the copy, takes most of the screen's height. */
+@media (min-width: 720px) and (max-width: 959px) and (max-height: 600px) {
+  .spot .hero-phone .droid { width: min(34vw, calc(88svh / 2.2), 260px); }
+}
 
 /* Pyzza!: the costing window takes most of the panel, the copy a narrow column beside it. */
 @media (min-width: 960px) {
@@ -2528,13 +2261,27 @@ html:has(.viewer[open]) { overflow: hidden; }
 }
 /* Below 960px the window crops to the pizza and its ingredients, larger than the whole screen would read. */
 @media (max-width: 959px) {
+  /* The landscape phone too: the window stays on top of the copy, not beside it. */
+  #pizzas.art { grid-template-columns: minmax(0, 1fr); }
   #pizzas .art-figure { max-width: none; margin-inline: -4px; }
+  #pizzas .browser { transform: none; }
   #pizzas .browser img { aspect-ratio: 1; max-height: 46svh; object-fit: cover; object-position: left top; }
 }
 @media screen and (max-width: 719px) and (max-height: 700px) {
   #pizzas .browser img { max-height: 34svh; }
 }
+/* The landscape phone: the full-width window starts under the corner buttons, so they cover none of it. */
+@media (min-width: 720px) and (max-width: 959px) and (max-height: 600px) {
+  #pizzas.art { padding-top: 84px; }
+}
 @media print {
+  /* The phone panels print in one column, the copy then the phone, and the copy lets its badge reach the end of the panel (R7, R40). */
+  .spot, .spot-flip, #proyectos.blueprint { grid-template-columns: minmax(0, 1fr); }
+  .spot .hero-phone, .spot-flip .hero-phone { order: 0; }
+  .spot .spot-copy, #proyectos .bp-copy { display: contents; }
   #pizzas .browser { display: block; transform: none; }
   #pizzas .browser img { aspect-ratio: auto; max-height: none; }
+  /* The Turnero photo prints above its copy, not as the desktop's full-bleed backdrop. */
+  #turnero .work-photo { position: relative; inset: auto; width: 100%; height: 60mm; }
+  #turnero .work-copy { width: auto; padding: 4mm 0 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
 }

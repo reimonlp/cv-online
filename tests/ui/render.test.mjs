@@ -692,16 +692,15 @@ test('the Pyzza! panel: its wordmark and its one link, with no bullets and no re
   }
 });
 
-test('the stylesheet shows the Pyzza! costing capture once per size and trims phones off the picture, its chips included (R55), not out of reach', () => {
+test('R27 (S16, S20): below 960px the stylesheet keeps the Pyzza! window on top of the copy, the landscape phone included, cropped to a square from its top left', () => {
   const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
   // A rule inside a given @media block (no other @media between them).
   const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
-  assert.match(css, /#pizzas \.browser \{ display: none;/);
-  inBlock('(min-width: 960px)', '#pizzas \\.screens \\.costing \\{ display: none; \\}');
-  inBlock('(min-width: 960px)', '#pizzas \\.browser \\{ display: block; \\}');
-  inBlock('screen and (max-width: 719px)', '#pizzas \\.polaroids, #pizzas \\.gains li > span, #pizzas \\.chips \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
-  inBlock('screen and (max-width: 719px) and (max-height: 700px)', '#pizzas \\.ticket,[^{]*\\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
-  assert.doesNotMatch(css, /#pizzas \.(ticket|polaroids|gains li > span|chips)[^{]*\{[^}]*display: none/);
+  inBlock('(max-width: 959px)', '#pizzas\\.art \\{ grid-template-columns: minmax\\(0, 1fr\\); \\}');
+  inBlock('(max-width: 959px)', '#pizzas \\.browser img \\{ aspect-ratio: 1;[^}]*object-fit: cover; object-position: left top; \\}');
+  inBlock('print', '#pizzas \\.browser \\{ display: block; transform: none; \\}');
+  // The receipt, the polaroids, the bullets and the thumbnails left the panel, and so did their rules.
+  assert.doesNotMatch(css, /#pizzas \.(ticket|polaroids|gains|screens|under)\b/);
 });
 
 test('the receipt\'s leader dots are drawn but not announced: every generated content on a receipt label carries empty alternative text', () => {
@@ -732,13 +731,12 @@ test('R29 (S6, S24, S25, S26, S27): the Student Union panel is a poster: its dec
   }
 });
 
-test('the stylesheet trims the Student Union pieces off phones without hiding them from screen readers, and keeps 44-pixel frames', () => {
+test('R29 (S13, S30): the stylesheet drops no Student Union piece at any size and keeps no rule for the classes that left the panel', () => {
   const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
-  const inBlock = (condition, rule) => assert.match(css, new RegExp(`@media ${condition.replace(/[()]/g, '\\$&')} \\{[^@]*${rule}`), `${condition}: ${rule}`);
-  inBlock('screen and (max-width: 719px)', '#leadership \\.chips, #leadership \\.frames figcaption \\{\\s*position: absolute;[^}]*clip-path: inset\\(50%\\)');
-  inBlock('screen and (max-width: 719px)', '#leadership \\.frames \\.zoom \\{[^}]*min-width: 44px; min-height: 44px;');
-  assert.doesNotMatch(css, /#leadership [^{]*(\.chips|figcaption)[^{]*\{[^}]*display: none/);
-  assert.match(css, /#leadership \.taught h3 a::after \{ content: ' ↗' \/ '';/, 'the arrow has an empty alternative');
+  assert.doesNotMatch(css, /#leadership [^{]*\{[^}]*(display: none|clip-path: inset\(50%\))/);
+  assert.doesNotMatch(css, /#leadership \.(lessons|taught|frames|chips|work-photo|work-copy)\b/);
+  // Below 960px the photo is held to part of the screen's height, so the copy and the figures fit under it (R29).
+  assert.match(css, /#leadership \.poster-photo img \{[^}]*max-height: 36svh;/);
 });
 
 // ---------- Panel format, FAU, Mate, Curso Inicial, Restobar, skills and the bdd-pipeline logo (R31-R40) ----------
@@ -1000,7 +998,7 @@ test('every text of the bdd-pipeline panel reaches 4.5 to 1 on its slate ground 
 
 test('the stylesheet takes the FAU, Mate and Curso Inicial phone pieces off the picture without hiding them from screen readers', () => {
   const css = STYLES();
-  assert.match(css, /@media screen and \(max-width: 719px\) \{\s*#fau \.scope, #fau \.chips, #disparate \.mtd-flow, #disparate \.chips, #disparate \.gains li > span,\s*#curso-inicial \.chips, #curso-inicial \.gains li > span,[^{]*\{\s*position: absolute;[^}]*clip-path: inset\(50%\)/);
+  assert.match(css, /@media screen and \(max-width: 719px\) \{\s*#fau \.scope, #disparate \.mtd-flow,[^{]*\{\s*position: absolute;[^}]*clip-path: inset\(50%\)/);
   assert.doesNotMatch(css, /(#fau|\.bench|#disparate|\.mtd|#curso-inicial)[^{]*(\.scope|\.chips|\.mtd-flow|\.gains li span|\.gains li > span)[^{]*\{[^}]*display: none/);
 });
 

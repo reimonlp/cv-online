@@ -347,7 +347,7 @@ body.menu {
 .tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
 .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 24px 60px #000a; }
-.turnero .views li { grid-template-columns: minmax(0, 1fr); }
+:is(.turnero, .cinema, .pyzza) .views li { grid-template-columns: minmax(0, 1fr); }
 /* The panel's leaf, drawn as PCB traces, faint behind the header. */
 .leaf { position: absolute; inset: 0 -12vw 0 auto; z-index: -1; width: 60%; background: url("../../assets/site/pcb-leaf.svg") 100% 40% / cover no-repeat; opacity: .28; mask-image: linear-gradient(90deg, transparent, #000 40%, #000 80%, transparent); pointer-events: none; }
 /* A capture on its own, in the phone: under its copy, beside it from 960px. */
@@ -402,8 +402,9 @@ body.menu {
   .cuts li { grid-template-columns: 56px 240px minmax(0, 1fr); align-items: baseline; }
   .cuts li::before { grid-row: auto; }
   .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  body.germinator .views { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
   body.tareas-hogar .views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body.turnero .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  body:is(.turnero, .cinema, .pyzza) .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
   .areas { gap: 12px; }
   .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
