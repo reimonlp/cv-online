@@ -683,7 +683,7 @@ test('the Pyzza! panel: its wordmark and its one link, with no bullets and no re
 
     const { document: own } = new JSDOM(readFileSync('pyzza/index.html', 'utf8'), { url: 'https://reimon.dev/pyzza/' }).window;
     renderProjectPage(own, { language }, PAGES.find((page) => page.id === 'pyzza'));
-    const ticket = own.querySelector('section.gates figure.ticket');
+    const ticket = own.querySelector('section.part-gates figure.ticket');
     assert.equal(ticket.getAttribute('aria-hidden'), null);
     assert.equal(ticket.querySelector('figcaption').textContent, receipt.title[language]);
     assert.deepEqual([...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent, row.className]),

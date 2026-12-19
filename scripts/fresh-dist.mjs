@@ -1,5 +1,6 @@
 // Guards the scripts that look at the built site: a dist/ built from other sources shows the wrong
 // page, and a screenshot or a check of it proves nothing.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { PAGES } from '../src/core/pages.mjs';
@@ -8,19 +9,37 @@ import { BUILD, DELIVERY } from '../src/core/rules.mjs';
 const files = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { withFileTypes: true }) : [])
   .flatMap((entry) => (entry.isDirectory() ? files(root, join(dir, entry.name)) : [join(dir, entry.name)]));
 
-// The build only adds a content version to the code URLs of the pages and modules.
+// The pages the build prerenders (§7): they differ from their sources by design.
+const PRERENDERED = ['index.html', ...PAGES.map((page) => `${page.id}/index.html`)];
+
+// The content version of the sources, as src/ui/build.mjs computes it: the pages and every file under src/.
+export function sourceVersion(source = '.') {
+  const hash = createHash('sha256');
+  for (const file of [...PRERENDERED, ...files(source, 'src').sort()]) hash.update(file).update(readFileSync(join(source, file)));
+  return hash.digest('hex').slice(0, 10);
+}
+
+// Besides prerendering the pages, the build only adds a content version to the code URLs of the modules.
 const content = (file) => {
   const bytes = readFileSync(file);
-  return /\.(?:html|mjs)$/.test(file) ? Buffer.from(bytes.toString('utf8').replace(/\?v=[0-9a-f]{10}(?=["'])/g, '')) : bytes;
+  return file.endsWith('.mjs') ? Buffer.from(bytes.toString('utf8').replace(/\?v=[0-9a-f]{10}(?=["'])/g, '')) : bytes;
+};
+// A prerendered page is fresh when every code URL it holds carries the version of the current sources.
+const versionsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/\?v=([0-9a-f]{10})(?=["'])/g)].map(([, version]) => version);
+const carries = (file, version) => {
+  const versions = versionsOf(file);
+  return versions.length > 0 && versions.every((found) => found === version);
 };
 
 // The files that differ between the sources and the built site: changed, missing or left over.
 export function staleFiles(source = '.', site = BUILD.outputDir) {
-  const single = ['index.html', ...PAGES.map((page) => `${page.id}/index.html`), DELIVERY.cvPdf, DELIVERY.cvHtml];
+  const version = sourceVersion(source);
+  const single = [...PRERENDERED, DELIVERY.cvPdf, DELIVERY.cvHtml];
   const all = new Set([...single, ...['src', 'assets'].flatMap((dir) => [...files(source, dir), ...files(site, dir)])]);
   return [...all].filter((file) => {
     const [from, to] = [join(source, file), join(site, file)];
-    return !existsSync(from) || !existsSync(to) || !content(from).equals(content(to));
+    if (!existsSync(from) || !existsSync(to)) return true;
+    return PRERENDERED.includes(file) ? !carries(to, version) : !content(from).equals(content(to));
   });
 }
 

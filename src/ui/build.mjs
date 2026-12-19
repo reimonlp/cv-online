@@ -27,7 +27,8 @@ cpSync('assets', `${staging}/assets`, { recursive: true });
 writeFileSync(`${staging}/CNAME`, `${BUILD.cname}\n`);
 
 // The CDN keeps CSS for hours but fetches the page fresh, so a deploy could pair new markup
-// with an old stylesheet. Every code URL carries a version taken from the source content.
+// with an old stylesheet. Every code URL carries a version taken from the source content. scripts/fresh-dist.mjs
+// (sourceVersion) computes the same version to tell whether dist/ is built from the current sources.
 const hash = createHash('sha256');
 for (const file of ['index.html', ...pages, ...files('src')]) hash.update(file).update(readFileSync(file));
 const version = hash.digest('hex').slice(0, 10);
