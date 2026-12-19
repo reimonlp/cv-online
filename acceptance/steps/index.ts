@@ -783,6 +783,31 @@ const PROTAGONISTS: Record<string, { id: string; kind: 'phone' | 'window' | 'pho
   'Restobar Friends': { id: 'friends', kind: 'photo', figure: '.rb-frame', copy: '.rb-copy', image: () => panel('friends').photos[0] },
   'vegan pizza venture': { id: 'pizzas', kind: 'window', figure: '.art-figure', copy: '.art-copy', image: () => panel('pizzas').app.src }
 };
+// What each protagonist is, in the words of the spec: the description the Gherkin gives has to be this one.
+const PROTAGONIST_DESCRIPTIONS: Record<string, string> = {
+  'Tareas Hogar': 'the pending list in a phone',
+  'Menú': 'the open recipe in a phone',
+  'Mate, Tinta y Disparate': "the site's desktop window",
+  Germinator: 'the live climate in a phone',
+  'Turnero del CED': 'a photo of the kiosk',
+  reiBOT: 'the eye and the chat in a phone',
+  'Cinema CEFI': "the week's results on a projected screen",
+  'Curso Inicial 2022': 'the original timetable in a window',
+  'Centro de Estudiantes': 'the team photo',
+  'FAU technical support': 'the photo of the public stations',
+  'Restobar Friends': 'its photo',
+  'vegan pizza venture': 'the costing window'
+};
+// The labels the page buttons wore before R58.
+const OLD_PAGE_BUTTONS = ['Ver el proyecto en detalle →', 'See the project in detail →'];
+// R58: the least share of its panel's height the protagonist takes, by the width of the screen and the panel.
+const PROTAGONIST_SHARES: Record<string, number> = {
+  '1024|Tareas Hogar': 75, '1440|Menú': 75, '1920|Germinator': 50, '1366|vegan pizza venture': 40, '1280|Cinema CEFI': 45, '1440|Curso Inicial 2022': 60,
+  '768|Tareas Hogar': 40, '768|Menú': 40, '768|Germinator': 35, '768|vegan pizza venture': 40, '768|Cinema CEFI': 35, '768|Curso Inicial 2022': 35,
+  '360|Tareas Hogar': 25, '390|Menú': 25, '360|Germinator': 25, '390|vegan pizza venture': 25, '360|Cinema CEFI': 25, '390|Curso Inicial 2022': 25
+};
+// R29: the most of the screen's height the team photo takes, by the width of the screen.
+const TEAM_PHOTO_SHARES: Record<number, number> = { 360: 36, 390: 36, 768: 36, 1440: 46, 1920: 46 };
 const protagonist = (w: PortfolioWorld, name: string) => {
   const found = PROTAGONISTS[name] ?? fail(`"${name}" has no protagonist`);
   const section = query(w, `#${found.id}`);
@@ -952,6 +977,7 @@ const varietyDefinitions: StepDefinition[] = [
   } },
   { pattern: /^the protagonist of the (.+) panel is (<protagonist>)$/, run: (w, name, description) => {
     const { image, figure } = protagonist(w, name);
+    if (PROTAGONIST_DESCRIPTIONS[name] !== description) fail(`The protagonist of the ${name} panel is ${PROTAGONIST_DESCRIPTIONS[name]}, not ${description}`);
     const file = image().split('/').pop()!;
     const drawn = Array.from(figure.querySelectorAll('img')).find((img) => (img.getAttribute('src') ?? '').endsWith(file));
     if (!drawn) fail(`The ${name} panel does not draw ${file} as ${description}`);
@@ -975,6 +1001,7 @@ const varietyDefinitions: StepDefinition[] = [
     }
   } },
   { pattern: /^the protagonist of the (.+) panel takes at least (<share>) % of the panel's height$/, run: (w, name, share) => {
+    if (PROTAGONIST_SHARES[`${w.media.width}|${name}`] !== Number(share)) fail(`R58 asks ${PROTAGONIST_SHARES[`${w.media.width}|${name}`]} % of ${name} at ${w.media.width}px, not ${share} %`);
     const height = protagonistHeight(w, name);
     const panelHeight = lengthDeclared(w, panelOf(w, name), 'min-height') ?? w.media.height;
     if ((height / panelHeight) * 100 < Number(share)) fail(`The protagonist takes ${((height / panelHeight) * 100).toFixed(0)} % of the panel's height, not ${share} %`);
@@ -1041,6 +1068,7 @@ const varietyDefinitions: StepDefinition[] = [
     if (labels.length !== 10 || new Set(labels).size !== 10) fail(`The page has ${labels.length} page buttons: ${JSON.stringify(labels)}`);
   } },
   { pattern: /^no page button reads "(.+)"$/, run: (w, old) => {
+    if (!OLD_PAGE_BUTTONS.includes(old)) fail(`"${old}" is not a label the page buttons wore before`);
     for (const link of Array.from(w.document.querySelectorAll('.to-page a'))) if (words(link.textContent ?? '') === old) fail(`A page button reads "${old}"`);
   } },
   { pattern: /^the (<panel>) panel's lead has (<sentences>) sentences$/, run: (w, name, count) => {
@@ -1147,7 +1175,9 @@ const varietyDefinitions: StepDefinition[] = [
   { pattern: /^the Centro de Estudiantes photo is (<ratio>) and at most (<share>) % of the screen's height$/, run: (w, ratio, share) => {
     const image = query(w, '#leadership .poster-photo img');
     const [a, b] = ratio.split(':').map(Number);
-    if (Math.abs((aspectOf(w, image) ?? 0) - a / b) > 0.01) fail(`The photo's proportions are ${declared(w, image, 'aspect-ratio')}, not ${ratio}`);
+    if (!(a > 0 && b > 0)) fail(`"${ratio}" is not a proportion`);
+    if (!(Math.abs((aspectOf(w, image) ?? 0) - a / b) <= 0.01)) fail(`The photo's proportions are ${declared(w, image, 'aspect-ratio')}, not ${ratio}`);
+    if (TEAM_PHOTO_SHARES[w.media.width] !== Number(share)) fail(`R29 allows ${TEAM_PHOTO_SHARES[w.media.width]} % at ${w.media.width}px, not ${share} %`);
     const cap = lengthDeclared(w, image, 'max-height') ?? fail('The photo has no height cap');
     if ((cap / w.media.height) * 100 > Number(share) + 0.01) fail(`The photo is capped at ${((cap / w.media.height) * 100).toFixed(1)} % of the screen`);
   } },

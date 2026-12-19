@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { panelStrings, externalLinks, panel } from '../../src/core/panels.mjs';
+import { projectPage } from '../../src/core/pages.mjs';
 import { caseFrames } from '../../src/core/pipeline.mjs';
-import { FORBIDDEN_TEXT, hasForbiddenText, hasPhoneNumber, nextLanguage } from '../../src/core/rules.mjs';
+import { FORBIDDEN_TEXT, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 
 const rows = ['a', 'b', 'c'].map((id) => ({ id, kind: 'role', does: { es: id, en: id } }));
@@ -115,23 +116,31 @@ describe('hasPhoneNumber', () => {
 });
 
 describe('panelStrings', () => {
-  test('reaches strings nested in arrays and objects, including the lessons taught and their class frames', () => {
+  test('reaches strings nested in arrays and objects, including a stat value and label', () => {
     const all = panelStrings().map((text) => text.es);
-    const [course] = panel('leadership').lessons;
-    expect(all).toContain(course.title.es);
-    expect(all).toContain(course.meta.es);
-    expect(all).toContain(course.shots[0].alt.es);
+    const leadership = panel('leadership');
+    expect(all).toContain(leadership.stats[0].label.es);
+    expect(all).toContain(leadership.stats[0].value.es);
+    expect(all).toContain(leadership.stats[leadership.stats.length - 1].label.es);
+    expect(all).toContain(leadership.title.es);
     expect(all.length).toBeGreaterThan(200);
+  });
+
+  test('does not reach the open classes: they live on the Centro de Estudiantes page', () => {
+    const all = panelStrings().map((text) => text.es);
+    const lessons = projectPage('centro-estudiantes').sections.find((section) => section.id === 'lessons');
+    expect(lessons.courses.length).toBeGreaterThan(0);
+    for (const course of lessons.courses) expect(all).not.toContain(course.title.es);
   });
 });
 
 describe('externalLinks', () => {
-  test('lists the playlists of the courses taught in page order, before the formation links and the profile', () => {
+  test('lists exactly the six public links in page order and none of the course playlists', () => {
     const links = externalLinks();
-    const [workshop, coc] = panel('leadership').lessons.map((course) => course.link);
-    expect(links.indexOf(workshop)).toBeGreaterThanOrEqual(0);
-    expect(links.indexOf(coc)).toBe(links.indexOf(workshop) + 1);
-    expect(links.filter((link) => link === workshop)).toHaveLength(1);
+    expect(links).toEqual(PUBLIC_LINKS);
+    expect(new Set(links).size).toBe(6);
+    const lessons = projectPage('centro-estudiantes').sections.find((section) => section.id === 'lessons');
+    for (const course of lessons.courses) expect(links).not.toContain(course.link);
   });
 });
 
