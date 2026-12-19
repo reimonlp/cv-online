@@ -49,8 +49,6 @@ export const IMAGES = {
   'centro-estudiantes.webp': { width: 1200, height: 849, variants: [800], sizes: PANEL_PHOTO },
   'fau-photocopy.webp': { width: 1280, height: 720, variants: [800], sizes: PANEL_PHOTO },
   'friends-dance.webp': { width: 1400, height: 1050, variants: [800], sizes: PANEL_PHOTO },
-  'friends-sound.webp': { width: 560, height: 420, variants: [320], sizes: '(max-width: 959px) 46vw, 260px' },
-  'friends-show.webp': { width: 440, height: 330, variants: [320], sizes: '(max-width: 959px) 46vw, 260px' },
   'turnero-monitor.webp': { width: 2880, height: 1620, variants: [640], sizes: SHOT_STRIP },
   ...named(['turnero-puesto', 'turnero-config'], { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP }),
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
@@ -65,7 +63,6 @@ export const IMAGES = {
   'pyzza-ingredientes-lista.webp': { width: 1118, height: 1214, variants: [560], sizes: '(max-width: 959px) 90vw, 420px' },
   'cine-resultados.webp': { width: 2880, height: 1800, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
   ...named(['cine-peliculas', 'cine-pelicula', 'cine-estadisticas'], { width: 2880, height: 1800, variants: [640], sizes: SHOT_STRIP }),
-  ...named(['pizza-paparella', 'pizza-primera-venta'], { width: 560, height: 448, variants: [280], sizes: '(max-width: 719px) 130px, 270px' }),
   'fan-usb-header.webp': { width: 2400, height: 1200, variants: [1000, 1600], sizes: '(max-width: 719px) 100vw, 45vw' },
   // R37 (S79): the 2x capture of the original Curso Inicial app, shown whole at the panel width.
   'curso-original.webp': { width: 1968, height: 1770, variants: [1000], sizes: '(max-width: 959px) 100vw, 55vw' },

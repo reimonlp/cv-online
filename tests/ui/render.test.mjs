@@ -154,32 +154,26 @@ test('the reiBOT chat replays the bot\'s real group flow, in Spanish in both lan
   }
 });
 
-test('the pizza venture shows its pricing app beside its pizzas, and Friends keeps only the restobar', () => {
+test('R27, R58 (S16, S17, S19, S21): the pizza venture shows only its costing window and its page button, and Friends keeps only the restobar', () => {
   const expected = {
-    es: { kicker: /gastronomía · negocio propio · 2018–2022/i, captions: ['Brócoli y espinaca', 'Mi primera venta'], app: /Pyzza!/ },
-    en: { kicker: /food · my own business · 2018–2022/i, captions: ['Broccoli and spinach', 'My first sale'], app: /Pyzza!/ }
+    es: { kicker: /gastronomía · negocio propio · 2018–2022/i, header: 'Costeo · Margarita', button: 'Continuar leyendo →' },
+    en: { kicker: /food · my own business · 2018–2022/i, header: 'Costing · Margarita', button: 'Continue reading →' }
   };
   for (const [language, want] of Object.entries(expected)) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const pizzas = document.getElementById('pizzas');
     assert.match(pizzas.querySelector('.kicker').textContent, want.kicker);
-    assert.match(pizzas.querySelector('.lead').textContent, /Paparella/);
-    assert.match(pizzas.querySelector('.lead').textContent, want.app);
-    const polaroids = [...pizzas.querySelectorAll('.art-figure .polaroid')];
-    assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('figcaption').textContent), want.captions);
-    assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').getAttribute('src')),
-      ['assets/site/pizza-paparella.webp', 'assets/site/pizza-primera-venta.webp']);
-    assert.deepEqual(polaroids.map((polaroid) => polaroid.querySelector('img').alt), PANELS.find((p) => p.id === 'pizzas').polaroids.map((p) => p.alt[language]));
-    // The costing capture: in the browser window at 960px or more, the strip's fourth thumbnail below (the stylesheet shows one).
+    assert.match(pizzas.querySelector('.lead').textContent, /Pyzza!/);
+    // The costing capture alone, in the browser window headed by its caption, opening in the viewer.
+    assert.deepEqual([...pizzas.querySelectorAll('img')].map((image) => image.getAttribute('src')), ['assets/site/pyzza-margarita.webp']);
     assert.ok(pizzas.querySelector('.art-figure .browser [data-role="zoom"] img[src="assets/site/pyzza-margarita.webp"]'), 'the recipe costing opens in the viewer');
-    assert.deepEqual([...pizzas.querySelectorAll('.screens figure')].map((figure) => figure.querySelector('figcaption').textContent),
-      language === 'es' ? ['Recetas', 'Preparaciones', 'Ingredientes', 'Costeo'] : ['Recipes', 'Preparations', 'Ingredients', 'Costing']);
-    assert.ok(pizzas.querySelector('.screens figure.costing img[src="assets/site/pyzza-margarita.webp"]'));
-    // Both copies carry the caption the viewer shows as its title.
-    assert.equal(pizzas.querySelector('figure.browser > figcaption').textContent, language === 'es' ? 'Costeo' : 'Costing');
+    assert.equal(pizzas.querySelector('figure.browser > figcaption').textContent.trim(), want.header);
+    assert.equal(pizzas.querySelector('.polaroid, .screens, .receipt, .bullets, .chips, ul'), null, 'no polaroid, thumbnail, receipt, bullet or chip');
+    assert.equal(pizzas.querySelector('.to-page a').textContent, want.button);
     const friends = document.getElementById('friends');
     assert.equal(friends.querySelector('.venture, .polaroid'), null, 'the venture moved to its own panel');
-    assert.equal(friends.querySelectorAll('.rb-frame > img').length, 1, 'only the restobar photo, framed beside the copy');
+    assert.deepEqual([...friends.querySelectorAll('img')].map((image) => image.getAttribute('src')), ['assets/site/friends-dance.webp'], 'only the restobar photo, framed beside the copy');
+    assert.equal(friends.querySelectorAll('.rb-frame > img').length, 1);
   }
 });
 
@@ -286,14 +280,16 @@ test('the hero in view leaves an address the page did not follow, until the visi
   assert.equal(document.defaultView.location.href, 'https://reimon.dev/');
 });
 
-test('Germinator shows its six phone captures in one still row, each a screenshot button inside an Android phone', () => {
+test('R23, R41 (S9, S49): Germinator shows one still phone capture, a screenshot button inside an Android phone, captioned under the phone', () => {
   const { document } = setup();
-  const phones = document.querySelectorAll('#proyectos .phones > .phone');
-  assert.equal(phones.length, 6);
-  for (const phone of phones) {
-    assert.ok(phone.querySelector('.android > .screen-area > [data-role="zoom"]'));
-    assert.ok(phone.querySelector(':scope > figcaption').textContent.trim());
-  }
+  const phones = document.querySelectorAll('#proyectos figure.hero-phone');
+  assert.equal(phones.length, 1);
+  assert.equal(document.querySelectorAll('#proyectos .android').length, 1);
+  const [phone] = phones;
+  assert.equal(phone.querySelector('.android > .screen-area > [data-role="zoom"] img').getAttribute('src'), 'assets/site/clima-mobile.webp');
+  assert.equal(phone.querySelector(':scope > figcaption').textContent.trim(), 'Clima · en vivo');
+  assert.deepEqual([...document.querySelectorAll('#proyectos .specs dt')].map((key) => key.textContent), ['Control', 'Central', 'Acceso']);
+  assert.equal(document.querySelector('#proyectos .bullets, #proyectos .chips'), null, 'no bullets and no chips');
   // Only the phone's bars and the badge's logo are decoration.
   assert.deepEqual([...new Set([...document.querySelectorAll('#proyectos [aria-hidden="true"]')].map((node) => node.className))], ['badge-logo', 'status', 'gesture']);
 });
@@ -302,11 +298,12 @@ test('Germinator shows its six phone captures in one still row, each a screensho
 test('R45 (S74-S79): every phone capture sits in the one Android phone: bezel, status bar, address pill for a website, screen and gesture bar', () => {
   const { document } = setup();
   const phones = [...document.querySelectorAll('.android')];
-  assert.deepEqual(['disparate', 'neurohogar', 'menu', 'proyectos', 'reibot'].map((id) => document.querySelectorAll(`#${id} .android`).length), [1, 3, 2, 6, 1]);
-  assert.equal(phones.length, 13);
+  // R58: one phone each for Tareas Hogar, Menú, Germinator and reiBOT; Mate's phone version left the site.
+  assert.deepEqual(['disparate', 'neurohogar', 'menu', 'proyectos', 'reibot'].map((id) => document.querySelectorAll(`#${id} .android`).length), [0, 1, 1, 1, 1]);
+  assert.equal(phones.length, 4);
   for (const phone of phones) {
     const parts = [...phone.children].map((child) => child.className);
-    assert.deepEqual(parts, phone.closest('#disparate') ? ['status', 'omni', 'screen-area', 'gesture'] : ['status', 'screen-area', 'gesture']);
+    assert.deepEqual(parts, ['status', 'screen-area', 'gesture']);
     assert.ok(phone.parentElement.matches('.droid'), 'the host sizes the phone');
     const status = phone.querySelector('.status');
     assert.equal(status.firstElementChild.textContent, '10:41');
@@ -314,7 +311,7 @@ test('R45 (S74-S79): every phone capture sits in the one Android phone: bezel, s
     for (const bar of phone.querySelectorAll(':scope > :is(.status, .omni, .gesture)')) assert.equal(bar.getAttribute('aria-hidden'), 'true');
     assert.equal(phone.querySelector('.bar, .ctl'), null, 'a phone is not a window');
   }
-  assert.equal(document.querySelector('#disparate .omni').textContent, 'disparate.com.ar');
+  assert.equal(document.querySelector('.omni'), null, 'no panel shows a website in a phone');
   assert.equal(document.querySelectorAll('.device').length, 0, 'no other phone mockup');
   // Tareas Hogar's, Menú's and Germinator's captures stay screenshot buttons, inside the screen.
   for (const id of ['neurohogar', 'menu', 'proyectos']) {
@@ -510,7 +507,9 @@ test('large images offer their narrower copies and say how wide they are shown',
     if (ownWidth(img)) assert.ok(img.getAttribute('sizes'), src);
     else assert.equal(img.getAttribute('sizes'), entry.sizes, src);
   }
-  assert.deepEqual([...files].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
+  // A capture shown only as a crop (R55) is registered so the crop can name it, and is not drawn whole.
+  const cropSources = JSON.stringify(PAGES).match(/"from":"[^"]+"/g).map((match) => match.slice(8, -1).split('/').pop());
+  assert.deepEqual([...files, ...cropSources].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });
 
 test('the 3D figure of Ramón appears once on the page, in the hero, not in the skills panel', () => {
@@ -590,25 +589,19 @@ test('index.html states the Spanish title, description and link preview the mode
   assert.equal(document.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), './assets/apple-touch-icon.png');
 });
 
-test('app screenshots are buttons that name what they enlarge, and photos are not', () => {
+test('app screenshots are buttons that name what they enlarge, and photos are not; each panel enlarges at most one (R17, R58)', () => {
+  const capture = (id) => { const item = PANELS.find((p) => p.id === id); return item.app ?? item.shots[0]; };
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
-    const sources = buttons.map((button) => button.querySelector('img').getAttribute('src'));
-    const expected = [...PANELS.find((p) => p.id === 'neurohogar').shots, ...PANELS.find((p) => p.id === 'menu').shots, ...PANELS.find((p) => p.id === 'proyectos').shots, ...PANELS.find((p) => p.id === 'turnero').shots,
-      ...PANELS.find((p) => p.id === 'cinema').shots, PANELS.find((p) => p.id === 'cinema').app,
-      PANELS.find((p) => p.id === 'curso-inicial').shots[0], ...PANELS.find((p) => p.id === 'leadership').lessons.flatMap((course) => course.shots),
-      ...PANELS.find((p) => p.id === 'pizzas').shots,
-      // The Pyzza! costing capture is drawn twice, the strip's thumbnail and the browser window; each size shows one.
-      PANELS.find((p) => p.id === 'pizzas').app, PANELS.find((p) => p.id === 'pizzas').app].map((shot) => shot.src);
-    assert.deepEqual(sources, expected, language);
+    const sources = buttons.map((button) => [button.closest('section').id, button.querySelector('img').getAttribute('src')]);
+    assert.deepEqual(sources, ['neurohogar', 'menu', 'proyectos', 'cinema', 'curso-inicial', 'pizzas'].map((id) => [id, capture(id).src]), language);
     for (const button of buttons) {
       assert.equal(button.getAttribute('type'), 'button');
       assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${button.querySelector('img').alt}`);
     }
   }
 });
-
 
 test('a project with a public repository links to it from its panel, in a new tab without the opener', () => {
   const { document } = setup({ language: 'es', theme: 'dark', panel: 0 });
@@ -624,7 +617,7 @@ test('a project with a public repository links to it from its panel, in a new ta
 });
 
 test('archnas and the fan controller that cools it share one panel, half each', () => {
-  const expected = { es: /ventiladores de archnas/, en: /archnas's fans/ };
+  const expected = { es: /KiCad para Arduino Nano/, en: /KiCad-designed Arduino Nano board/ };
   for (const [language, cooled] of Object.entries(expected)) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const shared = document.getElementById('ventiladores');
@@ -641,7 +634,7 @@ test('archnas and the fan controller that cools it share one panel, half each', 
     assert.equal(seam.querySelector('.plus').textContent, '+', 'archnas plus its controller');
     assert.equal(seam.querySelectorAll('svg.bolt').length, 2, 'the diagonal drawn for side by side and stacked');
     assert.equal(fan.querySelector('h2').id, 'ventiladores-title');
-    assert.match(fan.querySelector('.lead').textContent, cooled, 'the board is the one that cools archnas');
+    assert.match(fan.querySelector('.lead').textContent, cooled, 'the fan controller tells its board (R34)');
     assert.ok(fan.querySelector('img.board'));
     assert.doesNotMatch(shared.textContent, /192\.168\./, 'no address of the home network');
   }
@@ -658,7 +651,7 @@ test('the fan controller is drawn plugged straight into the motherboard USB 2.0 
   assert.match(STYLES(), /\.half-fan \.board \{[^}]*pointer-events: none;/, 'the enlarged render lets clicks through to the link above it');
 });
 
-test('Cinema CEFI follows reiBOT, projects the week\'s results and offers three more pages to enlarge', () => {
+test('Cinema CEFI follows reiBOT and projects the week\'s results, its one capture; the other pages live on its project page (R54, R58)', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const cinema = document.getElementById('cinema');
@@ -667,13 +660,14 @@ test('Cinema CEFI follows reiBOT, projects the week\'s results and offers three 
     assert.match(cinema.querySelector('.lead').textContent, /Trello/);
     const projected = cinema.querySelector('.screen button.zoom img');
     assert.match(projected.getAttribute('src'), /cine-resultados\.webp$/);
-    assert.equal(cinema.querySelectorAll('.screens button.zoom').length, 3);
+    assert.equal(cinema.querySelectorAll('img').length, 1, 'no other page of the app on the panel');
+    assert.equal(cinema.querySelector('.screens, .chips'), null);
     assert.equal(cinema.querySelector('.art-bg').getAttribute('aria-hidden'), 'true', 'curtains and beam are decorative');
   }
 });
 
-test('the Pyzza! panel: its wordmark, its five "Head: detail" bullets and the Margarita receipt as label and value pairs', () => {
-  const pizzas = PANELS.find((p) => p.id === 'pizzas');
+test('the Pyzza! panel: its wordmark and its one link, with no bullets and no receipt; the project page prints the receipt as label and value pairs (R27, R55)', () => {
+  const receipt = PAGES.find((page) => page.id === 'pyzza').sections.find((section) => section.receipt).receipt;
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const panel = document.getElementById('pizzas');
@@ -685,20 +679,16 @@ test('the Pyzza! panel: its wordmark, its five "Head: detail" bullets and the Ma
     assert.equal(title.querySelector('.zza').textContent, 'zza!');
     assert.equal(title.textContent, 'Pyzza!');
     assert.deepEqual([...panel.querySelectorAll('a')].map((link) => link.getAttribute('href')), ['pyzza/'], 'its one link is its detail page, none to the app (R5, R55)');
+    assert.equal(panel.querySelector('.gains, figure.ticket'), null, 'no bullets and no receipt on the panel');
 
-    const items = [...panel.querySelectorAll('.gains li')];
-    assert.deepEqual(items.map((item) => item.textContent), pizzas.bullets.map((bullet) => bullet[language]));
-    for (const item of items) {
-      assert.ok(item.querySelector(':scope > strong').textContent);
-      assert.match(item.querySelector(':scope > span').textContent, /^: /);
-    }
-
-    const ticket = panel.querySelector('figure.ticket');
+    const { document: own } = new JSDOM(readFileSync('pyzza/index.html', 'utf8'), { url: 'https://reimon.dev/pyzza/' }).window;
+    renderProjectPage(own, { language }, PAGES.find((page) => page.id === 'pyzza'));
+    const ticket = own.querySelector('section.gates figure.ticket');
     assert.equal(ticket.getAttribute('aria-hidden'), null);
-    assert.equal(ticket.querySelector('figcaption').textContent, pizzas.receipt.title[language]);
+    assert.equal(ticket.querySelector('figcaption').textContent, receipt.title[language]);
     assert.deepEqual([...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent, row.className]),
-      pizzas.receipt.rows.map((row) => [row.label[language], row.value[language], row.kind ?? '']));
-    assert.equal(ticket.querySelector(':scope > p').textContent, pizzas.receipt.note[language]);
+      receipt.rows.map((row) => [row.label[language], row.value[language], row.kind ?? '']));
+    assert.equal(ticket.querySelector(':scope > p').textContent, receipt.note[language]);
   }
 });
 
@@ -725,35 +715,20 @@ test('the receipt\'s leader dots are drawn but not announced: every generated co
   }
 });
 
-test('the Student Union panel shows its two courses as cards: a linked title, its meta and a row of class frames', () => {
+test('R29 (S6, S24, S25, S26, S27): the Student Union panel is a poster: its decorative photo, lead, two figures and the story button, and no course, frame or playlist', () => {
   const leadership = PANELS.find((p) => p.id === 'leadership');
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
-    const courses = [...document.querySelectorAll('#leadership .lessons .taught')];
-    assert.equal(courses.length, leadership.lessons.length, language);
-    courses.forEach((card, index) => {
-      const course = leadership.lessons[index];
-      const head = card.querySelector('h3');
-      assert.equal(head.textContent, `${course.title[language]} · ${course.meta[language]}`);
-      const links = head.querySelectorAll('a');
-      assert.equal(links.length, 1);
-      assert.equal(links[0].textContent, course.title[language]);
-      assert.equal(links[0].getAttribute('href'), course.link);
-      assert.equal(links[0].getAttribute('target'), '_blank');
-      assert.equal(links[0].getAttribute('rel'), 'noopener noreferrer');
-      assert.equal(head.querySelector('.sr-only').textContent, ' · ', 'the separator is read, not shown');
-      const figures = [...card.querySelectorAll('ul.frames > li > figure')];
-      assert.equal(figures.length, course.shots.length);
-      figures.forEach((figure, at) => {
-        const shot = course.shots[at];
-        const button = figure.querySelector('button[data-role="zoom"]');
-        assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${shot.alt[language]}`);
-        assert.equal(button.querySelector('img').getAttribute('src'), shot.src);
-        assert.equal(figure.querySelector('figcaption').textContent, shot.caption[language]);
-      });
-    });
-    assert.equal(document.querySelectorAll('#leadership iframe, #leadership video, #leadership embed, #leadership object').length, 0, 'no embedded player');
-    assert.equal(document.querySelectorAll('#leadership .work-photo [data-role="zoom"]').length, 0, 'the team photo stays a photo');
+    const panel = document.getElementById('leadership');
+    assert.equal(textOf(panel.querySelector('.lead')), leadership.lead[language]);
+    assert.deepEqual([...panel.querySelectorAll('.poster-stats > div')].map((figure) => [textOf(figure.querySelector('dt')), textOf(figure.querySelector('dd'))]),
+      leadership.stats.map(({ value, label }) => [value[language], label[language]]));
+    const photo = panel.querySelector('figure.poster-photo');
+    assert.equal(photo.getAttribute('aria-hidden'), 'true');
+    assert.equal(photo.querySelector('img').getAttribute('src'), 'assets/site/centro-estudiantes.webp');
+    assert.deepEqual([...panel.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent]), [['centro-estudiantes/', leadership.page.label[language]]]);
+    assert.equal(panel.querySelector('.lessons, .taught, .frames, .chips, [data-role="zoom"]'), null, 'no course, frame, chip or button to enlarge');
+    assert.equal(panel.querySelectorAll('iframe, video, embed, object').length, 0, 'no embedded player');
   }
 });
 
@@ -790,7 +765,7 @@ test('the FAU panel is a work order beside the photo that proves it, with four i
     assert.equal(textOf(panel.querySelector('.lead')), fau.lead[language]);
     assert.equal(textOf(panel.querySelector('.order figcaption')), fau.checklist.title[language]);
     assert.deepEqual([...panel.querySelectorAll('.order li')].map(textOf), fau.checklist.rows.map((row) => row[language]));
-    assert.deepEqual([...panel.querySelectorAll('.chips li')].map(textOf), fau.tags.map((tag) => tag[language]));
+    assert.equal(panel.querySelector('.chips'), null, 'no chips (R58)');
     const tiles = [...panel.querySelectorAll('.scope li')];
     assert.deepEqual(tiles.map(textOf), fau.tiles.map((tile) => tile.name[language]));
     assert.ok(tiles.every((tile) => tile.querySelector('svg[aria-hidden="true"]')), 'every tile has a decorative SVG icon');
@@ -801,23 +776,22 @@ test('the FAU panel is a work order beside the photo that proves it, with four i
   }
 });
 
-test('the Mate, Tinta y Disparate panel: bullets split in head and detail, the flow, chips, one live link and two decorative captures', () => {
+test('R35, R58 (S40–S43): the Mate, Tinta y Disparate panel: the flow, one live link and the desktop capture alone, decorative, with no bullets and no chips', () => {
   const mtd = panelData('disparate');
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
     const panel = document.getElementById('disparate');
     assert.equal(textOf(panel.querySelector('h2')), mtd.title[language]);
-    assert.deepEqual([...panel.querySelectorAll('.gains li')].map(textOf), mtd.bullets.map((bullet) => bullet[language]));
-    assert.deepEqual([...panel.querySelectorAll('.gains li > strong')].map(textOf), mtd.bullets.map((bullet) => bullet[language].split(': ')[0]));
+    assert.equal(panel.querySelector('.gains, .chips'), null, 'no bullets and no chips');
     assert.deepEqual([...panel.querySelectorAll('.mtd-flow li')].map(textOf), mtd.flow.map((step) => step[language]));
-    assert.deepEqual([...panel.querySelectorAll('.chips li')].map(textOf), mtd.stack.map((item) => item[language]));
     const links = [...panel.querySelectorAll('a')];
     assert.equal(links.length, 1);
     assert.equal(textOf(links[0]), mtd.live.label[language]);
     assert.deepEqual([links[0].getAttribute('href'), links[0].target, links[0].rel], [mtd.live.href, '_blank', 'noopener noreferrer']);
     assert.equal(links[0].querySelector('.dot'), null, 'the live indicator is not a progress dot');
     const captures = [...panel.querySelectorAll('img')].filter((img) => !img.closest('.bdd-mark, .built-badge'));
-    assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[mtd.captures.desktop, ''], [mtd.captures.mobile, '']]);
+    assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[mtd.captures.desktop, '']]);
+    assert.equal(panel.querySelector('.android'), null, 'its phone version left the site');
     assert.equal(panel.querySelector('button, [data-role="zoom"]'), null);
   }
 });
@@ -856,18 +830,14 @@ test('Restobar Friends shows its photo framed as an image, decorative, beside th
   assert.doesNotMatch(STYLES(), /#friends[^{]*\{[^}]*url\(/);
 });
 
-test('R38: Restobar Friends lays two described, captioned prints of a show night under its photo, never enlarged', () => {
+test('R38, R58 (S46, S47): Restobar Friends keeps its five areas as chips and its photo, the panel\'s only image; the show night prints left the site', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language });
-    const prints = [...document.querySelectorAll('#friends .rb-prints > figure.rb-print')];
-    assert.deepEqual(prints.map((print) => print.querySelector('img').getAttribute('src')), panelData('friends').prints.map((print) => print.src));
-    assert.deepEqual(prints.map((print) => print.querySelector('img').getAttribute('alt')), panelData('friends').prints.map((print) => print.alt[language]));
-    assert.deepEqual(prints.map((print) => print.querySelector('figcaption').textContent), panelData('friends').prints.map((print) => print.caption[language]));
-    assert.equal(document.querySelector('#friends .rb-prints [data-role="zoom"]'), null, 'the prints are not enlarged');
+    assert.deepEqual([...document.querySelectorAll('#friends .chips li')].map(textOf), panelData('friends').tags.map((tag) => tag[language]));
+    assert.equal(document.querySelector('#friends .chips').getAttribute('aria-label'), panelData('friends').tagsLabel[language]);
+    assert.deepEqual([...document.querySelectorAll('#friends img')].map((img) => img.getAttribute('src')), panelData('friends').photos);
+    assert.equal(document.querySelector('#friends .rb-prints, #friends .rb-print'), null, 'no prints');
   }
-  // Below 960px the prints follow the copy: their wrapper gives way so they join the panel's grid after the chips.
-  assert.match(STYLES(), /\.rb-media \{ display: contents; \}/);
-  assert.match(STYLES(), /\.rb-prints \{ order: 1;/);
 });
 
 test('the skills panel lists one row per field with its tools, all in the accent colour, three per row without wrapping', () => {
@@ -1063,16 +1033,17 @@ test('R40 (S42-S48): each panel built with the pipeline ends its title row with 
   assert.match(css, /@media screen and \(max-width: 600px\) \{[^@]*\.title-row \{ display: flex; flex-wrap: nowrap;[^@]*\.count-text > small \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);[^@]*\.title-row > \.built-badge img \{ width: 30px; height: 30px;/);
 });
 
-// R41 (S54, S55): Tareas Hogar's bullets are "Head: detail"; phones keep the heads, readers get the details.
-test('R41 (S54, S55): Tareas Hogar bullets have a bold head and a detail that phones take off the picture only', () => {
+// R41, R58 (S49, S52): Tareas Hogar keeps its lead, a callout, one phone capture and its page button; no bullets, no chips.
+test('R41, R58 (S49, S52, S53): Tareas Hogar shows its callout, one phone capture and its page button, with no bullets and no chips', () => {
+  const hogar = panelData('neurohogar');
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, panel: 0 });
-    const items = [...document.querySelectorAll('#neurohogar .why li')];
-    assert.deepEqual(items.map(textOf), panelData('neurohogar').bullets.map((bullet) => bullet[language]));
-    assert.deepEqual(items.map((item) => item.querySelector(':scope > strong').textContent), panelData('neurohogar').bullets.map((bullet) => bullet[language].split(': ')[0]));
-    assert.equal(document.querySelector('#proyectos .why strong'), null, 'Germinator keeps a plain list');
+    const panel = document.getElementById('neurohogar');
+    assert.equal(textOf(panel.querySelector('.callout')), hogar.callout[language]);
+    assert.deepEqual([...panel.querySelectorAll('.android [data-role="zoom"] img')].map((img) => img.getAttribute('src')), [hogar.shots[0].src]);
+    assert.deepEqual([...panel.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent]), [['tareas-hogar/', hogar.page.label[language]]]);
+    assert.equal(panel.querySelector('.why, .gains, .chips'), null, 'no bullets and no chips');
   }
-  assert.match(STYLES(), /@media screen and \(max-width: 719px\) \{\s*[^{]*#neurohogar \.why li > span,[^{]*\{\s*position: absolute;[^}]*clip-path: inset\(50%\)/);
 });
 
 // R46 (S80-S83): the sample chat in WhatsApp on the Android phone, its header and input bar as decoration.

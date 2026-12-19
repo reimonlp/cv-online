@@ -90,8 +90,15 @@ test('every listed image declares the width and height of its largest file on di
 
 test('the full size of a screenshot comes from its path, whatever folder it is in', () => {
   assert.deepEqual(fullSize('assets/site/turnero-monitor.webp'), { width: 2880, height: 1620 });
-  assert.deepEqual(fullSize('/assets/site/pizza-paparella.webp'), { width: 560, height: 448 });
+  assert.deepEqual(fullSize('/assets/site/pyzza-ingredientes-lista.webp'), { width: 1118, height: 1214 });
   assert.deepEqual(fullSize('th-panel.webp'), { width: 1170, height: 2532 });
+});
+
+test('R58 (S47, S84): the images that left the site are no longer registered: the pizza polaroids and the show night prints', () => {
+  for (const gone of ['pizza-paparella.webp', 'pizza-primera-venta.webp', 'friends-sound.webp', 'friends-show.webp']) {
+    assert.equal(IMAGES[gone], undefined, gone);
+    assert.equal(fullSize(`assets/site/${gone}`), null, gone);
+  }
 });
 
 test('an image not listed has no known full size', () => {
