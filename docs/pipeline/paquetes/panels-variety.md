@@ -18,6 +18,11 @@ What changed, panel by panel (see `src/core/panels.mjs`, `src/ui/render.mjs`, `s
 - L2 (2026-12-18): answers to the design gate questions (1 Pyzza! receipt, 2 Menú capture, 3 button labels), verbatim: «1 q quede para los detalles 2 mobile 3 q no sea un texto muy largo, algo como "Continuar leyendo" o "Ver más detalles"»
 - L3 (2026-12-18): verbatim: «la imagen de cada panel tiene q tener protagonismo, no puede ser una captura q ocupe media ventana y el resto quede vacio. necesito despertar el interes de quien este mirando para q haga clic en mas detalles»
 - L4 (2026-12-18): on the polaroids and the route, verbatim: «pipeline y no las agregues»; after the protagonist captures were shown, verbatim: «aprobado, arrancá el pipeline»
+- L5 (2026-12-19): on the Pyzza! window cropped near-square on phones, verbatim: «casi cuadrada esta bien»
+
+## Decisions
+
+- D1 (2026-12-19, user): «casi cuadrada esta bien»: below 960px the Pyzza! costing capture keeps its near-square crop from the top left corner, capped in height (46svh, 34svh on short phones); it is not shown whole on phones.
 
 ## Specs
 
