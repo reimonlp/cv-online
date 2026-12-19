@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
+import { projectPage } from '../../src/core/pages.mjs';
+import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
-import { coloursIn, columnsOf, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
+import { PANEL_GLOWS, PHONE_PROPORTIONS, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 
@@ -103,7 +104,7 @@ function fontFace(w: PortfolioWorld, element: Element, property: 'font-style' | 
   return property === 'font-style' ? 'normal' : '400';
 }
 // The Pyzza! receipt: its figure, and its rows as the label and value pairs a reader gets (a description list, or a table with row headers).
-const receipt = (w: PortfolioWorld) => query(w, '#pizzas .ticket');
+const receipt = (w: PortfolioWorld) => query(w, '.ticket');
 const receiptRows = (w: PortfolioWorld) => {
   const ticket = receipt(w);
   const cells = ticket.querySelector('dl')
@@ -157,12 +158,6 @@ const readText = (node: Element) => Array.from(node.childNodes)
 // What a chat message says: its texts, not the interface label the quoted ones carry ("You").
 const said = (message: Element) => Array.from(message.querySelectorAll('.text')).map((item) => words(item.textContent ?? '')).join(' | ');
 const words = (text: string) => text.replace(/\s+/g, ' ').trim();
-
-// The classes taught: a heading per course (its title a link, then its meta), the frames in a row under it.
-const courseHeadings = (w: PortfolioWorld) => Array.from(panelNode(w, 'Centro de Estudiantes').querySelectorAll('h3'));
-const courseHeading = (w: PortfolioWorld, position: string) => courseHeadings(w)[Number(position) - 1] ?? fail(`No course heading ${position}`);
-const classFrames = (w: PortfolioWorld) => Array.from(panelNode(w, 'Centro de Estudiantes').querySelectorAll<HTMLElement>('[data-role="zoom"]'));
-const classFrame = (w: PortfolioWorld, position: string) => classFrames(w)[Number(position) - 1] ?? fail(`No class frame ${position}`);
 
 // ---------- Browser behaviour the steps drive ----------
 
@@ -505,9 +500,9 @@ function laysInRow(w: PortfolioWorld, node: Element) {
   return false;
 }
 // The node, itself or an ancestor inside the panel, that is out of the flow with a right and a bottom offset.
-function positionedAnchor(w: PortfolioWorld, node: Element, id: string) {
+function positionedAnchor(w: PortfolioWorld, node: Element, id: string, sides = ['right', 'bottom']) {
   return [node, ...ancestorsUntil(node, id)].find((item) => ['absolute', 'fixed'].includes(declared(w, item, 'position') ?? '')
-    && ['right', 'bottom'].every((side) => { const value = declared(w, item, side); return value !== undefined && value !== 'auto'; }));
+    && sides.every((side) => { const value = declared(w, item, side); return value !== undefined && value !== 'auto'; }));
 }
 
 // ---------- The built-with badge (R40) ----------
@@ -748,8 +743,450 @@ export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ances
 
 const project = projectSteps({ query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record });
 
+// ---------- Panels variety (R58): less content, one capture per panel, layouts, page buttons ----------
+
+const PANEL_LOOKUP: Record<string, string> = { ...PANEL_IDS, 'Curso Inicial': 'curso-inicial' };
+const panelOf = (w: PortfolioWorld, name: string) => query(w, `#${PANEL_LOOKUP[name] ?? fail(`Unknown panel "${name}"`)}`);
+
+// What a panel no longer carries, by the name the features give it: every element of the panel the selector picks.
+const CONTENT: Record<string, string> = {
+  bullets: '.gains, .why, .gains li, .why li',
+  tags: '.chips',
+  chips: '.chips',
+  'feature list': '.feats',
+  thumbnails: '.screens, .strip, .thumbs',
+  'class frames': '.frames, .lessons, .class-frames, [data-role="zoom"]',
+  'course headings': 'h3',
+  'playlist links': 'a[href*="youtube"], a[href*="playlist"]',
+  receipt: '.ticket',
+  polaroids: '.polaroids, .polaroid'
+};
+const noContent = (w: PortfolioWorld, name: string, content: string) => {
+  const found = panelOf(w, name).querySelectorAll(CONTENT[content] ?? fail(`Unknown content "${content}"`));
+  if (found.length) fail(`The ${name} panel still has ${content}: ${found.length}`);
+};
+
+// The protagonist of each project panel, and the copy beside it: the element each is found by, and the file its image is (R58).
+const PROTAGONISTS: Record<string, { id: string; kind: 'phone' | 'window' | 'photo' | 'screen'; figure: string; copy: string; image: () => string }> = {
+  'Tareas Hogar': { id: 'neurohogar', kind: 'phone', figure: '.hero-phone', copy: '.spot-copy', image: () => panel('neurohogar').shots[0].src },
+  'Menú': { id: 'menu', kind: 'phone', figure: '.hero-phone', copy: '.spot-copy', image: () => panel('menu').shots[0].src },
+  'Mate, Tinta y Disparate': { id: 'disparate', kind: 'window', figure: '.mtd-figure', copy: '.mtd-copy', image: () => panel('disparate').captures.desktop },
+  Germinator: { id: 'proyectos', kind: 'phone', figure: '.hero-phone', copy: '.bp-copy', image: () => panel('proyectos').shots[0].src },
+  'Turnero del CED': { id: 'turnero', kind: 'photo', figure: '.work-photo', copy: '.work-copy', image: () => panel('turnero').photos[0] },
+  reiBOT: { id: 'reibot', kind: 'phone', figure: '.art-figure', copy: '.art-copy', image: () => panel('reibot').shots[0].src },
+  'Cinema CEFI': { id: 'cinema', kind: 'screen', figure: '.cinema-screen', copy: '.cinema-bar', image: () => panel('cinema').app.src },
+  'Curso Inicial 2022': { id: 'curso-inicial', kind: 'window', figure: '.art-figure', copy: '.art-copy', image: () => panel('curso-inicial').shots[0].src },
+  'Centro de Estudiantes': { id: 'leadership', kind: 'photo', figure: '.poster-photo', copy: '.poster-band', image: () => panel('leadership').photos[0] },
+  'FAU technical support': { id: 'fau', kind: 'photo', figure: '.bench-proof', copy: '.bench-copy', image: () => panel('fau').photo.src },
+  'Restobar Friends': { id: 'friends', kind: 'photo', figure: '.rb-frame', copy: '.rb-copy', image: () => panel('friends').photos[0] },
+  'vegan pizza venture': { id: 'pizzas', kind: 'window', figure: '.art-figure', copy: '.art-copy', image: () => panel('pizzas').app.src }
+};
+const protagonist = (w: PortfolioWorld, name: string) => {
+  const found = PROTAGONISTS[name] ?? fail(`"${name}" has no protagonist`);
+  const section = query(w, `#${found.id}`);
+  return { ...found, section, figure: section.querySelector(found.figure) ?? fail(`The ${name} panel has no ${found.figure}`), copy: section.querySelector(found.copy) ?? fail(`The ${name} panel has no ${found.copy}`) };
+};
+
+// Where one part of a panel stands against another, by what the stylesheet declares of the box that holds both: the parts the
+// flow places go by their `order` and their place in the document; one the stylesheet takes out of the flow stands behind.
+type Side = 'left' | 'right' | 'above' | 'below' | 'behind';
+function arrange(w: PortfolioWorld, first: Element, second: Element): Side {
+  let box = first.parentElement;
+  while (box && !box.contains(second)) box = box.parentElement;
+  if (!box) fail('The two parts share no box');
+  const holder = (node: Element) => (node === box ? node : Array.from(box!.children).find((child) => child === node || child.contains(node)) ?? fail('A part is outside its box'));
+  const [a, b] = [holder(first), holder(second)];
+  if (a === b) {
+    // They share one child of the box: look inside it.
+    return arrangeInside(w, a, first, second);
+  }
+  const out = (node: Element) => ['absolute', 'fixed'].includes(declared(w, node, 'position') ?? '');
+  if (out(a) && !out(b)) return 'behind';
+  const order = (node: Element) => [Number(declared(w, node, 'order') ?? 0), Array.from(box!.children).indexOf(node)];
+  const [ka, kb] = [order(a), order(b)];
+  const firstComes = ka[0] !== kb[0] ? ka[0] < kb[0] : ka[1] < kb[1];
+  const row = laysInRow(w, box);
+  return row ? (firstComes ? 'left' : 'right') : (firstComes ? 'above' : 'below');
+}
+function arrangeInside(w: PortfolioWorld, box: Element, first: Element, second: Element): Side {
+  const down = (node: Element) => (node === box ? node : Array.from(box.children).find((child) => child === node || child.contains(node)));
+  const [a, b] = [down(first), down(second)];
+  if (!a || !b || a === b) fail('The two parts cannot be told apart inside their box');
+  return arrange(w, first, second);
+}
+const arrangedAs = (w: PortfolioWorld, first: Element, second: Element, side: Side, what: string) => {
+  const found = arrange(w, first, second);
+  if (found !== side) fail(`${what}: the first stands ${found} the second, not ${side}`);
+};
+
+// The width the spec gives a panel's capture: its column of the panel's grid (the first track, or the last when the
+// figure comes second), in px, from the grid the stylesheet declares.
+const track = (w: PortfolioWorld, section: Element, which: 'first' | 'last') => {
+  const template = declared(w, section, 'grid-template-columns') ?? fail('The panel declares no columns');
+  const tracks = splitSpaces(template);
+  const ordered = which === 'first' ? tracks : [...tracks].reverse();
+  const gap = lengthDeclared(w, section, 'gap') ?? lengthDeclared(w, section, 'column-gap') ?? 0;
+  const [, rightPad, , leftPad] = sidesOf(w, section, 'padding');
+  const inline = lengthDeclared(w, section, 'padding-inline');
+  const inner = w.media.width - (inline === undefined ? leftPad + rightPad : 2 * inline);
+  return firstColumn(ordered.join(' '), inner, gap, w.media) ?? fail(`The columns "${template}" cannot be measured`);
+};
+
+// The height the stylesheet gives a protagonist, in px (R58): a phone is as tall as its width times the phone's proportions;
+// an image is its width over its proportions, held at its `max-height`.
+function protagonistHeight(w: PortfolioWorld, name: string) {
+  const { kind, section, figure } = protagonist(w, name);
+  const viewport = w.media;
+  if (kind === 'phone') {
+    const phone = figure.querySelector('.droid, .android') ?? fail('The figure has no phone');
+    // A `%` term of the width is the figure's column, wider than the other terms at every R14 size: it takes no part in the minimum.
+    const width = declared(w, phone, 'width') ?? fail('The phone declares no width');
+    const px = lengthOf(width.replace(/\bmin\(\s*100%\s*,/, 'min('), viewport) ?? lengthOf(width.replace(/100%/g, '99999px'), viewport) ?? fail(`The phone's width "${width}" cannot be measured`);
+    return px * PHONE_PROPORTIONS;
+  }
+  const image = figure.querySelector('img') ?? fail('The protagonist has no image');
+  const cap = lengthDeclared(w, image, 'max-height');
+  const entry = IMAGES[(image.getAttribute('src') ?? '').split('/').pop()!] as { width: number; height: number } | undefined;
+  const ratioDeclared = aspectOf(w, image) ?? (entry ? entry.width / entry.height : undefined);
+  if (cap === undefined && ratioDeclared === undefined) fail('The image has neither a cap nor proportions');
+  const inline = (sidesOf(w, section, 'padding')[1] + sidesOf(w, section, 'padding')[3]);
+  const width = laysInRow(w, section) ? track(w, section, arrange(w, figure, query(w, `#${PROTAGONISTS[name].id} ${PROTAGONISTS[name].copy}`)) === 'right' ? 'last' : 'first') : viewport.width - inline;
+  const capWidth = lengthDeclared(w, figure, 'max-width');
+  const natural = ratioDeclared === undefined ? Infinity : Math.min(width, capWidth ?? Infinity) / ratioDeclared;
+  return Math.min(cap ?? Infinity, natural);
+}
+
+// What a panel counts as a capture: an image of the app or the site that the panel shows (a photo, a logo or artwork is not one).
+const captureImages = (section: Element) => Array.from(new Set(Array.from(section.querySelectorAll('[data-role="zoom"] img, .browser img, .mtd-desk img, .android .screen-area img, .screen img'))));
+
+
+// Where the transform of an element turns it around its vertical axis: positive turns it toward the right.
+const turnOf = (w: PortfolioWorld, node: Element) => {
+  const transform = declared(w, node, 'transform') ?? fail('The protagonist is not transformed');
+  const found = /rotateY\(\s*(-?\d*\.?\d+)deg\s*\)/.exec(transform) ?? fail(`"${transform}" does not turn it around its vertical axis`);
+  return parseFloat(found[1]);
+};
+
+// The panel's one link to its project page: the button of R58.
+const pageButton = (w: PortfolioWorld, name: string) => {
+  const links = Array.from(panelOf(w, name).querySelectorAll('a')).filter((link) => link.closest('.to-page'));
+  return links.length === 1 ? links[0] : fail(`The ${name} panel has ${links.length} page buttons`);
+};
+
+const monospaced = (w: PortfolioWorld, node: Element) => /monospace|JetBrains Mono/i.test(`${declared(w, node, 'font-family') ?? ''} ${declared(w, node, 'font') ?? ''}`);
+
+
+type Protagonist = ReturnType<typeof protagonist>;
+const rowsIn = (copy: Element, count: number) => { if (copy.querySelectorAll('.specs > div').length !== count) fail(`The copy holds ${copy.querySelectorAll('.specs > div').length} spec rows`); };
+const LAYOUTS: Record<string, (w: PortfolioWorld, found: Protagonist) => void> = {
+  'the phone at the left, the copy and its callout at the right': (w, { figure, copy }) => {
+    arrangedAs(w, figure, copy, 'left', 'The phone and the copy');
+    if (!copy.querySelector('.callout')) fail('The copy holds no callout');
+  },
+  'the copy, then the phone': (w, { figure, copy }) => arrangedAs(w, copy, figure, 'above', 'The copy and the phone'),
+  'the copy at the left, the phone at the right': (w, { figure, copy }) => arrangedAs(w, copy, figure, 'left', 'The copy and the phone'),
+  'the window at the left, the copy at the right': (w, { figure, copy }) => arrangedAs(w, figure, copy, 'left', 'The window and the copy'),
+  'the window on top': (w, { figure, copy }) => arrangedAs(w, figure, copy, 'above', 'The window and the copy'),
+  'the copy and three spec rows at the left, the phone at the right': (w, { figure, copy }) => { arrangedAs(w, copy, figure, 'left', 'The copy and the phone'); rowsIn(copy, 3); },
+  'the copy and the rows, then the phone': (w, { figure, copy }) => { arrangedAs(w, copy, figure, 'above', 'The copy and the phone'); rowsIn(copy, 3); },
+  'the photo full-bleed, the copy on a card at the bottom left': (w, { section, figure, copy }) => {
+    if (!['absolute', 'fixed'].includes(declared(w, figure, 'position') ?? '')) fail('The photo is in the flow');
+    if (declared(w, figure, 'width') !== '100%' || declared(w, figure, 'height') !== '100%') fail('The photo does not cover the panel');
+    if (declared(w, section, 'justify-content') !== 'flex-end' || declared(w, section, 'align-items') !== 'flex-start') fail('The copy is not at the bottom left');
+    const fill = coloursIn(['background', 'background-color'].map((property) => declared(w, copy, property) ?? '').join(' '));
+    if (!fill.length) fail('The copy is not on a card');
+  },
+  'the photo on top, the copy under it': (w, { figure, copy }) => {
+    if (['absolute', 'fixed'].includes(declared(w, figure, 'position') ?? '')) {
+      const inset = splitSpaces(declared(w, figure, 'inset') ?? '');
+      const top = declared(w, figure, 'top') ?? inset[0];
+      if (!/^0(px)?$/.test(top ?? '') || !(inset[2] === 'auto' || declared(w, figure, 'bottom') === 'auto')) fail('The photo is not pinned to the top');
+      if (parseFloat(declared(w, figure, 'height') ?? '100') >= 100) fail('The photo covers the copy');
+      if (!(figure.compareDocumentPosition(copy) & 4)) fail('The copy comes before the photo');
+    } else arrangedAs(w, figure, copy, 'above', 'The photo and the copy');
+  },
+  'the figure at the left, the copy at the right': (w, { figure, copy }) => arrangedAs(w, figure, copy, 'left', 'The figure and the copy'),
+  'the copy, the phone rising from the bottom edge': (w, { section, figure, copy }) => {
+    arrangedAs(w, copy, figure, 'above', 'The copy and the phone');
+    const phone = query(w, '#reibot .rb-phone');
+    if (!/\+/.test(declared(w, phone, 'height') ?? '') && declared(w, phone, 'position') !== 'absolute') fail('The phone does not run past the bottom of its figure');
+    if (declared(w, section, 'overflow') !== 'hidden') fail('The panel does not clip the phone');
+  },
+  'the screen on top, under it the title and lead at the left and the button at the right': (w, { section, figure, copy }) => {
+    arrangedAs(w, figure, copy, 'above', 'The screen and the bar');
+    arrangedAs(w, section.querySelector('.cinema-head')!, section.querySelector('.to-page')!, 'left', 'The title and the button');
+  },
+  'the screen on top, then the title, the lead and the button': (w, { section, figure, copy }) => {
+    arrangedAs(w, figure, copy, 'above', 'The screen and the bar');
+    arrangedAs(w, section.querySelector('.cinema-head')!, section.querySelector('.to-page')!, 'above', 'The title and the button');
+  },
+  'the copy at the left, the window at the right': (w, { figure, copy }) => arrangedAs(w, copy, figure, 'left', 'The copy and the window'),
+  'the photo on top, under it the copy at the left and two figures at the right': (w, { section, figure, copy }) => {
+    arrangedAs(w, figure, copy, 'above', 'The photo and the band');
+    arrangedAs(w, section.querySelector('.poster-copy')!, section.querySelector('.poster-stats')!, 'left', 'The copy and the figures');
+  },
+  'the photo, then the copy, then the figures': (w, { section, figure, copy }) => {
+    arrangedAs(w, figure, copy, 'above', 'The photo and the band');
+    arrangedAs(w, section.querySelector('.poster-copy')!, section.querySelector('.poster-stats')!, 'above', 'The copy and the figures');
+  },
+  'the photo and the tiles at the left, the work order at the right': (w, { section, figure, copy }) => {
+    arrangedAs(w, figure, copy, 'left', 'The photo and the work order');
+    if (!figure.querySelector('.bench-photo') || !figure.querySelector('.scope')) fail('The photo and the tiles are not together');
+    if (!copy.querySelector('.order') || !section.contains(copy)) fail('The work order is not in the copy');
+  },
+  'the photo on top': (w, { figure, copy }) => arrangedAs(w, figure, copy, 'above', 'The photo and the copy'),
+  'the copy at the left, the photo at the right': (w, { figure, copy }) => arrangedAs(w, copy, figure, 'left', 'The copy and the photo')
+};
+
+const varietyDefinitions: StepDefinition[] = [
+  { pattern: /^the (.+) panel has no (<content>|bullets|chips|feature list)$/, run: (w, name, content) => noContent(w, name, content) },
+  { pattern: /^the (.+) panel's chips read, in order, "(.+)"$/, run: (w, name, items) => {
+    const scope = name === 'archnas' ? '#ventiladores .half-nas' : name === 'fan controller' ? '#ventiladores .half-fan' : `#${PANEL_LOOKUP[name] ?? fail(`Unknown panel "${name}"`)}`;
+    const read = Array.from(query(w, scope).querySelectorAll('.chips li')).map((node) => words(node.textContent ?? ''));
+    if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} chips read ${JSON.stringify(read)}`);
+  } },
+  { pattern: /^cv.html still names "(.+)"$/, run: (_, technology) => {
+    if (!words(cvDocument().body.textContent ?? '').includes(technology)) fail(`cv.html does not name "${technology}"`);
+  } },
+  { pattern: /^the protagonist of the (.+) panel is (<protagonist>)$/, run: (w, name, description) => {
+    const { image, figure } = protagonist(w, name);
+    const file = image().split('/').pop()!;
+    const drawn = Array.from(figure.querySelectorAll('img')).find((img) => (img.getAttribute('src') ?? '').endsWith(file));
+    if (!drawn) fail(`The ${name} panel does not draw ${file} as ${description}`);
+    if (!shownElement(w.sheet, drawn!, w.media)) fail(`The protagonist of the ${name} panel is not shown`);
+  } },
+  { pattern: /^the (.+) panel shows at most 1 capture$/, run: (w, name) => {
+    const found = captureImages(panelOf(w, name));
+    if (found.length > 1) fail(`The ${name} panel shows ${found.length} captures`);
+  } },
+  { pattern: /^the (.+) panel lays out (<layout>)$/, run: (w, name, layout) => {
+    const arrangement = LAYOUTS[layout] ?? fail(`Unknown layout "${layout}"`);
+    arrangement(w, protagonist(w, name));
+  } },
+  { pattern: /^no two neighbouring project panels put the same kind of figure on the same side of the copy$/, run: (w) => {
+    const ids = Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
+    const figures = Object.entries(PROTAGONISTS).map(([name, found]) => ({ name, id: found.id, kind: found.kind, side: arrange(w, protagonist(w, name).figure, protagonist(w, name).copy) }));
+    for (let at = 1; at < figures.length; at += 1) {
+      const [before, after] = [figures[at - 1], figures[at]];
+      if (ids.indexOf(after.id) - ids.indexOf(before.id) !== 1) continue;
+      if (before.kind === after.kind && before.side === after.side) fail(`${before.name} and ${after.name} put a ${after.kind} ${after.side} of the copy`);
+    }
+  } },
+  { pattern: /^the protagonist of the (.+) panel takes at least (<share>) % of the panel's height$/, run: (w, name, share) => {
+    const height = protagonistHeight(w, name);
+    const panelHeight = lengthDeclared(w, panelOf(w, name), 'min-height') ?? w.media.height;
+    if ((height / panelHeight) * 100 < Number(share)) fail(`The protagonist takes ${((height / panelHeight) * 100).toFixed(0)} % of the panel's height, not ${share} %`);
+  } },
+  { pattern: /^the Pyzza! browser window takes at least 55 % of its panel's width$/, run: (w) => {
+    const { section, figure, copy } = protagonist(w, 'vegan pizza venture');
+    if (!laysInRow(w, section)) fail('The panel is not in two columns');
+    const column = track(w, section, arrange(w, figure, copy) === 'right' ? 'last' : 'first');
+    if ((column / w.media.width) * 100 < 55) fail(`The window's column is ${((column / w.media.width) * 100).toFixed(0)} % of the panel's width`);
+    const holder = figure.querySelector('.browser') ?? fail('The panel has no browser window');
+    const width = declared(w, figure, 'max-width');
+    if (width !== undefined && width !== 'none' && (lengthOf(width, w.media) ?? Infinity) < column) fail(`The window's figure is capped at ${width}`);
+    if (!shownElement(w.sheet, holder, w.media)) fail('The window is not shown');
+  } },
+  { pattern: /^the Turnero del CED photo covers its whole panel$/, run: (w) => {
+    const photo = query(w, '#turnero .work-photo');
+    if (!['absolute', 'fixed'].includes(declared(w, photo, 'position') ?? '')) fail('The photo is not out of the flow');
+    for (const [property, value] of [['width', '100%'], ['height', '100%']]) if (declared(w, photo, property) !== value) fail(`The photo's ${property} is ${declared(w, photo, property)}`);
+    const inset = declared(w, photo, 'inset');
+    if (inset !== undefined && !/^0(px)?(\s+0(px)?)*$/.test(inset)) fail(`The photo's inset is ${inset}`);
+    if (query(w, '#turnero').closest('main') === null || !['relative', 'absolute'].includes(declared(w, query(w, '#turnero'), 'position') ?? '')) fail('The panel is not the photo\'s box');
+  } },
+  { pattern: /^the protagonist of the (.+) panel is turned about (<angle>)deg toward (<direction>)$/, run: (w, name, angle, direction) => {
+    const target = name === 'vegan pizza venture' ? query(w, '#pizzas .browser') : protagonist(w, name).figure.querySelector('.droid') ?? fail('No phone');
+    const turn = turnOf(w, target);
+    if (Math.abs(Math.abs(turn) - Number(angle)) > 1) fail(`The protagonist is turned ${turn}deg, not about ${angle}deg`);
+    const toward = facing(turn);
+    if (toward !== direction) fail(`The protagonist is turned toward ${toward}, not ${direction}`);
+  } },
+  { pattern: /^the protagonist of the (.+) panel has a soft glow of the panel's colour behind it$/, run: (w, name) => {
+    const { figure } = protagonist(w, name);
+    const get = (property: string) => w.sheet.value(figure, property, w.media, { pseudo: true });
+    if (get('content') === undefined) fail('The figure draws no glow behind it');
+    const background = get('background') ?? fail('The glow has no background');
+    const colour = hexes(coloursIn(w.sheet.resolve(figure, background, w.media)).filter((item) => item[3] === 1));
+    if (!/radial-gradient/.test(background) || !colour.includes(PANEL_GLOWS[name] ?? fail(`No glow colour for ${name}`))) fail(`The glow is "${background}", not ${PANEL_GLOWS[name]}`);
+    if (!/blur\(/.test(get('filter') ?? '')) fail('The glow is not soft');
+    if (!(Number(get('z-index') ?? 0) < 0)) fail('The glow is not behind the figure');
+    if (Number(get('opacity') ?? 1) > 0.5) fail('The glow is not soft');
+  } },
+  { pattern: /^every (<panel>) capture is shown whole$/, run: (w, name) => {
+    const found = protagonist(w, name);
+    for (const img of Array.from(found.figure.querySelectorAll<HTMLImageElement>('img'))) {
+      if (['none', 'scale-down'].includes(declared(w, img, 'object-fit') ?? '')) fail('A capture is clipped');
+      for (const node of [img, img.closest('[data-role="zoom"]')!]) {
+        const height = declared(w, node, 'max-height');
+        if (height !== undefined && !['none', 'auto'].includes(height)) fail(`A capture is held to a height of ${height}`);
+      }
+      if (!shownElement(w.sheet, img, w.media)) fail('A capture is not shown');
+    }
+  } },
+  { pattern: /^the (<panel>) panel's detail link reads "(.+)" and leads to (<page>) in the same tab$/, run: (w, name, label, address) => {
+    const link = pageButton(w, name);
+    if (words(link.textContent ?? '') !== label) fail(`The button reads "${words(link.textContent ?? '')}"`);
+    if (link.getAttribute('href') !== address) fail(`The button leads to ${link.getAttribute('href')}`);
+    if (link.hasAttribute('target') || link.hasAttribute('download')) fail('The button does not open in the same tab');
+  } },
+  { pattern: /^the (<panel>) panel's detail link has at most 20 characters$/, run: (w, name) => {
+    const text = words(pageButton(w, name).textContent ?? '');
+    if (text.length > 20) fail(`"${text}" has ${text.length} characters`);
+  } },
+  { pattern: /^the labels of the 10 page buttons all differ$/, run: (w) => {
+    const labels = Array.from(w.document.querySelectorAll('.to-page a')).map((link) => words(link.textContent ?? ''));
+    if (labels.length !== 10 || new Set(labels).size !== 10) fail(`The page has ${labels.length} page buttons: ${JSON.stringify(labels)}`);
+  } },
+  { pattern: /^no page button reads "(.+)"$/, run: (w, old) => {
+    for (const link of Array.from(w.document.querySelectorAll('.to-page a'))) if (words(link.textContent ?? '') === old) fail(`A page button reads "${old}"`);
+  } },
+  { pattern: /^the (<panel>) panel's lead has (<sentences>) sentences$/, run: (w, name, count) => {
+    const lead = words(panelOf(w, name).querySelector('.lead')?.textContent ?? '');
+    if (sentencesOf(lead) !== Number(count)) fail(`The lead has ${sentencesOf(lead)} sentences: "${lead}"`);
+  } },
+  { pattern: /^the Pyzza! detail link sits under the lead of the Pyzza! panel$/, run: (w) => {
+    arrangedAs(w, query(w, '#pizzas .lead'), pageButton(w, 'Pyzza!'), 'above', 'The lead and the button');
+  } },
+  { pattern: /^the Centro de Estudiantes detail link sits under the lead of the Centro de Estudiantes panel$/, run: (w) => {
+    arrangedAs(w, query(w, '#leadership .lead'), pageButton(w, 'Centro de Estudiantes'), 'above', 'The lead and the button');
+  } },
+  { pattern: /^the lead of the Centro de Estudiantes panel is set (smaller|no smaller|<relation>) than on the 390x844 phone$/, run: (w, relation) => {
+    const lead = query(w, '#leadership .lead');
+    const sizeAt = (media: PortfolioWorld['media']) => lengthOf(w.sheet.resolve(lead, w.sheet.value(lead, 'font-size', media) ?? fail('The lead sets no size'), media), media) ?? fail('The lead\'s size cannot be measured');
+    const here = sizeAt(w.media);
+    const there = sizeAt({ ...w.media, width: 390, height: 844 });
+    if (relation === 'smaller' ? !(here < there) : relation === 'no smaller' ? here < there : fail(`Unknown relation "${relation}"`)) fail(`The lead is ${here}px, on the taller phone ${there}px`);
+  } },
+  { pattern: /^the (Tareas Hogar) panel's callout reads "(.+)"$/, run: (w, name, callout) => {
+    const read = words(panelOf(w, name).querySelector('.callout')?.textContent ?? '');
+    if (read !== callout) fail(`The callout reads "${read}"`);
+  } },
+  { pattern: /^the (Tareas Hogar|Menú) capture is in the Android phone, labelled "(<label>): (<description>)"$/, run: (w, name, label, description) => {
+    const buttons = Array.from(panelOf(w, name).querySelectorAll('[data-role="zoom"]'));
+    if (buttons.length !== 1) fail(`${buttons.length} captures`);
+    if (!buttons[0].closest('.android .screen-area')) fail('The capture is not in the Android phone\'s screen');
+    if (buttons[0].getAttribute('aria-label') !== `${label}: ${description}`) fail(`The capture is labelled "${buttons[0].getAttribute('aria-label')}"`);
+  } },
+  { pattern: /^the caption of the (Tareas Hogar|Menú) capture is neither shown nor read$/, run: (w, name) => {
+    const caption = panelOf(w, name).querySelector('figcaption') ?? fail('The capture has no caption to hide');
+    if (shownElement(w.sheet, caption, w.media)) fail('The caption is shown');
+    if (inAccessibilityTree(w.sheet, caption, w.media)) fail('The caption is read by screen readers');
+  } },
+  { pattern: /^the Germinator panel shows only the phone capture "(.+)"$/, run: (w, description) => {
+    const buttons = Array.from(query(w, '#proyectos').querySelectorAll('[data-role="zoom"]'));
+    if (buttons.length !== 1) fail(`${buttons.length} captures`);
+    if (!buttons[0].closest('.android .screen-area')) fail('The capture is not in the Android phone');
+    if (buttons[0].querySelector('img')?.getAttribute('alt') !== description) fail(`The capture is described "${buttons[0].querySelector('img')?.getAttribute('alt')}"`);
+    if (!shownElement(w.sheet, buttons[0], w.media)) fail('The capture is not shown');
+  } },
+  { pattern: /^the Germinator panel has 3 spec rows$/, run: (w) => {
+    const rows = query(w, '#proyectos').querySelectorAll('.specs > div');
+    if (rows.length !== 3) fail(`${rows.length} spec rows`);
+  } },
+  { pattern: /^spec row (.+) of the Germinator panel reads "(.+)" with "(.+)" in monospace$/, run: (w, position, key, value) => {
+    const row = query(w, '#proyectos').querySelectorAll('.specs > div')[Number(position) - 1] ?? fail(`No spec row ${position}`);
+    const [name, text] = [row.querySelector('dt'), row.querySelector('dd')];
+    if (words(name?.textContent ?? '') !== key || words(text?.textContent ?? '') !== value) fail(`Row ${position} reads "${words(name?.textContent ?? '')}" with "${words(text?.textContent ?? '')}"`);
+    for (const node of [name!, text!]) if (!monospaced(w, node)) fail('A spec row is not in monospace');
+  } },
+  { pattern: /^the Restobar Friends photo is the panel's only image$/, run: (w) => {
+    const images = Array.from(query(w, '#friends').querySelectorAll('img'));
+    if (images.length !== 1 || !images[0].closest('.rb-frame')) fail(`The panel draws ${images.length} images`);
+  } },
+  { pattern: /^the Pyzza! costing capture shows whole in the browser window headed "(.+)", with nothing over it$/, run: (w, caption) => {
+    const window = query(w, '#pizzas .browser');
+    if (words(window.querySelector('.bar .addr')?.textContent ?? '') !== caption) fail(`The window is headed "${words(window.querySelector('.bar .addr')?.textContent ?? '')}"`);
+    const found = window.querySelectorAll('img');
+    if (found.length !== 1) fail(`The window holds ${found.length} images`);
+    if (window.querySelector('.seal, .polaroid, .badge, .built-badge')) fail('Something stands over the capture');
+    if (!shownElement(w.sheet, found[0], w.media)) fail('The capture is not shown');
+  } },
+  { pattern: /^the Pyzza! browser window is at the left of the copy, turned about 8deg around its vertical axis and rotated -1deg$/, run: (w) => {
+    const { figure, copy } = protagonist(w, 'vegan pizza venture');
+    arrangedAs(w, figure, copy, 'left', 'The window and the copy');
+    const transform = declared(w, query(w, '#pizzas .browser'), 'transform') ?? fail('The window is not transformed');
+    if (!/rotateY\(\s*8deg\s*\)/.test(transform) || !/rotate\(\s*-1deg\s*\)/.test(transform)) fail(`The window's transform is "${transform}"`);
+  } },
+  { pattern: /^the Pyzza! browser window headed "(.+)" is on top of the copy, full width and not rotated$/, run: (w, caption) => {
+    const window = query(w, '#pizzas .browser');
+    if (words(window.querySelector('.bar .addr')?.textContent ?? '') !== caption) fail('The window is headed otherwise');
+    const { figure, copy } = protagonist(w, 'vegan pizza venture');
+    arrangedAs(w, figure, copy, 'above', 'The window and the copy');
+    const transform = declared(w, window, 'transform');
+    if (transform !== undefined && transform !== 'none' && !/^rotate\(\s*-?\d*\.?\d+deg\s*\)$/.test(transform)) fail(`The window is turned: ${transform}`);
+    if (Math.abs(parseFloat(/-?\d*\.?\d+/.exec(transform ?? '0')?.[0] ?? '0')) > 1.5) fail('The window is rotated');
+    const width = declared(w, figure, 'max-width');
+    if (width !== undefined && width !== 'none') fail(`The window's figure is capped at ${width}`);
+  } },
+  { pattern: /^the Pyzza! browser window shows the costing capture cropped to a square from its top left corner$/, run: (w) => {
+    const image = query(w, '#pizzas .browser img');
+    if (declared(w, image, 'aspect-ratio') !== '1') fail(`The capture's proportions are ${declared(w, image, 'aspect-ratio')}`);
+    if (declared(w, image, 'object-fit') !== 'cover' || declared(w, image, 'object-position') !== 'left top') fail('The capture is not cropped from its top left corner');
+  } },
+  { pattern: /^the Pyzza! costing capture is printed whole, uncropped and without the tilt, in its window with its header$/, run: (w) => {
+    const window = query(w, '#pizzas .browser');
+    for (const node of [window, window.querySelector('.bar') ?? fail('No header'), window.querySelector('img') ?? fail('No capture')]) if (!shownElement(w.sheet, node, w.media)) fail('A part of the window does not print');
+    const transform = declared(w, window, 'transform');
+    if (transform !== undefined && transform !== 'none') fail(`The window prints with "${transform}"`);
+    const image = window.querySelector('img')!;
+    if (declared(w, image, 'aspect-ratio') !== 'auto' || ['none', 'auto'].every((none) => declared(w, image, 'max-height') !== none)) fail('The capture prints cropped');
+  } },
+  { pattern: /^the Mate, Tinta y Disparate panel shows one capture of the site, its desktop window, with an empty text alternative$/, run: (w) => {
+    const images = captureImages(query(w, '#disparate'));
+    if (images.length !== 1 || !images[0].closest('.mtd-desk')) fail(`The panel shows ${images.length} captures`);
+    if (images[0].getAttribute('alt') !== '') fail('The capture has a text alternative');
+  } },
+  { pattern: /^the Mate, Tinta y Disparate desktop window stands alone, with no phone over it$/, run: (w) => {
+    const figure = query(w, '#disparate .mtd-tiles');
+    if (figure.querySelector('.android, .mtd-phone')) fail('A phone stands over the window');
+    if (figure.querySelectorAll('img').length !== 1) fail('The window is not alone');
+  } },
+  { pattern: /^the Centro de Estudiantes photo is (<ratio>) and at most (<share>) % of the screen's height$/, run: (w, ratio, share) => {
+    const image = query(w, '#leadership .poster-photo img');
+    const [a, b] = ratio.split(':').map(Number);
+    if (Math.abs((aspectOf(w, image) ?? 0) - a / b) > 0.01) fail(`The photo's proportions are ${declared(w, image, 'aspect-ratio')}, not ${ratio}`);
+    const cap = lengthDeclared(w, image, 'max-height') ?? fail('The photo has no height cap');
+    if ((cap / w.media.height) * 100 > Number(share) + 0.01) fail(`The photo is capped at ${((cap / w.media.height) * 100).toFixed(1)} % of the screen`);
+  } },
+  { pattern: /^the (Centro de Estudiantes|Turnero del CED) photo is decorative and not a button that enlarges it$/, run: (w, name) => {
+    const found = protagonist(w, name);
+    const images = Array.from(found.figure.querySelectorAll('img'));
+    if (!images.length) fail('The panel has no photo');
+    for (const image of images) {
+      if (image.closest('button, a, [data-role="zoom"]')) fail('The photo is a control');
+      if (image.getAttribute('alt') !== '' && !image.closest('[aria-hidden="true"]')) fail('The photo has a text alternative and is not hidden');
+    }
+    if (found.section.querySelector('[data-role="zoom"]')) fail('The panel has a screenshot button');
+  } },
+  { pattern: /^the Centro de Estudiantes panel has 2 figures$/, run: (w) => {
+    const found = query(w, '#leadership').querySelectorAll('.poster-stats > div');
+    if (found.length !== 2) fail(`${found.length} figures`);
+  } },
+  { pattern: /^figure (.+) of the Centro de Estudiantes panel reads "(.+)" with "(.+)"$/, run: (w, position, value, label) => {
+    const item = query(w, '#leadership').querySelectorAll('.poster-stats > div')[Number(position) - 1] ?? fail(`No figure ${position}`);
+    if (words(item.querySelector('dt')?.textContent ?? '') !== value || words(item.querySelector('dd')?.textContent ?? '') !== label) fail(`Figure ${position} reads "${words(item.querySelector('dt')?.textContent ?? '')}" with "${words(item.querySelector('dd')?.textContent ?? '')}"`);
+  } },
+  { pattern: /^screen readers get the lead of the Centro de Estudiantes panel and both figures with their lines$/, run: (w) => {
+    const panelNode = query(w, '#leadership');
+    const heard = [panelNode.querySelector('.lead'), ...Array.from(panelNode.querySelectorAll('.poster-stats dt, .poster-stats dd'))];
+    if (heard.length !== 5) fail(`${heard.length} texts`);
+    for (const node of heard) if (!inAccessibilityTree(w.sheet, node!, w.media)) fail(`"${words(node!.textContent ?? '')}" is not read by screen readers`);
+  } },
+  { pattern: /^screen readers get the FAU lead, checklist and four tiles$/, run: (w) => {
+    const heard = [query(w, '#fau .lead'), query(w, '#fau .order'), ...Array.from(query(w, '#fau').querySelectorAll('.scope li'))];
+    if (heard.length !== 6) fail(`${heard.length} pieces`);
+    for (const node of heard) if (!inAccessibilityTree(w.sheet, node, w.media)) fail(`"${words(node.textContent ?? '')}" is not read by screen readers`);
+  } },
+  { pattern: /^the page has 6 screenshot buttons$/, run: (w) => {
+    const found = new Set(Array.from(w.document.querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src')));
+    if (found.size !== 6) fail(`The page has ${found.size} screenshot buttons`);
+  } }
+];
+
 const definitions: StepDefinition[] = [
   ...project.steps,
+  ...varietyDefinitions,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
   { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
@@ -875,21 +1312,6 @@ const definitions: StepDefinition[] = [
     const size = (selector: string, property: string) => Number(rule(css, selector).match(new RegExp(`\\n\\s*${property}:\\s*(\\d+)px`))?.[1] ?? 0);
     if (size('.icon-btn', 'width') < 44 || size('.icon-btn', 'height') < 44) fail('Toggles below 44px');
     if (size('.btn', 'min-height') < 44) fail('Links below 44px');
-  } },
-  { pattern: /^text contrast is at least 4.5 to 1 in both themes$/, run: () => {
-    const css = `\n${styles()}`;
-    const token = (name: string) => rule(css, ':root').match(new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? fail(`Missing ${name}`);
-    for (const name of ['--ink', '--muted', '--accent']) {
-      if (contrast(token(name), token('--bg')) < 4.5) fail(`${name} on --bg is below 4.5:1`);
-    }
-    // Light panels paint dark ink and olive accents on a cream base.
-    const light = Array.from(css.matchAll(/\n:root\[data-theme="light"\] \.[a-z]+ \{[^}]*?(#[0-9a-f]{6});\n\}/gi)).map((match) => match[1]);
-    if (light.length < 4) fail('Light panel bases not found');
-    for (const base of light) {
-      for (const ink of ['#15161b', '#4d5a00']) {
-        if (contrast(ink, base) < 4.5) fail(`${ink} on ${base} is below 4.5:1`);
-      }
-    }
   } },
 
   { pattern: /^the contact panel shows "(.+)"$/, run: (w, line) => {
@@ -1181,11 +1603,6 @@ const definitions: StepDefinition[] = [
       if (!shownElement(w.sheet, section, w.media)) fail(`${section.id} is not printed`);
     }
   } },
-  { pattern: /^the six Germinator captures are printed$/, run: (w) => {
-    const captures = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]'));
-    if (captures.length !== 6) fail(`${captures.length} captures`);
-    for (const capture of captures) if (!shownElement(w.sheet, capture, w.media)) fail(`${capture.getAttribute('aria-label')} is not printed`);
-  } },
   { pattern: /^the (.+) is not shown$/, run: (w, name) => {
     if (!isHidden(w.sheet, piece(w.document, name), w.media)) fail(`${name} is shown`);
   } },
@@ -1238,44 +1655,36 @@ const definitions: StepDefinition[] = [
     const read = words((panelNode(w, name).querySelector(selector) ?? fail(`${name} has no ${part}`)).textContent ?? '');
     if (read !== text) fail(`The ${part} reads "${read}"`);
   } },
-  { pattern: /^the (.+) panel has (.+) bullets$/, run: (w, name, count) => {
-    const found = panelNode(w, name).querySelectorAll('.gains li, .why li').length;
-    if (found !== Number(count)) fail(`${found} bullets`);
-  } },
-  { pattern: /^bullet (.+) of the (.+) panel reads "(.+)"$/, run: (w, position, name, bullet) => {
-    const item = panelNode(w, name).querySelectorAll('.gains li, .why li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
-    if (words(item.textContent ?? '') !== bullet) fail(`Bullet ${position} reads "${words(item.textContent ?? '')}"`);
-  } },
-  { pattern: /^the heads of the five Pyzza! bullets are shown$/, run: (w) => {
-    const items = Array.from(w.document.querySelectorAll('#pizzas .gains li'));
-    if (items.length !== 5) fail(`${items.length} bullets`);
-    for (const item of items) {
-      const head = item.querySelector(':scope > strong');
-      if (!head || !words(head.textContent ?? '') || !shownElement(w.sheet, head, w.media)) fail(`The head of "${words(item.textContent ?? '')}" is not shown`);
-    }
-  } },
-
-  { pattern: /^the Pyzza! receipt is titled "(.+)"$/, run: (w, title) => {
+  { pattern: /^the receipt of the Pyzza! project page is titled "(.+)"$/, run: (w, title) => {
     const read = words(receipt(w).querySelector('figcaption, caption, h3, h4')?.textContent ?? '');
     if (read !== title) fail(`The receipt is titled "${read}"`);
   } },
-  { pattern: /^the Pyzza! receipt has (.+) rows$/, run: (w, count) => {
+  { pattern: /^the receipt of the Pyzza! project page has (.+) rows$/, run: (w, count) => {
     if (receiptRows(w).length !== Number(count)) fail(`${receiptRows(w).length} rows`);
   } },
-  { pattern: /^row (.+) of the Pyzza! receipt reads "(.+)" and "(.+)"$/, run: (w, position, label, amount) => {
+  { pattern: /^row (.+) of the receipt of the Pyzza! project page reads "(.+)" and "(.+)"$/, run: (w, position, label, amount) => {
     const row = receiptRows(w)[Number(position) - 1] ?? fail(`No row ${position}`);
     if (row.label !== label || row.value !== amount) fail(`Row ${position} reads "${row.label}" and "${row.value}"`);
   } },
-  { pattern: /^the Pyzza! receipt's note reads "(.+)"$/, run: (w, note) => {
+  { pattern: /^the receipt's note of the Pyzza! project page reads "(.+)"$/, run: (w, note) => {
     const read = words(receipt(w).querySelector(':scope > p, .note')?.textContent ?? '');
     if (read !== note) fail(`The note reads "${read}"`);
   } },
-  { pattern: /^screen readers get the Pyzza! receipt as label and value pairs$/, run: (w) => {
+  { pattern: /^section 03 of the Pyzza! project page shows the receipt under its cards$/, run: (w) => {
+    const rules = Array.from(w.document.querySelectorAll('main > section')).find((node) => words(node.querySelector('.num')?.textContent ?? '').startsWith('03 ·')) ?? fail('The page has no section 03');
+    const ticket = receipt(w);
+    if (!rules.contains(ticket)) fail('The receipt is not in section 03');
+    const cards = rules.querySelector('.cards') ?? fail('Section 03 has no cards');
+    if (!(cards.compareDocumentPosition(ticket) & 4)) fail('The receipt does not come after the cards');
+    if (ticket.closest('.cards')) fail('The receipt is inside the cards');
+    if (!shownElement(w.sheet, ticket, w.media)) fail('The receipt is not shown');
+  } },
+  { pattern: /^screen readers get the receipt of the Pyzza! project page as label and value pairs$/, run: (w) => {
     const ticket = receipt(w);
     const language = root(w).lang;
     if (language !== 'es' && language !== 'en') fail(`The page language is "${language}"`);
     if (!inAccessibilityTree(w.sheet, ticket, w.media)) fail('The receipt is hidden from screen readers');
-    const expected = panel('pizzas').receipt.rows as { label: Record<Language, string>; value: Record<Language, string> }[];
+    const expected = margaritaReceipt().rows as { label: Record<Language, string>; value: Record<Language, string> }[];
     const rows = receiptRows(w);
     if (rows.length !== expected.length) fail(`${rows.length} pairs`);
     rows.forEach((row, index) => {
@@ -1284,20 +1693,6 @@ const definitions: StepDefinition[] = [
     });
   } },
 
-  { pattern: /^the Pyzza! costing capture shows in the browser window$/, run: (w) => {
-    const alt = panel('pizzas').app.alt;
-    const window = query(w, '#pizzas .browser');
-    const shot = Array.from(window.querySelectorAll('[data-role="zoom"]')).find((button) => Object.values(alt).includes(button.querySelector('img')?.getAttribute('alt') ?? ''));
-    if (!shot) fail('The browser window does not hold the costing capture');
-    if (!shownElement(w.sheet, window, w.media) || !shownElement(w.sheet, shot!, w.media)) fail('The costing capture is not shown in the browser window');
-  } },
-  { pattern: /^the Pyzza! strip shows the screenshots captioned, in order, "(.+)"$/, run: (w, captions) => {
-    // Captions may be trimmed on the short phone; the thumbnails are not, so a shot counts by its figure.
-    const figures = Array.from(w.document.querySelectorAll('#pizzas .screens figure')).filter((figure) => shownElement(w.sheet, figure, w.media));
-    const read = figures.map((figure) => words(figure.querySelector('figcaption')?.textContent ?? '')).join(', ');
-    if (read !== captions) fail(`The strip shows "${read}"`);
-    for (const figure of figures) if (!figure.querySelector('[data-role="zoom"]')) fail(`"${words(figure.textContent ?? '')}" is not a screenshot button`);
-  } },
   { pattern: /^the Pyzza! costing capture is announced once by screen readers$/, run: (w) => {
     const found = piece(w.document, 'Pyzza! costing capture').elements!.filter((button) => inAccessibilityTree(w.sheet, button, w.media));
     if (found.length !== 1) fail(`The costing capture is announced ${found.length} times`);
@@ -1310,8 +1705,8 @@ const definitions: StepDefinition[] = [
     if (cvEntry('presidency').querySelector('a')) fail('The presidency entry has a link');
   } },
   { pattern: /^the pizza venture entry of cv.html does not name "(.+)"$/, run: (_, example) => {
-    // The example must be a real one from the panel's copy, so a misspelt example cannot pass by being absent.
-    if (!JSON.stringify(panel('pizzas')).includes(example)) fail(`"${example}" is not an example of the panel`);
+    // The example must be a real one from the app's worked examples, which live on its project page (R55, R58), so a misspelt example cannot pass by being absent.
+    if (!JSON.stringify([panel('pizzas'), projectPage('pyzza')]).includes(example)) fail(`"${example}" is not an example of the app`);
     if (cvEntryText('pizza venture').includes(example)) fail(`The entry names "${example}"`);
   } },
   { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html says$/, run: (_, name) => {
@@ -1379,11 +1774,6 @@ const definitions: StepDefinition[] = [
       'plus on the golden diagonal': '.seam .plus'
     }[name] ?? fail(`Unknown piece "${name}"`)));
   } },
-  { pattern: /^the Germinator panel shows its six phone captures at once$/, run: (w) => {
-    const captures = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]'));
-    if (captures.length !== 6) fail(`${captures.length} captures`);
-    for (const capture of captures) if (!shownElement(w.sheet, capture, w.media)) fail(`${capture.getAttribute('aria-label')} is not shown`);
-  } },
   { pattern: /^no Germinator capture alternates, fades or pauses$/, run: (w) => {
     for (const node of Array.from(w.document.querySelectorAll('#proyectos, #proyectos *'))) {
       if (animates(w.sheet, node, w.media)) fail(`${node.className || node.tagName} in the Germinator panel moves`);
@@ -1391,114 +1781,16 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^Germinator capture (.+) in Tab order is the screenshot "(.+)"$/, run: (w, position, description) => {
     const order = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]')).filter((item) => reachableByTab(w.sheet, item, w.media));
-    if (order.length !== 6) fail(`Tab reaches ${order.length} captures`);
+    if (order.length !== 1) fail(`Tab reaches ${order.length} captures`);
     if (order[Number(position) - 1] !== screenshotButton(w, description)) fail(`Capture ${position} is ${order[Number(position) - 1]?.getAttribute('aria-label')}`);
   } },
 
-  // ---------- The Student Union classes taught ----------
-
-  { pattern: /^the Centro de Estudiantes panel has (.+) course headings$/, run: (w, count) => {
-    const found = courseHeadings(w).length;
-    if (found !== Number(count)) fail(`${found} course headings`);
-  } },
-  { pattern: /^course heading (.+) of the Centro de Estudiantes panel reads "(.+)"$/, run: (w, position, heading) => {
-    const read = words(courseHeading(w, position).textContent ?? '');
-    if (read !== heading) fail(`The course heading reads "${read}"`);
-  } },
-  { pattern: /^course heading (.+) of the Centro de Estudiantes panel links "(.+)" to (\S+)$/, run: (w, position, title, address) => {
-    const links = Array.from(courseHeading(w, position).querySelectorAll('a'));
-    if (links.length !== 1) fail(`The course heading holds ${links.length} links`);
-    if (words(links[0].textContent ?? '') !== title) fail(`The link reads "${links[0].textContent}"`);
-    if (links[0].getAttribute('href') !== address) fail(`The link goes to ${links[0].getAttribute('href')}`);
-  } },
-  { pattern: /^course heading (.+) of the Centro de Estudiantes panel has (.+) class frames under it$/, run: (w, position, frames) => {
-    const row = courseHeading(w, position).parentElement as Element;
-    const found = row.querySelectorAll('[data-role="zoom"]').length;
-    if (found !== Number(frames)) fail(`${found} class frames under course heading ${position}`);
-  } },
-  { pattern: /^class frame (.+) of the Centro de Estudiantes panel is a screenshot button for "(.+)" captioned "(.+)"$/, run: (w, position, description, caption) => {
-    const button = classFrame(w, position);
-    if (button.tagName !== 'BUTTON') fail(`The frame is a ${button.tagName}`);
-    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
-    if (button.getAttribute('aria-label') !== `${UI.viewer.open[code]}: ${description}`) fail(`The frame is labelled "${button.getAttribute('aria-label')}"`);
-    if (button.querySelector('img')?.getAttribute('alt') !== description) fail(`The frame is described "${button.querySelector('img')?.getAttribute('alt')}"`);
-    const read = words(button.closest('figure')?.querySelector('figcaption')?.textContent ?? '');
-    if (read !== caption) fail(`The frame is captioned "${read}"`);
-  } },
-  { pattern: /^the (.+) class frames of the Centro de Estudiantes panel are shown$/, run: (w, count) => {
-    const frames = classFrames(w);
-    if (frames.length !== Number(count)) fail(`${frames.length} class frames`);
-    for (const frame of frames) if (!shownElement(w.sheet, frame, w.media)) fail(`${frame.getAttribute('aria-label')} is not shown`);
-  } },
-  { pattern: /^every class frame of the Centro de Estudiantes panel has a touch target of at least 44 by 44 pixels$/, run: (w) => {
-    const px = (node: Element, property: string) => {
-      const value = w.sheet.value(node, property, w.media)?.trim();
-      return /^\d+(\.\d+)?px$/.test(value ?? '') ? parseFloat(value!) : undefined;
-    };
-    const frames = classFrames(w);
-    for (const frame of frames) {
-      const img = frame.querySelector('img') as Element;
-      for (const [axis, minimum, size] of [['width', 'min-width', 'width'], ['height', 'min-height', 'height']]) {
-        const declared = [frame, img].flatMap((node) => [px(node, minimum), px(node, size)]).filter((value) => value !== undefined) as number[];
-        // Below 44px nothing makes the box bigger; a declared 44px or more is the touch target on a phone.
-        if (declared.some((value) => value < 44)) fail(`${frame.getAttribute('aria-label')} is ${Math.min(...declared)}px ${axis}`);
-        if (w.media.width > 719) continue;
-        const fills = [frame, img].some((node) => /%$/.test(w.sheet.value(node, size, w.media)?.trim() ?? ''));
-        // The width of a frame that fills its column: the screen shared by the frames of one row, less the card's room.
-        const perRow = Math.max(...courseHeadings(w).map((heading) => (heading.parentElement as Element).querySelectorAll('[data-role="zoom"]').length));
-        if (axis === 'width' && !declared.length && fills && (w.media.width - 64) / perRow >= 44) continue;
-        if (!declared.some((value) => value >= 44)) fail(`${frame.getAttribute('aria-label')} declares no ${axis} of 44px on a phone`);
-      }
-    }
-  } },
-  { pattern: /^I focus class frame (.+) of the Centro de Estudiantes panel$/, run: (w, position) => {
-    w.focused = classFrame(w, position);
-    w.focused.focus();
-  } },
   { pattern: /^the (.+) is shown$/, run: (w, name) => {
     if (!isShown(w.sheet, piece(w.document, name), w.media)) fail(`${name} is not shown`);
-  } },
-  { pattern: /^screen readers get both course headings of the Centro de Estudiantes panel with their links and meta$/, run: (w) => {
-    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
-    const courses = panel('leadership').lessons as { title: Record<Language, string>; meta: Record<Language, string>; link: string }[];
-    const headings = courseHeadings(w);
-    if (headings.length !== courses.length) fail(`${headings.length} course headings`);
-    headings.forEach((heading, i) => {
-      const link = heading.querySelector('a') ?? fail(`Course heading ${i + 1} has no link`);
-      if (link.getAttribute('href') !== courses[i].link) fail(`Course heading ${i + 1} links to ${link.getAttribute('href')}`);
-      const text = words(heading.textContent ?? '');
-      if (!text.includes(courses[i].title[code]) || !text.includes(courses[i].meta[code])) fail(`Course heading ${i + 1} reads "${text}"`);
-      for (const node of [heading, ...Array.from(heading.querySelectorAll('*'))]) {
-        if (!inAccessibilityTree(w.sheet, node, w.media)) fail(`Part of course heading ${i + 1} is not read by screen readers`);
-      }
-    });
-  } },
-  { pattern: /^screen readers get the description and caption of every class frame of the Centro de Estudiantes panel$/, run: (w) => {
-    const code: Language = root(w).lang === 'en' ? 'en' : 'es';
-    const shots = (panel('leadership').lessons as { shots: { alt: Record<Language, string>; caption: Record<Language, string> }[] }[]).flatMap((course) => course.shots);
-    const frames = classFrames(w);
-    if (frames.length !== shots.length) fail(`${frames.length} class frames`);
-    frames.forEach((frame, i) => {
-      const img = frame.querySelector('img') as Element;
-      const caption = frame.closest('figure')?.querySelector('figcaption') ?? fail(`Class frame ${i + 1} has no caption`);
-      if (!inAccessibilityTree(w.sheet, frame, w.media) || !inAccessibilityTree(w.sheet, img, w.media)) fail(`Class frame ${i + 1} is not read by screen readers`);
-      if (img.getAttribute('alt') !== shots[i].alt[code]) fail(`Class frame ${i + 1} is described "${img.getAttribute('alt')}"`);
-      if (!inAccessibilityTree(w.sheet, caption, w.media)) fail(`The caption of class frame ${i + 1} is not read by screen readers`);
-      if (words(caption.textContent ?? '') !== shots[i].caption[code]) fail(`Class frame ${i + 1} is captioned "${caption.textContent}"`);
-    });
   } },
   { pattern: /^the Centro de Estudiantes panel embeds no video player$/, run: (w) => {
     const found = panelNode(w, 'Centro de Estudiantes').querySelector('iframe, video, embed, object');
     if (found) fail(`The panel embeds a ${found.tagName.toLowerCase()}`);
-  } },
-  { pattern: /^every class frame of the Centro de Estudiantes panel is a file in assets\/site$/, run: (w) => {
-    const frames = classFrames(w);
-    if (!frames.length) fail('No class frames');
-    for (const frame of frames) {
-      const img = frame.querySelector('img') as Element;
-      const files = [img.getAttribute('src') ?? '', ...(img.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(/\s+/)[0]).filter(Boolean)];
-      for (const file of files) if (!/^assets\/site\/[^/:]+$/.test(file)) fail(`${file} is not a relative file in assets/site`);
-    }
   } },
 
   // ---------- The screenshot viewer ----------
@@ -1798,15 +2090,10 @@ const definitions: StepDefinition[] = [
     const lead = query(w, `#ventiladores .half-${{ archnas: 'nas', 'fan controller': 'fan' }[half] ?? fail(`Unknown half "${half}"`)} .lead`);
     if (words(lead.textContent ?? '') !== text) fail(`The lead reads "${words(lead.textContent ?? '')}"`);
   } },
-  { pattern: /^no panel lead says "(.+)"$/, run: (w, word) => {
-    const leads = Array.from(w.document.querySelectorAll('.lead'));
-    if (!leads.length) fail('The page has no panel leads');
-    for (const lead of leads) if (words(lead.textContent ?? '').toLowerCase().includes(word.toLowerCase())) fail(`A lead says "${word}": ${words(lead.textContent ?? '')}`);
-  } },
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!.+ panel's chips read, in order|number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);
@@ -1815,13 +2102,6 @@ const definitions: StepDefinition[] = [
   { pattern: /^the (.+) panel's only link is its detail link to (\S+)$/, run: (w, name, address) => {
     const links = Array.from(panelNode(w, name).querySelectorAll('a')).map((link) => link.getAttribute('href'));
     if (JSON.stringify(links) !== JSON.stringify([address])) fail(`${name} links ${JSON.stringify(links)}`);
-  } },
-  { pattern: /^the (.+) panel has no link$/, run: (w, name) => {
-    const link = panelNode(w, name).querySelector('a');
-    if (link) fail(`${name} has a link to ${link.getAttribute('href')}`);
-  } },
-  { pattern: /^the (.+) panel does not say "(.+)"$/, run: (w, name, text) => {
-    if (words(panelNode(w, name).textContent ?? '').includes(text)) fail(`${name} says "${text}"`);
   } },
   { pattern: /^the (.+) is not a button that enlarges it$/, run: (w, name) => {
     for (const element of piece(w.document, name).elements ?? []) {
@@ -1865,19 +2145,6 @@ const definitions: StepDefinition[] = [
     const where = Array.from(w.document.querySelectorAll('main > section')).filter((section) => corpusOf(section).includes(word)).map((section) => section.id);
     if (where.some((id) => id !== 'conocimientos')) fail(`The page names "${word}" in ${where}`);
   } },
-  { pattern: /^screen readers get the FAU lead, checklist, chips and four tiles$/, run: (w) => {
-    const fau = panel('fau');
-    const lang = pageLanguage(w);
-    const read = (selector: string) => Array.from(w.document.querySelectorAll(selector)).map((node) => {
-      if (!inAccessibilityTree(w.sheet, node, w.media)) fail(`${selector} is not read by screen readers`);
-      return words(node.textContent ?? '');
-    });
-    const same = (found: string[], expected: string[], what: string) => { if (JSON.stringify(found) !== JSON.stringify(expected)) fail(`${what} reads ${JSON.stringify(found)}`); };
-    same(read('#fau .lead'), [fau.lead[lang]], 'The lead');
-    same(read('#fau .order li'), fau.checklist.rows.map((row: Record<Language, string>) => row[lang]), 'The checklist');
-    same(read('#fau .chips li'), fau.tags.map((tag: Record<Language, string>) => tag[lang]), 'The chips');
-    same(read('#fau .scope li'), fau.tiles.map((tile: { name: Record<Language, string> }) => tile.name[lang]), 'The tiles');
-  } },
   { pattern: /^screen readers get the FAU photo only as its description$/, run: (w) => {
     const fau = panel('fau');
     const lang = pageLanguage(w);
@@ -1897,11 +2164,6 @@ const definitions: StepDefinition[] = [
     const links = Array.from(query(w, '#disparate').querySelectorAll('a'));
     if (links.length !== 1) fail(`The panel has ${links.length} links`);
     if (words(links[0].textContent ?? '') !== text) fail(`The link reads "${words(links[0].textContent ?? '')}"`);
-  } },
-  { pattern: /^the Mate, Tinta y Disparate panel shows (.+) captures of the site, each with an empty text alternative$/, run: (w, count) => {
-    const captures = piece(w.document, 'Mate, Tinta y Disparate captures').elements!;
-    if (captures.length !== Number(count)) fail(`${captures.length} captures`);
-    for (const capture of captures) if (capture.getAttribute('alt') !== '') fail(`A capture is described as "${capture.getAttribute('alt')}"`);
   } },
   { pattern: /^no capture of the Mate, Tinta y Disparate panel is a button that enlarges it$/, run: (w) => {
     if (query(w, '#disparate').querySelector('button, [data-role="zoom"]')) fail('The panel has a button');
@@ -2039,14 +2301,15 @@ const definitions: StepDefinition[] = [
     if (mark.getAttribute('title') !== text) fail(`The tooltip is "${mark.getAttribute('title')}"`);
   } },
   // The badge of a project panel (R40): a box of its own, at the panel's bottom right above 600px and at the end of the title row on phones.
-  { pattern: /^the built-with badge of the (.+) panel sits (at its bottom right, out of the content flow|at the end of its title row, beside the title|<[A-Za-z0-9_]+>)$/, run: (w, name, place) => {
+  { pattern: /^the built-with badge of the (.+) panel sits (at its bottom right, out of the content flow|at its bottom left, out of the content flow|at the end of its title row, beside the title|<[A-Za-z0-9_]+>)$/, run: (w, name, place) => {
     const box = badge(w.document, name);
     const id = panelId(name);
     const title = w.document.getElementById(`${id}-title`) ?? fail(`${name} has no title`);
     if (title.contains(box)) fail(`The ${name} badge is in the title`);
-    if (place === 'at its bottom right, out of the content flow') {
-      const anchor = positionedAnchor(w, box, id);
-      if (!anchor) fail(`The ${name} badge is not out of the flow with right and bottom`);
+    if (place === 'at its bottom right, out of the content flow' || place === 'at its bottom left, out of the content flow') {
+      const sides = place.includes('left') ? ['left', 'bottom'] : ['right', 'bottom'];
+      const anchor = positionedAnchor(w, box, id, sides);
+      if (!anchor) fail(`The ${name} badge is not out of the flow with ${sides.join(' and ')}`);
       // Its containing block is the panel: a positioned ancestor, or the panel itself.
       const holder = Array.from(ancestorsUntil(box, id)).slice(Array.from(ancestorsUntil(box, id)).indexOf(anchor!) + 1);
       const block = [...holder, query(w, `#${id}`)].find((node) => ['relative', 'absolute', 'fixed', 'sticky'].includes(declared(w, node, 'position') ?? ''));
@@ -2398,30 +2661,15 @@ const definitions: StepDefinition[] = [
       if (isRounded(radius)) fail(`Inside the ${name}, ${node.className || node.tagName} is rounded (${radius})`);
     }
   } },
-  { pattern: /^the Mate, Tinta y Disparate phone overlaps the (right edge|lower right corner|<[A-Za-z0-9_]+>) of its desktop window$/, run: (w, edge) => {
-    const phone = query(w, '#disparate .mtd-phone');
-    const desk = query(w, '#disparate .mtd-desk');
-    if (!['absolute'].includes(declared(w, phone, 'position') ?? '')) fail('The phone is not placed over the window (tiled beside it)');
-    if (!mateFigure(w).contains(phone) || !mateFigure(w).contains(desk)) fail('The phone and the window do not share a figure');
-    if (!['relative', 'absolute'].includes(declared(w, mateFigure(w), 'position') ?? '')) fail('The figure is not the phone\'s containing block');
-    if (!(desk.compareDocumentPosition(phone) & 4)) fail('The phone is not painted over the window');
-    const right = lengthDeclared(w, phone, 'right');
-    const bottom = lengthDeclared(w, phone, 'bottom');
-    if (edge === 'right edge') {
-      if (right === undefined || right >= 0) fail(`The phone does not cross the window's right edge (right: ${declared(w, phone, 'right')})`);
-    } else if (edge === 'lower right corner') {
-      if (bottom === undefined || bottom >= 0) fail(`The phone does not cross the window's lower edge (bottom: ${declared(w, phone, 'bottom')})`);
-      if (right === undefined || right > 16) fail(`The phone is not at the window's right (right: ${declared(w, phone, 'right')})`);
-    } else fail(`Unknown overlap "${edge}"`);
-  } },
-  { pattern: /^the Mate, Tinta y Disparate figure sits (beside|on top of|<[A-Za-z0-9_]+>) the copy$/, run: (w, where) => {
+  { pattern: /^the Mate, Tinta y Disparate figure sits (beside|at the left of|on top of|<[A-Za-z0-9_]+>) the copy$/, run: (w, where) => {
     const { figure, copy } = mateBlocks(w);
     const panelEl = query(w, '#disparate');
     const columns = columnsOf(declared(w, panelEl, 'grid-template-columns') ?? '');
     const order = (node: Element) => Number(declared(w, node, 'order') ?? 0);
     const before = order(figure) < order(copy) || (order(figure) === order(copy) && !!(figure.compareDocumentPosition(copy) & 4));
-    if (where === 'beside') {
+    if (where === 'beside' || where === 'at the left of') {
       if (declared(w, panelEl, 'display') !== 'grid' || columns < 2) fail(`The panel has ${columns} columns, so the figure is not beside the copy`);
+      if (where === 'at the left of' && !before) fail('The figure does not come before the copy');
     } else if (where === 'on top of') {
       if (columns >= 2) fail(`The panel has ${columns} columns, so the figure is beside the copy`);
       if (!before) fail('The figure does not come before the copy');
@@ -2499,10 +2747,6 @@ const definitions: StepDefinition[] = [
       if (!middle) fail('The camera is not in the middle of the status bar');
     }
     if (times.size > 1) fail(`The phones show different times ${[...times]}`);
-  } },
-  { pattern: /^the address pill of the Mate, Tinta y Disparate phone reads "(.+)"$/, run: (w, text) => {
-    const pill = query(w, '#disparate .android .omni');
-    if (words(pill.textContent ?? '') !== text) fail(`The address pill reads "${words(pill.textContent ?? '')}"`);
   } },
   { pattern: /^every measure of the Android phones of the (.+) panel is in em of one font size that follows the phone's width with container query units, clamped$/, run: (w, name) => {
     const found = phonesOf(w, name);
@@ -2614,11 +2858,6 @@ const definitions: StepDefinition[] = [
     const declaredWidth = lengthDeclared(w, holder, 'width');
     if (declaredWidth !== Number(width)) fail(`The phone is ${declaredWidth}px wide, not ${width}px`);
   } },
-  { pattern: /^the reiBOT feature list is in 2 columns$/, run: (w) => {
-    const list = query(w, '#reibot .feats');
-    const columns = Math.max(columnsOf(declared(w, list, 'grid-template-columns') ?? ''), Number(declared(w, list, 'column-count') ?? 0));
-    if (columns !== 2) fail(`The feature list is in ${columns} columns`);
-  } },
   { pattern: /^the reiBOT phone rises from the panel's bottom edge, clipped by it, below the copy$/, run: (w) => {
     const panelEl = query(w, '#reibot');
     const phone = phonesOf(w, 'reiBOT')[0] ?? fail('reiBOT has no phone');
@@ -2711,21 +2950,6 @@ const definitions: StepDefinition[] = [
       if (root(w).dataset.theme === 'light') fail('The page is in a light theme');
     });
   } },
-  { pattern: /^bullet (.+) of the (Tareas Hogar|Menú) panel has the bold head "(.+)"$/, run: (w, position, name, head) => {
-    const item = panelNode(w, name).querySelectorAll('.why li')[Number(position) - 1] ?? fail(`No bullet ${position}`);
-    const bold = Array.from(item.querySelectorAll('strong, b')).find((node) => words(node.textContent ?? '') === head) ?? fail(`Bullet ${position} has no bold head "${head}"`);
-    const weight = declared(w, bold, 'font-weight') ?? 'bold';
-    if (!(weight === 'bold' || weight === 'bolder' || Number(weight) >= 600)) fail(`The head is not bold (${weight})`);
-    if (!(bold.compareDocumentPosition(item.lastChild!) & 4) && item.firstElementChild !== bold) fail('The head does not open the bullet');
-  } },
-  { pattern: /^no bullet of the Germinator panel has a bold head$/, run: (w) => {
-    const items = Array.from(query(w, '#proyectos').querySelectorAll('.why li, .gains li'));
-    if (!items.length) fail('The panel has no bullets');
-    for (const item of items) {
-      if (item.querySelector('strong, b, em')) fail(`A bullet has a bold head: ${words(item.textContent ?? '').slice(0, 40)}`);
-      for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) if (['bold', 'bolder'].includes(declared(w, node, 'font-weight') ?? '') || Number(declared(w, node, 'font-weight')) >= 600) fail('A bullet is set in bold');
-    }
-  } },
   { pattern: /^every (Tareas Hogar|Menú) capture is shown whole$/, run: (w, name) => {
     const images = Array.from(panelNode(w, name).querySelectorAll<HTMLImageElement>('[data-role="zoom"] img'));
     if (images.length !== panel(panelId(name)).shots.length) fail(`${images.length} captures`);
@@ -2802,15 +3026,6 @@ const definitions: StepDefinition[] = [
   { pattern: /^the Menú panel has no other link$/, run: (w) => {
     const links = Array.from(query(w, '#menu').querySelectorAll('a[href]'));
     if (links.length !== 1 || links[0].getAttribute('href') !== 'menu/') fail(`The panel links ${JSON.stringify(links.map((link) => link.getAttribute('href')))}`);
-  } },
-  { pattern: /^Menú capture (.+) is in the Android phone, labelled "(.+)" and captioned "(.+)"$/, run: (w, position, label, caption) => {
-    const buttons = Array.from(query(w, '#menu').querySelectorAll('[data-role="zoom"]'));
-    const button = buttons[Number(position) - 1] ?? fail(`No capture ${position}`);
-    if (!button.closest('.android .screen-area')) fail(`Capture ${position} is not in the Android phone's screen`);
-    if (button.getAttribute('aria-label') !== label) fail(`Capture ${position} is labelled "${button.getAttribute('aria-label')}"`);
-    const figure = button.closest('figure') ?? fail(`Capture ${position} stands in no figure`);
-    const read = words(figure.querySelector('figcaption')?.textContent ?? '');
-    if (read !== caption) fail(`Capture ${position} is captioned "${read}"`);
   } },
   { pattern: /^the accent of the Menú panel is the terracotta (#[0-9a-f]{6})$/, run: (w, colour) => {
     const button = query(w, '#menu a[href="menu/"]');

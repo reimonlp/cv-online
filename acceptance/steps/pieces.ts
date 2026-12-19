@@ -28,31 +28,30 @@ const SELECTORS: Record<string, string> = {
   'Curso Inicial detail link': '#curso-inicial a[href="curso-inicial/"]',
   'Cinema CEFI detail link': '#cinema a[href="cinema/"]',
   'Pyzza! detail link': '#pizzas a[href="pyzza/"]',
-  'Pyzza! stack chips': '#pizzas .chips',
   'Centro de Estudiantes detail link': '#leadership a[href="centro-estudiantes/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',
   'bdd-pipeline stack chips': '#bdd-pipeline .chips',
   'line saying what each bdd-pipeline role does': '#bdd-pipeline .roles [data-row] > span',
-  'Tareas Hogar bullets from the third on': '#neurohogar .why li:nth-child(n+3)',
-  'Germinator bullets from the third on': '#proyectos .why li:nth-child(n+3)',
-  'Tareas Hogar chips': '#neurohogar .chips',
-  'Germinator stack chips': '#proyectos .chips',
-  'captions under the Turnero screenshots': '#turnero figcaption',
-  'captions under the Cinema CEFI screenshots': '#cinema figcaption',
   // The costing capture's own thumbnail (the fourth) is drawn only below 960px, where the browser window is not; the other three always show.
-  'captions under the Pyzza! screenshots': '#pizzas .screens figure:nth-child(-n+3) figcaption',
   'captions under the Germinator screenshots': '#proyectos figcaption',
+  'Germinator capture': '#proyectos [data-role="zoom"]',
+  // The panels' captures keep their caption in the markup for the viewer; the panel neither shows nor reads it (R25, R58).
+  'caption of the Tareas Hogar capture': '#neurohogar figcaption',
+  'caption of the Menú capture': '#menu figcaption',
+  "vegan pizza venture panel's lead": '#pizzas .lead',
+  'Centro de Estudiantes photo': '#leadership .poster-photo',
+  'Centro de Estudiantes lead': '#leadership .lead',
+  'Centro de Estudiantes figures': '#leadership .poster-stats',
+  'Mate, Tinta y Disparate desktop window': '#disparate .mtd-desk',
+  'Pyzza! window header': '#pizzas .browser .bar',
   'Pyzza! polaroids': '#pizzas .polaroids',
-  'Pyzza! polaroid captions': '#pizzas .polaroid figcaption',
-  'Pyzza! polaroid descriptions': '#pizzas .polaroid img',
-  'detail after the colon of the Pyzza! bullets': '#pizzas .gains li > span',
-  'Pyzza! receipt': '#pizzas .ticket',
+  // The Margarita receipt is printed by the Pyzza! project page (R55, R58).
+  'receipt of the Pyzza! project page': 'main .ticket',
   'Pyzza! browser window': '#pizzas .browser',
   "Pyzza! wordmark's pizza slice": '#pizzas h2 svg',
   // reiBOT's phone: the WhatsApp header and input bar are decoration, the glowing eye is artwork behind the phone (R46).
-  "reiBOT's feature list": '#reibot .feats',
   "reiBOT's chips": '#reibot .chips',
   "reiBOT's quoted messages": '#reibot .chat blockquote',
   "reiBOT's phone header": '#reibot .wa-head',
@@ -60,35 +59,19 @@ const SELECTORS: Record<string, string> = {
   "reiBOT's glowing eye": '#reibot .eye',
   "fan controller's board render": '#ventiladores img.board',
   'fan controller\'s board render description': '#ventiladores img.board',
-  'Centro de Estudiantes chips': '#leadership .chips',
-  'captions under the Centro de Estudiantes class frames': '#leadership .frames figcaption',
-  'Centro de Estudiantes course headings': '#leadership h3',
-  'Centro de Estudiantes class frames': '#leadership .frames [data-role="zoom"]',
   'Tareas Hogar detail link': '#neurohogar a[href="tareas-hogar/"]',
   // Tareas Hogar's bullets are "Head: detail": the head in bold, the detail after the colon (R41).
-  'detail after the colon of the Tareas Hogar bullets': '#neurohogar .why li > span',
-  'heads of the Tareas Hogar bullets': '#neurohogar .why li > strong',
-  'heads of the first two Tareas Hogar bullets': '#neurohogar .why li:nth-child(-n+2) > strong',
   // Menú's panel is laid out as Tareas Hogar's (R57): "Head: detail" bullets, its chips and its detail button.
   'Menú detail link': '#menu a[href="menu/"]',
-  'detail after the colon of the Menú bullets': '#menu .why li > span',
-  'heads of the Menú bullets': '#menu .why li > strong',
-  'heads of the first two Menú bullets': '#menu .why li:nth-child(-n+2) > strong',
-  'Menú bullets from the third on': '#menu .why li:nth-child(n+3)',
-  'Menú chips': '#menu .chips',
   // The FAU work order: lead, checklist, chips, framed photo with no callout, four icon tiles.
   'FAU lead': '#fau .lead',
   'FAU checklist': '#fau .order',
-  'FAU chips': '#fau .chips',
   'FAU tiles': '#fau .scope',
   'FAU photo': '#fau .bench-photo',
   'icon of every FAU tile': '#fau .scope li svg',
   // Mate, Tinta y Disparate: flow, chips, live link and the bullets split into head and detail.
   'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow',
-  'Mate, Tinta y Disparate chips': '#disparate .chips',
   'Mate, Tinta y Disparate live link': '#disparate .mtd-live',
-  'detail after the colon of the Mate, Tinta y Disparate bullets': '#disparate .gains li > span',
-  'heads of the Mate, Tinta y Disparate bullets': '#disparate .gains li > strong',
   // The window frames' headers (R43) and the Mate, Tinta y Disparate figure: its desktop window and phone, which are decoration (R35).
   'Mate, Tinta y Disparate figure': '#disparate .mtd-tiles',
   'Mate, Tinta y Disparate window header': '#disparate .mtd-desk .bar',
@@ -96,9 +79,6 @@ const SELECTORS: Record<string, string> = {
   // Curso Inicial: the capture of the original app (a zoom button), its chips, bullets and seal.
   'Curso Inicial capture': '#curso-inicial [data-role="zoom"]',
   "Curso Inicial capture's text alternative": '#curso-inicial [data-role="zoom"] img',
-  'Curso Inicial chips': '#curso-inicial .chips',
-  'detail after the colon of the Curso Inicial bullets': '#curso-inicial .gains li > span',
-  'heads of the Curso Inicial bullets': '#curso-inicial .gains li > strong',
   'Curso Inicial seal': '#curso-inicial .seal',
   'Restobar Friends photo': '#friends .rb-frame',
   'Restobar Friends chips': '#friends .chips',
@@ -110,14 +90,8 @@ const SELECTORS: Record<string, string> = {
 
 // The items a list piece is read item by item (the "read, in order" steps).
 export const ITEMS: Record<string, string> = {
-  'tags of the Menú panel': '#menu .chips li',
-  'FAU chips': '#fau .chips li',
   'FAU tiles': '#fau .scope li',
   'Mate, Tinta y Disparate publish flow': '#disparate .mtd-flow li',
-  'Mate, Tinta y Disparate chips': '#disparate .chips li',
-  'Curso Inicial chips': '#curso-inicial .chips li',
-  'Germinator stack chips': '#proyectos .chips li',
-  'Tareas Hogar stack chips': '#neurohogar .chips li',
   'Restobar Friends chips': '#friends .chips li',
   "skills panel's programming-language tiles": '#conocimientos .langs li'
 };
@@ -161,21 +135,14 @@ export function piece(root: ParentNode, name: string): Piece {
   return { elements };
 }
 
-// The R24 table: what drops on phones, and in addition on the short phone.
+// The R24 table (S11, S12): what drops on phones, and in addition on the short phone.
 export const PHONE_DROPS = [
   "hero's email button", 'Given/When/Then ghost', 'bdd-pipeline stack chips',
   'line saying what each bdd-pipeline role does',
-  'FAU tiles', 'FAU chips', 'Mate, Tinta y Disparate publish flow', 'Mate, Tinta y Disparate chips',
-  'detail after the colon of the Mate, Tinta y Disparate bullets', 'detail after the colon of the Tareas Hogar bullets', 'detail after the colon of the Menú bullets', 'Curso Inicial chips', 'detail after the colon of the Curso Inicial bullets',
-  'Pyzza! polaroids', 'detail after the colon of the Pyzza! bullets', 'Pyzza! stack chips',
-  'Centro de Estudiantes chips', 'captions under the Centro de Estudiantes class frames'
+  'FAU tiles', 'Mate, Tinta y Disparate publish flow'
 ];
 export const SHORT_PHONE_DROPS = [
-  'Tareas Hogar bullets from the third on', 'Germinator bullets from the third on', 'Tareas Hogar chips', 'Germinator stack chips',
-  'Menú bullets from the third on', 'Menú chips',
-  'captions under the Turnero screenshots', 'captions under the Cinema CEFI screenshots',
-  'captions under the Pyzza! screenshots', 'captions under the Germinator screenshots', 'Pyzza! receipt',
-  "reiBOT's feature list", "reiBOT's chips", "fan controller's board render"
+  'captions under the Germinator screenshots', "reiBOT's chips", "fan controller's board render"
 ];
 
 // ---------- What the stylesheet makes of an element ----------

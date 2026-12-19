@@ -40,7 +40,7 @@ const SUBJECTS = [
 // Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
 // the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
 const APPS = {
-  Germinator: { screens: '06', screenCount: 4, areas: '07', areaCount: 9, largest: LARGEST_AREA },
+  Germinator: { screens: '06', screenCount: 5, areas: '07', areaCount: 9, largest: LARGEST_AREA },
   'Tareas Hogar': { screens: '04', screenCount: 3, areas: '06', areaCount: 8, largest: 173 },
   'Menú': { screens: '04', screenCount: 2, areas: '06', areaCount: 4, largest: 32 }
 } as Record<string, { screens: string; screenCount: number; areas: string; areaCount: number; largest: number }>;
@@ -752,6 +752,21 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
     }
   };
+  // Every image file the page's data names (a `src`, or the file a crop is taken `from`), with its description when it has one.
+  const pageCaptures = (w: World) => {
+    const found: { src: string; alt?: Record<Language, string> }[] = [];
+    const walk = (node: unknown) => {
+      if (Array.isArray(node)) node.forEach(walk);
+      else if (node && typeof node === 'object') {
+        const item = node as { src?: unknown; from?: unknown; alt?: Record<Language, string> };
+        if (typeof item.src === 'string') found.push({ src: item.src, alt: item.alt });
+        if (typeof item.from === 'string') found.push({ src: item.from, alt: item.alt });
+        Object.values(node).forEach(walk);
+      }
+    };
+    walk(data(w));
+    return found;
+  };
   // A capture of the panel in the site's phone, as a still image with the panel's own description.
   const capturedIn = (w: World, holder: Element, alt: string, what: string) => {
     const phones = Array.from(holder.querySelectorAll('.android'));
@@ -759,8 +774,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const shot = phones[0].querySelector('.screen-area img') ?? fail(`${what} has no capture in its screen`);
     same(shot.getAttribute('alt') ?? '', alt, `The capture of ${what}`);
     const language = code(w);
-    const owner = SUBJECTS.find((page) => page.id === idOf(w))?.panel ?? fail('No page built on a panel is open');
-    const known = panel(owner).shots.find((item: { alt: Record<Language, string> }) => item.alt[language] === alt) ?? fail(`"${alt}" is no capture of the panel`);
+    // The captures that left the panel are data of the page itself (R58).
+    const known = pageCaptures(w).find((item) => item.alt?.[language] === alt) ?? fail(`"${alt}" is no capture of the page`);
     const file = normalize(join(idOf(w), shot.getAttribute('src') ?? ''));
     if (file !== normalize(known.src) || !existsSync(file)) fail(`The capture of ${what} is ${file}, not ${known.src}`);
     copiesOnDisk(w, shot);
@@ -1021,8 +1036,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     // A page shows its panel's captures; Pyzza!'s page is not named as its panel (R55).
     const home = panel(SUBJECTS.find((page) => page.id === idOf(w))?.panel ?? idOf(w));
     const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
-    const known = [...(home.shots ?? []).map((shot: { src: string }) => shot.src), ...(home.photos ?? []), ...(home.seal ? [home.seal.src] : []), ...(home.app ? [home.app.src] : [])].map((src: string) => normalize(src));
-    if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the panel`);
+    const known = [...(home.shots ?? []).map((shot: { src: string }) => shot.src), ...(home.photos ?? []), ...(home.seal ? [home.seal.src] : []), ...(home.app ? [home.app.src] : []), ...pageCaptures(w).map((item) => item.src)].map((src: string) => normalize(src));
+    if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the page`);
     copiesOnDisk(w, image);
     if (image.closest('button, a')) fail(`The image of ${what} is a control`);
     if (!shownElement(w.sheet, image, w.media)) fail(`The image of ${what} is not shown`);
@@ -1047,8 +1062,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (laysInRow(w, common) !== (place === 'beside')) fail(`${what} is not ${place}`);
     if (!(first.compareDocumentPosition(second) & 4)) fail(`${what} comes first in the document`);
   };
-  const screensOf = (w: World) => {
-    const found = cardsOf(w, '03');
+  // The page's screens: Turnero's section 03, Cinema CEFI's and Pyzza!'s section 05.
+  const screensOf = (w: World, name: string) => {
+    const page = subjectOf(name);
+    if (idOf(w) !== page.id) fail(`The ${name} project page is not open`);
+    const found = cardsOf(w, name === 'Turnero' ? '03' : '05');
     return found.length === 2 ? found : fail(`${found.length} screens`);
   };
 
@@ -1082,24 +1100,25 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onTurnero(w);
       besideSteps(w, place, 'The kiosk photo');
     } },
-    { pattern: /^screen (.+) of the Turnero project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, alt, title) => {
-      onTurnero(w);
-      const item = nth(screensOf(w), at, 'screen');
+    // The screens of a page whose captures left its panel (R51, R54, R55, R58): two windows, each with its title and line.
+    { pattern: /^screen (.+) of the (Turnero|Cinema CEFI|Pyzza!) project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, name, alt, title) => {
+      const item = nth(screensOf(w, name), at, 'screen');
       const windows = Array.from(item.querySelectorAll('.browser'));
       if (windows.length !== 1) fail(`Screen ${at} has ${windows.length} windows`);
       same(text(windows[0].querySelector('.bar .addr')), title, `The window of screen ${at}`);
       panelImage(w, windows[0], alt, `screen ${at}`);
     } },
-    { pattern: /^screen (.+) of the Turnero project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      onTurnero(w);
-      const item = nth(screensOf(w), at, 'screen');
+    { pattern: /^screen (.+) of the (Turnero|Cinema CEFI|Pyzza!) project page reads "(.+)" with "(.+)"$/, run: (w, at, name, title, line) => {
+      const item = nth(screensOf(w, name), at, 'screen');
       same(text(item.querySelector('h3')), title, `Screen ${at}`);
       same(lineOf(item), line, `Screen ${at}'s line`);
     } },
-    { pattern: /^the screens of the Turnero project page are in (.+) columns$/, run: (w, count) => {
-      onTurnero(w);
-      const found = columns(w, screensOf(w)[0].parentElement!);
+    { pattern: /^the screens of the (Turnero|Cinema CEFI|Pyzza!) project page are in (.+) columns$/, run: (w, name, count) => {
+      const found = columns(w, screensOf(w, name)[0].parentElement!);
       if (found !== Number(count)) fail(`The screens are in ${found} columns, not ${count}`);
+    } },
+    { pattern: /^every screen of section 05 of the (Cinema CEFI|Pyzza!) project page is printed inside its window frame, with its header$/, run: (w, name) => {
+      for (const item of screensOf(w, name)) printsWhole(w, windowParts(onlyWindow(item, 'A screen')));
     } },
     // The ticket's way (section 04) is a numbered list of titled items, as Germinator's cuts.
     { pattern: /^ticket step (.+) of the Turnero project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
@@ -1451,16 +1470,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       copiesOnDisk(w, images[0]);
       if (tableWindow(w).closest('figure') !== stepsFigure(w)) fail('The window is not the figure beside the steps');
     } },
-    { pattern: /^the image of section 02 of the Pyzza! project page is cropped from the Pyzza! panel's ingredients capture$/, run: (w) => {
-      onPyzza(w);
-      const image = tableWindow(w).querySelector('img') ?? fail('The window holds no image');
-      const file = normalize(join('pyzza', image.getAttribute('src') ?? ''));
-      const capture = panel('pizzas').shots.find((shot: { src: string }) => shot.src.endsWith('/pyzza-ingredientes.webp')) ?? fail('The panel has no ingredients capture');
-      if (file === normalize(capture.src)) fail('The window shows the whole capture, not its table');
-      if (!existsSync(file) || !existsSync(normalize(capture.src))) fail(`${file} or the capture is not on disk`);
-      if (!/^assets\/site\/pyzza-ingredientes-[a-z]+\.webp$/.test(file)) fail(`${file} is not a crop named after the ingredients capture`);
-      if (![capture.alt.es, capture.alt.en].includes(image.getAttribute('alt') ?? '')) fail('The crop is not described as the capture');
-    } },
     { pattern: /^the window of section 02 of the Pyzza! project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onPyzza(w);
       besideSteps(w, place, 'The window');
@@ -1482,26 +1491,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onPyzza(w);
       printsWhole(w, windowParts(tableWindow(w)));
     } },
-    // The panel: the button above the strip of thumbnails, the chips on its row or dropped (R24, R55).
-    { pattern: /^the Pyzza! detail link sits above the strip of thumbnails of the Pyzza! panel$/, run: (w) => {
-      const link = detailLink(w, 'Pyzza!');
-      const strip = query(w, '#pizzas .screens');
-      if (!(link.compareDocumentPosition(strip) & 4)) fail('The strip comes before the detail link');
-    } },
-    { pattern: /^the stack chips of the Pyzza! panel are (hidden visually and still read by screen readers|shown on the same row as the Pyzza! detail link|<state>)$/, run: (w, state) => {
-      const STATES = ['hidden visually and still read by screen readers', 'shown on the same row as the Pyzza! detail link'];
-      if (!STATES.includes(state)) fail(`Unknown state of the chips "${state}"`);
-      const chips = query(w, '#pizzas .chips');
-      const holder = detailLink(w, 'Pyzza!').closest('.to-page') ?? fail('The detail link has no holder');
-      if (state === STATES[0]) {
-        if (shownElement(w.sheet, chips, w.media)) fail('The chips are shown');
-        if (!inAccessibilityTree(w.sheet, chips, w.media)) fail('The chips are hidden from screen readers too');
-        return;
-      }
-      if (!shownElement(w.sheet, chips, w.media)) fail('The chips are not shown');
-      if (!/inline/.test(declared(w, chips, 'display') ?? '') || !/inline/.test(declared(w, holder, 'display') ?? '')) fail('The chips and the detail link do not share a row');
-      if (chips.nextElementSibling !== holder) fail('The detail link does not follow the chips');
-    } }
   ];
 
   // ---------- The steps of the Centro de Estudiantes page's own content (R56) ----------
@@ -1527,7 +1516,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   };
   const framesOf = (course: Element) => Array.from(course.querySelectorAll('figure')).filter((node) => node.querySelector('img'));
   const classFrames = (w: World) => coursesOf(w).flatMap(framesOf);
-  const playlists = () => panel('leadership').lessons.map((course: { link: string }) => course.link);
+  // The courses and their frames are data of the page (R29, R56, R58).
+  const courses = () => projectPage('centro-estudiantes').sections.find((item: { id: string }) => item.id === 'lessons').courses as { link: string; shots: { src: string }[] }[];
+  const playlists = () => courses().map((course: { link: string }) => course.link);
   // The election as the list's reel gives it: the larger count fills the bar (R56).
   const LARGER_COUNT = 1670;
 
@@ -1639,7 +1630,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onCentro(w);
       const frames = classFrames(w);
       if (frames.length !== Number(count)) fail(`Section 03 shows ${frames.length} class frames`);
-      const known = panel('leadership').lessons.flatMap((course: { shots: { src: string }[] }) => course.shots.map((shot) => normalize(shot.src)));
+      const known = courses().flatMap((course) => course.shots.map((shot) => normalize(shot.src)));
       frames.forEach((frameEl, index) => {
         const image = frameEl.querySelector('img')!;
         const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
@@ -1683,19 +1674,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         ...voteRows(w).map((row) => row.querySelector('.track > *') ?? fail('A row has no bar')),
         ...classFrames(w).map((frameEl) => frameEl.querySelector('img')!)]);
     } },
-    // The panel: the button above the courses, which keep their playlists; the lead set smaller on the short phone (R24, R56).
-    { pattern: /^the Centro de Estudiantes detail link sits above the courses of the Centro de Estudiantes panel$/, run: (w) => {
-      const link = detailLink(w, 'Centro de Estudiantes');
-      if (!(link.compareDocumentPosition(query(w, '#leadership .lessons')) & 4)) fail('The courses come before the detail link');
-    } },
-    { pattern: /^the Centro de Estudiantes panel still links its two playlists$/, run: (w) => {
-      const found = Array.from(w.document.querySelectorAll('#leadership .taught-head a')).map((link) => link.getAttribute('href'));
-      if (JSON.stringify(found) !== JSON.stringify(playlists())) fail(`The panel links ${JSON.stringify(found)}`);
-    } },
-    { pattern: /^the lead of the Centro de Estudiantes panel is (\d+|<font>) pixels$/, run: (w, size) => {
-      const found = fontSize(w, query(w, '#leadership .lead'));
-      if (found !== Number(size)) fail(`The lead is ${found}px, not ${size}px`);
-    } }
   ];
 
   // ---------- The steps of Menú's own content (R57) ----------
@@ -1730,9 +1708,78 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- Where the captures that left the panels went (R58) ----------
+
+  // The stems of the files the spec says left the site (R58, R35, R38, R27).
+  const LEFT_THE_SITE: Record<string, string[]> = {
+    'Pyzza! polaroids': ['pizza-paparella', 'pizza-primera-venta'],
+    'Mate, Tinta y Disparate phone version': ['mtd-mobile'],
+    'Restobar Friends show night prints': ['friends-sound', 'friends-show']
+  };
+  const fileNames = (document: Document) => Array.from(document.querySelectorAll('img, source')).flatMap((node) =>
+    [node.getAttribute('src'), node.getAttribute('srcset')].filter((value): value is string => !!value));
+
+  const varietySteps: StepDefinition[] = [
+    // The table is a crop of the ingredients capture, which lives only on this page (R55, R58): the page shows the crop, described as the capture is.
+    { pattern: /^the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture$/, run: (w) => {
+      onPyzza(w);
+      const image = tableWindow(w).querySelector('img') ?? fail('The window holds no image');
+      const file = normalize(join('pyzza', image.getAttribute('src') ?? ''));
+      const capture = pageCaptures(w).find((item) => item.src.endsWith('/pyzza-ingredientes.webp')) ?? fail('The page has no ingredients capture');
+      if (file === normalize(capture.src)) fail('The window shows the whole capture, not its table');
+      if (!existsSync(file) || !existsSync(normalize(capture.src))) fail(`${file} or the capture is not on disk`);
+      if (!/^assets\/site\/pyzza-ingredientes-[a-z]+\.webp$/.test(file)) fail(`${file} is not a crop named after the ingredients capture`);
+      if (![capture.alt?.es, capture.alt?.en].includes(image.getAttribute('alt') ?? '')) fail('The crop is not described as the capture');
+    } },
+    { pattern: /^I open the (<page>) project page in (.+)$/, run: (w, name, language) => {
+      w.storage.set(STORAGE_KEYS.language, languageCode(language));
+      w.openPage(subjectOf(name).id);
+    } },
+    // The capture is data of the page, drawn as an image of its own that no button encloses.
+    { pattern: /^the (<page>) project page shows the capture "(.+)" as a still image that is not enlarged$/, run: (w, name, alt) => {
+      if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`);
+      const known = pageCaptures(w).find((item) => item.alt?.[code(w)] === alt) ?? fail(`"${alt}" is no capture of the page's data`);
+      const shown = all(w, 'main img').filter((image) => image.getAttribute('alt') === alt);
+      if (!shown.length) fail(`The page shows no image described "${alt}"`);
+      for (const image of shown) {
+        if (image.closest('button, a, [data-role="zoom"]')) fail(`"${alt}" is a control`);
+        if (!shownElement(w.sheet, image, w.media)) fail(`"${alt}" is not shown`);
+        if (!existsSync(normalize(join(idOf(w), image.getAttribute('src') ?? '')))) fail(`"${alt}" leads to no file`);
+        if (!known.src) fail('The capture has no file');
+      }
+    } },
+    // The portfolio, in the language of the page, shows a capture or does not: by its description and by its file.
+    { pattern: /^the portfolio (shows|does not show|<portfolio>) the capture "(.+)"$/, run: (w, verb, alt) => {
+      if (verb !== 'shows' && verb !== 'does not show') fail(`Unknown verb "${verb}"`);
+      const known = pageCaptures(w).find((item) => item.alt?.[code(w)] === alt) ?? fail(`"${alt}" is no capture of the page's data`);
+      const portfolio = panelIn(code(w));
+      const named = Array.from(portfolio.document.querySelectorAll('img')).some((image) => image.getAttribute('alt') === alt);
+      const file = known.src.replace(/\.webp$/, '');
+      const drawn = fileNames(portfolio.document).some((address) => address.includes(file));
+      if (verb === 'shows' && !(named && drawn)) fail(`The portfolio does not show "${alt}"`);
+      if (verb === 'does not show' && (named || drawn)) fail(`The portfolio shows "${alt}"`);
+    } },
+    // The portfolio or the Pyzza! page, in a language, and what it holds of what left the panels.
+    { pattern: /^I open the (<page>) in (.+)$/, run: (w, page, language) => {
+      w.storage.set(STORAGE_KEYS.language, languageCode(language));
+      if (page === 'portfolio') w.open();
+      else if (page === 'Pyzza! project page') w.openPage('pyzza');
+      else fail(`Unknown page "${page}"`);
+    } },
+    { pattern: /^the (<page>) (<shows>) the (<piece>)$/, run: (w, page, verb, name) => {
+      const found = name === 'Margarita receipt' ? w.document.querySelectorAll('.ticket').length > 0
+        : (LEFT_THE_SITE[name] ?? fail(`Unknown piece "${name}"`)).some((stem) => fileNames(w.document).some((address) => address.includes(stem)))
+          || (name === 'Pyzza! polaroids' && !!w.document.querySelector('.polaroid, .polaroids'));
+      const onPage = page === 'portfolio' ? w.kind === 'portfolio' : w.kind === 'page' && idOf(w) === 'pyzza';
+      if (!onPage) fail(`The ${page} is not open`);
+      if (verb !== 'shows' && verb !== 'does not show') fail(`Unknown verb "${verb}"`);
+      if (found !== (verb === 'shows')) fail(`The ${page} ${found ? 'shows' : 'does not show'} the ${name}`);
+    } }
+  ];
+
   const steps = [
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...centroSteps, ...roundSteps, ...menuSteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...centroSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage };
 }
