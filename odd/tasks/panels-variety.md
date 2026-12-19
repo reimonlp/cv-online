@@ -12,12 +12,14 @@ Visual source of truth: `tmp/panels-redesign-sample/` (approved design gate samp
 - **S3** "cambiemos el texto de los botones para ver mas detalles, no necesitan decir todos lo mismo"
 - **S4** Pyzza! receipt: "q quede para los detalles" (only on the /pyzza/ page).
 - **S5** Menú panel capture: "mobile" (`menu-receta.webp` in the phone, not the desktop window).
+- **S7** "la imagen de cada panel tiene q tener protagonismo, no puede ser una captura q ocupe media ventana y el resto quede vacio. necesito despertar el interes de quien este mirando para q haga clic en mas detalles"
 - **S6** Button labels: "q no sea un texto muy largo, algo como "Continuar leyendo" o "Ver más detalles"".
 
 ## Tasks
 
 - [x] T1 Panels copy and data (S1–S6): `src/core/panels.mjs`; captures moved to `src/core/pages.mjs`
 - [x] T2 Render and styles (S1, S2, S5): `src/ui/render.mjs`, `src/ui/styles.css`; receipt on the Pyzza! page (S4); `npm run fit` green
+- [x] T2b Captures as protagonists (S7): phones fill the panel height, tilted, with a glow; Pyzza! window takes most of the panel; `npm run fit` green
 - [ ] T3 Unit tests (`tests/core`, `tests/ui`) describe the new panels: 62 of 265 fail
 - [ ] T4 Acceptance steps, features and `docs/spec.md` describe the new panels: 536 of 2288 examples fail in 28 features; hardening 2 fail
 - [ ] T5 `npm test` green, cv check, commits
@@ -26,5 +28,6 @@ Visual source of truth: `tmp/panels-redesign-sample/` (approved design gate samp
 
 - L1 (2026-12-18) S1–S3; design gate sample shown; user answered S4–S6, read as approval. Earlier provider ran out of quota after T1; resumed here.
 - Menú and Tareas Hogar share the phone layout; Menú flips the sides so the neighbours differ.
-- Pyzza! polaroids left the portfolio and do not appear on the page (photos, not screenshots); to confirm.
+- Pyzza! polaroids left the portfolio and do not appear on the page: confirmed by the user ("no las agregues").
 - (2026-12-18) T1–T2 committed on `panels-variety` with the suite red; paused to ask how to take T3–T4 (inline or the bdd pipeline roles).
+- (2026-12-18) User chose the bdd pipeline roles for T3–T4, after S7. S7 shown for approval before the pipeline starts.
