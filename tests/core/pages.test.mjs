@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, projectPage, sectionName, usageRows } from '../../src/core/pages.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
@@ -376,10 +376,8 @@ test('R52 (S9): five numbered sections in order', () => {
   reibot.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
 });
 
-test('R52 (S11–S14): four command steps beside the round avatar, four moderation cards and four API items', () => {
-  const { shots } = panel('reibot');
+test('R52 (S11–S14): four command steps, four moderation cards and four API items', () => {
   assert.deepEqual(reibotPart('advisor').steps.map((step) => step.lead.es), ['Buscar.', 'Sumarse.', 'Preguntar.', 'Sumar respuestas.']);
-  assert.deepEqual(reibotPart('advisor').capture, { src: shots[0].src, alt: shots[0].alt, frame: 'avatar' });
   assert.deepEqual(reibotPart('gates').cards.map((card) => card.title.es), ['Lista negra', 'Limpieza con confirmación', 'Enlaces vigilados', 'Grupos cerrados']);
   assert.deepEqual(reibotPart('safety').cuts.map((cut) => cut.title.es), ['Crea los grupos', 'Los cierra', 'Les da un código', 'Los renombra']);
 });
@@ -522,7 +520,7 @@ test('R55 (S11–S14, S84): four steps with no code beside the cropped ingredien
   assert.deepEqual(pyzzaPart('safety').cuts.map((cut) => cut.title.es), ['Guarda el precio', 'Recalcula las preparaciones', 'Recalcula las pizzas', 'Actualiza la carta']);
 });
 
-test('R55, R58 (S71, S72): the rules section prints the Margarita receipt under its cards, and the recipes and preparations screens live only on this page', () => {
+test('R55, R58 (S71, S72): the rules section prints the Margarita receipt with its cards, and the recipes and preparations screens live only on this page', () => {
   assert.deepEqual(pyzzaPart('gates').receipt.title, both('Margarita · costo real', 'Margarita · real cost'));
   assert.equal(pyzzaPart('gates').receipt.rows.length, 7);
   assert.deepEqual(pyzzaPart('app').screens.map(({ src, alt, caption, frame, title, text }) => [src, alt.es, caption, frame, title, text]), [
@@ -625,4 +623,34 @@ test('R57 (S2, S26, S27): the contact leads back to the panel; nothing names the
   assert.deepEqual(menu.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#menu']);
   assert.doesNotMatch(JSON.stringify(menu), /Ramón|Ligorria|Agus|service_role|supabase\.co|localhost/i);
   assert.match(menuPart('speed').rows[3].text.es, /calendario/);
+});
+
+// Every capture a page shows, wherever it is nested.
+const capturesOf = (value) => (value && typeof value === 'object'
+  ? [...(value.frame ? [value] : []), ...Object.values(value).flatMap(capturesOf)]
+  : []);
+
+test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT page; no avatar beside the commands', () => {
+  assert.deepEqual(capturesOf(reibot), [{ of: 'reibot', frame: 'chat' }]);
+  assert.equal(reibotPart('advisor').capture, undefined);
+});
+
+test('R48, R52, R55 (S1, S3, S10): only the reiBOT and Pyzza! pages have a layout of their own; the other eight use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['reibot', 'pyzza']);
+  assert.equal(hasOwnLayout(projectPage('bdd-pipeline')), false);
+  assert.equal(hasOwnLayout(undefined), false);
+});
+
+test('R52, R55 (S3, S10): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+  assert.deepEqual(reibot.sections.map((item) => sectionName(reibot, item)), [
+    both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Moderación', 'Moderation'),
+    both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')
+  ]);
+  assert.deepEqual(sectionName(pyzza, pyzzaPart('problem')), both('El problema', 'The problem'));
+  for (const item of PAGES.filter(hasOwnLayout)) {
+    for (const part of item.sections) for (const text of Object.values(sectionName(item, part))) assert.doesNotMatch(text, /\d\s*·/, text);
+  }
+  for (const item of PAGES.filter((one) => !hasOwnLayout(one))) {
+    for (const part of item.sections) assert.deepEqual(sectionName(item, part), part.name, item.id);
+  }
 });

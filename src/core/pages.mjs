@@ -679,7 +679,6 @@ function turneroPage() {
 function reibotPage() {
   const project = panel('reibot');
   const contactId = 'contacto';
-  const [avatar] = project.shots;
 
   return {
     id: 'reibot',
@@ -727,8 +726,7 @@ function reibotPage() {
           { lead: t('Sumarse.', 'Join.'), text: t('`!g i <código>` agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado.', '`!g i <code>` adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private.') },
           { lead: t('Preguntar.', 'Ask.'), text: t('Cada respuesta frecuente es su propio comando: `!becas`, `!siu`, `!wifi`.', 'Every frequent answer is a command of its own: `!becas`, `!siu`, `!wifi`.') },
           { lead: t('Sumar respuestas.', 'Add answers.'), text: t('Un administrador cita un mensaje con `!faq <nombre>` y queda guardado como respuesta nueva.', 'An admin quotes a message with `!faq <name>` and it is saved as a new answer.') }
-        ],
-        capture: { src: avatar.src, alt: avatar.alt, frame: 'avatar' }
+        ]
       },
       {
         id: 'gates',
@@ -1404,3 +1402,15 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
+
+// R48, R52, R55 (S1, S3, S10): the pages with a layout of their own, built around their piece; every other page uses the template.
+const OWN_LAYOUTS = ['reibot', 'pyzza'];
+export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
+
+// R52, R55 (S3, S10): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
+// with a layout of its own, numbered ("02 · Cómo se usa") on the template.
+export function sectionName(page, section) {
+  if (!hasOwnLayout(page)) return section.name;
+  const unnumbered = (text) => text.replace(/^\d+\s*·\s*/, '');
+  return { es: unnumbered(section.name.es), en: unnumbered(section.name.en) };
+}

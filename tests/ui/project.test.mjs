@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PAGES, projectPage } from '../../src/core/pages.mjs';
+import { PAGES, hasOwnLayout, projectPage, sectionName } from '../../src/core/pages.mjs';
 import { panel } from '../../src/core/panels.mjs';
 import { createCasePlayer, watchCase } from '../../src/ui/case.mjs';
 import { CASE_FRAME, renderProjectPage } from '../../src/ui/project.mjs';
@@ -25,13 +25,15 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('the template renders the data in either language; any other one falls back to Spanish', () => {
+test('every page renders its data in either language, with its own layout or the template; any other one falls back to Spanish', () => {
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
     assert.equal(document.querySelector('.pitch').textContent, page.pitch[language]);
-    assert.deepEqual([...document.querySelectorAll('.num')].map((node) => node.textContent), page.sections.map((section) => section.name[language]));
-    assert.equal(document.querySelectorAll('main > section').length, page.sections.length + 2);
+    assert.equal(document.querySelector('main').classList.length > 0, hasOwnLayout(page), `${page.id}: a layout of its own names its main`);
+    const nameLines = hasOwnLayout(page) ? '.tag' : '.num';
+    assert.deepEqual([...document.querySelectorAll(nameLines)].map((node) => node.textContent), page.sections.map((section) => sectionName(page, section)[language]));
+    assert.equal(document.querySelectorAll('main section:not(section section)').length, page.sections.length + 2);
   }
 });
 
@@ -155,15 +157,14 @@ test('R51 (S7, S12, S13): the Turnero page frames the monitor in a television, t
   assert.deepEqual([document.querySelectorAll('.android').length, document.querySelectorAll('a[target="_blank"]').length], [0, 0]);
 });
 
-test("R52 (S7, S12): the reiBOT page shows the panel's sample chat in its phone and the avatar in a round frame, in nothing else", () => {
+test("R52 (S5, S8): the reiBOT page shows the panel's sample chat in its phone, in an aside, as its only capture; the eye is decorative", () => {
   const { document } = setup('en', projectPage('reibot'));
-  const phone = document.querySelector('.intro .rb-phone .android');
+  const phone = document.querySelector('main > aside .rb-phone .android');
   assert.ok(phone.querySelector('.wa-head') && phone.querySelector('.wa-input'));
   assert.deepEqual([...phone.querySelectorAll('.chat > li')].map((message) => message.getAttribute('lang')), panel('reibot').chat.messages.map(() => 'es'));
-  const avatar = document.querySelector('section.advisor .avatar > img');
-  assert.equal(avatar.getAttribute('alt'), panel('reibot').shots[0].alt.en);
-  assert.equal(avatar.closest('.android, .browser, .tv'), null);
-  assert.deepEqual([...document.querySelectorAll('section.advisor .stages code')].map((code) => code.textContent).slice(0, 2), ['!g b <subject>', '!g i <code>']);
+  assert.deepEqual([...document.querySelectorAll('main img')].filter((img) => !img.closest('.android')).map((img) => img.getAttribute('alt')), [''], 'only the decorative eye');
+  assert.equal(document.querySelector('.rb-hero .rb-eye img').getAttribute('alt'), '');
+  assert.deepEqual([...document.querySelectorAll('.part-advisor .rb-sent code')].map((code) => code.textContent), ['!g b <subject>', '!g i <code>', '!becas', '!faq <name>']);
   assert.equal(document.querySelectorAll('a[target="_blank"]').length, 0);
 });
 

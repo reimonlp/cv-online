@@ -97,6 +97,12 @@ export function fullSize(src) {
 
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
 
+// R60 (S21, S22): the language a page arrives in, read before its first frame: the stored one when it is
+// a known language; Spanish when nothing is stored, the value is unknown or the storage refuses to be read.
+export function arrivalLanguage(readStored) {
+  try { return resolveLanguage(readStored()); } catch { return DEFAULT_LANGUAGE; }
+}
+
 // The other language, so the page never spells the pair out itself.
 export const nextLanguage = (value) => LANGUAGES[(LANGUAGES.indexOf(resolveLanguage(value)) + 1) % LANGUAGES.length];
 

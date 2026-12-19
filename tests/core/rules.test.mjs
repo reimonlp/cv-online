@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import * as rules from '../../src/core/rules.mjs';
 import {
   BUILD, CONTACT, DEFAULT_LANGUAGE, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, STORAGE_KEYS,
-  fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage
+  arrivalLanguage, fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage
 } from '../../src/core/rules.mjs';
 
 test('contact is an email only, with no phone number', () => {
@@ -122,4 +122,11 @@ test('R29 (S15): the nine class frames are listed, each with its 640 copy on dis
     assert.deepEqual(entry.variants, [640], frame);
     assert.equal(existsSync(`assets/site/clase-${frame}-640.webp`), true, frame);
   }
+});
+
+test('R60 (S21, S22): a page arrives in the stored language; with nothing stored, an unknown value or refused storage, in Spanish', () => {
+  assert.equal(arrivalLanguage(() => 'en'), 'en');
+  assert.equal(arrivalLanguage(() => 'es'), 'es');
+  for (const value of [null, undefined, '', 'fr', 'EN']) assert.equal(arrivalLanguage(() => value), 'es', String(value));
+  assert.equal(arrivalLanguage(() => { throw new Error('SecurityError: storage refused'); }), 'es');
 });

@@ -1,7 +1,7 @@
 // The one template of the project pages (R48): it renders the page data of src/core/pages.mjs in the
 // page language. The case diagram is the panel's own markup in a window frame (R43), so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
-import { codeParts } from '../core/pages.mjs';
+import { codeParts, hasOwnLayout, sectionName } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -45,7 +45,7 @@ const still = (document, capture, language, extra = {}) => {
     h(document, 'span', { class: 'tv-stand', 'aria-hidden': 'true' }));
   if (capture.frame === 'screen') return h(document, 'div', { class: 'screen' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
   if (capture.frame === 'photo') return h(document, 'div', { class: 'photo' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
-  // reiBOT's sample conversation, the panel's own, in the site's phone (R46); its avatar on its own, as the panel's eye.
+  // reiBOT's sample conversation, the panel's own, in the site's phone (R46); a round seal or avatar on its own.
   if (capture.frame === 'chat') return h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel(capture.of), language, SITE)));
   if (capture.frame === 'avatar') return h(document, 'div', { class: 'avatar' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
   return phone(document, capture, language, extra);
@@ -197,7 +197,7 @@ const headOnly = (document, section, language, head) => head;
 
 const numbered = (document, section, language, page) => h(document, 'section', { class: `block ${section.id}`, 'aria-labelledby': `${section.id}-title` },
   (BODIES[section.id] ?? headOnly)(document, section, language, [
-    h(document, 'p', { class: 'num' }, section.name[language]),
+    h(document, 'p', { class: 'num' }, sectionName(page, section)[language]),
     h(document, 'h2', { id: `${section.id}-title` }, section.title[language])
   ], page).flat());
 
@@ -215,7 +215,7 @@ export function renderProjectPage(document, state, page) {
   document.title = page.documentTitle[language];
   document.querySelector('meta[name="description"]')?.setAttribute('content', page.description[language]);
 
-  const own = LAYOUTS[page.id];
+  const own = hasOwnLayout(page) ? LAYOUTS[page.id] : null;
   const main = own ? h(document, 'main', { class: own.name }, own.render(document, page, language)) : h(document, 'main', {},
     intro(document, page, language),
     page.sections.map((section) => numbered(document, section, language, page)),
@@ -234,11 +234,10 @@ export function renderProjectPage(document, state, page) {
 
 // ---------- Pages with a structure of their own: each continues its panel's look ----------
 
-// A section's name without its number: "02 · Cómo se usa" reads "Cómo se usa".
-const plainName = (section, language) => section.name[language].replace(/^\d+\s*·\s*/, '');
 const sectionOf = (page, id) => page.sections.find((section) => section.id === id);
-const heading = (document, section, language, kind = 'h2') => [
-  h(document, 'p', { class: 'tag' }, plainName(section, language)),
+// A section's name line, without its number on these pages, and its heading.
+const heading = (document, page, section, language, kind = 'h2') => [
+  h(document, 'p', { class: 'tag' }, sectionName(page, section)[language]),
   h(document, kind, { id: `${section.id}-title` }, section.title[language])
 ];
 const part = (document, section, className, ...children) =>
@@ -251,7 +250,7 @@ const firstCode = (text) => codeParts(text).find((piece) => piece.code)?.text;
 // each command as the student's message, the moderation as WhatsApp's own notices.
 function reibotLayout(document, page, language) {
   const project = panel(page.id);
-  const [avatar] = project.shots;
+  const [eye] = project.shots;
   const problem = sectionOf(page, 'problem');
   const advisor = sectionOf(page, 'advisor');
   const gates = sectionOf(page, 'gates');
@@ -261,23 +260,23 @@ function reibotLayout(document, page, language) {
     h(document, 'div', { class: 'rb-rings', 'aria-hidden': 'true' }),
     h(document, 'div', { class: 'rb-flow' },
       h(document, 'section', { class: 'rb-hero', 'aria-labelledby': `${page.id}-title` },
-        h(document, 'div', { class: 'rb-eye' }, image(document, avatar.src, '', { sizes: '120px', loading: 'eager' }, SITE)),
+        h(document, 'div', { class: 'rb-eye' }, image(document, eye.src, '', { sizes: '120px', loading: 'eager' }, SITE)),
         label(document, page, language, 'kicker'),
         h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
         h(document, 'p', { class: 'pitch' }, page.pitch[language]),
         actions(document, page.actions, language)),
       h(document, 'ul', { class: 'rb-figures' }, page.figures.map((figure) =>
         h(document, 'li', {}, h(document, 'b', {}, figure.value[language]), h(document, 'span', {}, figure.label[language])))),
-      part(document, problem, '', heading(document, problem, language), h(document, 'p', { class: 'rb-quote' }, problem.body[language])),
-      part(document, advisor, '', heading(document, advisor, language),
+      part(document, problem, '', heading(document, page, problem, language), h(document, 'p', { class: 'rb-quote' }, problem.body[language])),
+      part(document, advisor, '', heading(document, page, advisor, language),
         h(document, 'ol', { class: 'rb-commands' }, advisor.steps.map((step) => h(document, 'li', {},
           firstCode(step.text[language]) && h(document, 'p', { class: 'rb-sent', 'aria-hidden': 'true' }, h(document, 'code', {}, firstCode(step.text[language]))),
           h(document, 'p', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language])))))),
-      part(document, gates, '', heading(document, gates, language), h(document, 'p', {}, gates.lead[language]),
+      part(document, gates, '', heading(document, page, gates, language), h(document, 'p', {}, gates.lead[language]),
         h(document, 'ul', { class: 'rb-notices' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language))))),
-      part(document, api, '', heading(document, api, language), h(document, 'p', {}, api.lead[language]),
+      part(document, api, '', heading(document, page, api, language), h(document, 'p', {}, api.lead[language]),
         h(document, 'ol', { class: 'rb-api' }, api.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
-      part(document, stack, '', heading(document, stack, language),
+      part(document, stack, '', heading(document, page, stack, language),
         h(document, 'ul', { class: 'chips' }, stack.chips.map((chip) => h(document, 'li', {}, chip[language]))),
         h(document, 'p', {}, stack.body[language])),
       contact(document, page.contact, language)),
@@ -306,24 +305,24 @@ function pyzzaLayout(document, page, language) {
       actions(document, page.actions, language),
       h(document, 'figure', { class: 'pz-window' }, still(document, page.capture, language, { loading: 'eager' }))),
     part(document, problem, 'pz-problem',
-      h(document, 'div', {}, heading(document, problem, language), h(document, 'p', {}, problem.body[language])),
+      h(document, 'div', {}, heading(document, page, problem, language), h(document, 'p', {}, problem.body[language])),
       h(document, 'dl', { class: 'pz-menu' }, page.figures.map((figure) =>
         h(document, 'div', {}, h(document, 'dt', {}, figure.label[language]), h(document, 'dd', {}, figure.value[language]))))),
-    part(document, advisor, '', heading(document, advisor, language),
+    part(document, advisor, '', heading(document, page, advisor, language),
       h(document, 'ol', { class: 'pz-steps' }, advisor.steps.map((step) =>
         h(document, 'li', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language])))),
       h(document, 'figure', { class: 'pz-table' }, still(document, advisor.capture, language))),
-    part(document, gates, '', heading(document, gates, language), h(document, 'p', {}, gates.lead[language]),
+    part(document, gates, '', heading(document, page, gates, language), h(document, 'p', {}, gates.lead[language]),
       h(document, 'div', { class: 'pz-rules' },
         h(document, 'ul', {}, left.map(rule)),
         ticket(document, gates.receipt, language),
         h(document, 'ul', {}, right.map(rule)))),
-    part(document, chain, '', heading(document, chain, language), h(document, 'p', {}, chain.lead[language]),
+    part(document, chain, '', heading(document, page, chain, language), h(document, 'p', {}, chain.lead[language]),
       h(document, 'ol', { class: 'pz-chain' }, chain.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
-    part(document, screens, '', heading(document, screens, language),
+    part(document, screens, '', heading(document, page, screens, language),
       h(document, 'ul', { class: 'pz-screens' }, screens.screens.map((screen) =>
         h(document, 'li', {}, h(document, 'figure', {}, still(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))))),
-    part(document, stack, '', heading(document, stack, language),
+    part(document, stack, '', heading(document, page, stack, language),
       h(document, 'ul', { class: 'chips' }, stack.chips.map((chip) => h(document, 'li', {}, chip[language]))),
       h(document, 'p', {}, stack.body[language])),
     contact(document, page.contact, language)
