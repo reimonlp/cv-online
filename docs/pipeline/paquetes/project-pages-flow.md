@@ -142,3 +142,4 @@ New or changed flows, and what only QA covers: Flow 47 (new: the motion itself, 
 - L3 (2026-12-19): after the sample was shown, verbatim: «si, aprobado, seguí con el pipeline»
 - L4 (2026-12-19, analyst): known consequence of the prerender, open as a question: the pages are prerendered in Spanish, so a visitor whose stored language is English sees Spanish during the transition (and on the portfolio's first paint) until the module renders again in English.
 - L5 (2026-12-19): answer to L4, verbatim: «Inglés desde el inicio (Recomendado)» (D16).
+- L6 (2026-12-19): the user approved the scenarios and the QA procedure, verbatim: «si»
