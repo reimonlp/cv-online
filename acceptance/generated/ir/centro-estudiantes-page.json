@@ -922,35 +922,32 @@
       "text" : "the Centro de Estudiantes detail link has a touch target of at least 44 by 44 pixels"
     }, {
       "keyword" : "And",
-      "text" : "the Centro de Estudiantes detail link sits above the courses of the Centro de Estudiantes panel"
-    }, {
-      "keyword" : "And",
-      "text" : "the Centro de Estudiantes panel still links its two playlists"
+      "text" : "the Centro de Estudiantes detail link sits under the lead of the Centro de Estudiantes panel"
     } ],
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver la historia →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "Read the story →"
     }, {
       "size" : "768x1024",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver la historia →"
     }, {
       "size" : "1024x768",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "Read the story →"
     }, {
       "size" : "1280x720",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver la historia →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver la historia →"
     } ]
   }, {
     "name" : "Centro de Estudiantes page 31",
@@ -963,21 +960,18 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the lead of the Centro de Estudiantes panel is <font> pixels",
-      "parameters" : [ "font" ]
+      "text" : "the lead of the Centro de Estudiantes panel is set <relation> than on the 390x844 phone",
+      "parameters" : [ "relation" ]
     }, {
       "keyword" : "And",
       "text" : "the Centro de Estudiantes panel fits one screen"
     } ],
     "examples" : [ {
       "size" : "360x640",
-      "font" : "13"
-    }, {
-      "size" : "390x844",
-      "font" : "14"
+      "relation" : "smaller"
     }, {
       "size" : "1440x900",
-      "font" : "17"
+      "relation" : "no smaller"
     } ]
   }, {
     "name" : "Centro de Estudiantes page 32",

@@ -35,194 +35,36 @@
       "keyword" : "And",
       "text" : "the vegan pizza venture panel's lead reads \"<lead>\"",
       "parameters" : [ "lead" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the vegan pizza venture panel has 5 bullets"
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "label" : "Gastronomía · Negocio propio · 2018–2022",
-      "lead" : "Elaboré y vendí pizzas veganas en La Plata, con quesos vegetales de producción propia: Paparella de papa, mozzarella de girasol y queso de maní. Para fijar sus precios con datos reales, desarrollé Pyzza!, una aplicación propia que calcula el costo de cada receta."
+      "lead" : "Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno."
     }, {
       "language" : "English",
       "label" : "Food · My own business · 2018–2022",
-      "lead" : "I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe."
+      "lead" : "Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas."
     } ]
   }, {
     "name" : "Pyzza panel 3",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
+      "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "bullet <position> of the vegan pizza venture panel reads \"<bullet>\"",
-      "parameters" : [ "position", "bullet" ]
+      "text" : "the vegan pizza venture panel has no <content>",
+      "parameters" : [ "content" ]
     } ],
     "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "bullet" : "El costo real de cada pizza: suma sus ingredientes, sus preparaciones, la caja y el gas de sus minutos de horno."
+      "content" : "bullets"
     }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "bullet" : "Recetas dentro de recetas: la Paparella o la prepizza tienen su propio costo por unidad y entran en cualquier pizza."
+      "content" : "chips"
     }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "bullet" : "Lo que se tira también se paga: cada ingrediente lleva su merma, como la cebolla, que rinde 80 %."
+      "content" : "receipt"
     }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "bullet" : "Un precio cambia y todo se recalcula: cargás la harina nueva y se actualizan las once pizzas, con cada precio fechado."
+      "content" : "thumbnails"
     }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "bullet" : "Lista para vender: margen configurable, precio redondeado a $50 y una carta pública con foto y precio."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "bullet" : "The real cost of every pizza: it adds up its ingredients, its preparations, the box and the gas for its minutes in the oven."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "bullet" : "Recipes inside recipes: Paparella or the pizza base have their own cost per unit and go into any pizza."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "bullet" : "What gets thrown away is paid for too: every ingredient carries its trim waste, like onion, which yields 80%."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "bullet" : "One price changes and everything follows: enter the new flour price and all eleven pizzas update, every price dated."
-    }, {
-      "language" : "English",
-      "position" : "5",
-      "bullet" : "Ready to sell: an adjustable margin, prices rounded to $50 and a public menu with photo and price."
-    } ]
-  }, {
-    "name" : "Pyzza panel 4",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the Pyzza! receipt is titled \"<title>\"",
-      "parameters" : [ "title" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the Pyzza! receipt has 7 rows"
-    }, {
-      "keyword" : "And",
-      "text" : "the Pyzza! receipt's note reads \"<note>\"",
-      "parameters" : [ "note" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "title" : "Margarita · costo real",
-      "note" : "Redondeado a $50 · precios de 2021"
-    }, {
-      "language" : "English",
-      "title" : "Margarita · real cost",
-      "note" : "Rounded to $50 · Argentine pesos, 2021 prices"
-    } ]
-  }, {
-    "name" : "Pyzza panel 5",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "row <position> of the Pyzza! receipt reads \"<label>\" and \"<amount>\"",
-      "parameters" : [ "position", "label", "amount" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "label" : "Ingredientes (5)",
-      "amount" : "$67,92"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "label" : "Preparaciones (3)",
-      "amount" : "$74,84"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "label" : "Caja",
-      "amount" : "$23,00"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "label" : "Costo",
-      "amount" : "$165,76"
-    }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "label" : "Gas · 20 min de horno",
-      "amount" : "$1,06"
-    }, {
-      "language" : "Spanish",
-      "position" : "6",
-      "label" : "Con margen de 200 %",
-      "amount" : "$500,46"
-    }, {
-      "language" : "Spanish",
-      "position" : "7",
-      "label" : "Precio de venta",
-      "amount" : "$500"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "label" : "Ingredients (5)",
-      "amount" : "$67.92"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "label" : "Preparations (3)",
-      "amount" : "$74.84"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "label" : "Box",
-      "amount" : "$23.00"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "label" : "Cost",
-      "amount" : "$165.76"
-    }, {
-      "language" : "English",
-      "position" : "5",
-      "label" : "Gas · 20 oven minutes",
-      "amount" : "$1.06"
-    }, {
-      "language" : "English",
-      "position" : "6",
-      "label" : "With a 200% margin",
-      "amount" : "$500.46"
-    }, {
-      "language" : "English",
-      "position" : "7",
-      "label" : "Sale price",
-      "amount" : "$500"
-    } ]
-  }, {
-    "name" : "Pyzza panel 6",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "screen readers get the Pyzza! receipt as label and value pairs"
-    } ],
-    "examples" : [ {
-      "language" : "Spanish"
-    }, {
-      "language" : "English"
+      "content" : "polaroids"
     } ]
   }, {
     "name" : "Pyzza panel 7",
@@ -232,24 +74,36 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the portfolio in Spanish"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Pyzza! costing capture shows in the browser window"
+      "text" : "the Pyzza! costing capture shows whole in the browser window headed \"<caption>\", with nothing over it",
+      "parameters" : [ "caption" ]
     }, {
       "keyword" : "And",
-      "text" : "the Pyzza! strip shows the screenshots captioned, in order, \"Recetas, Preparaciones, Ingredientes\""
+      "text" : "the Pyzza! browser window is at the left of the copy, turned about 8deg around its vertical axis and rotated -1deg"
     } ],
     "examples" : [ {
-      "size" : "1024x768"
+      "size" : "1024x768",
+      "language" : "Spanish",
+      "caption" : "Costeo · Margarita"
     }, {
-      "size" : "1280x720"
+      "size" : "1280x720",
+      "language" : "English",
+      "caption" : "Costing · Margarita"
     }, {
-      "size" : "1366x768"
+      "size" : "1366x768",
+      "language" : "Spanish",
+      "caption" : "Costeo · Margarita"
     }, {
-      "size" : "1440x900"
+      "size" : "1440x900",
+      "language" : "English",
+      "caption" : "Costing · Margarita"
     }, {
-      "size" : "1920x1080"
+      "size" : "1920x1080",
+      "language" : "Spanish",
+      "caption" : "Costeo · Margarita"
     } ]
   }, {
     "name" : "Pyzza panel 8",
@@ -263,32 +117,28 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Pyzza! browser window is not shown"
+      "text" : "the Pyzza! browser window headed \"<caption>\" is on top of the copy, full width and not rotated",
+      "parameters" : [ "caption" ]
     }, {
       "keyword" : "And",
-      "text" : "the Pyzza! strip shows the screenshots captioned, in order, \"<captions>\"",
-      "parameters" : [ "captions" ]
+      "text" : "the Pyzza! browser window shows the costing capture cropped to a square from its top left corner"
     } ],
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "captions" : "Recetas, Preparaciones, Ingredientes, Costeo"
-    }, {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "captions" : "Recetas, Preparaciones, Ingredientes, Costeo"
-    }, {
-      "size" : "768x1024",
-      "language" : "Spanish",
-      "captions" : "Recetas, Preparaciones, Ingredientes, Costeo"
-    }, {
-      "size" : "844x390",
-      "language" : "Spanish",
-      "captions" : "Recetas, Preparaciones, Ingredientes, Costeo"
+      "caption" : "Costeo · Margarita"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "captions" : "Recipes, Preparations, Ingredients, Costing"
+      "caption" : "Costing · Margarita"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "caption" : "Costeo · Margarita"
+    }, {
+      "size" : "844x390",
+      "language" : "English",
+      "caption" : "Costing · Margarita"
     } ]
   }, {
     "name" : "Pyzza panel 9",
@@ -298,21 +148,36 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the portfolio in Spanish"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio\""
+      "text" : "I activate the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
     }, {
       "keyword" : "Then",
-      "text" : "the viewer is open with the largest file of \"Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio\" at 1x"
+      "text" : "the viewer is open with the largest file of \"<description>\" at 1x",
+      "parameters" : [ "description" ]
     }, {
       "keyword" : "And",
-      "text" : "the viewer shows the title \"Costeo\""
+      "text" : "the viewer shows the title \"<caption>\"",
+      "parameters" : [ "caption" ]
     } ],
     "examples" : [ {
-      "size" : "390x844"
+      "size" : "390x844",
+      "language" : "Spanish",
+      "description" : "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio",
+      "caption" : "Costeo · Margarita"
     }, {
-      "size" : "1440x900"
+      "size" : "768x1024",
+      "language" : "English",
+      "description" : "Cost of the Margarita pizza: ingredients, preparations, baking and price",
+      "caption" : "Costing · Margarita"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "description" : "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio",
+      "caption" : "Costeo · Margarita"
     } ]
   }, {
     "name" : "Pyzza panel 10",
@@ -330,27 +195,35 @@
     "examples" : [ {
       "size" : "360x640"
     }, {
+      "size" : "390x844"
+    }, {
       "size" : "768x1024"
     }, {
       "size" : "1024x768"
     } ]
   }, {
-    "name" : "Pyzza panel 11",
+    "name" : "Pyzza panel 15",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "the screen is <size>",
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the portfolio in Spanish"
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "the heads of the five Pyzza! bullets are shown"
+      "text" : "the Pyzza! costing capture is printed whole, uncropped and without the tilt, in its window with its header"
+    }, {
+      "keyword" : "And",
+      "text" : "the vegan pizza venture panel's lead is printed"
     } ],
     "examples" : [ {
-      "size" : "360x640"
-    }, {
       "size" : "390x844"
+    }, {
+      "size" : "1440x900"
     } ]
   }, {
     "name" : "Pyzza panel 12",

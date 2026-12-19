@@ -39,17 +39,17 @@
       "parameters" : [ "width" ]
     }, {
       "keyword" : "And",
-      "text" : "the reiBOT feature list is in 2 columns"
+      "text" : "the reiBOT panel has no feature list"
     } ],
     "examples" : [ {
       "size" : "1920x1080",
-      "width" : "262"
+      "width" : "274"
     }, {
       "size" : "1440x900",
-      "width" : "262"
+      "width" : "274"
     }, {
       "size" : "1024x768",
-      "width" : "262"
+      "width" : "274"
     }, {
       "size" : "768x1024",
       "width" : "196"
@@ -164,6 +164,24 @@
     }, {
       "keyword" : "And",
       "text" : "the newest message of reiBOT's sample chat is in view, above the panel's bottom edge"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "reiBOT panel 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT panel's chips read, in order, \"Node.js, Express, MongoDB, Puppeteer\""
+    }, {
+      "keyword" : "And",
+      "text" : "the reiBOT panel's only link is its detail link to reibot/"
     } ],
     "examples" : [ {
       "language" : "Spanish"

@@ -198,6 +198,10 @@
       "keyword" : "And",
       "text" : "the header window of the Menú project page sits <place> the title",
       "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
@@ -584,31 +588,39 @@
       "keyword" : "And",
       "text" : "app screen <position> of the Menú project page reads \"<title>\" with \"<line>\"",
       "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio <portfolio> the capture \"<capture>\"",
+      "parameters" : [ "portfolio", "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
       "title" : "Recetas",
       "line" : "El buscador filtra mientras se escribe; «+» agrega una receta nueva.",
-      "capture" : "Lista de recetas del grupo con buscador y botón para agregar"
+      "capture" : "Lista de recetas del grupo con buscador y botón para agregar",
+      "portfolio" : "does not show"
     }, {
       "language" : "English",
       "position" : "1",
       "title" : "Recipes",
       "line" : "The search filters as you type; “+” adds a new recipe.",
-      "capture" : "The group’s recipe list with search and an add button"
+      "capture" : "The group’s recipe list with search and an add button",
+      "portfolio" : "does not show"
     }, {
       "language" : "Spanish",
       "position" : "2",
       "title" : "Receta",
       "line" : "Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota.",
-      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
+      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota",
+      "portfolio" : "shows"
     }, {
       "language" : "English",
       "position" : "2",
       "title" : "Recipe",
       "line" : "Ingredients in the order they were added, servings, carbs and a note.",
-      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
+      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note",
+      "portfolio" : "shows"
     } ]
   }, {
     "name" : "Menú page 20",

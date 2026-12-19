@@ -1,0 +1,779 @@
+{
+  "name" : "Panels variety",
+  "scenarios" : [ {
+    "name" : "Panels variety 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel has no <content>",
+      "parameters" : [ "panel", "content" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar",
+      "content" : "bullets"
+    }, {
+      "language" : "English",
+      "panel" : "Menú",
+      "content" : "tags"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Mate, Tinta y Disparate",
+      "content" : "bullets"
+    }, {
+      "language" : "English",
+      "panel" : "Germinator",
+      "content" : "bullets"
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT",
+      "content" : "feature list"
+    }, {
+      "language" : "English",
+      "panel" : "Cinema CEFI",
+      "content" : "thumbnails"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Curso Inicial 2022",
+      "content" : "bullets"
+    }, {
+      "language" : "English",
+      "panel" : "Centro de Estudiantes",
+      "content" : "class frames"
+    }, {
+      "language" : "Spanish",
+      "panel" : "FAU technical support",
+      "content" : "chips"
+    }, {
+      "language" : "English",
+      "panel" : "vegan pizza venture",
+      "content" : "receipt"
+    }, {
+      "language" : "Spanish",
+      "panel" : "vegan pizza venture",
+      "content" : "polaroids"
+    }, {
+      "language" : "English",
+      "panel" : "vegan pizza venture",
+      "content" : "thumbnails"
+    } ]
+  }, {
+    "name" : "Panels variety 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's chips read, in order, \"<chips>\"",
+      "parameters" : [ "panel", "chips" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline",
+      "chips" : "TypeScript, BDD / Gherkin, Mutation Testing"
+    }, {
+      "language" : "English",
+      "panel" : "archnas",
+      "chips" : "Arch Linux, bcachefs, Docker, Tailscale"
+    }, {
+      "language" : "Spanish",
+      "panel" : "fan controller",
+      "chips" : "KiCad, Arduino, C++, PWM"
+    }, {
+      "language" : "English",
+      "panel" : "Turnero del CED",
+      "chips" : "React, MySQL, Docker, Java"
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT",
+      "chips" : "Node.js, Express, MongoDB, Puppeteer"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Restobar Friends",
+      "chips" : "Servicio, Cocina, Barra, Sonido en vivo, Soporte técnico"
+    }, {
+      "language" : "English",
+      "panel" : "Restobar Friends",
+      "chips" : "Service, Kitchen, Bar, Live sound, Tech support"
+    } ]
+  }, {
+    "name" : "Panels variety 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel has no chips",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Tareas Hogar"
+    }, {
+      "panel" : "Menú"
+    }, {
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "panel" : "Germinator"
+    }, {
+      "panel" : "Cinema CEFI"
+    }, {
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "panel" : "Centro de Estudiantes"
+    }, {
+      "panel" : "FAU technical support"
+    }, {
+      "panel" : "vegan pizza venture"
+    } ]
+  }, {
+    "name" : "Panels variety 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv.html still names \"<technology>\"",
+      "parameters" : [ "technology" ]
+    } ],
+    "examples" : [ {
+      "technology" : "Astro"
+    }, {
+      "technology" : "Decap CMS"
+    }, {
+      "technology" : "Cloudflare Workers"
+    }, {
+      "technology" : "PlatformIO"
+    }, {
+      "technology" : "Supabase"
+    }, {
+      "technology" : "Flask"
+    }, {
+      "technology" : "FullCalendar"
+    } ]
+  }, {
+    "name" : "Panels variety 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the protagonist of the <panel> panel is <protagonist>",
+      "parameters" : [ "panel", "protagonist" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel shows at most 1 capture",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "panel" : "Tareas Hogar",
+      "protagonist" : "the pending list in a phone"
+    }, {
+      "panel" : "Menú",
+      "protagonist" : "the open recipe in a phone"
+    }, {
+      "panel" : "Mate, Tinta y Disparate",
+      "protagonist" : "the site's desktop window"
+    }, {
+      "panel" : "Germinator",
+      "protagonist" : "the live climate in a phone"
+    }, {
+      "panel" : "Turnero del CED",
+      "protagonist" : "a photo of the kiosk"
+    }, {
+      "panel" : "reiBOT",
+      "protagonist" : "the eye and the chat in a phone"
+    }, {
+      "panel" : "Cinema CEFI",
+      "protagonist" : "the week's results on a projected screen"
+    }, {
+      "panel" : "Curso Inicial 2022",
+      "protagonist" : "the original timetable in a window"
+    }, {
+      "panel" : "Centro de Estudiantes",
+      "protagonist" : "the team photo"
+    }, {
+      "panel" : "FAU technical support",
+      "protagonist" : "the photo of the public stations"
+    }, {
+      "panel" : "Restobar Friends",
+      "protagonist" : "its photo"
+    }, {
+      "panel" : "vegan pizza venture",
+      "protagonist" : "the costing window"
+    } ]
+  }, {
+    "name" : "Panels variety 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel lays out <layout>",
+      "parameters" : [ "panel", "layout" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Tareas Hogar",
+      "layout" : "the phone at the left, the copy and its callout at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Tareas Hogar",
+      "layout" : "the copy, then the phone"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Menú",
+      "layout" : "the copy at the left, the phone at the right"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Menú",
+      "layout" : "the copy, then the phone"
+    }, {
+      "size" : "1280x720",
+      "panel" : "Mate, Tinta y Disparate",
+      "layout" : "the window at the left, the copy at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Mate, Tinta y Disparate",
+      "layout" : "the window on top"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Germinator",
+      "layout" : "the copy and three spec rows at the left, the phone at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Germinator",
+      "layout" : "the copy and the rows, then the phone"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Turnero del CED",
+      "layout" : "the photo full-bleed, the copy on a card at the bottom left"
+    }, {
+      "size" : "390x844",
+      "panel" : "Turnero del CED",
+      "layout" : "the photo on top, the copy under it"
+    }, {
+      "size" : "1440x900",
+      "panel" : "reiBOT",
+      "layout" : "the figure at the left, the copy at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "reiBOT",
+      "layout" : "the copy, the phone rising from the bottom edge"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Cinema CEFI",
+      "layout" : "the screen on top, under it the title and lead at the left and the button at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Cinema CEFI",
+      "layout" : "the screen on top, then the title, the lead and the button"
+    }, {
+      "size" : "1366x768",
+      "panel" : "Curso Inicial 2022",
+      "layout" : "the copy at the left, the window at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Curso Inicial 2022",
+      "layout" : "the window on top"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Centro de Estudiantes",
+      "layout" : "the photo on top, under it the copy at the left and two figures at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Centro de Estudiantes",
+      "layout" : "the photo, then the copy, then the figures"
+    }, {
+      "size" : "1440x900",
+      "panel" : "FAU technical support",
+      "layout" : "the photo and the tiles at the left, the work order at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "FAU technical support",
+      "layout" : "the photo on top"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Restobar Friends",
+      "layout" : "the copy at the left, the photo at the right"
+    }, {
+      "size" : "390x844",
+      "panel" : "Restobar Friends",
+      "layout" : "the photo on top"
+    }, {
+      "size" : "1024x768",
+      "panel" : "vegan pizza venture",
+      "layout" : "the window at the left, the copy at the right"
+    }, {
+      "size" : "768x1024",
+      "panel" : "vegan pizza venture",
+      "layout" : "the window on top"
+    } ]
+  }, {
+    "name" : "Panels variety 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no two neighbouring project panels put the same kind of figure on the same side of the copy"
+    } ],
+    "examples" : [ {
+      "size" : "1024x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Panels variety 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the protagonist of the <panel> panel takes at least <share> % of the panel's height",
+      "parameters" : [ "panel", "share" ]
+    } ],
+    "examples" : [ {
+      "size" : "1024x768",
+      "panel" : "Tareas Hogar",
+      "share" : "75"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Menú",
+      "share" : "75"
+    }, {
+      "size" : "1920x1080",
+      "panel" : "Germinator",
+      "share" : "50"
+    }, {
+      "size" : "1366x768",
+      "panel" : "vegan pizza venture",
+      "share" : "40"
+    }, {
+      "size" : "1280x720",
+      "panel" : "Cinema CEFI",
+      "share" : "45"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Curso Inicial 2022",
+      "share" : "60"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Tareas Hogar",
+      "share" : "40"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Menú",
+      "share" : "40"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Germinator",
+      "share" : "35"
+    }, {
+      "size" : "768x1024",
+      "panel" : "vegan pizza venture",
+      "share" : "40"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Cinema CEFI",
+      "share" : "35"
+    }, {
+      "size" : "768x1024",
+      "panel" : "Curso Inicial 2022",
+      "share" : "35"
+    }, {
+      "size" : "360x640",
+      "panel" : "Tareas Hogar",
+      "share" : "25"
+    }, {
+      "size" : "390x844",
+      "panel" : "Menú",
+      "share" : "25"
+    }, {
+      "size" : "360x640",
+      "panel" : "Germinator",
+      "share" : "25"
+    }, {
+      "size" : "390x844",
+      "panel" : "vegan pizza venture",
+      "share" : "25"
+    }, {
+      "size" : "360x640",
+      "panel" : "Cinema CEFI",
+      "share" : "25"
+    }, {
+      "size" : "390x844",
+      "panel" : "Curso Inicial 2022",
+      "share" : "25"
+    } ]
+  }, {
+    "name" : "Panels variety 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! browser window takes at least 55 % of its panel's width"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED photo covers its whole panel"
+    } ],
+    "examples" : [ {
+      "size" : "1024x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
+    } ]
+  }, {
+    "name" : "Panels variety 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the protagonist of the <panel> panel is turned about <angle>deg toward <direction>",
+      "parameters" : [ "panel", "angle", "direction" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the protagonist of the <panel> panel has a soft glow of the panel's colour behind it",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Tareas Hogar",
+      "angle" : "12",
+      "direction" : "the right"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Menú",
+      "angle" : "12",
+      "direction" : "the left"
+    }, {
+      "size" : "1440x900",
+      "panel" : "vegan pizza venture",
+      "angle" : "8",
+      "direction" : "the right"
+    }, {
+      "size" : "1024x768",
+      "panel" : "Menú",
+      "angle" : "12",
+      "direction" : "the left"
+    } ]
+  }, {
+    "name" : "Panels variety 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every <panel> capture is shown whole",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "390x844",
+      "panel" : "Menú"
+    }, {
+      "size" : "1920x1080",
+      "panel" : "Menú"
+    } ]
+  }, {
+    "name" : "Panels variety 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's detail link reads \"<label>\" and leads to <page> in the same tab",
+      "parameters" : [ "panel", "label", "page" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel's detail link has at most 20 characters",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline",
+      "label" : "Ver los gates →",
+      "page" : "bdd-pipeline/"
+    }, {
+      "language" : "English",
+      "panel" : "bdd-pipeline",
+      "label" : "See the gates →",
+      "page" : "bdd-pipeline/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar",
+      "label" : "Ver más detalles →",
+      "page" : "tareas-hogar/"
+    }, {
+      "language" : "English",
+      "panel" : "Tareas Hogar",
+      "label" : "See more details →",
+      "page" : "tareas-hogar/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Menú",
+      "label" : "Explorar la app →",
+      "page" : "menu/"
+    }, {
+      "language" : "English",
+      "panel" : "Menú",
+      "label" : "Explore the app →",
+      "page" : "menu/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Germinator",
+      "label" : "Ver arquitectura →",
+      "page" : "germinator/"
+    }, {
+      "language" : "English",
+      "panel" : "Germinator",
+      "label" : "See architecture →",
+      "page" : "germinator/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Turnero",
+      "label" : "Ver las pantallas →",
+      "page" : "turnero/"
+    }, {
+      "language" : "English",
+      "panel" : "Turnero",
+      "label" : "See the screens →",
+      "page" : "turnero/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT",
+      "label" : "Ver comandos →",
+      "page" : "reibot/"
+    }, {
+      "language" : "English",
+      "panel" : "reiBOT",
+      "label" : "See commands →",
+      "page" : "reibot/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Cinema CEFI",
+      "label" : "Seguir leyendo →",
+      "page" : "cinema/"
+    }, {
+      "language" : "English",
+      "panel" : "Cinema CEFI",
+      "label" : "Keep reading →",
+      "page" : "cinema/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Curso Inicial",
+      "label" : "Ver cómo funcionó →",
+      "page" : "curso-inicial/"
+    }, {
+      "language" : "English",
+      "panel" : "Curso Inicial",
+      "label" : "See how it worked →",
+      "page" : "curso-inicial/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Centro de Estudiantes",
+      "label" : "Ver la historia →",
+      "page" : "centro-estudiantes/"
+    }, {
+      "language" : "English",
+      "panel" : "Centro de Estudiantes",
+      "label" : "Read the story →",
+      "page" : "centro-estudiantes/"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Pyzza!",
+      "label" : "Continuar leyendo →",
+      "page" : "pyzza/"
+    }, {
+      "language" : "English",
+      "panel" : "Pyzza!",
+      "label" : "Continue reading →",
+      "page" : "pyzza/"
+    } ]
+  }, {
+    "name" : "Panels variety 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the labels of the 10 page buttons all differ"
+    }, {
+      "keyword" : "And",
+      "text" : "no page button reads \"<old>\"",
+      "parameters" : [ "old" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "old" : "Ver el proyecto en detalle →"
+    }, {
+      "language" : "English",
+      "old" : "See the project in detail →"
+    } ]
+  }, {
+    "name" : "Panels variety 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> project page in <language>",
+      "parameters" : [ "page", "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <page> project page shows the capture \"<capture>\" as a still image that is not enlarged",
+      "parameters" : [ "page", "capture" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
+    } ],
+    "examples" : [ {
+      "page" : "Tareas Hogar",
+      "language" : "Spanish",
+      "capture" : "Panel de tarea con primer paso, otros pasos y versión mínima"
+    }, {
+      "page" : "Tareas Hogar",
+      "language" : "English",
+      "capture" : "History grouped by day with one minimum marked"
+    }, {
+      "page" : "Menú",
+      "language" : "Spanish",
+      "capture" : "Lista de recetas del grupo con buscador y botón para agregar"
+    }, {
+      "page" : "Menú",
+      "language" : "English",
+      "capture" : "Menú on a computer: the recipe list with search and the tab bar at the top"
+    }, {
+      "page" : "Germinator",
+      "language" : "Spanish",
+      "capture" : "Macetas activas con etapa y trasplante"
+    }, {
+      "page" : "Germinator",
+      "language" : "English",
+      "capture" : "Gemini advisor: questions about plants and climate"
+    }, {
+      "page" : "Germinator",
+      "language" : "Spanish",
+      "capture" : "Historial de plantas: descartadas y cosechadas"
+    }, {
+      "page" : "Turnero",
+      "language" : "Spanish",
+      "capture" : "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
+    }, {
+      "page" : "Turnero",
+      "language" : "English",
+      "capture" : "Settings for the queues the kiosk offers"
+    }, {
+      "page" : "Cinema CEFI",
+      "language" : "Spanish",
+      "capture" : "Películas en votación, con sus pósters"
+    }, {
+      "page" : "Cinema CEFI",
+      "language" : "English",
+      "capture" : "One film: trailer, synopsis and the button to vote for it"
+    }, {
+      "page" : "Cinema CEFI",
+      "language" : "Spanish",
+      "capture" : "Votos y participantes de la semana, del mes y en total"
+    }, {
+      "page" : "Pyzza!",
+      "language" : "Spanish",
+      "capture" : "Recetas con foto, ingredientes y precio de venta"
+    }, {
+      "page" : "Pyzza!",
+      "language" : "English",
+      "capture" : "Preparations with their yield and cost per unit"
+    }, {
+      "page" : "Pyzza!",
+      "language" : "Spanish",
+      "capture" : "Ingredientes con cantidad, rendimiento y precio"
+    }, {
+      "page" : "Centro de Estudiantes",
+      "language" : "Spanish",
+      "capture" : "Ramas de git dibujadas en clase"
+    }, {
+      "page" : "Centro de Estudiantes",
+      "language" : "English",
+      "capture" : "Memory a terminal needs, in bits and bytes"
+    } ]
+  }, {
+    "name" : "Panels variety 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> in <language>",
+      "parameters" : [ "page", "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <page> <shows> the <piece>",
+      "parameters" : [ "page", "shows", "piece" ]
+    } ],
+    "examples" : [ {
+      "page" : "Pyzza! project page",
+      "language" : "Spanish",
+      "shows" : "shows",
+      "piece" : "Margarita receipt"
+    }, {
+      "page" : "portfolio",
+      "language" : "English",
+      "shows" : "does not show",
+      "piece" : "Margarita receipt"
+    }, {
+      "page" : "portfolio",
+      "language" : "Spanish",
+      "shows" : "does not show",
+      "piece" : "Pyzza! polaroids"
+    }, {
+      "page" : "Pyzza! project page",
+      "language" : "English",
+      "shows" : "does not show",
+      "piece" : "Pyzza! polaroids"
+    }, {
+      "page" : "portfolio",
+      "language" : "Spanish",
+      "shows" : "does not show",
+      "piece" : "Mate, Tinta y Disparate phone version"
+    }, {
+      "page" : "portfolio",
+      "language" : "English",
+      "shows" : "does not show",
+      "piece" : "Restobar Friends show night prints"
+    } ]
+  } ]
+}

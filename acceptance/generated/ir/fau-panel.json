@@ -18,11 +18,11 @@
     "examples" : [ {
       "language" : "Spanish",
       "title" : "Soporte técnico",
-      "lead" : "Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes."
+      "lead" : "A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público."
     }, {
       "language" : "English",
       "title" : "Technical support",
-      "lead" : "I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers."
+      "lead" : "In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network."
     } ]
   }, {
     "name" : "FAU panel 2",
@@ -36,7 +36,7 @@
       "parameters" : [ "heading" ]
     }, {
       "keyword" : "And",
-      "text" : "the FAU checklist has 5 rows"
+      "text" : "the FAU checklist has 4 rows"
     } ],
     "examples" : [ {
       "language" : "Spanish",
@@ -63,19 +63,15 @@
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "row" : "Reinstalación de los sistemas operativos en todos los equipos"
+      "row" : "Reinstalación de sistemas operativos"
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "row" : "Mantenimiento preventivo: pasta térmica y limpieza de gabinetes"
+      "row" : "Pasta térmica y limpieza de gabinetes"
     }, {
       "language" : "Spanish",
       "position" : "4",
-      "row" : "Reorganización de las conexiones de red"
-    }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "row" : "Tendido Ethernet de los puestos de atención al público"
+      "row" : "Tendido Ethernet y reorganización de red"
     }, {
       "language" : "English",
       "position" : "1",
@@ -83,19 +79,15 @@
     }, {
       "language" : "English",
       "position" : "2",
-      "row" : "Operating systems reinstalled on every machine"
+      "row" : "Operating systems reinstalled"
     }, {
       "language" : "English",
       "position" : "3",
-      "row" : "Preventive maintenance: thermal paste and case cleaning"
+      "row" : "Thermal paste and case cleaning"
     }, {
       "language" : "English",
       "position" : "4",
-      "row" : "Network connections reorganised"
-    }, {
-      "language" : "English",
-      "position" : "5",
-      "row" : "Ethernet cabling for the public service stations"
+      "row" : "Ethernet cabling and network tidy-up"
     } ]
   }, {
     "name" : "FAU panel 4",
@@ -105,25 +97,18 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the <piece> read, in order, \"<items>\"",
-      "parameters" : [ "piece", "items" ]
+      "text" : "the FAU tiles read, in order, \"<items>\"",
+      "parameters" : [ "items" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the FAU technical support panel has no chips"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "piece" : "FAU chips",
-      "items" : "Hardware, Redes, Cableado Ethernet, Mantenimiento preventivo, Atención al público"
+      "items" : "Puestos de trabajo, Librería, Servidor de archivos, Plotters"
     }, {
       "language" : "English",
-      "piece" : "FAU chips",
-      "items" : "Hardware, Networking, Ethernet cabling, Preventive maintenance, Customer service"
-    }, {
-      "language" : "Spanish",
-      "piece" : "FAU tiles",
-      "items" : "Puestos de trabajo, Puestos de librería, Servidor de archivos, Plotters"
-    }, {
-      "language" : "English",
-      "piece" : "FAU tiles",
-      "items" : "Workstations, Bookshop stations, File server, Plotters"
+      "items" : "Workstations, Bookshop, File server, Plotters"
     } ]
   }, {
     "name" : "FAU panel 5",
@@ -195,14 +180,8 @@
       "size" : "768x1024",
       "piece" : "FAU tiles"
     }, {
-      "size" : "768x1024",
-      "piece" : "FAU chips"
-    }, {
       "size" : "844x390",
       "piece" : "FAU tiles"
-    }, {
-      "size" : "844x390",
-      "piece" : "FAU chips"
     } ]
   }, {
     "name" : "FAU panel 9",
@@ -246,7 +225,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "screen readers get the FAU lead, checklist, chips and four tiles"
+      "text" : "screen readers get the FAU lead, checklist and four tiles"
     }, {
       "keyword" : "And",
       "text" : "screen readers get the FAU photo only as its description"

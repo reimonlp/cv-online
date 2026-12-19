@@ -8,76 +8,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Tareas Hogar panel has 6 bullets"
+      "text" : "the Tareas Hogar panel's callout reads \"<callout>\"",
+      "parameters" : [ "callout" ]
     }, {
       "keyword" : "And",
-      "text" : "bullet <position> of the Tareas Hogar panel reads \"<bullet>\"",
-      "parameters" : [ "position", "bullet" ]
+      "text" : "the Tareas Hogar panel has no bullets"
     }, {
       "keyword" : "And",
-      "text" : "bullet <position> of the Tareas Hogar panel has the bold head \"<head>\"",
-      "parameters" : [ "position", "head" ]
+      "text" : "the Tareas Hogar panel has no chips"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "position" : "1",
-      "head" : "Lo que importa ahora, primero",
-      "bullet" : "Lo que importa ahora, primero: sin contadores, alertas rojas ni rachas que se rompen."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "head" : "Lo recurrente no se pierde",
-      "bullet" : "Lo recurrente no se pierde: «¿cuándo limpié el baño?» tiene respuesta y vuelve sola."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "head" : "Empezar cuesta menos",
-      "bullet" : "Empezar cuesta menos: cada tarea muestra su primer paso concreto, no solo el nombre."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "head" : "Hacer menos también cuenta",
-      "bullet" : "Hacer menos también cuenta: la versión mínima también se marca como hecha."
-    }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "head" : "Sin culpa",
-      "bullet" : "Sin culpa: lo atrasado se lee con fecha, no como reto."
-    }, {
-      "language" : "Spanish",
-      "position" : "6",
-      "head" : "Actualizaciones sin sorpresas",
-      "bullet" : "Actualizaciones sin sorpresas: pide permiso antes de instalar la versión nueva y nunca deja de funcionar sin conexión."
+      "callout" : "Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima."
     }, {
       "language" : "English",
-      "position" : "1",
-      "head" : "What matters now comes first",
-      "bullet" : "What matters now comes first: no counters, red alerts or streaks to break."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "head" : "Recurring chores are not lost",
-      "bullet" : "Recurring chores are not lost: “when did I clean the bathroom?” has an answer and comes back by itself."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "head" : "Starting is easier",
-      "bullet" : "Starting is easier: every task shows its first concrete step, not just its name."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "head" : "Doing less counts too",
-      "bullet" : "Doing less counts too: the minimum version can be marked as done."
-    }, {
-      "language" : "English",
-      "position" : "5",
-      "head" : "No guilt",
-      "bullet" : "No guilt: overdue items read as a date, not a scolding."
-    }, {
-      "language" : "English",
-      "position" : "6",
-      "head" : "No-surprise updates",
-      "bullet" : "No-surprise updates: it asks before installing a new version and never stops working offline."
+      "callout" : "No streaks, no red alerts: every task shows its first step and accepts its minimum version."
     } ]
   }, {
     "name" : "Tareas Hogar panel 2",
@@ -87,54 +32,39 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the <piece> is shown",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "piece" : "heads of the Tareas Hogar bullets"
-    }, {
-      "size" : "360x640",
-      "piece" : "heads of the first two Tareas Hogar bullets"
-    } ]
-  }, {
-    "name" : "Tareas Hogar panel 3",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
+      "text" : "the Tareas Hogar panel has 1 screenshot buttons"
     }, {
       "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
+      "text" : "the Tareas Hogar capture is in the Android phone, labelled \"<label>: <description>\"",
+      "parameters" : [ "label", "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the caption of the Tareas Hogar capture is neither shown nor read"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
     }, {
       "keyword" : "Then",
-      "text" : "the <piece> is shown",
-      "parameters" : [ "piece" ]
+      "text" : "the viewer shows the title \"<caption>\"",
+      "parameters" : [ "caption" ]
     } ],
     "examples" : [ {
-      "size" : "768x1024",
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
-      "size" : "768x1024",
-      "piece" : "Tareas Hogar bullets from the third on"
-    }, {
-      "size" : "1024x768",
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
-      "size" : "1280x720",
-      "piece" : "Tareas Hogar bullets from the third on"
-    }, {
-      "size" : "1366x768",
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
       "size" : "1440x900",
-      "piece" : "Tareas Hogar bullets from the third on"
+      "language" : "Spanish",
+      "label" : "Ampliar captura",
+      "description" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima",
+      "caption" : "Pendientes · sin culpa"
     }, {
-      "size" : "1920x1080",
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
+      "size" : "390x844",
+      "language" : "English",
+      "label" : "Enlarge screenshot",
+      "description" : "Pending list with guilt-free dates, first step and minimum version",
+      "caption" : "Pending · no guilt"
     } ]
   }, {
     "name" : "Tareas Hogar panel 4",
@@ -150,9 +80,16 @@
       "text" : "every Tareas Hogar capture is shown whole"
     }, {
       "keyword" : "And",
-      "text" : "the Tareas Hogar panel has 3 screenshot buttons"
+      "text" : "the Tareas Hogar panel has 1 screenshot buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the Tareas Hogar detail link is shown"
     } ],
     "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
       "size" : "768x1024"
     }, {
       "size" : "1024x768"
@@ -165,19 +102,6 @@
     }, {
       "size" : "1920x1080"
     } ]
-  }, {
-    "name" : "Tareas Hogar panel 5",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is 390x844"
-    }, {
-      "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the detail after the colon of the Tareas Hogar bullets is still read by screen readers"
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Tareas Hogar panel 6",
     "steps" : [ {
@@ -235,15 +159,15 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver más detalles →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "See more details →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver más detalles →"
     } ]
   }, {
     "name" : "Tareas Hogar panel 9",

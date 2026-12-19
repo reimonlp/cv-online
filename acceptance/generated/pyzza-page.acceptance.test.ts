@@ -35,6 +35,10 @@ describe("Pyzza! page", () => {
 	scenario(feature, 27, "Pyzza! page 28");
 	scenario(feature, 28, "Pyzza! page 29");
 	scenario(feature, 29, "Pyzza! page 30");
-	scenario(feature, 30, "Pyzza! page 31");
-	scenario(feature, 31, "Pyzza! page 32");
+	scenario(feature, 30, "Pyzza! page 32");
+	scenario(feature, 31, "Pyzza! page 33");
+	scenario(feature, 32, "Pyzza! page 34");
+	scenario(feature, 33, "Pyzza! page 35");
+	scenario(feature, 34, "Pyzza! page 36");
+	scenario(feature, 35, "Pyzza! page 37");
 });

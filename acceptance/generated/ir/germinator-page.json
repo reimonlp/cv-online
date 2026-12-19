@@ -617,6 +617,10 @@
       "keyword" : "And",
       "text" : "section 05 of the Germinator project page shows the capture \"<capture>\" in the Android phone",
       "parameters" : [ "capture" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
@@ -681,55 +685,81 @@
       "keyword" : "And",
       "text" : "app screen <position> of the Germinator project page reads \"<title>\" with \"<line>\"",
       "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio <portfolio> the capture \"<capture>\"",
+      "parameters" : [ "portfolio", "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
       "capture" : "Clima en vivo: temperatura, humedad, VPD y gráfico",
       "title" : "Clima",
-      "line" : "Temperatura, humedad y VPD contra el rango del programa activo."
+      "line" : "Temperatura, humedad y VPD contra el rango del programa activo.",
+      "portfolio" : "shows"
     }, {
       "language" : "English",
       "position" : "1",
       "capture" : "Live climate: temperature, humidity, VPD and chart",
       "title" : "Climate",
-      "line" : "Temperature, humidity and VPD against the range of the active programme."
+      "line" : "Temperature, humidity and VPD against the range of the active programme.",
+      "portfolio" : "shows"
     }, {
       "language" : "Spanish",
       "position" : "2",
       "capture" : "Macetas activas con etapa y trasplante",
       "title" : "Plantas",
-      "line" : "Cada maceta con su etapa, su edad y su próximo trasplante."
+      "line" : "Cada maceta con su etapa, su edad y su próximo trasplante.",
+      "portfolio" : "does not show"
     }, {
       "language" : "English",
       "position" : "2",
       "capture" : "Active pots with stage and transplant",
       "title" : "Plants",
-      "line" : "Every pot with its stage, its age and its next transplant."
+      "line" : "Every pot with its stage, its age and its next transplant.",
+      "portfolio" : "does not show"
     }, {
       "language" : "Spanish",
       "position" : "3",
       "capture" : "Consumo eléctrico: gasto, proyección y equipos",
       "title" : "Energía",
-      "line" : "Lo gastado, la proyección del período y qué equipo consume más."
+      "line" : "Lo gastado, la proyección del período y qué equipo consume más.",
+      "portfolio" : "does not show"
     }, {
       "language" : "English",
       "position" : "3",
       "capture" : "Power use: cost, projection and devices",
       "title" : "Energy",
-      "line" : "What was spent, the projection for the period and which device uses the most."
+      "line" : "What was spent, the projection for the period and which device uses the most.",
+      "portfolio" : "does not show"
     }, {
       "language" : "Spanish",
       "position" : "4",
       "capture" : "Historial de cambios con botones de revertir",
       "title" : "Historial",
-      "line" : "Cada cambio con su valor anterior y un botón para revertirlo."
+      "line" : "Cada cambio con su valor anterior y un botón para revertirlo.",
+      "portfolio" : "does not show"
     }, {
       "language" : "English",
       "position" : "4",
       "capture" : "Change history with revert buttons",
       "title" : "History",
-      "line" : "Every change with its previous value and a button to revert it."
+      "line" : "Every change with its previous value and a button to revert it.",
+      "portfolio" : "does not show"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "capture" : "Historial de plantas: descartadas y cosechadas",
+      "title" : "Cosechas",
+      "line" : "Historial de plantas cosechadas y descartadas con sus fechas.",
+      "portfolio" : "does not show"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "capture" : "Plant history: discarded and harvested",
+      "title" : "Harvests",
+      "line" : "History of harvested and discarded plants with their dates.",
+      "portfolio" : "does not show"
     } ]
   }, {
     "name" : "Germinator page 24",
@@ -750,10 +780,10 @@
       "columns" : "1"
     }, {
       "size" : "768x1024",
-      "columns" : "4"
+      "columns" : "5"
     }, {
       "size" : "1440x900",
-      "columns" : "4"
+      "columns" : "5"
     } ]
   }, {
     "name" : "Germinator page 25",

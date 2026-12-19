@@ -193,6 +193,9 @@
       "keyword" : "And",
       "text" : "the header television of the Turnero project page sits <place> the title",
       "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"Monitor de la sala con el turno llamado, el puesto y los turnos previos\""
     } ],
     "examples" : [ {
       "size" : "390x844",
@@ -490,6 +493,10 @@
       "keyword" : "And",
       "text" : "screen <position> of the Turnero project page reads \"<title>\" with \"<line>\"",
       "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
@@ -767,15 +774,15 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver las pantallas →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "See the screens →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver las pantallas →"
     } ]
   }, {
     "name" : "Turnero page 28",
@@ -793,5 +800,29 @@
       "text" : "the Turnero project page is in English"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Turnero page 29",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED panel's chips read, in order, \"React, MySQL, Docker, Java\""
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED photo is decorative and not a button that enlarges it"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED panel has 0 screenshot buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED panel's only link is its detail link to turnero/"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
   } ]
 }

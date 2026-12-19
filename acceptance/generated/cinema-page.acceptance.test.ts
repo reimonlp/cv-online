@@ -35,4 +35,6 @@ describe("Cinema CEFI page", () => {
 	scenario(feature, 27, "Cinema CEFI page 28");
 	scenario(feature, 28, "Cinema CEFI page 29");
 	scenario(feature, 29, "Cinema CEFI page 30");
+	scenario(feature, 30, "Cinema CEFI page 31");
+	scenario(feature, 31, "Cinema CEFI page 32");
 });

@@ -49,12 +49,17 @@
       "size" : "1440x900",
       "language" : "Spanish",
       "frame" : "Pyzza! browser window",
-      "title" : "Costeo"
+      "title" : "Costeo · Margarita"
     }, {
       "size" : "1024x768",
       "language" : "English",
       "frame" : "Pyzza! browser window",
-      "title" : "Costing"
+      "title" : "Costing · Margarita"
+    }, {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "frame" : "Pyzza! browser window",
+      "title" : "Costeo · Margarita"
     } ]
   }, {
     "name" : "Window frames 2",
@@ -163,9 +168,9 @@
     "examples" : [ {
       "frame" : "Mate, Tinta y Disparate desktop window"
     }, {
-      "frame" : "Curso Inicial window"
-    }, {
       "frame" : "Pyzza! browser window"
+    }, {
+      "frame" : "Curso Inicial window"
     } ]
   }, {
     "name" : "Window frames 7",
@@ -178,8 +183,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Mate, Tinta y Disparate phone overlaps the <edge> of its desktop window",
-      "parameters" : [ "edge" ]
+      "text" : "the Mate, Tinta y Disparate desktop window stands alone, with no phone over it"
     }, {
       "keyword" : "And",
       "text" : "the Mate, Tinta y Disparate figure sits <where> the copy",
@@ -187,23 +191,18 @@
     } ],
     "examples" : [ {
       "size" : "1440x900",
-      "edge" : "right edge",
-      "where" : "beside"
+      "where" : "at the left of"
     }, {
       "size" : "1024x768",
-      "edge" : "right edge",
-      "where" : "beside"
+      "where" : "at the left of"
     }, {
       "size" : "768x1024",
-      "edge" : "lower right corner",
       "where" : "on top of"
     }, {
       "size" : "390x844",
-      "edge" : "lower right corner",
       "where" : "on top of"
     }, {
       "size" : "360x640",
-      "edge" : "lower right corner",
       "where" : "on top of"
     } ]
   }, {
@@ -272,19 +271,19 @@
     "examples" : [ {
       "size" : "1440x900",
       "language" : "Spanish",
-      "caption" : "Costeo"
+      "caption" : "Costeo · Margarita"
     }, {
       "size" : "1024x768",
       "language" : "English",
-      "caption" : "Costing"
+      "caption" : "Costing · Margarita"
     }, {
       "size" : "768x1024",
       "language" : "Spanish",
-      "caption" : "Costeo"
+      "caption" : "Costeo · Margarita"
     }, {
       "size" : "360x640",
       "language" : "English",
-      "caption" : "Costing"
+      "caption" : "Costing · Margarita"
     } ]
   }, {
     "name" : "Window frames 11",
@@ -303,6 +302,8 @@
       "frame" : "Curso Inicial window"
     }, {
       "frame" : "Mate, Tinta y Disparate desktop window"
+    }, {
+      "frame" : "Pyzza! browser window"
     } ]
   } ]
 }

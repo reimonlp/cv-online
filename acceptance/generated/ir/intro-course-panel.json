@@ -114,45 +114,6 @@
       "description" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
     } ]
   }, {
-    "name" : "Intro course panel 5",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the Curso Inicial 2022 panel has 3 bullets"
-    }, {
-      "keyword" : "And",
-      "text" : "bullet <position> of the Curso Inicial 2022 panel reads \"<bullet>\"",
-      "parameters" : [ "position", "bullet" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "bullet" : "Un buscador por comisión: cada estudiante escribía la suya y veía solo su horario."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "bullet" : "Alternancia automática: la app calculaba qué semanas tocaban presenciales y cuáles virtuales."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "bullet" : "Todo el ingreso en una página: 16 comisiones durante las 5 semanas del curso."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "bullet" : "One search per group: each student typed theirs and saw only their timetable."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "bullet" : "Automatic rotation: the app worked out which weeks were in person and which online."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "bullet" : "The whole intake on one page: 16 groups across the course's 5 weeks."
-    } ]
-  }, {
     "name" : "Intro course panel 6",
     "steps" : [ {
       "keyword" : "Given",
@@ -160,9 +121,6 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Curso Inicial chips read, in order, \"Python, Flask, FullCalendar, JavaScript\""
-    }, {
-      "keyword" : "And",
       "text" : "the Curso Inicial seal reads \"<seal>\"",
       "parameters" : [ "seal" ]
     }, {
@@ -207,16 +165,13 @@
       "piece" : "Curso Inicial capture"
     }, {
       "size" : "360x640",
-      "piece" : "heads of the Curso Inicial bullets"
+      "piece" : "Curso Inicial seal"
     }, {
-      "size" : "768x1024",
-      "piece" : "Curso Inicial chips"
-    }, {
-      "size" : "768x1024",
-      "piece" : "detail after the colon of the Curso Inicial bullets"
+      "size" : "360x640",
+      "piece" : "Curso Inicial detail link"
     }, {
       "size" : "844x390",
-      "piece" : "Curso Inicial chips"
+      "piece" : "Curso Inicial detail link"
     } ]
   }, {
     "name" : "Intro course panel 8",
@@ -240,7 +195,8 @@
     "name" : "Intro course panel 9",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is 390x844"
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
       "text" : "I open the portfolio with no stored language"
@@ -250,11 +206,11 @@
       "parameters" : [ "piece" ]
     } ],
     "examples" : [ {
+      "size" : "390x844",
       "piece" : "Curso Inicial capture's text alternative"
     }, {
-      "piece" : "Curso Inicial chips"
-    }, {
-      "piece" : "detail after the colon of the Curso Inicial bullets"
+      "size" : "360x640",
+      "piece" : "Curso Inicial capture's text alternative"
     } ]
   }, {
     "name" : "Intro course panel 10",

@@ -37,98 +37,26 @@
     "examples" : [ {
       "language" : "Spanish",
       "label" : "Software · Proyecto propio · 2026",
-      "lead" : "Creé Menú, una PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: lo que carga una persona aparece al instante en el teléfono de las demás."
+      "lead" : "PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: dos personas pueden editar la misma receta y sus cambios se combinan campo por campo."
     }, {
       "language" : "English",
       "label" : "Software · My own project · 2026",
-      "lead" : "I created Menú, an open-source (AGPL-3.0) PWA where a household shares its recipes in real time: what one person adds shows up instantly on everyone else’s phone."
+      "lead" : "Open-source (AGPL-3.0) PWA where a household shares its recipes in real time: two people can edit the same recipe and their changes merge field by field."
     } ]
   }, {
     "name" : "Menú panel 3",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
+      "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Menú panel has 5 bullets"
-    }, {
-      "keyword" : "And",
-      "text" : "bullet <position> of the Menú panel reads \"<bullet>\"",
-      "parameters" : [ "position", "bullet" ]
-    }, {
-      "keyword" : "And",
-      "text" : "bullet <position> of the Menú panel has the bold head \"<head>\"",
-      "parameters" : [ "position", "head" ]
+      "text" : "the Menú panel has no <content>",
+      "parameters" : [ "content" ]
     } ],
     "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "head" : "Sin fricción para entrar",
-      "bullet" : "Sin fricción para entrar: cuenta de Google y un link de invitación; el grupo se arma en un minuto."
+      "content" : "bullets"
     }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "head" : "Dos personas, la misma receta",
-      "bullet" : "Dos personas, la misma receta: si editan a la vez, los cambios se combinan campo por campo y fila por fila."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "head" : "Recetas completas",
-      "bullet" : "Recetas completas: ingredientes, porciones, carbohidratos por porción y nota, con buscador y sugerencias del grupo."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "head" : "Cada grupo ve solo lo suyo",
-      "bullet" : "Cada grupo ve solo lo suyo: Row Level Security en Postgres, con 145 pruebas de la base."
-    }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "head" : "En desarrollo",
-      "bullet" : "En desarrollo: el calendario del mes, con almuerzo y cena, y la lista de compras."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "head" : "No friction to join",
-      "bullet" : "No friction to join: a Google account and an invitation link; the group is set up in a minute."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "head" : "Two people, one recipe",
-      "bullet" : "Two people, one recipe: when both edit at once, the changes merge field by field and row by row."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "head" : "Complete recipes",
-      "bullet" : "Complete recipes: ingredients, servings, carbs per serving and a note, with search and the group’s suggestions."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "head" : "Each group sees only its own",
-      "bullet" : "Each group sees only its own: Row Level Security in Postgres, with 145 database tests."
-    }, {
-      "language" : "English",
-      "position" : "5",
-      "head" : "In progress",
-      "bullet" : "In progress: the month’s calendar, with lunch and dinner, and the shopping list."
-    } ]
-  }, {
-    "name" : "Menú panel 4",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the tags of the Menú panel read, in order, \"<tags>\"",
-      "parameters" : [ "tags" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "tags" : "Tiempo real, Merge por campo, Link de invitación, Entrar con Google, Row Level Security, Supabase, PWA, Instalable"
-    }, {
-      "language" : "English",
-      "tags" : "Real time, Field-level merge, Invitation link, Google sign-in, Row Level Security, Supabase, PWA, Installable"
+      "content" : "tags"
     } ]
   }, {
     "name" : "Menú panel 5",
@@ -187,15 +115,15 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Explorar la app →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "Explore the app →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Explorar la app →"
     } ]
   }, {
     "name" : "Menú panel 7",
@@ -217,35 +145,42 @@
     "name" : "Menú panel 8",
     "steps" : [ {
       "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
       "text" : "I open the portfolio in <language>",
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Menú panel has 2 screenshot buttons"
+      "text" : "the Menú panel has 1 screenshot buttons"
     }, {
       "keyword" : "And",
-      "text" : "Menú capture <position> is in the Android phone, labelled \"<label>\" and captioned \"<caption>\"",
-      "parameters" : [ "position", "label", "caption" ]
+      "text" : "the Menú capture is in the Android phone, labelled \"<label>: <description>\"",
+      "parameters" : [ "label", "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the caption of the Menú capture is neither shown nor read"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the screenshot \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the viewer shows the title \"<caption>\"",
+      "parameters" : [ "caption" ]
     } ],
     "examples" : [ {
+      "size" : "1440x900",
       "language" : "Spanish",
-      "position" : "1",
-      "label" : "Ampliar captura: Lista de recetas del grupo con buscador y botón para agregar",
-      "caption" : "Recetas · buscador"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "label" : "Enlarge screenshot: The group’s recipe list with search and an add button",
-      "caption" : "Recipes · search"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "label" : "Ampliar captura: Receta abierta con ingredientes, porciones, carbohidratos por porción y nota",
+      "label" : "Ampliar captura",
+      "description" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota",
       "caption" : "Receta · todos sus datos"
     }, {
+      "size" : "390x844",
       "language" : "English",
-      "position" : "2",
-      "label" : "Enlarge screenshot: An open recipe with ingredients, servings, carbs per serving and a note",
+      "label" : "Enlarge screenshot",
+      "description" : "An open recipe with ingredients, servings, carbs per serving and a note",
       "caption" : "Recipe · all its data"
     } ]
   }, {
@@ -261,77 +196,6 @@
       "text" : "the accent of the Menú panel is the terracotta #f58e5b"
     } ],
     "examples" : [ ]
-  }, {
-    "name" : "Menú panel 10",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the <piece> is <state>",
-      "parameters" : [ "piece", "state" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "piece" : "heads of the Menú bullets",
-      "state" : "shown"
-    }, {
-      "size" : "390x844",
-      "piece" : "detail after the colon of the Menú bullets",
-      "state" : "hidden"
-    }, {
-      "size" : "360x640",
-      "piece" : "heads of the first two Menú bullets",
-      "state" : "shown"
-    }, {
-      "size" : "360x640",
-      "piece" : "Menú bullets from the third on",
-      "state" : "hidden"
-    }, {
-      "size" : "360x640",
-      "piece" : "Menú chips",
-      "state" : "hidden"
-    } ]
-  }, {
-    "name" : "Menú panel 11",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the <piece> is shown",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "size" : "768x1024",
-      "piece" : "detail after the colon of the Menú bullets"
-    }, {
-      "size" : "768x1024",
-      "piece" : "Menú bullets from the third on"
-    }, {
-      "size" : "1024x768",
-      "piece" : "Menú chips"
-    }, {
-      "size" : "1280x720",
-      "piece" : "detail after the colon of the Menú bullets"
-    }, {
-      "size" : "1366x768",
-      "piece" : "Menú bullets from the third on"
-    }, {
-      "size" : "1440x900",
-      "piece" : "Menú chips"
-    }, {
-      "size" : "1920x1080",
-      "piece" : "detail after the colon of the Menú bullets"
-    } ]
   }, {
     "name" : "Menú panel 12",
     "steps" : [ {
@@ -359,19 +223,6 @@
     }, {
       "size" : "1920x1080"
     } ]
-  }, {
-    "name" : "Menú panel 13",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is 390x844"
-    }, {
-      "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the detail after the colon of the Menú bullets is still read by screen readers"
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Menú panel 14",
     "steps" : [ {

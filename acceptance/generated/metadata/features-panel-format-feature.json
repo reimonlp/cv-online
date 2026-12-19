@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/panel-format.feature",
   "ir_path": "acceptance/generated/ir/panel-format.json",
-  "implementation_hash": "sha256:01d3e8f6dd338af0c0254708242cc090218716be486b323ab571fb31257861aa",
+  "implementation_hash": "sha256:6eae12e2019c26615dd50853537e9cb8582eb05f485676efbacdd0f69b980f79",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/panel-format.acceptance.test.ts"

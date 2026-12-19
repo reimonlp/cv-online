@@ -17,12 +17,6 @@
       "panel" : "Mate, Tinta y Disparate",
       "address" : "https://disparate.com.ar/"
     }, {
-      "panel" : "Centro de Estudiantes",
-      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym"
-    }, {
-      "panel" : "Centro de Estudiantes",
-      "address" : "https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_"
-    }, {
       "panel" : "education",
       "address" : "https://www.info.unlp.edu.ar/"
     }, {
@@ -117,7 +111,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 8 links that lead outside the site"
+      "text" : "the page has 6 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the <panel> panel has no link that leads outside the site",
@@ -141,6 +135,8 @@
       "panel" : "FAU technical support"
     }, {
       "panel" : "vegan pizza venture"
+    }, {
+      "panel" : "Centro de Estudiantes"
     } ]
   }, {
     "name" : "Delivery 9",
@@ -192,8 +188,6 @@
       "piece" : "golden diagonal"
     }, {
       "piece" : "contact watermark"
-    }, {
-      "piece" : "Pyzza! browser window"
     } ]
   }, {
     "name" : "Delivery 11",
@@ -231,55 +225,25 @@
     }, {
       "piece" : "Menú detail link"
     }, {
-      "piece" : "detail after the colon of the Menú bullets"
-    }, {
-      "piece" : "Menú bullets from the third on"
-    }, {
-      "piece" : "Menú chips"
-    }, {
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
-      "piece" : "Tareas Hogar bullets from the third on"
-    }, {
-      "piece" : "Germinator bullets from the third on"
-    }, {
-      "piece" : "Tareas Hogar chips"
-    }, {
-      "piece" : "Germinator stack chips"
-    }, {
       "piece" : "bdd-pipeline stack chips"
     }, {
       "piece" : "line saying what each bdd-pipeline role does"
     }, {
-      "piece" : "captions under the Turnero screenshots"
-    }, {
-      "piece" : "captions under the Cinema CEFI screenshots"
-    }, {
-      "piece" : "captions under the Pyzza! screenshots"
-    }, {
       "piece" : "captions under the Germinator screenshots"
-    }, {
-      "piece" : "detail after the colon of the Pyzza! bullets"
-    }, {
-      "piece" : "Pyzza! receipt"
     }, {
       "piece" : "Pyzza! costing capture"
     }, {
-      "piece" : "Pyzza! polaroids"
+      "piece" : "Pyzza! browser window"
     }, {
-      "piece" : "Pyzza! stack chips"
+      "piece" : "Pyzza! window header"
     }, {
-      "piece" : "Centro de Estudiantes course headings"
+      "piece" : "Centro de Estudiantes photo"
     }, {
-      "piece" : "Centro de Estudiantes class frames"
+      "piece" : "Centro de Estudiantes lead"
     }, {
-      "piece" : "captions under the Centro de Estudiantes class frames"
-    }, {
-      "piece" : "Centro de Estudiantes chips"
+      "piece" : "Centro de Estudiantes figures"
     }, {
       "piece" : "FAU checklist"
-    }, {
-      "piece" : "FAU chips"
     }, {
       "piece" : "FAU tiles"
     }, {
@@ -287,25 +251,15 @@
     }, {
       "piece" : "Mate, Tinta y Disparate publish flow"
     }, {
-      "piece" : "Mate, Tinta y Disparate chips"
+      "piece" : "Mate, Tinta y Disparate desktop window"
     }, {
-      "piece" : "Mate, Tinta y Disparate captures"
-    }, {
-      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
+      "piece" : "Mate, Tinta y Disparate window header"
     }, {
       "piece" : "Curso Inicial capture"
     }, {
       "piece" : "Curso Inicial window header"
     }, {
-      "piece" : "Mate, Tinta y Disparate window header"
-    }, {
-      "piece" : "Curso Inicial chips"
-    }, {
-      "piece" : "detail after the colon of the Curso Inicial bullets"
-    }, {
-      "piece" : "Pyzza! polaroid captions"
-    }, {
-      "piece" : "reiBOT's feature list"
+      "piece" : "Curso Inicial seal"
     }, {
       "piece" : "reiBOT's chips"
     }, {

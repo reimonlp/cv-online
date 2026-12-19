@@ -168,33 +168,36 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
+      "text" : "the page has 6 screenshot buttons"
+    }, {
+      "keyword" : "And",
       "text" : "the <panel> panel has <count> screenshot buttons",
       "parameters" : [ "panel", "count" ]
     } ],
     "examples" : [ {
       "panel" : "Turnero del CED",
-      "count" : "3"
+      "count" : "0"
     }, {
       "panel" : "Tareas Hogar",
-      "count" : "3"
+      "count" : "1"
     }, {
       "panel" : "Menú",
-      "count" : "2"
+      "count" : "1"
     }, {
       "panel" : "Germinator",
-      "count" : "6"
+      "count" : "1"
     }, {
       "panel" : "Cinema CEFI",
-      "count" : "4"
+      "count" : "1"
     }, {
       "panel" : "Curso Inicial 2022",
       "count" : "1"
     }, {
       "panel" : "Centro de Estudiantes",
-      "count" : "9"
+      "count" : "0"
     }, {
       "panel" : "vegan pizza venture",
-      "count" : "4"
+      "count" : "1"
     } ]
   }, {
     "name" : "Design 9",

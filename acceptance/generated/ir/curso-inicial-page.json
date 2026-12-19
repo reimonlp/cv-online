@@ -842,19 +842,19 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver cómo funcionó →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "See how it worked →"
     }, {
       "size" : "768x1024",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver cómo funcionó →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver cómo funcionó →"
     } ]
   }, {
     "name" : "Curso Inicial page 30",

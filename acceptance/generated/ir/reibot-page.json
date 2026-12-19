@@ -809,19 +809,19 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver comandos →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "See commands →"
     }, {
       "size" : "768x1024",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver comandos →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver comandos →"
     } ]
   }, {
     "name" : "reiBOT page 28",

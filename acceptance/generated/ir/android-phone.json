@@ -7,7 +7,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 13 Android phones"
+      "text" : "the page has 4 Android phones"
     }, {
       "keyword" : "And",
       "text" : "the <panel> panel shows <count> Android phones",
@@ -15,16 +15,16 @@
     } ],
     "examples" : [ {
       "panel" : "Mate, Tinta y Disparate",
-      "count" : "1"
+      "count" : "0"
     }, {
       "panel" : "Tareas Hogar",
-      "count" : "3"
+      "count" : "1"
     }, {
       "panel" : "Menú",
-      "count" : "2"
+      "count" : "1"
     }, {
       "panel" : "Germinator",
-      "count" : "6"
+      "count" : "1"
     }, {
       "panel" : "reiBOT",
       "count" : "1"
@@ -45,11 +45,11 @@
     } ],
     "examples" : [ {
       "size" : "1440x900",
-      "panel" : "Mate, Tinta y Disparate",
-      "parts" : "bezel, status bar, address pill, screen, gesture bar"
+      "panel" : "Tareas Hogar",
+      "parts" : "bezel, status bar, screen, gesture bar"
     }, {
       "size" : "1440x900",
-      "panel" : "Tareas Hogar",
+      "panel" : "Menú",
       "parts" : "bezel, status bar, screen, gesture bar"
     }, {
       "size" : "1440x900",
@@ -61,8 +61,8 @@
       "parts" : "bezel, status bar, screen, gesture bar"
     }, {
       "size" : "390x844",
-      "panel" : "Mate, Tinta y Disparate",
-      "parts" : "bezel, status bar, address pill, screen, gesture bar"
+      "panel" : "Menú",
+      "parts" : "bezel, status bar, screen, gesture bar"
     }, {
       "size" : "390x844",
       "panel" : "Germinator",
@@ -79,28 +79,13 @@
       "parameters" : [ "panel" ]
     } ],
     "examples" : [ {
-      "panel" : "Mate, Tinta y Disparate"
-    }, {
       "panel" : "Tareas Hogar"
+    }, {
+      "panel" : "Menú"
     }, {
       "panel" : "Germinator"
     }, {
       "panel" : "reiBOT"
-    } ]
-  }, {
-    "name" : "Android phone 4",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the address pill of the Mate, Tinta y Disparate phone reads \"disparate.com.ar\""
-    } ],
-    "examples" : [ {
-      "language" : "Spanish"
-    }, {
-      "language" : "English"
     } ]
   }, {
     "name" : "Android phone 5",
@@ -122,10 +107,10 @@
     } ],
     "examples" : [ {
       "size" : "1440x900",
-      "panel" : "Mate, Tinta y Disparate"
+      "panel" : "Menú"
     }, {
       "size" : "360x640",
-      "panel" : "Mate, Tinta y Disparate"
+      "panel" : "Tareas Hogar"
     }, {
       "size" : "768x1024",
       "panel" : "Tareas Hogar"
@@ -156,10 +141,10 @@
     } ],
     "examples" : [ {
       "size" : "1440x900",
-      "panel" : "Mate, Tinta y Disparate"
+      "panel" : "Menú"
     }, {
       "size" : "390x844",
-      "panel" : "Mate, Tinta y Disparate"
+      "panel" : "Menú"
     }, {
       "size" : "1280x720",
       "panel" : "Tareas Hogar"
@@ -193,6 +178,8 @@
     "examples" : [ {
       "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     }, {
+      "screenshot" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
+    }, {
       "screenshot" : "Clima en vivo: temperatura, humedad, VPD y gráfico"
     } ]
   }, {
@@ -215,24 +202,28 @@
     } ],
     "examples" : [ {
       "size" : "1440x900",
-      "panel" : "Mate, Tinta y Disparate",
+      "panel" : "reiBOT",
       "count" : "0"
     }, {
       "size" : "1440x900",
       "panel" : "Tareas Hogar",
-      "count" : "3"
+      "count" : "1"
     }, {
       "size" : "390x844",
       "panel" : "Tareas Hogar",
-      "count" : "3"
+      "count" : "1"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Menú",
+      "count" : "1"
     }, {
       "size" : "1440x900",
       "panel" : "Germinator",
-      "count" : "6"
+      "count" : "1"
     }, {
       "size" : "360x640",
       "panel" : "Germinator",
-      "count" : "6"
+      "count" : "1"
     } ]
   }, {
     "name" : "Android phone 9",
@@ -248,9 +239,9 @@
       "parameters" : [ "panel" ]
     } ],
     "examples" : [ {
-      "panel" : "Mate, Tinta y Disparate"
-    }, {
       "panel" : "Tareas Hogar"
+    }, {
+      "panel" : "Menú"
     }, {
       "panel" : "Germinator"
     }, {

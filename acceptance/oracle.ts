@@ -144,7 +144,8 @@ export function lengthOf(text: string, viewport: Viewport): number | undefined {
     if (name === 'min') return Math.min(...args);
     if (name === 'max') return Math.max(...args);
     if (name === 'clamp' && args.length === 3) return Math.max(args[0], Math.min(args[1], args[2]));
-    if (name === 'calc' && args.length === 1) return args[0];
+    // A bare pair of parentheses groups a sum or a product inside a calc().
+    if ((name === 'calc' || name === '') && args.length === 1) return args[0];
     return fail();
   };
   const factor = (): number => {
@@ -260,3 +261,17 @@ export function isFocusRing(outline: string | undefined, shadow: string | undefi
   });
   return outlined(outline) || ringed(shadow);
 }
+
+// ---------- The project panels (R58), written from the spec ----------
+
+/** R45: the site's Android phone is 9:19.5; a phone's height is its width times this. */
+export const PHONE_PROPORTIONS = 19.5 / 9;
+
+/** R34: a lead is one or two sentences; a sentence ends at a stop, a question or an exclamation mark that is followed by a space or the end (not the one in "3.0"). */
+export const sentencesOf = (text: string) => (text.match(/[.!?]["»”)]*(?=\s|$)/g) ?? []).length;
+
+/** R58: the soft glow behind the capture of Tareas Hogar (sage), Menú (terracotta) and Pyzza! (the app's gold). */
+export const PANEL_GLOWS: Record<string, string> = { 'Tareas Hogar': '#9ed0b4', 'Menú': '#f58e5b', 'vegan pizza venture': '#f4b73f' };
+
+/** R58: a figure turned around its vertical axis by a positive angle faces the right, by a negative one the left. */
+export const facing = (turn: number) => (turn > 0 ? 'the right' : 'the left');

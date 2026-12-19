@@ -31,40 +31,7 @@
       "piece" : "FAU tiles"
     }, {
       "size" : "390x844",
-      "piece" : "FAU chips"
-    }, {
-      "size" : "390x844",
       "piece" : "Mate, Tinta y Disparate publish flow"
-    }, {
-      "size" : "390x844",
-      "piece" : "Mate, Tinta y Disparate chips"
-    }, {
-      "size" : "390x844",
-      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
-    }, {
-      "size" : "390x844",
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
-      "size" : "390x844",
-      "piece" : "detail after the colon of the Menú bullets"
-    }, {
-      "size" : "390x844",
-      "piece" : "Curso Inicial chips"
-    }, {
-      "size" : "390x844",
-      "piece" : "detail after the colon of the Curso Inicial bullets"
-    }, {
-      "size" : "390x844",
-      "piece" : "Pyzza! polaroids"
-    }, {
-      "size" : "390x844",
-      "piece" : "detail after the colon of the Pyzza! bullets"
-    }, {
-      "size" : "390x844",
-      "piece" : "Centro de Estudiantes chips"
-    }, {
-      "size" : "390x844",
-      "piece" : "captions under the Centro de Estudiantes class frames"
     }, {
       "size" : "360x640",
       "piece" : "hero's email button"
@@ -82,76 +49,10 @@
       "piece" : "FAU tiles"
     }, {
       "size" : "360x640",
-      "piece" : "FAU chips"
-    }, {
-      "size" : "360x640",
       "piece" : "Mate, Tinta y Disparate publish flow"
     }, {
       "size" : "360x640",
-      "piece" : "Mate, Tinta y Disparate chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
-    }, {
-      "size" : "360x640",
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
-      "size" : "360x640",
-      "piece" : "detail after the colon of the Menú bullets"
-    }, {
-      "size" : "360x640",
-      "piece" : "Curso Inicial chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "detail after the colon of the Curso Inicial bullets"
-    }, {
-      "size" : "360x640",
-      "piece" : "Pyzza! polaroids"
-    }, {
-      "size" : "360x640",
-      "piece" : "detail after the colon of the Pyzza! bullets"
-    }, {
-      "size" : "360x640",
-      "piece" : "Centro de Estudiantes chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "captions under the Centro de Estudiantes class frames"
-    }, {
-      "size" : "360x640",
-      "piece" : "Tareas Hogar bullets from the third on"
-    }, {
-      "size" : "360x640",
-      "piece" : "Germinator bullets from the third on"
-    }, {
-      "size" : "360x640",
-      "piece" : "Tareas Hogar chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "Menú bullets from the third on"
-    }, {
-      "size" : "360x640",
-      "piece" : "Menú chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "Germinator stack chips"
-    }, {
-      "size" : "360x640",
-      "piece" : "captions under the Turnero screenshots"
-    }, {
-      "size" : "360x640",
-      "piece" : "captions under the Cinema CEFI screenshots"
-    }, {
-      "size" : "360x640",
-      "piece" : "captions under the Pyzza! screenshots"
-    }, {
-      "size" : "360x640",
       "piece" : "captions under the Germinator screenshots"
-    }, {
-      "size" : "360x640",
-      "piece" : "Pyzza! receipt"
-    }, {
-      "size" : "360x640",
-      "piece" : "reiBOT's feature list"
     }, {
       "size" : "360x640",
       "piece" : "reiBOT's chips"
@@ -285,55 +186,7 @@
     }, {
       "piece" : "FAU tiles"
     }, {
-      "piece" : "FAU chips"
-    }, {
       "piece" : "Mate, Tinta y Disparate publish flow"
-    }, {
-      "piece" : "Mate, Tinta y Disparate chips"
-    }, {
-      "piece" : "detail after the colon of the Mate, Tinta y Disparate bullets"
-    }, {
-      "piece" : "detail after the colon of the Tareas Hogar bullets"
-    }, {
-      "piece" : "Curso Inicial chips"
-    }, {
-      "piece" : "detail after the colon of the Curso Inicial bullets"
-    }, {
-      "piece" : "Tareas Hogar bullets from the third on"
-    }, {
-      "piece" : "Germinator bullets from the third on"
-    }, {
-      "piece" : "Tareas Hogar chips"
-    }, {
-      "piece" : "detail after the colon of the Menú bullets"
-    }, {
-      "piece" : "Menú bullets from the third on"
-    }, {
-      "piece" : "Menú chips"
-    }, {
-      "piece" : "Germinator stack chips"
-    }, {
-      "piece" : "captions under the Turnero screenshots"
-    }, {
-      "piece" : "captions under the Cinema CEFI screenshots"
-    }, {
-      "piece" : "captions under the Pyzza! screenshots"
-    }, {
-      "piece" : "captions under the Germinator screenshots"
-    }, {
-      "piece" : "detail after the colon of the Pyzza! bullets"
-    }, {
-      "piece" : "Pyzza! receipt"
-    }, {
-      "piece" : "Pyzza! polaroid descriptions"
-    }, {
-      "piece" : "Pyzza! polaroid captions"
-    }, {
-      "piece" : "Centro de Estudiantes chips"
-    }, {
-      "piece" : "captions under the Centro de Estudiantes class frames"
-    }, {
-      "piece" : "reiBOT's feature list"
     }, {
       "piece" : "reiBOT's chips"
     }, {
@@ -407,6 +260,60 @@
       "size" : "1920x1080"
     }, {
       "size" : "844x390"
+    } ]
+  }, {
+    "name" : "Screen sizes 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> is not shown",
+      "parameters" : [ "piece" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <piece> is hidden from screen readers",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "piece" : "caption of the Tareas Hogar capture"
+    }, {
+      "size" : "1440x900",
+      "piece" : "caption of the Tareas Hogar capture"
+    }, {
+      "size" : "390x844",
+      "piece" : "caption of the Menú capture"
+    }, {
+      "size" : "1920x1080",
+      "piece" : "caption of the Menú capture"
+    }, {
+      "size" : "360x640",
+      "piece" : "captions under the Germinator screenshots"
+    } ]
+  }, {
+    "name" : "Screen sizes 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the captions under the Germinator screenshots is shown"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1440x900"
     } ]
   } ]
 }

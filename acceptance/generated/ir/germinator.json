@@ -11,7 +11,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Germinator panel shows its six phone captures at once"
+      "text" : "the Germinator panel shows only the phone capture \"Clima en vivo: temperatura, humedad, VPD y gráfico\""
     }, {
       "keyword" : "And",
       "text" : "no Germinator capture alternates, fades or pauses"
@@ -25,11 +25,12 @@
     "name" : "Germinator 2",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "Germinator capture <position> in Tab order is the screenshot \"<screenshot>\"",
-      "parameters" : [ "position", "screenshot" ]
+      "text" : "Germinator capture 1 in Tab order is the screenshot \"<screenshot>\"",
+      "parameters" : [ "screenshot" ]
     }, {
       "keyword" : "When",
       "text" : "I activate the screenshot \"<screenshot>\"",
@@ -40,23 +41,11 @@
       "parameters" : [ "screenshot" ]
     } ],
     "examples" : [ {
-      "position" : "1",
+      "language" : "Spanish",
       "screenshot" : "Clima en vivo: temperatura, humedad, VPD y gráfico"
     }, {
-      "position" : "2",
-      "screenshot" : "Macetas activas con etapa y trasplante"
-    }, {
-      "position" : "3",
-      "screenshot" : "Consumo eléctrico: gasto, proyección y equipos"
-    }, {
-      "position" : "4",
-      "screenshot" : "Asesor con Gemini: consultas sobre plantas y clima"
-    }, {
-      "position" : "5",
-      "screenshot" : "Historial de cambios con botones de revertir"
-    }, {
-      "position" : "6",
-      "screenshot" : "Historial de plantas: descartadas y cosechadas"
+      "language" : "English",
+      "screenshot" : "Live climate: temperature, humidity, VPD and chart"
     } ]
   }, {
     "name" : "Germinator 3",
@@ -69,7 +58,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Germinator panel shows its six phone captures at once"
+      "text" : "the Germinator panel shows only the phone capture \"Clima en vivo: temperatura, humedad, VPD y gráfico\""
     } ],
     "examples" : [ {
       "size" : "360x640"
@@ -100,7 +89,7 @@
       "text" : "I print the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "the six Germinator captures are printed"
+      "text" : "the Germinator capture is printed"
     } ],
     "examples" : [ ]
   }, {
@@ -111,36 +100,37 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Germinator panel has 3 bullets"
+      "text" : "the Germinator panel has 3 spec rows"
     }, {
       "keyword" : "And",
-      "text" : "bullet <position> of the Germinator panel reads \"<bullet>\"",
-      "parameters" : [ "position", "bullet" ]
+      "text" : "spec row <position> of the Germinator panel reads \"<key>\" with \"<value>\" in monospace",
+      "parameters" : [ "position", "key", "value" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "bullet" : "Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés."
+      "key" : "Control",
+      "value" : "ESP32-C3 · firmware C++"
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "bullet" : "Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto."
+      "key" : "Central",
+      "value" : "Moto E5 · Arch Linux ARM"
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "bullet" : "Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "bullet" : "ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays."
+      "key" : "Acceso",
+      "value" : "Web app · Tailscale · Gemini"
     }, {
       "language" : "English",
       "position" : "2",
-      "bullet" : "A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo."
+      "key" : "Hub",
+      "value" : "Moto E5 · Arch Linux ARM"
     }, {
       "language" : "English",
       "position" : "3",
-      "bullet" : "Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale."
+      "key" : "Access",
+      "value" : "Web app · Tailscale · Gemini"
     } ]
   }, {
     "name" : "Germinator 6",
@@ -149,12 +139,14 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "no bullet of the Germinator panel has a bold head"
-    }, {
-      "keyword" : "And",
-      "text" : "the Germinator stack chips read, in order, \"C++, ESP32-C3, PlatformIO, Arch Linux ARM, Gemini, Python, TypeScript\""
+      "text" : "the Germinator panel has no <content>",
+      "parameters" : [ "content" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "content" : "bullets"
+    }, {
+      "content" : "chips"
+    } ]
   }, {
     "name" : "Germinator 7",
     "steps" : [ {
@@ -221,15 +213,15 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver arquitectura →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "See architecture →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver arquitectura →"
     } ]
   }, {
     "name" : "Germinator 10",

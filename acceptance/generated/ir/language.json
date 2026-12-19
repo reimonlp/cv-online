@@ -96,13 +96,10 @@
       "text" : "gherkin-writer"
     }, {
       "panel" : "reiBOT",
-      "text" : "whatsapp-web.js"
+      "text" : "Puppeteer"
     }, {
-      "panel" : "Centro de Estudiantes",
-      "text" : "Git"
-    }, {
-      "panel" : "Centro de Estudiantes",
-      "text" : "socket.io"
+      "panel" : "Turnero del CED",
+      "text" : "MySQL"
     }, {
       "panel" : "Curso Inicial 2022",
       "text" : "Curso Inicial 2022 - UNLP Informática"

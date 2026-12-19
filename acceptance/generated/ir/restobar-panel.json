@@ -13,10 +13,10 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "chips" : "Servicio, Cocina, Barra, Soporte técnico, Música"
+      "chips" : "Servicio, Cocina, Barra, Sonido en vivo, Soporte técnico"
     }, {
       "language" : "English",
-      "chips" : "Service, Kitchen, Bar, Technical support, Music"
+      "chips" : "Service, Kitchen, Bar, Live sound, Tech support"
     } ]
   }, {
     "name" : "Restobar panel 2",
@@ -29,6 +29,9 @@
     }, {
       "keyword" : "And",
       "text" : "the Restobar Friends photo is not a button that enlarges it"
+    }, {
+      "keyword" : "And",
+      "text" : "the Restobar Friends photo is the panel's only image"
     } ],
     "examples" : [ ]
   }, {

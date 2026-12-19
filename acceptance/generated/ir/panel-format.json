@@ -401,67 +401,67 @@
     "examples" : [ {
       "language" : "Spanish",
       "panel" : "bdd-pipeline",
-      "lead" : "Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban."
+      "lead" : "Una CLI en TypeScript donde los agentes de IA no dicen «listo»: un gate determinista juzga cada paso y nada avanza hasta que tests y mutation testing lo prueban."
     }, {
       "language" : "English",
       "panel" : "bdd-pipeline",
-      "lead" : "I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it."
+      "lead" : "A TypeScript CLI where AI agents do not get to say \"done\": a deterministic gate judges every step, and nothing moves on until tests and mutation testing prove it."
     }, {
       "language" : "Spanish",
       "panel" : "Tareas Hogar",
-      "lead" : "Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades."
+      "lead" : "PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, diseñada desde la evidencia sobre TDAH, autismo y altas capacidades."
     }, {
       "language" : "English",
       "panel" : "Tareas Hogar",
-      "lead" : "I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness."
+      "lead" : "Open-source (AGPL-3.0) offline-first PWA for neurodivergent households, designed from research on ADHD, autism and giftedness."
     }, {
       "language" : "Spanish",
       "panel" : "Germinator",
-      "lead" : "Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular."
+      "lead" : "Sistema IoT edge diseñado de punta a punta: regula calor y luz de un germinador sin depender del wifi y suma un asesor con Gemini que mira cada planta."
     }, {
       "language" : "English",
       "panel" : "Germinator",
-      "lead" : "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."
+      "lead" : "End-to-end edge IoT system: regulates a germinator’s heat and light without depending on Wi-Fi, with a Gemini advisor that checks each plant."
     }, {
       "language" : "Spanish",
       "panel" : "Turnero del CED",
-      "lead" : "Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java."
+      "lead" : "Sistema de turnos en producción para la fotocopiadora de Derecho (UNLP), con más de cinco puestos y un bridge Docker/Java para la impresora térmica de tickets."
     }, {
       "language" : "English",
       "panel" : "Turnero del CED",
-      "lead" : "I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge."
+      "lead" : "Production queue system for the UNLP Law School copy centre, serving over five desks with a Docker/Java bridge for the legacy thermal ticket printer."
     }, {
       "language" : "Spanish",
       "panel" : "reiBOT",
-      "lead" : "Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB."
+      "lead" : "Bot de WhatsApp del Centro de Estudiantes de Informática (CEFI): buscaba grupos por materia, invitaba con códigos, respondía FAQ y moderaba sin mirar el teléfono."
     }, {
       "language" : "English",
       "panel" : "reiBOT",
-      "lead" : "I built for the Computer Science School Student Union (CEFI) the WhatsApp bot that ran the School's student groups. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB."
+      "lead" : "WhatsApp bot for the Computer Science Student Union (CEFI): found groups by subject, sent invite codes, answered FAQs and moderated hands-free."
     }, {
       "language" : "Spanish",
       "panel" : "Cinema CEFI",
-      "lead" : "Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) la web que elegía la película de cada miércoles en la Sala CEFI. Cada alumno ingresaba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana."
+      "lead" : "Web de votación semanal para elegir la película de cada miércoles en la Sala CEFI: Google OAuth, cartelera desde Trello y podio en vivo."
     }, {
       "language" : "English",
       "panel" : "Cinema CEFI",
-      "lead" : "I built for the Computer Science School Student Union (CEFI) the site that picked the film shown every Wednesday in the CEFI room. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium."
+      "lead" : "Weekly voting web app for Wednesday screenings in the CEFI room: Google OAuth, line-up pulled from Trello and a live podium."
     }, {
       "language" : "Spanish",
       "panel" : "Curso Inicial 2022",
-      "lead" : "Tras la pandemia, el curso de ingreso a la Facultad de Informática combinaba clases virtuales y presenciales, con días rotativos según la comisión. Desarrollé en Flask con FullCalendar la aplicación web que publicó los horarios de sus 16 comisiones, para el Centro de Estudiantes de la Facultad de Informática (CEFI)."
+      "lead" : "Tras la pandemia, cada comisión alternaba aula y Webex semana a semana. Armé la web en Flask y FullCalendar para que cada ingresante viera su mes en un clic."
     }, {
       "language" : "English",
       "panel" : "Curso Inicial 2022",
-      "lead" : "After the pandemic, the Computer Science School entrance course mixed online and in-person classes, with days rotating by group. I built in Flask with FullCalendar the web app that published the timetables of its 16 groups, for the Computer Science School Student Union (CEFI)."
+      "lead" : "After the pandemic, every group rotated between classroom and Webex each week. I built the Flask + FullCalendar app so each incoming student saw their month at a glance."
     }, {
       "language" : "Spanish",
       "panel" : "Restobar Friends",
-      "lead" : "Restobar familiar en La Plata donde cubrí todas las áreas: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad."
+      "lead" : "Restobar familiar en La Plata donde cubrí servicio, cocina, barra, sonido en vivo y soporte técnico de PCs, audio y electricidad."
     }, {
       "language" : "English",
       "panel" : "Restobar Friends",
-      "lead" : "A family restobar in La Plata where I covered every area: customer service, kitchen and bar, the venue's music and technical support for computers, audio equipment and electrics."
+      "lead" : "Family restobar in La Plata where I covered service, kitchen, bar, live sound and technical support for PCs, audio and electrics."
     } ]
   }, {
     "name" : "Panel format 12",
@@ -477,19 +477,19 @@
     "examples" : [ {
       "language" : "Spanish",
       "half" : "archnas",
-      "lead" : "Diseñé y armé mi propio NAS sobre hardware reutilizado, con Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; accedo por Tailscale y comparto carpetas por NFS."
+      "lead" : "NAS casero sobre hardware reutilizado con Arch Linux: pool bcachefs con caché SSD, discos que se apagan sin uso y servicios en Docker accesibles por Tailscale."
     }, {
       "language" : "English",
       "half" : "archnas",
-      "lead" : "I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS."
+      "lead" : "Home NAS on reused hardware with Arch Linux: bcachefs pool with SSD cache, idle disks that spin down and Docker services reached over Tailscale."
     }, {
       "language" : "Spanish",
       "half" : "fan controller",
-      "lead" : "Diseñé en KiCad y armé una placa para Arduino Nano que se enchufa directo al header USB de la mother. Regula los ventiladores de archnas por temperatura con PWM inaudible a 25 kHz y los lleva al 100% si falla el sensor o se traba uno."
+      "lead" : "Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %."
     }, {
       "language" : "English",
       "half" : "fan controller",
-      "lead" : "I designed in KiCad and built an Arduino Nano board that plugs straight into the motherboard's USB header. It drives archnas's fans by temperature with inaudible 25 kHz PWM, and runs them at 100% if the sensor fails or one stalls."
+      "lead" : "KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe."
     } ]
   }, {
     "name" : "Panel format 14",
@@ -510,6 +510,74 @@
       "language" : "English",
       "projects" : "See projects",
       "contact" : "Get in touch"
+    } ]
+  }, {
+    "name" : "Panel format 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <panel> panel's lead has <sentences> sentences",
+      "parameters" : [ "panel", "sentences" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel fits one screen",
+      "parameters" : [ "panel" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "panel" : "bdd-pipeline",
+      "sentences" : "1"
+    }, {
+      "language" : "English",
+      "panel" : "Tareas Hogar",
+      "sentences" : "1"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Menú",
+      "sentences" : "1"
+    }, {
+      "language" : "English",
+      "panel" : "Mate, Tinta y Disparate",
+      "sentences" : "2"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Germinator",
+      "sentences" : "1"
+    }, {
+      "language" : "English",
+      "panel" : "Turnero del CED",
+      "sentences" : "1"
+    }, {
+      "language" : "Spanish",
+      "panel" : "reiBOT",
+      "sentences" : "1"
+    }, {
+      "language" : "English",
+      "panel" : "Cinema CEFI",
+      "sentences" : "1"
+    }, {
+      "language" : "Spanish",
+      "panel" : "Curso Inicial 2022",
+      "sentences" : "2"
+    }, {
+      "language" : "English",
+      "panel" : "Centro de Estudiantes",
+      "sentences" : "1"
+    }, {
+      "language" : "Spanish",
+      "panel" : "FAU technical support",
+      "sentences" : "1"
+    }, {
+      "language" : "English",
+      "panel" : "Restobar Friends",
+      "sentences" : "1"
+    }, {
+      "language" : "Spanish",
+      "panel" : "vegan pizza venture",
+      "sentences" : "2"
     } ]
   } ]
 }

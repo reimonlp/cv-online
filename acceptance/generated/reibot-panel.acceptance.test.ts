@@ -11,4 +11,5 @@ describe("reiBOT panel", () => {
 	scenario(feature, 3, "reiBOT panel 4");
 	scenario(feature, 4, "reiBOT panel 5");
 	scenario(feature, 5, "reiBOT panel 6");
+	scenario(feature, 6, "reiBOT panel 7");
 });

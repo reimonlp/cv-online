@@ -113,6 +113,15 @@ What changed, panel by panel (see `src/core/panels.mjs`, `src/ui/render.mjs`, `s
 
 Retired scenarios (their rules left the spec): android-phone 4; intro-course-panel 5; leadership-lessons 2 to 7; menu-panel 4, 10, 11, 13; pyzza-panel 4, 5, 6, 11; pyzza-page 31; tareas-hogar-panel 3, 5. Their indices are not reused.
 
+Acceptance result: every scenario of the 29 features runs against the code. Twelve examples in six features still fail only because the UI does not meet the spec yet (the features stay in `docs/pipeline/pendientes.txt` until the ui role closes them):
+- bdd-logo 26 (examples 1, 3, 4) and 27 (Menú at 1440x900): the printed built-with badge of Tareas Hogar, Germinator and Menú is not at the end of its panel, and Menú's badge at 1440x900 is not at the end of a title row that keeps it beside the title.
+- menu-panel 9: the gradient is `#14100e` / `#261912` / `#3d2316`; the spec says `#161311` to `#4a2a1a`.
+- germinator-page 24: the CSS lays the five app screens in four columns (`.views`); the spec says five from 720px.
+- cinema-page 32 and pyzza-page 34: `.views` lays four columns on those pages; the spec says two from 720px, laid out as the Turnero screens (`body.cinema .views` and `body.pyzza .views` like `body.turnero`).
+- pyzza-panel 8 (844x390): the landscape phone rule `@media (min-width: 720px) and (max-height: 600px) { .art { grid-template-columns: 1fr 1fr } }` puts the Pyzza! window beside the copy; the spec says the window goes on top below 960px.
+
+New rules of the oracle (`acceptance/oracle.ts`, from the spec): `lengthOf` reads a parenthesised group inside `calc()`; `PHONE_PROPORTIONS` (R45), `sentencesOf` (R34), `PANEL_GLOWS` and `facing` (R58). The panel steps measure the protagonist's share of the panel's height from the declared geometry: a phone is its width times the phone's proportions (19.5:9), an image is its column's width over its proportions held at its `max-height`, against the panel's `min-height`.
+
 ### Traceability (@s ↔ test)
 
 - S1: panels-variety «Panels variety 1», «Panels variety 5»

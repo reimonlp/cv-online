@@ -328,10 +328,10 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo se vota, 03 · Las reglas, 04 · De Trello a la pantalla, 05 · Con qué está hecho"
+      "sections" : "01 · El problema, 02 · Cómo se vota, 03 · Las reglas, 04 · De Trello a la pantalla, 05 · Las pantallas, 06 · Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How the vote works, 03 · The rules, 04 · From Trello to the screen, 05 · What it is built with"
+      "sections" : "01 · The problem, 02 · How the vote works, 03 · The rules, 04 · From Trello to the screen, 05 · The screens, 06 · What it is built with"
     } ]
   }, {
     "name" : "Cinema CEFI page 15",
@@ -379,10 +379,18 @@
     }, {
       "language" : "Spanish",
       "section" : "05",
-      "heading" : "Sin contraseñas ni panel de carga"
+      "heading" : "Votar y mirar los números"
     }, {
       "language" : "English",
       "section" : "05",
+      "heading" : "Voting and watching the numbers"
+    }, {
+      "language" : "Spanish",
+      "section" : "06",
+      "heading" : "Sin contraseñas ni panel de carga"
+    }, {
+      "language" : "English",
+      "section" : "06",
       "heading" : "No passwords, no admin panel"
     } ]
   }, {
@@ -422,11 +430,11 @@
       "body" : "Nobody touches the code to change the candidates:"
     }, {
       "language" : "Spanish",
-      "section" : "05",
+      "section" : "06",
       "body" : "Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba."
     }, {
       "language" : "English",
-      "section" : "05",
+      "section" : "06",
       "body" : "A Flask app with Jinja templates and Bootstrap. Google OAuth identifies each voter without asking for a password, SQLite keeps the votes and Trello serves as the line-up: the Student Union team changes the candidates from the board it already used."
     } ]
   }, {
@@ -514,6 +522,10 @@
       "keyword" : "And",
       "text" : "the window of section 02 of the Cinema CEFI project page sits <place> the steps",
       "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<films>\"",
+      "parameters" : [ "films" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
@@ -666,7 +678,7 @@
       "text" : "I open the Cinema CEFI project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the chips of section 05 of the Cinema CEFI project page read, in order, \"Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap\""
+      "text" : "the chips of section 06 of the Cinema CEFI project page read, in order, \"Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap\""
     } ],
     "examples" : [ ]
   }, {
@@ -802,6 +814,9 @@
       "text" : "the capture of section 02 of the Cinema CEFI project page is printed inside its window frame, with its header"
     }, {
       "keyword" : "And",
+      "text" : "every screen of section 05 of the Cinema CEFI project page is printed inside its window frame, with its header"
+    }, {
+      "keyword" : "And",
       "text" : "the <piece> of the Cinema CEFI project page is not printed",
       "parameters" : [ "piece" ]
     } ],
@@ -842,19 +857,19 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Seguir leyendo →"
     }, {
       "size" : "390x844",
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "Keep reading →"
     }, {
       "size" : "768x1024",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Seguir leyendo →"
     }, {
       "size" : "1440x900",
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Seguir leyendo →"
     } ]
   }, {
     "name" : "Cinema CEFI page 30",
@@ -872,5 +887,73 @@
       "text" : "the Cinema CEFI project page is in English"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Cinema CEFI page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Cinema CEFI project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "screen <position> of the Cinema CEFI project page shows the capture \"<capture>\" in a window titled \"Cinema CEFI\"",
+      "parameters" : [ "position", "capture" ]
+    }, {
+      "keyword" : "And",
+      "text" : "screen <position> of the Cinema CEFI project page reads \"<title>\" with \"<line>\"",
+      "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "title" : "Votar",
+      "line" : "El tráiler, la sinopsis y el botón del voto en la misma pantalla.",
+      "capture" : "Una película: tráiler, sinopsis y botón para votarla"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "title" : "Vote",
+      "line" : "The trailer, the synopsis and the vote button on the same screen.",
+      "capture" : "One film: trailer, synopsis and the button to vote for it"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "title" : "Estadísticas",
+      "line" : "Votos y participantes de la semana, del mes y desde el primer día.",
+      "capture" : "Votos y participantes de la semana, del mes y en total"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "title" : "Stats",
+      "line" : "Votes and voters this week, this month and since day one.",
+      "capture" : "Votes and voters this week, this month and overall"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Cinema CEFI project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the screens of the Cinema CEFI project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "columns" : "2"
+    }, {
+      "size" : "1440x900",
+      "columns" : "2"
+    } ]
   } ]
 }

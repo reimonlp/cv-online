@@ -18,4 +18,5 @@ describe("Panel format", () => {
 	scenario(feature, 10, "Panel format 11");
 	scenario(feature, 11, "Panel format 12");
 	scenario(feature, 12, "Panel format 14");
+	scenario(feature, 13, "Panel format 15");
 });

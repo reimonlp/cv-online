@@ -139,10 +139,10 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "text" : "Ver el proyecto en detalle →"
+      "text" : "Ver los gates →"
     }, {
       "language" : "English",
-      "text" : "See the project in detail →"
+      "text" : "See the gates →"
     } ]
   }, {
     "name" : "bdd-pipeline panel 8",
@@ -151,7 +151,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the page has 8 links that lead outside the site"
+      "text" : "the page has 6 links that lead outside the site"
     }, {
       "keyword" : "And",
       "text" : "the bdd-pipeline panel's detail link leads inside the site"

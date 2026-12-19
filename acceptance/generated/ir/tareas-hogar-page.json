@@ -479,6 +479,10 @@
       "keyword" : "And",
       "text" : "section 03 of the Tareas Hogar project page shows the capture \"<capture>\" in the Android phone",
       "parameters" : [ "capture" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
@@ -543,43 +547,53 @@
       "keyword" : "And",
       "text" : "app screen <position> of the Tareas Hogar project page reads \"<title>\" with \"<line>\"",
       "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio <portfolio> the capture \"<capture>\"",
+      "parameters" : [ "portfolio", "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
       "title" : "Pendientes",
       "line" : "Lo que toca ahora, con su primer paso y su versión mínima a mano.",
-      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima",
+      "portfolio" : "shows"
     }, {
       "language" : "English",
       "position" : "1",
       "title" : "Pending",
       "line" : "What is due now, with its first step and its minimum version at hand.",
-      "capture" : "Pending list with guilt-free dates, first step and minimum version"
+      "capture" : "Pending list with guilt-free dates, first step and minimum version",
+      "portfolio" : "shows"
     }, {
       "language" : "Spanish",
       "position" : "2",
       "title" : "Panel de tarea",
       "line" : "El primer paso, los pasos siguientes y la versión mínima de cada tarea.",
-      "capture" : "Panel de tarea con primer paso, otros pasos y versión mínima"
+      "capture" : "Panel de tarea con primer paso, otros pasos y versión mínima",
+      "portfolio" : "does not show"
     }, {
       "language" : "English",
       "position" : "2",
       "title" : "Task panel",
       "line" : "The first step, the next steps and the minimum version of each task.",
-      "capture" : "Task panel with first step, further steps and minimum version"
+      "capture" : "Task panel with first step, further steps and minimum version",
+      "portfolio" : "does not show"
     }, {
       "language" : "Spanish",
       "position" : "3",
       "title" : "Historial",
       "line" : "Lo hecho, agrupado por día, con las mínimas marcadas y la opción de deshacer.",
-      "capture" : "Historial agrupado por día con una mínima marcada"
+      "capture" : "Historial agrupado por día con una mínima marcada",
+      "portfolio" : "does not show"
     }, {
       "language" : "English",
       "position" : "3",
       "title" : "History",
       "line" : "What was done, grouped by day, with the minimum ones marked and the option to undo.",
-      "capture" : "History grouped by day with one minimum marked"
+      "capture" : "History grouped by day with one minimum marked",
+      "portfolio" : "does not show"
     } ]
   }, {
     "name" : "Tareas Hogar page 19",
