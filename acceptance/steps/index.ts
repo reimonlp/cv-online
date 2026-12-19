@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { projectPage } from '../../src/core/pages.mjs';
+import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
@@ -2998,13 +2999,12 @@ const definitions: StepDefinition[] = [
     }
   } },
 
-  // The build stamps the code URLs of a page with `?v=`; the shipped file is the source with those stamps.
+  // The build prerenders the pages and stamps their code URLs with the sources' version (§7): a shipped
+  // page is fresh by the rule of scripts/fresh-dist.mjs; any other file is the source as it is.
   { pattern: /^dist\/ ships (\S+)$/, run: (_, file) => {
     if (!existsSync(`${BUILD.outputDir}/${file}`)) fail(`dist/${file} is missing`);
-    const built = readFileSync(`${BUILD.outputDir}/${file}`);
-    const source = readFileSync(file);
-    const unstamped = (text: Buffer) => text.toString('utf8').replace(/\?v=[0-9a-f]{10}/g, '');
-    if (file.endsWith('.html') ? unstamped(built) !== unstamped(source) : !built.equals(source)) fail(`dist/${file} differs from ${file}`);
+    const fresh = file.endsWith('.html') ? !staleFiles().includes(file) : readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file));
+    if (!fresh) fail(`dist/${file} is not built from ${file}`);
     if (file.endsWith('.html') && file !== 'index.html') shippedPageIsStamped(file);
   } },
 

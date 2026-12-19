@@ -32,7 +32,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 renderPage(document, state);
-enableFlow(window);
+enableFlow(document.defaultView);
 enableViewer(document);
 // Before tracking, so the first report (the hero) does not clear a shared panel address.
 openPanelFromAddress(document, state);
