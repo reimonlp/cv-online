@@ -95,52 +95,58 @@ test('R3 (S35): the contact lead drops the hedge', () => {
   ));
 });
 
-test('R34, R44 (S40–S52, S65, S66, S72): every project lead is the approved text, the bdd-pipeline one a single sentence', () => {
+test('R34 (S36, S37, S38, S39): every project lead is the approved text of R34, one or two sentences', () => {
   const leads = {
     'bdd-pipeline': both(
-      'Diseñé y construí una CLI en TypeScript que somete cada cambio a pasos fijos: el requisito se escribe como escenario, después el código, y nada avanza hasta que los tests, con mutation testing incluido, lo prueban.',
-      'I designed and built a TypeScript CLI that puts every change through fixed steps: the requirement is written as a scenario, then the code, and nothing advances until the tests, mutation testing included, prove it.'),
+      'Una CLI en TypeScript donde los agentes de IA no dicen «listo»: un gate determinista juzga cada paso y nada avanza hasta que tests y mutation testing lo prueban.',
+      'A TypeScript CLI where AI agents do not get to say "done": a deterministic gate judges every step, and nothing moves on until tests and mutation testing prove it.'),
     neurohogar: both(
-      'Creé Tareas Hogar, una PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, con diseño basado en evidencia sobre TDAH, autismo y altas capacidades.',
-      'I created Tareas Hogar, an open-source (AGPL-3.0) offline-first PWA for neurodivergent households, with an evidence-based design for ADHD, autism and giftedness.'),
+      'PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, diseñada desde la evidencia sobre TDAH, autismo y altas capacidades.',
+      'Open-source (AGPL-3.0) offline-first PWA for neurodivergent households, designed from research on ADHD, autism and giftedness.'),
+    menu: both(
+      'PWA de código abierto (AGPL-3.0) donde una casa comparte sus recetas en tiempo real: dos personas pueden editar la misma receta y sus cambios se combinan campo por campo.',
+      'Open-source (AGPL-3.0) PWA where a household shares its recipes in real time: two people can edit the same recipe and their changes merge field by field.'),
     disparate: both(
-      'Diseñé, construí y puse en producción el sitio del taller de lectura y escritura Mate, Tinta y Disparate, de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar una línea de código.',
-      'I designed, built and shipped the site of Mate, Tinta y Disparate, a reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own admin panel, without touching a line of code.'),
+      'Sitio en producción del taller de lectura y escritura de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar código.',
+      'Live site of the reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own panel, without touching code.'),
     proyectos: both(
-      'Diseñé y construí de punta a punta un sistema IoT con arquitectura distribuida edge: mide el clima de un germinador y controla su temperatura y su luz desde el celular.',
-      "I designed and built end to end an IoT system with a distributed edge architecture: it monitors a germinator's climate and controls its heat and light from a phone."),
+      'Sistema IoT edge diseñado de punta a punta: regula calor y luz de un germinador sin depender del wifi y suma un asesor con Gemini que mira cada planta.',
+      'End-to-end edge IoT system: regulates a germinator’s heat and light without depending on Wi-Fi, with a Gemini advisor that checks each plant.'),
     ventiladores: both(
-      'Diseñé en KiCad y armé una placa para Arduino Nano que se enchufa directo al header USB de la mother. Regula los ventiladores de archnas por temperatura con PWM inaudible a 25 kHz y los lleva al 100% si falla el sensor o se traba uno.',
-      "I designed in KiCad and built an Arduino Nano board that plugs straight into the motherboard's USB header. It drives archnas's fans by temperature with inaudible 25 kHz PWM, and runs them at 100% if the sensor fails or one stalls."),
+      'Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %.',
+      'KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe.'),
     turnero: both(
-      'Diseñé y puse en producción el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho (CED), para más de cinco puestos de atención, con React, JavaScript y MySQL. El driver de la impresora de tickets solo funcionaba en un Ubuntu antiguo: lo encapsulé en Docker y lo conecté con un bridge en Java.',
-      "I designed and deployed to production the queue system of the copy centre of the Law School Student Union (CED), for more than five service desks, with React, JavaScript and MySQL. The ticket printer's driver only worked on an old Ubuntu, so I encapsulated it in Docker and connected it through a Java bridge."),
+      'Sistema de turnos en producción para la fotocopiadora de Derecho (UNLP), con más de cinco puestos y un bridge Docker/Java para la impresora térmica de tickets.',
+      'Production queue system for the UNLP Law School copy centre, serving over five desks with a Docker/Java bridge for the legacy thermal ticket printer.'),
     reibot: both(
-      'Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad. Node.js con whatsapp-web.js y Puppeteer, API REST en Express y datos en MongoDB.',
-      "I built for the Computer Science School Student Union (CEFI) the WhatsApp bot that ran the School's student groups. Node.js with whatsapp-web.js and Puppeteer, a REST API in Express and data in MongoDB."),
+      'Bot de WhatsApp del Centro de Estudiantes de Informática (CEFI): buscaba grupos por materia, invitaba con códigos, respondía FAQ y moderaba sin mirar el teléfono.',
+      'WhatsApp bot for the Computer Science Student Union (CEFI): found groups by subject, sent invite codes, answered FAQs and moderated hands-free.'),
     cinema: both(
-      'Desarrollé para el Centro de Estudiantes de la Facultad de Informática (CEFI) la web que elegía la película de cada miércoles en la Sala CEFI. Cada alumno ingresaba con su cuenta de Google y tenía tres votos por semana, uno por película; las candidatas, con póster y tráiler, salían de un tablero de Trello. Mostraba los porcentajes en vivo y el podio de la semana.',
-      "I built for the Computer Science School Student Union (CEFI) the site that picked the film shown every Wednesday in the CEFI room. Each student signed in with their Google account and had three votes a week, one per film; the candidates, with poster and trailer, came from a Trello board. It showed the percentages live and the week's podium."),
+      'Web de votación semanal para elegir la película de cada miércoles en la Sala CEFI: Google OAuth, cartelera desde Trello y podio en vivo.',
+      'Weekly voting web app for Wednesday screenings in the CEFI room: Google OAuth, line-up pulled from Trello and a live podium.'),
     'curso-inicial': both(
-      'Tras la pandemia, el curso de ingreso a la Facultad de Informática combinaba clases virtuales y presenciales, con días rotativos según la comisión. Desarrollé en Flask con FullCalendar la aplicación web que publicó los horarios de sus 16 comisiones, para el Centro de Estudiantes de la Facultad de Informática (CEFI).',
-      'After the pandemic, the Computer Science School entrance course mixed online and in-person classes, with days rotating by group. I built in Flask with FullCalendar the web app that published the timetables of its 16 groups, for the Computer Science School Student Union (CEFI).'),
+      'Tras la pandemia, cada comisión alternaba aula y Webex semana a semana. Armé la web en Flask y FullCalendar para que cada ingresante viera su mes en un clic.',
+      'After the pandemic, every group rotated between classroom and Webex each week. I built the Flask + FullCalendar app so each incoming student saw their month at a glance.'),
     leadership: both(
-      'Ganamos la elección con mi equipo y presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI). También di clases abiertas, grabadas en el canal de la agrupación: más de 3.500 vistas.',
-      "My team and I won the election, and in 2024 I presided over the Computer Science School Student Union (CEFI). I also taught open classes, recorded on the group's channel: over 3,500 views."),
+      'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé las herramientas del equipo.',
+      'I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.'),
     fau: both(
-      'Estuve a cargo del soporte técnico de la fotocopiadora del Centro de Estudiantes de la Facultad de Arquitectura y Urbanismo (CEFAU): renové y mantuve sus puestos de trabajo, el servidor de archivos y los plotters, y dejé la red lista para atender a estudiantes y docentes.',
-      'I was in charge of technical support for the copy centre run by the School of Architecture and Urbanism Student Union (CEFAU): I renewed and maintained its workstations, file server and plotters, and left the network ready to serve students and teachers.'),
+      'A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público.',
+      'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.'),
     friends: both(
-      'Restobar familiar en La Plata donde cubrí todas las áreas: atención al público, cocina y barra, la música del local y el soporte técnico de computadoras, equipos de audio y electricidad.',
-      "A family restobar in La Plata where I covered every area: customer service, kitchen and bar, the venue's music and technical support for computers, audio equipment and electrics."),
+      'Restobar familiar en La Plata donde cubrí servicio, cocina, barra, sonido en vivo y soporte técnico de PCs, audio y electricidad.',
+      'Family restobar in La Plata where I covered service, kitchen, bar, live sound and technical support for PCs, audio and electrics.'),
     pizzas: both(
-      'Elaboré y vendí pizzas veganas en La Plata, con quesos vegetales de producción propia: Paparella de papa, mozzarella de girasol y queso de maní. Para fijar sus precios con datos reales, desarrollé Pyzza!, una aplicación propia que calcula el costo de cada receta.',
-      'I made and sold vegan pizzas in La Plata, with plant-based cheeses of my own production: potato Paparella, sunflower mozzarella and peanut cheese. To set their prices on real figures, I built Pyzza!, my own application that calculates the cost of every recipe.')
+      'Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno.',
+      'Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.')
   };
   for (const [id, lead] of Object.entries(leads)) assert.deepEqual(panel(id).lead, lead, id);
   assert.deepEqual(panel('ventiladores').nas.lead, both(
-    'Diseñé y armé mi propio NAS sobre hardware reutilizado, con Arch Linux: un pool bcachefs con un SSD de caché y tres discos que se apagan solos sin uso. En Docker corren Jellyfin, qBittorrent, JDownloader y Nginx Proxy Manager con HTTPS; accedo por Tailscale y comparto carpetas por NFS.',
-    'I designed and built my own NAS on reused hardware, with Arch Linux: a bcachefs pool with an SSD cache and three disks that spin down by themselves when idle. Docker runs Jellyfin, qBittorrent, JDownloader and Nginx Proxy Manager with HTTPS; I reach it through Tailscale and share folders over NFS.'));
+    'NAS casero sobre hardware reutilizado con Arch Linux: pool bcachefs con caché SSD, discos que se apagan sin uso y servicios en Docker accesibles por Tailscale.',
+    'Home NAS on reused hardware with Arch Linux: bcachefs pool with SSD cache, idle disks that spin down and Docker services reached over Tailscale.'));
+  // One or two sentences: a sentence ends at a full stop followed by a space and a capital, or at the end of the lead.
+  const sentences = (text) => text.split(/(?<=\.) (?=[A-ZÁÉÍÓÚÑ¿«"])/).length;
+  for (const id of [...PROJECTS, 'menu']) for (const text of [panel(id).lead.es, panel(id).lead.en]) assert.ok(sentences(text) <= 2, `${id}: ${text}`);
 });
 
 test('R34 (S36): no page text hedges or sounds junior', () => {
@@ -149,23 +155,19 @@ test('R34 (S36): no page text hedges or sounds junior', () => {
   }
 });
 
-test('R32 (S27–S31): the FAU work order: checklist, chips, tiles and a photo with only its description, no callout', () => {
+test('R32, R58 (S32–S35): the FAU work order: a four-row checklist, tiles and a photo with only its description, no chips and no callout', () => {
   const fau = panel('fau');
   assert.deepEqual(fau.title, both('Soporte técnico', 'Technical support'));
   assert.deepEqual(fau.checklist.title, both('Trabajo realizado', 'Work done'));
   assert.deepEqual(fau.checklist.rows, [
     both('Migración de los discos a SATA', 'Drives migrated to SATA'),
-    both('Reinstalación de los sistemas operativos en todos los equipos', 'Operating systems reinstalled on every machine'),
-    both('Mantenimiento preventivo: pasta térmica y limpieza de gabinetes', 'Preventive maintenance: thermal paste and case cleaning'),
-    both('Reorganización de las conexiones de red', 'Network connections reorganised'),
-    both('Tendido Ethernet de los puestos de atención al público', 'Ethernet cabling for the public service stations')
+    both('Reinstalación de sistemas operativos', 'Operating systems reinstalled'),
+    both('Pasta térmica y limpieza de gabinetes', 'Thermal paste and case cleaning'),
+    both('Tendido Ethernet y reorganización de red', 'Ethernet cabling and network tidy-up')
   ]);
-  assert.deepEqual(fau.tags, [
-    both('Hardware'), both('Redes', 'Networking'), both('Cableado Ethernet', 'Ethernet cabling'),
-    both('Mantenimiento preventivo', 'Preventive maintenance'), both('Atención al público', 'Customer service')
-  ]);
+  for (const gone of ['tags', 'stack', 'callout', 'link', 'page']) assert.equal(fau[gone], undefined, gone);
   assert.deepEqual(fau.tiles.map(({ name }) => name), [
-    both('Puestos de trabajo', 'Workstations'), both('Puestos de librería', 'Bookshop stations'),
+    both('Puestos de trabajo', 'Workstations'), both('Librería', 'Bookshop'),
     both('Servidor de archivos', 'File server'), both('Plotters')
   ]);
   assert.equal(new Set(fau.tiles.map(({ icon }) => icon)).size, 4, 'each tile has its own icon');
@@ -174,7 +176,6 @@ test('R32 (S27–S31): the FAU work order: checklist, chips, tiles and a photo w
     'Puestos de PC de atención al público de la fotocopiadora, con el cableado Ethernet que instalé',
     "The copy centre's public PC stations, with the Ethernet cabling I installed"));
   assert.equal(fau.photo.src, 'assets/site/fau-photocopy.webp');
-  assert.equal(fau.link, undefined);
 });
 
 test('R32 (S32): the FAU panel names no server software and states no count outside its label', () => {
@@ -186,25 +187,19 @@ test('R32 (S32): the FAU panel names no server software and states no count outs
   assert.doesNotMatch(text, /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i);
 });
 
-test('R35, R47 (S33, S34, S84): Mate, Tinta y Disparate: title, three bullets, flow with no endpoint, chips and its only link', () => {
+test('R35, R47, R58 (S40, S41, S42): Mate, Tinta y Disparate: title, flow with no endpoint, its only link, and no bullets or chips', () => {
   const mate = panel('disparate');
   assert.equal(mate.chapter, 'software');
   assert.deepEqual(mate.title, both('Mate, Tinta y Disparate'));
-  assert.deepEqual(mate.bullets, [
-    both('Autonomía total: edita todo desde su panel con Decap CMS, y cada cambio queda como commit en el repositorio.', 'Full autonomy: she edits everything from her panel with Decap CMS, and every change lands as a commit in the repository.'),
-    both('Publicación automática: cada commit dispara GitHub Actions y el sitio se actualiza solo, con dominio propio y HTTPS.', 'Automatic publishing: every commit triggers GitHub Actions and the site updates itself, on its own domain with HTTPS.'),
-    both('Acceso seguro: inicio de sesión con GitHub a través de un proxy OAuth propio en Cloudflare Workers.', 'Secure access: GitHub sign-in through my own OAuth proxy on Cloudflare Workers.')
-  ]);
   assert.deepEqual(mate.flow, [both('Edita en Decap', 'Edits in Decap'), both('Commit'), both('GitHub Actions'), both('Publicado', 'Live')]);
-  assert.deepEqual(mate.stack.map(({ es }) => es), ['Astro', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'TypeScript']);
-  assert.deepEqual(mate.live, { href: 'https://disparate.com.ar/', label: both('En producción · disparate.com.ar ↗', 'Live · disparate.com.ar ↗') });
-  assert.equal(mate.link, undefined, 'the repository is not linked');
+  assert.deepEqual(mate.live, { href: 'https://disparate.com.ar/', label: both('Visitar disparate.com.ar ↗', 'Visit disparate.com.ar ↗') });
+  for (const gone of ['bullets', 'stack', 'tags', 'link', 'page']) assert.equal(mate[gone], undefined, gone);
 });
 
-test('R35 (S75): the two captures of the live site are decorative and self-hosted', () => {
+test('R35, R58 (S43): the desktop capture of the live site stands alone, self-hosted; its phone version left the panel', () => {
   const { captures } = panel('disparate');
-  assert.deepEqual(captures, { desktop: 'assets/site/mtd-desktop.webp', mobile: 'assets/site/mtd-mobile.webp' });
-  for (const src of Object.values(captures)) assert.equal(readFileSync(src).toString('ascii', 8, 12), 'WEBP', src);
+  assert.deepEqual(captures, { desktop: 'assets/site/mtd-desktop.webp' });
+  assert.equal(readFileSync(captures.desktop).toString('ascii', 8, 12), 'WEBP');
 });
 
 test('R35, R40 (S71, S98): the page no longer says in words what bdd-pipeline drives', () => {
@@ -218,17 +213,12 @@ const CAPTURE = both(
   'Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3',
   'Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar');
 
-test('R37 (S78–S82): Curso Inicial shows the capture of the original app, three bullets, chips and a seal, and no link', () => {
+test('R37, R58 (S44, S45): Curso Inicial shows the capture of the original app and a seal, its page button, and no bullets or chips', () => {
   const course = panel('curso-inicial');
   assert.deepEqual(course.shots, [{ src: 'assets/site/curso-original.webp', alt: CAPTURE }]);
-  assert.deepEqual(course.bullets, [
-    both('Un buscador por comisión: cada estudiante escribía la suya y veía solo su horario.', 'One search per group: each student typed theirs and saw only their timetable.'),
-    both('Alternancia automática: la app calculaba qué semanas tocaban presenciales y cuáles virtuales.', 'Automatic rotation: the app worked out which weeks were in person and which online.'),
-    both('Todo el ingreso en una página: 16 comisiones durante las 5 semanas del curso.', "The whole intake on one page: 16 groups across the course's 5 weeks.")
-  ]);
-  assert.deepEqual(course.stack.map(({ es }) => es), ['Python', 'Flask', 'FullCalendar', 'JavaScript']);
   assert.deepEqual(course.seal, { src: 'assets/site/curso-sello.webp', alt: both('Ingreso 2022', '2022 intake') });
-  for (const gone of ['link', 'rotation', 'demo', 'note']) assert.equal(course[gone], undefined, gone);
+  assert.deepEqual(course.page, { href: 'curso-inicial/', label: both('Ver cómo funcionó →', 'See how it worked →') });
+  for (const gone of ['bullets', 'stack', 'tags', 'link', 'rotation', 'demo', 'note']) assert.equal(course[gone], undefined, gone);
 });
 
 test('R37, R17 (S79, S80): the capture is registered at its 2x size with a narrower copy; the old screenshot is gone', () => {
@@ -237,25 +227,23 @@ test('R37, R17 (S79, S80): the capture is registered at its 2x size with a narro
   assert.equal(IMAGES['curso-grilla-desktop.webp'], undefined);
 });
 
-test('R5, R44, R50 (S4, S38): the portfolio has eight outside links, and neither the bdd-pipeline nor the Tareas Hogar repository is one of them', () => {
-  assert.equal(PUBLIC_LINKS.length, 8);
-  assert.ok(!PUBLIC_LINKS.includes('https://github.com/neurohogar/tareas-hogar'));
-  assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/bdd-pipeline'));
+test('R5, R44, R50 (S3, S4): the portfolio has six outside links: no repository a project page links, no playlist', () => {
+  assert.equal(PUBLIC_LINKS.length, 6);
+  for (const linkedByItsPage of ['https://github.com/neurohogar/tareas-hogar', 'https://github.com/reimonlp/bdd-pipeline', 'https://github.com/neurohogar/meal-planner', 'https://menu.reimon.dev/']) {
+    assert.ok(!PUBLIC_LINKS.includes(linkedByItsPage), linkedByItsPage);
+  }
+  assert.ok(!PUBLIC_LINKS.some((link) => link.includes('youtube.com')), 'the playlists are the project page\'s');
   assert.ok(PUBLIC_LINKS.includes('https://disparate.com.ar/'));
   assert.ok(!PUBLIC_LINKS.includes('https://github.com/reimonlp/ingreso_info_unlp'));
   assert.deepEqual(externalLinks(), PUBLIC_LINKS);
 });
 
-test('R38 (S84): Restobar Friends: its five chips, its photo and two captioned prints of a show night, with no other blocks', () => {
+test('R38, R58 (S46, S47): Restobar Friends: its five areas as chips and its photo, the panel\'s only image', () => {
   const friends = panel('friends');
-  assert.deepEqual(friends.tags, [both('Servicio', 'Service'), both('Cocina', 'Kitchen'), both('Barra', 'Bar'), both('Soporte técnico', 'Technical support'), both('Música', 'Music')]);
+  assert.deepEqual(friends.tags, [both('Servicio', 'Service'), both('Cocina', 'Kitchen'), both('Barra', 'Bar'), both('Sonido en vivo', 'Live sound'), both('Soporte técnico', 'Tech support')]);
+  assert.deepEqual(friends.tagsLabel, both('Áreas de trabajo', 'Areas of work'));
   assert.deepEqual(friends.photos, ['assets/site/friends-dance.webp']);
-  assert.deepEqual(friends.prints.map((print) => [print.src, print.caption]), [
-    ['assets/site/friends-sound.webp', both('Sonido en vivo', 'Live sound')],
-    ['assets/site/friends-show.webp', both('Noche de show', 'Show night')]
-  ]);
-  for (const print of friends.prints) assert.ok(print.alt.es && print.alt.en, `${print.src} is described in both languages`);
-  assert.equal(friends.areas, undefined);
+  for (const gone of ['prints', 'shots', 'areas']) assert.equal(friends[gone], undefined, gone);
 });
 
 test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, Menú, Mate, Tinta y Disparate and Germinator only; Contacto carries none', () => {
@@ -305,31 +293,34 @@ test('R47 (S84): no page text names an endpoint', () => {
   }
 });
 
-test('R41 (S53): Germinator has three plain bullets in order, the Moto E5 advisor and the autonomous climate, and TypeScript in its chips', () => {
+test('R41, R58 (S49, S50, S51): Germinator has three spec rows in monospace order, one phone capture, its page button, and no bullets or chips', () => {
   const germinator = panel('proyectos');
-  assert.deepEqual(germinator.bullets, [
-    both('Placa ESP32-C3 con firmware propio en C++ (PlatformIO): lee los sensores y prende o apaga los equipos con relés.', 'ESP32-C3 board with my own C++ firmware (PlatformIO): reads the sensors and switches devices on and off through relays.'),
-    both('Un Moto E5 reciclado con Arch Linux ARM hace de central: timelapse, visión computacional y un asesor con Gemini que ubica cada planta en la foto.', 'A recycled Moto E5 running Arch Linux ARM acts as the hub: timelapse, computer vision and a Gemini-powered advisor that locates each plant in the photo.'),
-    both('Clima autónomo y seguro: regula sin modos manuales, con topes que protegen los equipos, y se monitorea desde cualquier lugar por Tailscale.', 'Autonomous, safe climate: it regulates itself with no manual modes, within limits that protect the equipment, and is monitored from anywhere over Tailscale.')
+  assert.deepEqual(germinator.specs.map(({ key, val }) => [key, val]), [
+    [both('Control'), both('ESP32-C3 · firmware C++')],
+    [both('Central', 'Hub'), both('Moto E5 · Arch Linux ARM')],
+    [both('Acceso', 'Access'), both('Web app · Tailscale · Gemini')]
   ]);
-  assert.deepEqual(germinator.stack.map(({ es }) => es), ['C++', 'ESP32-C3', 'PlatformIO', 'Arch Linux ARM', 'Gemini', 'Python', 'TypeScript']);
+  assert.deepEqual(germinator.shots.map(({ src, alt, caption }) => [src, alt, caption]), [
+    ['assets/site/clima-mobile.webp', both('Clima en vivo: temperatura, humedad, VPD y gráfico', 'Live climate: temperature, humidity, VPD and chart'), both('Clima · en vivo', 'Climate · live')]
+  ]);
+  assert.deepEqual(germinator.page, { href: 'germinator/', label: both('Ver arquitectura →', 'See architecture →') });
+  for (const gone of ['bullets', 'stack', 'tags']) assert.equal(germinator[gone], undefined, gone);
 });
 
-test('R41 (S54): Tareas Hogar has six "Head: detail" bullets, the update that asks first last', () => {
-  const bullets = panel('neurohogar').bullets;
-  assert.equal(bullets.length, 6);
-  assert.deepEqual(bullets[5], both(
-    'Actualizaciones sin sorpresas: pide permiso antes de instalar la versión nueva y nunca deja de funcionar sin conexión.',
-    'No-surprise updates: it asks before installing a new version and never stops working offline.'));
-  assert.deepEqual(bullets.slice(0, 5).map(({ es }) => es.split(':')[0]), ['Lo que importa ahora, primero', 'Lo recurrente no se pierde', 'Empezar cuesta menos', 'Hacer menos también cuenta', 'Sin culpa']);
-  for (const { es, en } of bullets) for (const text of [es, en]) assert.match(text, /^[^:]+: \S/, text);
+test('R41, R58 (S49, S52, S53): Tareas Hogar has a callout, one phone capture, its page button, and no bullets or chips', () => {
+  const hogar = panel('neurohogar');
+  assert.deepEqual(hogar.callout, both(
+    'Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima.',
+    'No streaks, no red alerts: every task shows its first step and accepts its minimum version.'));
+  assert.deepEqual(hogar.shots.map(({ src, alt, caption }) => [src, alt, caption]), [
+    ['assets/site/th-pending.webp', both('Lista de pendientes con fecha sin culpa, primer paso y versión mínima', 'Pending list with guilt-free dates, first step and minimum version'), both('Pendientes · sin culpa', 'Pending · no guilt')]
+  ]);
+  assert.deepEqual(hogar.page, { href: 'tareas-hogar/', label: both('Ver más detalles →', 'See more details →') });
+  for (const gone of ['bullets', 'stack', 'tags', 'link']) assert.equal(hogar[gone], undefined, gone);
 });
 
-test('R44, R48 (S3, S12): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Menú, Turnero, reiBOT, Cinema CEFI, Curso Inicial, Centro de Estudiantes and Pyzza! ones do, and no other', () => {
-  assert.deepEqual(panel('bdd-pipeline').page, {
-    href: 'bdd-pipeline/',
-    label: both('Ver el proyecto en detalle →', 'See the project in detail →')
-  });
+test('R44, R48 (S56): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Menú, Turnero, reiBOT, Cinema CEFI, Curso Inicial, Centro de Estudiantes and Pyzza! ones do, and no other', () => {
+  assert.deepEqual(panel('bdd-pipeline').page, { href: 'bdd-pipeline/', label: both('Ver los gates →', 'See the gates →') });
   assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'menu', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
@@ -369,4 +360,77 @@ test('R40 (S89, S1, S2): both logo plates are self-hosted SVGs, the dark one thr
   assert.match(light, /(fill|stop-color)="#f1f5f9"/i);
   assert.equal(IMAGES['bdd-logo.svg'], undefined);
   assert.equal(IMAGES['bdd-logo-light.svg'], undefined);
+});
+
+// ---------- R58: panels variety ----------
+
+const PROJECT_PANELS = PANELS.filter((item) => item.eyebrow || item.nas);
+
+test('R58 (S80): no project panel has a bullet list, a feature list, thumbnails, a till receipt, polaroids, prints, courses or a second capture', () => {
+  for (const item of PROJECT_PANELS) {
+    for (const gone of ['bullets', 'features', 'thumbnails', 'receipt', 'polaroids', 'prints', 'lessons']) assert.equal(item[gone], undefined, `${item.id} ${gone}`);
+  }
+});
+
+test('R58 (S1, S81): each project panel keeps at most one capture as its protagonist', () => {
+  const captures = (item) => [...(item.shots ?? []), ...(item.app ? [item.app] : []), ...Object.values(item.captures ?? {})];
+  for (const item of PROJECT_PANELS) assert.ok(captures(item).length <= 1, `${item.id}: ${captures(item).length} captures`);
+  const protagonists = Object.fromEntries(PROJECT_PANELS.map((item) => [item.id, captures(item).map((capture) => capture.src ?? capture)]));
+  assert.deepEqual(protagonists, {
+    'bdd-pipeline': [],
+    neurohogar: ['assets/site/th-pending.webp'],
+    menu: ['assets/site/menu-receta.webp'],
+    disparate: ['assets/site/mtd-desktop.webp'],
+    proyectos: ['assets/site/clima-mobile.webp'],
+    ventiladores: ['assets/site/fan-usb-header.webp'],
+    turnero: [],
+    reibot: ['assets/site/reibot-avatar.webp'],
+    cinema: ['assets/site/cine-resultados.webp'],
+    'curso-inicial': ['assets/site/curso-original.webp'],
+    leadership: [],
+    fau: [],
+    friends: [],
+    pizzas: ['assets/site/pyzza-margarita.webp']
+  });
+});
+
+test('R58 (S80): chips remain only on bdd-pipeline, archnas, the fan controller, Turnero, reiBOT and Restobar Friends', () => {
+  const chips = (part) => [...(part.stack ?? []), ...(part.tags ?? [])].map((chip) => chip.es);
+  const withChips = PROJECT_PANELS.flatMap((item) => [[item.id, item], ...(item.nas ? [[`${item.id}.nas`, item.nas]] : [])])
+    .filter(([, part]) => chips(part).length > 0)
+    .map(([id, part]) => [id, chips(part)]);
+  assert.deepEqual(withChips, [
+    ['bdd-pipeline', ['TypeScript', 'BDD / Gherkin', 'Mutation Testing']],
+    ['ventiladores', ['KiCad', 'Arduino', 'C++', 'PWM']],
+    ['ventiladores.nas', ['Arch Linux', 'bcachefs', 'Docker', 'Tailscale']],
+    ['turnero', ['React', 'MySQL', 'Docker', 'Java']],
+    ['reibot', ['Node.js', 'Express', 'MongoDB', 'Puppeteer']],
+    ['friends', ['Servicio', 'Cocina', 'Barra', 'Sonido en vivo', 'Soporte técnico']]
+  ]);
+});
+
+test('R58 (S83): every page button has its own label of at most 20 characters with its arrow, leads inside the site, and none reads the old label', () => {
+  const buttons = PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href, item.page.label.es, item.page.label.en]);
+  assert.deepEqual(buttons, [
+    ['bdd-pipeline', 'bdd-pipeline/', 'Ver los gates →', 'See the gates →'],
+    ['neurohogar', 'tareas-hogar/', 'Ver más detalles →', 'See more details →'],
+    ['menu', 'menu/', 'Explorar la app →', 'Explore the app →'],
+    ['proyectos', 'germinator/', 'Ver arquitectura →', 'See architecture →'],
+    ['turnero', 'turnero/', 'Ver las pantallas →', 'See the screens →'],
+    ['reibot', 'reibot/', 'Ver comandos →', 'See commands →'],
+    ['cinema', 'cinema/', 'Seguir leyendo →', 'Keep reading →'],
+    ['curso-inicial', 'curso-inicial/', 'Ver cómo funcionó →', 'See how it worked →'],
+    ['leadership', 'centro-estudiantes/', 'Ver la historia →', 'Read the story →'],
+    ['pizzas', 'pyzza/', 'Continuar leyendo →', 'Continue reading →']
+  ]);
+  for (const language of [2, 3]) {
+    const labels = buttons.map((button) => button[language]);
+    assert.equal(new Set(labels).size, labels.length, 'every label differs from the others');
+    for (const label of labels) {
+      assert.ok([...label].length <= 20, `${label} has at most 20 characters`);
+      assert.ok(label.endsWith(' →'), label);
+      assert.ok(!['Ver el proyecto en detalle →', 'See the project in detail →'].includes(label), label);
+    }
+  }
+  for (const [, href] of buttons) assert.match(href, /^[a-z-]+\/$/, `${href} leads inside the site`);
 });

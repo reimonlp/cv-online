@@ -8,6 +8,9 @@ const both = (es, en = es) => ({ es, en });
 const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
 const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
+// R58: every image any portfolio panel shows, so a page can prove a capture left the panels.
+const portfolioImages = PANELS.flatMap((item) => [...(item.shots ?? []), item.app, ...Object.values(item.captures ?? {}), ...(item.photos ?? [])].filter(Boolean).map((image) => image.src ?? image));
+const onlyOnThePage = (src) => !portfolioImages.includes(src);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
   assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
@@ -223,11 +226,20 @@ test('R49 (S18): as many cuts as the figure says, in the order of the firmware, 
   assert.deepEqual(Object.keys(part('safety')), ['id', 'name', 'title', 'lead', 'cuts']);
 });
 
-test('R49 (S20, S21): the advisor\'s four steps and the captures, all of them the panel\'s', () => {
+test('R49 (S10, S60, S61): the advisor\'s four steps and five app screens; only the live climate is the panel\'s, the rest live on this page', () => {
   assert.deepEqual(part('advisor').steps.map((step) => step.lead.es), ['Mira.', 'Fundamenta.', 'Propone.', 'Tiene un techo.']);
-  const { shots } = panel('proyectos');
-  assert.deepEqual([part('advisor').capture, ...part('app').screens].map(({ src }) => shots.findIndex((shot) => shot.src === src)), [3, 0, 1, 2, 4]);
-  for (const { src, alt } of part('app').screens) assert.deepEqual(alt, shots.find((shot) => shot.src === src).alt);
+  const name = (src) => src.replace('assets/site/', '');
+  assert.equal(name(part('advisor').capture.src), 'asesor-mobile.webp');
+  assert.deepEqual(part('app').screens.map(({ src, title }) => [name(src), title.es, title.en]), [
+    ['clima-mobile.webp', 'Clima', 'Climate'], ['plantas-mobile.webp', 'Plantas', 'Plants'], ['energia-mobile.webp', 'Energía', 'Energy'],
+    ['clima-historial-mobile.webp', 'Historial', 'History'], ['plantas-historial-mobile.webp', 'Cosechas', 'Harvests']
+  ]);
+  const [climate, ...rest] = part('app').screens;
+  assert.deepEqual(climate.alt, panel('proyectos').shots[0].alt);
+  for (const { src, alt } of [part('advisor').capture, ...rest]) {
+    assert.ok(onlyOnThePage(src), `${src} left the panel`);
+    assert.ok(alt.es && alt.en, `${src} is described`);
+  }
 });
 
 test('R49 (S22): nine areas from the largest count down that add up to the badge, each bar over the largest', () => {
@@ -260,7 +272,7 @@ test('R50 (S3–S6): the header follows the panel; the repository is the page\'s
   assert.deepEqual(hogar.actions.map((action) => action.href), ['#contacto', 'https://github.com/neurohogar/tareas-hogar']);
   assert.deepEqual(hogar.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
   assert.deepEqual(hogar.figures.map((figure) => figure.value.es), ['889', '4', '0', '2']);
-  assert.deepEqual(home.page, { href: 'tareas-hogar/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'tareas-hogar/', label: both('Ver más detalles →', 'See more details →') });
   assert.equal(home.link, undefined);
 });
 
@@ -270,12 +282,16 @@ test('R50 (S7): seven numbered sections in order', () => {
   assert.deepEqual(hogarPart('tested').title, both('889 escenarios, de la fila al historial', '889 scenarios, from the row to the history'));
 });
 
-test('R50 (S8–S11): four rules, four steps with the panel capture, the three captures as screens and six dated rows', () => {
+test('R50 (S62): four rules, four steps beside the task panel, three screens of which only the pending list is the panel\'s, and six dated rows', () => {
   assert.deepEqual(hogarPart('safety').cuts.map((rule) => rule.title.es), ['Empezar cuesta menos', 'Cero culpa', 'Invitar, no ordenar', 'Tono adulto']);
   assert.deepEqual(hogarPart('advisor').steps.map((step) => step.lead.es), ['Primer paso.', 'Versión mínima.', 'Sin culpa.', 'Vuelve sola.']);
-  const { shots } = panel('neurohogar');
-  assert.deepEqual([hogarPart('advisor').capture, ...hogarPart('app').screens].map(({ src }) => shots.findIndex((shot) => shot.src === src)), [1, 0, 1, 2]);
-  assert.deepEqual(hogarPart('app').screens.map((screen) => screen.title.es), ['Pendientes', 'Panel de tarea', 'Historial']);
+  const screens = hogarPart('app').screens;
+  assert.deepEqual(screens.map(({ src, title }) => [src, title.es]), [
+    ['assets/site/th-pending.webp', 'Pendientes'], ['assets/site/th-panel.webp', 'Panel de tarea'], ['assets/site/th-history.webp', 'Historial']
+  ]);
+  assert.deepEqual(screens[0].alt, panel('neurohogar').shots[0].alt);
+  assert.equal(hogarPart('advisor').capture.src, 'assets/site/th-panel.webp');
+  for (const { src } of screens.slice(1)) assert.ok(onlyOnThePage(src), `${src} left the panel`);
   assert.deepEqual(hogarPart('speed').rows.map((row) => row.tag.es), ['12 nov', '13 nov', '15 nov', '17 nov', '20 nov', '24 nov']);
 });
 
@@ -297,15 +313,20 @@ test('R50 (S13–S15): the chips are names, and the contact has the address and 
 const turnero = projectPage('turnero');
 const turneroPart = (id) => turnero.sections.find((item) => item.id === id);
 
-test('R51 (S4–S8, S19): the header follows the panel, shows the monitor in a television and jumps to the screens; the panel links the page', () => {
+test('R51 (S4–S8, S19, S63): the header follows the panel, shows the monitor in a television and jumps to the screens; the panel links the page', () => {
   const home = panel('turnero');
   assert.deepEqual([turnero.title, turnero.eyebrow, turnero.chapter], [home.title, home.eyebrow, 'unlp']);
   assert.deepEqual(turnero.documentTitle, both('Turnero del CED — reimon.dev'));
   assert.equal(turnero.back.href, '../#turnero');
   assert.deepEqual(turnero.actions.map((action) => action.href), ['#contacto', '#app-title']);
-  assert.deepEqual(turnero.capture, { src: home.shots[0].src, alt: home.shots[0].alt, frame: 'tv' });
+  assert.deepEqual(turnero.capture, {
+    src: 'assets/site/turnero-monitor.webp',
+    alt: both('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'),
+    frame: 'tv'
+  });
+  assert.ok(onlyOnThePage(turnero.capture.src), 'the monitor lives on this page, not on the panel');
   assert.deepEqual(turnero.figures.map((figure) => figure.value.es), ['3', '+5', '6', '5 s']);
-  assert.deepEqual(home.page, { href: 'turnero/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'turnero/', label: both('Ver las pantallas →', 'See the screens →') });
   assert.equal(home.link, undefined);
 });
 
@@ -314,11 +335,15 @@ test('R51 (S9): five numbered sections in order', () => {
   turnero.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
 });
 
-test('R51 (S11–S14): four steps beside the kiosk photo, the desk and settings in windows, and four ticket steps', () => {
-  const { shots, photos } = panel('turnero');
+test('R51 (S11–S14, S64): four steps beside the kiosk photo of the panel, the desk and settings in windows, and four ticket steps', () => {
+  const { photos } = panel('turnero');
   assert.deepEqual(turneroPart('advisor').steps.map((step) => step.lead.es), ['Sacar turno.', 'Esperar sentado.', 'Llamar.', 'Ajustar.']);
   assert.deepEqual([turneroPart('advisor').capture.src, turneroPart('advisor').capture.frame], [photos[0], 'photo']);
-  assert.deepEqual(turneroPart('app').screens.map(({ src, frame, caption }) => [shots.findIndex((shot) => shot.src === src), frame, caption]), [[1, 'window', shots[1].caption], [2, 'window', shots[2].caption]]);
+  assert.deepEqual(turneroPart('app').screens.map(({ src, frame, caption }) => [src, frame, caption]), [
+    ['assets/site/turnero-puesto.webp', 'window', both('Puesto · cola', 'Desk · queue')],
+    ['assets/site/turnero-config.webp', 'window', both('Configuración', 'Settings')]
+  ]);
+  for (const { src } of turneroPart('app').screens) assert.ok(onlyOnThePage(src), `${src} left the panel`);
   assert.deepEqual(turneroPart('app').screens.map((screen) => screen.title.es), ['Puesto de atención', 'Configuración']);
   assert.deepEqual(turneroPart('safety').cuts.map((cut) => cut.title.es), ['El tótem pide el turno', 'La base lo numera', 'El puente lo imprime', 'Sale el ticket']);
 });
@@ -342,7 +367,7 @@ test('R52 (S4–S8, S19): the header follows the panel, shows its sample chat in
   assert.deepEqual(reibot.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
   assert.deepEqual(reibot.capture, { of: 'reibot', frame: 'chat' });
   assert.deepEqual(reibot.figures.map((figure) => figure.value.es), ['22', '6', '1', '4']);
-  assert.deepEqual(home.page, { href: 'reibot/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'reibot/', label: both('Ver comandos →', 'See commands →') });
   assert.equal(home.link, undefined);
 });
 
@@ -379,7 +404,7 @@ test('R53 (S4–S8, S19, S22): the header follows the panel, shows its capture i
   assert.deepEqual(course.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
   assert.deepEqual(course.capture, { src: shot.src, alt: shot.alt, caption: both('Curso Inicial 2022 - UNLP Informática'), frame: 'window' });
   assert.deepEqual(course.figures.map((figure) => figure.value.es), ['16', '5', '3', '2']);
-  assert.deepEqual(home.page, { href: 'curso-inicial/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'curso-inicial/', label: both('Ver cómo funcionó →', 'See how it worked →') });
 });
 
 test('R53 (S9): five numbered sections in order', () => {
@@ -416,22 +441,38 @@ test('R54 (S4–S8, S19, S23): the header follows the panel, shows its projected
   assert.deepEqual(cinema.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
   assert.deepEqual(cinema.capture, { src: home.app.src, alt: home.app.alt, frame: 'screen' });
   assert.deepEqual(cinema.figures.map((figure) => figure.value.es), ['3', '1', '3', '1']);
-  assert.deepEqual(home.page, { href: 'cinema/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'cinema/', label: both('Seguir leyendo →', 'Keep reading →') });
 });
 
-test('R54 (S9): five numbered sections in order', () => {
-  assert.deepEqual(cinema.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'stack']);
+test('R54 (S67): six numbered sections in order, the screens fifth', () => {
+  assert.deepEqual(cinema.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'app', 'stack']);
   cinema.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  assert.deepEqual([cinemaPart('app').name, cinemaPart('app').title], [both('05 · Las pantallas', '05 · The screens'), both('Votar y mirar los números', 'Voting and watching the numbers')]);
 });
 
-test('R54 (S11–S14): four steps with no code beside the films window; four rule cards and four pass items', () => {
-  const films = panel('cinema').shots.find((item) => item.src.endsWith('/cine-peliculas.webp'));
+test('R54 (S11–S14, S84): four steps with no code beside the films window, which left the panel; four rule cards and four pass items', () => {
   const steps = cinemaPart('advisor').steps;
   assert.deepEqual(steps.map((step) => step.lead.es), ['Entrar.', 'Elegir.', 'Votar.', 'Seguir.']);
   assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code)), []);
-  assert.deepEqual(cinemaPart('advisor').capture, { src: films.src, alt: films.alt, caption: both('Cinema CEFI'), frame: 'window' });
+  assert.deepEqual(cinemaPart('advisor').capture, {
+    src: 'assets/site/cine-peliculas.webp',
+    alt: both('Películas en votación, con sus pósters', 'Films up for the vote, with their posters'),
+    caption: both('Cinema CEFI'),
+    frame: 'window'
+  });
+  assert.ok(onlyOnThePage(cinemaPart('advisor').capture.src));
   assert.deepEqual(cinemaPart('gates').cards.map((card) => card.title.es), ['Abre el jueves, cierra el miércoles', 'Tres votos, uno por película', 'El 2º y el 3º siguen', 'Semanas sin función']);
   assert.deepEqual(cinemaPart('safety').cuts.map((cut) => cut.title.es), ['Lee el tablero', 'Prepara cada película', 'Cuenta los votos', 'Publica']);
+});
+
+test('R54, R58 (S8, S68): the vote and stats screens, each in a window headed "Cinema CEFI", live only on this page', () => {
+  assert.deepEqual(cinemaPart('app').screens.map(({ src, alt, caption, frame, title, text }) => [src, alt.es, alt.en, caption, frame, title, text]), [
+    ['assets/site/cine-pelicula.webp', 'Una película: tráiler, sinopsis y botón para votarla', 'One film: trailer, synopsis and the button to vote for it', both('Cinema CEFI'), 'window',
+      both('Votar', 'Vote'), both('El tráiler, la sinopsis y el botón del voto en la misma pantalla.', 'The trailer, the synopsis and the vote button on the same screen.')],
+    ['assets/site/cine-estadisticas.webp', 'Votos y participantes de la semana, del mes y en total', 'Votes and voters this week, this month and overall', both('Cinema CEFI'), 'window',
+      both('Estadísticas', 'Stats'), both('Votos y participantes de la semana, del mes y desde el primer día.', 'Votes and voters this week, this month and since day one.')]
+  ]);
+  for (const { src } of cinemaPart('app').screens) assert.ok(onlyOnThePage(src), `${src} left the panel`);
 });
 
 test('R54 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository', () => {
@@ -453,31 +494,44 @@ test('R55 (S4–S8, S19, S23): the header follows the panel, shows its costing c
   assert.equal(pyzza.back.href, '../#pizzas');
   assert.deepEqual(pyzza.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
   assert.deepEqual(pyzza.actions[1].label, both('Ver cómo se calcula ↓', 'See how it is worked out ↓'));
-  assert.deepEqual(pyzza.capture, { src: home.app.src, alt: home.app.alt, caption: both('Costeo', 'Costing'), frame: 'window' });
+  assert.deepEqual(pyzza.capture, { src: home.app.src, alt: home.app.alt, caption: both('Costeo · Margarita', 'Costing · Margarita'), frame: 'window' });
   assert.deepEqual(pyzza.figures.map((figure) => figure.value.es), ['11', '12', '53', '$50']);
-  assert.deepEqual(home.page, { href: 'pyzza/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'pyzza/', label: both('Continuar leyendo →', 'Continue reading →') });
 });
 
-test('R55 (S9): five numbered sections in order', () => {
-  assert.deepEqual(pyzza.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'stack']);
+test('R55 (S70): six numbered sections in order, the screens fifth', () => {
+  assert.deepEqual(pyzza.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'app', 'stack']);
   pyzza.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  assert.deepEqual([pyzzaPart('app').name, pyzzaPart('app').title], [both('05 · Las pantallas', '05 · The screens'), both('Recetas y preparaciones', 'Recipes and preparations')]);
 });
 
-test('R55 (S11–S14): four steps with no code beside the cropped ingredients window; four rule cards and four recalculation items', () => {
-  const ingredients = panel('pizzas').shots.find((item) => item.src.endsWith('/pyzza-ingredientes.webp'));
+test('R55 (S11–S14, S84): four steps with no code beside the cropped ingredients window; four rule cards and four recalculation items', () => {
   const steps = pyzzaPart('advisor').steps;
   assert.deepEqual(steps.map((step) => step.lead.es), ['Cargar.', 'Actualizar.', 'Armar.', 'Vender.']);
   assert.deepEqual(steps.map((step) => step.lead.en), ['Enter.', 'Update.', 'Build.', 'Sell.']);
   assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code)), []);
   assert.deepEqual(pyzzaPart('advisor').capture, {
-    src: ingredients.src.replace('pyzza-ingredientes.webp', 'pyzza-ingredientes-lista.webp'),
-    from: ingredients.src,
-    alt: ingredients.alt,
+    src: 'assets/site/pyzza-ingredientes-lista.webp',
+    from: 'assets/site/pyzza-ingredientes.webp',
+    alt: both('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'),
     caption: both('Ingredientes', 'Ingredients'),
     frame: 'window'
   });
+  assert.ok(onlyOnThePage(pyzzaPart('advisor').capture.from), 'the ingredients capture left the panel');
   assert.deepEqual(pyzzaPart('gates').cards.map((card) => card.title.es), ['La merma también se paga', 'Recetas dentro de recetas', 'El gas por minuto', 'Margen y redondeo']);
   assert.deepEqual(pyzzaPart('safety').cuts.map((cut) => cut.title.es), ['Guarda el precio', 'Recalcula las preparaciones', 'Recalcula las pizzas', 'Actualiza la carta']);
+});
+
+test('R55, R58 (S71, S72): the rules section prints the Margarita receipt under its cards, and the recipes and preparations screens live only on this page', () => {
+  assert.deepEqual(pyzzaPart('gates').receipt.title, both('Margarita · costo real', 'Margarita · real cost'));
+  assert.equal(pyzzaPart('gates').receipt.rows.length, 7);
+  assert.deepEqual(pyzzaPart('app').screens.map(({ src, alt, caption, frame, title, text }) => [src, alt.es, caption, frame, title, text]), [
+    ['assets/site/pyzza-recetas.webp', 'Recetas con foto, ingredientes y precio de venta', both('Recetas', 'Recipes'), 'window',
+      both('Recetas', 'Recipes'), both('Cada pizza con su foto, sus ingredientes y su precio de venta.', 'Every pizza with its photo, its ingredients and its sale price.')],
+    ['assets/site/pyzza-preparaciones.webp', 'Preparaciones con su rendimiento y costo por unidad', both('Preparaciones', 'Preparations'), 'window',
+      both('Preparaciones', 'Preparations'), both('Cada preparación con su rendimiento y su costo por unidad.', 'Every preparation with its yield and its cost per unit.')]
+  ]);
+  for (const { src } of pyzzaPart('app').screens) assert.ok(onlyOnThePage(src), `${src} left the panel`);
 });
 
 test('R55 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository or the image host', () => {
@@ -503,7 +557,7 @@ test('R56 (S1, S4, S5, S6, S7, S8, S19): the Centro de Estudiantes page: its tit
     frame: 'photo'
   });
   assert.deepEqual(centro.figures.map((figure) => [figure.value.es, figure.value.en]), [['1.670', '1,670'], ['61,92 %', '61.92%'], ['+888', '+888'], ['+3.500', '+3,500']]);
-  assert.deepEqual(home.page, { href: 'centro-estudiantes/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'centro-estudiantes/', label: both('Ver la historia →', 'Read the story →') });
 });
 
 test('R56 (S9, S10, S11): three sections; the election rows give each list its votes and share, the bar its votes over the larger count', () => {
@@ -519,12 +573,19 @@ test('R56 (S9, S10, S11): three sections; the election rows give each list its v
   assert.equal(centro.figures[2].value.es, `+${1670 - 782}`);
 });
 
-test('R56 (S12, S14, S16, S17): the systems lead to their own pages, the courses are the panel\'s own, the contact leads back to the panel', () => {
+test('R56 (S12, S14, S16, S17, S74): the systems lead to their own pages, the courses live only on this page, the contact leads back to the panel', () => {
   const cards = centroPart('built').apps;
   assert.deepEqual(cards.map((card) => [card.title, card.href]), [[panel('reibot').title, '../reibot/'], [panel('cinema').title, '../cinema/'], [both('Curso Inicial 2022', 'Curso Inicial 2022'), '../curso-inicial/']]);
   // R56 names the third card by the course, in Spanish in both languages, not by the panel's English title.
   assert.deepEqual(centroPart('built').more, both('Ver el proyecto →', 'See the project →'));
-  assert.deepEqual(centroPart('lessons').courses, panel('leadership').lessons);
+  const { courses } = centroPart('lessons');
+  assert.deepEqual(courses.map((course) => course.link), [
+    'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym',
+    'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_'
+  ]);
+  assert.deepEqual(courses.map((course) => course.shots.length), [5, 4]);
+  for (const { src } of courses.flatMap((course) => course.shots)) assert.ok(onlyOnThePage(src), `${src} is not on the portfolio`);
+  assert.equal(panel('leadership').lessons, undefined);
   assert.deepEqual(centro.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#leadership']);
   assert.doesNotMatch(JSON.stringify(centro), /github|reimonlp|instagram|blanco|blank/i);
 });
@@ -541,7 +602,8 @@ test('R57 (S1, S4, S12–S17): the Menú page: its title, back link, window capt
   assert.deepEqual([menu.capture.src, menu.capture.frame, menu.capture.caption], ['assets/site/menu-escritorio.webp', 'window', both('menu.reimon.dev')]);
   assert.deepEqual(menu.figures.map((figure) => figure.value.es), ['92', '145', '6', '0']);
   assert.equal(home.scenarios, 92);
-  assert.deepEqual(home.page, { href: 'menu/', label: both('Ver el proyecto en detalle →', 'See the project in detail →') });
+  assert.deepEqual(home.page, { href: 'menu/', label: both('Explorar la app →', 'Explore the app →') });
+  assert.ok(onlyOnThePage(menu.capture.src), 'the desktop window lives only on this page');
 });
 
 test('R57 (S18, S20–S24): seven sections; four steps, four cards, two screens, five progress rows, four areas that add up to the badge', () => {
@@ -549,7 +611,8 @@ test('R57 (S18, S20–S24): seven sections; four steps, four cards, two screens,
   menu.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
   assert.equal(menuPart('advisor').steps.length, 4);
   assert.equal(menuPart('gates').cards.length, 4);
-  assert.deepEqual(menuPart('app').screens.map((screen) => screen.src), panel('menu').shots.map((shot) => shot.src));
+  assert.deepEqual(menuPart('app').screens.map((screen) => screen.src), ['assets/site/menu-recetas.webp', panel('menu').shots[0].src]);
+  assert.ok(onlyOnThePage(menuPart('app').screens[0].src), 'the recipe list lives only on this page');
   assert.deepEqual(menuPart('speed').rows.map((row) => row.tag.es), ['16 dic', '17 dic', '18 dic', 'Ahora', 'Después']);
   const { uses, more } = menuPart('tested');
   assert.deepEqual(uses.map((use) => use.count), [32, 28, 18, 14]);

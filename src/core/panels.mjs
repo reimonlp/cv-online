@@ -447,7 +447,7 @@ export const PANELS = [
       'Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno.',
       'Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.'
     ),
-    // Single costing capture on the portfolio panel; till receipt, polaroids and other screens live on /pyzza/.
+    // R27, R58: the costing is the panel's one capture; the receipt and the other screens live on /pyzza/ (R55).
     app: shot('pyzza-margarita.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price'), t('Costeo · Margarita', 'Costing · Margarita')),
     page: { href: 'pyzza/', label: t('Continuar leyendo →', 'Continue reading →') }
   },

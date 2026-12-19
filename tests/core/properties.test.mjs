@@ -206,13 +206,15 @@ test('property: an amount in pesos differs between languages only in the decimal
   }
 });
 
-test('property: every course taught links once to a public playlist, and each of its frames is a registered image with text in both languages', () => {
-  const courses = PANELS.flatMap((item) => item.lessons ?? []);
+test('property: every course taught links once, from its project page, to a public playlist the portfolio does not link, and each of its frames is a registered image with text in both languages (R5, R29, R56)', () => {
+  const courses = PAGES.flatMap((page) => page.sections.flatMap((section) => section.courses ?? []));
   assert.ok(courses.length > 0);
-  const links = externalLinks();
+  assert.equal(PANELS.some((item) => item.lessons), false, 'no panel carries a course');
+  const pageLinks = PAGES.flatMap((page) => JSON.stringify(page).match(/https:\/\/www\.youtube\.com\/[^"]+/g) ?? []);
   for (const course of courses) {
-    assert.equal(links.filter((link) => link === course.link).length, 1);
-    assert.ok(PUBLIC_LINKS.includes(course.link));
+    assert.match(course.link, /^https:\/\/www\.youtube\.com\/playlist\?list=/);
+    assert.equal(pageLinks.filter((link) => link === course.link).length, 1);
+    assert.ok(!externalLinks().includes(course.link) && !PUBLIC_LINKS.includes(course.link), `${course.link} is not on the portfolio`);
     assert.ok(course.shots.length > 0);
     for (const shot of course.shots) {
       assert.notEqual(fullSize(shot.src), null, shot.src);
@@ -349,7 +351,7 @@ test('property: a bdd-pipeline usage row that points at a portfolio panel counts
   assert.deepEqual(badged.filter((href) => !linked.some((use) => use.href === href)), [], 'every badged panel has its usage row');
 });
 
-test('property: every image of a project page is a registered capture of its panel (its projected app capture included), a registered crop of one that names it (R55), a class frame of its courses (R56), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder', () => {
+test('property: every image of a project page is its panel\'s (described as there), or one that left the panels (registered and described in both languages, on no panel), a registered crop of one that names it (R55), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder (R48, R58)', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -359,6 +361,8 @@ test('property: every image of a project page is a registered capture of its pan
     }
     return found;
   };
+  const panelCaptures = (item) => [...(item.shots ?? []), item.app].filter(Boolean);
+  const onAnyPanel = (src) => PANELS.some((item) => panelCaptures(item).some((capture) => capture.src === src) || (item.photos ?? []).includes(src));
   for (const page of PAGES) {
     const panelOf = PANELS.find((item) => item.page?.href === `${page.id}/`);
     assert.ok(panelOf, `${page.id} has a panel that links to it`);
@@ -377,9 +381,14 @@ test('property: every image of a project page is a registered capture of its pan
       else if (item.src) {
         // A crop names the capture it was cut from, and is registered as an image of its own (R55).
         if (item.from) assert.ok(item.src !== item.from && imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is a registered crop`);
-        const shot = [...(panelOf.shots ?? []), ...(panelOf.lessons ?? []).flatMap((course) => course.shots), panelOf.app].filter(Boolean).find((candidate) => candidate.src === (item.from ?? item.src));
-        assert.ok(shot, `${page.id}: ${item.src} is a capture of its panel`);
-        assert.deepEqual(item.alt, shot.alt);
+        const source = item.from ?? item.src;
+        const own = panelCaptures(panelOf).find((candidate) => candidate.src === source);
+        if (own) assert.deepEqual(item.alt, own.alt, `${page.id}: ${item.src} is described as on its panel`);
+        else {
+          assert.ok(!onAnyPanel(source), `${page.id}: ${source} is another panel's capture`);
+          assert.ok(imageEntry(source), `${page.id}: ${source} is a registered image`);
+          assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is described in both languages`);
+        }
       }
       if (item.href) assert.match(item.href, /^(\.\.\/|#|mailto:|https:\/\/)/, `${page.id}: ${item.href} is relative to its folder or leaves the site`);
     }
@@ -440,7 +449,7 @@ test("property: a capture that draws a panel's chat names a panel of the page th
   }
 });
 
-test('property: a crop on a project page is part of the capture it names: no larger in either side, named after it, and described as it (R55)', () => {
+test('property: a crop on a project page is part of the capture it names: no larger in either side, named after it, and described in both languages (R55)', () => {
   const crops = [];
   const walk = (node) => {
     if (Array.isArray(node)) node.forEach(walk);
@@ -456,8 +465,7 @@ test('property: a crop on a project page is part of the capture it names: no lar
     assert.ok(part && whole, `${crop.src} and ${crop.from} are registered`);
     assert.ok(part.width <= whole.width && part.height <= whole.height, `${crop.src} fits inside ${crop.from}`);
     assert.ok(crop.src.replace(/\.webp$/, '').startsWith(crop.from.replace(/\.webp$/, '') + '-'), `${crop.src} is named after ${crop.from}`);
-    const owner = PANELS.flatMap((item) => [...(item.shots ?? []), item.app].filter(Boolean)).find((shot) => shot.src === crop.from);
-    assert.deepEqual(crop.alt, owner?.alt, `${crop.src} is described as its capture`);
+    assert.ok(crop.alt.es && crop.alt.en, `${crop.src} is described in both languages`);
   }
 });
 
@@ -472,11 +480,17 @@ test('property: a project page links only inside the site, to a page the build s
   };
   const ids = PAGES.map((page) => page.id);
   const panelIds = PANELS.map((item) => item.id);
-  const ownRepository = { 'bdd-pipeline': ['https://github.com/reimonlp/bdd-pipeline'], 'tareas-hogar': ['https://github.com/neurohogar/tareas-hogar'], menu: ['https://github.com/neurohogar/meal-planner', 'https://menu.reimon.dev/'] };
+  // The public addresses that only a project page links (R5): repositories, the live Menú app and the class playlists.
+  const ownRepository = {
+    'bdd-pipeline': ['https://github.com/reimonlp/bdd-pipeline'],
+    'tareas-hogar': ['https://github.com/neurohogar/tareas-hogar'],
+    menu: ['https://github.com/neurohogar/meal-planner', 'https://menu.reimon.dev/'],
+    'centro-estudiantes': ['https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym', 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6mZvDl_']
+  };
   for (const id of ids) {
     const home = PANELS.find((item) => item.page?.href === `${id}/`);
     assert.ok(home, `${id}: a panel leads to it`);
-    const own = [home.link, home.live?.href, ...(home.lessons ?? []).map((course) => course.link)].filter(Boolean);
+    const own = [home.link, home.live?.href].filter(Boolean);
     for (const address of addresses(projectPage(id))) {
       const page = /^\.\.\/([a-z-]+)\/$/.exec(address)?.[1];
       const hash = /^\.\.\/#([a-z-]+)$/.exec(address)?.[1];
