@@ -1383,5 +1383,61 @@
       "language" : "English",
       "name" : "Ramón Ligorria"
     } ]
+  }, {
+    "name" : "Project page 51",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <project> project page in <language>",
+      "parameters" : [ "project", "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> project page is laid out in <layout>",
+      "parameters" : [ "project", "layout" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every text of the <project> project page is the <language> text of its page data in src/core",
+      "parameters" : [ "project", "language" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "language" : "Spanish",
+      "layout" : "its own layout, with no row of figures and no section numbers"
+    }, {
+      "project" : "Pyzza!",
+      "language" : "English",
+      "layout" : "its own layout, with no row of figures and no section numbers"
+    }, {
+      "project" : "bdd-pipeline",
+      "language" : "English",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Germinator",
+      "language" : "Spanish",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Tareas Hogar",
+      "language" : "English",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Turnero",
+      "language" : "Spanish",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Curso Inicial",
+      "language" : "English",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Cinema CEFI",
+      "language" : "Spanish",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "language" : "English",
+      "layout" : "the project page template, with numbered sections"
+    }, {
+      "project" : "Menú",
+      "language" : "Spanish",
+      "layout" : "the project page template, with numbered sections"
+    } ]
   } ]
 }

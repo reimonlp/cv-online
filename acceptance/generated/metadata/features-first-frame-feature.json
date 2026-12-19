@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/first-frame.feature",
+  "ir_path": "acceptance/generated/ir/first-frame.json",
+  "implementation_hash": "sha256:98c0b0c00a7ed7ccf69cb51e775fc0baf1ec1262d863c79939b328f29b271a11",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/first-frame.acceptance.test.ts"
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "name" : "First frame",
+  "scenarios" : [ {
+    "name" : "First frame 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/<file> holds the content of its page before any script runs",
+      "parameters" : [ "file" ]
+    } ],
+    "examples" : [ {
+      "file" : "index.html"
+    }, {
+      "file" : "bdd-pipeline/index.html"
+    }, {
+      "file" : "germinator/index.html"
+    }, {
+      "file" : "tareas-hogar/index.html"
+    }, {
+      "file" : "turnero/index.html"
+    }, {
+      "file" : "reibot/index.html"
+    }, {
+      "file" : "curso-inicial/index.html"
+    }, {
+      "file" : "cinema/index.html"
+    }, {
+      "file" : "pyzza/index.html"
+    }, {
+      "file" : "centro-estudiantes/index.html"
+    }, {
+      "file" : "menu/index.html"
+    } ]
+  }, {
+    "name" : "First frame 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I arrive at the <page> by <arrival>",
+      "parameters" : [ "page", "arrival" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the first frame of the <page> is in English, with its lang, tab title and description in English",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the language of the <page> never changes in view",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio",
+      "arrival" : "a direct visit"
+    }, {
+      "page" : "portfolio",
+      "arrival" : "a reload"
+    }, {
+      "page" : "portfolio",
+      "arrival" : "the back link of the reiBOT project page"
+    }, {
+      "page" : "portfolio",
+      "arrival" : "the back link of the Pyzza! project page"
+    }, {
+      "page" : "reiBOT project page",
+      "arrival" : "the reiBOT panel's detail link"
+    }, {
+      "page" : "reiBOT project page",
+      "arrival" : "a reload"
+    }, {
+      "page" : "Pyzza! project page",
+      "arrival" : "the Pyzza! panel's detail link"
+    }, {
+      "page" : "Pyzza! project page",
+      "arrival" : "a direct visit"
+    }, {
+      "page" : "bdd-pipeline project page",
+      "arrival" : "a direct visit"
+    }, {
+      "page" : "Germinator project page",
+      "arrival" : "the Germinator panel's detail link"
+    }, {
+      "page" : "Tareas Hogar project page",
+      "arrival" : "a reload"
+    }, {
+      "page" : "Turnero project page",
+      "arrival" : "a direct visit"
+    }, {
+      "page" : "Curso Inicial project page",
+      "arrival" : "the Curso Inicial panel's detail link"
+    }, {
+      "page" : "Cinema CEFI project page",
+      "arrival" : "a reload"
+    }, {
+      "page" : "Centro de Estudiantes project page",
+      "arrival" : "a direct visit"
+    }, {
+      "page" : "Menú project page",
+      "arrival" : "the Menú panel's detail link"
+    } ]
+  }, {
+    "name" : "First frame 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "I go back to the portfolio by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the first frame of the portfolio is in English, with its lang, tab title and description in English"
+    }, {
+      "keyword" : "And",
+      "text" : "the language of the portfolio never changes in view"
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "way" : "the back link of the reiBOT project page"
+    }, {
+      "project" : "reiBOT",
+      "way" : "the browser's back button"
+    }, {
+      "project" : "Pyzza!",
+      "way" : "the browser's back button"
+    }, {
+      "project" : "Cinema CEFI",
+      "way" : "the back link of the Cinema CEFI project page"
+    } ]
+  }, {
+    "name" : "First frame 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the first frame of the <page> is in Spanish, with its lang, tab title and description in Spanish",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the language of the <page> never changes in view",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Pyzza! project page"
+    }, {
+      "page" : "bdd-pipeline project page"
+    } ]
+  }, {
+    "name" : "First frame 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the browser refuses local storage"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the first frame of the <project> project page is in Spanish, with its lang, tab title and description in Spanish",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the language of the <project> project page never changes in view",
+      "parameters" : [ "project" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT"
+    }, {
+      "project" : "Pyzza!"
+    }, {
+      "project" : "bdd-pipeline"
+    } ]
+  }, {
+    "name" : "First frame 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "English was stored by an earlier visit"
+    }, {
+      "keyword" : "And",
+      "text" : "scripts are off"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the <page> keeping what is stored",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <page> is in Spanish",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <page> shows all its content",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <page> shows no language toggle",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Pyzza! project page"
+    }, {
+      "page" : "bdd-pipeline project page"
+    } ]
+  }, {
+    "name" : "First frame 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "scripts are off"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline case of the <page> stands still",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "bdd-pipeline project page"
+    } ]
+  } ]
+}

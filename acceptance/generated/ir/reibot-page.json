@@ -189,27 +189,35 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header of the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar"
+      "text" : "the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar, in an aside"
     }, {
       "keyword" : "And",
       "text" : "every message of the sample chat of the reiBOT project page is in Spanish and marked as Spanish"
     }, {
       "keyword" : "And",
-      "text" : "the header phone of the reiBOT project page sits <place> the title",
+      "text" : "the phone of the reiBOT project page sits <place>",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
       "language" : "Spanish",
-      "place" : "under"
+      "place" : "under the hero"
     }, {
       "size" : "768x1024",
       "language" : "English",
-      "place" : "under"
+      "place" : "under the hero"
+    }, {
+      "size" : "959x900",
+      "language" : "Spanish",
+      "place" : "under the hero"
+    }, {
+      "size" : "960x900",
+      "language" : "English",
+      "place" : "beside the whole story, fixed in view while it scrolls"
     }, {
       "size" : "1440x900",
-      "language" : "English",
-      "place" : "beside"
+      "language" : "Spanish",
+      "place" : "beside the whole story, fixed in view while it scrolls"
     } ]
   }, {
     "name" : "reiBOT page 11",
@@ -225,15 +233,21 @@
       "keyword" : "And",
       "text" : "the header button \"<commands>\" jumps to #advisor-title of the reiBOT project page",
       "parameters" : [ "commands" ]
+    }, {
+      "keyword" : "And",
+      "text" : "#advisor-title of the reiBOT project page is the heading of its section <section>",
+      "parameters" : [ "section" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "talk" : "Hablemos",
-      "commands" : "Ver los comandos ↓"
+      "commands" : "Ver los comandos ↓",
+      "section" : "02"
     }, {
       "language" : "English",
       "talk" : "Let's talk",
-      "commands" : "See the commands ↓"
+      "commands" : "See the commands ↓",
+      "section" : "02"
     } ]
   }, {
     "name" : "reiBOT page 12",
@@ -295,18 +309,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the reiBOT project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the reiBOT project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the reiBOT project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the reiBOT project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo se usa, 03 · Moderación, 04 · La API, 05 · Con qué está hecho"
+      "sections" : "El problema, Cómo se usa, Moderación, La API, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How it is used, 03 · Moderation, 04 · The API, 05 · What it is built with"
+      "sections" : "The problem, How it is used, Moderation, The API, What it is built with"
     } ]
   }, {
     "name" : "reiBOT page 14",
@@ -418,90 +435,88 @@
       "keyword" : "And",
       "text" : "step <position> of section 02 of the reiBOT project page shows \"<commands>\" in monospace",
       "parameters" : [ "position", "commands" ]
+    }, {
+      "keyword" : "And",
+      "text" : "step <position> of section 02 of the reiBOT project page comes after a sent WhatsApp bubble reading \"<sent>\"",
+      "parameters" : [ "position", "sent" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
       "lead" : "Buscar.",
       "commands" : "!g b <materia>",
+      "sent" : "!g b <materia>",
       "step" : "Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código."
     }, {
       "language" : "English",
       "position" : "1",
       "lead" : "Search.",
       "commands" : "!g b <subject>",
+      "sent" : "!g b <subject>",
       "step" : "Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code."
     }, {
       "language" : "Spanish",
       "position" : "2",
       "lead" : "Sumarse.",
       "commands" : "!g i <código>",
+      "sent" : "!g i <código>",
       "step" : "Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado."
     }, {
       "language" : "English",
       "position" : "2",
       "lead" : "Join.",
       "commands" : "!g i <code>",
+      "sent" : "!g i <code>",
       "step" : "Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private."
     }, {
       "language" : "Spanish",
       "position" : "3",
       "lead" : "Preguntar.",
       "commands" : "!becas, !siu, !wifi",
+      "sent" : "!becas",
       "step" : "Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi."
     }, {
       "language" : "English",
       "position" : "3",
       "lead" : "Ask.",
       "commands" : "!becas, !siu, !wifi",
+      "sent" : "!becas",
       "step" : "Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi."
     }, {
       "language" : "Spanish",
       "position" : "4",
       "lead" : "Sumar respuestas.",
       "commands" : "!faq <nombre>",
+      "sent" : "!faq <nombre>",
       "step" : "Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva."
     }, {
       "language" : "English",
       "position" : "4",
       "lead" : "Add answers.",
       "commands" : "!faq <name>",
+      "sent" : "!faq <name>",
       "step" : "Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer."
     } ]
   }, {
     "name" : "reiBOT page 17",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
       "text" : "I open the reiBOT project page in <language>",
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "section 02 of the reiBOT project page shows the image \"<avatar>\" in a round frame, with no phone, window or television",
+      "text" : "no image of the reiBOT project page is described \"<avatar>\"",
       "parameters" : [ "avatar" ]
     }, {
       "keyword" : "And",
-      "text" : "the avatar of the reiBOT project page sits <place> the steps",
-      "parameters" : [ "place" ]
+      "text" : "the phone with the sample chat is the only capture of the reiBOT project page"
     } ],
     "examples" : [ {
-      "size" : "390x844",
       "language" : "Spanish",
-      "place" : "under",
       "avatar" : "Avatar de reiBOT"
     }, {
-      "size" : "768x1024",
       "language" : "English",
-      "place" : "under",
       "avatar" : "reiBOT avatar"
-    }, {
-      "size" : "1440x900",
-      "language" : "Spanish",
-      "place" : "beside",
-      "avatar" : "Avatar de reiBOT"
     } ]
   }, {
     "name" : "reiBOT page 18",
@@ -781,6 +796,16 @@
       "piece" : "phone header"
     }, {
       "piece" : "phone input bar"
+    }, {
+      "piece" : "red rings"
+    }, {
+      "piece" : "glow"
+    }, {
+      "piece" : "dark ground of the figure bubbles"
+    }, {
+      "piece" : "dark ground of the sent bubbles"
+    }, {
+      "piece" : "dark ground of the moderation notices"
     } ]
   }, {
     "name" : "reiBOT page 27",
@@ -837,6 +862,32 @@
     }, {
       "keyword" : "And",
       "text" : "the reiBOT project page is in English"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 29",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the header of the reiBOT project page shows the reiBOT panel's eye as a round badge over the label and the title"
+    }, {
+      "keyword" : "And",
+      "text" : "the eye of the reiBOT project page is decorative, with an empty text alternative"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 30",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the reiBOT panel's red rings run behind the whole reiBOT project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the red rings of the reiBOT project page are hidden from screen readers"
     } ],
     "examples" : [ ]
   } ]

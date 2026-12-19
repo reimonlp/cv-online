@@ -1,0 +1,405 @@
+{
+  "name" : "View transition",
+  "scenarios" : [ {
+    "name" : "View transition 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <page> takes part in cross-document view transitions between pages of the site",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Pyzza! project page"
+    }, {
+      "page" : "bdd-pipeline project page"
+    } ]
+  }, {
+    "name" : "View transition 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <element> of the <project> panel and the <element> of the <project> project page carry the same transition name",
+      "parameters" : [ "element", "project", "element", "project" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "element" : "rings"
+    }, {
+      "project" : "reiBOT",
+      "element" : "eye"
+    }, {
+      "project" : "reiBOT",
+      "element" : "phone"
+    }, {
+      "project" : "reiBOT",
+      "element" : "title"
+    }, {
+      "project" : "reiBOT",
+      "element" : "label"
+    }, {
+      "project" : "Pyzza!",
+      "element" : "costing window"
+    }, {
+      "project" : "Pyzza!",
+      "element" : "title"
+    }, {
+      "project" : "Pyzza!",
+      "element" : "label"
+    } ]
+  }, {
+    "name" : "View transition 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <project> project page with no stored language",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the elements of the <project> project page that carry a transition name are, and are only, \"<elements>\"",
+      "parameters" : [ "project", "elements" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "elements" : "rings, eye, phone, title, label"
+    }, {
+      "project" : "Pyzza!",
+      "elements" : "costing window, title, label"
+    } ]
+  }, {
+    "name" : "View transition 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no element of the portfolio carries a transition name"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> panel carries the same transition names as the <project> project page while the transition runs",
+      "parameters" : [ "project", "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no panel of the portfolio other than the <project> panel carries a transition name",
+      "parameters" : [ "project" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT"
+    }, {
+      "project" : "Pyzza!"
+    } ]
+  }, {
+    "name" : "View transition 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio at an address ending in <hash>",
+      "parameters" : [ "hash" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> panel carries the same transition names as the <project> project page while the transition runs",
+      "parameters" : [ "project", "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> panel is in view and the address ends in <hash>",
+      "parameters" : [ "project", "hash" ]
+    }, {
+      "keyword" : "And",
+      "text" : "once the transition is over no element of the portfolio carries a transition name"
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "hash" : "#reibot",
+      "way" : "the back link of the reiBOT project page"
+    }, {
+      "project" : "reiBOT",
+      "hash" : "#reibot",
+      "way" : "the contact's way back button of the reiBOT project page"
+    }, {
+      "project" : "reiBOT",
+      "hash" : "#reibot",
+      "way" : "the browser's back button"
+    }, {
+      "project" : "Pyzza!",
+      "hash" : "#pizzas",
+      "way" : "the back link of the Pyzza! project page"
+    }, {
+      "project" : "Pyzza!",
+      "hash" : "#pizzas",
+      "way" : "the contact's way back button of the Pyzza! project page"
+    }, {
+      "project" : "Pyzza!",
+      "hash" : "#pizzas",
+      "way" : "the browser's back button"
+    } ]
+  }, {
+    "name" : "View transition 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio at an address ending in <hash>",
+      "parameters" : [ "hash" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I go back to the portfolio by the browser's back button"
+    }, {
+      "keyword" : "When",
+      "text" : "I go forward by the browser's forward button"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> panel carries the same transition names as the <project> project page while the transition runs",
+      "parameters" : [ "project", "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> project page is open in the same tab",
+      "parameters" : [ "project" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "hash" : "#reibot"
+    }, {
+      "project" : "Pyzza!",
+      "hash" : "#pizzas"
+    } ]
+  }, {
+    "name" : "View transition 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "on the <page> the shared elements travel in <shared> seconds and the rest crosses in <rest> seconds",
+      "parameters" : [ "page", "shared", "rest" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "reiBOT project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Pyzza! project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    } ]
+  }, {
+    "name" : "View transition 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is on"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio at an address ending in <hash>",
+      "parameters" : [ "hash" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing animates in the transition to the <project> project page",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> project page is in place, whole and usable",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by the back link of the <project> project page",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing animates in the transition to the portfolio"
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> panel is in view and the address ends in <hash>",
+      "parameters" : [ "project", "hash" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "hash" : "#reibot"
+    }, {
+      "project" : "Pyzza!",
+      "hash" : "#pizzas"
+    } ]
+  }, {
+    "name" : "View transition 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the browser has no cross-document view transitions"
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio at an address ending in <hash>",
+      "parameters" : [ "hash" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> project page is open in the same tab",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no view transition runs"
+    }, {
+      "keyword" : "And",
+      "text" : "the module of the <project> project page loads at once",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> project page is in place, whole and usable",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by the back link of the <project> project page",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> panel is in view and the address ends in <hash>",
+      "parameters" : [ "project", "hash" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "hash" : "#reibot"
+    }, {
+      "project" : "Pyzza!",
+      "hash" : "#pizzas"
+    } ]
+  }, {
+    "name" : "View transition 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I arrive at the <project> project page by <arrival>",
+      "parameters" : [ "project", "arrival" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no view transition runs"
+    }, {
+      "keyword" : "And",
+      "text" : "the module of the <project> project page loads at once",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> project page is in place, whole and usable",
+      "parameters" : [ "project" ]
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "reiBOT",
+      "arrival" : "a new tab"
+    }, {
+      "project" : "Pyzza!",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Pyzza!",
+      "arrival" : "a new tab"
+    } ]
+  }, {
+    "name" : "View transition 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no element of the portfolio carries a transition name"
+    }, {
+      "keyword" : "And",
+      "text" : "no element of the <project> project page carries a transition name",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by the back link of the <project> project page",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no element of the portfolio carries a transition name while the transition runs"
+    } ],
+    "examples" : [ {
+      "project" : "bdd-pipeline"
+    }, {
+      "project" : "Germinator"
+    }, {
+      "project" : "Tareas Hogar"
+    }, {
+      "project" : "Turnero"
+    }, {
+      "project" : "Curso Inicial"
+    }, {
+      "project" : "Cinema CEFI"
+    }, {
+      "project" : "Centro de Estudiantes"
+    }, {
+      "project" : "Menú"
+    } ]
+  }, {
+    "name" : "View transition 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the module of the <project> project page has not loaded while the transition runs",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the module of the <project> project page loads once the transition is over",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by the back link of the <project> project page",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the module of the portfolio has not loaded while the transition runs"
+    }, {
+      "keyword" : "And",
+      "text" : "the module of the portfolio loads once the transition is over"
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT"
+    }, {
+      "project" : "Pyzza!"
+    }, {
+      "project" : "Menú"
+    } ]
+  } ]
+}

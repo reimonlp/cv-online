@@ -1,0 +1,88 @@
+// The built site as a browser first meets it (§7, R59, R60): a page of `dist/` parsed with its inline scripts run and no module yet.
+// The module the inline loader imports is only recorded, never run: what a visitor sees before it is the page's first frame, and
+// when the loader asks for it is what the transition steps judge.
+import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { JSDOM } from 'jsdom';
+import { staleFiles } from '../../scripts/fresh-dist.mjs';
+import { BUILD } from '../../src/core/rules.mjs';
+import { mediaMatches } from './css';
+import { SITE_ADDRESS, type PortfolioWorld } from './world';
+
+/** A page of the built site, first frame on screen. */
+export interface BuiltPage {
+  dom: JSDOM;
+  document: Document;
+  /** The modules the page has asked to load, in order. */
+  loads: string[];
+  /** Whether the browser handed the page a view transition that has not finished. */
+  running: boolean;
+  /** Whether the page was revealed with a view transition at all. */
+  transitioned: boolean;
+  /** The transition ends: the page may load its module. */
+  finish: () => void;
+}
+
+// The site is built once per test process, and only when dist/ is not built from the current sources.
+let built = false;
+export function ensureBuilt() {
+  if (built) return;
+  if (!existsSync(`${BUILD.outputDir}/index.html`) || staleFiles().length) execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  built = true;
+}
+
+export const builtFile = (id: string | null) => `${BUILD.outputDir}/${id ? `${id}/` : ''}index.html`;
+
+interface Arrival {
+  id: string | null;
+  address: string;
+  /** The page it came from, for an arrival by a link or the browser's buttons. */
+  from: string | null;
+  /** Whether a view transition leads into the page. */
+  transition: boolean;
+}
+
+// Opens a built page the way a browser does: parsed (inline scripts run, unless scripts are off), then revealed.
+// The module import of the inline loader is the one thing stood in for: `import(` is recorded.
+export function openBuilt(w: PortfolioWorld, { id, address, from, transition }: Arrival): BuiltPage {
+  ensureBuilt();
+  const source = readFileSync(builtFile(id), 'utf8').replace(/\bimport\(/g, '__load(');
+  const loads: string[] = [];
+  const page = { loads, running: false, transitioned: false } as BuiltPage;
+  const callbacks: (() => void)[] = [];
+  const storage = {
+    getItem: (key: string) => { if (w.storageRefused) throw new Error('Storage refused'); return w.storage.get(key) ?? null; },
+    setItem: (key: string, value: string) => { if (w.storageRefused) throw new Error('Storage refused'); w.storage.set(key, String(value)); }
+  };
+  const dom = new JSDOM(source, {
+    url: address,
+    pretendToBeVisual: true,
+    runScripts: w.scriptsOff ? undefined : 'dangerously',
+    beforeParse(window) {
+      const scope = window as unknown as Record<string, unknown>;
+      scope.__load = (entry: string) => { loads.push(entry); return Promise.resolve({}); };
+      Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
+      scope.matchMedia = (query: string) => ({ matches: mediaMatches(query, w.media), media: query, addEventListener() {}, removeEventListener() {} });
+      if (w.supportsTransitions) scope.onpagereveal = null;
+      if (from) scope.navigation = { activation: { from: { url: from }, entry: { url: address } } };
+    }
+  });
+  page.dom = dom;
+  page.document = dom.window.document;
+  page.finish = () => {
+    page.running = false;
+    for (const run of callbacks.splice(0)) run();
+  };
+  if (w.supportsTransitions && !w.scriptsOff) {
+    // The browser's object for a transition: its `finished` promise settles when the animation ends.
+    const finished = { finally(run: () => void) { callbacks.push(run); return finished; }, then(run: () => void) { callbacks.push(run); return finished; }, catch() { return finished; } };
+    const event = new dom.window.Event('pagereveal');
+    Object.assign(event, { viewTransition: transition ? { finished, ready: finished, skipTransition() {} } : null });
+    page.transitioned = transition;
+    page.running = transition;
+    dom.window.dispatchEvent(event);
+  }
+  return page;
+}
+
+export const siteAddress = (id: string | null) => `${SITE_ADDRESS}${id ? `${id}/` : ''}`;

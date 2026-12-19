@@ -6,8 +6,8 @@ import { dirname, join, normalize } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
-import { BUILD, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, coloursIn, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
+import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, hasLayoutOfItsOwn, withoutNumber, coloursIn, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
@@ -23,17 +23,17 @@ export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared'
 
 // What tells the two pages apart for the steps they share: the name the scenarios give each, its folder, its panel on the portfolio, the
 // chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.
-const SUBJECTS = [
+export const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
   { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 },
   { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 },
   { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
-  { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .num', controls: 6, display: 'main h2' },
+  { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
-  { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .num', controls: 6 },
+  { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .tag', controls: 6 },
   { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'leadership', chapter: 'UNLP', mono: 'main .num', controls: 10 },
   { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .num', controls: 8 }
 ];
@@ -70,15 +70,39 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   // ---------- Where things are on the page ----------
 
-  const header = (w: World) => (main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
-  const sections = (w: World) => Array.from(main(w).children).filter((node) => node.matches('section'));
-  // A numbered section is found by the number its name line starts with.
-  const section = (w: World, number: string) =>
-    sections(w).find((node) => words(node.querySelector('.num')?.textContent ?? '').startsWith(`${number} ·`)) ?? fail(`The page has no section ${number}`);
+  // The pages with a layout of their own (reiBOT, Pyzza!) hold their sections as parts named without a number; the template's are numbered.
+  const parts = (w: World) => Array.from(main(w).querySelectorAll('section.part'));
+  const ownLayout = (w: World) => parts(w).length > 0;
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero')
+    : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
+  const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
+  // A section is found by its place among the parts, or on the template by the number its name line starts with.
+  const section = (w: World, number: string) => (ownLayout(w) ? parts(w)[position(number)] ?? fail(`The page has no section ${number}`)
+    : sections(w).find((node) => words(node.querySelector('.num')?.textContent ?? '').startsWith(`${number} ·`)) ?? fail(`The page has no section ${number}`));
+  const nameLines = (w: World) => all(w, ownLayout(w) ? 'main .tag' : 'main .num');
+  const lastSection = (w: World) => Array.from(main(w).querySelectorAll('section')).at(-1) ?? fail('The page has no section');
+  // What a figure of the header row says: the template's, reiBOT's reply bubbles or Pyzza!'s menu lines.
+  const figureOf = (w: World, at: string) => {
+    if (!ownLayout(w)) {
+      const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
+      return { node: figure, number: text(figure.querySelector('dt')), line: text(figure.querySelector('dd')) };
+    }
+    const bubble = nth(all(w, 'main .rb-figures > li, main .pz-menu > div'), at, 'figure');
+    return bubble.querySelector('dt') ? { node: bubble, number: text(bubble.querySelector('dd')), line: text(bubble.querySelector('dt')) }
+      : { node: bubble, number: text(bubble.querySelector('b')), line: text(bubble.querySelector('span')) };
+  };
+  // The accent shows on the numbers of the figures and on the name lines.
+  const accentNodes = (w: World) => (ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
-    const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.closest('li, figure, .actions'));
+    const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.closest('li, figure, .actions'));
     return found.length === 1 ? found[0] : fail(`Section "${text(node.querySelector('h2'))}" has ${found.length} paragraphs of its own`);
+  };
+  // A step as it reads: the sent bubble that repeats its command (reiBOT) is a piece of its own.
+  const stepWords = (item: Element) => {
+    const copy = item.cloneNode(true) as Element;
+    copy.querySelectorAll('.rb-sent').forEach((bubble) => bubble.remove());
+    return text(copy);
   };
   const stepsOf = (w: World, number = '02') => Array.from(section(w, number).querySelectorAll('ol > li')).filter((item) => !item.closest('figure'));
   const frame = (w: World) => query(w, 'main figure');
@@ -253,6 +277,33 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (w.kind !== 'page' || w.dom.window.location.href !== pageAddress(page.id)) fail(`This tab is at ${w.dom.window.location.href}`);
     } }
   ];
+  // The texts of a page's data as the page shows them: on a layout of its own the name lines carry no number (R52, R55).
+  const ownPairs = (id: string) => (pageStrings(projectPage(id)) as Record<Language, string>[])
+    .map((pair) => (hasLayoutOfItsOwn(id) ? { es: withoutNumber(pair.es), en: withoutNumber(pair.en) } : pair));
+  // Every text of the open page is the page data's, in the language the sentence names.
+  const everyText = (w: World, name: string) => {
+    const language = languageCode(name);
+    const other: Language = language === 'es' ? 'en' : 'es';
+    if (code(w) !== language) fail(`The page is in ${code(w)}`);
+    const document = open(w);
+    const allowed = [...allowedTexts(w, language)];
+    const counts = new Set(data(w).sections.flatMap((item: { uses?: unknown[] }) => item.uses ?? []).map((use: { count: number }) => String(use.count)));
+    // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
+    const walker = document.createTreeWalker(document.body, 4);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const holder = node.parentElement!;
+      const spoken = words(node.textContent ?? '');
+      if (!spoken || holder.closest('script, style, .loop, .narration, .wa, .sr-only, .android .status')) continue;
+      if (!allowed.some((item) => item.includes(spoken)) && !counts.has(spoken)) fail(`"${spoken}" is no text of the page data`);
+    }
+    const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
+      .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
+    for (const [pair, wanted] of ownPairs(idOf(w)).map((item) => [item, words(item[language].replaceAll('`', ''))] as const)) {
+      if (!read.includes(wanted)) fail(`The page does not show "${wanted}"`);
+      const left = words(pair[other].replaceAll('`', ''));
+      if (left !== wanted && left.length >= 8 && read.includes(left) && !allowed.some((item) => item.includes(left))) fail(`Untranslated: "${left}"`);
+    }
+  };
   const shared = (page: Subject): StepDefinition[] => [
     { pattern: /^I print the <page> project page$/, run: (w) => { open(w); h.print(w); } },
     { pattern: /^the <page> project page is in (.+)$/, run: (w, name) => {
@@ -261,29 +312,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(query(w, '.topbar a')), data(w).back.label[expected], 'The back link');
       same(text(query(w, '.pitch')), data(w).pitch[expected], 'The pitch');
     } },
-    { pattern: /^every text of the <page> project page is the (.+) text of its page data in src\/core$/, run: (w, name) => {
-      const language = languageCode(name);
-      const other: Language = language === 'es' ? 'en' : 'es';
-      if (code(w) !== language) fail(`The page is in ${code(w)}`);
-      const document = open(w);
-      const allowed = [...allowedTexts(w, language)];
-      const counts = new Set(data(w).sections.flatMap((item: { uses?: unknown[] }) => item.uses ?? []).map((use: { count: number }) => String(use.count)));
-      // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
-      const walker = document.createTreeWalker(document.body, 4);
-      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        const holder = node.parentElement!;
-        const spoken = words(node.textContent ?? '');
-        if (!spoken || holder.closest('script, style, .loop, .narration, .wa, .sr-only, .android .status')) continue;
-        if (!allowed.some((item) => item.includes(spoken)) && !counts.has(spoken)) fail(`"${spoken}" is no text of the page data`);
-      }
-      const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
-        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
-      for (const [pair, wanted] of (pageStrings(data(w)) as Record<Language, string>[]).map((item) => [item, words(item[language].replaceAll('`', ''))] as const)) {
-        if (!read.includes(wanted)) fail(`The page does not show "${wanted}"`);
-        const left = words(pair[other].replaceAll('`', ''));
-        if (left !== wanted && left.length >= 8 && read.includes(left) && !allowed.some((item) => item.includes(left))) fail(`Untranslated: "${left}"`);
-      }
-    } },
+    { pattern: /^every text of the <page> project page is the (.+) text of its page data in src\/core$/, run: everyText },
     { pattern: /^the <page> project page loads nothing from outside the site$/, run: (w) => {
       if (BUILD.backend || BUILD.runtimeFetch || BUILD.thirdPartyScripts || BUILD.analytics || BUILD.externalFonts) fail('Runtime dependency');
       const outside = (address: string) => /^(https?:)?\/\//.test(address);
@@ -371,9 +400,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (button.hasAttribute('target') || !open(w).getElementById(target)) fail(`The jump does not land on #${target} in this tab`);
     } },
     { pattern: /^figure (.+) of the <page> project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
-      const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
-      same(text(figure.querySelector('dt')), number, `Figure ${at}`);
-      same(text(figure.querySelector('dd')), line, `Figure ${at}'s line`);
+      const figure = figureOf(w, at);
+      same(figure.number, number, `Figure ${at}`);
+      same(figure.line, line, `Figure ${at}'s line`);
     } },
     { pattern: /^the figures of the <page> project page sit (two by two|four in a row|<layout>)$/, run: (w, layout) => {
       const count = columns(w, query(w, '.figures'));
@@ -386,35 +415,72 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(all(w, 'main .num').map(text).join(', '), lines, 'The name lines');
       if (sections(w).filter((node) => node.querySelector('.num')).length !== data(w).sections.length) fail('The name lines do not belong to one section each');
     } },
+    { pattern: /^the name lines of the <page> project page's sections read, in order, "(.+)"$/, run: (w, lines) => {
+      same(nameLines(w).map(text).join(', '), lines, 'The name lines');
+      if (parts(w).filter((node) => node.querySelector('.tag')).length !== data(w).sections.length) fail('The name lines do not belong to one section each');
+    } },
+    { pattern: /^no name line of the <page> project page carries a number$/, run: (w) => {
+      if (!nameLines(w).length) fail('The page has no name lines');
+      for (const line of nameLines(w)) if (/\d/.test(text(line))) fail(`"${text(line)}" carries a number`);
+    } },
+    { pattern: /^#(advisor-title) of the <page> project page is the heading of its section (.+)$/, run: (w, id, number) => {
+      const heading = open(w).getElementById(id) ?? fail(`The page has no #${id}`);
+      if (heading.tagName !== 'H2') fail(`#${id} is a ${heading.tagName}, not a heading of a section`);
+      const found = parts(w).indexOf(heading.closest('section')!) + 1;
+      same(String(found).padStart(2, '0'), number, `The section #${id} heads`);
+    } },
     { pattern: /^the contact call to action closes the <page> project page, with no number and name line$/, run: (w) => {
-      const last = main(w).lastElementChild;
-      if (last?.id !== 'contacto' || last.querySelector('.num')) fail('The page does not end on the call to action with no name line');
-      if (all(w, 'main .num').some((node) => last.contains(node))) fail('The call to action has a number');
+      const last = lastSection(w);
+      if (last.id !== 'contacto' || last.querySelector('.num, .tag')) fail('The page does not end on the call to action with no name line');
+      if (nameLines(w).some((node) => last.contains(node))) fail('The call to action has a number');
     } },
     { pattern: /^the heading of section (.+) of the <page> project page reads "(.+)"$/, run: (w, number, heading) => same(text(section(w, number).querySelector('h2')), heading, `Section ${number}'s heading`) },
     { pattern: /^the (body|lead) of section (.+) of the <page> project page reads "(.+)"$/, run: (w, kind, number, body) => same(text(paragraph(section(w, number))), body, `The ${kind} of section ${number}`) },
     { pattern: /^step (.+) of section (\d+) of the <page> project page reads "(.+)", with "(.+)" in bold$/, run: (w, at, number, step, lead) => {
       const item = nth(stepsOf(w, number), at, 'step');
-      same(text(item), step, `Step ${at}`);
-      const bold = item.firstElementChild;
-      if (!bold || text(bold) !== lead) fail(`Step ${at} does not open with "${lead}" set apart`);
+      same(stepWords(item), step, `Step ${at}`);
+      const bold = item.querySelector('b, strong');
+      if (!bold || text(bold) !== lead || !stepWords(item).startsWith(lead)) fail(`Step ${at} does not open with "${lead}" set apart`);
       if (!['B', 'STRONG'].includes(bold.tagName) && Number(declared(w, bold, 'font-weight') ?? 400) < 600) fail(`"${lead}" is not bold`);
     } },
     { pattern: /^the (.+) of the <page> project page is not printed$/, run: (w, piece) => {
+      if (w.media.type !== 'print') fail('The page is not printing');
+      // What paints on a printed page: a ground of its own in any colour, a gradient or an image.
+      const grounds = (node: Element) => ['background', 'background-color', 'background-image'].map((property) => w.sheet.resolve(node, declared(w, node, property) ?? '', w.media)).join(' ');
+      const paints = (node: Element) => coloursIn(grounds(node)).some((colour) => colour[3] > 0) || /gradient|url\(/.test(grounds(node));
+      const darkGround = (node: Element) => coloursIn(grounds(node)).some((colour) => colour[3] > 0 && !isLightGround(colour));
+      const named = (selector: string) => { const found = all(w, selector); return found.length ? found : fail(`The page has no ${piece}`); };
+      // A glow is a colour the page's ground names or a shadow around a piece.
+      const glowOf = (hex: string) => () => {
+        for (const node of [open(w).documentElement, open(w).body]) if (h.hexes(coloursIn(grounds(node))).includes(hex)) fail(`The printed ${node.tagName.toLowerCase()} names the glow ${hex}`);
+      };
+      const noShadows = () => {
+        for (const node of all(w, 'main *').filter((item) => !item.closest('figure, .bdd-mark'))) {
+          const shadow = declared(w, node, 'box-shadow');
+          if (shadow !== undefined && shadow !== 'none') fail(`${node.className || node.tagName} prints a shadow: ${shadow}`);
+        }
+      };
+      const checks: Record<string, () => void> = {
+        'red rings': () => { for (const node of named('main .rb-rings')) if (shownElement(w.sheet, node, w.media) && paints(node)) fail('The rings print'); },
+        glow: () => { glowOf('#5a0d08')(); noShadows(); },
+        'red glow': () => { glowOf('#dc3545')(); noShadows(); },
+        'Python blue glow': () => { glowOf('#3776ab')(); noShadows(); },
+        'dark ground of the figure bubbles': () => { for (const node of named('main .rb-figures li')) if (darkGround(node)) fail('A figure bubble prints on a dark ground'); },
+        'dark ground of the sent bubbles': () => { for (const node of named('main .rb-sent')) if (darkGround(node)) fail('A sent bubble prints on a dark ground'); },
+        'dark ground of the moderation notices': () => { for (const node of named('main .rb-notices li')) if (darkGround(node)) fail('A moderation notice prints on a dark ground'); }
+      };
+      if (checks[piece]) return checks[piece]();
       const selector = ({
         leaf: '.leaf',
         stones: '.leaf',
         'language toggle': '[data-role="language-toggle"]',
-        'header buttons': 'main > section:first-child .actions a',
+        'header buttons': 'main > section:first-child .actions a, main .rb-hero .actions a, main .pz-hero .actions a',
         'buttons of the contact call to action': '#contacto .actions a',
         // reiBOT's phone prints its chat without the app's header and input bar, as the panel's (R46).
         'phone header': 'main .wa-head',
         'phone input bar': 'main .wa-input'
       } as Record<string, string>)[piece] ?? fail(`Unknown piece "${piece}"`);
-      const found = all(w, selector);
-      if (!found.length) fail(`The page has no ${piece}`);
-      if (w.media.type !== 'print') fail('The page is not printing');
-      for (const node of found) if (shownElement(w.sheet, node, w.media)) fail(`The ${piece} is printed`);
+      for (const node of named(selector)) if (shownElement(w.sheet, node, w.media)) fail(`The ${piece} is printed`);
     } },
     { pattern: /^the chips of section (\d+) of the <page> project page read, in order, "(.+)"$/, run: (w, number, chips) => same(Array.from(section(w, number).querySelectorAll('.chips li')).map(text).join(', '), chips, 'The chips') },
     { pattern: /^the contact call to action of the <page> project page has the address #contacto$/, run: (w) => {
@@ -1144,11 +1210,19 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // ---------- The steps of reiBOT's own content (R52) ----------
 
   const onReibot = (w: World) => { if (idOf(w) !== 'reibot') fail('The reiBOT project page is not open'); };
-  // The header's phone: the site's Android phone holding the panel's chat, as WhatsApp.
+  // The page's one phone: the site's Android phone holding the panel's chat, as WhatsApp, in an aside beside the story.
   const chatPhone = (w: World) => {
-    const found = Array.from(header(w).querySelectorAll('.android'));
-    return found.length === 1 ? found[0] : fail(`The header has ${found.length} phones`);
+    const found = Array.from(main(w).querySelectorAll('.android'));
+    return found.length === 1 ? found[0] : fail(`The page has ${found.length} phones`);
   };
+  const deviceAside = (w: World) => chatPhone(w).closest('aside') ?? fail('The phone is not in an aside');
+  // The box that holds the whole story: the header, every section and the call to action.
+  const storyOf = (w: World) => {
+    const story = header(w).parentElement!;
+    if (story === main(w) || !story.contains(lastSection(w))) fail('The header and the call to action share no box of the story');
+    return story;
+  };
+  const orderOf = (w: World, node: Element) => Number(declared(w, node, 'order') ?? 0);
   // What a message says: its texts, without the name of whom it quotes, which follows the page language.
   const said = (message: Element) => Array.from(message.querySelectorAll('.text')).map((item) => words(item.textContent ?? '')).join(' | ');
   const titledItems = (w: World, number: string, what: string) => {
@@ -1163,16 +1237,17 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const reibotSteps: StepDefinition[] = [
     { pattern: /^the reiBOT project page's ground is the near-black #0c0203 with a #5a0d08 glow$/, run: (w) => { onReibot(w); groundNames(w, ['#0c0203', '#5a0d08']); } },
-    { pattern: /^the accent of the reiBOT project page is the red #ff5a45$/, run: (w) => { onReibot(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#ff5a45'); } },
+    { pattern: /^the accent of the reiBOT project page is the red #ff5a45$/, run: (w) => { onReibot(w); accentIs(w, accentNodes(w), '#ff5a45'); } },
     { pattern: /^the "i" of the title of the reiBOT project page is in the red (#[0-9a-f]{6})$/, run: (w, colour) => {
       onReibot(w);
       const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
       if (marks.length !== 1 || text(marks[0]) !== 'i') fail(`The title marks ${JSON.stringify(marks.map(text))}, not the "i"`);
       accentIs(w, marks, colour);
     } },
-    { pattern: /^the header of the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar$/, run: (w) => {
+    { pattern: /^the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar, in an aside$/, run: (w) => {
       onReibot(w);
       const phone = chatPhone(w);
+      deviceAside(w);
       const parts = ['.wa-head', '.chat', '.wa-input'].map((selector) => phone.querySelector(selector) ?? fail(`The phone shows no ${selector}`));
       for (let i = 1; i < parts.length; i += 1) if (!(parts[i - 1].compareDocumentPosition(parts[i]) & 4)) fail('The phone does not show its header, chat and input bar in order');
       for (const part of [parts[0], parts[2]]) if (inAccessibilityTree(w.sheet, part, w.media)) fail('The phone\'s header or input bar is read by screen readers');
@@ -1181,7 +1256,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const shown = Array.from(parts[1].querySelectorAll(':scope > li')).map(said);
       if (!original.length || JSON.stringify(shown) !== JSON.stringify(original)) fail(`The phone's chat is not the panel's: ${JSON.stringify(shown)}`);
       same(parts[1].getAttribute('aria-label') ?? '', portfolio.document.querySelector('#reibot .chat')!.getAttribute('aria-label') ?? '', 'The chat\'s label');
-      if (header(w).querySelector('.browser, .tv')) fail('The header has a window or a television too');
+      if (main(w).querySelector('.browser, .tv')) fail('The page has a window or a television too');
     } },
     { pattern: /^every message of the sample chat of the reiBOT project page is in Spanish and marked as Spanish$/, run: (w) => {
       onReibot(w);
@@ -1193,20 +1268,88 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         if (said(message) !== spanish[index]) fail(`Message ${index + 1} is not the Spanish original`);
       });
     } },
-    { pattern: /^the header phone of the reiBOT project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+    // Below 960px the phone comes under the hero, before the rest of the story; from 960px it stands beside the whole story and stays in view while it scrolls.
+    { pattern: /^the phone of the reiBOT project page sits (under the hero|beside the whole story, fixed in view while it scrolls|<place>)$/, run: (w, place) => {
       onReibot(w);
-      placed(w, query(w, 'h1'), chatPhone(w), place, 'The phone');
-      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(chatPhone(w)) & 4)) fail('The phone comes before the buttons');
+      const [hero, aside, phone, story] = [header(w), deviceAside(w), chatPhone(w), storyOf(w)];
+      if (place === 'under the hero') {
+        if (declared(w, story, 'display') !== 'contents') fail('The story is a box of its own: the phone cannot sit between its hero and the rest');
+        if (columns(w, main(w)) !== 1) fail(`The page is in ${columns(w, main(w))} columns`);
+        const rest = Array.from(story.children).filter((node) => node !== hero);
+        if (!(orderOf(w, hero) < orderOf(w, aside) && rest.every((node) => orderOf(w, aside) < orderOf(w, node)))) fail('The phone does not come after the hero and before the rest of the story');
+      } else if (place === 'beside the whole story, fixed in view while it scrolls') {
+        if (columns(w, main(w)) !== 2 || story.contains(aside) || declared(w, story, 'display') === 'contents') fail('The phone is not in a column beside the story');
+        const holder = [phone, ...h.ancestorsUntil(phone, undefined).filter((node) => aside.contains(node))].find((node) => declared(w, node, 'position') === 'sticky');
+        if (!holder || !((lengthDeclared(w, holder, 'top') ?? 0) > 0)) fail('The phone does not stay in view while the story scrolls');
+        if (declared(w, aside, 'align-self') !== 'stretch') fail('The phone\'s column is not as tall as the story');
+      } else fail(`Unknown place "${place}"`);
     } },
     { pattern: /^step (.+) of section 02 of the reiBOT project page shows "(.+)" in monospace$/, run: (w, at, commands) => {
       onReibot(w);
-      const codes = Array.from(nth(stepsOf(w, '02'), at, 'step').querySelectorAll('code'));
+      const codes = Array.from(nth(stepsOf(w, '02'), at, 'step').querySelectorAll('code')).filter((node) => !node.closest('.rb-sent'));
       same(codes.map(text).join(', '), commands, `The commands of step ${at}`);
       for (const node of codes) if (!monoFamily(w, node).includes('JetBrains Mono')) fail(`"${text(node)}" is set in ${monoFamily(w, node)}`);
     } },
-    { pattern: /^the avatar of the reiBOT project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
+    // Each command is the message the student sent, as a bubble before the step that explains it.
+    { pattern: /^step (.+) of section 02 of the reiBOT project page comes after a sent WhatsApp bubble reading "(.+)"$/, run: (w, at, sent) => {
       onReibot(w);
-      besideSteps(w, place, 'The avatar');
+      const item = nth(stepsOf(w, '02'), at, 'step');
+      const bubble = item.firstElementChild ?? fail('The step is empty');
+      same(text(bubble), sent, `The bubble of step ${at}`);
+      if (!(bubble.compareDocumentPosition(item.lastElementChild!) & 4) || bubble === item.lastElementChild) fail('The bubble does not come before the step');
+      const ground = coloursIn(['background', 'background-color'].map((property) => declared(w, bubble, property) ?? '').join(' ')).filter((colour) => colour[3] > 0);
+      if (!ground.length) fail('The bubble has no ground of its own');
+      if (/^(0(px)?|none)?$/.test(declared(w, bubble, 'border-radius') ?? '')) fail('The bubble has square corners');
+      if (declared(w, bubble, 'width') !== 'fit-content') fail('The bubble is not as wide as its command');
+    } },
+    { pattern: /^no image of the reiBOT project page is described "(.+)"$/, run: (w, alt) => {
+      onReibot(w);
+      if (all(w, 'img').some((image) => image.getAttribute('alt') === alt)) fail(`An image is described "${alt}"`);
+    } },
+    { pattern: /^the phone with the sample chat is the only capture of the reiBOT project page$/, run: (w) => {
+      onReibot(w);
+      chatPhone(w);
+      const others = all(w, 'main img, main svg').filter((node) => !node.closest('.android') && !node.closest('.rb-eye, .rb-rings') && (node.getAttribute('alt') ?? 'x') !== '' && node.getAttribute('aria-hidden') !== 'true');
+      if (others.length || main(w).querySelector('figure, .browser, .tv, .screen')) fail('The page shows another capture');
+    } },
+    // The panel's eye, shrunk to a round badge over the label and the title.
+    { pattern: /^the header of the reiBOT project page shows the reiBOT panel's eye as a round badge over the label and the title$/, run: (w) => {
+      onReibot(w);
+      const eye = query(w, 'main .rb-eye');
+      const hero = header(w);
+      if (!hero.contains(eye)) fail('The eye is not in the header');
+      const image = eye.querySelector('img') ?? fail('The eye shows no image');
+      const portfolio = panelIn(code(w));
+      const file = (value: string | null) => (value ?? '').split('/').pop()!.replace(/\?.*$/, '');
+      if (file(image.getAttribute('src')) !== file(portfolio.document.querySelector('#reibot .eye img')!.getAttribute('src'))) fail('The eye is not the panel\'s');
+      if (declared(w, eye, 'border-radius') !== '50%') fail('The eye is not round');
+      const [width, ratio] = [lengthDeclared(w, eye, 'width'), declared(w, eye, 'aspect-ratio')];
+      if (!(width !== undefined && width <= 120 && ratio === '1')) fail(`The eye is not a small badge (${width}px, ratio ${ratio})`);
+      const [label, title] = [query(w, '.kicker'), query(w, 'h1')];
+      if (!(eye.compareDocumentPosition(label) & 4) || !(eye.compareDocumentPosition(title) & 4)) fail('The eye does not come before the label and the title');
+      if (laysInRow(w, hero)) fail('The eye is beside the label and the title, not over them');
+    } },
+    { pattern: /^the eye of the reiBOT project page is decorative, with an empty text alternative$/, run: (w) => {
+      onReibot(w);
+      const images = Array.from(query(w, 'main .rb-eye').querySelectorAll('img'));
+      if (!images.length || images.some((image) => image.getAttribute('alt') !== '')) fail('The eye has a text alternative');
+    } },
+    // The panel's red rings, drawn once behind the whole page: out of the flow, under the content, hidden from screen readers.
+    { pattern: /^the reiBOT panel's red rings run behind the whole reiBOT project page$/, run: (w) => {
+      onReibot(w);
+      const rings = query(w, 'main .rb-rings');
+      const portfolio = panelIn(code(w));
+      const drawn = (sheetOwner: World, node: Element) => words(declared(sheetOwner, node, 'background') ?? declared(sheetOwner, node, 'background-image') ?? '');
+      if (!/repeating-radial-gradient/.test(drawn(w, rings)) || !/repeating-radial-gradient/.test(drawn(portfolio, portfolio.document.querySelector('#reibot .rings')!))) fail('The page\'s rings are not drawn as the panel\'s');
+      if (!['absolute', 'fixed'].includes(declared(w, rings, 'position') ?? '')) fail('The rings take room in the page');
+      if (!((Number(declared(w, rings, 'z-index')) || 0) < 0)) fail('The rings are not behind the content');
+      if (declared(w, rings, 'pointer-events') !== 'none') fail('The rings catch the pointer');
+      if (!main(w).contains(rings) || rings.parentElement !== main(w)) fail('The rings belong to no box that spans the whole page');
+      if (declared(w, main(w), 'position') !== 'relative') fail('The rings are not placed against the whole page');
+    } },
+    { pattern: /^the red rings of the reiBOT project page are hidden from screen readers$/, run: (w) => {
+      onReibot(w);
+      if (inAccessibilityTree(w.sheet, query(w, 'main .rb-rings'), w.media)) fail('The rings are read by screen readers');
     } },
     { pattern: /^the sample chat of the reiBOT project page is printed inside its phone$/, run: (w) => {
       onReibot(w);
@@ -1246,8 +1389,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     return found.length === 1 ? found[0] : fail(`${what} has ${found.length} windows`);
   };
   // The one word of the title set in the page's accent (R53, R54, R55).
-  const titleMarks = (w: World, word: string, colour: string) => {
-    const marks = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
+  const titleMarks = (w: World, word: string, colour: string, selector = 'em, mark, span') => {
+    const marks = Array.from(query(w, 'h1').querySelectorAll(selector));
     if (marks.length !== 1 || text(marks[0]) !== word) fail(`The title marks ${JSON.stringify(marks.map(text))}, not "${word}"`);
     accentIs(w, marks, colour);
   };
@@ -1406,6 +1549,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const onPyzza = (w: World) => { if (idOf(w) !== 'pyzza') fail('The Pyzza! project page is not open'); };
   const costingWindow = (w: World) => onlyWindow(header(w), 'The header');
+  const receipt = (w: World) => query(w, 'main .ticket');
   const tableWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
   const headedWindow = (frameEl: Element, title: string) => same(text(frameEl.querySelector('.bar .addr')), title, 'The window\'s header');
   // The px cap of the last track a box declares, at the open size.
@@ -1416,16 +1560,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const pyzzaSteps: StepDefinition[] = [
     { pattern: /^the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow$/, run: (w) => { onPyzza(w); groundNames(w, ['#141719', '#dc3545', '#3776ab']); } },
-    { pattern: /^the accent of the Pyzza! project page is the light blue #8bbce8$/, run: (w) => { onPyzza(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#8bbce8'); } },
+    { pattern: /^the accent of the Pyzza! project page is the light blue #8bbce8$/, run: (w) => { onPyzza(w); accentIs(w, accentNodes(w), '#8bbce8'); } },
     { pattern: /^"Py" in the title of the Pyzza! project page is in the light blue (#[0-9a-f]{6})$/, run: (w, colour) => {
       onPyzza(w);
-      titleMarks(w, 'Py', colour);
-    } },
-    // The panel's wordmark has a slice and the site a leaf; the page's header draws neither, only the capture in its window.
-    { pattern: /^the header of the Pyzza! project page shows no logo$/, run: (w) => {
-      onPyzza(w);
-      const drawn = Array.from(header(w).querySelectorAll('img, svg')).filter((node) => !costingWindow(w).contains(node) && shownElement(w.sheet, node, w.media));
-      if (drawn.length) fail(`The header draws ${drawn.length} images beside its capture`);
+      titleMarks(w, 'Py', colour, '.py');
     } },
     { pattern: /^the header of the Pyzza! project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
       onPyzza(w);
@@ -1437,22 +1575,149 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onPyzza(w);
       stillCapture(costingWindow(w));
     } },
-    { pattern: /^the window of the Pyzza! project page's header sits (under|beside|<place>) the title$/, run: (w, place) => {
+    // The hero is centred: the label, the wordmark, the pitch, the buttons and the window stand on the page's middle line.
+    { pattern: /^the hero of the Pyzza! project page is centred$/, run: (w) => {
       onPyzza(w);
-      placed(w, query(w, 'h1'), costingWindow(w), place, 'The window');
-      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(costingWindow(w)) & 4)) fail('The window comes before the buttons');
+      const hero = header(w);
+      if (declared(w, hero, 'text-align') !== 'center') fail(`The hero's text is aligned "${declared(w, hero, 'text-align')}"`);
+      if (!/grid$/.test(declared(w, hero, 'display') ?? '') || declared(w, hero, 'justify-items') !== 'center' || columns(w, hero) !== 1) fail('The hero does not stack its parts on the middle line');
+      if (declared(w, query(w, '.actions'), 'justify-content') !== 'center') fail('The buttons are not centred');
     } },
-    { pattern: /^the window of the Pyzza! project page's header is at most (\d+|<width>) pixels wide$/, run: (w, most) => {
+    { pattern: /^the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza"$/, run: (w) => {
       onPyzza(w);
-      cappedBeside(w, costingWindow(w), most, 'The window');
-      if (lastTrackCap(w, header(w)) !== Number(most)) fail(`The window's column is capped at ${lastTrackCap(w, header(w))}px, not ${most}px`);
+      const [title, mark] = [query(w, 'h1'), panelIn(code(w)).document.querySelector('#pizzas .wordmark') ?? fail('The panel has no wordmark')];
+      const slice = (node: Element) => node.querySelector('svg')?.innerHTML.replace(/\s+/g, ' ') ?? fail('The wordmark draws no slice');
+      same(slice(title), slice(mark), 'The slice');
+      if (title.querySelector('svg')!.getAttribute('aria-hidden') !== 'true') fail('The slice is read by screen readers');
+      same(text(title), text(mark), 'The wordmark');
+      const pieces = Array.from(title.querySelectorAll('span')).map(text);
+      if (!pieces.includes('Py') || !pieces.some((piece) => piece.startsWith('zza'))) fail(`The wordmark's pieces are ${JSON.stringify(pieces)}`);
     } },
-    // Beside the title, the window's figure is laid at the top of its row, not centred on the copy.
-    { pattern: /^the window of the Pyzza! project page's header starts no higher than the title$/, run: (w) => {
+    { pattern: /^the window of the Pyzza! project page's header sits under the buttons, centred$/, run: (w) => {
       onPyzza(w);
-      const holder = costingWindow(w).closest('figure') ?? fail('The window stands in no figure');
-      if (declared(w, holder, 'align-self') !== 'start') fail(`The window's figure aligns "${declared(w, holder, 'align-self')}", not at the start`);
-      if (!((lengthDeclared(w, holder, 'margin-top') ?? 0) > 0)) fail('The window starts above the title, at the label');
+      const [hero, frameEl] = [header(w), costingWindow(w).closest('figure') ?? fail('The window stands in no figure')];
+      if (!(query(w, '.actions').compareDocumentPosition(frameEl) & 4)) fail('The window comes before the buttons');
+      if (columns(w, hero) !== 1 || declared(w, hero, 'justify-items') !== 'center') fail('The window is not centred under the buttons');
+      if (declared(w, frameEl, 'margin-left') === '0' || /^0 auto 0 0|^auto 0 0 0/.test(declared(w, frameEl, 'margin') ?? '')) fail('The window is pushed to a side');
+    } },
+    { pattern: /^the window of the Pyzza! project page's header is not rotated$/, run: (w) => {
+      onPyzza(w);
+      for (const node of [costingWindow(w), ...h.ancestorsUntil(costingWindow(w), undefined).filter((item) => main(w).contains(item))]) {
+        for (const property of ['rotate', 'transform']) {
+          const value = declared(w, node, property);
+          if (value !== undefined && !/^(none|0(deg)?)$/.test(value)) fail(`${node.className || node.tagName} has ${property}: ${value}`);
+        }
+      }
+    } },
+    { pattern: /^the capture of the Pyzza! project page's header is shown no wider than its image$/, run: (w) => {
+      onPyzza(w);
+      const image = costingWindow(w).querySelector('img') ?? fail('The window holds no image');
+      const natural = IMAGES[(image.getAttribute('src') ?? '').split('/').pop()!] ?? fail('The capture is not in IMAGES');
+      const frameEl = costingWindow(w).closest('figure')!;
+      const cap = lengthDeclared(w, frameEl, 'max-width');
+      if (cap === undefined || cap > natural.width) fail(`The window may be ${cap}px wide, over the ${natural.width}px of its image`);
+      if (declared(w, frameEl, 'scale') !== undefined && declared(w, frameEl, 'scale') !== 'none') fail('The window is enlarged');
+    } },
+    // At the same size the window is wider than the capture the template gives a header.
+    { pattern: /^the window of the Pyzza! project page's header is wider than the header capture of the (<template>) project page at the same size$/, run: (w, name) => {
+      onPyzza(w);
+      const frameEl = costingWindow(w).closest('figure')!;
+      const [padding, mainCap] = [h.sidesOf(w, main(w), 'padding'), lengthDeclared(w, main(w), 'max-width') ?? Infinity];
+      const room = Math.min(w.media.width, mainCap) - padding[1] - padding[3];
+      const width = Math.min(room, lengthDeclared(w, frameEl, 'max-width') ?? room);
+      const template = createWorld();
+      template.setMedia({ width: w.media.width, height: w.media.height });
+      template.openPage(subjectOf(name).id);
+      // The template's capture has a column capped in px, or shares the row with the copy, whose column is at least as wide as the pitch's measure (a character is at least half an em wide).
+      const cap = lastTrackCap(template, header(template));
+      const pitch = query(template, '.pitch');
+      const measure = Number(/^(\d*\.?\d+)ch$/.exec(declared(template, pitch, 'max-width') ?? '')?.[1]) * (lengthDeclared(template, pitch, 'font-size') ?? NaN) / 2;
+      const other = Math.min(Number.isNaN(cap) ? room - (lengthDeclared(template, header(template), 'column-gap') ?? 0) - measure : cap, room);
+      if (Number.isNaN(other)) fail(`The ${name} capture's width cannot be decided`);
+      if (!(width > other)) fail(`The window is ${width}px wide, the ${name} capture ${other}px`);
+    } },
+    { pattern: /^figure (.+) of the Pyzza! project page is a menu line: its line, a dotted leader, then "(.+)"$/, run: (w, at, number) => {
+      onPyzza(w);
+      const line = figureOf(w, at).node;
+      const [name, value] = [line.querySelector('dt') ?? fail('The line has no name'), line.querySelector('dd') ?? fail('The line has no value')];
+      if (!(name.compareDocumentPosition(value) & 4)) fail('The value comes before the line');
+      if (!laysInRow(w, line)) fail('The line and its value are not in a row');
+      if (!/dotted/.test(declared(w, name, 'border-bottom') ?? w.sheet.value(name, 'border-bottom', w.media, { pseudo: true }) ?? '')) fail('No dotted leader runs between the line and its value');
+      same(text(value), number, 'The value');
+    } },
+    { pattern: /^the figures of the Pyzza! project page sit (under|beside|<place>) the body of section 01$/, run: (w, place) => {
+      onPyzza(w);
+      const [figures, body] = [query(w, 'main .pz-menu'), paragraph(section(w, '01'))];
+      placed(w, body, figures, place, 'The figures');
+    } },
+    { pattern: /^the cards of section 03 of the Pyzza! project page sit (one under the other|two at the left and two at the right|<cards>)$/, run: (w, layout) => {
+      onPyzza(w);
+      const rules = receipt(w).parentElement!;
+      const lists = Array.from(rules.querySelectorAll(':scope > ul'));
+      if (lists.length !== 2 || lists.some((list) => columns(w, list) !== 1)) fail('The cards are not two single-column lists');
+      if (layout === 'one under the other') { if (columns(w, rules) !== 1) fail(`The cards are in ${columns(w, rules)} columns`); }
+      else if (layout === 'two at the left and two at the right') {
+        if (columns(w, rules) !== 3) fail(`The rules are in ${columns(w, rules)} columns`);
+        if (lists.map((list) => list.querySelectorAll('li').length).join() !== '2,2') fail('The cards are not two and two');
+        if (!(lists[0].compareDocumentPosition(receipt(w)) & 4 && receipt(w).compareDocumentPosition(lists[1]) & 4)) fail('The cards are not on both sides of the receipt');
+      } else fail(`Unknown layout "${layout}"`);
+    } },
+    { pattern: /^the receipt of the Pyzza! project page sits (under the cards|in the middle of section 03, between the cards|<receipt>)$/, run: (w, place) => {
+      onPyzza(w);
+      const [ticket, rules] = [receipt(w), receipt(w).parentElement!];
+      const cards = Array.from(rules.querySelectorAll('li')).filter((item) => item.querySelector('h3'));
+      // Where each piece lands: by its `order`, then by the document.
+      const before = (first: Element, second: Element) => orderOf(w, first) < orderOf(w, second) || (orderOf(w, first) === orderOf(w, second) && !!(first.compareDocumentPosition(second) & 4));
+      const slot = (node: Element) => Array.from(rules.children).find((child) => child.contains(node))!;
+      if (place === 'under the cards') {
+        if (columns(w, rules) !== 1) fail('The receipt is not in a column of its own under the cards');
+        if (!cards.every((card) => before(slot(card), ticket))) fail('The receipt comes before some card');
+      } else if (place === 'in the middle of section 03, between the cards') {
+        if (columns(w, rules) !== 3) fail(`The rules are in ${columns(w, rules)} columns`);
+        const [left, right] = Array.from(rules.querySelectorAll(':scope > ul'));
+        if (!(before(left, ticket) && before(ticket, right))) fail('The receipt is not between the two lists of cards');
+      } else fail(`Unknown place "${place}"`);
+    } },
+    { pattern: /^section 03 of the Pyzza! project page shows the receipt with its cards$/, run: (w) => {
+      onPyzza(w);
+      const rules = section(w, '03');
+      if (!rules.contains(receipt(w))) fail('The receipt is not in section 03');
+      const cards = Array.from(rules.querySelectorAll('li')).filter((item) => item.querySelector('h3'));
+      if (cards.length !== 4 || cards.some((card) => receipt(w).contains(card))) fail(`Section 03 has ${cards.length} cards`);
+      if (!shownElement(w.sheet, receipt(w), w.media)) fail('The receipt is not shown');
+    } },
+    { pattern: /^the steps of section 02 of the Pyzza! project page run in a row of (\d+|<count>)$/, run: (w, count) => {
+      onPyzza(w);
+      const list = stepsOf(w)[0]?.parentElement ?? fail('Section 02 has no steps');
+      if (columns(w, list) !== Number(count) || stepsOf(w).length !== Number(count)) fail(`The steps are in ${columns(w, list)} columns`);
+    } },
+    // The chain of a price change: a row of items, an arrow before each one but the first.
+    { pattern: /^the items of section 04 of the Pyzza! project page run in a row of (\d+|<count>), with an arrow between each two$/, run: (w, count) => {
+      onPyzza(w);
+      const items = cardsOf(w, '04');
+      if (columns(w, items[0].parentElement!) !== Number(count) || items.length !== Number(count)) fail(`The items are in ${columns(w, items[0].parentElement!)} columns`);
+      for (const item of items.slice(1)) if (!/→/.test(w.sheet.value(item, 'content', w.media, { pseudo: true }) ?? '')) fail('No arrow comes before an item');
+    } },
+    { pattern: /^every screen of section 05 of the Pyzza! project page is slightly tilted$/, run: (w) => {
+      onPyzza(w);
+      const screens = cardsOf(w, '05');
+      if (screens.length !== 2) fail(`${screens.length} screens`);
+      for (const item of screens) {
+        const turn = parseFloat(declared(w, item.querySelector('figure')!, 'rotate') ?? '0');
+        if (!(Math.abs(turn) > 0 && Math.abs(turn) <= 3)) fail(`A screen is turned ${turn}deg`);
+      }
+    } },
+    { pattern: /^no window of the Pyzza! project page is printed tilted$/, run: (w) => {
+      onPyzza(w);
+      if (w.media.type !== 'print') fail('The page is not printing');
+      for (const frameEl of all(w, 'main .browser')) {
+        for (const node of [frameEl, ...h.ancestorsUntil(frameEl, undefined).filter((item) => main(w).contains(item))]) {
+          for (const property of ['rotate', 'transform']) {
+            const value = declared(w, node, property);
+            if (value !== undefined && !/^(none|0(deg)?)$/.test(value)) fail(`A window prints with ${property}: ${value}`);
+          }
+        }
+      }
     } },
     { pattern: /^the steps of section 02 of the Pyzza! project page have no monospace text$/, run: (w) => {
       onPyzza(w);
@@ -1473,15 +1738,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the window of section 02 of the Pyzza! project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onPyzza(w);
       besideSteps(w, place, 'The window');
-    } },
-    { pattern: /^the window of section 02 of the Pyzza! project page is more than 250 and at most 420 pixels wide$/, run: (w) => {
-      onPyzza(w);
-      const advisor = tableWindow(w).closest('figure')?.parentElement ?? fail('The window stands in no figure');
-      const cap = lastTrackCap(w, advisor);
-      if (!(cap > 250 && cap <= 420)) fail(`The window's column is capped at ${cap}px`);
-      const holder = tableWindow(w).closest('figure')!;
-      const width = declared(w, holder, 'width') ?? '';
-      if (width && width !== '100%') fail(`The window's figure is ${width} wide, not its column's width`);
     } },
     { pattern: /^the capture of the Pyzza! project page's header is printed inside its window frame, with its header$/, run: (w) => {
       onPyzza(w);
@@ -1777,7 +2033,16 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // The sentences that name the project by a placeholder of their Examples.
+  const projectForms: StepDefinition[] = [
+    { pattern: /^every text of the (<project>) project page is the (<language>) text of its page data in src\/core$/, run: (w, name, language) => {
+      if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`);
+      everyText(w, language);
+    } }
+  ];
+
   const steps = [
+    ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
     ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...centroSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];

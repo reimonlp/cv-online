@@ -55,4 +55,5 @@ describe("Project page", () => {
 	scenario(feature, 47, "Project page 48");
 	scenario(feature, 48, "Project page 49");
 	scenario(feature, 49, "Project page 50");
+	scenario(feature, 50, "Project page 51");
 });

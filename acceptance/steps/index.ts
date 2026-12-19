@@ -9,6 +9,7 @@ import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, p
 import { PANEL_GLOWS, PHONE_PROPORTIONS, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
+import { flowSteps } from './flow';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 
@@ -584,6 +585,8 @@ function textsReachContrast(w: PortfolioWorld, container: Element, what: string)
   for (const node of holders) {
     // Outlined lettering (a transparent fill with a stroke) is drawing, not text to read.
     if (declared(w, node, '-webkit-text-stroke') !== undefined && textColourOf(w, node)[3] === 0) continue;
+    // R11's one exception: the Pyzza! wordmark (R27), a logotype that keeps its original colours.
+    if (node.closest('.wordmark')) continue;
     const got = inkContrast(w, node);
     if (got < 4.5) fail(`"${words(node.textContent ?? '').slice(0, 40)}" (${node.className || node.tagName}) reaches ${got.toFixed(2)} to 1`);
     // A gradient needs a solid colour under it that carries the text too.
@@ -744,7 +747,9 @@ const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|
 
 export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, record };
 
-const project = projectSteps({ query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record });
+const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record };
+const project = projectSteps(helpers);
+const flow = flowSteps(helpers);
 
 // ---------- Panels variety (R58): less content, one capture per panel, layouts, page buttons ----------
 
@@ -1219,6 +1224,7 @@ const varietyDefinitions: StepDefinition[] = [
 
 const definitions: StepDefinition[] = [
   ...project.steps,
+  ...flow,
   ...varietyDefinitions,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
@@ -1703,15 +1709,6 @@ const definitions: StepDefinition[] = [
     const read = words(receipt(w).querySelector(':scope > p, .note')?.textContent ?? '');
     if (read !== note) fail(`The note reads "${read}"`);
   } },
-  { pattern: /^section 03 of the Pyzza! project page shows the receipt under its cards$/, run: (w) => {
-    const rules = Array.from(w.document.querySelectorAll('main > section')).find((node) => words(node.querySelector('.num')?.textContent ?? '').startsWith('03 ·')) ?? fail('The page has no section 03');
-    const ticket = receipt(w);
-    if (!rules.contains(ticket)) fail('The receipt is not in section 03');
-    const cards = rules.querySelector('.cards') ?? fail('Section 03 has no cards');
-    if (!(cards.compareDocumentPosition(ticket) & 4)) fail('The receipt does not come after the cards');
-    if (ticket.closest('.cards')) fail('The receipt is inside the cards');
-    if (!shownElement(w.sheet, ticket, w.media)) fail('The receipt is not shown');
-  } },
   { pattern: /^screen readers get the receipt of the Pyzza! project page as label and value pairs$/, run: (w) => {
     const ticket = receipt(w);
     const language = root(w).lang;
@@ -1787,7 +1784,7 @@ const definitions: StepDefinition[] = [
     const found = piece(w.document, name);
     if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
   } },
-  { pattern: /^the (.+) stands still$/, run: (w, name) => {
+  { pattern: /^the (?!bdd-pipeline case of the )(.+) stands still$/, run: (w, name) => {
     const still = (nodes: Element[]) => {
       if (!nodes.length) fail(`No ${name} on the page`);
       for (const node of nodes) if (animates(w.sheet, node, w.media)) fail(`${name} moves (${node.outerHTML.slice(0, 50)})`);
@@ -2126,7 +2123,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!.+ panel's chips read, in order|number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!.+ panel's chips read, in order|number and name lines of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page|name lines of the .+ project page's sections|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);

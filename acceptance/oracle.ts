@@ -275,3 +275,19 @@ export const PANEL_GLOWS: Record<string, string> = { 'Tareas Hogar': '#9ed0b4', 
 
 /** R58: a figure turned around its vertical axis by a positive angle faces the right, by a negative one the left. */
 export const facing = (turn: number) => (turn > 0 ? 'the right' : 'the left');
+
+// ---------- The project pages' layouts and the language a page arrives in (R48, R52, R55, R59, R60) ----------
+
+/** The project pages with a layout of their own: the reiBOT page (R52) and the Pyzza! page (R55); every other page uses the template of R48. */
+export const OWN_LAYOUT_PAGES = ['reibot', 'pyzza'];
+export const hasLayoutOfItsOwn = (id: string) => OWN_LAYOUT_PAGES.includes(id);
+
+/** On a page with a layout of its own a section's name line carries no number: "01 · El problema" is "El problema" (R52, R55). */
+export const withoutNumber = (name: string) => name.replace(/^\d+\s*·\s*/, '');
+
+/** The language a page arrives in: the one a visit stored if it is English or Spanish; otherwise Spanish, also when storage is refused or scripts are off (R60, R2). */
+export const arrivalLanguage = (stored: string | null | undefined, { refused = false, scripts = true } = {}): 'es' | 'en' =>
+  scripts && !refused && stored === 'en' ? 'en' : 'es';
+
+/** How long a view transition lasts: the shared elements travel, the rest of the page crosses with a fade (R59). */
+export const TRANSITION_SECONDS = { shared: 0.6, rest: 0.35 };

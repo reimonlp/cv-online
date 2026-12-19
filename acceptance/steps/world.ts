@@ -37,6 +37,11 @@ export const SIZES = {
 
 type State = { language: string | null; panel: number };
 
+/** The page a navigation left: its document and the styles it was laid out with. */
+export interface Left { dom: JSDOM; document: Document; kind: 'portfolio' | 'page'; sheet: Stylesheet; cssSource: string; address: string }
+/** How a page was reached: by a link, the browser's buttons or, with no page before it, a visit, a reload or a new tab. */
+export interface Navigation { kind: 'link' | 'back' | 'forward' | 'direct' | 'reload' | 'new tab'; address: string; from: string | null; transition: boolean }
+
 interface Timer { id: number; run: () => void; at: number; delay: number }
 interface Listener { query: string; matches: boolean; handlers: Set<(event: unknown) => void> }
 
@@ -66,10 +71,20 @@ export interface PortfolioWorld {
   cssSource: string;
   scrolled: string[];
   timers: { now: number; queue: Timer[]; fired: number };
-  open: (address?: string) => void;
-  openPage: (id: string, address?: string) => void;
+  open: (address?: string, kind?: Navigation['kind']) => void;
+  openPage: (id: string, address?: string, kind?: Navigation['kind']) => void;
   /** Follows an address of the site the way a browser does: the other document opens in the same tab. */
   navigate: (address: string) => void;
+  /** The tab's history, and the browser's back and forward buttons over it. */
+  history: { entries: string[]; index: number };
+  go: (delta: -1 | 1) => void;
+  /** Whether the browser has cross-document view transitions (R59); scripts off (R60). */
+  supportsTransitions: boolean;
+  scriptsOff: boolean;
+  /** The document the tab left by the last navigation, as the old page keeps it while its transition runs. */
+  leaving: Left | null;
+  /** How the open page was reached: what the built page's first frame and its loader are judged against. */
+  nav: Navigation | null;
   withTimers: <T>(run: () => T) => T;
   runTimer: () => boolean;
   scrollTo: (id: string) => void;
@@ -97,6 +112,11 @@ export function createWorld(): PortfolioWorld {
     focused: null,
     media: { type: 'screen', ...SIZES.desktop, reducedMotion: false },
     kind: 'portfolio',
+    history: { entries: [], index: -1 },
+    supportsTransitions: true,
+    scriptsOff: false,
+    leaving: null,
+    nav: null,
     cssSource: readFileSync(PORTFOLIO_CSS, 'utf8'),
     viewport: { panel: 'hero', share: new Map<string, number>(), elements: new Map<Element, number>() },
     scrolled: [],
@@ -261,14 +281,46 @@ export function createWorld(): PortfolioWorld {
     const script = kind === 'portfolio' ? 'src/main.mjs' : world.document.querySelector('script[type="module"][src]')?.getAttribute('src');
     if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, '')))));
   };
-  world.open = (address = 'https://reimon.dev/') => launch('index.html', address, 'portfolio');
-  world.openPage = (id, address = pageAddress(id)) => launch(`${id}/index.html`, address, 'page');
+  const visit = (address: string) => {
+    const target = new URL(address);
+    const page = PROJECT_PAGES.find((id) => target.pathname === `/${id}/`);
+    if (page) launch(`${page}/index.html`, target.href, 'page');
+    else launch('index.html', target.href, 'portfolio');
+  };
+  // A visit with no page before it: a direct visit, a reload or a new tab.
+  const start = (address: string, kind: Navigation['kind'] = 'direct') => {
+    world.leaving = null;
+    visit(address);
+    world.history = { entries: [address], index: 0 };
+    world.nav = { kind, address, from: null, transition: false };
+  };
+  world.open = (address = 'https://reimon.dev/', kind) => start(address, kind);
+  world.openPage = (id, address = pageAddress(id), kind) => start(address, kind);
+  // The page being left is told a view transition starts (pageswap) when the browser has them, and its document is kept as it was.
+  const leave = (address: string, kind: Navigation['kind']) => {
+    const from = world.dom.window.location.href;
+    if (world.supportsTransitions) {
+      const event = new world.dom.window.Event('pageswap');
+      Object.assign(event, { viewTransition: {}, activation: { from: { url: from }, entry: { url: address } } });
+      world.dom.window.dispatchEvent(event);
+    }
+    world.leaving = { dom: world.dom, document: world.document, kind: world.kind, sheet: world.sheet, cssSource: world.cssSource, address: from };
+    visit(address);
+    world.nav = { kind, address, from, transition: world.supportsTransitions };
+  };
   world.navigate = (address) => {
     const target = new URL(address, world.dom.window.location.href);
     if (target.origin !== 'https://reimon.dev') throw new Error(`${target.href} leads outside the site`);
-    const page = PROJECT_PAGES.find((id) => target.pathname === `/${id}/`);
-    if (page) world.openPage(page, target.href);
-    else world.open(target.href);
+    leave(target.href, 'link');
+    const { entries, index } = world.history;
+    world.history = { entries: [...entries.slice(0, index + 1), target.href], index: index + 1 };
+  };
+  world.go = (delta) => {
+    const index = world.history.index + delta;
+    const address = world.history.entries[index];
+    if (!address) throw new Error(`The tab has no page to go ${delta < 0 ? 'back' : 'forward'} to`);
+    leave(address, delta < 0 ? 'back' : 'forward');
+    world.history.index = index;
   };
   return world;
 }
