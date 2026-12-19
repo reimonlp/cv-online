@@ -201,12 +201,12 @@ Retired scenarios (their rules left the spec): android-phone 4; intro-course-pan
 - S84: cinema-page «Cinema CEFI page 14», «Cinema CEFI page 19», «Cinema CEFI page 31»; fau-panel «FAU panel 2»; germinator-page «Germinator page 22», «Germinator page 23»; menu-page «Menú page 10», «Menú page 19»; panels-variety «Panels variety 14», «Panels variety 15»; pyzza-page «Pyzza! page 14», «Pyzza! page 19», «Pyzza! page 33», «Pyzza! page 35»; restobar-panel «Restobar panel 1», «Restobar panel 2»; tareas-hogar-page «Tareas Hogar page 17», «Tareas Hogar page 18»; turnero-page «Turnero page 10», «Turnero page 18»
 
 ## core
-Allowed edits: `src/core/panels.mjs`, `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/panels.test.mjs`, `tests/core/pages.test.mjs`, `tests/core/panel-format.test.mjs`, `tests/core/properties.test.mjs`, `tests/core/cv.test.mjs`
+- **Allowed edits**: `src/core/panels.mjs`, `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/panels.test.mjs`, `tests/core/pages.test.mjs`, `tests/core/panel-format.test.mjs`, `tests/core/properties.test.mjs`, `tests/core/cv.test.mjs`
 
 The panels' data already changed in `a65b67e` and `47e4bfd`; core brings its unit tests in line (the 62 failing tests describe bullets, chips, the receipt on the panel, the polaroids, the class frames on the panel and the old button label) and fixes any datum the scenarios contradict. The Margarita receipt, the Student Union courses and frames and the screens of "05 · Las pantallas" (Cinema CEFI, Pyzza!) are data of `src/core/pages.mjs`.
 
 ## acceptance
-Allowed edits: `acceptance/steps/index.ts`, `acceptance/steps/pieces.ts`, `acceptance/steps/project.ts`, `acceptance/steps/world.ts`, `acceptance/steps/css.ts`
+- **Allowed edits**: `acceptance/steps/index.ts`, `acceptance/steps/pieces.ts`, `acceptance/steps/project.ts`, `acceptance/steps/world.ts`, `acceptance/steps/css.ts`
 
 Many old steps still read the panels' bullets, chips, courses, thumbnails and the old capture counts; rewrite them to the current DOM. New pieces for `pieces.ts`: "Pyzza! browser window", "Pyzza! window header", "Centro de Estudiantes photo", "Centro de Estudiantes lead", "Centro de Estudiantes figures", "Centro de Estudiantes detail link", "Curso Inicial seal", "Mate, Tinta y Disparate desktop window", "caption of the Tareas Hogar capture", "caption of the Menú capture", "Restobar Friends photo", "Restobar Friends chips", "Restobar Friends lead", "FAU tiles", "FAU lead", "FAU checklist", "FAU photo". New step forms (placeholders are `Examples` columns):
 - `Germinator capture 1 in Tab order is the screenshot "<screenshot>"`
@@ -311,7 +311,7 @@ Many old steps still read the panels' bullets, chips, courses, thumbnails and th
 - `the vegan pizza venture panel's lead is printed`
 
 ## ui
-Allowed edits: `src/ui/render.mjs`, `src/ui/styles.css`, `src/ui/project.mjs`, `src/ui/project.css`, `tests/ui/render.test.mjs`, `tests/ui/project.test.mjs`, `e2e/online-cv.mjs`
+- **Allowed edits**: `src/ui/render.mjs`, `src/ui/styles.css`, `src/ui/project.mjs`, `src/ui/project.css`, `tests/ui/render.test.mjs`, `tests/ui/project.test.mjs`, `e2e/online-cv.mjs`
 QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 6, 7, 9, 10, 13, 14, 17, 20 to 27, 29 to 34, 36 to 43, 45 and 46.
 
 Known gaps between the scenarios (which follow the spec) and the current implementation, to fix in the UI: the Menú panel gradient (menu-panel 9: spec #161311 to #4a2a1a); the printed built-with badge at the end of its panel for Tareas Hogar, Germinator and Menú (bdd-logo 26) and the Menú badge at 1440x900 (bdd-logo 27); the five Germinator app screens in one row (germinator-page 24: the CSS lays four).
