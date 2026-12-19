@@ -91,7 +91,8 @@ What changed (see `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css
 - S24: project-page «Project page 51»; view-transition «View transition 2», «View transition 5»
 
 ## core
-**Allowed edits**: `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/`, `src/ui/project.mjs`, `tests/ui/project.test.mjs`
+**Allowed edits**: `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/`, `src/ui/project.mjs`, `tests/ui/project.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `tests/ui/render.test.mjs`, `scripts/fresh-dist.mjs`, `src/ui/build.mjs`
+- The orchestrator widened these edits after core's first gate: the approved sample (224dc45, 843b66f) broke four ui tests that keep the core gate red — the two build tests expect the module tag the build now swaps for the inline loader, the freshness test sees the build exit 1, and the Pyzza! receipt test looks for `section.gates` where the layout now has `part-gates`. Core brings them in line with the sample as it is (prerendered pages, inline loader); R60's stored language at first paint stays with ui.
 **Rules**: S1, S3, S8, S10, S21, S22.
 - The content of both pages stays data of `src/core` in both languages (D10); the reiBOT page's data drops the avatar capture of the commands section (D12), as `reibotLayout` no longer shows it, and `tests/core/pages.test.mjs` follows (the avatar and the Pyzza! receipt's place are two of today's failing tests).
 - Whether a page has a layout of its own, and the stored-language rule the first frame reads (R60: English stored → English; nothing stored, storage refused or scripts off → Spanish), are core rules the ui consumes.
