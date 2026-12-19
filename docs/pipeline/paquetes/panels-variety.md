@@ -201,7 +201,7 @@ Retired scenarios (their rules left the spec): android-phone 4; intro-course-pan
 - S84: cinema-page «Cinema CEFI page 14», «Cinema CEFI page 19», «Cinema CEFI page 31»; fau-panel «FAU panel 2»; germinator-page «Germinator page 22», «Germinator page 23»; menu-page «Menú page 10», «Menú page 19»; panels-variety «Panels variety 14», «Panels variety 15»; pyzza-page «Pyzza! page 14», «Pyzza! page 19», «Pyzza! page 33», «Pyzza! page 35»; restobar-panel «Restobar panel 1», «Restobar panel 2»; tareas-hogar-page «Tareas Hogar page 17», «Tareas Hogar page 18»; turnero-page «Turnero page 10», «Turnero page 18»
 
 ## core
-- **Allowed edits**: `src/core/panels.mjs`, `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/panels.test.mjs`, `tests/core/pages.test.mjs`, `tests/core/panel-format.test.mjs`, `tests/core/properties.test.mjs`, `tests/core/rules.test.mjs`, `tests/core/cv.test.mjs`
+- **Allowed edits**: `src/core/panels.mjs`, `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/panels.test.mjs`, `tests/core/pages.test.mjs`, `tests/core/panel-format.test.mjs`, `tests/core/properties.test.mjs`, `tests/core/rules.test.mjs`, `tests/core/cv.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/project.test.mjs` (only the tests whose data left the panels, so the gate's unit run passes)
 
 The panels' data already changed in `a65b67e` and `47e4bfd`; core brings its unit tests in line (the 62 failing tests describe bullets, chips, the receipt on the panel, the polaroids, the class frames on the panel and the old button label) and fixes any datum the scenarios contradict. The Margarita receipt, the Student Union courses and frames and the screens of "05 · Las pantallas" (Cinema CEFI, Pyzza!) are data of `src/core/pages.mjs`.
 
