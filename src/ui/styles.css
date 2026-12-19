@@ -2042,6 +2042,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   }
   #curso-inicial .lead { font-size: 17px; margin-bottom: 22px; }
   #curso-inicial .to-page { margin-top: 0; }
+  /* The timetable file is 1000px wide: the window never stretches it past one file pixel per screen pixel. */
+  #curso-inicial .art-figure { max-width: 1000px; }
 }
 
 /* ---------- 11. Centro de Estudiantes (#leadership): Editorial Poster (Photo Top / Copy + 2 Impact Stats Bottom) ---------- */
