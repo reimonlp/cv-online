@@ -20,9 +20,9 @@ Visual source of truth: `tmp/panels-redesign-sample/` (approved design gate samp
 - [x] T1 Panels copy and data (S1–S6): `src/core/panels.mjs`; captures moved to `src/core/pages.mjs`
 - [x] T2 Render and styles (S1, S2, S5): `src/ui/render.mjs`, `src/ui/styles.css`; receipt on the Pyzza! page (S4); `npm run fit` green
 - [x] T2b Captures as protagonists (S7): phones fill the panel height, tilted, with a glow; Pyzza! window takes most of the panel; `npm run fit` green
-- [ ] T3 Unit tests (`tests/core`, `tests/ui`) describe the new panels: 62 of 265 fail
-- [ ] T4 Acceptance steps, features and `docs/spec.md` describe the new panels: 536 of 2288 examples fail in 28 features; hardening 2 fail
-- [ ] T5 `npm test` green, cv check, commits
+- [x] T3 Unit tests (`tests/core`, `tests/ui`) describe the new panels (pipeline core role)
+- [x] T4 Acceptance steps, features and `docs/spec.md` describe the new panels: spec R58, 36 features green, hardening fixed
+- [x] T5 `npm test` green, cv check, commits: 10 role gates green, audit 7/7, QA 46/46, fit OK; merged into master (local, not pushed)
 
 ## Log
 
