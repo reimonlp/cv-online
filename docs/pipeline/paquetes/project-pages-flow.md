@@ -60,29 +60,80 @@ What changed (see `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css
 
 ## Artifacts
 
+- Gherkin: `features/reibot-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9), changed: 10 (the chat's phone as the one capture, an aside beside the whole story and sticky from 960px, under the hero below), 11 (the jump leads to the second section), 13 (section names without numbers), 16 (each step after its sent bubble), 17 (no avatar; it replaces the avatar beside the steps), 26 (the rings, the glow and the dark grounds of the bubbles and notices do not print), new 29 (the eye badge) and 30 (the rings behind the whole page); `features/pyzza-page.feature` (S1, S2, S10, S11, S12, S13, S14, S15), changed: 9 (centred hero, the wordmark as the h1), 10 (the costing window under the buttons, centred, not rotated, not enlarged), 11 (wider than the template's header captures), 12, 13 (figures as a menu), 14 (names without numbers), 19 (the ingredients window under the steps), 22 (the cards on both sides of the receipt), 29 (print: no glows, nothing tilted), 34 (the screens slightly tilted), 35, new 38 (steps and chain in a row) and 39 (figures beside the problem); retired: 20 (the 250–420px ingredients window, its rule left R55); `features/project-page.feature` (S1, S3, S10, S24), new 51 (which pages have a layout of their own and which use the template); `features/view-transition.feature` (S16, S17, S18, S19, S20, S23, S24), new, 12 scenarios; `features/first-frame.feature` (S2, S21, S22, S23), new, 7 scenarios. Retired indices are not reused.
+- QA: `qa/online-cv.md` new Flow 47 (transitions between a panel and its page, with the simulated clock and screenshots) and Flow 48 (the language from the first frame, scripts off included); Flows 39 and 42 rewritten to the new layouts; Flow 16 step 3 (reduced motion on the way to and from both pages), Flow 18 step 4 (refused storage arrives in Spanish), Flow 46 step 8 (where the Pyzza! screens, table and receipt now sit).
+
 ### Traceability (@s ↔ test)
 
+- S1: project-page «Project page 51»; reibot-page «reiBOT page 2»; pyzza-page «Pyzza! page 2»
+- S2: first-frame «First frame 2»; reibot-page «reiBOT page 5»; pyzza-page «Pyzza! page 5»
+- S3: project-page «Project page 51»; reibot-page «reiBOT page 13», «reiBOT page 16»
+- S4: reibot-page «reiBOT page 29»
+- S5: reibot-page «reiBOT page 10», «reiBOT page 30»
+- S6: reibot-page «reiBOT page 13»
+- S7: reibot-page «reiBOT page 11»
+- S8: reibot-page «reiBOT page 17»
+- S9: reibot-page «reiBOT page 26»
+- S10: project-page «Project page 51»; pyzza-page «Pyzza! page 13», «Pyzza! page 14», «Pyzza! page 19», «Pyzza! page 22», «Pyzza! page 34», «Pyzza! page 38», «Pyzza! page 39»
+- S11: pyzza-page «Pyzza! page 9»
+- S12: pyzza-page «Pyzza! page 10», «Pyzza! page 11»
+- S13: pyzza-page «Pyzza! page 14»
+- S14: pyzza-page «Pyzza! page 12»
+- S15: pyzza-page «Pyzza! page 29»
+- S16: view-transition «View transition 1», «View transition 2», «View transition 4», «View transition 5», «View transition 7»
+- S17: view-transition «View transition 2», «View transition 3», «View transition 4»
+- S18: view-transition «View transition 2», «View transition 5», «View transition 6»
+- S19: view-transition «View transition 8», «View transition 9», «View transition 10»
+- S20: view-transition «View transition 11»
+- S21: first-frame «First frame 2», «First frame 3»
+- S22: first-frame «First frame 4», «First frame 5», «First frame 6», «First frame 7»
+- S23: first-frame «First frame 1»; view-transition «View transition 9», «View transition 10», «View transition 12»
+- S24: project-page «Project page 51»; view-transition «View transition 2», «View transition 5»
+
 ## core
-Allowed edits:
+**Allowed edits**: `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/`, `src/ui/project.mjs`, `tests/ui/project.test.mjs`
+**Rules**: S1, S3, S8, S10, S21, S22.
+- The content of both pages stays data of `src/core` in both languages (D10); the reiBOT page's data drops the avatar capture of the commands section (D12), as `reibotLayout` no longer shows it, and `tests/core/pages.test.mjs` follows (the avatar and the Pyzza! receipt's place are two of today's failing tests).
+- Whether a page has a layout of its own, and the stored-language rule the first frame reads (R60: English stored → English; nothing stored, storage refused or scripts off → Spanish), are core rules the ui consumes.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The world (`acceptance/steps/world.ts`) needs: opening the built (prerendered) pages and reading their first frame before the module runs; following a link or the browser's back and forward with a view transition (the `pageswap` / `pagereveal` events and a transition that finishes), with and without browser support; a direct visit, a reload and a new tab; scripts off; English stored by an earlier visit.
+- New step forms (the `<project>` and `<page>` forms generalise the existing per-project literals: `<page>` is "portfolio" or "<project> project page"):
+  - `#advisor-title of the <project> project page is the heading of its section <section>`
+  - `English was stored by an earlier visit`; `scripts are off`; `the browser has no cross-document view transitions`
+  - `I activate the <project> panel's detail link`; `I open the <project> project page in <language>`; `I open the <page> with no stored language`; `I open the <page> keeping what is stored`
+  - `I arrive at the <page> by <arrival>` (a direct visit, a reload, a new tab, a panel's detail link, a page's back link)
+  - `I go back to the portfolio by <way>` (the back link / the contact's way back button of the <project> project page, the browser's back button); `I go forward by the browser's forward button`
+  - `dist/<file> holds the content of its page before any script runs`
+  - `the first frame of the <page> is in <English|Spanish>, with its lang, tab title and description in <English|Spanish>`; `the language of the <page> never changes in view`; `the <page> is in Spanish`; `the <page> shows all its content`; `the <page> shows no language toggle`; `the bdd-pipeline case of the <page> stands still`
+  - `the <page> takes part in cross-document view transitions between pages of the site`; `on the <page> the shared elements travel in <shared> seconds and the rest crosses in <rest> seconds`
+  - `the <element> of the <project> panel and the <element> of the <project> project page carry the same transition name`; `the elements of the <project> project page that carry a transition name are, and are only, "<elements>"`; `no element of the portfolio carries a transition name` (also `… while the transition runs` and `once the transition is over …`); `no element of the <project> project page carries a transition name`; `no panel of the portfolio other than the <project> panel carries a transition name`; `the <project> panel carries the same transition names as the <project> project page while the transition runs`
+  - `nothing animates in the transition to the <project> project page` / `… to the portfolio`; `no view transition runs`; `the <project> project page is in place, whole and usable`; `the <project> project page is open in the same tab`; `the <project> panel is in view and the address ends in <hash>`
+  - `the module of the <project> project page has not loaded while the transition runs`, `… loads once the transition is over`, `… loads at once`, and the same for the portfolio
+  - `the <project> project page is laid out in <layout>`; `every text of the <project> project page is the <language> text of its page data in src/core`
+  - reiBOT: `the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar, in an aside`; `the phone of the reiBOT project page sits <place>`; `the name lines of the reiBOT project page's sections read, in order, "<sections>"`; `no name line of the reiBOT project page carries a number`; `step <position> of section 02 of the reiBOT project page comes after a sent WhatsApp bubble reading "<sent>"`; `no image of the reiBOT project page is described "<avatar>"`; `the phone with the sample chat is the only capture of the reiBOT project page`; `the header of the reiBOT project page shows the reiBOT panel's eye as a round badge over the label and the title`; `the eye of the reiBOT project page is decorative, with an empty text alternative`; `the reiBOT panel's red rings run behind the whole reiBOT project page`; `the red rings of the reiBOT project page are hidden from screen readers`; new print pieces (red rings, glow, the dark grounds of the figure bubbles, the sent bubbles and the moderation notices)
+  - Pyzza!: `the hero of the Pyzza! project page is centred`; `the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza"`; `the window of the Pyzza! project page's header sits under the buttons, centred`; `… is not rotated`; `the capture of the Pyzza! project page's header is shown no wider than its image`; `the window of the Pyzza! project page's header is wider than the header capture of the <template> project page at the same size`; `figure <position> of the Pyzza! project page is a menu line: its line, a dotted leader, then "<number>"`; `the figures of the Pyzza! project page sit <place> the body of section 01`; `the name lines of the Pyzza! project page's sections read, in order, "<sections>"`; `no name line of the Pyzza! project page carries a number`; `the window of section 02 of the Pyzza! project page sits under the steps`; `the cards of section 03 of the Pyzza! project page sit <cards>`; `the receipt of the Pyzza! project page sits <receipt>`; `section 03 of the Pyzza! project page shows the receipt with its cards`; `the steps of section 02 of the Pyzza! project page run in a row of <count>`; `the items of section 04 of the Pyzza! project page run in a row of <count>, with an arrow between each two`; `every screen of section 05 of the Pyzza! project page is slightly tilted`; `no window of the Pyzza! project page is printed tilted`; new print pieces (red glow, Python blue glow)
+- Retired step forms with nothing left to call them: the reiBOT avatar beside the steps, the Pyzza! header window beside the title and its 440/600px widths, the 250–420px ingredients window, the "number and name lines" of both pages, the Pyzza! screens' columns.
 
 ## ui
-Allowed edits:
-QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts):
+**Allowed edits**: `src/ui/`, `src/main.mjs`, `src/project.mjs`, `index.html`, `reibot/`, `pyzza/`, `bdd-pipeline/`, `germinator/`, `tareas-hogar/`, `turnero/`, `curso-inicial/`, `cinema/`, `centro-estudiantes/`, `menu/`, `scripts/fresh-dist.mjs`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 1, 2, 5, 9, 11, 12, 15, 16, 18, 35, 39, 42, 46, 47 and 48.
+- The layouts and the transition are on master (`224dc45`, `843b66f`); what is missing is R60 (D16, D17): every prerendered page must arrive in the stored language from its first frame (today it is prerendered in Spanish and re-rendered by the module), with `lang`, title and description included, on every arrival, the way back through the back/forward cache included, and with scripts off it arrives in Spanish without a toggle (D18). The build's versioning of the module tag the loader replaces and `scripts/fresh-dist.mjs` (used by `shot`, `fit` and `compare`) follow the inline loader.
 
 ## cleaner
-Files to clean (the ones this feature changes):
+Files to clean (the ones this feature changes): `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/ui/flow.mjs`, `src/ui/build.mjs`, `src/ui/render.mjs`, `src/core/pages.mjs`, `scripts/fresh-dist.mjs`, `acceptance/steps/world.ts`, `acceptance/steps/project.ts`, `acceptance/steps/index.ts`.
 
 ## architect
-Boundaries to check, and the invariants worth a property test:
+Boundaries to check, and the invariants worth a property test: the language a page arrives in is a pure rule of `src/core` (stored value, storage refused, nothing stored → one language), used both by the first-frame code and by the module, so they never disagree (D16: the language never flips in view); every page in `PAGES` is either in the layouts of its own or rendered by the template, and its panel's shared names exist on both sides only for those with a layout of their own (R59: only reiBOT and Pyzza!); `PANEL_OF` maps every page to an existing panel id.
 
 ## hardener
-Core files and features to mutate:
+Core files and features to mutate: `src/core/pages.mjs`, `src/core/rules.mjs`; `features/reibot-page.feature`, `features/pyzza-page.feature`, `features/project-page.feature`, `features/view-transition.feature`, `features/first-frame.feature`.
 
 ## qa
-New or changed flows, and what only QA covers:
+New or changed flows, and what only QA covers: Flow 47 (new: the motion itself, shared elements travelling and resizing into the page's composition and back, 0.6 s against 0.35 s, the portfolio placed on the panel, every way back, the browser's own back swipe animation replacing ours, the plain crossfade of the other eight pages; with the simulated clock and screenshots at the start, middle and end); Flow 48 (new: the first frame of every arrival in the stored language, scripts off); Flows 39 and 42 (rewritten: the looks the Gherkin cannot see — the rings behind the page as it scrolls, the figures as reply bubbles, the moderation cards as lock notices, the API on a lit line, the Pyzza! menu leaders, the slight tilt); Flows 16, 18 and 46 (steps updated).
 
 ## Log
 

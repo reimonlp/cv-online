@@ -91,16 +91,17 @@ Feature: Pyzza! page
     When I activate the back link of the Pyzza! project page
     Then the Pyzza! panel is in view and the address ends in #pizzas
 
-  # The header: the label with its chapter in the chapter colour, the title with "Py" in the accent and no logo, and the pitch (R55, R31, R4).
-  @s6
+  # The hero is centred: the label with its chapter in the chapter colour, the title h1, which is the panel's wordmark (the slice, "Py" in the accent and "zza"), and the pitch (R55, R31, R4).
+  @s11
   # Pyzza! page 9
   Scenario: Pyzza! page 9
     Given I open the Pyzza! project page in <language>
-    Then the label of the Pyzza! project page reads "<label>"
+    Then the hero of the Pyzza! project page is centred
+    And the label of the Pyzza! project page reads "<label>"
     And "<chapter>" in the label of the Pyzza! project page has the colour of the food chapter
     And the title of the Pyzza! project page is a first-level heading reading "Pyzza!"
+    And the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza"
     And "Py" in the title of the Pyzza! project page is in the light blue #8bbce8
-    And the header of the Pyzza! project page shows no logo
     And the pitch of the Pyzza! project page reads "<pitch>"
 
     Examples:
@@ -108,58 +109,60 @@ Feature: Pyzza! page
       | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Gastronomía | Vendía pizzas veganas con quesos vegetales de producción propia y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé Pyzza!, la aplicación que suma ingredientes, preparaciones, merma, caja y gas, y propone el precio de venta. |
       | English  | Food · My own business · 2018–2022       | Food        | I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built Pyzza!, the app that adds up ingredients, preparations, trim waste, the box and the gas, and proposes the sale price.  |
 
-  # The header shows the panel's Margarita costing capture in the site's window frame headed with its caption, "Costeo · Margarita" / "Costing · Margarita", beside the title from 960px and under it below; it is not enlarged (R55, R17, R43).
-  @s73
+  # Under the buttons, the panel's Margarita costing capture in the site's window frame headed with its caption, "Costeo · Margarita" / "Costing · Margarita", centred, straightened (not rotated) and not enlarged, at every size (R55, R17, R43).
+  @s12
   # Pyzza! page 10
   Scenario: Pyzza! page 10
     Given the screen is <size>
     And I open the Pyzza! project page in <language>
     Then the header of the Pyzza! project page shows the image "<capture>" in a window frame headed "<header>"
     And the capture of the Pyzza! project page's header is not a button
-    And the window of the Pyzza! project page's header sits <place> the title
+    And the window of the Pyzza! project page's header sits under the buttons, centred
+    And the window of the Pyzza! project page's header is not rotated
+    And the capture of the Pyzza! project page's header is shown no wider than its image
 
     Examples:
-      | size     | language | place  | header              | capture                                                                    |
-      | 390x844  | Spanish  | under  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
-      | 768x1024 | English  | under  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
-      | 960x900  | Spanish  | beside | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
-      | 1440x900 | English  | beside | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
+      | size     | language | header              | capture                                                                    |
+      | 390x844  | Spanish  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
+      | 768x1024 | English  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
+      | 960x900  | Spanish  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
+      | 1440x900 | English  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
 
-  # Beside the title, the window starts level with it and is at most 440px wide below 1200px and 600px from 1200px (R55).
-  @s7
+  # The costing window is wider than R48's captures: from 960px it is wider than the header capture of a page of the template at the same size (R55, R48).
+  @s12
   # Pyzza! page 11
   Scenario: Pyzza! page 11
     Given the screen is <size>
     And I open the Pyzza! project page with no stored language
-    Then the window of the Pyzza! project page's header is at most <width> pixels wide
-    And the window of the Pyzza! project page's header starts no higher than the title
+    Then the window of the Pyzza! project page's header is wider than the header capture of the <template> project page at the same size
 
     Examples:
-      | size      | width |
-      | 960x900   | 440   |
-      | 1024x768  | 440   |
-      | 1440x900  | 600   |
-      | 1920x1080 | 600   |
+      | size      | template      |
+      | 960x900   | Curso Inicial |
+      | 1440x900  | Menú          |
+      | 1920x1080 | Curso Inicial |
 
-  # The header's two buttons: the jump to the contact and the jump to how it is worked out (R55).
-  @s6 @s17
+  # The header's two buttons: the jump to the contact and the jump to how it is worked out, the second section (R55).
+  @s14
   # Pyzza! page 12
   Scenario: Pyzza! page 12
     Given I open the Pyzza! project page in <language>
     Then the header button "<talk>" jumps to #contacto of the Pyzza! project page
     And the header button "<how>" jumps to #advisor-title of the Pyzza! project page
+    And #advisor-title of the Pyzza! project page is the heading of its section <section>
 
     Examples:
-      | language | talk       | how                        |
-      | Spanish  | Hablemos   | Ver cómo se calcula ↓      |
-      | English  | Let's talk | See how it is worked out ↓ |
+      | language | talk       | how                        | section |
+      | Spanish  | Hablemos   | Ver cómo se calcula ↓      | 02      |
+      | English  | Let's talk | See how it is worked out ↓ | 02      |
 
-  # Four figures, each a number and a line, counted in the app's data; no sales or customer figures (R55).
-  @s8
+  # Four figures, each a number and a line, counted in the app's data; no sales or customer figures; laid out as a menu beside the problem, not as R48's row (R55).
+  @s10
   # Pyzza! page 13
   Scenario: Pyzza! page 13
     Given I open the Pyzza! project page in <language>
     Then figure <position> of the Pyzza! project page reads "<number>" with "<line>"
+    And figure <position> of the Pyzza! project page is a menu line: its line, a dotted leader, then "<number>"
 
     Examples:
       | language | position | number | line                                          |
@@ -172,18 +175,19 @@ Feature: Pyzza! page
       | Spanish  | 4        | $50    | el redondeo del precio de venta               |
       | English  | 4        | $50    | the rounding of the sale price                |
 
-  # Six numbered sections in order, the new "05 · Las pantallas" among them, then the contact call to action with no number (R55, R58).
-  @s70 @s84
+  # Six sections in order, each with a name line without its number, then the contact call to action with no name line (R55).
+  @s10 @s13
   # Pyzza! page 14
   Scenario: Pyzza! page 14
     Given I open the Pyzza! project page in <language>
-    Then the number and name lines of the Pyzza! project page's sections read, in order, "<sections>"
+    Then the name lines of the Pyzza! project page's sections read, in order, "<sections>"
+    And no name line of the Pyzza! project page carries a number
     And the contact call to action closes the Pyzza! project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                    |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Un precio cambia, 05 · Las pantallas, 06 · Con qué está hecho     |
-      | English  | 01 · The problem, 02 · How it is used, 03 · The rules, 04 · One price changes, 05 · The screens, 06 · What it is built with |
+      | language | sections                                                                                          |
+      | Spanish  | El problema, Cómo se usa, Las reglas, Un precio cambia, Las pantallas, Con qué está hecho         |
+      | English  | The problem, How it is used, The rules, One price changes, The screens, What it is built with     |
 
   # Each section has its heading (R55).
   @s70
@@ -255,8 +259,8 @@ Feature: Pyzza! page
       | Spanish  |
       | English  |
 
-  # Beside the steps from 960px and under them below, the ingredients table cropped from the ingredients capture, which lives only on this page, in the site's window frame headed with its caption (R55, R17, R43, R58).
-  @s8 @s84
+  # Under the steps at every size, the ingredients table cropped from the ingredients capture, which lives only on this page, in the site's window frame headed with its caption (R55, R17, R43, R58).
+  @s10
   # Pyzza! page 19
   Scenario: Pyzza! page 19
     Given the screen is <size>
@@ -264,27 +268,13 @@ Feature: Pyzza! page
     Then section 02 of the Pyzza! project page shows the image "<table>" in a window frame headed "<header>"
     And the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture
     And the portfolio does not show the capture "<table>"
-    And the window of section 02 of the Pyzza! project page sits <place> the steps
+    And the window of section 02 of the Pyzza! project page sits under the steps
 
     Examples:
-      | size     | language | place  | header       | table                                           |
-      | 390x844  | Spanish  | under  | Ingredientes | Ingredientes con cantidad, rendimiento y precio |
-      | 768x1024 | English  | under  | Ingredients  | Ingredients with quantity, yield and price      |
-      | 1440x900 | Spanish  | beside | Ingredientes | Ingredientes con cantidad, rendimiento y precio |
-
-  # Beside the steps, the ingredients window is wider than 250px and at most 420px, so its rows read (R55).
-  @s12
-  # Pyzza! page 20
-  Scenario: Pyzza! page 20
-    Given the screen is <size>
-    And I open the Pyzza! project page with no stored language
-    Then the window of section 02 of the Pyzza! project page is more than 250 and at most 420 pixels wide
-
-    Examples:
-      | size      |
-      | 1024x768  |
-      | 1440x900  |
-      | 1920x1080 |
+      | size     | language | header       | table                                           |
+      | 390x844  | Spanish  | Ingredientes | Ingredientes con cantidad, rendimiento y precio |
+      | 768x1024 | English  | Ingredients  | Ingredients with quantity, yield and price      |
+      | 1440x900 | Spanish  | Ingredientes | Ingredientes con cantidad, rendimiento y precio |
 
   # The rules: four cards, each a title and a line (R55).
   @s13
@@ -304,19 +294,22 @@ Feature: Pyzza! page
       | Spanish  | 4        | Margen y redondeo          | Al costo con gas se le suma el margen configurado y el precio se redondea a los $50 más cercanos.                                     |
       | English  | 4        | Margin and rounding        | The configured margin goes on top of the cost with gas, and the price is rounded to the nearest $50.                                  |
 
-  # The four cards are two in a row from 960px and one under the other below (R55).
-  @s13
+  # The four cards stand on both sides of the receipt from 960px, the receipt in the middle of its section, and below they go one under the other with the receipt under them (R55).
+  @s10
   # Pyzza! page 22
   Scenario: Pyzza! page 22
     Given the screen is <size>
     And I open the Pyzza! project page with no stored language
-    Then the cards of section 03 of the Pyzza! project page are in <columns> columns
+    Then the cards of section 03 of the Pyzza! project page sit <cards>
+    And the receipt of the Pyzza! project page sits <receipt>
 
     Examples:
-      | size     | columns |
-      | 390x844  | 1       |
-      | 768x1024 | 1       |
-      | 1440x900 | 2       |
+      | size     | cards                                | receipt                                        |
+      | 390x844  | one under the other                  | under the cards                                |
+      | 768x1024 | one under the other                  | under the cards                                |
+      | 959x900  | one under the other                  | under the cards                                |
+      | 960x900  | two at the left and two at the right | in the middle of section 03, between the cards |
+      | 1440x900 | two at the left and two at the right | in the middle of section 03, between the cards |
 
   # One price changes: four numbered items, each a title and a line; no endpoint is named (R55, R47).
   @s14
@@ -401,8 +394,8 @@ Feature: Pyzza! page
     And every control and link of the Pyzza! project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Pyzza! project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, the costing, recipes, preparations and ingredients windows with their headers and the receipt, and no controls (R55, R7, R43).
-  @s71 @s72
+  # It prints as R48's page: dark ink on a light background, every section whole, the costing, recipes, preparations and ingredients windows with their headers and the receipt, none of them tilted, no controls and no glows (R55, R7, R43).
+  @s15
   # Pyzza! page 29
   Scenario: Pyzza! page 29
     Given I open the Pyzza! project page with no stored language
@@ -413,6 +406,7 @@ Feature: Pyzza! page
     And the capture of section 02 of the Pyzza! project page is printed inside its window frame, with its header
     And every screen of section 05 of the Pyzza! project page is printed inside its window frame, with its header
     And the receipt of the Pyzza! project page is printed
+    And no window of the Pyzza! project page is printed tilted
     And the <piece> of the Pyzza! project page is not printed
 
     Examples:
@@ -420,6 +414,8 @@ Feature: Pyzza! page
       | language toggle                       |
       | header buttons                        |
       | buttons of the contact call to action |
+      | red glow                              |
+      | Python blue glow                      |
 
   # The panel's one link, "Continuar leyendo →" / "Continue reading →", leads to the project page in the same tab, drawn as a button filled with the panel's light blue, under the lead, shown at every size (R55, R27, R10, R11, R14, R58).
   @s21 @s83
@@ -468,26 +464,19 @@ Feature: Pyzza! page
       | Spanish  | 2        | Preparaciones | Preparaciones | Cada preparación con su rendimiento y su costo por unidad.      | Preparaciones con su rendimiento y costo por unidad |
       | English  | 2        | Preparations  | Preparations  | Every preparation with its yield and its cost per unit.         | Preparations with their yield and cost per unit     |
 
-  # The two screens are in a row from 720px and one under the other below, laid out as the Turnero screens (R55, R51).
-  @s71
+  # The two screens are slightly tilted on screen (R55).
+  @s10
   # Pyzza! page 34
   Scenario: Pyzza! page 34
-    Given the screen is <size>
-    And I open the Pyzza! project page with no stored language
-    Then the screens of the Pyzza! project page are in <columns> columns
+    Given I open the Pyzza! project page with no stored language
+    Then every screen of section 05 of the Pyzza! project page is slightly tilted
 
-    Examples:
-      | size     | columns |
-      | 390x844  | 1       |
-      | 768x1024 | 2       |
-      | 1440x900 | 2       |
-
-  # Under the rules' cards, the Margarita's till receipt, a worked example of the rules, titled after the pizza, with seven rows and a note on the rounding and the prices' year; it moved here from the panel (R55, R27, R58).
+  # Among the rules' cards, the Margarita's till receipt, a worked example of the rules, titled after the pizza, with seven rows and a note on the rounding and the prices' year; it moved here from the panel (R55, R27, R58).
   @s22 @s72 @s84
   # Pyzza! page 35
   Scenario: Pyzza! page 35
     Given I open the Pyzza! project page in <language>
-    Then section 03 of the Pyzza! project page shows the receipt under its cards
+    Then section 03 of the Pyzza! project page shows the receipt with its cards
     And the receipt of the Pyzza! project page is titled "<title>"
     And the receipt of the Pyzza! project page has 7 rows
     And the receipt's note of the Pyzza! project page reads "<note>"
@@ -532,3 +521,31 @@ Feature: Pyzza! page
       | language |
       | Spanish  |
       | English  |
+
+  # From 960px the four steps of section 02 run in a row, and the four items of section 04 run as a chain with an arrow between each two (R55).
+  @s10
+  # Pyzza! page 38
+  Scenario: Pyzza! page 38
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the steps of section 02 of the Pyzza! project page run in a row of <count>
+    And the items of section 04 of the Pyzza! project page run in a row of <count>, with an arrow between each two
+
+    Examples:
+      | size      | count |
+      | 960x900   | 4     |
+      | 1440x900  | 4     |
+      | 1920x1080 | 4     |
+
+  # From 960px the figures, laid out as a menu, stand beside the problem (R55).
+  @s10
+  # Pyzza! page 39
+  Scenario: Pyzza! page 39
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the figures of the Pyzza! project page sit <place> the body of section 01
+
+    Examples:
+      | size     | place  |
+      | 960x900  | beside |
+      | 1440x900 | beside |

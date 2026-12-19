@@ -107,34 +107,37 @@ Feature: reiBOT page
       | Spanish  | Los grupos de WhatsApp de cada materia de la Facultad de Informática se administraban a mano. Desarrollé el bot que los ordenó: encuentra el grupo de cada comisión, suma al estudiante con un código y modera sin que nadie esté mirando. |
       | English  | The WhatsApp groups for every subject at the School of Computer Science were run by hand. I built the bot that put them in order: it finds each class section's group, adds the student with a code and moderates with nobody watching.    |
 
-  # The header shows the panel's sample chat in the site's Android phone, as WhatsApp, in Spanish in both languages, beside the title from 960px and under it below (R52, R46, R45, R1).
-  @s7
+  # The page's one capture is the panel's sample chat in the site's Android phone, as WhatsApp, in Spanish in both languages: an aside beside the whole story and fixed in view while it scrolls from 960px wide, and under the hero below (R52, R46, R45, R1).
+  @s5
   # reiBOT page 10
   Scenario: reiBOT page 10
     Given the screen is <size>
     And I open the reiBOT project page in <language>
-    Then the header of the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar
+    Then the reiBOT project page shows the panel's sample chat in an Android phone, with its header and its input bar, in an aside
     And every message of the sample chat of the reiBOT project page is in Spanish and marked as Spanish
-    And the header phone of the reiBOT project page sits <place> the title
+    And the phone of the reiBOT project page sits <place>
 
     Examples:
-      | size     | language | place  |
-      | 390x844  | Spanish  | under  |
-      | 768x1024 | English  | under  |
-      | 1440x900 | English  | beside |
+      | size     | language | place                                                    |
+      | 390x844  | Spanish  | under the hero                                           |
+      | 768x1024 | English  | under the hero                                           |
+      | 959x900  | Spanish  | under the hero                                           |
+      | 960x900  | English  | beside the whole story, fixed in view while it scrolls   |
+      | 1440x900 | Spanish  | beside the whole story, fixed in view while it scrolls   |
 
-  # The header's two buttons: the jump to the contact and the jump to the commands (R52).
-  @s6 @s17
+  # The header's two buttons: the jump to the contact and the jump to the commands, the second section (R52).
+  @s7
   # reiBOT page 11
   Scenario: reiBOT page 11
     Given I open the reiBOT project page in <language>
     Then the header button "<talk>" jumps to #contacto of the reiBOT project page
     And the header button "<commands>" jumps to #advisor-title of the reiBOT project page
+    And #advisor-title of the reiBOT project page is the heading of its section <section>
 
     Examples:
-      | language | talk       | commands           |
-      | Spanish  | Hablemos   | Ver los comandos ↓ |
-      | English  | Let's talk | See the commands ↓ |
+      | language | talk       | commands           | section |
+      | Spanish  | Hablemos   | Ver los comandos ↓ | 02      |
+      | English  | Let's talk | See the commands ↓ | 02      |
 
   # Four figures, each a number and a line; facts of the bot, no usage figures (R52).
   @s8
@@ -154,18 +157,19 @@ Feature: reiBOT page
       | Spanish  | 4        | 4      | comandos de lista negra para los administradores          |
       | English  | 4        | 4      | blacklist commands for the admins                         |
 
-  # Five numbered sections in order, then the contact call to action with no number (R52).
-  @s9
+  # Five sections in order, each with a name line without its number, then the contact call to action with no name line (R52).
+  @s3 @s6
   # reiBOT page 13
   Scenario: reiBOT page 13
     Given I open the reiBOT project page in <language>
-    Then the number and name lines of the reiBOT project page's sections read, in order, "<sections>"
+    Then the name lines of the reiBOT project page's sections read, in order, "<sections>"
+    And no name line of the reiBOT project page carries a number
     And the contact call to action closes the reiBOT project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                         |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Moderación, 04 · La API, 05 · Con qué está hecho        |
-      | English  | 01 · The problem, 02 · How it is used, 03 · Moderation, 04 · The API, 05 · What it is built with |
+      | language | sections                                                                       |
+      | Spanish  | El problema, Cómo se usa, Moderación, La API, Con qué está hecho               |
+      | English  | The problem, How it is used, Moderation, The API, What it is built with        |
 
   # Each section has its heading (R52).
   @s9
@@ -205,39 +209,38 @@ Feature: reiBOT page
       | Spanish  | 05      | reiBOT maneja WhatsApp Web desde un Chromium sin ventana, con Puppeteer y whatsapp-web.js. Express expone la API que crea y renombra los grupos; MongoDB guarda las materias con sus comisiones y códigos, y las respuestas frecuentes y la lista negra viven en archivos JSON.      |
       | English  | 05      | reiBOT drives WhatsApp Web from a headless Chromium, with Puppeteer and whatsapp-web.js. Express serves the API that creates and renames the groups; MongoDB stores the subjects with their class sections and codes, and the frequent answers and the blacklist live in JSON files. |
 
-  # How it is used: four numbered steps, each with its lead in bold and its commands in monospace (R52).
-  @s11
+  # How it is used: four numbered steps, each with its lead in bold and its commands in monospace, and each command shown as a sent WhatsApp bubble before its step (R52).
+  @s3
   # reiBOT page 16
   Scenario: reiBOT page 16
     Given I open the reiBOT project page in <language>
     Then step <position> of section 02 of the reiBOT project page reads "<step>", with "<lead>" in bold
     And step <position> of section 02 of the reiBOT project page shows "<commands>" in monospace
+    And step <position> of section 02 of the reiBOT project page comes after a sent WhatsApp bubble reading "<sent>"
 
     Examples:
-      | language | position | lead              | commands            | step                                                                                                                                   |
-      | Spanish  | 1        | Buscar.           | !g b <materia>      | Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código.            |
-      | English  | 1        | Search.           | !g b <subject>      | Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code.                       |
-      | Spanish  | 2        | Sumarse.          | !g i <código>       | Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado.    |
-      | English  | 2        | Join.             | !g i <code>         | Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private. |
-      | Spanish  | 3        | Preguntar.        | !becas, !siu, !wifi | Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi.                                                         |
-      | English  | 3        | Ask.              | !becas, !siu, !wifi | Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi.                                                               |
-      | Spanish  | 4        | Sumar respuestas. | !faq <nombre>       | Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva.                            |
-      | English  | 4        | Add answers.      | !faq <name>         | Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer.                                               |
+      | language | position | lead              | commands            | sent           | step                                                                                                                                   |
+      | Spanish  | 1        | Buscar.           | !g b <materia>      | !g b <materia> | Buscar. !g b <materia> busca por nombre y por etiquetas, sin importar las tildes, y responde con cada comisión y su código.            |
+      | English  | 1        | Search.           | !g b <subject>      | !g b <subject> | Search. !g b <subject> searches names and tags, accents aside, and replies with each class section and its code.                       |
+      | Spanish  | 2        | Sumarse.          | !g i <código>       | !g i <código>  | Sumarse. !g i <código> agrega al estudiante al grupo y reacciona con 💜; si WhatsApp no lo deja, le manda la invitación por privado.    |
+      | English  | 2        | Join.             | !g i <code>         | !g i <code>    | Join. !g i <code> adds the student to the group and reacts with 💜; if WhatsApp does not allow it, the bot sends the invite in private. |
+      | Spanish  | 3        | Preguntar.        | !becas, !siu, !wifi | !becas         | Preguntar. Cada respuesta frecuente es su propio comando: !becas, !siu, !wifi.                                                         |
+      | English  | 3        | Ask.              | !becas, !siu, !wifi | !becas         | Ask. Every frequent answer is a command of its own: !becas, !siu, !wifi.                                                               |
+      | Spanish  | 4        | Sumar respuestas. | !faq <nombre>       | !faq <nombre>  | Sumar respuestas. Un administrador cita un mensaje con !faq <nombre> y queda guardado como respuesta nueva.                            |
+      | English  | 4        | Add answers.      | !faq <name>         | !faq <name>    | Add answers. An admin quotes a message with !faq <name> and it is saved as a new answer.                                               |
 
-  # Beside the steps from 960px and under them below, the bot's avatar in a round frame: no phone, window or television around it (R52).
-  @s12
+  # The page has no avatar beside the commands: the phone with the sample chat is its one capture (R52).
+  @s8
   # reiBOT page 17
   Scenario: reiBOT page 17
-    Given the screen is <size>
-    And I open the reiBOT project page in <language>
-    Then section 02 of the reiBOT project page shows the image "<avatar>" in a round frame, with no phone, window or television
-    And the avatar of the reiBOT project page sits <place> the steps
+    Given I open the reiBOT project page in <language>
+    Then no image of the reiBOT project page is described "<avatar>"
+    And the phone with the sample chat is the only capture of the reiBOT project page
 
     Examples:
-      | size     | language | place  | avatar           |
-      | 390x844  | Spanish  | under  | Avatar de reiBOT |
-      | 768x1024 | English  | under  | reiBOT avatar    |
-      | 1440x900 | Spanish  | beside | Avatar de reiBOT |
+      | language | avatar           |
+      | Spanish  | Avatar de reiBOT |
+      | English  | reiBOT avatar    |
 
   # Moderation: four cards, each a title and a line (R52).
   @s13
@@ -352,8 +355,8 @@ Feature: reiBOT page
     And every control and link of the reiBOT project page has a touch target of at least 44 by 44 pixels
     And every control and link of the reiBOT project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, the chat in its phone without its header and input bar, and no controls (R52, R7, R46).
-  @s18
+  # It prints as R48's page: dark ink on a light background, every section whole, the chat in its phone without its header and input bar, no controls, and neither the rings, the glows nor the dark grounds of the bubbles and notices (R52, R7, R46).
+  @s9
   # reiBOT page 26
   Scenario: reiBOT page 26
     Given I open the reiBOT project page with no stored language
@@ -370,6 +373,11 @@ Feature: reiBOT page
       | buttons of the contact call to action |
       | phone header                          |
       | phone input bar                       |
+      | red rings                             |
+      | glow                                  |
+      | dark ground of the figure bubbles     |
+      | dark ground of the sent bubbles       |
+      | dark ground of the moderation notices |
 
   # The panel's one link, "Ver comandos →" / "See commands →", leads to the project page in the same tab, drawn as a button filled with the panel's red, shown at every size (R52, R20, R10, R11, R14, R58).
   @s59 @s65 @s83
@@ -397,3 +405,19 @@ Feature: reiBOT page
     When I activate the reiBOT panel's detail link
     Then the reiBOT project page is open in the same tab
     And the reiBOT project page is in English
+
+  # Over the label and the title, the panel's eye as a round badge, decorative, with an empty text alternative, as the h1 already names the bot (R52).
+  @s4
+  # reiBOT page 29
+  Scenario: reiBOT page 29
+    Given I open the reiBOT project page with no stored language
+    Then the header of the reiBOT project page shows the reiBOT panel's eye as a round badge over the label and the title
+    And the eye of the reiBOT project page is decorative, with an empty text alternative
+
+  # The panel's red rings run behind the whole page, from the header to the contact call to action (R52).
+  @s5
+  # reiBOT page 30
+  Scenario: reiBOT page 30
+    Given I open the reiBOT project page with no stored language
+    Then the reiBOT panel's red rings run behind the whole reiBOT project page
+    And the red rings of the reiBOT project page are hidden from screen readers

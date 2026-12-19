@@ -678,3 +678,24 @@ Feature: Project page
       | language | name           |
       | Spanish  | Ramón Ligorria |
       | English  | Ramón Ligorria |
+
+  # The reiBOT and Pyzza! pages have a layout of their own, with no forced row of figures and no numbered sections; every other project page uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages (R48, R52, R55, §6).
+  @s1 @s3 @s10 @s24
+  # Project page 51
+  Scenario: Project page 51
+    Given I open the <project> project page in <language>
+    Then the <project> project page is laid out in <layout>
+    And every text of the <project> project page is the <language> text of its page data in src/core
+
+    Examples:
+      | project               | language | layout                                                        |
+      | reiBOT                | Spanish  | its own layout, with no row of figures and no section numbers |
+      | Pyzza!                | English  | its own layout, with no row of figures and no section numbers |
+      | bdd-pipeline          | English  | the project page template, with numbered sections             |
+      | Germinator            | Spanish  | the project page template, with numbered sections             |
+      | Tareas Hogar          | English  | the project page template, with numbered sections             |
+      | Turnero               | Spanish  | the project page template, with numbered sections             |
+      | Curso Inicial         | English  | the project page template, with numbered sections             |
+      | Cinema CEFI           | Spanish  | the project page template, with numbered sections             |
+      | Centro de Estudiantes | English  | the project page template, with numbered sections             |
+      | Menú                  | Spanish  | the project page template, with numbered sections             |
