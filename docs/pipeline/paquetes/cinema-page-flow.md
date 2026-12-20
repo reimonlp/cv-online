@@ -28,3 +28,30 @@ What changed (see `src/ui/project.mjs` `cinemaLayout`, `src/ui/project.css`, `sr
 - D7 (2026-12-20, orchestrator): core may add `cinema` to `OWN_LAYOUT_PAGES` in `acceptance/oracle.ts`: its gate runs the existing acceptance that reads that list, and core's change to `OWN_LAYOUTS` makes it red otherwise. Why: same case as germinator-page-flow D8, centro-page-flow D6 and curso-page-flow D6.
 - D8 (2026-12-20, orchestrator): the curtains and the beam are decoration, hidden from assistive technology; the marquee's facts are R54's four figures, in its order. The sample keeps them so, and nothing else on the page is new data apart from D3.
 - D9 (2026-12-20, usuario): no boxes of figures (L5). The four figures stay, as the lines of the marquee's letter board (a list, `ul.cn-marquee`), each its number and its label as one line; R54's figures row becomes the letter board.
+
+## Specs
+
+- **S1** (§2 Project page (definition), D2, D3): «Four of them share R48's template; the Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own (R49, R52, R53, R54, R55, R56) and travel to and from their panels with a view transition (R59).»
+- **S2** (R48 Content as data, D2): «the Curso Inicial page (R53), the Cinema CEFI page (R54), the Pyzza! page (R55) and the Centro de Estudiantes page (R56): their content»
+- **S3** (Project pages (summary), D2): «Four use R48's template, with numbered sections; the Germinator page (R49), the reiBOT page (R52), the Curso Inicial page (R53), the Cinema CEFI page (R54), the Pyzza! page (R55) and the Centro de Estudiantes page (R56) have a layout of their own»
+- **S4** (R54 (intro), D2): «except that its layout is its own and not the template's: the page is the panel's theatre, with no numbered sections, and it continues the look of its panel.»
+- **S5** (R54 (intro), D2): «It travels to and from its panel with a view transition (R59).»
+- **S6** (R54 Page header, D2, D8): «The page opens on a stage: two curtains at its sides and the projector's beam, decoration hidden from assistive technology.»
+- **S7** (R54 Page header, D2): «The hero is the panel's: the big screen on top, with the capture on a black bezel with the projector's glow, bare, with no window, phone or television around it, up to 900px wide and described as on the panel; and under it the title bar, with the label, the title, the pitch and the two buttons, the copy at the left and the buttons at the right from 960px wide and one under the other below.»
+- **S8** (R54 Cinema CEFI figures, D8, D9): «laid out as the marquee's letter board and not as R48's row, with no boxes of figures:»
+- **S9** (R54 Cinema CEFI figures, D9): «They are a list under the hero: one board framed in bulbs, each figure a line of dark capitals on the backlit panel, its number in red followed by its label, the four one under the other at every width.»
+- **S10** (R54 Seven sections, D3): «**Seven sections**, each with a name line, shown without its number, as the ticket it opens on, and a heading, in the order of the night's programme:»
+- **S11** (R54 Seven sections, D3): «"06 · En cartelera" / "06 · Now showing", "La cartelera de 2022" / "The 2022 line-up"; "07 · Con qué está hecho" / "07 · What it is built with"»
+- **S12** (R54 Cinema CEFI billboard, D3, D4): «three screening flyers as lit posters, in this order, each a still image captioned with its film in bold and its date:»
+- **S13** (R54 Cinema CEFI billboard, D4): «Beside the posters from 960px wide, and under them below, the Cinema CEFI card, a square image described»
+- **S14** (R54 Cinema CEFI billboard, D4): «The posters are three in a row at every width.»
+- **S15** (R54 Cinema CEFI billboard, D4): «They are still images, not buttons, and are not enlarged (R17).»
+- **S16** (R54 Cinema CEFI billboard, D5): «The copy claims only what the posts show: every screening was announced on the Student Union's accounts, and from October on the film came out of the vote; it does not say the three films were voted, because the card that sends students to the vote is later than all three.»
+- **S17** (R54 Cinema CEFI voting): «four numbered steps, beside the films window from 960px wide and above it below,»
+- **S18** (R54 Cinema CEFI rules): «and four cards, drawn as tickets, each a title and a line, two by two from 720px wide and one under the other below:»
+- **S19** (R54 Cinema CEFI pass): «and four items as the frames of a film strip, one under the other below 960px wide and four in a row from 960px,»
+- **S20** (R59 (title), D2): «**R59** The Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages and their panels travel to each other»
+- **S21** (R59 Shared elements, D2): «Cinema CEFI's screen, title, label and two curtains (the stage's, one at each side), and Centro de Estudiantes'»
+- **S22** (R59 Shared elements, D2): «and Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam.»
+
+- D6 (print withdrawn): no sentence to quote; the bullet "Cinema CEFI print" of R54 no longer exists.
