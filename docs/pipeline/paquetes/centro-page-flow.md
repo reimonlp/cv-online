@@ -35,7 +35,8 @@ What changed (see `src/ui/project.mjs` `centroLayout`, `src/ui/project.css`, `sr
 - **S9** (R56 election, D4): «Under the count, the lead of +888 votes stands as a margin note (the figures above).»
 - **S10** (R56 systems, D2): «The cards are three in a row from 720px wide and one under the other below.»
 - **S11** (R56 classes, D2): «five in a row from 960px, all the same size and spanning the spread under the course's heading, and two in a row below.»
-- **S12** (R59 intro and shared elements, D2): «**R59** The Germinator, reiBOT, Pyzza! and Centro de Estudiantes pages and their panels ... and Centro de Estudiantes' team photo, title, label and card of figures, and no others; everything else of the four pages crosses with a fade. Germinator's leaf of traces, its figures and its sections are not shared: they cross with the fade, as do Centro de Estudiantes' sections and its election.»
+- **S12** (R59 intro, D2): «**R59** The Germinator, reiBOT, Pyzza! and Centro de Estudiantes pages and their panels»
+- **S15** (R59 shared elements, D2): «and Centro de Estudiantes' team photo, title, label and card of figures, and no others; everything else of the four pages crosses with a fade. Germinator's leaf of traces, its figures and its sections are not shared: they cross with the fade, as do Centro de Estudiantes' sections and its election.»
 - **S13** (R59 The other pages, D2): «the other six project pages and their panels have no shared elements»
 - **S14** (§6 Project pages, D2): «Six use R48's template, with numbered sections; the Germinator page (R49), the reiBOT page (R52), the Pyzza! page (R55) and the Centro de Estudiantes page (R56) have a layout of their own, with unnumbered sections, and reach their panel and are reached from it with a view transition (R59).»
 
