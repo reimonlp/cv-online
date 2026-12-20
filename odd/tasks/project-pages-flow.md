@@ -14,8 +14,8 @@ Objective: every project page keeps the look of its panel and has a structure of
 ## Tasks
 
 - [x] T1 Design gate sample: reiBOT and Pyzza! pages and the two-way transition; screenshots desktop and mobile plus a recording into `tmp/` (S1–S6)
-- [ ] T2 User approval of the visual direction (design gate step 4)
-- [ ] T3 Spec (replace R48), Gherkin, acceptance, UI for reiBOT and Pyzza! through the pipeline (S1–S6)
+- [x] T2 User approval of the visual direction (design gate step 4)
+- [x] T3 Spec (replace R48), Gherkin, acceptance, UI for reiBOT and Pyzza! through the pipeline (S1–S6)
 - [ ] T4 The other 8 pages, one by one, each with its own structure (S1, S4)
 - [ ] T5 QA: fit, flows, browsers without view transitions navigate plainly
 
@@ -23,3 +23,4 @@ Objective: every project page keeps the look of its panel and has a structure of
 
 - **L1** 2026-12-19: "no me gusta q todas las paginas de los proyectos tengan forzada la misma estructura y no continuen con la estetica q traian del panel. mi idea es usar efectos css para hacer unas transiciones entre las paginas utilizando los elementos en comun". Answers: se reacomoda; estructura propia; muestra con 2 páginas; ida y vuelta.
 - **L2** 2026-12-19: Chromium drops a cross-document view transition when the arriving page is still fetching ES modules at its first paint (pagereveal gets null). Fix in the sample: `ui/build` prerenders every page with jsdom (Spanish) and replaces the module tag with an inline loader (`ui/flow` `loaderScript`) that imports the module after `viewTransition.finished`; the portfolio's loader also marks the panel on the way back. Verified 10/10 forward with 20 ms latency, back works; a zero-latency local server still races now and then. Consequences for T3: build tests and `scripts/fresh-dist.mjs` expect the module tag; English visitors see Spanish until the module re-renders.
+- **L3** 2026-12-19: T3 done through the pipeline (R59, R60; 7/7 gates, audit OK, merged at 7bb589d). D16: pages arrive in the stored language from the first frame (inline arrival script plus per-language templates). Headless skips of view transitions were measured as a zero-latency race, not caused by the arrival script: headed Chromium 12/20 vs 9/20 without it at 0 ms, 19/20 at 20 ms. Acceptance workers no longer rebuild dist/ under each other (globalSetup build-once).
