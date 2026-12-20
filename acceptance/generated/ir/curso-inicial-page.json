@@ -171,6 +171,9 @@
       "text" : "\"2022\" in the title of the Curso Inicial project page is in the gold #ffc50f"
     }, {
       "keyword" : "And",
+      "text" : "\"2022\" in the title of the Curso Inicial project page stands on a line of its own"
+    }, {
+      "keyword" : "And",
       "text" : "the pitch of the Curso Inicial project page reads \"<pitch>\"",
       "parameters" : [ "pitch" ]
     } ],
@@ -202,42 +205,34 @@
       "text" : "the capture of the Curso Inicial project page's header is not a button"
     }, {
       "keyword" : "And",
-      "text" : "the header window of the Curso Inicial project page sits <place> the title",
+      "text" : "the header window of the Curso Inicial project page sits <place> the copy",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
       "language" : "Spanish",
-      "place" : "under",
+      "place" : "on top of",
       "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
     }, {
       "size" : "768x1024",
       "language" : "English",
-      "place" : "under",
+      "place" : "on top of",
+      "capture" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
+    }, {
+      "size" : "959x900",
+      "language" : "Spanish",
+      "place" : "on top of",
+      "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    }, {
+      "size" : "960x900",
+      "language" : "English",
+      "place" : "at the right of",
       "capture" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
     }, {
       "size" : "1440x900",
-      "language" : "English",
-      "place" : "beside",
-      "capture" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 11",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Curso Inicial project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the header window of the Curso Inicial project page is at most 600 pixels wide"
-    } ],
-    "examples" : [ {
-      "size" : "1440x900"
-    }, {
-      "size" : "1920x1080"
+      "language" : "Spanish",
+      "place" : "at the right of",
+      "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
     } ]
   }, {
     "name" : "Curso Inicial page 12",
@@ -323,18 +318,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Curso Inicial project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Curso Inicial project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Curso Inicial project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Curso Inicial project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Del código al calendario, 05 · Con qué está hecho"
+      "sections" : "El problema, Cómo se usa, Las reglas, Del código al calendario, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How it is used, 03 · The rules, 04 · From the code to the calendar, 05 · What it is built with"
+      "sections" : "The problem, How it is used, The rules, From the code to the calendar, What it is built with"
     } ]
   }, {
     "name" : "Curso Inicial page 15",
@@ -500,41 +498,6 @@
       "language" : "English"
     } ]
   }, {
-    "name" : "Curso Inicial page 19",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "section 02 of the Curso Inicial project page shows the image \"<seal>\" in a round frame, with no phone, window or television",
-      "parameters" : [ "seal" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the seal of the Curso Inicial project page sits <place> the steps",
-      "parameters" : [ "place" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "place" : "under",
-      "seal" : "Ingreso 2022"
-    }, {
-      "size" : "768x1024",
-      "language" : "English",
-      "place" : "under",
-      "seal" : "2022 intake"
-    }, {
-      "size" : "1440x900",
-      "language" : "Spanish",
-      "place" : "beside",
-      "seal" : "Ingreso 2022"
-    } ]
-  }, {
     "name" : "Curso Inicial page 20",
     "steps" : [ {
       "keyword" : "Given",
@@ -602,13 +565,16 @@
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "columns" : "1"
+      "columns" : "2"
     }, {
-      "size" : "768x1024",
-      "columns" : "1"
+      "size" : "959x900",
+      "columns" : "2"
+    }, {
+      "size" : "960x900",
+      "columns" : "4"
     }, {
       "size" : "1440x900",
-      "columns" : "2"
+      "columns" : "4"
     } ]
   }, {
     "name" : "Curso Inicial page 22",
@@ -784,38 +750,6 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Curso Inicial page 28",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the Curso Inicial project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Curso Inicial project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of the Curso Inicial project page is printed inside its window frame, with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "the seal of the Curso Inicial project page is printed"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Curso Inicial project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    } ]
-  }, {
     "name" : "Curso Inicial page 29",
     "steps" : [ {
       "keyword" : "Given",
@@ -872,5 +806,231 @@
       "text" : "the Curso Inicial project page is in English"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Curso Inicial page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header window of the Curso Inicial project page carries the panel's seal \"<seal>\" over its corner",
+      "parameters" : [ "seal" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header window and the seal of the Curso Inicial project page stand over the ghost \"16\" in the gold #ffc50f"
+    }, {
+      "keyword" : "And",
+      "text" : "the ghost \"16\" of the Curso Inicial project page is hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "section 02 of the Curso Inicial project page shows no seal"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "seal" : "Ingreso 2022"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "seal" : "2022 intake"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the Curso Inicial project page stand on a tilted band in the crimson #8d1230, painted edge to edge under the hero"
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the Curso Inicial project page run as text, each number in the gold #ffc50f before its words"
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Curso Inicial project page sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "719x900"
+    }, {
+      "size" : "720x900"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section <section> of the Curso Inicial project page is a week row, with its name line and its heading in its cell",
+      "parameters" : [ "section" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the week label of section <section> of the Curso Inicial project page reads \"<week>\" in monospace, in the gutter at the left of its cell",
+      "parameters" : [ "section", "week" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the week label of section <section> of the Curso Inicial project page is the <language> week label of its page data in src/core",
+      "parameters" : [ "section", "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the week label of section <section> of the Curso Inicial project page is hidden from assistive technology",
+      "parameters" : [ "section" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "week" : "SEM 1 · 1/2"
+    }, {
+      "language" : "English",
+      "section" : "01",
+      "week" : "WK 1 · 1/2"
+    }, {
+      "language" : "Spanish",
+      "section" : "02",
+      "week" : "SEM 2 · 7/2"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "week" : "WK 2 · 7/2"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "week" : "SEM 3 · 14/2"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "week" : "WK 3 · 14/2"
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "week" : "SEM 4 · 21/2"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "week" : "WK 4 · 21/2"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "week" : "SEM 5 · 28/2"
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "week" : "WK 5 · 28/2"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "a grid line of the month runs between each week row of the Curso Inicial project page and the next"
+    }, {
+      "keyword" : "And",
+      "text" : "the gutter of the Curso Inicial project page is <gutter> pixels wide",
+      "parameters" : [ "gutter" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "gutter" : "64"
+    }, {
+      "size" : "719x900",
+      "gutter" : "64"
+    }, {
+      "size" : "720x900",
+      "gutter" : "110"
+    }, {
+      "size" : "1440x900",
+      "gutter" : "110"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every step of section 02 of the Curso Inicial project page is a block in the blue #3a87d8 with white text"
+    }, {
+      "keyword" : "And",
+      "text" : "the steps of section 02 of the Curso Inicial project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "719x900",
+      "columns" : "1"
+    }, {
+      "size" : "720x900",
+      "columns" : "2"
+    }, {
+      "size" : "959x900",
+      "columns" : "2"
+    }, {
+      "size" : "960x900",
+      "columns" : "4"
+    }, {
+      "size" : "1440x900",
+      "columns" : "4"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the items of section 04 of the Curso Inicial project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "<arrows> arrows show between the items of section 04 of the Curso Inicial project page",
+      "parameters" : [ "arrows" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1",
+      "arrows" : "0"
+    }, {
+      "size" : "959x900",
+      "columns" : "1",
+      "arrows" : "0"
+    }, {
+      "size" : "960x900",
+      "columns" : "4",
+      "arrows" : "3"
+    }, {
+      "size" : "1440x900",
+      "columns" : "4",
+      "arrows" : "3"
+    } ]
   } ]
 }

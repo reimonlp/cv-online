@@ -256,13 +256,13 @@
     } ],
     "examples" : [ {
       "size" : "960x900",
-      "template" : "Curso Inicial"
+      "template" : "Tareas Hogar"
     }, {
       "size" : "1440x900",
       "template" : "Menú"
     }, {
       "size" : "1920x1080",
-      "template" : "Curso Inicial"
+      "template" : "Tareas Hogar"
     } ]
   }, {
     "name" : "Pyzza! page 12",

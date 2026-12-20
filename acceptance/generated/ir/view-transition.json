@@ -22,6 +22,8 @@
     }, {
       "page" : "Centro de Estudiantes project page"
     }, {
+      "page" : "Curso Inicial project page"
+    }, {
       "page" : "bdd-pipeline project page"
     } ]
   }, {
@@ -89,6 +91,21 @@
     }, {
       "project" : "Centro de Estudiantes",
       "element" : "card of figures"
+    }, {
+      "project" : "Curso Inicial",
+      "element" : "window"
+    }, {
+      "project" : "Curso Inicial",
+      "element" : "seal"
+    }, {
+      "project" : "Curso Inicial",
+      "element" : "title"
+    }, {
+      "project" : "Curso Inicial",
+      "element" : "label"
+    }, {
+      "project" : "Curso Inicial",
+      "element" : "ghost \"16\""
     } ]
   }, {
     "name" : "View transition 3",
@@ -113,6 +130,9 @@
     }, {
       "project" : "Centro de Estudiantes",
       "elements" : "photo, title, label, card of figures"
+    }, {
+      "project" : "Curso Inicial",
+      "elements" : "window, seal, title, label, ghost \"16\""
     } ]
   }, {
     "name" : "View transition 4",
@@ -143,6 +163,8 @@
       "project" : "Pyzza!"
     }, {
       "project" : "Centro de Estudiantes"
+    }, {
+      "project" : "Curso Inicial"
     } ]
   }, {
     "name" : "View transition 5",
@@ -218,6 +240,18 @@
       "project" : "Centro de Estudiantes",
       "hash" : "#leadership",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Curso Inicial",
+      "hash" : "#curso-inicial",
+      "way" : "the back link of the Curso Inicial project page"
+    }, {
+      "project" : "Curso Inicial",
+      "hash" : "#curso-inicial",
+      "way" : "the contact's way back button of the Curso Inicial project page"
+    }, {
+      "project" : "Curso Inicial",
+      "hash" : "#curso-inicial",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -256,6 +290,9 @@
     }, {
       "project" : "Centro de Estudiantes",
       "hash" : "#leadership"
+    }, {
+      "project" : "Curso Inicial",
+      "hash" : "#curso-inicial"
     } ]
   }, {
     "name" : "View transition 7",
@@ -286,6 +323,10 @@
       "rest" : "0.35"
     }, {
       "page" : "Centro de Estudiantes project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Curso Inicial project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -334,6 +375,9 @@
     }, {
       "project" : "Centro de Estudiantes",
       "hash" : "#leadership"
+    }, {
+      "project" : "Curso Inicial",
+      "hash" : "#curso-inicial"
     } ]
   }, {
     "name" : "View transition 9",
@@ -384,6 +428,9 @@
     }, {
       "project" : "Centro de Estudiantes",
       "hash" : "#leadership"
+    }, {
+      "project" : "Curso Inicial",
+      "hash" : "#curso-inicial"
     } ]
   }, {
     "name" : "View transition 10",
@@ -427,6 +474,12 @@
     }, {
       "project" : "Centro de Estudiantes",
       "arrival" : "a new tab"
+    }, {
+      "project" : "Curso Inicial",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Curso Inicial",
+      "arrival" : "a new tab"
     } ]
   }, {
     "name" : "View transition 11",
@@ -458,8 +511,6 @@
       "project" : "Tareas Hogar"
     }, {
       "project" : "Turnero"
-    }, {
-      "project" : "Curso Inicial"
     }, {
       "project" : "Cinema CEFI"
     }, {
@@ -532,6 +583,12 @@
     }, {
       "project" : "Centro de Estudiantes",
       "piece" : "margin note of the election"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "figures band"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "week row"
     } ]
   } ]
 }
