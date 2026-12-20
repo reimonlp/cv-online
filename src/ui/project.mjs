@@ -404,7 +404,8 @@ function centroLayout(document, page, language) {
         h(document, 'p', { class: 'cs-share' }, list.percent[language]),
         track(document, list.share),
         h(document, 'p', { class: 'cs-votes' }, list.count[language], ' ', h(document, 'span', {}, election.votesWord[language]))))),
-      h(document, 'dl', { class: 'cs-tally' }, figure(lead))),
+      h(document, 'dl', { class: 'cs-tally' },
+        h(document, 'div', {}, h(document, 'dt', {}, lead.value[language]), h(document, 'dd', {}, lead.label[language])))),
     spread(built, ...BODIES.built(document, built, language, []).flat()),
     spread(lessons, ...BODIES.lessons(document, lessons, language, []).flat()),
     contact(document, page.contact, language)
