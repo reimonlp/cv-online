@@ -63,6 +63,10 @@ export const IMAGES = {
   'pyzza-ingredientes-lista.webp': { width: 1118, height: 1214, variants: [560], sizes: '(max-width: 959px) 90vw, 420px' },
   'cine-resultados.webp': { width: 2880, height: 1800, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
   ...named(['cine-peliculas', 'cine-pelicula', 'cine-estadisticas'], { width: 2880, height: 1800, variants: [640], sizes: SHOT_STRIP }),
+  // The 2022 screening flyers (frames of the Student Union's reels) and the card that sent students to the vote
+  ...named(['cine-flyer-broly', 'cine-flyer-moonfall'], { width: 720, height: 1280, variants: [360], sizes: '(max-width: 959px) 30vw, 200px' }),
+  'cine-flyer-animatrix.webp': { width: 480, height: 854, variants: [360], sizes: '(max-width: 959px) 30vw, 200px' },
+  'cine-placa.webp': { width: 1080, height: 1080, variants: [540], sizes: '300px' },
   'fan-usb-header.webp': { width: 2400, height: 1200, variants: [1000, 1600], sizes: '(max-width: 719px) 100vw, 45vw' },
   // R37 (S79): the 2x capture of the original Curso Inicial app, shown whole at the panel width.
   'curso-original.webp': { width: 1968, height: 1770, variants: [1000], sizes: '(max-width: 959px) 100vw, 55vw' },

@@ -997,8 +997,23 @@ function cinemaPage() {
         ]
       },
       {
+        id: 'billboard',
+        name: t('06 · En cartelera', '06 · Now showing'),
+        title: t('La cartelera de 2022', 'The 2022 line-up'),
+        lead: t(
+          'Cada función se anunciaba en las redes del Centro de Estudiantes; desde octubre, la película salía de la votación:',
+          "Every screening was announced on the Student Union's social accounts; from October on, the film came out of the vote:"
+        ),
+        posters: [
+          { ...shot('cine-flyer-broly.webp', t('Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly', 'Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly'), t('Dragon Ball Super: Broly')), when: t('14 sep. 2022 · función inaugural', 'Sep 14, 2022 · opening night') },
+          { ...shot('cine-flyer-animatrix.webp', t('Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix', 'Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix'), t('The Animatrix')), when: t('28 sep. 2022', 'Sep 28, 2022') },
+          { ...shot('cine-flyer-moonfall.webp', t('Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall', 'Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall'), t('Moonfall')), when: t('5 oct. 2022', 'Oct 5, 2022') }
+        ],
+        call: shot('cine-placa.webp', t('Placa de Cinema CEFI: «Elegí la película», con la dirección cinecefi.franjainfounlp.ar', 'Cinema CEFI card: “Pick the film”, with the address cinecefi.franjainfounlp.ar'), t('La placa que llevaba a la votación', 'The card that sent students to the vote'))
+      },
+      {
         id: 'stack',
-        name: t('06 · Con qué está hecho', '06 · What it is built with'),
+        name: t('07 · Con qué está hecho', '07 · What it is built with'),
         title: t('Sin contraseñas ni panel de carga', 'No passwords, no admin panel'),
         chips: tech('Python', 'Flask', 'Jinja', 'SQLite', 'Google OAuth', 'Trello', 'Bootstrap'),
         body: t(

@@ -846,6 +846,13 @@ body.cinema { overflow-x: clip; }
 .cn-strip li + li { margin-top: 10px; }
 .cn-strip h3 { margin: 0 0 4px; color: var(--c); }
 .cn-app .views figure { box-shadow: 0 0 60px #ffe2a81f; }
+.cn-wall { display: grid; gap: 28px; margin: 22px 0 0; }
+.cn-posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2.5vw, 22px); margin: 0; padding: 0; list-style: none; }
+.cn-posters figure, .cn-call { margin: 0; }
+.cn-posters img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; border: 3px solid #120c02; border-radius: 4px; outline: 1px solid #ffc65c66; outline-offset: 3px; box-shadow: 0 0 36px #ffe2a826, 0 18px 40px #000c; }
+.cn-posters figcaption, .cn-call figcaption { margin-top: 12px; font: 600 11.5px/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #b9c0d8); }
+.cn-posters figcaption b { display: block; margin-bottom: 2px; color: #fff; font: 700 15px/1.25 var(--font-display); letter-spacing: 0; text-transform: none; }
+.cn-call img { display: block; width: min(300px, 100%); height: auto; aspect-ratio: 1; border-radius: 6px; box-shadow: 0 0 0 1px #ffffff20, 0 0 60px #ffe2a838, 0 24px 50px #000d; }
 .theatre-page .cta { margin-top: 88px; }
 
 @media (min-width: 720px) {
@@ -859,6 +866,7 @@ body.cinema { overflow-x: clip; }
   .cn-advisor { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
   .cn-advisor .still.wide { margin: 0; }
   .cn-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 22px 6px; }
+  .cn-wall { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); align-items: start; }
   .cn-strip li { margin: 0 6px; }
   .cn-strip li + li { margin-top: 0; }
 }

@@ -456,7 +456,7 @@ function cursoLayout(document, page, language) {
 // Cinema CEFI: the panel's theatre. The curtains frame the stage, the projector's beam falls on the big
 // screen with the week's results, and the title bar sits under it, as on the panel; the figures light the
 // marquee, the story reads as the night's programme: every section opens on its ticket, the rules are four
-// tickets, the way from Trello to the screen runs as a film strip, the app's screens hang in the dark.
+// tickets, the way from Trello to the screen runs as a film strip, the app's screens hang in the dark, and the 2022 flyers hang as the billboard beside the card that sent students to the vote.
 function cinemaLayout(document, page, language) {
   const problem = sectionOf(page, 'problem');
   const advisor = sectionOf(page, 'advisor');
@@ -464,6 +464,7 @@ function cinemaLayout(document, page, language) {
   const flow = sectionOf(page, 'safety');
   const screens = sectionOf(page, 'app');
   const stack = sectionOf(page, 'stack');
+  const billboard = sectionOf(page, 'billboard');
   const head = (section) => heading(document, page, section, language);
   const reused = (section, key) => part(document, section, `cn-${key}`, BODIES[key](document, section, language, head(section)).flat());
   return [
@@ -488,6 +489,15 @@ function cinemaLayout(document, page, language) {
       part(document, flow, 'cn-flow', head(flow), h(document, 'p', {}, flow.lead[language]),
         h(document, 'ol', { class: 'cn-strip' }, flow.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
       reused(screens, 'app'),
+      part(document, billboard, 'cn-billboard', head(billboard), h(document, 'p', {}, billboard.lead[language]),
+        h(document, 'div', { class: 'cn-wall' },
+          h(document, 'ul', { class: 'cn-posters' }, billboard.posters.map((poster) => h(document, 'li', {},
+            h(document, 'figure', {},
+              image(document, poster.src, poster.alt[language], {}, SITE),
+              h(document, 'figcaption', {}, h(document, 'b', {}, poster.caption[language]), ' ', h(document, 'span', {}, poster.when[language])))))),
+          h(document, 'figure', { class: 'cn-call' },
+            image(document, billboard.call.src, billboard.call.alt[language], {}, SITE),
+            h(document, 'figcaption', {}, billboard.call.caption[language])))),
       reused(stack, 'stack')),
     contact(document, page.contact, language)
   ];
