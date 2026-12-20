@@ -13,6 +13,7 @@ What changed (see `src/ui/project.mjs` `cursoLayout`, `src/ui/project.css`, `src
 - L1 (2026-12-20): the user's request for this page, verbatim: «curso inicial» (after being asked which page to sample while Centro de Estudiantes is implemented).
 - L2 (2026-12-20): after the sample was shown, verbatim: «se aprueba todo»
 - L3 (2026-12-20): while the Turnero sample was shown, verbatim: «ojo no digo q dejes de mencionar todos esos datos, solo q odio esa estructura de 4 cajas con cifras», and, asked whether to redo every page without the boxes: «si»
+- L4 (2026-12-20): acceptance found white on #3a87d8 at 3.73 to 1, under R11's 4.5; asked how to solve it, the user chose «Azul un poco más oscuro».
 
 ## Decisions
 
@@ -23,6 +24,7 @@ What changed (see `src/ui/project.mjs` `cursoLayout`, `src/ui/project.css`, `src
 - D5 (2026-12-20, orchestrator): no print rule of its own for this page and no print scenario or QA step for it; if R53 has a print clause for the page, it is withdrawn, as R49's and R56's were. Why: the user has no interest in printing the site (germinator-page-flow D6, «Solo sacar la impresión»; centro-page-flow D5).
 - D6 (2026-12-20, orchestrator): core may add `curso-inicial` to `OWN_LAYOUT_PAGES` in `acceptance/oracle.ts`: its gate runs the existing acceptance that reads that list, and core's change to `OWN_LAYOUTS` makes it red otherwise. Why: same case as germinator-page-flow D8 and centro-page-flow D6.
 - D7 (2026-12-20, usuario): L3: the four figures keep their facts and their tilted crimson band, but run as text, each number in gold before its words, wrapping as text does; no figure sits in a box, card or grid cell, so the band has no two-by-two or four-in-a-row layout. The sample shows it (commit 7fb513b). Changes S8, Curso Inicial page 32 and Flow 40 step 4.
+- D8 (2026-12-20, usuario): L4: the usage events take #2f76c2 (white text 4.68 to 1) instead of the app's #3a87d8, so R11 holds with no exception. Changes S12, Curso Inicial page 35, Flow 40 step 6 and, for ui, `.ci-events li`'s background.
 
 ## Specs
 
@@ -37,7 +39,7 @@ What changed (see `src/ui/project.mjs` `cursoLayout`, `src/ui/project.css`, `src
 - **S9** (R53 sections, D2): «each with a name line, without its number, and a heading»
 - **S10** (R53 sections, D2, D3): «The story runs as the course's five weeks: each section is a week row of a month's grid, with its week and its date in the gutter at the left, in monospace»
 - **S11** (R53 sections, D3): «The week labels are data of `src/core` in both languages, not text of the layout, and are decoration, hidden from assistive technology.»
-- **S12** (R53 usage, D2, D4): «They are the calendar's events, each a block in the app's blue (#3a87d8) with white text, one under the other below 720px, two by two from 720px and four in a row from 960px. The section no longer shows the seal: it is in the hero.»
+- **S12** (R53 usage, D2, D4): «They are the calendar's events, each a block in the app's blue, darkened to #2f76c2 (D8), with white text, one under the other below 720px, two by two from 720px and four in a row from 960px. The section no longer shows the seal: it is in the hero.»
 - **S13** (R53 rules, D2): «as the cells of one week: two by two below 960px and four in a row from 960px»
 - **S14** (R53 pass, D2): «four numbered items in one pass, each a title and a line, with an arrow between one and the next from 960px, where they are four in a row, and one under the other below»
 - **S15** (R59 (intro), D2): «The Germinator, reiBOT, Curso Inicial, Pyzza! and Centro de Estudiantes pages»
@@ -105,7 +107,7 @@ D5 withdraws R53's print clause and adds none; D6 is a change to `acceptance/ora
   - `the week label of section <section> of the Curso Inicial project page is hidden from assistive technology`
   - `a grid line of the month runs between each week row of the Curso Inicial project page and the next`
   - `the gutter of the Curso Inicial project page is <gutter> pixels wide`
-  - `every step of section 02 of the Curso Inicial project page is a block in the blue #3a87d8 with white text`
+  - `every step of section 02 of the Curso Inicial project page is a block in the blue #2f76c2 with white text`
   - `the steps of section 02 of the Curso Inicial project page are in <columns> columns`
   - `the items of section 04 of the Curso Inicial project page are in <columns> columns`
   - `<arrows> arrows show between the items of section 04 of the Curso Inicial project page`
