@@ -44,7 +44,7 @@ The Centro de Estudiantes panel (R29, `#leadership`) and its project page header
   - `"<number>" in the figure lines of the Centro de Estudiantes panel stands on one line` (the number's box is one line tall at the scenario's size)
 
 ## ui
-**Allowed edits**: `src/ui/render.mjs`, `src/ui/project.mjs`, `src/ui/styles.css`, `src/ui/project.css`
+**Allowed edits**: `src/ui/render.mjs`, `src/ui/project.mjs`, `src/ui/styles.css`, `src/ui/project.css`, `e2e/online-cv.mjs` (Flows 22, 43, 46 and 47 read the old card)
 - The approved sample (14c9b08) is already on master; change ui only if a scenario of this package fails, and keep the sample's look.
 QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): Flow 22, Flow 43, Flow 47 (step 3b), Flow 46 (step 3). No print (D3).
 
