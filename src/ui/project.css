@@ -748,6 +748,71 @@ body.germinator { overflow-x: clip; }
   .cs-margin { position: sticky; top: 76px; align-self: start; }
 }
 
+/* Curso Inicial: the panel's month. The window and its seal beside the copy over the ghost "16", the
+   figures on the panel's crimson band as the calendar's header row, the story as the course's five weeks. */
+body.curso-inicial { overflow-x: clip; }
+.month-page { position: relative; max-width: 1180px; }
+.ci-ghost { position: absolute; top: -60px; right: 0; z-index: -1; font: 800 clamp(180px, 40vw, 560px)/.8 var(--font-display); letter-spacing: -.06em; color: #ffc50f12; pointer-events: none; }
+.ci-hero { display: grid; gap: 40px; padding: 28px 0 0; }
+.month-page .kicker { width: fit-content; margin: 0 0 12px; }
+.month-page h1 { width: fit-content; margin: 0 0 16px; font-size: clamp(52px, 13vw, 92px); line-height: .95; letter-spacing: -.04em; color: #fff; }
+.month-page h1 em { display: block; font-style: normal; color: var(--c); }
+.month-page .pitch { max-width: 44ch; margin: 0; }
+.ci-copy .actions { margin-top: 24px; }
+.ci-window { position: relative; order: -1; margin: 0 6px 22px 0; }
+.ci-window .browser { box-shadow: 0 30px 70px #000c; }
+.ci-window .browser img { display: block; width: 100%; height: auto; }
+.ci-seal { position: absolute; right: -6px; bottom: -26px; z-index: 2; width: clamp(76px, 14vw, 118px); height: auto; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px #0009; transform: rotate(8deg); }
+/* The figures on the panel's crimson band, read as the calendar's header row. */
+.ci-header { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 64px 0 0; padding: 26px 0 30px; }
+/* The band paints edge to edge, tilted as the panel's, while the figures' box stays in the column. */
+.ci-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #8d1230; box-shadow: 0 0 0 100vmax #8d1230; clip-path: inset(0 -100vmax); transform: rotate(-2deg); }
+.ci-header div { padding: 10px 14px; }
+.ci-header dt { font: 800 clamp(40px, 9vw, 64px)/1 var(--font-display); letter-spacing: -.04em; color: var(--c); }
+.ci-header dd { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: #ffe3ea; }
+/* The five weeks: a gutter with each week and its date, the section in its cell, the grid lines of the month. */
+.ci-month { margin-top: 72px; border-top: 1px solid var(--edge); }
+.ci-week { display: grid; grid-template-columns: 64px minmax(0, 1fr); padding: 0; border-bottom: 1px solid var(--edge); }
+.ci-day { margin: 0; padding: 22px 0 0; border-right: 1px solid var(--edge); color: var(--soft); font: 12px/1.4 var(--font-mono); }
+.ci-day b { display: block; color: var(--c); font-weight: 700; letter-spacing: .08em; }
+.ci-cell { padding: 22px 0 40px 22px; }
+.ci-cell > .tag { margin-top: 0; }
+/* How it is used: the four steps as the calendar's events, the app's blue with white text. */
+.ci-events { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.ci-events li { padding: 12px 14px; border-left: 4px solid #1f5fa8; border-radius: 6px; background: #3a87d8; color: #fff; font-size: 14.5px; line-height: 1.5; }
+.ci-events b { display: block; font-size: 15px; }
+.ci-events code { padding: 0 5px; border-radius: 4px; background: #0003; color: #fff; font: 13px var(--font-mono); }
+/* The rules as the cells of one week, each a day. */
+.ci-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 20px 0 0; padding: 0; border: 1px solid var(--edge); background: var(--edge); list-style: none; }
+.ci-rules li { padding: 16px; background: #1c0628; }
+.ci-rules h3 { margin: 0 0 6px; color: #fff; font-size: 15.5px; }
+.ci-rules p { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
+/* From the code to the calendar: one pass, step to step. */
+.ci-pass { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; counter-reset: pass; }
+.ci-pass li { position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--edge); border-radius: 10px; background: #26093599; counter-increment: pass; }
+.ci-pass li::before { content: counter(pass) / ""; position: absolute; top: 14px; left: 16px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #1c0628; font: 700 13px var(--font-mono); }
+.ci-pass h3 { margin: 0 0 4px; color: #fff; font-size: 15.5px; }
+.ci-pass p { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
+.ci-stack .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; padding: 0; list-style: none; }
+.ci-stack .chips li { padding: 4px 10px; border: 1px solid #ffc50f73; border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
+.month-page .cta { margin-top: 88px; }
+
+@media (min-width: 720px) {
+  .ci-header { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ci-week { grid-template-columns: 110px minmax(0, 1fr); }
+  .ci-cell { padding-left: 32px; }
+  .ci-events { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .ci-window { order: 0; }
+  .month-page h1 { font-size: clamp(48px, 4.2vw, 62px); }
+  .ci-hero { grid-template-columns: minmax(0, 4.3fr) minmax(0, 6.7fr); align-items: center; gap: clamp(36px, 4.5vw, 68px); min-height: calc(100svh - 200px); }
+  .ci-events { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ci-rules { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ci-pass { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+  .ci-pass li + li::after { content: "→" / ""; position: absolute; top: 14px; left: -22px; color: var(--c); font: 700 16px var(--font-mono); }
+}
+
 /* On paper both pages print as the template's (R48): no buttons, nothing tilted. */
 @media print {
   .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }

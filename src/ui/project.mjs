@@ -411,9 +411,53 @@ function centroLayout(document, page, language) {
   ];
 }
 
+// Curso Inicial: the panel's month. The window with the timetable and its round seal stand beside the copy
+// over the panel's ghost "16", as on the panel; the figures read as the calendar's header row, and the story
+// runs as the course's five weeks, each section a week row with its week and date in the gutter.
+const WEEKS = ['1/2', '7/2', '14/2', '21/2', '28/2'];
+function cursoLayout(document, page, language) {
+  const { seal } = panel('curso-inicial');
+  const problem = sectionOf(page, 'problem');
+  const advisor = sectionOf(page, 'advisor');
+  const gates = sectionOf(page, 'gates');
+  const flow = sectionOf(page, 'safety');
+  const stack = sectionOf(page, 'stack');
+  const week = (section, index, className, ...body) => part(document, section, `ci-week ${className}`,
+    h(document, 'p', { class: 'ci-day', 'aria-hidden': 'true' }, h(document, 'b', {}, `${language === 'es' ? 'SEM' : 'WK'} ${index + 1}`), WEEKS[index]),
+    h(document, 'div', { class: 'ci-cell' }, heading(document, page, section, language), ...body));
+  return [
+    h(document, 'span', { class: 'ci-ghost', 'aria-hidden': 'true' }, '16'),
+    h(document, 'section', { class: 'ci-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'ci-copy' },
+        label(document, page, language, 'kicker'),
+        h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
+        h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+        actions(document, page.actions, language)),
+      h(document, 'figure', { class: 'ci-window' },
+        still(document, page.capture, language, { loading: 'eager' }),
+        image(document, seal.src, seal.alt[language], { class: 'ci-seal' }, SITE))),
+    h(document, 'dl', { class: 'ci-header' }, page.figures.map((figure) => h(document, 'div', {},
+      h(document, 'dt', {}, figure.value[language]),
+      h(document, 'dd', {}, figure.label[language])))),
+    h(document, 'div', { class: 'ci-month' },
+      week(problem, 0, 'ci-problem', h(document, 'p', {}, problem.body[language])),
+      week(advisor, 1, 'ci-advisor', h(document, 'ol', { class: 'ci-events' }, advisor.steps.map((step) =>
+        h(document, 'li', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))))),
+      week(gates, 2, 'ci-gates', h(document, 'p', {}, gates.lead[language]),
+        h(document, 'ul', { class: 'ci-rules' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language))))),
+      week(flow, 3, 'ci-flow', h(document, 'p', {}, flow.lead[language]),
+        h(document, 'ol', { class: 'ci-pass' }, flow.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      week(stack, 4, 'ci-stack',
+        h(document, 'ul', { class: 'chips' }, stack.chips.map((chip) => h(document, 'li', {}, chip[language]))),
+        h(document, 'p', {}, stack.body[language]))),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
   pyzza: { name: 'pizza-page', render: pyzzaLayout },
-  'centro-estudiantes': { name: 'poster-page', render: centroLayout }
+  'centro-estudiantes': { name: 'poster-page', render: centroLayout },
+  'curso-inicial': { name: 'month-page', render: cursoLayout }
 };
