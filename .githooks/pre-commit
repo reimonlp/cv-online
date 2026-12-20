@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fast checks before every commit, no browser: module boundaries, then the built site (scripts/check-dist.mjs).
+# Browser QA runs in CI. Installed by `npm install` (the prepare script sets core.hooksPath).
+npm run -s check:arch && npm run -s check:dist

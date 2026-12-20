@@ -28,7 +28,7 @@ jobs:
       # Acceptance tests import the private bdd-pipeline repo, so they run locally with `npm test`.
       - run: npm run test:ci
       - run: npm run check:arch
-      - run: npm run build
+      - run: npm run check:dist
       - run: npm run check:cv
       - run: npm run qa
       - uses: actions/upload-pages-artifact@v5
