@@ -142,7 +142,7 @@ Feature: Centro de Estudiantes page
       | Spanish  | Hablemos   | Ver la elección ↓  |
       | English  | Let's talk | See the election ↓ |
 
-  # The header's card holds the panel's two figures, each a number and a line: the share of the votes cast and the views of the recorded classes (R56, R29).
+  # The header's card holds the panel's two figures, each a number and a line: the share of the vote in 2023 and the views on open classes (R56, R29).
   @s5 @s6
   # Centro de Estudiantes page 13
   Scenario: Centro de Estudiantes page 13
@@ -152,11 +152,11 @@ Feature: Centro de Estudiantes page
     And figure <position> of the card of figures of the Centro de Estudiantes project page holds the same number and line as figure <position> of the Centro de Estudiantes panel in <language>
 
     Examples:
-      | language | position | number  | line                                   |
-      | Spanish  | 1        | 61,92 % | de los votos emitidos                  |
-      | English  | 1        | 61.92%  | of the votes cast                      |
-      | Spanish  | 2        | +3.500  | vistas de las clases abiertas grabadas |
-      | English  | 2        | +3,500  | views of the recorded open classes     |
+      | language | position | number  | line                      |
+      | Spanish  | 1        | 61,92 % | de los votos en 2023      |
+      | English  | 1        | 61.92%  | of the vote in 2023       |
+      | Spanish  | 2        | +3.500  | vistas en clases abiertas |
+      | English  | 2        | +3,500  | views on open classes     |
 
   # Three sections in order, each with its name line and no number, then the contact call to action with no number (R56).
   @s3 @s14
