@@ -91,8 +91,8 @@ Feature: Curso Inicial page
     When I activate the back link of the Curso Inicial project page
     Then the Curso Inicial 2022 panel is in view and the address ends in #curso-inicial
 
-  # The header: the label with "UNLP" in its chapter colour, the title with "2022" in the accent, and the pitch (R53, R31, R4).
-  @s6
+  # The header: the label with "UNLP" in its chapter colour, the title with "2022" in the accent on a line of its own, and the pitch (R53, R31, R4).
+  @s5
   # Curso Inicial page 9
   Scenario: Curso Inicial page 9
     Given I open the Curso Inicial project page in <language>
@@ -100,6 +100,7 @@ Feature: Curso Inicial page
     And "UNLP" in the label of the Curso Inicial project page has the colour of the UNLP chapter
     And the title of the Curso Inicial project page is a first-level heading reading "<title>"
     And "2022" in the title of the Curso Inicial project page is in the gold #ffc50f
+    And "2022" in the title of the Curso Inicial project page stands on a line of its own
     And the pitch of the Curso Inicial project page reads "<pitch>"
 
     Examples:
@@ -107,34 +108,23 @@ Feature: Curso Inicial page
       | Spanish  | Curso Inicial 2022 | Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión.                    |
       | English  | Intro Course 2022  | After the pandemic, the School of Computer Science's intake went back to the classroom only halfway: each class could be in person or on Webex depending on the division, the day and the week. I built the app that showed every incoming student their whole month from nothing but their group. |
 
-  # The header shows the panel's capture of the original app in the site's window frame, untranslated header, beside the title from 960px and under it below; it is not enlarged (R53, R37, R43, R1).
-  @s7
+  # The hero shows the panel's capture of the original app in the site's window frame, untranslated header, at the right of the copy from 960px wide and on top of it below; it is not enlarged (R53, R37, R43, R1).
+  @s6
   # Curso Inicial page 10
   Scenario: Curso Inicial page 10
     Given the screen is <size>
     And I open the Curso Inicial project page in <language>
     Then the header of the Curso Inicial project page shows the image "<capture>" in a window frame headed "Curso Inicial 2022 - UNLP Informática"
     And the capture of the Curso Inicial project page's header is not a button
-    And the header window of the Curso Inicial project page sits <place> the title
+    And the header window of the Curso Inicial project page sits <place> the copy
 
     Examples:
-      | size     | language | place  | capture                                                                                               |
-      | 390x844  | Spanish  | under  | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
-      | 768x1024 | English  | under  | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
-      | 1440x900 | English  | beside | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
-
-  # Beside the title, the window is at most 600px wide (R53).
-  @s7
-  # Curso Inicial page 11
-  Scenario: Curso Inicial page 11
-    Given the screen is <size>
-    And I open the Curso Inicial project page with no stored language
-    Then the header window of the Curso Inicial project page is at most 600 pixels wide
-
-    Examples:
-      | size      |
-      | 1440x900  |
-      | 1920x1080 |
+      | size     | language | place           | capture                                                                                               |
+      | 390x844  | Spanish  | on top of       | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
+      | 768x1024 | English  | on top of       | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
+      | 959x900  | Spanish  | on top of       | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
+      | 960x900  | English  | at the right of | Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar |
+      | 1440x900 | Spanish  | at the right of | Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3  |
 
   # The header's two buttons: the jump to the contact and the jump to how it is used (R53).
   @s6 @s17
@@ -167,18 +157,19 @@ Feature: Curso Inicial page
       | Spanish  | 4        | 2      | modalidades: el aula y Webex               |
       | English  | 4        | 2      | modes: the classroom and Webex             |
 
-  # Five numbered sections in order, then the contact call to action with no number (R53).
-  @s9
+  # Five sections in order, each with its name line and no number, then the contact call to action with no number (R53).
+  @s3 @s9
   # Curso Inicial page 14
   Scenario: Curso Inicial page 14
     Given I open the Curso Inicial project page in <language>
-    Then the number and name lines of the Curso Inicial project page's sections read, in order, "<sections>"
+    Then the name lines of the Curso Inicial project page's sections read, in order, "<sections>"
+    And no name line of the Curso Inicial project page carries a number
     And the contact call to action closes the Curso Inicial project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                              |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · Las reglas, 04 · Del código al calendario, 05 · Con qué está hecho           |
-      | English  | 01 · The problem, 02 · How it is used, 03 · The rules, 04 · From the code to the calendar, 05 · What it is built with |
+      | language | sections                                                                                     |
+      | Spanish  | El problema, Cómo se usa, Las reglas, Del código al calendario, Con qué está hecho           |
+      | English  | The problem, How it is used, The rules, From the code to the calendar, What it is built with |
 
   # Each section has its heading (R53).
   @s9
@@ -248,21 +239,6 @@ Feature: Curso Inicial page
       | Spanish  |
       | English  |
 
-  # Beside the steps from 960px and under them below, the panel's seal in a round frame: no phone, window or television around it (R53).
-  @s12
-  # Curso Inicial page 19
-  Scenario: Curso Inicial page 19
-    Given the screen is <size>
-    And I open the Curso Inicial project page in <language>
-    Then section 02 of the Curso Inicial project page shows the image "<seal>" in a round frame, with no phone, window or television
-    And the seal of the Curso Inicial project page sits <place> the steps
-
-    Examples:
-      | size     | language | place  | seal         |
-      | 390x844  | Spanish  | under  | Ingreso 2022 |
-      | 768x1024 | English  | under  | 2022 intake  |
-      | 1440x900 | Spanish  | beside | Ingreso 2022 |
-
   # The rules: four cards, each a title and a line (R53).
   @s13
   # Curso Inicial page 20
@@ -281,7 +257,7 @@ Feature: Curso Inicial page
       | Spanish  | 4        | COC semana por medio         | Los miércoles de COC alternan aula y Webex cada semana y terminan después de la cuarta.                                     |
       | English  | 4        | COC every other week         | The Wednesday COC classes switch between classroom and Webex every week and end after the fourth.                           |
 
-  # The four cards are two in a row from 960px and one under the other below (R53).
+  # The four cards are the cells of one week: two by two below 960px wide and four in a row from 960px (R53).
   @s13
   # Curso Inicial page 21
   Scenario: Curso Inicial page 21
@@ -291,9 +267,10 @@ Feature: Curso Inicial page
 
     Examples:
       | size     | columns |
-      | 390x844  | 1       |
-      | 768x1024 | 1       |
-      | 1440x900 | 2       |
+      | 390x844  | 2       |
+      | 959x900  | 2       |
+      | 960x900  | 4       |
+      | 1440x900 | 4       |
 
   # The pass: four numbered items, each a title and a line; no endpoint is named (R53, R47).
   @s14
@@ -377,24 +354,6 @@ Feature: Curso Inicial page
     And every control and link of the Curso Inicial project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Curso Inicial project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, the window with its header and the seal, and no controls (R53, R7, R43).
-  @s18
-  # Curso Inicial page 28
-  Scenario: Curso Inicial page 28
-    Given I open the Curso Inicial project page with no stored language
-    When I print the Curso Inicial project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Curso Inicial project page is printed whole
-    And the capture of the Curso Inicial project page is printed inside its window frame, with its header
-    And the seal of the Curso Inicial project page is printed
-    And the <piece> of the Curso Inicial project page is not printed
-
-    Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
-
   # The panel's one link, "Ver cómo funcionó →" / "See how it worked →", leads to the project page in the same tab, drawn as a button filled with the panel's gold, shown at every size (R53, R37, R20, R10, R11, R14, R58).
   @s66 @s83
   # Curso Inicial page 29
@@ -421,3 +380,108 @@ Feature: Curso Inicial page
     When I activate the Curso Inicial panel's detail link
     Then the Curso Inicial project page is open in the same tab
     And the Curso Inicial project page is in English
+
+  # Over the window's corner, the panel's round seal "Ingreso 2022" / "2022 intake"; the window and the seal stand over the panel's ghost "16" in gold, decorative and hidden from assistive technology; section 02 no longer shows the seal (R53, R37).
+  @s7 @s12
+  # Curso Inicial page 31
+  Scenario: Curso Inicial page 31
+    Given the screen is <size>
+    And I open the Curso Inicial project page in <language>
+    Then the header window of the Curso Inicial project page carries the panel's seal "<seal>" over its corner
+    And the header window and the seal of the Curso Inicial project page stand over the ghost "16" in the gold #ffc50f
+    And the ghost "16" of the Curso Inicial project page is hidden from assistive technology
+    And section 02 of the Curso Inicial project page shows no seal
+
+    Examples:
+      | size     | language | seal         |
+      | 390x844  | Spanish  | Ingreso 2022 |
+      | 1440x900 | English  | 2022 intake  |
+
+  # The four figures are the calendar's header row on the panel's crimson band, tilted as the panel's and painted edge to edge under the hero: two by two below 720px wide and four in a row from 720px (R53, R37).
+  @s8
+  # Curso Inicial page 32
+  Scenario: Curso Inicial page 32
+    Given the screen is <size>
+    And I open the Curso Inicial project page with no stored language
+    Then the figures of the Curso Inicial project page stand on a tilted band in the crimson #8d1230, painted edge to edge under the hero
+    And the figures of the Curso Inicial project page sit <layout>
+
+    Examples:
+      | size     | layout        |
+      | 390x844  | two by two    |
+      | 719x900  | two by two    |
+      | 720x900  | four in a row |
+      | 1440x900 | four in a row |
+
+  # The story runs as the course's five weeks: each section is a week row of the month's grid, with its week and date in the gutter at the left, in monospace, from the page data and hidden from assistive technology, and its name line and heading in its cell (R53).
+  @s10 @s11
+  # Curso Inicial page 33
+  Scenario: Curso Inicial page 33
+    Given I open the Curso Inicial project page in <language>
+    Then section <section> of the Curso Inicial project page is a week row, with its name line and its heading in its cell
+    And the week label of section <section> of the Curso Inicial project page reads "<week>" in monospace, in the gutter at the left of its cell
+    And the week label of section <section> of the Curso Inicial project page is the <language> week label of its page data in src/core
+    And the week label of section <section> of the Curso Inicial project page is hidden from assistive technology
+
+    Examples:
+      | language | section | week         |
+      | Spanish  | 01      | SEM 1 · 1/2  |
+      | English  | 01      | WK 1 · 1/2   |
+      | Spanish  | 02      | SEM 2 · 7/2  |
+      | English  | 02      | WK 2 · 7/2   |
+      | Spanish  | 03      | SEM 3 · 14/2 |
+      | English  | 03      | WK 3 · 14/2  |
+      | Spanish  | 04      | SEM 4 · 21/2 |
+      | English  | 04      | WK 4 · 21/2  |
+      | Spanish  | 05      | SEM 5 · 28/2 |
+      | English  | 05      | WK 5 · 28/2  |
+
+  # The month's grid lines run between the week rows; the gutter is 64px wide below 720px wide and 110px from 720px (R53).
+  @s10
+  # Curso Inicial page 34
+  Scenario: Curso Inicial page 34
+    Given the screen is <size>
+    And I open the Curso Inicial project page with no stored language
+    Then a grid line of the month runs between each week row of the Curso Inicial project page and the next
+    And the gutter of the Curso Inicial project page is <gutter> pixels wide
+
+    Examples:
+      | size     | gutter |
+      | 390x844  | 64     |
+      | 719x900  | 64     |
+      | 720x900  | 110    |
+      | 1440x900 | 110    |
+
+  # How it is used: the four steps are the calendar's events, each a block in the app's blue with white text, one under the other below 720px wide, two by two from 720px and four in a row from 960px (R53).
+  @s12
+  # Curso Inicial page 35
+  Scenario: Curso Inicial page 35
+    Given the screen is <size>
+    And I open the Curso Inicial project page with no stored language
+    Then every step of section 02 of the Curso Inicial project page is a block in the blue #3a87d8 with white text
+    And the steps of section 02 of the Curso Inicial project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 719x900  | 1       |
+      | 720x900  | 2       |
+      | 959x900  | 2       |
+      | 960x900  | 4       |
+      | 1440x900 | 4       |
+
+  # The pass: four items in a row from 960px wide, with an arrow between one and the next, and one under the other with no arrow below (R53).
+  @s14
+  # Curso Inicial page 36
+  Scenario: Curso Inicial page 36
+    Given the screen is <size>
+    And I open the Curso Inicial project page with no stored language
+    Then the items of section 04 of the Curso Inicial project page are in <columns> columns
+    And <arrows> arrows show between the items of section 04 of the Curso Inicial project page
+
+    Examples:
+      | size     | columns | arrows |
+      | 390x844  | 1       | 0      |
+      | 959x900  | 1       | 0      |
+      | 960x900  | 4       | 3      |
+      | 1440x900 | 4       | 3      |

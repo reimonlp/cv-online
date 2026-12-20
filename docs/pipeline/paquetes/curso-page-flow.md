@@ -43,3 +43,86 @@ What changed (see `src/ui/project.mjs` `cursoLayout`, `src/ui/project.css`, `src
 - **S17** (R59 Shared elements, D2): «as do Curso Inicial's figures band and its weeks»
 - **S18** (R59 The other pages, D2): «the other five project pages»
 - **S19** (§6 Project pages, D2): «Five use R48's template, with numbered sections; the Germinator page (R49), the reiBOT page (R52), the Curso Inicial page (R53), the Pyzza! page (R55)»
+
+D5 withdraws R53's print clause and adds none; D6 is a change to `acceptance/oracle.ts`, not to the spec.
+
+## Artifacts
+
+- Gherkin: `features/curso-inicial-page.feature` (S3, S5 to S14, S19), changed: 9 ("2022" in the title on a line of its own), 10 (the window at the right of the copy from 960px and on top of it below; sizes across 960px), 14 (section names without numbers), 21 (the cards two by two below 960px and four in a row from 960px); new 31 (the panel's seal over the window's corner, the window and the seal over the gold ghost "16", the ghost hidden from assistive technology, section 02 with no seal), 32 (the figures on the tilted crimson band edge to edge under the hero, two by two below 720px and four in a row from 720px), 33 (each section a week row, its week label in monospace in the gutter, from the page data, hidden from assistive technology; one row per section and language), 34 (the month's grid lines between the rows; the gutter 64px below 720px and 110px from 720px), 35 (the steps as blue events with white text: one, two and four columns across 720px and 960px), 36 (the pass four in a row with three arrows from 960px, one column with no arrows below); retired 11 (the window at most 600px wide, no longer in R53), 19 (the seal in section 02, D4) and 28 (print, D5); `features/view-transition.feature` (S4, S15 to S18), Curso Inicial rows added to 1 to 10 (panel `#curso-inicial`; shared window, seal, title, label, ghost "16"), dropped from 11 (now the other five pages), and added to 13 (figures band, week row not shared); `features/project-page.feature` (S1, S2, S3, S19), 51: the Curso Inicial row moves to its own layout. Retired indices are not reused. The scenarios this package touches carry its `@s` tags.
+- QA: `qa/online-cv.md` Flow 40 rewritten to the month layout (sizes line gains 719x900 and 720x900; steps 3 to 8, 11 and 12; step 13, print, removed by D5); Flow 47 new step 3c (the Curso Inicial transition both ways), step 5 (five plain pages) and step 6 (Curso Inicial's direct visit and new tab); Flow 16 step 3 and Flow 48 step 2 name the Curso Inicial page too; Flow 44's example name line gains "Cómo se usa".
+
+### Traceability (@s ↔ test)
+
+- S1: project-page «Project page 51»
+- S2: project-page «Project page 51»
+- S3: project-page «Project page 51»; curso-inicial-page «Curso Inicial page 14»
+- S4: view-transition «View transition 2», «View transition 5»
+- S5: curso-inicial-page «Curso Inicial page 9»
+- S6: curso-inicial-page «Curso Inicial page 10»
+- S7: curso-inicial-page «Curso Inicial page 31»
+- S8: curso-inicial-page «Curso Inicial page 13», «Curso Inicial page 32»
+- S9: curso-inicial-page «Curso Inicial page 14», «Curso Inicial page 15»
+- S10: curso-inicial-page «Curso Inicial page 33», «Curso Inicial page 34»
+- S11: curso-inicial-page «Curso Inicial page 2», «Curso Inicial page 33»
+- S12: curso-inicial-page «Curso Inicial page 31», «Curso Inicial page 35»
+- S13: curso-inicial-page «Curso Inicial page 21»
+- S14: curso-inicial-page «Curso Inicial page 22», «Curso Inicial page 36»
+- S15: view-transition «View transition 1», «View transition 2», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
+- S16: view-transition «View transition 2», «View transition 3»
+- S17: view-transition «View transition 13»
+- S18: view-transition «View transition 11»
+- S19: project-page «Project page 51»; curso-inicial-page «Curso Inicial page 14»
+
+## core
+**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
+**Rules**: S1, S2, S3, S11, S19.
+- `OWN_LAYOUTS` already holds `curso-inicial` (sample `5c1fb14`), so `sectionName` drops the numbers on this page; `tests/core/pages.test.mjs` (around line 639) still expects `['germinator', 'reibot', 'pyzza']` and 7 template pages, and follows (in the main checkout; centro-page-flow adds `centro-estudiantes` in its worktree, so expect both after its sync). Its comment gains R53.
+- D3: the week labels of the gutter ("SEM 1" … "SEM 5" with "1/2", "7/2", "14/2", "21/2", "28/2"; "WK 1" … in English) move from `cursoLayout` (`src/ui/project.mjs`: the `WEEKS` list and `language === 'es' ? 'SEM' : 'WK'`) into the Curso Inicial page data of `src/core/pages.mjs` (`cursoInicialPage`), in both languages, for instance one label per section. Curso Inicial page 33 (the label is the page data's) and 2 catch it. ui then reads it from the data.
+- D6: `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` gains `curso-inicial`, nothing else of that file.
+- The ui tests are listed only so core can bring in line those the approved sample breaks, to the sample as it is; the layout itself stays with ui.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- `acceptance/steps/flow.ts` `SHARED` gains `Curso Inicial`: window (`#curso-inicial .browser` / `.ci-window .browser`), seal (`.seal` / `.ci-seal`), title (`h2` / `h1`), label (`.eyebrow` / `.ci-hero .kicker`), ghost "16" (`.ghost` / `.ci-ghost`), in that order (as `src/ui/styles.css` names them, `ci-window`, `ci-seal`, `ci-title`, `ci-kicker`, `ci-ghost`). `acceptance/oracle.ts` `OWN_LAYOUT_PAGES` gains `curso-inicial` (core does it first, D6).
+- The Curso Inicial steps of `acceptance/steps/project.ts` that read the template's pieces follow the month: the accent of Curso Inicial page 4 (it reads `.figures dt` and `.num`, which the month no longer has) and the `mono` of its `SUBJECTS` entry (`main .num`), for Curso Inicial page 3; the section lookups of the steps of sections 02 to 05 (steps, cards, items, chips, bodies) on the `ci-week` parts.
+- Existing forms now called for Curso Inicial (no new code beyond the maps above, unless specific to another page): `the name lines of the <page> project page's sections read, in order, "…"`, `no name line of the <page> project page carries a number`, `the figures of the <page> project page sit <layout>` (on `.ci-header`, not `.figures`), every view-transition form with `Curso Inicial` and `#curso-inicial`; `no <piece> of the <project> project page carries a transition name` gains Curso Inicial's `figures band` and `week row`; `the <project> project page is laid out in <layout>` for Project page 51.
+- New step forms:
+  - `"2022" in the title of the Curso Inicial project page stands on a line of its own`
+  - `the header window of the Curso Inicial project page sits <place> the copy` (`on top of`, `at the right of`)
+  - `the header window of the Curso Inicial project page carries the panel's seal "<seal>" over its corner`
+  - `the header window and the seal of the Curso Inicial project page stand over the ghost "16" in the gold #ffc50f`
+  - `the ghost "16" of the Curso Inicial project page is hidden from assistive technology`
+  - `section 02 of the Curso Inicial project page shows no seal`
+  - `the figures of the Curso Inicial project page stand on a tilted band in the crimson #8d1230, painted edge to edge under the hero`
+  - `section <section> of the Curso Inicial project page is a week row, with its name line and its heading in its cell`
+  - `the week label of section <section> of the Curso Inicial project page reads "<week>" in monospace, in the gutter at the left of its cell`
+  - `the week label of section <section> of the Curso Inicial project page is the <language> week label of its page data in src/core`
+  - `the week label of section <section> of the Curso Inicial project page is hidden from assistive technology`
+  - `a grid line of the month runs between each week row of the Curso Inicial project page and the next`
+  - `the gutter of the Curso Inicial project page is <gutter> pixels wide`
+  - `every step of section 02 of the Curso Inicial project page is a block in the blue #3a87d8 with white text`
+  - `the steps of section 02 of the Curso Inicial project page are in <columns> columns`
+  - `the items of section 04 of the Curso Inicial project page are in <columns> columns`
+  - `<arrows> arrows show between the items of section 04 of the Curso Inicial project page`
+- Retired step forms with nothing left to call them: `the header window of the Curso Inicial project page sits <place> the title`, `… is at most <n> pixels wide`, `the seal of the Curso Inicial project page sits <place> the steps`, `the capture of the Curso Inicial project page is printed inside its window frame, with its header` and `the seal of the Curso Inicial project page is printed` (D5). `section 02 of the <page> project page shows the image "…" in a round frame…` keeps reiBOT (and the other `ROUND_PAGES`) as callers. Check that the generic print forms (`I print the <page> project page`, A4, every section printed whole, `<piece> … is not printed`) still have callers on other pages before touching them.
+
+## ui
+**Allowed edits**: `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `curso-inicial/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 5, 9, 11, 12, 16, 26, 40, 44, 46, 47 and 48.
+- The layout and the transition are on master (`5c1fb14`). `cursoLayout` reads the week labels from the page data once core moves them (D3): no `WEEKS` list and no `language === 'es'` literal left.
+- Transition: probe it with `node scripts/vt.mjs rate curso-inicial` and `node scripts/vt.mjs frames curso-inicial`. In the sample the forward transition ran only 2 of 5 headless runs at 20 ms (back 5/5), more skips than the other pages: measure it with `node scripts/vt.mjs rate curso-inicial --runs 20 --latency 20` and look for a cause (the large timetable image of the window, the seal) before accepting it as the usual headless race; report the rate either way.
+- Check against the scenarios: the window at the right of the copy exactly from 960px (Curso Inicial page 10); the band painted edge to edge with no horizontal scroll at any size (32 and Flow 40 step 11); the gutter 64px / 110px across 720px (34); the events one, two and four columns across 720px and 960px (35); the cards two by two below 960px (21); the pass's arrows only from 960px (36); the white text on the blue events reaching 4.5 to 1 (27). D4: section 02 shows no seal. D5: no print rule of its own is needed for this page.
+
+## cleaner
+Files to clean (the ones this feature changes): `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/core/pages.mjs`, `acceptance/steps/flow.ts`, `acceptance/steps/project.ts`, `acceptance/oracle.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every page in `PAGES` is either in `OWN_LAYOUTS` (now Germinator, reiBOT, Pyzza!, Centro de Estudiantes after its sync, Curso Inicial) or rendered by the template, and `ui`'s `LAYOUTS` has exactly the ids of `OWN_LAYOUTS`; on a page with a layout of its own no name line carries a number, on the template every one does; no text of `cursoLayout` is a literal in one language (D3: the week labels are page data, one per section, in both languages); the page's figures and the panel's seal come from `src/core` data, not from `src/ui`; the shared names exist on both sides only for the pages with a layout of their own.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`; `features/curso-inicial-page.feature`, `features/view-transition.feature`, `features/project-page.feature`.
+
+## qa
+New or changed flows, and what only QA covers: Flow 40 (rewritten: the page reading as the panel's month, the window with its seal over the ghost switching across 960px, the tilted crimson band painted edge to edge with no sideways scroll, the week rows with their gutter labels and grid lines, the blue events across 720px and 960px, the rules as one week's cells, the pass's arrows from 960px); Flow 47 step 3c (new: the five Curso Inicial elements travelling and resizing into the hero and back, with the simulated clock and screenshots at the start, middle and end; the band and the weeks fading, not travelling); Flows 16 and 48 (the Curso Inicial page added to the reduced-motion and first-frame checks); Flow 44 (the unnumbered name line under the top bar). No print step for this page (D5).
