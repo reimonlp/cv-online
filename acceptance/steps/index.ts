@@ -1228,7 +1228,9 @@ const definitions: StepDefinition[] = [
   ...varietyDefinitions,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
-  { pattern: /^I build the portfolio$/, run: () => { execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
+  // The build is deterministic: a dist/ already built from the current sources is the one this build would place. Building it
+  // again in every worker swapped dist/ under the steps of other workers that were reading it.
+  { pattern: /^I build the portfolio$/, run: () => { if (!existsSync(`${BUILD.outputDir}/index.html`) || staleFiles().length) execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
   // R40: a plate file of the current logo, read as text: the plate is a rect filled with a gradient that passes through
   // the plate's colour, and the light is drawn with that colour in a gradient, under a translucent halo or aura of it.
   { pattern: /^(assets\/site\/\S+\.svg|<file>) draws its plate as a gradient through (#[0-9a-f]{6}|<plate>) with a glowing (#[0-9a-f]{6}|<light>) light$/i, run: (_w, file, plate, light) => {
