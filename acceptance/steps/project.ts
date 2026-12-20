@@ -1304,6 +1304,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^no image of the reiBOT project page is described "(.+)"$/, run: (w, alt) => {
       onReibot(w);
+      // The description is the one the panel gives its avatar, so the check cannot pass on any other text.
+      same(alt, panel('reibot').shots[0].alt[code(w)], 'The avatar of the reiBOT panel');
       if (all(w, 'img').some((image) => image.getAttribute('alt') === alt)) fail(`An image is described "${alt}"`);
     } },
     { pattern: /^the phone with the sample chat is the only capture of the reiBOT project page$/, run: (w) => {
