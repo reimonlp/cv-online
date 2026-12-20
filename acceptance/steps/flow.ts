@@ -50,7 +50,7 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     photo: { panel: '.poster-photo', page: '.cs-photo' },
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.eyebrow', page: '.cs-hero .kicker' },
-    'card of figures': { panel: '.poster-stats', page: '.cs-stats' }
+    'figure lines': { panel: '.poster-stats', page: '.cs-stats' }
   },
   'Curso Inicial': {
     window: { panel: '.browser', page: '.ci-window .browser' },

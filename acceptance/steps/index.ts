@@ -1198,17 +1198,19 @@ const varietyDefinitions: StepDefinition[] = [
     if (found.section.querySelector('[data-role="zoom"]')) fail('The panel has a screenshot button');
   } },
   { pattern: /^the Centro de Estudiantes panel has 2 figures$/, run: (w) => {
-    const found = query(w, '#leadership').querySelectorAll('.poster-stats > div');
+    const found = query(w, '#leadership').querySelectorAll('.poster-stats > li');
     if (found.length !== 2) fail(`${found.length} figures`);
   } },
   { pattern: /^figure (.+) of the Centro de Estudiantes panel reads "(.+)" with "(.+)"$/, run: (w, position, value, label) => {
-    const item = query(w, '#leadership').querySelectorAll('.poster-stats > div')[Number(position) - 1] ?? fail(`No figure ${position}`);
-    if (words(item.querySelector('dt')?.textContent ?? '') !== value || words(item.querySelector('dd')?.textContent ?? '') !== label) fail(`Figure ${position} reads "${words(item.querySelector('dt')?.textContent ?? '')}" with "${words(item.querySelector('dd')?.textContent ?? '')}"`);
+    const item = query(w, '#leadership').querySelectorAll('.poster-stats > li')[Number(position) - 1] ?? fail(`No figure ${position}`);
+    const number = words(item.querySelector('b')?.textContent ?? '');
+    const line = words(item.textContent ?? '').slice(number.length).trim();
+    if (number !== value || line !== label) fail(`Figure ${position} reads "${number}" with "${line}"`);
   } },
   { pattern: /^screen readers get the lead of the Centro de Estudiantes panel and both figures with their lines$/, run: (w) => {
     const panelNode = query(w, '#leadership');
-    const heard = [panelNode.querySelector('.lead'), ...Array.from(panelNode.querySelectorAll('.poster-stats dt, .poster-stats dd'))];
-    if (heard.length !== 5) fail(`${heard.length} texts`);
+    const heard = [panelNode.querySelector('.lead'), ...Array.from(panelNode.querySelectorAll('.poster-stats li'))];
+    if (heard.length !== 3) fail(`${heard.length} texts`);
     for (const node of heard) if (!inAccessibilityTree(w.sheet, node!, w.media)) fail(`"${words(node!.textContent ?? '')}" is not read by screen readers`);
   } },
   { pattern: /^screen readers get the FAU lead, checklist and four tiles$/, run: (w) => {

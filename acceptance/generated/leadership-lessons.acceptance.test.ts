@@ -14,4 +14,5 @@ describe("Leadership lessons", () => {
 	scenario(feature, 6, "Leadership lessons 9");
 	scenario(feature, 7, "Leadership lessons 10");
 	scenario(feature, 8, "Leadership lessons 11");
+	scenario(feature, 9, "Leadership lessons 16");
 });

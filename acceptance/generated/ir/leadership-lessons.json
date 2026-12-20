@@ -248,5 +248,52 @@
       "text" : "cv.pdf is two A4 pages"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Leadership lessons 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no figure of the figure lines of the Centro de Estudiantes panel sits in a box: no border, background or divider"
+    }, {
+      "keyword" : "And",
+      "text" : "figure <position> of the figure lines of the Centro de Estudiantes panel puts \"<number>\" in the violet accent #c59bff before \"<words>\", larger than its words",
+      "parameters" : [ "position", "number", "words" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"<number>\" in the figure lines of the Centro de Estudiantes panel stands on one line",
+      "parameters" : [ "number" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "position" : "1",
+      "number" : "61,92 %",
+      "words" : "de los votos en 2023"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "position" : "1",
+      "number" : "61.92%",
+      "words" : "of the vote in 2023"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish",
+      "position" : "2",
+      "number" : "+3.500",
+      "words" : "vistas en clases abiertas"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "position" : "2",
+      "number" : "+3,500",
+      "words" : "views on open classes"
+    } ]
   } ]
 }

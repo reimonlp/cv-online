@@ -206,6 +206,13 @@ async function readerTree() {
 const readerText = async () => (await readerTree()).map(({ name }) => name).join('\n');
 
 // Seen on screen: laid out, and not squeezed into the one-pixel box that only screen readers use.
+// The Centro de Estudiantes figure lines (R29, R56): each line's number, its words, and whether it reads as a line of text and not a card
+// (no border, background or divider on the list or the line; the number in the accent, larger than its words, on one line).
+const FIGURE_LINES = `((list) => { const bare = (node) => { const style = getComputedStyle(node);
+    return ['Top', 'Right', 'Bottom', 'Left'].every((side) => !parseFloat(style['border' + side + 'Width'])) && style.backgroundImage === 'none' && /rgba\\(.*, 0\\)|transparent/.test(style.backgroundColor); };
+  return { bare: bare(list), lines: [...list.querySelectorAll(':scope > li')].map((line) => { const number = line.querySelector('b');
+    return { number: number.textContent, words: line.textContent.slice(number.textContent.length).trim(), bare: bare(line), first: line.firstChild === number,
+      colour: getComputedStyle(number).color, larger: parseFloat(getComputedStyle(number).fontSize) > parseFloat(getComputedStyle(line).fontSize), oneLine: number.getClientRects().length === 1 }; }) }; })`;
 const SEEN = `((element) => { if (!element) return false; const box = element.getBoundingClientRect(); const style = getComputedStyle(element);
   return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 2 && box.height > 2 && style.clipPath !== 'inset(50%)' && !element.closest('[hidden]'); })`;
 // The ten panels with a button to their project page, in page order (R58).
@@ -408,7 +415,7 @@ flow('Flow 6 — Touch targets', async () => {
     await settle();
     await scrollToPanel(panelAt('leadership'));
     const shown = await evaluate(`(() => { const root = document.querySelector('#leadership');
-      return { photo: ${SEEN}(root.querySelector('.poster-photo img')), lead: ${SEEN}(root.querySelector('.lead')), figures: [...root.querySelectorAll('.poster-stats > div')].filter(${SEEN}).length,
+      return { photo: ${SEEN}(root.querySelector('.poster-photo img')), lead: ${SEEN}(root.querySelector('.lead')), figures: [...root.querySelectorAll('.poster-stats > li')].filter(${SEEN}).length,
         link: [...root.querySelectorAll('a')].map((link) => [link.textContent, ${SEEN}(link)]), gone: root.querySelectorAll('.frames, .taught, [data-role="zoom"]').length }; })()`);
     assert.deepEqual(shown, { photo: true, lead: true, figures: 2, link: [[panel('leadership').page.label.es, true]], gone: 0 }, `${size}: the poster`);
     const link = await evaluate(`(() => { const box = document.querySelector('#leadership .to-page a').getBoundingClientRect(); return [Math.round(box.width), Math.round(box.height)]; })()`);
@@ -498,7 +505,7 @@ flow('Flow 9 — Browser print', async () => {
     '#disparate .mtd-flow li', '#disparate .mtd-desk img', '#disparate .mtd-desk .bar',
     '#curso-inicial [data-role="zoom"] img', '#curso-inicial .bar', '#curso-inicial .seal',
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#pizzas .lead', '#pizzas .browser .bar', '#pizzas .browser img',
-    '#leadership .poster-photo img', '#leadership .lead', '#leadership .poster-stats > div',
+    '#leadership .poster-photo img', '#leadership .lead', '#leadership .poster-stats > li',
     '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote',
     '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
   const sample = `({
@@ -1129,7 +1136,7 @@ const STILL_ARRIVAL = `addEventListener('pagereveal', (event) => {
 flow('Flow 17 — What drops by screen size', async () => {
   const everywhere = { email: '.hero [data-role="hero-email"]', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
     fauTiles: '#fau .scope', mateFlow: '#disparate .mtd-flow', logos: '.bdd-mark, .built-badge', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote',
-    leadershipPoster: '#leadership :is(.poster-photo img, .lead, .poster-stats > div)', fauCopy: '#fau :is(.lead, .order li, .bench-photo img)',
+    leadershipPoster: '#leadership :is(.poster-photo img, .lead, .poster-stats > li)', fauCopy: '#fau :is(.lead, .order li, .bench-photo img)',
     pageButtons: '.to-page a', captures: '[data-role="zoom"]', pyzzaWindow: '#pizzas .browser' };
   const short = { germinatorCaption: '#proyectos .hero-phone figcaption', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
   const phone = new Set(['email', 'ghost', 'chips', 'does', 'fauTiles', 'mateFlow']);
@@ -1764,8 +1771,9 @@ flow('Flow 22 — Student Union classes', async () => {
     const stats = root.querySelector('.poster-stats');
     return {
       title: root.querySelector('h2').textContent, label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), chapterColour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
-      lines: root.querySelectorAll('.place, .note').length, lead: lead.textContent, leadSize: parseFloat(getComputedStyle(lead).fontSize),
-      figures: [...stats.querySelectorAll(':scope > div')].map((figure) => [figure.querySelector('dt').textContent, figure.querySelector('dd').textContent, ${SEEN}(figure)]),
+      placeLines: root.querySelectorAll('.place, .note').length, lead: lead.textContent, leadSize: parseFloat(getComputedStyle(lead).fontSize),
+      figures: [...stats.querySelectorAll(':scope > li')].map((figure) => [figure.querySelector('b').textContent, figure.textContent.slice(figure.querySelector('b').textContent.length).trim(), ${SEEN}(figure)]),
+      lines: ${FIGURE_LINES}(stats),
       gone: root.querySelectorAll('.chips, .lessons, .taught, .frames, h3, [data-role="zoom"], iframe, video, embed, object').length,
       links: [...root.querySelectorAll('a')].map((item) => [item.getAttribute('href'), item.textContent, item.target]),
       photo: box(photo.querySelector('img')), photoShown: ${SEEN}(photo.querySelector('img')), photoHidden: photo.getAttribute('aria-hidden'), photoButton: photo.closest('button, a, [data-role="zoom"]') !== null || photo.querySelector('button, a') !== null,
@@ -1782,9 +1790,12 @@ flow('Flow 22 — Student Union classes', async () => {
     assert.equal(m.title, spanish.title[language], `${at}: the title`);
     assert.equal(m.label, 'UNLP · CEFI · 2023–2024', `${at}: the label`);
     assert.equal(m.chapterColour, rgb('#c9a2ff'), `${at}: UNLP in its chapter colour`);
-    assert.equal(m.lines, 0, `${at}: no place line and no note line`);
+    assert.equal(m.placeLines, 0, `${at}: no place line and no note line`);
     assert.equal(m.lead, spanish.lead[language], `${at}: the lead`);
     assert.deepEqual(m.figures, spanish.stats.map(({ value, label }) => [value[language], label[language], true]), `${at}: the two figures with their lines`);
+    // Step 3: two lines of text and no card, each number first in the accent and larger than its words, on one line.
+    assert.equal(m.lines.bare, true, `${at}: no border, background or divider around the figure lines`);
+    for (const line of m.lines.lines) assert.deepEqual([line.bare, line.first, line.colour, line.larger, line.oneLine], [true, true, rgb('#c59bff'), true, true], `${at}: "${line.number}" a line of text in the accent, larger than its words, on one line`);
     assert.equal(m.gone, 0, `${at}: no chips, course headings, class frames, video or enlargeable picture`);
     assert.deepEqual(m.links, [[spanish.page.href, spanish.page.label[language], '']], `${at}: its one link is the page button, in the same tab`);
     assert.ok(m.linkBox.top >= m.leadBox.bottom - 1, `${at}: the page button is under the lead`);
@@ -1851,7 +1862,7 @@ flow('Flow 22 — Student Union classes', async () => {
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#leadership' });
     await send('Emulation.setEmulatedMedia', { media: 'print' });
-    const printed = await evaluate(`[document.querySelector('#leadership .poster-photo img'), document.querySelector('#leadership .lead'), ...document.querySelectorAll('#leadership .poster-stats > div')].map(${SEEN})`);
+    const printed = await evaluate(`[document.querySelector('#leadership .poster-photo img'), document.querySelector('#leadership .lead'), ...document.querySelectorAll('#leadership .poster-stats > li')].map(${SEEN})`);
     await send('Emulation.setEmulatedMedia', { media: '' });
     assert.deepEqual(printed, [true, true, true, true], `${size}: the photo, the lead and the two figures print`);
   }
@@ -4370,7 +4381,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
       title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
       photo: [document.querySelectorAll('.cs-hero img').length, document.querySelector('.cs-photo img').alt, parseFloat(getComputedStyle(document.querySelector('.cs-photo')).borderTopLeftRadius) > 0,
         document.querySelectorAll('.cs-hero :is(.android, .browser, .tv, .screen)').length, document.querySelector('.cs-photo img').closest('a, button') === null],
-      stats: [...document.querySelectorAll('.cs-stats > div')].map((node) => [node.querySelector('dt').textContent, node.querySelector('dd').textContent]),
+      stats: [...document.querySelectorAll('.cs-stats > li')].map((node) => [node.querySelector('b').textContent, node.textContent.slice(node.querySelector('b').textContent.length).trim()]),
       cardsOfFigures: document.querySelectorAll('.cs-hero dl').length,
       tally: [...document.querySelectorAll('.cs-tally > div')].map((node) => [node.querySelector('dt').textContent, node.querySelector('dd').textContent]),
       rows: [...document.querySelectorAll('.cs-count > li')].map((row) => [row.querySelector('.cs-list').textContent.replace(/\\s+/g, ' ').trim(), row.querySelector('.cs-share').textContent,
@@ -4384,8 +4395,8 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: the chapter in its colour, no logo, still pictures`);
     assert.deepEqual(content.title, [data.title[language], data.highlight[language], 'rgb(197, 155, 255)'], `${language}: the title with its lilac word`);
     assert.deepEqual(content.photo, [1, data.capture.alt[language], true, 0, true], `${language}: the team photo, rounded, unframed, not a control`);
-    assert.deepEqual(content.stats, [share, views].map((figure) => [figure.value[language], figure.label[language]]), `${language}: the panel's two figures in the header's card`);
-    assert.equal(content.cardsOfFigures, 1, `${language}: one card of figures in the header`);
+    assert.deepEqual(content.stats, [share, views].map((figure) => [figure.value[language], figure.label[language]]), `${language}: the panel's two figures as the header's figure lines`);
+    assert.equal(content.cardsOfFigures, 0, `${language}: no card of figures in the header`);
     assert.deepEqual(content.tally, [[lead.value[language], lead.label[language]]], `${language}: the lead as the count's margin note`);
     assert.deepEqual(content.rows, election.lists.map((list) => [`${list.name[language]} ${list.note[language]}`, list.percent[language], `${list.count[language]} ${election.votesWord[language]}`, Math.round(1000 * list.share) / 1000]),
       `${language}: the two rows of the count, each bar its votes over 1670`);
@@ -4417,7 +4428,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
           cards: inFirstRow('.apps > li'), frames: inFirstRow('.course-taught:first-of-type .class-frames figure'), sizes,
           spans: Math.abs(photo.width - hero.width) <= 1 && photo.bottom <= band.top, ratio: photo.width / photo.height, height: photo.height / innerHeight,
           copyOrder: order.every((own, index) => !index || own.top >= order[index - 1].bottom - 1),
-          card: { beside: stats.left >= copy.right, under: stats.top >= copy.bottom }, spreads,
+          card: { beside: stats.left >= copy.right, under: stats.top >= copy.bottom }, lines: ${FIGURE_LINES}(document.querySelector('.cs-stats')), spreads,
           shares: [...document.querySelectorAll('.cs-share')].every((node) => font(node) >= font(document.getElementById('election-title'))),
           frameUnder: [...document.querySelectorAll('.course-taught')].every((course) => course.querySelector('.class-frames').getBoundingClientRect().top >= course.querySelector('h3').getBoundingClientRect().bottom) };
       })()`);
@@ -4426,7 +4437,9 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
       if (wide) assert.ok(m.height <= 0.441 && (Math.abs(m.ratio - 21 / 9) < 0.03 || m.height > 0.435), `${at}: the photo is a 21:9 strip at most 44 % of the screen (${m.ratio.toFixed(2)}, ${(100 * m.height).toFixed(1)} %)`);
       else assert.ok(Math.abs(m.ratio - 16 / 9) < 0.03, `${at}: the photo is 16:9 (${m.ratio.toFixed(2)})`);
       assert.equal(m.copyOrder, true, `${at}: the label, the title, the pitch and the buttons in order`);
-      assert.deepEqual(m.card, { beside: wide, under: !wide }, `${at}: the card of figures beside or under the copy`);
+      assert.deepEqual(m.card, { beside: wide, under: !wide }, `${at}: the figure lines beside or under the copy`);
+      assert.equal(m.lines.bare, true, `${at}: no border, background or divider around the figure lines`);
+      for (const line of m.lines.lines) assert.deepEqual([line.bare, line.first, line.colour, line.larger, line.oneLine], [true, true, 'rgb(197, 155, 255)', true, true], `${at}: "${line.number}" a line of text in the accent, larger than its words, on one line`);
       for (const spread of m.spreads) {
         const margin = wide && spread.id !== 'lessons-title';
         assert.equal(spread.rule, true, `${at} ${spread.id}: a lilac rule over it`);

@@ -720,7 +720,10 @@ test('R29 (S6, S24, S25, S26, S27): the Student Union panel is a poster: its dec
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const panel = document.getElementById('leadership');
     assert.equal(textOf(panel.querySelector('.lead')), leadership.lead[language]);
-    assert.deepEqual([...panel.querySelectorAll('.poster-stats > div')].map((figure) => [textOf(figure.querySelector('dt')), textOf(figure.querySelector('dd'))]),
+    // Each figure is a line of text: its number in a b first, then its words, and no card around it.
+    const figures = [...panel.querySelectorAll('ul.poster-stats > li')];
+    assert.ok(figures.every((figure) => figure.firstElementChild?.tagName === 'B' && figure.firstChild === figure.firstElementChild), 'each line starts with its number');
+    assert.deepEqual(figures.map((figure) => [textOf(figure.querySelector('b')), textOf(figure).slice(textOf(figure.querySelector('b')).length).trim()]),
       leadership.stats.map(({ value, label }) => [value[language], label[language]]));
     const photo = panel.querySelector('figure.poster-photo');
     assert.equal(photo.getAttribute('aria-hidden'), 'true');
