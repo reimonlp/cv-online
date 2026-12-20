@@ -1,4 +1,1 @@
 germinator-page
-centro-estudiantes-page
-leadership-lessons
-view-transition
