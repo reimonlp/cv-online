@@ -344,6 +344,7 @@ function germinatorLayout(document, page, language) {
   const tested = sectionOf(page, 'tested');
   const stack = sectionOf(page, 'stack');
   const head = (section) => heading(document, page, section, language);
+  const reused = (section, key) => part(document, section, `gm-${key}`, BODIES[key](document, section, language, head(section)).flat());
   return [
     h(document, 'div', { class: 'gm-leaf', 'aria-hidden': 'true' }),
     h(document, 'section', { class: 'gm-hero', 'aria-labelledby': `${page.id}-title` },
@@ -362,14 +363,14 @@ function germinatorLayout(document, page, language) {
       h(document, 'dd', {}, figure.label[language])))),
     h(document, 'div', { class: 'gm-bus' },
       part(document, problem, 'gm-problem', head(problem), h(document, 'p', {}, problem.body[language])),
-      part(document, cabinet, 'gm-cabinet', BODIES.cabinet(document, cabinet, language, head(cabinet)).flat()),
-      part(document, layers, 'gm-layers', BODIES.layers(document, layers, language, head(layers)).flat()),
+      reused(cabinet, 'cabinet'),
+      reused(layers, 'layers'),
       part(document, safety, 'gm-safety', head(safety), h(document, 'p', {}, safety.lead[language]),
         h(document, 'ol', { class: 'gm-series' }, safety.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
-      part(document, advisor, 'gm-advisor', BODIES.advisor(document, advisor, language, head(advisor)).flat()),
-      part(document, screens, 'gm-app', BODIES.app(document, screens, language, head(screens)).flat()),
-      part(document, tested, 'gm-tested', BODIES.tested(document, tested, language, head(tested)).flat()),
-      part(document, stack, 'gm-stack', BODIES.stack(document, stack, language, head(stack)).flat()),
+      reused(advisor, 'advisor'),
+      reused(screens, 'app'),
+      reused(tested, 'tested'),
+      reused(stack, 'stack'),
       contact(document, page.contact, language))
   ];
 }
