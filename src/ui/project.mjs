@@ -548,6 +548,47 @@ function bddLayout(document, page, language) {
   ];
 }
 
+// Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, with
+// the copy as the panel's floating card at its bottom left; the figures come out as printed tickets. Every
+// section is called like a ticket on the room's monitor, its number on the monitor's white tile; how it
+// works sits beside the monitor itself, and the printer's path reads as the ticket it prints.
+function turneroLayout(document, page, language) {
+  const project = panel('turnero');
+  const problem = sectionOf(page, 'problem');
+  const how = sectionOf(page, 'advisor');
+  const screens = sectionOf(page, 'app');
+  const ticket = sectionOf(page, 'safety');
+  const stack = sectionOf(page, 'stack');
+  // The monitor's call: the section's number on a white tile, decoration; the name line carries the text.
+  const call = (section) => h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' },
+    h(document, 'small', {}, language === 'es' ? 'Turno' : 'Ticket'),
+    h(document, 'b', {}, `T${String(page.sections.indexOf(section) + 1).padStart(2, '0')}`));
+  const head = (section) => [call(section), ...heading(document, page, section, language)];
+  return [
+    h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'tn-photo' }, image(document, project.photos[0], how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
+      h(document, 'div', { class: 'tn-card' },
+        label(document, page, language, 'kicker'),
+        h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
+        h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+        actions(document, page.actions, language))),
+    h(document, 'dl', { class: 'tn-tickets' }, page.figures.map((figure) => h(document, 'div', {},
+      h(document, 'dt', {}, figure.value[language]),
+      h(document, 'dd', {}, figure.label[language])))),
+    h(document, 'div', { class: 'tn-room' },
+      part(document, problem, 'tn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, how, 'tn-how',
+        h(document, 'div', {}, head(how), stages(document, how.steps, language)),
+        h(document, 'figure', { class: 'still wide tn-monitor' }, still(document, page.capture, language))),
+      part(document, screens, 'tn-app', BODIES.app(document, screens, language, head(screens)).flat()),
+      part(document, ticket, 'tn-ticket',
+        h(document, 'div', {}, head(ticket), h(document, 'p', {}, ticket.lead[language])),
+        h(document, 'ol', { class: 'tn-receipt' }, ticket.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      part(document, stack, 'tn-stack', BODIES.stack(document, stack, language, head(stack)).flat())),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
@@ -555,5 +596,6 @@ const LAYOUTS = {
   'centro-estudiantes': { name: 'poster-page', render: centroLayout },
   'curso-inicial': { name: 'month-page', render: cursoLayout },
   cinema: { name: 'theatre-page', render: cinemaLayout },
-  'bdd-pipeline': { name: 'pipeline-page', render: bddLayout }
+  'bdd-pipeline': { name: 'pipeline-page', render: bddLayout },
+  turnero: { name: 'room-page', render: turneroLayout }
 };

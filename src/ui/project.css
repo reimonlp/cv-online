@@ -964,3 +964,48 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
   .bd-phases li:not(:last-child)::after { content: "→" / ""; top: 14px; left: auto; right: -28px; bottom: auto; width: 28px; height: 24px; }
   .bd-phases .is-loop::after { content: ""; position: absolute; top: calc(100% + 1px); right: 50%; width: calc(100% + 30px); height: 24px; border: 1.5px dashed #34d39988; border-top: 0; border-radius: 0 0 12px 12px; }
 }
+
+/* Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, the copy
+   floats on it as the panel's card; the figures are printed tickets, every section is called as on the
+   room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
+body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1438 0, transparent 50%) no-repeat, #120812; }
+.room-page { --c: #d986cf; --wine: #6b1530; --gold: #f5c04a; }
+.tn-hero { position: relative; display: grid; margin: 0 calc(50% - 50vw); }
+.tn-photo { position: relative; height: clamp(300px, 62vh, 640px); overflow: hidden; mask: linear-gradient(#000 55%, transparent); }
+.tn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 58%; filter: saturate(.92) contrast(1.04); }
+.tn-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(38deg, #0b0710e6 0%, #0b071099 34%, transparent 70%); }
+.tn-card { position: relative; z-index: 1; width: min(560px, calc(100% - 40px)); margin: -120px auto 0 max(20px, calc(50vw - 560px)); padding: 26px 26px 28px; border-left: 5px solid var(--c); border-radius: 0 16px 16px 0; background: #1a0f20e6; backdrop-filter: blur(14px); box-shadow: 0 32px 64px #000b; }
+.tn-card .kicker { color: #d9b8e0; }
+.tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
+.tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }
+.tn-card .actions .btn:not(.outline) { background: var(--c); color: #1a0b19; }
+.tn-tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; margin: 56px 0 0; }
+.tn-tickets div { position: relative; padding: 18px 16px 22px; background: #f6f1e7; color: #1d1418; text-align: center; box-shadow: 0 14px 30px #0008; rotate: var(--r, -1deg); mask: radial-gradient(circle 6px at 50% 0, #0000 98%, #000) top / 18px 51% repeat-x, radial-gradient(circle 6px at 50% 100%, #0000 98%, #000) bottom / 18px 51% repeat-x; }
+.tn-tickets div:nth-child(2n) { --r: 1.2deg; }
+.tn-tickets dt { font: 800 clamp(38px, 8vw, 54px) / 1 var(--font-mono); letter-spacing: -.02em; color: #c8102e; }
+.tn-tickets dd { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #1d141855; font: 600 12px/1.45 var(--font-mono); text-transform: uppercase; letter-spacing: .03em; }
+.tn-room > .part { padding-top: 72px; }
+.tn-call { display: inline-flex; align-items: stretch; margin: 0 0 14px; border-radius: 6px; overflow: hidden; background: var(--wine); box-shadow: 0 8px 20px #0007; }
+.tn-call small { display: grid; place-items: center; padding: 0 10px; color: var(--gold); font: 700 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+.tn-call b { margin: 4px; padding: 2px 10px; border-radius: 3px; background: #fff; color: #c8102e; font: 800 20px/1.2 var(--font-mono); }
+.tn-room .tag { color: var(--c); }
+.tn-how .stages > li::before { border-color: var(--c); color: var(--c); }
+.tn-how .still.wide.tn-monitor { width: 100%; max-width: none; margin: 28px 0 0; }
+.tn-monitor .tv { width: 100%; }
+.tn-ticket { display: grid; gap: 28px; }
+.tn-receipt { width: min(360px, 100%); margin: 0; padding: 22px 22px 30px; list-style: none; counter-reset: line; background: #f6f1e7; color: #1d1418; box-shadow: 0 20px 44px #0009; mask: radial-gradient(circle 7px at 50% 100%, #0000 98%, #000) bottom / 20px 51% repeat-x, linear-gradient(#000 0 0) top / 100% 51% no-repeat; font-family: var(--font-mono); }
+.tn-receipt li { padding: 12px 0; border-bottom: 1px dashed #1d141866; counter-increment: line; }
+.tn-receipt li:last-child { border-bottom: 0; }
+.tn-receipt h3 { margin: 0 0 4px; color: #1d1418; font: 700 14px var(--font-mono); text-transform: uppercase; }
+.tn-receipt h3::before { content: counter(line, decimal-leading-zero) " · " / ""; color: #c8102e; }
+.tn-receipt p { margin: 0; color: #3a2c33 !important; font-size: 13.5px !important; line-height: 1.5; }
+.tn-receipt::after { content: "F13" / ""; display: block; margin-top: 14px; padding-top: 14px; border-top: 2px solid #1d1418; color: #1d1418; font: 800 56px/1 var(--font-mono); text-align: center; letter-spacing: .04em; }
+@media (min-width: 720px) {
+  .tn-tickets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .tn-card { margin-top: -220px; padding: 32px 34px 34px; }
+  .tn-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
+  .tn-how .still.wide.tn-monitor { margin: 0; }
+  .tn-ticket { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 48px; }
+}

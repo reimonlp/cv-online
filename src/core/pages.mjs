@@ -1431,7 +1431,7 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 export const pageStrings = (page) => textPairs(page);
 
 // R48, R49, R52, R53, R54, R55, R56 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes), built around their piece; every other page uses the template.
-const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline'];
+const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
 // R49, R52, R53, R54, R55, R56 (S3, S10): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page

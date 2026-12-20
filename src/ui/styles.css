@@ -2314,5 +2314,9 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#bdd-pipeline.flowing .kicker, .bd-copy .kicker) { view-transition-name: bd-kicker; }
 :is(#bdd-pipeline.flowing .loop, .bd-case .loop) { view-transition-name: bd-loop; }
 :is(#bdd-pipeline.flowing .ghost, .bd-ghost) { view-transition-name: bd-ghost; }
+:is(#turnero.flowing .work-photo img, .tn-photo img) { view-transition-name: tn-photo; }
+:is(#turnero.flowing .work-copy, .tn-card) { view-transition-name: tn-card; }
+:is(#turnero.flowing h2, .room-page h1) { view-transition-name: tn-title; }
+:is(#turnero.flowing .eyebrow, .tn-card .kicker) { view-transition-name: tn-kicker; }
 /* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
 .flowing :is(h2, .kicker, .eyebrow) { width: fit-content; }
