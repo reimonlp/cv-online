@@ -2234,7 +2234,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const value = pseudoOf(w, last, 'after', end);
       if (value === undefined || value === 'auto') fail(`The heater is not placed at the ${end} of the line`);
     } },
-    { pattern: /^the (leaf of traces|copper trace|pads of the sections|numbers of the heater cuts|line of the heater cuts|heater at the end of the line|<decoration>) of the Germinator project page is hidden from screen readers$/, run: (w, name) => {
+    { pattern: /^the (.+) of the Germinator project page is hidden from screen readers$/, run: (w, name) => {
       onGerminatorPage(w);
       const quiet = (nodes: Element[], pseudo: 'before' | 'after') => {
         if (!nodes.length) fail(`The page has no ${name}`);
@@ -2249,7 +2249,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         'line of the heater cuts': () => quiet(cuts.slice(0, -1), 'after'),
         'heater at the end of the line': () => quiet(cuts.slice(-1), 'after')
       };
-      (found[name] ?? (() => undefined))();
+      const check = found[name];
+      if (!check) fail(`Unknown decoration "${name}"`);
+      check();
     } }
   ];
 

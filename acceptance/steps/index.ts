@@ -1782,7 +1782,7 @@ const definitions: StepDefinition[] = [
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
     if (/ (descriptions?|text alternative)$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
-  { pattern: /^the (?!(?:leaf of traces|copper trace|pads of the sections|numbers of the heater cuts|line of the heater cuts|heater at the end of the line|<decoration>) of the Germinator project page |logo of the built-with badge|bar of usage row |bar of row |drawing of the heater cycle )(.+) is hidden from screen readers$/, run: (w, name) => {
+  { pattern: /^the (?!.+ of the Germinator project page is hidden from screen readers$|logo of the built-with badge|bar of usage row |bar of row |drawing of the heater cycle )(.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
   } },
