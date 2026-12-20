@@ -42,6 +42,7 @@ What changed (see `src/ui/project.mjs` `germinatorLayout`, `src/ui/project.css`,
 - D5 (2026-12-20, spec-writer): sections show their name without their number, as R52 and R55; Why: D2. (Its print clause is withdrawn by D6.)
 - D6 (2026-12-20, user): «Solo sacar la impresión». The user has no interest in people printing the site; the Germinator page gets no print rule of its own (R49's print clause, S12 and Germinator page 33 and 44 are withdrawn, and Flow 36 step 14). A print-to-PDF redirect was offered as a separate feature and declined for now.
 - D7 (2026-12-20, user): «Sí, en los dos». The line of the five heater cuts ends at the heater with "→ 250 W" at every size; the sample shows it only below 960px, so ui adds it from 960px (S11, Germinator page 43).
+- D8 (2026-12-20, orchestrator): core may add `germinator` to `OWN_LAYOUT_PAGES` in `acceptance/oracle.ts`: its gate runs the existing acceptance (First frame 1) that reads that list, and core's change to `OWN_LAYOUTS` makes it red otherwise. Why: same case the user settled in project-pages-flow (L7 there, «Ampliar a core»).
 
 ## Artifacts
 
@@ -69,7 +70,7 @@ What changed (see `src/ui/project.mjs` `germinatorLayout`, `src/ui/project.css`,
 - S18: project-page «Project page 51»; germinator-page «Germinator page 14»
 
 ## core
-**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`
+**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
 **Rules**: S1, S3, S8, S17, S18.
 - `OWN_LAYOUTS` already holds `germinator` (sample `489d496`), so `sectionName` drops the numbers on this page; `tests/core/pages.test.mjs` still expects `['reibot', 'pyzza']` (around line 639) and follows. The content stays data of `src/core` in both languages (D3); the spec rows and the caption of the hero are the panel's data (`src/core/panels.mjs`, read only).
 - The ui tests are listed only so core can bring in line those the approved sample breaks (for instance `tests/ui/project.test.mjs`'s "cuts with no drawing under them"), to the sample as it is; the layout itself stays with ui.
@@ -119,3 +120,4 @@ Core files and features to mutate: `src/core/pages.mjs`; `features/germinator-pa
 New or changed flows, and what only QA covers: Flow 36 (rewritten: the page reading as the panel's board, the leaf fading out as the page scrolls, the copper trace and pads, the cuts turning from vertical to horizontal across 960px, the readout strip's look); Flow 47 step 3a (new: the five Germinator elements travelling and resizing into the hero and back, with the simulated clock and screenshots at the start, middle and end; the leaf, the readout and the sections fading, not travelling); Flows 16 and 48 (the Germinator page added to the reduced-motion and first-frame checks).
 - L3 (2026-12-20): after the scenarios were shown, on printing, verbatim: «no tengo ningun interes en q la gente imprima mi web, de hecho me gustaria q se los redirigiera al pdf al querer imprimir pero es muy complicado»; then «Solo sacar la impresión» (D6) and «Sí, en los dos (Recomendado)» (D7).
 - L4 (2026-12-20): the user approved the scenarios and the QA procedure, verbatim: «si, aprobado»
+- L5 (2026-12-20): core blocked on First frame 1, red because `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` lacks germinator; its edits widened to that line (D8), as in project-pages-flow.
