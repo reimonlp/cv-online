@@ -2559,8 +2559,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const [count, note] = [query(w, 'main .cs-count'), query(w, 'main .cs-tally')];
       const items = Array.from(note.children);
       if (items.length !== 1) fail(`The margin note holds ${items.length} figures`);
-      same(text(items[0].querySelector('dt')), number, 'The margin note\'s number');
-      same(text(items[0].querySelector('dd')), label, 'The margin note\'s label');
+      const mark = items[0].querySelector('dt, b') ?? fail('The margin note has no number');
+      same(text(mark), number, 'The margin note\'s number');
+      same(text(items[0].querySelector('dd')) || text(items[0]).slice(text(mark).length).trim(), label, 'The margin note\'s label');
       if (!csSpread(w, '01').contains(note) || !(count.compareDocumentPosition(note) & 4)) fail('The margin note does not come after the count, in its section');
       if (laysInRow(w, count.parentElement!)) fail('The margin note stands beside the count');
       if (note.closest('.cs-stats')) fail('The margin note is in the header\'s figure lines');
