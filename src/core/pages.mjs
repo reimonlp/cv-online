@@ -1404,7 +1404,7 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 export const pageStrings = (page) => textPairs(page);
 
 // R48, R52, R55 (S1, S3, S10): the pages with a layout of their own, built around their piece; every other page uses the template.
-const OWN_LAYOUTS = ['reibot', 'pyzza'];
+const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
 // R52, R55 (S3, S10): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page

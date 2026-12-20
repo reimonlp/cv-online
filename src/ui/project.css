@@ -603,8 +603,86 @@ body.pyzza { --py: #3776ab; --zza: #6c757d; }
 .part h2 { scroll-margin-top: 40px; }
 .pizza-page .pz-window { text-align: start; }
 
+/* Germinator: the panel's board. The leaf of traces stays behind the page; a copper trace runs down it
+   and every section hangs from that trace on a pad, as a part on the board. */
+.board-page { position: relative; max-width: 1180px; }
+.board-page code { padding: 1px 6px; border: 1px solid var(--edge); border-radius: 6px; background: #0006; color: var(--c); font: 13px var(--font-mono); }
+/* The panel's leaf of traces behind the hero only, fading out before the story starts. */
+body.germinator { overflow-x: clip; }
+.gm-leaf {
+  position: absolute;
+  top: -80px;
+  left: calc(50% - 50vw);
+  z-index: -1;
+  width: 100vw;
+  height: calc(100svh + 40px);
+  background: url("../../assets/site/pcb-leaf.svg") 100% 100% / auto 100% no-repeat;
+  opacity: .14;
+  mask-image: linear-gradient(#000 60%, transparent);
+  pointer-events: none;
+}
+.gm-hero { display: grid; gap: 32px; padding: 28px 0 0; }
+.gm-copy { display: grid; align-content: center; }
+.board-page .kicker { width: fit-content; margin: 0 0 12px; }
+.board-page h1 { width: fit-content; margin: 0 0 14px; font-size: clamp(48px, 13vw, 96px); line-height: 1; letter-spacing: -.03em; color: #fff; }
+.board-page .pitch { max-width: 46ch; margin: 0; }
+/* The panel's spec rows, as on the panel: the key in mono green, the value in mono white. */
+.gm-specs { margin: 22px 0 0; max-width: 480px; border-top: 1px solid #18422b; }
+.gm-specs > div { display: grid; grid-template-columns: 92px 1fr; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #18422b; }
+.gm-specs dt { font: 600 11px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--c); }
+.gm-specs dd { margin: 0; font: 500 14.5px/1.35 var(--font-mono); color: #ebf7ee; }
+.gm-hero .actions { margin-top: 26px; }
+.gm-phone { display: grid; justify-items: center; gap: 10px; margin: 0; }
+.gm-phone .droid { width: min(64vw, 268px); filter: drop-shadow(0 28px 54px #000c) drop-shadow(0 0 40px #00d97a1f); }
+.gm-phone figcaption { padding: 5px 12px; border: 1px solid #00d97a44; border-radius: 999px; background: #07140dd9; color: #96f2c0; font: 500 12px/1.2 var(--font-mono); letter-spacing: .04em; }
+/* The figures as the board's readout: one strip of cells, the value in mono green. */
+.gm-readout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 48px 0 0; border: 1px solid var(--edge); border-radius: 12px; background: #050906e6; overflow: hidden; }
+.gm-readout div { padding: 16px 18px 18px; border: 0 solid var(--edge); }
+.gm-readout div:nth-child(odd) { border-right-width: 1px; }
+.gm-readout div:nth-child(-n+2) { border-bottom-width: 1px; }
+.gm-readout dt { font: 700 32px/1 var(--font-mono); letter-spacing: -.04em; color: var(--c); text-shadow: 0 0 18px #38e28d55; }
+.gm-readout dd { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--soft); }
+/* The trace and its pads. */
+.gm-bus { position: relative; padding-left: 30px; }
+.gm-bus::before { content: ""; position: absolute; top: 72px; bottom: 40px; left: 7px; width: 2px; background: linear-gradient(#38e28d, #1a5a38 40%, #38e28d55); }
+.gm-bus > .part { position: relative; }
+.gm-bus > .part::before { content: ""; position: absolute; top: 66px; left: -30px; width: 10px; height: 10px; border: 3px solid var(--c); border-radius: 50%; background: #070b08; box-shadow: 0 0 12px #38e28d88; }
+.gm-bus > .part > .tag, .gm-bus > .part > div > .tag { position: relative; }
+.gm-problem p { font-size: 18px !important; }
+/* The heater's cuts in series on one line: the heat reaches the heater only through all five, and one open is enough. */
+.gm-series { display: grid; gap: 0; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: cut; }
+.gm-series li { position: relative; padding: 0 0 22px 46px; counter-increment: cut; }
+.gm-series li::before { content: counter(cut); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--warn); border-radius: 6px; background: #1a1405; color: var(--warn); font: 700 15px var(--font-mono); }
+.gm-series li::after { content: ""; position: absolute; top: 32px; bottom: 0; left: 15px; width: 2px; background: #4a3a10; }
+.gm-series li:last-child::after { content: "→ 250 W" / ""; top: auto; bottom: -6px; left: 0; width: auto; background: none; color: var(--warn); font: 600 12px var(--font-mono); letter-spacing: .08em; }
+.gm-series h3 { margin: 4px 0 4px; font-size: 17px; color: #fff; }
+.gm-advisor .still { width: 220px; margin: 18px 0 0; }
+
+@media (min-width: 720px) {
+  .gm-readout { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .gm-readout div { border-width: 0 1px 0 0 !important; }
+  .gm-readout div:last-child { border-right-width: 0 !important; }
+}
+@media (min-width: 960px) {
+  .gm-hero { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: 72px; min-height: calc(100svh - 160px); padding-top: 12px; }
+  .gm-leaf { opacity: .6; background-position: 92% 100%; }
+  .gm-bus { padding-left: 56px; }
+  .gm-bus::before { left: 14px; }
+  .gm-bus > .part::before { left: -49px; }
+  .gm-cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .gm-cabinet > :is(.tag, h2) { grid-column: 1 / -1; }
+  .gm-cabinet .model { grid-column: 2; grid-row: 3; margin: 0; }
+  /* From 960px the five cuts sit on one horizontal line, the heat entering at the left and the heater at the right. */
+  .gm-series { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; padding-top: 8px; }
+  .gm-series li { padding: 46px 0 0; }
+  .gm-series li::after { top: 14px; bottom: auto; left: 32px; right: -18px; width: auto; height: 2px; }
+  .gm-series li:last-child::after { content: ""; top: 14px; bottom: auto; right: 0; background: linear-gradient(90deg, #4a3a10, var(--warn)); }
+  .gm-advisor { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 56px; align-items: center; }
+  .gm-advisor .still { width: 240px; margin: 0; }
+}
+
 /* On paper both pages print as the template's (R48): no buttons, nothing tilted. */
 @media print {
-  .rb-hero .actions, .pz-hero .actions, .rb-rings { display: none; }
+  .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
   .pz-rules .ticket, .pz-screens li figure { rotate: none !important; transform: none !important; }
 }

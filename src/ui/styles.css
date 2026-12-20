@@ -2304,6 +2304,11 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#reibot.flowing .rb-phone, .rb-device .rb-phone) { view-transition-name: rb-phone; }
 :is(#reibot.flowing h2, .bot-page h1) { view-transition-name: rb-title; }
 :is(#reibot.flowing .kicker, .rb-hero .kicker) { view-transition-name: rb-kicker; }
+:is(#proyectos.flowing h2, .board-page h1) { view-transition-name: gm-title; }
+:is(#proyectos.flowing .kicker, .gm-hero .kicker) { view-transition-name: gm-kicker; }
+:is(#proyectos.flowing .specs, .gm-specs) { view-transition-name: gm-specs; }
+:is(#proyectos.flowing .hero-phone .droid, .gm-phone .droid) { view-transition-name: gm-phone; }
+:is(#proyectos.flowing .hero-phone figcaption, .gm-phone figcaption) { view-transition-name: gm-caption; }
 :is(#pizzas.flowing .browser, .pz-window .browser) { view-transition-name: pz-window; }
 :is(#pizzas.flowing h2.wordmark, .pizza-page h1.wordmark) { view-transition-name: pz-title; }
 :is(#pizzas.flowing .kicker, .pz-hero .kicker) { view-transition-name: pz-kicker; }

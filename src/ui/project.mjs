@@ -329,7 +329,53 @@ function pyzzaLayout(document, page, language) {
   ];
 }
 
+// Germinator: the page is the panel's board. A copper trace runs down the page and every section hangs
+// from it as a part; the hero keeps the panel's spec rows and phone over the leaf of traces, the figures
+// read as the board's readout, the heater's five cuts sit in series on one line, and the layers stack as
+// boards wired one under the other.
+function germinatorLayout(document, page, language) {
+  const project = panel('proyectos');
+  const problem = sectionOf(page, 'problem');
+  const cabinet = sectionOf(page, 'cabinet');
+  const layers = sectionOf(page, 'layers');
+  const safety = sectionOf(page, 'safety');
+  const advisor = sectionOf(page, 'advisor');
+  const screens = sectionOf(page, 'app');
+  const tested = sectionOf(page, 'tested');
+  const stack = sectionOf(page, 'stack');
+  const head = (section) => heading(document, page, section, language);
+  return [
+    h(document, 'div', { class: 'gm-leaf', 'aria-hidden': 'true' }),
+    h(document, 'section', { class: 'gm-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'gm-copy' },
+        label(document, page, language, 'kicker'),
+        h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
+        h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+        h(document, 'dl', { class: 'gm-specs' }, project.specs.map(({ key, val }) => h(document, 'div', {},
+          h(document, 'dt', {}, key[language]),
+          h(document, 'dd', {}, val[language])))),
+        actions(document, page.actions, language)),
+      h(document, 'figure', { class: 'gm-phone' }, still(document, page.capture, language, { loading: 'eager' }),
+        project.shots[0].caption && h(document, 'figcaption', {}, project.shots[0].caption[language]))),
+    h(document, 'dl', { class: 'gm-readout' }, page.figures.map((figure) => h(document, 'div', {},
+      h(document, 'dt', {}, figure.value[language]),
+      h(document, 'dd', {}, figure.label[language])))),
+    h(document, 'div', { class: 'gm-bus' },
+      part(document, problem, 'gm-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, cabinet, 'gm-cabinet', BODIES.cabinet(document, cabinet, language, head(cabinet)).flat()),
+      part(document, layers, 'gm-layers', BODIES.layers(document, layers, language, head(layers)).flat()),
+      part(document, safety, 'gm-safety', head(safety), h(document, 'p', {}, safety.lead[language]),
+        h(document, 'ol', { class: 'gm-series' }, safety.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      part(document, advisor, 'gm-advisor', BODIES.advisor(document, advisor, language, head(advisor)).flat()),
+      part(document, screens, 'gm-app', BODIES.app(document, screens, language, head(screens)).flat()),
+      part(document, tested, 'gm-tested', BODIES.tested(document, tested, language, head(tested)).flat()),
+      part(document, stack, 'gm-stack', BODIES.stack(document, stack, language, head(stack)).flat()),
+      contact(document, page.contact, language))
+  ];
+}
+
 const LAYOUTS = {
+  germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
   pyzza: { name: 'pizza-page', render: pyzzaLayout }
 };
