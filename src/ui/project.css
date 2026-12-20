@@ -966,7 +966,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 }
 
 /* Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, the copy
-   floats on it as the panel's card, with no figures; every section is called as on the
+   floats on it as the panel's card, its facts one printed line of it; every section is called as on the
    room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
 body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1438 0, transparent 50%) no-repeat, #120812; }
 .room-page { --c: #d986cf; --wine: #6b1530; --gold: #f5c04a; }
@@ -979,6 +979,10 @@ body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1
 .tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
 .tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }
 .tn-card .actions .btn:not(.outline) { background: var(--c); color: #1a0b19; }
+.tn-facts { display: grid; gap: 4px; margin: 0 0 22px; padding: 12px 0; list-style: none; border-block: 1px dashed #d986cf55; color: #cdbfd2; font: 12.5px/1.5 var(--font-mono); }
+.tn-facts li { position: relative; padding-left: 18px; }
+.tn-facts li::before { content: "›" / ""; position: absolute; left: 2px; color: #d986cf; }
+.tn-facts b { color: #fff; font-weight: 700; }
 .tn-room > .part { padding-top: 72px; }
 .tn-call { display: inline-flex; align-items: stretch; margin: 0 0 14px; border-radius: 6px; overflow: hidden; background: var(--wine); box-shadow: 0 8px 20px #0007; }
 .tn-call small { display: grid; place-items: center; padding: 0 10px; color: var(--gold); font: 700 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
