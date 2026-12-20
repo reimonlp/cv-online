@@ -763,13 +763,11 @@ body.curso-inicial { overflow-x: clip; }
 .ci-window .browser { box-shadow: 0 30px 70px #000c; }
 .ci-window .browser img { display: block; width: 100%; height: auto; }
 .ci-seal { position: absolute; right: -6px; bottom: -26px; z-index: 2; width: clamp(76px, 14vw, 118px); height: auto; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 24px #0009; transform: rotate(8deg); }
-/* The figures on the panel's crimson band, read as the calendar's header row. */
-.ci-header { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 64px 0 0; padding: 26px 0 30px; }
-/* The band paints edge to edge, tilted as the panel's, while the figures' box stays in the column. */
+/* The figures on the panel's crimson band, one running line of the course's facts with no boxes. */
+.ci-header { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: 6px 1.6em; margin: 64px 0 0; padding: 30px 0 34px; list-style: none; font-size: clamp(16px, 2.2vw, 19px); line-height: 1.5; color: #ffe3ea; }
+/* The band paints edge to edge, tilted as the panel's, while the line stays in the column. */
 .ci-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #8d1230; box-shadow: 0 0 0 100vmax #8d1230; clip-path: inset(0 -100vmax); transform: rotate(-2deg); }
-.ci-header div { padding: 10px 14px; }
-.ci-header dt { font: 800 clamp(40px, 9vw, 64px)/1 var(--font-display); letter-spacing: -.04em; color: var(--c); }
-.ci-header dd { margin: 6px 0 0; font-size: 13.5px; line-height: 1.4; color: #ffe3ea; }
+.ci-header b { font: 800 1.25em/1 var(--font-display); letter-spacing: -.02em; color: var(--c); }
 /* The five weeks: a gutter with each week and its date, the section in its cell, the grid lines of the month. */
 .ci-month { margin-top: 72px; border-top: 1px solid var(--edge); }
 .ci-week { display: grid; grid-template-columns: 64px minmax(0, 1fr); padding: 0; border-bottom: 1px solid var(--edge); }
@@ -798,7 +796,6 @@ body.curso-inicial { overflow-x: clip; }
 .month-page .cta { margin-top: 88px; }
 
 @media (min-width: 720px) {
-  .ci-header { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ci-week { grid-template-columns: 110px minmax(0, 1fr); }
   .ci-cell { padding-left: 32px; }
   .ci-events { grid-template-columns: repeat(2, minmax(0, 1fr)); }

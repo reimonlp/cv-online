@@ -436,9 +436,8 @@ function cursoLayout(document, page, language) {
       h(document, 'figure', { class: 'ci-window' },
         still(document, page.capture, language, { loading: 'eager' }),
         image(document, seal.src, seal.alt[language], { class: 'ci-seal' }, SITE))),
-    h(document, 'dl', { class: 'ci-header' }, page.figures.map((figure) => h(document, 'div', {},
-      h(document, 'dt', {}, figure.value[language]),
-      h(document, 'dd', {}, figure.label[language])))),
+    h(document, 'ul', { class: 'ci-header' }, page.figures.map((figure) => h(document, 'li', {},
+      h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
     h(document, 'div', { class: 'ci-month' },
       week(problem, 0, 'ci-problem', h(document, 'p', {}, problem.body[language])),
       week(advisor, 1, 'ci-advisor', h(document, 'ol', { class: 'ci-events' }, advisor.steps.map((step) =>
