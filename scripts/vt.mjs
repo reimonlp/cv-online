@@ -1,0 +1,95 @@
+// Probes the cross-document view transitions between the index and a project page, headless.
+// usage: node scripts/vt.mjs rate <page> [--latency 0] [--runs 20]
+//          How many transitions ran, going to the page and coming back. Headless Chromium skips some at
+//          zero latency (a race in the browser, not the site): compare rates, never expect 100%.
+//        node scripts/vt.mjs frames <page> [--size 1440x900] [--at 0.25,0.5,0.75] [--back]
+//          Freezes the transition at each fraction of its length and saves tmp/vt-<page>-<fraction>.png.
+//   Serves dist/ (run npm run build first).
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { parseArgs } from 'node:util';
+import { BUILD } from '../src/core/rules.mjs';
+import { launch, serve } from './browser.mjs';
+import { assertFreshDist } from './fresh-dist.mjs';
+
+const { values, positionals: [mode, page] } = parseArgs({
+  allowPositionals: true,
+  options: {
+    latency: { type: 'string', default: '0' }, runs: { type: 'string', default: '20' },
+    size: { type: 'string', default: '1440x900' }, at: { type: 'string', default: '0.25,0.5,0.75' }, back: { type: 'boolean' }
+  }
+});
+if (!['rate', 'frames'].includes(mode) || !page) throw new Error('usage: node scripts/vt.mjs rate|frames <page> (see the top of the file)');
+
+// Records on every arrival whether a transition ran ('true'), was skipped, or never started ('false').
+// In frames mode it pauses every animation at the stored fraction once the transition is ready.
+const RECORD = `addEventListener('pagereveal', (event) => {
+  const transition = event.viewTransition;
+  sessionStorage.setItem('vt', String(Boolean(transition)));
+  if (!transition) return;
+  transition.ready.then(() => {
+    const fraction = sessionStorage.getItem('vt-at');
+    if (fraction === null) return;
+    for (const animation of document.documentElement.getAnimations({ subtree: true })) { animation.pause(); animation.currentTime = Number(fraction) * 600; }
+    sessionStorage.setItem('vt', 'frozen');
+  }, () => sessionStorage.setItem('vt', 'skipped'));
+});`;
+
+assertFreshDist();
+const server = await serve(BUILD.outputDir);
+const tab = await launch();
+const index = `${server.origin}/`;
+const target = `${server.origin}/${page}/`;
+// Waits for the arrival at `path` and returns what RECORD stored, after the transition had time to end.
+const arrival = async (path, settle = 900) => {
+  for (let i = 0; i < 100; i++) {
+    await sleep(50);
+    const state = await tab.evaluate(`location.pathname === ${JSON.stringify(path)} && document.readyState === 'complete' ? sessionStorage.getItem('vt') : null`).catch(() => null);
+    if (state) { await sleep(settle); return tab.evaluate(`sessionStorage.getItem('vt')`); }
+  }
+  return 'timeout';
+};
+
+try {
+  await tab.send('Network.enable');
+  await tab.send('Network.emulateNetworkConditions', { offline: false, latency: mode === 'rate' ? Number(values.latency) : 20, downloadThroughput: -1, uploadThroughput: -1 });
+  await tab.send('Page.addScriptToEvaluateOnNewDocument', { source: RECORD });
+  if (mode === 'rate') {
+    let forward = 0, back = 0;
+    for (let run = 0; run < Number(values.runs); run++) {
+      await tab.open(index);
+      await tab.evaluate(`sessionStorage.removeItem('vt'); location.href = ${JSON.stringify(target)}`);
+      if ((await arrival(`/${page}/`)) === 'true') forward++;
+      await tab.evaluate(`sessionStorage.removeItem('vt'); history.back()`);
+      if ((await arrival('/')) === 'true') back++;
+    }
+    console.log(`${page} latency ${values.latency}ms: forward ${forward}/${values.runs}, back ${back}/${values.runs}`);
+  } else {
+    await tab.viewport(values.size);
+    mkdirSync('tmp', { recursive: true });
+    for (const fraction of values.at.split(',')) {
+      let state;
+      for (let attempt = 0; attempt < 6 && state !== 'frozen'; attempt++) {
+        if (values.back) {
+          await tab.open(index);
+          await tab.evaluate(`location.href = ${JSON.stringify(target)}`);
+          await arrival(`/${page}/`, 300);
+          await tab.evaluate(`sessionStorage.setItem('vt-at', '${fraction}'); sessionStorage.removeItem('vt'); history.back()`);
+          state = await arrival('/', 0);
+        } else {
+          await tab.open(index);
+          await tab.evaluate(`sessionStorage.setItem('vt-at', '${fraction}'); sessionStorage.removeItem('vt'); location.href = ${JSON.stringify(target)}`);
+          state = await arrival(`/${page}/`, 0);
+        }
+      }
+      await tab.evaluate(`sessionStorage.removeItem('vt-at')`).catch(() => {});
+      if (state !== 'frozen') { console.log(`${fraction}: ${state} after 6 tries`); continue; }
+      const file = `tmp/vt-${page}${values.back ? '-back' : ''}-${fraction}.png`;
+      writeFileSync(file, await tab.screenshot());
+      console.log(`${fraction}: ${file}`);
+    }
+  }
+} finally {
+  await tab.close();
+  server.close();
+}

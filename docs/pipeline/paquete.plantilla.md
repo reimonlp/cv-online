@@ -9,7 +9,7 @@
 ### Traceability (@s ↔ test)
 
 ## core
-Allowed edits:
+Allowed edits (add `acceptance/oracle.ts` when a list it mirrors from `src/core/` changes):
 
 ## acceptance
 Allowed edits:
