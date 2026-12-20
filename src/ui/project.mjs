@@ -386,7 +386,7 @@ function centroLayout(document, page, language) {
   const spread = (section, ...body) => part(document, section, `cs-spread cs-${section.id}`,
     h(document, 'div', { class: 'cs-margin' }, heading(document, page, section, language)),
     h(document, 'div', { class: 'cs-body' }, ...body));
-  const figure = (item) => h(document, 'div', {}, h(document, 'dt', {}, item.value[language]), h(document, 'dd', {}, item.label[language]));
+  const figure = (item) => h(document, 'li', {}, h(document, 'b', {}, item.value[language]), ' ', item.label[language]);
   return [
     h(document, 'section', { class: 'cs-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'figure', { class: 'cs-photo' }, image(document, page.capture.src, page.capture.alt[language], { sizes: '(min-width: 1180px) 1140px, 100vw', loading: 'eager' }, SITE)),
@@ -396,7 +396,7 @@ function centroLayout(document, page, language) {
           h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
           h(document, 'p', { class: 'pitch' }, page.pitch[language]),
           actions(document, page.actions, language)),
-        h(document, 'dl', { class: 'cs-stats' }, [share, views].map(figure)))),
+        h(document, 'ul', { class: 'cs-stats' }, [share, views].map(figure)))),
     spread(election,
       h(document, 'p', {}, election.lead[language]),
       h(document, 'ol', { class: 'cs-count' }, election.lists.map((list) => h(document, 'li', {},

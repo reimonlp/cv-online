@@ -113,7 +113,7 @@ function work(document, panel, language) {
       pageLink(document, panel, language)));
 }
 
-// An editorial poster: the group photo on top, the copy and two figures below it.
+// An editorial poster: the group photo on top, the copy and its two figures, told as lines, below it.
 function poster(document, panel, language) {
   const [photo] = panel.photos;
   return section(document, panel, 'poster',
@@ -123,9 +123,8 @@ function poster(document, panel, language) {
         heading(document, panel, language),
         h(document, 'p', { class: 'lead' }, panel.lead[language]),
         pageLink(document, panel, language)),
-      h(document, 'dl', { class: 'poster-stats' }, panel.stats.map((stat) => h(document, 'div', {},
-        h(document, 'dt', {}, stat.value[language]),
-        h(document, 'dd', {}, stat.label[language]))))),
+      h(document, 'ul', { class: 'poster-stats' }, panel.stats.map((stat) => h(document, 'li', {},
+        h(document, 'b', {}, stat.value[language]), ' ', stat.label[language])))),
     h(document, 'figure', { class: 'poster-photo', 'aria-hidden': 'true' }, image(document, photo)));
 }
 
