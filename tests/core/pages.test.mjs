@@ -635,13 +635,18 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R52, R55 (S1, S3, S10): only the reiBOT and Pyzza! pages have a layout of their own; the other eight use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['reibot', 'pyzza']);
+test('R48, R49, R52, R55 (S1, S3, S10, S17): only the Germinator, reiBOT and Pyzza! pages have a layout of their own; the other seven use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'pyzza']);
+  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 7);
   assert.equal(hasOwnLayout(projectPage('bdd-pipeline')), false);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
-test('R52, R55 (S3, S10): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+test('R49, R52, R55 (S3, S8, S10, S18): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+  assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
+    both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
+    both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
+  ]);
   assert.deepEqual(reibot.sections.map((item) => sectionName(reibot, item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Moderación', 'Moderation'),
     both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')

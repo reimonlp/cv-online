@@ -123,7 +123,7 @@ test('R49, R58 (S60): the Germinator page shows seven still captures whose files
 
 test('the Germinator cabinet: its list, its render with a narrower copy, numbered markers hidden from screen readers and a caption', () => {
   const { document } = setup('en', projectPage('germinator'));
-  const section = document.querySelector('section.cabinet');
+  const section = document.querySelector('section.gm-cabinet');
   assert.deepEqual([...section.children].map((node) => node.tagName.toLowerCase()), ['p', 'h2', 'ol', 'figure']);
   assert.deepEqual([...section.querySelectorAll('ol.stages > li > b')].map((bold) => bold.textContent), ['250 W infrared heater.', 'Eight LED grow bulbs.', '120 mm exhaust fan at 3,000 rpm.', 'ESP32-C3 and relays.', 'The server phone.', 'Two 80 mm intake fans at 5,000 rpm.']);
   const image = section.querySelector('figure .shot > img');
@@ -138,10 +138,12 @@ test('the Germinator cabinet: its list, its render with a narrower copy, numbere
   assert.equal(section.querySelector('figure > figcaption').textContent, 'With one side cut open to show the inside.');
 });
 
-test('the Germinator page draws its layers with a link between them, and its cuts with no drawing under them', () => {
+test('the Germinator page draws its layers with a link between them, and its five cuts in series on one line', () => {
   const { document } = setup('es', projectPage('germinator'));
   assert.deepEqual([...document.querySelectorAll('.tiers > li')].map((item) => item.className), ['tier', 'wire', 'tier', 'wire', 'tier core']);
-  assert.deepEqual([...document.querySelector('section.safety').children].map((node) => node.className || node.tagName.toLowerCase()), ['num', 'h2', 'p', 'cuts']);
+  const safety = document.querySelector('section.gm-safety');
+  assert.deepEqual([...safety.children].map((node) => node.className || node.tagName.toLowerCase()), ['tag', 'h2', 'p', 'gm-series']);
+  assert.equal(safety.querySelectorAll('.gm-series > li').length, 5);
   assert.deepEqual([...document.querySelectorAll('.areas .fill')].slice(0, 2).map((bar) => bar.getAttribute('style')), ['--w:100.0%', '--w:63.1%']);
 });
 
