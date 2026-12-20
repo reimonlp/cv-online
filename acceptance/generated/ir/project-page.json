@@ -1413,7 +1413,7 @@
     }, {
       "project" : "Germinator",
       "language" : "Spanish",
-      "layout" : "the project page template, with numbered sections"
+      "layout" : "its own layout, with no row of figures and no section numbers"
     }, {
       "project" : "Tareas Hogar",
       "language" : "English",

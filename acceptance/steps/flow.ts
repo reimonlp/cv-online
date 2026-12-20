@@ -25,8 +25,15 @@ interface View { document: Document; sheet: Stylesheet }
 const PORTFOLIO: Ref = { id: null, name: 'portfolio' };
 const LANGUAGES: Record<string, Language> = { Spanish: 'es', English: 'en' };
 
-// The shared elements of the two pages with a layout of their own, as each side draws them: the panel's and the page's (R59).
+// The shared elements of the pages with a layout of their own, as each side draws them: the panel's and the page's (R59).
 const SHARED: Record<string, Record<string, { panel: string; page: string }>> = {
+  Germinator: {
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.kicker', page: '.kicker' },
+    'spec rows': { panel: '.specs', page: '.gm-specs' },
+    phone: { panel: '.hero-phone .droid', page: '.gm-phone .droid' },
+    caption: { panel: '.hero-phone figcaption', page: '.gm-phone figcaption' }
+  },
   reiBOT: {
     rings: { panel: '.rings', page: '.rb-rings' },
     eye: { panel: '.eye', page: '.rb-eye' },
@@ -361,6 +368,15 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const mine = portfolio.document.getElementById(subjectOf(project).panel) ?? fail('The panel is missing');
       const strays = named(portfolio, w).filter((node) => !mine.contains(node));
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
+    } },
+    // The Germinator page's own pieces that cross with the fade: none of them, nor anything inside, carries a name (R59).
+    { pattern: /^no (leaf of traces|figure|section|<piece>) of the Germinator project page carries a transition name$/, run: (w, piece) => {
+      const page = pageView(w, subjectOf('Germinator').id);
+      const selector = ({ 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' } as Record<string, string>)[piece];
+      if (!selector) { if (piece === '<piece>') return; fail(`Unknown piece "${piece}"`); }
+      const pieces = Array.from(page.document.querySelectorAll(selector));
+      if (!pieces.length) fail(`The page has no ${piece}`);
+      for (const node of named(page, w)) if (pieces.some((item) => item.contains(node))) fail(`The ${piece} carries a name (${node.className || node.tagName})`);
     } },
     { pattern: /^no element of the (<project>) project page carries a transition name$/, run: (w, project) => {
       const page = pageView(w, subjectOf(project).id);

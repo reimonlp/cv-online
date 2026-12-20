@@ -14,6 +14,8 @@
     "examples" : [ {
       "page" : "portfolio"
     }, {
+      "page" : "Germinator project page"
+    }, {
       "page" : "reiBOT project page"
     }, {
       "page" : "Pyzza! project page"
@@ -35,6 +37,21 @@
       "parameters" : [ "element", "project", "element", "project" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "element" : "title"
+    }, {
+      "project" : "Germinator",
+      "element" : "label"
+    }, {
+      "project" : "Germinator",
+      "element" : "spec rows"
+    }, {
+      "project" : "Germinator",
+      "element" : "phone"
+    }, {
+      "project" : "Germinator",
+      "element" : "caption"
+    }, {
       "project" : "reiBOT",
       "element" : "rings"
     }, {
@@ -71,6 +88,9 @@
       "parameters" : [ "project", "elements" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "elements" : "title, label, spec rows, phone, caption"
+    }, {
       "project" : "reiBOT",
       "elements" : "rings, eye, phone, title, label"
     }, {
@@ -99,6 +119,8 @@
       "parameters" : [ "project" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator"
+    }, {
       "project" : "reiBOT"
     }, {
       "project" : "Pyzza!"
@@ -130,6 +152,18 @@
       "text" : "once the transition is over no element of the portfolio carries a transition name"
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "hash" : "#proyectos",
+      "way" : "the back link of the Germinator project page"
+    }, {
+      "project" : "Germinator",
+      "hash" : "#proyectos",
+      "way" : "the contact's way back button of the Germinator project page"
+    }, {
+      "project" : "Germinator",
+      "hash" : "#proyectos",
+      "way" : "the browser's back button"
+    }, {
       "project" : "reiBOT",
       "hash" : "#reibot",
       "way" : "the back link of the reiBOT project page"
@@ -180,6 +214,9 @@
       "parameters" : [ "project" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "hash" : "#proyectos"
+    }, {
       "project" : "reiBOT",
       "hash" : "#reibot"
     }, {
@@ -199,6 +236,10 @@
     } ],
     "examples" : [ {
       "page" : "portfolio",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Germinator project page",
       "shared" : "0.6",
       "rest" : "0.35"
     }, {
@@ -244,6 +285,9 @@
       "parameters" : [ "project", "hash" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "hash" : "#proyectos"
+    }, {
       "project" : "reiBOT",
       "hash" : "#reibot"
     }, {
@@ -288,6 +332,9 @@
       "parameters" : [ "project", "hash" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "hash" : "#proyectos"
+    }, {
       "project" : "reiBOT",
       "hash" : "#reibot"
     }, {
@@ -313,6 +360,12 @@
       "parameters" : [ "project" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Germinator",
+      "arrival" : "a new tab"
+    }, {
       "project" : "reiBOT",
       "arrival" : "a direct visit"
     }, {
@@ -351,8 +404,6 @@
     } ],
     "examples" : [ {
       "project" : "bdd-pipeline"
-    }, {
-      "project" : "Germinator"
     }, {
       "project" : "Tareas Hogar"
     }, {
@@ -400,6 +451,26 @@
       "project" : "Pyzza!"
     }, {
       "project" : "Menú"
+    } ]
+  }, {
+    "name" : "View transition 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the Germinator panel's detail link"
+    }, {
+      "keyword" : "Then",
+      "text" : "no <piece> of the Germinator project page carries a transition name",
+      "parameters" : [ "piece" ]
+    } ],
+    "examples" : [ {
+      "piece" : "leaf of traces"
+    }, {
+      "piece" : "figure"
+    }, {
+      "piece" : "section"
     } ]
   } ]
 }

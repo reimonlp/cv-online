@@ -192,27 +192,51 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the Germinator project page with no stored language"
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header of the Germinator project page shows the capture \"Clima en vivo: temperatura, humedad, VPD y gráfico\" in the Android phone"
+      "text" : "the header of the Germinator project page shows the capture \"<capture>\" in the Android phone",
+      "parameters" : [ "capture" ]
     }, {
       "keyword" : "And",
-      "text" : "the header phone of the Germinator project page sits <place> the title",
+      "text" : "the caption under the header phone of the Germinator project page reads \"<caption>\"",
+      "parameters" : [ "caption" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header phone of the Germinator project page sits <place>",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "place" : "under"
+      "language" : "Spanish",
+      "capture" : "Clima en vivo: temperatura, humedad, VPD y gráfico",
+      "caption" : "Clima · en vivo",
+      "place" : "under the buttons"
     }, {
       "size" : "768x1024",
-      "place" : "under"
+      "language" : "English",
+      "capture" : "Live climate: temperature, humidity, VPD and chart",
+      "caption" : "Climate · live",
+      "place" : "under the buttons"
     }, {
-      "size" : "1024x768",
-      "place" : "beside"
+      "size" : "959x900",
+      "language" : "Spanish",
+      "capture" : "Clima en vivo: temperatura, humedad, VPD y gráfico",
+      "caption" : "Clima · en vivo",
+      "place" : "under the buttons"
+    }, {
+      "size" : "960x900",
+      "language" : "English",
+      "capture" : "Live climate: temperature, humidity, VPD and chart",
+      "caption" : "Climate · live",
+      "place" : "at the right of the copy, the spec rows and the buttons"
     }, {
       "size" : "1440x900",
-      "place" : "beside"
+      "language" : "Spanish",
+      "capture" : "Clima en vivo: temperatura, humedad, VPD y gráfico",
+      "caption" : "Clima · en vivo",
+      "place" : "at the right of the copy, the spec rows and the buttons"
     } ]
   }, {
     "name" : "Germinator page 12",
@@ -298,18 +322,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Germinator project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Germinator project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Germinator project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Germinator project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · El gabinete, 03 · Arquitectura, 04 · Seguridad, 05 · Asesor, 06 · La app, 07 · Cómo está probado, 08 · Con qué está hecho"
+      "sections" : "El problema, El gabinete, Arquitectura, Seguridad, Asesor, La app, Cómo está probado, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · The cabinet, 03 · Architecture, 04 · Safety, 05 · Advisor, 06 · The app, 07 · How it is tested, 08 · What it is built with"
+      "sections" : "The problem, The cabinet, Architecture, Safety, Advisor, The app, How it is tested, What it is built with"
     } ]
   }, {
     "name" : "Germinator page 15",
@@ -1044,34 +1071,6 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Germinator page 33",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Germinator project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the Germinator project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Germinator project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Germinator project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    }, {
-      "piece" : "leaf"
-    } ]
-  }, {
     "name" : "Germinator page 34",
     "steps" : [ {
       "keyword" : "Given",
@@ -1215,6 +1214,217 @@
     }, {
       "size" : "1440x900",
       "place" : "on the right of the list"
+    } ]
+  }, {
+    "name" : "Germinator page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header of the Germinator project page has 3 spec rows, between the pitch and the buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "spec row <position> of the Germinator project page reads \"<key>\" with \"<value>\" in monospace",
+      "parameters" : [ "position", "key", "value" ]
+    }, {
+      "keyword" : "And",
+      "text" : "spec row <position> of the Germinator project page holds the same key and value as spec row <position> of the Germinator panel in <language>",
+      "parameters" : [ "position", "position", "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "key" : "Control",
+      "value" : "ESP32-C3 · firmware C++"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "key" : "Control",
+      "value" : "ESP32-C3 · firmware C++"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "key" : "Central",
+      "value" : "Moto E5 · Arch Linux ARM"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "key" : "Hub",
+      "value" : "Moto E5 · Arch Linux ARM"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "key" : "Acceso",
+      "value" : "Web app · Tailscale · Gemini"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "key" : "Access",
+      "value" : "Web app · Tailscale · Gemini"
+    } ]
+  }, {
+    "name" : "Germinator page 39",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the Germinator project page are one readout strip with its four cells in <rows> rows of <columns>",
+      "parameters" : [ "rows", "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the Germinator project page has its number in monospace and its line under it"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "rows" : "2",
+      "columns" : "2"
+    }, {
+      "size" : "719x900",
+      "rows" : "2",
+      "columns" : "2"
+    }, {
+      "size" : "720x900",
+      "rows" : "1",
+      "columns" : "4"
+    }, {
+      "size" : "1440x900",
+      "rows" : "1",
+      "columns" : "4"
+    } ]
+  }, {
+    "name" : "Germinator page 40",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "a copper trace runs down the Germinator project page beside its sections"
+    }, {
+      "keyword" : "And",
+      "text" : "each of the 8 sections of the Germinator project page hangs from the copper trace on a pad"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Germinator page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Germinator panel's leaf of traces stands faint behind the header of the Germinator project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the leaf of traces of the Germinator project page fades out before the first section"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Germinator page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the 3 layers of the Germinator project page stand one under the other, with their link between each two"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Germinator page 43",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the heater cuts of the Germinator project page are drawn in series on one <direction> line",
+      "parameters" : [ "direction" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the first heater cut of the Germinator project page stands at the <start> of the line",
+      "parameters" : [ "start" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line of the heater cuts of the Germinator project page ends at the <end> at the heater, \"→ 250 W\"",
+      "parameters" : [ "end" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "direction" : "vertical",
+      "start" : "top",
+      "end" : "bottom"
+    }, {
+      "size" : "959x900",
+      "direction" : "vertical",
+      "start" : "top",
+      "end" : "bottom"
+    }, {
+      "size" : "960x900",
+      "direction" : "horizontal",
+      "start" : "left",
+      "end" : "right"
+    }, {
+      "size" : "1440x900",
+      "direction" : "horizontal",
+      "start" : "left",
+      "end" : "right"
+    } ]
+  }, {
+    "name" : "Germinator page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <decoration> of the Germinator project page is hidden from screen readers",
+      "parameters" : [ "decoration" ]
+    } ],
+    "examples" : [ {
+      "decoration" : "leaf of traces"
+    }, {
+      "decoration" : "copper trace"
+    }, {
+      "decoration" : "pads of the sections"
+    }, {
+      "decoration" : "numbers of the heater cuts"
+    }, {
+      "decoration" : "line of the heater cuts"
+    }, {
+      "decoration" : "heater at the end of the line"
     } ]
   } ]
 }

@@ -25,7 +25,7 @@ export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared'
 // chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.
 export const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
-  { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .num', controls: 7 },
+  { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .tag', controls: 7 },
   { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 },
   { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
@@ -73,7 +73,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // The pages with a layout of their own (reiBOT, Pyzza!) hold their sections as parts named without a number; the template's are numbered.
   const parts = (w: World) => Array.from(main(w).querySelectorAll('section.part'));
   const ownLayout = (w: World) => parts(w).length > 0;
-  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero')
+  const onGerminator = (w: World) => idOf(w) === 'germinator';
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero')
     : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
   const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
   // A section is found by its place among the parts, or on the template by the number its name line starts with.
@@ -87,12 +88,17 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
       return { node: figure, number: text(figure.querySelector('dt')), line: text(figure.querySelector('dd')) };
     }
+    // Germinator's readout strip: each cell a value and its line, as the template's.
+    if (onGerminator(w)) {
+      const cell = nth(all(w, 'main .gm-readout > div'), at, 'figure');
+      return { node: cell, number: text(cell.querySelector('dt')), line: text(cell.querySelector('dd')) };
+    }
     const bubble = nth(all(w, 'main .rb-figures > li, main .pz-menu > div'), at, 'figure');
     return bubble.querySelector('dt') ? { node: bubble, number: text(bubble.querySelector('dd')), line: text(bubble.querySelector('dt')) }
       : { node: bubble, number: text(bubble.querySelector('b')), line: text(bubble.querySelector('span')) };
   };
   // The accent shows on the numbers of the figures and on the name lines.
-  const accentNodes = (w: World) => (ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
+  const accentNodes = (w: World) => (onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
     const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.closest('li, figure, .actions'));
@@ -130,6 +136,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       }
     };
     walk(data(w));
+    // The Germinator hero's spec rows and caption are the panel's data (R49, R41).
+    if (idOf(w) === 'germinator') { walk(panel('proyectos').specs); walk(panel('proyectos').shots[0].caption); }
     return found;
   };
 
@@ -811,7 +819,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const areaCount = (row: Element) => Number(text(Array.from(row.querySelectorAll('*')).find((node) => !node.children.length && /^\d+$/.test(text(node)))) || NaN);
   // What an item says in paragraphs: its first one is its line.
   const lineOf = (item: Element) => text(item.querySelector('p'));
-  const headerPhone = (w: World) => query(w, 'main > section:first-child .android');
+  const headerPhone = (w: World) => header(w).querySelector('.android') ?? fail('The header has no phone');
   // Every narrower copy an image offers leads to a file next to the page.
   const copiesOnDisk = (w: World, image: Element) => {
     for (const candidate of (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
@@ -937,7 +945,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (laysInRow(w, box) !== right || !drawnBefore(w, box, right ? list : figure, right ? figure : list)) fail(`The image does not stand ${place}`);
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
-    { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#38e28d') },
+    { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, accentNodes(w), '#38e28d') },
     { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
       onApp(w, name);
       const headings = all(w, 'h1');
@@ -962,7 +970,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onApp(w, name);
       const counts = areasOf(w, name).map(areaCount);
       const sum = counts.reduce((total, count) => total + count, 0);
-      const shown = Number(text(header(w).querySelector('.figures dt')).replace(/[.,]/g, ''));
+      const shown = Number(figureOf(w, '1').number.replace(/[.,]/g, ''));
       if (shown !== sum) fail(`The first figure is ${shown}, the counts ${counts} add up to ${sum}`);
     } },
     { pattern: /^the first figure of the (Germinator|Tareas Hogar|Menú) project page is the count of the (?:Germinator|Tareas Hogar|Menú) badge$/, run: (w, name) => {
@@ -970,7 +978,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const counted = badge(panelIn(code(w)).document, name);
       const count = Array.from(counted.querySelectorAll('*')).find((node) => !node.children.length && /^[\d.,]+$/.test(text(node)));
       // The badge writes its count with no separator, the page as a figure of its language.
-      same(text(header(w).querySelector('.figures dt')).replace(/[.,]/g, ''), text(count), 'The first figure');
+      same(figureOf(w, '1').number.replace(/[.,]/g, ''), text(count), 'The first figure');
     } },
     { pattern: /^layer (.+) of the Germinator project page is "(.+)", the "(.+)", and reads "(.+)"$/, run: (w, at, title, kind, line) => {
       if (layers(w).length !== 3) fail(`${layers(w).length} layers`);
@@ -2035,6 +2043,216 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- The steps of the Germinator page's own layout, the panel's board (R49) ----------
+
+  const onGerminatorPage = (w: World) => { if (idOf(w) !== 'germinator') fail('The Germinator project page is not open'); };
+  const LANGUAGE_NAMES: Record<string, Language> = { Spanish: 'es', English: 'en' };
+  // What the stylesheet gives the ::before or ::after of a node: the last rule that names it and sets the property, the important ones first.
+  const pseudoOf = (w: World, node: Element, pseudo: 'before' | 'after', property: string) => {
+    const matches = (selector: string) => { try { return node.matches(selector.replace(/::?(before|after)\s*$/, '') || '*'); } catch { return false; } };
+    const found = parseStylesheet(w.cssSource).filter((rule) => rule.declarations.has(property) && rule.conditions.every((condition) => mediaMatches(condition, w.media))
+      && rule.selectors.some((selector) => new RegExp(`::?${pseudo}\\s*$`).test(selector) && matches(selector)));
+    found.sort((a, b) => Number(a.declarations.get(property)!.important) - Number(b.declarations.get(property)!.important) || a.order - b.order);
+    const value = found.at(-1)?.declarations.get(property)?.value;
+    return value === undefined ? undefined : words(w.sheet.resolve(node, value, w.media));
+  };
+  const pseudoLength = (w: World, node: Element, pseudo: 'before' | 'after', property: string) => {
+    const value = pseudoOf(w, node, pseudo, property);
+    return value === undefined ? undefined : lengthOf(value, w.media);
+  };
+  const drawnPseudo = (w: World, node: Element, pseudo: 'before' | 'after', what: string) => {
+    const content = pseudoOf(w, node, pseudo, 'content');
+    if (content === undefined || content === 'none') fail(`${what} draws no ::${pseudo}`);
+    return content;
+  };
+  // A generated content is read by screen readers unless it is empty or carries an empty alternative after a slash.
+  const generatedIsSilent = (content: string | undefined) => content === undefined || content === 'none' || content === 'normal' || /^(""|'')$/.test(content) || /\/\s*(""|'')\s*$/.test(content);
+  const monoOf = (w: World, node: Element) => monoFamily(w, node).includes('JetBrains Mono');
+  const after = (first: Element, second: Element) => Boolean(first.compareDocumentPosition(second) & 4);
+  const gmHero = (w: World) => query(w, 'main .gm-hero');
+  const gmBus = (w: World) => query(w, 'main .gm-bus');
+  const gmSeries = (w: World) => query(w, 'main .gm-series');
+  const gmLeaf = (w: World) => query(w, 'main .gm-leaf');
+  const panelOfGerminator = (w: World) => panelIn(code(w)).document.getElementById('proyectos') ?? fail('The portfolio has no Germinator panel');
+
+  const germinatorLayoutSteps: StepDefinition[] = [
+    { pattern: /^the caption under the header phone of the Germinator project page reads "(.+)"$/, run: (w, caption) => {
+      onGerminatorPage(w);
+      const phone = headerPhone(w);
+      const figure = phone.closest('figure') ?? fail('The header phone is in no figure');
+      const note = figure.querySelector('figcaption') ?? fail('The header phone has no caption');
+      same(text(note), caption, 'The caption');
+      if (!after(phone, note) || laysInRow(w, figure)) fail('The caption is not under the phone');
+      if (!shownElement(w.sheet, note, w.media)) fail('The caption is not shown');
+    } },
+    { pattern: /^the header phone of the Germinator project page sits (.+)$/, run: (w, place) => {
+      onGerminatorPage(w);
+      const [hero, phone] = [gmHero(w), headerPhone(w).closest('figure') ?? fail('The header phone is in no figure')];
+      const copy = Array.from(hero.children).find((child) => child.contains(query(w, 'main .gm-hero .actions'))) ?? fail('The header has no copy with the buttons');
+      if (!copy.contains(query(w, 'main .gm-hero .gm-specs')) || !Array.from(hero.children).includes(phone)) fail('The copy, the spec rows and the phone are not the header\'s pieces');
+      if (place === 'under the buttons') {
+        if (laysInRow(w, hero) || !drawnBefore(w, hero, copy, phone)) fail('The phone is not under the buttons');
+      } else if (place === 'at the right of the copy, the spec rows and the buttons') {
+        if (!laysInRow(w, hero) || !drawnBefore(w, hero, copy, phone)) fail('The phone is not at the right of the copy');
+      } else if (place !== '<place>') fail(`Unknown place "${place}"`);
+    } },
+    { pattern: /^the header of the Germinator project page has 3 spec rows, between the pitch and the buttons$/, run: (w) => {
+      onGerminatorPage(w);
+      const rows = all(w, 'main .gm-hero .gm-specs > div');
+      if (rows.length !== 3) fail(`${rows.length} spec rows`);
+      const [pitch, list, buttons] = [query(w, 'main .gm-hero .pitch'), rows[0].parentElement!, query(w, 'main .gm-hero .actions')];
+      if (!after(pitch, list) || !after(list, buttons)) fail('The spec rows are not between the pitch and the buttons');
+    } },
+    { pattern: /^spec row (.+) of the Germinator project page reads "(.+)" with "(.+)" in monospace$/, run: (w, at, key, value) => {
+      onGerminatorPage(w);
+      const row = nth(all(w, 'main .gm-hero .gm-specs > div'), at, 'spec row');
+      const [name, shown] = [row.querySelector('dt'), row.querySelector('dd')];
+      same(text(name), key, `Spec row ${at}'s key`);
+      same(text(shown), value, `Spec row ${at}'s value`);
+      for (const node of [name!, shown!]) if (!monoOf(w, node)) fail(`"${text(node)}" is set in ${monoFamily(w, node)}`);
+    } },
+    { pattern: /^spec row (.+) of the Germinator project page holds the same key and value as spec row (.+) of the Germinator panel in (.+)$/, run: (w, at, panelAt, language) => {
+      onGerminatorPage(w);
+      if (at !== panelAt) fail('The sentence compares two different rows');
+      const wanted = LANGUAGE_NAMES[language] ?? fail(`Unknown language "${language}"`);
+      if (code(w) !== wanted) fail(`The page is in ${code(w)}`);
+      const rows = Array.from(panelOfGerminator(w).querySelectorAll('.specs > div'));
+      const [mine, theirs] = [nth(all(w, 'main .gm-hero .gm-specs > div'), at, 'spec row'), nth(rows, panelAt, 'panel spec row')];
+      same(text(mine.querySelector('dt')), text(theirs.querySelector('dt')), `Spec row ${at}'s key`);
+      same(text(mine.querySelector('dd')), text(theirs.querySelector('dd')), `Spec row ${at}'s value`);
+    } },
+    { pattern: /^the figures of the Germinator project page are one readout strip with its four cells in (.+) rows of (.+)$/, run: (w, rows, count) => {
+      onGerminatorPage(w);
+      if (all(w, 'main .gm-readout').length !== 1 || all(w, 'main .figures').length) fail('The figures are not one readout strip');
+      const strip = query(w, 'main .gm-readout');
+      const cells = Array.from(strip.children);
+      if (cells.length !== 4) fail(`${cells.length} cells`);
+      if (rows === '<rows>' || count === '<columns>') return;
+      const across = columns(w, strip);
+      if (across !== Number(count) || cells.length / across !== Number(rows)) fail(`The strip has its cells in ${cells.length / across} rows of ${across}`);
+      if (!declared(w, strip, 'border') && !declared(w, strip, 'border-width')) fail('The strip has no frame of its own');
+    } },
+    { pattern: /^every figure of the Germinator project page has its number in monospace and its line under it$/, run: (w) => {
+      onGerminatorPage(w);
+      const cells = all(w, 'main .gm-readout > div');
+      if (cells.length !== 4) fail(`${cells.length} cells`);
+      for (const cell of cells) {
+        const [number, line] = [cell.querySelector('dt')!, cell.querySelector('dd')!];
+        if (!monoOf(w, number)) fail(`"${text(number)}" is set in ${monoFamily(w, number)}`);
+        if (!after(number, line) || laysInRow(w, cell)) fail(`The line of "${text(number)}" is not under it`);
+      }
+    } },
+    { pattern: /^a copper trace runs down the Germinator project page beside its sections$/, run: (w) => {
+      onGerminatorPage(w);
+      const bus = gmBus(w);
+      if (!all(w, 'main .gm-bus > .part').length) fail('The trace has no sections beside it');
+      drawnPseudo(w, bus, 'before', 'The page\'s trace');
+      const [left, width, top, bottom] = [pseudoLength(w, bus, 'before', 'left'), pseudoLength(w, bus, 'before', 'width'), pseudoLength(w, bus, 'before', 'top'), pseudoLength(w, bus, 'before', 'bottom')];
+      if (pseudoOf(w, bus, 'before', 'position') !== 'absolute' || !pseudoOf(w, bus, 'before', 'background')) fail('The trace is not a drawn line out of the flow');
+      if (width === undefined || width < 1 || top === undefined || bottom === undefined) fail('The trace has no width or does not run down the sections');
+      const gutter = h.sidesOf(w, bus, 'padding')[3];
+      if (left === undefined || left + width > gutter) fail(`The trace is not in the gutter beside the sections (${left} + ${width} against ${gutter})`);
+    } },
+    { pattern: /^each of the (\d+) sections of the Germinator project page hangs from the copper trace on a pad$/, run: (w, count) => {
+      onGerminatorPage(w);
+      const bus = gmBus(w);
+      const parts = Array.from(bus.children).filter((child) => child.matches('section.part'));
+      if (parts.length !== Number(count) || all(w, 'main section.part').length !== parts.length) fail(`${parts.length} sections hang from the trace, not ${count}`);
+      const gutter = h.sidesOf(w, bus, 'padding')[3];
+      for (const part of parts) {
+        const name = text(part.querySelector('h2'));
+        drawnPseudo(w, part, 'before', `Section "${name}"`);
+        const [position, left, width, height] = [pseudoOf(w, part, 'before', 'position'), pseudoLength(w, part, 'before', 'left'), pseudoLength(w, part, 'before', 'width'), pseudoLength(w, part, 'before', 'height')];
+        if (declared(w, part, 'position') !== 'relative' || position !== 'absolute') fail(`Section "${name}"'s pad is not placed on the section`);
+        if ((width ?? 0) < 6 || (height ?? 0) < 6) fail(`Section "${name}"'s pad is ${width} by ${height}`);
+        if (left === undefined || left >= 0 || -left > gutter) fail(`Section "${name}"'s pad does not stand in the gutter of the trace (${left})`);
+      }
+      if (contact(w).matches('.part')) fail('The contact is one of the sections');
+    } },
+    { pattern: /^the Germinator panel's leaf of traces stands faint behind the header of the Germinator project page$/, run: (w) => {
+      onGerminatorPage(w);
+      const [leaf, hero] = [gmLeaf(w), gmHero(w)];
+      const panelNode = panelOfGerminator(w);
+      const [onPage, onPanel] = [declared(w, leaf, 'background') ?? declared(w, leaf, 'background-image') ?? '', pseudoOf(w, panelNode, 'after', 'background') ?? pseudoOf(w, panelNode, 'after', 'background-image') ?? ''];
+      const file = (value: string) => /url\(["']?([^"')]+)["']?\)/.exec(value)?.[1].split('/').at(-1);
+      if (!file(onPanel) || file(onPage) !== file(onPanel)) fail(`The page's leaf is ${file(onPage)}, the panel's ${file(onPanel)}`);
+      const [opacity, panelOpacity] = [Number(declared(w, leaf, 'opacity') ?? 1), Number(pseudoOf(w, panelNode, 'after', 'opacity') ?? 1)];
+      if (!(opacity > 0 && opacity < 1 && opacity <= panelOpacity)) fail(`The leaf's opacity is ${opacity}, the panel's ${panelOpacity}`);
+      if (declared(w, leaf, 'position') !== 'absolute' || Number(declared(w, leaf, 'z-index') ?? 0) >= 0) fail('The leaf is not behind the header');
+      if (!after(leaf, hero) || leaf.closest('section, .gm-bus')) fail('The leaf is not a piece before the header, out of the sections');
+    } },
+    { pattern: /^the leaf of traces of the Germinator project page fades out before the first section$/, run: (w) => {
+      onGerminatorPage(w);
+      const leaf = gmLeaf(w);
+      const mask = declared(w, leaf, 'mask-image') ?? declared(w, leaf, '-webkit-mask-image') ?? fail('The leaf has no mask that fades it');
+      if (!/gradient\(/.test(mask) || !/transparent\s*\)\s*$/.test(mask)) fail(`The leaf's mask ends in ${mask}, not in transparent`);
+      if (declared(w, leaf, 'height') === undefined || declared(w, leaf, 'bottom') !== undefined) fail('The leaf is not as tall as the header alone');
+      if (declared(w, leaf, 'pointer-events') !== 'none') fail('The leaf takes the pointer');
+    } },
+    { pattern: /^the 3 layers of the Germinator project page stand one under the other, with their link between each two$/, run: (w) => {
+      onGerminatorPage(w);
+      const list = query(w, 'main .gm-layers ol');
+      if (laysInRow(w, list) || columns(w, list) !== 1) fail('The layers are side by side');
+      const items = Array.from(list.children);
+      const kinds = items.map((item) => (item.querySelector('h3') ? 'layer' : 'link'));
+      if (kinds.join(' ') !== 'layer link layer link layer') fail(`The list holds ${kinds.join(', ')}`);
+      for (const item of items) if (['inline', 'inline-block', 'inline-flex'].includes(declared(w, item, 'display') ?? '')) fail('A layer or a link is laid in a row');
+    } },
+    { pattern: /^the heater cuts of the Germinator project page are drawn in series on one (.+) line$/, run: (w, direction) => {
+      onGerminatorPage(w);
+      const series = gmSeries(w);
+      const cuts = Array.from(series.children);
+      if (cuts.length !== 5) fail(`${cuts.length} cuts`);
+      if (direction === '<direction>') return;
+      if (direction !== 'horizontal' && direction !== 'vertical') fail(`Unknown direction "${direction}"`);
+      const horizontal = direction === 'horizontal';
+      if (laysInRow(w, series) !== horizontal || (horizontal && columns(w, series) !== 5)) fail(`The cuts are ${horizontal ? 'not in one row' : 'in a row'}`);
+      // The line joins each cut to the next: a thin stroke along the direction of the series.
+      for (const cut of cuts.slice(0, -1)) {
+        drawnPseudo(w, cut, 'after', 'A cut');
+        const [thin, placed] = [pseudoLength(w, cut, 'after', horizontal ? 'height' : 'width'), pseudoOf(w, cut, 'after', 'position')];
+        if (placed !== 'absolute' || thin === undefined || thin < 1 || thin > 4) fail('A cut is not joined to the next by a line');
+      }
+    } },
+    { pattern: /^the first heater cut of the Germinator project page stands at the (.+) of the line$/, run: (w, start) => {
+      onGerminatorPage(w);
+      if (start === '<start>') return;
+      if (start !== 'top' && start !== 'left') fail(`Unknown start "${start}"`);
+      const series = gmSeries(w);
+      if (!drawnBefore(w, series, series.firstElementChild!, series.lastElementChild!)) fail('The first cut is not drawn first');
+      if (/reverse/.test(declared(w, series, 'flex-direction') ?? '') || /dense/.test(declared(w, series, 'grid-auto-flow') ?? '')) fail('The cuts run backwards');
+      if (laysInRow(w, series) !== (start === 'left')) fail(`The first cut is not at the ${start}`);
+    } },
+    { pattern: /^the line of the heater cuts of the Germinator project page ends at the (.+) at the heater, "(.+)"$/, run: (w, end, label) => {
+      onGerminatorPage(w);
+      const last = gmSeries(w).lastElementChild!;
+      const content = drawnPseudo(w, last, 'after', 'The last cut');
+      const shown = /^"([^"]*)"/.exec(content)?.[1];
+      if (shown !== label) fail(`The line ends in "${shown}", not "${label}"`);
+      if (end === '<end>') return;
+      if (end !== 'bottom' && end !== 'right') fail(`Unknown end "${end}"`);
+      const value = pseudoOf(w, last, 'after', end);
+      if (value === undefined || value === 'auto') fail(`The heater is not placed at the ${end} of the line`);
+    } },
+    { pattern: /^the (leaf of traces|copper trace|pads of the sections|numbers of the heater cuts|line of the heater cuts|heater at the end of the line|<decoration>) of the Germinator project page is hidden from screen readers$/, run: (w, name) => {
+      onGerminatorPage(w);
+      const quiet = (nodes: Element[], pseudo: 'before' | 'after') => {
+        if (!nodes.length) fail(`The page has no ${name}`);
+        for (const node of nodes) if (!generatedIsSilent(pseudoOf(w, node, pseudo, 'content'))) fail(`The ${name} is read: ${pseudoOf(w, node, pseudo, 'content')}`);
+      };
+      const cuts = Array.from(gmSeries(w).children);
+      const found: Record<string, () => void> = {
+        'leaf of traces': () => { if (inAccessibilityTree(w.sheet, gmLeaf(w), w.media)) fail('The leaf is read'); },
+        'copper trace': () => quiet([gmBus(w)], 'before'),
+        'pads of the sections': () => quiet(all(w, 'main .gm-bus > .part'), 'before'),
+        'numbers of the heater cuts': () => quiet(cuts, 'before'),
+        'line of the heater cuts': () => quiet(cuts.slice(0, -1), 'after'),
+        'heater at the end of the line': () => quiet(cuts.slice(-1), 'after')
+      };
+      (found[name] ?? (() => undefined))();
+    } }
+  ];
+
   // The sentences that name the project by a placeholder of their Examples.
   const projectForms: StepDefinition[] = [
     { pattern: /^every text of the (<project>) project page is the (<language>) text of its page data in src\/core$/, run: (w, name, language) => {
@@ -2046,7 +2264,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const steps = [
     ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...centroSteps, ...roundSteps, ...menuSteps, ...varietySteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...centroSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage };
 }

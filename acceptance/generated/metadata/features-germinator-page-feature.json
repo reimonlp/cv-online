@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/germinator-page.feature",
   "ir_path": "acceptance/generated/ir/germinator-page.json",
-  "implementation_hash": "sha256:10edd0d972ff96bb3208141cb1514799695a3dfb108596e27932d5d2656a8d33",
+  "implementation_hash": "sha256:1bc74c594ea5ded31c363b915c39881a91c8a563b191d6cd9b58c150856f5a30",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/germinator-page.acceptance.test.ts"
