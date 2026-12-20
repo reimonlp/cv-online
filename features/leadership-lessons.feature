@@ -136,3 +136,20 @@ Feature: Leadership lessons
     Then the presidency entry of cv.html has no link
     And cv.pdf says what the presidency entry of cv.html says
     And cv.pdf is two A4 pages
+
+  # The panel's two figures are two lines of text with no card: no border, background or divider; each line puts its number in the violet accent #c59bff, larger than its words, and "61,92 %" / "61.92%" never splits across two lines (R29).
+  @s1
+  # Leadership lessons 16
+  Scenario: Leadership lessons 16
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then no figure of the figure lines of the Centro de Estudiantes panel sits in a box: no border, background or divider
+    And figure <position> of the figure lines of the Centro de Estudiantes panel puts "<number>" in the violet accent #c59bff before "<words>", larger than its words
+    And "<number>" in the figure lines of the Centro de Estudiantes panel stands on one line
+
+    Examples:
+      | size     | language | position | number  | words                     |
+      | 360x640  | Spanish  | 1        | 61,92 % | de los votos en 2023      |
+      | 390x844  | English  | 1        | 61.92%  | of the vote in 2023       |
+      | 768x1024 | Spanish  | 2        | +3.500  | vistas en clases abiertas |
+      | 1440x900 | English  | 2        | +3,500  | views on open classes     |

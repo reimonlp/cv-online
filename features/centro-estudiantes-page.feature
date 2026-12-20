@@ -142,14 +142,14 @@ Feature: Centro de Estudiantes page
       | Spanish  | Hablemos   | Ver la elección ↓  |
       | English  | Let's talk | See the election ↓ |
 
-  # The header's card holds the panel's two figures, each a number and a line: the share of the vote in 2023 and the views on open classes (R56, R29).
-  @s5 @s6
+  # The header's two figure lines hold the panel's two figures, each a number and its words: the share of the vote in 2023 and the views on open classes (R56, R29).
+  @s3
   # Centro de Estudiantes page 13
   Scenario: Centro de Estudiantes page 13
     Given I open the Centro de Estudiantes project page in <language>
-    Then the card of figures of the Centro de Estudiantes project page holds 2 figures
-    And figure <position> of the card of figures of the Centro de Estudiantes project page reads "<number>" with "<line>"
-    And figure <position> of the card of figures of the Centro de Estudiantes project page holds the same number and line as figure <position> of the Centro de Estudiantes panel in <language>
+    Then the figure lines of the Centro de Estudiantes project page hold 2 figures
+    And figure <position> of the figure lines of the Centro de Estudiantes project page reads "<number>" with "<line>"
+    And figure <position> of the figure lines of the Centro de Estudiantes project page holds the same number and line as figure <position> of the Centro de Estudiantes panel in <language>
 
     Examples:
       | language | position | number  | line                      |
@@ -437,14 +437,14 @@ Feature: Centro de Estudiantes page
     Then the Centro de Estudiantes project page is open in the same tab
     And the Centro de Estudiantes project page is in English
 
-  # Under the photo, one band holds the copy (the label, the title, the pitch and the buttons) and the panel's card of figures: the card beside the copy from 960px wide and under it below (R56).
-  @s5
+  # Under the photo, one band holds the copy (the label, the title, the pitch and the buttons) and the panel's two figure lines: the lines beside the copy from 960px wide and under it below (R56).
+  @s2
   # Centro de Estudiantes page 33
   Scenario: Centro de Estudiantes page 33
     Given the screen is <size>
     And I open the Centro de Estudiantes project page with no stored language
     Then under the photo of the Centro de Estudiantes project page's header the copy holds, in order, the label, the title, the pitch and the buttons
-    And the card of figures of the Centro de Estudiantes project page sits <place> the copy
+    And the figure lines of the Centro de Estudiantes project page sit <place> the copy
 
     Examples:
       | size     | place  |
@@ -528,3 +528,20 @@ Feature: Centro de Estudiantes page
       | size     | course |
       | 960x900  | 1      |
       | 1440x900 | 2      |
+
+  # The header's two figures are two lines of text with no card: no border, background or divider; each line puts its number in the violet accent #c59bff, larger than its words, and "61,92 %" / "61.92%" never splits across two lines (R56, R29).
+  @s1 @s2
+  # Centro de Estudiantes page 39
+  Scenario: Centro de Estudiantes page 39
+    Given the screen is <size>
+    And I open the Centro de Estudiantes project page in <language>
+    Then no figure of the figure lines of the Centro de Estudiantes project page sits in a box: no border, background or divider
+    And figure <position> of the figure lines of the Centro de Estudiantes project page puts "<number>" in the violet accent #c59bff before "<words>", larger than its words
+    And "<number>" in the figure lines of the Centro de Estudiantes project page stands on one line
+
+    Examples:
+      | size     | language | position | number  | words                     |
+      | 360x640  | Spanish  | 1        | 61,92 % | de los votos en 2023      |
+      | 959x900  | English  | 1        | 61.92%  | of the vote in 2023       |
+      | 960x900  | Spanish  | 2        | +3.500  | vistas en clases abiertas |
+      | 1440x900 | English  | 2        | +3,500  | views on open classes     |

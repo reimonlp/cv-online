@@ -23,7 +23,7 @@ Feature: View transition
       | bdd-pipeline project page          |
 
   # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59).
-  @s4 @s15 @s16
+  @s4
   # View transition 2
   Scenario: View transition 2
     Given I open the portfolio with no stored language
@@ -48,7 +48,7 @@ Feature: View transition
       | Centro de Estudiantes | photo           |
       | Centro de Estudiantes | title           |
       | Centro de Estudiantes | label           |
-      | Centro de Estudiantes | card of figures |
+      | Centro de Estudiantes | figure lines    |
       | Curso Inicial         | window          |
       | Curso Inicial         | seal            |
       | Curso Inicial         | title           |
@@ -56,7 +56,7 @@ Feature: View transition
       | Curso Inicial         | ghost "16"      |
 
   # The shared elements are these and no others; everything else of the page crosses with a fade (R59).
-  @s16
+  @s4
   # View transition 3
   Scenario: View transition 3
     Given I open the <project> project page with no stored language
@@ -67,7 +67,7 @@ Feature: View transition
       | Germinator            | title, label, spec rows, phone, caption |
       | reiBOT                | rings, eye, phone, title, label         |
       | Pyzza!                | costing window, title, label            |
-      | Centro de Estudiantes | photo, title, label, card of figures    |
+      | Centro de Estudiantes | photo, title, label, figure lines       |
       | Curso Inicial         | window, seal, title, label, ghost "16"  |
 
   # On the portfolio only the panel being left carries the shared names; at rest, none does (R59).
