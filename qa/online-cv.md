@@ -341,7 +341,6 @@ Open `reimon.dev/germinator/` in Spanish, then repeat in English. Sizes as in Fl
 11. Sizes: at every size of Flow 7, in both languages, the page never scrolls sideways and nothing sticks out of the screen's width.
 12. Contrast and keyboard: every text reaches 4.5 to 1; every link and button is reached with Tab, shows a focus ring and measures at least 44 by 44 pixels on the 390x844 phone. In the accessibility tree there is one main landmark, the captures have their descriptions, the spec rows are read as keys and values, and the bars, the leaf of traces, the copper trace and its pads, and the cuts' numbers, line and "→ 250 W" are absent; the cuts are read in order as text.
 13. The console shows no errors and nothing is requested outside the site.
-14. Print preview from 1440x900 and 390x844: dark ink on white, no toggle, buttons or leaf of traces, every section whole; the readout strip, the heater's cuts and the phones as on screen.
 
 ## Flow 37 — Tareas Hogar project page
 Open `reimon.dev/tareas-hogar/` in Spanish, then repeat in English. Sizes as in Flow 7, plus a 719x900, a 720x900, a 959x900 and a 960x900 window. Every text is the exact one of R50 in the page language.

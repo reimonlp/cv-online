@@ -26,7 +26,6 @@ What changed (see `src/ui/project.mjs` `germinatorLayout`, `src/ui/project.css`,
 - **S9** (§4 R49 sections; L2): «Then the contact call to action, with no number. A copper trace runs down the page, beside the sections, and every section hangs from it on a pad, as a part on the board; the trace and the pads are decoration.»
 - **S10** (§4 R49 Architecture; L2): «The three layers stand one under the other, as boards wired together, at every size.»
 - **S11** (§4 R49 Heater cuts; L2): «The five cuts are drawn in series on one line, because the heat reaches the heater only through all five and one open is enough: from 960px the line is horizontal, the heat entering at the left and the line ending at the right at the heater, "→ 250 W"; below 960px it is vertical, the first cut at the top and the heater at the bottom.»
-- **S12** (§4 R49 print; L2): «the toggle, the buttons and the leaf of traces hidden and every section whole; the readout strip, the heater's cuts and the phones as on screen (R7, R45).»
 - **S13** (§4 R59 intro; L2): «The Germinator, reiBOT and Pyzza! pages and their panels travel»
 - **S14** (§4 R59 Shared elements; L2): «They are Germinator's title, label, spec rows, phone and its caption, reiBOT's rings»
 - **S15** (§4 R59 Shared elements; L2): «Germinator's leaf of traces, its figures and its sections are not shared: they cross with the fade.»
@@ -40,11 +39,13 @@ What changed (see `src/ui/project.mjs` `germinatorLayout`, `src/ui/project.css`,
 - D2 (2026-12-20, usuario): «si, aprobado, seguí con el pipeline» (L2): the approved sample is the design, the page as the panel's board, with its own transition (R59).
 - D3 (2026-12-20, spec-writer): the content stays data of `src/core` in both languages (R48); only the layout is the page's own. Why: as in project-pages-flow (D10 there).
 - D4 (2026-12-20, spec-writer): the shared elements are the sample's and no others: title, label, spec rows, phone and its caption. Why: it is what the approved sample does (D2).
-- D5 (2026-12-20, spec-writer): sections show their name without their number, as R52 and R55; the page prints as R48's with the leaf hidden. Why: D2, and R7's print rule is unchanged.
+- D5 (2026-12-20, spec-writer): sections show their name without their number, as R52 and R55; Why: D2. (Its print clause is withdrawn by D6.)
+- D6 (2026-12-20, user): «Solo sacar la impresión». The user has no interest in people printing the site; the Germinator page gets no print rule of its own (R49's print clause, S12 and Germinator page 33 and 44 are withdrawn, and Flow 36 step 14). A print-to-PDF redirect was offered as a separate feature and declined for now.
+- D7 (2026-12-20, user): «Sí, en los dos». The line of the five heater cuts ends at the heater with "→ 250 W" at every size; the sample shows it only below 960px, so ui adds it from 960px (S11, Germinator page 43).
 
 ## Artifacts
 
-- Gherkin: `features/germinator-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S18), changed: 11 (the phone with the panel's caption under it, at the right of the copy, the rows and the buttons from 960px, under the buttons below), 14 (section names without numbers), 33 (print: "leaf of traces"), new 38 (the panel's three spec rows between the pitch and the buttons), 39 (the figures as one readout strip), 40 (the copper trace and a pad per section), 41 (the leaf of traces behind the header only, fading before the first section), 42 (the layers one under the other at every size), 43 (the heater cuts in series on one line, horizontal from 960px, vertical below), 44 (print: the readout strip, the cuts and the phones as on screen) and 45 (the decoration hidden from screen readers); `features/view-transition.feature` (S2, S13, S14, S15, S16), Germinator rows added to 1 to 10, Germinator dropped from 11 (the other seven pages), new 13 (the leaf of traces, the figures and the sections are not shared); `features/project-page.feature` (S1, S3, S17, S18), 51: the Germinator row moves to its own layout. Retired indices are not reused.
+- Gherkin: `features/germinator-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S18), changed: 11 (the phone with the panel's caption under it, at the right of the copy, the rows and the buttons from 960px, under the buttons below), 14 (section names without numbers), new 38 (the panel's three spec rows between the pitch and the buttons), 39 (the figures as one readout strip), 40 (the copper trace and a pad per section), 41 (the leaf of traces behind the header only, fading before the first section), 42 (the layers one under the other at every size), 43 (the heater cuts in series on one line, horizontal from 960px, vertical below), and 45 (the decoration hidden from screen readers); `features/view-transition.feature` (S2, S13, S14, S15, S16), Germinator rows added to 1 to 10, Germinator dropped from 11 (the other seven pages), new 13 (the leaf of traces, the figures and the sections are not shared); `features/project-page.feature` (S1, S3, S17, S18), 51: the Germinator row moves to its own layout. Retired indices are not reused.
 - QA: `qa/online-cv.md` Flow 36 rewritten to the board layout (steps 3, 3a, 3b, 4, 5, 6, 12, 14); Flow 47 new step 3a (the Germinator transition both ways) and steps 5 and 6 (seven plain pages; Germinator's direct visit and new tab); Flow 16 step 3 and Flow 48 step 2 name the Germinator page too.
 
 ### Traceability (@s ↔ test)
@@ -60,7 +61,6 @@ What changed (see `src/ui/project.mjs` `germinatorLayout`, `src/ui/project.css`,
 - S9: germinator-page «Germinator page 14», «Germinator page 40», «Germinator page 45»
 - S10: germinator-page «Germinator page 42»
 - S11: germinator-page «Germinator page 43», «Germinator page 45»
-- S12: germinator-page «Germinator page 33», «Germinator page 44»
 - S13: view-transition «View transition 1», «View transition 2», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
 - S14: view-transition «View transition 2», «View transition 3»
 - S15: view-transition «View transition 3», «View transition 13»
@@ -117,3 +117,4 @@ Core files and features to mutate: `src/core/pages.mjs`; `features/germinator-pa
 
 ## qa
 New or changed flows, and what only QA covers: Flow 36 (rewritten: the page reading as the panel's board, the leaf fading out as the page scrolls, the copper trace and pads, the cuts turning from vertical to horizontal across 960px, the readout strip's look); Flow 47 step 3a (new: the five Germinator elements travelling and resizing into the hero and back, with the simulated clock and screenshots at the start, middle and end; the leaf, the readout and the sections fading, not travelling); Flows 16 and 48 (the Germinator page added to the reduced-motion and first-frame checks).
+- L3 (2026-12-20): after the scenarios were shown, on printing, verbatim: «no tengo ningun interes en q la gente imprima mi web, de hecho me gustaria q se los redirigiera al pdf al querer imprimir pero es muy complicado»; then «Solo sacar la impresión» (D6) and «Sí, en los dos (Recomendado)» (D7).

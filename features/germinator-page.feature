@@ -451,23 +451,6 @@ Feature: Germinator page
     And every control and link of the Germinator project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Germinator project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, without controls or the leaf of traces (R49, R7).
-  @s12
-  # Germinator page 33
-  Scenario: Germinator page 33
-    Given I open the Germinator project page with no stored language
-    When I print the Germinator project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Germinator project page is printed whole
-    And the <piece> of the Germinator project page is not printed
-
-    Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
-      | leaf of traces                        |
-
   # The cabinet: six numbered parts, each with its lead in bold (R49).
   @s28
   # Germinator page 34
@@ -621,22 +604,6 @@ Feature: Germinator page
       | 959x900  | vertical   | top   | bottom |
       | 960x900  | horizontal | left  | right  |
       | 1440x900 | horizontal | left  | right  |
-
-  # On paper the readout strip, the heater's cuts and the phones print as on screen (R49, R7, R45).
-  @s12
-  # Germinator page 44
-  Scenario: Germinator page 44
-    Given I open the Germinator project page with no stored language
-    When I print the Germinator project page
-    Then the <piece> of the Germinator project page is printed as on screen
-
-    Examples:
-      | piece                |
-      | readout strip        |
-      | heater cuts          |
-      | header phone         |
-      | phone of section 05  |
-      | phones of section 06 |
 
   # The leaf of traces, the copper trace and its pads, and the numbers, the line and the heater of the heater cuts are decoration: no screen reader reads them, the order of the cuts is the order of the text (R49).
   @s6 @s9 @s11
