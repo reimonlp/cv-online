@@ -211,54 +211,42 @@
       "text" : "the photo of the Centro de Estudiantes project page's header is not a button"
     }, {
       "keyword" : "And",
-      "text" : "the photo of the Centro de Estudiantes project page's header sits <place> the title",
-      "parameters" : [ "place" ]
+      "text" : "the photo of the Centro de Estudiantes project page's header spans the full width of the page's column, above the rest of the header"
+    }, {
+      "keyword" : "And",
+      "text" : "the photo of the Centro de Estudiantes project page's header is <shape>",
+      "parameters" : [ "shape" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
       "language" : "Spanish",
-      "place" : "under",
+      "shape" : "16:9",
       "photo" : "El equipo de Franja Morada frente a la Facultad de Informática"
     }, {
       "size" : "768x1024",
       "language" : "English",
-      "place" : "under",
+      "shape" : "16:9",
       "photo" : "The Franja Morada team in front of the School of Computer Science"
     }, {
-      "size" : "960x900",
+      "size" : "959x900",
       "language" : "Spanish",
-      "place" : "beside",
+      "shape" : "16:9",
       "photo" : "El equipo de Franja Morada frente a la Facultad de Informática"
     }, {
-      "size" : "1440x900",
+      "size" : "960x900",
       "language" : "English",
-      "place" : "beside",
+      "shape" : "21:9, at most 44 % of the screen's height",
       "photo" : "The Franja Morada team in front of the School of Computer Science"
-    } ]
-  }, {
-    "name" : "Centro de Estudiantes page 11",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
     }, {
-      "keyword" : "And",
-      "text" : "I open the Centro de Estudiantes project page with no stored language"
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "shape" : "21:9, at most 44 % of the screen's height",
+      "photo" : "El equipo de Franja Morada frente a la Facultad de Informática"
     }, {
-      "keyword" : "Then",
-      "text" : "the photo of the Centro de Estudiantes project page's header is at most 460 pixels wide"
-    }, {
-      "keyword" : "And",
-      "text" : "the photo of the Centro de Estudiantes project page's header starts no higher than the title"
-    } ],
-    "examples" : [ {
-      "size" : "960x900"
-    }, {
-      "size" : "1024x768"
-    }, {
-      "size" : "1440x900"
-    }, {
-      "size" : "1920x1080"
+      "size" : "1920x1080",
+      "language" : "English",
+      "shape" : "21:9, at most 44 % of the screen's height",
+      "photo" : "The Franja Morada team in front of the School of Computer Science"
     } ]
   }, {
     "name" : "Centro de Estudiantes page 12",
@@ -292,47 +280,34 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "figure <position> of the Centro de Estudiantes project page reads \"<number>\" with \"<line>\"",
+      "text" : "the card of figures of the Centro de Estudiantes project page holds 2 figures"
+    }, {
+      "keyword" : "And",
+      "text" : "figure <position> of the card of figures of the Centro de Estudiantes project page reads \"<number>\" with \"<line>\"",
       "parameters" : [ "position", "number", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "figure <position> of the card of figures of the Centro de Estudiantes project page holds the same number and line as figure <position> of the Centro de Estudiantes panel in <language>",
+      "parameters" : [ "position", "position", "language" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "1.670",
-      "line" : "votos para nuestra lista en 2023"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "number" : "1,670",
-      "line" : "votes for our list in 2023"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
       "number" : "61,92 %",
       "line" : "de los votos emitidos"
     }, {
       "language" : "English",
-      "position" : "2",
+      "position" : "1",
       "number" : "61.92%",
       "line" : "of the votes cast"
     }, {
       "language" : "Spanish",
-      "position" : "3",
-      "number" : "+888",
-      "line" : "votos de ventaja sobre la segunda lista"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "number" : "+888",
-      "line" : "votes ahead of the runner-up list"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
+      "position" : "2",
       "number" : "+3.500",
       "line" : "vistas de las clases abiertas grabadas"
     }, {
       "language" : "English",
-      "position" : "4",
+      "position" : "2",
       "number" : "+3,500",
       "line" : "views of the recorded open classes"
     } ]
@@ -344,18 +319,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Centro de Estudiantes project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Centro de Estudiantes project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Centro de Estudiantes project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Centro de Estudiantes project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · La elección, 02 · Software para el CEFI, 03 · Clases abiertas"
+      "sections" : "La elección, Software para el CEFI, Clases abiertas"
     }, {
       "language" : "English",
-      "sections" : "01 · The election, 02 · Software for the union, 03 · Open classes"
+      "sections" : "The election, Software for the union, Open classes"
     } ]
   }, {
     "name" : "Centro de Estudiantes page 15",
@@ -566,8 +544,11 @@
       "size" : "390x844",
       "columns" : "1"
     }, {
-      "size" : "768x1024",
+      "size" : "719x900",
       "columns" : "1"
+    }, {
+      "size" : "720x900",
+      "columns" : "3"
     }, {
       "size" : "1440x900",
       "columns" : "3"
@@ -695,6 +676,9 @@
       "text" : "no class frame of the Centro de Estudiantes project page is a button"
     }, {
       "keyword" : "And",
+      "text" : "the class frames of the Centro de Estudiantes project page are all the same size"
+    }, {
+      "keyword" : "And",
       "text" : "the class frames of the Centro de Estudiantes project page are <columns> in a row",
       "parameters" : [ "columns" ]
     } ],
@@ -702,8 +686,11 @@
       "size" : "390x844",
       "columns" : "2"
     }, {
-      "size" : "768x1024",
+      "size" : "959x900",
       "columns" : "2"
+    }, {
+      "size" : "960x900",
+      "columns" : "5"
     }, {
       "size" : "1440x900",
       "columns" : "5"
@@ -869,35 +856,6 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Centro de Estudiantes page 29",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Centro de Estudiantes project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the Centro de Estudiantes project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Centro de Estudiantes project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the photo, the bars and the class frames of the Centro de Estudiantes project page are printed"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Centro de Estudiantes project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    } ]
-  }, {
     "name" : "Centro de Estudiantes page 30",
     "steps" : [ {
       "keyword" : "Given",
@@ -989,5 +947,194 @@
       "text" : "the Centro de Estudiantes project page is in English"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Centro de Estudiantes page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "under the photo of the Centro de Estudiantes project page's header the copy holds, in order, the label, the title, the pitch and the buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the card of figures of the Centro de Estudiantes project page sits <place> the copy",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "under"
+    }, {
+      "size" : "768x1024",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "place" : "beside"
+    }, {
+      "size" : "1440x900",
+      "place" : "beside"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "under the count of section 01 of the Centro de Estudiantes project page a margin note reads \"+888\" with \"<label>\"",
+      "parameters" : [ "label" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"<votes>\" shows on the Centro de Estudiantes project page only as the votes under the bar of row 1 of section 01",
+      "parameters" : [ "votes" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "votos de ventaja sobre la segunda lista",
+      "votes" : "1.670"
+    }, {
+      "language" : "English",
+      "label" : "votes ahead of the runner-up list",
+      "votes" : "1,670"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "row <position> of section 01 of the Centro de Estudiantes project page shows its name, its note and its share, its bar under them and its votes under the bar",
+      "parameters" : [ "position" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the share of row <position> of section 01 of the Centro de Estudiantes project page is set no smaller than the heading of section 01",
+      "parameters" : [ "position" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the votes under the bar of row <position> of section 01 of the Centro de Estudiantes project page read \"<votes>\"",
+      "parameters" : [ "position", "votes" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "position" : "1",
+      "votes" : "1.670 votos"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "position" : "1",
+      "votes" : "1,670 votes"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "position" : "2",
+      "votes" : "782 votes"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "position" : "2",
+      "votes" : "782 votos"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "a lilac rule stands over section <section> of the Centro de Estudiantes project page",
+      "parameters" : [ "section" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the name line and the heading of section <section> of the Centro de Estudiantes project page stand <place> its body",
+      "parameters" : [ "section", "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "section" : "01",
+      "place" : "above"
+    }, {
+      "size" : "768x1024",
+      "section" : "02",
+      "place" : "above"
+    }, {
+      "size" : "959x900",
+      "section" : "03",
+      "place" : "above"
+    }, {
+      "size" : "960x900",
+      "section" : "01",
+      "place" : "in the margin, beside"
+    }, {
+      "size" : "1440x900",
+      "section" : "02",
+      "place" : "in the margin, beside"
+    }, {
+      "size" : "1440x900",
+      "section" : "03",
+      "place" : "above"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the margin of section <section> of the Centro de Estudiantes project page stays in view while its body scrolls",
+      "parameters" : [ "section" ]
+    } ],
+    "examples" : [ {
+      "size" : "960x900",
+      "section" : "01"
+    }, {
+      "size" : "1440x900",
+      "section" : "02"
+    } ]
+  }, {
+    "name" : "Centro de Estudiantes page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Centro de Estudiantes project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the body of section 03 of the Centro de Estudiantes project page spans the whole width of the spread"
+    }, {
+      "keyword" : "And",
+      "text" : "the class frames of course <course> of the Centro de Estudiantes project page stand under its heading",
+      "parameters" : [ "course" ]
+    } ],
+    "examples" : [ {
+      "size" : "960x900",
+      "course" : "1"
+    }, {
+      "size" : "1440x900",
+      "course" : "2"
+    } ]
   } ]
 }

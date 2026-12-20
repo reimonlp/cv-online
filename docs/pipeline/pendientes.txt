@@ -1,4 +1,2 @@
 germinator-page
 centro-estudiantes-page
-project-page
-view-transition
