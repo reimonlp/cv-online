@@ -2249,7 +2249,9 @@ flow('Flow 26 — Curso Inicial panel', async () => {
   })()`);
   const check = async (size, language) => {
     const at = `${size} ${language}`;
-    const m = await read();
+    // The capture loads lazily: give it a moment before measuring so a loaded machine does not flake.
+    let m = await read();
+    for (let tries = 0; !m.loaded && tries < 50; tries++) { await new Promise((done) => setTimeout(done, 100)); m = await read(); }
     const width = widthOf(size);
     const phone = width < 720 && size !== '844x390';
     // Step 1: label, title, lead; no old screenshot, rotation chips, repository link or note; the one link leads to its page.
