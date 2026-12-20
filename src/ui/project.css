@@ -777,7 +777,7 @@ body.curso-inicial { overflow-x: clip; }
 .ci-cell > .tag { margin-top: 0; }
 /* How it is used: the four steps as the calendar's events, the app's blue with white text. */
 .ci-events { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
-.ci-events li { padding: 12px 14px; border-left: 4px solid #1f5fa8; border-radius: 6px; background: #3a87d8; color: #fff; font-size: 14.5px; line-height: 1.5; }
+.ci-events li { padding: 12px 14px; border-left: 4px solid #1f5fa8; border-radius: 6px; background: #2f76c2; color: #fff; font-size: 14.5px; line-height: 1.5; }
 .ci-events b { display: block; font-size: 15px; }
 .ci-events code { padding: 0 5px; border-radius: 4px; background: #0003; color: #fff; font: 13px var(--font-mono); }
 /* The rules as the cells of one week, each a day. */

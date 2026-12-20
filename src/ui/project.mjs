@@ -414,7 +414,6 @@ function centroLayout(document, page, language) {
 // Curso Inicial: the panel's month. The window with the timetable and its round seal stand beside the copy
 // over the panel's ghost "16", as on the panel; the figures read as the calendar's header row, and the story
 // runs as the course's five weeks, each section a week row with its week and date in the gutter.
-const WEEKS = ['1/2', '7/2', '14/2', '21/2', '28/2'];
 function cursoLayout(document, page, language) {
   const { seal } = panel('curso-inicial');
   const problem = sectionOf(page, 'problem');
@@ -422,8 +421,8 @@ function cursoLayout(document, page, language) {
   const gates = sectionOf(page, 'gates');
   const flow = sectionOf(page, 'safety');
   const stack = sectionOf(page, 'stack');
-  const week = (section, index, className, ...body) => part(document, section, `ci-week ${className}`,
-    h(document, 'p', { class: 'ci-day', 'aria-hidden': 'true' }, h(document, 'b', {}, `${language === 'es' ? 'SEM' : 'WK'} ${index + 1}`), WEEKS[index]),
+  const week = (section, className, ...body) => part(document, section, `ci-week ${className}`,
+    h(document, 'p', { class: 'ci-day', 'aria-hidden': 'true' }, h(document, 'b', {}, section.week.label[language]), section.week.date[language]),
     h(document, 'div', { class: 'ci-cell' }, heading(document, page, section, language), ...body));
   return [
     h(document, 'span', { class: 'ci-ghost', 'aria-hidden': 'true' }, '16'),
@@ -439,14 +438,14 @@ function cursoLayout(document, page, language) {
     h(document, 'ul', { class: 'ci-header' }, page.figures.map((figure) => h(document, 'li', {},
       h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
     h(document, 'div', { class: 'ci-month' },
-      week(problem, 0, 'ci-problem', h(document, 'p', {}, problem.body[language])),
-      week(advisor, 1, 'ci-advisor', h(document, 'ol', { class: 'ci-events' }, advisor.steps.map((step) =>
+      week(problem, 'ci-problem', h(document, 'p', {}, problem.body[language])),
+      week(advisor, 'ci-advisor', h(document, 'ol', { class: 'ci-events' }, advisor.steps.map((step) =>
         h(document, 'li', {}, h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))))),
-      week(gates, 2, 'ci-gates', h(document, 'p', {}, gates.lead[language]),
+      week(gates, 'ci-gates', h(document, 'p', {}, gates.lead[language]),
         h(document, 'ul', { class: 'ci-rules' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language))))),
-      week(flow, 3, 'ci-flow', h(document, 'p', {}, flow.lead[language]),
+      week(flow, 'ci-flow', h(document, 'p', {}, flow.lead[language]),
         h(document, 'ol', { class: 'ci-pass' }, flow.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
-      week(stack, 4, 'ci-stack',
+      week(stack, 'ci-stack',
         h(document, 'ul', { class: 'chips' }, stack.chips.map((chip) => h(document, 'li', {}, chip[language]))),
         h(document, 'p', {}, stack.body[language]))),
     contact(document, page.contact, language)
