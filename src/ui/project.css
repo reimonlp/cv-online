@@ -893,11 +893,10 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-case { border: 0; border-radius: 0; background: transparent; overflow: visible; }
 .bd-case .case-body { padding: 0; }
 .bd-case figcaption { margin: 14px 0 0 34px; color: #64748b; font: 11.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
-.bd-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 48px 0 0; }
-.bd-checks div { position: relative; padding: 16px 16px 16px 48px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(#0f172a, #020617); }
-.bd-checks div::before { content: "✓" / ""; position: absolute; top: 16px; left: 14px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #059669; color: #ecfdf5; font: 700 13px var(--font-mono); box-shadow: 0 0 14px #10b98166; }
-.bd-checks dt { color: #fff; font: 700 clamp(30px, 6vw, 40px) / 1 var(--font-display); }
-.bd-checks dd { margin: 6px 0 0; color: #94a3b8; font-size: 13.5px; line-height: 1.4; }
+.bd-checks { display: grid; gap: 6px; width: fit-content; max-width: 100%; margin: 48px 0 0; padding: 16px 20px; list-style: none; border: 1px solid var(--line); border-left: 3px solid #059669; border-radius: 8px; background: #020617cc; font: 14px/1.5 var(--font-mono); color: #94a3b8; }
+.bd-checks li { position: relative; padding-left: 26px; }
+.bd-checks li::before { content: "✓" / ""; position: absolute; left: 0; color: var(--c); font-weight: 700; }
+.bd-checks b { color: #fff; }
 .bd-rail { position: relative; margin-top: 72px; padding-left: 34px; }
 .bd-rail::before { content: ""; position: absolute; top: 8px; bottom: 0; left: 11px; width: 2px; background: linear-gradient(#059669, var(--line) 30%, var(--line)); }
 .bd-rail > .part { position: relative; margin: 0; padding: 0 0 72px; }
@@ -931,7 +930,6 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-runs .name { color: #fff; font-weight: 600; }
 .bd-runs .note { color: #94a3b8; font-size: 14px; }
 @media (min-width: 720px) {
-  .bd-checks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .bd-passed, .bd-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bd-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -504,7 +504,7 @@ function cinemaLayout(document, page, language) {
 }
 
 // bdd-pipeline: the panel's slate grid and outlined ghost behind the hero, the logo over the title and the
-// role chain beside the copy, as on the panel. The figures are the run's passed checks, and the story runs
+// role chain beside the copy, as on the panel. The figures are the run's summary, one passed check per line, and the story runs
 // down the pipeline's rail: every section a stage on it, its name the stage's pill; the approval is the
 // human gate in amber, the gates are the checks that passed, the speed is a terminal, the uses its report.
 function bddLayout(document, page, language) {
@@ -528,9 +528,9 @@ function bddLayout(document, page, language) {
       h(document, 'figure', { class: 'case-frame bd-case' },
         h(document, 'div', { class: 'case-body' }, agentCase(document, panel(page.id).loop, language)),
         h(document, 'figcaption', {}, how.caption[language]))),
-    h(document, 'dl', { class: 'bd-checks' }, page.figures.map((figure) => h(document, 'div', {},
-      h(document, 'dt', {}, figure.value[language]),
-      h(document, 'dd', {}, figure.label[language])))),
+    // The run's summary, as a test runner prints it: one passed check per line, no boxes of figures.
+    h(document, 'ul', { class: 'bd-checks' }, page.figures.map((figure) => h(document, 'li', {},
+      h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
     h(document, 'div', { class: 'bd-rail' },
       part(document, problem, 'bd-problem', head(problem), h(document, 'p', {}, problem.body[language])),
       part(document, how, 'bd-how', head(how),
