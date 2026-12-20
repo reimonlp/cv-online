@@ -21,3 +21,25 @@ What changed (see `src/ui/project.mjs` `cursoLayout`, `src/ui/project.css`, `src
 - D4 (2026-12-20, usuario, with the sample): the panel's round seal moves to the hero, over the window's corner as on the panel, and the "how it is used" section no longer shows it. The sample said so when it was shown and was approved with it.
 - D5 (2026-12-20, orchestrator): no print rule of its own for this page and no print scenario or QA step for it; if R53 has a print clause for the page, it is withdrawn, as R49's and R56's were. Why: the user has no interest in printing the site (germinator-page-flow D6, «Solo sacar la impresión»; centro-page-flow D5).
 - D6 (2026-12-20, orchestrator): core may add `curso-inicial` to `OWN_LAYOUT_PAGES` in `acceptance/oracle.ts`: its gate runs the existing acceptance that reads that list, and core's change to `OWN_LAYOUTS` makes it red otherwise. Why: same case as germinator-page-flow D8 and centro-page-flow D6.
+
+## Specs
+
+- **S1** (§2 Project page (definition), D1, D2): «Five of them share R48's template; the Germinator, reiBOT, Curso Inicial, Pyzza! and Centro de Estudiantes pages have a layout of their own (R49, R52, R53, R55, R56) and travel to and from their panels with a view transition (R59)»
+- **S2** (R48 Content as data, D1, D2): «the Curso Inicial page (R53), the Pyzza! page (R55) and the Centro de Estudiantes page (R56): their»
+- **S3** (R53 (intro), D2): «except that its layout is its own and not the template's: the page is the panel's month, with no numbered sections, and it continues the look of its panel (R37).»
+- **S4** (R53 (intro), D2): «It travels to and from its panel with a view transition (R59).»
+- **S5** (R53 page header, D2, D4): «with "2022" in the accent on a line of its own»
+- **S6** (R53 page header, D2, D4): «the window is at the right of the copy from 960px wide and on top of it below»
+- **S7** (R53 page header, D4): «with the panel's round seal "Ingreso 2022" / "2022 intake" over the window's corner, both over the panel's ghost "16" in gold, decorative and hidden from assistive technology»
+- **S8** (R53 figures, D2): «laid out as the calendar's header row on the panel's crimson band (#8d1230): a band tilted as the panel's and painted edge to edge under the hero, with the four figures in it, two by two below 720px wide and four in a row from 720px»
+- **S9** (R53 sections, D2): «each with a name line, without its number, and a heading»
+- **S10** (R53 sections, D2, D3): «The story runs as the course's five weeks: each section is a week row of a month's grid, with its week and its date in the gutter at the left, in monospace»
+- **S11** (R53 sections, D3): «The week labels are data of `src/core` in both languages, not text of the layout, and are decoration, hidden from assistive technology.»
+- **S12** (R53 usage, D2, D4): «They are the calendar's events, each a block in the app's blue (#3a87d8) with white text, one under the other below 720px, two by two from 720px and four in a row from 960px. The section no longer shows the seal: it is in the hero.»
+- **S13** (R53 rules, D2): «as the cells of one week: two by two below 960px and four in a row from 960px»
+- **S14** (R53 pass, D2): «four numbered items in one pass, each a title and a line, with an arrow between one and the next from 960px, where they are four in a row, and one under the other below»
+- **S15** (R59 (intro), D2): «The Germinator, reiBOT, Curso Inicial, Pyzza! and Centro de Estudiantes pages»
+- **S16** (R59 Shared elements, D2): «Curso Inicial's window, seal, title, label and ghost "16", Pyzza!'s costing window»
+- **S17** (R59 Shared elements, D2): «as do Curso Inicial's figures band and its weeks»
+- **S18** (R59 The other pages, D2): «the other five project pages»
+- **S19** (§6 Project pages, D2): «Five use R48's template, with numbered sections; the Germinator page (R49), the reiBOT page (R52), the Curso Inicial page (R53), the Pyzza! page (R55)»
