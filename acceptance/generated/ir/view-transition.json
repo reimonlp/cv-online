@@ -90,7 +90,7 @@
       "element" : "label"
     }, {
       "project" : "Centro de Estudiantes",
-      "element" : "card of figures"
+      "element" : "figure lines"
     }, {
       "project" : "Curso Inicial",
       "element" : "window"
@@ -129,7 +129,7 @@
       "elements" : "costing window, title, label"
     }, {
       "project" : "Centro de Estudiantes",
-      "elements" : "photo, title, label, card of figures"
+      "elements" : "photo, title, label, figure lines"
     }, {
       "project" : "Curso Inicial",
       "elements" : "window, seal, title, label, ghost \"16\""

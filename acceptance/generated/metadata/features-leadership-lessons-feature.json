@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/leadership-lessons.feature",
   "ir_path": "acceptance/generated/ir/leadership-lessons.json",
-  "implementation_hash": "sha256:50eac105c491c7bedf78c9c73173d5830c2be8c16110969f36a93a3249207fa3",
+  "implementation_hash": "sha256:9b11fed27097588efaeba683d4a771babbe70abf24715ca9f2e6ea86b061d127",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/leadership-lessons.acceptance.test.ts"

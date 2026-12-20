@@ -41,4 +41,5 @@ describe("Centro de Estudiantes page", () => {
 	scenario(feature, 33, "Centro de Estudiantes page 36");
 	scenario(feature, 34, "Centro de Estudiantes page 37");
 	scenario(feature, 35, "Centro de Estudiantes page 38");
+	scenario(feature, 36, "Centro de Estudiantes page 39");
 });
