@@ -90,7 +90,7 @@ What changed (see `src/ui/project.mjs` `cinemaLayout`, `src/ui/project.css`, `sr
 **Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
 **Rules**: S1, S2, S3, S10, S11, S12, S13, S16.
 - `OWN_LAYOUTS` already holds `cinema` (sample on master), so `sectionName` drops the numbers on this page; `tests/core/pages.test.mjs` still expects the earlier list of own layouts and the number of template pages, and its R54 (S67) test six sections with the screens fifth: it follows D3 (seven, screens fifth, billboard sixth, stack seventh).
-- The billboard is page data already (`cinemaPage`, section `billboard`: lead, three posters with description, film and date, the card with description and caption). One difference with the spec: the English lead in `src/core/pages.mjs` reads "the Student Union's social accounts", R54 reads "the Student Union social accounts"; Cinema CEFI page 16 follows R54, so the data follows it.
+- The billboard is page data already (`cinemaPage`, section `billboard`: lead, three posters with description, film and date, the card with description and caption). Its English lead already reads "the Student Union's social accounts", as R54 and Cinema CEFI page 16 do.
 - `src/core/rules.mjs` `IMAGES` already lists the four billboard images (D4); nothing to add unless a test asks for it.
 - D7: `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` gains `cinema`, nothing else of that file.
 - The ui tests are listed only so core can bring in line those the approved sample breaks, to the sample as it is; the layout itself stays with ui.
