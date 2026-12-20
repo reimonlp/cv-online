@@ -679,8 +679,8 @@ Feature: Project page
       | Spanish  | Ramón Ligorria |
       | English  | Ramón Ligorria |
 
-  # The reiBOT and Pyzza! pages have a layout of their own, with no forced row of figures and no numbered sections; every other project page uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages (R48, R52, R55, §6).
-  @s1 @s3 @s10 @s24
+  # The Germinator, reiBOT and Pyzza! pages have a layout of their own, with no forced row of figures and no numbered sections; every other project page uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages (R48, R49, R52, R55, §6).
+  @s1 @s3 @s17 @s18
   # Project page 51
   Scenario: Project page 51
     Given I open the <project> project page in <language>
@@ -692,7 +692,7 @@ Feature: Project page
       | reiBOT                | Spanish  | its own layout, with no row of figures and no section numbers |
       | Pyzza!                | English  | its own layout, with no row of figures and no section numbers |
       | bdd-pipeline          | English  | the project page template, with numbered sections             |
-      | Germinator            | Spanish  | the project page template, with numbered sections             |
+      | Germinator            | Spanish  | its own layout, with no row of figures and no section numbers |
       | Tareas Hogar          | English  | the project page template, with numbered sections             |
       | Turnero               | Spanish  | the project page template, with numbered sections             |
       | Curso Inicial         | English  | the project page template, with numbered sections             |

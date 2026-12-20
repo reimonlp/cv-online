@@ -112,21 +112,23 @@ Feature: Germinator page
       | Spanish  | Hardware · Proyecto propio · 2026 | Un germinador que se cuida solo: una placa con firmware propio sostiene el clima, un teléfono reciclado hace de servidor y todo se maneja desde el celular.        |
       | English  | Hardware · My own project · 2026  | A germination chamber that looks after itself: a board with my own firmware holds the climate, a recycled phone is the server, and everything is run from a phone. |
 
-  # The header shows the live climate capture in the site's Android phone, beside the title from 960px and under it below (R49, R45).
-  @s14
+  # The header shows the panel's live climate capture in the site's Android phone, with the panel's caption under it; from 960px the copy, the spec rows and the buttons are at the left and the phone at the right, as in the panel, and below the phone goes under the buttons (R49, R45, R41).
+  @s5
   # Germinator page 11
   Scenario: Germinator page 11
     Given the screen is <size>
-    And I open the Germinator project page with no stored language
-    Then the header of the Germinator project page shows the capture "Clima en vivo: temperatura, humedad, VPD y gráfico" in the Android phone
-    And the header phone of the Germinator project page sits <place> the title
+    And I open the Germinator project page in <language>
+    Then the header of the Germinator project page shows the capture "<capture>" in the Android phone
+    And the caption under the header phone of the Germinator project page reads "<caption>"
+    And the header phone of the Germinator project page sits <place>
 
     Examples:
-      | size     | place  |
-      | 390x844  | under  |
-      | 768x1024 | under  |
-      | 1024x768 | beside |
-      | 1440x900 | beside |
+      | size     | language | capture                                            | caption         | place                                                   |
+      | 390x844  | Spanish  | Clima en vivo: temperatura, humedad, VPD y gráfico | Clima · en vivo | under the buttons                                       |
+      | 768x1024 | English  | Live climate: temperature, humidity, VPD and chart | Climate · live  | under the buttons                                       |
+      | 959x900  | Spanish  | Clima en vivo: temperatura, humedad, VPD y gráfico | Clima · en vivo | under the buttons                                       |
+      | 960x900  | English  | Live climate: temperature, humidity, VPD and chart | Climate · live  | at the right of the copy, the spec rows and the buttons |
+      | 1440x900 | Spanish  | Clima en vivo: temperatura, humedad, VPD y gráfico | Clima · en vivo | at the right of the copy, the spec rows and the buttons |
 
   # The header's two buttons: the jump to the contact and the bdd-pipeline page, both in the same tab (R49).
   @s14
@@ -159,18 +161,19 @@ Feature: Germinator page
       | Spanish  | 4        | 90 días | de historial de clima, minuto a minuto            |
       | English  | 4        | 90 days | of climate history, minute by minute              |
 
-  # Eight numbered sections in order, then the contact call to action with no number (R49).
-  @s16
+  # Eight sections in order, each with its name line and no number, then the contact call to action with no number (R49).
+  @s1 @s8 @s9 @s18
   # Germinator page 14
   Scenario: Germinator page 14
     Given I open the Germinator project page in <language>
-    Then the number and name lines of the Germinator project page's sections read, in order, "<sections>"
+    Then the name lines of the Germinator project page's sections read, in order, "<sections>"
+    And no name line of the Germinator project page carries a number
     And the contact call to action closes the Germinator project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                          |
-      | Spanish  | 01 · El problema, 02 · El gabinete, 03 · Arquitectura, 04 · Seguridad, 05 · Asesor, 06 · La app, 07 · Cómo está probado, 08 · Con qué está hecho  |
-      | English  | 01 · The problem, 02 · The cabinet, 03 · Architecture, 04 · Safety, 05 · Advisor, 06 · The app, 07 · How it is tested, 08 · What it is built with |
+      | language | sections                                                                                                  |
+      | Spanish  | El problema, El gabinete, Arquitectura, Seguridad, Asesor, La app, Cómo está probado, Con qué está hecho  |
+      | English  | The problem, The cabinet, Architecture, Safety, Advisor, The app, How it is tested, What it is built with |
 
   # Each section has its heading (R49).
   @s16
@@ -448,8 +451,8 @@ Feature: Germinator page
     And every control and link of the Germinator project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Germinator project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, without controls or the leaf (R49, R7).
-  @s27
+  # It prints under R7: dark ink on a light background, every section whole, without controls or the leaf of traces (R49, R7).
+  @s12
   # Germinator page 33
   Scenario: Germinator page 33
     Given I open the Germinator project page with no stored language
@@ -463,7 +466,7 @@ Feature: Germinator page
       | language toggle                       |
       | header buttons                        |
       | buttons of the contact call to action |
-      | leaf                                  |
+      | leaf of traces                        |
 
   # The cabinet: six numbered parts, each with its lead in bold (R49).
   @s28
@@ -525,3 +528,128 @@ Feature: Germinator page
       | 768x1024 | above the list           |
       | 1024x768 | on the right of the list |
       | 1440x900 | on the right of the list |
+
+  # Between the pitch and the buttons, the panel's three spec rows, the same data as the panel's, each a key and a value in monospace (R49, R41).
+  @s1 @s4
+  # Germinator page 38
+  Scenario: Germinator page 38
+    Given I open the Germinator project page in <language>
+    Then the header of the Germinator project page has 3 spec rows, between the pitch and the buttons
+    And spec row <position> of the Germinator project page reads "<key>" with "<value>" in monospace
+    And spec row <position> of the Germinator project page holds the same key and value as spec row <position> of the Germinator panel in <language>
+
+    Examples:
+      | language | position | key     | value                        |
+      | Spanish  | 1        | Control | ESP32-C3 · firmware C++      |
+      | English  | 1        | Control | ESP32-C3 · firmware C++      |
+      | Spanish  | 2        | Central | Moto E5 · Arch Linux ARM     |
+      | English  | 2        | Hub     | Moto E5 · Arch Linux ARM     |
+      | Spanish  | 3        | Acceso  | Web app · Tailscale · Gemini |
+      | English  | 3        | Access  | Web app · Tailscale · Gemini |
+
+  # The four figures read as one readout strip, the board's display, and not as the template's row: four cells in a row from 720px and two by two below, each value in monospace with its line under it (R49).
+  @s7
+  # Germinator page 39
+  Scenario: Germinator page 39
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then the figures of the Germinator project page are one readout strip with its four cells in <rows> rows of <columns>
+    And every figure of the Germinator project page has its number in monospace and its line under it
+
+    Examples:
+      | size     | rows | columns |
+      | 390x844  | 2    | 2       |
+      | 719x900  | 2    | 2       |
+      | 720x900  | 1    | 4       |
+      | 1440x900 | 1    | 4       |
+
+  # A copper trace runs down the page beside the sections, and every section hangs from it on a pad, as a part on the board (R49).
+  @s1 @s9
+  # Germinator page 40
+  Scenario: Germinator page 40
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then a copper trace runs down the Germinator project page beside its sections
+    And each of the 8 sections of the Germinator project page hangs from the copper trace on a pad
+
+    Examples:
+      | size     |
+      | 390x844  |
+      | 1440x900 |
+
+  # The panel's leaf of traces stands behind the header only, faint, and fades out before the first section; it does not run behind the story (R49).
+  @s6
+  # Germinator page 41
+  Scenario: Germinator page 41
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then the Germinator panel's leaf of traces stands faint behind the header of the Germinator project page
+    And the leaf of traces of the Germinator project page fades out before the first section
+
+    Examples:
+      | size     |
+      | 390x844  |
+      | 1440x900 |
+
+  # The three layers stand one under the other, as boards wired together, at every size (R49).
+  @s10
+  # Germinator page 42
+  Scenario: Germinator page 42
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then the 3 layers of the Germinator project page stand one under the other, with their link between each two
+
+    Examples:
+      | size     |
+      | 390x844  |
+      | 768x1024 |
+      | 1440x900 |
+
+  # The five heater cuts are drawn in series on one line, ending at the heater: horizontal from 960px, the heat entering at the left and the heater at the right; vertical below, the first cut at the top and the heater at the bottom (R49).
+  @s11
+  # Germinator page 43
+  Scenario: Germinator page 43
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then the heater cuts of the Germinator project page are drawn in series on one <direction> line
+    And the first heater cut of the Germinator project page stands at the <start> of the line
+    And the line of the heater cuts of the Germinator project page ends at the <end> at the heater, "→ 250 W"
+
+    Examples:
+      | size     | direction  | start | end    |
+      | 390x844  | vertical   | top   | bottom |
+      | 959x900  | vertical   | top   | bottom |
+      | 960x900  | horizontal | left  | right  |
+      | 1440x900 | horizontal | left  | right  |
+
+  # On paper the readout strip, the heater's cuts and the phones print as on screen (R49, R7, R45).
+  @s12
+  # Germinator page 44
+  Scenario: Germinator page 44
+    Given I open the Germinator project page with no stored language
+    When I print the Germinator project page
+    Then the <piece> of the Germinator project page is printed as on screen
+
+    Examples:
+      | piece                |
+      | readout strip        |
+      | heater cuts          |
+      | header phone         |
+      | phone of section 05  |
+      | phones of section 06 |
+
+  # The leaf of traces, the copper trace and its pads, and the numbers, the line and the heater of the heater cuts are decoration: no screen reader reads them, the order of the cuts is the order of the text (R49).
+  @s6 @s9 @s11
+  # Germinator page 45
+  Scenario: Germinator page 45
+    Given I open the Germinator project page with no stored language
+    Then the <decoration> of the Germinator project page is hidden from screen readers
+
+    Examples:
+      | decoration                    |
+      | leaf of traces                |
+      | copper trace                  |
+      | pads of the sections          |
+      | numbers of the heater cuts    |
+      | line of the heater cuts       |
+      | heater at the end of the line |
