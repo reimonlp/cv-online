@@ -19,7 +19,7 @@ What changed (see `src/ui/project.mjs` `centroLayout`, `src/ui/project.css`, `sr
 - D2 (2026-12-20, usuario): «si, aprobado, seguí con el pipeline» (L2): the approved sample is the design, the page as the panel's poster, with its own transition (R59).
 - D3 (2026-12-20, usuario, with the sample): the word after each list's votes ("votos" / "votes") is page data of `src/core` in both languages, not text of `src/ui`; the sample writes it in `centroLayout` and core moves it. The sample said so when it was shown and was approved with it.
 - D4 (2026-12-20, usuario, with the sample): the figure "1.670 votes for our list in 2023" is no card of its own on this page: the number shows as the votes under Franja Morada's bar, so the election does not repeat it. The hero card holds the panel's two figures (61,92 %, +3.500) and the election's margin note the lead (+888). The sample said so when it was shown and was approved with it.
-- D5 (2026-12-20, orchestrator): no print rule of its own for this page and no print scenario or QA step for it. Why: the user has no interest in printing the site (germinator-page-flow D6, «Solo sacar la impresión»).
+- D5 (2026-12-20, orchestrator): no print rule of its own for this page and no print scenario or QA step for it. Why: the user has no interest in printing the site (germinator-page-flow D6, «Solo sacar la impresión»). On the user's word, «arregla lo de r56», R56's "Centro de Estudiantes print" clause is withdrawn from the spec too, as R49's was.
 - D6 (2026-12-20, orchestrator): core may add `centro-estudiantes` to `OWN_LAYOUT_PAGES` in `acceptance/oracle.ts`: its gate runs the existing acceptance that reads that list, and core's change to `OWN_LAYOUTS` makes it red otherwise. Why: same case as germinator-page-flow D8 and project-pages-flow L7 («Ampliar a core»).
 
 ## Specs
@@ -40,7 +40,7 @@ What changed (see `src/ui/project.mjs` `centroLayout`, `src/ui/project.css`, `sr
 - **S13** (R59 The other pages, D2): «the other six project pages and their panels have no shared elements»
 - **S14** (§6 Project pages, D2): «Six use R48's template, with numbered sections; the Germinator page (R49), the reiBOT page (R52), the Pyzza! page (R55) and the Centro de Estudiantes page (R56) have a layout of their own, with unnumbered sections, and reach their panel and are reached from it with a view transition (R59).»
 
-D5 and D6 write no spec rule: D5 adds no print clause (R56's print line is unchanged) and D6 is a change to `acceptance/oracle.ts`, not to the spec.
+D5 withdraws R56's print clause and adds none; D6 is a change to `acceptance/oracle.ts`, not to the spec.
 
 ## Artifacts
 
