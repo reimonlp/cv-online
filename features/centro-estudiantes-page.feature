@@ -108,8 +108,8 @@ Feature: Centro de Estudiantes page
       | Spanish  | Centro de Estudiantes | Centro  | En noviembre de 2023 nuestra lista, Franja Morada, ganó la elección del Centro de Estudiantes de la Facultad de Informática con más del doble de votos que la segunda, y en 2024 lo presidí. Además di clases abiertas y desarrollé el software que usaron los estudiantes. |
       | English  | Student Union         | Student | In November 2023 our list, Franja Morada, won the election of the Student Union of the School of Computer Science with more than twice the votes of the runner-up, and in 2024 I presided over it. I also taught open classes and built the software the students used.     |
 
-  # The header shows the panel's team photo, described, with rounded corners and no window frame, beside the title from 960px and under it below; it is not enlarged (R56).
-  @s7
+  # The header opens with the panel's team photo, described, with rounded corners and no window frame, spanning the full width of the page's column above the rest of the header: 16:9 below 960px wide, and 21:9 at most 44 % of the screen's height from 960px; it is not enlarged (R56).
+  @s5
   # Centro de Estudiantes page 10
   Scenario: Centro de Estudiantes page 10
     Given the screen is <size>
@@ -117,30 +117,17 @@ Feature: Centro de Estudiantes page
     Then the header of the Centro de Estudiantes project page shows the panel's team photo described as "<photo>"
     And the photo of the Centro de Estudiantes project page's header has rounded corners and no window frame
     And the photo of the Centro de Estudiantes project page's header is not a button
-    And the photo of the Centro de Estudiantes project page's header sits <place> the title
+    And the photo of the Centro de Estudiantes project page's header spans the full width of the page's column, above the rest of the header
+    And the photo of the Centro de Estudiantes project page's header is <shape>
 
     Examples:
-      | size     | language | place  | photo                                                             |
-      | 390x844  | Spanish  | under  | El equipo de Franja Morada frente a la Facultad de Informática    |
-      | 768x1024 | English  | under  | The Franja Morada team in front of the School of Computer Science |
-      | 960x900  | Spanish  | beside | El equipo de Franja Morada frente a la Facultad de Informática    |
-      | 1440x900 | English  | beside | The Franja Morada team in front of the School of Computer Science |
-
-  # Beside the title, the photo starts no higher than it and is at most 460px wide (R56).
-  @s7
-  # Centro de Estudiantes page 11
-  Scenario: Centro de Estudiantes page 11
-    Given the screen is <size>
-    And I open the Centro de Estudiantes project page with no stored language
-    Then the photo of the Centro de Estudiantes project page's header is at most 460 pixels wide
-    And the photo of the Centro de Estudiantes project page's header starts no higher than the title
-
-    Examples:
-      | size      |
-      | 960x900   |
-      | 1024x768  |
-      | 1440x900  |
-      | 1920x1080 |
+      | size      | language | shape                                     | photo                                                             |
+      | 390x844   | Spanish  | 16:9                                      | El equipo de Franja Morada frente a la Facultad de Informática    |
+      | 768x1024  | English  | 16:9                                      | The Franja Morada team in front of the School of Computer Science |
+      | 959x900   | Spanish  | 16:9                                      | El equipo de Franja Morada frente a la Facultad de Informática    |
+      | 960x900   | English  | 21:9, at most 44 % of the screen's height | The Franja Morada team in front of the School of Computer Science |
+      | 1440x900  | Spanish  | 21:9, at most 44 % of the screen's height | El equipo de Franja Morada frente a la Facultad de Informática    |
+      | 1920x1080 | English  | 21:9, at most 44 % of the screen's height | The Franja Morada team in front of the School of Computer Science |
 
   # The header's two buttons: the jump to the contact and the jump to the election (R56).
   @s6 @s17
@@ -155,36 +142,35 @@ Feature: Centro de Estudiantes page
       | Spanish  | Hablemos   | Ver la elección ↓  |
       | English  | Let's talk | See the election ↓ |
 
-  # Four figures, each a number and a line: the election and the views of the classes (R56, R29).
-  @s8
+  # The header's card holds the panel's two figures, each a number and a line: the share of the votes cast and the views of the recorded classes (R56, R29).
+  @s5 @s6
   # Centro de Estudiantes page 13
   Scenario: Centro de Estudiantes page 13
     Given I open the Centro de Estudiantes project page in <language>
-    Then figure <position> of the Centro de Estudiantes project page reads "<number>" with "<line>"
+    Then the card of figures of the Centro de Estudiantes project page holds 2 figures
+    And figure <position> of the card of figures of the Centro de Estudiantes project page reads "<number>" with "<line>"
+    And figure <position> of the card of figures of the Centro de Estudiantes project page holds the same number and line as figure <position> of the Centro de Estudiantes panel in <language>
 
     Examples:
-      | language | position | number  | line                                    |
-      | Spanish  | 1        | 1.670   | votos para nuestra lista en 2023        |
-      | English  | 1        | 1,670   | votes for our list in 2023              |
-      | Spanish  | 2        | 61,92 % | de los votos emitidos                   |
-      | English  | 2        | 61.92%  | of the votes cast                       |
-      | Spanish  | 3        | +888    | votos de ventaja sobre la segunda lista |
-      | English  | 3        | +888    | votes ahead of the runner-up list       |
-      | Spanish  | 4        | +3.500  | vistas de las clases abiertas grabadas  |
-      | English  | 4        | +3,500  | views of the recorded open classes      |
+      | language | position | number  | line                                   |
+      | Spanish  | 1        | 61,92 % | de los votos emitidos                  |
+      | English  | 1        | 61.92%  | of the votes cast                      |
+      | Spanish  | 2        | +3.500  | vistas de las clases abiertas grabadas |
+      | English  | 2        | +3,500  | views of the recorded open classes     |
 
-  # Three numbered sections in order, then the contact call to action with no number (R56).
-  @s9
+  # Three sections in order, each with its name line and no number, then the contact call to action with no number (R56).
+  @s3 @s14
   # Centro de Estudiantes page 14
   Scenario: Centro de Estudiantes page 14
     Given I open the Centro de Estudiantes project page in <language>
-    Then the number and name lines of the Centro de Estudiantes project page's sections read, in order, "<sections>"
+    Then the name lines of the Centro de Estudiantes project page's sections read, in order, "<sections>"
+    And no name line of the Centro de Estudiantes project page carries a number
     And the contact call to action closes the Centro de Estudiantes project page, with no number and name line
 
     Examples:
-      | language | sections                                                           |
-      | Spanish  | 01 · La elección, 02 · Software para el CEFI, 03 · Clases abiertas |
-      | English  | 01 · The election, 02 · Software for the union, 03 · Open classes  |
+      | language | sections                                            |
+      | Spanish  | La elección, Software para el CEFI, Clases abiertas |
+      | English  | The election, Software for the union, Open classes  |
 
   # Each section has its heading (R56).
   @s9
@@ -262,8 +248,8 @@ Feature: Centro de Estudiantes page
       | Spanish  | 3        | Curso Inicial 2022 | Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.     | Ver el proyecto → | ../curso-inicial/ |
       | English  | 3        | Curso Inicial 2022 | The timetables of the 16 groups of the intake course, online and on site.         | See the project → | ../curso-inicial/ |
 
-  # The three cards are three in a row from 960px and one under the other below (R56).
-  @s13
+  # The three cards are three in a row from 720px wide and one under the other below (R56).
+  @s10
   # Centro de Estudiantes page 20
   Scenario: Centro de Estudiantes page 20
     Given the screen is <size>
@@ -273,7 +259,8 @@ Feature: Centro de Estudiantes page
     Examples:
       | size     | columns |
       | 390x844  | 1       |
-      | 768x1024 | 1       |
+      | 719x900  | 1       |
+      | 720x900  | 3       |
       | 1440x900 | 3       |
 
   # The classes: the two courses R29 defines, in order, each a heading whose title links its playlist in a new tab without the opener, then its meta; they live only on this page, not on the panel (R56, R29, R5, R58).
@@ -310,20 +297,22 @@ Feature: Centro de Estudiantes page
       | English  | 2      | 3        | AND, OR and NOT built only from NAND                                | NAND       |
       | Spanish  | 2      | 4        | Memoria que necesita una terminal, en bits y bytes                  | Memoria    |
 
-  # The nine frames are still images, not buttons, five in a row from 960px and two below; they live only on this page (R56, R17, R58).
-  @s8 @s29 @s74
+  # The nine frames are still images, not buttons, all the same size, five in a row from 960px and two below; they live only on this page (R56, R17, R58).
+  @s11
   # Centro de Estudiantes page 23
   Scenario: Centro de Estudiantes page 23
     Given the screen is <size>
     And I open the Centro de Estudiantes project page with no stored language
     Then section 03 of the Centro de Estudiantes project page shows 9 class frames
     And no class frame of the Centro de Estudiantes project page is a button
+    And the class frames of the Centro de Estudiantes project page are all the same size
     And the class frames of the Centro de Estudiantes project page are <columns> in a row
 
     Examples:
       | size     | columns |
       | 390x844  | 2       |
-      | 768x1024 | 2       |
+      | 959x900  | 2       |
+      | 960x900  | 5       |
       | 1440x900 | 5       |
 
   # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R56, R3).
@@ -404,23 +393,6 @@ Feature: Centro de Estudiantes page
     And every control and link of the Centro de Estudiantes project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Centro de Estudiantes project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, the photo, the bars and the frames, and no controls (R56, R7).
-  @s18
-  # Centro de Estudiantes page 29
-  Scenario: Centro de Estudiantes page 29
-    Given I open the Centro de Estudiantes project page with no stored language
-    When I print the Centro de Estudiantes project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Centro de Estudiantes project page is printed whole
-    And the photo, the bars and the class frames of the Centro de Estudiantes project page are printed
-    And the <piece> of the Centro de Estudiantes project page is not printed
-
-    Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
-
   # The panel's one link, "Ver la historia →" / "Read the story →", leads to the project page in the same tab, drawn as a button filled with the panel's lilac, under the lead, shown at every size (R56, R29, R10, R11, R14, R58).
   @s27 @s75 @s83
   # Centro de Estudiantes page 30
@@ -464,3 +436,95 @@ Feature: Centro de Estudiantes page
     When I activate the Centro de Estudiantes panel's detail link
     Then the Centro de Estudiantes project page is open in the same tab
     And the Centro de Estudiantes project page is in English
+
+  # Under the photo, one band holds the copy (the label, the title, the pitch and the buttons) and the panel's card of figures: the card beside the copy from 960px wide and under it below (R56).
+  @s5
+  # Centro de Estudiantes page 33
+  Scenario: Centro de Estudiantes page 33
+    Given the screen is <size>
+    And I open the Centro de Estudiantes project page with no stored language
+    Then under the photo of the Centro de Estudiantes project page's header the copy holds, in order, the label, the title, the pitch and the buttons
+    And the card of figures of the Centro de Estudiantes project page sits <place> the copy
+
+    Examples:
+      | size     | place  |
+      | 390x844  | under  |
+      | 768x1024 | under  |
+      | 959x900  | under  |
+      | 960x900  | beside |
+      | 1440x900 | beside |
+
+  # Under the election's count, the lead of +888 votes stands as a margin note with its label; the 1.670 is no card of its own and shows only as the votes under Franja Morada's bar (R56).
+  @s6 @s9
+  # Centro de Estudiantes page 34
+  Scenario: Centro de Estudiantes page 34
+    Given I open the Centro de Estudiantes project page in <language>
+    Then under the count of section 01 of the Centro de Estudiantes project page a margin note reads "+888" with "<label>"
+    And "<votes>" shows on the Centro de Estudiantes project page only as the votes under the bar of row 1 of section 01
+
+    Examples:
+      | language | label                                   | votes |
+      | Spanish  | votos de ventaja sobre la segunda lista | 1.670 |
+      | English  | votes ahead of the runner-up list       | 1,670 |
+
+  # The election reads as the night's count: each row has the list's name and its note and its share, as large as a headline, then its bar under them and its votes under the bar, followed by the word "votos" / "votes" of the page data (R56).
+  @s8
+  # Centro de Estudiantes page 35
+  Scenario: Centro de Estudiantes page 35
+    Given the screen is <size>
+    And I open the Centro de Estudiantes project page in <language>
+    Then row <position> of section 01 of the Centro de Estudiantes project page shows its name, its note and its share, its bar under them and its votes under the bar
+    And the share of row <position> of section 01 of the Centro de Estudiantes project page is set no smaller than the heading of section 01
+    And the votes under the bar of row <position> of section 01 of the Centro de Estudiantes project page read "<votes>"
+
+    Examples:
+      | size     | language | position | votes       |
+      | 390x844  | Spanish  | 1        | 1.670 votos |
+      | 1440x900 | English  | 1        | 1,670 votes |
+      | 390x844  | English  | 2        | 782 votes   |
+      | 1440x900 | Spanish  | 2        | 782 votos   |
+
+  # The story is a printed spread: a lilac rule over each section, its name line and its heading in the margin beside its body from 960px wide and above it below; from 960px the classes section keeps its heading over its body (R56).
+  @s7
+  # Centro de Estudiantes page 36
+  Scenario: Centro de Estudiantes page 36
+    Given the screen is <size>
+    And I open the Centro de Estudiantes project page with no stored language
+    Then a lilac rule stands over section <section> of the Centro de Estudiantes project page
+    And the name line and the heading of section <section> of the Centro de Estudiantes project page stand <place> its body
+
+    Examples:
+      | size     | section | place                 |
+      | 390x844  | 01      | above                 |
+      | 768x1024 | 02      | above                 |
+      | 959x900  | 03      | above                 |
+      | 960x900  | 01      | in the margin, beside |
+      | 1440x900 | 02      | in the margin, beside |
+      | 1440x900 | 03      | above                 |
+
+  # From 960px wide the margin of the election and of the software stays in view while the body beside it scrolls (R56).
+  @s7
+  # Centro de Estudiantes page 37
+  Scenario: Centro de Estudiantes page 37
+    Given the screen is <size>
+    And I open the Centro de Estudiantes project page with no stored language
+    Then the margin of section <section> of the Centro de Estudiantes project page stays in view while its body scrolls
+
+    Examples:
+      | size     | section |
+      | 960x900  | 01      |
+      | 1440x900 | 02      |
+
+  # From 960px wide the body of the classes section spans the whole spread, and each course's frames stand under its heading (R56).
+  @s7 @s11
+  # Centro de Estudiantes page 38
+  Scenario: Centro de Estudiantes page 38
+    Given the screen is <size>
+    And I open the Centro de Estudiantes project page with no stored language
+    Then the body of section 03 of the Centro de Estudiantes project page spans the whole width of the spread
+    And the class frames of course <course> of the Centro de Estudiantes project page stand under its heading
+
+    Examples:
+      | size     | course |
+      | 960x900  | 1      |
+      | 1440x900 | 2      |

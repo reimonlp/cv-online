@@ -41,3 +41,80 @@ What changed (see `src/ui/project.mjs` `centroLayout`, `src/ui/project.css`, `sr
 - **S14** (§6 Project pages, D2): «Six use R48's template, with numbered sections; the Germinator page (R49), the reiBOT page (R52), the Pyzza! page (R55) and the Centro de Estudiantes page (R56) have a layout of their own, with unnumbered sections, and reach their panel and are reached from it with a view transition (R59).»
 
 D5 and D6 write no spec rule: D5 adds no print clause (R56's print line is unchanged) and D6 is a change to `acceptance/oracle.ts`, not to the spec.
+
+## Artifacts
+
+- Gherkin: `features/centro-estudiantes-page.feature` (S2, S3, S5, S6, S7, S8, S9, S10, S11, S14), changed: 10 (the photo spanning the full width of the page's column above the rest of the header, 16:9 below 960px and 21:9 at most 44 % of the screen's height from 960px), 13 (the header's card of the panel's two figures, the same as the panel's), 14 (section names without numbers), 20 (the cards three in a row from 720px), 23 (the frames all the same size, sizes across 960px); new 33 (the band under the photo: the copy, and the card beside it from 960px and under it below), 34 (the +888 margin note under the count; the 1.670 only under Franja Morada's bar), 35 (each row of the count: name, note and share, the share as large as a headline, the bar under them, the votes with "votos" / "votes" under the bar), 36 (the printed spread: a lilac rule over each section, the margin beside the body from 960px and above it below, the classes' heading over its body), 37 (the sticky margin from 960px), 38 (the classes' body spanning the spread, the frames under each course's heading); retired 11 (the photo beside the title, at most 460px wide) and 29 (print, D5); `features/view-transition.feature` (S4, S12, S13, S15), Centro de Estudiantes rows added to 1 to 10 (panel `#leadership`; shared photo, title, label, card of figures), dropped from 11 (now the other six pages), and 13 generalised to a project column with Centro de Estudiantes' section, election row and margin note of the election not shared; `features/project-page.feature` (S1, S2, S3, S14), 51: the Centro de Estudiantes row moves to its own layout. Retired indices are not reused.
+- QA: `qa/online-cv.md` Flow 43 rewritten to the poster layout (header line's sizes, steps 3 to 7 and 11; step 13, print, removed by D5); Flow 47 new step 3b (the Centro de Estudiantes transition both ways), step 5 (six plain pages) and step 6 (Centro's direct visit and new tab); Flow 16 step 3 and Flow 48 step 2 name the Centro de Estudiantes page too; Flow 44's example name line no longer numbered for Centro.
+
+### Traceability (@s ↔ test)
+
+- S1: project-page «Project page 51»
+- S2: project-page «Project page 51»
+- S3: project-page «Project page 51»; centro-estudiantes-page «Centro de Estudiantes page 14»
+- S4: view-transition «View transition 2», «View transition 5»
+- S5: centro-estudiantes-page «Centro de Estudiantes page 10», «Centro de Estudiantes page 13», «Centro de Estudiantes page 33»
+- S6: centro-estudiantes-page «Centro de Estudiantes page 13», «Centro de Estudiantes page 34»
+- S7: centro-estudiantes-page «Centro de Estudiantes page 36», «Centro de Estudiantes page 37», «Centro de Estudiantes page 38»
+- S8: centro-estudiantes-page «Centro de Estudiantes page 35»
+- S9: centro-estudiantes-page «Centro de Estudiantes page 34»
+- S10: centro-estudiantes-page «Centro de Estudiantes page 20»
+- S11: centro-estudiantes-page «Centro de Estudiantes page 23», «Centro de Estudiantes page 38»
+- S12: view-transition «View transition 1», «View transition 2», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
+- S13: view-transition «View transition 11»
+- S14: project-page «Project page 51»; centro-estudiantes-page «Centro de Estudiantes page 14»
+- S15: view-transition «View transition 2», «View transition 3», «View transition 13»
+
+## core
+**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
+**Rules**: S1, S2, S3, S8, S14.
+- `OWN_LAYOUTS` already holds `centro-estudiantes` (sample `637ee8a`), so `sectionName` drops the numbers on this page; `tests/core/pages.test.mjs` still expects `['germinator', 'reibot', 'pyzza']` (around line 639) and follows. Its comment (R48, R49, R52, R55) gains R56.
+- D3: the word after each list's votes, "votos" / "votes", moves from `centroLayout` (`src/ui/project.mjs`, `language === 'es' ? 'votos' : 'votes'`) into the Centro de Estudiantes page data of `src/core/pages.mjs`, in both languages (for instance on the election section); Centro de Estudiantes page 2 (every text from the page data) is what catches it. ui then reads it from the data.
+- D6: `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` gains `centro-estudiantes`, nothing else of that file.
+- The ui tests are listed only so core can bring in line those the approved sample breaks, to the sample as it is; the layout itself stays with ui.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- `acceptance/steps/flow.ts` `SHARED` gains `Centro de Estudiantes`: photo (`.poster-photo` / `.cs-photo`), title (`h2` / `h1`), label (`.eyebrow` / `.cs-hero .kicker`), card of figures (`.poster-stats` / `.cs-stats`), in that order (as `src/ui/styles.css` names them, `cs-photo`, `cs-title`, `cs-kicker`, `cs-stats`). `acceptance/oracle.ts` `OWN_LAYOUT_PAGES` gains `centro-estudiantes` (core does it first, D6).
+- The Centro de Estudiantes steps of `acceptance/steps/project.ts` that read the template's pieces follow the poster: the accent of Centro de Estudiantes page 4 (it reads `.figures dt` and `.num`, which the poster no longer has) and the `mono` of its `SUBJECTS` entry (`main .num`), for Centro de Estudiantes page 3.
+- Existing forms now called for Centro de Estudiantes (no new code beyond the maps above, unless specific to another page): `the name lines of the <page> project page's sections read, in order, "…"`, `no name line of the <page> project page carries a number`, every view-transition form with `Centro de Estudiantes` and `#leadership`; `no <piece> of the <project> project page carries a transition name` now takes `<project>` (Germinator: leaf of traces, figure, section; Centro de Estudiantes: section, election row, margin note of the election).
+- New step forms:
+  - `the photo of the Centro de Estudiantes project page's header spans the full width of the page's column, above the rest of the header`
+  - `the photo of the Centro de Estudiantes project page's header is <shape>` (`16:9`, `21:9, at most 44 % of the screen's height`)
+  - `under the photo of the Centro de Estudiantes project page's header the copy holds, in order, the label, the title, the pitch and the buttons`
+  - `the card of figures of the Centro de Estudiantes project page sits <place> the copy` (`under`, `beside`)
+  - `the card of figures of the Centro de Estudiantes project page holds 2 figures`
+  - `figure <position> of the card of figures of the Centro de Estudiantes project page reads "<number>" with "<line>"`
+  - `figure <position> of the card of figures of the Centro de Estudiantes project page holds the same number and line as figure <position> of the Centro de Estudiantes panel in <language>`
+  - `under the count of section 01 of the Centro de Estudiantes project page a margin note reads "+888" with "<label>"`
+  - `"<votes>" shows on the Centro de Estudiantes project page only as the votes under the bar of row 1 of section 01`
+  - `row <position> of section 01 of the Centro de Estudiantes project page shows its name, its note and its share, its bar under them and its votes under the bar`
+  - `the share of row <position> of section 01 of the Centro de Estudiantes project page is set no smaller than the heading of section 01`
+  - `the votes under the bar of row <position> of section 01 of the Centro de Estudiantes project page read "<votes>"`
+  - `a lilac rule stands over section <section> of the Centro de Estudiantes project page`
+  - `the name line and the heading of section <section> of the Centro de Estudiantes project page stand <place> its body` (`above`, `in the margin, beside`)
+  - `the margin of section <section> of the Centro de Estudiantes project page stays in view while its body scrolls`
+  - `the body of section 03 of the Centro de Estudiantes project page spans the whole width of the spread`
+  - `the class frames of course <course> of the Centro de Estudiantes project page stand under its heading`
+  - `the class frames of the Centro de Estudiantes project page are all the same size`
+- Retired step forms with nothing left to call them: `the photo of the Centro de Estudiantes project page's header sits <place> the title`, `… is at most <n> pixels wide`, `… starts no higher than the title`; `the photo, the bars and the class frames of the Centro de Estudiantes project page are printed` (D5). Check that the generic `figure <position> of the <page> project page reads …` and the print forms still have callers on other pages before touching them.
+
+## ui
+**Allowed edits**: `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `centro-estudiantes/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 5, 9, 11, 12, 16, 22, 43, 44, 46, 47 and 48.
+- The layout and the transition are on master (`637ee8a`). `centroLayout` reads the votes' word from the page data once core moves it (D3), no `language === 'es'` literal left. Probe the transition with `node scripts/vt.mjs rate centro-estudiantes` and `node scripts/vt.mjs frames centro-estudiantes`.
+- Check against the scenarios: the 21:9 photo capped at 44 % of the screen's height (`max-height: 44svh`) at 1440x900 and 1920x1080 (Centro de Estudiantes page 10); the share of each row no smaller than the section's heading at every size (35); the classes' frames all the same size below 960px too (23). D5: no print rule of its own is needed for this page.
+
+## cleaner
+Files to clean (the ones this feature changes): `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/core/pages.mjs`, `acceptance/steps/flow.ts`, `acceptance/steps/project.ts`, `acceptance/oracle.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every page in `PAGES` is either in `OWN_LAYOUTS` (now Germinator, reiBOT, Pyzza!, Centro de Estudiantes) or rendered by the template, and `ui`'s `LAYOUTS` has exactly the ids of `OWN_LAYOUTS`; on a page with a layout of its own no name line carries a number, on the template every one does; no text of `centroLayout` is a literal in one language (D3: the votes' word is page data); the header's card holds the same figures as the panel's (the page's `figures` and the panel's must not disagree); the shared names exist on both sides only for the pages with a layout of their own.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`; `features/centro-estudiantes-page.feature`, `features/view-transition.feature`, `features/project-page.feature`.
+
+## qa
+New or changed flows, and what only QA covers: Flow 43 (rewritten: the page reading as the panel's poster, the photo's 21:9 strip and its height cap across window heights, the band and the card switching across 960px, the printed spread with its sticky margin while scrolling, the count's look, the frames spanning the spread); Flow 47 step 3b (new: the four Centro de Estudiantes elements travelling and resizing into the poster and back, with the simulated clock and screenshots at the start, middle and end; the sections, the count and its margin note fading, not travelling); Flows 16 and 48 (the Centro de Estudiantes page added to the reduced-motion and first-frame checks); Flow 44 (the unnumbered name line under the top bar). No print step for this page (D5).
