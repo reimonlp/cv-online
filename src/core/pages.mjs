@@ -42,7 +42,6 @@ function bddPipelinePage() {
     portfolioUse('menu', t('PWA de recetas compartidas en tiempo real', 'a PWA for recipes shared in real time')),
     { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
   ].sort((a, b) => b.count - a.count));
-  const scenarios = uses.reduce((sum, use) => sum + use.count, 0);
 
   return {
     id: project.id,
@@ -66,7 +65,7 @@ function bddPipelinePage() {
     ],
     // The project's own figures on 2026-12-17 (R48 names the source of each).
     figures: [
-      { value: groupedNumber(scenarios), label: t(`escenarios Gherkin verificados en ${uses.length} proyectos`, `verified Gherkin scenarios across ${uses.length} projects`) },
+      { value: groupedNumber(uses.length), label: t('proyectos que lo usan, este sitio incluido', 'projects that use it, this site included') },
       { value: groupedNumber(roles.length), label: t('roles, cada uno con su propio gate', 'roles, each with its own gate') },
       { value: groupedNumber(0), label: t('dependencias en tiempo de ejecución', 'runtime dependencies') },
       { value: groupedNumber(163), label: t('commits en 6 semanas', 'commits in 6 weeks') }
@@ -1429,7 +1428,7 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 export const pageStrings = (page) => textPairs(page);
 
 // R48, R49, R52, R53, R54, R55, R56 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes), built around their piece; every other page uses the template.
-const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema'];
+const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
 // R49, R52, R53, R54, R55, R56 (S3, S10): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page

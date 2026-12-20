@@ -877,3 +877,66 @@ body.cinema { overflow-x: clip; }
   .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
   .pz-rules .ticket, .pz-screens li figure { rotate: none !important; transform: none !important; }
 }
+
+/* bdd-pipeline: the panel's slate grid and outlined ghost behind the hero, the logo over the title and the
+   role chain beside the copy. The figures are the run's passed checks; the story runs down the pipeline's
+   rail, each section a stage with its node and its name as the stage's pill, as the panel's roles. */
+.pipeline-page { position: relative; --c: #34d399; --line: #1e293b; }
+/* The panel's grid behind the hero, fading out under it: painted on the page itself, edge to edge. */
+body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px, #020617 1000px) no-repeat, radial-gradient(circle at 80% 0, #1e293b 0, transparent 45%) no-repeat, linear-gradient(rgba(148, 163, 184, .06) 1px, transparent 1px) 0 0 / 36px 36px, linear-gradient(90deg, rgba(148, 163, 184, .06) 1px, transparent 1px) 0 0 / 36px 36px, #020617; }
+.bd-ghost { position: absolute; top: 300px; right: 0; z-index: -1; font: 800 clamp(90px, 17vw, 240px) / .86 var(--font-display); letter-spacing: -.06em; text-align: right; color: transparent; -webkit-text-stroke: 2px #ffffff10; pointer-events: none; }
+.bd-hero { display: grid; gap: 36px; padding: 48px 0 0; }
+.bd-copy .bdd-mark { display: flex; width: 84px; height: 84px; margin-bottom: 18px; filter: drop-shadow(0 18px 40px #10b98126) drop-shadow(0 10px 24px #0009); }
+.bd-copy h1 { margin: 0 0 18px; font-size: clamp(46px, 7vw, 76px); line-height: 1; }
+.bd-copy h1 em { color: var(--c); font-style: normal; }
+.bd-copy .pitch { max-width: 34em; }
+.bd-case { border: 0; border-radius: 0; background: transparent; overflow: visible; }
+.bd-case .case-body { padding: 0; }
+.bd-case figcaption { margin: 14px 0 0 34px; color: #64748b; font: 11.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.bd-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 48px 0 0; }
+.bd-checks div { position: relative; padding: 16px 16px 16px 48px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(#0f172a, #020617); }
+.bd-checks div::before { content: "✓" / ""; position: absolute; top: 16px; left: 14px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #059669; color: #ecfdf5; font: 700 13px var(--font-mono); box-shadow: 0 0 14px #10b98166; }
+.bd-checks dt { color: #fff; font: 700 clamp(30px, 6vw, 40px) / 1 var(--font-display); }
+.bd-checks dd { margin: 6px 0 0; color: #94a3b8; font-size: 13.5px; line-height: 1.4; }
+.bd-rail { position: relative; margin-top: 72px; padding-left: 34px; }
+.bd-rail::before { content: ""; position: absolute; top: 8px; bottom: 0; left: 11px; width: 2px; background: linear-gradient(#059669, var(--line) 30%, var(--line)); }
+.bd-rail > .part { position: relative; margin: 0; padding: 0 0 72px; }
+.bd-rail > .part::before { content: ""; position: absolute; top: 5px; left: -30px; width: 14px; height: 14px; border: 2px solid #059669; border-radius: 50%; background: #020617; box-shadow: 0 0 0 4px #020617, 0 0 14px #10b98155; }
+.bd-rail > .part > .tag { display: inline-block; margin: 0 0 14px; padding: 3px 10px; border: 1px solid #ffffff38; border-radius: 6px; color: #e2e8f0; font: 600 12px var(--font-mono); letter-spacing: .02em; text-transform: none; }
+.bd-rail h2 { margin: 0 0 14px; }
+.bd-rail > .part > p { max-width: 46em; color: #cbd5e1; line-height: 1.65; }
+.bd-phases { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: phase; }
+.bd-phases li { position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--line); border-radius: 10px; background: #0b1222; color: #cbd5e1; line-height: 1.55; counter-increment: phase; }
+.bd-phases li::before { content: counter(phase); position: absolute; top: 14px; left: 14px; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--c); border-radius: 7px; color: var(--c); font: 600 12px var(--font-mono); }
+.bd-phases b { color: #fff; }
+/* The approval is the human gate of the panel: dashed and amber. */
+.bd-phases li:nth-child(2) { border: 1px dashed #fbbf2499; background: #1c150588; }
+.bd-phases li:nth-child(2)::before { border-color: #fbbf24; color: #ffe3a1; }
+.bd-phases li:nth-child(2) b { color: #ffe3a1; }
+.bd-passed { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.bd-passed li { position: relative; padding: 16px 16px 16px 50px; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(#0f172a, #020617); }
+.bd-passed li::before { content: "PASS" / ""; position: absolute; top: 17px; left: 12px; color: var(--c); font: 700 9.5px var(--font-mono); letter-spacing: .06em; writing-mode: vertical-rl; rotate: 180deg; }
+.bd-passed h3 { margin: 0 0 4px; color: #fff; font: 600 14px var(--font-mono); }
+.bd-passed p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+.bd-term { margin-top: 22px; overflow: hidden; border: 1px solid #ffffff2e; border-radius: 12px; background: #020617; }
+.bd-lines { display: grid; gap: 0; margin: 0; padding: 18px 18px 8px; list-style: none; font-size: 14px; }
+.bd-lines li { margin-bottom: 14px; }
+.bd-lines code { display: block; margin-bottom: 4px; color: var(--c); font: 600 13px var(--font-mono); }
+.bd-lines code::before { content: "$ " / ""; color: #64748b; }
+.bd-lines p { margin: 0; padding-left: 16px; color: #94a3b8; line-height: 1.55; }
+.bd-runs { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
+.bd-runs a { position: relative; display: grid; gap: 2px; padding: 14px 16px 14px 46px; border: 1px solid var(--line); border-radius: 10px; background: #0b1222; color: inherit; text-decoration: none; }
+.bd-runs a::before { content: "" ; position: absolute; top: 18px; left: 16px; width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b98199; }
+.bd-runs a:hover { border-color: #34d39966; }
+.bd-runs .name { color: #fff; font-weight: 600; }
+.bd-runs .note { color: #94a3b8; font-size: 14px; }
+@media (min-width: 720px) {
+  .bd-checks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bd-passed, .bd-runs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bd-phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .bd-hero { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; padding-top: 72px; }
+  .bd-passed, .bd-runs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bd-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+}

@@ -503,11 +503,63 @@ function cinemaLayout(document, page, language) {
   ];
 }
 
+// bdd-pipeline: the panel's slate grid and outlined ghost behind the hero, the logo over the title and the
+// role chain beside the copy, as on the panel. The figures are the run's passed checks, and the story runs
+// down the pipeline's rail: every section a stage on it, its name the stage's pill; the approval is the
+// human gate in amber, the gates are the checks that passed, the speed is a terminal, the uses its report.
+function bddLayout(document, page, language) {
+  const problem = sectionOf(page, 'problem');
+  const how = sectionOf(page, 'how');
+  const gates = sectionOf(page, 'gates');
+  const speed = sectionOf(page, 'speed');
+  const used = sectionOf(page, 'used');
+  const stack = sectionOf(page, 'stack');
+  const head = (section) => heading(document, page, section, language);
+  const reused = (section, key) => part(document, section, `bd-${key}`, BODIES[key](document, section, language, head(section)).flat());
+  return [
+    h(document, 'span', { class: 'bd-ghost', 'aria-hidden': 'true' }, 'Given', h(document, 'br'), 'When', h(document, 'br'), 'Then'),
+    h(document, 'section', { class: 'bd-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'bd-copy' },
+        label(document, page, language, 'kicker'),
+        logo(document),
+        h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
+        h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+        actions(document, page.actions, language)),
+      h(document, 'figure', { class: 'case-frame bd-case' },
+        h(document, 'div', { class: 'case-body' }, agentCase(document, panel(page.id).loop, language)),
+        h(document, 'figcaption', {}, how.caption[language]))),
+    h(document, 'dl', { class: 'bd-checks' }, page.figures.map((figure) => h(document, 'div', {},
+      h(document, 'dt', {}, figure.value[language]),
+      h(document, 'dd', {}, figure.label[language])))),
+    h(document, 'div', { class: 'bd-rail' },
+      part(document, problem, 'bd-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, how, 'bd-how', head(how),
+        h(document, 'ol', { class: 'bd-phases' }, how.steps.map((step) => h(document, 'li', {},
+          h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))))),
+      part(document, gates, 'bd-gates', head(gates), h(document, 'p', {}, gates.lead[language]),
+        h(document, 'ul', { class: 'bd-passed' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language))))),
+      part(document, speed, 'bd-speed', head(speed),
+        h(document, 'div', { class: 'bd-term' },
+          windowBar(document, 'bdd-pipeline'),
+          h(document, 'ul', { class: 'bd-lines' }, speed.rows.map((row) => h(document, 'li', {},
+            h(document, 'code', {}, row.tag[language]), h(document, 'p', {}, row.text[language])))))),
+      // Where it runs: each project's name and note as one link, with no count, so the page never goes stale.
+      part(document, used, 'bd-used', head(used), h(document, 'p', {}, used.lead[language]),
+        h(document, 'ul', { class: 'bd-runs' }, used.uses.map((use) => h(document, 'li', {},
+          anchor(document, use.href, {},
+            h(document, 'span', { class: 'name' }, use.name[language]),
+            h(document, 'span', { class: 'note' }, use.note[language])))))),
+      reused(stack, 'stack'),
+      contact(document, page.contact, language))
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
   pyzza: { name: 'pizza-page', render: pyzzaLayout },
   'centro-estudiantes': { name: 'poster-page', render: centroLayout },
   'curso-inicial': { name: 'month-page', render: cursoLayout },
-  cinema: { name: 'theatre-page', render: cinemaLayout }
+  cinema: { name: 'theatre-page', render: cinemaLayout },
+  'bdd-pipeline': { name: 'pipeline-page', render: bddLayout }
 };
