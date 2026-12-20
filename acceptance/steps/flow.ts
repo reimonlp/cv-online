@@ -45,6 +45,12 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     'costing window': { panel: '.browser', page: '.pz-window .browser' },
     title: { panel: 'h2.wordmark', page: 'h1.wordmark' },
     label: { panel: '.kicker', page: '.kicker' }
+  },
+  'Centro de Estudiantes': {
+    photo: { panel: '.poster-photo', page: '.cs-photo' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.eyebrow', page: '.cs-hero .kicker' },
+    'card of figures': { panel: '.poster-stats', page: '.cs-stats' }
   }
 };
 
@@ -369,14 +375,18 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const strays = named(portfolio, w).filter((node) => !mine.contains(node));
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
-    // The Germinator page's own pieces that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|<piece>) of the Germinator project page carries a transition name$/, run: (w, piece) => {
-      const page = pageView(w, subjectOf('Germinator').id);
-      const selector = ({ 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' } as Record<string, string>)[piece];
-      if (!selector) { if (piece === '<piece>') return; fail(`Unknown piece "${piece}"`); }
-      const pieces = Array.from(page.document.querySelectorAll(selector));
-      if (!pieces.length) fail(`The page has no ${piece}`);
-      for (const node of named(page, w)) if (pieces.some((item) => item.contains(node))) fail(`The ${piece} carries a name (${node.className || node.tagName})`);
+    // The pieces of the pages with a layout of their own that cross with the fade: none of them, nor anything inside, carries a name (R59).
+    { pattern: /^no (leaf of traces|figure|section|election row|margin note of the election|<piece>) of the (Germinator|Centro de Estudiantes|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+      if (piece === '<piece>' || project === '<project>') return;
+      const page = pageView(w, subjectOf(project).id);
+      const pieces: Record<string, Record<string, string>> = {
+        Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' },
+        'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' }
+      };
+      const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
+      const found = Array.from(page.document.querySelectorAll(selector));
+      if (!found.length) fail(`The page has no ${piece}`);
+      for (const node of named(page, w)) if (found.some((item) => item.contains(node))) fail(`The ${piece} carries a name (${node.className || node.tagName})`);
     } },
     { pattern: /^no element of the (<project>) project page carries a transition name$/, run: (w, project) => {
       const page = pageView(w, subjectOf(project).id);

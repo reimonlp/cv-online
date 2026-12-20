@@ -382,7 +382,7 @@ function centroLayout(document, page, language) {
   const election = sectionOf(page, 'election');
   const built = sectionOf(page, 'built');
   const lessons = sectionOf(page, 'lessons');
-  const [, share, lead, views] = page.figures;
+  const [share, lead, views] = page.figures;
   const spread = (section, ...body) => part(document, section, `cs-spread cs-${section.id}`,
     h(document, 'div', { class: 'cs-margin' }, heading(document, page, section, language)),
     h(document, 'div', { class: 'cs-body' }, ...body));
@@ -403,7 +403,7 @@ function centroLayout(document, page, language) {
         h(document, 'p', { class: 'cs-list' }, h(document, 'strong', {}, list.name[language]), ' ', h(document, 'span', {}, list.note[language])),
         h(document, 'p', { class: 'cs-share' }, list.percent[language]),
         track(document, list.share),
-        h(document, 'p', { class: 'cs-votes' }, list.count[language], ' ', h(document, 'span', {}, language === 'es' ? 'votos' : 'votes'))))),
+        h(document, 'p', { class: 'cs-votes' }, list.count[language], ' ', h(document, 'span', {}, election.votesWord[language]))))),
       h(document, 'dl', { class: 'cs-tally' }, figure(lead))),
     spread(built, ...BODIES.built(document, built, language, []).flat()),
     spread(lessons, ...BODIES.lessons(document, lessons, language, []).flat()),

@@ -20,6 +20,8 @@
     }, {
       "page" : "Pyzza! project page"
     }, {
+      "page" : "Centro de Estudiantes project page"
+    }, {
       "page" : "bdd-pipeline project page"
     } ]
   }, {
@@ -75,6 +77,18 @@
     }, {
       "project" : "Pyzza!",
       "element" : "label"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "element" : "photo"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "element" : "title"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "element" : "label"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "element" : "card of figures"
     } ]
   }, {
     "name" : "View transition 3",
@@ -96,6 +110,9 @@
     }, {
       "project" : "Pyzza!",
       "elements" : "costing window, title, label"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "elements" : "photo, title, label, card of figures"
     } ]
   }, {
     "name" : "View transition 4",
@@ -124,6 +141,8 @@
       "project" : "reiBOT"
     }, {
       "project" : "Pyzza!"
+    }, {
+      "project" : "Centro de Estudiantes"
     } ]
   }, {
     "name" : "View transition 5",
@@ -187,6 +206,18 @@
       "project" : "Pyzza!",
       "hash" : "#pizzas",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "hash" : "#leadership",
+      "way" : "the back link of the Centro de Estudiantes project page"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "hash" : "#leadership",
+      "way" : "the contact's way back button of the Centro de Estudiantes project page"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "hash" : "#leadership",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -222,6 +253,9 @@
     }, {
       "project" : "Pyzza!",
       "hash" : "#pizzas"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "hash" : "#leadership"
     } ]
   }, {
     "name" : "View transition 7",
@@ -248,6 +282,10 @@
       "rest" : "0.35"
     }, {
       "page" : "Pyzza! project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Centro de Estudiantes project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -293,6 +331,9 @@
     }, {
       "project" : "Pyzza!",
       "hash" : "#pizzas"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "hash" : "#leadership"
     } ]
   }, {
     "name" : "View transition 9",
@@ -340,6 +381,9 @@
     }, {
       "project" : "Pyzza!",
       "hash" : "#pizzas"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "hash" : "#leadership"
     } ]
   }, {
     "name" : "View transition 10",
@@ -377,6 +421,12 @@
     }, {
       "project" : "Pyzza!",
       "arrival" : "a new tab"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "arrival" : "a new tab"
     } ]
   }, {
     "name" : "View transition 11",
@@ -412,8 +462,6 @@
       "project" : "Curso Inicial"
     }, {
       "project" : "Cinema CEFI"
-    }, {
-      "project" : "Centro de Estudiantes"
     }, {
       "project" : "Menú"
     } ]
@@ -459,18 +507,31 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "When",
-      "text" : "I activate the Germinator panel's detail link"
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
     }, {
       "keyword" : "Then",
-      "text" : "no <piece> of the Germinator project page carries a transition name",
-      "parameters" : [ "piece" ]
+      "text" : "no <piece> of the <project> project page carries a transition name",
+      "parameters" : [ "piece", "project" ]
     } ],
     "examples" : [ {
+      "project" : "Germinator",
       "piece" : "leaf of traces"
     }, {
+      "project" : "Germinator",
       "piece" : "figure"
     }, {
+      "project" : "Germinator",
       "piece" : "section"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "piece" : "section"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "piece" : "election row"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "piece" : "margin note of the election"
     } ]
   } ]
 }

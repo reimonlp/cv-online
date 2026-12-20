@@ -62,6 +62,11 @@ function parseDeclarations(body: string) {
     // A shorthand sets its longhands: the cascade below asks for animation-name and transition-property.
     if (name === 'animation') declarations.set('animation-name', { value: shorthandNames(value), important });
     if (name === 'transition') declarations.set('transition-property', { value: shorthandNames(value), important });
+    // The font shorthand sets the size: a length or a function, the one that stands before the line height or the family.
+    if (name === 'font') {
+      const size = /(?:^|\s)((?:clamp|min|max|calc)\((?:[^()]|\([^()]*\))*\)|-?\d*\.?\d+(?:px|rem|em|vw|svh|vh))(?=\/|\s|$)/.exec(value)?.[1];
+      if (size) declarations.set('font-size', { value: size, important });
+    }
   }
   return declarations;
 }

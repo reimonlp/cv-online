@@ -174,17 +174,19 @@ test('R56 (S10, S11, S13, S14, S15): the Centro de Estudiantes page draws the vo
   const lessons = projectPage('centro-estudiantes').sections.find((section) => section.id === 'lessons').courses;
   for (const language of ['es', 'en']) {
     const { document } = setup(language, projectPage('centro-estudiantes'));
-    const intro = document.querySelector('.intro .still .photo img');
+    const intro = document.querySelector('.cs-hero .cs-photo img');
     assert.ok(intro && !intro.closest('button, .browser'), 'the team photo, bare and still');
-    const rows = [...document.querySelectorAll('.election .bars li')];
-    assert.deepEqual(rows.map((row) => row.querySelector('b').textContent), language === 'es' ? ['1.670 61,92 %', '782 29 %'] : ['1,670 61.92%', '782 29%']);
+    const rows = [...document.querySelectorAll('.cs-election .cs-count > li')];
+    assert.deepEqual(rows.map((row) => [row.querySelector('.cs-share').textContent, row.querySelector('.cs-votes').textContent]), language === 'es'
+      ? [['61,92 %', '1.670 votos'], ['29 %', '782 votos']]
+      : [['61.92%', '1,670 votes'], ['29%', '782 votes']]);
     assert.ok(rows.every((row) => row.querySelector('.track').getAttribute('aria-hidden') === 'true'));
-    assert.deepEqual([...document.querySelectorAll('.built .cards li a')].map((link) => [link.getAttribute('href'), link.target]), [['../reibot/', ''], ['../cinema/', ''], ['../curso-inicial/', '']]);
-    const courses = [...document.querySelectorAll('.lessons .course-taught')];
+    assert.deepEqual([...document.querySelectorAll('.cs-built .cards li a')].map((link) => [link.getAttribute('href'), link.target]), [['../reibot/', ''], ['../cinema/', ''], ['../curso-inicial/', '']]);
+    const courses = [...document.querySelectorAll('.cs-lessons .course-taught')];
     assert.deepEqual(courses.map((course) => [course.querySelector('h3 a').getAttribute('href'), course.querySelector('h3 a').target, course.querySelector('h3 a').rel]),
       lessons.map((course) => [course.link, '_blank', 'noopener noreferrer']));
-    assert.equal(document.querySelectorAll('.lessons figure img').length, 9);
-    assert.equal(document.querySelectorAll('.lessons button, .lessons [data-role="zoom"]').length, 0, 'the frames are still');
-    assert.deepEqual([...document.querySelectorAll('.lessons figcaption')].map((caption) => caption.textContent), lessons.flatMap((course) => course.shots.map((shot) => shot.caption[language])));
+    assert.equal(document.querySelectorAll('.cs-lessons figure img').length, 9);
+    assert.equal(document.querySelectorAll('.cs-lessons button, .cs-lessons [data-role="zoom"]').length, 0, 'the frames are still');
+    assert.deepEqual([...document.querySelectorAll('.cs-lessons figcaption')].map((caption) => caption.textContent), lessons.flatMap((course) => course.shots.map((shot) => shot.caption[language])));
   }
 });

@@ -1433,7 +1433,7 @@
     }, {
       "project" : "Centro de Estudiantes",
       "language" : "English",
-      "layout" : "the project page template, with numbered sections"
+      "layout" : "its own layout, with no row of figures and no section numbers"
     }, {
       "project" : "Menú",
       "language" : "Spanish",

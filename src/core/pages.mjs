@@ -1171,10 +1171,9 @@ function centroPage() {
       { href: '#election-title', label: t('Ver la elección ↓', 'See the election ↓') }
     ],
     figures: [
-      { value: groupedNumber(1670), label: t('votos para nuestra lista en 2023', 'votes for our list in 2023') },
-      { value: t('61,92 %', '61.92%'), label: t('de los votos emitidos', 'of the votes cast') },
+      { value: t('61,92 %', '61.92%'), label: t('de los votos en 2023', 'of the vote in 2023') },
       { value: t('+888'), label: t('votos de ventaja sobre la segunda lista', 'votes ahead of the runner-up list') },
-      { value: t('+3.500', '+3,500'), label: t('vistas de las clases abiertas grabadas', 'views of the recorded open classes') }
+      { value: t('+3.500', '+3,500'), label: t('vistas en clases abiertas', 'views on open classes') }
     ],
     sections: [
       {
@@ -1185,7 +1184,9 @@ function centroPage() {
           'Elección del Centro de Estudiantes de la Facultad de Informática, noviembre de 2023. Votos de cada lista:',
           'Election of the Student Union of the School of Computer Science, November 2023. Votes for each list:'
         ),
-        lists: lists.map((list) => ({ ...list, count: groupedNumber(list.votes), share: list.votes / largest }))
+        lists: lists.map((list) => ({ ...list, count: groupedNumber(list.votes), share: list.votes / largest })),
+        // R56 (S8): the word that follows each list's votes under its bar.
+        votesWord: t('votos', 'votes')
       },
       {
         id: 'built',
@@ -1403,11 +1404,11 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
 
-// R48, R49, R52, R55 (S1, S3, S10, S17): the pages with a layout of their own (Germinator, reiBOT, Pyzza!), built around their piece; every other page uses the template.
+// R48, R49, R52, R55, R56 (S1, S2, S3, S14): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes), built around their piece; every other page uses the template.
 const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
-// R49, R52, R55 (S3, S8, S10): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
+// R49, R52, R55, R56 (S3, S14): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
 // with a layout of its own, numbered ("02 · Cómo se usa") on the template.
 export function sectionName(page, section) {
   if (!hasOwnLayout(page)) return section.name;

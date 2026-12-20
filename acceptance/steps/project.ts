@@ -34,7 +34,7 @@ export const SUBJECTS = [
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .num', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
   { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .tag', controls: 6 },
-  { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'leadership', chapter: 'UNLP', mono: 'main .num', controls: 10 },
+  { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'leadership', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
   { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .num', controls: 8 }
 ];
 // Where the two pages built on a panel's captures (R49, R50) keep what they share: the section of their app screens and how many,
@@ -74,7 +74,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const parts = (w: World) => Array.from(main(w).querySelectorAll('section.part'));
   const ownLayout = (w: World) => parts(w).length > 0;
   const onGerminator = (w: World) => idOf(w) === 'germinator';
-  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero')
+  const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero')
     : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
   const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
   // A section is found by its place among the parts, or on the template by the number its name line starts with.
@@ -93,12 +94,17 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const cell = nth(all(w, 'main .gm-readout > div'), at, 'figure');
       return { node: cell, number: text(cell.querySelector('dt')), line: text(cell.querySelector('dd')) };
     }
+    // Centro de Estudiantes' card of two figures: each a number and its line, as the panel's.
+    if (onCentroPage(w)) {
+      const item = nth(all(w, 'main .cs-stats > div'), at, 'figure');
+      return { node: item, number: text(item.querySelector('dt')), line: text(item.querySelector('dd')) };
+    }
     const bubble = nth(all(w, 'main .rb-figures > li, main .pz-menu > div'), at, 'figure');
     return bubble.querySelector('dt') ? { node: bubble, number: text(bubble.querySelector('dd')), line: text(bubble.querySelector('dt')) }
       : { node: bubble, number: text(bubble.querySelector('b')), line: text(bubble.querySelector('span')) };
   };
   // The accent shows on the numbers of the figures and on the name lines.
-  const accentNodes = (w: World) => (onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
+  const accentNodes = (w: World) => (onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats dt'), query(w, 'main .tag')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
     const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.closest('li, figure, .actions'));
@@ -407,7 +413,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', `#${target}`, `The button "${label}" leads to`);
       if (button.hasAttribute('target') || !open(w).getElementById(target)) fail(`The jump does not land on #${target} in this tab`);
     } },
-    { pattern: /^figure (.+) of the <page> project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
+    { pattern: /^figure (\S+) of the <page> project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
       const figure = figureOf(w, at);
       same(figure.number, number, `Figure ${at}`);
       same(figure.line, line, `Figure ${at}'s line`);
@@ -1764,11 +1770,17 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const onCentro = (w: World) => { if (idOf(w) !== 'centro-estudiantes') fail('The Centro de Estudiantes project page is not open'); };
   // The header's team photo: the panel's photo, bare, with no phone, window, television or screen around it.
   const teamPhoto = (w: World) => {
-    const found = Array.from(header(w).querySelectorAll('.photo'));
+    const found = Array.from(header(w).querySelectorAll('.cs-photo'));
     return found.length === 1 ? found[0] : fail(`The header has ${found.length} photos`);
   };
+  // A row's votes as the count alone, without the word after it.
+  const votesOf = (row: Element) => {
+    const copy = (row.querySelector('.cs-votes') ?? fail('A row shows no votes')).cloneNode(true) as Element;
+    copy.querySelectorAll('span').forEach((node) => node.remove());
+    return text(copy);
+  };
   const voteRows = (w: World) => {
-    const found = Array.from(section(w, '01').querySelectorAll('.bars > li'));
+    const found = Array.from(section(w, '01').querySelectorAll('.cs-count > li'));
     return found.length === 2 ? found : fail(`Section 01 has ${found.length} rows`);
   };
   const systemCards = (w: World) => {
@@ -1790,7 +1802,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const centroSteps: StepDefinition[] = [
     { pattern: /^the Centro de Estudiantes project page's ground is #100d18 with a violet #7c3aed glow and a gold #f5c518 glow$/, run: (w) => { onCentro(w); groundNames(w, ['#100d18', '#7c3aed', '#f5c518']); } },
-    { pattern: /^the accent of the Centro de Estudiantes project page is the lilac #c59bff$/, run: (w) => { onCentro(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#c59bff'); } },
+    { pattern: /^the accent of the Centro de Estudiantes project page is the lilac #c59bff$/, run: (w) => { onCentro(w); accentIs(w, accentNodes(w), '#c59bff'); } },
     { pattern: /^"(.+)" in the title of the Centro de Estudiantes project page is in the lilac (#[0-9a-f]{6})$/, run: (w, word, colour) => {
       onCentro(w);
       same(word, data(w).highlight[code(w)], 'The word of the title set in the accent');
@@ -1809,38 +1821,21 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the photo of the Centro de Estudiantes project page's header has rounded corners and no window frame$/, run: (w) => {
       onCentro(w);
       const image = teamPhoto(w).querySelector('img') ?? fail('The photo holds no image');
-      if (!((lengthDeclared(w, image, 'border-radius') ?? 0) > 0)) fail('The photo has square corners');
+      // The figure rounds the corners and clips the image to them.
+      if (!((lengthDeclared(w, image, 'border-radius') ?? lengthDeclared(w, teamPhoto(w), 'border-radius') ?? 0) > 0)) fail('The photo has square corners');
       if (header(w).querySelector(`${FRAMES}, .screen`)) fail('The header has a phone, a window, a television or a screen');
     } },
     { pattern: /^the photo of the Centro de Estudiantes project page's header is not a button$/, run: (w) => {
       onCentro(w);
       stillCapture(teamPhoto(w));
     } },
-    { pattern: /^the photo of the Centro de Estudiantes project page's header sits (under|beside|<place>) the title$/, run: (w, place) => {
-      onCentro(w);
-      placed(w, query(w, 'h1'), teamPhoto(w), place, 'The photo');
-      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(teamPhoto(w)) & 4)) fail('The photo comes before the buttons');
-    } },
-    { pattern: /^the photo of the Centro de Estudiantes project page's header is at most (\d+) pixels wide$/, run: (w, most) => {
-      onCentro(w);
-      cappedBeside(w, teamPhoto(w), most, 'The photo');
-      if (lastTrackCap(w, header(w)) !== Number(most)) fail(`The photo's column is capped at ${lastTrackCap(w, header(w))}px, not ${most}px`);
-    } },
-    // Beside the title, the photo is laid at the top of its row and below the label, not centred on the copy.
-    { pattern: /^the photo of the Centro de Estudiantes project page's header starts no higher than the title$/, run: (w) => {
-      onCentro(w);
-      const holder = teamPhoto(w).closest('figure') ?? fail('The photo stands in no figure');
-      const aligned = declared(w, holder, 'align-self') ?? declared(w, header(w), 'align-items');
-      if (aligned !== 'start') fail(`The photo aligns "${aligned}", not at the start`);
-      if (!(h.sidesOf(w, holder, 'margin')[0] > 0)) fail('The photo starts above the title, at the label');
-    } },
     { pattern: /^row (.+) of section 01 of the Centro de Estudiantes project page reads "(.+)" with "(.+)", "(.+)" votes and "(.+)"$/, run: (w, at, list, note, votes, share) => {
       onCentro(w);
       const row = nth(voteRows(w), at, 'row');
-      same(text(row.querySelector('.name')), `${list} ${note}`, `Row ${at}'s list`);
-      same(text(row.querySelector('.note')), note, `Row ${at}'s note`);
-      same(text(row.querySelector('b small')), share, `Row ${at}'s share`);
-      same(text(row.querySelector('b')), `${votes} ${share}`, `Row ${at}'s votes`);
+      same(text(row.querySelector('.cs-list strong')), list, `Row ${at}'s list`);
+      same(text(row.querySelector('.cs-list span')), note, `Row ${at}'s note`);
+      same(text(row.querySelector('.cs-share')), share, `Row ${at}'s share`);
+      same(votesOf(row), votes, `Row ${at}'s votes`);
     } },
     { pattern: /^the bar of row (.+) of section 01 of the Centro de Estudiantes project page is (\d+|<votes>)\/(\d+) of the full bar$/, run: (w, at, votes, largest) => {
       onCentro(w);
@@ -1851,7 +1846,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onCentro(w);
       const row = nth(voteRows(w), at, 'row');
       if (inAccessibilityTree(w.sheet, row.querySelector('.track') ?? fail(`Row ${at} has no bar`), w.media)) fail(`The bar of row ${at} is read by screen readers`);
-      if (!inAccessibilityTree(w.sheet, row.querySelector('b') ?? fail(`Row ${at} shows no votes`), w.media)) fail(`The votes of row ${at} are hidden from screen readers`);
+      if (!inAccessibilityTree(w.sheet, row.querySelector('.cs-votes') ?? fail(`Row ${at} shows no votes`), w.media)) fail(`The votes of row ${at} are hidden from screen readers`);
     } },
     { pattern: /^card (.+) of section 02 of the Centro de Estudiantes project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
       onCentro(w);
@@ -1933,12 +1928,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^cv\.html does not contain "(.+)"$/, run: (_, wanted) => {
       if (!projectPage('centro-estudiantes') || !JSON.stringify(projectPage('centro-estudiantes')).includes(wanted)) fail(`"${wanted}" is no text of the Centro de Estudiantes page`);
       if (readFileSync('cv.html', 'utf8').includes(wanted)) fail(`cv.html contains "${wanted}"`);
-    } },
-    { pattern: /^the photo, the bars and the class frames of the Centro de Estudiantes project page are printed$/, run: (w) => {
-      onCentro(w);
-      printsWhole(w, [teamPhoto(w).querySelector('img') ?? fail('The photo holds no image'),
-        ...voteRows(w).map((row) => row.querySelector('.track > *') ?? fail('A row has no bar')),
-        ...classFrames(w).map((frameEl) => frameEl.querySelector('img')!)]);
     } },
   ];
 
@@ -2263,10 +2252,205 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+  // ---------- The steps of the Centro de Estudiantes page's own layout, the panel's poster (R56) ----------
+
+  const csHero = (w: World) => query(w, 'main .cs-hero');
+  const csStats = (w: World) => query(w, 'main .cs-stats');
+  const csFigures = (w: World) => all(w, 'main .cs-stats > div');
+  const csSpreads = (w: World) => all(w, 'main section.cs-spread');
+  const csSpread = (w: World, number: string) => csSpreads(w)[position(number)] ?? fail(`The page has no section ${number}`);
+  const csPanelFigures = (w: World, language: string) => {
+    const wanted = LANGUAGE_NAMES[language] ?? fail(`Unknown language "${language}"`);
+    if (code(w) !== wanted) fail(`The page is in ${code(w)}`);
+    return Array.from(panelIn(wanted).document.querySelectorAll('#leadership .poster-stats > div'));
+  };
+  // The size a node's text is set in, from `font-size` or from the size inside a `font` shorthand (a length or a clamp()).
+  const csFontSize = (w: World, node: Element) => {
+    const own = lengthDeclared(w, node, 'font-size');
+    if (own !== undefined) return own;
+    const shorthand = declared(w, node, 'font') ?? fail('The text declares no size');
+    const size = /(?:^|\s)(clamp\([^)]*\)|-?\d*\.?\d+(?:px|vw|svh|vh))\s*(?:\/|\s)/.exec(shorthand)?.[1] ?? fail(`The size inside "${shorthand}" cannot be read`);
+    return lengthOf(size, w.media) ?? fail(`The size "${size}" cannot be measured`);
+  };
+  const trackWidths = (w: World, node: Element) => (declared(w, node, 'grid-template-columns') ?? '').replaceAll(' ', '');
+  const spans = (w: World, node: Element) => /^1\/-1$|^1\/span\d+$/.test((declared(w, node, 'grid-column') ?? '').replaceAll(' ', ''));
+  const LILAC = '#c59bff';
+
+  const centroLayoutSteps: StepDefinition[] = [
+    { pattern: /^the photo of the Centro de Estudiantes project page's header spans the full width of the page's column, above the rest of the header$/, run: (w) => {
+      onCentro(w);
+      const [hero, photo] = [csHero(w), teamPhoto(w)];
+      if (hero.firstElementChild !== photo) fail('The photo is not the first piece of the header');
+      if (columns(w, hero) !== 1) fail(`The header is in ${columns(w, hero)} columns: the photo does not span its width`);
+      for (const property of ['width', 'max-width']) {
+        const value = declared(w, photo, property);
+        if (value !== undefined && value !== '100%' && value !== 'none') fail(`The photo's ${property} is ${value}`);
+      }
+      const aligned = declared(w, photo, 'justify-self');
+      if (aligned !== undefined && aligned !== 'stretch') fail(`The photo is justified "${aligned}"`);
+      if (!(photo.compareDocumentPosition(query(w, 'main .cs-band')) & 4)) fail('The rest of the header does not come under the photo');
+      if (declared(w, main(w), 'max-width') === undefined) fail('The page has no column of its own');
+    } },
+    { pattern: /^the photo of the Centro de Estudiantes project page's header is (16:9|21:9, at most \d+ % of the screen's height|<shape>)$/, run: (w, shape) => {
+      onCentro(w);
+      if (shape === '<shape>') return;
+      const image = teamPhoto(w).querySelector('img') ?? fail('The photo holds no image');
+      const [ratio, rest] = shape.split(', ');
+      const [a, b] = ratio.split(':').map(Number);
+      if (!(a > 0 && b > 0)) fail(`"${ratio}" is not a proportion`);
+      const value = declared(w, image, 'aspect-ratio') ?? fail('The photo declares no proportions');
+      const [x, y = '1'] = value.split('/').map((part) => parseFloat(part));
+      if (!(Math.abs(x / y - a / b) <= 0.01)) fail(`The photo's proportions are ${value}, not ${ratio}`);
+      const cap = lengthDeclared(w, image, 'max-height');
+      if (rest === undefined) {
+        if (cap !== undefined) fail(`The photo is capped at ${cap}px`);
+        return;
+      }
+      const share = /^at most (\d+) % of the screen's height$/.exec(rest)?.[1] ?? fail(`Unknown shape "${rest}"`);
+      if (cap === undefined) fail('The photo has no height cap');
+      if ((cap / w.media.height) * 100 > Number(share) + 0.01) fail(`The photo is capped at ${((cap / w.media.height) * 100).toFixed(1)} % of the screen`);
+    } },
+    { pattern: /^under the photo of the Centro de Estudiantes project page's header the copy holds, in order, the label, the title, the pitch and the buttons$/, run: (w) => {
+      onCentro(w);
+      const [hero, photo, band] = [csHero(w), teamPhoto(w), query(w, 'main .cs-band')];
+      if (Array.from(hero.children).join() !== [photo, band].join() || !(photo.compareDocumentPosition(band) & 4)) fail('The band is not under the photo');
+      const copy = query(w, 'main .cs-band .cs-copy');
+      const found = Array.from(copy.children).map((node) => (node.classList.contains('kicker') ? 'label' : node.tagName === 'H1' ? 'title' : node.classList.contains('pitch') ? 'pitch' : node.classList.contains('actions') ? 'buttons' : node.tagName));
+      if (found.join() !== 'label,title,pitch,buttons') fail(`The copy holds ${found.join(', ')}`);
+    } },
+    { pattern: /^the card of figures of the Centro de Estudiantes project page sits (under|beside|<place>) the copy$/, run: (w, place) => {
+      onCentro(w);
+      if (place === '<place>') return;
+      placed(w, query(w, 'main .cs-band .cs-copy'), csStats(w), place, 'The card of figures');
+    } },
+    { pattern: /^the card of figures of the Centro de Estudiantes project page holds 2 figures$/, run: (w) => {
+      onCentro(w);
+      if (csFigures(w).length !== 2) fail(`The card holds ${csFigures(w).length} figures`);
+    } },
+    { pattern: /^figure (.+) of the card of figures of the Centro de Estudiantes project page reads "(.+)" with "(.+)"$/, run: (w, at, number, line) => {
+      onCentro(w);
+      const item = nth(csFigures(w), at, 'figure');
+      same(text(item.querySelector('dt')), number, `Figure ${at}'s number`);
+      same(text(item.querySelector('dd')), line, `Figure ${at}'s line`);
+    } },
+    { pattern: /^figure (.+) of the card of figures of the Centro de Estudiantes project page holds the same number and line as figure (.+) of the Centro de Estudiantes panel in (.+)$/, run: (w, at, panelAt, language) => {
+      onCentro(w);
+      if (at !== panelAt) fail('The sentence compares two different figures');
+      const [mine, theirs] = [nth(csFigures(w), at, 'figure'), nth(csPanelFigures(w, language), panelAt, 'panel figure')];
+      same(text(mine.querySelector('dt')), text(theirs.querySelector('dt')), `Figure ${at}'s number`);
+      same(text(mine.querySelector('dd')), text(theirs.querySelector('dd')), `Figure ${at}'s line`);
+    } },
+    { pattern: /^under the count of section 01 of the Centro de Estudiantes project page a margin note reads "(.+)" with "(.+)"$/, run: (w, number, label) => {
+      onCentro(w);
+      const [count, note] = [query(w, 'main .cs-count'), query(w, 'main .cs-tally')];
+      const items = Array.from(note.children);
+      if (items.length !== 1) fail(`The margin note holds ${items.length} figures`);
+      same(text(items[0].querySelector('dt')), number, 'The margin note\'s number');
+      same(text(items[0].querySelector('dd')), label, 'The margin note\'s label');
+      if (!csSpread(w, '01').contains(note) || !(count.compareDocumentPosition(note) & 4)) fail('The margin note does not come after the count, in its section');
+      if (laysInRow(w, count.parentElement!)) fail('The margin note stands beside the count');
+      if (note.closest('.cs-stats')) fail('The margin note is in the header\'s card');
+    } },
+    { pattern: /^"(.+)" shows on the Centro de Estudiantes project page only as the votes under the bar of row 1 of section 01$/, run: (w, votes) => {
+      onCentro(w);
+      if (votes === '<votes>') return;
+      const everywhere = open(w).documentElement.outerHTML.split(votes).length - 1;
+      if (everywhere !== 1) fail(`"${votes}" shows ${everywhere} times on the page`);
+      same(votesOf(nth(voteRows(w), '1', 'row')), votes, 'The votes under the first bar');
+    } },
+    { pattern: /^row (.+) of section 01 of the Centro de Estudiantes project page shows its name, its note and its share, its bar under them and its votes under the bar$/, run: (w, at) => {
+      onCentro(w);
+      const row = nth(voteRows(w), at, 'row');
+      const found = Array.from(row.children).map((node) => (node.classList.contains('cs-list') ? 'list' : node.classList.contains('cs-share') ? 'share' : node.classList.contains('track') ? 'bar' : node.classList.contains('cs-votes') ? 'votes' : node.tagName));
+      if (found.join() !== 'list,share,bar,votes') fail(`Row ${at} holds ${found.join(', ')}`);
+      for (const part of ['.cs-list strong', '.cs-list span', '.cs-share']) if (!text(row.querySelector(part))) fail(`Row ${at} shows no ${part}`);
+      if (!/grid$/.test(declared(w, row, 'display') ?? '')) fail('The row is not a grid');
+      for (const part of ['.track', '.cs-votes']) if (!spans(w, row.querySelector(part)!) && columns(w, row) !== 1) fail(`The ${part} of row ${at} does not span under the name, note and share`);
+    } },
+    { pattern: /^the share of row (.+) of section 01 of the Centro de Estudiantes project page is set no smaller than the heading of section 01$/, run: (w, at) => {
+      onCentro(w);
+      const share = csFontSize(w, nth(voteRows(w), at, 'row').querySelector('.cs-share') ?? fail(`Row ${at} has no share`));
+      const title = csFontSize(w, csSpread(w, '01').querySelector('h2') ?? fail('Section 01 has no heading'));
+      if (share < title) fail(`The share is set at ${share}px, smaller than the heading's ${title}px`);
+    } },
+    { pattern: /^the votes under the bar of row (.+) of section 01 of the Centro de Estudiantes project page read "(.+)"$/, run: (w, at, votes) => {
+      onCentro(w);
+      const row = nth(voteRows(w), at, 'row');
+      const shown = row.querySelector('.cs-votes') ?? fail(`Row ${at} shows no votes`);
+      if (!(row.querySelector('.track')!.compareDocumentPosition(shown) & 4)) fail('The votes are not under the bar');
+      same(text(shown), votes, `The votes of row ${at}`);
+      const election = projectPage('centro-estudiantes').sections.find((item: { id: string }) => item.id === 'election');
+      same(text(shown.querySelector('span')), election.votesWord[code(w)], 'The word after the votes');
+    } },
+    { pattern: /^a lilac rule stands over section (.+) of the Centro de Estudiantes project page$/, run: (w, number) => {
+      onCentro(w);
+      const spread = csSpread(w, number);
+      const rule = declared(w, spread, 'border-top') ?? fail(`Section ${number} has no rule over it`);
+      if (!rule.toLowerCase().includes(LILAC) || !((lengthDeclared(w, spread, 'border-top-width') ?? 1) > 0) || /\bnone\b/.test(rule)) fail(`The rule over section ${number} is "${rule}", not lilac`);
+    } },
+    { pattern: /^the name line and the heading of section (.+) of the Centro de Estudiantes project page stand (above|in the margin, beside|<place>) its body$/, run: (w, number, place) => {
+      onCentro(w);
+      if (!/^0[1-9]$/.test(number)) fail(`"${number}" is not a section number as the page writes it`);
+      if (place !== '<place>' && place !== 'above' && place !== 'in the margin, beside') fail(`Unknown place "${place}"`);
+      const spread = csSpread(w, number);
+      const [margin, body] = [spread.querySelector('.cs-margin') ?? fail('The section has no margin'), spread.querySelector('.cs-body') ?? fail('The section has no body')];
+      if (!margin.querySelector('.tag') || !margin.querySelector('h2')) fail('The margin does not hold the name line and the heading');
+      if (!(margin.compareDocumentPosition(body) & 4)) fail('The margin does not come before the body');
+      if (place === '<place>') return;
+      if (laysInRow(w, spread) !== (place !== 'above')) fail(`The name line and the heading are not ${place} the body`);
+    } },
+    { pattern: /^the margin of section (.+) of the Centro de Estudiantes project page stays in view while its body scrolls$/, run: (w, number) => {
+      onCentro(w);
+      const spread = csSpread(w, number);
+      const margin = spread.querySelector('.cs-margin') ?? fail('The section has no margin');
+      if (declared(w, margin, 'position') !== 'sticky' || declared(w, margin, 'top') === undefined) fail('The margin is not sticky with a top offset');
+      if (declared(w, margin, 'align-self') !== 'start') fail('The margin stretches over the whole body: it would have nothing to slide in');
+      if (!laysInRow(w, spread)) fail('The margin is not beside the body');
+    } },
+    { pattern: /^the body of section 03 of the Centro de Estudiantes project page spans the whole width of the spread$/, run: (w) => {
+      onCentro(w);
+      const spread = csSpread(w, '03');
+      const body = spread.querySelector('.cs-body') ?? fail('The section has no body');
+      if (columns(w, spread) !== 1) fail(`The section is in ${columns(w, spread)} columns: its body does not span the spread`);
+      for (const property of ['width', 'max-width']) {
+        const value = declared(w, body, property);
+        if (value !== undefined && value !== '100%' && value !== 'none') fail(`The body's ${property} is ${value}`);
+      }
+      if (declared(w, spread.querySelector('.cs-margin')!, 'position') === 'sticky') fail('The heading still travels beside the body');
+    } },
+    { pattern: /^the class frames of course (.+) of the Centro de Estudiantes project page stand under its heading$/, run: (w, course) => {
+      onCentro(w);
+      const found = nth(coursesOf(w), course, 'course');
+      const [title, row] = [found.querySelector('h3')!, framesOf(found)[0]?.closest('ul') ?? fail('The course has no row of frames')];
+      if (!(title.compareDocumentPosition(row) & 4) || title.contains(row)) fail('The frames do not come after the course\'s heading');
+      if (laysInRow(w, found)) fail('The frames stand beside the heading');
+      if (!csSpread(w, '03').querySelector('.cs-body')!.contains(row)) fail('The frames are not in the spread\'s body');
+    } },
+    { pattern: /^the class frames of the Centro de Estudiantes project page are all the same size$/, run: (w) => {
+      onCentro(w);
+      const rows = coursesOf(w).map((course) => framesOf(course)[0]?.closest('ul') ?? fail('A course has no row of frames'));
+      const across = columns(w, rows[0]);
+      for (const row of rows) {
+        const tracks = trackWidths(w, row);
+        if (columns(w, row) !== across || !new RegExp(`^repeat\\(${across},(minmax\\(0,1fr\\)|1fr)\\)$`).test(tracks)) fail(`The row's tracks are "${tracks}", not ${across} equal ones`);
+      }
+      const images = classFrames(w).map((item) => item.querySelector('img')!);
+      const [first] = images;
+      for (const image of images) {
+        for (const property of ['aspect-ratio', 'width', 'height', 'object-fit']) {
+          if (declared(w, image, property) !== declared(w, first, property)) fail(`A frame declares ${property} ${declared(w, image, property)}, another ${declared(w, first, property)}`);
+        }
+        for (const node of [image.closest('figure')!, image.closest('li')!]) for (const property of ['width', 'height', 'grid-column', 'grid-row', 'flex']) {
+          if (declared(w, node, property) !== undefined) fail(`A frame's box declares ${property}`);
+        }
+      }
+    } }
+  ];
+
   const steps = [
     ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...centroSteps, ...roundSteps, ...menuSteps, ...varietySteps
+    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...centroSteps, ...centroLayoutSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage };
 }
