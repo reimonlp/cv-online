@@ -148,7 +148,7 @@ const PANEL_IDS: Record<string, string> = {
   hero: 'hero', 'bdd-pipeline': 'bdd-pipeline', 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos',
   'archnas and fan controller': 'ventiladores', 'Turnero del CED': 'turnero', Turnero: 'turnero', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Pyzza!': 'pizzas', 'Curso Inicial 2022': 'curso-inicial',
   'Centro de Estudiantes': 'leadership', 'FAU technical support': 'fau', 'Restobar Friends': 'friends', 'vegan pizza venture': 'pizzas',
-  skills: 'conocimientos', education: 'formacion', contact: 'contacto'
+  skills: 'conocimientos', education: 'formacion', contact: 'contacto', 'Curso Inicial': 'curso-inicial'
 };
 const panelId = (name: string) => PANEL_IDS[name] ?? fail(`Unknown panel "${name}"`);
 const panelNode = (w: PortfolioWorld, name: string) => query(w, `#${panelId(name)}`);
@@ -578,8 +578,8 @@ const inkContrast = (w: PortfolioWorld, node: Element) => {
   return Math.min(...colours.map((colour) => contrastOf(w, clipped ? node.parentElement! : node, colour)));
 };
 // Every text of a node that is shown reaches 4.5 to 1 against what is behind it.
-function textsReachContrast(w: PortfolioWorld, container: Element, what: string) {
-  const holders = Array.from(container.querySelectorAll('*')).filter((node) =>
+function textsReachContrast(w: PortfolioWorld, container: Element, what: string, exempt?: string) {
+  const holders = Array.from(container.querySelectorAll('*')).filter((node) => !(exempt && node.closest(exempt)) &&
     Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? '')) && shownElement(w.sheet, node, w.media));
   if (!holders.length) fail(`${what} has no text`);
   for (const node of holders) {

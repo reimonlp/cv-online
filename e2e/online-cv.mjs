@@ -464,7 +464,8 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
     return [...document.querySelectorAll(${JSON.stringify(root)})]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
       // The Pyzza! wordmark, on its panel and as its page's title, is a logotype in its own colours, exempt from contrast (R11, R27, R55).
-      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .pizza-page h1.wordmark, .ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark, .pizza-page h1.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      // A ghost number (the panels' and Curso Inicial's "16") is decoration hidden from assistive technology, exempt as well.
+      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .pizza-page h1.wordmark, .ghost, .ci-ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark, .pizza-page h1.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
         const style = getComputedStyle(element);
@@ -3834,13 +3835,13 @@ flow('Flow 40 — Curso Inicial project page', async () => {
   const data = projectPage('curso-inicial');
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
-  const FRAMES = '.browser, .avatar';
   const HEADER = 'Curso Inicial 2022 - UNLP Informática';
+  const { seal } = panel('curso-inicial');
 
-  // Steps 1 and 12: first visit in Spanish, deep violet with its glow and gold accent, its title and favicon; nothing from outside the site.
+  // Steps 1 and 13: first visit in Spanish, deep violet with its glow and gold accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.ci-header b')).color })`);
   assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Curso Inicial 2022 — reimon.dev', '/assets/icon.svg']);
   assert.deepEqual([first.ground, first.accent], ['rgb(22, 2, 31)', 'rgb(255, 197, 15)']);
   assert.ok(first.glow.includes('rgb(106, 26, 134)'), 'the violet glow');
@@ -3873,9 +3874,9 @@ flow('Flow 40 — Curso Inicial project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    // Steps 3 to 10: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       const wanted = pair[language].replaceAll('`', '');
       assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
       const left = pair[other].replaceAll('`', '');
@@ -3884,58 +3885,87 @@ flow('Flow 40 — Curso Inicial project page', async () => {
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|ingreso_info_unlp|\/buscar|\/c\//i, `${language}: no author's name, phone, repository or endpoint`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
-    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
-      title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
-      window: [document.querySelectorAll('.intro .browser').length, document.querySelector('.intro .browser .addr').textContent, document.querySelectorAll('.intro .browser img').length,
-        document.querySelectorAll('.intro .browser :is(a, button)').length, document.querySelectorAll('.intro :is(.android, .tv)').length],
-      seal: [document.querySelectorAll('.advisor .avatar img').length, getComputedStyle(document.querySelector('.advisor .avatar img')).borderRadius, document.querySelectorAll('.advisor :is(.android, .browser, .tv)').length],
-      bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-      mono: [...document.querySelectorAll('.stages code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
-      cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.safety ol li h3')].map((node) => node.textContent),
-      chips: [...document.querySelectorAll('.stack .chips li')].map((node) => node.textContent),
+    // Step 5: five week rows, each name with no number, the week label in the gutter.
+    const names = await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`);
+    assert.deepEqual(names, data.sections.map((section) => sectionName(data, section)[language]), `${language}: the five names`);
+    assert.ok(names.every((name) => !/\d/.test(name)) && !/\b0[1-5] ·/.test(body), `${language}: no section number`);
+    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.ci-hero .kicker .chapter')).color, logo: document.querySelectorAll('.ci-hero svg, .bdd-mark').length,
+      title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color, getComputedStyle(document.querySelector('h1 em')).display],
+      window: [document.querySelectorAll('.ci-window .browser').length, document.querySelector('.ci-window .browser .addr').textContent, document.querySelectorAll('.ci-window .browser img').length,
+        document.querySelectorAll('.ci-window :is(a, button)').length, document.querySelectorAll('.ci-hero :is(.android, .tv)').length],
+      seal: [document.querySelectorAll('.ci-seal').length, getComputedStyle(document.querySelector('.ci-seal')).borderRadius, document.querySelector('.ci-seal').closest('a, button') === null,
+        document.querySelectorAll('.ci-advisor img').length],
+      ghost: [document.querySelector('.ci-ghost').textContent, document.querySelector('.ci-ghost').getAttribute('aria-hidden')],
+      band: [getComputedStyle(document.querySelector('.ci-header'), '::before').backgroundColor, getComputedStyle(document.querySelector('.ci-header'), '::before').transform !== 'none'],
+      figures: [...document.querySelectorAll('.ci-header > li')].map((node) => [node.querySelector('b').textContent, node.textContent.replace(/\\s+/g, ' ').trim(), getComputedStyle(node.querySelector('b')).color,
+        getComputedStyle(node).backgroundColor, parseFloat(getComputedStyle(node).borderTopWidth) + parseFloat(getComputedStyle(node).borderLeftWidth)]),
+      bandDisplay: getComputedStyle(document.querySelector('.ci-header')).display,
+      days: [...document.querySelectorAll('.ci-day')].map((node) => [node.querySelector('b').textContent, node.textContent.slice(node.querySelector('b').textContent.length), node.getAttribute('aria-hidden'), getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
+      events: [...document.querySelectorAll('.ci-events li')].map((node) => [node.querySelector('b').textContent, getComputedStyle(node).backgroundColor, getComputedStyle(node).color]),
+      bold: [...document.querySelectorAll('.ci-events b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).length,
+      mono: [...document.querySelectorAll('.ci-events code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
+      cards: [...document.querySelectorAll('.ci-rules h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.ci-pass li h3')].map((node) => node.textContent),
+      chips: [...document.querySelectorAll('.ci-stack .chips li')].map((node) => node.textContent),
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
-    assert.deepEqual(content.title, [data.title[language], '2022', 'rgb(255, 197, 15)'], `${language}: the title with its gold "2022"`);
+    assert.deepEqual(content.title, [data.title[language], '2022', 'rgb(255, 197, 15)', 'block'], `${language}: the title with its gold "2022" on a line of its own`);
     assert.deepEqual(content.window, [1, HEADER, 1, 0, 0], `${language}: the capture alone in its window, untranslated header, not a control`);
-    assert.deepEqual(content.seal, [1, '50%', 0], `${language}: the round seal with no frame`);
-    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
+    assert.deepEqual(content.seal, [1, '50%', true, 0], `${language}: the round seal over the window, not a control, and none in section 02`);
+    assert.deepEqual(content.ghost, ['16', 'true'], `${language}: the ghost "16", hidden`);
+    assert.deepEqual(content.band, ['rgb(141, 18, 48)', true], `${language}: the tilted crimson band`);
+    assert.equal(content.bandDisplay, 'flex', `${language}: the figures run as text`);
+    assert.deepEqual(content.figures, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, 'rgb(255, 197, 15)', 'rgba(0, 0, 0, 0)', 0]),
+      `${language}: each number in gold before its words, in no box`);
+    assert.deepEqual(content.days, data.sections.map((section) => [section.week.label[language], section.week.date[language], 'true', true]), `${language}: the weeks in the gutter, hidden, in monospace`);
+    assert.deepEqual(content.events, part('advisor').steps.map((step) => [step.lead[language], 'rgb(47, 118, 194)', 'rgb(255, 255, 255)']), `${language}: the events in #2f76c2 with white text`);
+    assert.equal(content.bold, 4, `${language}: the steps' leads in bold`);
     assert.deepEqual(content.mono, [['M7A', true]], `${language}: the group code alone in monospace`);
     assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four cards`);
     assert.deepEqual(content.pass, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four pass items`);
     assert.deepEqual(content.chips, ['Python', 'Flask', 'Jinja', 'FullCalendar', 'JavaScript', 'Bootstrap', 'jQuery']);
     assert.deepEqual(content.anchors, ['../#curso-inicial', '#contacto', '#advisor-title', `mailto:${PROFILE.email}`, '../#curso-inicial'], `${language}: five links, all in this tab`);
 
-    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
-    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+    // Steps 3 to 8, 11 and 12: the month by width, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
-      const wide = widthOf(size) >= 960;
+      const width = widthOf(size);
+      const wide = width >= 960;
       const m = await evaluate(`(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
-        const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
-        const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const copy = box('.ci-copy'), frame = box('.ci-window .browser'), seal = box('.ci-seal');
         return { wide: document.documentElement.scrollWidth - innerWidth,
-          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          cards: inFirstRow('.gates .cards > li'), windowWidth: box('.intro .browser').width,
-          window: [beside('.intro h1', '.intro .browser'), under('.intro .actions', '.intro .browser')], seal: [beside('.advisor .stages', '.advisor .avatar'), under('.advisor .stages', '.advisor .avatar')] };
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg, .ci-ghost') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          window: [frame.left >= copy.right && frame.top < copy.bottom, frame.bottom <= copy.top],
+          corner: seal.left < frame.right && seal.right > frame.right - seal.width / 2 && seal.top < frame.bottom && seal.bottom > frame.bottom - seal.height / 2,
+          bandUnder: box('.ci-header').top >= box('.ci-hero').bottom,
+          gutter: Math.round(box('.ci-day').width), rows: document.querySelectorAll('.ci-week').length,
+          events: inFirstRow('.ci-events li'), rules: inFirstRow('.ci-rules li'), pass: inFirstRow('.ci-pass li'),
+          arrows: [...document.querySelectorAll('.ci-pass li')].filter((node) => !['none', 'normal'].includes(getComputedStyle(node, '::after').content)).length };
       })()`);
-      assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
-      assert.deepEqual([m.window, m.seal], [[wide, !wide], [wide, !wide]], `${at}: the window and the seal beside or under their text`);
-      if (wide) assert.ok(m.windowWidth <= 600.5, `${at}: the window is ${m.windowWidth}px wide`);
+      assert.deepEqual([m.wide, m.past], [0, []], `${at}: no sideways scroll, nothing past the sides`);
+      assert.deepEqual(m.window, [wide, !wide], `${at}: the window ${wide ? 'at the right of' : 'on top of'} the copy`);
+      assert.equal(m.corner, true, `${at}: the seal over the window's corner`);
+      assert.equal(m.bandUnder, true, `${at}: the band under the hero`);
+      assert.equal(m.rows, 5, `${at}: five week rows`);
+      assert.equal(m.gutter, width >= 720 ? 110 : 64, `${at}: the gutter`);
+      assert.deepEqual([m.events, m.rules, m.pass, m.arrows], [wide ? 4 : width >= 720 ? 2 : 1, wide ? 4 : 2, wide ? 4 : 1, wide ? 3 : 0], `${at}: the events, the rules and the pass`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
-      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+      if (['390x844', '960x900', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
     }
 
-    // Step 11: one main landmark, the capture and the seal described, the window's controls out of the tree, and every control by keyboard.
+    // Step 12: one main landmark, the capture and the seal described, the window's controls, the ghost and the week labels out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language]], `${language}: the capture and the seal`);
-    assert.equal(await evaluate(`[...document.querySelectorAll('.intro .browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the window's controls are not read`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], seal.alt[language]], `${language}: the capture and the seal`);
+    const read = tree.filter(({ role }) => role === 'StaticText').map(({ name }) => name);
+    // The first figure also reads "16", so the ghost is checked by its aria-hidden above.
+    assert.ok(data.sections.every((section) => !read.some((text) => text.includes(section.week.label[language]))), `${language}: the week labels are not read`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.ci-window .browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the window's controls are not read`);
     await viewport('1440x900');
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
@@ -3948,8 +3978,8 @@ flow('Flow 40 — Curso Inicial project page', async () => {
     assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(6).keys()], `${language}: Tab reaches every control`);
   }
 
-  // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
-  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#advisor-title', '#advisor-title']]) {
+  // Steps 3 and 10: the two jumps stay here, and the last button leads back to the panel.
+  for (const [selector, hash, target] of [['.ci-copy .actions a:first-child', '#contacto', '#contacto h2'], ['.ci-copy .actions a:last-child', '#advisor-title', '#advisor-title']]) {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
@@ -3958,21 +3988,6 @@ flow('Flow 40 — Curso Inicial project page', async () => {
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
   assert.equal(await evaluate('location.pathname + location.hash'), '/#curso-inicial');
-
-  // Step 13: print from a desktop and a phone window: the capture in its window with its header, and the seal.
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '390x844']) {
-      await openPage(language, { size });
-      await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
-        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
-        header: [...document.querySelectorAll('.intro .browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
-      await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, header: 1, images: 2, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
-    }
-  }
 });
 
 flow('Flow 41 — Cinema CEFI project page', async () => {
@@ -4477,8 +4492,8 @@ flow('Flow 44 — Section jumps clear the top bar', async () => {
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       await open({ size, path: `${id}/` });
-      // The template's header, or the hero of a page with a layout of its own (R52, R55, R56).
-      await clickOn(`:is(.intro, .rb-hero, .pz-hero, .cs-hero) .actions a[href="${href}"]`);
+      // The template's header, or the hero of a page with a layout of its own (R52, R53, R55, R56).
+      await clickOn(`:is(.intro, .rb-hero, .pz-hero, .cs-hero, .ci-hero) .actions a[href="${href}"]`);
       await sleep(300);
       const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num, .tag');
         return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom),
@@ -4783,7 +4798,8 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     germinator: ['gm-caption', 'gm-kicker', 'gm-phone', 'gm-specs', 'gm-title'],
     reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'],
     pyzza: ['pz-kicker', 'pz-title', 'pz-window'],
-    'centro-estudiantes': ['cs-kicker', 'cs-photo', 'cs-stats', 'cs-title']
+    'centro-estudiantes': ['cs-kicker', 'cs-photo', 'cs-stats', 'cs-title'],
+    'curso-inicial': ['ci-ghost', 'ci-kicker', 'ci-seal', 'ci-title', 'ci-window']
   };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {

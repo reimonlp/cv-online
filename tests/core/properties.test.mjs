@@ -551,3 +551,14 @@ test('property: a section name loses its number exactly on a page with a layout 
     }
   }
 });
+
+test('property: every Curso Inicial section carries its week label and date in both languages, numbered in order', () => {
+  const page = PAGES.find((candidate) => candidate.id === 'curso-inicial');
+  const weeks = page.sections.filter((section) => section.week).map((section) => section.week);
+  assert.equal(weeks.length, 5);
+  weeks.forEach((week, index) => {
+    assert.equal(week.label.es, `SEM ${index + 1}`);
+    assert.equal(week.label.en, `WK ${index + 1}`);
+    for (const language of LANGUAGES) assert.ok(week.date[language].length > 0);
+  });
+});

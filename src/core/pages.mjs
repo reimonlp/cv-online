@@ -781,6 +781,9 @@ function reibotPage() {
   };
 }
 
+// R53 (S10, S11): the week label of a Curso Inicial section, its course week and the date it starts, in the gutter.
+const courseWeek = (number, date) => ({ label: t(`SEM ${number}`, `WK ${number}`), date: t(date) });
+
 // The Curso Inicial page, the case of the web app that published the 2022 intake timetables.
 // Its facts come from the app's code; it gives no usage figures and does not link its repository.
 function cursoInicialPage() {
@@ -819,6 +822,7 @@ function cursoInicialPage() {
       {
         id: 'problem',
         name: t('01 · El problema', '01 · The problem'),
+        week: courseWeek(1, '1/2'),
         title: t('Un horario distinto para cada comisión', 'A different timetable for every group'),
         body: t(
           'Tres materias, prácticas y teorías, mañana y tarde, y dos divisiones que se turnaban el aula: ninguna comisión cursaba igual que otra y ninguna semana se repetía del todo. Cada ingresante necesitaba ver su propio mes, con el día, la hora y si cada clase era en el aula o por Webex, sin descifrar la grilla de todo el curso.',
@@ -828,6 +832,7 @@ function cursoInicialPage() {
       {
         id: 'advisor',
         name: t('02 · Cómo se usa', '02 · How it is used'),
+        week: courseWeek(2, '7/2'),
         title: t('Tu comisión, tu mes', 'Your group, your month'),
         steps: [
           { lead: t('Escribir.', 'Type.'), text: t('El ingresante escribe su comisión, `M7A` por ejemplo; la app la pasa a mayúsculas y, si no existe, vuelve al inicio.', 'The incoming student types their group, `M7A` for instance; the app turns it to capitals and, if it does not exist, goes back to the start.') },
@@ -840,6 +845,7 @@ function cursoInicialPage() {
       {
         id: 'gates',
         name: t('03 · Las reglas', '03 · The rules'),
+        week: courseWeek(3, '14/2'),
         title: t('La alternancia, calculada', 'The rotation, worked out'),
         lead: t(
           'La app no guarda ningún horario: arma el de cada comisión a partir de una sola grilla semanal y de estas reglas:',
@@ -855,6 +861,7 @@ function cursoInicialPage() {
       {
         id: 'safety',
         name: t('04 · Del código al calendario', '04 · From the code to the calendar'),
+        week: courseWeek(4, '21/2'),
         title: t('Un mes armado en una sola pasada', 'A month built in a single pass'),
         lead: t(
           'Todo pasa en el servidor, cada vez que alguien busca su comisión:',
@@ -870,6 +877,7 @@ function cursoInicialPage() {
       {
         id: 'stack',
         name: t('05 · Con qué está hecho', '05 · What it is built with'),
+        week: courseWeek(5, '28/2'),
         title: t('Sin base de datos ni cuentas', 'No database, no accounts'),
         chips: tech('Python', 'Flask', 'Jinja', 'FullCalendar', 'JavaScript', 'Bootstrap', 'jQuery'),
         body: t(
@@ -1404,11 +1412,11 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
 
-// R48, R49, R52, R55, R56 (S1, S2, S3, S14): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes), built around their piece; every other page uses the template.
+// R48, R49, R52, R53, R55, R56 (S1, S2, S3, S14): the pages with a layout of their own (Germinator, reiBOT, Curso Inicial, Pyzza!, Centro de Estudiantes), built around their piece; every other page uses the template.
 const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
-// R49, R52, R55, R56 (S3, S14): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
+// R49, R52, R53, R55, R56 (S3, S14): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
 // with a layout of its own, numbered ("02 · Cómo se usa") on the template.
 export function sectionName(page, section) {
   if (!hasOwnLayout(page)) return section.name;

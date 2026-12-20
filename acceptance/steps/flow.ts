@@ -51,6 +51,13 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.eyebrow', page: '.cs-hero .kicker' },
     'card of figures': { panel: '.poster-stats', page: '.cs-stats' }
+  },
+  'Curso Inicial': {
+    window: { panel: '.browser', page: '.ci-window .browser' },
+    seal: { panel: '.seal', page: '.ci-seal' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.kicker', page: '.ci-hero .kicker' },
+    'ghost "16"': { panel: '.ghost', page: '.ci-ghost' }
   }
 };
 
@@ -376,12 +383,13 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages with a layout of their own that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|election row|margin note of the election|<piece>) of the (Germinator|Centro de Estudiantes|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|election row|margin note of the election|figures band|week row|<piece>) of the (Germinator|Centro de Estudiantes|Curso Inicial|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
         Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' },
-        'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' }
+        'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
+        'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
       const found = Array.from(page.document.querySelectorAll(selector));
