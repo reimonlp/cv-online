@@ -2302,5 +2302,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#curso-inicial.flowing h2, .month-page h1) { view-transition-name: ci-title; }
 :is(#curso-inicial.flowing .kicker, .ci-hero .kicker) { view-transition-name: ci-kicker; }
 :is(#curso-inicial.flowing .ghost, .ci-ghost) { view-transition-name: ci-ghost; }
+:is(#cinema.flowing .cinema-screen .screen, .cn-screen .screen) { view-transition-name: cn-screen; }
+:is(#cinema.flowing h2, .theatre-page h1) { view-transition-name: cn-title; }
+:is(#cinema.flowing .kicker, .cn-bar .kicker) { view-transition-name: cn-kicker; }
+:is(#cinema.flowing .curtain:first-child, .cn-curtain:first-child) { view-transition-name: cn-curtain-left; }
+:is(#cinema.flowing .curtain + .curtain, .cn-curtain + .cn-curtain) { view-transition-name: cn-curtain-right; }
 /* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
 .flowing :is(h2, .kicker, .eyebrow) { width: fit-content; }

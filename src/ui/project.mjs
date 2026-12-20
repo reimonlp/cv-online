@@ -453,10 +453,51 @@ function cursoLayout(document, page, language) {
   ];
 }
 
+// Cinema CEFI: the panel's theatre. The curtains frame the stage, the projector's beam falls on the big
+// screen with the week's results, and the title bar sits under it, as on the panel; the figures light the
+// marquee, the story reads as the night's programme: every section opens on its ticket, the rules are four
+// tickets, the way from Trello to the screen runs as a film strip, the app's screens hang in the dark.
+function cinemaLayout(document, page, language) {
+  const problem = sectionOf(page, 'problem');
+  const advisor = sectionOf(page, 'advisor');
+  const gates = sectionOf(page, 'gates');
+  const flow = sectionOf(page, 'safety');
+  const screens = sectionOf(page, 'app');
+  const stack = sectionOf(page, 'stack');
+  const head = (section) => heading(document, page, section, language);
+  const reused = (section, key) => part(document, section, `cn-${key}`, BODIES[key](document, section, language, head(section)).flat());
+  return [
+    h(document, 'div', { class: 'cn-stage', 'aria-hidden': 'true' },
+      h(document, 'i', { class: 'cn-curtain' }), h(document, 'i', { class: 'cn-curtain' }), h(document, 'i', { class: 'cn-beam' })),
+    h(document, 'section', { class: 'cn-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'cn-screen' }, still(document, page.capture, language, { loading: 'eager' })),
+      h(document, 'div', { class: 'cn-bar' },
+        h(document, 'div', {},
+          label(document, page, language, 'kicker'),
+          h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
+          h(document, 'p', { class: 'pitch' }, page.pitch[language])),
+        actions(document, page.actions, language))),
+    h(document, 'dl', { class: 'cn-marquee' }, page.figures.map((figure) => h(document, 'div', {},
+      h(document, 'dt', {}, figure.value[language]),
+      h(document, 'dd', {}, figure.label[language])))),
+    h(document, 'div', { class: 'cn-programme' },
+      part(document, problem, 'cn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      reused(advisor, 'advisor'),
+      part(document, gates, 'cn-gates', head(gates), h(document, 'p', {}, gates.lead[language]),
+        h(document, 'ul', { class: 'cn-tickets' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language))))),
+      part(document, flow, 'cn-flow', head(flow), h(document, 'p', {}, flow.lead[language]),
+        h(document, 'ol', { class: 'cn-strip' }, flow.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      reused(screens, 'app'),
+      reused(stack, 'stack')),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
   pyzza: { name: 'pizza-page', render: pyzzaLayout },
   'centro-estudiantes': { name: 'poster-page', render: centroLayout },
-  'curso-inicial': { name: 'month-page', render: cursoLayout }
+  'curso-inicial': { name: 'month-page', render: cursoLayout },
+  cinema: { name: 'theatre-page', render: cinemaLayout }
 };

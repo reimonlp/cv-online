@@ -807,6 +807,62 @@ body.curso-inicial { overflow-x: clip; }
   .ci-pass li + li::after { content: "→" / ""; position: absolute; top: 14px; left: -22px; color: var(--c); font: 700 16px var(--font-mono); }
 }
 
+/* Cinema CEFI: the panel's theatre. Curtains at the sides of the stage, the projector's beam on the big
+   screen, the title bar under it; the figures on a marquee of bulbs; the story as the night's programme. */
+body.cinema { overflow-x: clip; }
+.theatre-page { position: relative; max-width: 1180px; }
+.cn-stage { position: absolute; top: -64px; left: calc(50% - 50vw); z-index: -1; width: 100vw; height: min(100svh, 980px); overflow: hidden; pointer-events: none; }
+.cn-curtain { position: absolute; top: 0; bottom: 0; left: 0; width: clamp(12px, 4vw, 64px); border-bottom-right-radius: 70% 10%; background: linear-gradient(90deg, #0007, transparent 45%, #0006), repeating-linear-gradient(90deg, #15204d 0 9px, #26367a 9px 16px, #0d1433 16px 24px); box-shadow: 6px 0 30px #000c; }
+.cn-curtain + .cn-curtain { right: 0; left: auto; transform: scaleX(-1); }
+.cn-beam { position: absolute; inset: 0; background: conic-gradient(from 156deg at 50% -14%, transparent 0deg, #ffe2a80f 12deg, #ffe2a824 24deg, #ffe2a80f 36deg, transparent 48deg); }
+.cn-hero { display: grid; gap: 22px; padding: 24px clamp(0px, 3vw, 40px) 0; }
+.cn-screen { display: grid; place-items: center; }
+.cn-screen .screen { width: min(900px, 100%); padding: 8px; border-radius: 6px; background: #000; box-shadow: 0 0 0 1px #ffffff20, 0 0 90px #ffe2a838, 0 32px 72px #000d; }
+.cn-screen .screen img { display: block; width: 100%; height: auto; max-height: 58svh; object-fit: cover; object-position: top; border-radius: 2px; }
+.cn-bar { display: grid; gap: 16px; width: min(900px, 100%); margin: 0 auto; padding-top: 16px; border-top: 1px solid #ffc65c36; }
+.theatre-page .kicker { width: fit-content; margin: 0 0 8px; }
+.theatre-page h1 { width: fit-content; margin: 0 0 10px; font-size: clamp(40px, 10vw, 60px); line-height: 1; letter-spacing: -.03em; color: #fff; }
+.theatre-page .pitch { max-width: 60ch; margin: 0; font-size: 16px; line-height: 1.6; }
+.cn-bar .actions { margin: 0; }
+/* The marquee: the figures in light, framed by a row of bulbs. */
+.cn-marquee { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; width: min(900px, 100%); margin: 64px auto 0; padding: 18px; border-radius: 10px; background: radial-gradient(circle, #ffe2a8 0 2.5px, transparent 3.5px) 0 0 / 18px 18px, #120c02; box-shadow: 0 0 40px #ffc65c26; }
+.cn-marquee div { margin: 6px; padding: 16px 14px; border-radius: 4px; background: #050915; text-align: center; }
+.cn-marquee dt { font: 800 clamp(40px, 9vw, 58px)/1 var(--font-display); color: #fff; text-shadow: 0 0 18px #ffe2a880; }
+.cn-marquee dd { margin: 8px 0 0; font: 600 11.5px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+/* The programme: one centred column, every section opening on its ticket. */
+.cn-programme { max-width: 900px; margin: 0 auto; }
+.cn-programme > .part > .tag, .cn-programme > .part > div > .tag { display: inline-block; position: relative; padding: 6px 14px 6px 22px; border-radius: 4px; background: var(--c); color: #1a1205; font-weight: 700; mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) ; }
+.cn-advisor .stages b { color: var(--c); }
+.cn-advisor .still.wide { width: 100%; max-width: none; margin: 22px 0 0; }
+.cn-advisor .still.wide .browser { box-shadow: 0 0 60px #ffe2a81f, 0 24px 50px #000c; }
+/* The rules: four tickets, each torn along its stub. */
+.cn-tickets { display: grid; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: ticket; }
+.cn-tickets li { position: relative; padding: 16px 18px 16px 64px; border: 1px dashed #ffc65c55; border-radius: 10px; background: linear-gradient(90deg, #ffc65c1f 0 46px, transparent 46px), #0d1433; counter-increment: ticket; }
+.cn-tickets li::before { content: counter(ticket, decimal-leading-zero) / ""; position: absolute; top: 50%; left: 0; width: 46px; translate: 0 -50%; text-align: center; color: var(--c); font: 700 15px var(--font-mono); writing-mode: vertical-rl; rotate: 180deg; }
+.cn-tickets h3 { margin: 0 0 4px; color: #fff; }
+/* From Trello to the screen: four frames of one film strip, its sprockets as decoration. */
+.cn-strip { display: grid; gap: 0; margin: 22px 0 0; padding: 22px 0; list-style: none; border-radius: 6px; background: radial-gradient(circle, #050915 0 4px, transparent 4.5px) 0 6px / 22px 100% repeat-x, radial-gradient(circle, #050915 0 4px, transparent 4.5px) 0 calc(100% - 6px) / 22px 100% repeat-x, #1b1b1f; background-size: 22px 12px, 22px 12px, auto; background-position: 0 4px, 0 calc(100% - 4px), 0 0; background-repeat: repeat-x, repeat-x, no-repeat; }
+.cn-strip li { margin: 0 12px; padding: 16px; border: 1px solid #ffffff14; background: #0b0f1e; }
+.cn-strip li + li { margin-top: 10px; }
+.cn-strip h3 { margin: 0 0 4px; color: var(--c); }
+.cn-app .views figure { box-shadow: 0 0 60px #ffe2a81f; }
+.theatre-page .cta { margin-top: 88px; }
+
+@media (min-width: 720px) {
+  .cn-marquee { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cn-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 960px) {
+  .cn-hero { min-height: calc(100svh - 120px); align-content: center; }
+  .cn-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; }
+  .cn-bar .actions { flex: none; }
+  .cn-advisor { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
+  .cn-advisor .still.wide { margin: 0; }
+  .cn-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 22px 6px; }
+  .cn-strip li { margin: 0 6px; }
+  .cn-strip li + li { margin-top: 0; }
+}
+
 /* On paper both pages print as the template's (R48): no buttons, nothing tilted. */
 @media print {
   .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
