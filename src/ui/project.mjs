@@ -454,8 +454,8 @@ function cursoLayout(document, page, language) {
 }
 
 // Cinema CEFI: the panel's theatre. The curtains frame the stage, the projector's beam falls on the big
-// screen with the week's results, and the title bar sits under it, as on the panel; the figures light the
-// marquee, the story reads as the night's programme: every section opens on its ticket, the rules are four
+// screen with the week's results, and the title bar sits under it, as on the panel; the facts are the
+// marquee's letter board, the story reads as the night's programme: every section opens on its ticket, the rules are four
 // tickets, the way from Trello to the screen runs as a film strip, the app's screens hang in the dark, and the 2022 flyers hang as the billboard beside the card that sent students to the vote.
 function cinemaLayout(document, page, language) {
   const problem = sectionOf(page, 'problem');
@@ -478,9 +478,9 @@ function cinemaLayout(document, page, language) {
           h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
           h(document, 'p', { class: 'pitch' }, page.pitch[language])),
         actions(document, page.actions, language))),
-    h(document, 'dl', { class: 'cn-marquee' }, page.figures.map((figure) => h(document, 'div', {},
-      h(document, 'dt', {}, figure.value[language]),
-      h(document, 'dd', {}, figure.label[language])))),
+    // The marquee's letter board: the facts as its lines of letters, one board and no boxes of figures.
+    h(document, 'ul', { class: 'cn-marquee' }, page.figures.map((figure) => h(document, 'li', {},
+      h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
     h(document, 'div', { class: 'cn-programme' },
       part(document, problem, 'cn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
       reused(advisor, 'advisor'),
