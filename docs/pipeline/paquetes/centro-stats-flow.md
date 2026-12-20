@@ -4,10 +4,10 @@ The Centro de Estudiantes panel (R29, `#leadership`) and its project page header
 
 ## Specs
 
-- S1 (R29, Poster): «The two figures are two lines of text and no card: no border, background or divider; each line puts its number in the violet accent #c59bff, larger than the words that follow it, and "61,92 %" / "61.92%" never splits across two lines.» (D1, D2)
-- S2 (R56, Centro de Estudiantes page header): «the panel's two figures (R29), as two lines of text with no card, ... the two lines beside the copy from 960px wide and under it below.» (D1, D2)
-- S3 (R56, Centro de Estudiantes figures): «The header's two lines of text hold the 61,92 % and the +3.500, the two of the panel, as R29 says.» (D1)
-- S4 (R59, Shared elements): «Centro de Estudiantes' team photo, title, label and two figures (the two lines of text of R29, which travel as one element),» (D2)
+- **S1** (R29, Poster): «The two figures are two lines of text and no card: no border, background or divider; each line puts its number in the violet accent #c59bff, larger than the words that follow it, and "61,92 %" / "61.92%" never splits across two lines.» (D1, D2)
+- **S2** (R56, Centro de Estudiantes page header): «the panel's two figures (R29), as two lines of text with no card, ... the two lines beside the copy from 960px wide and under it below.» (D1, D2)
+- **S3** (R56, Centro de Estudiantes figures): «The header's two lines of text hold the 61,92 % and the +3.500, the two of the panel, as R29 says.» (D1)
+- **S4** (R59, Shared elements): «Centro de Estudiantes' team photo, title, label and two figures (the two lines of text of R29, which travel as one element),» (D2)
 - D3: no rule added; R7 unchanged.
 
 ## Decisions
