@@ -459,7 +459,7 @@ Feature: Curso Inicial page
   Scenario: Curso Inicial page 35
     Given the screen is <size>
     And I open the Curso Inicial project page with no stored language
-    Then every step of section 02 of the Curso Inicial project page is a block in the blue #3a87d8 with white text
+    Then every step of section 02 of the Curso Inicial project page is a block in the blue #2f76c2 with white text
     And the steps of section 02 of the Curso Inicial project page are in <columns> columns
 
     Examples:
