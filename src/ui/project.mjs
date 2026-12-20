@@ -589,6 +589,52 @@ function turneroLayout(document, page, language) {
   ];
 }
 
+function tareasLayout(document, page, language) {
+  const project = panel('neurohogar');
+  const problem = sectionOf(page, 'problem');
+  const rules = sectionOf(page, 'safety');
+  const how = sectionOf(page, 'advisor');
+  const screens = sectionOf(page, 'app');
+  const history = sectionOf(page, 'speed');
+  const tested = sectionOf(page, 'tested');
+  const stack = sectionOf(page, 'stack');
+  // Each section is a row of the app's pending list: an empty checkbox, decoration, then the section.
+  const task = (section, ...body) => part(document, section, `th-task th-${section.id}`,
+    h(document, 'span', { class: 'th-box', 'aria-hidden': 'true' }),
+    h(document, 'div', { class: 'th-row' }, heading(document, page, section, language), ...body));
+  return [
+    h(document, 'section', { class: 'th-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'figure', { class: 'th-phone' }, phone(document, page.capture, language, { loading: 'eager' })),
+      h(document, 'div', { class: 'th-copy' },
+        label(document, page, language, 'kicker'),
+        h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
+        h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+        h(document, 'blockquote', { class: 'th-callout' }, project.callout[language]),
+        // The facts as the app writes an overdue task: plain data on one quiet line, no boxes of figures.
+        h(document, 'ul', { class: 'th-facts' }, page.figures.map((figure) => h(document, 'li', {},
+          h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
+        actions(document, page.actions, language))),
+    h(document, 'div', { class: 'th-list' },
+      task(problem, h(document, 'p', {}, problem.body[language])),
+      task(rules, h(document, 'p', {}, rules.lead[language]),
+        h(document, 'ol', { class: 'th-rules' }, rules.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      task(how, h(document, 'div', { class: 'th-how' },
+        stages(document, how.steps, language),
+        h(document, 'figure', { class: 'th-side' }, phone(document, how.capture, language)))),
+      task(screens, h(document, 'ul', { class: 'th-screens' }, screens.screens.map((screen) =>
+        h(document, 'li', {}, h(document, 'figure', {}, phone(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))))),
+      // How it evolves, as the app's history: grouped by day, each change a done row.
+      task(history, h(document, 'ol', { class: 'th-history' }, history.rows.map((row) =>
+        h(document, 'li', {}, h(document, 'time', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))),
+      // What the scenarios cover, by name only: counts per area would go stale with every release.
+      task(tested, h(document, 'p', {}, tested.lead[language]),
+        h(document, 'ul', { class: 'th-areas' }, tested.uses.map((area) => h(document, 'li', {}, area.name[language]))),
+        link(document, tested.more, language, { class: 'more' })),
+      task(stack, ...BODIES.stack(document, stack, language, null).slice(1))),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
@@ -597,5 +643,6 @@ const LAYOUTS = {
   'curso-inicial': { name: 'month-page', render: cursoLayout },
   cinema: { name: 'theatre-page', render: cinemaLayout },
   'bdd-pipeline': { name: 'pipeline-page', render: bddLayout },
-  turnero: { name: 'room-page', render: turneroLayout }
+  turnero: { name: 'room-page', render: turneroLayout },
+  'tareas-hogar': { name: 'list-page', render: tareasLayout }
 };
