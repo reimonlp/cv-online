@@ -1106,8 +1106,8 @@ flow('Flow 16 — Reduced motion', async () => {
   assert.ok(transition[1] > 1, 'the zoom jumps at once');
   await press('Escape');
 
-  // Step 3: on the way to and from the reiBOT and Pyzza! pages nothing travels or fades: the page is in place at once.
-  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza']]) {
+  // Step 3: on the way to and from the reiBOT, Pyzza! and Germinator pages nothing travels or fades: the page is in place at once.
+  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
@@ -3190,13 +3190,15 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
 flow('Flow 36 — Germinator project page', async () => {
   const PATH = 'germinator/';
   const data = projectPage('germinator');
+  const board = panel('proyectos');
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
+  const MONO = (selector) => `[...document.querySelectorAll('${selector}')].every((node) => getComputedStyle(node).fontFamily.includes('JetBrains Mono'))`;
 
   // Steps 1 and 13: first visit in Spanish, near-black green, with its title, description and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, description: document.querySelector('meta[name="description"]').content,
-    icon: new URL(document.querySelector('link[rel="icon"]').href).pathname, ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+    icon: new URL(document.querySelector('link[rel="icon"]').href).pathname, ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.part .tag')).color })`);
   assert.deepEqual([first.lang, first.title, first.description, first.icon], ['es', 'Germinator — reimon.dev', data.description.es, '/assets/icon.svg']);
   assert.deepEqual([first.ground, first.accent], ['rgb(7, 11, 8)', 'rgb(56, 226, 141)']);
   assert.ok(first.glow.includes('rgb(18, 48, 31)'), 'the green glow');
@@ -3218,29 +3220,59 @@ flow('Flow 36 — Germinator project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 10: every text of the data in this language, none of the other, and no name, phone, endpoint or repository.
+    // Steps 3 to 10: every text of the data in this language, none of the other, the names without numbers; no name, phone, endpoint or repository.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
       if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
     }
+    assert.doesNotMatch(body, /\b0\d · /, `${language}: no section number`);
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github/i, `${language}: no author's name, phone or repository`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .part .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(data, section)[language]), `${language}: the eight names, unnumbered`);
     const content = await evaluate(`(() => { const box = (node) => node.getBoundingClientRect(); const bar = (row) => box(row.querySelector('.fill')).width / box(row.querySelector('.track')).width;
-      return { hardware: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length, titles: [...document.querySelectorAll('.tier h3')].map((node) => node.textContent),
+      const after = (node, pseudo) => getComputedStyle(node, pseudo);
+      return { hardware: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length, title: document.querySelector('h1').textContent,
+        specs: [...document.querySelectorAll('.gm-hero .gm-specs > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]),
+        specsMono: ${MONO('.gm-specs :is(dt, dd)')},
+        order: ['.pitch', '.gm-specs', '.actions'].map((selector) => [...document.querySelector('.gm-copy').children].indexOf(document.querySelector('.gm-copy > ' + selector))),
+        caption: document.querySelector('.gm-phone figcaption')?.textContent, phones: document.querySelectorAll('.gm-phone .android').length,
+        leaf: [document.querySelector('.gm-leaf').getAttribute('aria-hidden'), getComputedStyle(document.querySelector('.gm-leaf')).pointerEvents, Number(getComputedStyle(document.querySelector('.gm-leaf')).opacity) < 1],
+        readout: [...document.querySelectorAll('.gm-readout > div')].map((cell) => [cell.querySelector('dt').textContent, cell.querySelector('dd').textContent]), readoutMono: ${MONO('.gm-readout dt')},
+        trace: [after(document.querySelector('.gm-bus'), '::before').content, parseFloat(after(document.querySelector('.gm-bus'), '::before').width)],
+        pads: [...document.querySelectorAll('.gm-bus > .part')].map((node) => after(node, '::before').content !== 'none' && parseFloat(after(node, '::before').width) > 4),
+        titles: [...document.querySelectorAll('.tier h3')].map((node) => node.textContent),
         links: [...document.querySelectorAll('.tiers > .wire')].map((node) => node.textContent), parts: document.querySelectorAll('.tier.core .outs li').length,
         bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-        cycle: document.querySelectorAll('.safety figure').length, bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
+        cuts: [...document.querySelectorAll('.gm-series > li h3')].map((node) => node.textContent),
+        heater: after(document.querySelector('.gm-series > li:last-child'), '::after').content,
+        bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
         anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length };
     })()`);
-    assert.deepEqual([content.hardware, content.logo, content.buttons], [hardware, 0, 0], `${language}: "Hardware" in its colour, no logo, still captures`);
+    // Step 3: the header as the panel's: the label, the title with no logo, the pitch, the panel's three spec rows in monospace, the buttons, the phone with its caption.
+    assert.deepEqual([content.hardware, content.logo, content.buttons, content.title], [hardware, 0, 0, 'Germinator'], `${language}: "Hardware" in its colour, no logo, still captures`);
+    assert.deepEqual(content.specs, board.specs.map(({ key, val }) => [key[language], val[language]]), `${language}: the panel's three spec rows`);
+    assert.equal(content.specsMono, true, `${language}: the spec rows in monospace`);
+    assert.ok(content.order[0] < content.order[1] && content.order[1] < content.order[2], `${language}: the spec rows between the pitch and the buttons`);
+    assert.deepEqual([content.phones, content.caption], [1, board.shots[0].caption[language]], `${language}: the climate capture in its phone, with the panel's caption`);
+    // Step 3a: the leaf of traces, faint decoration.
+    assert.deepEqual(content.leaf, ['true', 'none', true], `${language}: the leaf of traces is faint, unread and lets the pointer through`);
+    // Step 3b: one readout strip of four cells, the value in monospace.
+    assert.deepEqual(content.readout, data.figures.map((figure) => [figure.value[language], figure.label[language]]), `${language}: the four figures`);
+    assert.equal(content.readoutMono, true, `${language}: the figures in monospace`);
+    // Step 4: the copper trace and a pad per section.
+    assert.ok(content.trace[0] !== 'none' && content.trace[1] >= 1, `${language}: the copper trace`);
+    assert.deepEqual(content.pads, data.sections.map(() => true), `${language}: a pad per section`);
+    // Step 5: the layers and their links.
     assert.deepEqual([content.titles, content.links, content.parts], [part('layers').layers.map((layer) => layer.title[language]), part('layers').layers.slice(0, 2).map((layer) => layer.link[language]), 4], `${language}: the layers and their links`);
     assert.deepEqual(content.bold, [...part('cabinet').parts, ...part('advisor').steps].map((step) => step.lead[language]));
+    // Step 6: five cuts in series, the line ending at the heater.
+    assert.deepEqual(content.cuts, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the five cuts`);
+    assert.match(content.heater, /^"→ 250 W"/, `${language}: the line ends at the heater`);
     // Step 4a: six numbered markers, each over the render, where the data puts its part.
-    const cabinet = await evaluate(`(() => { const shot = document.querySelector('.cabinet .shot img').getBoundingClientRect();
-      return [...document.querySelectorAll('.cabinet .pin')].map((pin) => { const own = pin.getBoundingClientRect(); const [x, y] = [own.left + own.width / 2, own.top + own.height / 2];
+    const cabinet = await evaluate(`(() => { const shot = document.querySelector('.gm-cabinet .shot img').getBoundingClientRect();
+      return [...document.querySelectorAll('.gm-cabinet .pin')].map((pin) => { const own = pin.getBoundingClientRect(); const [x, y] = [own.left + own.width / 2, own.top + own.height / 2];
         return [pin.textContent, Math.round((x - shot.left) / shot.width * 1000) / 10, Math.round((y - shot.top) / shot.height * 1000) / 10, pin.getAttribute('aria-hidden')]; }); })()`);
     assert.equal(cabinet.length, 6, `${language}: six markers`);
     cabinet.forEach(([number, x, y, hidden], index) => {
@@ -3248,14 +3280,14 @@ flow('Flow 36 — Germinator project page', async () => {
       assert.deepEqual([number, hidden], [String(index + 1), 'true'], `${language}: marker ${index + 1}`);
       assert.ok(Math.abs(x - marker.x) < 0.6 && Math.abs(y - marker.y) < 0.6, `${language}: marker ${index + 1} lies at ${x}%, ${y}%`);
     });
-    // Step 6: the cuts with no drawing under them. Step 9: each bar is its count over 298, and the counts are the first figure.
-    assert.equal(content.cycle, 0, `${language}: no heater cycle`);
+    // Step 9: each bar is its count over 298, and the counts are the first figure.
     assert.deepEqual(content.bars.map(([count]) => count), [298, 188, 145, 137, 102, 64, 63, 62, 41]);
     assert.equal(content.bars.reduce((sum, [count]) => sum + count, 0), 1100);
     for (const [count, share] of content.bars) assert.ok(Math.abs(share - count / 298) < 0.005, `${language}: the bar of ${count} is ${share}`);
+    // Step 10: six links, all in this tab.
     assert.deepEqual(content.anchors, ['../#proyectos', '#contacto', '../bdd-pipeline/', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#proyectos'], `${language}: six links, all in this tab`);
 
-    // Steps 3, 5, 7, 8, 9, 11, 12: the layout by width, nothing past the sides, targets and contrast.
+    // Steps 3 to 8, 11 and 12: the layout by width, nothing past the sides, targets and contrast.
     for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
@@ -3266,28 +3298,68 @@ flow('Flow 36 — Germinator project page', async () => {
         const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
         const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const rects = (selector) => [...document.querySelectorAll(selector)].map((node) => node.getBoundingClientRect());
+        const cuts = rects('.gm-series > li');
+        const tiers = rects('.tiers > li');
+        const bus = document.querySelector('.gm-bus'); const trace = getComputedStyle(bus, '::before');
+        const traceRight = box('.gm-bus').left + parseFloat(trace.left) + parseFloat(trace.width);
         return { wide: document.documentElement.scrollWidth - innerWidth,
-          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg, .leaf') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          figures: inFirstRow('.figures > div'), views: inFirstRow('.views > li'), bars: [...document.querySelectorAll('.areas .fill')].every((node) => node.getBoundingClientRect().width > 20 && node.getBoundingClientRect().height > 4),
-          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], advisor: [beside('.advisor .stages', '.advisor .android'), under('.advisor .stages', '.advisor .android')],
-          cabinet: [beside('.cabinet .stages', '.cabinet .model'), under('.cabinet .model', '.cabinet .stages'), under('.cabinet h2', '.cabinet .model')],
-          note: [beside('.tier h3', '.tier .fails'), under('.tier h3', '.tier .fails')], view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')] };
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg, .gm-leaf') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          readout: inFirstRow('.gm-readout > div'), views: inFirstRow('.views > li'), bars: [...document.querySelectorAll('.areas .fill')].every((node) => node.getBoundingClientRect().width > 20 && node.getBoundingClientRect().height > 4),
+          phone: [beside('.gm-copy', '.gm-phone'), under('.gm-hero .actions', '.gm-phone')], advisor: [beside('.gm-advisor .stages', '.gm-advisor .android'), under('.gm-advisor .stages', '.gm-advisor .android')],
+          cabinet: [beside('.gm-cabinet .stages', '.gm-cabinet .model'), under('.gm-cabinet .model', '.gm-cabinet .stages'), under('.gm-cabinet h2', '.gm-cabinet .model')],
+          layers: tiers.every((own, index) => !index || own.top >= tiers[index - 1].bottom - 1),
+          series: [cuts.every((own, index) => !index || (Math.abs(own.top - cuts[0].top) < 1 && own.left > cuts[index - 1].right - 1)), cuts.every((own, index) => !index || own.top >= cuts[index - 1].bottom - 1)],
+          heater: getComputedStyle(document.querySelector('.gm-series > li:last-child'), '::after').content,
+          trace: [...document.querySelectorAll('.gm-bus > .part')].every((node) => traceRight <= node.querySelector('.tag').getBoundingClientRect().left),
+          view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')] };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
-      assert.deepEqual([m.wide, m.past, m.figures, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 5 : 1, true], `${at}: the layout`);
-      assert.deepEqual([m.phone, m.advisor, m.note, m.view], [[wide, !wide], [wide, !wide], [tablet, !tablet], [!tablet, tablet]], `${at}: the phones and the notes beside or under their text`);
-      assert.deepEqual(m.cabinet, [wide, !wide, !wide], `${at}: the render beside the list, or first under the heading`);
+      assert.deepEqual([m.wide, m.past, m.readout, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 5 : 1, true], `${at}: the layout`);
+      assert.deepEqual([m.phone, m.advisor, m.view], [[wide, !wide], [wide, !wide], [!tablet, tablet]], `${at}: the phones beside or under their text`);
+      // The heading spans the section at every size; from 960px the list and the render share the row under it.
+      assert.deepEqual(m.cabinet, [wide, !wide, true], `${at}: the render beside the list, or first under the heading`);
+      assert.equal(m.layers, true, `${at}: the layers one under the other`);
+      assert.deepEqual(m.series, [wide, !wide], `${at}: the cuts on one ${wide ? 'horizontal' : 'vertical'} line`);
+      assert.match(m.heater, /^"→ 250 W"/, `${at}: the line ends at the heater`);
+      assert.equal(m.trace, true, `${at}: the copper trace beside the sections`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
       if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
     }
 
-    // Step 12: one main landmark, the captures described, the drawings out of the tree, and every control by keyboard.
+    // Step 3a: the leaf of traces fades out before the first section, and it never runs behind the story.
+    for (const size of ['1440x900', '390x844']) {
+      await viewport(size);
+      await settle();
+      const leaf = await evaluate(`(() => { const own = document.querySelector('.gm-leaf').getBoundingClientRect(); const story = document.querySelector('.gm-bus > .part .tag').getBoundingClientRect();
+        return [own.bottom <= story.top + 1, /rgba\\(0, 0, 0, 0\\)\\)$|transparent\\)$/.test(getComputedStyle(document.querySelector('.gm-leaf')).maskImage)]; })()`);
+      assert.deepEqual(leaf, [true, true], `${size} ${language}: the leaf of traces fades out before the first section`);
+    }
+
+    // Step 12: one main landmark, the captures described, the spec rows as keys and values, the decoration out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('cabinet').figure, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures and the render`);
     assert.ok(tree.some(({ name }) => name === '298'), `${language}: the counts are read`);
+    assert.deepEqual([tree.filter(({ role }) => role === 'term').length, tree.filter(({ role }) => role === 'definition').length].map((total) => total >= 3), [true, true], `${language}: the spec rows read as keys and values`);
+    assert.ok(!tree.some(({ name }) => name.includes('250 W') && name.includes('→')), `${language}: the heater at the end of the line is not read`);
+    // The cuts read in order as text, each heading with no number read before it inside its item.
+    const headings = part('safety').cuts.map((cut) => tree.findIndex(({ role, name }) => role === 'heading' && name === cut.title[language]));
+    assert.ok(headings.every((index, at) => index > 0 && (!at || index > headings[at - 1])), `${language}: the cuts read in order`);
+    const { root } = await send('DOM.getDocument', { depth: 0 });
+    const { nodeIds } = await send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: '.gm-series > li' });
+    for (const nodeId of nodeIds) {
+      const { node: { backendNodeId } } = await send('DOM.describeNode', { nodeId });
+      const { nodes } = await send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: true });
+      const item = nodes.find((node) => node.backendDOMNodeId === backendNodeId);
+      // Every node under the item, through the ignored box of its generated content.
+      const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+      const under = (node) => (node?.childIds ?? []).flatMap((id) => [byId.get(id), ...under(byId.get(id))]).filter(Boolean);
+      const spoken = under(item).filter((node) => !node.ignored && node.role?.value === 'StaticText').map((node) => String(node.name?.value ?? ''));
+      assert.deepEqual(spoken.filter((name) => /\d|→/.test(name) && !/[a-z]/i.test(name)), [], `${language}: no cut number or heater mark is read`);
+    }
     await viewport('1440x900');
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
@@ -3303,35 +3375,21 @@ flow('Flow 36 — Germinator project page', async () => {
   // Step 4a: a phone that has not seen the render loads its narrower copy.
   await send('Network.clearBrowserCache');
   await open({ size: '390x844', path: PATH });
-  await evaluate(`document.querySelector('.cabinet .model').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await evaluate(`document.querySelector('.gm-cabinet .model').scrollIntoView({ block: 'center', behavior: 'instant' })`);
   await sleep(400);
-  assert.match(await evaluate(`document.querySelector('.cabinet .model img').currentSrc`), /germinator-gabinete-600\.webp$/, '390x844: the narrower copy');
+  assert.match(await evaluate(`document.querySelector('.gm-cabinet .model img').currentSrc`), /germinator-gabinete-600\.webp$/, '390x844: the narrower copy');
 
   // Steps 3, 9 and 10: the jump stays here, and both bdd-pipeline links and the last button lead inside the site.
   await open({ fresh: true, path: PATH });
-  await clickOn('.intro .actions a:first-child');
+  await clickOn('.gm-hero .actions a:first-child');
   await sleep(200);
   assert.deepEqual(await evaluate(`[location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['#contacto', true]);
-  for (const [selector, address] of [['.intro .actions a:last-child', '/bdd-pipeline/'], ['.tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#proyectos']]) {
+  for (const [selector, address] of [['.gm-hero .actions a:last-child', '/bdd-pipeline/'], ['.gm-tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#proyectos']]) {
     await open({ path: PATH });
     await follow(selector);
     assert.equal(await evaluate('location.pathname + location.hash'), address, `${selector} leads to ${address}`);
   }
-
-  // Step 14: print from a desktop and a phone window.
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '390x844']) {
-      await openPage(language, { size });
-      await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
-        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a, .leaf')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, phones: [...document.querySelectorAll('.android')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption)')].filter((node) => !node.closest('.android')).map((node) => getComputedStyle(node).color))],
-        bezel: getComputedStyle(document.querySelector('.android')).backgroundColor })`);
-      await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 10, phones: 7, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
-    }
-  }
+  // No print step: the Germinator page has no print rule of its own (D6).
 });
 
 flow('Flow 37 — Tareas Hogar project page', async () => {
@@ -4688,8 +4746,15 @@ const TRANSITIONS = `(() => {
   });
 })()`;
 
+// The network's delay, as DevTools' throttling sets it.
+const latency = (delay) => send('Network.emulateNetworkConditions', { offline: false, latency: delay, downloadThroughput: -1, uploadThroughput: -1 });
+
 flow('Flow 47 — Transitions between a panel and its page', async () => {
-  const SHARED = { reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'], pyzza: ['pz-kicker', 'pz-title', 'pz-window'] };
+  const SHARED = {
+    germinator: ['gm-caption', 'gm-kicker', 'gm-phone', 'gm-specs', 'gm-title'],
+    reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'],
+    pyzza: ['pz-kicker', 'pz-title', 'pz-window']
+  };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {
     let last;
@@ -4710,16 +4775,24 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
   const via = async (how, go) => { const since = await evaluate('Date.now()'); await go(); return arrival(since, how); };
   const history = (step) => via(step < 0 ? 'back' : 'forward', () => evaluate(`history.go(${step})`));
   // Headless Chromium skips some cross-document transitions on its own (the arriving page gets none, and an
-  // unhandled "Transition was skipped" no page code can catch): each way starts over from its first page, at most
-  // five times, before it counts. How many were skipped is printed, for the manual run of this flow to weigh.
+  // unhandled "Transition was skipped" no page code can catch), often several in a row. Served with no delay, some
+  // ways skip more than with 30 ms of it and others less (in trials of 40 to 45 visits: the Germinator contact button 16
+  // against 1, the bdd-pipeline panel button 2 against 18), so each way starts over from its first page, at most
+  // eight times, switching between the two delays, before it counts. How many were skipped is printed, for the
+  // manual run of this flow to weigh.
   const skips = [];
   const across = async (how, start, go) => {
-    for (let tries = 1; ; tries++) {
-      await start();
-      await sleep(1000);
-      const record = await via(how, go);
-      if (record.transition || tries === 5) return record;
-      skips.push(how);
+    try {
+      for (let tries = 1; ; tries++) {
+        await latency(tries % 2 ? 0 : 30);
+        await start();
+        await sleep(1000);
+        const record = await via(how, go);
+        if (record.transition || tries === 8) return record;
+        skips.push(how);
+      }
+    } finally {
+      await latency(0);
     }
   };
   // The portfolio, placed on the panel, with no panel left carrying the shared names.
@@ -4744,7 +4817,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
         await openIn(language, '', size);
         const onPanel = () => open({ size, hash: `#${home}`, scripts: [TRANSITIONS] });
         const onPage = async () => { await onPanel(); await follow(`#${home} .to-page a`); };
-        // Steps 1 and 3: the panel's button; the module waits for the transition to end.
+        // Steps 1, 3 and 3a: the panel's button; the module waits for the transition to end.
         const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
         travels(there, names, `${at} to the page`);
         assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
@@ -4771,7 +4844,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
       }
     }
 
-    // Step 5: the other eight pages and their panels share nothing: the whole page crossfades.
+    // Step 5: the other seven pages and their panels share nothing: the whole page crossfades.
     await openIn(language);
     for (const { id, back } of PAGES.filter((item) => !(item.id in SHARED))) {
       const home = back.href.split('#')[1];
@@ -4813,7 +4886,7 @@ flow('Flow 48 — Language from the first frame', async () => {
 
   for (const size of ['1440x900', '390x844']) {
     // Step 1: a clean profile arrives in Spanish.
-    for (const id of [null, 'reibot', 'pyzza']) {
+    for (const id of [null, 'germinator', 'reibot', 'pyzza']) {
       await open({ fresh: true, size, path: pathOf(id), scripts: [FIRST_FRAME] });
       await arrivesIn('es', id, `${size} ${id ?? 'portfolio'} clean`);
     }
