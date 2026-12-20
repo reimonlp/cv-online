@@ -397,21 +397,22 @@ Feature: Curso Inicial page
       | 390x844  | Spanish  | Ingreso 2022 |
       | 1440x900 | English  | 2022 intake  |
 
-  # The four figures are the calendar's header row on the panel's crimson band, tilted as the panel's and painted edge to edge under the hero: two by two below 720px wide and four in a row from 720px (R53, R37).
+  # The four figures run as text on the panel's crimson band, tilted as the panel's and painted edge to edge under the hero: each number in the gold before its words, with no box around any figure (R53, R37).
   @s8
   # Curso Inicial page 32
   Scenario: Curso Inicial page 32
     Given the screen is <size>
     And I open the Curso Inicial project page with no stored language
     Then the figures of the Curso Inicial project page stand on a tilted band in the crimson #8d1230, painted edge to edge under the hero
-    And the figures of the Curso Inicial project page sit <layout>
+    And the figures of the Curso Inicial project page run as text, each number in the gold #ffc50f before its words
+    And no figure of the Curso Inicial project page sits in a box of its own
 
     Examples:
-      | size     | layout        |
-      | 390x844  | two by two    |
-      | 719x900  | two by two    |
-      | 720x900  | four in a row |
-      | 1440x900 | four in a row |
+      | size     |
+      | 390x844  |
+      | 719x900  |
+      | 720x900  |
+      | 1440x900 |
 
   # The story runs as the course's five weeks: each section is a week row of the month's grid, with its week and date in the gutter at the left, in monospace, from the page data and hidden from assistive technology, and its name line and heading in its cell (R53).
   @s10 @s11
