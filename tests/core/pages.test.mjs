@@ -638,14 +638,14 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R52, R55, R56 (S1, S2, S14): only the Germinator, reiBOT, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other six use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'pyzza', 'centro-estudiantes']);
-  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 6);
+test('R48, R49, R52, R53, R55, R56 (S1, S2, S14): only the Germinator, reiBOT, Curso Inicial, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other five use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'curso-inicial', 'pyzza', 'centro-estudiantes']);
+  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 5);
   assert.equal(hasOwnLayout(projectPage('bdd-pipeline')), false);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
-test('R49, R52, R55, R56 (S3, S14): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+test('R49, R52, R53, R55, R56 (S3, S14): a page with a layout of its own names its sections without their number; the template keeps it', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -655,6 +655,10 @@ test('R49, R52, R55, R56 (S3, S14): a page with a layout of its own names its se
     both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')
   ]);
   assert.deepEqual(sectionName(pyzza, pyzzaPart('problem')), both('El problema', 'The problem'));
+  assert.deepEqual(curso.sections.map((item) => sectionName(curso, item)), [
+    both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Las reglas', 'The rules'),
+    both('Del código al calendario', 'From the code to the calendar'), both('Con qué está hecho', 'What it is built with')
+  ]);
   assert.deepEqual(centro.sections.map((item) => sectionName(centro, item)), [
     both('La elección', 'The election'), both('Software para el CEFI', 'Software for the union'), both('Clases abiertas', 'Open classes')
   ]);
@@ -664,4 +668,17 @@ test('R49, R52, R55, R56 (S3, S14): a page with a layout of its own names its se
   for (const item of PAGES.filter((one) => !hasOwnLayout(one))) {
     for (const part of item.sections) assert.deepEqual(sectionName(item, part), part.name, item.id);
   }
+});
+
+const curso = projectPage('curso-inicial');
+
+test('R53 (S10, S11): each Curso Inicial section carries its week label, the course week and its date, in both languages', () => {
+  assert.deepEqual(curso.sections.map((item) => item.week), [
+    { label: both('SEM 1', 'WK 1'), date: both('1/2') },
+    { label: both('SEM 2', 'WK 2'), date: both('7/2') },
+    { label: both('SEM 3', 'WK 3'), date: both('14/2') },
+    { label: both('SEM 4', 'WK 4'), date: both('21/2') },
+    { label: both('SEM 5', 'WK 5'), date: both('28/2') }
+  ]);
+  for (const item of PAGES.filter((one) => one.id !== 'curso-inicial')) assert.ok(item.sections.every((part) => !part.week), item.id);
 });
