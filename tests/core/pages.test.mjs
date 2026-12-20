@@ -567,6 +567,8 @@ test('R56 (S9, S10, S11): three sections; the election rows give each list its v
     ['La Fuente', 'la segunda lista', 'the runner-up list', '782', '782', '29 %', '29%']
   ]);
   assert.deepEqual(rows.map((row) => row.share), [1, 782 / 1670]);
+  // R56 (S8): the word after each list's votes is page data in both languages, not text of the layout.
+  assert.deepEqual(centroPart('election').votesWord, both('votos', 'votes'));
   // The margin of the third figure is the difference of the two lists.
   assert.equal(centro.figures[2].value.es, `+${1670 - 782}`);
 });
@@ -635,14 +637,14 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R52, R55 (S1, S3, S10, S17): only the Germinator, reiBOT and Pyzza! pages have a layout of their own; the other seven use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'pyzza']);
-  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 7);
+test('R48, R49, R52, R55, R56 (S1, S2, S14): only the Germinator, reiBOT, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other six use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'pyzza', 'centro-estudiantes']);
+  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 6);
   assert.equal(hasOwnLayout(projectPage('bdd-pipeline')), false);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
-test('R49, R52, R55 (S3, S8, S10, S18): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+test('R49, R52, R55, R56 (S3, S14): a page with a layout of its own names its sections without their number; the template keeps it', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -652,6 +654,9 @@ test('R49, R52, R55 (S3, S8, S10, S18): a page with a layout of its own names it
     both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')
   ]);
   assert.deepEqual(sectionName(pyzza, pyzzaPart('problem')), both('El problema', 'The problem'));
+  assert.deepEqual(centro.sections.map((item) => sectionName(centro, item)), [
+    both('La elección', 'The election'), both('Software para el CEFI', 'Software for the union'), both('Clases abiertas', 'Open classes')
+  ]);
   for (const item of PAGES.filter(hasOwnLayout)) {
     for (const part of item.sections) for (const text of Object.values(sectionName(item, part))) assert.doesNotMatch(text, /\d\s*·/, text);
   }

@@ -536,7 +536,7 @@ test('property: the arrival language is what resolving the stored value gives, a
   for (const error of [new Error('refused'), 'refused', null, undefined]) assert.equal(arrivalLanguage(() => { throw error; }), resolveLanguage(undefined));
 });
 
-test('property: a section name loses its number exactly on a page with a layout of its own, and never changes the text beyond it (R49, R52, R55)', () => {
+test('property: a section name loses its number exactly on a page with a layout of its own, and never changes the text beyond it (R49, R52, R55, R56)', () => {
   for (const page of PAGES) {
     for (const section of page.sections) {
       const name = sectionName(page, section);
