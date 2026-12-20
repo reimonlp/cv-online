@@ -43,3 +43,30 @@ test('the build ships each project page with the version of the portfolio on its
     assert.doesNotMatch(readFileSync(`${id}/index.html`, 'utf8'), /\?v=/);
   }
 });
+
+// R60: a built page arrives in the stored language before its first frame, and in Spanish without a script.
+test('a built page arrives in the stored language, and in Spanish with no script or storage', async () => {
+  const { JSDOM } = await import('jsdom');
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  const open = (file, stored, { scripts = true, refused = false } = {}) => new JSDOM(readFileSync(file, 'utf8').replace(/\bimport\(/g, '(() => {})('), {
+    url: 'https://reimon.dev/',
+    runScripts: scripts ? 'dangerously' : undefined,
+    beforeParse(window) {
+      Object.defineProperty(window, 'localStorage', { value: { getItem: () => { if (refused) throw new Error('refused'); return stored; } } });
+    }
+  }).window.document;
+  for (const file of ['dist/index.html', 'dist/reibot/index.html', 'dist/menu/index.html']) {
+    const english = open(file, 'en');
+    assert.equal(english.documentElement.lang, 'en', file);
+    assert.equal(english.querySelectorAll('template[data-arrival]').length, 0, file);
+    assert.equal(english.querySelector('[data-role="language-toggle"]').hidden, false, file);
+    for (const [stored, options] of [[null, {}], ['en', { refused: true }], ['fr', {}]]) {
+      assert.equal(open(file, stored, options).documentElement.lang, 'es', `${file} ${stored}`);
+    }
+    const still = open(file, 'en', { scripts: false });
+    assert.equal(still.documentElement.lang, 'es', file);
+    assert.equal(still.querySelector('#app [data-role="language-toggle"]').hidden, true, `${file}: no toggle without scripts`);
+    const description = (document) => document.querySelector('meta[name="description"]').getAttribute('content');
+    assert.notEqual(description(english), description(still), file);
+  }
+});

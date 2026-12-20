@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BUILD, DELIVERY } from '../core/rules.mjs';
+import { BUILD, DEFAULT_LANGUAGE, DELIVERY, LANGUAGES } from '../core/rules.mjs';
 import { JSDOM } from 'jsdom';
 import { PAGES, projectPage } from '../core/pages.mjs';
+import { addArrivals, prerendered } from './arrival.mjs';
 import { PANEL_OF, loaderScript } from './flow.mjs';
 import { renderProjectPage } from './project.mjs';
 import { renderPage } from './render.mjs';
@@ -40,21 +41,37 @@ for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'
   rewrite(file, /(from '\.{1,2}\/[^'?]+\.mjs)(')/g);
 }
 
-// Every page arrives rendered in Spanish, so a view transition has the whole page to show; its module
-// loads afterwards (ui/flow), renders it again and brings it to life in the stored language.
+// Every page arrives rendered, so a view transition has the whole page to show: in the default language in
+// place and in the others as templates, which an inline script swaps in for the stored language before the first
+// frame (ui/arrival, R60). Its module loads afterwards (ui/flow), renders it again and brings it to life.
 const prerender = (file, render, panels) => {
-  const dom = new JSDOM(readFileSync(file, 'utf8'));
+  const source = readFileSync(file, 'utf8');
+  const renderIn = (language) => {
+    const dom = new JSDOM(source);
+    render(dom.window.document, language);
+    return dom;
+  };
+  const dom = renderIn(DEFAULT_LANGUAGE);
   const { document } = dom.window;
+  prerendered(document, DEFAULT_LANGUAGE);
+  const others = LANGUAGES.filter((language) => language !== DEFAULT_LANGUAGE)
+    .map((language) => prerendered(renderIn(language).window.document, language));
+  const arrival = addArrivals(document, others);
   const script = document.querySelector('script[type="module"][src]');
-  render(document);
   const loader = document.createElement('script');
-  loader.textContent = loaderScript(script.getAttribute('src'), panels);
+  // Rendering waits for this script, so the page is never painted in a language it then leaves.
+  loader.id = 'arrival';
+  loader.textContent = `${arrival}\n${loaderScript(script.getAttribute('src'), panels)}`;
   script.replaceWith(loader);
+  const expect = document.createElement('link');
+  Object.assign(expect, { rel: 'expect', href: '#arrival' });
+  expect.setAttribute('blocking', 'render');
+  document.head.append(expect);
   writeFileSync(file, dom.serialize());
 };
-prerender(`${staging}/index.html`, (document) => renderPage(document, { language: 'es', panel: 0 }), PANEL_OF);
+prerender(`${staging}/index.html`, (document, language) => renderPage(document, { language, panel: 0 }), PANEL_OF);
 for (const page of PAGES) {
-  prerender(`${staging}/${page.id}/index.html`, (document) => renderProjectPage(document, { language: 'es' }, projectPage(page.id)));
+  prerender(`${staging}/${page.id}/index.html`, (document, language) => renderProjectPage(document, { language }, projectPage(page.id)));
 }
 
 // The finished site takes the place of the last one in a single move, so a build running at the same

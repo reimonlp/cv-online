@@ -68,6 +68,8 @@ a { color: inherit; }
   backdrop-filter: blur(8px);
   cursor: pointer;
 }
+/* A built page holds its toggle hidden until a script can work it (R60): with scripts off there is none. */
+.icon-btn[hidden] { display: none; }
 .icon-btn.accent { border-color: var(--accent); color: var(--accent); }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 

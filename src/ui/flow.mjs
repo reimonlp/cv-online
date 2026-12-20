@@ -17,10 +17,21 @@ export function enableFlow(window) {
   const { document } = window;
   window.addEventListener('pageswap', (event) => {
     if (!event.viewTransition) return;
-    const section = document.getElementById(PANEL_OF[projectOf(event.activation?.entry?.url)]);
+    // A skipped transition (a back swipe the browser animates itself) rejects `ready`: nothing to report.
+    for (const settled of [event.viewTransition.ready, event.viewTransition.finished]) settled?.catch(() => {});
+    document.getElementById(PANEL_OF[projectOf(event.activation?.entry?.url)])?.classList.add('flowing');
+  });
+  // Back from the back/forward cache (the browser's back and forward) the inline loader is long gone: the
+  // portfolio names the panel of the page it returns from for the arriving transition, and drops the names it
+  // left with. `pagereveal` comes before the frame the transition captures, unlike `pageshow`.
+  window.addEventListener('pagereveal', (event) => {
+    for (const left of document.querySelectorAll('.flowing')) left.classList.remove('flowing');
+    const transition = event.viewTransition;
+    if (!transition) return;
+    const section = document.getElementById(PANEL_OF[projectOf(window.navigation?.activation?.from?.url)]);
     section?.classList.add('flowing');
-    // A page kept in the back/forward cache comes back with the names of its last transition.
-    window.addEventListener('pageshow', () => section?.classList.remove('flowing'), { once: true });
+    for (const settled of [transition.ready, transition.updateCallbackDone]) settled?.catch(() => {});
+    (transition.finished?.catch(() => {}) ?? Promise.resolve()).then(() => section?.classList.remove('flowing'));
   });
 }
 
@@ -31,14 +42,19 @@ export function loaderScript(entry, panelOf = null) {
   const go = () => import(${JSON.stringify(entry)});
   if (!('onpagereveal' in window)) return void go();
   const panels = ${JSON.stringify(panelOf)};
+  // A transition the browser skips (a navigation before it ends, a back swipe it animates itself) rejects its
+  // promises; that is no error of the page, in either direction, even before the module is there to listen.
+  const quiet = (transition) => { for (const settled of [transition.ready, transition.updateCallbackDone, transition.finished]) if (settled) settled.catch(() => {}); };
+  addEventListener('pageswap', (event) => { if (event.viewTransition) quiet(event.viewTransition); });
   addEventListener('pagereveal', (event) => {
     const transition = event.viewTransition;
     if (!transition) return void go();
+    quiet(transition);
     const from = panels && navigation.activation && navigation.activation.from && navigation.activation.from.url;
     const id = from && new URL(from).pathname.split('/').filter(Boolean).pop();
     const section = id && panels[id] && document.getElementById(panels[id]);
     if (section) section.classList.add('flowing');
-    transition.finished.finally(() => { if (section) section.classList.remove('flowing'); go(); });
+    transition.finished.catch(() => {}).then(() => { if (section) section.classList.remove('flowing'); go(); });
   }, { once: true });
 })();`;
 }

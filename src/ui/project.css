@@ -482,15 +482,12 @@ body.menu {
 /* reiBOT: the rings of its panel run behind the whole page; the phone stays beside the story from 960px. */
 .bot-page { position: relative; display: grid; max-width: 1180px; }
 .rb-rings {
-  position: absolute;
-  top: -320px;
-  right: -45vw;
+  /* Fixed to the screen, so they stay behind the page from the hero to the contact and never reach past its sides. */
+  position: fixed;
+  inset: 0;
   z-index: -1;
-  width: 1200px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 46px, #ff5a4522 46px 48px);
-  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  background: repeating-radial-gradient(circle at 100% 24%, transparent 0 46px, #ff5a4522 46px 48px);
+  mask-image: radial-gradient(circle 660px at 100% 24%, #000 55%, transparent);
   pointer-events: none;
 }
 .rb-flow { display: contents; }
@@ -503,6 +500,12 @@ body.menu {
 .rb-device { order: 1; display: grid; justify-items: center; padding: 28px 0 0; }
 .rb-device .rb-phone { position: static; width: 240px; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
 .rb-device .wa-head img { width: 32px; height: 32px; }
+/* The page's phone keeps its whole height on short screens, where the panel's phone runs past the bottom edge (styles.css). */
+@media screen {
+  .rb-device .rb-phone { height: auto; }
+  .rb-device .rb-phone :is(.droid, .android) { height: auto; }
+  .rb-device .rb-phone .android { aspect-ratio: 9 / 19.5; }
+}
 .rb-flow > :not(.rb-hero) { order: 2; }
 .rb-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 36px 0 0; padding: 0; list-style: none; }
 /* The figures as the bot's replies: a dark bubble with its corner cut. */
@@ -531,7 +534,6 @@ body.menu {
 
 @media (min-width: 720px) {
   .rb-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .rb-notices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 960px) {
   .bot-page { grid-template-columns: minmax(0, 1fr) 300px; gap: 0 72px; }
@@ -542,6 +544,7 @@ body.menu {
   .rb-device .chat :is(code, blockquote) { font-size: 13px; }
   .rb-device .chat .time { font-size: 12px; }
   .rb-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rb-notices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 1200px) { .rb-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
@@ -549,7 +552,7 @@ body.menu {
 body.pyzza { --py: #3776ab; --zza: #6c757d; }
 .pz-hero { display: grid; justify-items: center; padding: 28px 0 0; text-align: center; }
 .pizza-page h1.wordmark { display: flex; align-items: center; gap: .18em; width: fit-content; margin: 0; font: italic 700 clamp(56px, 15vw, 132px) / 1 var(--font); letter-spacing: -.03em; color: var(--zza); }
-.pizza-page h1 .py { color: var(--py); }
+.pizza-page h1 .py { color: var(--c); }
 .pizza-page h1 .zza { color: var(--zza); }
 .pizza-page h1 .slice { flex: none; width: .82em; height: .82em; }
 .pizza-page .kicker { width: fit-content; }
@@ -575,7 +578,8 @@ body.pyzza { --py: #3776ab; --zza: #6c757d; }
 .pz-rules { display: grid; gap: 16px; margin-top: 22px; }
 .pz-rules ul, .pz-chain, .pz-screens { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .pz-rules li, .pz-chain li { padding: 16px 18px; border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(#22272b, #16191c); }
-.pz-rules .ticket { justify-self: center; width: 100%; rotate: 1.2deg; }
+/* Below 960px the receipt closes the rules, under every card. */
+.pz-rules .ticket { order: 1; justify-self: center; width: calc(100% - 24px); rotate: 1.2deg; }
 .pz-chain { gap: 30px; margin-top: 22px; }
 .pz-chain li { position: relative; }
 .pz-chain li + li::before { content: "↓" / ""; position: absolute; top: -27px; left: 50%; translate: -50% 0; color: var(--c); font-size: 20px; }
@@ -592,8 +596,15 @@ body.pyzza { --py: #3776ab; --zza: #6c757d; }
   .pz-problem { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 56px; }
   .pz-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
   .pz-rules { grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); align-items: center; gap: 24px; }
+  .pz-rules .ticket { order: 0; width: 100%; }
   .pz-chain { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
   .pz-chain li + li::before { content: "→" / ""; top: 50%; left: -26px; translate: 0 -50%; }
 }
 .part h2 { scroll-margin-top: 40px; }
 .pizza-page .pz-window { text-align: start; }
+
+/* On paper both pages print as the template's (R48): no buttons, nothing tilted. */
+@media print {
+  .rb-hero .actions, .pz-hero .actions, .rb-rings { display: none; }
+  .pz-rules .ticket, .pz-screens li figure { rotate: none !important; transform: none !important; }
+}

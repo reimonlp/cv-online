@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'no
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
-import { PAGES, pageStrings, projectPage } from '../src/core/pages.mjs';
+import { PAGES, pageStrings, projectPage, sectionName } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
@@ -59,7 +59,10 @@ async function connect() {
     if (message.id) pending.get(message.id)?.(message);
     listeners.get(message.method)?.(message.params);
     listeners.delete(message.method);
-    if (message.method === 'Runtime.exceptionThrown') problems.push(message.params.exceptionDetails.exception?.description);
+    // A view transition the browser skips (the next page took too long to show, a navigation cut it short) rejects a
+    // promise the page is never handed (R59): the page arrives without the animation, which is no error of the site.
+    const skipped = message.params?.exceptionDetails?.exception?.description === 'AbortError: Transition was skipped';
+    if (message.method === 'Runtime.exceptionThrown' && !skipped) problems.push(message.params.exceptionDetails.exception?.description);
     if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') problems.push(JSON.stringify(message.params.args));
     if (message.method === 'Fetch.requestPaused') intercept(message.params);
     if (message.method === 'Network.requestWillBeSent') requests.push(message.params.request.url);
@@ -75,7 +78,18 @@ async function viewport(size) {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 720 });
 }
 
-const settle = () => evaluate(SETTLE);
+// A built page loads its module only once its arriving transition is over (R59), and the transition takes the
+// clicks until then: a flow acts on the live page, so it waits until the page has asked for its module, then for
+// that module to run (an import of the same address is the same module), before it settles the images.
+const LIVE = `(async () => {
+  const entry = /import\\("([^"]+)"\\)/.exec(document.getElementById('arrival')?.textContent ?? '')?.[1];
+  if (!entry) return;
+  const url = new URL(entry, location.href).href;
+  // By frames, not timers: a flow may hold the page's timers on its simulated clock.
+  for (let frame = 0; !performance.getEntriesByName(url).length && frame < 300; frame++) await new Promise((done) => requestAnimationFrame(done));
+  await import(url);
+})()`;
+const settle = async () => { await evaluate(LIVE); await evaluate(SETTLE); };
 
 // Scripts that run before the page's own, for the one page opened next; they are removed on the next open.
 const injected = [];
@@ -444,8 +458,8 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
     ${COLOUR_TOOLS}
     return [...document.querySelectorAll(${JSON.stringify(root)})]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
-      // The Pyzza! wordmark is a logotype in its own colours, exempt from contrast (R11, R27).
-      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      // The Pyzza! wordmark, on its panel and as its page's title, is a logotype in its own colours, exempt from contrast (R11, R27, R55).
+      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .pizza-page h1.wordmark, .ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark, .pizza-page h1.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
         const style = getComputedStyle(element);
@@ -961,7 +975,9 @@ flow('Flow 15 — bdd-pipeline case', async () => {
   }
   assert.ok(tree.some(({ role, name }) => role === 'list' && name === loop.label.es), 'the list is labelled');
   const narration = await evaluate(`document.querySelector('#bdd-pipeline .narration').textContent`);
-  assert.ok(!names.split('\n').includes(narration), 'the narration line is hidden from the tree');
+  // The finished frame's line is also the last result of the list, so the tree may hold it only as often as the list does.
+  const read = tree.filter(({ role, name }) => role === 'StaticText' && name === narration).length;
+  assert.ok(read <= list.filter((item) => item === narration).length, 'the narration line is hidden from the tree');
   assert.equal(await evaluate(`document.querySelector('#bdd-pipeline .loop').getAttribute('aria-hidden')`), 'true');
 
   // Step 6: the logo's identity (D40, D41), at 1440x900 and 390x844, in both languages.
@@ -1084,8 +1100,25 @@ flow('Flow 16 — Reduced motion', async () => {
   assert.equal(transition[0], '0s', 'the zoom has no transition');
   assert.ok(transition[1] > 1, 'the zoom jumps at once');
   await press('Escape');
+
+  // Step 3: on the way to and from the reiBOT and Pyzza! pages nothing travels or fades: the page is in place at once.
+  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza']]) {
+    await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
+    await follow(`#${home} .to-page a`);
+    assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
+    await follow('.topbar .back');
+    assert.deepEqual(await evaluate('window.__still'), { path: '/', animations: 0 }, `${id}/: nothing animates on the way back`);
+  }
   await reduceMotion(false);
 });
+
+// How a page arrives with reduced motion: the view-transition animations it runs, none expected.
+const STILL_ARRIVAL = `addEventListener('pagereveal', (event) => {
+  window.__still = { path: location.pathname, animations: 0 };
+  event.viewTransition?.ready.then(() => {
+    window.__still.animations = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement && animation.effect.getComputedTiming().duration > 0).length;
+  }, () => {});
+})`;
 
 flow('Flow 17 — What drops by screen size', async () => {
   const everywhere = { email: '.hero [data-role="hero-email"]', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
@@ -1173,6 +1206,12 @@ flow('Flow 18 — Private browsing', async () => {
   assert.equal(await page.language(), 'es', 'the page opens again in Spanish');
   assert.equal(await page.theme(), undefined, 'and dark, the one theme');
   assert.deepEqual(problems.slice(reported), [], 'still no console errors');
+  // Step 4: English again, then the reiBOT page: it arrives in Spanish (the first frame itself is Flow 48).
+  await open({ hash: '#reibot', scripts: [NO_STORAGE] });
+  await clickOn('[data-role="language-toggle"]');
+  assert.equal(await page.language(), 'en');
+  await follow('#reibot .to-page a');
+  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/reibot/', 'es'], 'the reiBOT page arrives in Spanish');
 });
 
 // What the CV says about Pyzza! (R28): the claims, and the panel's worked examples that stay out of it.
@@ -2919,6 +2958,12 @@ flow('Flow 34 — reiBOT panel', async () => {
 });
 
 // Opens a project page in a language through its toggle, as a visitor: the choice is the one the portfolio stores.
+// The texts of a page's data as the page shows them: on a layout of its own the section names carry no number (R52, R55).
+const shownStrings = (data) => {
+  const names = new Map(data.sections.map((section) => [section.name.es, sectionName(data, section)]));
+  return pageStrings(data).map((pair) => names.get(pair.es) ?? pair);
+};
+
 const projectPageAt = (path) => async (language, options = {}) => {
   await open({ fresh: true, path, ...options });
   if (language === 'en') await clickOn('[data-role="language-toggle"]');
@@ -3561,12 +3606,12 @@ flow('Flow 39 — reiBOT project page', async () => {
   const data = projectPage('reibot');
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
-  const FRAMES = '.android, .avatar';
+  const FRAMES = '.android';
 
   // Steps 1 and 12: first visit in Spanish, near-black with its deep red glow and red accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.part .tag')).color })`);
   assert.deepEqual([first.lang, first.title, first.icon], ['es', 'reiBOT — reimon.dev', '/assets/icon.svg']);
   assert.deepEqual([first.ground, first.accent], ['rgb(12, 2, 3)', 'rgb(255, 90, 69)']);
   assert.ok(first.glow.includes('rgb(90, 13, 8)'), 'the deep red glow');
@@ -3599,40 +3644,50 @@ flow('Flow 39 — reiBOT project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    // Steps 3 to 9: every text of the data in this language, none of the other, the names without numbers; no name, phone, endpoint or repository.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       const wanted = pair[language].replaceAll('`', '');
       assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
       const left = pair[other].replaceAll('`', '');
       if (left.length > 20 && left !== wanted) assert.ok(!body.includes(left), `${language}: "${left}" is translated`);
     }
+    assert.doesNotMatch(body, /\b0\d · /, `${language}: no section number`);
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|\/action\//i, `${language}: no author's name, phone, repository or endpoint`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(data, section)[language]));
     const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
       title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
-      phone: [document.querySelectorAll('.intro .android').length, document.querySelectorAll('.intro .wa-head, .intro .wa-input').length, document.querySelectorAll('.intro :is(.browser, .tv)').length],
-      chat: [...document.querySelectorAll('.intro .chat > li')].map((item) => [item.lang, [...item.querySelectorAll('.text')].map((node) => node.textContent.replace(/\\s+/g, ' ').trim()).at(-1)]),
-      avatar: [document.querySelectorAll('.advisor .avatar img').length, getComputedStyle(document.querySelector('.advisor .avatar img')).borderRadius, document.querySelectorAll('.advisor :is(.android, .browser, .tv)').length],
-      bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-      mono: [...document.querySelectorAll('.stages code')].every((node) => getComputedStyle(node).fontFamily.includes('JetBrains Mono')),
-      cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), api: [...document.querySelectorAll('.safety li h3')].map((node) => node.textContent),
+      eye: [document.querySelectorAll('.rb-hero .rb-eye img').length, document.querySelector('.rb-eye img').getAttribute('alt'), getComputedStyle(document.querySelector('.rb-eye')).borderRadius,
+        document.querySelector('.rb-eye').compareDocumentPosition(document.querySelector('.rb-hero .kicker')) & 4],
+      phone: [document.querySelectorAll('aside.rb-device .android').length, document.querySelectorAll('.rb-device :is(.wa-head, .wa-input)').length, document.querySelectorAll('main :is(.browser, .tv, .avatar)').length],
+      chat: [...document.querySelectorAll('.rb-device .chat > li')].map((item) => [item.lang, [...item.querySelectorAll('.text')].map((node) => node.textContent.replace(/\\s+/g, ' ').trim()).at(-1)]),
+      avatars: [...document.images].filter((image) => /avatar/i.test(image.alt)).length,
+      figures: [...document.querySelectorAll('.rb-figures b')].map((node) => node.textContent),
+      bold: [...document.querySelectorAll('.rb-commands li > p:last-child b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
+      mono: [...document.querySelectorAll('.rb-commands code')].every((node) => getComputedStyle(node).fontFamily.includes('JetBrains Mono')),
+      sent: [...document.querySelectorAll('.rb-commands > li')].map((item) => item.querySelector('.rb-sent')?.textContent ?? null),
+      cards: [...document.querySelectorAll('.rb-notices h3')].map((node) => node.textContent), api: [...document.querySelectorAll('.rb-api li h3')].map((node) => node.textContent),
+      rings: [getComputedStyle(document.querySelector('main > .rb-rings')).position, document.querySelector('.rb-rings').getAttribute('aria-hidden')],
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     assert.deepEqual(content.title, ['reiBOT', 'i', 'rgb(255, 90, 69)'], `${language}: the title with its red "i"`);
-    assert.deepEqual(content.phone, [1, 2, 0], `${language}: the chat in the phone, with its header and input bar, alone`);
+    assert.deepEqual(content.eye, [1, '', '50%', 4], `${language}: the eye as a round badge over the label, decorative`);
+    assert.deepEqual(content.phone, [1, 2, 0], `${language}: the chat in the phone, with its header and input bar, the one capture`);
     assert.deepEqual(content.chat.map(([lang]) => lang), chat.map(() => 'es'), `${language}: the chat in Spanish`);
     assert.equal(content.chat.at(-1)[1], chat.at(-1), `${language}: the panel's chat`);
-    assert.deepEqual(content.avatar, [1, '50%', 0], `${language}: the round avatar with no frame`);
+    assert.equal(content.avatars, 0, `${language}: no avatar`);
+    assert.deepEqual(content.figures, data.figures.map((figure) => figure.value[language]), `${language}: the four figures`);
     assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
     assert.equal(content.mono, true, `${language}: the commands in monospace`);
-    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four cards`);
+    assert.deepEqual(content.sent, part('advisor').steps.map((step) => /`([^`]+)`/.exec(step.text[language])?.[1] ?? null), `${language}: each step after its sent command`);
+    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four notices`);
     assert.deepEqual(content.api, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four API items`);
+    assert.deepEqual(content.rings, ['fixed', 'true'], `${language}: the rings stay behind the page, unread`);
     assert.deepEqual(content.anchors, ['../#reibot', '#contacto', '#advisor-title', `mailto:${PROFILE.email}`, '../#reibot'], `${language}: five links, all in this tab`);
 
-    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
+    // Steps 3, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
     for (const size of [...FIT_SIZES, '959x900', '960x900']) {
       await viewport(size);
       await settle();
@@ -3645,24 +3700,30 @@ flow('Flow 39 — reiBOT project page', async () => {
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          cards: inFirstRow('.gates .cards > li'),
-          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], avatar: [beside('.advisor .stages', '.advisor .avatar'), under('.advisor .stages', '.advisor .avatar')] };
+          cards: inFirstRow('.rb-notices > li'),
+          phone: [beside('.rb-hero h1', '.rb-device .android'), under('.rb-hero .actions', '.rb-device .android') && box('.rb-device .android').bottom <= box('.rb-figures').top + 1] };
       })()`);
       assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
-      assert.deepEqual([m.phone, m.avatar], [[wide, !wide], [wide, !wide]], `${at}: the phone and the avatar beside or under their text`);
+      assert.deepEqual(m.phone, [wide, !wide], `${at}: the phone beside the story or under the hero`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
       if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
     }
 
-    // Step 11: one main landmark, the chat announced as the panel's, the avatar described, the phone's chrome out of the tree, and every control by keyboard.
+    // Step 3: from 960px the phone stays in view down to the contact, and the rings stay behind the page.
+    await viewport('1440x900');
+    await evaluate(`document.querySelector('#contacto').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await sleep(200);
+    assert.deepEqual(await evaluate(`[document.querySelector('.rb-device .android'), document.querySelector('.rb-rings')].map((node) => { const own = node.getBoundingClientRect(); return own.top < innerHeight && own.bottom > 0; })`),
+      [true, true], `${language}: the phone and the rings are in view at the contact`);
+
+    // Step 11: one main landmark, the chat announced as the panel's, no image read (the eye is decorative), the phone's chrome out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.ok(tree.some(({ role, name }) => role === 'list' && name === panel('reibot').chat.label[language]), `${language}: the chat is announced`);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [part('advisor').capture.alt[language]], `${language}: the avatar`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [], `${language}: no image is read`);
     assert.ok(!tree.some(({ name }) => [panel('reibot').chat.status.es, panel('reibot').chat.input.es].includes(name)), `${language}: the phone's header and input bar are not in the tree`);
-    await viewport('1440x900');
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
     const reached = [];
@@ -3675,7 +3736,7 @@ flow('Flow 39 — reiBOT project page', async () => {
   }
 
   // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
-  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#advisor-title', '#advisor-title']]) {
+  for (const [selector, hash, target] of [['.rb-hero .actions a:first-child', '#contacto', '#contacto h2'], ['.rb-hero .actions a:last-child', '#advisor-title', '#advisor-title']]) {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
@@ -3685,18 +3746,20 @@ flow('Flow 39 — reiBOT project page', async () => {
   await follow('#contacto .actions a:last-child');
   assert.equal(await evaluate('location.pathname + location.hash'), '/#reibot');
 
-  // Step 13: print from a desktop and a phone window: the chat in its phone without the app's header and input bar.
+  // Step 13: print from a desktop and a phone window: the chat in its phone without the app's header and input bar, no rings or glows.
   for (const language of ['es', 'en']) {
     for (const size of ['1440x900', '390x844']) {
       await openPage(language, { size });
       await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage,
         controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
-        messages: [...document.querySelectorAll('.intro .chat > li')].filter(${SEEN}).length, chrome: [...document.querySelectorAll('.wa-head, .wa-input')].filter(${SEEN}).length,
+        sections: [...document.querySelectorAll('main section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
+        messages: [...document.querySelectorAll('.rb-device .chat > li')].filter(${SEEN}).length, chrome: [...document.querySelectorAll('.wa-head, .wa-input')].filter(${SEEN}).length,
+        rings: ${SEEN}(document.querySelector('.rb-rings')),
+        grounds: [...document.querySelectorAll('.rb-figures li, .rb-sent, .rb-notices li')].map((node) => getComputedStyle(node).backgroundColor).filter((color) => color !== 'rgba(0, 0, 0, 0)').length,
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 2, messages: chat.length, chrome: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', glow: 'none', controls: 0, sections: 7, frames: 1, messages: chat.length, chrome: 0, rings: false, grounds: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
     }
   }
 });
@@ -4007,7 +4070,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
   // Steps 1 and 12: first visit in Spanish, the app's dark ground with its red and blue glows and light blue accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.part .tag')).color })`);
   assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Pyzza! — reimon.dev', '/assets/icon.svg']);
   assert.deepEqual([first.ground, first.accent], ['rgb(20, 23, 25)', 'rgb(139, 188, 232)']);
   assert.ok(first.glow.includes('rgba(220, 53, 69') && first.glow.includes('rgba(55, 118, 171'), 'the red and the Python blue glows');
@@ -4042,44 +4105,48 @@ flow('Flow 42 — Pyzza! project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    // Steps 3 to 9: every text of the data in this language, none of the other, the names without numbers; no name, phone, endpoint or repository.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       const wanted = pair[language].replaceAll('`', '');
       assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
       const left = pair[other].replaceAll('`', '');
       if (left.length > 20 && left !== wanted) assert.ok(!body.includes(left), `${language}: "${left}" is translated`);
     }
+    assert.doesNotMatch(body, /\b0\d · /, `${language}: no section number`);
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|reimonlp|imgur|\/admin|\/login|\/logout|\/recetas/i, `${language}: no author's name, phone, repository or endpoint`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(data, section)[language]));
     const content = await evaluate(`(() => ({ food: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
-      title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
-      costing: [document.querySelectorAll('.intro .browser').length, document.querySelector('.intro .browser .addr').textContent, document.querySelectorAll('.intro .browser img').length,
-        document.querySelectorAll('.intro .browser :is(a, button)').length, document.querySelectorAll('.intro :is(.android, .tv, .screen)').length],
-      table: [document.querySelectorAll('.advisor .browser img').length, document.querySelector('.advisor .browser .addr').textContent, document.querySelector('.advisor .browser img').getAttribute('src').includes('pyzza-ingredientes-lista'),
-        document.querySelectorAll('.advisor :is(.android, .tv, .avatar, .screen)').length],
-      bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-      mono: [...document.querySelectorAll('.stages code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
-      cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.safety ol li h3')].map((node) => node.textContent),
-      views: [...document.querySelectorAll('.app .views > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length]),
-      chips: [...document.querySelectorAll('.stack .chips li')].map((node) => node.textContent),
+      title: [document.querySelector('h1').textContent, document.querySelector('h1 .py').textContent, getComputedStyle(document.querySelector('h1 .py')).color, document.querySelectorAll('h1 svg.slice').length],
+      costing: [document.querySelectorAll('.pz-hero .browser').length, document.querySelector('.pz-hero .browser .addr').textContent, document.querySelectorAll('.pz-hero .browser img').length,
+        document.querySelectorAll('.pz-hero .browser :is(a, button)').length, document.querySelectorAll('.pz-hero :is(.android, .tv, .screen)').length,
+        getComputedStyle(document.querySelector('.pz-window')).rotate, getComputedStyle(document.querySelector('.pz-window')).transform],
+      table: [document.querySelectorAll('.pz-table .browser img').length, document.querySelector('.pz-table .browser .addr').textContent, document.querySelector('.pz-table .browser img').getAttribute('src').includes('pyzza-ingredientes-lista')],
+      menu: [...document.querySelectorAll('.pz-menu > div')].map((line) => [line.querySelector('dt').textContent, line.querySelector('dd').textContent, getComputedStyle(line.querySelector('dt'), '::after').borderBottomStyle]),
+      bold: [...document.querySelectorAll('.pz-steps b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
+      mono: [...document.querySelectorAll('.pz-steps code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
+      cards: [...document.querySelectorAll('.pz-rules h3')].map((node) => node.textContent), receipt: document.querySelectorAll('.pz-rules > .ticket').length,
+      pass: [...document.querySelectorAll('.pz-chain li h3')].map((node) => node.textContent),
+      views: [...document.querySelectorAll('.pz-screens > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length,
+        getComputedStyle(item.querySelector('figure')).rotate !== 'none']),
+      chips: [...document.querySelectorAll('.part-stack .chips li')].map((node) => node.textContent),
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
-    assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], screen.caption[language], 1, 0]), `${language}: the two screens of section 05 in windows titled by their captions, still`);
+    assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], screen.caption[language], 1, 0, true]), `${language}: the two screens of "Las pantallas" in windows titled by their captions, still, slightly tilted`);
     assert.deepEqual([content.food, content.logo, content.buttons], [food, 0, 0], `${language}: the chapter in its colour, no logo, still captures`);
-    assert.deepEqual(content.title, [data.title[language], 'Py', 'rgb(139, 188, 232)'], `${language}: the title with its light blue "Py"`);
-    assert.equal(await evaluate(`document.querySelectorAll('.intro :is(svg, img):not(.browser *)').length`), 0, `${language}: no logo or slice in the header`);
-    assert.deepEqual(content.costing, [1, data.capture.caption[language], 1, 0, 0], `${language}: the costing capture alone in its window, headed by its caption, not a control`);
-    assert.deepEqual(content.table, [1, part('advisor').capture.caption[language], true, 0], `${language}: the cropped table in its window, headed by its caption, no other frame`);
+    assert.deepEqual(content.title, [data.title[language], 'Py', 'rgb(139, 188, 232)', 1], `${language}: the title is the wordmark, its "Py" in light blue, with the slice`);
+    assert.deepEqual(content.costing, [1, data.capture.caption[language], 1, 0, 0, 'none', 'none'], `${language}: the costing capture alone in its window, headed by its caption, straight, not a control`);
+    assert.deepEqual(content.table, [1, part('advisor').capture.caption[language], true], `${language}: the cropped table in its window, headed by its caption`);
+    assert.deepEqual(content.menu, data.figures.map((figure) => [figure.label[language], figure.value[language], 'dotted']), `${language}: the figures as a menu with dotted leaders`);
     assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
     assert.deepEqual(content.mono, [], `${language}: no monospace in the steps`);
-    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four cards`);
+    assert.deepEqual([content.cards, content.receipt], [part('gates').cards.map((card) => card.title[language]), 1], `${language}: the four cards and the receipt`);
     assert.deepEqual(content.pass, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four recalculation items`);
     assert.deepEqual(content.chips, ['Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript']);
     assert.deepEqual(content.anchors, ['../#pizzas', '#contacto', '#advisor-title', `mailto:${PROFILE.email}`, '../#pizzas'], `${language}: five links, all in this tab`);
 
-    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
+    // Steps 3 to 7, 10, 11: the layout by width, nothing past the sides, targets and contrast.
     for (const size of [...FIT_SIZES, '959x900', '960x900']) {
       await viewport(size);
       await settle();
@@ -4088,21 +4155,23 @@ flow('Flow 42 — Pyzza! project page', async () => {
       const m = await evaluate(`(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
         const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
-        const under = (above, below) => box(below).top >= box(above).bottom;
+        const under = (above, below) => box(below).top >= box(above).bottom - 1;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const centre = (selector) => { const own = box(selector); return Math.abs((own.left + own.right) / 2 - innerWidth / 2) < 12; };
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          cards: inFirstRow('.gates .cards > li'), views: inFirstRow('.app .views > li'), costingWidth: box('.intro .browser').width, tableWidth: box('.advisor .browser').width,
-          level: box('.intro .browser').top >= box('.intro h1').top - 1,
-          costing: [beside('.intro h1', '.intro .browser'), under('.intro .actions', '.intro .browser')], table: [beside('.advisor .stages', '.advisor .browser'), under('.advisor .stages', '.advisor .browser')] };
+          steps: inFirstRow('.pz-steps > li'), chain: inFirstRow('.pz-chain > li'), views: inFirstRow('.pz-screens > li'),
+          hero: [centre('.pz-hero h1'), centre('.pz-hero .actions'), centre('.pz-window'), under('.pz-hero .actions', '.pz-window')],
+          costingWidth: box('.pz-window .browser').width,
+          table: under('.pz-steps', '.pz-table'), menu: [beside('.pz-problem > div', '.pz-menu'), under('.pz-problem > div', '.pz-menu')],
+          rules: [beside('.pz-rules > ul:first-of-type', '.pz-rules > .ticket') && beside('.pz-rules > .ticket', '.pz-rules > ul:last-of-type'), under('.pz-rules > ul:last-of-type', '.pz-rules > .ticket')] };
       })()`);
-      assert.deepEqual([m.wide, m.past, m.cards, m.views], [0, [], wide ? 2 : 1, widthOf(size) >= 720 ? 2 : 1], `${at}: the layout`);
-      assert.deepEqual([m.costing, m.table], [[wide, !wide], [wide, !wide]], `${at}: the costing and the ingredients windows beside or under their text`);
-      if (wide) {
-        const cap = widthOf(size) >= 1200 ? 600.5 : 440.5;
-        assert.ok(m.costingWidth <= cap && m.level, `${at}: the costing window is ${m.costingWidth}px wide and starts level with the title`);
-        assert.ok(m.tableWidth > 250 && m.tableWidth <= 420.5, `${at}: the ingredients window is ${m.tableWidth}px wide`);
-      }
+      assert.deepEqual([m.wide, m.past, m.steps, m.chain, m.views], [0, [], wide ? 4 : widthOf(size) >= 720 ? 2 : 1, wide ? 4 : 1, widthOf(size) >= 720 ? 2 : 1], `${at}: the layout`);
+      assert.deepEqual(m.hero, [true, true, true, true], `${at}: the hero centred, the costing window under the buttons`);
+      const file = await fileWidth(await evaluate(`document.querySelector('.pz-hero .browser img').currentSrc`));
+      assert.ok(m.costingWidth <= file + 0.5, `${at}: the costing window (${m.costingWidth}px) is no wider than its image (${file}px)`);
+      if (wide) assert.ok(m.costingWidth > 600.5, `${at}: the costing window (${m.costingWidth}px) is wider than the template's header captures`);
+      assert.deepEqual([m.table, m.menu, m.rules], [true, [wide, !wide], [wide, !wide]], `${at}: the table under the steps, the menu and the receipt by width`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -4127,7 +4196,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
   }
 
   // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
-  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#advisor-title', '#advisor-title']]) {
+  for (const [selector, hash, target] of [['.pz-hero .actions a:first-child', '#contacto', '#contacto h2'], ['.pz-hero .actions a:last-child', '#advisor-title', '#advisor-title']]) {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
@@ -4137,18 +4206,19 @@ flow('Flow 42 — Pyzza! project page', async () => {
   await follow('#contacto .actions a:last-child');
   assert.equal(await evaluate('location.pathname + location.hash'), '/#pizzas');
 
-  // Step 13: print from a desktop and a phone window: both windows with their headers.
+  // Step 13: print from a desktop and a phone window: every window with its header, none tilted, the receipt, no glows.
   for (const language of ['es', 'en']) {
     for (const size of ['1440x900', '390x844']) {
       await openPage(language, { size });
       await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
+      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage,
         controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
         sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
         header: [...document.querySelectorAll('.browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}, .ticket')).map((node) => getComputedStyle(node).color))], receipt: ${SEEN}(document.querySelector('.gates .ticket')) })`);
+        tilted: [...document.querySelectorAll('main figure, .ticket')].filter((node) => getComputedStyle(node).rotate !== 'none' || getComputedStyle(node).transform !== 'none').length,
+        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}, .ticket, h1.wordmark')).map((node) => getComputedStyle(node).color))], receipt: ${SEEN}(document.querySelector('.pz-rules .ticket')) })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 8, frames: 4, header: 4, images: 4, ink: ['rgb(17, 17, 17)'], receipt: true }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', glow: 'none', controls: 0, sections: 8, frames: 4, header: 4, images: 4, tilted: 0, ink: ['rgb(17, 17, 17)'], receipt: true }, `${size} ${language}: the printed page`);
     }
   }
 });
@@ -4313,9 +4383,10 @@ flow('Flow 44 — Section jumps clear the top bar', async () => {
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       await open({ size, path: `${id}/` });
-      await clickOn(`.intro .actions a[href="${href}"]`);
+      // The template's header, or the hero of a page with a layout of its own (R52, R55).
+      await clickOn(`:is(.intro, .rb-hero, .pz-hero) .actions a[href="${href}"]`);
       await sleep(300);
-      const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num');
+      const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num, .tag');
         return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom),
           label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top) }; })()`);
       assert.equal(place.hash, href, `${size} ${id}: the jump`);
@@ -4575,8 +4646,9 @@ flow('Flow 46 — Panels variety', async () => {
     assert.doesNotMatch(own.html, GONE, `${path}: nothing that left the site`);
   }
   await open({ path: 'pyzza/' });
-  assert.deepEqual(await evaluate(`[['recetas', 'preparaciones'].every((name) => [...document.querySelectorAll('.app img')].some((image) => image.src.includes('pyzza-' + name))),
-    [...document.querySelectorAll('.advisor img')].some((image) => image.src.includes('pyzza-ingredientes')), ${SEEN}(document.querySelector('.gates .ticket'))]`), [true, true, true], 'pyzza/: the screens, the ingredients and the receipt');
+  // Step 8: the screens in "Las pantallas", the ingredients in the window under the steps, the receipt among the cards of "Las reglas" (R55).
+  assert.deepEqual(await evaluate(`[['recetas', 'preparaciones'].every((name) => [...document.querySelectorAll('.pz-screens img')].some((image) => image.src.includes('pyzza-' + name))),
+    [...document.querySelectorAll('.pz-table img')].some((image) => image.src.includes('pyzza-ingredientes')), ${SEEN}(document.querySelector('.pz-rules .ticket'))]`), [true, true, true], 'pyzza/: the screens, the ingredients and the receipt');
 
   // Step 10: the printed portfolio keeps each protagonist and page button.
   await openIn('es', '');
@@ -4585,6 +4657,220 @@ flow('Flow 46 — Panels variety', async () => {
     .concat(${JSON.stringify(PAGE_BUTTON_PANELS)}.filter((id) => !${SEEN}(document.querySelector('#' + id + ' .to-page a'))).map((id) => id + ' button'))`);
   await send('Emulation.setEmulatedMedia', { media: '' });
   assert.deepEqual(printed, [], 'the print keeps every protagonist and page button');
+});
+
+// Every arrival of a page, recorded where the page reveals itself (R59): whether a view transition runs, the
+// view-transition groups it animates with their durations, whether the module was loaded when it started, how it ended.
+// The listener outlives a stay in the back/forward cache, so a page restored by the browser's back records too.
+const TRANSITIONS = `(() => {
+  window.__reveals = [];
+  addEventListener('pagereveal', (event) => {
+    const transition = event.viewTransition;
+    const entry = /import\\("([^"]+)"\\)/.exec(document.getElementById('arrival')?.textContent ?? '')?.[1];
+    const loaded = () => Boolean(entry) && performance.getEntriesByName(new URL(entry, location.href).href).length > 0;
+    const record = { at: Date.now(), transition: Boolean(transition), animations: [], flowing: [], done: !transition };
+    window.__reveals.push(record);
+    if (!transition) return;
+    transition.ready.then(() => {
+      record.animations = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement)
+        .map((animation) => [animation.effect.pseudoElement, animation.effect.getComputedTiming().duration]);
+      record.flowing = [...document.querySelectorAll('.flowing')].map((node) => node.id);
+      record.moduleAtStart = loaded();
+    }, () => { record.skipped = true; });
+    transition.finished.catch(() => {}).then(() => { record.done = true; });
+  });
+})()`;
+
+flow('Flow 47 — Transitions between a panel and its page', async () => {
+  const SHARED = { reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'], pyzza: ['pz-kicker', 'pz-title', 'pz-window'] };
+  // The arrival after `since`, once its transition is over.
+  const arrival = async (since, how) => {
+    let last;
+    await until(async () => { last = await evaluate(`window.__reveals?.at(-1) ?? null`).catch(() => null); return last && last.at >= since && last.done; }, `the arrival ${how}`, 8000);
+    await settle();
+    return last;
+  };
+  const groups = (record) => [...new Set(record.animations.map(([pseudo]) => /^::view-transition-group\((.+)\)$/.exec(pseudo)?.[1]).filter((name) => name && name !== 'root'))].sort();
+  const durations = (record) => Object.fromEntries(record.animations.map(([pseudo, duration]) => [pseudo, duration]));
+  // A transition with exactly these shared elements, travelling in 0.6 s while the rest crosses in 0.35 s.
+  const travels = (record, names, how) => {
+    assert.equal(record.transition && !record.skipped, true, `${how}: a view transition runs`);
+    assert.deepEqual(groups(record), names, `${how}: the shared elements`);
+    const timing = durations(record);
+    assert.deepEqual([timing['::view-transition-old(root)'], timing['::view-transition-new(root)']], [350, 350], `${how}: the rest crosses in 0.35 s`);
+    for (const name of names) assert.equal(timing[`::view-transition-group(${name})`], 600, `${how}: ${name} travels in 0.6 s`);
+  };
+  const via = async (how, go) => { const since = await evaluate('Date.now()'); await go(); return arrival(since, how); };
+  const history = (step) => via(step < 0 ? 'back' : 'forward', () => evaluate(`history.go(${step})`));
+  // Headless Chromium skips some cross-document transitions on its own (the arriving page gets none, and an
+  // unhandled "Transition was skipped" no page code can catch): each way starts over from its first page, at most
+  // five times, before it counts. How many were skipped is printed, for the manual run of this flow to weigh.
+  const skips = [];
+  const across = async (how, start, go) => {
+    for (let tries = 1; ; tries++) {
+      await start();
+      await sleep(1000);
+      const record = await via(how, go);
+      if (record.transition || tries === 5) return record;
+      skips.push(how);
+    }
+  };
+  // The portfolio, placed on the panel, with no panel left carrying the shared names.
+  const placedOn = async (home, how) => {
+    const at = await evaluate(`({ path: location.pathname, hash: location.hash, top: Math.round(document.getElementById(${JSON.stringify(home)}).getBoundingClientRect().top),
+      flowing: document.querySelectorAll('.flowing').length })`);
+    assert.deepEqual([at.path, at.hash, Math.abs(at.top) <= 2, at.flowing], ['/', `#${home}`, true, 0], `${how}: the portfolio placed on #${home}, nothing left lifted`);
+  };
+  const usable = async (id, language, how) => {
+    const state = await evaluate(`({ path: location.pathname, lang: document.documentElement.lang, sections: document.querySelectorAll('main section').length,
+      names: [...document.querySelectorAll('body *')].filter((node) => getComputedStyle(node).viewTransitionName !== 'none').length })`);
+    assert.deepEqual([state.path, state.lang, state.sections > 3], [`/${id}/`, language, true], `${how}: the page whole, in the same tab`);
+    return state;
+  };
+
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '768x1024', '390x844']) {
+      for (const [id, names] of Object.entries(SHARED)) {
+        const { back } = projectPage(id);
+        const home = back.href.split('#')[1];
+        const at = `${language} ${size} ${id}`;
+        await openIn(language, '', size);
+        const onPanel = () => open({ size, hash: `#${home}`, scripts: [TRANSITIONS] });
+        const onPage = async () => { await onPanel(); await follow(`#${home} .to-page a`); };
+        // Steps 1 and 3: the panel's button; the module waits for the transition to end.
+        const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
+        travels(there, names, `${at} to the page`);
+        assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
+        await usable(id, language, `${at} to the page`);
+        // Step 2: every way back puts the same elements into their panel; forward travels again.
+        for (const [way, go] of [['back link', () => follow('.topbar .back')], ['contact button', () => follow(`.cta a[href="${back.href}"]`)], ['browser back', () => history(-1)]]) {
+          const returned = await across(`${at} ${way}`, onPage, go);
+          travels(returned, names, `${at} ${way}`);
+          assert.deepEqual(returned.flowing, [home], `${at} ${way}: only its panel carries the names`);
+          await placedOn(home, `${at} ${way}`);
+          // Step 4: another panel and back: nothing out of place.
+          await evaluate(`document.querySelector('section[id]').scrollIntoView({ behavior: 'instant' })`);
+          await sleep(300);
+          await evaluate(`document.getElementById(${JSON.stringify(home)}).scrollIntoView({ behavior: 'instant' })`);
+          await until(async () => (await evaluate('location.hash')) === `#${home}`, `the address back on #${home}`);
+          await placedOn(home, `${at} ${way}, scrolled away and back`);
+        }
+        const again = await across(`${at} forward`, async () => { await onPage(); await sleep(1000); await history(-1); }, () => history(1));
+        travels(again, names, `${at} forward`);
+        await usable(id, language, `${at} forward`);
+        // Step 8: right after the transition, the toggle works.
+        await clickOn('[data-role="language-toggle"]');
+        assert.notEqual(await page.language(), language, `${at}: the toggle works after the transition`);
+      }
+    }
+
+    // Step 5: the other eight pages and their panels share nothing: the whole page crossfades.
+    await openIn(language);
+    for (const { id, back } of PAGES.filter((item) => !(item.id in SHARED))) {
+      const home = back.href.split('#')[1];
+      const onPanel = () => open({ hash: `#${home}`, scripts: [TRANSITIONS] });
+      travels(await across(`${language} ${id}`, onPanel, () => follow(`#${home} .to-page a`)), [], `${language} ${id}: to the page`);
+      const state = await usable(id, language, `${language} ${id}`);
+      assert.equal(state.names, 0, `${language} ${id}: no element carries a transition name`);
+      travels(await across(`${language} ${id} back`, async () => { await onPanel(); await follow(`#${home} .to-page a`); }, () => follow('.topbar .back')), [], `${language} ${id}: back`);
+    }
+  }
+  if (skips.length) console.log(`Flow 47: the browser skipped ${skips.length} transitions, each retried: ${skips.join('; ')}`);
+
+  // Step 6: a direct visit runs no transition, and the page is whole at once.
+  for (const id of Object.keys(SHARED)) {
+    await open({ fresh: true, path: `${id}/`, scripts: [TRANSITIONS] });
+    const direct = await evaluate('window.__reveals.at(-1)');
+    assert.equal(direct.transition, false, `${id}/: a direct visit runs no transition`);
+    await usable(id, 'es', `${id}/ direct`);
+  }
+});
+
+// What a page shows in its first frame (R60): read in the last callback before the first paint, before any module runs.
+const FIRST_FRAME = `(() => {
+  requestAnimationFrame(() => {
+    window.__first = { lang: document.documentElement.lang, title: document.title, toggle: Boolean(document.querySelector('[data-role="language-toggle"]:not([hidden])')) };
+  });
+})()`;
+
+flow('Flow 48 — Language from the first frame', async () => {
+  const titleOf = (id, language) => (id ? projectPage(id).documentTitle[language] : UI.title[language]);
+  const pathOf = (id) => (id ? `${id}/` : '');
+  // The first frame and the page once its module runs: the same language, the one the visit expects.
+  const arrivesIn = async (language, id, how) => {
+    const [first, now] = [await evaluate('window.__first'), await evaluate(`({ lang: document.documentElement.lang, title: document.title })`)];
+    assert.ok(first, `${how}: the first frame was read`);
+    assert.deepEqual([first.lang, first.title, first.toggle], [language, titleOf(id, language), true], `${how}: the first frame`);
+    assert.deepEqual([now.lang, now.title], [language, titleOf(id, language)], `${how}: the language never changes in view`);
+  };
+
+  for (const size of ['1440x900', '390x844']) {
+    // Step 1: a clean profile arrives in Spanish.
+    for (const id of [null, 'reibot', 'pyzza']) {
+      await open({ fresh: true, size, path: pathOf(id), scripts: [FIRST_FRAME] });
+      await arrivesIn('es', id, `${size} ${id ?? 'portfolio'} clean`);
+    }
+
+    // Step 2: English stored on the portfolio: every page, by its panel's button, directly and on reload, arrives in English.
+    await openIn('en', '', size);
+    await open({ size, scripts: [FIRST_FRAME] });
+    await arrivesIn('en', null, `${size} portfolio direct`);
+    await reload();
+    await arrivesIn('en', null, `${size} portfolio reload`);
+    for (const { id, back } of PAGES) {
+      const home = back.href.split('#')[1];
+      await open({ size, hash: `#${home}`, scripts: [FIRST_FRAME] });
+      await follow(`#${home} .to-page a`);
+      await arrivesIn('en', id, `${size} ${id} from its panel`);
+      await open({ size, path: pathOf(id), scripts: [FIRST_FRAME] });
+      await arrivesIn('en', id, `${size} ${id} direct`);
+      await reload();
+      await arrivesIn('en', id, `${size} ${id} reload`);
+    }
+  }
+
+  // Step 3: a switch on a page is the language the portfolio arrives in, by the back link and by the browser's back button.
+  await openIn('en');
+  await open({ path: 'cinema/', scripts: [FIRST_FRAME] });
+  await clickOn('[data-role="language-toggle"]');
+  await follow('.topbar .back');
+  await arrivesIn('es', null, 'back link from cinema/');
+  await open({ hash: '#reibot', scripts: [FIRST_FRAME] });
+  await follow('#reibot .to-page a');
+  await clickOn('[data-role="language-toggle"]');
+  const back = once('Page.loadEventFired');
+  await evaluate('history.back()');
+  await Promise.race([back, sleep(1500)]);
+  await settle();
+  await sleep(300);
+  assert.deepEqual([await evaluate('location.pathname'), await page.language(), await evaluate('document.title')], ['/', 'en', UI.title.en], 'the browser\'s back button arrives in the language switched on reibot/');
+
+  // Step 4: a browser that refuses storage: a switch lasts for the page, and the next one arrives in Spanish.
+  await open({ fresh: true, hash: '#reibot', scripts: [NO_STORAGE, FIRST_FRAME] });
+  await clickOn('[data-role="language-toggle"]');
+  assert.equal(await page.language(), 'en');
+  await follow('#reibot .to-page a');
+  await arrivesIn('es', 'reibot', 'refused storage');
+
+  // Step 5: scripts off, English stored: Spanish, whole and static, with no toggle and the case still.
+  await openIn('en');
+  await send('Emulation.setScriptExecutionDisabled', { value: true });
+  try {
+    for (const id of [null, 'reibot', 'pyzza', 'bdd-pipeline']) {
+      // Not open(): its settling waits on the page's own scripts and frames, which never come with scripts off.
+      const loaded = once('Page.loadEventFired');
+      await send('Page.navigate', { url: `${ORIGIN}/${pathOf(id)}` });
+      await loaded;
+      await sleep(300);
+      const still = await evaluate(`({ lang: document.documentElement.lang, title: document.title, toggles: [...document.querySelectorAll('[data-role="language-toggle"]')].filter(${SEEN}).length,
+        content: document.querySelectorAll('main section').length, images: [...document.querySelectorAll('main img')].length,
+        case: [...document.querySelectorAll('[data-row]')].every((row) => row.dataset.state && row.dataset.state !== 'working') })`);
+      assert.deepEqual([still.lang, still.title, still.toggles, still.content > 3, still.case], ['es', titleOf(id, 'es'), 0, true, true], `${id ?? 'portfolio'}: scripts off`);
+      if (id) assert.ok(still.images > 0, `${id}: its images`);
+    }
+  } finally {
+    await send('Emulation.setScriptExecutionDisabled', { value: false });
+  }
 });
 
 let ran = 0;
