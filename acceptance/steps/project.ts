@@ -2390,6 +2390,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the name line and the heading of section (.+) of the Centro de Estudiantes project page stand (above|in the margin, beside|<place>) its body$/, run: (w, number, place) => {
       onCentro(w);
+      if (!/^0[1-9]$/.test(number)) fail(`"${number}" is not a section number as the page writes it`);
+      if (place !== '<place>' && place !== 'above' && place !== 'in the margin, beside') fail(`Unknown place "${place}"`);
       const spread = csSpread(w, number);
       const [margin, body] = [spread.querySelector('.cs-margin') ?? fail('The section has no margin'), spread.querySelector('.cs-body') ?? fail('The section has no body')];
       if (!margin.querySelector('.tag') || !margin.querySelector('h2')) fail('The margin does not hold the name line and the heading');
