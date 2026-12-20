@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage } from '../../src/core/rules.mjs';
+import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage, arrivalLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, sectionName, projectPage, usageRows } from '../../src/core/pages.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -524,4 +524,30 @@ test('property: a project panel has at most one capture and every technology a p
     assert.ok(captures.length <= 1, `${item.id}: ${captures.length} captures`);
   }
   for (const name of technologies()) assert.ok(cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase().replace(/&/g, '&amp;')) || cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase()), `${name} is in cv.html`);
+});
+
+test('property: the arrival language is what resolving the stored value gives, and a storage that throws arrives in the default language (R60)', () => {
+  const next = random(7);
+  const values = ['es', 'en', '', 'EN', 'fr', null, undefined, 42, {}, ...Array.from({ length: 100 }, () => next().toString(36))];
+  for (const value of values) {
+    assert.equal(arrivalLanguage(() => value), resolveLanguage(value));
+    assert.equal(arrivalLanguage(() => arrivalLanguage(() => value)), arrivalLanguage(() => value));
+  }
+  for (const error of [new Error('refused'), 'refused', null, undefined]) assert.equal(arrivalLanguage(() => { throw error; }), resolveLanguage(undefined));
+});
+
+test('property: a section name loses its number exactly on a page with a layout of its own, and never changes the text beyond it (R52, R55)', () => {
+  for (const page of PAGES) {
+    for (const section of page.sections) {
+      const name = sectionName(page, section);
+      assert.deepEqual(Object.keys(name), Object.keys(section.name));
+      for (const language of LANGUAGES) {
+        if (hasOwnLayout(page)) {
+          assert.doesNotMatch(name[language], /^\d+\s*·/);
+          assert.ok(section.name[language].endsWith(name[language]));
+          assert.deepEqual(sectionName(page, { name }), name, 'idempotent');
+        } else assert.equal(name[language], section.name[language]);
+      }
+    }
+  }
 });
