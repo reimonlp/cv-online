@@ -1171,7 +1171,6 @@ function centroPage() {
       { href: '#election-title', label: t('Ver la elección ↓', 'See the election ↓') }
     ],
     figures: [
-      { value: groupedNumber(1670), label: t('votos para nuestra lista en 2023', 'votes for our list in 2023') },
       { value: t('61,92 %', '61.92%'), label: t('de los votos emitidos', 'of the votes cast') },
       { value: t('+888'), label: t('votos de ventaja sobre la segunda lista', 'votes ahead of the runner-up list') },
       { value: t('+3.500', '+3,500'), label: t('vistas de las clases abiertas grabadas', 'views of the recorded open classes') }

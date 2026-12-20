@@ -554,7 +554,8 @@ test('R56 (S1, S4, S5, S6, S7, S8, S19): the Centro de Estudiantes page: its tit
     alt: both('El equipo de Franja Morada frente a la Facultad de Informática', 'The Franja Morada team in front of the School of Computer Science'),
     frame: 'photo'
   });
-  assert.deepEqual(centro.figures.map((figure) => [figure.value.es, figure.value.en]), [['1.670', '1,670'], ['61,92 %', '61.92%'], ['+888', '+888'], ['+3.500', '+3,500']]);
+  // R56 (S6): the 1.670 is no figure of its own; it shows only as Franja Morada's votes under its bar.
+  assert.deepEqual(centro.figures.map((figure) => [figure.value.es, figure.value.en]), [['61,92 %', '61.92%'], ['+888', '+888'], ['+3.500', '+3,500']]);
   assert.deepEqual(home.page, { href: 'centro-estudiantes/', label: both('Ver la historia →', 'Read the story →') });
 });
 
@@ -569,8 +570,8 @@ test('R56 (S9, S10, S11): three sections; the election rows give each list its v
   assert.deepEqual(rows.map((row) => row.share), [1, 782 / 1670]);
   // R56 (S8): the word after each list's votes is page data in both languages, not text of the layout.
   assert.deepEqual(centroPart('election').votesWord, both('votos', 'votes'));
-  // The margin of the third figure is the difference of the two lists.
-  assert.equal(centro.figures[2].value.es, `+${1670 - 782}`);
+  // The lead, the second figure, is the difference of the two lists.
+  assert.equal(centro.figures[1].value.es, `+${1670 - 782}`);
 });
 
 test('R56 (S12, S14, S16, S17, S74): the systems lead to their own pages, the courses live only on this page, the contact leads back to the panel', () => {
