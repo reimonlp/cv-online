@@ -1504,6 +1504,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const [copy, holder] = [query(w, '.ci-copy'), courseWindow(w).closest('figure') ?? fail('The window stands in no figure')];
       const order = (node: Element) => Number(declared(w, node, 'order') ?? 0);
       const tracks = columns(w, header(w));
+      if (place !== 'at the right of' && place !== 'on top of') fail(`Unknown place "${place}"`);
       if (place === 'at the right of') {
         if (tracks < 2) fail(`The header has ${tracks} columns, so the window is not at the right of the copy`);
         if (!(copy.compareDocumentPosition(holder) & 4) || order(holder) < order(copy)) fail('The window does not come after the copy');
