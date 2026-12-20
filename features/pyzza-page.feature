@@ -138,9 +138,9 @@ Feature: Pyzza! page
 
     Examples:
       | size      | template      |
-      | 960x900   | Curso Inicial |
+      | 960x900   | Tareas Hogar  |
       | 1440x900  | Menú          |
-      | 1920x1080 | Curso Inicial |
+      | 1920x1080 | Tareas Hogar  |
 
   # The header's two buttons: the jump to the contact and the jump to how it is worked out, the second section (R55).
   @s14
