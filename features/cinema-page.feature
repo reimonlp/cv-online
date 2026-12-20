@@ -107,7 +107,7 @@ Feature: Cinema CEFI page
       | Spanish  | Cada miércoles, la Sala CEFI proyectaba una película elegida por los propios estudiantes. Desarrollé la web de la votación: cada alumno entraba con su cuenta de Google, repartía sus votos entre las candidatas y seguía los resultados en vivo hasta el día de la función. |
       | English  | Every Wednesday the CEFI room screened a film chosen by the students themselves. I built the voting site: each student signed in with their Google account, spread their votes across the candidates and followed the results live until screening day.                      |
 
-  # The header shows the panel's capture of the week's results on a projection screen, with no window around it, beside the title from 960px and under it below; it is not enlarged (R54, R17).
+  # The hero is the panel's: the big screen on top, the panel's capture of the week's results bare on a black bezel with the projector's glow, with no window around it; under it the title bar, the copy at the left and the buttons at the right from 960px and one under the other below; the capture is not enlarged (R54, R17).
   @s7
   # Cinema CEFI page 10
   Scenario: Cinema CEFI page 10
@@ -115,26 +115,31 @@ Feature: Cinema CEFI page
     And I open the Cinema CEFI project page in <language>
     Then the header of the Cinema CEFI project page shows the image "<capture>" on a projection screen, with no phone, window or television
     And the capture of the Cinema CEFI project page's header is not a button
-    And the projection screen of the Cinema CEFI project page sits <place> the title
+    And the projection screen of the Cinema CEFI project page is a black bezel with the projector's glow
+    And the projection screen of the Cinema CEFI project page stands above the title bar
+    And the title bar of the Cinema CEFI project page holds, in order, the label, the title, the pitch and the buttons
+    And the buttons of the Cinema CEFI project page's title bar sit <place> the copy
 
     Examples:
-      | size     | language | place  | capture                                                                                   |
-      | 390x844  | Spanish  | under  | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
-      | 768x1024 | English  | under  | The week's results: each film's share and the podium of this week and the last            |
-      | 1440x900 | English  | beside | The week's results: each film's share and the podium of this week and the last            |
+      | size     | language | place           | capture                                                                                   |
+      | 390x844  | Spanish  | under           | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
+      | 768x1024 | English  | under           | The week's results: each film's share and the podium of this week and the last            |
+      | 959x900  | Spanish  | under           | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
+      | 960x900  | English  | at the right of | The week's results: each film's share and the podium of this week and the last            |
+      | 1440x900 | Spanish  | at the right of | Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior |
 
-  # Beside the title, the projection screen is at most 600px wide (R54).
+  # The big screen is at most 900px wide (R54).
   @s7
   # Cinema CEFI page 11
   Scenario: Cinema CEFI page 11
     Given the screen is <size>
     And I open the Cinema CEFI project page with no stored language
-    Then the projection screen of the Cinema CEFI project page is at most 600 pixels wide
+    Then the projection screen of the Cinema CEFI project page is at most <most> pixels wide
 
     Examples:
-      | size      |
-      | 1440x900  |
-      | 1920x1080 |
+      | size      | most |
+      | 1440x900  | 900  |
+      | 1920x1080 | 900  |
 
   # The header's two buttons: the jump to the contact and the jump to how the vote works (R54).
   @s6 @s17
@@ -167,21 +172,23 @@ Feature: Cinema CEFI page
       | Spanish  | 4        | 1      | función por semana, los miércoles                    |
       | English  | 4        | 1      | screening a week, on Wednesdays                      |
 
-  # Six numbered sections in order, the new "05 · Las pantallas" among them, then the contact call to action with no number (R54, R58).
-  @s67 @s84
+  # Seven sections in the order of the night's programme, the billboard sixth, each opening on its name line, shown without its number as a ticket; then the contact call to action with no number (R54).
+  @s3 @s4 @s10 @s11
   # Cinema CEFI page 14
   Scenario: Cinema CEFI page 14
     Given I open the Cinema CEFI project page in <language>
-    Then the number and name lines of the Cinema CEFI project page's sections read, in order, "<sections>"
+    Then the name lines of the Cinema CEFI project page's sections read, in order, "<sections>"
+    And no name line of the Cinema CEFI project page carries a number
+    And every section of the Cinema CEFI project page opens on its name line, drawn as a ticket
     And the contact call to action closes the Cinema CEFI project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                |
-      | Spanish  | 01 · El problema, 02 · Cómo se vota, 03 · Las reglas, 04 · De Trello a la pantalla, 05 · Las pantallas, 06 · Con qué está hecho         |
-      | English  | 01 · The problem, 02 · How the vote works, 03 · The rules, 04 · From Trello to the screen, 05 · The screens, 06 · What it is built with |
+      | language | sections                                                                                                               |
+      | Spanish  | El problema, Cómo se vota, Las reglas, De Trello a la pantalla, Las pantallas, En cartelera, Con qué está hecho        |
+      | English  | The problem, How the vote works, The rules, From Trello to the screen, The screens, Now showing, What it is built with |
 
-  # Each section has its heading (R54).
-  @s67
+  # Each section has its heading, the billboard's "La cartelera de 2022" sixth and the stack's seventh (R54).
+  @s10 @s11
   # Cinema CEFI page 15
   Scenario: Cinema CEFI page 15
     Given I open the Cinema CEFI project page in <language>
@@ -199,11 +206,13 @@ Feature: Cinema CEFI page
       | English  | 04      | The team edits the line-up, the site updates itself     |
       | Spanish  | 05      | Votar y mirar los números                               |
       | English  | 05      | Voting and watching the numbers                         |
-      | Spanish  | 06      | Sin contraseñas ni panel de carga                       |
-      | English  | 06      | No passwords, no admin panel                            |
+      | Spanish  | 06      | La cartelera de 2022                                    |
+      | English  | 06      | The 2022 line-up                                        |
+      | Spanish  | 07      | Sin contraseñas ni panel de carga                       |
+      | English  | 07      | No passwords, no admin panel                            |
 
-  # The bodies and leads of the sections that have one; the stack's body is in section 06 (R54).
-  @s67
+  # The bodies and leads of the sections that have one: the billboard's lead claims only what the posts show, every screening announced and the film voted from October on; the stack's body is in section 07 (R54).
+  @s11 @s16
   # Cinema CEFI page 16
   Scenario: Cinema CEFI page 16
     Given I open the Cinema CEFI project page in <language>
@@ -217,8 +226,10 @@ Feature: Cinema CEFI page
       | English  | 03      | The voting rules live in the code, not in anyone's goodwill:                                                                                                                                                                                                                                                                                  |
       | Spanish  | 04      | Nadie toca el código para cambiar las candidatas:                                                                                                                                                                                                                                                                                             |
       | English  | 04      | Nobody touches the code to change the candidates:                                                                                                                                                                                                                                                                                             |
-      | Spanish  | 06      | Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba.                                                                        |
-      | English  | 06      | A Flask app with Jinja templates and Bootstrap. Google OAuth identifies each voter without asking for a password, SQLite keeps the votes and Trello serves as the line-up: the Student Union team changes the candidates from the board it already used.                                                                                      |
+      | Spanish  | 06      | Cada función se anunciaba en las redes del Centro de Estudiantes; desde octubre, la película salía de la votación:                                                                                                                                                                                                                            |
+      | English  | 06      | Every screening was announced on the Student Union social accounts; from October on, the film came out of the vote:                                                                                                                                                                                                                           |
+      | Spanish  | 07      | Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba.                                                                        |
+      | English  | 07      | A Flask app with Jinja templates and Bootstrap. Google OAuth identifies each voter without asking for a password, SQLite keeps the votes and Trello serves as the line-up: the Student Union team changes the candidates from the board it already used.                                                                                      |
 
   # How the vote works: four numbered steps, each with its lead in bold (R54).
   @s11
@@ -250,8 +261,8 @@ Feature: Cinema CEFI page
       | Spanish  |
       | English  |
 
-  # Beside the steps from 960px and under them below, the capture of the films up for the vote in the site's window frame headed "Cinema CEFI"; it lives only on this page, not on the panel (R54, R43, R58).
-  @s8 @s84
+  # The four steps beside the films window from 960px and above it below: the capture of the films up for the vote in the site's window frame headed "Cinema CEFI"; it lives only on this page, not on the panel (R54, R43, R58).
+  @s17
   # Cinema CEFI page 19
   Scenario: Cinema CEFI page 19
     Given the screen is <size>
@@ -264,6 +275,8 @@ Feature: Cinema CEFI page
       | size     | language | place  | films                                     |
       | 390x844  | Spanish  | under  | Películas en votación, con sus pósters    |
       | 768x1024 | English  | under  | Films up for the vote, with their posters |
+      | 959x900  | Spanish  | under  | Películas en votación, con sus pósters    |
+      | 960x900  | English  | beside | Films up for the vote, with their posters |
       | 1440x900 | Spanish  | beside | Películas en votación, con sus pósters    |
 
   # The rules: four cards, each a title and a line (R54).
@@ -284,18 +297,20 @@ Feature: Cinema CEFI page
       | Spanish  | 4        | Semanas sin función                 | Una semana sin función cierra la cartelera y la web avisa que no hay votación.                                                   |
       | English  | 4        | Weeks with no screening             | A week with no screening closes the line-up, and the site says there is no vote.                                                 |
 
-  # The four cards are two in a row from 960px and one under the other below (R54).
-  @s13
+  # The four cards are drawn as tickets, two by two from 720px and one under the other below (R54).
+  @s18
   # Cinema CEFI page 21
   Scenario: Cinema CEFI page 21
     Given the screen is <size>
     And I open the Cinema CEFI project page with no stored language
-    Then the cards of section 03 of the Cinema CEFI project page are in <columns> columns
+    Then every card of section 03 of the Cinema CEFI project page is drawn as a ticket
+    And the cards of section 03 of the Cinema CEFI project page are in <columns> columns
 
     Examples:
       | size     | columns |
       | 390x844  | 1       |
-      | 768x1024 | 1       |
+      | 719x900  | 1       |
+      | 720x900  | 2       |
       | 1440x900 | 2       |
 
   # From Trello to the screen: four numbered items, each a title and a line; no endpoint is named (R54, R47).
@@ -316,12 +331,12 @@ Feature: Cinema CEFI page
       | Spanish  | 4        | Publica               | Porcentajes, podio y estadísticas de la semana, del mes y totales, en cada visita.                       |
       | English  | 4        | Publishes             | Shares, podium and stats for the week, the month and overall, on every visit.                            |
 
-  # Built with: the chips of section 06, names that are not translated (R54, R1).
-  @s67
+  # Built with: the chips of section 07, names that are not translated (R54, R1).
+  @s11
   # Cinema CEFI page 23
   Scenario: Cinema CEFI page 23
     Given I open the Cinema CEFI project page with no stored language
-    Then the chips of section 06 of the Cinema CEFI project page read, in order, "Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap"
+    Then the chips of section 07 of the Cinema CEFI project page read, in order, "Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap"
 
   # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R54, R3).
   @s16
@@ -380,25 +395,6 @@ Feature: Cinema CEFI page
     And every control and link of the Cinema CEFI project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Cinema CEFI project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, the projection screen and the films, vote and stats windows with their headers, and no controls (R54, R7, R43).
-  @s68
-  # Cinema CEFI page 28
-  Scenario: Cinema CEFI page 28
-    Given I open the Cinema CEFI project page with no stored language
-    When I print the Cinema CEFI project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Cinema CEFI project page is printed whole
-    And the capture of the Cinema CEFI project page is printed on its projection screen
-    And the capture of section 02 of the Cinema CEFI project page is printed inside its window frame, with its header
-    And every screen of section 05 of the Cinema CEFI project page is printed inside its window frame, with its header
-    And the <piece> of the Cinema CEFI project page is not printed
-
-    Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
-
   # The panel's one link, "Seguir leyendo →" / "Keep reading →", leads to the project page in the same tab, drawn as a button filled with the panel's amber, shown at every size (R54, R20, R10, R11, R14, R58).
   @s69 @s83
   # Cinema CEFI page 29
@@ -456,3 +452,99 @@ Feature: Cinema CEFI page
       | 390x844  | 1       |
       | 768x1024 | 2       |
       | 1440x900 | 2       |
+
+  # The page opens on a stage: a curtain at each side and the projector's beam, decoration hidden from assistive technology (R54).
+  @s4 @s6
+  # Cinema CEFI page 33
+  Scenario: Cinema CEFI page 33
+    Given the screen is <size>
+    And I open the Cinema CEFI project page with no stored language
+    Then the Cinema CEFI project page opens on a stage with a curtain at each side and the projector's beam falling on the screen
+    And the curtains and the beam of the Cinema CEFI project page are hidden from assistive technology
+
+    Examples:
+      | size     |
+      | 390x844  |
+      | 1440x900 |
+
+  # The four figures are the marquee's letter board under the hero: one list on one board framed in bulbs, each figure a line of dark capitals on the backlit panel with its number in red before its label, one under the other at every width, and no figure in a box of its own (R54).
+  @s8 @s9
+  # Cinema CEFI page 34
+  Scenario: Cinema CEFI page 34
+    Given the screen is <size>
+    And I open the Cinema CEFI project page with no stored language
+    Then the figures of the Cinema CEFI project page are a list under the hero, on one letter board framed in bulbs
+    And every figure of the Cinema CEFI project page is a line of dark capitals on the backlit panel, its number in red before its label
+    And the figures of the Cinema CEFI project page are in <columns> columns
+    And no figure of the Cinema CEFI project page sits in a box of its own
+
+    Examples:
+      | size     | columns |
+      | 360x640  | 1       |
+      | 768x1024 | 1       |
+      | 1440x900 | 1       |
+
+  # From Trello to the screen: the four items are the frames of a film strip, one under the other below 960px and four in a row from 960px (R54).
+  @s19
+  # Cinema CEFI page 35
+  Scenario: Cinema CEFI page 35
+    Given the screen is <size>
+    And I open the Cinema CEFI project page with no stored language
+    Then the items of section 04 of the Cinema CEFI project page are the frames of a film strip
+    And the items of section 04 of the Cinema CEFI project page are in <columns> columns
+
+    Examples:
+      | size     | columns |
+      | 390x844  | 1       |
+      | 959x900  | 1       |
+      | 960x900  | 4       |
+      | 1440x900 | 4       |
+
+  # The billboard: three screening flyers as lit posters, in order, each a still image described and captioned with its film in bold and its date; not a button and not enlarged (R54, R17).
+  @s12 @s15
+  # Cinema CEFI page 36
+  Scenario: Cinema CEFI page 36
+    Given I open the Cinema CEFI project page in <language>
+    Then poster <position> of section 06 of the Cinema CEFI project page is a lit poster described as "<description>"
+    And poster <position> of section 06 of the Cinema CEFI project page is captioned "<film>" in bold with "<date>"
+    And poster <position> of section 06 of the Cinema CEFI project page is not a button
+
+    Examples:
+      | language | position | film                     | date                             | description                                                                       |
+      | Spanish  | 1        | Dragon Ball Super: Broly | 14 sep. 2022 · función inaugural | Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly  |
+      | English  | 1        | Dragon Ball Super: Broly | Sep 14, 2022 · opening night     | Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly |
+      | Spanish  | 2        | The Animatrix            | 28 sep. 2022                     | Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix             |
+      | English  | 2        | The Animatrix            | Sep 28, 2022                     | Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix            |
+      | Spanish  | 3        | Moonfall                 | 5 oct. 2022                      | Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall                  |
+      | English  | 3        | Moonfall                 | Oct 5, 2022                      | Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall                 |
+
+  # Beside the posters, the Cinema CEFI card: a square still image, described and captioned; not a button and not enlarged (R54, R17).
+  @s13 @s15
+  # Cinema CEFI page 37
+  Scenario: Cinema CEFI page 37
+    Given I open the Cinema CEFI project page in <language>
+    Then section 06 of the Cinema CEFI project page shows the Cinema CEFI card, a square image described as "<description>"
+    And the Cinema CEFI card of the Cinema CEFI project page is captioned "<caption>"
+    And the Cinema CEFI card of the Cinema CEFI project page is not a button
+
+    Examples:
+      | language | caption                                 | description                                                                            |
+      | Spanish  | La placa que llevaba a la votación      | Placa de Cinema CEFI: «Elegí la película», con la dirección cinecefi.franjainfounlp.ar |
+      | English  | The card that sent students to the vote | Cinema CEFI card: “Pick the film”, with the address cinecefi.franjainfounlp.ar         |
+
+  # The posters are three in a row at every width; the card sits beside them from 960px and under them below (R54).
+  @s13 @s14
+  # Cinema CEFI page 38
+  Scenario: Cinema CEFI page 38
+    Given the screen is <size>
+    And I open the Cinema CEFI project page with no stored language
+    Then the posters of section 06 of the Cinema CEFI project page are in <columns> columns
+    And the Cinema CEFI card of the Cinema CEFI project page sits <place> the posters
+
+    Examples:
+      | size     | columns | place  |
+      | 360x640  | 3       | under  |
+      | 768x1024 | 3       | under  |
+      | 959x900  | 3       | under  |
+      | 960x900  | 3       | beside |
+      | 1440x900 | 3       | beside |

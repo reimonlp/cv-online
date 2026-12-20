@@ -679,8 +679,8 @@ Feature: Project page
       | Spanish  | Ramón Ligorria |
       | English  | Ramón Ligorria |
 
-  # The Germinator, reiBOT, Curso Inicial, Pyzza! and Centro de Estudiantes pages have a layout of their own, with no forced row of figures and no numbered sections; every other project page uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages (R48, R49, R52, R53, R55, R56, §6).
-  @s1 @s2 @s3 @s19
+  # The Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own, with no forced row of figures and no numbered sections; every other project page uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages (R48, R49, R52, R53, R54, R55, R56, §6).
+  @s1 @s2 @s3
   # Project page 51
   Scenario: Project page 51
     Given I open the <project> project page in <language>
@@ -696,6 +696,6 @@ Feature: Project page
       | Tareas Hogar          | English  | the project page template, with numbered sections             |
       | Turnero               | Spanish  | the project page template, with numbered sections             |
       | Curso Inicial         | English  | its own layout, with no row of figures and no section numbers |
-      | Cinema CEFI           | Spanish  | the project page template, with numbered sections             |
+      | Cinema CEFI           | Spanish  | its own layout, with no row of figures and no section numbers |
       | Centro de Estudiantes | English  | its own layout, with no row of figures and no section numbers |
       | Menú                  | Spanish  | the project page template, with numbered sections             |
