@@ -966,7 +966,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 }
 
 /* Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, the copy
-   floats on it as the panel's card; the figures are printed tickets, every section is called as on the
+   floats on it as the panel's card, with no figures; every section is called as on the
    room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
 body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1438 0, transparent 50%) no-repeat, #120812; }
 .room-page { --c: #d986cf; --wine: #6b1530; --gold: #f5c04a; }
@@ -979,11 +979,6 @@ body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1
 .tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
 .tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }
 .tn-card .actions .btn:not(.outline) { background: var(--c); color: #1a0b19; }
-.tn-tickets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; margin: 56px 0 0; }
-.tn-tickets div { position: relative; padding: 18px 16px 22px; background: #f6f1e7; color: #1d1418; text-align: center; box-shadow: 0 14px 30px #0008; rotate: var(--r, -1deg); mask: radial-gradient(circle 6px at 50% 0, #0000 98%, #000) top / 18px 51% repeat-x, radial-gradient(circle 6px at 50% 100%, #0000 98%, #000) bottom / 18px 51% repeat-x; }
-.tn-tickets div:nth-child(2n) { --r: 1.2deg; }
-.tn-tickets dt { font: 800 clamp(38px, 8vw, 54px) / 1 var(--font-mono); letter-spacing: -.02em; color: #c8102e; }
-.tn-tickets dd { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed #1d141855; font: 600 12px/1.45 var(--font-mono); text-transform: uppercase; letter-spacing: .03em; }
 .tn-room > .part { padding-top: 72px; }
 .tn-call { display: inline-flex; align-items: stretch; margin: 0 0 14px; border-radius: 6px; overflow: hidden; background: var(--wine); box-shadow: 0 8px 20px #0007; }
 .tn-call small { display: grid; place-items: center; padding: 0 10px; color: var(--gold); font: 700 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
@@ -1000,9 +995,6 @@ body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1
 .tn-receipt h3::before { content: counter(line, decimal-leading-zero) " · " / ""; color: #c8102e; }
 .tn-receipt p { margin: 0; color: #3a2c33 !important; font-size: 13.5px !important; line-height: 1.5; }
 .tn-receipt::after { content: "F13" / ""; display: block; margin-top: 14px; padding-top: 14px; border-top: 2px solid #1d1418; color: #1d1418; font: 800 56px/1 var(--font-mono); text-align: center; letter-spacing: .04em; }
-@media (min-width: 720px) {
-  .tn-tickets { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (min-width: 960px) {
   .tn-card { margin-top: -220px; padding: 32px 34px 34px; }
   .tn-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }

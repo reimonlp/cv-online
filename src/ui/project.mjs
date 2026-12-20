@@ -549,7 +549,7 @@ function bddLayout(document, page, language) {
 }
 
 // Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, with
-// the copy as the panel's floating card at its bottom left; the figures come out as printed tickets. Every
+// the copy as the panel's floating card at its bottom left, and no figures. Every
 // section is called like a ticket on the room's monitor, its number on the monitor's white tile; how it
 // works sits beside the monitor itself, and the printer's path reads as the ticket it prints.
 function turneroLayout(document, page, language) {
@@ -572,9 +572,6 @@ function turneroLayout(document, page, language) {
         h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
         h(document, 'p', { class: 'pitch' }, page.pitch[language]),
         actions(document, page.actions, language))),
-    h(document, 'dl', { class: 'tn-tickets' }, page.figures.map((figure) => h(document, 'div', {},
-      h(document, 'dt', {}, figure.value[language]),
-      h(document, 'dd', {}, figure.label[language])))),
     h(document, 'div', { class: 'tn-room' },
       part(document, problem, 'tn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
       part(document, how, 'tn-how',
