@@ -375,8 +375,45 @@ function germinatorLayout(document, page, language) {
   ];
 }
 
+// Centro de Estudiantes: the panel's poster. The team photo spans the top as on the panel, the copy and
+// the panel's two figures sit under it on one band; the story reads as a printed spread, each section's
+// name and heading in the margin and its body beside them, the election as the night's count.
+function centroLayout(document, page, language) {
+  const election = sectionOf(page, 'election');
+  const built = sectionOf(page, 'built');
+  const lessons = sectionOf(page, 'lessons');
+  const [, share, lead, views] = page.figures;
+  const spread = (section, ...body) => part(document, section, `cs-spread cs-${section.id}`,
+    h(document, 'div', { class: 'cs-margin' }, heading(document, page, section, language)),
+    h(document, 'div', { class: 'cs-body' }, ...body));
+  const figure = (item) => h(document, 'div', {}, h(document, 'dt', {}, item.value[language]), h(document, 'dd', {}, item.label[language]));
+  return [
+    h(document, 'section', { class: 'cs-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'figure', { class: 'cs-photo' }, image(document, page.capture.src, page.capture.alt[language], { sizes: '(min-width: 1180px) 1140px, 100vw', loading: 'eager' }, SITE)),
+      h(document, 'div', { class: 'cs-band' },
+        h(document, 'div', { class: 'cs-copy' },
+          label(document, page, language, 'kicker'),
+          h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language])),
+          h(document, 'p', { class: 'pitch' }, page.pitch[language]),
+          actions(document, page.actions, language)),
+        h(document, 'dl', { class: 'cs-stats' }, [share, views].map(figure)))),
+    spread(election,
+      h(document, 'p', {}, election.lead[language]),
+      h(document, 'ol', { class: 'cs-count' }, election.lists.map((list) => h(document, 'li', {},
+        h(document, 'p', { class: 'cs-list' }, h(document, 'strong', {}, list.name[language]), ' ', h(document, 'span', {}, list.note[language])),
+        h(document, 'p', { class: 'cs-share' }, list.percent[language]),
+        track(document, list.share),
+        h(document, 'p', { class: 'cs-votes' }, list.count[language], ' ', h(document, 'span', {}, language === 'es' ? 'votos' : 'votes'))))),
+      h(document, 'dl', { class: 'cs-tally' }, figure(lead))),
+    spread(built, ...BODIES.built(document, built, language, []).flat()),
+    spread(lessons, ...BODIES.lessons(document, lessons, language, []).flat()),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
-  pyzza: { name: 'pizza-page', render: pyzzaLayout }
+  pyzza: { name: 'pizza-page', render: pyzzaLayout },
+  'centro-estudiantes': { name: 'poster-page', render: centroLayout }
 };

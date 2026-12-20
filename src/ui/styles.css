@@ -2312,5 +2312,9 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#pizzas.flowing .browser, .pz-window .browser) { view-transition-name: pz-window; }
 :is(#pizzas.flowing h2.wordmark, .pizza-page h1.wordmark) { view-transition-name: pz-title; }
 :is(#pizzas.flowing .kicker, .pz-hero .kicker) { view-transition-name: pz-kicker; }
+:is(#leadership.flowing .poster-photo, .cs-photo) { view-transition-name: cs-photo; }
+:is(#leadership.flowing h2, .poster-page h1) { view-transition-name: cs-title; }
+:is(#leadership.flowing .eyebrow, .cs-hero .kicker) { view-transition-name: cs-kicker; }
+:is(#leadership.flowing .poster-stats, .cs-stats) { view-transition-name: cs-stats; }
 /* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
-.flowing :is(h2, .kicker) { width: fit-content; }
+.flowing :is(h2, .kicker, .eyebrow) { width: fit-content; }

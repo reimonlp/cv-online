@@ -4,10 +4,11 @@
 //          zero latency (a race in the browser, not the site): compare rates, never expect 100%.
 //        node scripts/vt.mjs frames <page> [--size 1440x900] [--at 0.25,0.5,0.75] [--back]
 //          Freezes the transition at each fraction of its length and saves tmp/vt-<page>-<fraction>.png.
-//   Serves dist/ (run npm run build first).
+//   Serves dist/ (run npm run build first). Every run leaves from the page's panel, as a visitor's click does.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
+import { PAGES } from '../src/core/pages.mjs';
 import { BUILD } from '../src/core/rules.mjs';
 import { launch, serve } from './browser.mjs';
 import { assertFreshDist } from './fresh-dist.mjs';
@@ -38,7 +39,10 @@ const RECORD = `addEventListener('pagereveal', (event) => {
 assertFreshDist();
 const server = await serve(BUILD.outputDir);
 const tab = await launch();
-const index = `${server.origin}/`;
+// The portfolio opened at the page's panel, where a visitor clicks it: `#leadership` for centro-estudiantes.
+const project = PAGES.find((item) => item.id === page);
+if (!project) throw new Error(`no project page ${page}`);
+const index = `${server.origin}/#${project.back.href.split('#')[1]}`;
 const target = `${server.origin}/${page}/`;
 // Waits for the arrival at `path` and returns what RECORD stored, after the transition had time to end.
 const arrival = async (path, settle = 900) => {
