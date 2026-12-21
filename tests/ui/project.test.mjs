@@ -147,15 +147,16 @@ test('the Germinator page draws its layers with a link between them, and its fiv
   assert.deepEqual([...document.querySelectorAll('.areas .fill')].slice(0, 2).map((bar) => bar.getAttribute('style')), ['--w:100.0%', '--w:63.1%']);
 });
 
-test('R51 (S7, S12, S13): the Turnero page frames the monitor in a television, the desk and settings in windows, and the kiosk photo in nothing', () => {
+test('R51 (S5, S7, S12, S13): the Turnero page shows the kiosk photo in its hero with no frame, the monitor in a television in how it works, and the desk and settings in windows', () => {
   const { document } = setup('en', projectPage('turnero'));
-  const tv = document.querySelector('.intro .tv');
-  assert.equal(tv.querySelector('.tv-panel > img').getAttribute('alt'), projectPage('turnero').capture.alt.en);
-  assert.equal(tv.querySelector('.tv-stand').getAttribute('aria-hidden'), 'true');
-  assert.deepEqual([...document.querySelectorAll('section.app .browser')].map((frame) => frame.querySelector('.bar').textContent.trim().split(/\s+/)[0]), ['Desk', 'Settings']);
-  const photo = document.querySelector('section.advisor .photo > img');
+  const photo = document.querySelector('.tn-hero .tn-photo img');
   assert.equal(photo.getAttribute('alt'), 'The copy centre kiosk with its six queues to choose from');
   assert.equal(photo.closest('.android, .browser, .tv'), null);
+  const tv = document.querySelector('.tn-how .tn-monitor .tv');
+  assert.equal(tv.querySelector('.tv-panel > img').getAttribute('alt'), projectPage('turnero').capture.alt.en);
+  assert.equal(tv.querySelector('.tv-stand').getAttribute('aria-hidden'), 'true');
+  assert.deepEqual([...document.querySelectorAll('.tn-app .browser')].map((frame) => frame.querySelector('.bar').textContent.trim().split(/\s+/)[0]), ['Desk', 'Settings']);
+  assert.equal(document.querySelectorAll(`main img[src$="${panel('turnero').photos[0].split('/').pop()}"]`).length, 1, 'the kiosk photo shows once');
   assert.deepEqual([document.querySelectorAll('.android').length, document.querySelectorAll('a[target="_blank"]').length], [0, 0]);
 });
 

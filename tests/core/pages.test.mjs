@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
-import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, projectPage, sectionName, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, projectPage, sectionCall, sectionName, usageRows } from '../../src/core/pages.mjs';
 import { hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
@@ -345,7 +345,7 @@ test('R50 (S13–S15): the chips are names, and the contact has the address and 
 const turnero = projectPage('turnero');
 const turneroPart = (id) => turnero.sections.find((item) => item.id === id);
 
-test('R51 (S4–S8, S19, S63): the header follows the panel, shows the monitor in a television and jumps to the screens; the panel links the page', () => {
+test('R51 (S4–S8, S13, S15, S19, S63): the hero follows the panel with its four facts, the monitor is the page\'s television, and it jumps to the screens; the panel links the page', () => {
   const home = panel('turnero');
   assert.deepEqual([turnero.title, turnero.eyebrow, turnero.chapter], [home.title, home.eyebrow, 'unlp']);
   assert.deepEqual(turnero.documentTitle, both('Turnero del CED — reimon.dev'));
@@ -357,20 +357,35 @@ test('R51 (S4–S8, S19, S63): the header follows the panel, shows the monitor i
     frame: 'tv'
   });
   assert.ok(onlyOnThePage(turnero.capture.src), 'the monitor lives on this page, not on the panel');
-  assert.deepEqual(turnero.figures.map((figure) => figure.value.es), ['3', '+5', '6', '5 s']);
+  assert.deepEqual(turnero.figures.map(({ value, label }) => [value.es, label.en]), [
+    ['3', 'apps: kiosk, service desk and monitor'],
+    ['+5', 'service desks calling at the same time'],
+    ['6', 'queues on the kiosk, one of them for priority service'],
+    ['5 s', 'between updates of the monitor']
+  ]);
   assert.deepEqual(home.page, { href: 'turnero/', label: both('Ver las pantallas →', 'See the screens →') });
   assert.equal(home.link, undefined);
 });
 
-test('R51 (S9): five numbered sections in order', () => {
+test('R51 (S6, S16): five sections in order, each named without its number', () => {
   assert.deepEqual(turnero.sections.map((item) => item.id), ['problem', 'advisor', 'app', 'safety', 'stack']);
-  turnero.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+  assert.deepEqual(turnero.sections.map((item) => sectionName(turnero, item)), [
+    both('El problema', 'The problem'), both('Cómo funciona', 'How it works'), both('Las pantallas', 'The screens'),
+    both('El ticket', 'The ticket'), both('Con qué está hecho', 'What it is built with')
+  ]);
 });
 
-test('R51 (S11–S14, S64): four steps beside the kiosk photo of the panel, the desk and settings in windows, and four ticket steps', () => {
+test('R51 (S19, S20): every section is called as a ticket, "Turno" / "Ticket" from the page data, numbered by its place', () => {
+  assert.deepEqual(turnero.call, both('Turno', 'Ticket'));
+  assert.deepEqual(turnero.sections.map((item) => sectionCall(turnero, item)), ['T01', 'T02', 'T03', 'T04', 'T05'].map((number) => ({ word: both('Turno', 'Ticket'), number })));
+  assert.equal(sectionCall(turnero, { id: 'contact' }), undefined, 'the contact is no section and has no call');
+  for (const item of PAGES.filter((one) => one.id !== 'turnero')) assert.equal(sectionCall(item, item.sections[0]), undefined, item.id);
+});
+
+test('R51 (S5, S11–S14, S64): four steps, the kiosk photo of the panel described for the hero, the desk and settings in windows, and four ticket steps', () => {
   const { photos } = panel('turnero');
   assert.deepEqual(turneroPart('advisor').steps.map((step) => step.lead.es), ['Sacar turno.', 'Esperar sentado.', 'Llamar.', 'Ajustar.']);
-  assert.deepEqual([turneroPart('advisor').capture.src, turneroPart('advisor').capture.frame], [photos[0], 'photo']);
+  assert.deepEqual(turneroPart('advisor').capture, { src: photos[0], alt: both('El tótem de la fotocopiadora con las seis colas para elegir', 'The copy centre kiosk with its six queues to choose from'), frame: 'photo' });
   assert.deepEqual(turneroPart('app').screens.map(({ src, frame, caption }) => [src, frame, caption]), [
     ['assets/site/turnero-puesto.webp', 'window', both('Puesto · cola', 'Desk · queue')],
     ['assets/site/turnero-config.webp', 'window', both('Configuración', 'Settings')]
@@ -709,9 +724,9 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R52, R53, R54, R55, R56, R59, R61 (S1, S2, S3, S16): only the bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other three use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
-  assert.deepEqual(PAGES.filter((item) => !hasOwnLayout(item)).map((item) => item.id), ['tareas-hogar', 'turnero', 'menu']);
+test('R48, R49, R51, R52, R53, R54, R55, R56, R59, R61 (S1, S2, S3, S4, S6, S16): only the bdd-pipeline, Germinator, Turnero del CED, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other two use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
+  assert.deepEqual(PAGES.filter((item) => !hasOwnLayout(item)).map((item) => item.id), ['tareas-hogar', 'menu']);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
