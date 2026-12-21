@@ -39,7 +39,7 @@ test('every page renders its data in either language, with its own layout or the
 
 test('role ids are code and only the links out of the site open a new tab', () => {
   const { document } = setup();
-  assert.deepEqual([...document.querySelectorAll('.stages code')].map((node) => node.textContent), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
+  assert.deepEqual([...document.querySelectorAll('.bd-phases code')].map((node) => node.textContent), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
   for (const link of document.querySelectorAll('a')) {
     const out = link.getAttribute('href').startsWith('https://');
     assert.deepEqual([link.getAttribute('target'), link.getAttribute('rel')], out ? ['_blank', 'noopener noreferrer'] : [null, null], link.outerHTML);

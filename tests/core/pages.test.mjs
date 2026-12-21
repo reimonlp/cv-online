@@ -54,13 +54,22 @@ test('R48 (S20): the header shares the label and title of the panel and offers t
   ]);
 });
 
-test('R48 (S21): the four figures, each a number and a line in both languages', () => {
+test('R48, R61 (S5, S45): the run\'s summary, four figures in order, each a number and a line in both languages', () => {
   assert.deepEqual(page.figures, [
-    { value: both('2.812', '2,812'), label: both('escenarios Gherkin verificados en 6 proyectos', 'verified Gherkin scenarios across 6 projects') },
+    { value: both('6'), label: both('proyectos que lo usan, este sitio incluido', 'projects that use it, this site included') },
     { value: both('10'), label: both('roles, cada uno con su propio gate', 'roles, each with its own gate') },
-    { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') },
-    { value: both('163'), label: both('commits en 6 semanas', 'commits in 6 weeks') }
+    { value: both('1'), label: both('aprobación humana, la mía, antes de escribir código', 'human approval, mine, before any code is written') },
+    { value: both('0'), label: both('dependencias en tiempo de ejecución', 'runtime dependencies') }
   ]);
+});
+
+test('R61 (S46, S47): no figure ages with the project: no count of commits, no span of its life, no version of a tool', () => {
+  const texts = pageStrings(page).flatMap(({ es, en }) => [es, en]);
+  for (const text of texts) {
+    assert.doesNotMatch(text, /\bcommits? (en|in) \d|\d+ commits\b/i, text);
+    assert.doesNotMatch(text, /\b(en|in) \d+ (semanas|weeks|meses|months|días|days)\b/i, text);
+    assert.doesNotMatch(text, /\bNode(\.js)? ?v?\d/i, text);
+  }
 });
 
 test('R48 (S21): a number groups its thousands with a point in Spanish and a comma in English', () => {
@@ -69,11 +78,12 @@ test('R48 (S21): a number groups its thousands with a point in Spanish and a com
   assert.deepEqual(groupedNumber(1234567), both('1.234.567', '1,234,567'));
 });
 
-test('R48 (S21, S28): the first figure is the sum of the usage counts, and the badge counts are the panels\' own', () => {
+test('R48, R61 (S6, S27, S11): the first figure counts the uses list and the second the panel\'s roles; the badges keep their own counts', () => {
   const { uses } = section('used');
-  const total = uses.reduce((sum, use) => sum + use.count, 0);
-  assert.deepEqual(page.figures[0].value, groupedNumber(total));
-  assert.deepEqual([uses[0].count, uses[1].count, uses[3].count, uses[4].count], ['proyectos', 'neurohogar', 'disparate', 'menu'].map((id) => panel(id).scenarios));
+  const roles = panel('bdd-pipeline').loop.phases.flatMap((phase) => phase.roles);
+  assert.deepEqual(page.figures[0].value, groupedNumber(uses.length));
+  assert.deepEqual(page.figures[1].value, groupedNumber(roles.length));
+  for (const id of ['proyectos', 'neurohogar', 'disparate', 'menu']) assert.ok(Number.isInteger(panel(id).scenarios) && panel(id).scenarios > 0, id);
 });
 
 test('R48 (S22, S26–S29): six numbered sections in order, each with its heading', () => {
@@ -85,6 +95,17 @@ test('R48 (S22, S26–S29): six numbered sections in order, each with its headin
     ['used', '05 · En uso', '05 · In use', 'Dónde se usa', 'Where it is used'],
     ['stack', '06 · Con qué está hecho', '06 · What it is built with', 'TypeScript sin build, sin dependencias', 'TypeScript with no build step, no dependencies']
   ]);
+});
+
+test('R48, R61 (S31): the approval carries the human gate mark and the fix the way back, and no other step carries a mark', () => {
+  assert.deepEqual(section('how').steps.map((step) => step.gate), [undefined, 'human', undefined, 'loop']);
+});
+
+test('R48 (S49): the build step names its roles by their ends, with no count of them', () => {
+  assert.deepEqual(section('how').steps[2].text, both(
+    'Los roles de implementación, de `core` a `qa`, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar.',
+    "The build roles, from `core` to `qa`, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified."
+  ));
 });
 
 test('R48 (S22): four steps, each with its lead word, and the same role ids as code in both languages', () => {
@@ -103,6 +124,12 @@ test('R48 (S22): text between backticks is code and the rest is prose, with no e
     { text: 'analyst', code: true }, { text: ' asks; ', code: false }, { text: 'qa', code: true }
   ]);
   assert.deepEqual(codeParts('No code here.'), [{ text: 'No code here.', code: false }]);
+});
+
+test('R61 (S53): the gates panel has its head text in the data, and no typed count of the gates that passed', () => {
+  const gates = section('gates');
+  assert.deepEqual(gates.summary, both('Todos los gates en verde', 'All gates green'));
+  for (const text of [gates.summary.es, gates.summary.en]) assert.doesNotMatch(text, /\d/);
 });
 
 test('R48 (S26): six gate cards in order, each a title and a line', () => {
@@ -128,24 +155,29 @@ test('R48 (S27, S7): seven speed rows, whose command and setting tags are not tr
   ]);
 });
 
-test('R48, R57 (S28, S31, S9, S11, S37): six usage rows from the largest count down, inside the site but for the public repository', () => {
-  assert.deepEqual(section('used').uses.map(({ name, count, href }) => [name.es, name.en, count, href]), [
-    ['Germinator', 'Germinator', 1100, '../#proyectos'],
-    ['Tareas Hogar', 'Tareas Hogar', 889, '../#neurohogar'],
-    ['Este sitio', 'This site', 590, '../'],
-    ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 93, '../#disparate'],
-    ['Menú', 'Menú', 92, '../#menu'],
-    ['bdd-pipeline', 'bdd-pipeline', 48, REPOSITORY]
+test('R48, R57 (S9, S12, S15): six projects in their fixed order, each a name and a note, inside the site but for the public repository', () => {
+  assert.deepEqual(section('used').uses.map(({ name, note, href }) => [name.es, name.en, note.es, note.en, href]), [
+    ['Germinator', 'Germinator', 'IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web', '../#proyectos'],
+    ['Tareas Hogar', 'Tareas Hogar', 'PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households', '../#neurohogar'],
+    ['Este sitio', 'This site', 'el portfolio que estás leyendo', 'the portfolio you are reading', '../'],
+    ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 'sitio en producción de un taller literario', "a writing workshop's site, live in production", '../#disparate'],
+    ['Menú', 'Menú', 'PWA de recetas compartidas en tiempo real', 'a PWA for recipes shared in real time', '../#menu'],
+    ['bdd-pipeline', 'bdd-pipeline', 'se desarrolla con su propia copia estable', 'developed with its own stable copy', REPOSITORY]
   ]);
+});
+
+test('R48 (S10): the uses hold no count of scenarios, no bar and no total', () => {
+  for (const use of section('used').uses) assert.deepEqual(Object.keys(use).sort(), ['href', 'name', 'note'], use.name.en);
+  assert.equal(section('used').total, undefined);
+  assert.equal(page.scenarios, undefined);
 });
 
 test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
   assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
-  assert.deepEqual(section('used').uses.map((use) => use.share), [1, 889 / 1100, 590 / 1100, 93 / 1100, 92 / 1100, 48 / 1100]);
 });
 
-test('R48 (S29): the chips are names, the same in both languages', () => {
-  assert.deepEqual(section('stack').chips, ['TypeScript', 'Node 24', 'Claude Code', 'Gherkin / APS', 'Vitest', 'Mutation testing', 'GPLv3'].map((name) => both(name)));
+test('R48 (S29, S48): the chips are names, the same in both languages, with no version of a tool', () => {
+  assert.deepEqual(section('stack').chips, ['TypeScript', 'Node.js', 'Claude Code', 'Gherkin / APS', 'Vitest', 'Mutation testing', 'GPLv3'].map((name) => both(name)));
 });
 
 test('R48, R3 (S30): the contact call to action is where the header jumps, with the address and the way back', () => {
@@ -677,14 +709,13 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R52, R53, R54, R55, R56, R59 (S1, S2, S3): only the Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other four use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
-  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 4);
-  assert.equal(hasOwnLayout(projectPage('bdd-pipeline')), false);
+test('R48, R49, R52, R53, R54, R55, R56, R59, R61 (S1, S2, S3, S16): only the bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other three use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
+  assert.deepEqual(PAGES.filter((item) => !hasOwnLayout(item)).map((item) => item.id), ['tareas-hogar', 'turnero', 'menu']);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
-test('R49, R52, R53, R54, R55, R56 (S3, S10): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+test('R49, R52, R53, R54, R55, R56, R61 (S3, S10, S28): a page with a layout of its own names its sections without their number; the template keeps it', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -704,6 +735,10 @@ test('R49, R52, R53, R54, R55, R56 (S3, S10): a page with a layout of its own na
   ]);
   assert.deepEqual(centro.sections.map((item) => sectionName(centro, item)), [
     both('La elección', 'The election'), both('Software para el CEFI', 'Software for the union'), both('Clases abiertas', 'Open classes')
+  ]);
+  assert.deepEqual(page.sections.map((item) => sectionName(page, item)), [
+    both('El problema', 'The problem'), both('Cómo funciona', 'How it works'), both('Los gates', 'The gates'),
+    both('Velocidad', 'Speed'), both('En uso', 'In use'), both('Con qué está hecho', 'What it is built with')
   ]);
   for (const item of PAGES.filter(hasOwnLayout)) {
     for (const part of item.sections) for (const text of Object.values(sectionName(item, part))) assert.doesNotMatch(text, /\d\s*·/, text);

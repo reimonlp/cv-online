@@ -317,7 +317,7 @@ test('property: code parts rejoin to the text without backticks', () => {
   assert.deepEqual(codeParts('un `rol` aquí'), [{ text: 'un ', code: false }, { text: 'rol', code: true }, { text: ' aquí', code: false }]);
 });
 
-test('property: every project page has both languages in every text and, when it counts usage rows, its first figure sums them and its shares are bars', () => {
+test('property: every project page has both languages in every text and, when it lists uses, its first figure sums their counts (and their shares are bars) or, when they hold none, counts the uses (R48, R61)', () => {
   assert.ok(PAGES.length > 0);
   for (const page of PAGES) {
     for (const pair of pageStrings(page)) {
@@ -329,22 +329,25 @@ test('property: every project page has both languages in every text and, when it
     assert.equal(projectPage(page.id), page);
     const used = page.sections.find((section) => section.uses);
     if (used) {
-      const total = used.uses.reduce((sum, use) => sum + use.count, 0);
-      assert.equal(page.figures[0].value.en.replaceAll(',', ''), String(total));
-      assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
-      assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
+      const counted = used.uses.some((use) => use.count !== undefined);
+      const total = counted ? used.uses.reduce((sum, use) => sum + use.count, 0) : used.uses.length;
+      assert.equal(page.figures[0].value.en.replaceAll(',', ''), String(total), page.id);
+      if (counted) {
+        assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
+        assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
+      } else assert.ok(used.uses.every((use) => use.share === undefined), page.id);
     }
     for (const action of [...page.actions, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
   }
 });
 
-test('property: a bdd-pipeline usage row that points at a portfolio panel counts that panel\'s badge, and every badged panel has its row (R48, R57)', () => {
+test('property: a bdd-pipeline usage row that points at a portfolio panel carries that panel\'s name and no count, and every badged panel has its row (R48, R57)', () => {
   const used = projectPage('bdd-pipeline').sections.find((section) => section.uses).uses;
   const linked = used.filter((use) => use.href?.startsWith('../#'));
   assert.ok(linked.length >= 4, 'the rows point at their panels');
   for (const use of linked) {
     const item = panel(use.href.slice('../#'.length));
-    assert.equal(use.count, item.scenarios, item.id);
+    assert.equal(use.count, undefined, item.id);
     assert.deepEqual(use.name, item.title, item.id);
   }
   const badged = PANELS.filter((item) => logoPlacement(item) === 'badge').map((item) => `../#${item.id}`);
