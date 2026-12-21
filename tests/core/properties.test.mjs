@@ -581,3 +581,18 @@ test('property: every image the Cinema CEFI page names is a registered one, and 
   for (const poster of posters) for (const language of LANGUAGES) assert.ok(poster.alt[language] && poster.caption[language] && poster.when[language], `${poster.src}: ${language}`);
   for (const language of LANGUAGES) assert.ok(call.alt[language] && call.caption[language]);
 });
+
+test('property: a step mark is human or loop, at most one of each, only on the bdd-pipeline how section, and its gates summary types no number (R48, R61)', () => {
+  for (const page of PAGES) {
+    const marks = page.sections.flatMap((section) => (section.steps ?? []).map((step) => step.gate).filter(Boolean));
+    if (page.id !== 'bdd-pipeline') {
+      assert.deepEqual(marks, [], page.id);
+      continue;
+    }
+    assert.deepEqual([...marks].sort(), ['human', 'loop']);
+    assert.ok(page.sections.find((section) => section.id === 'how').steps.some((step) => step.gate));
+    for (const section of page.sections.filter((one) => one.summary)) {
+      for (const language of LANGUAGES) assert.doesNotMatch(section.summary[language], /\d/, section.id);
+    }
+  }
+});
