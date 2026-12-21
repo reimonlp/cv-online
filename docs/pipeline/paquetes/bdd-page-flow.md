@@ -45,6 +45,7 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - D22 (2026-12-21, usuario): the speed terminal keeps two columns from 960px and ends on a prompt, "$" and a cursor that blinks, across both columns; with reduced motion the cursor stays still. Decoration, hidden from assistive technology.
 - D23 (2026-12-21, usuario): every card of "where it is used" carries an arrow at its right that moves on hover, as a link; decoration.
 - D24 (2026-12-21, usuario): the panels' built-with badges and their scenario counts stay out of this feature (L6, D4 holds): «las insignias son independientes de lo q estamos tocando ahora».
+- D25 (2026-12-21, orchestrator): the rail follows the approved sample (L6) where the spec's first wording did not: the section names are set as they are written, not in capitals, and the contact has no node, though the line runs past it. Why: the user approved what the sample shows.
 
 ## Specs
 
