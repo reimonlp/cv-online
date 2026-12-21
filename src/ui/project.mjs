@@ -1,7 +1,7 @@
 // The one template of the project pages (R48): it renders the page data of src/core/pages.mjs in the
 // page language. The case diagram is the panel's own markup in a window frame (R43), so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
-import { codeParts, hasOwnLayout, sectionName } from '../core/pages.mjs';
+import { codeParts, hasOwnLayout, sectionCall, sectionName } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -549,7 +549,7 @@ function bddLayout(document, page, language) {
 }
 
 // Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, with
-// the copy as the panel's floating card at its bottom left, its facts as one printed line of it. Every
+// the copy as the panel's floating card at its bottom left, its facts as a printed list of it. Every
 // section is called like a ticket on the room's monitor, its number on the monitor's white tile; how it
 // works sits beside the monitor itself, and the printer's path reads as the ticket it prints.
 function turneroLayout(document, page, language) {
@@ -560,9 +560,10 @@ function turneroLayout(document, page, language) {
   const ticket = sectionOf(page, 'safety');
   const stack = sectionOf(page, 'stack');
   // The monitor's call: the section's number on a white tile, decoration; the name line carries the text.
-  const call = (section) => h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' },
-    h(document, 'small', {}, language === 'es' ? 'Turno' : 'Ticket'),
-    h(document, 'b', {}, `T${String(page.sections.indexOf(section) + 1).padStart(2, '0')}`));
+  const call = (section) => {
+    const { word, number } = sectionCall(page, section);
+    return h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' }, h(document, 'small', {}, word[language]), h(document, 'b', {}, number));
+  };
   const head = (section) => [call(section), ...heading(document, page, section, language)];
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
@@ -571,7 +572,7 @@ function turneroLayout(document, page, language) {
         label(document, page, language, 'kicker'),
         h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
         h(document, 'p', { class: 'pitch' }, page.pitch[language]),
-        // The facts as one line of the card, as a ticket would print them: no boxes of figures.
+        // The facts as a printed list of the card, one per line, as a ticket would print them: no boxes of figures.
         h(document, 'ul', { class: 'tn-facts' }, page.figures.map((figure) => h(document, 'li', {},
           h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
         actions(document, page.actions, language))),

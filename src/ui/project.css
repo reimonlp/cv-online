@@ -162,22 +162,18 @@ body.tareas-hogar {
 .tareas-hogar .rows li { border-bottom-color: var(--edge); }
 .tareas-hogar .rows code { border-color: var(--edge); background: #10302399; }
 @media (min-width: 720px) { .tareas-hogar .rows li { grid-template-columns: 96px minmax(0, 1fr); } }
-/* Turnero del CED: the near-black of its panel with a plum glow, its orchid accent and the gold of the app's own screens. */
+/* Turnero del CED (R51): the near-black of its panel with a plum glow and its orchid accent. */
 body.turnero {
   --c: #d986cf;
-  --warn: #e2b457;
   --edge: #3d2a40;
   --text: #ddd3de;
   --soft: #c4b6c6;
-  background: radial-gradient(circle at 80% 0, #3a1838 0, transparent 50%) no-repeat, #0b080d;
+  background: radial-gradient(circle at 80% 0, #3b1438 0, transparent 50%) no-repeat, #120812;
 }
-.turnero .topbar { background: linear-gradient(#0b080d 70%, #0b080d00); }
-.turnero .figures div { background: #1a111c99; }
+.turnero .topbar { background: linear-gradient(#120812 70%, #12081200); }
 .turnero .btn { color: #1a0b19; }
 .turnero .btn.outline { color: var(--c); }
 .turnero .btn.outline:hover { background: #d986cf1a; }
-.turnero .grid-bg { background-image: linear-gradient(#d986cf0d 1px, transparent 1px), linear-gradient(90deg, #d986cf0d 1px, transparent 1px); }
-.turnero .leaf { display: none; }
 /* reiBOT: the near-black of its panel with a deep red glow, its signal red and the eye of its avatar. */
 body.reibot {
   --c: #ff5a45;
@@ -413,8 +409,6 @@ body.menu {
 @media (min-width: 960px) {
   :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
   :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
-  .turnero .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); }
-  .turnero .intro .still.wide { width: 100%; }
   :is(.curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
   :is(.curso-inicial, .cinema, .pyzza) .intro .still.wide { width: 100%; }
   /* The projected results are shorter than the text beside them: they start level with the title. */
@@ -966,13 +960,14 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 }
 
 /* Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, the copy
-   floats on it as the panel's card, its facts one printed line of it; every section is called as on the
+   floats on it as the panel's card, its facts a printed list of it; every section is called as on the
    room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
-body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1438 0, transparent 50%) no-repeat, #120812; }
-.room-page { --c: #d986cf; --wine: #6b1530; --gold: #f5c04a; }
+.room-page { --wine: #6b1530; --gold: #f5c04a; }
 .tn-hero { position: relative; display: grid; margin: 0 calc(50% - 50vw); }
 .tn-photo { position: relative; height: clamp(300px, 62vh, 640px); overflow: hidden; mask: linear-gradient(#000 55%, transparent); }
 .tn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 58%; filter: saturate(.92) contrast(1.04); }
+/* The photo travels as its image alone, without its frame's fade: while it does, the image fades its own foot. */
+:root:active-view-transition .tn-photo img { mask: linear-gradient(#000 55%, transparent); }
 .tn-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(38deg, #0b0710e6 0%, #0b071099 34%, transparent 70%); }
 .tn-card { position: relative; z-index: 1; width: min(560px, calc(100% - 40px)); margin: -120px auto 0 max(20px, calc(50vw - 560px)); padding: 26px 26px 28px; border-left: 5px solid var(--c); border-radius: 0 16px 16px 0; background: #1a0f20e6; backdrop-filter: blur(14px); box-shadow: 0 32px 64px #000b; }
 .tn-card .kicker { color: #d9b8e0; }
@@ -984,6 +979,8 @@ body.project:has(.room-page) { background: radial-gradient(circle at 80% 0, #3b1
 .tn-facts li::before { content: "›" / ""; position: absolute; left: 2px; color: #d986cf; }
 .tn-facts b { color: #fff; font-weight: 700; }
 .tn-room > .part { padding-top: 72px; }
+/* A jump leaves the section's call whole under the top bar, with its name line and heading. */
+.tn-room .part h2 { scroll-margin-top: 92px; }
 .tn-call { display: inline-flex; align-items: stretch; margin: 0 0 14px; border-radius: 6px; overflow: hidden; background: var(--wine); box-shadow: 0 8px 20px #0007; }
 .tn-call small { display: grid; place-items: center; padding: 0 10px; color: var(--gold); font: 700 11px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
 .tn-call b { margin: 4px; padding: 2px 10px; border-radius: 3px; background: #fff; color: #c8102e; font: 800 20px/1.2 var(--font-mono); }
