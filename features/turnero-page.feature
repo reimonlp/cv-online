@@ -34,13 +34,17 @@ Feature: Turnero page
     And the Turnero project page has a single main landmark
     And the Turnero project page scrolls with no panel snapping
 
-  # It is dark in the palette of the Turnero panel (R51, R20).
-  @s2
+  # It is dark in the palette of the Turnero panel: a near-black ground with a plum glow at its top right, and the orchid accent on the card's rule, the name lines, the step rings and the filled button (R51, R20).
+  @s7
   # Turnero page 4
   Scenario: Turnero page 4
     Given I open the Turnero project page with no stored language
-    Then the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow
-    And the accent of the Turnero project page is the orchid #d986cf
+    Then the Turnero project page's ground is <ground> with a <glow> glow at its top right
+    And the accent of the Turnero project page is the orchid <accent>
+
+    Examples:
+      | ground  | glow    | accent  |
+      | #120812 | #3b1438 | #d986cf |
 
   # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R51, R2, R19).
   @s1
@@ -106,21 +110,25 @@ Feature: Turnero page
       | Spanish  | Turnero del CED  | La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había. |
       | English  | CED queue system | The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.                  |
 
-  # The header shows the monitor capture in a flat 16:9 television, beside the title from 960px and under it below; it lives on this page and not on the panel (R51, R58).
-  @s63 @s84
+  # The hero is the panel's: its kiosk photo spans the screen edge to edge at every width, fading into the page at its foot, a still image that is not enlarged; over the photo's foot, at its bottom left at every width, floats the card with the orchid rule at its left, holding the label, the title, the pitch, the facts and the buttons; neither causes sideways scroll (R51, R17, R14).
+  @s6 @s10 @s11 @s12
   # Turnero page 10
   Scenario: Turnero page 10
     Given the screen is <size>
-    And I open the Turnero project page with no stored language
-    Then the header of the Turnero project page shows the capture "Monitor de la sala con el turno llamado, el puesto y los turnos previos" in a 16:9 television
-    And the header television of the Turnero project page sits <place> the title
-    And the portfolio does not show the capture "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
+    And I open the Turnero project page in <language>
+    Then the hero of the Turnero project page shows the panel's kiosk photo described as "<photo>", edge to edge of the screen, fading into the page at its foot
+    And the kiosk photo of the Turnero project page's hero is not a button
+    And the card of the Turnero project page floats over the foot of the photo at its bottom left, with an orchid rule at its left
+    And the card of the Turnero project page holds, in order, the label, the title, the pitch, the facts and the buttons
+    And neither the photo nor the card of the Turnero project page reaches past the screen's width
 
     Examples:
-      | size     | place  |
-      | 390x844  | under  |
-      | 768x1024 | under  |
-      | 1440x900 | beside |
+      | size      | language | photo                                                       |
+      | 360x640   | Spanish  | El tótem de la fotocopiadora con las seis colas para elegir |
+      | 390x844   | English  | The copy centre kiosk with its six queues to choose from    |
+      | 768x1024  | Spanish  | El tótem de la fotocopiadora con las seis colas para elegir |
+      | 1440x900  | English  | The copy centre kiosk with its six queues to choose from    |
+      | 1920x1080 | Spanish  | El tótem de la fotocopiadora con las seis colas para elegir |
 
   # The header's two buttons: the jump to the contact and the jump to the screens (R51).
   @s6 @s17
@@ -135,8 +143,8 @@ Feature: Turnero page
       | Spanish  | Hablemos   | Ver las pantallas ↓ |
       | English  | Let's talk | See the screens ↓   |
 
-  # Four figures, each a number and a line (R51).
-  @s8
+  # Four facts, each a number and a line, in R51's order and words; none ages, they describe the system as it was built (R51).
+  @s13 @s15
   # Turnero page 12
   Scenario: Turnero page 12
     Given I open the Turnero project page in <language>
@@ -153,18 +161,19 @@ Feature: Turnero page
       | Spanish  | 4        | 5 s    | entre cada actualización del monitor                  |
       | English  | 4        | 5 s    | between updates of the monitor                        |
 
-  # Five numbered sections in order, then the contact call to action with no number (R51).
-  @s9
+  # Five sections in order, each with its name line shown without its number, then the contact call to action with no number and name line (R51).
+  @s6 @s16
   # Turnero page 13
   Scenario: Turnero page 13
     Given I open the Turnero project page in <language>
-    Then the number and name lines of the Turnero project page's sections read, in order, "<sections>"
+    Then the name lines of the Turnero project page's sections read, in order, "<sections>"
+    And no name line of the Turnero project page carries a number
     And the contact call to action closes the Turnero project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                           |
-      | Spanish  | 01 · El problema, 02 · Cómo funciona, 03 · Las pantallas, 04 · El ticket, 05 · Con qué está hecho  |
-      | English  | 01 · The problem, 02 · How it works, 03 · The screens, 04 · The ticket, 05 · What it is built with |
+      | language | sections                                                                  |
+      | Spanish  | El problema, Cómo funciona, Las pantallas, El ticket, Con qué está hecho  |
+      | English  | The problem, How it works, The screens, The ticket, What it is built with |
 
   # Each section has its heading (R51).
   @s9
@@ -220,23 +229,29 @@ Feature: Turnero page
       | Spanish  | 4        | Ajustar.         | Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.                         |
       | English  | 4        | Adjust.          | Adjust. From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code.                  |
 
-  # Beside the steps from 960px and under them below, the kiosk photo with no frame: no phone, window or television around it (R51).
-  @s12
+  # How it works: the four steps, numbered in orchid rings, beside the room's monitor from 960px and the monitor under them below: the monitor capture in a flat 16:9 television, decoration around a still image that is not enlarged; it lives on this page and not on the panel, and the kiosk photo is the hero's only, not shown again here (R51, R17, R58).
+  @s5 @s17 @s18 @s21
   # Turnero page 17
   Scenario: Turnero page 17
     Given the screen is <size>
     And I open the Turnero project page in <language>
-    Then section 02 of the Turnero project page shows the photo "<photo>" with no frame
-    And the kiosk photo of the Turnero project page sits <place> the steps
+    Then section 02 of the Turnero project page shows the capture "<capture>" in a flat 16:9 television
+    And the television of section 02 of the Turnero project page is decoration around the capture, hidden from assistive technology
+    And the capture of section 02 of the Turnero project page is not a button
+    And the television of section 02 of the Turnero project page sits <place> the steps
+    And every step of section 02 of the Turnero project page is numbered in an orchid ring
+    And the kiosk photo of the Turnero project page shows only in its hero
+    And the portfolio does not show the capture "<capture>"
 
     Examples:
-      | size     | language | place  | photo                                                       |
-      | 390x844  | Spanish  | under  | El tótem de la fotocopiadora con las seis colas para elegir |
-      | 768x1024 | English  | under  | The copy centre kiosk with its six queues to choose from    |
-      | 1440x900 | Spanish  | beside | El tótem de la fotocopiadora con las seis colas para elegir |
+      | size     | language | place  | capture                                                                        |
+      | 390x844  | Spanish  | under  | Monitor de la sala con el turno llamado, el puesto y los turnos previos        |
+      | 959x900  | English  | under  | Waiting-room monitor with the called ticket, its desk and the previous tickets |
+      | 960x900  | Spanish  | beside | Monitor de la sala con el turno llamado, el puesto y los turnos previos        |
+      | 1440x900 | English  | beside | Waiting-room monitor with the called ticket, its desk and the previous tickets |
 
-  # The screens: the desk and settings captures, each in the site's window frame titled by its caption, with a title and a line; they live only on this page, not on the panel (R51, R43, R58).
-  @s8 @s84
+  # The screens: the desk and settings captures, each in the site's window frame titled by its caption, with a title and a line, as R51's screens say; they live only on this page, not on the panel (R51, R43, R58).
+  @s5 @s22
   # Turnero page 18
   Scenario: Turnero page 18
     Given I open the Turnero project page in <language>
@@ -251,8 +266,8 @@ Feature: Turnero page
       | Spanish  | 2        | Configuración | Configuración      | Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.                      | Configuración de las colas que ofrece el totem     |
       | English  | 2        | Settings      | Settings           | The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.             | Settings for the queues the kiosk offers           |
 
-  # The two screens are in a row from 720px and one under the other below (R51).
-  @s13
+  # The two screens are in a row from 720px and one under the other below, as R51's screens say (R51).
+  @s22
   # Turnero page 19
   Scenario: Turnero page 19
     Given the screen is <size>
@@ -346,22 +361,6 @@ Feature: Turnero page
     And every control and link of the Turnero project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Turnero project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, without controls (R51, R7).
-  @s18
-  # Turnero page 26
-  Scenario: Turnero page 26
-    Given I open the Turnero project page with no stored language
-    When I print the Turnero project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Turnero project page is printed whole
-    And the <piece> of the Turnero project page is not printed
-
-    Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
-
   # The panel's one link, "Ver las pantallas →" / "See the screens →", leads to the project page in the same tab, drawn as a button filled with the panel's orchid, shown at every size (R51, R20, R10, R11, R14, R58).
   @s64 @s83
   # Turnero page 27
@@ -402,3 +401,86 @@ Feature: Turnero page
       | language |
       | Spanish  |
       | English  |
+
+  # The four facts are one printed list inside the hero's card, between two dashed rules, and not a row of figures nor boxes of figures: one under the other at every width, each one line in monospace, an orchid "›" that is decoration, hidden from assistive technology and the same in both languages, then its number in bold white and its label (R51).
+  @s13 @s14
+  # Turnero page 30
+  Scenario: Turnero page 30
+    Given the screen is <size>
+    And I open the Turnero project page in <language>
+    Then the figures of the Turnero project page are one list inside the hero's card, between two dashed rules
+    And every figure of the Turnero project page is one line in monospace: an orchid "<mark>", its number in bold white and its label
+    And the "<mark>" marks of the Turnero project page's figures are hidden from assistive technology
+    And the figures of the Turnero project page are in <columns> columns
+    And no figure of the Turnero project page sits in a box of its own
+
+    Examples:
+      | size      | language | mark | columns |
+      | 360x640   | Spanish  | ›    | 1       |
+      | 768x1024  | English  | ›    | 1       |
+      | 1440x900  | Spanish  | ›    | 1       |
+      | 1920x1080 | English  | ›    | 1       |
+
+  # Each of the five sections opens on its call, as a ticket on the room's monitor: before its name line and its heading, "Turno" / "Ticket" with the section's place, "T01" to "T05" (R51).
+  @s19
+  # Turnero page 31
+  Scenario: Turnero page 31
+    Given I open the Turnero project page in <language>
+    Then section <section> of the Turnero project page opens on a call reading "<word>" with "<number>", before its name line and its heading
+
+    Examples:
+      | language | section | word   | number |
+      | Spanish  | 01      | Turno  | T01    |
+      | English  | 02      | Ticket | T02    |
+      | Spanish  | 03      | Turno  | T03    |
+      | English  | 04      | Ticket | T04    |
+      | Spanish  | 05      | Turno  | T05    |
+
+  # The call is a wine plate with its word in gold and its number in red on a white tile; it is decoration, hidden from assistive technology, its word is data of src/core in both languages, and the contact has no call (R51).
+  @s8 @s19 @s20
+  # Turnero page 32
+  Scenario: Turnero page 32
+    Given I open the Turnero project page in <language>
+    Then every call of the Turnero project page is a wine <plate> plate with its word in gold <gold> and its number in red <red> on a white tile
+    And the calls of the Turnero project page are hidden from assistive technology
+    And the word of the calls of the Turnero project page is the <language> text of its page data in src/core
+    And the contact call to action of the Turnero project page has no call
+
+    Examples:
+      | language | plate   | gold    | red     |
+      | Spanish  | #6b1530 | #f5c04a | #c8102e |
+      | English  | #6b1530 | #f5c04a | #c8102e |
+
+  # The ticket's four steps are printed as the ticket the printer prints: an ordered list on a light paper receipt with dark ink, at most 360px wide, with a torn foot and a dashed rule between steps, closing under a solid rule on "F13" in large type; the numbers and the "F13" are decoration hidden from assistive technology; the receipt is at the right of the lead from 960px and under it below (R51).
+  @s8 @s23 @s24 @s25
+  # Turnero page 33
+  Scenario: Turnero page 33
+    Given the screen is <size>
+    And I open the Turnero project page with no stored language
+    Then the steps of section 04 of the Turnero project page are an ordered list printed as a paper receipt of <paper> with dark ink and a torn foot
+    And the receipt of the Turnero project page is at most <most> pixels wide
+    And a dashed rule parts every two steps of the Turnero project page's receipt
+    And the receipt of the Turnero project page closes on "<closing>" in large type, under a solid rule
+    And the step numbers and the closing of the Turnero project page's receipt are hidden from assistive technology
+    And the receipt of the Turnero project page sits <place> the lead of section 04
+
+    Examples:
+      | size     | paper   | most | closing | place           |
+      | 360x640  | #f6f1e7 | 360  | F13     | under           |
+      | 959x900  | #f6f1e7 | 360  | F13     | under           |
+      | 960x900  | #f6f1e7 | 360  | F13     | at the right of |
+      | 1440x900 | #f6f1e7 | 360  | F13     | at the right of |
+
+  # On the receipt each step's title is in monospace capitals after its number, "01 ·" to "04 ·", in red (R51).
+  @s8 @s24
+  # Turnero page 34
+  Scenario: Turnero page 34
+    Given I open the Turnero project page in <language>
+    Then ticket step <position> of the Turnero project page's receipt has its title "<title>" in monospace capitals after its number "<number>" in red <red>
+
+    Examples:
+      | language | position | number | title                   | red     |
+      | Spanish  | 1        | 01 ·   | El tótem pide el turno  | #c8102e |
+      | English  | 2        | 02 ·   | The database numbers it | #c8102e |
+      | Spanish  | 3        | 03 ·   | El puente lo imprime    | #c8102e |
+      | English  | 4        | 04 ·   | The ticket comes out    | #c8102e |

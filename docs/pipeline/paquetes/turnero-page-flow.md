@@ -72,3 +72,107 @@ What changed (see `src/ui/project.mjs` `turneroLayout`, `src/ui/project.css`, `s
 - **S29** (R59 Shared elements, D18): «and Turnero del CED's calls, its sections, its monitor and its receipt; its facts, its pitch and its buttons cross inside its card, not as elements of their own.»
 - **S30** (R59 The other pages, D9): «the other two project pages (Tareas Hogar and Menú) and their panels have no shared elements»
 
+
+## Artifacts
+
+- Gherkin: `features/turnero-page.feature` (S5, S6, S7, S8, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25), changed: 4 (the #120812 ground with the #3b1438 glow at its top right and the orchid accent, as Examples), 10 (the hero: the kiosk photo edge to edge at every width fading at its foot, described, not a button; the card floating over its foot at the bottom left with the orchid rule, holding the label, title, pitch, facts and buttons in order; neither reaches past the screen's width; replaces the monitor television in the header), 12 (only its comment and tags: the four facts in R51's words, none ages), 13 (name lines without numbers, no name line carries a number), 17 (how it works: the monitor capture in a flat 16:9 television, decoration hidden from assistive technology, not a button, beside the steps from 960px and under them below, the steps in orchid rings, the kiosk photo only in the hero; replaces the kiosk photo beside the steps), 18 and 19 (only comment and tags); new 30 (the facts as one list inside the card between two dashed rules, one line each in monospace with an orchid "›" hidden from assistive technology, one column at every width, no box of its own), 31 (each section opens on its call "Turno" / "Ticket" with "T01" … "T05" before its name line and heading), 32 (the call's wine plate, gold word and red number on a white tile; hidden from assistive technology; its word is page data; the contact has no call), 33 (the receipt: an ordered list on #f6f1e7 paper with dark ink and a torn foot, at most 360px wide, dashed rules between steps, "F13" in large type under a solid rule, numbers and "F13" hidden from assistive technology, at the right of the lead from 960px and under it below), 34 (each receipt step's title in monospace capitals after its number "01 ·" … "04 ·" in red #c8102e); retired 26 (print, D6). Retired indices are not reused. `features/view-transition.feature` (S9, S26, S28, S29, S30): Turnero rows added to 1 to 10 (panel `#turnero`; shared photo, card, title, label) and to 13 (call, section, monitor, receipt, figure, pitch and header button not shared); dropped from 11 (now Tareas Hogar and Menú). `features/project-page.feature` (S1, S2, S3, S4, S6, S27): 19's Turnero 719x900 row becomes Menú 719x900 (D10); 51's Turnero row moves to its own layout, its comment names Turnero del CED among the pages with a layout of their own and the template's two pages. The scenarios this package touches carry only its `@s` tags. Every quoted text was checked by script against `turneroPage()` in `src/core/pages.mjs` and against R51: they match, except "Turno" / "Ticket", which are still literals of `turneroLayout` and become page data in core (D4).
+- QA: `qa/online-cv.md` Flow 38 rewritten to the waiting room (the new palette; the hero photo edge to edge with the floating card; the facts as a printed list with no boxes; the calls before unnumbered name lines; the monitor beside the steps across 960px and the kiosk photo shown once; the receipt with its red numbers and "F13" across 960px; sideways scroll with the photo and card; the decorations absent from the accessibility tree; print step removed by D6); Flow 47 new step 3f (the Turnero transition both ways), step 5 (two plain pages: Tareas Hogar and Menú) and step 6 (Turnero's direct visit and new tab); Flow 16 step 3 and Flow 48 step 2 name the Turnero page too; Flow 44's example name line "Las pantallas" loses its number.
+
+### Traceability (@s ↔ test)
+
+- S1: project-page «Project page 51»
+- S2: project-page «Project page 19», «Project page 51»
+- S3: project-page «Project page 51»
+- S4: project-page «Project page 19», «Project page 51»
+- S5: turnero-page «Turnero page 17», «Turnero page 18»
+- S6: project-page «Project page 51»; turnero-page «Turnero page 10», «Turnero page 13»
+- S7: turnero-page «Turnero page 4»
+- S8: turnero-page «Turnero page 32», «Turnero page 33», «Turnero page 34»
+- S9: view-transition «View transition 1», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
+- S10: turnero-page «Turnero page 10»
+- S11: turnero-page «Turnero page 10»
+- S12: turnero-page «Turnero page 10»
+- S13: turnero-page «Turnero page 12», «Turnero page 30»
+- S14: turnero-page «Turnero page 30»
+- S15: turnero-page «Turnero page 12»
+- S16: turnero-page «Turnero page 13»
+- S17: turnero-page «Turnero page 17»
+- S18: turnero-page «Turnero page 17»
+- S19: turnero-page «Turnero page 31», «Turnero page 32»
+- S20: turnero-page «Turnero page 32»
+- S21: turnero-page «Turnero page 17»
+- S22: turnero-page «Turnero page 18», «Turnero page 19»
+- S23: turnero-page «Turnero page 33»
+- S24: turnero-page «Turnero page 33», «Turnero page 34»
+- S25: turnero-page «Turnero page 33»
+- S26: view-transition «View transition 2», «View transition 3»
+- S27: project-page «Project page 51» (no print scenario for this page, D6)
+- S28: view-transition «View transition 2», «View transition 3»
+- S29: view-transition «View transition 13»
+- S30: view-transition «View transition 11»
+
+## core
+**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
+**Rules**: S1, S2, S3, S4, S6, S13, S15, S16, S19, S20.
+- `OWN_LAYOUTS` already holds `turnero` (sample on master, D8), so `sectionName` drops the numbers on this page; `tests/core/pages.test.mjs` and `tests/core/properties.test.mjs` may still expect the earlier list of own layouts and three template pages: they follow D9 (two template pages, Tareas Hogar and Menú).
+- D4: the calls' words "Turno" / "Ticket" become page data of `turneroPage()` in both languages (Turnero page 32 reads them from the data); the call's number stays the section's place and "F13" stays decoration in the stylesheet.
+- The facts stay `figures` of the page data with R51's text (Turnero page 12); the kiosk photo's description (now on section `advisor`'s `capture`) is the hero's (D5), and the monitor (`capture`, frame `tv`) is how it works'.
+- D7: `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` gains `turnero`, nothing else of that file.
+- The ui tests are listed only so core can bring in line those the approved sample breaks, to the sample as it is; the layout itself stays with ui.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- `acceptance/steps/flow.ts` `SHARED` gains `Turnero`: photo (`#turnero .work-photo img` / `.tn-photo img`), card (`.work-copy` / `.tn-card`), title (`h2` / `h1`), label (`.eyebrow` / `.tn-card .kicker`), in that order (as `src/ui/styles.css` names them: `tn-photo`, `tn-card`, `tn-title`, `tn-kicker`). The `no <piece> of the <project> project page carries a transition name` form gains Turnero's `call` (`.tn-call`), `section` (the `.tn-room` parts), `monitor` (`.tn-monitor`), `receipt` (`.tn-receipt`), `figure` (`.tn-facts li`), `pitch` (`.tn-card .pitch`) and `header button` (the card's buttons). `acceptance/oracle.ts` `OWN_LAYOUT_PAGES` gains `turnero` (core does it first, D7).
+- The Turnero steps of `acceptance/steps/project.ts` that read the template's pieces follow the room: the `mono` of its `SUBJECTS` entry (`main .num`, which the page no longer has) for Turnero page 3; the accent of Turnero page 4 (it reads `.figures dt` and `.num`); the screens' lookup (`cardsOf(w, '03')`) and the ticket steps' on the `tn-*` parts; `controls` if the count changes.
+- Existing forms now called for Turnero (no new code beyond the maps above, unless specific to this page): `the name lines of the <page> project page's sections read, in order, "…"`, `no name line of the <page> project page carries a number`, `the figures of the <page> project page are in <columns> columns` and `no figure of the <page> project page sits in a box of its own` (both gain Turnero), every view-transition form with `Turnero` and `#turnero`, `the <project> project page is laid out in <layout>` for Project page 51, `the figures of the <project> project page sit <layout>` with Menú 719x900 for Project page 19.
+- New step forms:
+  - `the Turnero project page's ground is <ground> with a <glow> glow at its top right`
+  - `the accent of the Turnero project page is the orchid <accent>` (the value now an Examples cell)
+  - `the hero of the Turnero project page shows the panel's kiosk photo described as "<photo>", edge to edge of the screen, fading into the page at its foot`
+  - `the kiosk photo of the Turnero project page's hero is not a button`
+  - `the card of the Turnero project page floats over the foot of the photo at its bottom left, with an orchid rule at its left`
+  - `the card of the Turnero project page holds, in order, the label, the title, the pitch, the facts and the buttons`
+  - `neither the photo nor the card of the Turnero project page reaches past the screen's width`
+  - `section 02 of the Turnero project page shows the capture "<capture>" in a flat 16:9 television`
+  - `the television of section 02 of the Turnero project page is decoration around the capture, hidden from assistive technology`
+  - `the capture of section 02 of the Turnero project page is not a button`
+  - `the television of section 02 of the Turnero project page sits <place> the steps` (`under`, `beside`)
+  - `every step of section 02 of the Turnero project page is numbered in an orchid ring`
+  - `the kiosk photo of the Turnero project page shows only in its hero`
+  - `the figures of the Turnero project page are one list inside the hero's card, between two dashed rules`
+  - `every figure of the Turnero project page is one line in monospace: an orchid "<mark>", its number in bold white and its label`
+  - `the "<mark>" marks of the Turnero project page's figures are hidden from assistive technology`
+  - `section <section> of the Turnero project page opens on a call reading "<word>" with "<number>", before its name line and its heading`
+  - `every call of the Turnero project page is a wine <plate> plate with its word in gold <gold> and its number in red <red> on a white tile`
+  - `the calls of the Turnero project page are hidden from assistive technology`
+  - `the word of the calls of the Turnero project page is the <language> text of its page data in src/core`
+  - `the contact call to action of the Turnero project page has no call`
+  - `the steps of section 04 of the Turnero project page are an ordered list printed as a paper receipt of <paper> with dark ink and a torn foot`
+  - `the receipt of the Turnero project page is at most <most> pixels wide`
+  - `a dashed rule parts every two steps of the Turnero project page's receipt`
+  - `the receipt of the Turnero project page closes on "<closing>" in large type, under a solid rule`
+  - `the step numbers and the closing of the Turnero project page's receipt are hidden from assistive technology`
+  - `the receipt of the Turnero project page sits <place> the lead of section 04` (`under`, `at the right of`)
+  - `ticket step <position> of the Turnero project page's receipt has its title "<title>" in monospace capitals after its number "<number>" in red <red>`
+- Retired step forms with nothing left to call them: `the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow`, `the header of the Turnero project page shows the capture "(.+)" in a 16:9 television`, `the header television of the Turnero project page sits <place> the title`, `section 02 of the Turnero project page shows the photo "(.+)" with no frame`, `the kiosk photo of the Turnero project page sits <place> the steps`. `the number and name lines of the <page> project page …` keeps the template pages; the generic print forms (`I print the <page> project page`, A4, every section printed whole, `<piece> … is not printed`) keep their callers in `tareas-hogar-page.feature` and `menu-page.feature` (D10).
+
+## ui
+**Allowed edits**: `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `turnero/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 5, 6, 8, 11, 12, 16, 38, 44, 46, 47 and 48.
+- The layout and the transition are on master (`turneroLayout`, `src/ui/styles.css` `tn-*` transition names). `turneroLayout` reads the calls' words from the page data once core moves them there (D4), not as literals. `e2e/online-cv.mjs`: the flows of the Turnero page (38), 44 and 47 follow the room before the gate.
+- Transition: probe it with `node scripts/vt.mjs rate turnero` and `node scripts/vt.mjs frames turnero`, and report the rate.
+- Check against the scenarios: the photo edge to edge and the card at its bottom left at every R14 size with no sideways scroll (Turnero page 10, D11); the monitor beside the steps exactly from 960px (17); the receipt at the right of the lead exactly from 960px and at most 360px wide (33); the card's text over the photo, the calls (gold and red on wine and white) and the receipt's ink and red numbers reaching 4.5 to 1 (25). D6: no print rule of its own is needed for this page. D3: no figure in a box of its own.
+
+## cleaner
+Files to clean (the ones this feature changes): `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/core/pages.mjs`, `acceptance/steps/flow.ts`, `acceptance/steps/project.ts`, `acceptance/oracle.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every page in `PAGES` is either in `OWN_LAYOUTS` (now Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline, Turnero del CED) or rendered by the template (Tareas Hogar, Menú), and `ui`'s `LAYOUTS` has exactly the ids of `OWN_LAYOUTS`; on a page with a layout of its own no name line carries a number, on the template every one does; no text of `turneroLayout` is a literal in one language (the calls' words are page data, D4); the call's number is derived from the section's place, never typed; the facts come from `src/core` data, not from `src/ui`; the shared names exist on both sides only for the pages with a layout of their own.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`; `features/turnero-page.feature`, `features/view-transition.feature`, `features/project-page.feature`.
+
+## qa
+New or changed flows, and what only QA covers: Flow 38 (rewritten: the page reading as the copy centre's waiting room; the hero photo edge to edge fading into the page with the card floating at its bottom left at every size; the facts as one printed list with no boxes; the calls on the monitor's plate before unnumbered name lines; the monitor in its television beside the steps across 960px and the kiosk photo shown only once; the receipt as a paper ticket with its torn foot, red numbers and "F13", across 960px; no sideways scroll, the photo and card included; the decorations absent from the accessibility tree); Flow 47 step 3f (new: the four Turnero elements travelling and resizing into the room and back, with the simulated clock and screenshots at the start, middle and end; the facts, pitch and buttons moving inside the card; the calls, sections, monitor and receipt fading, not travelling) and step 5 (Tareas Hogar and Menú the only plain pages); Flows 16 and 48 (the Turnero page added to the reduced-motion and first-frame checks); Flow 44 (the unnumbered name line under the top bar). No print step for this page (D6).

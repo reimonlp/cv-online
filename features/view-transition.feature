@@ -6,7 +6,7 @@
 Feature: View transition
 
   # Every page of the site takes part in cross-document view transitions between pages of the site (R59).
-  @s18 @s41
+  @s9
   # View transition 1
   Scenario: View transition 1
     Given I open the <page> with no stored language
@@ -22,9 +22,10 @@ Feature: View transition
       | Curso Inicial project page         |
       | Cinema CEFI project page           |
       | bdd-pipeline project page          |
+      | Turnero project page               |
 
-  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61).
-  @s40 @s42
+  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61, R51).
+  @s26 @s28
   # View transition 2
   Scenario: View transition 2
     Given I open the portfolio with no stored language
@@ -65,9 +66,13 @@ Feature: View transition
       | bdd-pipeline          | label                       |
       | bdd-pipeline          | role chain                  |
       | bdd-pipeline          | ghost "Given / When / Then" |
+      | Turnero               | photo                       |
+      | Turnero               | card                        |
+      | Turnero               | title                       |
+      | Turnero               | label                       |
 
   # The shared elements are these and no others; everything else of the page crosses with a fade (R59, R61).
-  @s40 @s42
+  @s26 @s28
   # View transition 3
   Scenario: View transition 3
     Given I open the <project> project page with no stored language
@@ -82,9 +87,10 @@ Feature: View transition
       | Curso Inicial         | window, seal, title, label, ghost "16"                      |
       | Cinema CEFI           | screen, title, label, left curtain, right curtain           |
       | bdd-pipeline          | logo, title, label, role chain, ghost "Given / When / Then" |
+      | Turnero               | photo, card, title, label                                   |
 
   # On the portfolio only the panel being left carries the shared names; at rest, none does (R59).
-  @s18 @s41
+  @s9
   # View transition 4
   Scenario: View transition 4
     Given I open the portfolio with no stored language
@@ -102,9 +108,10 @@ Feature: View transition
       | Curso Inicial         |
       | Cinema CEFI           |
       | bdd-pipeline          |
+      | Turnero               |
 
   # Every way back animates the shared elements into their panel, with the portfolio placed on that panel; once the transition is over, no panel keeps the names (R59, R18).
-  @s18 @s41
+  @s9
   # View transition 5
   Scenario: View transition 5
     Given I open the portfolio at an address ending in <hash>
@@ -137,9 +144,12 @@ Feature: View transition
       | bdd-pipeline          | #bdd-pipeline  | the back link of the bdd-pipeline project page                          |
       | bdd-pipeline          | #bdd-pipeline  | the contact's way back button of the bdd-pipeline project page          |
       | bdd-pipeline          | #bdd-pipeline  | the browser's back button                                               |
+      | Turnero               | #turnero       | the back link of the Turnero project page                               |
+      | Turnero               | #turnero       | the contact's way back button of the Turnero project page               |
+      | Turnero               | #turnero       | the browser's back button                                               |
 
   # The browser's forward button animates as well: the panel and the page carry the same names again (R59).
-  @s18 @s41
+  @s9
   # View transition 6
   Scenario: View transition 6
     Given I open the portfolio at an address ending in <hash>
@@ -158,9 +168,10 @@ Feature: View transition
       | Curso Inicial         | #curso-inicial |
       | Cinema CEFI           | #cinema        |
       | bdd-pipeline          | #bdd-pipeline  |
+      | Turnero               | #turnero       |
 
   # The shared elements travel in 0.6 s and the rest crosses in 0.35 s (R59).
-  @s18 @s41
+  @s9
   # View transition 7
   Scenario: View transition 7
     Given I open the <page> with no stored language
@@ -176,9 +187,10 @@ Feature: View transition
       | Curso Inicial project page         | 0.6    | 0.35 |
       | Cinema CEFI project page           | 0.6    | 0.35 |
       | bdd-pipeline project page          | 0.6    | 0.35 |
+      | Turnero project page               | 0.6    | 0.35 |
 
   # With reduced motion nothing animates: the page appears in place, whole and usable, both ways (R59, R21).
-  @s18 @s41
+  @s9
   # View transition 8
   Scenario: View transition 8
     Given reduced motion is on
@@ -199,9 +211,10 @@ Feature: View transition
       | Curso Inicial         | #curso-inicial |
       | Cinema CEFI           | #cinema        |
       | bdd-pipeline          | #bdd-pipeline  |
+      | Turnero               | #turnero       |
 
   # A browser without cross-document view transitions navigates plainly: the page opens whole and usable, its module loading at once (R59).
-  @s18 @s41
+  @s9
   # View transition 9
   Scenario: View transition 9
     Given the browser has no cross-document view transitions
@@ -223,9 +236,10 @@ Feature: View transition
       | Curso Inicial         | #curso-inicial |
       | Cinema CEFI           | #cinema        |
       | bdd-pipeline          | #bdd-pipeline  |
+      | Turnero               | #turnero       |
 
   # On a direct visit and when the page opens in a new tab nothing animates, and the module loads at once (R59).
-  @s18 @s41
+  @s9
   # View transition 10
   Scenario: View transition 10
     Given I arrive at the <project> project page by <arrival>
@@ -249,9 +263,11 @@ Feature: View transition
       | Cinema CEFI           | a new tab      |
       | bdd-pipeline          | a direct visit |
       | bdd-pipeline          | a new tab      |
+      | Turnero               | a direct visit |
+      | Turnero               | a new tab      |
 
-  # The other three project pages and their panels have no shared elements: going to them, and back, is the plain crossfade of a same-site navigation (R59).
-  @s44
+  # The other two project pages and their panels have no shared elements: going to them, and back, is the plain crossfade of a same-site navigation (R59).
+  @s30
   # View transition 11
   Scenario: View transition 11
     Given I open the portfolio with no stored language
@@ -264,7 +280,6 @@ Feature: View transition
     Examples:
       | project      |
       | Tareas Hogar |
-      | Turnero      |
       | Menú         |
 
   # The arriving page's module loads only once the transition is over, so the page is whole in its first frame and the transition is not dropped (R59, §7).
@@ -285,8 +300,8 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam: they cross with the fade (R59, R61).
-  @s43
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own: they cross with the fade (R59, R61, R51).
+  @s29
   # View transition 13
   Scenario: View transition 13
     Given I open the portfolio with no stored language
@@ -311,6 +326,13 @@ Feature: View transition
       | bdd-pipeline          | summary of the run          |
       | bdd-pipeline          | rail                        |
       | bdd-pipeline          | section                     |
+      | Turnero               | call                        |
+      | Turnero               | section                     |
+      | Turnero               | monitor                     |
+      | Turnero               | receipt                     |
+      | Turnero               | figure                      |
+      | Turnero               | pitch                       |
+      | Turnero               | header button               |
 
   # On arrival through the transition the role chain travels into the page's chain as the page first paints it, and only then plays, as R61 says (R59, R61).
   @s23
