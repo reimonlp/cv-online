@@ -44,7 +44,6 @@ const APPS = {
   'Tareas Hogar': { screens: '04', screenCount: 3, areas: '06', areaCount: 8, largest: 173 },
   'Menú': { screens: '04', screenCount: 2, areas: '06', areaCount: 4, largest: 32 }
 } as Record<string, { screens: string; screenCount: number; areas: string; areaCount: number; largest: number }>;
-const APP_NAMES = '(Germinator|Tareas Hogar|Menú)';
 const appOf = (name: string) => APPS[name];
 const subjectOf = (name: string) => SUBJECTS.find((page) => page.name === name)!;
 type Subject = (typeof SUBJECTS)[number];
