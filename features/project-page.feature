@@ -803,12 +803,12 @@ Feature: Project page
       | 390x844 | Spanish  | Tareas Hogar | 889   | escenarios Gherkin |
       | 360x640 | English  | Germinator   | 1100  | Gherkin scenarios  |
 
-  # No figure ages with the project: the page shows no count of commits, no period of time and no version, so it needs no update as the project moves on (R61, R48).
+  # No figure ages with the project: the page shows no count of commits, no span of the project's life and no version of a tool, so it needs no update as the project moves on (R61, R48).
   @s46 @s47
   # Project page 59
   Scenario: Project page 59
     Given I open the bdd-pipeline project page in <language>
-    Then the bdd-pipeline project page shows no count of commits, no period of time and no version
+    Then the bdd-pipeline project page shows no count of commits, no span of the project's life and no version of a tool
 
     Examples:
       | language |
