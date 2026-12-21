@@ -562,3 +562,19 @@ test('property: every Curso Inicial section carries its week label and date in b
     for (const language of LANGUAGES) assert.ok(week.date[language].length > 0);
   });
 });
+
+test('property: every image the Cinema CEFI page names is a registered one, and a billboard poster carries its alt, caption and date in both languages (D4, R54)', () => {
+  const sources = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => sources(item, found));
+    else if (node && typeof node === 'object') {
+      if (typeof node.src === 'string') found.push(node.src);
+      Object.values(node).forEach((item) => sources(item, found));
+    }
+    return found;
+  };
+  for (const src of sources(projectPage('cinema'))) assert.ok(fullSize(src), `${src} is not in IMAGES`);
+  const { posters, call } = projectPage('cinema').sections.find((section) => section.id === 'billboard');
+  assert.ok(posters.length > 0);
+  for (const poster of posters) for (const language of LANGUAGES) assert.ok(poster.alt[language] && poster.caption[language] && poster.when[language], `${poster.src}: ${language}`);
+  for (const language of LANGUAGES) assert.ok(call.alt[language] && call.caption[language]);
+});
