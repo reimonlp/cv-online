@@ -6,7 +6,7 @@
 Feature: View transition
 
   # Every page of the site takes part in cross-document view transitions between pages of the site (R59).
-  @s20
+  @s18 @s41
   # View transition 1
   Scenario: View transition 1
     Given I open the <page> with no stored language
@@ -23,8 +23,8 @@ Feature: View transition
       | Cinema CEFI project page           |
       | bdd-pipeline project page          |
 
-  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59).
-  @s5 @s21
+  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61).
+  @s40 @s42
   # View transition 2
   Scenario: View transition 2
     Given I open the portfolio with no stored language
@@ -32,53 +32,59 @@ Feature: View transition
     Then the <element> of the <project> panel and the <element> of the <project> project page carry the same transition name
 
     Examples:
-      | project               | element        |
-      | Germinator            | title          |
-      | Germinator            | label          |
-      | Germinator            | spec rows      |
-      | Germinator            | phone          |
-      | Germinator            | caption        |
-      | reiBOT                | rings          |
-      | reiBOT                | eye            |
-      | reiBOT                | phone          |
-      | reiBOT                | title          |
-      | reiBOT                | label          |
-      | Pyzza!                | costing window |
-      | Pyzza!                | title          |
-      | Pyzza!                | label          |
-      | Centro de Estudiantes | photo          |
-      | Centro de Estudiantes | title          |
-      | Centro de Estudiantes | label          |
-      | Centro de Estudiantes | figure lines   |
-      | Curso Inicial         | window         |
-      | Curso Inicial         | seal           |
-      | Curso Inicial         | title          |
-      | Curso Inicial         | label          |
-      | Curso Inicial         | ghost "16"     |
-      | Cinema CEFI           | screen         |
-      | Cinema CEFI           | title          |
-      | Cinema CEFI           | label          |
-      | Cinema CEFI           | left curtain   |
-      | Cinema CEFI           | right curtain  |
+      | project               | element                     |
+      | Germinator            | title                       |
+      | Germinator            | label                       |
+      | Germinator            | spec rows                   |
+      | Germinator            | phone                       |
+      | Germinator            | caption                     |
+      | reiBOT                | rings                       |
+      | reiBOT                | eye                         |
+      | reiBOT                | phone                       |
+      | reiBOT                | title                       |
+      | reiBOT                | label                       |
+      | Pyzza!                | costing window              |
+      | Pyzza!                | title                       |
+      | Pyzza!                | label                       |
+      | Centro de Estudiantes | photo                       |
+      | Centro de Estudiantes | title                       |
+      | Centro de Estudiantes | label                       |
+      | Centro de Estudiantes | figure lines                |
+      | Curso Inicial         | window                      |
+      | Curso Inicial         | seal                        |
+      | Curso Inicial         | title                       |
+      | Curso Inicial         | label                       |
+      | Curso Inicial         | ghost "16"                  |
+      | Cinema CEFI           | screen                      |
+      | Cinema CEFI           | title                       |
+      | Cinema CEFI           | label                       |
+      | Cinema CEFI           | left curtain                |
+      | Cinema CEFI           | right curtain               |
+      | bdd-pipeline          | logo                        |
+      | bdd-pipeline          | title                       |
+      | bdd-pipeline          | label                       |
+      | bdd-pipeline          | role chain                  |
+      | bdd-pipeline          | ghost "Given / When / Then" |
 
-  # The shared elements are these and no others; everything else of the page crosses with a fade (R59).
-  @s21
+  # The shared elements are these and no others; everything else of the page crosses with a fade (R59, R61).
+  @s40 @s42
   # View transition 3
   Scenario: View transition 3
     Given I open the <project> project page with no stored language
     Then the elements of the <project> project page that carry a transition name are, and are only, "<elements>"
 
     Examples:
-      | project               | elements                                          |
-      | Germinator            | title, label, spec rows, phone, caption           |
-      | reiBOT                | rings, eye, phone, title, label                   |
-      | Pyzza!                | costing window, title, label                      |
-      | Centro de Estudiantes | photo, title, label, figure lines                 |
-      | Curso Inicial         | window, seal, title, label, ghost "16"            |
-      | Cinema CEFI           | screen, title, label, left curtain, right curtain |
+      | project               | elements                                                    |
+      | Germinator            | title, label, spec rows, phone, caption                     |
+      | reiBOT                | rings, eye, phone, title, label                             |
+      | Pyzza!                | costing window, title, label                                |
+      | Centro de Estudiantes | photo, title, label, figure lines                           |
+      | Curso Inicial         | window, seal, title, label, ghost "16"                      |
+      | Cinema CEFI           | screen, title, label, left curtain, right curtain           |
+      | bdd-pipeline          | logo, title, label, role chain, ghost "Given / When / Then" |
 
   # On the portfolio only the panel being left carries the shared names; at rest, none does (R59).
-  @s20
+  @s18 @s41
   # View transition 4
   Scenario: View transition 4
     Given I open the portfolio with no stored language
@@ -95,9 +101,10 @@ Feature: View transition
       | Centro de Estudiantes |
       | Curso Inicial         |
       | Cinema CEFI           |
+      | bdd-pipeline          |
 
   # Every way back animates the shared elements into their panel, with the portfolio placed on that panel; once the transition is over, no panel keeps the names (R59, R18).
-  @s5 @s20
+  @s18 @s41
   # View transition 5
   Scenario: View transition 5
     Given I open the portfolio at an address ending in <hash>
@@ -127,9 +134,12 @@ Feature: View transition
       | Cinema CEFI           | #cinema        | the back link of the Cinema CEFI project page                           |
       | Cinema CEFI           | #cinema        | the contact's way back button of the Cinema CEFI project page           |
       | Cinema CEFI           | #cinema        | the browser's back button                                               |
+      | bdd-pipeline          | #bdd-pipeline  | the back link of the bdd-pipeline project page                          |
+      | bdd-pipeline          | #bdd-pipeline  | the contact's way back button of the bdd-pipeline project page          |
+      | bdd-pipeline          | #bdd-pipeline  | the browser's back button                                               |
 
   # The browser's forward button animates as well: the panel and the page carry the same names again (R59).
-  @s20
+  @s18 @s41
   # View transition 6
   Scenario: View transition 6
     Given I open the portfolio at an address ending in <hash>
@@ -147,9 +157,10 @@ Feature: View transition
       | Centro de Estudiantes | #leadership    |
       | Curso Inicial         | #curso-inicial |
       | Cinema CEFI           | #cinema        |
+      | bdd-pipeline          | #bdd-pipeline  |
 
   # The shared elements travel in 0.6 s and the rest crosses in 0.35 s (R59).
-  @s20
+  @s18 @s41
   # View transition 7
   Scenario: View transition 7
     Given I open the <page> with no stored language
@@ -164,9 +175,10 @@ Feature: View transition
       | Centro de Estudiantes project page | 0.6    | 0.35 |
       | Curso Inicial project page         | 0.6    | 0.35 |
       | Cinema CEFI project page           | 0.6    | 0.35 |
+      | bdd-pipeline project page          | 0.6    | 0.35 |
 
   # With reduced motion nothing animates: the page appears in place, whole and usable, both ways (R59, R21).
-  @s20
+  @s18 @s41
   # View transition 8
   Scenario: View transition 8
     Given reduced motion is on
@@ -186,9 +198,10 @@ Feature: View transition
       | Centro de Estudiantes | #leadership    |
       | Curso Inicial         | #curso-inicial |
       | Cinema CEFI           | #cinema        |
+      | bdd-pipeline          | #bdd-pipeline  |
 
   # A browser without cross-document view transitions navigates plainly: the page opens whole and usable, its module loading at once (R59).
-  @s20
+  @s18 @s41
   # View transition 9
   Scenario: View transition 9
     Given the browser has no cross-document view transitions
@@ -209,9 +222,10 @@ Feature: View transition
       | Centro de Estudiantes | #leadership    |
       | Curso Inicial         | #curso-inicial |
       | Cinema CEFI           | #cinema        |
+      | bdd-pipeline          | #bdd-pipeline  |
 
   # On a direct visit and when the page opens in a new tab nothing animates, and the module loads at once (R59).
-  @s20
+  @s18 @s41
   # View transition 10
   Scenario: View transition 10
     Given I arrive at the <project> project page by <arrival>
@@ -233,9 +247,11 @@ Feature: View transition
       | Curso Inicial         | a new tab      |
       | Cinema CEFI           | a direct visit |
       | Cinema CEFI           | a new tab      |
+      | bdd-pipeline          | a direct visit |
+      | bdd-pipeline          | a new tab      |
 
-  # The other four project pages and their panels have no shared elements: going to them, and back, is the plain crossfade of a same-site navigation (R59).
-  @s20
+  # The other three project pages and their panels have no shared elements: going to them, and back, is the plain crossfade of a same-site navigation (R59).
+  @s44
   # View transition 11
   Scenario: View transition 11
     Given I open the portfolio with no stored language
@@ -247,7 +263,6 @@ Feature: View transition
 
     Examples:
       | project      |
-      | bdd-pipeline |
       | Tareas Hogar |
       | Turnero      |
       | Menú         |
@@ -270,8 +285,8 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # Germinator's leaf of traces, its figures and its sections are not shared, nor are Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam: they cross with the fade (R59).
-  @s22
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam: they cross with the fade (R59, R61).
+  @s43
   # View transition 13
   Scenario: View transition 13
     Given I open the portfolio with no stored language
@@ -293,3 +308,19 @@ Feature: View transition
       | Cinema CEFI           | film strip                  |
       | Cinema CEFI           | billboard                   |
       | Cinema CEFI           | projector's beam            |
+      | bdd-pipeline          | summary of the run          |
+      | bdd-pipeline          | rail                        |
+      | bdd-pipeline          | section                     |
+
+  # On arrival through the transition the role chain travels into the page's chain as the page first paints it, and only then plays, as R61 says (R59, R61).
+  @s23
+  # View transition 14
+  Scenario: View transition 14
+    Given I open the portfolio at an address ending in <hash>
+    When I activate the <project> panel's detail link
+    Then the role chain of the <project> project page stays as the page first paints it while the transition runs
+    And once the transition is over the <project> project page's case plays while about a third of it is on screen
+
+    Examples:
+      | project      | hash          |
+      | bdd-pipeline | #bdd-pipeline |

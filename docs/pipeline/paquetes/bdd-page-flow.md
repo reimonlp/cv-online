@@ -83,3 +83,130 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - **S42** (R59 Shared elements, D2): «They are bdd-pipeline's logo, title, label, role chain and ghost "Given / When / Then" (the same five elements on the panel and on the page, R61)»
 - **S43** (R59 Shared elements, D2): «bdd-pipeline's summary of the run, its rail and its sections and Germinator's leaf of traces»
 - **S44** (R59 The other pages, D12): «the other three project pages (Tareas Hogar, Turnero del CED and Menú)»
+
+## Artifacts
+
+- Gherkin: `features/project-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S19, S20, S21, S22, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S39), changed: 3 (comment: rendered by the page's own layout), 15 (the logo 84px at every width, sizes across 960px), 17 (the first figure "6" "proyectos que lo usan, este sitio incluido" / "projects that use it, this site included"), 18 (the first figure is the number of projects in the uses list, not a sum of counts), 19 (now the template's rule on the three pages that keep it: Tareas Hogar, Turnero and Menú, two by two below 720px and four in a row from 720px; it no longer reads the bdd-pipeline page), 20 (name lines without numbers), 25 (the role chain in the hero with no frame, border or header, captioned under it; section 02 holds no case), 27, 28 (the hero's chain keeps the panel's styling and R22's rules), 29 to 32 (the hero's chain: plays from about a third on screen, starts over, reduced motion, text alternative; only their comments and tags change), 33 (the hero's copy in order and the chain at the right of it from 960px and under it below, replacing the window frame beside the steps), 36 (each gate card marked "PASS", hidden from assistive technology; one, two and three columns across 720px and 960px), 38 (speed as a terminal under the "bdd-pipeline" window header, every tag after a "$" hidden from assistive technology, one column below 960px and two from 960px, replacing the tag beside its line), 40 (six projects in the fixed order, each a link with no count), 41 (no count, no bar and no total in "Where it is used" and none in the page data, replacing the usage bars), 51 (the bdd-pipeline row moves to its own layout; comment names the template's print as not applying to the pages with a layout of their own); new 52 (the panel's grid painted on the page's background behind the hero and the ghost "Given / When / Then", hidden from assistive technology), 53 (the run's summary: one list on one panel with a green rule, one line per figure with a check mark hidden from assistive technology, one column at every width, no box of figures), 54 (the rail with a node per section and the contact, the names as pills, the rail hidden from assistive technology), 55 (the steps as numbered phases with a green ring, one column below 720px and two from 720px), 56 (the approval, step 2, as the human gate in amber, from the step's data mark and on no other step), 57 (the uses as cards that are one link with a green light hidden from assistive technology, one, two and three columns across 720px and 960px, at least 44 pixels high), 58 (the panels' built-with badges keep their counts); retired 47 and 48 (print, D7). Retired indices are not reused. `features/view-transition.feature` (S18, S23, S40, S41, S42, S43, S44): bdd-pipeline rows added to 2 (logo, title, label, role chain, ghost "Given / When / Then"), 3, 4, 5 (panel `#bdd-pipeline`: back link, contact's way back, browser's back), 6, 7, 8, 9, 10 and 13 (summary of the run, rail and section not shared); dropped from 11 (now the other three pages); 1 only retagged; new 14 (on arrival the role chain stays as the page first paints it while the transition runs and plays once it is over). The scenarios this package touches carry only its `@s` tags.
+- QA: `qa/online-cv.md` Flow 35 rewritten to the pipeline run (steps 4 and 6 to 13, 18 and 19; step 20, print, removed by D7); Flow 47 new step 3e (the bdd-pipeline transition both ways), step 5 (three plain pages) and step 6 (bdd-pipeline's direct visit and new tab); Flow 16 step 3 and Flow 48 step 2 name the bdd-pipeline page too.
+
+### Traceability (@s ↔ test)
+
+- S1: project-page «Project page 51»
+- S2: project-page «Project page 19», «Project page 51»
+- S3: project-page «Project page 3», «Project page 51»
+- S4: project-page «Project page 15»
+- S5: project-page «Project page 17»
+- S6: project-page «Project page 18»
+- S7: project-page «Project page 20»
+- S8: project-page «Project page 25»
+- S9: project-page «Project page 39», «Project page 40»
+- S10: project-page «Project page 41»
+- S11: project-page «Project page 58»
+- S12: project-page «Project page 40»
+- S13: project-page «Project page 51» (no print scenario for this page, D7)
+- S14: project-page «Project page 51» (no print scenario for this page, D7)
+- S15: project-page «Project page 40»
+- S16: project-page «Project page 3», «Project page 51», «Project page 55»
+- S17: project-page «Project page 19», «Project page 51»
+- S18: view-transition «View transition 1», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
+- S19: project-page «Project page 52»
+- S20: project-page «Project page 25», «Project page 27», «Project page 28», «Project page 33»
+- S21: project-page «Project page 33»
+- S22: project-page «Project page 29», «Project page 30», «Project page 31», «Project page 32»
+- S23: view-transition «View transition 14»
+- S24: project-page «Project page 53»
+- S25: project-page «Project page 53»
+- S26: project-page «Project page 53»
+- S27: project-page «Project page 17», «Project page 18»
+- S28: project-page «Project page 20», «Project page 54»
+- S29: project-page «Project page 54»
+- S30: project-page «Project page 55», «Project page 56»
+- S31: project-page «Project page 56»
+- S32: project-page «Project page 25»
+- S33: project-page «Project page 36»
+- S34: project-page «Project page 36»
+- S35: project-page «Project page 38»
+- S36: project-page «Project page 41»
+- S37: project-page «Project page 57»
+- S38: project-page «Project page 57»
+- S39: project-page «Project page 51» (no print scenario for this page, D7)
+- S40: view-transition «View transition 2», «View transition 3»
+- S41: view-transition «View transition 1», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
+- S42: view-transition «View transition 2», «View transition 3»
+- S43: view-transition «View transition 13»
+- S44: view-transition «View transition 11»
+
+## core
+**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `tests/hardening/project-pages.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
+**Rules**: S1, S2, S3, S5, S6, S9, S10, S12, S15, S16, S27, S31.
+- `OWN_LAYOUTS` already holds `bdd-pipeline` (sample on master), so `sectionName` drops the numbers on this page; `tests/core/pages.test.mjs` still expects the earlier list of own layouts and three template pages more than now: it follows S1 to S3 (three template pages: Tareas Hogar, Turnero, Menú).
+- D3, D11: `bddPipelinePage` writes the uses in the fixed order Germinator, Tareas Hogar, Este sitio / This site, Mate, Tinta y Disparate, Menú, bdd-pipeline, with no `sort`, no `count`, no `share` and no `usageRows` (Project page 40, 41); the "Este sitio" 590 and bdd-pipeline 48 literals go. `usageRows` stays: Tareas Hogar and Menú use it for their areas. The first figure stays `uses.length` (Project page 17, 18).
+- D5: the second step of `how` carries `gate: 'human'` and no other step does (Project page 56).
+- D8: `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` gains `bdd-pipeline`, nothing else of that file.
+- The ui and hardening tests are listed only so core can bring in line those the approved sample breaks, to the sample as it is; the layout itself stays with ui.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- `acceptance/steps/flow.ts` `SHARED` gains `bdd-pipeline`: logo (`.bdd-mark.insignia` / `.bd-copy .bdd-mark`), title (`h2` / `h1`), label (`.kicker` / `.bd-copy .kicker`), role chain (`.loop` / `.bd-case .loop`), ghost "Given / When / Then" (`.ghost` / `.bd-ghost`), in that order (as `src/ui/styles.css` names them: `bd-logo`, `bd-title`, `bd-kicker`, `bd-loop`, `bd-ghost`). The `no <piece> of the <project> project page carries a transition name` form gains bdd-pipeline's `summary of the run` (`.bd-checks`), `rail` (`.bd-rail`) and `section` (`.bd-rail > .part`). `acceptance/oracle.ts` `OWN_LAYOUT_PAGES` gains `bdd-pipeline` (core does it first, D8).
+- The bdd-pipeline steps of `acceptance/steps/project.ts` that read the template's pieces follow the pipeline run: `figureOf` reads `main .bd-checks > li` (number in `b`, then its words); `accentNodes` and the `SUBJECTS` entry of bdd-pipeline stop reading `.figures dt` and `.num`; `stepsOf` and the case steps find the chain in the hero (`main figure.case-frame` is now `.bd-case`, with no window bar); `section(w, …)` on the `bd-*` parts. `PAGE_FRAME` in `acceptance/steps/index.ts` and the `is hidden` exclusion for `bar of usage row` go if nothing else needs them.
+- Existing forms now called for bdd-pipeline (no new code beyond the maps above, unless specific to this page): `the name lines of the <page> project page's sections read, in order, "…"`, `no name line of the <page> project page carries a number`, every view-transition form with `bdd-pipeline` and `#bdd-pipeline`, `the <project> project page is laid out in <layout>` for Project page 51; `the figures of the <page> project page sit <layout>` for Tareas Hogar, Turnero and Menú (Project page 19, now an Outline over `<project>`); `the figures of the <page> project page are in <columns> columns` (today Cinema CEFI's only); `no figure of the <page> project page sits in a box of its own` (today Curso Inicial's and Cinema CEFI's; on the summary, no line has a border, radius, shadow or ground of its own apart from the shared panel); `the steps of section 02 of the <page> project page are in <columns> columns` (today Curso Inicial's); `the built-with badge of the <panel> panel shows the count "<count>", the line "<first_line>" and its logo` (bdd-logo, Project page 58).
+- New step forms:
+  - `the first figure of the bdd-pipeline project page is the number of projects in its uses list`
+  - `the hero of the bdd-pipeline project page shows the role chain of the bdd-pipeline panel, with no window frame, no border and no header`
+  - `the role chain of the bdd-pipeline project page is captioned "<caption>" under it, in small monospace capitals in slate`
+  - `section 02 of the bdd-pipeline project page holds no case`
+  - `the hero copy of the bdd-pipeline project page holds, in order, the label, the logo, the title, the pitch and the buttons`
+  - `the role chain of the bdd-pipeline project page sits <place> the copy` (`under`, `at the right of`)
+  - `every gate card of the bdd-pipeline project page carries a vertical "<mark>" in green monospace at its left`
+  - `the "<mark>" marks of the bdd-pipeline project page's gate cards are hidden from assistive technology`
+  - `the speed rows of the bdd-pipeline project page are in a terminal under the shared dark window header titled "<window>"`
+  - `every speed tag of the bdd-pipeline project page, the first included, is a command in green monospace after a grey "<prompt>", with its line under it`
+  - `the "<prompt>" before the speed tags of the bdd-pipeline project page is hidden from assistive technology`
+  - `the speed rows of the bdd-pipeline project page are in <columns> columns`
+  - `the bdd-pipeline project page lists <total> projects where it is used`
+  - `usage row <position> of the bdd-pipeline project page links "<name>" and "<note>" to <address>`
+  - `section 05 of the bdd-pipeline project page shows no count, no bar and no total`
+  - `the page data of the bdd-pipeline project page in src/core holds no count of scenarios`
+  - `the background of the bdd-pipeline project page paints the panel's slate grid of <square>px squares behind the hero, edge to edge of the screen, fading out under the hero`
+  - `no element of the bdd-pipeline project page draws the grid`
+  - `the bdd-pipeline project page shows the panel's outlined ghost "<ghost>" behind the hero, in <lines> lines`
+  - `the ghost of the bdd-pipeline project page is hidden from assistive technology`
+  - `the figures of the bdd-pipeline project page are a list under the hero, on one panel with a green rule at its left`
+  - `the summary of the bdd-pipeline project page is no wider than its text and the screen`
+  - `every figure of the bdd-pipeline project page is one line in monospace: a green check mark, its number in bold and its label`
+  - `the check marks of the bdd-pipeline project page's figures are hidden from assistive technology`
+  - `the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each`
+  - `every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading`
+  - `the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology`
+  - `every step of section 02 of the bdd-pipeline project page is a card with its number in a green ring`
+  - `step <position> of section 02 of the bdd-pipeline project page, led by "<lead>", is the human gate, with a dashed amber border, an amber-tinted ground and its number ring and its lead in amber`
+  - `no other step of section 02 of the bdd-pipeline project page is marked as the human gate`
+  - `the human gate of section 02 of the bdd-pipeline project page is the step its page data marks as the human gate`
+  - `every usage row of the bdd-pipeline project page is one link with a green light at its left`
+  - `the green lights of the bdd-pipeline project page's usage rows are hidden from assistive technology`
+  - `the usage rows of the bdd-pipeline project page are in <columns> columns`
+  - `every usage row of the bdd-pipeline project page is at least <height> pixels high`
+  - `the role chain of the <project> project page stays as the page first paints it while the transition runs` (view-transition 14)
+  - `once the transition is over the <project> project page's case plays while about a third of it is on screen` (view-transition 14)
+- Retired step forms with nothing left to call them: `the first figure of the bdd-pipeline project page is the sum of the counts of its usage rows`, `section 02 of the bdd-pipeline project page shows the case diagram of the bdd-pipeline panel in a window frame`, `the window frame of the bdd-pipeline project page has the shared dark window header with "…" on the left and …`, `the window frame of the bdd-pipeline project page sits <place>`, `the tag of every speed row of the bdd-pipeline project page sits <place> its line`, `usage row … links "…" and "…" to … and shows the count …`, `the bar of usage row … is …/… of the full bar`, `the bar of usage row … is hidden from screen readers`, `the number and name lines of the bdd-pipeline project page's sections …` (the generic form keeps the template pages), and the bdd-pipeline print steps (`the window frame of the bdd-pipeline project page is printed with its header`, `the logo of the bdd-pipeline project page is printed with the dark plate`, D7). Check that the generic print forms (`I print the <page> project page`, A4, every section printed whole, `<piece> … is not printed`, `the <name> is printed with the dark plate`) still have callers on other pages before touching them.
+
+## ui
+**Allowed edits**: `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: every S; `npm run fit` at every R14 size in both languages.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 5, 11, 12, 15, 16, 29, 30, 35, 46, 47 and 48.
+- The layout and the transition are on master (`bddLayout`, `src/ui/styles.css` `bd-*` transition names). D5: the human gate is styled from the step's `gate: 'human'` mark, not from `:nth-child(2)`. `e2e/online-cv.mjs`: the flows of the bdd-pipeline page (35), 16, 47 and 48 follow the pipeline run before the gate; its print step for this page goes (D7).
+- Transition: probe it with `node scripts/vt.mjs rate bdd-pipeline` and `node scripts/vt.mjs frames bdd-pipeline`, and report the rate.
+- Check against the scenarios: the logo 84px at every width (Project page 15); the chain at the right of the copy exactly from 960px (33); the phases two by two exactly from 720px (55); the gate cards and the uses one, two and three columns across 720px and 960px (36, 57); the speed rows two columns exactly from 960px (38); the summary one column at every width and no wider than the screen (53); the grid, the ghost and the rail never causing horizontal scroll (52, Flow 35 step 18); the amber gate and the green marks reaching 4.5 to 1 where they are text (46). D7: no print rule of its own is needed for this page. D10: no figure in a box of its own.
+
+## cleaner
+Files to clean (the ones this feature changes): `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/core/pages.mjs`, `acceptance/steps/flow.ts`, `acceptance/steps/project.ts`, `acceptance/steps/index.ts`, `acceptance/oracle.ts`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every page in `PAGES` is either in `OWN_LAYOUTS` (now Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline) or rendered by the template, and `ui`'s `LAYOUTS` has exactly the ids of `OWN_LAYOUTS`; on a page with a layout of its own no name line carries a number, on the template every one does; the bdd-pipeline page data holds no `count`, `share` or scenario total (D3), and its first figure equals the length of its uses list; exactly one step of `how` carries `gate: 'human'` (D5) and `ui` never picks the gate by position; no text of `bddLayout` is a literal in one language apart from the names R1 keeps ("bdd-pipeline", "PASS", "$", "Given / When / Then"); the page's figures come from `src/core` data, not from `src/ui`; the shared names exist on both sides only for the pages with a layout of their own.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`; `features/project-page.feature`, `features/view-transition.feature`.
+
+## qa
+New or changed flows, and what only QA covers: Flow 35 (rewritten: the page reading as the panel's pipeline run, the grid fading under the hero and the ghost, the chain with no frame switching across 960px, the summary as a runner's output with no boxes, the rail with its pills, the phases across 720px with the amber human gate, the gate cards marked "PASS" across 720px and 960px, the terminal across 960px, the uses as lit links across 720px and 960px with no count, no sideways scroll); Flow 47 step 3e (new: the five bdd-pipeline elements travelling and resizing into the hero and back, the chain arriving as first painted and playing after, with the simulated clock and screenshots at the start, middle and end; the summary, the rail and the sections fading, not travelling); Flows 16 and 48 (the bdd-pipeline page added to the reduced-motion and first-frame checks). No print step for this page (D7).
