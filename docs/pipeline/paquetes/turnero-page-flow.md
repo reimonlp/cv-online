@@ -38,3 +38,37 @@ What changed (see `src/ui/project.mjs` `turneroLayout`, `src/ui/project.css`, `s
 - D17 (2026-12-21, analyst): "the screens" and "built with" keep R51's rules as they are (the desk and settings captures in the site's window frames, R43, two in a row from 720px and one under the other below; the chips and the text). R54's "laid out as R51's screens" keeps pointing at that clause. Why: the sample renders them with the template's pieces and R54 depends on the wording.
 - D18 (2026-12-21, analyst): the shared names of the transition are the photo, the card, the title and the label, and no others (as the package says); the facts, the pitch and the buttons cross inside the card, not as elements of their own, and the calls, the sections, the monitor and the receipt are not shared: they cross with the fade (R59's list gains them, as it names bdd-pipeline's and Cinema CEFI's unshared pieces). Only the panel being left or returned to carries the shared names (R59). Why: the approved sample names only those four.
 - D19 (2026-12-21, analyst): no product question is left open: D1 to D18, the approved sample and the precedents of germinator-, centro-, curso-, cinema- and bdd-page-flow cover every rule this page needs against R48, R51, R58 and R59.
+
+## Specs
+
+- **S1** (§2 Project page (definition), D9): «Two of them share R48's template (Tareas Hogar and Menú); the bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes and Turnero del CED pages have a layout of their own (R61, R49, R52, R53, R54, R55, R56, R51)»
+- **S2** (R48 Content as data, D9): «(Tareas Hogar and Menú use it today)»
+- **S3** (R48 Content as data, D9): «the Centro de Estudiantes page (R56) and the Turnero del CED page (R51): their content»
+- **S4** (§6 Project pages, D9): «Two use R48's template (Tareas Hogar and Menú), with numbered sections»
+- **S5** (R58 table, D5, D9): «| Turnero del CED | the monitor, desk and settings captures | the page's how it works and screens (R51) |»
+- **S6** (R51 intro, D2, D9, D13): «except that its layout is its own and not the template's: the page is the copy centre's waiting room, with no numbered sections and no row of figures, and it continues the look of its panel»
+- **S7** (R51 intro, D13): «a #120812 ground with a plum #3b1438 glow at its top right and the orchid accent #d986cf (the card's rule, the name lines, the step rings and the filled button)»
+- **S8** (R51 intro, D13): «the section calls have a wine #6b1530 plate with its word in gold #f5c04a and its number in red #c8102e on a white tile, and the receipt is light paper #f6f1e7 with dark ink and its step numbers in red #c8102e»
+- **S9** (R51 intro, D2): «It travels to and from its panel with a view transition (R59).»
+- **S10** (R51 Page header, D5, D11): «The panel's photo of the kiosk spans the screen edge to edge at every width, fading into the page at its foot»
+- **S11** (R51 Page header, D11): «Over the photo's foot, at its bottom left at every width, floats the card, with the orchid rule at its left»
+- **S12** (R51 Page header, D11): «Neither the photo nor the card causes sideways scroll at any R14 size.»
+- **S13** (R51 Turnero facts, D3, D12): «as one printed list inside the hero's card, between two dashed rules, and not as R48's row of figures nor boxes of figures»
+- **S14** (R51 Turnero facts, D12): «led by an orchid "›" that is decoration, hidden from assistive technology and the same in both languages»
+- **S15** (R51 Turnero facts, D12): «None of them ages: they describe the system as it was built, so the page needs no update over time.»
+- **S16** (R51 Five sections, D14): «each with a name line, with no number, and a heading»
+- **S17** (R51 Turnero steps, D5, D15): «the monitor capture, which lives on this page and not on the panel (R58), in a flat 16:9 television, as decoration around the capture»
+- **S18** (R51 Turnero steps, D15): «four steps, numbered in orchid rings, each with its lead in bold»
+- **S19** (R51 Turnero calls, D4, D14): «before its name line and its heading, a wine plate reads "Turno" / "Ticket" in gold, with "T01" … "T05" on a white tile in red, the number being the section's place»
+- **S20** (R51 Turnero calls, D4): «The call is decoration, hidden from assistive technology; its words are data of `src/core` in both languages»
+- **S21** (R51 Turnero rooms, D15, D17): «How it works is the four steps beside the monitor in its television, two columns from 960px and the monitor under the steps below.»
+- **S22** (R51 Turnero rooms, D17): «The screens are the desk and the settings in their windows, as R51's screens say.»
+- **S23** (R51 Turnero receipt, D16): «as a light paper receipt (#f6f1e7, dark ink) at most 360px wide with a torn foot, a dashed rule between steps»
+- **S24** (R51 Turnero receipt, D4, D16): «and under a solid rule the closing "F13" in large type; the numbers and the "F13" are decoration hidden from assistive technology»
+- **S25** (R51 Turnero receipt, D16): «The receipt is at the right of the lead from 960px and under it below.»
+- **S26** (R51 Turnero shared names, D18): «the photo, the card, the title and the label, and no others»
+- **S27** (R51 Turnero print, D6): «the page has no print rule of its own and no print check: nothing is designed or checked for printing it.»
+- **S28** (R59 Shared elements, D18): «and Turnero del CED's photo, card, title and label, and no others»
+- **S29** (R59 Shared elements, D18): «and Turnero del CED's calls, its sections, its monitor and its receipt; its facts, its pitch and its buttons cross inside its card, not as elements of their own.»
+- **S30** (R59 The other pages, D9): «the other two project pages (Tareas Hogar and Menú) and their panels have no shared elements»
+
