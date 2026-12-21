@@ -178,30 +178,35 @@ Feature: Project page
       | Spanish  | Ver el código en GitHub ↗ | Hablemos   |
       | English  | View the code on GitHub ↗ | Let's talk |
 
-  # Four figures, each a number and a line, in the page language; the first counts the projects that use it, not their scenarios (R48, R61).
-  @s5 @s27
+  # Four figures, each a number and a line, in the page language and in this order; the first counts the projects that use it, not their scenarios, and none ages with the project (R48, R61).
+  @s5 @s27 @s45 @s47
   # Project page 17
   Scenario: Project page 17
     Given I open the bdd-pipeline project page in <language>
     Then figure <position> of the bdd-pipeline project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number | line                                       |
-      | Spanish  | 1        | 6      | proyectos que lo usan, este sitio incluido |
-      | English  | 1        | 6      | projects that use it, this site included   |
-      | Spanish  | 2        | 10     | roles, cada uno con su propio gate         |
-      | English  | 2        | 10     | roles, each with its own gate              |
-      | Spanish  | 3        | 0      | dependencias en tiempo de ejecución        |
-      | English  | 3        | 0      | runtime dependencies                       |
-      | Spanish  | 4        | 163    | commits en 6 semanas                       |
-      | English  | 4        | 163    | commits in 6 weeks                         |
+      | language | position | number | line                                                |
+      | Spanish  | 1        | 6      | proyectos que lo usan, este sitio incluido          |
+      | English  | 1        | 6      | projects that use it, this site included            |
+      | Spanish  | 2        | 10     | roles, cada uno con su propio gate                  |
+      | English  | 2        | 10     | roles, each with its own gate                       |
+      | Spanish  | 3        | 1      | aprobación humana, la mía, antes de escribir código |
+      | English  | 3        | 1      | human approval, mine, before any code is written    |
+      | Spanish  | 4        | 0      | dependencias en tiempo de ejecución                 |
+      | English  | 4        | 0      | runtime dependencies                                |
 
-  # The first figure is the number of projects in the uses list of "Where it is used", counted from the list (R48, R61).
+  # The first figure is the number of projects in the uses list of "Where it is used", counted from the list; the second is the number of the panel's roles, counted from them (R48, R61).
   @s6 @s27
   # Project page 18
   Scenario: Project page 18
     Given I open the bdd-pipeline project page with no stored language
-    Then the first figure of the bdd-pipeline project page is the number of projects in its uses list
+    Then figure <position> of the bdd-pipeline project page is the number of <source>
+
+    Examples:
+      | position | source                                  |
+      | 1        | projects in its uses list               |
+      | 2        | roles of the bdd-pipeline panel's chain |
 
   # On the pages that use the template the figures are four in a row from 720px wide and two by two below; the bdd-pipeline page shows them as its run's summary (R48, R61).
   @s2 @s17
@@ -266,23 +271,23 @@ Feature: Project page
       | Spanish  | Los agentes de IA escriben código en minutos, pero su propia evaluación no es evidencia: pueden dar por terminada una tarea con tests que no verifican nada o con un requisito a medias. Diseñé bdd-pipeline para reemplazar la confianza por verificación. Entre cada par de roles hay un gate escrito en código, no un modelo, que decide si el trabajo avanza. |
       | English  | AI agents write code in minutes, but their own assessment is not evidence: they can call a task finished with tests that verify nothing or a requirement half met. I designed bdd-pipeline to replace trust with verification. Between every pair of roles sits a gate written in code, not a model, that decides whether the work moves on.                      |
 
-  # How it works: four numbered steps, each with its lead word in bold (R48).
-  @s22
+  # How it works: four numbered steps, each with its lead word in bold; the build step names no count of roles (R48).
+  @s49
   # Project page 23
   Scenario: Project page 23
     Given I open the bdd-pipeline project page in <language>
     Then step <position> of section 02 of the bdd-pipeline project page reads "<step>", with "<lead>" in bold
 
     Examples:
-      | language | position | lead         | step                                                                                                                                                                                        |
-      | Spanish  | 1        | Especificar. | Especificar. analyst detecta las decisiones abiertas y me las pregunta; spec-writer las convierte en reglas y gherkin-writer en escenarios ejecutables.                                     |
-      | English  | 1        | Specify.     | Specify. analyst finds the open decisions and asks me about them; spec-writer turns them into rules and gherkin-writer into executable scenarios.                                           |
-      | Spanish  | 2        | Aprobar.     | Aprobar. No se escribe una línea de código hasta que apruebo los escenarios.                                                                                                                |
-      | English  | 2        | Approve.     | Approve. Not a line of code is written until I approve the scenarios.                                                                                                                       |
-      | Spanish  | 3        | Implementar. | Implementar. Siete roles, de core a qa, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar. |
-      | English  | 3        | Build.       | Build. Seven roles, from core to qa, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified.                         |
-      | Spanish  | 4        | Corregir.    | Corregir. Si QA encuentra un problema, la cadena se reabre desde el rol afectado.                                                                                                           |
-      | English  | 4        | Fix.         | Fix. If QA finds a problem, the chain reopens from the affected role.                                                                                                                       |
+      | language | position | lead         | step                                                                                                                                                                                                        |
+      | Spanish  | 1        | Especificar. | Especificar. analyst detecta las decisiones abiertas y me las pregunta; spec-writer las convierte en reglas y gherkin-writer en escenarios ejecutables.                                                     |
+      | English  | 1        | Specify.     | Specify. analyst finds the open decisions and asks me about them; spec-writer turns them into rules and gherkin-writer into executable scenarios.                                                           |
+      | Spanish  | 2        | Aprobar.     | Aprobar. No se escribe una línea de código hasta que apruebo los escenarios.                                                                                                                                |
+      | English  | 2        | Approve.     | Approve. Not a line of code is written until I approve the scenarios.                                                                                                                                       |
+      | Spanish  | 3        | Implementar. | Implementar. Los roles de implementación, de core a qa, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar. |
+      | English  | 3        | Build.       | Build. The build roles, from core to qa, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified.                                     |
+      | Spanish  | 4        | Corregir.    | Corregir. Si QA encuentra un problema, la cadena se reabre desde el rol afectado.                                                                                                                           |
+      | English  | 4        | Fix.         | Fix. If QA finds a problem, the chain reopens from the affected role.                                                                                                                                       |
 
   # The role ids of the steps are code and read the same in both languages (R48, R1).
   @s22
@@ -456,22 +461,25 @@ Feature: Project page
       | Spanish  | 6        | Firma                      | Cada commit lleva el rol que lo hizo, y el gate lo verifica.                              |
       | English  | 6        | Signature                  | Every commit carries the role that made it, and the gate verifies it.                     |
 
-  # Every gate card is a check that passed: a vertical "PASS" in green monospace at its left, decoration hidden from assistive technology and the same in both languages; the cards are one under the other below 720px, two by two from 720px and three in a row from 960px (R61).
-  @s33 @s34
+  # The gates are one panel of passed checks, as a pull request shows them, not a grid of cards: a head with a green check mark, "Todos los gates en verde" / "All gates green" and, at its right, how many passed out of how many, counted from the gates; then one row per gate with a green check mark, its title in white monospace, its line in slate and a "PASS" mark at its right, a rule between rows; the line under the title below 720px and beside it from 720px; the check marks and "PASS" are decoration, hidden from assistive technology and the same in both languages (R61).
+  @s33 @s34 @s53 @s54 @s55
   # Project page 36
   Scenario: Project page 36
     Given the screen is <size>
     And I open the bdd-pipeline project page in <language>
-    Then every gate card of the bdd-pipeline project page carries a vertical "<mark>" in green monospace at its left
-    And the "<mark>" marks of the bdd-pipeline project page's gate cards are hidden from assistive technology
-    And the gate cards of the bdd-pipeline project page are in <columns> columns
+    Then the gates of the bdd-pipeline project page are one panel of passed checks and no grid of cards
+    And the head of the bdd-pipeline project page's gates panel shows a green check mark, "<head>" and, at its right, "<count>"
+    And the count in the head of the bdd-pipeline project page's gates panel is counted from its gates
+    And every gate of the bdd-pipeline project page is a row of the panel with a green check mark, its title in white monospace, its line in slate and a "<mark>" mark at its right, with a rule between rows
+    And the check marks and the "<mark>" marks of the bdd-pipeline project page's gates panel are hidden from assistive technology
+    And the line of every gate row of the bdd-pipeline project page sits <place> its title
 
     Examples:
-      | size    | language | mark | columns |
-      | 719x900 | Spanish  | PASS | 1       |
-      | 720x900 | English  | PASS | 2       |
-      | 959x900 | Spanish  | PASS | 2       |
-      | 960x900 | English  | PASS | 3       |
+      | size     | language | head                     | count | mark | place  |
+      | 390x844  | English  | All gates green          | 6/6   | PASS | under  |
+      | 719x900  | Spanish  | Todos los gates en verde | 6/6   | PASS | under  |
+      | 720x900  | English  | All gates green          | 6/6   | PASS | beside |
+      | 1440x900 | Spanish  | Todos los gates en verde | 6/6   | PASS | beside |
 
   # Speed: seven rows, each a tag in code and a line; command and setting tags are not translated (R48, R1).
   @s27 @s7 @s8
@@ -497,15 +505,16 @@ Feature: Project page
       | Spanish  | 7        | init --preset                  | Arranca en proyectos TypeScript, Flutter o Python con la configuración de su stack.                                   |
       | English  | 7        | init --preset                  | It starts on TypeScript, Flutter or Python projects with their stack's configuration.                                 |
 
-  # Speed is a terminal: the site's window frame header titled "bdd-pipeline", not translated, and under it the rows as the lines of a session, each tag as the command after a grey "$" with its line under it, the first tag included; the "$" is decoration hidden from assistive technology; two columns from 960px and one below (R61, R43, R1).
-  @s35
+  # Speed is a terminal: the site's window frame header titled "bdd-pipeline", not translated, and under it the rows as the lines of a session, each tag as the command after a grey "$" with its line under it, the first tag included; after the last row it ends on a prompt, a grey "$" and a green block cursor that blinks, across both columns from 960px; the "$" and the cursor are decoration hidden from assistive technology; two columns from 960px and one below (R61, R43, R1).
+  @s35 @s56 @s57
   # Project page 38
   Scenario: Project page 38
     Given the screen is <size>
     And I open the bdd-pipeline project page in <language>
     Then the speed rows of the bdd-pipeline project page are in a terminal under the shared dark window header titled "<window>"
     And every speed tag of the bdd-pipeline project page, the first included, is a command in green monospace after a grey "<prompt>", with its line under it
-    And the "<prompt>" before the speed tags of the bdd-pipeline project page is hidden from assistive technology
+    And the terminal of the bdd-pipeline project page ends, after the last row, on a prompt: a grey "<prompt>" and a green block cursor that blinks, across all its columns
+    And the "<prompt>" marks and the cursor of the bdd-pipeline project page's terminal are hidden from assistive technology
     And the speed rows of the bdd-pipeline project page are in <columns> columns
 
     Examples:
@@ -562,18 +571,18 @@ Feature: Project page
       | Spanish  |
       | English  |
 
-  # Built with: the chips, names that are not translated, then the paragraph (R48, R1).
-  @s29
+  # Built with: the chips, names that are not translated, then the paragraph; neither names a version of Node (R48, R1).
+  @s48
   # Project page 42
   Scenario: Project page 42
     Given I open the bdd-pipeline project page in <language>
-    Then the chips of section 06 of the bdd-pipeline project page read, in order, "TypeScript, Node 24, Claude Code, Gherkin / APS, Vitest, Mutation testing, GPLv3"
+    Then the chips of section 06 of the bdd-pipeline project page read, in order, "TypeScript, Node.js, Claude Code, Gherkin / APS, Vitest, Mutation testing, GPLv3"
     And the body of section 06 of the bdd-pipeline project page reads "<body>"
 
     Examples:
       | language | body                                                                                                                                                                                                                                                                                      |
-      | Spanish  | Corre TypeScript directo sobre Node 24, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates. |
-      | English  | It runs TypeScript directly on Node 24, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates.          |
+      | Spanish  | Corre TypeScript directo sobre Node.js, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates. |
+      | English  | It runs TypeScript directly on Node.js, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates.          |
 
   # The contact call to action at #contacto of the page: heading, line, the address as a mailto link and the way back to the panel; no phone number (R48, R3).
   @s30 @s31
@@ -731,21 +740,23 @@ Feature: Project page
       | 390x844  |
       | 1440x900 |
 
-  # How it works: the four steps are numbered phases, each a card with its number in a green ring, two by two from 720px wide and one under the other below (R61).
-  @s16 @s30
+  # How it works: the four steps are the stages of a pipeline, each a card with a thin slate border that opens on its number in a green ring and its lead in bold white, its text under them; one under the other below 960px, each joined to the next by an arrow pointing down; four in a row from 960px, joined by arrows pointing right, with a dashed green bracket under the third and fourth stages, the way back from the fix to the build; the arrows and the bracket are decoration, hidden from assistive technology (R61).
+  @s16 @s50 @s51 @s52
   # Project page 55
   Scenario: Project page 55
     Given the screen is <size>
     And I open the bdd-pipeline project page with no stored language
-    Then every step of section 02 of the bdd-pipeline project page is a card with its number in a green ring
-    And the steps of section 02 of the bdd-pipeline project page are in <columns> columns
+    Then every step of section 02 of the bdd-pipeline project page is a stage card with a thin slate border that opens on its number in a green ring and its lead in bold white, its text under them
+    And the stages of section 02 of the bdd-pipeline project page are <layout>
+    And the dashed green bracket under the third and fourth stages of section 02 of the bdd-pipeline project page is <bracket>
+    And the arrows and the bracket of section 02 of the bdd-pipeline project page are hidden from assistive technology
 
     Examples:
-      | size     | columns |
-      | 390x844  | 1       |
-      | 719x900  | 1       |
-      | 720x900  | 2       |
-      | 1440x900 | 2       |
+      | size     | layout                                                                 | bracket   |
+      | 390x844  | one under the other, each joined to the next by an arrow pointing down | not drawn |
+      | 959x900  | one under the other, each joined to the next by an arrow pointing down | not drawn |
+      | 960x900  | four in a row, each joined to the next by an arrow pointing right      | drawn     |
+      | 1440x900 | four in a row, each joined to the next by an arrow pointing right      | drawn     |
 
   # The approval is the human gate, marked as the panel marks it: a dashed amber border, an amber-tinted ground, its number ring and its lead in amber; the mark comes from the step's data, not from its position, and no other step carries it (R61).
   @s30 @s31
@@ -761,23 +772,23 @@ Feature: Project page
       | Spanish  | 2        | Aprobar. |
       | English  | 2        | Approve. |
 
-  # Where it is used: each project a card that is one link, with a green light at its left, decoration hidden from assistive technology; one under the other below 720px, two by two from 720px and three in a row from 960px, each at least 44 pixels high (R61, R10).
+  # Where it is used: each project a card that is one link, with a green light at its left and an arrow "→" at its right, as a link, both decoration hidden from assistive technology; one under the other below 720px, two by two from 720px and three in a row from 960px, each at least 44 pixels high (R61, R10).
   @s37 @s38
   # Project page 57
   Scenario: Project page 57
     Given the screen is <size>
     And I open the bdd-pipeline project page with no stored language
-    Then every usage row of the bdd-pipeline project page is one link with a green light at its left
-    And the green lights of the bdd-pipeline project page's usage rows are hidden from assistive technology
+    Then every usage row of the bdd-pipeline project page is one link with a green light at its left and an arrow "<arrow>" at its right
+    And the green lights and the arrows of the bdd-pipeline project page's usage rows are hidden from assistive technology
     And the usage rows of the bdd-pipeline project page are in <columns> columns
     And every usage row of the bdd-pipeline project page is at least <height> pixels high
 
     Examples:
-      | size    | columns | height |
-      | 719x900 | 1       | 44     |
-      | 720x900 | 2       | 44     |
-      | 959x900 | 2       | 44     |
-      | 960x900 | 3       | 44     |
+      | size    | arrow | columns | height |
+      | 719x900 | →     | 1       | 44     |
+      | 720x900 | →     | 2       | 44     |
+      | 959x900 | →     | 2       | 44     |
+      | 960x900 | →     | 3       | 44     |
 
   # The panels' built-with badges keep their scenario counts: the counts leave only this page (R48, R40).
   @s11
@@ -791,3 +802,57 @@ Feature: Project page
       | size    | language | panel        | count | first_line         |
       | 390x844 | Spanish  | Tareas Hogar | 889   | escenarios Gherkin |
       | 360x640 | English  | Germinator   | 1100  | Gherkin scenarios  |
+
+  # No figure ages with the project: the page shows no count of commits, no period of time and no version, so it needs no update as the project moves on (R61, R48).
+  @s46 @s47
+  # Project page 59
+  Scenario: Project page 59
+    Given I open the bdd-pipeline project page in <language>
+    Then the bdd-pipeline project page shows no count of commits, no period of time and no version
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The fix is the way back, marked in the step's data, not by its position: from 960px the dashed green bracket runs from under it to under the stage before it, the build; no other step carries the mark (R61).
+  @s31 @s50
+  # Project page 60
+  Scenario: Project page 60
+    Given the screen is <size>
+    And I open the bdd-pipeline project page in <language>
+    Then step <position> of section 02 of the bdd-pipeline project page, led by "<lead>", is the way back, with the dashed green bracket running from under it to under the stage before it
+    And no other step of section 02 of the bdd-pipeline project page is marked as the way back
+    And the way back of section 02 of the bdd-pipeline project page is the step its page data marks as the way back
+
+    Examples:
+      | size     | language | position | lead      |
+      | 960x900  | Spanish  | 4        | Corregir. |
+      | 1440x900 | English  | 4        | Fix.      |
+
+  # The terminal's cursor blinks, and stays still with reduced motion (R61, R21).
+  @s56
+  # Project page 61
+  Scenario: Project page 61
+    Given reduced motion is <reduced_motion>
+    And I open the bdd-pipeline project page with no stored language
+    Then the cursor of the bdd-pipeline project page's terminal <cursor>
+
+    Examples:
+      | reduced_motion | cursor      |
+      | off            | blinks      |
+      | on             | stays still |
+
+  # The arrow of a usage card is slate and turns green and moves 3px to the right on hover and with the keyboard's focus (R61, R10).
+  @s58
+  # Project page 62
+  Scenario: Project page 62
+    Given I open the bdd-pipeline project page with no stored language
+    Then the arrow of usage row <position> of the bdd-pipeline project page is slate
+    When I <action> usage row <position> of the bdd-pipeline project page
+    Then the arrow of usage row <position> of the bdd-pipeline project page is green and <shift>px to the right of where it was
+
+    Examples:
+      | position | action                  | shift |
+      | 1        | hover over              | 3     |
+      | 6        | focus with the keyboard | 3     |
