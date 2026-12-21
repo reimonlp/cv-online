@@ -1114,8 +1114,8 @@ flow('Flow 16 — Reduced motion', async () => {
   assert.ok(transition[1] > 1, 'the zoom jumps at once');
   await press('Escape');
 
-  // Step 3: on the way to and from the reiBOT, Pyzza! and Germinator pages nothing travels or fades: the page is in place at once.
-  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator']]) {
+  // Step 3: on the way to and from the pages with a layout of their own nothing travels or fades: the page is in place at once.
+  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
@@ -4006,21 +4006,22 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
   const data = projectPage('cinema');
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
-  const FRAMES = '.screen, .browser';
   const HEADER = 'Cinema CEFI';
+  const AMBER = 'rgb(255, 198, 92)';
+  const billboard = part('billboard');
 
-  // Steps 1 and 12: first visit in Spanish, midnight blue with its glow and amber accent, its title and favicon; nothing from outside the site.
+  // Steps 1 and 15: first visit in Spanish, midnight blue with its glow and amber accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.cn-advisor .stages b')).color })`);
   assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Cinema CEFI — reimon.dev', '/assets/icon.svg']);
-  assert.deepEqual([first.ground, first.accent], ['rgb(5, 9, 21)', 'rgb(255, 198, 92)']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(5, 9, 21)', AMBER]);
   assert.ok(first.glow.includes('rgb(20, 36, 79)'), 'the blue glow');
   await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
 
-  // Step 2: the panel's amber button under its copy, at every size, with the panel still on one screen; it opens the page in the stored language; the toggle and the way back.
+  // Step 2: the panel's amber button in the bar under the screen, at every size, with the panel still on one screen; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#cinema', size);
     const shown = await evaluate(`(() => { const link = document.querySelector('#cinema .to-page a'); const own = link.getBoundingClientRect(); const lead = document.querySelector('#cinema .lead').getBoundingClientRect();
@@ -4033,7 +4034,7 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
   await openIn('en', '#cinema');
   const button = await evaluate(`(() => { const link = document.querySelector('#cinema .to-page a'); const style = getComputedStyle(link);
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#cinema a').length }; })()`);
-  assert.deepEqual(button, { text: panel('cinema').page.label.en, fill: 'rgb(255, 198, 92)', ink: 'rgb(26, 18, 5)', links: 1 });
+  assert.deepEqual(button, { text: panel('cinema').page.label.en, fill: AMBER, ink: 'rgb(26, 18, 5)', links: 1 });
   await follow('#cinema .to-page a');
   assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/cinema/', 'en']);
   assert.equal(await evaluate('document.title'), 'Cinema CEFI — reimon.dev');
@@ -4047,71 +4048,118 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    // Steps 3 to 12: every text of the data in this language, none of the other; no name, phone, endpoint, repository or Instagram post.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       const wanted = pair[language].replaceAll('`', '');
       assert.ok(body.includes(wanted), `${language}: shows "${wanted}"`);
       const left = pair[other].replaceAll('`', '');
       if (left.length > 20 && left !== wanted) assert.ok(!body.includes(left), `${language}: "${left}" is translated`);
     }
     const source = await evaluate('document.documentElement.outerHTML');
-    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|cine_cefi|\/callback|\/votacion|\/login|\/logout/i, `${language}: no author's name, phone, repository or endpoint`);
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|instagram|cine_cefi|\/callback|\/votacion|\/login|\/logout/i, `${language}: no author's name, phone, repository or endpoint`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
-    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
+    // Step 5: seven sections, each opening on its ticket and its heading, with no number anywhere; the contact closes the page.
+    const programme = await evaluate(`[...document.querySelectorAll('.cn-programme > .part')].map((section) => { const [ticket, heading] = section.querySelectorAll('.tag, h2'); const style = getComputedStyle(ticket);
+      return [ticket.textContent, heading.textContent, ticket.matches('.tag') && heading.matches('h2') && ticket.getBoundingClientRect().bottom <= heading.getBoundingClientRect().top, style.backgroundColor, style.maskImage !== 'none']; })`);
+    assert.deepEqual(programme, data.sections.map((section) => [sectionName(data, section)[language], section.title[language], true, AMBER, true]), `${language}: the seven sections open on their tickets`);
+    assert.equal(programme.length, 7);
+    assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
+    assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto :is(.tag, .num)').length]`), ['contacto', 0], `${language}: the contact closes the page, with no number`);
+    const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.cn-bar .kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
       title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
-      screen: [document.querySelectorAll('.intro .screen').length, document.querySelectorAll('.intro .screen img').length,
-        document.querySelectorAll('.intro .screen :is(a, button)').length, document.querySelectorAll('.intro :is(.android, .tv, .browser)').length],
-      films: [document.querySelectorAll('.advisor .browser img').length, document.querySelector('.advisor .browser .addr').textContent, document.querySelectorAll('.advisor :is(.android, .tv, .avatar, .screen)').length],
+      screen: [document.querySelectorAll('.cn-screen .screen').length, document.querySelectorAll('.cn-screen .screen img').length,
+        document.querySelectorAll('.cn-screen :is(a, button)').length, document.querySelectorAll('.cn-hero :is(.android, .tv, .browser)').length],
+      bezel: [getComputedStyle(document.querySelector('.cn-screen .screen')).backgroundColor, getComputedStyle(document.querySelector('.cn-screen .screen')).boxShadow.includes('rgba(255, 226, 168')],
+      stage: [document.querySelector('.cn-stage').getAttribute('aria-hidden'), document.querySelectorAll('.cn-stage .cn-curtain').length, document.querySelectorAll('.cn-stage .cn-beam').length],
+      board: [document.querySelector('.cn-marquee').tagName, getComputedStyle(document.querySelector('.cn-marquee')).backgroundImage.includes('radial-gradient')],
+      figures: [...document.querySelectorAll('.cn-marquee > li')].map((line) => { const number = line.querySelector('b'); const style = getComputedStyle(line);
+        return [number.textContent, line.textContent, line.firstChild === number, getComputedStyle(number).color, style.color, style.backgroundColor, style.textTransform, parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth) + parseFloat(style.borderBottomWidth)]; }),
+      films: [document.querySelectorAll('.cn-advisor .browser img').length, document.querySelector('.cn-advisor .browser .addr').textContent, document.querySelectorAll('.cn-advisor :is(.android, .tv, .avatar, .screen)').length],
+      steps: document.querySelectorAll('.cn-advisor ol.stages > li').length,
       bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-      mono: [...document.querySelectorAll('.stages code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
-      cards: [...document.querySelectorAll('.gates .cards h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.safety ol li h3')].map((node) => node.textContent),
-      views: [...document.querySelectorAll('.app .views > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length]),
-      chips: [...document.querySelectorAll('.stack .chips li')].map((node) => node.textContent),
+      mono: document.querySelectorAll('.stages code').length,
+      cards: [...document.querySelectorAll('.cn-tickets > li')].map((node) => [node.querySelector('h3').textContent, getComputedStyle(node).borderStyle]),
+      pass: [...document.querySelectorAll('.cn-strip > li h3')].map((node) => node.textContent), sprockets: getComputedStyle(document.querySelector('.cn-strip')).backgroundImage.includes('radial-gradient'),
+      views: [...document.querySelectorAll('.cn-app .views > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length]),
+      posters: [...document.querySelectorAll('.cn-posters > li')].map((item) => [item.querySelector('figcaption b').textContent, item.querySelector('figcaption span').textContent, item.querySelector('img').alt,
+        Number(getComputedStyle(item.querySelector('figcaption b')).fontWeight) >= 600, getComputedStyle(item.querySelector('img')).boxShadow.includes('rgba(255, 226, 168'), item.querySelectorAll('a, button').length]),
+      call: [document.querySelector('.cn-call figcaption').textContent, document.querySelector('.cn-call img').alt, document.querySelectorAll('.cn-call :is(a, button)').length],
+      chips: [...document.querySelectorAll('.cn-stack .chips li')].map((node) => node.textContent),
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
-    assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], HEADER, 1, 0]), `${language}: the two screens of section 05 in windows headed "Cinema CEFI", still`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
-    assert.deepEqual(content.title, [data.title[language], 'CEFI', 'rgb(255, 198, 92)'], `${language}: the title with its amber "CEFI"`);
-    assert.deepEqual(content.screen, [1, 1, 0, 0], `${language}: the results alone on their projection screen, no window, not a control`);
-    assert.deepEqual(content.films, [1, HEADER, 0], `${language}: the films capture in its window, untranslated header, no other frame`);
+    assert.deepEqual(content.title, [data.title[language], 'CEFI', AMBER], `${language}: the title with its amber "CEFI"`);
+    assert.deepEqual([content.screen, content.bezel], [[1, 1, 0, 0], ['rgb(0, 0, 0)', true]], `${language}: the results alone on their black bezel with its glow, no window, not a control`);
+    assert.deepEqual(content.stage, ['true', 2, 1], `${language}: two curtains and the beam, hidden`);
+    // Step 4: one board of bulbs, the figures as its lines.
+    assert.deepEqual(content.board, ['UL', true], `${language}: one letter board framed in bulbs`);
+    assert.deepEqual(content.figures, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, 'rgb(179, 38, 30)', 'rgb(21, 17, 10)', 'rgb(247, 241, 227)', 'uppercase', 0]),
+      `${language}: each figure a line of dark capitals, its number in red first`);
+    assert.deepEqual(content.figures.map(([number]) => number), ['3', '1', '3', '1']);
+    assert.deepEqual([content.films, content.steps], [[1, HEADER, 0], 4], `${language}: four steps and the films capture in its window, untranslated header, no other frame`);
     assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
-    assert.deepEqual(content.mono, [], `${language}: no monospace in the steps`);
-    assert.deepEqual(content.cards, part('gates').cards.map((card) => card.title[language]), `${language}: the four cards`);
-    assert.deepEqual(content.pass, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four pass items`);
+    assert.equal(content.mono, 0, `${language}: no monospace in the steps`);
+    assert.deepEqual(content.cards, part('gates').cards.map((card) => [card.title[language], 'dashed']), `${language}: the four rules as tickets`);
+    assert.deepEqual([content.pass, content.sprockets], [part('safety').cuts.map((cut) => cut.title[language]), true], `${language}: the four frames of the film strip`);
+    assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], HEADER, 1, 0]), `${language}: the two screens of section 05 in windows headed "Cinema CEFI", still`);
+    // Step 10: the billboard, its three posters and the card that sent students to the vote.
+    assert.deepEqual(content.posters, billboard.posters.map((poster) => [poster.caption[language], poster.when[language], poster.alt[language], true, true, 0]), `${language}: the three lit posters, still`);
+    assert.deepEqual(content.posters.map(([film]) => film), ['Dragon Ball Super: Broly', 'The Animatrix', 'Moonfall']);
+    assert.deepEqual(content.call, [billboard.call.caption[language], billboard.call.alt[language], 0], `${language}: the card, still`);
     assert.deepEqual(content.chips, ['Python', 'Flask', 'Jinja', 'SQLite', 'Google OAuth', 'Trello', 'Bootstrap']);
     assert.deepEqual(content.anchors, ['../#cinema', '#contacto', '#advisor-title', `mailto:${PROFILE.email}`, '../#cinema'], `${language}: five links, all in this tab`);
 
-    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
-    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+    // Steps 3, 4, 6 to 10, 13 and 14: the layout by width, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
-      const wide = widthOf(size) >= 960;
+      const width = widthOf(size);
+      const wide = width >= 960;
       const m = await evaluate(`(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
         const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
         const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const [left, right] = [...document.querySelectorAll('.cn-curtain')].map((node) => node.getBoundingClientRect()), beam = box('.cn-beam'), screen = box('.cn-screen .screen'), call = box('.cn-call img');
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          cards: inFirstRow('.gates .cards > li'), views: inFirstRow('.app .views > li'), screenWidth: box('.intro .screen').width,
-          screen: [beside('.intro h1', '.intro .screen'), under('.intro .actions', '.intro .screen')], films: [beside('.advisor .stages', '.advisor .browser'), under('.advisor .stages', '.advisor .browser')] };
+          stage: [Math.abs(left.left) <= 1, Math.abs(right.right - innerWidth) <= 1, left.right < right.left, beam.top <= screen.top && beam.bottom > screen.top],
+          screenWidth: screen.width, screenOnTop: under('.cn-screen', '.cn-bar'), buttons: [beside('.cn-bar > div', '.cn-bar .actions'), under('.cn-bar > div', '.cn-bar .actions')],
+          board: under('.cn-hero', '.cn-marquee'), figures: inFirstRow('.cn-marquee > li'),
+          films: [beside('.cn-advisor .stages', '.cn-advisor .browser'), under('.cn-advisor .stages', '.cn-advisor .browser')],
+          tickets: inFirstRow('.cn-tickets > li'), strip: inFirstRow('.cn-strip > li'), views: inFirstRow('.cn-app .views > li'), posters: inFirstRow('.cn-posters > li'),
+          call: [beside('.cn-posters', '.cn-call'), under('.cn-posters', '.cn-call')], square: Math.abs(call.width - call.height) < 1 };
       })()`);
-      assert.deepEqual([m.wide, m.past, m.cards, m.views], [0, [], wide ? 2 : 1, widthOf(size) >= 720 ? 2 : 1], `${at}: the layout`);
-      assert.deepEqual([m.screen, m.films], [[wide, !wide], [wide, !wide]], `${at}: the screen and the films window beside or under their text`);
-      if (wide) assert.ok(m.screenWidth <= 600.5, `${at}: the screen is ${m.screenWidth}px wide`);
+      assert.deepEqual([m.wide, m.past], [0, []], `${at}: no sideways scroll, nothing past the sides`);
+      assert.deepEqual(m.stage, [true, true, true, true], `${at}: a curtain at each side of the window, the beam over the screen`);
+      assert.ok(m.screenWidth <= 900.5, `${at}: the screen is ${m.screenWidth}px wide`);
+      assert.deepEqual([m.screenOnTop, m.buttons], [true, [wide, !wide]], `${at}: the screen on top, the buttons ${wide ? 'at the right of' : 'under'} the copy`);
+      assert.deepEqual([m.board, m.figures], [true, 1], `${at}: the letter board under the hero, one figure under the other`);
+      assert.deepEqual(m.films, [wide, !wide], `${at}: the films window beside or under the steps`);
+      assert.deepEqual([m.tickets, m.strip, m.views, m.posters], [width >= 720 ? 2 : 1, wide ? 4 : 1, width >= 720 ? 2 : 1, 3], `${at}: the tickets, the strip, the screens and the posters`);
+      assert.deepEqual([m.call, m.square], [[wide, !wide], true], `${at}: the square card beside or under the posters`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
-      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+      if (['390x844', '960x900', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
     }
 
-    // Step 11: one main landmark, both captures described, the window's controls out of the tree, and every control by keyboard.
+    // Steps 3, 9 and 10: a click on any image opens nothing.
+    await viewport('1440x900');
+    await settle();
+    for (const selector of ['.cn-screen img', '.cn-app .views img', '.cn-posters img', '.cn-call img']) {
+      await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      await clickOn(selector);
+      assert.deepEqual(await evaluate(`[location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), ['/cinema/', 0], `${language}: clicking ${selector} opens nothing`);
+    }
+
+    // Step 14: one main landmark, every image described, the windows' controls, the curtains and the beam out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [data.capture.alt[language], part('advisor').capture.alt[language], ...part('app').screens.map((screen) => screen.alt[language])], `${language}: the results, the films and the two screens`);
-    assert.equal(await evaluate(`[...document.querySelectorAll('.advisor .browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the window's controls are not read`);
+    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture.alt[language], part('advisor').capture.alt[language], ...part('app').screens.map((screen) => screen.alt[language]),
+      ...billboard.posters.map((poster) => poster.alt[language]), billboard.call.alt[language]].sort(), `${language}: the results, the films, the two screens, the three posters and the card`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.browser .ctl')].every((node) => node.getAttribute('aria-hidden') === 'true')`), true, `${language}: the windows' controls are not read`);
     await viewport('1440x900');
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
@@ -4124,8 +4172,8 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
     assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(6).keys()], `${language}: Tab reaches every control`);
   }
 
-  // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
-  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#advisor-title', '#advisor-title']]) {
+  // Steps 3 and 12: the two jumps stay here, and the last button leads back to the panel.
+  for (const [selector, hash, target] of [['.cn-bar .actions a:first-child', '#contacto', '#contacto h2'], ['.cn-bar .actions a:last-child', '#advisor-title', '#advisor-title']]) {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
@@ -4134,21 +4182,6 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
   assert.equal(await evaluate('location.pathname + location.hash'), '/#cinema');
-
-  // Step 13: print from a desktop and a phone window: the results on their screen and the films window with its header.
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '390x844']) {
-      await openPage(language, { size });
-      await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
-        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
-        header: [...document.querySelectorAll('.browser .bar')].filter(${SEEN}).length, images: [...document.querySelectorAll('main img')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
-      await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 8, frames: 4, header: 3, images: 4, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
-    }
-  }
 });
 
 flow('Flow 42 — Pyzza! project page', async () => {
@@ -4505,8 +4538,8 @@ flow('Flow 44 — Section jumps clear the top bar', async () => {
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       await open({ size, path: `${id}/` });
-      // The template's header, or the hero of a page with a layout of its own (R52, R53, R55, R56).
-      await clickOn(`:is(.intro, .rb-hero, .pz-hero, .cs-hero, .ci-hero) .actions a[href="${href}"]`);
+      // The template's header, or the hero of a page with a layout of its own (R52 to R56).
+      await clickOn(`:is(.intro, .rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero) .actions a[href="${href}"]`);
       await sleep(300);
       const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num, .tag');
         return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom),
@@ -4767,6 +4800,8 @@ flow('Flow 46 — Panels variety', async () => {
     assert.deepEqual([shared, own.zoom], [[], 0], `${path}: its images are still, and none but its panel's capture is on the portfolio`);
     assert.doesNotMatch(own.html, GONE, `${path}: nothing that left the site`);
   }
+  await open({ path: 'cinema/' });
+  assert.deepEqual(await evaluate(`['cine-pelicula', 'cine-estadisticas'].map((name) => [...document.querySelectorAll('.cn-app .views img')].some((image) => image.src.includes(name)))`), [true, true], 'cinema/: the vote and the stats in "Las pantallas"');
   await open({ path: 'pyzza/' });
   // Step 8: the screens in "Las pantallas", the ingredients in the window under the steps, the receipt among the cards of "Las reglas" (R55).
   assert.deepEqual(await evaluate(`[['recetas', 'preparaciones'].every((name) => [...document.querySelectorAll('.pz-screens img')].some((image) => image.src.includes('pyzza-' + name))),
@@ -4812,7 +4847,8 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'],
     pyzza: ['pz-kicker', 'pz-title', 'pz-window'],
     'centro-estudiantes': ['cs-kicker', 'cs-photo', 'cs-stats', 'cs-title'],
-    'curso-inicial': ['ci-ghost', 'ci-kicker', 'ci-seal', 'ci-title', 'ci-window']
+    'curso-inicial': ['ci-ghost', 'ci-kicker', 'ci-seal', 'ci-title', 'ci-window'],
+    cinema: ['cn-curtain-left', 'cn-curtain-right', 'cn-kicker', 'cn-screen', 'cn-title']
   };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {
@@ -4876,7 +4912,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
         await openIn(language, '', size);
         const onPanel = () => open({ size, hash: `#${home}`, scripts: [TRANSITIONS] });
         const onPage = async () => { await onPanel(); await follow(`#${home} .to-page a`); };
-        // Steps 1, 3 and 3a: the panel's button; the module waits for the transition to end.
+        // Steps 1, 3 and 3a to 3d: the panel's button; the module waits for the transition to end.
         const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
         travels(there, names, `${at} to the page`);
         assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
@@ -4903,7 +4939,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
       }
     }
 
-    // Step 5: the other six pages and their panels share nothing: the whole page crossfades.
+    // Step 5: the other four pages and their panels share nothing: the whole page crossfades.
     await openIn(language);
     for (const { id, back } of PAGES.filter((item) => !(item.id in SHARED))) {
       const home = back.href.split('#')[1];
