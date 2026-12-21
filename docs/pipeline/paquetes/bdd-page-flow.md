@@ -93,7 +93,7 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - **S43** (R59 Shared elements, D2): «bdd-pipeline's summary of the run, its rail and its sections and Germinator's leaf of traces»
 - **S44** (R59 The other pages, D12): «the other three project pages (Tareas Hogar, Turnero del CED and Menú)»
 - **S45** (R61 Summary of the run, D19): «"1 aprobación humana, la mía, antes de escribir código" / "1 human approval, mine, before any code is written", "0 dependencias en tiempo de ejecución" / "0 runtime dependencies", in that order»
-- **S46** (R61 Summary of the run, D19): «No figure ages with the project: the page shows no count of commits, no period of time and no version.»
+- **S46** (R61 Summary of the run, D19): «No figure ages with the project: the page shows no count of commits, no span of the project's life (such as "in 6 weeks") and no version of a tool; a measurement of a past run, such as "from 42 s to 2 s", is no such figure.»
 - **S47** (R48 Figures, D19): «None of them is a figure that ages with the project, so the page needs no update as it moves on.»
 - **S48** (R48 Built with, D19): «chips "TypeScript", "Node.js", "Claude Code"»
 - **S49** (R48 How it works, D19): «"Implementar. Los roles de implementación, de `core` a `qa`, trabajan por turnos»
