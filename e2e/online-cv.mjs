@@ -664,7 +664,9 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
 });
 
 flow('Flow 13 — Screenshot viewer', async () => {
-  const viewer = () => evaluate(`(() => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
+  // Read once the zoom's transition is over: on a loaded machine a fixed wait can land in the middle of it.
+  const viewer = () => evaluate(`(async () => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
+    await Promise.allSettled((image?.getAnimations() ?? []).map((animation) => animation.finished));
     const matrix = image ? new DOMMatrix(getComputedStyle(image).transform) : null;
     const box = image?.getBoundingClientRect(); const stage = dialog?.querySelector('[data-role="viewer-stage"]').getBoundingClientRect();
     return { open: Boolean(dialog?.open), src: image?.getAttribute('src'), natural: image?.naturalWidth, scale: matrix?.a ?? 1, x: matrix?.e ?? 0, y: matrix?.f ?? 0,
