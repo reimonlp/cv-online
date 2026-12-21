@@ -3044,27 +3044,28 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
 
     // ---------- The rail ----------
-    { pattern: /^the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each$/, run: (w) => {
+    { pattern: /^the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each section and none for the contact$/, run: (w) => {
       const rail = bd(w, 'main .bd-rail');
       const stops = [...Array.from(rail.querySelectorAll(':scope > section.part')), contact(w)];
       if (stops.length !== data(w).sections.length + 1 || stops.some((stop) => stop.parentElement !== rail)) fail(`The rail holds ${stops.length} stops, not the sections and the contact`);
       const [thin, away] = [lengthOf(pseudoIn(w, rail, 'before', 'width') ?? '', w.media), lengthOf(pseudoIn(w, rail, 'before', 'left') ?? '', w.media)];
       if (pseudoIn(w, rail, 'before', 'position') !== 'absolute' || thin === undefined || thin > 4) fail('The rail is not a thin line drawn beside the sections');
       if (away === undefined || away >= 40 || (lengthDeclared(w, rail, 'padding-left') ?? 0) <= 0) fail('The rail does not run at the left of the page');
-      for (const stop of stops) {
-        const what = `The ${stop === contact(w) ? 'contact call to action' : `section "${text(stop.querySelector('h2'))}"`}`;
+      if (pseudoIn(w, contact(w), 'before', 'content') !== undefined) fail('The contact call to action has a node on the rail');
+      for (const stop of stops.slice(0, -1)) {
+        const what = `The section "${text(stop.querySelector('h2'))}"`;
         silentMark(w, stop, 'before', `${what} has no node on the rail:`);
         const node = { position: pseudoIn(w, stop, 'before', 'position'), radius: pseudoIn(w, stop, 'before', 'border-radius'), ring: pseudoColour(w, stop, 'before', 'border') ?? pseudoColour(w, stop, 'before', 'border-color'), left: pseudoIn(w, stop, 'before', 'left') };
         if (node.position !== 'absolute' || !/50%|99/.test(node.radius ?? '') || !node.ring || lightFamily(node.ring) !== 'emerald' || !/^-/.test(node.left ?? '')) fail(`${what} has no green ring on the rail (${JSON.stringify(node)})`);
       }
     } },
-    { pattern: /^every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading$/, run: (w) => {
+    { pattern: /^every name line of the bdd-pipeline project page is a pill in monospace, as it is written, with a thin light border, above its heading$/, run: (w) => {
       const lines = bdAll(w, 'main .bd-rail > .part > .tag');
       if (lines.length !== data(w).sections.length) fail(`${lines.length} name lines, not one for each section`);
       for (const line of lines) {
         const what = `"${text(line)}"`;
         if (!monoIn(w, line)) fail(`${what} is not set in JetBrains Mono`);
-        if (w.sheet.inherited(line, 'text-transform', w.media) !== 'uppercase') fail(`${what} is not in capitals (text-transform: ${w.sheet.inherited(line, 'text-transform', w.media) ?? 'none'})`);
+        if ((w.sheet.inherited(line, 'text-transform', w.media) ?? 'none') !== 'none') fail(`${what} is not set as it is written (text-transform: ${w.sheet.inherited(line, 'text-transform', w.media)})`);
         const border = declared(w, line, 'border') ?? '';
         if (!/(^|\s)1px\b/.test(border) || !coloursIn(border).some((colour) => colour[3] > 0 && lightFamily(colour) === 'white')) fail(`${what} has the border "${border}", not a thin light one`);
         if (!(line.compareDocumentPosition(line.parentElement!.querySelector('h2')!) & 4)) fail(`${what} is not above its heading`);
@@ -3073,7 +3074,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology$/, run: (w) => {
       const rail = bd(w, 'main .bd-rail');
       hiddenMark(w, rail, 'before', 'The rail');
-      for (const stop of [...Array.from(rail.querySelectorAll(':scope > section.part')), contact(w)]) hiddenMark(w, stop, 'before', 'A node');
+      for (const stop of Array.from(rail.querySelectorAll(':scope > section.part'))) hiddenMark(w, stop, 'before', 'A node');
     } },
 
     // ---------- How it works: the stages of a pipeline ----------

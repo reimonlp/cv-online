@@ -1560,10 +1560,10 @@
       "text" : "I open the bdd-pipeline project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each"
+      "text" : "the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each section and none for the contact"
     }, {
       "keyword" : "And",
-      "text" : "every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading"
+      "text" : "every name line of the bdd-pipeline project page is a pill in monospace, as it is written, with a thin light border, above its heading"
     }, {
       "keyword" : "And",
       "text" : "the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology"
