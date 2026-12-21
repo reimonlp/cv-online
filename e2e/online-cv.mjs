@@ -471,8 +471,8 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
     return [...document.querySelectorAll(${JSON.stringify(root)})]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
       // The Pyzza! wordmark, on its panel and as its page's title, is a logotype in its own colours, exempt from contrast (R11, R27, R55).
-      // A ghost number (the panels' and Curso Inicial's "16") is decoration hidden from assistive technology, exempt as well.
-      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .pizza-page h1.wordmark, .ghost, .ci-ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark, .pizza-page h1.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      // A ghost number (the panels', Curso Inicial's "16" and bdd-pipeline's "Given / When / Then") is decoration hidden from assistive technology, exempt as well.
+      .filter((element) => !element.closest(${hidden ? "'#pizzas h2.wordmark, .pizza-page h1.wordmark, .ghost, .ci-ghost, .bd-ghost'" : `'[aria-hidden="true"], #pizzas h2.wordmark, .pizza-page h1.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
         const style = getComputedStyle(element);
@@ -1115,7 +1115,7 @@ flow('Flow 16 — Reduced motion', async () => {
   await press('Escape');
 
   // Step 3: on the way to and from the pages with a layout of their own nothing travels or fades: the page is in place at once.
-  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema']]) {
+  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
@@ -2991,7 +2991,13 @@ const projectPageAt = (path) => async (language, options = {}) => {
 
 flow('Flow 35 — bdd-pipeline project page', async () => {
   const PATH = 'bdd-pipeline/';
+  const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
+  const [EMERALD, SLATE, WHITE, AMBER] = ['rgb(52, 211, 153)', 'rgb(148, 163, 184)', 'rgb(255, 255, 255)', 'rgb(255, 227, 161)'];
   const data = projectPage('bdd-pipeline');
+  const how = data.sections.find((section) => section.steps);
+  const gates = data.sections.find((section) => section.cards);
+  const speed = data.sections.find((section) => section.rows);
+  const used = data.sections.find((section) => section.uses);
   const plain = (text) => text.replaceAll('`', '').replace(/\s+/g, ' ').trim();
   const openPage = projectPageAt(PATH);
   const rows = () => evaluate(`[...document.querySelectorAll('main .loop [data-row]')].map((row) => row.dataset.state)`);
@@ -3001,11 +3007,12 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, description: document.querySelector('meta[name="description"]').content,
     icon: new URL(document.querySelector('link[rel="icon"]').href).pathname, ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('h1 em')).color })`);
   assert.deepEqual([first.lang, first.title, first.description, first.icon], ['es', 'bdd-pipeline — reimon.dev', data.description.es, '/assets/icon.svg']);
-  assert.deepEqual([first.ground, first.accent], ['rgb(2, 6, 23)', 'rgb(52, 211, 153)']);
+  assert.deepEqual([first.ground, first.accent], ['rgb(2, 6, 23)', EMERALD]);
   assert.ok(first.glow.includes('rgb(30, 41, 59)'), 'the slate glow');
 
   // Step 2: one stored language for both pages, switched on either.
   await openIn('en', '#bdd-pipeline');
+  const software = await evaluate(`getComputedStyle(document.querySelector('#bdd-pipeline .chapter')).color`);
   await follow('#bdd-pipeline .to-page a');
   assert.equal(await page.language(), 'en', 'the page opens in the portfolio\'s language');
   await clickOn('[data-role="language-toggle"]');
@@ -3019,45 +3026,86 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3, 4, 6, 7, 11 to 16: every text of the data in this language, none of the other, and no name, phone or endpoint.
+    // Steps 3 to 15: every text of the data in this language, none of the other, and no name, phone or endpoint.
     const body = plain(await evaluate(`document.title + ' ' + document.querySelector('meta[name="description"]').content + ' ' + document.body.textContent`));
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       assert.ok(body.includes(plain(pair[language])), `${language}: shows "${pair[language]}"`);
       if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(plain(pair[other])), `${language}: "${pair[other]}" is translated`);
     }
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:/i, `${language}: neither the author's name nor a phone`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.stages code')].map((node) => node.textContent)`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);
-    // Step 13: each bar is its count over 1100, the largest.
-    const bars = await evaluate(`[...document.querySelectorAll('.bars li')].map((row) => [Number(row.querySelector('b').textContent), row.querySelector('.fill').getBoundingClientRect().width / row.querySelector('.track').getBoundingClientRect().width])`);
-    assert.deepEqual(bars.map(([uses]) => uses), [1100, 889, 590, 93, 92, 48]);
-    for (const [uses, share] of bars) assert.ok(Math.abs(share - uses / 1100) < 0.005, `${language}: the bar of ${uses} is ${share}`);
+    // Steps 6, 7, 13 and 14: nothing that ages with the project, no count of scenarios and no numbered name.
+    assert.doesNotMatch(body, /\bcommits\b[^.]*\d+ (?:semanas|weeks)|\d+ (?:semanas|weeks|commits)|Node(?:\.js)? ?v?\d|\d (?:escenarios|scenarios)|0[1-6] ·/i, `${language}: no figure that ages, no scenario count, no section number`);
+
+    // Step 4: the grid on the page's own ground, the ghost in three lines, the copy in the panel's order and the chain with no frame.
+    const hero = await evaluate(`(() => { const css = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo); const caption = css('.bd-case figcaption');
+      return { grid: css('body').backgroundSize.split(', ').filter((size) => size === '36px 36px').length, ghost: [document.querySelector('.bd-ghost').innerText.trim().split(/\\n/), document.querySelector('.bd-ghost').getAttribute('aria-hidden')],
+        copy: [...document.querySelector('.bd-copy').children].map((node) => ['.kicker', '.bdd-mark', 'h1', '.pitch', '.actions'].find((name) => node.matches(name))),
+        chapter: css('.bd-copy .kicker .chapter').color, plates: [...document.querySelectorAll('.bd-copy .bdd-mark img')].filter((img) => getComputedStyle(img).display !== 'none').map((img) => img.src.split('/').at(-1)), word: document.querySelector('h1 em').textContent,
+        frame: [document.querySelectorAll('.bd-case .bar').length, css('.bd-case').borderTopWidth, css('.bd-case').backgroundColor],
+        caption: [document.querySelector('.bd-case figcaption').textContent, caption.textTransform, /JetBrains Mono/.test(caption.fontFamily), caption.color, document.querySelector('.bd-case figcaption').getBoundingClientRect().top >= document.querySelector('.bd-case .loop').getBoundingClientRect().bottom] }; })()`);
+    assert.deepEqual(hero, { grid: 2, ghost: [['Given', 'When', 'Then'], 'true'], copy: ['.kicker', '.bdd-mark', 'h1', '.pitch', '.actions'], chapter: software, plates: ['bdd-logo-light.svg'], word: 'pipeline',
+      frame: [0, '0px', 'rgba(0, 0, 0, 0)'], caption: [how.caption[language], 'uppercase', true, SLATE, true] }, `${language}: the hero is the panel's`);
+
+    // Step 6: the run's summary: four checks on one panel with a green rule, none in a box of its own.
+    const summary = await evaluate(`(() => { const list = document.querySelector('.bd-checks'); const style = getComputedStyle(list);
+      return { rule: [style.borderLeftWidth, style.borderLeftColor], snug: list.getBoundingClientRect().width < list.parentElement.getBoundingClientRect().width,
+        lines: [...list.children].map((item) => { const own = getComputedStyle(item); const number = getComputedStyle(item.querySelector('b')); const check = getComputedStyle(item, '::before');
+          return [item.textContent.replace(/\\s+/g, ' ').trim(), check.content, check.color, number.color, Number(number.fontWeight) >= 600, /JetBrains Mono/.test(own.fontFamily), own.borderTopWidth, own.backgroundColor, own.boxShadow]; }) }; })()`);
+    const FIGURES = { es: ['6 proyectos que lo usan, este sitio incluido', '10 roles, cada uno con su propio gate', '1 aprobación humana, la mía, antes de escribir código', '0 dependencias en tiempo de ejecución'],
+      en: ['6 projects that use it, this site included', '10 roles, each with its own gate', '1 human approval, mine, before any code is written', '0 runtime dependencies'] };
+    assert.deepEqual(summary, { rule: ['3px', 'rgb(5, 150, 105)'], snug: true, lines: FIGURES[language].map((line) => [line, '"✓" / ""', EMERALD, WHITE, true, true, '0px', 'rgba(0, 0, 0, 0)', 'none']) }, `${language}: the run's summary`);
+
+    // Step 7: the rail, a green ring per section and none for the contact; each opens on its name as a pill, then its heading.
+    const rail = await evaluate(`(() => { const ring = (node) => { const style = getComputedStyle(node, '::before'); return style.content === 'none' ? null : style.borderTopColor; };
+      return { line: getComputedStyle(document.querySelector('.bd-rail'), '::before').width, contact: ring(document.querySelector('.bd-rail > #contacto')),
+        sections: [...document.querySelectorAll('.bd-rail > .part')].map((section) => { const [pill, heading] = section.querySelectorAll('.tag, h2'); const style = getComputedStyle(pill);
+          return [pill.textContent, heading.textContent, ring(section), style.textTransform, style.borderTopWidth, /JetBrains Mono/.test(style.fontFamily), pill.getBoundingClientRect().bottom <= heading.getBoundingClientRect().top]; }) }; })()`);
+    assert.deepEqual(rail, { line: '2px', contact: null, sections: data.sections.map((section) => [sectionName(data, section)[language], section.title[language], 'rgb(5, 150, 105)', 'none', '1px', true, true]) }, `${language}: the rail`);
+
+    // Step 8: the four stages, the approval the only human gate; no case in the section.
+    const stages = await evaluate(`[...document.querySelectorAll('.bd-phases > li')].map((stage) => { const style = getComputedStyle(stage); const lead = getComputedStyle(stage.querySelector('b')); const ring = getComputedStyle(stage, '::before');
+      return [stage.querySelector('b').textContent, Number(lead.fontWeight) >= 600, lead.color, style.borderTopStyle, style.borderTopColor, style.backgroundColor, ring.borderTopColor, ring.color]; })`);
+    assert.deepEqual(stages, how.steps.map((step) => [step.lead[language], true, ...(step.gate === 'human'
+      ? [AMBER, 'dashed', 'rgba(251, 191, 36, 0.6)', 'rgba(28, 21, 5, 0.533)', 'rgb(251, 191, 36)', AMBER]
+      : [WHITE, 'solid', 'rgb(30, 41, 59)', 'rgb(11, 18, 34)', EMERALD, EMERALD])]), `${language}: the stages, the approval in amber`);
+    assert.deepEqual(how.steps.map((step) => step.gate), [undefined, 'human', undefined, 'loop']);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.bd-phases code')].map((node) => [node.textContent, /JetBrains Mono/.test(getComputedStyle(node).fontFamily)])`), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa'].map((role) => [role, true]));
+    assert.equal(await count('.bd-how :is(figure, .loop, .bar)'), 0, `${language}: the section holds no case and no window frame`);
+
+    // Step 11: one panel of passed checks under its head, a rule between rows.
+    const checks = await evaluate(`(() => { const head = document.querySelector('.bd-suite-head'); const slab = document.querySelector('.bd-suite').getBoundingClientRect();
+      return { head: [getComputedStyle(head, '::before').content, head.firstChild.textContent, head.querySelector('span').textContent, slab.right - head.querySelector('span').getBoundingClientRect().right < 24],
+        rows: [...document.querySelectorAll('.bd-passed > li')].map((row, at) => { const [title, line] = [row.querySelector('h3'), row.querySelector('p')]; const [before, after] = [getComputedStyle(row, '::before'), getComputedStyle(row, '::after')];
+          return [title.textContent, line.textContent, before.content, after.content, getComputedStyle(title).color, /JetBrains Mono/.test(getComputedStyle(title).fontFamily), getComputedStyle(line).color, parseFloat(getComputedStyle(row).borderTopWidth) === (at ? 1 : 0)]; }) }; })()`);
+    assert.deepEqual(checks, { head: ['"✓" / ""', language === 'es' ? 'Todos los gates en verde' : 'All gates green', '6/6', true],
+      rows: gates.cards.map((card) => [card.title[language], plain(card.text[language]), '"✓" / ""', '"PASS" / ""', WHITE, true, SLATE, true]) }, `${language}: the gates panel`);
+
+    // Step 12: the session under the window's header, whose glyphs do nothing, and the prompt with its blinking cursor.
+    const terminal = await evaluate(`(() => { const end = getComputedStyle(document.querySelector('.bd-lines'), '::after');
+      return { bar: [document.querySelector('.bd-term .addr').textContent, [...document.querySelectorAll('.bd-term .ctl i')].map((glyph) => glyph.className)],
+        rows: [...document.querySelectorAll('.bd-lines > li')].map((row) => { const tag = row.querySelector('code'); return [tag.textContent, getComputedStyle(tag, '::before').content, getComputedStyle(tag).color, row.querySelector('p').getBoundingClientRect().top >= tag.getBoundingClientRect().bottom]; }),
+        prompt: [end.content, end.backgroundSize, end.animationName, end.animationIterationCount] }; })()`);
+    assert.deepEqual(terminal, { bar: ['bdd-pipeline', ['min', 'max', 'cls']], rows: speed.rows.map((row) => [row.tag[language], '"$ " / ""', EMERALD, true]), prompt: ['"$" / ""', '8px 15px', 'bd-cursor', 'infinite'] }, `${language}: the terminal`);
+    assert.deepEqual(speed.rows.map((row) => row.tag[language]), [language === 'es' ? 'ya pasó, no se repite' : 'already passed, never repeated', 'mutate', 'acceptance-mutate', 'skip', 'roles.parallel', 'eta', 'init --preset']);
+    await evaluate(`document.querySelector('.bd-term').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    const before = await evaluate(`location.href + scrollY + document.querySelector('.bd-term').outerHTML`);
+    for (const glyph of ['min', 'max', 'cls']) await clickOn(`.bd-term .ctl .${glyph}`);
+    await sleep(150);
+    assert.equal(await evaluate(`location.href + scrollY + document.querySelector('.bd-term').outerHTML`), before, `${language}: the terminal's glyphs do nothing`);
+
+    // Step 13: six lit links with their arrow, and nothing but a name and a note in each.
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('.bd-runs > li')].map((row) => { const link = row.querySelector('a'); const [name, note] = ['.name', '.note'].map((part) => link.querySelector(part));
+      return [row.children.length, link.children.length, name.textContent, note.textContent, getComputedStyle(name).color, getComputedStyle(note).color, getComputedStyle(link, '::before').backgroundColor, getComputedStyle(link, '::after').content, getComputedStyle(link, '::after').color]; })`),
+    used.uses.map((use) => [1, 2, use.name[language], use.note[language], WHITE, SLATE, 'rgb(16, 185, 129)', '"→" / ""', 'rgb(71, 85, 105)']), `${language}: the uses`);
+    assert.deepEqual(used.uses.map((use) => use.name[language]), ['Germinator', 'Tareas Hogar', language === 'es' ? 'Este sitio' : 'This site', 'Mate, Tinta y Disparate', 'Menú', 'bdd-pipeline']);
     // Step 16: eleven links; only the two to GitHub open a new tab.
     const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
-    assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', 'https://github.com/reimonlp/bdd-pipeline _blank', '#contacto',
-      '../#proyectos', '../#neurohogar', '../', '../#disparate', '../#menu', 'https://github.com/reimonlp/bdd-pipeline _blank', `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
+    assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', `${REPOSITORY} _blank`, '#contacto',
+      '../#proyectos', '../#neurohogar', '../', '../#disparate', '../#menu', `${REPOSITORY} _blank`, `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
 
-    // Step 4: the Software colour, the light plate, the emerald word. Step 7: the bold lead words and the frame's header, whose glyphs do nothing.
-    const head = await evaluate(`(() => { const shown = (node) => getComputedStyle(node).display !== 'none';
-      return { chapter: getComputedStyle(document.querySelector('.kicker .chapter')).color, plates: [...document.querySelectorAll('.intro .bdd-mark img')].map((img) => [img.src.split('/').at(-1), shown(img)]),
-        word: document.querySelector('h1 em').textContent, bold: [...document.querySelectorAll('.stages b')].map((node) => node.textContent), bolder: [...document.querySelectorAll('.stages b')].every((node) => Number(getComputedStyle(node).fontWeight) >= 600),
-        bar: [document.querySelector('.case-frame .addr').textContent, [...document.querySelectorAll('.case-frame .ctl i')].map((glyph) => glyph.className), document.querySelectorAll('.case-frame .bar i[style*="radius"]').length] };
-    })()`);
-    await open({ hash: '#neurohogar' });
-    assert.equal(head.chapter, await evaluate(`getComputedStyle(document.querySelector('#bdd-pipeline .chapter')).color`), `${language}: "Software" in the portfolio's Software colour`);
-    await openPage(language);
-    assert.deepEqual(head.plates.filter(([, shown]) => shown), [['bdd-logo-light.svg', true]], `${language}: the light plate on screen`);
-    assert.equal(head.word, 'pipeline');
-    assert.deepEqual(head.bold, data.sections.find((section) => section.steps).steps.map((step) => step.lead[language]));
-    assert.ok(head.bolder, `${language}: the lead words are bold`);
-    assert.deepEqual(head.bar, [data.sections.find((section) => section.steps).caption[language], ['min', 'max', 'cls'], 0], `${language}: the frame's header, glyphs and no dots`);
-    const before = await evaluate(`location.href + document.body.innerHTML.length`);
-    for (const glyph of ['min', 'max', 'cls']) await clickOn(`.case-frame .ctl .${glyph}`);
-    await sleep(150);
-    assert.equal(await evaluate(`location.href + document.body.innerHTML.length`), before, `${language}: the frame's glyphs do nothing`);
-    // Steps 4, 7, 11, 12, 18: the layout by width, the bar in view to the foot, nothing past the sides.
+    // Steps 3, 4, 6, 8, 11 to 13 and 18: the layout by width, the bar in view to the foot, nothing past the sides.
     for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
@@ -3067,23 +3115,25 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
       const m = await evaluate(`(() => {
         const box = (selector) => document.querySelector(selector).getBoundingClientRect();
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
-        const [tag, line] = [box('.rows code'), box('.rows p')]; const [steps, frame] = [box('.stages'), box('.case-frame')];
+        const after = (node) => getComputedStyle(node, '::after').content;
+        const [copy, chain, title, line, list] = [box('.bd-copy'), box('.bd-case'), box('.bd-passed h3'), box('.bd-passed p'), box('.bd-checks')];
+        const stages = [...document.querySelectorAll('.bd-phases > li')]; const fix = document.querySelector('.bd-phases .is-loop'); const back = getComputedStyle(fix, '::after');
+        const middle = (node) => node.getBoundingClientRect().left + node.getBoundingClientRect().width / 2; const start = fix.getBoundingClientRect().left + 1 + parseFloat(back.left);
         return { wide: document.documentElement.scrollWidth - innerWidth, scrolls: document.documentElement.scrollHeight > innerHeight, bar: box('.topbar').top, foot: scrollY + innerHeight - document.documentElement.scrollHeight,
-          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && !node.closest('.sr-only') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          logo: box('.bdd-mark').width, figures: inFirstRow('.figures > div'), cards: inFirstRow('.cards li'), tagBeside: tag.right <= line.left, frameBeside: steps.right <= frame.left, frameUnder: frame.top >= steps.bottom };
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.closest('.sr-only') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          logo: box('.bd-copy .bdd-mark').width, beside: copy.right <= chain.left, under: chain.top >= copy.bottom, summary: [inFirstRow('.bd-checks > li'), list.right <= innerWidth],
+          stages: inFirstRow('.bd-phases > li'), arrows: stages.slice(0, -1).map((stage) => after(stage).slice(1, 2)).join(''),
+          bracket: back.content === 'none' ? null : [back.borderBottomStyle, back.borderTopStyle, Math.abs(start - middle(fix.previousElementSibling)) < 1, Math.abs(start + parseFloat(back.width) - middle(fix)) < 1, parseFloat(back.top) >= fix.clientHeight],
+          gates: inFirstRow('.bd-passed > li'), lineBeside: title.right <= line.left, lineUnder: line.top >= title.bottom, speed: inFirstRow('.bd-lines > li'), prompt: getComputedStyle(document.querySelector('.bd-lines'), '::after').gridColumnEnd,
+          uses: inFirstRow('.bd-runs > li'), short: [...document.querySelectorAll('.bd-runs a')].filter((link) => link.getBoundingClientRect().height < 44).length };
       })()`);
+      const [tablet, desktop] = [width >= 720, width >= 960];
       assert.deepEqual([m.wide, m.scrolls, m.bar, m.past], [0, true, 0, []], `${at}: it scrolls, only down, under its bar`);
       assert.ok(Math.abs(m.foot) < 2, `${at}: no snapping holds the scroll`);
-      assert.deepEqual([m.logo, m.figures, m.cards, m.tagBeside], [width >= 960 ? 96 : 72, width >= 720 ? 4 : 2, width >= 960 ? 3 : width >= 720 ? 2 : 1, width >= 720], `${at}: the layout`);
-      assert.deepEqual([m.frameBeside, m.frameUnder], [width >= 960, width < 960], `${at}: the frame beside or under the steps`);
-      if (width >= 960) {
-        // Step 7: scrolling through the steps, the frame stays in view beside them.
-        for (let step = 0; step < 4; step++) {
-          await evaluate(`document.querySelectorAll('.stages li')[${step}].scrollIntoView({ block: 'center', behavior: 'instant' })`);
-          await sleep(100);
-          assert.ok(await evaluate(`(() => { const box = document.querySelector('.case-frame').getBoundingClientRect(); return (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / box.height > 0.5; })()`), `${at}: the frame stays in view at step ${step + 1}`);
-        }
-      }
+      assert.deepEqual([m.logo, m.beside, m.under, m.summary], [84, desktop, !desktop, [1, true]], `${at}: the hero and the summary`);
+      assert.deepEqual([m.stages, m.arrows, m.bracket], desktop ? [4, '→→→', ['dashed', 'none', true, true, true]] : [1, '↓↓↓', null], `${at}: the stages, their arrows and the way back`);
+      assert.deepEqual([m.gates, m.lineBeside, m.lineUnder], [1, tablet, !tablet], `${at}: the gates in one column, the line beside or under its title`);
+      assert.deepEqual([m.speed, m.prompt, m.uses, m.short], [desktop ? 2 : 1, desktop ? '-1' : 'auto', desktop ? 3 : tablet ? 2 : 1, 0], `${at}: the terminal and the uses`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -3091,12 +3141,30 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
       if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
     }
 
-    // Step 19: one main landmark, the decoration out of the tree, the case and the counts read.
+    // Step 19: one main landmark, the decoration out of the tree, the chain's alternative, the figures and the gates' head read.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.ok(!tree.some(({ role }) => role === 'image' || role === 'img'), `${language}: the logo and the drawing are decoration`);
-    for (const text of [panel('bdd-pipeline').loop.label[language], '889']) assert.ok(tree.some(({ name }) => name === text), `${language}: "${text}" is read`);
+    assert.deepEqual(tree.filter(({ role, name }) => (role !== 'link' && /[✓$↓]|PASS/.test(name)) || /^\s*(→|Given|When|Then)\s*$/.test(name)).map(({ name }) => name), [], `${language}: no mark of the run is read`);
+    assert.ok(!tree.some(({ role, name }) => role === 'link' && used.uses.some((use) => name.startsWith(use.name[language])) && name.includes('→')), `${language}: no arrow in a use's name`);
+    for (const text of [panel('bdd-pipeline').loop.label[language], ...data.figures.map((figure) => figure.value[language])]) assert.ok(tree.some(({ name }) => name === text), `${language}: "${text}" is read`);
+    const spoken = tree.filter(({ role }) => role === 'StaticText').map(({ name }) => name.trim());
+    assert.equal(spoken[spoken.indexOf(gates.summary[language]) + 1], '6/6', `${language}: the gates' head is read with its count`);
     await viewport('1440x900');
+    // Step 13: the arrow of a use at rest, under the mouse and with the keyboard's focus.
+    const arrowOf = (at) => evaluate(`(() => { const link = document.querySelectorAll('.bd-runs a')[${at}]; const arrow = getComputedStyle(link, '::after'); return [arrow.color, arrow.translate, getComputedStyle(link).borderTopColor]; })()`);
+    const [RESTING, LIT] = [['rgb(71, 85, 105)', 'none', 'rgb(30, 41, 59)'], [EMERALD, '3px', 'rgba(52, 211, 153, 0.4)']];
+    for (let at = 0; at < used.uses.length; at++) {
+      await evaluate(`document.querySelectorAll('.bd-runs a')[${at}].scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      const spot = await evaluate(`(() => { const box = document.querySelectorAll('.bd-runs a')[${at}].getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+      await sleep(300);
+      assert.deepEqual(await arrowOf(at), RESTING, `${language}: use ${at + 1} at rest`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...spot });
+      await sleep(300);
+      assert.deepEqual(await arrowOf(at), LIT, `${language}: use ${at + 1} under the mouse`);
+    }
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
     // From the first control, so a toggle clicked earlier is not where Tab starts.
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
@@ -3105,45 +3173,49 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
       if (step) await press('Tab');
       assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
       reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
+      const use = await evaluate(`[...document.querySelectorAll('.bd-runs a')].indexOf(document.activeElement)`);
+      if (use >= 0) { await sleep(300); assert.deepEqual(await arrowOf(use), LIT, `${language}: use ${use + 1} with the keyboard's focus`); }
     }
     assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(11).keys()], `${language}: Tab reaches every control`);
   }
 
-  // Steps 5 and 13: the jump, the two new tabs and the usage rows that open the portfolio on their panel.
+  // Steps 5 and 13: the jump, the two new tabs and the uses that open the portfolio on their panel.
   await openPage('es');
-  for (const selector of ['.intro .actions a', '.bars li:last-child a']) {
+  for (const selector of ['.bd-copy .actions a', '.bd-runs li:last-child a']) {
     await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
     const tab = await clickOpensTab(selector);
     assert.equal(tab.canAccessOpener, false, `${selector} cannot reach back`);
-    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`), 'https://github.com/reimonlp/bdd-pipeline', `${selector} leads to the repository`);
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`), REPOSITORY, `${selector} leads to the repository`);
   }
   await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
-  await clickOn('.intro .actions a:last-child');
+  await clickOn('.bd-copy .actions a:last-child');
   await sleep(200);
   assert.deepEqual(await evaluate(`[location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight && document.querySelector('#contacto h2').getBoundingClientRect().top >= document.querySelector('.topbar').getBoundingClientRect().bottom]`), ['#contacto', true]);
-  for (const [index, hash] of ['#proyectos', '#neurohogar', '', '#disparate'].entries()) {
+  for (const [index, hash] of ['#proyectos', '#neurohogar', '', '#disparate', '#menu'].entries()) {
     await open({ path: PATH });
-    await follow(`.bars li:nth-child(${index + 1}) a`);
+    await follow(`.bd-runs li:nth-child(${index + 1}) a`);
     assert.equal(await evaluate('location.pathname + location.hash'), `/${hash}`);
     assert.ok(await evaluate(`Math.abs(document.querySelector('${hash || '#hero'}').getBoundingClientRect().top) < 2`), `${hash || 'the portfolio'} is in view`);
   }
 
-  // Step 8: at one same width each row is drawn inside the frame as on the panel.
+  // Step 9: at one same width each row of the hero's chain is drawn as on the panel. Both cases are read finished, as reduced motion shows them.
   const drawn = (scope) => evaluate(`[...document.querySelectorAll('${scope} .loop [data-row]')].map((row) => [row, ...row.querySelectorAll('.gate, svg, code, span')].map((node) => { const style = getComputedStyle(node);
     return ['display', 'color', 'fontSize', 'fontFamily', 'fontWeight', 'padding', 'borderTop', 'borderRadius', 'backgroundColor', 'backgroundImage', 'stroke', 'gap', 'alignItems'].map((name) => style[name]).join('|'); }))`);
+  await reduceMotion(true);
   for (const size of ['1440x900', '390x844']) {
     await open({ fresh: true, size, hash: '#bdd-pipeline', scripts: [CLOCK] });
-    await evaluate(`dispatchEvent(new Event('beforeprint'))`);
     await sleep(600);
     const onPanel = await drawn('#bdd-pipeline');
     await open({ fresh: true, size, path: PATH, scripts: [CLOCK] });
+    await sleep(600);
     assert.deepEqual(await drawn('main'), onPanel, `${size}: the rows keep their panel styling`);
   }
+  await reduceMotion(false);
 
-  // Step 9: the case plays while a third of the frame shows, stops at a tenth and starts over.
+  // Step 10: the chain plays while a third of it shows, stops at a tenth and starts over.
   await open({ fresh: true, path: PATH, scripts: [CLOCK] });
-  const show = async (share) => { await evaluate(`(() => { const box = document.querySelector('.case-frame').getBoundingClientRect(); scrollBy({ top: box.top - innerHeight + box.height * ${share}, behavior: 'instant' }); })()`); await sleep(250); };
-  assert.ok((await rows()).every((state) => state === 'pass'), 'off screen it shows finished');
+  // The chain is in the hero, so it leaves the screen by its top: `share` of it stays under the window's upper edge.
+  const show = async (share) => { await evaluate(`(() => { const box = document.querySelector('.bd-case .loop').getBoundingClientRect(); scrollBy({ top: box.bottom - box.height * ${share}, behavior: 'instant' }); })()`); await sleep(250); };
   await show(0.5);
   let seenStates = await rows();
   assert.deepEqual([seenStates[0], new Set(seenStates.slice(1)).size, seenStates[1]], ['working', 1, 'pending'], 'it starts at the analyst');
@@ -3163,40 +3235,22 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   await show(0.5);
   assert.deepEqual((await rows()).slice(0, 2), ['working', 'pending'], 'it starts over from the analyst');
 
-  // Step 10: reduced motion.
+  // Step 12: the terminal's cursor blinks: shown in the first half of its cycle, gone in the second.
+  const cursorAt = (time) => evaluate(`(() => { const blink = document.getAnimations().find((animation) => animation.animationName === 'bd-cursor'); blink.pause(); blink.currentTime = ${time}; return getComputedStyle(document.querySelector('.bd-lines'), '::after').backgroundSize; })()`);
+  assert.deepEqual([await cursorAt(100), await cursorAt(700), await cursorAt(1200)], ['8px 15px', '0px 0px', '8px 15px'], 'the cursor blinks');
+
+  // Steps 10 and 12: with reduced motion the chain shows finished and the cursor stays shown and still.
   await reduceMotion(true);
   await open({ fresh: true, path: PATH, scripts: [CLOCK] });
   await show(1);
   await advance(20000);
   assert.ok((await rows()).every((state) => state === 'pass'), 'reduced motion: the finished case');
   assert.equal(await evaluate('document.getAnimations().length'), 0, 'reduced motion: nothing moves');
+  assert.equal(await evaluate(`getComputedStyle(document.querySelector('.bd-lines'), '::after').backgroundSize`), '8px 15px', 'reduced motion: the cursor stays shown');
   await reduceMotion(false);
 
   // Step 17: nothing from outside the site.
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
-
-  // Step 20: print from a desktop and a phone window, the case mid-play.
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '390x844']) {
-      await openPage(language, { size, scripts: [CLOCK] });
-      await show(0.5);
-      await advance(9000);
-      assert.ok(!(await rows()).every((state) => state === 'pass'), 'the case is mid-play');
-      await evaluate(`window.__printed = null; addEventListener('beforeprint', () => { window.__printed = [...document.querySelectorAll('main .loop [data-row]')].every((row) => row.dataset.state === 'pass'); }); true`);
-      await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const { data: file } = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: false });
-      const media = [...Buffer.from(file, 'base64').toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map(([, width, height]) => `${Math.round(width)}x${Math.round(height)}`);
-      assert.deepEqual([...new Set(media)], ['595x842'], 'A4 portrait');
-      const paper = await evaluate(`({ green: window.__printed, ground: getComputedStyle(document.body).backgroundColor,
-        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, bar: ${SEEN}(document.querySelector('.case-frame .bar')),
-        logo: [...document.querySelectorAll('.bdd-mark img')].filter((node) => node.getClientRects().length).map((node) => node.src.split('/').at(-1)),
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, code, a)')].filter((node) => !node.closest('figure')).map((node) => getComputedStyle(node).color))],
-        frame: getComputedStyle(document.querySelector('.case-frame .phase > b')).color })`);
-      assert.deepEqual(paper, { green: true, ground: 'rgb(255, 255, 255)', controls: 0, sections: 8, bar: true, logo: ['bdd-logo.svg'], ink: ['rgb(17, 17, 17)'], frame: 'rgb(245, 243, 238)' }, `${size} ${language}: the printed page`);
-      await send('Emulation.setEmulatedMedia', { media: '' });
-    }
-  }
 });
 
 flow('Flow 36 — Germinator project page', async () => {
@@ -4825,6 +4879,7 @@ const TRANSITIONS = `(() => {
     const transition = event.viewTransition;
     const entry = /import\\("([^"]+)"\\)/.exec(document.getElementById('arrival')?.textContent ?? '')?.[1];
     const loaded = () => Boolean(entry) && performance.getEntriesByName(new URL(entry, location.href).href).length > 0;
+    const chain = () => [...document.querySelectorAll('.bd-case [data-row]')].map((row) => row.dataset.state);
     const record = { at: Date.now(), transition: Boolean(transition), animations: [], flowing: [], done: !transition };
     window.__reveals.push(record);
     if (!transition) return;
@@ -4833,8 +4888,9 @@ const TRANSITIONS = `(() => {
         .map((animation) => [animation.effect.pseudoElement, animation.effect.getComputedTiming().duration]);
       record.flowing = [...document.querySelectorAll('.flowing')].map((node) => node.id);
       record.moduleAtStart = loaded();
+      record.chainAtStart = chain();
     }, () => { record.skipped = true; });
-    transition.finished.catch(() => {}).then(() => { record.done = true; });
+    transition.finished.catch(() => {}).then(() => { record.chainAtEnd = chain(); record.done = true; });
   });
 })()`;
 
@@ -4848,7 +4904,8 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     pyzza: ['pz-kicker', 'pz-title', 'pz-window'],
     'centro-estudiantes': ['cs-kicker', 'cs-photo', 'cs-stats', 'cs-title'],
     'curso-inicial': ['ci-ghost', 'ci-kicker', 'ci-seal', 'ci-title', 'ci-window'],
-    cinema: ['cn-curtain-left', 'cn-curtain-right', 'cn-kicker', 'cn-screen', 'cn-title']
+    cinema: ['cn-curtain-left', 'cn-curtain-right', 'cn-kicker', 'cn-screen', 'cn-title'],
+    'bdd-pipeline': ['bd-ghost', 'bd-kicker', 'bd-logo', 'bd-loop', 'bd-title']
   };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {
@@ -4905,18 +4962,27 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
 
   for (const language of ['es', 'en']) {
     for (const size of ['1440x900', '768x1024', '390x844']) {
-      for (const [id, names] of Object.entries(SHARED)) {
+      for (const [id, shared] of Object.entries(SHARED)) {
+        // The phones drop the panel's ghost (Flow 17), so on them the page's has nothing to travel from: it fades with the rest.
+        const names = widthOf(size) < 720 ? shared.filter((name) => name !== 'bd-ghost') : shared;
         const { back } = projectPage(id);
         const home = back.href.split('#')[1];
         const at = `${language} ${size} ${id}`;
         await openIn(language, '', size);
         const onPanel = () => open({ size, hash: `#${home}`, scripts: [TRANSITIONS] });
         const onPage = async () => { await onPanel(); await follow(`#${home} .to-page a`); };
-        // Steps 1, 3 and 3a to 3d: the panel's button; the module waits for the transition to end.
+        // Steps 1, 3 and 3a to 3e: the panel's button; the module waits for the transition to end.
         const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
         travels(there, names, `${at} to the page`);
         assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
         await usable(id, language, `${at} to the page`);
+        // Step 3e: the role chain travels as the page first paints it, and plays only once the transition is over.
+        if (id === 'bdd-pipeline') {
+          assert.deepEqual(there.chainAtEnd, there.chainAtStart, `${at}: the chain stays as first painted while it travels`);
+          assert.ok(there.chainAtStart.length && !there.chainAtStart.includes('working'), `${at}: the chain does not play while it travels`);
+          await evaluate(`document.querySelector('.bd-case').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+          await until(() => evaluate(`Boolean(document.querySelector('.bd-case [data-row][data-state="working"]'))`), `${at}: the chain plays after the transition`);
+        }
         // Step 2: every way back puts the same elements into their panel; forward travels again.
         for (const [way, go] of [['back link', () => follow('.topbar .back')], ['contact button', () => follow(`.cta a[href="${back.href}"]`)], ['browser back', () => history(-1)]]) {
           const returned = await across(`${at} ${way}`, onPage, go);
@@ -4939,7 +5005,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
       }
     }
 
-    // Step 5: the other four pages and their panels share nothing: the whole page crossfades.
+    // Step 5: the other three pages and their panels share nothing: the whole page crossfades.
     await openIn(language);
     for (const { id, back } of PAGES.filter((item) => !(item.id in SHARED))) {
       const home = back.href.split('#')[1];
@@ -5042,6 +5108,11 @@ flow('Flow 48 — Language from the first frame', async () => {
         case: [...document.querySelectorAll('[data-row]')].every((row) => row.dataset.state && row.dataset.state !== 'working') })`);
       assert.deepEqual([still.lang, still.title, still.toggles, still.content > 3, still.case], ['es', titleOf(id, 'es'), 0, true, true], `${id ?? 'portfolio'}: scripts off`);
       if (id) assert.ok(still.images > 0, `${id}: its images`);
+      // The case's own rows read as on the live page before any script: the approval in its dashed pill, no empty item left between rows.
+      if (!id || id === 'bdd-pipeline') {
+        assert.deepEqual(await evaluate(`[getComputedStyle(document.querySelector('.loop [data-row="approval"] span')).borderTopStyle, [...document.querySelectorAll('.loop > li')].filter((item) => !item.textContent.trim() && item.getClientRects().length).length]`),
+          ['dashed', 0], `${id ?? 'portfolio'}: the case's rows as the page first paints them`);
+      }
     }
   } finally {
     await send('Emulation.setScriptExecutionDisabled', { value: false });

@@ -892,7 +892,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-copy .pitch { max-width: 34em; }
 .bd-case { border: 0; border-radius: 0; background: transparent; overflow: visible; }
 .bd-case .case-body { padding: 0; }
-.bd-case figcaption { margin: 14px 0 0 34px; color: #64748b; font: 11.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.bd-case figcaption { margin: 14px 0 0 34px; color: #94a3b8; font: 11.5px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
 .bd-checks { display: grid; gap: 6px; width: fit-content; max-width: 100%; margin: 48px 0 0; padding: 16px 20px; list-style: none; border: 1px solid var(--line); border-left: 3px solid #059669; border-radius: 8px; background: #020617cc; font: 14px/1.5 var(--font-mono); color: #94a3b8; }
 .bd-checks li { position: relative; padding-left: 26px; }
 .bd-checks li::before { content: "✓" / ""; position: absolute; left: 0; color: var(--c); font-weight: 700; }
@@ -910,7 +910,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-phases li::before { content: counter(phase); position: absolute; top: 14px; left: 14px; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--c); border-radius: 7px; color: var(--c); font: 600 12px var(--font-mono); }
 .bd-phases li:not(:last-child)::after { content: "↓" / ""; position: absolute; left: 16px; bottom: -25px; display: grid; place-items: center; width: 20px; height: 24px; color: var(--c); font: 600 17px/1 var(--font-mono); }
 .bd-phases b { color: #fff; }
-.bd-phases code { font-size: .86em; }
+.bd-phases code { font-family: var(--font-mono); font-size: .86em; }
 /* The approval is the human gate of the panel: dashed and amber, marked by the data (`gate: 'human'`). */
 .bd-phases .is-human { border: 1px dashed #fbbf2499; background: #1c150588; }
 .bd-phases .is-human::before { border-color: #fbbf24; color: #ffe3a1; }
@@ -926,13 +926,13 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-passed li::before { content: "✓" / ""; position: absolute; top: 15px; left: 18px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #10b98126; color: var(--c); font: 700 11px var(--font-mono); }
 .bd-passed li::after { content: "PASS" / ""; position: absolute; top: 14px; right: 18px; padding: 2px 8px; border: 1px solid #34d39955; border-radius: 99px; color: var(--c); font: 700 10px var(--font-mono); letter-spacing: .08em; }
 .bd-passed h3 { margin: 0; color: #fff; font: 600 14px var(--font-mono); }
-.bd-passed p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+.bd-passed li p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
 .bd-term { margin-top: 22px; overflow: hidden; border: 1px solid #ffffff2e; border-radius: 12px; background: #020617; }
 .bd-lines { display: grid; gap: 0; margin: 0; padding: 18px 18px 16px; list-style: none; font-size: 14px; }
 .bd-lines li { margin-bottom: 14px; }
 .bd-lines code { display: block; margin-bottom: 4px; color: var(--c); font: 600 13px var(--font-mono); }
 .bd-lines code::before { content: "$ " / ""; color: #64748b; }
-.bd-lines p { max-width: 68ch; margin: 0; padding-left: 16px; color: #94a3b8; line-height: 1.55; }
+.bd-lines li p { max-width: 68ch; padding-left: 16px; color: #f5f3ee; }
 /* The prompt waits for the next command: "$ " and a cursor that blinks, still with reduced motion. */
 .bd-lines::after { content: "$" / ""; padding-right: 14px; color: #64748b; font: 600 13px var(--font-mono); background: linear-gradient(var(--c), var(--c)) right 0 center / 8px 15px no-repeat; animation: bd-cursor 1.1s steps(1) infinite; justify-self: start; }
 @keyframes bd-cursor { 50% { background-size: 0 0; } }
@@ -941,8 +941,8 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-runs a { position: relative; display: grid; gap: 2px; padding: 14px 40px 14px 46px; border: 1px solid var(--line); border-radius: 10px; background: #0b1222; color: inherit; text-decoration: none; }
 .bd-runs a::before { content: "" ; position: absolute; top: 18px; left: 16px; width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b98199; }
 .bd-runs a::after { content: "→" / ""; position: absolute; top: 14px; right: 16px; color: #475569; transition: color .2s, translate .2s; }
-.bd-runs a:hover { border-color: #34d39966; }
-.bd-runs a:hover::after { color: var(--c); translate: 3px 0; }
+.bd-runs a:hover, .bd-runs a:focus-visible { border-color: #34d39966; }
+.bd-runs a:hover::after, .bd-runs a:focus-visible::after { color: var(--c); translate: 3px 0; }
 .bd-runs .name { color: #fff; font-weight: 600; }
 .bd-runs .note { color: #94a3b8; font-size: 14px; }
 @media (min-width: 720px) {
@@ -954,12 +954,13 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
   .bd-runs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bd-lines { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
   .bd-lines::after { grid-column: 1 / -1; }
-  /* Across from 960px: the arrows point right, and the way back runs under the last two stages, from the fix to the build. */
+  /* Across from 960px: the arrows point right, and the way back, marked by the data (`gate: 'loop'`), runs
+     under the stage before it: from the middle of the one to the middle of the other, a card, its gap and its borders wide. */
   .bd-phases { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; padding-bottom: 30px; }
   .bd-phases li { padding: 16px; font-size: 15px; }
   .bd-phases li::before { position: static; display: inline-grid; margin: 0 8px 10px 0; vertical-align: middle; }
   .bd-phases li > b:first-of-type { display: inline; }
   .bd-phases li > b:first-of-type::after { content: "\A" / ""; white-space: pre; }
   .bd-phases li:not(:last-child)::after { content: "→" / ""; top: 14px; left: auto; right: -28px; bottom: auto; width: 28px; height: 24px; }
-  .bd-phases::after { content: ""; position: absolute; bottom: 6px; left: calc(62.5% + 3.5px); right: calc(12.5% - 10.5px); height: 24px; border: 1.5px dashed #34d39988; border-top: 0; border-radius: 0 0 12px 12px; }
+  .bd-phases .is-loop::after { content: ""; position: absolute; top: calc(100% + 1px); right: 50%; width: calc(100% + 30px); height: 24px; border: 1.5px dashed #34d39988; border-top: 0; border-radius: 0 0 12px 12px; }
 }

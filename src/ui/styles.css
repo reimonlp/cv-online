@@ -663,10 +663,12 @@ a { color: inherit; }
 .roles [data-state="escalate"] code::after { content: "⇧"; }
 .roles [data-state="pass"] code::after { content: "✓"; }
 .roles span { font-size: 13px; line-height: 1.35; color: #ffffffc4; }
-.loop > .approval [data-row], .loop > .done [data-row] { display: flex; align-items: center; gap: 10px; }
-.loop > .approval span { padding: 4px 10px; border: 1px dashed var(--s); border-radius: 8px; color: #ffe3a1; font: 600 12px var(--font-mono); transition: border-color .4s; }
-.loop > .done span { color: #ffffff80; font: 600 13px var(--font-mono); transition: color .4s; }
-.loop > .done [data-state="pass"] span { color: var(--c); }
+/* By the row and not the item around it: the browser unnests that item when it reads the prerendered page, and leaves it empty. */
+.loop > li:empty { display: none; }
+.loop [data-row="approval"], .loop [data-row="done"] { display: flex; align-items: center; gap: 10px; }
+.loop [data-row="approval"] span { padding: 4px 10px; border: 1px dashed var(--s); border-radius: 8px; color: #ffe3a1; font: 600 12px var(--font-mono); transition: border-color .4s; }
+.loop [data-row="done"] span { color: #ffffff80; font: 600 13px var(--font-mono); transition: color .4s; }
+.loop [data-row="done"][data-state="pass"] span { color: var(--c); }
 /* What the case is doing now, in words. */
 .narration { max-width: 36rem; min-height: calc(3lh + 16px); margin: 14px 0 0 34px; padding: 8px 12px; border-left: 2px solid var(--c); border-radius: 0 8px 8px 0; background: #0f172acc; color: #ffffffd9; font-size: 13px; line-height: 1.4; }
 .narration code { margin-right: 4px; color: var(--c); font: 600 12px var(--font-mono); }
@@ -704,7 +706,7 @@ a { color: inherit; }
   .loop { gap: 6px; }
   .roles { gap: 2px 8px; }
   .phase > b { margin-bottom: 2px; font-size: 14px; }
-  .loop > .approval span { padding: 2px 8px; }
+  .loop [data-row="approval"] span { padding: 2px 8px; }
   .narration { min-height: calc(3lh + 12px); margin-top: 8px; padding: 6px 10px; }
 }
 
