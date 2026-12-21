@@ -1894,7 +1894,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onCinema(w);
       const screen = projection(w);
       const caps = ['width', 'max-width'].map((property) => /^(?:min\()?\s*(\d+(?:\.\d+)?)px/.exec(declared(w, screen, property) ?? '')?.[1]).filter((cap) => cap !== undefined).map(Number);
-      if (!caps.length || Math.min(...caps) > Number(most)) fail(`The screen may be ${caps.length ? Math.min(...caps) : 'wider than any'}px wide, over ${most}px`);
+      // R54 says the screen goes "up to 900px wide": the cap is that value, so a cap looser than it (905px) is as wrong as a wider one.
+      if (!caps.length || Math.min(...caps) !== Number(most)) fail(`The screen may be ${caps.length ? Math.min(...caps) : 'wider than any'}px wide, not up to ${most}px`);
     } },
     { pattern: /^the steps of section 02 of the Cinema CEFI project page have no monospace text$/, run: (w) => {
       onCinema(w);
