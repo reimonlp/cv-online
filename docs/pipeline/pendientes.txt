@@ -1,4 +1,1 @@
 germinator-page
-cinema-page
-project-page
-view-transition

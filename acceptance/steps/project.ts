@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, hasLayoutOfItsOwn, withoutNumber, coloursIn, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, hasLayoutOfItsOwn, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
@@ -31,7 +31,7 @@ export const SUBJECTS = [
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
-  { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .num', controls: 6 },
+  { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
   { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .tag', controls: 6 },
   { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'leadership', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
@@ -76,7 +76,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const onGerminator = (w: World) => idOf(w) === 'germinator';
   const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
   const onCoursePage = (w: World) => idOf(w) === 'curso-inicial';
-  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero')
+  const onCinemaPage = (w: World) => idOf(w) === 'cinema';
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero')
     : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
   const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
   // A section is found by its place among the parts, or on the template by the number its name line starts with.
@@ -101,6 +102,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const number = text(item.querySelector('b'));
       return { node: item, number, line: text(item).slice(number.length).trim() };
     }
+    // Cinema CEFI's letter board: each line a number and its words, as text.
+    if (onCinemaPage(w)) {
+      const item = nth(all(w, 'main .cn-marquee > li'), at, 'figure');
+      const number = text(item.querySelector('b'));
+      return { node: item, number, line: text(item).slice(number.length).trim() };
+    }
     // Centro de Estudiantes' two figure lines: each a number and its words, as the panel's.
     if (onCentroPage(w)) {
       const item = nth(all(w, 'main .cs-stats > li'), at, 'figure');
@@ -112,7 +119,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       : { node: bubble, number: text(bubble.querySelector('b')), line: text(bubble.querySelector('span')) };
   };
   // The accent shows on the numbers of the figures and on the name lines.
-  const accentNodes = (w: World) => (onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
+  const accentNodes = (w: World) => (onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
     const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('ci-day') && !item.closest('li, figure, .actions'));
@@ -1649,8 +1656,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const found = columns(w, stepsOf(w, '02')[0].parentElement!);
       if (found !== Number(count)) fail(`The steps are in ${found} columns, not ${count}`);
     } },
-    { pattern: /^the items of section 04 of the Curso Inicial project page are in (.+) columns$/, run: (w, count) => {
-      onCourse(w);
+    { pattern: /^the items of section 04 of the (Curso Inicial|Cinema CEFI) project page are in (.+) columns$/, run: (w, name, count) => {
+      onNamed(w, name);
       const found = columns(w, titledItems(w, '04', 'items')[0].parentElement!);
       if (found !== Number(count)) fail(`The items are in ${found} columns, not ${count}`);
     } },
@@ -1670,12 +1677,15 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const found = Array.from(header(w).querySelectorAll('.screen'));
     return found.length === 1 ? found[0] : fail(`The header has ${found.length} projection screens`);
   };
+  // The billboard's three posters and the card beside them (section 06).
+  const posters = (w: World) => Array.from(section(w, '06').querySelectorAll('.cn-posters > li'));
+  const card = (w: World) => query(w, 'main .cn-call');
   // Section 02's window: the site's window frame holding the panel's films capture.
   const filmsWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
 
   const cinemaSteps: StepDefinition[] = [
     { pattern: /^the Cinema CEFI project page's ground is the midnight blue #050915 with a #14244f glow$/, run: (w) => { onCinema(w); groundNames(w, ['#050915', '#14244f']); } },
-    { pattern: /^the accent of the Cinema CEFI project page is the amber #ffc65c$/, run: (w) => { onCinema(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#ffc65c'); } },
+    { pattern: /^the accent of the Cinema CEFI project page is the amber #ffc65c$/, run: (w) => { onCinema(w); accentIs(w, accentNodes(w), '#ffc65c'); } },
     { pattern: /^"CEFI" in the title of the Cinema CEFI project page is in the amber (#[0-9a-f]{6})$/, run: (w, colour) => {
       onCinema(w);
       titleMarks(w, 'CEFI', colour);
@@ -1689,14 +1699,203 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onCinema(w);
       stillCapture(projection(w));
     } },
-    { pattern: /^the projection screen of the Cinema CEFI project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+    // The screen is a black bezel around the capture, lit by a warm glow of the projector (R54).
+    { pattern: /^the projection screen of the Cinema CEFI project page is a black bezel with the projector's glow$/, run: (w) => {
       onCinema(w);
-      placed(w, query(w, 'h1'), projection(w), place, 'The projection screen');
-      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(projection(w)) & 4)) fail('The screen comes before the buttons');
+      const screen = projection(w);
+      const ground = coloursIn(['background', 'background-color'].map((property) => declared(w, screen, property) ?? '').join(' '));
+      if (!ground.length || ground.some(([r, g, b, a]) => a < 1 || r + g + b > 24)) fail(`The screen's bezel is ${JSON.stringify(ground.map(hexOf))}, not black`);
+      if (!h.sidesOf(w, screen, 'padding').some((side) => side > 0)) fail('The bezel has no width around the capture');
+      const glow = coloursIn(declared(w, screen, 'box-shadow') ?? '').filter(([r, g, b, a]) => a > 0 && r > 200 && g > 150 && b < r);
+      if (!glow.length || (shadowBlur(declared(w, screen, 'box-shadow')) ?? 0) < 20) fail(`The screen casts no warm glow (${declared(w, screen, 'box-shadow')})`);
     } },
-    { pattern: /^the projection screen of the Cinema CEFI project page is at most (\d+) pixels wide$/, run: (w, most) => {
+    { pattern: /^the projection screen of the Cinema CEFI project page stands above the title bar$/, run: (w) => {
       onCinema(w);
-      cappedBeside(w, projection(w), most, 'The screen');
+      placed(w, query(w, '.cn-screen'), query(w, '.cn-bar'), 'under', 'The projection screen');
+      if (!query(w, '.cn-screen').contains(projection(w))) fail('The screen is not on the big screen');
+    } },
+    { pattern: /^the title bar of the Cinema CEFI project page holds, in order, the label, the title, the pitch and the buttons$/, run: (w) => {
+      onCinema(w);
+      const bar = query(w, '.cn-bar');
+      const pieces = [bar.querySelector('.kicker'), bar.querySelector('h1'), bar.querySelector('.pitch'), bar.querySelector('.actions')];
+      if (pieces.some((piece) => !piece)) fail('The title bar lacks the label, the title, the pitch or the buttons');
+      pieces.reduce((before, piece) => { if (!(before!.compareDocumentPosition(piece!) & 4)) fail('The title bar holds them out of order'); return piece; });
+      if (!(query(w, '.cn-screen').compareDocumentPosition(bar) & 4)) fail('The title bar comes before the screen');
+      if (bar.querySelectorAll('.screen, img').length) fail('The title bar holds the capture');
+    } },
+    { pattern: /^the buttons of the Cinema CEFI project page's title bar sit (under|at the right of|<place>) the copy$/, run: (w, place) => {
+      onCinema(w);
+      const actions = query(w, '.cn-bar .actions');
+      const copy = actions.parentElement!.firstElementChild!;
+      placed(w, copy, actions, place === 'at the right of' ? 'beside' : place, 'The buttons');
+    } },
+    // Every section opens on a ticket: its name line, filled, notched along its stub and ahead of its heading (R54).
+    { pattern: /^every section of the Cinema CEFI project page opens on its name line, drawn as a ticket$/, run: (w) => {
+      onCinema(w);
+      const found = parts(w);
+      if (found.length !== data(w).sections.length) fail(`The page has ${found.length} sections`);
+      for (const part of found) {
+        const line = part.querySelector('.tag') ?? fail('A section has no name line');
+        const title = part.querySelector('h2') ?? fail('A section has no heading');
+        if (!(line.compareDocumentPosition(title) & 4)) fail('A name line comes after its heading');
+        if (part.querySelector('h2, h3, p, ul, ol, figure') !== line) fail(`The name line "${text(line)}" does not open its section`);
+        const fill = coloursIn(['background', 'background-color'].map((property) => declared(w, line, property) ?? '').join(' ')).filter(([, , , a]) => a > 0);
+        if (!fill.length) fail(`The name line "${text(line)}" is not filled`);
+        if (!['mask', '-webkit-mask', 'mask-image', 'clip-path'].some((property) => declared(w, line, property) !== undefined)) fail(`The name line "${text(line)}" has no notch along its stub`);
+        if (!(h.sidesOf(w, line, 'padding').every((side) => side > 0))) fail(`The name line "${text(line)}" has no padding`);
+      }
+    } },
+    { pattern: /^every card of section 03 of the Cinema CEFI project page is drawn as a ticket$/, run: (w) => {
+      onCinema(w);
+      const cards = titledItems(w, '03', 'cards');
+      for (const card of cards) {
+        if (!/dashed|dotted/.test(declared(w, card, 'border') ?? declared(w, card, 'border-style') ?? '')) fail('A ticket has no torn edge');
+        if (!coloursIn(['background', 'background-color', 'background-image'].map((property) => declared(w, card, property) ?? '').join(' ')).length) fail('A ticket has no paper');
+        if (declared(w, card, 'border-radius') === undefined) fail('A ticket has square corners');
+        if (!/counter|attr|\d/.test(pseudoOf(w, card, 'before', 'content') ?? '')) fail('A ticket carries no stub number');
+      }
+    } },
+    { pattern: /^the Cinema CEFI project page opens on a stage with a curtain at each side and the projector's beam falling on the screen$/, run: (w) => {
+      onCinema(w);
+      const stage = query(w, '.cn-stage');
+      if (stage !== main(w).firstElementChild) fail('The stage is not the first thing on the page');
+      const [left, right, ...rest] = Array.from(stage.querySelectorAll('.cn-curtain'));
+      if (!left || !right || rest.length || stage.querySelectorAll('.cn-curtain').length !== 2) fail('The stage has no two curtains');
+      if (declared(w, stage, 'position') !== 'absolute') fail('The stage is not laid behind the page');
+      if (lengthDeclared(w, left, 'left') !== 0) fail('The first curtain is not at the left');
+      if (lengthDeclared(w, right, 'right') !== 0) fail('The second curtain is not at the right');
+      for (const curtain of [left, right]) if (declared(w, curtain, 'position') !== 'absolute' || !(lengthDeclared(w, curtain, 'width') ?? widthOf(w, curtain))) fail('A curtain has no width at the side');
+      const beam = query(w, '.cn-beam');
+      if (!/gradient/.test(declared(w, beam, 'background') ?? declared(w, beam, 'background-image') ?? '')) fail('The beam is no light');
+      if (!(beam.compareDocumentPosition(query(w, '.cn-screen')) & 4)) fail('The beam does not come before the screen');
+      if (!/50%/.test(declared(w, beam, 'background') ?? declared(w, beam, 'background-image') ?? '')) fail('The beam does not fall on the middle of the screen');
+    } },
+    { pattern: /^the curtains and the beam of the Cinema CEFI project page are hidden from assistive technology$/, run: (w) => {
+      onCinema(w);
+      for (const node of all(w, '.cn-curtain, .cn-beam')) if (node.closest('[aria-hidden="true"]') === null || inAccessibilityTree(w.sheet, node, w.media)) fail('A curtain or the beam is read by screen readers');
+    } },
+    // The figures are the marquee's letter board: one list under the hero, on a board framed in bulbs (R54, D9).
+    { pattern: /^the figures of the Cinema CEFI project page are a list under the hero, on one letter board framed in bulbs$/, run: (w) => {
+      onCinema(w);
+      const boards = all(w, 'main .cn-marquee');
+      if (boards.length !== 1 || !['UL', 'OL'].includes(boards[0].tagName)) fail('The figures are not one list');
+      const board = boards[0];
+      if (board.children.length !== data(w).figures.length) fail(`The board holds ${board.children.length} lines`);
+      if (!(header(w).compareDocumentPosition(board) & 4)) fail('The board does not come under the hero');
+      const lights = declared(w, board, 'background') ?? declared(w, board, 'background-image') ?? '';
+      if (!/radial-gradient/.test(lights) || !coloursIn(lights).some(([r, g, b]) => r > 200 && g > 150)) fail(`The board has no bulbs (${lights})`);
+      if (!h.sidesOf(w, board, 'padding').every((side) => side > 0)) fail('The bulbs are not a frame around the lines');
+    } },
+    { pattern: /^every figure of the Cinema CEFI project page is a line of dark capitals on the backlit panel, its number in red before its label$/, run: (w) => {
+      onCinema(w);
+      const lines = all(w, 'main .cn-marquee > li');
+      if (!lines.length) fail('The board has no lines');
+      for (const line of lines) {
+        if (declared(w, line, 'text-transform') !== 'uppercase') fail(`"${text(line)}" is not set in capitals`);
+        const ink = rgbaOf(w.sheet.inherited(line, 'color', w.media) === undefined ? '' : w.sheet.resolve(line, w.sheet.inherited(line, 'color', w.media)!, w.media));
+        if (!ink || !isDarkInk(ink)) fail(`"${text(line)}" is not in dark ink`);
+        const panel = coloursIn(['background', 'background-color'].map((property) => declared(w, line, property) ?? '').join(' ')).find(([, , , a]) => a === 1);
+        if (!panel || !isLightGround(panel)) fail(`"${text(line)}" is not on a lit panel`);
+        if (!/inset/.test(declared(w, line, 'box-shadow') ?? '')) fail(`"${text(line)}" has no backlight`);
+        const number = line.firstElementChild;
+        if (!number || number.tagName !== 'B' || !text(line).startsWith(text(number)) || text(line) === text(number)) fail(`"${text(line)}" does not read as a number before its label`);
+        const red = rgbaOf(w.sheet.resolve(number, w.sheet.inherited(number, 'color', w.media) ?? '', w.media));
+        if (!red || !(red[0] >= 150 && red[1] <= 90 && red[2] <= 90)) fail(`The number of "${text(line)}" is not red`);
+      }
+    } },
+    { pattern: /^the figures of the (Cinema CEFI) project page are in (.+) columns$/, run: (w, name, count) => {
+      onNamed(w, name);
+      const board = query(w, 'main .cn-marquee');
+      const found = columns(w, board);
+      if (found !== Number(count)) fail(`The figures are in ${found} columns, not ${count}`);
+      for (const line of Array.from(board.children)) if (laysInRow(w, board) || /^(inline|flex|grid|table-cell)/.test(declared(w, line, 'display') ?? '') || /left|right/.test(declared(w, line, 'float') ?? '')) fail('The lines share a row');
+    } },
+    // No box of its own: the lines are one panel, with no gap between them, no border but the divider and no corner but the board's (D9).
+    { pattern: /^no figure of the Cinema CEFI project page sits in a box of its own$/, run: (w) => {
+      onCinema(w);
+      const board = query(w, 'main .cn-marquee');
+      const lines = Array.from(board.children);
+      if (!lines.length) fail('The board holds no figures');
+      const none = (value: string | undefined) => value === undefined || /^(none|0|0px)?(\s+(none|0|0px))*$/.test(value.trim());
+      if (!none(declared(w, board, 'gap')) || !none(declared(w, board, 'row-gap'))) fail('The lines are held apart by a gap');
+      lines.forEach((line, index) => {
+        const what = `"${text(line)}"`;
+        for (const side of ['margin', 'margin-top', 'margin-bottom']) if (!none(declared(w, line, side))) fail(`${what} has a margin of its own (${side})`);
+        for (const side of ['border', 'border-right', 'border-bottom', 'border-left', 'outline']) if (!none(declared(w, line, side))) fail(`${what} has a ${side} of its own: ${declared(w, line, side)}`);
+        const top = declared(w, line, 'border-top');
+        if (index === 0 && !none(top)) fail(`${what} has a border on top of the board`);
+        const shadow = declared(w, line, 'box-shadow') ?? '';
+        if (!none(shadow) && splitList(shadow).some((layer) => !/^inset\b/.test(layer.trim()))) fail(`${what} casts a shadow of its own: ${shadow}`);
+        const corners = splitSpaces(declared(w, line, 'border-radius') ?? '0');
+        const [tl, tr = tl, br = tl, bl = tr] = corners.map((corner) => parseFloat(corner) || 0);
+        const [top0, bottom0] = [Math.max(tl, tr), Math.max(br, bl)];
+        if ((index > 0 && top0 > 0) || (index < lines.length - 1 && bottom0 > 0)) fail(`${what} has rounded corners of its own`);
+      });
+    } },
+    { pattern: /^the items of section 04 of the Cinema CEFI project page are the frames of a film strip$/, run: (w) => {
+      onCinema(w);
+      const items = titledItems(w, '04', 'items');
+      const strip = items[0].parentElement!;
+      if (strip.tagName !== 'OL' || strip.children.length !== 4) fail('The frames are not a numbered list of four');
+      const film = declared(w, strip, 'background') ?? declared(w, strip, 'background-image') ?? '';
+      if (!/radial-gradient/.test(film) || !/repeat-x|repeat/.test(declared(w, strip, 'background-repeat') ?? film)) fail(`The strip has no row of sprocket holes (${film})`);
+      if (!coloursIn(film).some((colour) => colour[3] === 1 && colour[0] + colour[1] + colour[2] < 150)) fail('The strip is not dark film');
+      for (const item of items) {
+        if (!/solid|dashed/.test(declared(w, item, 'border') ?? '') || !coloursIn(declared(w, item, 'background') ?? '').length) fail('A frame is not framed on the film');
+      }
+    } },
+    // The billboard (section 06): three lit posters, each a still image, and the card (R54, R17).
+    { pattern: /^poster (.+) of section 06 of the Cinema CEFI project page is a lit poster described as "(.+)"$/, run: (w, at, description) => {
+      onCinema(w);
+      const image = nth(posters(w), at, 'poster').querySelector('img') ?? fail('A poster holds no image');
+      same(image.getAttribute('alt') ?? '', description, `Poster ${at}'s description`);
+      if (!IMAGES[(image.getAttribute('src') ?? '').split('/').pop()!]) fail('The poster is not in IMAGES');
+      const glow = coloursIn(declared(w, image, 'box-shadow') ?? '').some(([r, g, b, a]) => a > 0 && r > 200 && g > 150 && b < r);
+      if (!glow) fail(`The poster is not lit (${declared(w, image, 'box-shadow')})`);
+    } },
+    { pattern: /^poster (.+) of section 06 of the Cinema CEFI project page is captioned "(.+)" in bold with "(.+)"$/, run: (w, at, film, date) => {
+      onCinema(w);
+      const caption = nth(posters(w), at, 'poster').querySelector('figcaption') ?? fail('A poster has no caption');
+      const bold = caption.querySelector('b, strong') ?? fail('The caption has no bold film');
+      same(text(bold), film, `Poster ${at}'s film`);
+      same(text(caption).slice(text(bold).length).trim(), date, `Poster ${at}'s date`);
+      if (!/^(700|800|900|bold)$/.test(declared(w, bold, 'font-weight') ?? declared(w, bold, 'font')?.split(/\s+/)[0] ?? 'bold')) fail('The film is not in bold');
+    } },
+    { pattern: /^poster (.+) of section 06 of the Cinema CEFI project page is not a button$/, run: (w, at) => {
+      onCinema(w);
+      stillCapture(nth(posters(w), at, 'poster'));
+    } },
+    { pattern: /^section 06 of the Cinema CEFI project page shows the Cinema CEFI card, a square image described as "(.+)"$/, run: (w, description) => {
+      onCinema(w);
+      const image = card(w).querySelector('img') ?? fail('The card holds no image');
+      same(image.getAttribute('alt') ?? '', description, 'The card\'s description');
+      const natural = IMAGES[(image.getAttribute('src') ?? '').split('/').pop()!] ?? fail('The card is not in IMAGES');
+      if (natural.width !== natural.height) fail(`The card's file is ${natural.width}x${natural.height}, not square`);
+      if (!/^1(\s*\/\s*1)?$/.test(declared(w, image, 'aspect-ratio') ?? '')) fail(`The card is not shown square (${declared(w, image, 'aspect-ratio')})`);
+    } },
+    { pattern: /^the Cinema CEFI card of the Cinema CEFI project page is captioned "(.+)"$/, run: (w, caption) => {
+      onCinema(w);
+      same(text(card(w).querySelector('figcaption')), caption, 'The card\'s caption');
+    } },
+    { pattern: /^the Cinema CEFI card of the Cinema CEFI project page is not a button$/, run: (w) => {
+      onCinema(w);
+      stillCapture(card(w));
+    } },
+    { pattern: /^the posters of section 06 of the Cinema CEFI project page are in (\d+|<columns>) columns$/, run: (w, count) => {
+      onCinema(w);
+      const found = columns(w, query(w, '.cn-posters'));
+      if (found !== Number(count)) fail(`The posters are in ${found} columns, not ${count}`);
+      if (posters(w).length !== 3) fail(`The billboard shows ${posters(w).length} posters`);
+    } },
+    { pattern: /^the Cinema CEFI card of the Cinema CEFI project page sits (under|beside|<place>) the posters$/, run: (w, place) => {
+      onCinema(w);
+      placed(w, query(w, '.cn-posters'), card(w), place, 'The card');
+    } },
+    { pattern: /^the projection screen of the Cinema CEFI project page is at most (\d+|<most>) pixels wide$/, run: (w, most) => {
+      onCinema(w);
+      const screen = projection(w);
+      const caps = ['width', 'max-width'].map((property) => /^(?:min\()?\s*(\d+(?:\.\d+)?)px/.exec(declared(w, screen, property) ?? '')?.[1]).filter((cap) => cap !== undefined).map(Number);
+      if (!caps.length || Math.min(...caps) > Number(most)) fail(`The screen may be ${caps.length ? Math.min(...caps) : 'wider than any'}px wide, over ${most}px`);
     } },
     { pattern: /^the steps of section 02 of the Cinema CEFI project page have no monospace text$/, run: (w) => {
       onCinema(w);
@@ -1712,14 +1911,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onCinema(w);
       besideSteps(w, place, 'The window');
     } },
-    { pattern: /^the capture of the Cinema CEFI project page is printed on its projection screen$/, run: (w) => {
-      onCinema(w);
-      printsWhole(w, [projection(w), projection(w).querySelector('img') ?? fail('The screen holds no image')]);
-    } },
-    { pattern: /^the capture of section 02 of the Cinema CEFI project page is printed inside its window frame, with its header$/, run: (w) => {
-      onCinema(w);
-      printsWhole(w, windowParts(filmsWindow(w)));
-    } }
   ];
 
   // ---------- The steps of Pyzza!'s own content (R55) ----------

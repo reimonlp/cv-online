@@ -24,6 +24,8 @@
     }, {
       "page" : "Curso Inicial project page"
     }, {
+      "page" : "Cinema CEFI project page"
+    }, {
       "page" : "bdd-pipeline project page"
     } ]
   }, {
@@ -106,6 +108,21 @@
     }, {
       "project" : "Curso Inicial",
       "element" : "ghost \"16\""
+    }, {
+      "project" : "Cinema CEFI",
+      "element" : "screen"
+    }, {
+      "project" : "Cinema CEFI",
+      "element" : "title"
+    }, {
+      "project" : "Cinema CEFI",
+      "element" : "label"
+    }, {
+      "project" : "Cinema CEFI",
+      "element" : "left curtain"
+    }, {
+      "project" : "Cinema CEFI",
+      "element" : "right curtain"
     } ]
   }, {
     "name" : "View transition 3",
@@ -133,6 +150,9 @@
     }, {
       "project" : "Curso Inicial",
       "elements" : "window, seal, title, label, ghost \"16\""
+    }, {
+      "project" : "Cinema CEFI",
+      "elements" : "screen, title, label, left curtain, right curtain"
     } ]
   }, {
     "name" : "View transition 4",
@@ -165,6 +185,8 @@
       "project" : "Centro de Estudiantes"
     }, {
       "project" : "Curso Inicial"
+    }, {
+      "project" : "Cinema CEFI"
     } ]
   }, {
     "name" : "View transition 5",
@@ -252,6 +274,18 @@
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Cinema CEFI",
+      "hash" : "#cinema",
+      "way" : "the back link of the Cinema CEFI project page"
+    }, {
+      "project" : "Cinema CEFI",
+      "hash" : "#cinema",
+      "way" : "the contact's way back button of the Cinema CEFI project page"
+    }, {
+      "project" : "Cinema CEFI",
+      "hash" : "#cinema",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -293,6 +327,9 @@
     }, {
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial"
+    }, {
+      "project" : "Cinema CEFI",
+      "hash" : "#cinema"
     } ]
   }, {
     "name" : "View transition 7",
@@ -327,6 +364,10 @@
       "rest" : "0.35"
     }, {
       "page" : "Curso Inicial project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Cinema CEFI project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -378,6 +419,9 @@
     }, {
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial"
+    }, {
+      "project" : "Cinema CEFI",
+      "hash" : "#cinema"
     } ]
   }, {
     "name" : "View transition 9",
@@ -431,6 +475,9 @@
     }, {
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial"
+    }, {
+      "project" : "Cinema CEFI",
+      "hash" : "#cinema"
     } ]
   }, {
     "name" : "View transition 10",
@@ -480,6 +527,12 @@
     }, {
       "project" : "Curso Inicial",
       "arrival" : "a new tab"
+    }, {
+      "project" : "Cinema CEFI",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Cinema CEFI",
+      "arrival" : "a new tab"
     } ]
   }, {
     "name" : "View transition 11",
@@ -511,8 +564,6 @@
       "project" : "Tareas Hogar"
     }, {
       "project" : "Turnero"
-    }, {
-      "project" : "Cinema CEFI"
     }, {
       "project" : "Menú"
     } ]
@@ -589,6 +640,21 @@
     }, {
       "project" : "Curso Inicial",
       "piece" : "week row"
+    }, {
+      "project" : "Cinema CEFI",
+      "piece" : "letter board"
+    }, {
+      "project" : "Cinema CEFI",
+      "piece" : "ticket"
+    }, {
+      "project" : "Cinema CEFI",
+      "piece" : "film strip"
+    }, {
+      "project" : "Cinema CEFI",
+      "piece" : "billboard"
+    }, {
+      "project" : "Cinema CEFI",
+      "piece" : "projector's beam"
     } ]
   } ]
 }

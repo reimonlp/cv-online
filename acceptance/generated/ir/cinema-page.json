@@ -199,7 +199,16 @@
       "text" : "the capture of the Cinema CEFI project page's header is not a button"
     }, {
       "keyword" : "And",
-      "text" : "the projection screen of the Cinema CEFI project page sits <place> the title",
+      "text" : "the projection screen of the Cinema CEFI project page is a black bezel with the projector's glow"
+    }, {
+      "keyword" : "And",
+      "text" : "the projection screen of the Cinema CEFI project page stands above the title bar"
+    }, {
+      "keyword" : "And",
+      "text" : "the title bar of the Cinema CEFI project page holds, in order, the label, the title, the pitch and the buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the buttons of the Cinema CEFI project page's title bar sit <place> the copy",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
@@ -213,10 +222,20 @@
       "place" : "under",
       "capture" : "The week's results: each film's share and the podium of this week and the last"
     }, {
-      "size" : "1440x900",
+      "size" : "959x900",
+      "language" : "Spanish",
+      "place" : "under",
+      "capture" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior"
+    }, {
+      "size" : "960x900",
       "language" : "English",
-      "place" : "beside",
+      "place" : "at the right of",
       "capture" : "The week's results: each film's share and the podium of this week and the last"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "place" : "at the right of",
+      "capture" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior"
     } ]
   }, {
     "name" : "Cinema CEFI page 11",
@@ -229,12 +248,15 @@
       "text" : "I open the Cinema CEFI project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the projection screen of the Cinema CEFI project page is at most 600 pixels wide"
+      "text" : "the projection screen of the Cinema CEFI project page is at most <most> pixels wide",
+      "parameters" : [ "most" ]
     } ],
     "examples" : [ {
-      "size" : "1440x900"
+      "size" : "1440x900",
+      "most" : "900"
     }, {
-      "size" : "1920x1080"
+      "size" : "1920x1080",
+      "most" : "900"
     } ]
   }, {
     "name" : "Cinema CEFI page 12",
@@ -320,18 +342,24 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Cinema CEFI project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Cinema CEFI project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Cinema CEFI project page carries a number"
+    }, {
+      "keyword" : "And",
+      "text" : "every section of the Cinema CEFI project page opens on its name line, drawn as a ticket"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Cinema CEFI project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo se vota, 03 · Las reglas, 04 · De Trello a la pantalla, 05 · Las pantallas, 06 · Con qué está hecho"
+      "sections" : "El problema, Cómo se vota, Las reglas, De Trello a la pantalla, Las pantallas, En cartelera, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How the vote works, 03 · The rules, 04 · From Trello to the screen, 05 · The screens, 06 · What it is built with"
+      "sections" : "The problem, How the vote works, The rules, From Trello to the screen, The screens, Now showing, What it is built with"
     } ]
   }, {
     "name" : "Cinema CEFI page 15",
@@ -387,10 +415,18 @@
     }, {
       "language" : "Spanish",
       "section" : "06",
-      "heading" : "Sin contraseñas ni panel de carga"
+      "heading" : "La cartelera de 2022"
     }, {
       "language" : "English",
       "section" : "06",
+      "heading" : "The 2022 line-up"
+    }, {
+      "language" : "Spanish",
+      "section" : "07",
+      "heading" : "Sin contraseñas ni panel de carga"
+    }, {
+      "language" : "English",
+      "section" : "07",
       "heading" : "No passwords, no admin panel"
     } ]
   }, {
@@ -431,10 +467,18 @@
     }, {
       "language" : "Spanish",
       "section" : "06",
-      "body" : "Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba."
+      "body" : "Cada función se anunciaba en las redes del Centro de Estudiantes; desde octubre, la película salía de la votación:"
     }, {
       "language" : "English",
       "section" : "06",
+      "body" : "Every screening was announced on the Student Union's social accounts; from October on, the film came out of the vote:"
+    }, {
+      "language" : "Spanish",
+      "section" : "07",
+      "body" : "Una aplicación Flask con plantillas Jinja y Bootstrap. Google OAuth identifica a cada votante sin pedirle una contraseña, SQLite guarda los votos y Trello hace de cartelera: el equipo del Centro de Estudiantes cambia las candidatas desde el tablero que ya usaba."
+    }, {
+      "language" : "English",
+      "section" : "07",
       "body" : "A Flask app with Jinja templates and Bootstrap. Google OAuth identifies each voter without asking for a password, SQLite keeps the votes and Trello serves as the line-up: the Student Union team changes the candidates from the board it already used."
     } ]
   }, {
@@ -538,6 +582,16 @@
       "place" : "under",
       "films" : "Films up for the vote, with their posters"
     }, {
+      "size" : "959x900",
+      "language" : "Spanish",
+      "place" : "under",
+      "films" : "Películas en votación, con sus pósters"
+    }, {
+      "size" : "960x900",
+      "language" : "English",
+      "place" : "beside",
+      "films" : "Films up for the vote, with their posters"
+    }, {
       "size" : "1440x900",
       "language" : "Spanish",
       "place" : "beside",
@@ -606,6 +660,9 @@
       "text" : "I open the Cinema CEFI project page with no stored language"
     }, {
       "keyword" : "Then",
+      "text" : "every card of section 03 of the Cinema CEFI project page is drawn as a ticket"
+    }, {
+      "keyword" : "And",
       "text" : "the cards of section 03 of the Cinema CEFI project page are in <columns> columns",
       "parameters" : [ "columns" ]
     } ],
@@ -613,8 +670,11 @@
       "size" : "390x844",
       "columns" : "1"
     }, {
-      "size" : "768x1024",
+      "size" : "719x900",
       "columns" : "1"
+    }, {
+      "size" : "720x900",
+      "columns" : "2"
     }, {
       "size" : "1440x900",
       "columns" : "2"
@@ -678,7 +738,7 @@
       "text" : "I open the Cinema CEFI project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the chips of section 06 of the Cinema CEFI project page read, in order, \"Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap\""
+      "text" : "the chips of section 07 of the Cinema CEFI project page read, in order, \"Python, Flask, Jinja, SQLite, Google OAuth, Trello, Bootstrap\""
     } ],
     "examples" : [ ]
   }, {
@@ -792,41 +852,6 @@
       "text" : "every control and link of the Cinema CEFI project page shows a visible focus ring when focused"
     } ],
     "examples" : [ ]
-  }, {
-    "name" : "Cinema CEFI page 28",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Cinema CEFI project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the Cinema CEFI project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Cinema CEFI project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of the Cinema CEFI project page is printed on its projection screen"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of section 02 of the Cinema CEFI project page is printed inside its window frame, with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "every screen of section 05 of the Cinema CEFI project page is printed inside its window frame, with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Cinema CEFI project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    } ]
   }, {
     "name" : "Cinema CEFI page 29",
     "steps" : [ {
@@ -954,6 +979,212 @@
     }, {
       "size" : "1440x900",
       "columns" : "2"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Cinema CEFI project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Cinema CEFI project page opens on a stage with a curtain at each side and the projector's beam falling on the screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the curtains and the beam of the Cinema CEFI project page are hidden from assistive technology"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Cinema CEFI project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the Cinema CEFI project page are a list under the hero, on one letter board framed in bulbs"
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the Cinema CEFI project page is a line of dark capitals on the backlit panel, its number in red before its label"
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the Cinema CEFI project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Cinema CEFI project page sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "columns" : "1"
+    }, {
+      "size" : "1440x900",
+      "columns" : "1"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Cinema CEFI project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the items of section 04 of the Cinema CEFI project page are the frames of a film strip"
+    }, {
+      "keyword" : "And",
+      "text" : "the items of section 04 of the Cinema CEFI project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "959x900",
+      "columns" : "1"
+    }, {
+      "size" : "960x900",
+      "columns" : "4"
+    }, {
+      "size" : "1440x900",
+      "columns" : "4"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Cinema CEFI project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "poster <position> of section 06 of the Cinema CEFI project page is a lit poster described as \"<description>\"",
+      "parameters" : [ "position", "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "poster <position> of section 06 of the Cinema CEFI project page is captioned \"<film>\" in bold with \"<date>\"",
+      "parameters" : [ "position", "film", "date" ]
+    }, {
+      "keyword" : "And",
+      "text" : "poster <position> of section 06 of the Cinema CEFI project page is not a button",
+      "parameters" : [ "position" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "film" : "Dragon Ball Super: Broly",
+      "date" : "14 sep. 2022 · función inaugural",
+      "description" : "Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "film" : "Dragon Ball Super: Broly",
+      "date" : "Sep 14, 2022 · opening night",
+      "description" : "Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "film" : "The Animatrix",
+      "date" : "28 sep. 2022",
+      "description" : "Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "film" : "The Animatrix",
+      "date" : "Sep 28, 2022",
+      "description" : "Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "film" : "Moonfall",
+      "date" : "5 oct. 2022",
+      "description" : "Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "film" : "Moonfall",
+      "date" : "Oct 5, 2022",
+      "description" : "Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Cinema CEFI project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section 06 of the Cinema CEFI project page shows the Cinema CEFI card, a square image described as \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Cinema CEFI card of the Cinema CEFI project page is captioned \"<caption>\"",
+      "parameters" : [ "caption" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Cinema CEFI card of the Cinema CEFI project page is not a button"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "caption" : "La placa que llevaba a la votación",
+      "description" : "Placa de Cinema CEFI: «Elegí la película», con la dirección cinecefi.franjainfounlp.ar"
+    }, {
+      "language" : "English",
+      "caption" : "The card that sent students to the vote",
+      "description" : "Cinema CEFI card: “Pick the film”, with the address cinecefi.franjainfounlp.ar"
+    } ]
+  }, {
+    "name" : "Cinema CEFI page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Cinema CEFI project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the posters of section 06 of the Cinema CEFI project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Cinema CEFI card of the Cinema CEFI project page sits <place> the posters",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "columns" : "3",
+      "place" : "under"
+    }, {
+      "size" : "768x1024",
+      "columns" : "3",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "columns" : "3",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "columns" : "3",
+      "place" : "beside"
+    }, {
+      "size" : "1440x900",
+      "columns" : "3",
+      "place" : "beside"
     } ]
   } ]
 }

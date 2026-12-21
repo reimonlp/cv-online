@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/cinema-page.feature",
   "ir_path": "acceptance/generated/ir/cinema-page.json",
-  "implementation_hash": "sha256:6cfdeff6b879a9d34c6f8261e7a5e736799f515564b19724643128ef97e50ab1",
+  "implementation_hash": "sha256:426d5b2aeaad45ab45b886ca98023b062ba5034d8f19b72b821a7018a15b9aca",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/cinema-page.acceptance.test.ts"
