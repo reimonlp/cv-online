@@ -533,11 +533,16 @@ function bddLayout(document, page, language) {
       h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
     h(document, 'div', { class: 'bd-rail' },
       part(document, problem, 'bd-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      // The four phases as the stages of a pipeline, joined in the order they run; the data marks the human gate and the way back.
       part(document, how, 'bd-how', head(how),
-        h(document, 'ol', { class: 'bd-phases' }, how.steps.map((step) => h(document, 'li', {},
+        h(document, 'ol', { class: 'bd-phases' }, how.steps.map((step) => h(document, 'li', step.gate ? { class: `is-${step.gate}` } : {},
           h(document, 'b', {}, step.lead[language]), ' ', withCode(document, step.text[language]))))),
+      // The gates as a pull request's checks: one panel, its head counting the checks that passed, one check per row.
       part(document, gates, 'bd-gates', head(gates), h(document, 'p', {}, gates.lead[language]),
-        h(document, 'ul', { class: 'bd-passed' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language))))),
+        h(document, 'div', { class: 'bd-suite' },
+          h(document, 'p', { class: 'bd-suite-head' }, gates.summary[language],
+            h(document, 'span', {}, `${gates.cards.length}/${gates.cards.length}`)),
+          h(document, 'ul', { class: 'bd-passed' }, gates.cards.map((card) => h(document, 'li', {}, titled(document, card, language)))))),
       part(document, speed, 'bd-speed', head(speed),
         h(document, 'div', { class: 'bd-term' },
           windowBar(document, 'bdd-pipeline'),

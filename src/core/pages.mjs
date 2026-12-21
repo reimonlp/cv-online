@@ -30,18 +30,17 @@ function bddPipelinePage() {
   const project = panel('bdd-pipeline');
   const contactId = 'contacto';
   const roles = project.loop.phases.flatMap((phase) => phase.roles);
-  // A project of the portfolio: its badge's count (R40) and its panel.
-  const portfolioUse = (id, note) => ({ name: panel(id).title, note, count: panel(id).scenarios, href: panelAddress(id) });
-  // The counts with no badge are the `Scenario` lines of each repository's features/ on 2026-12-18.
-  // The rows go from the largest count to the smallest (R48).
-  const uses = usageRows([
-    portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
-    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), count: 590, href: PORTFOLIO },
+  // A project of the portfolio: its name and its panel. No scenario count: it would change with every feature of the project.
+  const portfolioUse = (id, note) => ({ name: panel(id).title, note, href: panelAddress(id) });
+  // In a fixed order, written here, not sorted by any count.
+  const uses = [
     portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
+    portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
+    { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), href: PORTFOLIO },
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     portfolioUse('menu', t('PWA de recetas compartidas en tiempo real', 'a PWA for recipes shared in real time')),
-    { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), count: 48, href: BDD_PIPELINE_REPOSITORY }
-  ].sort((a, b) => b.count - a.count));
+    { name: project.title, note: t('se desarrolla con su propia copia estable', 'developed with its own stable copy'), href: BDD_PIPELINE_REPOSITORY }
+  ];
 
   return {
     id: project.id,
@@ -63,12 +62,12 @@ function bddPipelinePage() {
       { href: BDD_PIPELINE_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") }
     ],
-    // The project's own figures on 2026-12-17 (R48 names the source of each).
+    // The run's summary: counted from the page's own data or fixed by the design, so none goes stale with time.
     figures: [
       { value: groupedNumber(uses.length), label: t('proyectos que lo usan, este sitio incluido', 'projects that use it, this site included') },
       { value: groupedNumber(roles.length), label: t('roles, cada uno con su propio gate', 'roles, each with its own gate') },
-      { value: groupedNumber(0), label: t('dependencias en tiempo de ejecución', 'runtime dependencies') },
-      { value: groupedNumber(163), label: t('commits en 6 semanas', 'commits in 6 weeks') }
+      { value: groupedNumber(1), label: t('aprobación humana, la mía, antes de escribir código', 'human approval, mine, before any code is written') },
+      { value: groupedNumber(0), label: t('dependencias en tiempo de ejecución', 'runtime dependencies') }
     ],
     sections: [
       {
@@ -90,15 +89,17 @@ function bddPipelinePage() {
             '`analyst` detecta las decisiones abiertas y me las pregunta; `spec-writer` las convierte en reglas y `gherkin-writer` en escenarios ejecutables.',
             '`analyst` finds the open decisions and asks me about them; `spec-writer` turns them into rules and `gherkin-writer` into executable scenarios.'
           ) },
-          { lead: t('Aprobar.', 'Approve.'), text: t(
+          // The approval is the human gate (amber), marked here so the look does not depend on the order.
+          { lead: t('Aprobar.', 'Approve.'), gate: 'human', text: t(
             'No se escribe una línea de código hasta que apruebo los escenarios.',
             'Not a line of code is written until I approve the scenarios.'
           ) },
           { lead: t('Implementar.', 'Build.'), text: t(
-            'Siete roles, de `core` a `qa`, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar.',
-            "Seven roles, from `core` to `qa`, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified."
+            'Los roles de implementación, de `core` a `qa`, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar.',
+            "The build roles, from `core` to `qa`, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified."
           ) },
-          { lead: t('Corregir.', 'Fix.'), text: t(
+          // The way back: QA sends the chain back to the role at fault.
+          { lead: t('Corregir.', 'Fix.'), gate: 'loop', text: t(
             'Si QA encuentra un problema, la cadena se reabre desde el rol afectado.',
             'If QA finds a problem, the chain reopens from the affected role.'
           ) }
@@ -114,6 +115,8 @@ function bddPipelinePage() {
           'Cada rol tiene sus propios pasos, definidos en la configuración del proyecto. Si uno falla, el rol vuelve con el primer error a la vista; al segundo intento fallido, lo toma un modelo más potente o me pregunta.',
           "Each role has its own steps, defined in the project's configuration. If one fails, the role comes back with the first error in view; after a second failed attempt, a stronger model takes over or it asks me."
         ),
+        // The head of the checks panel; the layout adds how many passed, counted from the cards.
+        summary: t('Todos los gates en verde', 'All gates green'),
         cards: [
           { title: t('Tests'), text: t(
             'Unitarios y de aceptación: cada escenario Gherkin corre contra el código real.',
@@ -190,10 +193,10 @@ function bddPipelinePage() {
         id: 'stack',
         name: t('06 · Con qué está hecho', '06 · What it is built with'),
         title: t('TypeScript sin build, sin dependencias', 'TypeScript with no build step, no dependencies'),
-        chips: tech('TypeScript', 'Node 24', 'Claude Code', 'Gherkin / APS', 'Vitest', 'Mutation testing', 'GPLv3'),
+        chips: tech('TypeScript', 'Node.js', 'Claude Code', 'Gherkin / APS', 'Vitest', 'Mutation testing', 'GPLv3'),
         body: t(
-          'Corre TypeScript directo sobre Node 24, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates.',
-          'It runs TypeScript directly on Node 24, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates.'
+          'Corre TypeScript directo sobre Node.js, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates.',
+          'It runs TypeScript directly on Node.js, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates.'
         )
       }
     ],

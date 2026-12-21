@@ -16,6 +16,7 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - L2 (2026-12-20): while the sample was being built, verbatim: «en bdd pipeline no podas los escenarios de cada app pq sino vamos a estar actualizando a cada rato»
 - L3 (2026-12-20): after the sample was shown, verbatim: «apruebo»
 - L4 (2026-12-20): on the Turnero sample, verbatim: «ojo no digo q dejes de mencionar todos esos datos, solo q odio esa estructura de 4 cajas con cifras»; asked whether to redo the other pages without the boxes, «si».
+- L5 (2026-12-21): with the scenarios written and before approving them, verbatim: «fijate si podes mejorar aun mas el diseño de bdd-pipeline, intenta no dejar datos q luego tenga q estar actualizando». A second sample follows on feat/bdd-flow: the phases as joined pipeline stages with the way back drawn, the gates as one panel of passed checks, and no figure that ages (the commit count, the Node version, the scenario counts left in the data).
 
 ## Decisions
 
