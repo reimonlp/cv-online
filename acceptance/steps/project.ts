@@ -3097,8 +3097,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the stages of section 02 of the bdd-pipeline project page are (one under the other, each joined to the next by an arrow pointing down|four in a row, each joined to the next by an arrow pointing right|<layout>)$/, run: (w, layout) => {
       const [list, steps] = [bd(w, 'main .bd-phases'), phasesOf(w)];
-      const down = layout.startsWith('one under');
-      if (!down && !layout.startsWith('four in a row')) fail(`Unknown layout "${layout}"`);
+      const down = layout === 'one under the other, each joined to the next by an arrow pointing down';
+      if (!down && layout !== 'four in a row, each joined to the next by an arrow pointing right') fail(`Unknown layout "${layout}"`);
       if (columns(w, list) !== (down ? 1 : 4) || laysInRow(w, list) === down) fail(`The stages are in ${columns(w, list)} columns`);
       steps.forEach((step, index) => {
         const arrow = pseudoIn(w, step, 'after', 'content') ?? 'none';
