@@ -105,17 +105,6 @@ const BODIES = {
   ],
   speed: (document, section, language, head) => [head, h(document, 'ul', { class: 'rows' }, section.rows.map((row) =>
     h(document, 'li', {}, h(document, 'code', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))],
-  // Each use: its name and note as one link, the bar as decoration and the count as text (R25).
-  used: (document, section, language, head) => [
-    head,
-    h(document, 'p', {}, section.lead[language]),
-    h(document, 'ul', { class: 'bars' }, section.uses.map((use) => h(document, 'li', {},
-      anchor(document, use.href, {},
-        h(document, 'span', { class: 'name' }, use.name[language]),
-        h(document, 'span', { class: 'note' }, use.note[language])),
-      track(document, use.share),
-      h(document, 'b', {}, String(use.count)))))
-  ],
   // Germinator's layers, from the interface down to the board, with the link to the next one between them.
   layers: (document, section, language, head) => [head, h(document, 'ol', { class: 'tiers' }, section.layers.flatMap((layer) => [
     h(document, 'li', { class: layer.parts ? 'tier core' : 'tier' },
