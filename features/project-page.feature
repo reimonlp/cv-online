@@ -725,14 +725,14 @@ Feature: Project page
       | 768x1024  | English  | 1       |
       | 1920x1080 | Spanish  | 1       |
 
-  # The story runs down the pipeline's rail: a line at the left of the page with a node for every section and the contact; each section's name is a pill in monospace capitals with a thin light border, then its heading; the rail and its nodes are decoration, hidden from assistive technology (R61).
+  # The story runs down the pipeline's rail: a line at the left of the page with a node for every section and none for the contact; each section's name is a pill in monospace, as it is written, with a thin light border, then its heading; the rail and its nodes are decoration, hidden from assistive technology (R61).
   @s28 @s29
   # Project page 54
   Scenario: Project page 54
     Given the screen is <size>
     And I open the bdd-pipeline project page with no stored language
-    Then the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each
-    And every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading
+    Then the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each section and none for the contact
+    And every name line of the bdd-pipeline project page is a pill in monospace, as it is written, with a thin light border, above its heading
     And the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology
 
     Examples:

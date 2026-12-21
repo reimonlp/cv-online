@@ -221,8 +221,8 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
   - `the summary of the bdd-pipeline project page is no wider than its text and the screen`
   - `every figure of the bdd-pipeline project page is one line in monospace: a green check mark, its number in bold and its label`
   - `the check marks of the bdd-pipeline project page's figures are hidden from assistive technology`
-  - `the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each`
-  - `every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading`
+  - `the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each section and none for the contact`
+  - `every name line of the bdd-pipeline project page is a pill in monospace, as it is written, with a thin light border, above its heading`
   - `the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology`
   - `every step of section 02 of the bdd-pipeline project page is a stage card with a thin slate border that opens on its number in a green ring and its lead in bold white, its text under them`
   - `the stages of section 02 of the bdd-pipeline project page are <layout>` (`one under the other, each joined to the next by an arrow pointing down`, `four in a row, each joined to the next by an arrow pointing right`)
