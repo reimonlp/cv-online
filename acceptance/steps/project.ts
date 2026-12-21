@@ -27,7 +27,7 @@ export const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
   { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .tag', controls: 7 },
   { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 },
-  { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .num', controls: 6 },
+  { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
@@ -49,6 +49,12 @@ const subjectOf = (name: string) => SUBJECTS.find((page) => page.name === name)!
 type Subject = (typeof SUBJECTS)[number];
 // A shared step is written once with `<page>` in its pattern, and stands for the same step of each page.
 const PAGE_MARK = '<page>';
+
+// Where each page that prints its figures as lines of text keeps them (a number in bold, then its words).
+const FIGURE_LINES: Record<string, string> = {
+  'bdd-pipeline': 'main .bd-checks > li', 'curso-inicial': 'main .ci-header > li', cinema: 'main .cn-marquee > li',
+  'centro-estudiantes': 'main .cs-stats > li', turnero: 'main .tn-facts > li'
+};
 
 const SHARES = { half: 0.5, 'a tenth': 0.1 } as Record<string, number>;
 
@@ -76,7 +82,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
   const onCoursePage = (w: World) => idOf(w) === 'curso-inicial';
   const onCinemaPage = (w: World) => idOf(w) === 'cinema';
-  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero')
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero, main .tn-hero')
     : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
   const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
   // A section is found by its place among the parts, or on the template by the number its name line starts with.
@@ -90,9 +96,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
       return { node: figure, number: text(figure.querySelector('dt')), line: text(figure.querySelector('dd')) };
     }
-    // bdd-pipeline's summary of the run: one passed check per line, a number in bold and its words.
-    if (onBddPage(w)) {
-      const item = nth(all(w, 'main .bd-checks > li'), at, 'figure');
+    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts).
+    const bold = FIGURE_LINES[idOf(w)];
+    if (bold) {
+      const item = nth(all(w, bold), at, 'figure');
       const number = text(item.querySelector('b'));
       return { node: item, number, line: text(item).slice(number.length).trim() };
     }
@@ -100,24 +107,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (onGerminator(w)) {
       const cell = nth(all(w, 'main .gm-readout > div'), at, 'figure');
       return { node: cell, number: text(cell.querySelector('dt')), line: text(cell.querySelector('dd')) };
-    }
-    // Curso Inicial's figures run as text in the band: each a gold number before its words (D7).
-    if (onCoursePage(w)) {
-      const item = nth(all(w, 'main .ci-header > li'), at, 'figure');
-      const number = text(item.querySelector('b'));
-      return { node: item, number, line: text(item).slice(number.length).trim() };
-    }
-    // Cinema CEFI's letter board: each line a number and its words, as text.
-    if (onCinemaPage(w)) {
-      const item = nth(all(w, 'main .cn-marquee > li'), at, 'figure');
-      const number = text(item.querySelector('b'));
-      return { node: item, number, line: text(item).slice(number.length).trim() };
-    }
-    // Centro de Estudiantes' two figure lines: each a number and its words, as the panel's.
-    if (onCentroPage(w)) {
-      const item = nth(all(w, 'main .cs-stats > li'), at, 'figure');
-      const number = text(item.querySelector('b'));
-      return { node: item, number, line: text(item).slice(number.length).trim() };
     }
     const bubble = nth(all(w, 'main .rb-figures > li, main .pz-menu > div'), at, 'figure');
     return bubble.querySelector('dt') ? { node: bubble, number: text(bubble.querySelector('dd')), line: text(bubble.querySelector('dt')) }
@@ -163,6 +152,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     walk(data(w));
     // The Germinator hero's spec rows and caption are the panel's data (R49, R41).
     if (idOf(w) === 'germinator') { walk(panel('proyectos').specs); walk(panel('proyectos').shots[0].caption); }
+    // The Turnero's calls (R51): each section's place, "T01" to "T05", on the tile after the call's word (which is data); not a text of the data (D4).
+    if (idOf(w) === 'turnero') data(w).sections.forEach((_: unknown, at: number) => found.add(`T${String(at + 1).padStart(2, '0')}`));
     return found;
   };
 
@@ -1083,10 +1074,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   };
   // The frames a capture can stand in: the site's phone, its window and the television.
   const FRAMES = '.android, .browser, .tv';
-  const television = (w: World) => {
-    const found = Array.from(header(w).querySelectorAll('.tv'));
-    return found.length === 1 ? found[0] : fail(`The header has ${found.length} televisions`);
-  };
   // The one figure with an image beside a page's steps: the Turnero's kiosk photo, reiBOT's avatar.
   const stepsFigure = (w: World) => {
     const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
@@ -1108,35 +1095,270 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     return found.length === 2 ? found : fail(`${found.length} screens`);
   };
 
+  // The ticket's steps printed as a receipt: the ordered list of section 04.
+  const tnReceipt = (w: World) => {
+    const list = query(w, 'main .tn-receipt');
+    if (list.tagName !== 'OL' || list.children.length !== 4 || !section(w, '04').contains(list)) fail('The ticket\'s four steps are not an ordered list in section 04');
+    return list;
+  };
   const turneroSteps: StepDefinition[] = [
-    { pattern: /^the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow$/, run: (w) => { onTurnero(w); groundNames(w, ['#0b080d', '#3a1838']); } },
-    { pattern: /^the accent of the Turnero project page is the orchid #d986cf$/, run: (w) => { onTurnero(w); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#d986cf'); } },
-    // The monitor stands in a flat television: a 16:9 screen with its stand, which screen readers skip.
-    { pattern: /^the header of the Turnero project page shows the capture "(.+)" in a 16:9 television$/, run: (w, alt) => {
+    // ---------- The room's own layout: ground, hero, facts, calls, monitor and receipt (R51) ----------
+    { pattern: /^the Turnero project page's ground is (#[0-9a-f]{6}|<ground>) with a (#[0-9a-f]{6}|<glow>) glow at its top right$/, run: (w, ground, glow) => {
       onTurnero(w);
-      const tv = television(w);
-      const screen = tv.querySelector('.tv-panel') ?? fail('The television has no screen');
+      groundNames(w, [ground, glow]);
+      const layers = splitList(['background', 'background-image'].map((property) => declared(w, open(w).body, property) ?? '').join(', '));
+      const lit = layers.find((layer) => /radial-gradient/.test(layer) && coloursIn(layer).map(hexOf).includes(glow)) ?? fail(`No gradient of the ground is the ${glow} glow`);
+      const centre = /\bat\s+(\S+)\s+(\S+)/.exec(lit) ?? fail(`The glow "${lit}" names no centre`);
+      const [x, y] = [centre[1], centre[2]];
+      if (!(parseFloat(x) >= 50 && /%$/.test(x) || x === 'right') || !(parseFloat(y) <= 10 || y === 'top')) fail(`The glow is centred at ${x} ${y}, not at the top right`);
+    } },
+    { pattern: /^the accent of the Turnero project page is the orchid (#[0-9a-f]{6}|<accent>)$/, run: (w, accent) => {
+      onTurnero(w);
+      accentIs(w, [query(w, 'main .tag')], accent);
+      const rule = coloursIn(w.sheet.resolve(query(w, '.tn-card'), declared(w, query(w, '.tn-card'), 'border-left') ?? '', w.media)).map(hexOf);
+      if (!rule.includes(accent)) fail(`The card's rule is ${JSON.stringify(rule)}, not ${accent}`);
+      const ring = pseudoColour(w, stepsOf(w, '02')[0], 'before', 'border-color') ?? pseudoColour(w, stepsOf(w, '02')[0], 'before', 'border');
+      if (!ring || hexOf(ring) !== accent) fail(`The step ring is ${ring && hexOf(ring)}, not ${accent}`);
+      const filled = query(w, '.tn-card .actions a:not(.outline)');
+      const fill = coloursIn(w.sheet.resolve(filled, declared(w, filled, 'background') ?? declared(w, filled, 'background-color') ?? '', w.media)).map(hexOf);
+      if (fill.length !== 1 || fill[0] !== accent) fail(`The filled button is ${JSON.stringify(fill)}, not ${accent}`);
+    } },
+
+    // The hero is the panel's: its kiosk photo edge to edge, fading into the page at its foot, and over its foot the card.
+    { pattern: /^the hero of the Turnero project page shows the panel's kiosk photo described as "(.+)", edge to edge of the screen, fading into the page at its foot$/, run: (w, alt) => {
+      onTurnero(w);
+      const hero = query(w, 'main .tn-hero');
+      const photo = query(w, 'main .tn-hero .tn-photo');
+      panelImage(w, photo, alt, 'the kiosk photo');
+      const margin = splitSpaces(declared(w, hero, 'margin-inline') ?? declared(w, hero, 'margin') ?? '').slice(-1)[0] ?? '';
+      if (!/^calc\(50% - 50vw\)$/.test(margin)) fail(`The hero's side margins are "${margin}", not the screen's width (calc(50% - 50vw))`);
+      if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
+      const image = photo.querySelector('img')!;
+      if (declared(w, image, 'width') !== '100%' || declared(w, image, 'object-fit') !== 'cover') fail('The photo does not fill its box edge to edge');
+      const fade = ['mask', 'mask-image', '-webkit-mask-image'].map((property) => declared(w, photo, property) ?? '').join(' ');
+      if (!/linear-gradient/.test(fade) || !/transparent/.test(fade)) fail(`The photo's foot does not fade (mask: ${fade.trim() || 'none'})`);
+    } },
+    { pattern: /^the kiosk photo of the Turnero project page's hero is not a button$/, run: (w) => {
+      onTurnero(w);
+      stillCapture(query(w, 'main .tn-hero .tn-photo'));
+    } },
+    { pattern: /^the card of the Turnero project page floats over the foot of the photo at its bottom left, with an orchid rule at its left$/, run: (w) => {
+      onTurnero(w);
+      const [card, photo] = [query(w, 'main .tn-card'), query(w, 'main .tn-photo')];
+      if (!(photo.compareDocumentPosition(card) & 4)) fail('The card does not come after the photo');
+      const [top, , , left] = h.sidesOf(w, card, 'margin');
+      if (top >= 0) fail(`The card's top margin is ${top}px: it does not overlap the photo's foot`);
+      if (left <= 0 || /auto/.test(splitSpaces(declared(w, card, 'margin') ?? '')[3] ?? '')) fail('The card is not at the left');
+      if (declared(w, card, 'position') !== 'relative' || !(Number(declared(w, card, 'z-index') ?? NaN) > 0)) fail('The card is not laid over the photo');
+      const rule = declared(w, card, 'border-left') ?? '';
+      if (!/(^|\s)[2-9]px\b/.test(rule) || !/solid/.test(rule) || !coloursIn(rule).map(hexOf).includes('#d986cf')) fail(`The card's rule is "${rule}", not an orchid one`);
+    } },
+    { pattern: /^the card of the Turnero project page holds, in order, the label, the title, the pitch, the facts and the buttons$/, run: (w) => {
+      onTurnero(w);
+      const roles = Array.from(query(w, 'main .tn-card').children).map((node) => (node.matches('.kicker') ? 'label' : node.tagName === 'H1' ? 'title' : node.matches('.pitch') ? 'pitch' : node.matches('.tn-facts') ? 'facts' : node.matches('.actions') ? 'buttons' : node.tagName));
+      same(roles.join(', '), 'label, title, pitch, facts, buttons', 'The card holds');
+    } },
+    { pattern: /^neither the photo nor the card of the Turnero project page reaches past the screen's width$/, run: (w) => {
+      onTurnero(w);
+      const screen = w.media.width;
+      const inScreen = (value: string | undefined, what: string) => {
+        const wide = lengthOf((value ?? '').replaceAll('100%', `${screen}px`), w.media);
+        if (wide === undefined) fail(`${what} is "${value}", which the stylesheet reading cannot decide`);
+        return wide;
+      };
+      const hero = query(w, 'main .tn-hero');
+      const [photo, card] = [query(w, 'main .tn-photo'), query(w, 'main .tn-card')];
+      if (inScreen('100%', 'The hero') > screen || (declared(w, photo, 'width') ?? '100%') !== '100%') fail('The photo is wider than the screen');
+      const wide = inScreen(declared(w, card, 'width') ?? declared(w, card, 'max-width'), 'The card\'s width');
+      const [, , , left] = h.sidesOf(w, card, 'margin');
+      if (left + wide > screen) fail(`The card reaches ${left + wide}px on a ${screen}px screen`);
+      if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
+      if (!hero) fail('The page has no hero');
+    } },
+    { pattern: /^the kiosk photo of the Turnero project page shows only in its hero$/, run: (w) => {
+      onTurnero(w);
+      const file = query(w, 'main .tn-photo img').getAttribute('src');
+      const shown = all(w, 'main img').filter((image) => image.getAttribute('src') === file);
+      if (shown.length !== 1 || !shown[0].closest('.tn-hero')) fail(`The kiosk photo shows ${shown.length} times`);
+    } },
+
+    // The four facts: one printed list inside the card, between two dashed rules.
+    { pattern: /^the figures of the Turnero project page are one list inside the hero's card, between two dashed rules$/, run: (w) => {
+      onTurnero(w);
+      const list = query(w, 'main .tn-facts');
+      if (list.tagName !== 'UL' || list.children.length !== 4 || list.parentElement !== query(w, 'main .tn-card')) fail('The facts are not one list of four inside the card');
+      const [block, top, bottom] = ['border-block', 'border-top', 'border-bottom'].map((property) => declared(w, list, property) ?? '');
+      const dashed = (rule: string) => /dashed/.test(rule) && !drawsNothing(rule);
+      if (!(dashed(block) || (dashed(top) && dashed(bottom)))) fail(`The list's rules are "${block || `${top} / ${bottom}`}", not two dashed ones`);
+    } },
+    { pattern: /^every figure of the Turnero project page is one line in monospace: an orchid "(.+)", its number in bold white and its label$/, run: (w, mark) => {
+      onTurnero(w);
+      for (const item of all(w, 'main .tn-facts > li')) {
+        const what = `"${text(item)}"`;
+        if (!monoIn(w, item)) fail(`${what} is not set in JetBrains Mono`);
+        const [number] = Array.from(item.children);
+        if (!number || number.tagName !== 'B' || !text(item).startsWith(text(number)) || text(item) === text(number)) fail(`${what} does not read as a number before its label`);
+        if (item.querySelector('br') || /flex|grid/.test(declared(w, item, 'display') ?? '')) fail(`${what} is not one line`);
+        if (!familyIs(w, number, 'white') || Number(declared(w, number, 'font-weight')) < 600) fail(`The number of ${what} is not bold white`);
+        silentMark(w, item, 'before', `The mark of ${what}`, mark);
+        const colour = pseudoColour(w, item, 'before', 'color');
+        if (!colour || hexOf(colour) !== '#d986cf') fail(`The mark of ${what} is not orchid`);
+      }
+    } },
+    { pattern: /^the "(.+)" marks of the Turnero project page's figures are hidden from assistive technology$/, run: (w, mark) => {
+      onTurnero(w);
+      for (const item of all(w, 'main .tn-facts > li')) { silentMark(w, item, 'before', 'A mark', mark); hiddenMark(w, item, 'before', 'A mark'); }
+    } },
+    { pattern: /^the figures of the Turnero project page are in (.+) columns$/, run: (w, count) => {
+      onTurnero(w);
+      const list = query(w, 'main .tn-facts');
+      if (columns(w, list) !== Number(count) || laysInRow(w, list)) fail(`The figures are in ${columns(w, list)} columns, not ${count}`);
+      for (const line of Array.from(list.children)) if (/^(inline|flex|grid|table-cell)/.test(declared(w, line, 'display') ?? '') || /left|right/.test(declared(w, line, 'float') ?? '')) fail('The lines share a row');
+    } },
+    { pattern: /^no figure of the Turnero project page sits in a box of its own$/, run: (w) => {
+      onTurnero(w);
+      for (const item of all(w, 'main .tn-facts > li')) for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) boxless(w, node, 'A figure');
+    } },
+
+    // How it works: the steps beside the room's monitor, in a flat television.
+    { pattern: /^section 02 of the Turnero project page shows the capture "(.+)" in a flat 16:9 television$/, run: (w, alt) => {
+      onTurnero(w);
+      const tvs = Array.from(section(w, '02').querySelectorAll('.tv'));
+      if (tvs.length !== 1) fail(`Section 02 has ${tvs.length} televisions`);
+      const screen = tvs[0].querySelector('.tv-panel') ?? fail('The television has no screen');
       if (words(declared(w, screen, 'aspect-ratio') ?? '').replace(/\s/g, '') !== '16/9') fail(`The television's screen is ${declared(w, screen, 'aspect-ratio')}, not 16:9`);
       panelImage(w, screen, alt, 'the television');
+      if (section(w, '02').querySelector('.android, .browser')) fail('Section 02 has a phone or a window too');
+    } },
+    { pattern: /^the television of section 02 of the Turnero project page is decoration around the capture, hidden from assistive technology$/, run: (w) => {
+      onTurnero(w);
+      const tv = query(w, 'main .tn-monitor .tv');
       const stand = tv.querySelector('.tv-stand') ?? fail('The television has no stand');
-      if (inAccessibilityTree(w.sheet, stand, w.media)) fail('The television\'s stand is read by screen readers');
-      if (header(w).querySelector('.android, .browser')) fail('The header has a phone or a window too');
+      if (stand.getAttribute('aria-hidden') !== 'true' || inAccessibilityTree(w.sheet, stand, w.media)) fail('The television\'s stand is read by screen readers');
+      if (tv.hasAttribute('role') || tv.hasAttribute('aria-label') || tv.querySelector('figcaption, [role], [aria-label]')) fail('The television is named for assistive technology');
     } },
-    { pattern: /^the header television of the Turnero project page sits (under|beside|<place>) the title$/, run: (w, place) => {
+    { pattern: /^the capture of section 02 of the Turnero project page is not a button$/, run: (w) => {
       onTurnero(w);
-      placed(w, query(w, 'h1'), television(w), place, 'The television');
-      if (!(query(w, 'main > section:first-child .actions').compareDocumentPosition(television(w)) & 4)) fail('The television comes before the buttons');
+      stillCapture(query(w, 'main .tn-monitor'));
     } },
-    { pattern: /^section 02 of the Turnero project page shows the photo "(.+)" with no frame$/, run: (w, alt) => {
+    { pattern: /^the television of section 02 of the Turnero project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onTurnero(w);
-      const figure = stepsFigure(w);
-      const image = panelImage(w, figure, alt, 'the kiosk photo');
-      if (image.closest(FRAMES)) fail('The kiosk photo stands in a frame');
-      if (section(w, '02').querySelector(FRAMES)) fail('Section 02 holds a frame');
+      placed(w, stepsOf(w, '02')[0].parentElement!, query(w, 'main .tn-monitor'), place, 'The television');
     } },
-    { pattern: /^the kiosk photo of the Turnero project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
+    { pattern: /^every step of section 02 of the Turnero project page is numbered in an orchid ring$/, run: (w) => {
       onTurnero(w);
-      besideSteps(w, place, 'The kiosk photo');
+      const items = stepsOf(w, '02');
+      if (items.length !== 4 || items.some((item) => item.parentElement!.tagName !== 'OL')) fail(`${items.length} steps, or not in a numbered list`);
+      for (const item of items) {
+        const what = `Step "${text(item).slice(0, 20)}"`;
+        if (!/counter\(/.test(silentMark(w, item, 'before', `${what} has no number`))) fail(`${what}'s number is not counted`);
+        const ring = pseudoColour(w, item, 'before', 'border-color') ?? pseudoColour(w, item, 'before', 'border');
+        if (!ring || hexOf(ring) !== '#d986cf') fail(`${what} has no orchid ring`);
+        if (!(lengthOf(pseudoIn(w, item, 'before', 'border-radius') ?? '0', w.media) ?? 0)) fail(`${what}'s ring is square`);
+      }
+    } },
+
+    // The calls: "Turno" / "Ticket" with the section's place, on the room's monitor.
+    { pattern: /^section (.+) of the Turnero project page opens on a call reading "(.+)" with "(.+)", before its name line and its heading$/, run: (w, number, word, place) => {
+      onTurnero(w);
+      const part = section(w, number);
+      const call = part.querySelector('.tn-call') ?? fail(`Section ${number} has no call`);
+      same(text(call.querySelector('small')), word, `The word of call ${number}`);
+      same(text(call.querySelector('b')), place, `The number of call ${number}`);
+      const [tag, heading] = [part.querySelector('.tag')!, part.querySelector('h2')!];
+      if (!(call.compareDocumentPosition(tag) & 4) || !(call.compareDocumentPosition(heading) & 4)) fail('The call does not come before the name line and the heading');
+      if (part.firstElementChild !== call && part.firstElementChild?.firstElementChild !== call) fail('Something comes before the call');
+    } },
+    { pattern: /^every call of the Turnero project page is a wine (#[0-9a-f]{6}|<plate>) plate with its word in gold (#[0-9a-f]{6}|<gold>) and its number in red (#[0-9a-f]{6}|<red>) on a white tile$/, run: (w, plate, gold, red) => {
+      onTurnero(w);
+      const calls = all(w, 'main .tn-call');
+      if (calls.length !== data(w).sections.length) fail(`${calls.length} calls, not one for each section`);
+      const ink = (node: Element, property: string) => { const found = coloursIn(w.sheet.resolve(node, w.sheet.inherited(node, property, w.media) ?? declared(w, node, property) ?? '', w.media)).find((colour) => colour[3] === 1); return found && hexOf(found); };
+      const paint = (node: Element) => coloursIn(w.sheet.resolve(node, declared(w, node, 'background') ?? declared(w, node, 'background-color') ?? '', w.media)).filter((colour) => colour[3] === 1).map(hexOf);
+      for (const call of calls) {
+        const [word, number] = [call.querySelector('small')!, call.querySelector('b')!];
+        if (JSON.stringify(paint(call)) !== JSON.stringify([plate])) fail(`The plate is ${JSON.stringify(paint(call))}, not ${plate}`);
+        if (ink(word, 'color') !== gold) fail(`The word is ${ink(word, 'color')}, not ${gold}`);
+        if (ink(number, 'color') !== red) fail(`The number is ${ink(number, 'color')}, not ${red}`);
+        if (JSON.stringify(paint(number)) !== JSON.stringify(['#ffffff'])) fail(`The tile is ${JSON.stringify(paint(number))}, not white`);
+      }
+    } },
+    { pattern: /^the calls of the Turnero project page are hidden from assistive technology$/, run: (w) => {
+      onTurnero(w);
+      for (const call of all(w, 'main .tn-call')) if (call.getAttribute('aria-hidden') !== 'true' || inAccessibilityTree(w.sheet, call, w.media)) fail('A call is read by screen readers');
+    } },
+    { pattern: /^the word of the calls of the Turnero project page is the (Spanish|English|<language>) text of its page data in src\/core$/, run: (w, language) => {
+      onTurnero(w);
+      const expected = data(w).call?.[language === 'Spanish' ? 'es' : 'en'] ?? fail('The page data holds no call word');
+      if (language !== 'Spanish' && language !== 'English') fail(`Unknown language "${language}"`);
+      for (const call of all(w, 'main .tn-call')) same(text(call.querySelector('small')), expected, 'The word of a call');
+    } },
+    { pattern: /^the contact call to action of the Turnero project page has no call$/, run: (w) => {
+      onTurnero(w);
+      if (contact(w).querySelector('.tn-call')) fail('The contact has a call');
+    } },
+
+    // The ticket: the printer's path printed as the receipt it prints.
+    { pattern: /^the steps of section 04 of the Turnero project page are an ordered list printed as a paper receipt of (#[0-9a-f]{6}|<paper>) with dark ink and a torn foot$/, run: (w, paper) => {
+      onTurnero(w);
+      const list = tnReceipt(w);
+      const ground = coloursIn(w.sheet.resolve(list, declared(w, list, 'background') ?? declared(w, list, 'background-color') ?? '', w.media)).map(hexOf);
+      if (JSON.stringify(ground) !== JSON.stringify([paper])) fail(`The receipt's paper is ${JSON.stringify(ground)}, not ${paper}`);
+      const inks = Array.from(list.querySelectorAll('h3, p')).map((node) => colourOf(w, node));
+      if (!inks.length || inks.some((colour) => !colour || !isDarkInk(colour))) fail('The receipt\'s ink is not dark');
+      const foot = ['mask', 'mask-image', '-webkit-mask-image', 'clip-path'].map((property) => declared(w, list, property) ?? '').join(' ');
+      if (!/radial-gradient|polygon/.test(foot)) fail(`The receipt's foot is not torn (${foot.trim() || 'no mask'})`);
+    } },
+    { pattern: /^the receipt of the Turnero project page is at most (\d+|<most>) pixels wide$/, run: (w, most) => {
+      onTurnero(w);
+      const list = tnReceipt(w);
+      const widths = ['width', 'max-width'].map((property) => declared(w, list, property)).filter((value): value is string => value !== undefined)
+        .map((value) => lengthOf(value.replaceAll('100%', '100000px'), w.media)).filter((value): value is number => value !== undefined);
+      if (!widths.length || Math.min(...widths) > Number(most)) fail(`The receipt is ${widths.length ? Math.min(...widths) : 'as wide as its holder'}px wide, not at most ${most}`);
+    } },
+    { pattern: /^a dashed rule parts every two steps of the Turnero project page's receipt$/, run: (w) => {
+      onTurnero(w);
+      const items = Array.from(tnReceipt(w).children);
+      items.forEach((item, at) => {
+        const rule = declared(w, item, 'border-bottom') ?? '';
+        const parts = at < items.length - 1;
+        if (parts !== (/dashed/.test(rule) && !drawsNothing(rule))) fail(`Step ${at + 1} has the rule "${rule}": ${parts ? 'no dashed rule parts it from the next' : 'a rule closes the last step'}`);
+      });
+    } },
+    { pattern: /^the receipt of the Turnero project page closes on "(.+)" in large type, under a solid rule$/, run: (w, closing) => {
+      onTurnero(w);
+      const list = tnReceipt(w);
+      silentMark(w, list, 'after', 'The closing', closing);
+      const size = /(\d*\.?\d+)px/.exec(pseudoIn(w, list, 'after', 'font') ?? pseudoIn(w, list, 'after', 'font-size') ?? '')?.[1];
+      if (!size || parseFloat(size) < 36) fail(`The closing is ${size ?? 'unsized'}px, not large type`);
+      const rule = pseudoIn(w, list, 'after', 'border-top') ?? '';
+      if (!/solid/.test(rule) || drawsNothing(rule)) fail(`The rule over the closing is "${rule}", not a solid one`);
+    } },
+    { pattern: /^the step numbers and the closing of the Turnero project page's receipt are hidden from assistive technology$/, run: (w) => {
+      onTurnero(w);
+      const list = tnReceipt(w);
+      hiddenMark(w, list, 'after', 'The closing');
+      for (const title of Array.from(list.querySelectorAll('h3'))) { silentMark(w, title, 'before', 'A step number'); hiddenMark(w, title, 'before', 'A step number'); }
+    } },
+    { pattern: /^the receipt of the Turnero project page sits (under|at the right of|<place>) the lead of section 04$/, run: (w, place) => {
+      onTurnero(w);
+      if (place !== 'under' && place !== 'at the right of' && place !== '<place>') fail(`Unknown place "${place}"`);
+      placed(w, query(w, 'main .tn-ticket > div'), tnReceipt(w), place === 'under' ? 'under' : 'beside', 'The receipt');
+    } },
+    { pattern: /^ticket step (.+) of the Turnero project page's receipt has its title "(.+)" in monospace capitals after its number "(.+)" in red (#[0-9a-f]{6}|<red>)$/, run: (w, at, title, number, red) => {
+      onTurnero(w);
+      const list = tnReceipt(w);
+      const step = nth(Array.from(list.children), at, 'ticket step');
+      const heading = step.querySelector('h3') ?? fail('The step has no title');
+      same(text(heading), title, `Ticket step ${at}`);
+      if (!monoIn(w, heading)) fail('The title is not set in JetBrains Mono');
+      if (w.sheet.inherited(heading, 'text-transform', w.media) !== 'uppercase') fail('The title is not in capitals');
+      if (declared(w, list, 'counter-reset') === undefined || declared(w, step, 'counter-increment') === undefined) fail('The steps are not counted');
+      const content = (pseudoIn(w, heading, 'before', 'content') ?? fail('The title draws no number')).replace(/\s*\/\s*""\s*$/, '');
+      const drawn = words(content.replace(/counter\(\s*[\w-]+\s*(?:,\s*([\w-]+))?\)/g, (_, style) => (style === 'decimal-leading-zero' ? String(position(at) + 1).padStart(2, '0') : String(position(at) + 1))).replace(/"([^"]*)"/g, '$1'));
+      same(drawn, number, `The number of ticket step ${at}`);
+      const colour = pseudoColour(w, heading, 'before', 'color');
+      if (!colour || hexOf(colour) !== red) fail(`The number is ${colour && hexOf(colour)}, not ${red}`);
     } },
     // The screens of a page whose captures left its panel (R51, R54, R55, R58): two windows, each with its title and line.
     { pattern: /^screen (.+) of the (Turnero|Cinema CEFI|Pyzza!) project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, name, alt, title) => {

@@ -1,4 +1,1 @@
 germinator-page
-turnero-page
-project-page
-view-transition
