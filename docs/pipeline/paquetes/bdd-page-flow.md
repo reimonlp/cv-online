@@ -58,7 +58,7 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - **S8** (R48 How it works, D6, D13): «On the bdd-pipeline page the diagram is not in this section: it is in the hero, with no frame, and the section holds only the four steps (R61)»
 - **S9** (R48 Where it is used, D3, D11): «six projects, in this fixed order, written so in the data and not sorted by any number»
 - **S10** (R48 Where it is used, D3): «The page shows no count of scenarios, no bar and no total: the counts change with every feature of those projects, and the page would need updating all the time; the data of `src/core` holds none.»
-- **S11** (R48 Where it is used, D4): «The badges of the panels (R40) keep their counts.»
+- **S11** (R48 Where it is used, D4, D24): «The badges of the panels (R40) keep their counts.»
 - **S12** (R48 Links (fix)): «the five usage links to the portfolio (`../#proyectos`, `../#neurohogar`, `../`, `../#disparate`, `../#menu`)»
 - **S13** (R48 Print, D7): «The bdd-pipeline page has no print rule of its own (R61).»
 - **S14** (R7, D7): «the bdd-pipeline page has no print rule (R61)»
@@ -74,17 +74,17 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - **S24** (R61 Summary of the run, D10, D16): «the four one under the other at every width»
 - **S25** (R61 Summary of the run, D2, D10): «There are no boxes of figures.»
 - **S26** (R61 Summary of the run, D14): «The check mark is decoration, hidden from assistive technology and the same in both languages; the figure and its label are the text.»
-- **S27** (R61 Summary of the run, D3, D15): «The first figure is the number of projects of "Where it is used", not a sum of scenarios; the other three keep the sources of R48.»
+- **S27** (R61 Summary of the run, D3, D19): «The first figure is the number of projects of "Where it is used", not a sum of scenarios, counted from the list; the second is the number of the panel's roles, counted from them; the third and the fourth are fixed by design (R48).»
 - **S28** (R61 Rail, D14, D16): «Each section shows its name without its number»
 - **S29** (R61 Rail, D14): «The rail and its nodes are decoration, hidden from assistive technology.»
 - **S30** (R61 How it works, D5, D16): «The second, "Aprobar." / "Approve.", the approval, is the human gate: its card has a dashed amber border (#fbbf24 at 60%), an amber-tinted ground, its number ring and its lead in amber, as the panel marks the approval.»
-- **S31** (R61 How it works, D5): «The data of the step carries the mark (`gate: 'human'`) and the layout styles it from the data, not from its position.»
+- **S31** (R61 How it works, D5, D20): «The data of the steps carries both marks (`gate: 'human'` and `gate: 'loop'`) and the layout styles them from the data, not from their position.»
 - **S32** (R61 How it works, D6): «The section holds no case: the chain is in the hero.»
-- **S33** (R61 The gates, D14): «a vertical "PASS" in green monospace at its left»
-- **S34** (R61 The gates, D2): «two by two from 720px wide, three in a row from 960px and one under the other below.»
+- **S33** (R61 The gates, D14, D21): «a "PASS" mark at the right»
+- **S34** (R61 The gates, D21): «from 720px wide the title and the line are side by side»
 - **S35** (R61 Speed, D2, D14): «each tag as the command after a grey "$" in green monospace, with its line under it, in two columns from 960px wide and one below. The first tag, "ya pasó, no se repite" / "already passed, never repeated", carries the "$" like the others.»
 - **S36** (R61 Where it is used, D3, D11, D14): «There is no count, no bar and no total anywhere in the section (R48).»
-- **S37** (R61 Where it is used, D2, D14): «a green light at its left, decoration hidden from assistive technology»
+- **S37** (R61 Where it is used, D2, D14, D23): «a green light at its left and an arrow "→" at its right, as a link, both decoration hidden from assistive technology»
 - **S38** (R61 Where it is used, D2): «Two by two from 720px wide, three in a row from 960px and one under the other below, each at least 44 pixels high (R10).»
 - **S39** (R61 Print, D7): «the page has no print rule of its own and no print check»
 - **S40** (R61 Shared names, D2): «the logo, the title, the label, the role chain and the ghost, and no others»
@@ -92,6 +92,20 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - **S42** (R59 Shared elements, D2): «They are bdd-pipeline's logo, title, label, role chain and ghost "Given / When / Then" (the same five elements on the panel and on the page, R61)»
 - **S43** (R59 Shared elements, D2): «bdd-pipeline's summary of the run, its rail and its sections and Germinator's leaf of traces»
 - **S44** (R59 The other pages, D12): «the other three project pages (Tareas Hogar, Turnero del CED and Menú)»
+- **S45** (R61 Summary of the run, D19): «"1 aprobación humana, la mía, antes de escribir código" / "1 human approval, mine, before any code is written", "0 dependencias en tiempo de ejecución" / "0 runtime dependencies", in that order»
+- **S46** (R61 Summary of the run, D19): «No figure ages with the project: the page shows no count of commits, no period of time and no version.»
+- **S47** (R48 Figures, D19): «None of them is a figure that ages with the project, so the page needs no update as it moves on.»
+- **S48** (R48 Built with, D19): «chips "TypeScript", "Node.js", "Claude Code"»
+- **S49** (R48 How it works, D19): «"Implementar. Los roles de implementación, de `core` a `qa`, trabajan por turnos»
+- **S50** (R61 How it works, D20): «Below 960px wide the four are one under the other, each joined to the next by an arrow pointing down; from 960px they are four in a row, joined by arrows pointing right, with a dashed green bracket under the third and fourth stages, the way back from the fix to the build.»
+- **S51** (R61 How it works, D20): «each stage a card with a thin slate border that opens on its number (a ring with a counter, in green) and its lead in bold white, its text under them»
+- **S52** (R61 How it works, D20): «The arrows and the bracket are decoration, hidden from assistive technology.»
+- **S53** (R61 The gates, D21): «The panel has a head with a green check mark, "Todos los gates en verde" / "All gates green" (a text of the page's data) and, at its right, how many passed out of how many, "6/6", written by the layout and counted from the gates (never a typed figure).»
+- **S54** (R61 The gates, D21): «Under the head, one row per gate, in R48's order, with a rule between rows: a green check mark, the title in white monospace, the line in slate and a "PASS" mark at the right»
+- **S55** (R61 The gates, D14, D21): «The check marks and "PASS" are decoration, hidden from assistive technology and the same in both languages»
+- **S56** (R61 Speed, D22): «After the last row the terminal ends on a prompt: a grey "$" and a green block cursor that blinks, across both columns from 960px wide; with reduced motion (R21) the cursor stays still.»
+- **S57** (R61 Speed, D22): «The "$" and the cursor are decoration, hidden from assistive technology»
+- **S58** (R61 Where it is used, D23): «the arrow is slate and turns green and moves 3px to the right on hover and with the keyboard's focus»
 
 ## Artifacts
 
@@ -126,17 +140,17 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - S24: project-page «Project page 53»
 - S25: project-page «Project page 53»
 - S26: project-page «Project page 53»
-- S27: project-page «Project page 17», «Project page 18»
+- S27: project-page «Project page 17», «Project page 18» (changed by D19 to D23: scenarios to update)
 - S28: project-page «Project page 20», «Project page 54»
 - S29: project-page «Project page 54»
 - S30: project-page «Project page 55», «Project page 56»
-- S31: project-page «Project page 56»
+- S31: project-page «Project page 56» (changed by D19 to D23: scenarios to update)
 - S32: project-page «Project page 25»
-- S33: project-page «Project page 36»
-- S34: project-page «Project page 36»
+- S33: project-page «Project page 36» (changed by D19 to D23: scenarios to update)
+- S34: project-page «Project page 36» (changed by D19 to D23: scenarios to update)
 - S35: project-page «Project page 38»
 - S36: project-page «Project page 41»
-- S37: project-page «Project page 57»
+- S37: project-page «Project page 57» (changed by D19 to D23: scenarios to update)
 - S38: project-page «Project page 57»
 - S39: project-page «Project page 51» (no print scenario for this page, D7)
 - S40: view-transition «View transition 2», «View transition 3»
@@ -144,6 +158,20 @@ What changed (see `src/ui/project.mjs` `bddLayout`, `src/ui/project.css`, `src/u
 - S42: view-transition «View transition 2», «View transition 3»
 - S43: view-transition «View transition 13»
 - S44: view-transition «View transition 11»
+- S45: (new, scenarios pending)
+- S46: (new, scenarios pending)
+- S47: (new, scenarios pending)
+- S48: (new, scenarios pending)
+- S49: (new, scenarios pending)
+- S50: (new, scenarios pending)
+- S51: (new, scenarios pending)
+- S52: (new, scenarios pending)
+- S53: (new, scenarios pending)
+- S54: (new, scenarios pending)
+- S55: (new, scenarios pending)
+- S56: (new, scenarios pending)
+- S57: (new, scenarios pending)
+- S58: (new, scenarios pending)
 
 ## core
 **Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `tests/ui/fresh-dist.test.mjs`, `tests/hardening/project-pages.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
