@@ -1,7 +1,7 @@
 ---
 name: spec-writer
 description: Rol 1b del pipeline. Escribe en docs/spec.md las reglas de una feature a partir de las decisiones ya tomadas. Lo lanza el orquestador.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 omitClaudeMd: true
 tools: Read, Edit, Write, Bash, Glob, Grep, mcp__codegraph__codegraph_explore

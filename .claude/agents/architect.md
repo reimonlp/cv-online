@@ -1,7 +1,7 @@
 ---
 name: architect
 description: Rol 6 del pipeline. Revisa los límites entre módulos y la dirección de dependencias, y agrega property tests. Lo lanza el orquestador.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: medium
 omitClaudeMd: true
 tools: Read, Edit, Write, Bash, Glob, Grep, mcp__codegraph__codegraph_explore

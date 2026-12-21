@@ -1,7 +1,7 @@
 ---
 name: ui
 description: Rol 4 del pipeline. Conecta la feature a la página estática (`index.html`, `src/main.mjs`, `src/ui/`) y a los adapters. Lo lanza el orquestador.
-model: claude-opus-5-5
+model: claude-opus-5-6
 effort: medium
 omitClaudeMd: true
 tools: Read, Edit, Write, Bash, Glob, Grep, mcp__codegraph__codegraph_explore

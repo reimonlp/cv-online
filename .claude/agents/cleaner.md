@@ -1,7 +1,7 @@
 ---
 name: cleaner
 description: Rol 5 del pipeline. Refactor que preserva el comportamiento hasta CRAP ≤ 10 y DRY. Lo lanza el orquestador.
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 effort: low
 omitClaudeMd: true
 tools: Read, Edit, Write, Bash, Glob, Grep, mcp__codegraph__codegraph_explore
