@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, projectPage, sectionName, usageRows } from '../../src/core/pages.mjs';
-import { hasForbiddenText } from '../../src/core/rules.mjs';
+import { hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
 const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
@@ -442,10 +442,49 @@ test('R54 (S4–S8, S19, S23): the header follows the panel, shows its projected
   assert.deepEqual(home.page, { href: 'cinema/', label: both('Seguir leyendo →', 'Keep reading →') });
 });
 
-test('R54 (S67): six numbered sections in order, the screens fifth', () => {
-  assert.deepEqual(cinema.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'app', 'stack']);
-  cinema.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
-  assert.deepEqual([cinemaPart('app').name, cinemaPart('app').title], [both('05 · Las pantallas', '05 · The screens'), both('Votar y mirar los números', 'Voting and watching the numbers')]);
+test('R54 (S10, S11): seven sections in the order of the night, the screens fifth, the billboard sixth and the stack last', () => {
+  assert.deepEqual(cinema.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'app', 'billboard', 'stack']);
+  assert.deepEqual(cinema.sections.map((item) => [item.name, item.title]), [
+    [both('01 · El problema', '01 · The problem'), both('Una sala, una función, muchas opiniones', 'One room, one screening, many opinions')],
+    [both('02 · Cómo se vota', '02 · How the vote works'), both('De la cartelera al podio', 'From the line-up to the podium')],
+    [both('03 · Las reglas', '03 · The rules'), both('Una semana de jueves a miércoles', 'A week from Thursday to Wednesday')],
+    [both('04 · De Trello a la pantalla', '04 · From Trello to the screen'), both('El equipo cambia la cartelera, la web se actualiza sola', 'The team edits the line-up, the site updates itself')],
+    [both('05 · Las pantallas', '05 · The screens'), both('Votar y mirar los números', 'Voting and watching the numbers')],
+    [both('06 · En cartelera', '06 · Now showing'), both('La cartelera de 2022', 'The 2022 line-up')],
+    [both('07 · Con qué está hecho', '07 · What it is built with'), both('Sin contraseñas ni panel de carga', 'No passwords, no admin panel')]
+  ]);
+});
+
+test('R54 (S12): the billboard shows the three 2022 flyers in screening order, each with its description, film and date', () => {
+  assert.deepEqual(cinemaPart('billboard').posters.map(({ src, alt, caption, when }) => [src, alt, caption, when]), [
+    ['assets/site/cine-flyer-broly.webp', both('Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly', 'Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly'),
+      both('Dragon Ball Super: Broly'), both('14 sep. 2022 · función inaugural', 'Sep 14, 2022 · opening night')],
+    ['assets/site/cine-flyer-animatrix.webp', both('Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix', 'Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix'),
+      both('The Animatrix'), both('28 sep. 2022', 'Sep 28, 2022')],
+    ['assets/site/cine-flyer-moonfall.webp', both('Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall', 'Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall'),
+      both('Moonfall'), both('5 oct. 2022', 'Oct 5, 2022')]
+  ]);
+});
+
+test('R54 (S13): the billboard has the Cinema CEFI card, a square image with its description and caption; its images are registered and live only on this page', () => {
+  const { call, posters } = cinemaPart('billboard');
+  assert.equal(call.src, 'assets/site/cine-placa.webp');
+  assert.deepEqual(call.alt, both('Placa de Cinema CEFI: «Elegí la película», con la dirección cinecefi.franjainfounlp.ar', 'Cinema CEFI card: “Pick the film”, with the address cinecefi.franjainfounlp.ar'));
+  assert.deepEqual(call.caption, both('La placa que llevaba a la votación', 'The card that sent students to the vote'));
+  assert.equal(imageEntry(call.src).width, imageEntry(call.src).height);
+  for (const { src } of [...posters, call]) {
+    assert.ok(imageEntry(src), `${src} is registered`);
+    assert.ok(onlyOnThePage(src), `${src} is on no panel`);
+  }
+});
+
+test('R54 (S16): the billboard claims the announcements and the vote from October on, and calls no film of the three voted', () => {
+  const { lead, posters } = cinemaPart('billboard');
+  assert.deepEqual(lead, both(
+    'Cada función se anunciaba en las redes del Centro de Estudiantes; desde octubre, la película salía de la votación:',
+    "Every screening was announced on the Student Union's social accounts; from October on, the film came out of the vote:"
+  ));
+  assert.doesNotMatch(JSON.stringify(posters), /vot/i);
 });
 
 test('R54 (S11–S14, S84): four steps with no code beside the films window, which left the panel; four rule cards and four pass items', () => {
@@ -638,14 +677,14 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R52, R53, R55, R56 (S1, S2, S14): only the Germinator, reiBOT, Curso Inicial, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other five use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'curso-inicial', 'pyzza', 'centro-estudiantes']);
-  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 5);
+test('R48, R49, R52, R53, R54, R55, R56, R59 (S1, S2, S3): only the Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other four use the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
+  assert.equal(PAGES.filter((item) => !hasOwnLayout(item)).length, 4);
   assert.equal(hasOwnLayout(projectPage('bdd-pipeline')), false);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
-test('R49, R52, R53, R55, R56 (S3, S14): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+test('R49, R52, R53, R54, R55, R56 (S3, S10): a page with a layout of its own names its sections without their number; the template keeps it', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -658,6 +697,10 @@ test('R49, R52, R53, R55, R56 (S3, S14): a page with a layout of its own names i
   assert.deepEqual(curso.sections.map((item) => sectionName(curso, item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Las reglas', 'The rules'),
     both('Del código al calendario', 'From the code to the calendar'), both('Con qué está hecho', 'What it is built with')
+  ]);
+  assert.deepEqual(cinema.sections.map((item) => sectionName(cinema, item)), [
+    both('El problema', 'The problem'), both('Cómo se vota', 'How the vote works'), both('Las reglas', 'The rules'), both('De Trello a la pantalla', 'From Trello to the screen'),
+    both('Las pantallas', 'The screens'), both('En cartelera', 'Now showing'), both('Con qué está hecho', 'What it is built with')
   ]);
   assert.deepEqual(centro.sections.map((item) => sectionName(centro, item)), [
     both('La elección', 'The election'), both('Software para el CEFI', 'Software for the union'), both('Clases abiertas', 'Open classes')
