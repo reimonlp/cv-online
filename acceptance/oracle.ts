@@ -222,13 +222,12 @@ export function columnsOf(template: string) {
 /** R10: the least size of a control's touch target, in px, on each side. */
 export const TOUCH_TARGET = 44;
 
-/** R48: the figure of a usage row is its count; the bar is that count over the largest one (the 889 of the first row), in percent. */
-export const LARGEST_USE = 1100;
 /** R49: the area of Germinator with the most scenarios, whose bar is full. */
 export const LARGEST_AREA = 298;
 /** R48: the speed section has seven rows. */
 export const SPEED_ROWS = 7;
-export const barPercent = (count: number, largest: number = LARGEST_USE) => (count / largest) * 100;
+/** R48: a bar is its count over the largest one of its list, in percent. */
+export const barPercent = (count: number, largest: number) => (count / largest) * 100;
 
 /** R47: an endpoint is the path of an admin area or of an API, or the host that serves one. */
 export const namesEndpoint = (text: string) =>
@@ -291,3 +290,29 @@ export const arrivalLanguage = (stored: string | null | undefined, { refused = f
 
 /** How long a view transition lasts: the shared elements travel, the rest of the page crosses with a fade (R59). */
 export const TRANSITION_SECONDS = { shared: 0.6, rest: 0.35 };
+
+// ---------- The bdd-pipeline page's own layout (R61), written from the spec ----------
+
+/** R61: the slate of the page and the panel (Tailwind's slate): a grey with a cool blue tint, neither white nor black. */
+export const isSlate = ([r, g, b]: Rgba) => r < g && g < b && b - r >= 15 && b - r <= 70;
+
+/** R61: the head of the gates panel counts how many passed out of how many, and every gate passed. */
+export const passedOf = (total: number) => `${total}/${total}`;
+
+/** R61: what ages with the project and so the page shows none of: a count of commits, a span of its life and a version of a tool. */
+export const AGING_FIGURES: { kind: string; pattern: RegExp }[] = [
+  { kind: 'a count of commits', pattern: /\d[\d.,]*\s*(commits?|confirmaciones)\b/i },
+  { kind: "a span of the project's life", pattern: /\d[\d.,]*\s*(semanas|weeks?|meses|months?|días|days?|años|years?)\b/i },
+  { kind: 'a version of a tool', pattern: /\b(node(\.js)?|npm|vitest|typescript|ts)\s*v?\d+(\.\d+)*\b|\bv\d+\.\d+(\.\d+)?\b/i }
+];
+
+/** R61: the page's data holds no count, share, total or scenario figure of the projects that use it. */
+export const COUNT_KEYS = /^(count|share|scenarios|total|usageRows|sum)$/i;
+
+/** R61: a rule that puts the amber of the human gate, or the slate border of a stage, on a step must not depend on where the step is. */
+export const isPositional = (selector: string) => /:(nth-child|nth-of-type|nth-last-child|nth-last-of-type|first-child|last-child|first-of-type|last-of-type|only-child)\b/.test(selector);
+
+/** R61: a declared value that draws nothing: no border, shadow, outline or ground (a ground of transparent included). */
+export const drawsNothing = (value: string | undefined) => value === undefined
+  || /^(none|0|0px|transparent|initial|unset|inherit)?(\s+(none|solid|0|0px|transparent))*$/.test(value.trim())
+  || !/\d*[1-9]\d*px|#|rgb|[a-z]{3,}\(/.test(value.replace(/\bnone\b|\btransparent\b/g, ''));

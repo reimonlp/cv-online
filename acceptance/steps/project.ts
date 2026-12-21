@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { LARGEST_AREA, LARGEST_USE, SPEED_ROWS, barPercent, hasLayoutOfItsOwn, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { AGING_FIGURES, COUNT_KEYS, LARGEST_AREA, SPEED_ROWS, barPercent, drawsNothing, hasLayoutOfItsOwn, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
@@ -19,7 +19,7 @@ type StepDefinition = { pattern: RegExp; run: (world: World, ...values: string[]
 
 /** The helpers of the portfolio's steps this file builds on (handed over by index.ts, which owns them). */
 export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared' | 'lengthDeclared' | 'sidesOf' | 'laysInRow' | 'ancestorsUntil' | 'readText'
-  | 'languageCode' | 'inBothLanguages' | 'textsReachContrast' | 'chapterColour' | 'logoSize' | 'hexes' | 'inkOf' | 'backdropsOf' | 'print' | 'activate' | 'record'>;
+  | 'languageCode' | 'inBothLanguages' | 'textsReachContrast' | 'chapterColour' | 'logoSize' | 'hexes' | 'inkOf' | 'backdropsOf' | 'print' | 'activate' | 'record' | 'sharedHeader'>;
 
 // What tells the two pages apart for the steps they share: the name the scenarios give each, its folder, its panel on the portfolio, the
 // chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.
@@ -65,7 +65,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const position = (value: string) => Number(value) - 1;
   // The author's name, or one of its words, exactly as written: a scenario cannot look for a name that is no one's.
   const knowsName = (name: string) => { if (name !== PROFILE.name && !PROFILE.name.split(' ').includes(name)) fail(`"${name}" is not the author's name`); };
-  const PLACES = ['under the steps of section 02', 'beside the steps of section 02 and stays in view while they scroll'];
 
   // ---------- Where things are on the page ----------
 
@@ -73,10 +72,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const parts = (w: World) => Array.from(main(w).querySelectorAll('section.part'));
   const ownLayout = (w: World) => parts(w).length > 0;
   const onGerminator = (w: World) => idOf(w) === 'germinator';
+  const onBddPage = (w: World) => idOf(w) === 'bdd-pipeline';
   const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
   const onCoursePage = (w: World) => idOf(w) === 'curso-inicial';
   const onCinemaPage = (w: World) => idOf(w) === 'cinema';
-  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero')
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero')
     : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
   const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
   // A section is found by its place among the parts, or on the template by the number its name line starts with.
@@ -89,6 +89,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (!ownLayout(w)) {
       const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
       return { node: figure, number: text(figure.querySelector('dt')), line: text(figure.querySelector('dd')) };
+    }
+    // bdd-pipeline's summary of the run: one passed check per line, a number in bold and its words.
+    if (onBddPage(w)) {
+      const item = nth(all(w, 'main .bd-checks > li'), at, 'figure');
+      const number = text(item.querySelector('b'));
+      return { node: item, number, line: text(item).slice(number.length).trim() };
     }
     // Germinator's readout strip: each cell a value and its line, as the template's.
     if (onGerminator(w)) {
@@ -118,10 +124,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       : { node: bubble, number: text(bubble.querySelector('b')), line: text(bubble.querySelector('span')) };
   };
   // The accent shows on the numbers of the figures and on the name lines.
-  const accentNodes = (w: World) => (onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
+  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : ownLayout(w) ? [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')] : [query(w, '.figures dt'), query(w, '.num')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
-    const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('ci-day') && !item.closest('li, figure, .actions'));
+    const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('ci-day') && !item.closest('li, figure, .actions, .bd-suite'));
     return found.length === 1 ? found[0] : fail(`Section "${text(node.querySelector('h2'))}" has ${found.length} paragraphs of its own`);
   };
   // A step as it reads: the sent bubble that repeats its command (reiBOT) is a piece of its own.
@@ -131,7 +137,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     return text(copy);
   };
   const stepsOf = (w: World, number = '02') => Array.from(section(w, number).querySelectorAll('ol > li')).filter((item) => !item.closest('figure'));
-  const frame = (w: World) => query(w, 'main figure');
   const contact = (w: World) => query(w, '#contacto');
   const listOf = (w: World, number: string) => Array.from(section(w, number).querySelectorAll('li')).filter((item) => !item.closest('figure'));
   const nth = <T,>(items: T[], at: string, what: string) => items[position(at)] ?? fail(`The page has no ${what} ${at}`);
@@ -315,14 +320,18 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (code(w) !== language) fail(`The page is in ${code(w)}`);
     const document = open(w);
     const allowed = [...allowedTexts(w, language)];
-    const counts = new Set(data(w).sections.flatMap((item: { uses?: unknown[] }) => item.uses ?? []).map((use: { count: number }) => String(use.count)));
+    // The layout writes one text of its own: how many gates passed out of how many, counted from the gates (R61).
+    const gates = data(w).sections.find((item: { cards?: unknown[] }) => item.cards)?.cards.length;
+    const written = new Set(gates ? [passedOf(gates)] : []);
+    // The template pages show the counts of their rows, which are data (R48).
+    for (const item of data(w).sections.flatMap((section: { uses?: unknown[] }) => section.uses ?? []) as { count?: number }[]) if (item.count !== undefined) written.add(String(item.count));
     // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
     const walker = document.createTreeWalker(document.body, 4);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const holder = node.parentElement!;
       const spoken = words(node.textContent ?? '');
-      if (!spoken || holder.closest('script, style, .loop, .narration, .wa, .sr-only, .android .status')) continue;
-      if (!allowed.some((item) => item.includes(spoken)) && !counts.has(spoken)) fail(`"${spoken}" is no text of the page data`);
+      if (!spoken || holder.closest('script, style, .loop, .narration, .wa, .sr-only, .android .status, .bd-ghost')) continue;
+      if (!allowed.some((item) => item.includes(spoken)) && !written.has(spoken)) fail(`"${spoken}" is no text of the page data`);
     }
     const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
       .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
@@ -431,12 +440,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const figure = figureOf(w, at);
       same(figure.number, number, `Figure ${at}`);
       same(figure.line, line, `Figure ${at}'s line`);
-    } },
-    { pattern: /^the figures of the <page> project page sit (two by two|four in a row|<layout>)$/, run: (w, layout) => {
-      const count = columns(w, query(w, '.figures'));
-      if (layout !== 'two by two' && layout !== 'four in a row') fail(`Unknown layout "${layout}"`);
-      const expected = layout === 'two by two' ? 2 : 4;
-      if (count !== expected) fail(`The figures are in ${count} columns, not ${expected}`);
     } },
     // ---------- Sections ----------
     { pattern: /^the number and name lines of the <page> project page's sections read, in order, "(.+)"$/, run: (w, lines) => {
@@ -614,7 +617,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       }
     } },
     { pattern: /^the bdd-pipeline project page's ground is the slate #020617 with a #1e293b glow$/, run: (w) => groundNames(w, ['#020617', '#1e293b']) },
-    { pattern: /^the accent of the bdd-pipeline project page is the emerald #34d399$/, run: (w) => accentIs(w, [query(w, 'h1 em'), query(w, '.figures dt'), query(w, '.num')], '#34d399') },
+    { pattern: /^the accent of the bdd-pipeline project page is the emerald #34d399$/, run: (w) => accentIs(w, accentNodes(w), '#34d399') },
     { pattern: /^the title of the bdd-pipeline project page is a first-level heading reading "bdd-pipeline" with "pipeline" in the accent$/, run: (w) => {
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -635,81 +638,19 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
       if (button.getAttribute('target') !== '_blank' || !(button.getAttribute('rel') ?? '').split(/\s+/).includes('noopener')) fail('The button does not open a new tab without the opener');
     } },
-    { pattern: /^the first figure of the bdd-pipeline project page is the sum of the counts of its usage rows$/, run: (w) => {
-      const shown = Number(text(header(w).querySelector('.figures > * dt')).replace(/[.,]/g, ''));
-      const counts = listOf(w, '05').map((row) => Number(Array.from(row.querySelectorAll('*')).filter((node) => !node.children.length).map(text).find((item) => /^\d+$/.test(item))));
-      if (counts.length !== 6 || counts.some(Number.isNaN)) fail(`The usage rows show the counts ${counts}`);
-      const sum = counts.reduce((total, count) => total + count, 0);
-      if (shown !== sum) fail(`The first figure is ${shown}, the counts add up to ${sum}`);
-    } },
     { pattern: /^the steps of section 02 of the bdd-pipeline project page show "(.+)" as code$/, run: (w, roles) => {
       same(stepsOf(w).flatMap((item) => Array.from(item.querySelectorAll('code')).map(text)).join(', '), roles, 'The code in the steps');
-    } },
-    { pattern: /^section 02 of the bdd-pipeline project page shows the case diagram of the bdd-pipeline panel in a window frame$/, run: (w) => {
-      const figure = section(w, '02').querySelector('figure') ?? fail('Section 02 has no frame');
-      if (!figure.querySelector('.bar') || !figure.querySelector('.loop')) fail('The frame has no window header or no case');
-      const rows = (world: World, scope: string) => Array.from(world.document.querySelectorAll(`${scope} .loop [data-row]`)).map((row) => `${(row as HTMLElement).dataset.row}: ${words(row.textContent ?? '')}`);
-      const expected = rows(panelIn(code(w)), '#bdd-pipeline');
-      const got = rows(w, 'main figure');
-      if (JSON.stringify(got) !== JSON.stringify(expected) || !got.length) fail(`The page's case is ${JSON.stringify(got)}, not the panel's`);
-    } },
-    { pattern: /^the window frame of the bdd-pipeline project page sits (.+)$/, run: (w, place) => {
-      const figure = frame(w);
-      const steps = Array.from(section(w, '02').querySelectorAll('ol')).find((item) => !item.closest('figure')) ?? fail('Section 02 has no steps');
-      const common = Array.from(h.ancestorsUntil(figure, undefined)).find((node) => node.contains(steps)) ?? fail('The steps and the frame share no container');
-      if (!PLACES.includes(place)) fail(`Unknown place "${place}"`);
-      if (place.startsWith('under')) {
-        if (laysInRow(w, common) || !(steps.compareDocumentPosition(figure) & 4)) fail('The frame is not under the steps');
-        return;
-      }
-      if (!laysInRow(w, common)) fail('The frame is not beside the steps');
-      const holder = [figure, ...h.ancestorsUntil(figure, undefined).filter((node) => common.contains(node) && node !== common)].find((node) => declared(w, node, 'position') === 'sticky');
-      if (!holder || declared(w, holder, 'top') === undefined) fail('The frame does not stay in view: nothing holding it is sticky with a top offset');
     } },
     { pattern: /^gate card (.+) of the bdd-pipeline project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
       const card = nth(listOf(w, '03'), at, 'gate card');
       same(text(card.querySelector('h3')), title, `Gate card ${at}'s title`);
       same(text(card.querySelector('p')), line, `Gate card ${at}'s line`);
     } },
-    { pattern: /^the gate cards of the bdd-pipeline project page are in (.+) columns$/, run: (w, count) => {
-      const list = listOf(w, '03')[0].parentElement!;
-      if (listOf(w, '03').length !== 6) fail(`${listOf(w, '03').length} gate cards`);
-      if (columns(w, list) !== Number(count)) fail(`The cards are in ${columns(w, list)} columns, not ${count}`);
-    } },
     { pattern: /^speed row (.+) of the bdd-pipeline project page has the code tag "(.+)" and reads "(.+)"$/, run: (w, at, tag, line) => {
       const row = nth(listOf(w, '04'), at, 'speed row');
       const mark = row.querySelector('code') ?? fail(`Speed row ${at} has no code tag`);
       same(text(mark), tag, `Speed row ${at}'s tag`);
       same(text(row.querySelector('p')), line, `Speed row ${at}'s line`);
-    } },
-    { pattern: /^the tag of every speed row of the bdd-pipeline project page sits (above|beside|<place>) its line$/, run: (w, place) => {
-      const rows = listOf(w, '04');
-      if (place !== 'above' && place !== 'beside') fail(`Unknown place "${place}"`);
-      if (rows.length !== SPEED_ROWS) fail(`${rows.length} speed rows, not ${SPEED_ROWS}`);
-      for (const row of rows) {
-        const [tag, line] = [row.querySelector('code')!, row.querySelector('p')!];
-        if (!(tag.compareDocumentPosition(line) & 4)) fail('A tag does not come before its line');
-        if (laysInRow(w, row) !== (place === 'beside')) fail(`A tag sits ${place === 'beside' ? 'above' : 'beside'} its line`);
-      }
-    } },
-    { pattern: /^usage row (.+) of the bdd-pipeline project page links "(.+)" and "(.+)" to (\S+) and shows the count (.+)$/, run: (w, at, name, note, address, count) => {
-      const row = nth(listOf(w, '05'), at, 'usage row');
-      const links = Array.from(row.querySelectorAll('a'));
-      if (links.length !== 1) fail(`Usage row ${at} has ${links.length} links`);
-      // The name and the note are two pieces of one link; the stylesheet, not a space, keeps them apart.
-      same(text(links[0]).replace(/\s/g, ''), `${name}${note}`.replace(/\s/g, ''), `Usage row ${at}'s link`);
-      if (!text(links[0]).startsWith(name)) fail(`Usage row ${at}'s link does not open with "${name}"`);
-      same(links[0].getAttribute('href') ?? '', address, `Usage row ${at} leads to`);
-      const counts = Array.from(row.querySelectorAll('*')).filter((node) => !node.children.length && !links[0].contains(node) && text(node) === count);
-      if (counts.length !== 1 || !inAccessibilityTree(w.sheet, counts[0], w.media)) fail(`Usage row ${at} does not show the count ${count} as text`);
-    } },
-    { pattern: /^the bar of usage row (.+) of the bdd-pipeline project page is (.+)\/(\d+) of the full bar$/, run: (w, at, count, largest) => {
-      if (Number(largest) !== LARGEST_USE) fail(`The full bar is ${LARGEST_USE}, the largest count, not ${largest}`);
-      barIs(nth(listOf(w, '05'), at, 'usage row'), Number(count), LARGEST_USE);
-    } },
-    { pattern: /^the bar of usage row (.+) of the bdd-pipeline project page is hidden from screen readers$/, run: (w, at) => {
-      const bar = nth(listOf(w, '05'), at, 'usage row').querySelector('.track') ?? fail(`Usage row ${at} has no bar`);
-      if (inAccessibilityTree(w.sheet, bar, w.media)) fail(`The bar of usage row ${at} is read by screen readers`);
     } },
     { pattern: /^the hero is the only visible text of the portfolio that names "(.+)"$/, run: (w, name) => {
       knowsName(name);
@@ -758,7 +699,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const family = (world: World, node: Element) => [node, ...Array.from(node.querySelectorAll('*')), ...h.ancestorsUntil(node, undefined).filter((item) => item.closest('.loop'))];
       const [here, there] = [family(w, mine), family(home, theirs)];
       if (here.length !== there.length) fail(`The ${which} row has ${here.length} parts, the panel's ${there.length}`);
-      const properties = [...new Set([w.cssSource, home.cssSource].flatMap((css) => parseStylesheet(css).flatMap((rule) => [...rule.declarations.keys()])))];
+      const properties = [...new Set([w.cssSource, home.cssSource].flatMap((css) => parseStylesheet(css).flatMap((rule) => [...rule.declarations.keys()])))]
+        // The shared names (R59) are the page's own: the panel names its chain only while it flows.
+        .filter((property) => property !== 'view-transition-name');
       here.forEach((node, index) => {
         const twin = there[index];
         if (node.tagName !== twin.tagName || node.getAttribute('class') !== twin.getAttribute('class')) fail(`${node.tagName}.${node.getAttribute('class')} of the ${which} row is ${twin.tagName}.${twin.getAttribute('class')} on the panel`);
@@ -2853,10 +2796,552 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } }
   ];
 
+
+  // ---------- The steps of the bdd-pipeline page's own layout, the panel's pipeline run (R61) ----------
+
+  type State = 'rest' | 'hover' | 'focus';
+  const parsed = new Map<string, ReturnType<typeof parseStylesheet>>();
+  const sheetRules = (w: World) => { if (!parsed.has(w.cssSource)) parsed.set(w.cssSource, parseStylesheet(w.cssSource)); return parsed.get(w.cssSource)!; };
+  type Mark = 'human gate' | 'way back';
+  const onBdd = (w: World) => { if (idOf(w) !== 'bdd-pipeline') fail('The bdd-pipeline project page is not open'); };
+  const bd = (w: World, selector: string) => { onBdd(w); return query(w, selector); };
+  const bdAll = (w: World, selector: string) => { onBdd(w); const found = all(w, selector); return found.length ? found : fail(`The page has no ${selector}`); };
+  const phasesOf = (w: World) => Array.from(bd(w, 'main .bd-phases').querySelectorAll(':scope > li'));
+  const howSteps = (w: World): { gate?: string; lead: Record<Language, string> }[] => data(w).sections.find((item: { steps?: unknown[] }) => item.steps)?.steps ?? fail('The page data has no steps');
+  const gateRows = (w: World) => bdAll(w, 'main .bd-passed > li');
+  const speedRows = (w: World) => bdAll(w, 'main .bd-lines > li');
+  const usageRows = (w: World) => bdAll(w, 'main .bd-runs > li');
+  // The family a node is set in, as the cascade gives it: the heaviest rule of `font` or `font-family` that reaches it, or its parent's.
+  const monoIn = (w: World, node: Element): boolean => {
+    for (let at: Element | null = node; at; at = at.parentElement) {
+      const holder = at;
+      const found = sheetRules(w).filter((rule) => rule.conditions.every((condition) => mediaMatches(condition, w.media)) && (rule.declarations.has('font') || rule.declarations.has('font-family')))
+        .flatMap((rule) => rule.selectors.filter((selector) => { try { return !/::?(before|after)\s*$/.test(selector) && holder.matches(selector); } catch { return false; } })
+          .map((selector) => ({ rule, weight: weightOf(selector) })));
+      found.sort((a, b) => a.weight - b.weight || a.rule.order - b.rule.order);
+      const best = found.at(-1);
+      if (best) return /JetBrains Mono/.test(w.sheet.resolve(holder, best.rule.declarations.get('font')?.value ?? best.rule.declarations.get('font-family')!.value, w.media));
+    }
+    return false;
+  };
+  const colourOf = (w: World, node: Element) => coloursIn(w.sheet.resolve(node, w.sheet.inherited(node, 'color', w.media) ?? '', w.media))[0];
+  const familyIs = (w: World, node: Element, family: Light) => { const colour = colourOf(w, node); return !!colour && lightFamily(colour) === family; };
+  type Light = ReturnType<typeof lightFamily>;
+  const isSilent = (content: string | undefined) => generatedIsSilent(content);
+
+  // What the cascade gives the ::before or ::after of a node at rest, on hover or with the keyboard's focus: the last of the heaviest rules.
+  const weightOf = (selector: string) => {
+    const flat = selector.replace(/::?(before|after)\s*$/, '').replace(/:(?:is|not)\(([^()]*)\)/g, ' $1');
+    return (flat.match(/#[\w-]+/g) ?? []).length * 10000 + (flat.match(/\.[\w-]+|\[[^\]]*\]|:[\w-]+/g) ?? []).length * 100
+      + (flat.replace(/\[[^\]]*\]|\([^)]*\)/g, '').match(/(^|[\s>+~])[a-z][\w-]*/gi) ?? []).length;
+  };
+  type Candidate = { selector: string; rule: ReturnType<typeof parseStylesheet>[number] };
+  const pseudoCandidates = (w: World, node: Element, pseudo: 'before' | 'after', state: State): Candidate[] => {
+    const ending = new RegExp(`::?${pseudo}\\s*$`);
+    const allowed = state === 'hover' ? [':hover'] : state === 'focus' ? [':focus-visible', ':focus'] : [];
+    const applies = (selector: string) => {
+      if (!ending.test(selector)) return false;
+      const base = selector.replace(ending, '');
+      if ((base.match(/:(?:hover|focus-visible|focus-within|focus|active)\b/g) ?? []).some((item) => !allowed.includes(item))) return false;
+      try { return node.matches(base.replace(/:(?:hover|focus-visible|focus)\b/g, '') || '*'); } catch { return false; }
+    };
+    return sheetRules(w).filter((rule) => rule.conditions.every((condition) => mediaMatches(condition, w.media)))
+      .flatMap((rule) => rule.selectors.filter(applies).map((selector) => ({ selector, rule })));
+  };
+  const pseudoIn = (w: World, node: Element, pseudo: 'before' | 'after', property: string, state: State = 'rest') => {
+    const found = pseudoCandidates(w, node, pseudo, state).filter(({ rule }) => rule.declarations.has(property))
+      .map(({ selector, rule }) => ({ declaration: rule.declarations.get(property)!, weight: weightOf(selector), order: rule.order }));
+    found.sort((a, b) => Number(a.declaration.important) - Number(b.declaration.important) || a.weight - b.weight || a.order - b.order);
+    const value = found.at(-1)?.declaration.value;
+    return value === undefined ? undefined : words(w.sheet.resolve(node, value, w.media));
+  };
+  const pseudoColour = (w: World, node: Element, pseudo: 'before' | 'after', property: string, state: State = 'rest') =>
+    coloursIn(pseudoIn(w, node, pseudo, property, state) ?? '').find((colour) => colour[3] > 0);
+  // A mark of the run drawn by the stylesheet: content that is there, is drawn and is silent to assistive technology.
+  const silentMark = (w: World, node: Element, pseudo: 'before' | 'after', what: string, shows?: string) => {
+    const content = pseudoIn(w, node, pseudo, 'content');
+    if (content === undefined || content === 'none') fail(`${what} draws no ::${pseudo}`);
+    if (shows !== undefined && !content.includes(shows)) fail(`${what} draws ${content}, not "${shows}"`);
+    return content;
+  };
+  const hiddenMark = (w: World, node: Element, pseudo: 'before' | 'after', what: string) => {
+    const content = pseudoIn(w, node, pseudo, 'content');
+    if (content !== undefined && content !== 'none' && !isSilent(content)) fail(`${what} is read by assistive technology: ${content}`);
+  };
+  const boxless = (w: World, node: Element, what: string) => {
+    for (const property of ['border', 'border-width', 'border-top', 'border-right', 'border-bottom', 'border-left', 'background', 'background-color', 'background-image', 'box-shadow', 'outline']) {
+      if (!drawsNothing(declared(w, node, property))) fail(`${what} sits in a box: ${node.tagName.toLowerCase()} declares ${property}: ${declared(w, node, property)}`);
+    }
+  };
+
+  // The way back is drawn by a dashed green bracket on a pseudo-element of a step or of the list; which one comes from its selector.
+  const bracketsIn = (w: World, list: Element) => {
+    const found: { node: Element; pseudo: 'before' | 'after'; selector: string }[] = [];
+    for (const node of [list, ...Array.from(list.children)]) for (const pseudo of ['before', 'after'] as const) {
+      for (const { selector, rule } of pseudoCandidates(w, node, pseudo, 'rest')) {
+        const border = ['border', 'border-top', 'border-right', 'border-bottom', 'border-left'].map((property) => rule.declarations.get(property)?.value ?? '').join(' ');
+        const painted = coloursIn(w.sheet.resolve(node, border, w.media)).some((colour) => colour[3] > 0 && lightFamily(colour) === 'emerald');
+        if (/dashed/.test(border) && painted && (pseudoIn(w, node, pseudo, 'content') ?? 'none') !== 'none') found.push({ node, pseudo, selector });
+      }
+    }
+    return found;
+  };
+  // The selectors of the rules that style a node and set one of the properties, apart from the pseudo-elements.
+  const selectorsStyling = (w: World, node: Element, properties: string[]) => sheetRules(w)
+    .filter((rule) => rule.conditions.every((condition) => mediaMatches(condition, w.media)) && properties.some((property) => rule.declarations.has(property)))
+    .flatMap((rule) => rule.selectors.filter((selector) => { try { return !/::?(before|after)\s*$/.test(selector) && node.matches(selector); } catch { return false; } }));
+  const isAmberGate = (w: World, step: Element) => {
+    const border = declared(w, step, 'border') ?? '';
+    return /dashed/.test(border) && coloursIn(border).some((colour) => colour[3] > 0 && lightFamily(colour) === 'amber');
+  };
+  const markedStep = (w: World, mark: Mark) => {
+    const steps = phasesOf(w);
+    if (mark === 'human gate') return steps.findIndex((step) => isAmberGate(w, step));
+    const list = bd(w, 'main .bd-phases');
+    return steps.findIndex((step) => bracketsIn(w, list).some((bracket) => bracket.node === step));
+  };
+
+  const arrowState = new WeakMap<World, State>();
+  const shiftOf = (value: string | undefined) => {
+    if (!value || value === 'none') return 0;
+    const found = /^(-?[\d.]+)px/.exec(value) ?? /translate(?:X)?\(\s*(-?[\d.]+)px/.exec(value);
+    return found ? parseFloat(found[1]) : 0;
+  };
+  const arrowShift = (w: World, link: Element, state: State) => shiftOf(pseudoIn(w, link, 'after', 'translate', state)) + shiftOf(pseudoIn(w, link, 'after', 'transform', state));
+  const usageLink = (w: World, at: string) => nth(usageRows(w), at, 'usage row').querySelector('a') ?? fail(`Usage row ${at} has no link`);
+
+  const bddLayoutSteps: StepDefinition[] = [
+    // ---------- Under the figures, the template's row, and the run's summary on the pages that use neither ----------
+    { pattern: /^the figures of the (<project>) project page sit (<layout>)$/, run: (w, project, layout) => {
+      if (idOf(w) !== subjectOf(project).id) fail(`The ${project} project page is not open`);
+      if (layout !== 'two by two' && layout !== 'four in a row') fail(`Unknown layout "${layout}"`);
+      const count = columns(w, query(w, '.figures'));
+      const expected = layout === 'two by two' ? 2 : 4;
+      if (count !== expected) fail(`The figures are in ${count} columns, not ${expected}`);
+    } },
+    { pattern: /^figure (.+) of the bdd-pipeline project page is the number of (.+)$/, run: (w, at, source) => {
+      const shown = Number(figureOf(w, at).number);
+      const expected = ({
+        'projects in its uses list': () => usageRows(w).length,
+        "roles of the bdd-pipeline panel's chain": () => Array.from(panelIn(code(w)).document.querySelectorAll('#bdd-pipeline .loop [data-row]')).filter((row) => row.querySelector('code')).length
+      } as Record<string, () => number>)[source] ?? fail(`Unknown source "${source}"`);
+      if (shown !== expected()) fail(`Figure ${at} is ${shown}, the ${source} are ${expected()}`);
+    } },
+
+    // ---------- Grid and ghost ----------
+    { pattern: /^the background of the bdd-pipeline project page paints the panel's slate grid of (.+)px squares behind the hero, edge to edge of the screen, fading out under the hero$/, run: (w, square) => {
+      onBdd(w);
+      const ground = open(w).body;
+      const painted = splitList(['background', 'background-image'].map((property) => declared(w, ground, property) ?? '').join(', '));
+      const squares = painted.filter((layer) => /gradient/.test(layer) && coloursIn(layer).some((colour) => colour[3] > 0 && isSlate(colour)) && new RegExp(`\\b${square}px\\s+${square}px\\b`).test(layer));
+      if (squares.length < 2) fail(`The ground paints ${squares.length} layers of ${square}px slate lines, not the grid's two`);
+      if (squares.some((layer) => /no-repeat|repeat-[xy]/.test(layer))) fail('The grid does not repeat to the edges of the screen');
+      const fade = painted.findIndex((layer) => /linear-gradient/.test(layer) && /transparent/.test(layer.split(',')[0] + layer.split(',')[1]) && coloursIn(layer).some((colour) => colour[3] === 1));
+      if (fade < 0 || fade > painted.indexOf(squares[0])) fail('Nothing fades the grid out under the hero: no ground gradient is painted over it');
+      for (const node of [open(w).documentElement, ground]) if (/\d(px|%)/.test(declared(w, node, 'max-width') ?? '')) fail('The ground is held in a column narrower than the screen');
+    } },
+    { pattern: /^no element of the bdd-pipeline project page draws the grid$/, run: (w) => {
+      onBdd(w);
+      for (const node of all(w, 'body *')) {
+        const layers = ['background', 'background-image'].map((property) => declared(w, node, property) ?? '').join(', ');
+        if (/gradient/.test(layers) && /\b\d+px\s+\d+px\b/.test(layers) && coloursIn(layers).some((colour) => colour[3] > 0 && isSlate(colour))) fail(`${node.className || node.tagName} draws the grid`);
+      }
+    } },
+    { pattern: /^the bdd-pipeline project page shows the panel's outlined ghost "(.+)" behind the hero, in (.+) lines$/, run: (w, ghost, lines) => {
+      const node = bd(w, 'main .bd-ghost');
+      const spoken = Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => words(child.textContent ?? ''));
+      same(spoken.join(' / '), ghost, 'The ghost');
+      if (node.querySelectorAll('br').length + 1 !== Number(lines)) fail(`The ghost is in ${node.querySelectorAll('br').length + 1} lines, not ${lines}`);
+      const [fill, stroke] = [declared(w, node, 'color'), declared(w, node, '-webkit-text-stroke')];
+      if (fill === undefined || coloursIn(fill).some((colour) => colour[3] === 1) || !stroke || stroke === 'none') fail(`The ghost is not outlined (fill ${fill}, stroke ${stroke})`);
+      if (declared(w, node, 'position') !== 'absolute' || !(Number(declared(w, node, 'z-index') ?? NaN) < 0)) fail('The ghost is not placed behind the hero');
+    } },
+    { pattern: /^the ghost of the bdd-pipeline project page is hidden from assistive technology$/, run: (w) => {
+      const node = bd(w, 'main .bd-ghost');
+      if (node.getAttribute('aria-hidden') !== 'true' || inAccessibilityTree(w.sheet, node, w.media)) fail('The ghost is read by screen readers');
+    } },
+
+    // ---------- The hero ----------
+    { pattern: /^the hero of the bdd-pipeline project page shows the role chain of the bdd-pipeline panel, with no window frame, no border and no header$/, run: (w) => {
+      const chain = bd(w, 'main .bd-hero .bd-case');
+      const rows = (world: World, scope: string) => Array.from(world.document.querySelectorAll(`${scope} .loop [data-row]`)).map((row) => `${(row as HTMLElement).dataset.row}: ${words(row.textContent ?? '')}`);
+      const [got, expected] = [rows(w, 'main .bd-hero .bd-case'), rows(panelIn(code(w)), '#bdd-pipeline')];
+      if (!got.length || JSON.stringify(got) !== JSON.stringify(expected)) fail(`The hero's chain is ${JSON.stringify(got)}, not the panel's`);
+      if (chain.querySelector('.bar, .addr, .ctl')) fail('The chain has a window header');
+      for (const node of [chain, ...Array.from(chain.children).filter((child) => !child.matches('figcaption'))]) boxless(w, node, 'The chain');
+    } },
+    { pattern: /^the role chain of the bdd-pipeline project page is captioned "(.+)" under it, in small monospace capitals in slate$/, run: (w, caption) => {
+      const chain = bd(w, 'main .bd-hero .bd-case');
+      const note = chain.querySelector('figcaption') ?? fail('The chain has no caption');
+      same(text(note), caption, 'The caption');
+      if (!(chain.querySelector('.loop')!.compareDocumentPosition(note) & 4)) fail('The caption is not under the chain');
+      if (fontSize(w, note) > 13) fail(`The caption is ${fontSize(w, note)}px, not small`);
+      if (!monoIn(w, note)) fail('The caption is not set in JetBrains Mono');
+      if (w.sheet.inherited(note, 'text-transform', w.media) !== 'uppercase') fail('The caption is not in capitals');
+      const ink = colourOf(w, note);
+      if (!ink || !isSlate(ink)) fail(`The caption is in ${w.sheet.inherited(note, 'color', w.media)}, not slate`);
+    } },
+    { pattern: /^section 02 of the bdd-pipeline project page holds no case$/, run: (w) => {
+      onBdd(w);
+      if (section(w, '02').querySelector('.loop, figure, .case-frame, .case-body')) fail('Section 02 holds a case');
+    } },
+    { pattern: /^the hero copy of the bdd-pipeline project page holds, in order, the label, the logo, the title, the pitch and the buttons$/, run: (w) => {
+      const copy = bd(w, 'main .bd-hero .bd-copy');
+      const roles = Array.from(copy.children).map((node) => (node.matches('.kicker') ? 'label' : node.matches('.bdd-mark') ? 'logo' : node.tagName === 'H1' ? 'title' : node.matches('.pitch') ? 'pitch' : node.matches('.actions') ? 'buttons' : node.tagName));
+      same(roles.join(', '), 'label, logo, title, pitch, buttons', 'The copy holds');
+      for (const node of Array.from(copy.children)) if (declared(w, node, 'order') !== undefined) fail(`${node.className || node.tagName} is moved out of the reading order`);
+    } },
+    { pattern: /^the role chain of the bdd-pipeline project page sits (under|at the right of|<place>) the copy$/, run: (w, place) => {
+      const hero = bd(w, 'main .bd-hero');
+      const [copy, chain] = [query(w, 'main .bd-copy'), query(w, 'main .bd-case')];
+      if (place !== 'under' && place !== 'at the right of') fail(`Unknown place "${place}"`);
+      if (!(copy.compareDocumentPosition(chain) & 4) || declared(w, chain, 'order') !== undefined) fail('The chain does not come after the copy');
+      if (laysInRow(w, hero) !== (place === 'at the right of')) fail(`The chain is not ${place} the copy`);
+    } },
+
+    // ---------- The run's summary ----------
+    { pattern: /^the figures of the bdd-pipeline project page are a list under the hero, on one panel with a green rule at its left$/, run: (w) => {
+      const list = bd(w, 'main .bd-checks');
+      if (list.tagName !== 'UL' || list.children.length !== 4) fail('The figures are not one list of four');
+      if (!(bd(w, 'main .bd-hero').compareDocumentPosition(list) & 4)) fail('The figures are not under the hero');
+      const rule = declared(w, list, 'border-left') ?? '';
+      if (!/(^|\s)3px\b/.test(rule) || !coloursIn(rule).map(hexOf).includes('#059669')) fail(`The panel's rule is "${rule}", not 3px of #059669`);
+      const border = declared(w, list, 'border') ?? '';
+      if (!/(^|\s)1px\b/.test(border) || !coloursIn(w.sheet.resolve(list, border, w.media)).some(isSlate)) fail(`The panel's border is "${border}", not thin slate`);
+    } },
+    { pattern: /^the summary of the bdd-pipeline project page is no wider than its text and the screen$/, run: (w) => {
+      const list = bd(w, 'main .bd-checks');
+      if (!/^(fit-content|max-content)/.test(declared(w, list, 'width') ?? '')) fail(`The summary is ${declared(w, list, 'width') ?? 'as wide as its holder'}, not shrunk to its text`);
+      if (declared(w, list, 'max-width') !== '100%') fail(`The summary's max-width is ${declared(w, list, 'max-width')}, not the screen's`);
+    } },
+    { pattern: /^every figure of the bdd-pipeline project page is one line in monospace: a green check mark, its number in bold and its label$/, run: (w) => {
+      for (const item of bdAll(w, 'main .bd-checks > li')) {
+        const what = `"${text(item)}"`;
+        if (!monoIn(w, item)) fail(`${what} is not set in JetBrains Mono`);
+        const [number] = Array.from(item.children);
+        if (!number || number.tagName !== 'B' || !text(item).startsWith(text(number)) || text(item) === text(number)) fail(`${what} does not read as a number before its label`);
+        if (item.querySelector('br') || /flex|grid/.test(declared(w, item, 'display') ?? '')) fail(`${what} is not one line`);
+        if (!familyIs(w, number, 'white')) fail(`The number of ${what} is not white`);
+        silentMark(w, item, 'before', `The check of ${what}`, '✓');
+        const mark = pseudoColour(w, item, 'before', 'color');
+        if (!mark || lightFamily(mark) !== 'emerald') fail(`The check of ${what} is not green`);
+      }
+    } },
+    { pattern: /^the check marks of the bdd-pipeline project page's figures are hidden from assistive technology$/, run: (w) => {
+      for (const item of bdAll(w, 'main .bd-checks > li')) { silentMark(w, item, 'before', 'A check mark'); hiddenMark(w, item, 'before', 'A check mark'); }
+    } },
+    { pattern: /^the figures of the bdd-pipeline project page are in (.+) columns$/, run: (w, count) => {
+      const list = bd(w, 'main .bd-checks');
+      if (columns(w, list) !== Number(count) || laysInRow(w, list)) fail(`The figures are in ${columns(w, list)} columns, not ${count}`);
+    } },
+    { pattern: /^no figure of the bdd-pipeline project page sits in a box of its own$/, run: (w) => {
+      for (const item of bdAll(w, 'main .bd-checks > li')) for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) boxless(w, node, 'A figure');
+    } },
+    { pattern: /^the bdd-pipeline project page shows no count of commits, no span of the project's life and no version of a tool$/, run: (w) => {
+      onBdd(w);
+      const read = `${open(w).title} ${text(main(w))}`;
+      for (const { kind, pattern } of AGING_FIGURES) { const found = pattern.exec(read); if (found) fail(`The page shows ${kind}: "${found[0]}"`); }
+    } },
+
+    // ---------- The rail ----------
+    { pattern: /^the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each$/, run: (w) => {
+      const rail = bd(w, 'main .bd-rail');
+      const stops = [...Array.from(rail.querySelectorAll(':scope > section.part')), contact(w)];
+      if (stops.length !== data(w).sections.length + 1 || stops.some((stop) => stop.parentElement !== rail)) fail(`The rail holds ${stops.length} stops, not the sections and the contact`);
+      const [thin, away] = [lengthOf(pseudoIn(w, rail, 'before', 'width') ?? '', w.media), lengthOf(pseudoIn(w, rail, 'before', 'left') ?? '', w.media)];
+      if (pseudoIn(w, rail, 'before', 'position') !== 'absolute' || thin === undefined || thin > 4) fail('The rail is not a thin line drawn beside the sections');
+      if (away === undefined || away >= 40 || (lengthDeclared(w, rail, 'padding-left') ?? 0) <= 0) fail('The rail does not run at the left of the page');
+      for (const stop of stops) {
+        const what = `The ${stop === contact(w) ? 'contact call to action' : `section "${text(stop.querySelector('h2'))}"`}`;
+        silentMark(w, stop, 'before', `${what} has no node on the rail:`);
+        const node = { position: pseudoIn(w, stop, 'before', 'position'), radius: pseudoIn(w, stop, 'before', 'border-radius'), ring: pseudoColour(w, stop, 'before', 'border') ?? pseudoColour(w, stop, 'before', 'border-color'), left: pseudoIn(w, stop, 'before', 'left') };
+        if (node.position !== 'absolute' || !/50%|99/.test(node.radius ?? '') || !node.ring || lightFamily(node.ring) !== 'emerald' || !/^-/.test(node.left ?? '')) fail(`${what} has no green ring on the rail (${JSON.stringify(node)})`);
+      }
+    } },
+    { pattern: /^every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading$/, run: (w) => {
+      const lines = bdAll(w, 'main .bd-rail > .part > .tag');
+      if (lines.length !== data(w).sections.length) fail(`${lines.length} name lines, not one for each section`);
+      for (const line of lines) {
+        const what = `"${text(line)}"`;
+        if (!monoIn(w, line)) fail(`${what} is not set in JetBrains Mono`);
+        if (w.sheet.inherited(line, 'text-transform', w.media) !== 'uppercase') fail(`${what} is not in capitals (text-transform: ${w.sheet.inherited(line, 'text-transform', w.media) ?? 'none'})`);
+        const border = declared(w, line, 'border') ?? '';
+        if (!/(^|\s)1px\b/.test(border) || !coloursIn(border).some((colour) => colour[3] > 0 && lightFamily(colour) === 'white')) fail(`${what} has the border "${border}", not a thin light one`);
+        if (!(line.compareDocumentPosition(line.parentElement!.querySelector('h2')!) & 4)) fail(`${what} is not above its heading`);
+      }
+    } },
+    { pattern: /^the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology$/, run: (w) => {
+      const rail = bd(w, 'main .bd-rail');
+      hiddenMark(w, rail, 'before', 'The rail');
+      for (const stop of [...Array.from(rail.querySelectorAll(':scope > section.part')), contact(w)]) hiddenMark(w, stop, 'before', 'A node');
+    } },
+
+    // ---------- How it works: the stages of a pipeline ----------
+    { pattern: /^every step of section 02 of the bdd-pipeline project page is a stage card with a thin slate border that opens on its number in a green ring and its lead in bold white, its text under them$/, run: (w) => {
+      const steps = phasesOf(w);
+      if (steps.length !== howSteps(w).length) fail(`${steps.length} stages, not ${howSteps(w).length}`);
+      steps.forEach((step, index) => {
+        const what = `Stage ${index + 1}`;
+        const border = declared(w, step, 'border') ?? '';
+        const gate = howSteps(w)[index].gate === 'human';
+        if (!/(^|\s)1px\b/.test(border) || (!gate && !coloursIn(border).some(isSlate)) || (gate && !isAmberGate(w, step))) fail(`${what} has the border "${border}", not a thin ${gate ? 'dashed amber' : 'slate'} one`);
+        if (!/counter\(/.test(pseudoIn(w, step, 'before', 'content') ?? '')) fail(`${what} does not open on its number`);
+        const ring = pseudoColour(w, step, 'before', 'border-color') ?? pseudoColour(w, step, 'before', 'border');
+        if (!ring || lightFamily(ring) !== (gate ? 'amber' : 'emerald')) fail(`${what}'s number is not in a ${gate ? 'amber' : 'green'} ring`);
+        const lead = step.firstElementChild;
+        if (!lead || lead.tagName !== 'B' || !stepWords(step).startsWith(text(lead))) fail(`${what} does not open on its lead in bold`);
+        if (!gate && !familyIs(w, lead, 'white')) fail(`${what}'s lead is not white`);
+        if (laysInRow(w, step) || stepWords(step) === text(lead)) fail(`${what}'s text is not under its lead`);
+      });
+    } },
+    { pattern: /^the stages of section 02 of the bdd-pipeline project page are (one under the other, each joined to the next by an arrow pointing down|four in a row, each joined to the next by an arrow pointing right|<layout>)$/, run: (w, layout) => {
+      const [list, steps] = [bd(w, 'main .bd-phases'), phasesOf(w)];
+      const down = layout.startsWith('one under');
+      if (!down && !layout.startsWith('four in a row')) fail(`Unknown layout "${layout}"`);
+      if (columns(w, list) !== (down ? 1 : 4) || laysInRow(w, list) === down) fail(`The stages are in ${columns(w, list)} columns`);
+      steps.forEach((step, index) => {
+        const arrow = pseudoIn(w, step, 'after', 'content') ?? 'none';
+        const last = index === steps.length - 1;
+        if (last ? /[↓→]/.test(arrow) : !arrow.includes(down ? '↓' : '→') || arrow.includes(down ? '→' : '↓')) fail(`Stage ${index + 1} ${last ? 'is followed by' : 'is joined to the next by'} ${arrow}`);
+      });
+    } },
+    { pattern: /^the dashed green bracket under the third and fourth stages of section 02 of the bdd-pipeline project page is (drawn|not drawn|<bracket>)$/, run: (w, bracket) => {
+      if (bracket !== 'drawn' && bracket !== 'not drawn') fail(`Unknown state "${bracket}"`);
+      const found = bracketsIn(w, bd(w, 'main .bd-phases'));
+      if (found.length !== (bracket === 'drawn' ? 1 : 0)) fail(`${found.length} brackets are drawn, the sentence says ${bracket}`);
+    } },
+    { pattern: /^the arrows and the bracket of section 02 of the bdd-pipeline project page are hidden from assistive technology$/, run: (w) => {
+      const list = bd(w, 'main .bd-phases');
+      for (const step of phasesOf(w)) hiddenMark(w, step, 'after', 'An arrow');
+      for (const { node, pseudo } of bracketsIn(w, list)) hiddenMark(w, node, pseudo, 'The bracket');
+    } },
+    { pattern: /^step (.+) of section 02 of the bdd-pipeline project page, led by "(.+)", is the way back, with the dashed green bracket running from under it to under the stage before it$/, run: (w, at, lead) => {
+      const step = nth(phasesOf(w), at, 'step');
+      same(text(step.querySelector('b')), lead, `Step ${at}'s lead`);
+      const brackets = bracketsIn(w, bd(w, 'main .bd-phases'));
+      if (!brackets.length) fail('No dashed green bracket is drawn');
+      const mine = brackets.filter((item) => item.node === step);
+      if (!mine.length) fail(`The bracket is drawn by ${brackets.map((item) => item.selector)}, not from the step marked as the way back`);
+      if (mine.some((item) => isPositional(item.selector))) fail(`The bracket is drawn by ${mine.map((item) => item.selector)}, from the step's place`);
+      const [{ pseudo }] = mine;
+      const [left, width] = [pseudoIn(w, step, pseudo, 'left'), pseudoIn(w, step, pseudo, 'width')];
+      const back = /^-/.test(left ?? '') || /calc\(\s*-/.test(left ?? '') || /calc\(|vw/.test(width ?? '') || (/%$/.test(width ?? '') && parseFloat(width!) > 100);
+      if (pseudoIn(w, step, pseudo, 'position') !== 'absolute' || !back) fail(`The bracket does not run back under the stage before the step (left ${left}, width ${width})`);
+    } },
+    { pattern: /^step (.+) of section 02 of the bdd-pipeline project page, led by "(.+)", is the human gate, with a dashed amber border, an amber-tinted ground and its number ring and its lead in amber$/, run: (w, at, lead) => {
+      const step = nth(phasesOf(w), at, 'step');
+      same(text(step.querySelector('b')), lead, `Step ${at}'s lead`);
+      if (!isAmberGate(w, step)) fail(`The step's border is "${declared(w, step, 'border')}", not dashed amber`);
+      const ground = coloursIn(['background', 'background-color'].map((property) => declared(w, step, property) ?? '').join(' ')).find((colour) => colour[3] > 0);
+      if (!ground || lightFamily(ground) !== 'amber') fail('The step has no amber-tinted ground');
+      const ring = pseudoColour(w, step, 'before', 'border-color') ?? pseudoColour(w, step, 'before', 'border');
+      const number = pseudoColour(w, step, 'before', 'color');
+      if (!ring || lightFamily(ring) !== 'amber' || !number || lightFamily(number) !== 'amber') fail('The number ring is not amber');
+      if (!familyIs(w, step.querySelector('b')!, 'amber')) fail('The lead is not amber');
+    } },
+    { pattern: /^no other step of section 02 of the bdd-pipeline project page is marked as the (human gate|way back)$/, run: (w, mark) => {
+      const steps = phasesOf(w);
+      const marked = markedStep(w, mark as Mark);
+      steps.forEach((step, index) => {
+        if (index === marked) return;
+        if (mark === 'human gate' ? isAmberGate(w, step) : bracketsIn(w, bd(w, 'main .bd-phases')).some((item) => item.node === step)) fail(`Step ${index + 1} is marked as the ${mark}`);
+      });
+    } },
+    { pattern: /^the (human gate|way back) of section 02 of the bdd-pipeline project page is the step its page data marks as the (human gate|way back)$/, run: (w, mark, again) => {
+      if (mark !== again) fail('The sentence names two marks');
+      const gate = mark === 'human gate' ? 'human' : 'loop';
+      const marks = howSteps(w).map((step, index) => (step.gate === gate ? index : -1)).filter((index) => index >= 0);
+      if (marks.length !== 1) fail(`The page data marks ${marks.length} steps as the ${mark}`);
+      const shown = markedStep(w, mark);
+      if (shown !== marks[0]) fail(`The page shows step ${shown + 1} as the ${mark}, its data marks step ${marks[0] + 1}`);
+      const step = phasesOf(w)[shown];
+      const ring = pseudoCandidates(w, step, 'before', 'rest').filter(({ rule }) => rule.declarations.has('border-color') || rule.declarations.has('color')).map((item) => item.selector);
+      const places = (mark === 'human gate' ? [...selectorsStyling(w, step, ['border', 'background', 'background-color', 'color']), ...ring] : bracketsIn(w, bd(w, 'main .bd-phases')).filter((item) => item.node === step).map((item) => item.selector)).filter(isPositional);
+      if (places.length) fail(`The ${mark} is styled from the step's place: ${places}`);
+    } },
+
+    // ---------- The gates: one panel of passed checks ----------
+    { pattern: /^the gates of the bdd-pipeline project page are one panel of passed checks and no grid of cards$/, run: (w) => {
+      const suite = bd(w, 'main .bd-suite');
+      const rows = gateRows(w);
+      const cards = data(w).sections.find((item: { cards?: unknown[] }) => item.cards)?.cards.length;
+      if (rows.length !== cards) fail(`${rows.length} rows, not one for each of the ${cards} gates`);
+      if (all(w, 'main .cards').length || columns(w, rows[0].parentElement!) !== 1 || laysInRow(w, rows[0].parentElement!)) fail('The gates are laid out as a grid of cards');
+      if (drawsNothing(declared(w, suite, 'border'))) fail('The panel has no border of its own');
+      for (const row of rows) for (const property of ['border-radius', 'background', 'box-shadow']) if (!drawsNothing(declared(w, row, property)) && !/^0/.test(declared(w, row, property) ?? '')) fail(`A gate is a card of its own: ${property} ${declared(w, row, property)}`);
+    } },
+    { pattern: /^the head of the bdd-pipeline project page's gates panel shows a green check mark, "(.+)" and, at its right, "(.+)"$/, run: (w, head, count) => {
+      const top = bd(w, 'main .bd-suite .bd-suite-head');
+      const tally = top.lastElementChild ?? fail('The head has no count');
+      const copy = top.cloneNode(true) as Element;
+      copy.lastElementChild?.remove();
+      same(text(copy), head, 'The head');
+      same(text(tally), count, 'The head\'s count');
+      silentMark(w, top, 'before', 'The head\'s check', '✓');
+      const check = pseudoColour(w, top, 'before', 'background') ?? pseudoColour(w, top, 'before', 'color');
+      if (!check || lightFamily(check) !== 'emerald') fail('The head\'s check mark is not green');
+      const apart = /space-between/.test(declared(w, top, 'justify-content') ?? '') || declared(w, tally, 'margin-left') === 'auto';
+      if (!laysInRow(w, top) || !apart) fail('The count is not at the right of the head');
+    } },
+    { pattern: /^the count in the head of the bdd-pipeline project page's gates panel is counted from its gates$/, run: (w) => {
+      const tally = text(bd(w, 'main .bd-suite .bd-suite-head').lastElementChild);
+      const cards = data(w).sections.find((item: { cards?: unknown[] }) => item.cards)?.cards.length;
+      if (tally !== passedOf(gateRows(w).length) || gateRows(w).length !== cards) fail(`The head counts "${tally}" over ${gateRows(w).length} rows of ${cards} gates`);
+    } },
+    { pattern: /^every gate of the bdd-pipeline project page is a row of the panel with a green check mark, its title in white monospace, its line in slate and a "(.+)" mark at its right, with a rule between rows$/, run: (w, mark) => {
+      gateRows(w).forEach((row, index) => {
+        const what = `Gate ${index + 1}`;
+        const [title, line] = [row.querySelector('h3') ?? fail(`${what} has no title`), row.querySelector('p') ?? fail(`${what} has no line`)];
+        if (!monoIn(w, title) || !familyIs(w, title, 'white')) fail(`${what}'s title is not white monospace`);
+        const ink = colourOf(w, line);
+        if (!ink || !isSlate(ink)) fail(`${what}'s line is ${w.sheet.inherited(line, 'color', w.media)}, not slate`);
+        silentMark(w, row, 'before', `${what}'s check`, '✓');
+        const check = pseudoColour(w, row, 'before', 'color');
+        if (!check || lightFamily(check) !== 'emerald') fail(`${what}'s check mark is not green`);
+        silentMark(w, row, 'after', `${what}'s mark`, mark);
+        if (pseudoIn(w, row, 'after', 'position') !== 'absolute' || pseudoIn(w, row, 'after', 'right') === undefined || pseudoIn(w, row, 'after', 'left') !== undefined) fail(`${what}'s "${mark}" is not at its right`);
+        if (drawsNothing(declared(w, row, 'border-top')) === (index > 0)) fail(`${index > 0 ? `No rule runs above ${what}` : `A rule runs above ${what}, the first row`}`);
+      });
+    } },
+    { pattern: /^the check marks and the "(.+)" marks of the bdd-pipeline project page's gates panel are hidden from assistive technology$/, run: (w, mark) => {
+      hiddenMark(w, bd(w, 'main .bd-suite .bd-suite-head'), 'before', 'The head\'s check');
+      for (const row of gateRows(w)) { silentMark(w, row, 'after', 'A mark', mark); hiddenMark(w, row, 'before', 'A check'); hiddenMark(w, row, 'after', `The "${mark}" mark`); }
+    } },
+    { pattern: /^the line of every gate row of the bdd-pipeline project page sits (under|beside|<place>) its title$/, run: (w, place) => {
+      if (place !== 'under' && place !== 'beside') fail(`Unknown place "${place}"`);
+      for (const row of gateRows(w)) {
+        if (!(row.querySelector('h3')!.compareDocumentPosition(row.querySelector('p')!) & 4)) fail('A line does not come after its title');
+        if (laysInRow(w, row) !== (place === 'beside')) fail(`A line sits ${place === 'beside' ? 'under' : 'beside'} its title`);
+      }
+    } },
+
+    // ---------- Speed: a terminal ----------
+    { pattern: /^the speed rows of the bdd-pipeline project page are in a terminal under the shared dark window header titled "(.+)"$/, run: (w, window) => {
+      const term = bd(w, 'main .bd-term');
+      const bar = term.querySelector(':scope > .bar') ?? fail('The terminal has no window header');
+      const heading = bar.cloneNode(true) as Element;
+      heading.querySelectorAll('.ctl').forEach((controls) => controls.remove());
+      same(text(heading), window, 'The terminal\'s title');
+      const controls = bar.querySelector('.ctl') ?? fail('The header has no controls');
+      if (controls.getAttribute('aria-hidden') !== 'true') fail('The header\'s controls are read by screen readers');
+      if (term.firstElementChild !== bar || !(bar.compareDocumentPosition(speedRows(w)[0]) & 4)) fail('The header is not above the rows');
+      if (speedRows(w).length !== SPEED_ROWS || !speedRows(w).every((row) => term.contains(row))) fail(`The terminal does not hold the ${SPEED_ROWS} rows`);
+      h.sharedHeader(w, bar, 'terminal');
+    } },
+    { pattern: /^every speed tag of the bdd-pipeline project page, the first included, is a command in green monospace after a grey "(.+)", with its line under it$/, run: (w, prompt) => {
+      speedRows(w).forEach((row, index) => {
+        const what = `Speed tag ${index + 1}`;
+        const [tag, line] = [row.querySelector('code') ?? fail(`${what} is no command`), row.querySelector('p') ?? fail(`${what} has no line`)];
+        if (!monoIn(w, tag) || !familyIs(w, tag, 'emerald')) fail(`${what} is not green monospace`);
+        silentMark(w, tag, 'before', `${what}'s prompt`, prompt);
+        const grey = pseudoColour(w, tag, 'before', 'color');
+        if (!grey || !isSlate(grey)) fail(`${what}'s "${prompt}" is not grey`);
+        if (!(tag.compareDocumentPosition(line) & 4) || (declared(w, tag, 'display') !== 'block' && laysInRow(w, row))) fail(`${what}'s line is not under it`);
+      });
+    } },
+    { pattern: /^the terminal of the bdd-pipeline project page ends, after the last row, on a prompt: a grey "(.+)" and a green block cursor that blinks, across all its columns$/, run: (w, prompt) => {
+      const lines = bd(w, 'main .bd-lines');
+      silentMark(w, lines, 'after', 'The terminal\'s prompt', prompt);
+      const grey = pseudoColour(w, lines, 'after', 'color');
+      if (!grey || !isSlate(grey)) fail(`The prompt is not grey`);
+      const block = coloursIn(pseudoIn(w, lines, 'after', 'background') ?? '').find((colour) => colour[3] > 0);
+      if (!block || lightFamily(block) !== 'emerald' || !/\b\d+px\s+\d+px\b/.test(pseudoIn(w, lines, 'after', 'background') ?? '')) fail('The prompt has no green block cursor');
+      const animation = pseudoIn(w, lines, 'after', 'animation') ?? 'none';
+      if (!/infinite/.test(animation) || !new RegExp(`@keyframes\\s+${animation.split(/\s+/)[0]}\\b`).test(w.cssSource)) fail(`The cursor does not blink (animation: ${animation})`);
+      if (columns(w, lines) > 1 && !/^1\s*\/\s*-1$/.test(pseudoIn(w, lines, 'after', 'grid-column') ?? '')) fail('The prompt does not run across the columns');
+    } },
+    { pattern: /^the "(.+)" marks and the cursor of the bdd-pipeline project page's terminal are hidden from assistive technology$/, run: (w, prompt) => {
+      for (const row of speedRows(w)) { silentMark(w, row.querySelector('code')!, 'before', 'A prompt', prompt); hiddenMark(w, row.querySelector('code')!, 'before', `A "${prompt}"`); }
+      silentMark(w, bd(w, 'main .bd-lines'), 'after', 'The cursor');
+      hiddenMark(w, bd(w, 'main .bd-lines'), 'after', 'The cursor');
+    } },
+    { pattern: /^the cursor of the bdd-pipeline project page's terminal (blinks|stays still|<cursor>)$/, run: (w, cursor) => {
+      const animation = pseudoIn(w, bd(w, 'main .bd-lines'), 'after', 'animation') ?? pseudoIn(w, bd(w, 'main .bd-lines'), 'after', 'animation-name') ?? 'none';
+      const blinking = /infinite/.test(animation) && !/^none\b/.test(animation);
+      if (cursor !== 'blinks' && cursor !== 'stays still') fail(`Unknown behaviour "${cursor}"`);
+      if (blinking !== (cursor === 'blinks')) fail(`The cursor ${blinking ? 'blinks' : 'stays still'} (animation: ${animation}), not ${cursor}`);
+    } },
+    { pattern: /^the speed rows of the bdd-pipeline project page are in (.+) columns$/, run: (w, count) => {
+      if (columns(w, bd(w, 'main .bd-lines')) !== Number(count)) fail(`The speed rows are in ${columns(w, bd(w, 'main .bd-lines'))} columns, not ${count}`);
+    } },
+
+    // ---------- Where it is used: lit links, with no count ----------
+    { pattern: /^the bdd-pipeline project page lists (.+) projects where it is used$/, run: (w, total) => {
+      const uses = data(w).sections.find((item: { uses?: unknown[] }) => item.uses)?.uses.length;
+      if (usageRows(w).length !== Number(total) || uses !== Number(total)) fail(`${usageRows(w).length} projects are listed (${uses} in the data), not ${total}`);
+    } },
+    { pattern: /^usage row (.+) of the bdd-pipeline project page links "(.+)" and "(.+)" to (\S+)$/, run: (w, at, name, note, address) => {
+      const row = nth(usageRows(w), at, 'usage row');
+      const links = Array.from(row.querySelectorAll('a'));
+      if (links.length !== 1) fail(`Usage row ${at} has ${links.length} links`);
+      const [first, second] = Array.from(links[0].children);
+      same(text(first), name, `Usage row ${at}'s name`);
+      same(text(second), note, `Usage row ${at}'s note`);
+      same(links[0].getAttribute('href') ?? '', address, `Usage row ${at} leads to`);
+    } },
+    { pattern: /^section 05 of the bdd-pipeline project page shows no count, no bar and no total$/, run: (w) => {
+      const part = section(w, '05');
+      if (part.querySelector('.track, progress, meter, [class*="bar"], [class*="count"], [class*="total"]')) fail('The section draws a bar or a count');
+      const figures = Array.from(part.querySelectorAll('*')).filter((node) => /\d/.test(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent).join('')));
+      if (figures.length) fail(`The section shows a figure: "${text(figures[0])}"`);
+    } },
+    { pattern: /^the page data of the bdd-pipeline project page in src\/core holds no count of scenarios$/, run: (w) => {
+      const walk = (node: unknown, path: string) => {
+        if (Array.isArray(node)) node.forEach((item, index) => walk(item, `${path}[${index}]`));
+        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) {
+          if (COUNT_KEYS.test(key)) fail(`The page data holds "${path}.${key}"`);
+          walk(value, `${path}.${key}`);
+        }
+      };
+      walk(data(w), 'page');
+      for (const use of data(w).sections.find((item: { uses?: unknown[] }) => item.uses)?.uses ?? []) if (Object.keys(use).sort().join() !== 'href,name,note') fail(`A use holds ${Object.keys(use)}, not its name, note and link`);
+    } },
+    { pattern: /^every usage row of the bdd-pipeline project page is one link with a green light at its left and an arrow "(.+)" at its right$/, run: (w, arrow) => {
+      usageRows(w).forEach((row, index) => {
+        const what = `Usage row ${index + 1}`;
+        const link = row.querySelector('a') ?? fail(`${what} has no link`);
+        if (row.children.length !== 1 || text(row) !== text(link)) fail(`${what} is not one link`);
+        silentMark(w, link, 'before', `${what}'s light`);
+        const light = pseudoColour(w, link, 'before', 'background') ?? pseudoColour(w, link, 'before', 'background-color');
+        if (!light || lightFamily(light) !== 'emerald' || pseudoIn(w, link, 'before', 'position') !== 'absolute' || pseudoIn(w, link, 'before', 'left') === undefined) fail(`${what} has no green light at its left`);
+        silentMark(w, link, 'after', `${what}'s arrow`, arrow);
+        if (pseudoIn(w, link, 'after', 'position') !== 'absolute' || pseudoIn(w, link, 'after', 'right') === undefined) fail(`${what}'s arrow is not at its right`);
+      });
+    } },
+    { pattern: /^the green lights and the arrows of the bdd-pipeline project page's usage rows are hidden from assistive technology$/, run: (w) => {
+      for (const row of usageRows(w)) for (const pseudo of ['before', 'after'] as const) hiddenMark(w, row.querySelector('a')!, pseudo, 'A mark of a usage row');
+    } },
+    { pattern: /^the usage rows of the bdd-pipeline project page are in (.+) columns$/, run: (w, count) => {
+      if (columns(w, bd(w, 'main .bd-runs')) !== Number(count)) fail(`The usage rows are in ${columns(w, bd(w, 'main .bd-runs'))} columns, not ${count}`);
+    } },
+    { pattern: /^every usage row of the bdd-pipeline project page is at least (.+) pixels high$/, run: (w, height) => {
+      for (const row of usageRows(w)) if (heightOf(w, row.querySelector('a')!) < Number(height)) fail(`A usage row is ${Math.round(heightOf(w, row.querySelector('a')!))}px tall, under ${height}px`);
+    } },
+    { pattern: /^the arrow of usage row (.+) of the bdd-pipeline project page is slate$/, run: (w, at) => {
+      const arrow = pseudoColour(w, usageLink(w, at), 'after', 'color');
+      if (!arrow || !isSlate(arrow)) fail(`The arrow is ${pseudoIn(w, usageLink(w, at), 'after', 'color')}, not slate`);
+      arrowState.set(w, 'rest');
+    } },
+    { pattern: /^I (hover over|focus with the keyboard|<action>) usage row (.+) of the bdd-pipeline project page$/, run: (w, action, at) => {
+      if (action !== 'hover over' && action !== 'focus with the keyboard') fail(`Unknown action "${action}"`);
+      const link = usageLink(w, at);
+      if (action === 'focus with the keyboard') (link as HTMLElement).focus();
+      arrowState.set(w, action === 'hover over' ? 'hover' : 'focus');
+    } },
+    { pattern: /^the arrow of usage row (.+) of the bdd-pipeline project page is green and (.+)px to the right of where it was$/, run: (w, at, shift) => {
+      const state = arrowState.get(w) ?? fail('No usage row was hovered or focused');
+      const link = usageLink(w, at);
+      const arrow = pseudoColour(w, link, 'after', 'color', state);
+      if (!arrow || lightFamily(arrow) !== 'emerald') fail(`The arrow is ${pseudoIn(w, link, 'after', 'color', state)} ${state === 'hover' ? 'on hover' : 'with the keyboard\'s focus'}, not green`);
+      const moved = arrowShift(w, link, state) - arrowShift(w, link, 'rest');
+      if (moved !== Number(shift)) fail(`The arrow moves ${moved}px ${state === 'hover' ? 'on hover' : 'with the keyboard\'s focus'}, not ${shift}px`);
+    } }
+  ];
+
   const steps = [
     ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
+    ...pipeline, ...bddLayoutSteps, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage };
 }

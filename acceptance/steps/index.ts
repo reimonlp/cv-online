@@ -637,17 +637,21 @@ const PORTFOLIO_FRAMES: Record<string, string> = {
   'Curso Inicial window': '#curso-inicial .browser',
   'Pyzza! browser window': '#pizzas .browser'
 };
-// The project page has one frame, the figure that holds its case (R48, R43).
-const PAGE_FRAME = 'window frame of the bdd-pipeline project page';
-const FRAMES: Record<string, string> = { ...PORTFOLIO_FRAMES, [PAGE_FRAME]: 'main figure' };
+const FRAMES: Record<string, string> = { ...PORTFOLIO_FRAMES };
 const frameOf = (w: PortfolioWorld, name: string) => query(w, FRAMES[name] ?? fail(`Unknown frame "${name}"`));
 const barOf = (w: PortfolioWorld, name: string) => frameOf(w, name).querySelector('.bar') ?? fail(`The ${name} has no header`);
-// The grounds of every window header of the site: the three of the portfolio, and the project page's own when that is what is open.
+// The grounds of every window header of the portfolio (R43).
 function frameGrounds(w: PortfolioWorld) {
   const home = w.kind === 'portfolio' ? w : createWorld();
   if (w.kind === 'page') home.open();
-  const grounds = Object.keys(PORTFOLIO_FRAMES).map((other) => paintGround(home, barOf(home, other)));
-  return w.kind === 'page' ? [...grounds, paintGround(w, barOf(w, PAGE_FRAME))] : grounds;
+  return Object.keys(PORTFOLIO_FRAMES).map((other) => paintGround(home, barOf(home, other)));
+}
+// A window header drawn on a project page is the site's one: the ground of the portfolio's three and dark (R43, R61).
+function sharedHeader(w: PortfolioWorld, bar: Element, what: string) {
+  const grounds = [...frameGrounds(w), paintGround(w, bar)];
+  if (new Set(grounds).size !== 1) fail(`The ${what} header has a ground of its own: ${grounds.join(', ')}`);
+  const lightness = paintOf(w, bar);
+  if (lightness === undefined || lightness > 0.2) fail(`The ${what} header is not dark`);
 }
 const controlsOf = (bar: Element) => bar.querySelector('.ctl') ?? fail('The header has no controls');
 const titleOf = (bar: Element) => Array.from(bar.children).find((child) => !child.matches('.ctl')) ?? bar;
@@ -745,9 +749,9 @@ const MARKS: Record<string, { selector: string; groups: string[][] }[]> = {
 const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i;
 
 
-export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, record };
+export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, record, sharedHeader };
 
-const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record };
+const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record, sharedHeader };
 const project = projectSteps(helpers);
 const flow = flowSteps(helpers);
 
@@ -1784,7 +1788,7 @@ const definitions: StepDefinition[] = [
     if (!pieceInAccessibilityTree(w.sheet, found, w.media)) fail(`${name} is not read by screen readers`);
     if (/ (descriptions?|text alternative)$/.test(name) && found.elements!.some((item) => !item.getAttribute('alt'))) fail(`${name} has no text`);
   } },
-  { pattern: /^the (?!.+ of the Germinator project page is hidden from screen readers$|logo of the built-with badge|bar of usage row |bar of row |drawing of the heater cycle )(.+) is hidden from screen readers$/, run: (w, name) => {
+  { pattern: /^the (?!.+ of the Germinator project page is hidden from screen readers$|logo of the built-with badge|bar of row |drawing of the heater cycle )(.+) is hidden from screen readers$/, run: (w, name) => {
     const found = piece(w.document, name);
     if (found.elements!.some((item) => inAccessibilityTree(w.sheet, item, w.media))) fail(`${name} is read by screen readers`);
   } },

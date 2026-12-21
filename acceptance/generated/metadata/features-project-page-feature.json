@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/project-page.feature",
   "ir_path": "acceptance/generated/ir/project-page.json",
-  "implementation_hash": "sha256:1d0ef2bb0b7994cad3881403f9db58ab07d5d2122a272cfa29c8bad55bb4c04a",
+  "implementation_hash": "sha256:eb51c6ecc81dbe8f5bc8236b840ecbfc24d96d285202a17b6ce1508c393ba5ac",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/project-page.acceptance.test.ts"

@@ -265,16 +265,16 @@
     } ],
     "examples" : [ {
       "size" : "360x640",
-      "width" : "72"
+      "width" : "84"
     }, {
-      "size" : "768x1024",
-      "width" : "72"
+      "size" : "959x900",
+      "width" : "84"
     }, {
-      "size" : "1024x768",
-      "width" : "96"
+      "size" : "960x900",
+      "width" : "84"
     }, {
       "size" : "1920x1080",
-      "width" : "96"
+      "width" : "84"
     } ]
   }, {
     "name" : "Project page 16",
@@ -314,13 +314,13 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "2.812",
-      "line" : "escenarios Gherkin verificados en 6 proyectos"
+      "number" : "6",
+      "line" : "proyectos que lo usan, este sitio incluido"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "2,812",
-      "line" : "verified Gherkin scenarios across 6 projects"
+      "number" : "6",
+      "line" : "projects that use it, this site included"
     }, {
       "language" : "Spanish",
       "position" : "2",
@@ -334,23 +334,23 @@
     }, {
       "language" : "Spanish",
       "position" : "3",
+      "number" : "1",
+      "line" : "aprobación humana, la mía, antes de escribir código"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "number" : "1",
+      "line" : "human approval, mine, before any code is written"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
       "number" : "0",
       "line" : "dependencias en tiempo de ejecución"
     }, {
       "language" : "English",
-      "position" : "3",
+      "position" : "4",
       "number" : "0",
       "line" : "runtime dependencies"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "number" : "163",
-      "line" : "commits en 6 semanas"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "number" : "163",
-      "line" : "commits in 6 weeks"
     } ]
   }, {
     "name" : "Project page 18",
@@ -359,9 +359,16 @@
       "text" : "I open the bdd-pipeline project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the first figure of the bdd-pipeline project page is the sum of the counts of its usage rows"
+      "text" : "figure <position> of the bdd-pipeline project page is the number of <source>",
+      "parameters" : [ "position", "source" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "position" : "1",
+      "source" : "projects in its uses list"
+    }, {
+      "position" : "2",
+      "source" : "roles of the bdd-pipeline panel's chain"
+    } ]
   }, {
     "name" : "Project page 19",
     "steps" : [ {
@@ -370,19 +377,27 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the bdd-pipeline project page with no stored language"
+      "text" : "I open the <project> project page with no stored language",
+      "parameters" : [ "project" ]
     }, {
       "keyword" : "Then",
-      "text" : "the figures of the bdd-pipeline project page sit <layout>",
-      "parameters" : [ "layout" ]
+      "text" : "the figures of the <project> project page sit <layout>",
+      "parameters" : [ "project", "layout" ]
     } ],
     "examples" : [ {
+      "project" : "Tareas Hogar",
       "size" : "390x844",
       "layout" : "two by two"
     }, {
-      "size" : "768x1024",
+      "project" : "Turnero",
+      "size" : "719x900",
+      "layout" : "two by two"
+    }, {
+      "project" : "Menú",
+      "size" : "720x900",
       "layout" : "four in a row"
     }, {
+      "project" : "Tareas Hogar",
       "size" : "1440x900",
       "layout" : "four in a row"
     } ]
@@ -394,18 +409,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the bdd-pipeline project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the bdd-pipeline project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the bdd-pipeline project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the bdd-pipeline project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo funciona, 03 · Los gates, 04 · Velocidad, 05 · En uso, 06 · Con qué está hecho"
+      "sections" : "El problema, Cómo funciona, Los gates, Velocidad, En uso, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How it works, 03 · The gates, 04 · Speed, 05 · In use, 06 · What it is built with"
+      "sections" : "The problem, How it works, The gates, Speed, In use, What it is built with"
     } ]
   }, {
     "name" : "Project page 21",
@@ -520,12 +538,12 @@
       "language" : "Spanish",
       "position" : "3",
       "lead" : "Implementar.",
-      "step" : "Implementar. Siete roles, de core a qa, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar."
+      "step" : "Implementar. Los roles de implementación, de core a qa, trabajan por turnos en un worktree compartido, cada uno desde el commit del anterior. Mientras tanto, la feature siguiente ya se puede especificar."
     }, {
       "language" : "English",
       "position" : "3",
       "lead" : "Build.",
-      "step" : "Build. Seven roles, from core to qa, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified."
+      "step" : "Build. The build roles, from core to qa, work in turns in a shared worktree, each from the previous one's commit. Meanwhile, the next feature can already be specified."
     }, {
       "language" : "Spanish",
       "position" : "4",
@@ -560,11 +578,14 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "section 02 of the bdd-pipeline project page shows the case diagram of the bdd-pipeline panel in a window frame"
+      "text" : "the hero of the bdd-pipeline project page shows the role chain of the bdd-pipeline panel, with no window frame, no border and no header"
     }, {
       "keyword" : "And",
-      "text" : "the window frame of the bdd-pipeline project page has the shared dark window header with \"<caption>\" on the left and the minimise, maximise and close glyphs on the right",
+      "text" : "the role chain of the bdd-pipeline project page is captioned \"<caption>\" under it, in small monospace capitals in slate",
       "parameters" : [ "caption" ]
+    }, {
+      "keyword" : "And",
+      "text" : "section 02 of the bdd-pipeline project page holds no case"
     } ],
     "examples" : [ {
       "language" : "Spanish",
@@ -769,21 +790,24 @@
       "text" : "I open the bdd-pipeline project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the window frame of the bdd-pipeline project page sits <place>",
+      "text" : "the hero copy of the bdd-pipeline project page holds, in order, the label, the logo, the title, the pitch and the buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the role chain of the bdd-pipeline project page sits <place> the copy",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "place" : "under the steps of section 02"
+      "place" : "under"
     }, {
-      "size" : "768x1024",
-      "place" : "under the steps of section 02"
+      "size" : "959x900",
+      "place" : "under"
     }, {
-      "size" : "1024x768",
-      "place" : "beside the steps of section 02 and stays in view while they scroll"
+      "size" : "960x900",
+      "place" : "at the right of"
     }, {
       "size" : "1440x900",
-      "place" : "beside the steps of section 02 and stays in view while they scroll"
+      "place" : "at the right of"
     } ]
   }, {
     "name" : "Project page 34",
@@ -883,21 +907,59 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the bdd-pipeline project page with no stored language"
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the gate cards of the bdd-pipeline project page are in <columns> columns",
-      "parameters" : [ "columns" ]
+      "text" : "the gates of the bdd-pipeline project page are one panel of passed checks and no grid of cards"
+    }, {
+      "keyword" : "And",
+      "text" : "the head of the bdd-pipeline project page's gates panel shows a green check mark, \"<head>\" and, at its right, \"<count>\"",
+      "parameters" : [ "head", "count" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the count in the head of the bdd-pipeline project page's gates panel is counted from its gates"
+    }, {
+      "keyword" : "And",
+      "text" : "every gate of the bdd-pipeline project page is a row of the panel with a green check mark, its title in white monospace, its line in slate and a \"<mark>\" mark at its right, with a rule between rows",
+      "parameters" : [ "mark" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the check marks and the \"<mark>\" marks of the bdd-pipeline project page's gates panel are hidden from assistive technology",
+      "parameters" : [ "mark" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line of every gate row of the bdd-pipeline project page sits <place> its title",
+      "parameters" : [ "place" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "columns" : "1"
+      "language" : "English",
+      "head" : "All gates green",
+      "count" : "6/6",
+      "mark" : "PASS",
+      "place" : "under"
     }, {
-      "size" : "768x1024",
-      "columns" : "2"
+      "size" : "719x900",
+      "language" : "Spanish",
+      "head" : "Todos los gates en verde",
+      "count" : "6/6",
+      "mark" : "PASS",
+      "place" : "under"
     }, {
-      "size" : "1024x768",
-      "columns" : "3"
+      "size" : "720x900",
+      "language" : "English",
+      "head" : "All gates green",
+      "count" : "6/6",
+      "mark" : "PASS",
+      "place" : "beside"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "head" : "Todos los gates en verde",
+      "count" : "6/6",
+      "mark" : "PASS",
+      "place" : "beside"
     } ]
   }, {
     "name" : "Project page 37",
@@ -989,18 +1051,47 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the bdd-pipeline project page with no stored language"
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the tag of every speed row of the bdd-pipeline project page sits <place> its line",
-      "parameters" : [ "place" ]
+      "text" : "the speed rows of the bdd-pipeline project page are in a terminal under the shared dark window header titled \"<window>\"",
+      "parameters" : [ "window" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every speed tag of the bdd-pipeline project page, the first included, is a command in green monospace after a grey \"<prompt>\", with its line under it",
+      "parameters" : [ "prompt" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the terminal of the bdd-pipeline project page ends, after the last row, on a prompt: a grey \"<prompt>\" and a green block cursor that blinks, across all its columns",
+      "parameters" : [ "prompt" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the \"<prompt>\" marks and the cursor of the bdd-pipeline project page's terminal are hidden from assistive technology",
+      "parameters" : [ "prompt" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the speed rows of the bdd-pipeline project page are in <columns> columns",
+      "parameters" : [ "columns" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "place" : "above"
+      "language" : "English",
+      "window" : "bdd-pipeline",
+      "prompt" : "$",
+      "columns" : "1"
     }, {
-      "size" : "768x1024",
-      "place" : "beside"
+      "size" : "959x900",
+      "language" : "Spanish",
+      "window" : "bdd-pipeline",
+      "prompt" : "$",
+      "columns" : "1"
+    }, {
+      "size" : "960x900",
+      "language" : "English",
+      "window" : "bdd-pipeline",
+      "prompt" : "$",
+      "columns" : "2"
     } ]
   }, {
     "name" : "Project page 39",
@@ -1028,123 +1119,115 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "usage row <position> of the bdd-pipeline project page links \"<name>\" and \"<note>\" to <address> and shows the count <count>",
-      "parameters" : [ "position", "name", "note", "address", "count" ]
+      "text" : "the bdd-pipeline project page lists <total> projects where it is used",
+      "parameters" : [ "total" ]
+    }, {
+      "keyword" : "And",
+      "text" : "usage row <position> of the bdd-pipeline project page links \"<name>\" and \"<note>\" to <address>",
+      "parameters" : [ "position", "name", "note", "address" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
+      "total" : "6",
       "position" : "1",
       "name" : "Germinator",
       "note" : "IoT de punta a punta: firmware, gateway y web",
-      "address" : "../#proyectos",
-      "count" : "1100"
+      "address" : "../#proyectos"
     }, {
       "language" : "English",
+      "total" : "6",
       "position" : "1",
       "name" : "Germinator",
       "note" : "end-to-end IoT: firmware, gateway and web",
-      "address" : "../#proyectos",
-      "count" : "1100"
+      "address" : "../#proyectos"
     }, {
       "language" : "Spanish",
+      "total" : "6",
       "position" : "2",
       "name" : "Tareas Hogar",
       "note" : "PWA offline-first para hogares neurodivergentes",
-      "address" : "../#neurohogar",
-      "count" : "889"
+      "address" : "../#neurohogar"
     }, {
       "language" : "English",
+      "total" : "6",
       "position" : "2",
       "name" : "Tareas Hogar",
       "note" : "offline-first PWA for neurodivergent households",
-      "address" : "../#neurohogar",
-      "count" : "889"
+      "address" : "../#neurohogar"
     }, {
       "language" : "Spanish",
+      "total" : "6",
       "position" : "3",
       "name" : "Este sitio",
       "note" : "el portfolio que estás leyendo",
-      "address" : "../",
-      "count" : "590"
+      "address" : "../"
     }, {
       "language" : "English",
+      "total" : "6",
       "position" : "3",
       "name" : "This site",
       "note" : "the portfolio you are reading",
-      "address" : "../",
-      "count" : "590"
+      "address" : "../"
     }, {
       "language" : "Spanish",
+      "total" : "6",
       "position" : "4",
       "name" : "Mate, Tinta y Disparate",
       "note" : "sitio en producción de un taller literario",
-      "address" : "../#disparate",
-      "count" : "93"
+      "address" : "../#disparate"
     }, {
       "language" : "English",
+      "total" : "6",
       "position" : "4",
       "name" : "Mate, Tinta y Disparate",
       "note" : "a writing workshop's site, live in production",
-      "address" : "../#disparate",
-      "count" : "93"
+      "address" : "../#disparate"
     }, {
       "language" : "Spanish",
+      "total" : "6",
       "position" : "5",
       "name" : "Menú",
       "note" : "PWA de recetas compartidas en tiempo real",
-      "address" : "../#menu",
-      "count" : "92"
+      "address" : "../#menu"
     }, {
       "language" : "English",
+      "total" : "6",
       "position" : "5",
       "name" : "Menú",
       "note" : "a PWA for recipes shared in real time",
-      "address" : "../#menu",
-      "count" : "92"
+      "address" : "../#menu"
     }, {
       "language" : "Spanish",
+      "total" : "6",
       "position" : "6",
       "name" : "bdd-pipeline",
       "note" : "se desarrolla con su propia copia estable",
-      "address" : "https://github.com/reimonlp/bdd-pipeline",
-      "count" : "48"
+      "address" : "https://github.com/reimonlp/bdd-pipeline"
     }, {
       "language" : "English",
+      "total" : "6",
       "position" : "6",
       "name" : "bdd-pipeline",
       "note" : "developed with its own stable copy",
-      "address" : "https://github.com/reimonlp/bdd-pipeline",
-      "count" : "48"
+      "address" : "https://github.com/reimonlp/bdd-pipeline"
     } ]
   }, {
     "name" : "Project page 41",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the bdd-pipeline project page with no stored language"
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the bar of usage row <position> of the bdd-pipeline project page is <count>/1100 of the full bar",
-      "parameters" : [ "position", "count" ]
+      "text" : "section 05 of the bdd-pipeline project page shows no count, no bar and no total"
     }, {
       "keyword" : "And",
-      "text" : "the bar of usage row <position> of the bdd-pipeline project page is hidden from screen readers",
-      "parameters" : [ "position" ]
+      "text" : "the page data of the bdd-pipeline project page in src/core holds no count of scenarios"
     } ],
     "examples" : [ {
-      "position" : "1",
-      "count" : "1100"
+      "language" : "Spanish"
     }, {
-      "position" : "2",
-      "count" : "889"
-    }, {
-      "position" : "3",
-      "count" : "590"
-    }, {
-      "position" : "5",
-      "count" : "92"
-    }, {
-      "position" : "6",
-      "count" : "48"
+      "language" : "English"
     } ]
   }, {
     "name" : "Project page 42",
@@ -1154,7 +1237,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the chips of section 06 of the bdd-pipeline project page read, in order, \"TypeScript, Node 24, Claude Code, Gherkin / APS, Vitest, Mutation testing, GPLv3\""
+      "text" : "the chips of section 06 of the bdd-pipeline project page read, in order, \"TypeScript, Node.js, Claude Code, Gherkin / APS, Vitest, Mutation testing, GPLv3\""
     }, {
       "keyword" : "And",
       "text" : "the body of section 06 of the bdd-pipeline project page reads \"<body>\"",
@@ -1162,10 +1245,10 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "body" : "Corre TypeScript directo sobre Node 24, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates."
+      "body" : "Corre TypeScript directo sobre Node.js, sin paso de compilación. Se apoya en la Acceptance Pipeline Specification y en las herramientas de calidad de Robert C. Martin (Uncle Bob), y se desarrolla con su propia copia estable: cada feature de bdd-pipeline pasó por sus propios gates."
     }, {
       "language" : "English",
-      "body" : "It runs TypeScript directly on Node 24, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates."
+      "body" : "It runs TypeScript directly on Node.js, with no compilation step. It builds on the Acceptance Pipeline Specification and on the quality tools of Robert C. Martin (Uncle Bob), and is developed with its own stable copy: every bdd-pipeline feature went through its own gates."
     } ]
   }, {
     "name" : "Project page 43",
@@ -1291,57 +1374,6 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Project page 47",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the bdd-pipeline project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "half of the bdd-pipeline project page's case comes on screen"
-    }, {
-      "keyword" : "And",
-      "text" : "the bdd-pipeline project page's case plays 5 steps"
-    }, {
-      "keyword" : "And",
-      "text" : "I print the bdd-pipeline project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the bdd-pipeline project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the bdd-pipeline project page's case is finished"
-    }, {
-      "keyword" : "And",
-      "text" : "the window frame of the bdd-pipeline project page is printed with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "the logo of the bdd-pipeline project page is printed with the dark plate"
-    } ],
-    "examples" : [ ]
-  }, {
-    "name" : "Project page 48",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the bdd-pipeline project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the bdd-pipeline project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the <piece> of the bdd-pipeline project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    } ]
-  }, {
     "name" : "Project page 49",
     "steps" : [ {
       "keyword" : "Given",
@@ -1409,7 +1441,7 @@
     }, {
       "project" : "bdd-pipeline",
       "language" : "English",
-      "layout" : "the project page template, with numbered sections"
+      "layout" : "its own layout, with no row of figures and no section numbers"
     }, {
       "project" : "Germinator",
       "language" : "Spanish",
@@ -1438,6 +1470,344 @@
       "project" : "Menú",
       "language" : "Spanish",
       "layout" : "the project page template, with numbered sections"
+    } ]
+  }, {
+    "name" : "Project page 52",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the background of the bdd-pipeline project page paints the panel's slate grid of <square>px squares behind the hero, edge to edge of the screen, fading out under the hero",
+      "parameters" : [ "square" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no element of the bdd-pipeline project page draws the grid"
+    }, {
+      "keyword" : "And",
+      "text" : "the bdd-pipeline project page shows the panel's outlined ghost \"<ghost>\" behind the hero, in <lines> lines",
+      "parameters" : [ "ghost", "lines" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the ghost of the bdd-pipeline project page is hidden from assistive technology"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "square" : "36",
+      "ghost" : "Given / When / Then",
+      "lines" : "3"
+    }, {
+      "size" : "1920x1080",
+      "square" : "36",
+      "ghost" : "Given / When / Then",
+      "lines" : "3"
+    } ]
+  }, {
+    "name" : "Project page 53",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the bdd-pipeline project page are a list under the hero, on one panel with a green rule at its left"
+    }, {
+      "keyword" : "And",
+      "text" : "the summary of the bdd-pipeline project page is no wider than its text and the screen"
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the bdd-pipeline project page is one line in monospace: a green check mark, its number in bold and its label"
+    }, {
+      "keyword" : "And",
+      "text" : "the check marks of the bdd-pipeline project page's figures are hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the bdd-pipeline project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the bdd-pipeline project page sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "columns" : "1"
+    }, {
+      "size" : "1920x1080",
+      "language" : "Spanish",
+      "columns" : "1"
+    } ]
+  }, {
+    "name" : "Project page 54",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the sections of the bdd-pipeline project page and its contact call to action run down a rail at the left of the page, with a node for each"
+    }, {
+      "keyword" : "And",
+      "text" : "every name line of the bdd-pipeline project page is a pill in monospace capitals with a thin light border, above its heading"
+    }, {
+      "keyword" : "And",
+      "text" : "the rail and its nodes of the bdd-pipeline project page are hidden from assistive technology"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Project page 55",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every step of section 02 of the bdd-pipeline project page is a stage card with a thin slate border that opens on its number in a green ring and its lead in bold white, its text under them"
+    }, {
+      "keyword" : "And",
+      "text" : "the stages of section 02 of the bdd-pipeline project page are <layout>",
+      "parameters" : [ "layout" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the dashed green bracket under the third and fourth stages of section 02 of the bdd-pipeline project page is <bracket>",
+      "parameters" : [ "bracket" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the arrows and the bracket of section 02 of the bdd-pipeline project page are hidden from assistive technology"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "layout" : "one under the other, each joined to the next by an arrow pointing down",
+      "bracket" : "not drawn"
+    }, {
+      "size" : "959x900",
+      "layout" : "one under the other, each joined to the next by an arrow pointing down",
+      "bracket" : "not drawn"
+    }, {
+      "size" : "960x900",
+      "layout" : "four in a row, each joined to the next by an arrow pointing right",
+      "bracket" : "drawn"
+    }, {
+      "size" : "1440x900",
+      "layout" : "four in a row, each joined to the next by an arrow pointing right",
+      "bracket" : "drawn"
+    } ]
+  }, {
+    "name" : "Project page 56",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "step <position> of section 02 of the bdd-pipeline project page, led by \"<lead>\", is the human gate, with a dashed amber border, an amber-tinted ground and its number ring and its lead in amber",
+      "parameters" : [ "position", "lead" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no other step of section 02 of the bdd-pipeline project page is marked as the human gate"
+    }, {
+      "keyword" : "And",
+      "text" : "the human gate of section 02 of the bdd-pipeline project page is the step its page data marks as the human gate"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "2",
+      "lead" : "Aprobar."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "lead" : "Approve."
+    } ]
+  }, {
+    "name" : "Project page 57",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every usage row of the bdd-pipeline project page is one link with a green light at its left and an arrow \"<arrow>\" at its right",
+      "parameters" : [ "arrow" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the green lights and the arrows of the bdd-pipeline project page's usage rows are hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the usage rows of the bdd-pipeline project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every usage row of the bdd-pipeline project page is at least <height> pixels high",
+      "parameters" : [ "height" ]
+    } ],
+    "examples" : [ {
+      "size" : "719x900",
+      "arrow" : "→",
+      "columns" : "1",
+      "height" : "44"
+    }, {
+      "size" : "720x900",
+      "arrow" : "→",
+      "columns" : "2",
+      "height" : "44"
+    }, {
+      "size" : "959x900",
+      "arrow" : "→",
+      "columns" : "2",
+      "height" : "44"
+    }, {
+      "size" : "960x900",
+      "arrow" : "→",
+      "columns" : "3",
+      "height" : "44"
+    } ]
+  }, {
+    "name" : "Project page 58",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the built-with badge of the <panel> panel shows the count \"<count>\", the line \"<first_line>\" and its logo",
+      "parameters" : [ "panel", "count", "first_line" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "panel" : "Tareas Hogar",
+      "count" : "889",
+      "first_line" : "escenarios Gherkin"
+    }, {
+      "size" : "360x640",
+      "language" : "English",
+      "panel" : "Germinator",
+      "count" : "1100",
+      "first_line" : "Gherkin scenarios"
+    } ]
+  }, {
+    "name" : "Project page 59",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page shows no count of commits, no span of the project's life and no version of a tool"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Project page 60",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "step <position> of section 02 of the bdd-pipeline project page, led by \"<lead>\", is the way back, with the dashed green bracket running from under it to under the stage before it",
+      "parameters" : [ "position", "lead" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no other step of section 02 of the bdd-pipeline project page is marked as the way back"
+    }, {
+      "keyword" : "And",
+      "text" : "the way back of section 02 of the bdd-pipeline project page is the step its page data marks as the way back"
+    } ],
+    "examples" : [ {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "position" : "4",
+      "lead" : "Corregir."
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "position" : "4",
+      "lead" : "Fix."
+    } ]
+  }, {
+    "name" : "Project page 61",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the cursor of the bdd-pipeline project page's terminal <cursor>",
+      "parameters" : [ "cursor" ]
+    } ],
+    "examples" : [ {
+      "reduced_motion" : "off",
+      "cursor" : "blinks"
+    }, {
+      "reduced_motion" : "on",
+      "cursor" : "stays still"
+    } ]
+  }, {
+    "name" : "Project page 62",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the bdd-pipeline project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the arrow of usage row <position> of the bdd-pipeline project page is slate",
+      "parameters" : [ "position" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <action> usage row <position> of the bdd-pipeline project page",
+      "parameters" : [ "action", "position" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the arrow of usage row <position> of the bdd-pipeline project page is green and <shift>px to the right of where it was",
+      "parameters" : [ "position", "shift" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "action" : "hover over",
+      "shift" : "3"
+    }, {
+      "position" : "6",
+      "action" : "focus with the keyboard",
+      "shift" : "3"
     } ]
   } ]
 }

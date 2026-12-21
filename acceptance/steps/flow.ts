@@ -27,6 +27,13 @@ const LANGUAGES: Record<string, Language> = { Spanish: 'es', English: 'en' };
 
 // The shared elements of the pages with a layout of their own, as each side draws them: the panel's and the page's (R59).
 const SHARED: Record<string, Record<string, { panel: string; page: string }>> = {
+  'bdd-pipeline': {
+    logo: { panel: '.bdd-mark.insignia', page: '.bd-copy .bdd-mark' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.kicker', page: '.bd-copy .kicker' },
+    'role chain': { panel: '.loop', page: '.bd-case .loop' },
+    'ghost "Given / When / Then"': { panel: '.ghost', page: '.bd-ghost' }
+  },
   Germinator: {
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.kicker', page: '.kicker' },
@@ -357,7 +364,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     } },
     { pattern: /^no element of the portfolio carries a transition name$/, run: (w) => {
       const view = portfolioAtRest(w);
-      if (named(view, w).length) fail(`${named(view, w).length} elements of the portfolio carry a name`);
+      if (named(view, w).length) fail(`${named(view, w).length} elements of the portfolio carry a name: ${named(view, w).map((node) => node.className || node.tagName)}`);
     } },
     { pattern: /^no element of the portfolio carries a transition name while the transition runs$/, run: (w) => {
       const view = portfolioRunning(w);
@@ -390,10 +397,11 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages with a layout of their own that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|<piece>) of the (Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
+        'bdd-pipeline': { 'summary of the run': 'main .bd-checks', rail: 'main .bd-rail', section: 'main .bd-rail > .part' },
         Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' },
         'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
         'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' },
@@ -407,6 +415,30 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     { pattern: /^no element of the (<project>) project page carries a transition name$/, run: (w, project) => {
       const page = pageView(w, subjectOf(project).id);
       if (named(page, w).length) fail(`${named(page, w).length} elements of the page carry a name`);
+    } },
+
+    // ---------- The role chain on arrival (R61, R59) ----------
+    // As the page first paints it: the finished case, still, while the transition runs and the module has not loaded to play it.
+    { pattern: /^the role chain of the (<project>) project page stays as the page first paints it while the transition runs$/, run: (w, project) => {
+      const ref = refOfProject(project);
+      const page = arrival(w, ref);
+      if (!page.running) fail('No transition runs');
+      if (page.loads.length) fail(`The page asked for ${page.loads} while the transition ran: its chain may already be playing`);
+      stillCase(w, viewOfBuilt(page, ref.id), ref);
+    } },
+    // Once the module is there the chain plays when about a third of it is on screen.
+    { pattern: /^once the transition is over the (<project>) project page's case plays while about a third of it is on screen$/, run: (w, project) => {
+      const ref = refOfProject(project);
+      arrival(w, ref).finish();
+      open(w, ref);
+      const loop = query(w, 'main .loop');
+      const loop0 = panel('bdd-pipeline').loop;
+      const finished = caseFrames(caseRows(loop0), loop0.case).at(-1).states as Record<string, string>;
+      const rows = () => Array.from(loop.querySelectorAll('[data-row]')) as HTMLElement[];
+      const isFinished = () => rows().every((row) => finished[row.dataset.row!] === row.dataset.state);
+      if (!isFinished()) fail('The chain is not shown finished before it is on screen');
+      w.showShareOn((target) => target.contains(loop) || loop.contains(target), 0.5);
+      if (isFinished() || !w.timers.queue.length) fail('The chain does not play with enough of it on screen');
     } },
 
     // ---------- Duration and motion ----------

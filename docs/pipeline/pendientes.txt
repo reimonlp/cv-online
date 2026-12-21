@@ -1,3 +1,2 @@
 germinator-page
 project-page
-view-transition
