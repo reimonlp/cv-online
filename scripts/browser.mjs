@@ -1,7 +1,7 @@
 // Headless Chromium and a static server for the scripts that look at the built site
 // (shot, fit, compare), plus the page measurement the browser QA shares with them.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, resolve, sep } from 'node:path';
@@ -37,20 +37,67 @@ export function chromiumBinary() {
   return binary;
 }
 
-// Opens one headless tab. `chromium --window-size` clamps to 500px wide, so the viewport is
-// emulated through the DevTools protocol instead.
+const DAY = 24 * 60 * 60 * 1000;
+
+// The browsers this process has open, by profile.
+const opened = new Map();
+let closing = false;
+
+// Ends a browser and deletes its profile. All its processes at once, not only the first one: the network service
+// outlives it for a moment and would write the profile again.
+function discard(profile, browser) {
+  browser?.kill('SIGKILL');
+  spawnSync('pkill', ['-KILL', '-f', '--', profile]);
+  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* The next start deletes it. */ }
+}
+
+// Whatever ends this process takes its browsers and their profiles with it. Only SIGKILL gets past this.
+function closeOnExit() {
+  process.on('exit', () => {
+    for (const [profile, browser] of opened) discard(profile, browser);
+  });
+  for (const [signal, code] of [['SIGHUP', 129], ['SIGINT', 130], ['SIGTERM', 143]]) process.once(signal, () => process.exit(code));
+}
+
+const alive = (pid) => {
+  try { process.kill(pid, 0); return true; } catch (error) { return error.code === 'EPERM'; }
+};
+
+// Deletes the profiles that killed runs left, and ends their browsers if they are still there. The name carries the
+// owner's pid; one without it is from an older version of this script, and a day untouched means nobody uses it.
+function discardOrphans() {
+  for (const name of readdirSync(tmpdir())) {
+    const owner = name.match(/^cv-(?:qa|browser)-(?:(\d+)-)?\w{6}$/);
+    if (!owner) continue;
+    const profile = join(tmpdir(), name);
+    const untouched = Date.now() - (statSync(profile, { throwIfNoEntry: false })?.mtimeMs ?? Date.now());
+    if (owner[1] ? !alive(Number(owner[1])) : untouched > DAY) discard(profile);
+  }
+}
+
 // Starts headless Chromium on a fresh profile and returns it once its DevTools port is open.
 // A cold CI machine now and then never brings Chromium up, so each attempt waits up to a minute,
 // a failed one is retried on a new profile, and the error keeps Chromium's last output.
+// `close` ends the browser and deletes its profile.
 export async function startChromium(prefix, attempts = 3) {
   const binary = chromiumBinary();
   const failures = [];
+  if (!closing) closeOnExit();
+  closing = true;
+  discardOrphans();
   for (let attempt = 1; attempt <= attempts; attempt++) {
-    const profile = mkdtempSync(join(tmpdir(), prefix));
+    const profile = mkdtempSync(join(tmpdir(), `${prefix}${process.pid}-`));
     const browser = spawn(binary, [
       '--headless', '--disable-gpu', '--hide-scrollbars', '--no-first-run', '--no-default-browser-check',
       '--remote-debugging-port=0', `--user-data-dir=${profile}`, ...(process.env.CI ? ['--no-sandbox'] : []), 'about:blank'
     ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    opened.set(profile, browser);
+    const close = async () => {
+      const exited = running(browser) && new Promise((done) => browser.once('exit', done));
+      discard(profile, browser);
+      opened.delete(profile);
+      await exited;
+    };
     let output = '';
     browser.stderr.on('data', (chunk) => { output = (output + chunk).slice(-2000); });
     const portFile = join(profile, 'DevToolsActivePort');
@@ -58,30 +105,20 @@ export async function startChromium(prefix, attempts = 3) {
     if (existsSync(portFile)) {
       await sleep(100);
       const port = readFileSync(portFile, 'utf8').split('\n')[0];
-      if (port) return { browser, profile, port };
+      if (port) return { browser, profile, port, close };
     }
     failures.push(`attempt ${attempt}: ${running(browser) ? 'no DevTools port after 60s' : `exited (${browser.exitCode ?? browser.signalCode})`}\n${output.trim()}`);
-    await stop(browser);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await close();
   }
   throw new Error(`Chromium did not start (${binary})\n${failures.join('\n')}`);
 }
 
 const running = (browser) => browser.exitCode === null && browser.signalCode === null;
 
-async function stop(browser) {
-  if (!running(browser)) return;
-  const exited = new Promise((done) => browser.once('exit', done));
-  browser.kill();
-  await exited;
-}
-
+// Opens one headless tab. `chromium --window-size` clamps to 500px wide, so the viewport is
+// emulated through the DevTools protocol instead.
 export async function launch() {
-  const { browser, profile, port } = await startChromium('cv-browser-');
-  const close = async () => {
-    await stop(browser);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-  };
+  const { port, close } = await startChromium('cv-browser-');
   try {
     const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
     const socket = new WebSocket(pages.find((page) => page.type === 'page').webSocketDebuggerUrl);

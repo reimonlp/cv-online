@@ -3,7 +3,7 @@
 // Run `npm run build` first. Set CHROME_PATH to pick the browser binary.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
@@ -30,8 +30,7 @@ const ORIGIN = server.origin;
 
 // ---------- Browser ----------
 
-const { browser, profile, port: devtoolsPort } = await startChromium('cv-qa-');
-process.on('exit', () => browser.kill());
+const { profile, port: devtoolsPort, close: closeBrowser } = await startChromium('cv-qa-');
 
 const BROWSER_DROPPED = [
   'AbortError: Transition was skipped',
@@ -5255,9 +5254,7 @@ try {
   console.error(error);
 } finally {
   socket?.close();
-  browser.kill();
   server.close();
-  await sleep(300);
-  rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+  await closeBrowser();
 }
 process.exit(passed ? 0 : 1);
