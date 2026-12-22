@@ -27,6 +27,8 @@
       "page" : "Cinema CEFI project page"
     }, {
       "page" : "bdd-pipeline project page"
+    }, {
+      "page" : "Turnero project page"
     } ]
   }, {
     "name" : "View transition 2",
@@ -138,6 +140,18 @@
     }, {
       "project" : "bdd-pipeline",
       "element" : "ghost \"Given / When / Then\""
+    }, {
+      "project" : "Turnero",
+      "element" : "photo"
+    }, {
+      "project" : "Turnero",
+      "element" : "card"
+    }, {
+      "project" : "Turnero",
+      "element" : "title"
+    }, {
+      "project" : "Turnero",
+      "element" : "label"
     } ]
   }, {
     "name" : "View transition 3",
@@ -171,6 +185,9 @@
     }, {
       "project" : "bdd-pipeline",
       "elements" : "logo, title, label, role chain, ghost \"Given / When / Then\""
+    }, {
+      "project" : "Turnero",
+      "elements" : "photo, card, title, label"
     } ]
   }, {
     "name" : "View transition 4",
@@ -207,6 +224,8 @@
       "project" : "Cinema CEFI"
     }, {
       "project" : "bdd-pipeline"
+    }, {
+      "project" : "Turnero"
     } ]
   }, {
     "name" : "View transition 5",
@@ -318,6 +337,18 @@
       "project" : "bdd-pipeline",
       "hash" : "#bdd-pipeline",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Turnero",
+      "hash" : "#turnero",
+      "way" : "the back link of the Turnero project page"
+    }, {
+      "project" : "Turnero",
+      "hash" : "#turnero",
+      "way" : "the contact's way back button of the Turnero project page"
+    }, {
+      "project" : "Turnero",
+      "hash" : "#turnero",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -365,6 +396,9 @@
     }, {
       "project" : "bdd-pipeline",
       "hash" : "#bdd-pipeline"
+    }, {
+      "project" : "Turnero",
+      "hash" : "#turnero"
     } ]
   }, {
     "name" : "View transition 7",
@@ -407,6 +441,10 @@
       "rest" : "0.35"
     }, {
       "page" : "bdd-pipeline project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Turnero project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -464,6 +502,9 @@
     }, {
       "project" : "bdd-pipeline",
       "hash" : "#bdd-pipeline"
+    }, {
+      "project" : "Turnero",
+      "hash" : "#turnero"
     } ]
   }, {
     "name" : "View transition 9",
@@ -523,6 +564,9 @@
     }, {
       "project" : "bdd-pipeline",
       "hash" : "#bdd-pipeline"
+    }, {
+      "project" : "Turnero",
+      "hash" : "#turnero"
     } ]
   }, {
     "name" : "View transition 10",
@@ -584,6 +628,12 @@
     }, {
       "project" : "bdd-pipeline",
       "arrival" : "a new tab"
+    }, {
+      "project" : "Turnero",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Turnero",
+      "arrival" : "a new tab"
     } ]
   }, {
     "name" : "View transition 11",
@@ -611,8 +661,6 @@
     } ],
     "examples" : [ {
       "project" : "Tareas Hogar"
-    }, {
-      "project" : "Turnero"
     }, {
       "project" : "Menú"
     } ]
@@ -713,6 +761,27 @@
     }, {
       "project" : "bdd-pipeline",
       "piece" : "section"
+    }, {
+      "project" : "Turnero",
+      "piece" : "call"
+    }, {
+      "project" : "Turnero",
+      "piece" : "section"
+    }, {
+      "project" : "Turnero",
+      "piece" : "monitor"
+    }, {
+      "project" : "Turnero",
+      "piece" : "receipt"
+    }, {
+      "project" : "Turnero",
+      "piece" : "figure"
+    }, {
+      "project" : "Turnero",
+      "piece" : "pitch"
+    }, {
+      "project" : "Turnero",
+      "piece" : "header button"
     } ]
   }, {
     "name" : "View transition 14",

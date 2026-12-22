@@ -52,12 +52,18 @@
       "text" : "I open the Turnero project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero project page's ground is the near-black #0b080d with a #3a1838 glow"
+      "text" : "the Turnero project page's ground is <ground> with a <glow> glow at its top right",
+      "parameters" : [ "ground", "glow" ]
     }, {
       "keyword" : "And",
-      "text" : "the accent of the Turnero project page is the orchid #d986cf"
+      "text" : "the accent of the Turnero project page is the orchid <accent>",
+      "parameters" : [ "accent" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "ground" : "#120812",
+      "glow" : "#3b1438",
+      "accent" : "#d986cf"
+    } ]
   }, {
     "name" : "Turnero page 5",
     "steps" : [ {
@@ -185,27 +191,45 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the Turnero project page with no stored language"
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header of the Turnero project page shows the capture \"Monitor de la sala con el turno llamado, el puesto y los turnos previos\" in a 16:9 television"
+      "text" : "the hero of the Turnero project page shows the panel's kiosk photo described as \"<photo>\", edge to edge of the screen, fading into the page at its foot",
+      "parameters" : [ "photo" ]
     }, {
       "keyword" : "And",
-      "text" : "the header television of the Turnero project page sits <place> the title",
-      "parameters" : [ "place" ]
+      "text" : "the kiosk photo of the Turnero project page's hero is not a button"
     }, {
       "keyword" : "And",
-      "text" : "the portfolio does not show the capture \"Monitor de la sala con el turno llamado, el puesto y los turnos previos\""
+      "text" : "the card of the Turnero project page floats over the foot of the photo at its bottom left, with an orchid rule at its left"
+    }, {
+      "keyword" : "And",
+      "text" : "the card of the Turnero project page holds, in order, the label, the title, the pitch, the facts and the buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "neither the photo nor the card of the Turnero project page reaches past the screen's width"
     } ],
     "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
+    }, {
       "size" : "390x844",
-      "place" : "under"
+      "language" : "English",
+      "photo" : "The copy centre kiosk with its six queues to choose from"
     }, {
       "size" : "768x1024",
-      "place" : "under"
+      "language" : "Spanish",
+      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
     }, {
       "size" : "1440x900",
-      "place" : "beside"
+      "language" : "English",
+      "photo" : "The copy centre kiosk with its six queues to choose from"
+    }, {
+      "size" : "1920x1080",
+      "language" : "Spanish",
+      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
     } ]
   }, {
     "name" : "Turnero page 11",
@@ -291,18 +315,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Turnero project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Turnero project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Turnero project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Turnero project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo funciona, 03 · Las pantallas, 04 · El ticket, 05 · Con qué está hecho"
+      "sections" : "El problema, Cómo funciona, Las pantallas, El ticket, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How it works, 03 · The screens, 04 · The ticket, 05 · What it is built with"
+      "sections" : "The problem, How it works, The screens, The ticket, What it is built with"
     } ]
   }, {
     "name" : "Turnero page 14",
@@ -456,28 +483,49 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "section 02 of the Turnero project page shows the photo \"<photo>\" with no frame",
-      "parameters" : [ "photo" ]
+      "text" : "section 02 of the Turnero project page shows the capture \"<capture>\" in a flat 16:9 television",
+      "parameters" : [ "capture" ]
     }, {
       "keyword" : "And",
-      "text" : "the kiosk photo of the Turnero project page sits <place> the steps",
+      "text" : "the television of section 02 of the Turnero project page is decoration around the capture, hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the capture of section 02 of the Turnero project page is not a button"
+    }, {
+      "keyword" : "And",
+      "text" : "the television of section 02 of the Turnero project page sits <place> the steps",
       "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every step of section 02 of the Turnero project page is numbered in an orchid ring"
+    }, {
+      "keyword" : "And",
+      "text" : "the kiosk photo of the Turnero project page shows only in its hero"
+    }, {
+      "keyword" : "And",
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
       "language" : "Spanish",
       "place" : "under",
-      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
+      "capture" : "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
     }, {
-      "size" : "768x1024",
+      "size" : "959x900",
       "language" : "English",
       "place" : "under",
-      "photo" : "The copy centre kiosk with its six queues to choose from"
+      "capture" : "Waiting-room monitor with the called ticket, its desk and the previous tickets"
     }, {
-      "size" : "1440x900",
+      "size" : "960x900",
       "language" : "Spanish",
       "place" : "beside",
-      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
+      "capture" : "Monitor de la sala con el turno llamado, el puesto y los turnos previos"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "place" : "beside",
+      "capture" : "Waiting-room monitor with the called ticket, its desk and the previous tickets"
     } ]
   }, {
     "name" : "Turnero page 18",
@@ -722,32 +770,6 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Turnero page 26",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Turnero project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the Turnero project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Turnero project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Turnero project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    } ]
-  }, {
     "name" : "Turnero page 27",
     "steps" : [ {
       "keyword" : "Given",
@@ -823,6 +845,218 @@
       "language" : "Spanish"
     }, {
       "language" : "English"
+    } ]
+  }, {
+    "name" : "Turnero page 30",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the Turnero project page are one list inside the hero's card, between two dashed rules"
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the Turnero project page is one line in monospace: an orchid \"<mark>\", its number in bold white and its label",
+      "parameters" : [ "mark" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the \"<mark>\" marks of the Turnero project page's figures are hidden from assistive technology",
+      "parameters" : [ "mark" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the Turnero project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Turnero project page sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "mark" : "›",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "mark" : "›",
+      "columns" : "1"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "mark" : "›",
+      "columns" : "1"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English",
+      "mark" : "›",
+      "columns" : "1"
+    } ]
+  }, {
+    "name" : "Turnero page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "section <section> of the Turnero project page opens on a call reading \"<word>\" with \"<number>\", before its name line and its heading",
+      "parameters" : [ "section", "word", "number" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "section" : "01",
+      "word" : "Turno",
+      "number" : "T01"
+    }, {
+      "language" : "English",
+      "section" : "02",
+      "word" : "Ticket",
+      "number" : "T02"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "word" : "Turno",
+      "number" : "T03"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "word" : "Ticket",
+      "number" : "T04"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "word" : "Turno",
+      "number" : "T05"
+    } ]
+  }, {
+    "name" : "Turnero page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every call of the Turnero project page is a wine <plate> plate with its word in gold <gold> and its number in red <red> on a white tile",
+      "parameters" : [ "plate", "gold", "red" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the calls of the Turnero project page are hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the word of the calls of the Turnero project page is the <language> text of its page data in src/core",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Turnero project page has no call"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "plate" : "#6b1530",
+      "gold" : "#f5c04a",
+      "red" : "#c8102e"
+    }, {
+      "language" : "English",
+      "plate" : "#6b1530",
+      "gold" : "#f5c04a",
+      "red" : "#c8102e"
+    } ]
+  }, {
+    "name" : "Turnero page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the steps of section 04 of the Turnero project page are an ordered list printed as a paper receipt of <paper> with dark ink and a torn foot",
+      "parameters" : [ "paper" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the receipt of the Turnero project page is at most <most> pixels wide",
+      "parameters" : [ "most" ]
+    }, {
+      "keyword" : "And",
+      "text" : "a dashed rule parts every two steps of the Turnero project page's receipt"
+    }, {
+      "keyword" : "And",
+      "text" : "the receipt of the Turnero project page closes on \"<closing>\" in large type, under a solid rule",
+      "parameters" : [ "closing" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the step numbers and the closing of the Turnero project page's receipt are hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the receipt of the Turnero project page sits <place> the lead of section 04",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "paper" : "#f6f1e7",
+      "most" : "360",
+      "closing" : "F13",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "paper" : "#f6f1e7",
+      "most" : "360",
+      "closing" : "F13",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "paper" : "#f6f1e7",
+      "most" : "360",
+      "closing" : "F13",
+      "place" : "at the right of"
+    }, {
+      "size" : "1440x900",
+      "paper" : "#f6f1e7",
+      "most" : "360",
+      "closing" : "F13",
+      "place" : "at the right of"
+    } ]
+  }, {
+    "name" : "Turnero page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Turnero project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "ticket step <position> of the Turnero project page's receipt has its title \"<title>\" in monospace capitals after its number \"<number>\" in red <red>",
+      "parameters" : [ "position", "title", "number", "red" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "number" : "01 ·",
+      "title" : "El tótem pide el turno",
+      "red" : "#c8102e"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "number" : "02 ·",
+      "title" : "The database numbers it",
+      "red" : "#c8102e"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "number" : "03 ·",
+      "title" : "El puente lo imprime",
+      "red" : "#c8102e"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "number" : "04 ·",
+      "title" : "The ticket comes out",
+      "red" : "#c8102e"
     } ]
   } ]
 }

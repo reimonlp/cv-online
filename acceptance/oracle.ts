@@ -277,8 +277,8 @@ export const facing = (turn: number) => (turn > 0 ? 'the right' : 'the left');
 
 // ---------- The project pages' layouts and the language a page arrives in (R48, R52, R55, R59, R60) ----------
 
-/** The project pages with a layout of their own: the reiBOT page (R52) and the Pyzza! page (R55); every other page uses the template of R48. */
-export const OWN_LAYOUT_PAGES = ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes'];
+/** The project pages with a layout of their own (R49, R51 to R56, R61); every other page uses the template of R48. */
+export const OWN_LAYOUT_PAGES = ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'turnero'];
 export const hasLayoutOfItsOwn = (id: string) => OWN_LAYOUT_PAGES.includes(id);
 
 /** On a page with a layout of its own a section's name line carries no number: "01 · El problema" is "El problema" (R52, R55). */

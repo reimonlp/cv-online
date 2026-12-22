@@ -166,14 +166,14 @@ async function press(name) {
   await sleep(60);
 }
 
-async function clickOn(selector) {
+async function clickOn(selector, button = 'left') {
   const box = await evaluate(`(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     const { x, y, width, height } = element.getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2 };
   })()`);
   for (const type of ['mousePressed', 'mouseReleased']) {
-    await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button, clickCount: 1 });
   }
   await sleep(60);
 }
@@ -664,7 +664,9 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
 });
 
 flow('Flow 13 — Screenshot viewer', async () => {
-  const viewer = () => evaluate(`(() => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
+  // Read once the zoom's transition is over: on a loaded machine a fixed wait can land in the middle of it.
+  const viewer = () => evaluate(`(async () => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
+    await Promise.allSettled((image?.getAnimations() ?? []).map((animation) => animation.finished));
     const matrix = image ? new DOMMatrix(getComputedStyle(image).transform) : null;
     const box = image?.getBoundingClientRect(); const stage = dialog?.querySelector('[data-role="viewer-stage"]').getBoundingClientRect();
     return { open: Boolean(dialog?.open), src: image?.getAttribute('src'), natural: image?.naturalWidth, scale: matrix?.a ?? 1, x: matrix?.e ?? 0, y: matrix?.f ?? 0,
@@ -1115,7 +1117,7 @@ flow('Flow 16 — Reduced motion', async () => {
   await press('Escape');
 
   // Step 3: on the way to and from the pages with a layout of their own nothing travels or fades: the page is in place at once.
-  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline']]) {
+  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline'], ['turnero', 'turnero']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
@@ -1897,25 +1899,38 @@ const panelFits = async (id, at) => {
 const paintsDark = (paint) => { const stops = [...paint.matchAll(/rgba?\(([^)]*)\)/g)].map(([, inside]) => inside.split(/[ ,\/]+/).map(Number)).filter(([, , , alpha = 1]) => alpha > 0); return stops.length > 0 && stops.every(([r, g, b]) => (r + g + b) / 3 < 110); };
 
 // A link opened by a click goes to a new tab that cannot reach back: the browser's own list of targets says so.
-async function clickOpensTab(selector) {
+// With `read`, the new tab is also brought to the front, and `seen` is what `read` evaluates to once it has loaded.
+async function clickOpensTab(selector, { button = 'left', read } = {}) {
   const port = devtoolsPort;
   const link = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
   await new Promise((done) => { link.onopen = done; });
   const created = [];
   let lastTab = 0;
-  const ask = (method, params = {}) => new Promise((done) => { const id = ++lastTab; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { link.removeEventListener('message', listen); done(message.result); } }; link.addEventListener('message', listen); link.send(JSON.stringify({ id, method, params })); });
+  const ask = (method, params = {}, sessionId) => new Promise((done) => { const id = ++lastTab; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { link.removeEventListener('message', listen); done(message.result); } }; link.addEventListener('message', listen); link.send(JSON.stringify({ id, method, params, sessionId })); });
   link.addEventListener('message', ({ data }) => { const message = JSON.parse(data); if (message.method === 'Target.targetCreated') created.push(message.params.targetInfo); });
   await ask('Target.setDiscoverTargets', { discover: true });
   await sleep(200);
   created.length = 0;
-  await clickOn(selector);
+  await clickOn(selector, button);
   for (let waited = 0; !created.some(({ type }) => type === 'page') && waited < 5000; waited += 100) await sleep(100);
   const info = created.find(({ type }) => type === 'page');
   assert.ok(info, `${selector} opens a new tab`);
   await sleep(200);
+  let seen;
+  if (read) {
+    await ask('Target.activateTarget', { targetId: info.targetId });
+    const { sessionId } = await ask('Target.attachToTarget', { targetId: info.targetId, flatten: true });
+    // Until the navigation commits the tab still holds its empty first document.
+    await until(async () => {
+      const reply = await ask('Runtime.evaluate', { expression: `location.protocol.startsWith('http') && document.readyState === 'complete' ? (${read}) : null`, returnByValue: true }, sessionId);
+      seen = reply?.result?.value;
+      return Boolean(seen);
+    }, `${selector}: the new tab loads`);
+  }
   await ask('Target.closeTarget', { targetId: info.targetId });
   link.close();
-  return info;
+  if (read) await send('Page.bringToFront');
+  return { ...info, seen };
 }
 
 // Follows a link that opens another page of the site in the same tab.
@@ -3603,15 +3618,16 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   const data = projectPage('turnero');
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
-  const FRAMES = '.tv, .browser, .photo';
+  const [ORCHID, GOLD, RED, WINE, PAPER] = ['rgb(217, 134, 207)', 'rgb(245, 192, 74)', 'rgb(200, 16, 46)', 'rgb(107, 21, 48)', 'rgb(246, 241, 231)'];
+  const KIOSK = panel('turnero').photos[0];
 
-  // Steps 1 and 12: first visit in Spanish, near-black with its plum glow and orchid accent, its title and favicon; nothing from outside the site.
+  // Steps 1 and 13: first visit in Spanish, near-black with its plum glow and orchid accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color })`);
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('main .tag')).color })`);
   assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Turnero del CED — reimon.dev', '/assets/icon.svg']);
-  assert.deepEqual([first.ground, first.accent], ['rgb(11, 8, 13)', 'rgb(217, 134, 207)']);
-  assert.ok(first.glow.includes('rgb(58, 24, 56)'), 'the plum glow');
+  assert.deepEqual([first.ground, first.accent], ['rgb(18, 8, 18)', ORCHID]);
+  assert.ok(first.glow.includes('at 80% 0px, rgb(59, 20, 56)'), `the plum glow at the top right: ${first.glow}`);
   await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
@@ -3619,14 +3635,14 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   // Step 2: the panel's orchid button in the card over the kiosk photo, at every size, with no screenshot; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#turnero', size);
-    const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a');
-      return [${SEEN}(link), document.querySelectorAll('#turnero [data-role="zoom"]').length, [...document.querySelectorAll('#turnero .chips li')].map((node) => node.textContent)]; })()`);
-    assert.deepEqual(shown, [true, 0, ['React', 'MySQL', 'Docker', 'Java']], `${size}: the detail button shows, with the chips and no screenshot`);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
+      return [${SEEN}(link), style.backgroundColor, style.color, document.querySelectorAll('#turnero [data-role="zoom"]').length, [...document.querySelectorAll('#turnero .chips li')].map((node) => node.textContent)]; })()`);
+    assert.deepEqual(shown, [true, ORCHID, 'rgb(26, 11, 25)', 0, ['React', 'MySQL', 'Docker', 'Java']], `${size}: the orchid detail button shows, with the chips and no screenshot`);
   }
   await openIn('en', '#turnero');
   const button = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#turnero a').length }; })()`);
-  assert.deepEqual(button, { text: panel('turnero').page.label.en, fill: 'rgb(217, 134, 207)', ink: 'rgb(26, 11, 25)', links: 1 });
+  assert.deepEqual(button, { text: panel('turnero').page.label.en, fill: ORCHID, ink: 'rgb(26, 11, 25)', links: 1 });
   await follow('#turnero .to-page a');
   assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/turnero/', 'en']);
   await clickOn('[data-role="language-toggle"]');
@@ -3639,33 +3655,92 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 9: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
+    // Steps 3 to 10: every text of the data in this language, none of the other; no name, phone, endpoint or repository.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
       if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
     }
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github/i, `${language}: no author's name, phone or repository`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
+    // Step 5: five sections, each opening on its call, its name line with no number and its heading; the contact closes the page with none of them.
+    const room = await evaluate(`[...document.querySelectorAll('.tn-room > .part')].map((section) => { const [call, name, heading] = section.querySelectorAll('.tn-call, .tag, h2'); const [word, number] = call.children;
+      const [a, b, c] = [call, name, heading].map((node) => node.getBoundingClientRect());
+      return [word.textContent, number.textContent, name.textContent, heading.textContent, a.bottom <= b.top && b.bottom <= c.top, call.getAttribute('aria-hidden'),
+        ...[getComputedStyle(call).backgroundColor, getComputedStyle(word).color, getComputedStyle(number).color, getComputedStyle(number).backgroundColor]]; })`);
+    assert.deepEqual(room, data.sections.map((section, index) => [language === 'es' ? 'Turno' : 'Ticket', `T0${index + 1}`, sectionName(data, section)[language], section.title[language], true, 'true', WINE, GOLD, RED, 'rgb(255, 255, 255)']), `${language}: the five sections open on their calls`);
+    assert.equal(room.length, 5);
+    assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-5] ·/, `${language}: no section number`);
+    assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto :is(.tn-call, .tag, .num)').length]`), ['contacto', 0], `${language}: the contact closes the page, with no call and no number`);
     const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
-      tv: [document.querySelectorAll('.intro .tv').length, getComputedStyle(document.querySelector('.tv-panel')).aspectRatio, document.querySelectorAll('.intro .android, .intro .browser').length],
-      photo: [document.querySelectorAll('.advisor .photo img').length, document.querySelectorAll('.advisor :is(.android, .browser, .tv)').length],
+      card: [...document.querySelector('.tn-card').children].map((node) => node.classList[0] ?? node.localName), rule: (({ borderLeftColor, borderLeftStyle }) => [borderLeftColor, borderLeftStyle])(getComputedStyle(document.querySelector('.tn-card'))),
+      photo: [...document.images].filter((image) => image.getAttribute('src').endsWith('${KIOSK.split('/').pop()}')).map((image) => [Boolean(image.closest('.tn-hero')), image.alt, Boolean(image.closest('a, button'))]),
+      fade: getComputedStyle(document.querySelector('.tn-photo')).maskImage.includes('linear-gradient'),
+      list: (({ borderTopStyle, borderBottomStyle }) => [document.querySelector('.tn-facts').localName, borderTopStyle, borderBottomStyle, document.querySelectorAll('.figures').length])(getComputedStyle(document.querySelector('.tn-facts'))),
+      facts: [...document.querySelectorAll('.tn-facts > li')].map((line) => { const number = line.querySelector('b'); const [own, bold, mark] = [getComputedStyle(line), getComputedStyle(number), getComputedStyle(line, '::before')];
+        return [number.textContent, line.textContent, line.firstChild === number, own.fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, mark.content, mark.color,
+          own.backgroundColor, parseFloat(own.borderTopWidth) + parseFloat(own.borderRightWidth) + parseFloat(own.borderBottomWidth) + parseFloat(own.borderLeftWidth)]; }),
+      tv: [document.querySelectorAll('.tn-how .tv').length, document.querySelectorAll('main .tv').length, document.querySelector('.tv-panel img').alt, getComputedStyle(document.querySelector('.tv-panel')).aspectRatio, document.querySelectorAll('.tn-how :is(.android, .browser, .photo, a, button)').length],
+      rings: [...document.querySelectorAll('.tn-how .stages > li')].map((step) => { const ring = getComputedStyle(step, '::before'); return [ring.borderTopColor, ring.color]; }),
       windows: [...document.querySelectorAll('.views .browser .addr')].map((node) => node.textContent), screens: [...document.querySelectorAll('.views h3')].map((node) => node.textContent),
       bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-      ticket: [...document.querySelectorAll('.safety li h3')].map((node) => node.textContent),
+      paper: ((style) => [document.querySelector('.tn-receipt').localName, style.backgroundColor, style.maskImage.includes('radial-gradient')])(getComputedStyle(document.querySelector('.tn-receipt'))),
+      ticket: [...document.querySelectorAll('.tn-receipt > li')].map((item) => { const title = item.querySelector('h3'); const [own, number] = [getComputedStyle(title), getComputedStyle(title, '::before')];
+        return [title.textContent, own.textTransform, own.fontFamily.includes('JetBrains Mono'), number.content, number.color, getComputedStyle(item).borderBottomStyle]; }),
+      closing: (({ content, fontSize, borderTopStyle }) => [content, parseFloat(fontSize) >= 40, borderTopStyle])(getComputedStyle(document.querySelector('.tn-receipt'), '::after')),
+      chips: [...document.querySelectorAll('.tn-stack .chips li')].map((node) => node.textContent),
       anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
-    assert.deepEqual(content.tv, [1, '16 / 9', 0], `${language}: the monitor in a 16:9 television, alone`);
-    assert.deepEqual(content.photo, [1, 0], `${language}: the kiosk photo with no frame`);
+    // Step 3: the hero's card, in order, and the kiosk photo, only here and not a control.
+    assert.deepEqual([content.card, content.rule], [['kicker', 'h1', 'pitch', 'tn-facts', 'actions'], [ORCHID, 'solid']], `${language}: the card with its orchid rule`);
+    assert.deepEqual([content.photo, content.fade], [[[true, part('advisor').capture.alt[language], false]], true], `${language}: the kiosk photo once, in the hero, fading at its foot`);
+    // Step 4: one printed list between two dashed rules, a line per fact and no box.
+    assert.deepEqual(content.list, ['ul', 'dashed', 'dashed', 0], `${language}: the facts are one printed list`);
+    assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, 'rgb(255, 255, 255)', '"›" / ""', ORCHID, 'rgba(0, 0, 0, 0)', 0]), `${language}: each fact a line, its number in bold white`);
+    assert.deepEqual(content.facts.map(([number]) => number), ['3', '+5', '6', '5 s']);
+    // Step 6: the steps and the monitor in its television, no other frame.
+    assert.deepEqual(content.tv, [1, 1, data.capture.alt[language], '16 / 9', 0], `${language}: the monitor in a 16:9 television, still`);
+    assert.deepEqual(content.rings, Array(4).fill([ORCHID, ORCHID]), `${language}: four steps numbered in orchid`);
+    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
     assert.deepEqual(content.windows, part('app').screens.map((screen) => screen.caption[language]), `${language}: the windows titled by the captions`);
     assert.deepEqual(content.screens, part('app').screens.map((screen) => screen.title[language]), `${language}: the two screens`);
-    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
-    assert.deepEqual(content.ticket, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four ticket steps`);
+    // Step 8: the receipt, its numbers and closing left out of the reading.
+    assert.deepEqual(content.paper, ['ol', PAPER, true], `${language}: a paper receipt with a torn foot`);
+    assert.deepEqual(content.ticket, part('safety').cuts.map((cut, index, cuts) => [cut.title[language], 'uppercase', true, 'counter(line, decimal-leading-zero) " · " / ""', RED, index < cuts.length - 1 ? 'dashed' : 'none']), `${language}: the four ticket steps`);
+    assert.deepEqual(content.closing, ['"F13" / ""', true, 'solid'], `${language}: the receipt closes on F13`);
+    assert.deepEqual(content.chips, ['React', 'Vite', 'JavaScript', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker', 'Ubuntu']);
     assert.deepEqual(content.anchors, ['../#turnero', '#contacto', '#app-title', `mailto:${PROFILE.email}`, '../#turnero'], `${language}: five links, all in this tab`);
+    // Steps 6 and 8: the numbers are counted by the lists themselves, one a step.
+    assert.deepEqual(await evaluate(`[['.tn-how .stages', 'stage'], ['.tn-receipt', 'line']].map(([list, counter]) => { const node = document.querySelector(list);
+      return [getComputedStyle(node).counterReset, [...node.children].map((item) => getComputedStyle(item).counterIncrement + ' ' + (counter === 'stage' ? getComputedStyle(item, '::before').content : ''))]; })`),
+      [['stage 0', Array(4).fill('stage 1 counter(stage)')], ['line 0', Array(4).fill('line 1 ')]], `${language}: the steps and the receipt are numbered 1 to 4`);
+    // Step 10: the contact button is orchid.
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('#contacto .actions a[href^="mailto:"]')).backgroundColor`), ORCHID, `${language}: the contact button's orchid`);
+    // Step 12: what the audit of element text below leaves out: the receipt's red numbers and "F13", which the stylesheet paints, and the card's text over the brightest photo there could be.
+    assert.deepEqual(await evaluate(`(() => { ${COLOUR_TOOLS}
+      const ratio = (ink, under) => { const [a, b] = [luminance(blend(parse(ink), under)), luminance(under)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+      const receipt = document.querySelector('.tn-receipt');
+      const paper = parse(getComputedStyle(receipt).backgroundColor);
+      const printed = [...receipt.querySelectorAll('h3')].map((node) => ratio(getComputedStyle(node, '::before').color, paper)).concat(ratio(getComputedStyle(receipt, '::after').color, paper));
+      const card = document.querySelector('.tn-card');
+      const bright = blend(parse(getComputedStyle(card).backgroundColor), { r: 255, g: 255, b: 255 });
+      const text = [...card.querySelectorAll('*')].filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && !node.closest('.btn:not(.outline)'));
+      return [printed.length, printed.filter((value) => value < 4.5), text.length > 8, text.filter((node) => ratio(getComputedStyle(node).color, bright) < 4.5).map((node) => node.textContent)];
+    })()`), [5, [], true, []], `${language}: contrast of the printed marks and of the card over a white photo`);
+    // Step 12: the facts read as a list and the receipt's steps as a list in the accessibility tree.
+    const roleOf = async (selector) => {
+      const { result } = await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
+      const { nodes } = await send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+      return nodes[0].ignored ? 'ignored' : nodes[0].role.value;
+    };
+    for (const list of ['.tn-facts', '.tn-receipt']) {
+      const roles = [await roleOf(list)];
+      for (let place = 1; place <= 4; place++) roles.push(await roleOf(`${list} > li:nth-child(${place})`));
+      assert.deepEqual(roles, ['list', ...Array(4).fill('listitem')], `${language}: ${list} reads as a list`);
+    }
 
-    // Steps 3, 5, 6, 10, 11: the layout by width, nothing past the sides, targets and contrast.
+    // Steps 3, 4, 6 to 8, 11 and 12: the layout by width, nothing past the sides, targets and contrast.
     for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
@@ -3676,24 +3751,45 @@ flow('Flow 38 — Turnero del CED project page', async () => {
         const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
         const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const [photo, card] = [box('.tn-photo img'), box('.tn-card')];
+        const [screen, tv] = [box('.tv-panel'), getComputedStyle(document.querySelector('.tn-monitor .tv'))];
         return { wide: document.documentElement.scrollWidth - innerWidth,
-          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          figures: inFirstRow('.figures > div'), views: inFirstRow('.views > li'),
-          tv: [beside('.intro h1', '.intro .tv'), under('.intro .actions', '.intro .tv')], photo: [beside('.advisor .stages', '.advisor .photo'), under('.advisor .stages', '.advisor .photo')] };
+          flat: [Math.abs(screen.width / screen.height - 16 / 9) < 0.02, tv.transform, tv.rotate],
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          photo: [Math.abs(photo.left) <= 1, Math.abs(photo.right - innerWidth) <= 1],
+          card: [card.top > photo.top && card.top < photo.bottom, card.bottom > photo.bottom, card.left > 0 && card.left < innerWidth - card.right + 1],
+          facts: inFirstRow('.tn-facts > li'), views: inFirstRow('.views > li'), receiptWidth: box('.tn-receipt').width,
+          tv: [beside('.tn-how .stages', '.tn-monitor .tv'), under('.tn-how .stages', '.tn-monitor .tv')], receipt: [beside('.tn-ticket > div > p:last-child', '.tn-receipt'), under('.tn-ticket > div', '.tn-receipt')] };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
-      assert.deepEqual([m.wide, m.past, m.figures, m.views], [0, [], tablet ? 4 : 2, tablet ? 2 : 1], `${at}: the layout`);
-      assert.deepEqual([m.tv, m.photo], [[wide, !wide], [wide, !wide]], `${at}: the television and the photo beside or under their text`);
+      assert.deepEqual([m.wide, m.past], [0, []], `${at}: no sideways scroll, nothing past the sides`);
+      assert.deepEqual([m.photo, m.card], [[true, true], [true, true, true]], `${at}: the photo edge to edge, the card over its foot at the left`);
+      assert.deepEqual([m.facts, m.views], [1, tablet ? 2 : 1], `${at}: one fact under the other, the screens`);
+      assert.deepEqual(m.tv, [wide, !wide], `${at}: the television beside or under the steps`);
+      assert.deepEqual(m.flat, [true, 'none', 'none'], `${at}: the television flat and 16:9`);
+      assert.ok(m.receiptWidth <= 360.5, `${at}: the receipt is ${m.receiptWidth}px wide`);
+      assert.equal(m.receipt[wide ? 0 : 1], true, `${at}: the receipt at the right of the lead or under it`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
-      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+      if (['390x844', '960x900', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
     }
 
-    // Step 11: one main landmark, the captures and the photo described, the stand out of the tree, and every control by keyboard.
+    // Steps 3 and 6: a click on the photo, the monitor or a screen opens nothing.
+    await viewport('1440x900');
+    await settle();
+    for (const selector of ['.tn-photo img', '.tn-monitor img', '.tn-app .views img']) {
+      await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      await clickOn(selector);
+      assert.deepEqual(await evaluate(`[location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), ['/turnero/', 0], `${language}: clicking ${selector} opens nothing`);
+    }
+
+    // Step 12: one main landmark, the captures and the photo described, the decorations out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures`);
+    assert.deepEqual(tree.map(({ name }) => name.trim()).filter((name) => /^(›|T0\d|F13|0\d ·|Turno|Ticket)$/.test(name)), [], `${language}: the marks, the calls and the receipt's numbers are not read`);
+    assert.equal(await evaluate(`document.querySelector('.tv-stand').getAttribute('aria-hidden')`), 'true', `${language}: the television is not read`);
     await viewport('1440x900');
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
@@ -3706,8 +3802,8 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(6).keys()], `${language}: Tab reaches every control`);
   }
 
-  // Steps 3 and 9: the two jumps stay here, and the last button leads back to the panel.
-  for (const [selector, hash, target] of [['.intro .actions a:first-child', '#contacto', '#contacto h2'], ['.intro .actions a:last-child', '#app-title', '#app-title']]) {
+  // Steps 3 and 10: the two jumps stay here, and the last button leads back to the panel.
+  for (const [selector, hash, target] of [['.tn-card .actions a:first-child', '#contacto', '#contacto h2'], ['.tn-card .actions a:last-child', '#app-title', '#app-title']]) {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
@@ -3716,20 +3812,6 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
   assert.equal(await evaluate('location.pathname + location.hash'), '/#turnero');
-
-  // Step 13: print from a desktop and a phone window.
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '390x844']) {
-      await openPage(language, { size });
-      await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
-        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
-      await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 7, frames: 4, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
-    }
-  }
 });
 
 flow('Flow 39 — reiBOT project page', async () => {
@@ -4586,20 +4668,25 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
 });
 
 flow('Flow 44 — Section jumps clear the top bar', async () => {
-  // Every in-page jump to a numbered section lands with the section number and its title below the sticky top bar.
+  // Every in-page jump to a section lands with its name line, with no number, and its title whole below the sticky top bar.
   const jumps = PAGES.flatMap((page) => page.actions.filter(({ href }) => /^#.+-title$/.test(href)).map(({ href }) => [page.id, href]));
   assert.ok(jumps.length >= 6, 'every page with a section jump');
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       await open({ size, path: `${id}/` });
-      // The template's header, or the hero of a page with a layout of its own (R52 to R56).
-      await clickOn(`:is(.intro, .rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero) .actions a[href="${href}"]`);
+      // The template's header, or the hero of a page with a layout of its own (R51 to R56).
+      const jump = `:is(.intro, .rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero, .tn-hero) .actions a[href="${href}"]`;
+      // On a phone the Turnero's card is taller than the screen: its button is reached by scrolling.
+      await evaluate(`document.querySelector(${JSON.stringify(jump)}).scrollIntoView({ block: 'nearest', behavior: 'instant' })`);
+      await clickOn(jump);
       await sleep(300);
       const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num, .tag');
-        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom),
-          label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top) }; })()`);
+        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), name: label.textContent,
+          label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top),
+          whole: title.getBoundingClientRect().bottom <= innerHeight }; })()`);
       assert.equal(place.hash, href, `${size} ${id}: the jump`);
-      assert.ok(place.label >= place.bar && place.title > place.label, `${size} ${id}: the section number at ${place.label}px sits below the top bar at ${place.bar}px`);
+      assert.ok(place.label >= place.bar && place.title > place.label && place.whole, `${size} ${id}: the name line at ${place.label}px and its title show whole below the top bar at ${place.bar}px`);
+      assert.doesNotMatch(place.name, /\d+\s*·/, `${size} ${id}: the name line carries no number`);
     }
   }
 });
@@ -4905,7 +4992,8 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     'centro-estudiantes': ['cs-kicker', 'cs-photo', 'cs-stats', 'cs-title'],
     'curso-inicial': ['ci-ghost', 'ci-kicker', 'ci-seal', 'ci-title', 'ci-window'],
     cinema: ['cn-curtain-left', 'cn-curtain-right', 'cn-kicker', 'cn-screen', 'cn-title'],
-    'bdd-pipeline': ['bd-ghost', 'bd-kicker', 'bd-logo', 'bd-loop', 'bd-title']
+    'bdd-pipeline': ['bd-ghost', 'bd-kicker', 'bd-logo', 'bd-loop', 'bd-title'],
+    turnero: ['tn-card', 'tn-kicker', 'tn-photo', 'tn-title']
   };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {
@@ -4971,7 +5059,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
         await openIn(language, '', size);
         const onPanel = () => open({ size, hash: `#${home}`, scripts: [TRANSITIONS] });
         const onPage = async () => { await onPanel(); await follow(`#${home} .to-page a`); };
-        // Steps 1, 3 and 3a to 3e: the panel's button; the module waits for the transition to end.
+        // Steps 1, 3 and 3a to 3f: the panel's button; the module waits for the transition to end.
         const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
         travels(there, names, `${at} to the page`);
         assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
@@ -4999,13 +5087,19 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
         const again = await across(`${at} forward`, async () => { await onPage(); await sleep(1000); await history(-1); }, () => history(1));
         travels(again, names, `${at} forward`);
         await usable(id, language, `${at} forward`);
-        // Step 8: right after the transition, the toggle works.
+        // Step 8: right after the transition, the toggle and the page's own jumps work (its links are the ways back above).
         await clickOn('[data-role="language-toggle"]');
         assert.notEqual(await page.language(), language, `${at}: the toggle works after the transition`);
+        for (const { href } of projectPage(id).actions.filter((action) => action.href.startsWith('#'))) {
+          const jump = `main .actions a[href="${href}"]`;
+          await evaluate(`document.querySelector(${JSON.stringify(jump)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
+          await clickOn(jump);
+          await until(async () => (await evaluate('location.hash')) === href, `${at}: the jump to ${href} works after the transition`);
+        }
       }
     }
 
-    // Step 5: the other three pages and their panels share nothing: the whole page crossfades.
+    // Step 5: the other two pages and their panels share nothing: the whole page crossfades.
     await openIn(language);
     for (const { id, back } of PAGES.filter((item) => !(item.id in SHARED))) {
       const home = back.href.split('#')[1];
@@ -5024,6 +5118,18 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     const direct = await evaluate('window.__reveals.at(-1)');
     assert.equal(direct.transition, false, `${id}/: a direct visit runs no transition`);
     await usable(id, 'es', `${id}/ direct`);
+  }
+
+  // Step 6: the panel's button opened in a new tab (a middle click): the page is there whole, with nothing animating and
+  // no earlier page to travel from, and the portfolio stays where it was.
+  for (const id of Object.keys(SHARED)) {
+    const home = projectPage(id).back.href.split('#')[1];
+    await open({ fresh: true, hash: `#${home}` });
+    const { seen: opened } = await clickOpensTab(`#${home} .to-page a`, { button: 'middle', read: `({ path: location.pathname, lang: document.documentElement.lang,
+      sections: document.querySelectorAll('main section').length, earlier: history.length - 1,
+      travelling: document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement?.startsWith('::view-transition')).length })` });
+    assert.deepEqual([opened.path, opened.lang, opened.sections > 3, opened.earlier, opened.travelling], [`/${id}/`, 'es', true, 0, 0], `${id}/ in a new tab: whole, with no transition`);
+    assert.equal(await evaluate('location.pathname + location.hash'), `/#${home}`, `${id}/ in a new tab: the portfolio stays`);
   }
 });
 

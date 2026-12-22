@@ -72,6 +72,12 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     label: { panel: '.kicker', page: '.cn-bar .kicker' },
     'left curtain': { panel: '.curtain:first-child', page: '.cn-curtain:first-child' },
     'right curtain': { panel: '.curtain + .curtain', page: '.cn-curtain + .cn-curtain' }
+  },
+  Turnero: {
+    photo: { panel: '#turnero .work-photo img', page: '.tn-photo img' },
+    card: { panel: '.work-copy', page: '.tn-card' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.eyebrow', page: '.tn-card .kicker' }
   }
 };
 
@@ -397,7 +403,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages with a layout of their own that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -405,7 +411,8 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' },
         'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
         'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' },
-        'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' }
+        'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
+        Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
       const found = Array.from(page.document.querySelectorAll(selector));

@@ -1,7 +1,7 @@
 // The one template of the project pages (R48): it renders the page data of src/core/pages.mjs in the
 // page language. The case diagram is the panel's own markup in a window frame (R43), so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
-import { codeParts, hasOwnLayout, sectionName } from '../core/pages.mjs';
+import { codeParts, hasOwnLayout, sectionCall, sectionName } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -44,7 +44,6 @@ const still = (document, capture, language, extra = {}) => {
     h(document, 'div', { class: 'tv-panel' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE)),
     h(document, 'span', { class: 'tv-stand', 'aria-hidden': 'true' }));
   if (capture.frame === 'screen') return h(document, 'div', { class: 'screen' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
-  if (capture.frame === 'photo') return h(document, 'div', { class: 'photo' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
   // reiBOT's sample conversation, the panel's own, in the site's phone (R46); a round seal or avatar on its own.
   if (capture.frame === 'chat') return h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel(capture.of), language, SITE)));
   if (capture.frame === 'avatar') return h(document, 'div', { class: 'avatar' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
@@ -549,29 +548,30 @@ function bddLayout(document, page, language) {
 }
 
 // Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, with
-// the copy as the panel's floating card at its bottom left, its facts as one printed line of it. Every
+// the copy as the panel's floating card at its bottom left, its facts as a printed list of it. Every
 // section is called like a ticket on the room's monitor, its number on the monitor's white tile; how it
 // works sits beside the monitor itself, and the printer's path reads as the ticket it prints.
 function turneroLayout(document, page, language) {
-  const project = panel('turnero');
   const problem = sectionOf(page, 'problem');
   const how = sectionOf(page, 'advisor');
   const screens = sectionOf(page, 'app');
-  const ticket = sectionOf(page, 'safety');
+  const printing = sectionOf(page, 'safety');
   const stack = sectionOf(page, 'stack');
   // The monitor's call: the section's number on a white tile, decoration; the name line carries the text.
-  const call = (section) => h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' },
-    h(document, 'small', {}, language === 'es' ? 'Turno' : 'Ticket'),
-    h(document, 'b', {}, `T${String(page.sections.indexOf(section) + 1).padStart(2, '0')}`));
+  const call = (section) => {
+    const { word, number } = sectionCall(page, section);
+    return h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' }, h(document, 'small', {}, word[language]), h(document, 'b', {}, number));
+  };
   const head = (section) => [call(section), ...heading(document, page, section, language)];
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
-      h(document, 'div', { class: 'tn-photo' }, image(document, project.photos[0], how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
+      // The kiosk photo and its description are one record of the data, held by how it works.
+      h(document, 'div', { class: 'tn-photo' }, image(document, how.capture.src, how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
       h(document, 'div', { class: 'tn-card' },
         label(document, page, language, 'kicker'),
         h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
         h(document, 'p', { class: 'pitch' }, page.pitch[language]),
-        // The facts as one line of the card, as a ticket would print them: no boxes of figures.
+        // The facts as a printed list of the card, one per line, as a ticket would print them: no boxes of figures.
         h(document, 'ul', { class: 'tn-facts' }, page.figures.map((figure) => h(document, 'li', {},
           h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
         actions(document, page.actions, language))),
@@ -579,11 +579,11 @@ function turneroLayout(document, page, language) {
       part(document, problem, 'tn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
       part(document, how, 'tn-how',
         h(document, 'div', {}, head(how), stages(document, how.steps, language)),
-        h(document, 'figure', { class: 'still wide tn-monitor' }, still(document, page.capture, language))),
+        h(document, 'figure', { class: `${stillClass(page.capture)} tn-monitor` }, still(document, page.capture, language))),
       part(document, screens, 'tn-app', BODIES.app(document, screens, language, head(screens)).flat()),
-      part(document, ticket, 'tn-ticket',
-        h(document, 'div', {}, head(ticket), h(document, 'p', {}, ticket.lead[language])),
-        h(document, 'ol', { class: 'tn-receipt' }, ticket.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      part(document, printing, 'tn-ticket',
+        h(document, 'div', {}, head(printing), h(document, 'p', {}, printing.lead[language])),
+        h(document, 'ol', { class: 'tn-receipt' }, printing.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
       part(document, stack, 'tn-stack', BODIES.stack(document, stack, language, head(stack)).flat())),
     contact(document, page.contact, language)
   ];

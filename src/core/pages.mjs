@@ -607,6 +607,8 @@ function turneroPage() {
       { value: t('6'), label: t('colas en el tótem, una de atención prioritaria', 'queues on the kiosk, one of them for priority service') },
       { value: t('5 s'), label: t('entre cada actualización del monitor', 'between updates of the monitor') }
     ],
+    // R51 (S19, S20): the word of the monitor's call that opens every section; its number is the section's place (sectionCall).
+    call: t('Turno', 'Ticket'),
     sections: [
       {
         id: 'problem',
@@ -1430,7 +1432,7 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
 
-// R48, R49, R52, R53, R54, R55, R56 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes), built around their piece; every other page uses the template.
+// R48, R49, R51, R52, R53, R54, R55, R56, R61 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline, Turnero del CED), built around their piece; the other two (Tareas Hogar, Menú) use the template.
 const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
@@ -1440,4 +1442,13 @@ export function sectionName(page, section) {
   if (!hasOwnLayout(page)) return section.name;
   const unnumbered = (text) => text.replace(/^\d+\s*·\s*/, '');
   return { es: unnumbered(section.name.es), en: unnumbered(section.name.en) };
+}
+
+// R51 (S19, S20): the monitor's call that opens a section, { word: { es, en }, number: 'T01' … }, the number being the section's
+// place; undefined on a page without calls or for anything that is not one of its sections.
+export function sectionCall(page, section) {
+  if (!page?.call) return undefined;
+  const place = page.sections.indexOf(section);
+  if (place < 0) return undefined;
+  return { word: page.call, number: `T${String(place + 1).padStart(2, '0')}` };
 }
