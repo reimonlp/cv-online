@@ -43,16 +43,24 @@ function suite(flows, { teardown = '' } = {}) {
 
 const numbered = (count) => `for (let n = 1; n <= ${count}; n++) flow('Flow ' + n + ' — a', ran('Flow ' + n));`;
 
-test('every flow runs once, shared out among the browsers, the slow ones first', (t) => {
-  const site = suite(`${numbered(8)} flow('Flow 9 — b, es', ran('9 es'), { slow: true }); flow('Flow 9 — b, en', ran('9 en'), { slow: true });`);
+const withSlowOnes = `${numbered(8)} flow('Flow 9 — b, es', ran('9 es'), { slow: true }); flow('Flow 9 — b, en', ran('9 en'), { slow: true });`;
+
+test('every flow runs once, shared out among the browsers', (t) => {
+  const site = suite(withSlowOnes);
   t.after(site.remove);
   const { status, out, ran, workers } = site.run(3);
   assert.equal(status, 0);
   assert.equal(workers, 3);
   assert.deepEqual([...ran].sort(), ['9 en', '9 es', ...Array.from({ length: 8 }, (_, n) => `Flow ${n + 1}`)]);
-  assert.deepEqual(ran.slice(0, 2).sort(), ['9 en', '9 es']);
   assert.equal(out.filter((line) => line.startsWith('OK Flow ')).length, 10);
   assert.equal(out.at(-1), 'QA: 9 flujos corridos en el navegador', 'the parts of a flow count as one');
+});
+
+test('the slow flows are handed out first', (t) => {
+  const site = suite(withSlowOnes);
+  t.after(site.remove);
+  // One browser: several write down what they run in any order.
+  assert.deepEqual(site.run(1).ran, ['9 es', '9 en', ...Array.from({ length: 8 }, (_, n) => `Flow ${n + 1}`)]);
 });
 
 test('numbers pick their flows, with no more browsers than flows to run', (t) => {
