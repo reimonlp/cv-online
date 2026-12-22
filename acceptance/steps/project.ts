@@ -1108,6 +1108,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const clipsSpill = (w: World) => {
     if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
   };
+  // The text a generated mark draws, without its empty alternative and its quotes.
+  const drawnText = (content: string) => words(content.replace(/\s*\/\s*""\s*$/, '').replace(/"([^"]*)"/g, '$1'));
   const turneroSteps: StepDefinition[] = [
     // ---------- The room's own layout: ground, hero, facts, calls, monitor and receipt (R51) ----------
     { pattern: /^the Turnero project page's ground is (#[0-9a-f]{6}|<ground>) with a (#[0-9a-f]{6}|<glow>) glow at its top right$/, run: (w, ground, glow) => {
@@ -1205,14 +1207,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         if (!number || number.tagName !== 'B' || !text(item).startsWith(text(number)) || text(item) === text(number)) fail(`${what} does not read as a number before its label`);
         if (item.querySelector('br') || /flex|grid/.test(declared(w, item, 'display') ?? '')) fail(`${what} is not one line`);
         if (!familyIs(w, number, 'white') || Number(declared(w, number, 'font-weight')) < 600) fail(`The number of ${what} is not bold white`);
-        silentMark(w, item, 'before', `The mark of ${what}`, mark);
+        same(drawnText(silentMark(w, item, 'before', `The mark of ${what}`)), mark, `The mark of ${what}`);
         const colour = pseudoColour(w, item, 'before', 'color');
         if (!colour || hexOf(colour) !== '#d986cf') fail(`The mark of ${what} is not orchid`);
       }
     } },
     { pattern: /^the "(.+)" marks of the Turnero project page's figures are hidden from assistive technology$/, run: (w, mark) => {
       onTurnero(w);
-      for (const item of all(w, 'main .tn-facts > li')) { silentMark(w, item, 'before', 'A mark', mark); hiddenMark(w, item, 'before', 'A mark'); }
+      for (const item of all(w, 'main .tn-facts > li')) { same(drawnText(silentMark(w, item, 'before', 'A mark')), mark, 'A mark'); hiddenMark(w, item, 'before', 'A mark'); }
     } },
     { pattern: /^the figures of the Turnero project page are in (.+) columns$/, run: (w, count) => {
       onTurnero(w);
@@ -1319,7 +1321,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const list = tnReceipt(w);
       const widths = ['width', 'max-width'].map((property) => declared(w, list, property)).filter((value): value is string => value !== undefined)
         .map((value) => lengthOf(value.replaceAll('100%', '100000px'), w.media)).filter((value): value is number => value !== undefined);
-      if (!widths.length || Math.min(...widths) > Number(most)) fail(`The receipt is ${widths.length ? Math.min(...widths) : 'as wide as its holder'}px wide, not at most ${most}`);
+      // The cap the scenario names is the one the stylesheet declares: a wider one would let any larger number pass.
+      const cap = widths.length ? Math.min(...widths) : fail('The receipt is as wide as its holder');
+      if (cap !== Number(most)) fail(`The receipt is capped at ${cap}px, not at ${most}`);
     } },
     { pattern: /^a dashed rule parts every two steps of the Turnero project page's receipt$/, run: (w) => {
       onTurnero(w);
@@ -1333,7 +1337,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the receipt of the Turnero project page closes on "(.+)" in large type, under a solid rule$/, run: (w, closing) => {
       onTurnero(w);
       const list = tnReceipt(w);
-      silentMark(w, list, 'after', 'The closing', closing);
+      same(drawnText(silentMark(w, list, 'after', 'The closing')), closing, 'The closing');
       const size = /(\d*\.?\d+)px/.exec(pseudoIn(w, list, 'after', 'font') ?? pseudoIn(w, list, 'after', 'font-size') ?? '')?.[1];
       if (!size || parseFloat(size) < 36) fail(`The closing is ${size ?? 'unsized'}px, not large type`);
       const rule = pseudoIn(w, list, 'after', 'border-top') ?? '';
@@ -1359,8 +1363,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!monoIn(w, heading)) fail('The title is not set in JetBrains Mono');
       if (w.sheet.inherited(heading, 'text-transform', w.media) !== 'uppercase') fail('The title is not in capitals');
       if (declared(w, list, 'counter-reset') === undefined || declared(w, step, 'counter-increment') === undefined) fail('The steps are not counted');
-      const content = (pseudoIn(w, heading, 'before', 'content') ?? fail('The title draws no number')).replace(/\s*\/\s*""\s*$/, '');
-      const drawn = words(content.replace(/counter\(\s*[\w-]+\s*(?:,\s*([\w-]+))?\)/g, (_, style) => (style === 'decimal-leading-zero' ? String(position(at) + 1).padStart(2, '0') : String(position(at) + 1))).replace(/"([^"]*)"/g, '$1'));
+      const content = pseudoIn(w, heading, 'before', 'content') ?? fail('The title draws no number');
+      const drawn = drawnText(content.replace(/counter\(\s*[\w-]+\s*(?:,\s*([\w-]+))?\)/g, (_, style) => (style === 'decimal-leading-zero' ? String(position(at) + 1).padStart(2, '0') : String(position(at) + 1))));
       same(drawn, number, `The number of ticket step ${at}`);
       const colour = pseudoColour(w, heading, 'before', 'color');
       if (!colour || hexOf(colour) !== red) fail(`The number is ${colour && hexOf(colour)}, not ${red}`);
