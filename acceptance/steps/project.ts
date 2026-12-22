@@ -1074,7 +1074,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   };
   // The frames a capture can stand in: the site's phone, its window and the television.
   const FRAMES = '.android, .browser, .tv';
-  // The one figure with an image beside a page's steps: the Turnero's kiosk photo, reiBOT's avatar.
+  // The one figure with an image beside a page's steps: reiBOT's avatar, the Curso Inicial seal, the Cinema CEFI and Pyzza! windows.
   const stepsFigure = (w: World) => {
     const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
     return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
@@ -1101,6 +1101,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (list.tagName !== 'OL' || list.children.length !== 4 || !section(w, '04').contains(list)) fail('The ticket\'s four steps are not an ordered list in section 04');
     return list;
   };
+  // The colours a node's background paints, and the values of a mask under any of its names.
+  const fillsOf = (w: World, node: Element) => coloursIn(w.sheet.resolve(node, declared(w, node, 'background') ?? declared(w, node, 'background-color') ?? '', w.media));
+  const maskOf = (w: World, node: Element, ...more: string[]) => ['mask', 'mask-image', '-webkit-mask-image', ...more].map((property) => declared(w, node, property) ?? '').join(' ');
+  const ringOf = (w: World, step: Element) => pseudoColour(w, step, 'before', 'border-color') ?? pseudoColour(w, step, 'before', 'border');
+  const clipsSpill = (w: World) => {
+    if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
+  };
   const turneroSteps: StepDefinition[] = [
     // ---------- The room's own layout: ground, hero, facts, calls, monitor and receipt (R51) ----------
     { pattern: /^the Turnero project page's ground is (#[0-9a-f]{6}|<ground>) with a (#[0-9a-f]{6}|<glow>) glow at its top right$/, run: (w, ground, glow) => {
@@ -1117,10 +1124,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       accentIs(w, [query(w, 'main .tag')], accent);
       const rule = coloursIn(w.sheet.resolve(query(w, '.tn-card'), declared(w, query(w, '.tn-card'), 'border-left') ?? '', w.media)).map(hexOf);
       if (!rule.includes(accent)) fail(`The card's rule is ${JSON.stringify(rule)}, not ${accent}`);
-      const ring = pseudoColour(w, stepsOf(w, '02')[0], 'before', 'border-color') ?? pseudoColour(w, stepsOf(w, '02')[0], 'before', 'border');
+      const ring = ringOf(w, stepsOf(w, '02')[0]);
       if (!ring || hexOf(ring) !== accent) fail(`The step ring is ${ring && hexOf(ring)}, not ${accent}`);
       const filled = query(w, '.tn-card .actions a:not(.outline)');
-      const fill = coloursIn(w.sheet.resolve(filled, declared(w, filled, 'background') ?? declared(w, filled, 'background-color') ?? '', w.media)).map(hexOf);
+      const fill = fillsOf(w, filled).map(hexOf);
       if (fill.length !== 1 || fill[0] !== accent) fail(`The filled button is ${JSON.stringify(fill)}, not ${accent}`);
     } },
 
@@ -1132,10 +1139,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       panelImage(w, photo, alt, 'the kiosk photo');
       const margin = splitSpaces(declared(w, hero, 'margin-inline') ?? declared(w, hero, 'margin') ?? '').slice(-1)[0] ?? '';
       if (!/^calc\(50% - 50vw\)$/.test(margin)) fail(`The hero's side margins are "${margin}", not the screen's width (calc(50% - 50vw))`);
-      if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
+      clipsSpill(w);
       const image = photo.querySelector('img')!;
       if (declared(w, image, 'width') !== '100%' || declared(w, image, 'object-fit') !== 'cover') fail('The photo does not fill its box edge to edge');
-      const fade = ['mask', 'mask-image', '-webkit-mask-image'].map((property) => declared(w, photo, property) ?? '').join(' ');
+      const fade = maskOf(w, photo);
       if (!/linear-gradient/.test(fade) || !/transparent/.test(fade)) fail(`The photo's foot does not fade (mask: ${fade.trim() || 'none'})`);
     } },
     { pattern: /^the kiosk photo of the Turnero project page's hero is not a button$/, run: (w) => {
@@ -1166,14 +1173,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         if (wide === undefined) fail(`${what} is "${value}", which the stylesheet reading cannot decide`);
         return wide;
       };
-      const hero = query(w, 'main .tn-hero');
-      const [photo, card] = [query(w, 'main .tn-photo'), query(w, 'main .tn-card')];
-      if (inScreen('100%', 'The hero') > screen || (declared(w, photo, 'width') ?? '100%') !== '100%') fail('The photo is wider than the screen');
+      const [photo, card] = [query(w, 'main .tn-hero .tn-photo'), query(w, 'main .tn-card')];
+      if ((declared(w, photo, 'width') ?? '100%') !== '100%') fail('The photo is wider than the screen');
       const wide = inScreen(declared(w, card, 'width') ?? declared(w, card, 'max-width'), 'The card\'s width');
       const [, , , left] = h.sidesOf(w, card, 'margin');
       if (left + wide > screen) fail(`The card reaches ${left + wide}px on a ${screen}px screen`);
-      if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
-      if (!hero) fail('The page has no hero');
+      clipsSpill(w);
     } },
     { pattern: /^the kiosk photo of the Turnero project page shows only in its hero$/, run: (w) => {
       onTurnero(w);
@@ -1252,7 +1257,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       for (const item of items) {
         const what = `Step "${text(item).slice(0, 20)}"`;
         if (!/counter\(/.test(silentMark(w, item, 'before', `${what} has no number`))) fail(`${what}'s number is not counted`);
-        const ring = pseudoColour(w, item, 'before', 'border-color') ?? pseudoColour(w, item, 'before', 'border');
+        const ring = ringOf(w, item);
         if (!ring || hexOf(ring) !== '#d986cf') fail(`${what} has no orchid ring`);
         if (!(lengthOf(pseudoIn(w, item, 'before', 'border-radius') ?? '0', w.media) ?? 0)) fail(`${what}'s ring is square`);
       }
@@ -1274,7 +1279,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const calls = all(w, 'main .tn-call');
       if (calls.length !== data(w).sections.length) fail(`${calls.length} calls, not one for each section`);
       const ink = (node: Element, property: string) => { const found = coloursIn(w.sheet.resolve(node, w.sheet.inherited(node, property, w.media) ?? declared(w, node, property) ?? '', w.media)).find((colour) => colour[3] === 1); return found && hexOf(found); };
-      const paint = (node: Element) => coloursIn(w.sheet.resolve(node, declared(w, node, 'background') ?? declared(w, node, 'background-color') ?? '', w.media)).filter((colour) => colour[3] === 1).map(hexOf);
+      const paint = (node: Element) => fillsOf(w, node).filter((colour) => colour[3] === 1).map(hexOf);
       for (const call of calls) {
         const [word, number] = [call.querySelector('small')!, call.querySelector('b')!];
         if (JSON.stringify(paint(call)) !== JSON.stringify([plate])) fail(`The plate is ${JSON.stringify(paint(call))}, not ${plate}`);
@@ -1289,8 +1294,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the word of the calls of the Turnero project page is the (Spanish|English|<language>) text of its page data in src\/core$/, run: (w, language) => {
       onTurnero(w);
-      const expected = data(w).call?.[language === 'Spanish' ? 'es' : 'en'] ?? fail('The page data holds no call word');
       if (language !== 'Spanish' && language !== 'English') fail(`Unknown language "${language}"`);
+      const expected = data(w).call?.[language === 'Spanish' ? 'es' : 'en'] ?? fail('The page data holds no call word');
       for (const call of all(w, 'main .tn-call')) same(text(call.querySelector('small')), expected, 'The word of a call');
     } },
     { pattern: /^the contact call to action of the Turnero project page has no call$/, run: (w) => {
@@ -1302,11 +1307,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the steps of section 04 of the Turnero project page are an ordered list printed as a paper receipt of (#[0-9a-f]{6}|<paper>) with dark ink and a torn foot$/, run: (w, paper) => {
       onTurnero(w);
       const list = tnReceipt(w);
-      const ground = coloursIn(w.sheet.resolve(list, declared(w, list, 'background') ?? declared(w, list, 'background-color') ?? '', w.media)).map(hexOf);
+      const ground = fillsOf(w, list).map(hexOf);
       if (JSON.stringify(ground) !== JSON.stringify([paper])) fail(`The receipt's paper is ${JSON.stringify(ground)}, not ${paper}`);
       const inks = Array.from(list.querySelectorAll('h3, p')).map((node) => colourOf(w, node));
       if (!inks.length || inks.some((colour) => !colour || !isDarkInk(colour))) fail('The receipt\'s ink is not dark');
-      const foot = ['mask', 'mask-image', '-webkit-mask-image', 'clip-path'].map((property) => declared(w, list, property) ?? '').join(' ');
+      const foot = maskOf(w, list, 'clip-path');
       if (!/radial-gradient|polygon/.test(foot)) fail(`The receipt's foot is not torn (${foot.trim() || 'no mask'})`);
     } },
     { pattern: /^the receipt of the Turnero project page is at most (\d+|<most>) pixels wide$/, run: (w, most) => {

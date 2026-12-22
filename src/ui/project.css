@@ -342,7 +342,6 @@ body.menu {
 .tv-panel img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
 .tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
 .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
-.photo img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 24px 60px #000a; }
 :is(.turnero, .cinema, .pyzza) .views li { grid-template-columns: minmax(0, 1fr); }
 /* The panel's leaf, drawn as PCB traces, faint behind the header. */
 .leaf { position: absolute; inset: 0 -12vw 0 auto; z-index: -1; width: 60%; background: url("../../assets/site/pcb-leaf.svg") 100% 40% / cover no-repeat; opacity: .28; mask-image: linear-gradient(90deg, transparent, #000 40%, #000 80%, transparent); pointer-events: none; }
@@ -389,7 +388,7 @@ body.menu {
 .views figure { margin: 0; }
 
 /* 06: a bar per area, its name over it on phones and beside it from 720px. */
-:is(.germinator, .tareas-hogar, .turnero, .reibot) .bars .track { display: block; background: #12211a; }
+:is(.germinator, .tareas-hogar, .reibot) .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
@@ -407,8 +406,8 @@ body.menu {
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
+  :is(.germinator, .tareas-hogar, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .tareas-hogar, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
   :is(.curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
   :is(.curso-inicial, .cinema, .pyzza) .intro .still.wide { width: 100%; }
   /* The projected results are shorter than the text beside them: they start level with the title. */
@@ -970,7 +969,6 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 :root:active-view-transition .tn-photo img { mask: linear-gradient(#000 55%, transparent); }
 .tn-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(38deg, #0b0710e6 0%, #0b071099 34%, transparent 70%); }
 .tn-card { position: relative; z-index: 1; width: min(560px, calc(100% - 40px)); margin: -120px auto 0 max(20px, calc(50vw - 560px)); padding: 26px 26px 28px; border-left: 5px solid var(--c); border-radius: 0 16px 16px 0; background: #1a0f20e6; backdrop-filter: blur(14px); box-shadow: 0 32px 64px #000b; }
-.tn-card .kicker { color: #d9b8e0; }
 .tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
 .tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }
 .tn-card .actions .btn:not(.outline) { background: var(--c); color: #1a0b19; }

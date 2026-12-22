@@ -44,7 +44,6 @@ const still = (document, capture, language, extra = {}) => {
     h(document, 'div', { class: 'tv-panel' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE)),
     h(document, 'span', { class: 'tv-stand', 'aria-hidden': 'true' }));
   if (capture.frame === 'screen') return h(document, 'div', { class: 'screen' }, image(document, capture.src, capture.alt[language], { sizes: WINDOW_WIDTH, ...extra }, SITE));
-  if (capture.frame === 'photo') return h(document, 'div', { class: 'photo' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
   // reiBOT's sample conversation, the panel's own, in the site's phone (R46); a round seal or avatar on its own.
   if (capture.frame === 'chat') return h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel(capture.of), language, SITE)));
   if (capture.frame === 'avatar') return h(document, 'div', { class: 'avatar' }, image(document, capture.src, capture.alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
@@ -557,7 +556,7 @@ function turneroLayout(document, page, language) {
   const problem = sectionOf(page, 'problem');
   const how = sectionOf(page, 'advisor');
   const screens = sectionOf(page, 'app');
-  const ticket = sectionOf(page, 'safety');
+  const printing = sectionOf(page, 'safety');
   const stack = sectionOf(page, 'stack');
   // The monitor's call: the section's number on a white tile, decoration; the name line carries the text.
   const call = (section) => {
@@ -580,11 +579,11 @@ function turneroLayout(document, page, language) {
       part(document, problem, 'tn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
       part(document, how, 'tn-how',
         h(document, 'div', {}, head(how), stages(document, how.steps, language)),
-        h(document, 'figure', { class: 'still wide tn-monitor' }, still(document, page.capture, language))),
+        h(document, 'figure', { class: `${stillClass(page.capture)} tn-monitor` }, still(document, page.capture, language))),
       part(document, screens, 'tn-app', BODIES.app(document, screens, language, head(screens)).flat()),
-      part(document, ticket, 'tn-ticket',
-        h(document, 'div', {}, head(ticket), h(document, 'p', {}, ticket.lead[language])),
-        h(document, 'ol', { class: 'tn-receipt' }, ticket.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
+      part(document, printing, 'tn-ticket',
+        h(document, 'div', {}, head(printing), h(document, 'p', {}, printing.lead[language])),
+        h(document, 'ol', { class: 'tn-receipt' }, printing.cuts.map((cut) => h(document, 'li', {}, titled(document, cut, language))))),
       part(document, stack, 'tn-stack', BODIES.stack(document, stack, language, head(stack)).flat())),
     contact(document, page.contact, language)
   ];
