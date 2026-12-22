@@ -1,4 +1,18 @@
 #!/bin/sh
-# Fast checks before every commit, no browser: module boundaries, then the built site (scripts/check-dist.mjs).
+# Fast checks before every commit, no browser: module boundaries, the built site (scripts/check-dist.mjs), then the
+# unit tests. On master every `git commit` runs them: a fast-forward runs no hook, so the next commit finds it red.
 # Browser QA runs in CI. Installed by `npm install` (the prepare script sets core.hooksPath).
-npm run -s check:arch && npm run -s check:dist
+npm run -s check:arch && npm run -s check:dist || exit 1
+case "$(git symbolic-ref -q --short HEAD)" in
+	master) ;;
+	# A design sample (docs/pipeline/design-gate.md): its tests stay red until the implementation.
+	feat/*-flow) exit 0 ;;
+	*)
+		git diff --cached --quiet -- src tests && exit 0
+		# A merge that had conflicts, of a sample perhaps: git runs no hook on a clean one either.
+		[ -f "$(git rev-parse --git-path MERGE_HEAD)" ] && exit 0
+		;;
+esac
+# Git points these at the commit in progress; a test that uses git must not inherit them.
+unset $(git rev-parse --local-env-vars)
+npm run -s test:unit
