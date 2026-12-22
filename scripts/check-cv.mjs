@@ -1,5 +1,7 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { JSDOM } from 'jsdom';
 import { PRINT_ALIASES, PROFILE, technologies } from '../src/core/panels.mjs';
 import { CONTACT, DELIVERY, FORBIDDEN_TEXT, hasPhoneNumber } from '../src/core/rules.mjs';
@@ -61,6 +63,20 @@ function checkDistribution() {
   }
 }
 
+// The codes on a PDF's pages. Given the PDF itself, zbarimg draws it in a size that takes it 20 seconds.
+function qrCodes(pdf) {
+  const dir = mkdtempSync(join(tmpdir(), 'cv-qr-'));
+  try {
+    run('pdftoppm', ['-r', '150', '-gray', pdf, join(dir, 'page')]);
+    // Not run(): zbarimg exits with an error when any of the pages has no code, and only the first one has it.
+    const { stdout, error } = spawnSync('zbarimg', ['--quiet', ...readdirSync(dir).map((name) => join(dir, name))], { encoding: 'utf8' });
+    if (error) throw error;
+    return stdout;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 function checkPdf() {
   const info = run('pdfinfo', ['cv.pdf']);
   const pages = Number(info.match(/^Pages:\s+(\d+)/m)?.[1] ?? 0);
@@ -72,8 +88,7 @@ function checkPdf() {
 
   checkText('cv.pdf', normalize(run('pdftotext', ['cv.pdf', '-'])));
 
-  const qr = run('zbarimg', ['--quiet', 'cv.pdf']);
-  if (!qr.includes('QR-Code:https://reimon.dev')) throw new Error('el QR de cv.pdf no apunta a https://reimon.dev');
+  if (!qrCodes('cv.pdf').includes('QR-Code:https://reimon.dev')) throw new Error('el QR de cv.pdf no apunta a https://reimon.dev');
 }
 
 try {
