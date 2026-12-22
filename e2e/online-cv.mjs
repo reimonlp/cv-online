@@ -166,14 +166,14 @@ async function press(name) {
   await sleep(60);
 }
 
-async function clickOn(selector) {
+async function clickOn(selector, button = 'left') {
   const box = await evaluate(`(() => {
     const element = document.querySelector(${JSON.stringify(selector)});
     const { x, y, width, height } = element.getBoundingClientRect();
     return { x: x + width / 2, y: y + height / 2 };
   })()`);
   for (const type of ['mousePressed', 'mouseReleased']) {
-    await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button, clickCount: 1 });
   }
   await sleep(60);
 }
@@ -1899,25 +1899,38 @@ const panelFits = async (id, at) => {
 const paintsDark = (paint) => { const stops = [...paint.matchAll(/rgba?\(([^)]*)\)/g)].map(([, inside]) => inside.split(/[ ,\/]+/).map(Number)).filter(([, , , alpha = 1]) => alpha > 0); return stops.length > 0 && stops.every(([r, g, b]) => (r + g + b) / 3 < 110); };
 
 // A link opened by a click goes to a new tab that cannot reach back: the browser's own list of targets says so.
-async function clickOpensTab(selector) {
+// With `read`, the new tab is also brought to the front, and `seen` is what `read` evaluates to once it has loaded.
+async function clickOpensTab(selector, { button = 'left', read } = {}) {
   const port = devtoolsPort;
   const link = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
   await new Promise((done) => { link.onopen = done; });
   const created = [];
   let lastTab = 0;
-  const ask = (method, params = {}) => new Promise((done) => { const id = ++lastTab; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { link.removeEventListener('message', listen); done(message.result); } }; link.addEventListener('message', listen); link.send(JSON.stringify({ id, method, params })); });
+  const ask = (method, params = {}, sessionId) => new Promise((done) => { const id = ++lastTab; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { link.removeEventListener('message', listen); done(message.result); } }; link.addEventListener('message', listen); link.send(JSON.stringify({ id, method, params, sessionId })); });
   link.addEventListener('message', ({ data }) => { const message = JSON.parse(data); if (message.method === 'Target.targetCreated') created.push(message.params.targetInfo); });
   await ask('Target.setDiscoverTargets', { discover: true });
   await sleep(200);
   created.length = 0;
-  await clickOn(selector);
+  await clickOn(selector, button);
   for (let waited = 0; !created.some(({ type }) => type === 'page') && waited < 5000; waited += 100) await sleep(100);
   const info = created.find(({ type }) => type === 'page');
   assert.ok(info, `${selector} opens a new tab`);
   await sleep(200);
+  let seen;
+  if (read) {
+    await ask('Target.activateTarget', { targetId: info.targetId });
+    const { sessionId } = await ask('Target.attachToTarget', { targetId: info.targetId, flatten: true });
+    // Until the navigation commits the tab still holds its empty first document.
+    await until(async () => {
+      const reply = await ask('Runtime.evaluate', { expression: `location.protocol.startsWith('http') && document.readyState === 'complete' ? (${read}) : null`, returnByValue: true }, sessionId);
+      seen = reply?.result?.value;
+      return Boolean(seen);
+    }, `${selector}: the new tab loads`);
+  }
   await ask('Target.closeTarget', { targetId: info.targetId });
   link.close();
-  return info;
+  if (read) await send('Page.bringToFront');
+  return { ...info, seen };
 }
 
 // Follows a link that opens another page of the site in the same tab.
@@ -3622,9 +3635,9 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   // Step 2: the panel's orchid button in the card over the kiosk photo, at every size, with no screenshot; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#turnero', size);
-    const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a');
-      return [${SEEN}(link), document.querySelectorAll('#turnero [data-role="zoom"]').length, [...document.querySelectorAll('#turnero .chips li')].map((node) => node.textContent)]; })()`);
-    assert.deepEqual(shown, [true, 0, ['React', 'MySQL', 'Docker', 'Java']], `${size}: the detail button shows, with the chips and no screenshot`);
+    const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
+      return [${SEEN}(link), style.backgroundColor, style.color, document.querySelectorAll('#turnero [data-role="zoom"]').length, [...document.querySelectorAll('#turnero .chips li')].map((node) => node.textContent)]; })()`);
+    assert.deepEqual(shown, [true, ORCHID, 'rgb(26, 11, 25)', 0, ['React', 'MySQL', 'Docker', 'Java']], `${size}: the orchid detail button shows, with the chips and no screenshot`);
   }
   await openIn('en', '#turnero');
   const button = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
@@ -3698,6 +3711,34 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     assert.deepEqual(content.closing, ['"F13" / ""', true, 'solid'], `${language}: the receipt closes on F13`);
     assert.deepEqual(content.chips, ['React', 'Vite', 'JavaScript', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker', 'Ubuntu']);
     assert.deepEqual(content.anchors, ['../#turnero', '#contacto', '#app-title', `mailto:${PROFILE.email}`, '../#turnero'], `${language}: five links, all in this tab`);
+    // Steps 6 and 8: the numbers are counted by the lists themselves, one a step.
+    assert.deepEqual(await evaluate(`[['.tn-how .stages', 'stage'], ['.tn-receipt', 'line']].map(([list, counter]) => { const node = document.querySelector(list);
+      return [getComputedStyle(node).counterReset, [...node.children].map((item) => getComputedStyle(item).counterIncrement + ' ' + (counter === 'stage' ? getComputedStyle(item, '::before').content : ''))]; })`),
+      [['stage 0', Array(4).fill('stage 1 counter(stage)')], ['line 0', Array(4).fill('line 1 ')]], `${language}: the steps and the receipt are numbered 1 to 4`);
+    // Step 10: the contact button is orchid.
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('#contacto .actions a[href^="mailto:"]')).backgroundColor`), ORCHID, `${language}: the contact button's orchid`);
+    // Step 12: what the audit of element text below leaves out: the receipt's red numbers and "F13", which the stylesheet paints, and the card's text over the brightest photo there could be.
+    assert.deepEqual(await evaluate(`(() => { ${COLOUR_TOOLS}
+      const ratio = (ink, under) => { const [a, b] = [luminance(blend(parse(ink), under)), luminance(under)]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+      const receipt = document.querySelector('.tn-receipt');
+      const paper = parse(getComputedStyle(receipt).backgroundColor);
+      const printed = [...receipt.querySelectorAll('h3')].map((node) => ratio(getComputedStyle(node, '::before').color, paper)).concat(ratio(getComputedStyle(receipt, '::after').color, paper));
+      const card = document.querySelector('.tn-card');
+      const bright = blend(parse(getComputedStyle(card).backgroundColor), { r: 255, g: 255, b: 255 });
+      const text = [...card.querySelectorAll('*')].filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && !node.closest('.btn:not(.outline)'));
+      return [printed.length, printed.filter((value) => value < 4.5), text.length > 8, text.filter((node) => ratio(getComputedStyle(node).color, bright) < 4.5).map((node) => node.textContent)];
+    })()`), [5, [], true, []], `${language}: contrast of the printed marks and of the card over a white photo`);
+    // Step 12: the facts read as a list and the receipt's steps as a list in the accessibility tree.
+    const roleOf = async (selector) => {
+      const { result } = await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
+      const { nodes } = await send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+      return nodes[0].ignored ? 'ignored' : nodes[0].role.value;
+    };
+    for (const list of ['.tn-facts', '.tn-receipt']) {
+      const roles = [await roleOf(list)];
+      for (let place = 1; place <= 4; place++) roles.push(await roleOf(`${list} > li:nth-child(${place})`));
+      assert.deepEqual(roles, ['list', ...Array(4).fill('listitem')], `${language}: ${list} reads as a list`);
+    }
 
     // Steps 3, 4, 6 to 8, 11 and 12: the layout by width, nothing past the sides, targets and contrast.
     for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
@@ -3711,7 +3752,9 @@ flow('Flow 38 — Turnero del CED project page', async () => {
         const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
         const [photo, card] = [box('.tn-photo img'), box('.tn-card')];
+        const [screen, tv] = [box('.tv-panel'), getComputedStyle(document.querySelector('.tn-monitor .tv'))];
         return { wide: document.documentElement.scrollWidth - innerWidth,
+          flat: [Math.abs(screen.width / screen.height - 16 / 9) < 0.02, tv.transform, tv.rotate],
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
           photo: [Math.abs(photo.left) <= 1, Math.abs(photo.right - innerWidth) <= 1],
           card: [card.top > photo.top && card.top < photo.bottom, card.bottom > photo.bottom, card.left > 0 && card.left < innerWidth - card.right + 1],
@@ -3723,6 +3766,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       assert.deepEqual([m.photo, m.card], [[true, true], [true, true, true]], `${at}: the photo edge to edge, the card over its foot at the left`);
       assert.deepEqual([m.facts, m.views], [1, tablet ? 2 : 1], `${at}: one fact under the other, the screens`);
       assert.deepEqual(m.tv, [wide, !wide], `${at}: the television beside or under the steps`);
+      assert.deepEqual(m.flat, [true, 'none', 'none'], `${at}: the television flat and 16:9`);
       assert.ok(m.receiptWidth <= 360.5, `${at}: the receipt is ${m.receiptWidth}px wide`);
       assert.equal(m.receipt[wide ? 0 : 1], true, `${at}: the receipt at the right of the lead or under it`);
       if (size === '390x844') {
@@ -4624,7 +4668,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
 });
 
 flow('Flow 44 — Section jumps clear the top bar', async () => {
-  // Every in-page jump to a numbered section lands with the section number and its title below the sticky top bar.
+  // Every in-page jump to a section lands with its name line, with no number, and its title whole below the sticky top bar.
   const jumps = PAGES.flatMap((page) => page.actions.filter(({ href }) => /^#.+-title$/.test(href)).map(({ href }) => [page.id, href]));
   assert.ok(jumps.length >= 6, 'every page with a section jump');
   for (const size of ['1440x900', '390x844']) {
@@ -4637,10 +4681,12 @@ flow('Flow 44 — Section jumps clear the top bar', async () => {
       await clickOn(jump);
       await sleep(300);
       const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.num, .tag');
-        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom),
-          label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top) }; })()`);
+        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), name: label.textContent,
+          label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top),
+          whole: title.getBoundingClientRect().bottom <= innerHeight }; })()`);
       assert.equal(place.hash, href, `${size} ${id}: the jump`);
-      assert.ok(place.label >= place.bar && place.title > place.label, `${size} ${id}: the section number at ${place.label}px sits below the top bar at ${place.bar}px`);
+      assert.ok(place.label >= place.bar && place.title > place.label && place.whole, `${size} ${id}: the name line at ${place.label}px and its title show whole below the top bar at ${place.bar}px`);
+      assert.doesNotMatch(place.name, /\d+\s*·/, `${size} ${id}: the name line carries no number`);
     }
   }
 });
@@ -5041,9 +5087,15 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
         const again = await across(`${at} forward`, async () => { await onPage(); await sleep(1000); await history(-1); }, () => history(1));
         travels(again, names, `${at} forward`);
         await usable(id, language, `${at} forward`);
-        // Step 8: right after the transition, the toggle works.
+        // Step 8: right after the transition, the toggle and the page's own jumps work (its links are the ways back above).
         await clickOn('[data-role="language-toggle"]');
         assert.notEqual(await page.language(), language, `${at}: the toggle works after the transition`);
+        for (const { href } of projectPage(id).actions.filter((action) => action.href.startsWith('#'))) {
+          const jump = `main .actions a[href="${href}"]`;
+          await evaluate(`document.querySelector(${JSON.stringify(jump)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
+          await clickOn(jump);
+          await until(async () => (await evaluate('location.hash')) === href, `${at}: the jump to ${href} works after the transition`);
+        }
       }
     }
 
@@ -5066,6 +5118,18 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     const direct = await evaluate('window.__reveals.at(-1)');
     assert.equal(direct.transition, false, `${id}/: a direct visit runs no transition`);
     await usable(id, 'es', `${id}/ direct`);
+  }
+
+  // Step 6: the panel's button opened in a new tab (a middle click): the page is there whole, with nothing animating and
+  // no earlier page to travel from, and the portfolio stays where it was.
+  for (const id of Object.keys(SHARED)) {
+    const home = projectPage(id).back.href.split('#')[1];
+    await open({ fresh: true, hash: `#${home}` });
+    const { seen: opened } = await clickOpensTab(`#${home} .to-page a`, { button: 'middle', read: `({ path: location.pathname, lang: document.documentElement.lang,
+      sections: document.querySelectorAll('main section').length, earlier: history.length - 1,
+      travelling: document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement?.startsWith('::view-transition')).length })` });
+    assert.deepEqual([opened.path, opened.lang, opened.sections > 3, opened.earlier, opened.travelling], [`/${id}/`, 'es', true, 0, 0], `${id}/ in a new tab: whole, with no transition`);
+    assert.equal(await evaluate('location.pathname + location.hash'), `/#${home}`, `${id}/ in a new tab: the portfolio stays`);
   }
 });
 
