@@ -515,4 +515,5 @@ Use the browser's simulated clock (DevTools, Performance pane with screenshots, 
 3. On `reimon.dev/cinema/`, switch to Spanish and go back with "← Volver al portfolio": the portfolio arrives in Spanish from its first frame. Switch to English on `reimon.dev/reibot/` and go back with the browser's back button: the portfolio arrives in English, not in the Spanish it was left in.
 4. In a private window of a browser that refuses local storage (Flow 18), switch to English and open the reiBOT page from its panel: it arrives in Spanish and stays in Spanish.
 5. With scripts off (DevTools, Settings, Disable JavaScript) and English stored from an earlier visit, open the portfolio, `reibot/`, `pyzza/` and `bdd-pipeline/`: each is in Spanish, readable and static, with every text, image and link of its content, no language toggle, and the bdd-pipeline case still.
+6. With English stored, delay the stylesheets until the rest of the page has arrived (a Playwright route on `*.css`, or a slow first visit with the cache disabled) and open the portfolio, `tareas-hogar/` and `turnero/` twice each: every one is in English from its first frame, and its language toggle works.
 

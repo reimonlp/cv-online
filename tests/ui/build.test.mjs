@@ -44,6 +44,19 @@ test('the build ships each project page with the version of the portfolio on its
   }
 });
 
+// R60: a script waits for the stylesheets before it runs, so a page that waited only for the script to arrive could paint without it.
+test('a built page waits to paint for a mark that comes after its inline script', async () => {
+  const { JSDOM } = await import('jsdom');
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  for (const file of ['dist/index.html', 'dist/reibot/index.html']) {
+    const { document, Node } = new JSDOM(readFileSync(file, 'utf8')).window;
+    const [wait, ...others] = document.querySelectorAll('head link[rel="expect"][blocking="render"]');
+    assert.equal(others.length, 0);
+    const mark = document.querySelector(wait.getAttribute('href'));
+    assert.ok(document.getElementById('arrival').compareDocumentPosition(mark) & Node.DOCUMENT_POSITION_FOLLOWING, `${file}: the mark follows the script`);
+  }
+});
+
 // R60: a built page arrives in the stored language before its first frame, and in Spanish without a script.
 test('a built page arrives in the stored language, and in Spanish with no script or storage', async () => {
   const { JSDOM } = await import('jsdom');

@@ -59,12 +59,17 @@ const prerender = (file, render, panels) => {
   const arrival = addArrivals(document, others);
   const script = document.querySelector('script[type="module"][src]');
   const loader = document.createElement('script');
-  // Rendering waits for this script, so the page is never painted in a language it then leaves.
   loader.id = 'arrival';
   loader.textContent = `${arrival}\n${loaderScript(script.getAttribute('src'), panels)}`;
   script.replaceWith(loader);
+  // Rendering waits for the mark after this script, so the page is never painted in a language it then leaves. Waiting
+  // for the script itself is not enough: it runs only once the stylesheets are there, and a frame painted in between
+  // also missed the `pagereveal` that loads the module, which left the page dead.
+  const arrived = document.createElement('template');
+  arrived.id = 'arrived';
+  loader.after(arrived);
   const expect = document.createElement('link');
-  Object.assign(expect, { rel: 'expect', href: '#arrival' });
+  Object.assign(expect, { rel: 'expect', href: '#arrived' });
   expect.setAttribute('blocking', 'render');
   document.head.append(expect);
   writeFileSync(file, dom.serialize());

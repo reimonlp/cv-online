@@ -1316,8 +1316,8 @@ async function releaseAll() {
   rules.length = 0;
   await Promise.all(held.splice(0).map(({ requestId }) => send('Fetch.continueRequest', { requestId }).catch(settled)));
 }
-async function network(on) {
-  if (on) await send('Fetch.enable', { patterns: [{ urlPattern: '*/assets/site/*', requestStage: 'Request' }] });
+async function network(on, urlPattern = '*/assets/site/*') {
+  if (on) await send('Fetch.enable', { patterns: [{ urlPattern, requestStage: 'Request' }] });
   else {
     await releaseAll();
     await send('Fetch.disable');
@@ -5237,6 +5237,30 @@ flow('Flow 48 — Language from the first frame', async () => {
     }
   } finally {
     await send('Emulation.setScriptExecutionDisabled', { value: false });
+  }
+
+  // Step 6: the stylesheets arrive after the whole page, as on a slow first visit. Several times: what it guards against is a race.
+  await openIn('en');
+  await open({ scripts: [FIRST_FRAME] });
+  const styles = /\.css$/;
+  await network(true, '*.css*');
+  try {
+    for (const id of [null, 'tareas-hogar', 'turnero', null, 'tareas-hogar', 'turnero']) {
+      hold(styles);
+      const loaded = once('Page.loadEventFired');
+      await send('Page.navigate', { url: `${ORIGIN}/${pathOf(id)}` });
+      await until(() => held.length === (id ? 2 : 1), 'the stylesheets asked for');
+      await sleep(200);
+      await arrive(styles);
+      await loaded;
+      await settle();
+      await arrivesIn('en', id, `${id ?? 'portfolio'} with late stylesheets`);
+      await clickOn('[data-role="language-toggle"]');
+      assert.equal(await page.language(), 'es', `${id ?? 'portfolio'} with late stylesheets: the page is alive`);
+      await clickOn('[data-role="language-toggle"]');
+    }
+  } finally {
+    await network(false);
   }
 });
 

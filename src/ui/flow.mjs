@@ -46,7 +46,9 @@ export function loaderScript(entry, panelOf = null) {
   // promises; that is no error of the page, in either direction, even before the module is there to listen.
   const quiet = (transition) => { for (const settled of [transition.ready, transition.updateCallbackDone, transition.finished]) if (settled) settled.catch(() => {}); };
   addEventListener('pageswap', (event) => { if (event.viewTransition) quiet(event.viewTransition); });
-  addEventListener('pagereveal', (event) => {
+  let revealed = false;
+  const reveal = (event) => {
+    revealed = true;
     const transition = event.viewTransition;
     if (!transition) return void go();
     quiet(transition);
@@ -55,6 +57,17 @@ export function loaderScript(entry, panelOf = null) {
     const section = id && panels[id] && document.getElementById(panels[id]);
     if (section) section.classList.add('flowing');
     transition.finished.catch(() => {}).then(() => { if (section) section.classList.remove('flowing'); go(); });
-  }, { once: true });
+  };
+  addEventListener('pagereveal', reveal, { once: true });
+  // The reveal comes before the callbacks of its own frame: a frame without it means the page was revealed before this
+  // script ran. The module still waits for the transition that may be running.
+  const travelling = () => { try { return document.documentElement.matches(':active-view-transition'); } catch { return false; } };
+  const missed = () => {
+    if (revealed) return;
+    if (travelling()) return void requestAnimationFrame(missed);
+    removeEventListener('pagereveal', reveal);
+    go();
+  };
+  requestAnimationFrame(missed);
 })();`;
 }
