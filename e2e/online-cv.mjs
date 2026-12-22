@@ -4971,7 +4971,7 @@ const TRANSITIONS = `(() => {
     const entry = /import\\("([^"]+)"\\)/.exec(document.getElementById('arrival')?.textContent ?? '')?.[1];
     const loaded = () => Boolean(entry) && performance.getEntriesByName(new URL(entry, location.href).href).length > 0;
     const chain = () => [...document.querySelectorAll('.bd-case [data-row]')].map((row) => row.dataset.state);
-    const record = { at: Date.now(), transition: Boolean(transition), animations: [], flowing: [], done: !transition };
+    const record = { at: Date.now(), from: navigation.activation?.from?.url ?? null, transition: Boolean(transition), animations: [], flowing: [], done: !transition };
     window.__reveals.push(record);
     if (!transition) return;
     transition.ready.then(() => {
@@ -5013,7 +5013,8 @@ const transitions = async (languages, sizes) => {
   // A transition with exactly these shared elements, travelling in 0.6 s while the rest crosses in 0.35 s.
   const travels = (record, names, how) => {
     assert.equal(record.transition && !record.skipped, true, `${how}: a view transition runs`);
-    assert.deepEqual(groups(record), names, `${how}: the shared elements`);
+    // A panel or a page that lost its names and a browser that dropped them give the same empty list: the rest tells them apart.
+    assert.deepEqual(groups(record), names, `${how}: the shared elements, arriving from ${record.from} with ${record.flowing.join() || 'no panel'} named and these animations: ${record.animations.map(([pseudo]) => pseudo).join(' ') || 'none'}`);
     const timing = durations(record);
     assert.deepEqual([timing['::view-transition-old(root)'], timing['::view-transition-new(root)']], [350, 350], `${how}: the rest crosses in 0.35 s`);
     for (const name of names) assert.equal(timing[`::view-transition-group(${name})`], 600, `${how}: ${name} travels in 0.6 s`);
