@@ -156,7 +156,16 @@ export interface Stylesheet {
   resolve(element: Element, text: string, media: Media): string;
 }
 
+const known = new Map<string, Stylesheet>();
+
+/** The stylesheet with that text. Every visit of a scenario asks for one of the same few, so each is read only once. */
 export function createStylesheet(source: string): Stylesheet {
+  const stylesheet = known.get(source) ?? readStylesheet(source);
+  known.set(source, stylesheet);
+  return stylesheet;
+}
+
+function readStylesheet(source: string): Stylesheet {
   const rules = parseStylesheet(source);
   // The rules that hold under a media state and set a property, worked out once per state.
   const applying = new Map<string, Rule[]>();
