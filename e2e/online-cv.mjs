@@ -12,10 +12,16 @@ import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
 import { assertFreshDist } from '../scripts/fresh-dist.mjs';
+import { isWorker, shareFlows, workFlows } from './workers.mjs';
 
 const DIST = resolve(BUILD.outputDir);
 
-assertFreshDist();
+// `node e2e/online-cv.mjs 14 15` runs only those flows while developing; with no numbers it runs all. Either way they
+// are shared out among several workers, and everything below runs in each one, on a browser of its own.
+if (!isWorker()) {
+  assertFreshDist();
+  process.exit(await shareFlows(import.meta.filename, process.argv.slice(2)));
+}
 
 // ---------- Static server ----------
 
@@ -25,6 +31,7 @@ const ORIGIN = server.origin;
 // ---------- Browser ----------
 
 const { browser, profile, port: devtoolsPort } = await startChromium('cv-qa-');
+process.on('exit', () => browser.kill());
 
 const BROWSER_DROPPED = [
   'AbortError: Transition was skipped',
@@ -32,6 +39,7 @@ const BROWSER_DROPPED = [
 ];
 const problems = [];
 const requests = [];
+const foreignRequests = () => requests.filter((url) => !url.startsWith(ORIGIN) && !url.startsWith('data:'));
 let socket;
 let lastId = 0;
 const pending = new Map();
@@ -231,7 +239,8 @@ async function tap(x, y) {
 // ---------- Flows ----------
 
 const flows = [];
-const flow = (name, check) => flows.push([name, check]);
+// `slow` flows go first, so that none is left running alone at the end.
+const flow = (name, check, { slow = false } = {}) => flows.push({ name, check, slow });
 
 flow('Flow 1 — First visit', async () => {
   await open({ fresh: true });
@@ -640,8 +649,7 @@ flow('Flow 11 — Static delivery', async () => {
   // Opened here, so the flow also checks something when it runs alone.
   await open({ fresh: true });
   await evaluate('document.fonts.ready.then(() => true)');
-  const foreign = requests.filter((url) => !url.startsWith(ORIGIN) && !url.startsWith('data:'));
-  assert.deepEqual(foreign, [], 'the page fetched something outside the site');
+  assert.deepEqual(foreignRequests(), [], 'the page fetched something outside the site');
   const fonts = await evaluate(`[...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))].sort()`);
   assert.deepEqual(fonts, ['Inter', 'JetBrains Mono', 'Space Grotesk']);
 });
@@ -3610,9 +3618,6 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
   }
 });
 
-// ---------- Run ----------
-
-let failed = false;
 flow('Flow 38 — Turnero del CED project page', async () => {
   const PATH = 'turnero/';
   const data = projectPage('turnero');
@@ -4984,7 +4989,9 @@ const TRANSITIONS = `(() => {
 // The network's delay, as DevTools' throttling sets it.
 const latency = (delay) => send('Network.emulateNetworkConditions', { offline: false, latency: delay, downloadThroughput: -1, uploadThroughput: -1 });
 
-flow('Flow 47 — Transitions between a panel and its page', async () => {
+// Flow 47 waits for hundreds of real transitions, so it runs in parts: one for each language and size, and a last one,
+// with no size, for steps 5 and 6.
+const transitions = async (languages, sizes) => {
   const SHARED = {
     germinator: ['gm-caption', 'gm-kicker', 'gm-phone', 'gm-specs', 'gm-title'],
     reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'],
@@ -5048,8 +5055,8 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     return state;
   };
 
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '768x1024', '390x844']) {
+  for (const language of languages) {
+    for (const size of sizes) {
       for (const [id, shared] of Object.entries(SHARED)) {
         // The phones drop the panel's ghost (Flow 17), so on them the page's has nothing to travel from: it fades with the rest.
         const names = widthOf(size) < 720 ? shared.filter((name) => name !== 'bd-ghost') : shared;
@@ -5098,6 +5105,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
         }
       }
     }
+    if (sizes.length) continue;
 
     // Step 5: the other two pages and their panels share nothing: the whole page crossfades.
     await openIn(language);
@@ -5111,6 +5119,7 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     }
   }
   if (skips.length) console.log(`Flow 47: the browser skipped ${skips.length} transitions, each retried: ${skips.join('; ')}`);
+  if (sizes.length) return;
 
   // Step 6: a direct visit runs no transition, and the page is whole at once.
   for (const id of Object.keys(SHARED)) {
@@ -5131,7 +5140,13 @@ flow('Flow 47 — Transitions between a panel and its page', async () => {
     assert.deepEqual([opened.path, opened.lang, opened.sections > 3, opened.earlier, opened.travelling], [`/${id}/`, 'es', true, 0, 0], `${id}/ in a new tab: whole, with no transition`);
     assert.equal(await evaluate('location.pathname + location.hash'), `/#${home}`, `${id}/ in a new tab: the portfolio stays`);
   }
-});
+};
+for (const language of ['es', 'en']) {
+  for (const size of ['1440x900', '768x1024', '390x844']) {
+    flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}`, () => transitions([language], [size]), { slow: true });
+  }
+}
+flow('Flow 47 — Transitions between a panel and its page: the pages that share nothing, and a direct visit', () => transitions(['es', 'en'], []));
 
 // What a page shows in its first frame (R60): read in the last callback before the first paint, before any module runs.
 const FIRST_FRAME = `(() => {
@@ -5225,27 +5240,18 @@ flow('Flow 48 — Language from the first frame', async () => {
   }
 });
 
-let ran = 0;
+// ---------- Run ----------
+
+let passed = false;
 try {
   await connect();
-  // `node e2e/online-cv.mjs 14 15` runs only those flows while developing; with no numbers it runs all.
-  const wanted = process.argv.slice(2);
-  for (const [name, check] of flows) {
-    if (wanted.length && !wanted.some((number) => name.startsWith(`Flow ${number} `))) continue;
-    try {
-      await check();
-      ran++;
-      console.log(`OK ${name}`);
-    } catch (error) {
-      ran++;
-      failed = true;
-      console.error(`FAIL ${name}\n${error.message}\n`);
-    }
-  }
+  passed = await workFlows(flows);
+  // Each worker sees only the requests and errors of its own flows, so each one checks them, once the last has settled.
+  await sleep(200);
+  assert.deepEqual(foreignRequests(), [], 'the page fetched something outside the site');
   assert.deepEqual(problems, [], 'console errors or failed requests');
-  console.log(`QA: ${ran} flujos corridos en el navegador${failed ? ', con fallas' : ''}`);
 } catch (error) {
-  failed = true;
+  passed = false;
   console.error(error);
 } finally {
   socket?.close();
@@ -5254,4 +5260,4 @@ try {
   await sleep(300);
   rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
 }
-process.exitCode = failed ? 1 : 0;
+process.exit(passed ? 0 : 1);

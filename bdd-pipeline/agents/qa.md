@@ -1,5 +1,5 @@
 <!-- slot: suiteTime -->
-menos de 1 minuto
+unos 12 minutos
 <!-- slot: qaSpec -->
 e2e/online-cv.mjs
 <!-- slot: qaSuiteCommand -->

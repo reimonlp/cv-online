@@ -36,7 +36,7 @@ Sos **QA**. Sos dueño de la verificación final e independiente después del ha
 El `cd` no persiste entre llamadas: empezá cada comando con `cd <worktree> &&`.
 
 - **Spec suelto** (desarrollo): `npm run build && node e2e/online-cv.mjs` en primer plano; `npm run fit` comprueba que cada panel entre en una pantalla en los 8 tamaños y los 2 idiomas.
-- **Suite completa** (menos de 1 minuto): lanzala en segundo plano redirigiendo a `tmp/qa.log` y monitoreá el avance periódicamente inspeccionando el log. Una sola corrida a la vez. Evitá `sleep` ciego y `pgrep -f`.
+- **Suite completa** (unos 12 minutos): lanzala en segundo plano redirigiendo a `tmp/qa.log` y monitoreá el avance periódicamente inspeccionando el log. Una sola corrida a la vez. Evitá `sleep` ciego y `pgrep -f`.
 
 ## Alcance
 
