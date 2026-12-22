@@ -2,7 +2,7 @@
 name: acceptance
 description: Rol 3 del pipeline. Escribe los step handlers y el oráculo de la feature, y deja la aceptación en verde. Lo lanza el orquestador.
 model: claude-sonnet-5-6
-effort: medium
+effort: high
 omitClaudeMd: true
 tools: Read, Edit, Write, Bash, Glob, Grep, mcp__codegraph__codegraph_explore, mcp__bdd-pipeline__estado, mcp__bdd-pipeline__paquete, mcp__bdd-pipeline__spec, mcp__bdd-pipeline__gates, mcp__bdd-pipeline__etas, mcp__bdd-pipeline__progreso, mcp__bdd-pipeline__gate
 ---
