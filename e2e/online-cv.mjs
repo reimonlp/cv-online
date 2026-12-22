@@ -12,6 +12,7 @@ import { caseRows } from '../src/core/pipeline.mjs';
 import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
 import { assertFreshDist } from '../scripts/fresh-dist.mjs';
+import { within } from './within.mjs';
 import { isWorker, shareFlows, workFlows } from './workers.mjs';
 
 const DIST = resolve(BUILD.outputDir);
@@ -44,15 +45,18 @@ let lastId = 0;
 const pending = new Map();
 const listeners = new Map();
 
+// The longest a flow waits for one answer or one event of the browser, in seconds. The slowest, a PDF, takes about five.
+const PATIENCE = 60;
+
 function send(method, params = {}) {
-  return new Promise((done, failed) => {
+  return within(new Promise((done, failed) => {
     pending.set(++lastId, (message) => (message.error ? failed(new Error(`${method}: ${message.error.message}`)) : done(message.result)));
     socket.send(JSON.stringify({ id: lastId, method, params }));
-  });
+  }), PATIENCE, `${method} ${params.expression ?? params.url ?? ''}`.trim().replace(/\s+/g, ' ').slice(0, 160));
 }
 
 function once(event) {
-  return new Promise((done) => listeners.set(event, done));
+  return within(new Promise((done) => listeners.set(event, done)), PATIENCE, event);
 }
 
 async function evaluate(expression) {
@@ -64,7 +68,7 @@ async function evaluate(expression) {
 async function connect() {
   const targets = await (await fetch(`http://127.0.0.1:${devtoolsPort}/json/list`)).json();
   socket = new WebSocket(targets.find((target) => target.type === 'page').webSocketDebuggerUrl);
-  await new Promise((done) => { socket.onopen = done; });
+  await within(new Promise((done) => { socket.onopen = done; }), PATIENCE, 'the connection to the browser');
   socket.onmessage = ({ data }) => {
     const message = JSON.parse(data);
     if (message.id) pending.get(message.id)?.(message);
@@ -607,7 +611,8 @@ flow('Flow 10 — Contact, facts and links', async () => {
   assert.equal(channels.download, true);
   assert.ok(channels.github.includes('github.com/reimonlp'));
   // Each outside link opens a new tab that cannot reach back to the portfolio.
-  await send('Target.setDiscoverTargets', { discover: true });
+  // Only tabs: a site may start a service worker, and the browser would announce it as one more target.
+  await send('Target.setDiscoverTargets', { discover: true, filter: [{ type: 'page' }] });
   for (let index = 0; index < PUBLIC_LINKS.length; index++) {
     await evaluate(`document.querySelectorAll('a[href^="http"]')[${index}].scrollIntoView({ block: 'center', behavior: 'instant' })`);
     await sleep(150);
@@ -622,9 +627,10 @@ flow('Flow 10 — Contact, facts and links', async () => {
     assert.ok(point, `${PUBLIC_LINKS[index]} can be reached with the mouse`);
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
     const { targetInfo } = await Promise.race([created, sleep(8000).then(() => assert.fail(`${PUBLIC_LINKS[index]} opened no tab`))]);
+    // Closed before it is judged: a tab left open covers the site's, whose next page would never be drawn.
+    await send('Target.closeTarget', { targetId: targetInfo.targetId });
     assert.equal(targetInfo.type, 'page', PUBLIC_LINKS[index]);
     assert.equal(targetInfo.canAccessOpener, false, `${PUBLIC_LINKS[index]} can reach back to the portfolio`);
-    await send('Target.closeTarget', { targetId: targetInfo.targetId });
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail links lead inside the site, in the same tab.
@@ -1910,10 +1916,10 @@ const paintsDark = (paint) => { const stops = [...paint.matchAll(/rgba?\(([^)]*)
 async function clickOpensTab(selector, { button = 'left', read } = {}) {
   const port = devtoolsPort;
   const link = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
-  await new Promise((done) => { link.onopen = done; });
+  await within(new Promise((done) => { link.onopen = done; }), PATIENCE, 'the connection to the browser');
   const created = [];
   let lastTab = 0;
-  const ask = (method, params = {}, sessionId) => new Promise((done) => { const id = ++lastTab; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { link.removeEventListener('message', listen); done(message.result); } }; link.addEventListener('message', listen); link.send(JSON.stringify({ id, method, params, sessionId })); });
+  const ask = (method, params = {}, sessionId) => within(new Promise((done) => { const id = ++lastTab; const listen = ({ data }) => { const message = JSON.parse(data); if (message.id === id) { link.removeEventListener('message', listen); done(message.result); } }; link.addEventListener('message', listen); link.send(JSON.stringify({ id, method, params, sessionId })); }), PATIENCE, method);
   link.addEventListener('message', ({ data }) => { const message = JSON.parse(data); if (message.method === 'Target.targetCreated') created.push(message.params.targetInfo); });
   await ask('Target.setDiscoverTargets', { discover: true });
   await sleep(200);
@@ -1924,18 +1930,22 @@ async function clickOpensTab(selector, { button = 'left', read } = {}) {
   assert.ok(info, `${selector} opens a new tab`);
   await sleep(200);
   let seen;
-  if (read) {
-    await ask('Target.activateTarget', { targetId: info.targetId });
-    const { sessionId } = await ask('Target.attachToTarget', { targetId: info.targetId, flatten: true });
-    // Until the navigation commits the tab still holds its empty first document.
-    await until(async () => {
-      const reply = await ask('Runtime.evaluate', { expression: `location.protocol.startsWith('http') && document.readyState === 'complete' ? (${read}) : null`, returnByValue: true }, sessionId);
-      seen = reply?.result?.value;
-      return Boolean(seen);
-    }, `${selector}: the new tab loads`);
+  // Closed whatever happens: a tab left open covers the site's, whose next page would never be drawn.
+  try {
+    if (read) {
+      await ask('Target.activateTarget', { targetId: info.targetId });
+      const { sessionId } = await ask('Target.attachToTarget', { targetId: info.targetId, flatten: true });
+      // Until the navigation commits the tab still holds its empty first document.
+      await until(async () => {
+        const reply = await ask('Runtime.evaluate', { expression: `location.protocol.startsWith('http') && document.readyState === 'complete' ? (${read}) : null`, returnByValue: true }, sessionId);
+        seen = reply?.result?.value;
+        return Boolean(seen);
+      }, `${selector}: the new tab loads`);
+    }
+  } finally {
+    await ask('Target.closeTarget', { targetId: info.targetId });
+    link.close();
   }
-  await ask('Target.closeTarget', { targetId: info.targetId });
-  link.close();
   if (read) await send('Page.bringToFront');
   return { ...info, seen };
 }
