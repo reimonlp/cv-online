@@ -21,7 +21,7 @@ Sos **QA**. Sos dueño de la verificación final e independiente después del ha
    - Para mirar el resultado usá `npm run shot` (una captura) y `npm run fit` (cada panel entra en una pantalla).
 
    Listo cuando cada paso de cada procedimiento tiene su acción y su aserción en el script.
-2. **Iteración rápida**: probá y corregí **solo tus specs** (`e2e/online-cv.mjs`). Tarda menos de 1 minuto y evita esperar la suite entera en cada ajuste. Antes de corregir una falla, reproducila. Las correcciones son mínimas y consistentes con el spec aceptado.
+2. **Iteración rápida**: probá y corregí **solo tus specs** (`e2e/online-cv.mjs`). Evita esperar la suite entera en cada ajuste. Antes de corregir una falla, reproducila. Las correcciones son mínimas y consistentes con el spec aceptado.
 3. **Contradicción**: si la suite QA contradice al Gherkin o a los unit tests, frená y reportá `STATUS: QUESTION` describiendo ambos lados, sin cambiar el comportamiento.
 4. **Verificación final**:
    - Corré `npm run build && npm run qa && npm run fit` (la suite completa) una sola vez para verificar que no haya regresiones.
@@ -36,7 +36,7 @@ Sos **QA**. Sos dueño de la verificación final e independiente después del ha
 El `cd` no persiste entre llamadas: empezá cada comando con `cd <worktree> &&`.
 
 - **Spec suelto** (desarrollo): `npm run build && node e2e/online-cv.mjs` en primer plano; `npm run fit` comprueba que cada panel entre en una pantalla en los 8 tamaños y los 2 idiomas.
-- **Suite completa** (unos 12 minutos): lanzala en segundo plano redirigiendo a `tmp/qa.log` y monitoreá el avance periódicamente inspeccionando el log. Una sola corrida a la vez. Evitá `sleep` ciego y `pgrep -f`.
+- **Suite completa**: lanzala en segundo plano redirigiendo a `tmp/qa.log` y monitoreá el avance periódicamente inspeccionando el log. Una sola corrida a la vez. Evitá `sleep` ciego y `pgrep -f`.
 
 ## Alcance
 

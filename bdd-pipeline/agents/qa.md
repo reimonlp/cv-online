@@ -1,5 +1,3 @@
-<!-- slot: suiteTime -->
-unos 12 minutos
 <!-- slot: qaSpec -->
 e2e/online-cv.mjs
 <!-- slot: qaSuiteCommand -->
