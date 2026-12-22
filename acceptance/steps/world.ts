@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
@@ -8,19 +8,16 @@ import { createNetwork, type Network } from './network';
 import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './css';
 
 const require = createRequire(import.meta.url);
-const COPIES = `${tmpdir()}/acceptance-main-${process.pid}`;
-let visits = 0;
 
 // A page's own entry point, run afresh for every visit: modules are evaluated once per file, so each
 // visit runs a copy of the entry script whose relative imports point back at the real modules.
 function runEntry(file: string) {
-  mkdirSync(COPIES, { recursive: true });
-  visits += 1;
-  const copy = `${COPIES}/entry-${visits}.mjs`;
+  const folder = mkdtempSync(join(tmpdir(), 'acceptance-main-'));
+  const copy = join(folder, 'entry.mjs');
   const home = new URL(file, `file://${process.cwd()}/`);
   const absolute = (source: string) => source.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+)\2/g, (_, lead, quote, path) => `${lead}${quote}${new URL(path, home).href}${quote}`);
   writeFileSync(copy, absolute(readFileSync(file, 'utf8')));
-  try { require(copy); } finally { rmSync(copy); }
+  try { require(copy); } finally { rmSync(folder, { recursive: true }); }
 }
 
 /** The project page the build ships, and the address it is served at. */
