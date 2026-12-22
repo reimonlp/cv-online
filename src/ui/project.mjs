@@ -552,7 +552,6 @@ function bddLayout(document, page, language) {
 // section is called like a ticket on the room's monitor, its number on the monitor's white tile; how it
 // works sits beside the monitor itself, and the printer's path reads as the ticket it prints.
 function turneroLayout(document, page, language) {
-  const project = panel('turnero');
   const problem = sectionOf(page, 'problem');
   const how = sectionOf(page, 'advisor');
   const screens = sectionOf(page, 'app');
@@ -566,7 +565,8 @@ function turneroLayout(document, page, language) {
   const head = (section) => [call(section), ...heading(document, page, section, language)];
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
-      h(document, 'div', { class: 'tn-photo' }, image(document, project.photos[0], how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
+      // The kiosk photo and its description are one record of the data, held by how it works.
+      h(document, 'div', { class: 'tn-photo' }, image(document, how.capture.src, how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
       h(document, 'div', { class: 'tn-card' },
         label(document, page, language, 'kicker'),
         h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),

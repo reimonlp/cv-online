@@ -4,7 +4,7 @@ import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, 
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
-import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, sectionName, projectPage, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, sectionCall, sectionName, projectPage, usageRows } from '../../src/core/pages.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -595,4 +595,62 @@ test('property: a step mark is human or loop, at most one of each, only on the b
       for (const language of LANGUAGES) assert.doesNotMatch(section.summary[language], /\d/, section.id);
     }
   }
+});
+
+test('property: a section has a call exactly when its page has call data, numbered by its place, unique and in section order; nothing else has one (R51)', () => {
+  for (const page of PAGES) {
+    const calls = page.sections.map((section) => sectionCall(page, section));
+    if (!page.call) {
+      assert.ok(calls.every((call) => call === undefined), page.id);
+      continue;
+    }
+    // The template draws no calls, so only a page with a layout of its own may declare them.
+    assert.ok(hasOwnLayout(page), page.id);
+    assert.deepEqual(calls.map((call) => call.number), calls.map((_, place) => `T0${place + 1}`), page.id);
+    for (const call of calls) for (const language of LANGUAGES) assert.ok(call.word[language].trim(), `${page.id}: ${language}`);
+    for (const other of [page.contact, page.sections[0] && { ...page.sections[0] }, undefined, null]) assert.equal(sectionCall(page, other), undefined, page.id);
+  }
+  const next = random(41);
+  for (let round = 0; round < 100; round += 1) {
+    const page = { call: { es: 'Turno', en: 'Ticket' }, sections: Array.from({ length: Math.floor(next() * 150) }, (_, index) => ({ id: `s${index}` })) };
+    const before = structuredClone(page);
+    const numbers = page.sections.map((section) => sectionCall(page, section).number);
+    numbers.forEach((number, place) => {
+      assert.match(number, /^T\d{2,}$/);
+      assert.equal(Number(number.slice(1)), place + 1);
+    });
+    assert.equal(new Set(numbers).size, numbers.length);
+    assert.deepEqual(page, before, 'asking changes nothing');
+    assert.equal(sectionCall({ ...page, call: undefined }, page.sections[0]), undefined);
+  }
+});
+
+test("property: every image a project page names is a registered one, save its panel's own photo or seal (R48, R51)", () => {
+  const sources = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => sources(item, found));
+    else if (node && typeof node === 'object') {
+      if (typeof node.src === 'string') found.push(node.src);
+      Object.values(node).forEach((item) => sources(item, found));
+    }
+    return found;
+  };
+  for (const page of PAGES) {
+    const home = PANELS.find((item) => item.page?.href === `${page.id}/`);
+    for (const src of sources(page)) {
+      if (home.photos?.includes(src) || src === home.seal?.src) continue;
+      assert.ok(fullSize(src), `${page.id}: ${src} is not in IMAGES`);
+    }
+  }
+});
+
+test('property: a capture shown as a bare photo is placed by a layout of its own: the template draws no such frame', () => {
+  const frames = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => frames(item, found));
+    else if (node && typeof node === 'object') {
+      if (node.frame === 'photo') found.push(node.src);
+      Object.values(node).forEach((item) => frames(item, found));
+    }
+    return found;
+  };
+  for (const page of PAGES.filter((item) => !hasOwnLayout(item))) assert.deepEqual(frames(page), [], page.id);
 });

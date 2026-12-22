@@ -36,4 +36,12 @@ for (const file of [...uiFiles, ...coreFiles]) {
 }
 if (!uiImportsCore) throw new Error('UI does not consume core');
 
+// Which project pages have a layout of their own is the core's to say; the UI draws exactly those,
+// or a layout would be dead code and a page would silently fall back to the template.
+const { PAGES, hasOwnLayout } = await import('../src/core/pages.mjs');
+const registry = /const LAYOUTS = \{\n([\s\S]*?)\n\};/.exec(readFileSync(`${uiDir}/project.mjs`, 'utf8'))?.[1] ?? '';
+const drawn = [...registry.matchAll(/^ {2}'?([\w-]+)'?:/gm)].map(([, id]) => id).sort();
+const declared = PAGES.filter(hasOwnLayout).map((page) => page.id).sort();
+if (drawn.join() !== declared.join()) throw new Error(`${uiDir}/project.mjs draws layouts for [${drawn}] but core declares [${declared}]`);
+
 console.log(`arquitectura OK: ${coreFiles.length} módulos core sin IO, UI depende de core`);
