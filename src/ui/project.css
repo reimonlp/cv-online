@@ -38,7 +38,6 @@ body.project {
 .block { padding: 48px 0; border-top: 1px solid #1e293b; }
 .block h2 { margin: 0 0 16px; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; color: #fff; }
 .block > p { max-width: 64ch; margin: 0 0 12px; font-size: 16px; line-height: 1.65; color: #cbd5e1; }
-.stages code { padding: 1px 6px; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; font: 13px var(--font-mono); }
 
 /* The numbered steps of a section. */
 .stages { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: stage; }
@@ -305,7 +304,7 @@ body.menu {
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  .project main :is(.cards li, .stages code, .tier, .fails, .outs li) { border-color: #999 !important; }
+  .project main :is(.cards li, .tier, .fails, .outs li) { border-color: #999 !important; }
   .stages > li::before { color: #111; border-color: #999; }
   .model figcaption { color: #111 !important; }
   .cards h3::before { display: none; }
@@ -458,7 +457,6 @@ body.pyzza { --py: #3776ab; --zza: #6c757d; }
 /* Germinator: the panel's board. The leaf of traces stays behind the page; a copper trace runs down it
    and every section hangs from that trace on a pad, as a part on the board. */
 .board-page { position: relative; max-width: 1180px; }
-.board-page code { padding: 1px 6px; border: 1px solid var(--edge); border-radius: 6px; background: #0006; color: var(--c); font: 13px var(--font-mono); }
 /* The panel's leaf of traces behind the hero only, fading out before the story starts. */
 body.germinator { overflow-x: clip; }
 .gm-leaf {

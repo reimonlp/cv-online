@@ -1388,14 +1388,8 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
 
-// R48 (S4): the pages with a layout of their own, which are all ten.
-const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero', 'tareas-hogar', 'menu'];
-export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
-
-// R48 (S4): the name line of a section, { es, en }: the data may number it ("02 · Cómo se usa"), a page with a layout of its own
-// shows it without the number ("Cómo se usa").
-export function sectionName(page, section) {
-  if (!hasOwnLayout(page)) return section.name;
+// R48 (S4): the name line of a section, { es, en }, without the number its data carries ("02 · Cómo se usa" reads "Cómo se usa").
+export function sectionName(section) {
   const unnumbered = (text) => text.replace(/^\d+\s*·\s*/, '');
   return { es: unnumbered(section.name.es), en: unnumbered(section.name.en) };
 }

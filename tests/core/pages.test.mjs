@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
-import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, projectPage, sectionCall, sectionName, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName, usageRows } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
@@ -309,7 +309,7 @@ test('R50 (S3–S6): the header follows the panel; the repository is the page\'s
 
 test('R50 (S6, S8, S16, S17): seven sections in order, each named without its number, and a heading of how it is tested with no count', () => {
   assert.deepEqual(hogar.sections.map((item) => item.id), ['problem', 'safety', 'advisor', 'app', 'speed', 'tested', 'stack']);
-  assert.deepEqual(hogar.sections.map((item) => sectionName(hogar, item)), [
+  assert.deepEqual(hogar.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Diseño basado en evidencia', 'Evidence-based design'), both('Cómo se usa', 'How it works'), both('La app', 'The app'),
     both('Cómo evoluciona', 'How it evolves'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
   ]);
@@ -395,7 +395,7 @@ test('R51 (S4–S8, S13, S15, S19, S63): the hero follows the panel with its fou
 
 test('R51 (S6, S16): five sections in order, each named without its number', () => {
   assert.deepEqual(turnero.sections.map((item) => item.id), ['problem', 'advisor', 'app', 'safety', 'stack']);
-  assert.deepEqual(turnero.sections.map((item) => sectionName(turnero, item)), [
+  assert.deepEqual(turnero.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo funciona', 'How it works'), both('Las pantallas', 'The screens'),
     both('El ticket', 'The ticket'), both('Con qué está hecho', 'What it is built with')
   ]);
@@ -839,42 +839,41 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48 (S1, S4): the ten project pages, Menú included, have a layout of their own', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
-  assert.equal(hasOwnLayout(undefined), false);
+test('R48 (S1): there are ten project pages, Menú included', () => {
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
 });
 
 test('R48 (S4), R49, R52, R53, R54, R55, R56, R57, R61: every page names its sections without the number their data carries', () => {
-  assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
+  assert.deepEqual(germinator.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
   ]);
-  assert.deepEqual(reibot.sections.map((item) => sectionName(reibot, item)), [
+  assert.deepEqual(reibot.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Moderación', 'Moderation'),
     both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')
   ]);
-  assert.deepEqual(sectionName(pyzza, pyzzaPart('problem')), both('El problema', 'The problem'));
-  assert.deepEqual(curso.sections.map((item) => sectionName(curso, item)), [
+  assert.deepEqual(sectionName(pyzzaPart('problem')), both('El problema', 'The problem'));
+  assert.deepEqual(curso.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Las reglas', 'The rules'),
     both('Del código al calendario', 'From the code to the calendar'), both('Con qué está hecho', 'What it is built with')
   ]);
-  assert.deepEqual(cinema.sections.map((item) => sectionName(cinema, item)), [
+  assert.deepEqual(cinema.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se vota', 'How the vote works'), both('Las reglas', 'The rules'), both('De Trello a la pantalla', 'From Trello to the screen'),
     both('Las pantallas', 'The screens'), both('En cartelera', 'Now showing'), both('Con qué está hecho', 'What it is built with')
   ]);
-  assert.deepEqual(centro.sections.map((item) => sectionName(centro, item)), [
+  assert.deepEqual(centro.sections.map((item) => sectionName(item)), [
     both('La elección', 'The election'), both('Software para el CEFI', 'Software for the union'), both('Clases abiertas', 'Open classes')
   ]);
-  assert.deepEqual(page.sections.map((item) => sectionName(page, item)), [
+  assert.deepEqual(page.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo funciona', 'How it works'), both('Los gates', 'The gates'),
     both('Velocidad', 'Speed'), both('En uso', 'In use'), both('Con qué está hecho', 'What it is built with')
   ]);
-  assert.deepEqual(menu.sections.map((item) => sectionName(menu, item)), [
+  assert.deepEqual(menu.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it works'), both('El mes', 'The month'), both('Las compras', 'The shopping'),
     both('En tiempo real', 'In real time'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
   ]);
   for (const item of PAGES) {
-    for (const part of item.sections) for (const text of Object.values(sectionName(item, part))) assert.doesNotMatch(text, /\d\s*·/, text);
+    for (const part of item.sections) for (const text of Object.values(sectionName(part))) assert.doesNotMatch(text, /\d\s*·/, text);
   }
 });
 

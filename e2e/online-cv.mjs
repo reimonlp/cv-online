@@ -3070,7 +3070,7 @@ flow('Flow 34 — reiBOT panel', async () => {
 // Opens a project page in a language through its toggle, as a visitor: the choice is the one the portfolio stores.
 // The texts of a page's data as the page shows them: on a layout of its own the section names carry no number (R52, R55, R56).
 const shownStrings = (data) => {
-  const names = new Map(data.sections.map((section) => [section.name.es, sectionName(data, section)]));
+  const names = new Map(data.sections.map((section) => [section.name.es, sectionName(section)]));
   return pageStrings(data).map((pair) => names.get(pair.es) ?? pair);
 };
 
@@ -3153,7 +3153,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
       return { line: getComputedStyle(document.querySelector('.bd-rail'), '::before').width, contact: ring(document.querySelector('.bd-rail > #contacto')),
         sections: [...document.querySelectorAll('.bd-rail > .part')].map((section) => { const [pill, heading] = section.querySelectorAll('.tag, h2'); const style = getComputedStyle(pill);
           return [pill.textContent, heading.textContent, ring(section), style.textTransform, style.borderTopWidth, /JetBrains Mono/.test(style.fontFamily), pill.getBoundingClientRect().bottom <= heading.getBoundingClientRect().top]; }) }; })()`);
-    assert.deepEqual(rail, { line: '2px', contact: null, sections: data.sections.map((section) => [sectionName(data, section)[language], section.title[language], 'rgb(5, 150, 105)', 'none', '1px', true, true]) }, `${language}: the rail`);
+    assert.deepEqual(rail, { line: '2px', contact: null, sections: data.sections.map((section) => [sectionName(section)[language], section.title[language], 'rgb(5, 150, 105)', 'none', '1px', true, true]) }, `${language}: the rail`);
 
     // Step 8: the four stages, the approval the only human gate; no case in the section.
     const stages = await evaluate(`[...document.querySelectorAll('.bd-phases > li')].map((stage) => { const style = getComputedStyle(stage); const lead = getComputedStyle(stage.querySelector('b')); const ring = getComputedStyle(stage, '::before');
@@ -3387,7 +3387,7 @@ flow('Flow 36 — Germinator project page', async () => {
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github/i, `${language}: no author's name, phone or repository`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .part .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(data, section)[language]), `${language}: the eight names, unnumbered`);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .part .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(section)[language]), `${language}: the eight names, unnumbered`);
     const content = await evaluate(`(() => { const box = (node) => node.getBoundingClientRect(); const bar = (row) => box(row.querySelector('.fill')).width / box(row.querySelector('.track')).width;
       const after = (node, pseudo) => getComputedStyle(node, pseudo);
       return { hardware: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length, title: document.querySelector('h1').textContent,
@@ -3609,7 +3609,7 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
       const [square, rule] = [getComputedStyle(box), getComputedStyle(row)];
       return [name.textContent, heading.textContent, box.matches('.th-box') && !box.childNodes.length && box.getAttribute('aria-hidden') === 'true', own.width === own.height && parseFloat(square.borderTopWidth) > 0 && square.backgroundColor === 'rgba(0, 0, 0, 0)',
         a.bottom <= b.top, rule.borderBottomWidth + ' ' + rule.borderBottomStyle + ' ' + rule.borderBottomColor]; })`);
-    assert.deepEqual(rows, data.sections.map((section) => [sectionName(data, section)[language], section.title[language], true, true, true, `1px solid ${RULE}`]), `${language}: the seven rows`);
+    assert.deepEqual(rows, data.sections.map((section) => [sectionName(section)[language], section.title[language], true, true, true, `1px solid ${RULE}`]), `${language}: the seven rows`);
     assert.equal(rows.length, 7);
     assert.equal(await evaluate(`(({ borderTopStyle, borderTopColor }) => borderTopStyle + ' ' + borderTopColor)(getComputedStyle(document.querySelector('.th-list')))`), `solid ${RULE}`, `${language}: a rule over the first row`);
     assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
@@ -3828,7 +3828,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       const [a, b, c] = [call, name, heading].map((node) => node.getBoundingClientRect());
       return [word.textContent, number.textContent, name.textContent, heading.textContent, a.bottom <= b.top && b.bottom <= c.top, call.getAttribute('aria-hidden'),
         ...[getComputedStyle(call).backgroundColor, getComputedStyle(word).color, getComputedStyle(number).color, getComputedStyle(number).backgroundColor]]; })`);
-    assert.deepEqual(room, data.sections.map((section, index) => [language === 'es' ? 'Turno' : 'Ticket', `T0${index + 1}`, sectionName(data, section)[language], section.title[language], true, 'true', WINE, GOLD, RED, 'rgb(255, 255, 255)']), `${language}: the five sections open on their calls`);
+    assert.deepEqual(room, data.sections.map((section, index) => [language === 'es' ? 'Turno' : 'Ticket', `T0${index + 1}`, sectionName(section)[language], section.title[language], true, 'true', WINE, GOLD, RED, 'rgb(255, 255, 255)']), `${language}: the five sections open on their calls`);
     assert.equal(room.length, 5);
     assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-5] ·/, `${language}: no section number`);
     assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto :is(.tn-call, .tag)').length]`), ['contacto', 0], `${language}: the contact closes the page, with no call and no number`);
@@ -4023,7 +4023,7 @@ flow('Flow 39 — reiBOT project page', async () => {
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|\/action\//i, `${language}: no author's name, phone, repository or endpoint`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(data, section)[language]));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(section)[language]));
     const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
       title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
       eye: [document.querySelectorAll('.rb-hero .rb-eye img').length, document.querySelector('.rb-eye img').getAttribute('alt'), getComputedStyle(document.querySelector('.rb-eye')).borderRadius,
@@ -4188,7 +4188,7 @@ flow('Flow 40 — Curso Inicial project page', async () => {
     assert.equal(hasForbiddenText(source), false);
     // Step 5: five week rows, each name with no number, the week label in the gutter.
     const names = await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`);
-    assert.deepEqual(names, data.sections.map((section) => sectionName(data, section)[language]), `${language}: the five names`);
+    assert.deepEqual(names, data.sections.map((section) => sectionName(section)[language]), `${language}: the five names`);
     assert.ok(names.every((name) => !/\d/.test(name)) && !/\b0[1-5] ·/.test(body), `${language}: no section number`);
     const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.ci-hero .kicker .chapter')).color, logo: document.querySelectorAll('.ci-hero svg, .bdd-mark').length,
       title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color, getComputedStyle(document.querySelector('h1 em')).display],
@@ -4352,7 +4352,7 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
     // Step 5: seven sections, each opening on its ticket and its heading, with no number anywhere; the contact closes the page.
     const programme = await evaluate(`[...document.querySelectorAll('.cn-programme > .part')].map((section) => { const [ticket, heading] = section.querySelectorAll('.tag, h2'); const style = getComputedStyle(ticket);
       return [ticket.textContent, heading.textContent, ticket.matches('.tag') && heading.matches('h2') && ticket.getBoundingClientRect().bottom <= heading.getBoundingClientRect().top, style.backgroundColor, style.maskImage !== 'none']; })`);
-    assert.deepEqual(programme, data.sections.map((section) => [sectionName(data, section)[language], section.title[language], true, AMBER, true]), `${language}: the seven sections open on their tickets`);
+    assert.deepEqual(programme, data.sections.map((section) => [sectionName(section)[language], section.title[language], true, AMBER, true]), `${language}: the seven sections open on their tickets`);
     assert.equal(programme.length, 7);
     assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
     assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto .tag').length]`), ['contacto', 0], `${language}: the contact closes the page, with no number`);
@@ -4531,7 +4531,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github|reimonlp|imgur|\/admin|\/login|\/logout|\/recetas/i, `${language}: no author's name, phone, repository or endpoint`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(data, section)[language]));
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(section)[language]));
     const content = await evaluate(`(() => ({ food: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
       title: [document.querySelector('h1').textContent, document.querySelector('h1 .py').textContent, getComputedStyle(document.querySelector('h1 .py')).color, document.querySelectorAll('h1 svg.slice').length],
       costing: [document.querySelectorAll('.pz-hero .browser').length, document.querySelector('.pz-hero .browser .addr').textContent, document.querySelectorAll('.pz-hero .browser img').length,
@@ -4699,7 +4699,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
     assert.equal(hasForbiddenText(source), false);
     // Step 4: three names with no number, then the contact.
     const names = await evaluate(`[...document.querySelectorAll('main .tag')].map((node) => node.textContent)`);
-    assert.deepEqual(names, data.sections.map((section) => sectionName(data, section)[language]), `${language}: the three names`);
+    assert.deepEqual(names, data.sections.map((section) => sectionName(section)[language]), `${language}: the three names`);
     assert.ok(names.every((name) => !/\d/.test(name)) && !/\b0[1-3] ·/.test(body), `${language}: no section number`);
     const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.cs-hero .kicker .chapter')).color, logo: document.querySelectorAll('.cs-hero svg, .bdd-mark').length,
       title: [document.querySelector('h1').textContent, document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).color],
@@ -4929,7 +4929,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
 
     // Step 7: seven sections with their name and no number, then the contact; no progress section.
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('main > .part')].map((section) => [section.querySelector('.tag').textContent, section.querySelector('h2').textContent])`),
-      data.sections.map((section) => [sectionName(data, section)[language], section.title[language]]), `${language}: the seven sections`);
+      data.sections.map((section) => [sectionName(section)[language], section.title[language]]), `${language}: the seven sections`);
     assert.equal(data.sections.length, 7);
     assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
     assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto .tag').length]`), ['contacto', 0], `${language}: the contact closes the page, with no name line`);

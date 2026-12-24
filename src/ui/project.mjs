@@ -84,10 +84,16 @@ const screenList = (document, className, screens, language, picture = still) =>
   h(document, 'ul', { class: className }, screens.map((screen) =>
     h(document, 'li', {}, h(document, 'figure', {}, picture(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))));
 const lead = (document, section, language) => h(document, 'p', {}, section.lead[language]);
+const body = (document, section, language) => h(document, 'p', {}, section.body[language]);
+// What the scenarios cover, by name only (counts per area would go stale with every release), and the link to how.
+const areaNames = (document, className, { uses, more }, language) => [
+  h(document, 'ul', { class: className }, uses.map((area) => h(document, 'li', {}, area.name[language]))),
+  link(document, more, language, { class: 'more' })
+];
 // What a project is built with: its chips, then the paragraph.
-const builtWith = (document, { chips, body }, language) => [
-  h(document, 'ul', { class: 'chips' }, chips.map((chip) => h(document, 'li', {}, chip[language]))),
-  h(document, 'p', {}, body[language])
+const builtWith = (document, section, language) => [
+  h(document, 'ul', { class: 'chips' }, section.chips.map((chip) => h(document, 'li', {}, chip[language]))),
+  body(document, section, language)
 ];
 
 // The section bodies more than one layout takes, or that stand as they are: `head` is the section's name line with its heading.
@@ -179,15 +185,15 @@ export function renderProjectPage(document, state, page) {
 
 const sectionOf = (page, id) => page.sections.find((section) => section.id === id);
 // A section's name line, without its number, and its heading.
-const heading = (document, page, section, language, kind = 'h2') => [
-  h(document, 'p', { class: 'tag' }, sectionName(page, section)[language]),
-  h(document, kind, { id: `${section.id}-title` }, section.title[language])
+const heading = (document, section, language) => [
+  h(document, 'p', { class: 'tag' }, sectionName(section)[language]),
+  h(document, 'h2', { id: `${section.id}-title` }, section.title[language])
 ];
 const part = (document, section, className, ...children) =>
   h(document, 'section', { class: `part part-${section.id} ${className}`.trim(), 'aria-labelledby': `${section.id}-title` }, ...children);
 // A section a layout takes from the shared bodies, under its own heading, classed with the layout's prefix.
-const borrowed = (document, page, language, prefix) => (section, key) =>
-  part(document, section, `${prefix}-${key}`, BODIES[key](document, section, language, heading(document, page, section, language)).flat());
+const borrowed = (document, language, prefix) => (section, key) =>
+  part(document, section, `${prefix}-${key}`, BODIES[key](document, section, language, heading(document, section, language)).flat());
 // The first role id between backticks in a text: the command a step is about.
 const firstCode = (text) => codeParts(text).find((piece) => piece.code)?.text;
 
@@ -213,16 +219,16 @@ function reibotLayout(document, page, language) {
         actions(document, page.actions, language)),
       h(document, 'ul', { class: 'rb-figures' }, page.figures.map((figure) =>
         h(document, 'li', {}, h(document, 'b', {}, figure.value[language]), h(document, 'span', {}, figure.label[language])))),
-      part(document, problem, '', heading(document, page, problem, language), h(document, 'p', { class: 'rb-quote' }, problem.body[language])),
-      part(document, advisor, '', heading(document, page, advisor, language),
+      part(document, problem, '', heading(document, problem, language), h(document, 'p', { class: 'rb-quote' }, problem.body[language])),
+      part(document, advisor, '', heading(document, advisor, language),
         h(document, 'ol', { class: 'rb-commands' }, advisor.steps.map((step) => h(document, 'li', {},
           firstCode(step.text[language]) && h(document, 'p', { class: 'rb-sent', 'aria-hidden': 'true' }, h(document, 'code', {}, firstCode(step.text[language]))),
           h(document, 'p', {}, stepLine(document, step, language)))))),
-      part(document, gates, '', heading(document, page, gates, language), lead(document, gates, language),
+      part(document, gates, '', heading(document, gates, language), lead(document, gates, language),
         titledList(document, 'ul', 'rb-notices', gates.cards, language)),
-      part(document, api, '', heading(document, page, api, language), lead(document, api, language),
+      part(document, api, '', heading(document, api, language), lead(document, api, language),
         titledList(document, 'ol', 'rb-api', api.cuts, language)),
-      part(document, stack, '', heading(document, page, stack, language), builtWith(document, stack, language)),
+      part(document, stack, '', heading(document, stack, language), builtWith(document, stack, language)),
       contact(document, page.contact, language)),
     h(document, 'aside', { class: 'rb-device' }, still(document, page.capture, language))
   ];
@@ -248,21 +254,21 @@ function pyzzaLayout(document, page, language) {
       actions(document, page.actions, language),
       h(document, 'figure', { class: 'pz-window' }, still(document, page.capture, language, { loading: 'eager' }))),
     part(document, problem, 'pz-problem',
-      h(document, 'div', {}, heading(document, page, problem, language), h(document, 'p', {}, problem.body[language])),
+      h(document, 'div', {}, heading(document, problem, language), body(document, problem, language)),
       h(document, 'dl', { class: 'pz-menu' }, page.figures.map((figure) =>
         h(document, 'div', {}, h(document, 'dt', {}, figure.label[language]), h(document, 'dd', {}, figure.value[language]))))),
-    part(document, advisor, '', heading(document, page, advisor, language),
+    part(document, advisor, '', heading(document, advisor, language),
       steps(document, 'pz-steps', advisor.steps, language),
       h(document, 'figure', { class: 'pz-table' }, still(document, advisor.capture, language))),
-    part(document, gates, '', heading(document, page, gates, language), lead(document, gates, language),
+    part(document, gates, '', heading(document, gates, language), lead(document, gates, language),
       h(document, 'div', { class: 'pz-rules' },
         titledList(document, 'ul', undefined, left, language),
         ticket(document, gates.receipt, language),
         titledList(document, 'ul', undefined, right, language))),
-    part(document, chain, '', heading(document, page, chain, language), lead(document, chain, language),
+    part(document, chain, '', heading(document, chain, language), lead(document, chain, language),
       titledList(document, 'ol', 'pz-chain', chain.cuts, language)),
-    part(document, screens, '', heading(document, page, screens, language), screenList(document, 'pz-screens', screens.screens, language)),
-    part(document, stack, '', heading(document, page, stack, language), builtWith(document, stack, language)),
+    part(document, screens, '', heading(document, screens, language), screenList(document, 'pz-screens', screens.screens, language)),
+    part(document, stack, '', heading(document, stack, language), builtWith(document, stack, language)),
     contact(document, page.contact, language)
   ];
 }
@@ -281,8 +287,8 @@ function germinatorLayout(document, page, language) {
   const screens = sectionOf(page, 'app');
   const tested = sectionOf(page, 'tested');
   const stack = sectionOf(page, 'stack');
-  const head = (section) => heading(document, page, section, language);
-  const reused = borrowed(document, page, language, 'gm');
+  const head = (section) => heading(document, section, language);
+  const reused = borrowed(document, language, 'gm');
   return [
     h(document, 'div', { class: 'gm-leaf', 'aria-hidden': 'true' }),
     h(document, 'section', { class: 'gm-hero', 'aria-labelledby': `${page.id}-title` },
@@ -298,7 +304,7 @@ function germinatorLayout(document, page, language) {
         project.shots[0].caption && h(document, 'figcaption', {}, project.shots[0].caption[language]))),
     h(document, 'dl', { class: 'gm-readout' }, pairs(document, page.figures, language)),
     h(document, 'div', { class: 'gm-bus' },
-      part(document, problem, 'gm-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, problem, 'gm-problem', head(problem), body(document, problem, language)),
       reused(cabinet, 'cabinet'),
       reused(layers, 'layers'),
       part(document, safety, 'gm-safety', head(safety), lead(document, safety, language), titledList(document, 'ol', 'gm-series', safety.cuts, language)),
@@ -319,7 +325,7 @@ function centroLayout(document, page, language) {
   const lessons = sectionOf(page, 'lessons');
   const [share, ahead, views] = page.figures;
   const spread = (section, ...body) => part(document, section, `cs-spread cs-${section.id}`,
-    h(document, 'div', { class: 'cs-margin' }, heading(document, page, section, language)),
+    h(document, 'div', { class: 'cs-margin' }, heading(document, section, language)),
     h(document, 'div', { class: 'cs-body' }, ...body));
   return [
     h(document, 'section', { class: 'cs-hero', 'aria-labelledby': `${page.id}-title` },
@@ -358,7 +364,7 @@ function cursoLayout(document, page, language) {
   const stack = sectionOf(page, 'stack');
   const week = (section, className, ...body) => part(document, section, `ci-week ${className}`,
     h(document, 'p', { class: 'ci-day', 'aria-hidden': 'true' }, h(document, 'b', {}, section.week.label[language]), section.week.date[language]),
-    h(document, 'div', { class: 'ci-cell' }, heading(document, page, section, language), ...body));
+    h(document, 'div', { class: 'ci-cell' }, heading(document, section, language), ...body));
   return [
     h(document, 'span', { class: 'ci-ghost', 'aria-hidden': 'true' }, '16'),
     h(document, 'section', { class: 'ci-hero', 'aria-labelledby': `${page.id}-title` },
@@ -372,7 +378,7 @@ function cursoLayout(document, page, language) {
         image(document, seal.src, seal.alt[language], { class: 'ci-seal' }, SITE))),
     facts(document, 'ci-header', page.figures, language),
     h(document, 'div', { class: 'ci-month' },
-      week(problem, 'ci-problem', h(document, 'p', {}, problem.body[language])),
+      week(problem, 'ci-problem', body(document, problem, language)),
       week(advisor, 'ci-advisor', steps(document, 'ci-events', advisor.steps, language)),
       week(gates, 'ci-gates', lead(document, gates, language),
         titledList(document, 'ul', 'ci-rules', gates.cards, language)),
@@ -394,8 +400,8 @@ function cinemaLayout(document, page, language) {
   const screens = sectionOf(page, 'app');
   const stack = sectionOf(page, 'stack');
   const billboard = sectionOf(page, 'billboard');
-  const head = (section) => heading(document, page, section, language);
-  const reused = borrowed(document, page, language, 'cn');
+  const head = (section) => heading(document, section, language);
+  const reused = borrowed(document, language, 'cn');
   return [
     h(document, 'div', { class: 'cn-stage', 'aria-hidden': 'true' },
       h(document, 'i', { class: 'cn-curtain' }), h(document, 'i', { class: 'cn-curtain' }), h(document, 'i', { class: 'cn-beam' })),
@@ -410,7 +416,7 @@ function cinemaLayout(document, page, language) {
     // The marquee's letter board: the facts as its lines of letters, one board and no boxes of figures.
     facts(document, 'cn-marquee', page.figures, language),
     h(document, 'div', { class: 'cn-programme' },
-      part(document, problem, 'cn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, problem, 'cn-problem', head(problem), body(document, problem, language)),
       reused(advisor, 'advisor'),
       part(document, gates, 'cn-gates', head(gates), lead(document, gates, language),
         titledList(document, 'ul', 'cn-tickets', gates.cards, language)),
@@ -441,8 +447,8 @@ function bddLayout(document, page, language) {
   const speed = sectionOf(page, 'speed');
   const used = sectionOf(page, 'used');
   const stack = sectionOf(page, 'stack');
-  const head = (section) => heading(document, page, section, language);
-  const reused = borrowed(document, page, language, 'bd');
+  const head = (section) => heading(document, section, language);
+  const reused = borrowed(document, language, 'bd');
   return [
     h(document, 'span', { class: 'bd-ghost', 'aria-hidden': 'true' }, 'Given', h(document, 'br'), 'When', h(document, 'br'), 'Then'),
     h(document, 'section', { class: 'bd-hero', 'aria-labelledby': `${page.id}-title` },
@@ -458,7 +464,7 @@ function bddLayout(document, page, language) {
     // The run's summary, as a test runner prints it: one passed check per line, no boxes of figures.
     facts(document, 'bd-checks', page.figures, language),
     h(document, 'div', { class: 'bd-rail' },
-      part(document, problem, 'bd-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, problem, 'bd-problem', head(problem), body(document, problem, language)),
       // The four phases as the stages of a pipeline, joined in the order they run; the data marks the human gate and the way back.
       part(document, how, 'bd-how', head(how),
         h(document, 'ol', { class: 'bd-phases' }, how.steps.map((step) => h(document, 'li', step.gate ? { class: `is-${step.gate}` } : {},
@@ -500,7 +506,7 @@ function turneroLayout(document, page, language) {
     const { word, number } = sectionCall(page, section);
     return h(document, 'span', { class: 'tn-call', 'aria-hidden': 'true' }, h(document, 'small', {}, word[language]), h(document, 'b', {}, number));
   };
-  const head = (section) => [call(section), ...heading(document, page, section, language)];
+  const head = (section) => [call(section), ...heading(document, section, language)];
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
       // The kiosk photo and its description are one record of the data, held by how it works.
@@ -513,7 +519,7 @@ function turneroLayout(document, page, language) {
         facts(document, 'tn-facts', page.figures, language),
         actions(document, page.actions, language))),
     h(document, 'div', { class: 'tn-room' },
-      part(document, problem, 'tn-problem', head(problem), h(document, 'p', {}, problem.body[language])),
+      part(document, problem, 'tn-problem', head(problem), body(document, problem, language)),
       part(document, how, 'tn-how',
         h(document, 'div', {}, head(how), stages(document, how.steps, language)),
         h(document, 'figure', { class: `${stillClass(page.capture)} tn-monitor` }, still(document, page.capture, language))),
@@ -540,7 +546,7 @@ function tareasLayout(document, page, language) {
   // Each section is a row of the app's pending list: an empty checkbox, decoration, then the section.
   const task = (section, ...body) => part(document, section, `th-task th-${section.id}`,
     h(document, 'span', { class: 'th-box', 'aria-hidden': 'true' }),
-    h(document, 'div', { class: 'th-row' }, heading(document, page, section, language), ...body));
+    h(document, 'div', { class: 'th-row' }, heading(document, section, language), ...body));
   return [
     h(document, 'section', { class: 'th-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'figure', { class: 'th-phone' }, phone(document, page.capture, language, { loading: 'eager' })),
@@ -553,7 +559,7 @@ function tareasLayout(document, page, language) {
         facts(document, 'th-facts', page.figures, language),
         actions(document, page.actions, language))),
     h(document, 'div', { class: 'th-list' },
-      task(problem, h(document, 'p', {}, problem.body[language])),
+      task(problem, body(document, problem, language)),
       task(rules, lead(document, rules, language), titledList(document, 'ol', 'th-rules', rules.cuts, language)),
       task(how, h(document, 'div', { class: 'th-how' },
         stages(document, how.steps, language),
@@ -562,13 +568,36 @@ function tareasLayout(document, page, language) {
       // How it evolves, as the app's history: each change a done row under its day, which has no year, so it is text and not a <time>.
       task(history, h(document, 'ol', { class: 'th-history' }, history.rows.map((row) =>
         h(document, 'li', {}, h(document, 'span', { class: 'th-day' }, row.tag[language]), h(document, 'p', {}, row.text[language]))))),
-      // What the scenarios cover, by name only: counts per area would go stale with every release.
-      task(tested, lead(document, tested, language),
-        h(document, 'ul', { class: 'th-areas' }, tested.uses.map((area) => h(document, 'li', {}, area.name[language]))),
-        link(document, tested.more, language, { class: 'more' })),
+      task(tested, lead(document, tested, language), ...areaNames(document, 'th-areas', tested, language)),
       task(stack, ...builtWith(document, stack, language))),
     contact(document, page.contact, language)
   ];
+}
+
+// Menú's shopping list: each item with its total and, as the page's own explanation, the meals behind it: the app's list
+// shows only name and amount. The boxes are decoration.
+const shoppingList = (document, needs, language) => h(document, 'ul', { class: 'mn-list' }, needs.map((item) => h(document, 'li', {},
+  h(document, 'span', { class: 'mn-box', 'aria-hidden': 'true' }),
+  h(document, 'p', {}, h(document, 'b', {}, `${item.name[language]} ${item.amount}`)),
+  h(document, 'ul', {}, item.uses.map((use) => h(document, 'li', {}, `${use.recipe[language]} `, h(document, 'b', {}, use.amount)))))));
+
+// A row of the merge, followed by the note that says what became of it or whose it is, when there is one.
+const noted = (document, text, note) => [text, note && ' ', note && h(document, 'small', {}, note)];
+// What each of the two editors wrote, and the form where both meet.
+function merged(document, { yours, theirs, result }, language) {
+  const editor = (side, className) => h(document, 'div', { class: `mn-side ${className}` },
+    h(document, 'h3', {}, side.who[language]),
+    h(document, 'ul', {}, side.rows.map((row) => h(document, 'li', { class: row.lost && 'lost' },
+      noted(document, row.lost ? h(document, 's', {}, row.text[language]) : row.text[language], row.lost?.[language])))));
+  return h(document, 'div', { class: 'mn-merge' },
+    editor(yours, 'yours'),
+    editor(theirs, 'theirs'),
+    h(document, 'div', { class: 'mn-form' },
+      h(document, 'h3', {}, result.who[language]),
+      h(document, 'p', { class: 'mn-notice' }, result.notice[language]),
+      h(document, 'p', { class: 'mn-dish' }, result.title[language]),
+      h(document, 'ul', {}, result.rows.map((row) => h(document, 'li', { class: row.by },
+        noted(document, row.text[language], result.marks[row.by]?.[language]))))));
 }
 
 // Menú: the page is the app's open recipe, and it follows the food. The panel's phone stands at the right of the
@@ -582,12 +611,7 @@ function menuLayout(document, page, language) {
   const live = sectionOf(page, 'gates');
   const tested = sectionOf(page, 'tested');
   const stack = sectionOf(page, 'stack');
-  const { yours, theirs, result } = live.merge;
-  const head = (section) => heading(document, page, section, language);
-  const editor = (side, className) => h(document, 'div', { class: `mn-side ${className}` },
-    h(document, 'h3', {}, side.who[language]),
-    h(document, 'ul', {}, side.rows.map((row) => h(document, 'li', { class: row.lost && 'lost' },
-      row.lost ? h(document, 's', {}, row.text[language]) : row.text[language], row.lost && ' ', row.lost && h(document, 'small', {}, row.lost[language])))));
+  const head = (section) => heading(document, section, language);
   return [
     h(document, 'section', { class: 'mn-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'div', { class: 'mn-copy' },
@@ -597,7 +621,7 @@ function menuLayout(document, page, language) {
         facts(document, 'mn-facts', page.figures, language),
         actions(document, page.actions, language)),
       h(document, 'figure', { class: 'mn-phone' }, phone(document, page.capture, language, { loading: 'eager' }))),
-    part(document, problem, 'mn-problem', h(document, 'div', {}, head(problem)), h(document, 'p', {}, problem.body[language])),
+    part(document, problem, 'mn-problem', h(document, 'div', {}, head(problem)), body(document, problem, language)),
     part(document, how, 'mn-how',
       h(document, 'div', {}, head(how), stages(document, how.steps, language)),
       h(document, 'figure', { class: 'mn-tilt' }, phone(document, how.capture, language))),
@@ -606,25 +630,11 @@ function menuLayout(document, page, language) {
         h(document, 'figure', { class: 'mn-window' }, still(document, month.month, language, { sizes: MONTH_WIDTH })),
         h(document, 'figure', { class: 'mn-day' }, phone(document, month.day, language)))),
     part(document, shopping, 'mn-shopping', h(document, 'div', {}, head(shopping), lead(document, shopping, language), h(document, 'p', { class: 'mn-note' }, shopping.note[language])),
-      // Each item with its total and, as the page's own explanation, the meals behind it: the app's list shows only name and amount. The boxes are decoration.
-      h(document, 'ul', { class: 'mn-list' }, shopping.needs.map((item) => h(document, 'li', {},
-        h(document, 'span', { class: 'mn-box', 'aria-hidden': 'true' }),
-        h(document, 'p', {}, h(document, 'b', {}, `${item.name[language]} ${item.amount}`)),
-        h(document, 'ul', {}, item.uses.map((use) => h(document, 'li', {}, `${use.recipe[language]} `, h(document, 'b', {}, use.amount)))))))),
+      shoppingList(document, shopping.needs, language)),
     part(document, live, 'mn-live', head(live), lead(document, live, language),
-      h(document, 'div', { class: 'mn-merge' },
-        editor(yours, 'yours'),
-        editor(theirs, 'theirs'),
-        h(document, 'div', { class: 'mn-form' },
-          h(document, 'h3', {}, result.who[language]),
-          h(document, 'p', { class: 'mn-notice' }, result.notice[language]),
-          h(document, 'p', { class: 'mn-dish' }, result.title[language]),
-          h(document, 'ul', {}, result.rows.map((row) => h(document, 'li', { class: row.by },
-            row.text[language], row.by && ' ', row.by && h(document, 'small', {}, result.marks[row.by][language])))))),
+      merged(document, live.merge, language),
       titledList(document, 'ul', 'mn-rules', live.cards, language)),
-    part(document, tested, 'mn-tested', head(tested), lead(document, tested, language),
-      h(document, 'ul', { class: 'mn-areas' }, tested.uses.map((area) => h(document, 'li', {}, area.name[language]))),
-      link(document, tested.more, language, { class: 'more' })),
+    part(document, tested, 'mn-tested', head(tested), lead(document, tested, language), areaNames(document, 'mn-areas', tested, language)),
     part(document, stack, 'mn-stack', head(stack), builtWith(document, stack, language)),
     contact(document, page.contact, language)
   ];

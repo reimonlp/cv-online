@@ -4,7 +4,7 @@ import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, 
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
-import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, sectionCall, sectionName, projectPage, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, usageRows } from '../../src/core/pages.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -541,12 +541,12 @@ test('property: the arrival language is what resolving the stored value gives, a
 test('property: a section name loses its number on every page, and never changes the text beyond it (R48, R49, R52, R55, R56, R57)', () => {
   for (const page of PAGES) {
     for (const section of page.sections) {
-      const name = sectionName(page, section);
+      const name = sectionName(section);
       assert.deepEqual(Object.keys(name), Object.keys(section.name));
       for (const language of LANGUAGES) {
         assert.doesNotMatch(name[language], /^\d+\s*·/);
         assert.ok(name[language] && section.name[language].endsWith(name[language]));
-        assert.deepEqual(sectionName(page, { name }), name, 'idempotent');
+        assert.deepEqual(sectionName({ name }), name, 'idempotent');
       }
     }
   }
@@ -655,8 +655,7 @@ test('property: a capture shown as a bare photo is described in both languages a
 // Every node of a project page's data, the page itself included.
 const nodes = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodes)] : []);
 
-test('property: every page has a layout of its own, and every section is named in the data with its place number, the same in both languages (R48, R50, R57)', () => {
-  for (const page of PAGES) assert.ok(hasOwnLayout(page), page.id);
+test('property: every section is named in the data with its place number, the same in both languages (R48, R50, R57)', () => {
   for (const page of PAGES) page.sections.forEach((section, index) => {
     for (const language of LANGUAGES) assert.ok(section.name[language].startsWith(`0${index + 1} · `), `${page.id}: ${section.name[language]}`);
   });
