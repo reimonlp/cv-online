@@ -1439,9 +1439,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onTareas(w);
       const items = stepsOf(w, '03');
       if (items.length !== 4 || items.some((item) => item.parentElement!.tagName !== 'OL')) fail(`${items.length} steps, or not in a numbered list`);
-      for (const item of items) {
+      for (const [index, item] of items.entries()) {
         const what = `Step "${text(item).slice(0, 20)}"`;
-        if (!/counter\(/.test(silentMark(w, item, 'before', `${what} has no number`))) fail(`${what}'s number is not counted`);
+        same(countedContent(w, item, silentMark(w, item, 'before', `${what} has no number`)), String(index + 1), `${what}'s number`);
         const ring = ringOf(w, item);
         if (!ring || hexOf(ring) !== TAREAS_SAGE) fail(`${what}'s square is ${ring && hexOf(ring)}, not sage`);
         const [wide, high, radius] = ['width', 'height', 'border-radius'].map((property) => lengthOf(pseudoIn(w, item, 'before', property) ?? '0', w.media) ?? 0);
@@ -1782,9 +1782,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onTurnero(w);
       const items = stepsOf(w, '02');
       if (items.length !== 4 || items.some((item) => item.parentElement!.tagName !== 'OL')) fail(`${items.length} steps, or not in a numbered list`);
-      for (const item of items) {
+      for (const [index, item] of items.entries()) {
         const what = `Step "${text(item).slice(0, 20)}"`;
-        if (!/counter\(/.test(silentMark(w, item, 'before', `${what} has no number`))) fail(`${what}'s number is not counted`);
+        same(countedContent(w, item, silentMark(w, item, 'before', `${what} has no number`)), String(index + 1), `${what}'s number`);
         const ring = ringOf(w, item);
         if (!ring || hexOf(ring) !== '#d986cf') fail(`${what} has no orchid ring`);
         if (!(lengthOf(pseudoIn(w, item, 'before', 'border-radius') ?? '0', w.media) ?? 0)) fail(`${what}'s ring is square`);

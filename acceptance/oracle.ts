@@ -325,8 +325,8 @@ export const TAREAS_SAGE = '#9ed0b4';
 /** R50: a phone tilted "about" an angle is within half a degree of it. */
 export const isAbout = (angle: number, wanted: number) => Math.abs(angle - wanted) < 0.5;
 
-/** R50: the page shows no count of scenarios: a figure right before the word, in either language. */
-export const SCENARIO_COUNT = /\d[\d.,]*\s*(escenarios?|scenarios?)\b/i;
+/** R50: the page shows no count of scenarios: a figure before the word, with at most one word between ("850 Gherkin scenarios"), in either language. */
+export const SCENARIO_COUNT = /\d[\d.,]*\s*(?:\S+\s+)?(escenarios?|scenarios?)\b/i;
 
 /** R50: a pill has its ends fully round (a radius of at least half its height); a rounded square has soft corners short of that, so it is no ring. */
 export const isPill = (radius: number, height: number) => radius >= height / 2;
