@@ -10,11 +10,25 @@ export const isWorker = () => process.argv.includes(WORKER);
 // QA_BROWSERS sets how many run at once. Six on a machine with 4 cores and 16 GB left it almost without memory.
 const browsers = () => Number(process.env.QA_BROWSERS) || Math.max(1, Math.min(3, availableParallelism() - 1));
 
+// `--shard=2/4` runs the second of the four parts CI splits the suite into, each on a machine of its own.
+function shardOf(args) {
+  const given = args.find((arg) => arg.startsWith('--shard'));
+  if (given === undefined) return { shard: 1, shards: 1 };
+  const [, shard, shards] = (/^--shard=(\d+)\/(\d+)$/.exec(given) ?? []).map(Number);
+  return shard >= 1 && shard <= shards ? { shard, shards } : null;
+}
+
 /**
- * In the parent: runs the flows of `script`, only those with the given `numbers` if there are any, and prints how many
- * ran. Returns the exit code.
+ * In the parent: runs the flows of `script`, only those with the numbers in `args` and those of its `--shard` if they
+ * are given, and prints how many ran. Returns the exit code.
  */
-export async function shareFlows(script, numbers) {
+export async function shareFlows(script, args) {
+  const part = shardOf(args);
+  if (!part) {
+    console.error('--shard takes a part and how many there are: --shard=2/4');
+    return 1;
+  }
+  const numbers = args.filter((arg) => !arg.startsWith('--'));
   const ran = [];
   let failed = false;
   let queue = null;
@@ -27,7 +41,8 @@ export async function shareFlows(script, numbers) {
     let current;
     worker.on('message', ({ flows, ok }) => {
       if (flows) {
-        queue ??= flows.filter(wanted).sort((a, b) => b.slow - a.slow);
+        // Dealt out after the sort, so that every shard gets its share of the slow ones.
+        queue ??= flows.filter(wanted).sort((a, b) => b.slow - a.slow).filter((_, at) => at % part.shards === part.shard - 1);
         known.resolve();
       } else {
         ran.push(current.name);

@@ -71,6 +71,28 @@ test('numbers pick their flows, with no more browsers than flows to run', (t) =>
   assert.equal(site.run(3, '99').status, 1, 'a number no flow has is an error, not a green run');
 });
 
+test('the shards of a run take every flow once between them, the slow ones shared out', (t) => {
+  const ran = [1, 2, 3].map((shard) => {
+    const site = suite(withSlowOnes);
+    t.after(site.remove);
+    const result = site.run(2, `--shard=${shard}/3`);
+    assert.equal(result.status, 0);
+    return result.ran;
+  });
+  assert.deepEqual(ran.flat().sort(), ['9 en', '9 es', ...Array.from({ length: 8 }, (_, n) => `Flow ${n + 1}`)]);
+  assert.deepEqual(ran.map((names) => names.filter((name) => name.startsWith('9')).length), [1, 1, 0]);
+});
+
+test('a shard that is not one of the run is an error, not a green run', (t) => {
+  const site = suite(numbered(4));
+  t.after(site.remove);
+  for (const shard of ['0/3', '4/3', '1', '1/0', 'x/3', '']) {
+    const { status, err, ran } = site.run(1, `--shard=${shard}`);
+    assert.deepEqual([status, ran], [1, []], shard);
+    assert.match(err, /--shard/, shard);
+  }
+});
+
 test('a failed flow says why, the rest still run, and the suite fails', (t) => {
   const site = suite(`${numbered(4)} flow('Flow 5 — bad', () => { throw new Error('the reason'); });`);
   t.after(site.remove);

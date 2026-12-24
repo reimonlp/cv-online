@@ -5153,9 +5153,10 @@ const TRANSITIONS = `(() => {
 // The network's delay, as DevTools' throttling sets it.
 const latency = (delay) => send('Network.emulateNetworkConditions', { offline: false, latency: delay, downloadThroughput: -1, uploadThroughput: -1 });
 
-// Flow 47 waits for hundreds of real transitions, so it runs in parts: one for each language and size, and a last one,
-// with no size, for steps 5 and 6.
-const transitions = async (languages, sizes) => {
+// Flow 47 waits for hundreds of real transitions, so it runs in parts: for each language and size, one for
+// each half of the pages, and a last one, with no size, for steps 5 and 6.
+const HALVES = [1, 2];
+const transitions = async (languages, sizes, half) => {
   const SHARED = {
     germinator: ['gm-caption', 'gm-kicker', 'gm-phone', 'gm-specs', 'gm-title'],
     reibot: ['rb-eye', 'rb-kicker', 'rb-phone', 'rb-rings', 'rb-title'],
@@ -5223,7 +5224,7 @@ const transitions = async (languages, sizes) => {
 
   for (const language of languages) {
     for (const size of sizes) {
-      for (const [id, shared] of Object.entries(SHARED)) {
+      for (const [id, shared] of Object.entries(SHARED).filter((_, at) => at % HALVES.length === half - 1)) {
         // The phones drop the panel's ghost (Flow 17), so on them the page's has nothing to travel from: it fades with the rest.
         const names = widthOf(size) < 720 ? shared.filter((name) => name !== 'bd-ghost') : shared;
         const { back } = projectPage(id);
@@ -5309,7 +5310,9 @@ const transitions = async (languages, sizes) => {
 };
 for (const language of ['es', 'en']) {
   for (const size of ['1440x900', '768x1024', '390x844']) {
-    flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}`, () => transitions([language], [size]), { slow: true });
+    for (const half of HALVES) {
+      flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${half} of ${HALVES.length}`, () => transitions([language], [size], half), { slow: true });
+    }
   }
 }
 flow('Flow 47 — Transitions between a panel and its page: the page that shares nothing, and a direct visit', () => transitions(['es', 'en'], []));
