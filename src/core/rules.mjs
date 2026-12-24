@@ -53,8 +53,8 @@ export const IMAGES = {
   ...named(['turnero-puesto', 'turnero-config'], { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP }),
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
   // R57: the Menú phone captures, and its desktop capture framed in the page header
-  ...named(['menu-recetas', 'menu-receta'], { width: 780, height: 1560, variants: [480], sizes: '(max-width: 959px) 130px, 220px' }),
-  'menu-escritorio.webp': { width: 2240, height: 1000, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
+  ...named(['menu-recetas', 'menu-receta', 'menu-dia'], { width: 780, height: 1560, variants: [480], sizes: '(max-width: 959px) 130px, 220px' }),
+  'menu-mes.webp': { width: 2000, height: 1840, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
   ...named(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) => `${view}-mobile`),
     { ...PHONE, sizes: '(max-width: 719px) 28vw, 150px' }),
   'pyzza-margarita.webp': { width: 2276, height: 1150, variants: [1000], sizes: '(max-width: 959px) 30vw, 640px' },
