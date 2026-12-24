@@ -6,7 +6,7 @@ import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
-import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
+import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
@@ -3025,6 +3025,9 @@ const definitions: StepDefinition[] = [
     // The example must be one of the figures the entry gave up, so a misspelt one cannot pass by being absent.
     if (!RETIRED_MENU_CV_FIGURES.includes(text)) fail(`"${text}" is no figure the Menú entry gave up`);
     if (cvEntryText('Menú').includes(text)) fail(`The Menú entry names "${text}"`);
+    // Nor any newer count in their place (D28).
+    const count = MENU_CV_COUNT.exec(cvEntryText('Menú'));
+    if (count) fail(`The Menú entry counts "${count[0]}"`);
   } },
   { pattern: /^the FAU entry of cv.html states no count of machines$/, run: () => {
     const entry = cvEntry('FAU').cloneNode(true) as Element;

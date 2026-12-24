@@ -1108,6 +1108,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const stops = splitList(inner);
     const direction = /deg|^to /.test(stops[0]) ? stops.shift()! : 'to bottom';
     if (!['to bottom', '180deg'].includes(direction) || !/^transparent( 100%)?$/.test(stops.at(-1)!) || !coloursIn(stops[0]).some((colour) => colour[3] === 1)) fail(`The mask "${mask}" does not fade ${what} out at its foot`);
+    // It fades at its foot only: solid over at least its first half, and clear at its end.
+    const solid = stops.filter((stop) => coloursIn(stop).some((colour) => colour[3] === 1)).map((stop) => Number(/ ([\d.]+)%$/.exec(stop)?.[1] ?? 0));
+    if (Math.max(...solid) < 50 || stops.length !== solid.length + 1) fail(`The mask "${mask}" fades ${what} before its foot`);
   };
   // A callout of the page: a sage rule at its left on the dark ground the sentence names.
   const sageCallout = (w: World, node: Element, ground: string, what: string) => {
