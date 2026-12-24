@@ -14,6 +14,7 @@ What changed (see `src/ui/project.mjs` `menuLayout`, `src/ui/project.css`, `src/
 ## Log
 
 - L1 (2026-12-24): the user's request for this page, verbatim: «si, arrancá la muestra de menú».
+- L2 (2026-12-24): after the sample was shown, verbatim: «si, apruebo la muestra de menú».
 
 ## Decisions
 
@@ -23,7 +24,10 @@ What changed (see `src/ui/project.mjs` `menuLayout`, `src/ui/project.css`, `src/
 - D4 (2026-12-24, orchestrator): the merge example follows the app's own rules (`features/formulario-abierto.feature` 1, 2, 5 and 7): a field both touched keeps the editor's value, a row only the other changed arrives, a row the other added goes after the existing ones, and the notice shows.
 - D5 (2026-12-24, orchestrator): the shopping list is drawn as text, not captured. Why: it shows where each amount comes from, and the app's own list has a layout defect today (the tick sits above its text).
 - D6 (2026-12-24, orchestrator): no print rule or scenario for this page (germinator-page-flow D6).
+- D7 (2026-12-24, usuario): L2, the approved sample is the design and its content, the changes the message listed included: the month and shopping sections, the retaken panel capture, no progress section and no ageing counts.
+- D8 (2026-12-24, orchestrator): the panel's badge keeps its count (92) in this feature, though the app has 175 scenarios now. Why: the user keeps the badges apart from the pages (project-pages-flow L14); it was reported and not requested.
+- D9 (2026-12-24, orchestrator): the sample stays on its branch until the scenarios are approved; the specification roles read it there and commit no `src/` change on master (tareas-page-flow D9).
 
 ## Open questions
 
-- P1: the visual direction, waiting for the user's approval.
+None: L2 approved the visual direction (D7).
