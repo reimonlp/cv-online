@@ -6,6 +6,37 @@ import { PROFILE, margaritaReceipt, panel, shot, site, t, tech, textPairs } from
 const PORTFOLIO = '../';
 const panelAddress = (id) => `${PORTFOLIO}#${id}`;
 
+// What every page takes from its project's panel: the way back to it, its label's parts and its title.
+const fromPanel = (project) => ({
+  back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
+  chapter: project.chapter,
+  eyebrow: project.eyebrow,
+  title: project.title
+});
+
+// The call to action that closes every page: the mail and the way back.
+const CONTACT_ID = 'contacto';
+const contactCall = (project, title, text) => ({
+  id: CONTACT_ID,
+  title,
+  text,
+  actions: [
+    { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
+    { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
+  ]
+});
+
+// The header's button that jumps to the call to action.
+const talk = () => ({ href: `#${CONTACT_ID}`, label: t('Hablemos', "Let's talk") });
+// The link from a page's tested areas to bdd-pipeline's page.
+const howItWorks = () => ({ href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') });
+
+// The capture of the shot whose file is `name`: its image and description.
+const captureFrom = (shots) => (name) => {
+  const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
+  return { src, alt };
+};
+
 // R48 (S21): a whole number as text, its thousands grouped with a point in Spanish and a comma in English.
 export function groupedNumber(number) {
   const en = number.toLocaleString('en-US');
@@ -28,7 +59,6 @@ const BDD_PIPELINE_REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
 
 function bddPipelinePage() {
   const project = panel('bdd-pipeline');
-  const contactId = 'contacto';
   const roles = project.loop.phases.flatMap((phase) => phase.roles);
   // A project of the portfolio: its name and its panel. No scenario count: it would change with every feature of the project.
   const portfolioUse = (id, note) => ({ name: panel(id).title, note, href: panelAddress(id) });
@@ -49,10 +79,7 @@ function bddPipelinePage() {
       'bdd-pipeline: una CLI que obliga a los agentes de IA a demostrar su trabajo. Cómo funciona, qué revisa cada gate y dónde se usa.',
       'bdd-pipeline: a CLI that makes AI agents prove their work. How it works, what each gate checks and where it is used.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     highlight: project.highlight,
     pitch: t(
       'Una CLI que obliga a los agentes de IA a demostrar su trabajo: cada rol escribe, un gate determinista lo juzga y el siguiente arranca solo en verde.',
@@ -60,7 +87,7 @@ function bddPipelinePage() {
     ),
     actions: [
       { href: BDD_PIPELINE_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") }
+      talk()
     ],
     // The run's summary: counted from the page's own data or fixed by the design, so none goes stale with time.
     figures: [
@@ -200,15 +227,9 @@ function bddPipelinePage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Tu equipo trabaja con agentes de IA?', 'Does your team work with AI agents?'),
-      text: t('Puedo ayudarte a que lo que entregan llegue probado.', 'I can help make sure what they deliver arrives tested.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Tu equipo trabaja con agentes de IA?', 'Does your team work with AI agents?'),
+      t('Puedo ayudarte a que lo que entregan llegue probado.', 'I can help make sure what they deliver arrives tested.'))
   };
 }
 
@@ -222,7 +243,6 @@ const windowCapture = (shot, caption = shot.caption) => ({ src: shot.src, alt: s
 function germinatorPage() {
   const project = panel('proyectos');
   const scenarios = groupedNumber(project.scenarios);
-  const contactId = 'contacto';
   const shots = [
     ...project.shots,
     shot('plantas-mobile.webp', t('Macetas activas con etapa y trasplante', 'Active pots with stage and transplant'), t('Plantas · en vivo', 'Plants · live')),
@@ -231,10 +251,7 @@ function germinatorPage() {
     shot('clima-historial-mobile.webp', t('Historial de cambios con botones de revertir', 'Change history with revert buttons'), t('Historial · en vivo', 'History · live')),
     shot('plantas-historial-mobile.webp', t('Historial de plantas: descartadas y cosechadas', 'Plant history: discarded and harvested'), t('Cosechas · en vivo', 'Harvests · live'))
   ];
-  const capture = (name) => {
-    const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
-    return { src, alt };
-  };
+  const capture = captureFrom(shots);
   // The `Scenario` lines of the repository's features/ on 2026-12-17, by area; they add up to the badge's count (R49).
   const areas = usageRows([
     { name: t('Asesor con IA', 'AI advisor'), count: 298 },
@@ -255,17 +272,14 @@ function germinatorPage() {
       'Germinator: un germinador que se cuida solo. Firmware propio en un ESP32-C3, un teléfono reciclado como servidor y una web app con asesor de IA.',
       'Germinator: a germination chamber that looks after itself. My own firmware on an ESP32-C3, a recycled phone as the server and a web app with an AI advisor.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     pitch: t(
       'Un germinador que se cuida solo: una placa con firmware propio sostiene el clima, un teléfono reciclado hace de servidor y todo se maneja desde el celular.',
       'A germination chamber that looks after itself: a board with my own firmware holds the climate, a recycled phone is the server, and everything is run from a phone.'
     ),
     capture: capture('clima-mobile'),
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Cómo lo pruebo', 'How I test it') }
     ],
     figures: [
@@ -389,7 +403,7 @@ function germinatorPage() {
           "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated."
         ),
         uses: areas,
-        more: { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') }
+        more: howItWorks()
       },
       {
         id: 'stack',
@@ -402,15 +416,9 @@ function germinatorPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Un proyecto que cruza hardware y software?', 'A project that spans hardware and software?'),
-      text: t('Puedo llevarlo de la placa a la pantalla.', 'I can take it from the board to the screen.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Un proyecto que cruza hardware y software?', 'A project that spans hardware and software?'),
+      t('Puedo llevarlo de la placa a la pantalla.', 'I can take it from the board to the screen.'))
   };
 }
 
@@ -419,16 +427,12 @@ const TAREAS_HOGAR_REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
 
 function tareasHogarPage() {
   const project = panel('neurohogar');
-  const contactId = 'contacto';
   const shots = [
     ...project.shots,
     shot('th-panel.webp', t('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), t('Panel · pasos y mínima', 'Panel · steps and minimum')),
     shot('th-history.webp', t('Historial agrupado por día con una mínima marcada', 'History grouped by day with one minimum marked'), t('Historial · agrupado por día', 'History · grouped by day'))
   ];
-  const capture = (name) => {
-    const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
-    return { src, alt };
-  };
+  const capture = captureFrom(shots);
   // R50 (S26, S27): by name only, in an order written here and not sorted by any number; a count per area would go stale with every release.
   const areas = [
     { name: t('Estado y textos sin culpa', 'Guilt-free status and texts') },
@@ -448,10 +452,7 @@ function tareasHogarPage() {
       'Tareas Hogar: una lista de tareas del hogar para cabezas que olvidan, se traban o se saturan. Una PWA offline-first diseñada desde la investigación sobre TDAH, autismo y altas capacidades.',
       'Tareas Hogar: a household task list for minds that forget, freeze or get overwhelmed. An offline-first PWA designed from research on ADHD, autism and giftedness.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     pitch: t(
       'Una lista de tareas del hogar tranquila, para cabezas que olvidan, se traban o se saturan. Cada decisión de diseño sale de la investigación sobre TDAH, autismo y altas capacidades.',
       'A calm household task list for minds that forget, freeze or get overwhelmed. Every design decision comes from research on ADHD, autism and giftedness.'
@@ -460,7 +461,7 @@ function tareasHogarPage() {
     callout: project.callout,
     capture: capture('th-pending'),
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: TAREAS_HOGAR_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
     ],
     // R50 (S13, S14, S15): the first is counted from the areas above; none is kept up to date with the app.
@@ -539,7 +540,7 @@ function tareasHogarPage() {
           'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, complexity, duplication, and a Playwright suite against the Firebase emulators.'
         ),
         uses: areas,
-        more: { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') }
+        more: howItWorks()
       },
       {
         id: 'stack',
@@ -552,21 +553,14 @@ function tareasHogarPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Un producto que tiene que cuidar a quien lo usa?', 'A product that has to look after the people who use it?'),
-      text: t('Puedo diseñarlo desde la evidencia y probarlo regla por regla.', 'I can design it from the evidence and test it rule by rule.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Un producto que tiene que cuidar a quien lo usa?', 'A product that has to look after the people who use it?'),
+      t('Puedo diseñarlo desde la evidencia y probarlo regla por regla.', 'I can design it from the evidence and test it rule by rule.'))
   };
 }
 
 function turneroPage() {
   const project = panel('turnero');
-  const contactId = 'contacto';
   const shots = [
     shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),
     shot('turnero-puesto.webp', t('Puesto de atención con la cola de turnos en espera', 'Service desk with the queue of waiting tickets'), t('Puesto · cola', 'Desk · queue')),
@@ -590,17 +584,14 @@ function turneroPage() {
       'Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso.',
       'CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     pitch: t(
       'La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
       'The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.'
     ),
     capture: capture('monitor', 'tv'),
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: '#app-title', label: t('Ver las pantallas ↓', 'See the screens ↓') }
     ],
     figures: [
@@ -668,15 +659,9 @@ function turneroPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Tu atención al público todavía depende de una fila?', 'Does your front desk still depend on a line?'),
-      text: t('Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.', 'I can design the system and get it running on the hardware you already have.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Tu atención al público todavía depende de una fila?', 'Does your front desk still depend on a line?'),
+      t('Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.', 'I can design the system and get it running on the hardware you already have.'))
   };
 }
 
@@ -684,7 +669,6 @@ function turneroPage() {
 // Its facts come from the bot's code; it gives no usage figures and does not link its private repository.
 function reibotPage() {
   const project = panel('reibot');
-  const contactId = 'contacto';
 
   return {
     id: 'reibot',
@@ -693,10 +677,7 @@ function reibotPage() {
       'reiBOT: el bot de WhatsApp que administraba los grupos de estudiantes de la Facultad de Informática de la UNLP. Grupos por comisión con código de invitación, respuestas frecuentes y moderación.',
       "reiBOT: the WhatsApp bot that ran the student groups of the School of Computer Science at UNLP. One group per class section with an invite code, frequent answers and moderation."
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     highlight: project.highlight,
     pitch: t(
       'Los grupos de WhatsApp de cada materia de la Facultad de Informática se administraban a mano. Desarrollé el bot que los ordenó: encuentra el grupo de cada comisión, suma al estudiante con un código y modera sin que nadie esté mirando.',
@@ -704,7 +685,7 @@ function reibotPage() {
     ),
     capture: { of: project.id, frame: 'chat' },
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: '#advisor-title', label: t('Ver los comandos ↓', 'See the commands ↓') }
     ],
     figures: [
@@ -775,15 +756,9 @@ function reibotPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Tu comunidad vive en grupos de WhatsApp?', 'Does your community live in WhatsApp groups?'),
-      text: t('Puedo automatizar lo repetitivo y dejarles a los administradores lo que importa.', 'I can automate the repetitive part and leave the admins what matters.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Tu comunidad vive en grupos de WhatsApp?', 'Does your community live in WhatsApp groups?'),
+      t('Puedo automatizar lo repetitivo y dejarles a los administradores lo que importa.', 'I can automate the repetitive part and leave the admins what matters.'))
   };
 }
 
@@ -794,7 +769,6 @@ const courseWeek = (number, date) => ({ label: t(`SEM ${number}`, `WK ${number}`
 // Its facts come from the app's code; it gives no usage figures and does not link its repository.
 function cursoInicialPage() {
   const project = panel('curso-inicial');
-  const contactId = 'contacto';
   const [timetable] = project.shots;
 
   return {
@@ -804,10 +778,7 @@ function cursoInicialPage() {
       'Curso Inicial 2022: la aplicación web que publicó los horarios del ingreso a la Facultad de Informática de la UNLP. Cada ingresante escribía su comisión y veía su mes, en el aula o por Webex.',
       'Intro Course 2022: the web app that published the timetables of the intake at the School of Computer Science, UNLP. Each incoming student typed their group and saw their month, in the classroom or on Webex.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     highlight: project.highlight,
     pitch: t(
       'Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión.',
@@ -815,7 +786,7 @@ function cursoInicialPage() {
     ),
     capture: windowCapture(timetable, t('Curso Inicial 2022 - UNLP Informática')),
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: '#advisor-title', label: t('Ver cómo se usa ↓', 'See how it works ↓') }
     ],
     figures: [
@@ -892,15 +863,9 @@ function cursoInicialPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Tus horarios cambian según quién los mire?', 'Do your timetables change depending on who reads them?'),
-      text: t('Puedo convertir una grilla complicada en la vista que cada persona necesita.', 'I can turn a complicated grid into the view each person needs.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Tus horarios cambian según quién los mire?', 'Do your timetables change depending on who reads them?'),
+      t('Puedo convertir una grilla complicada en la vista que cada persona necesita.', 'I can turn a complicated grid into the view each person needs.'))
   };
 }
 
@@ -908,7 +873,6 @@ function cursoInicialPage() {
 // Its facts come from the app's code; it gives no usage figures and does not link its private repository.
 function cinemaPage() {
   const project = panel('cinema');
-  const contactId = 'contacto';
   // The app's other pages: the panel shows only the week's results.
   const film = shot('cine-peliculas.webp', t('Películas en votación, con sus pósters', 'Films up for the vote, with their posters'), t('Películas', 'Films'));
   const vote = shot('cine-pelicula.webp', t('Una película: tráiler, sinopsis y botón para votarla', 'One film: trailer, synopsis and the button to vote for it'), t('Votar', 'Vote'));
@@ -921,10 +885,7 @@ function cinemaPage() {
       'Cinema CEFI: la web que elegía la película de cada miércoles en la Sala CEFI de la Facultad de Informática de la UNLP. Votación semanal con cuenta de Google, cartelera en Trello y resultados en vivo.',
       "Cinema CEFI: the site that picked the Wednesday film in the CEFI room of the School of Computer Science at UNLP. A weekly vote with a Google account, the line-up on Trello and live results."
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     highlight: project.highlight,
     pitch: t(
       'Cada miércoles, la Sala CEFI proyectaba una película elegida por los propios estudiantes. Desarrollé la web de la votación: cada alumno entraba con su cuenta de Google, repartía sus votos entre las candidatas y seguía los resultados en vivo hasta el día de la función.',
@@ -932,7 +893,7 @@ function cinemaPage() {
     ),
     capture: { src: project.app.src, alt: project.app.alt, frame: 'screen' },
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: '#advisor-title', label: t('Ver cómo se vota ↓', 'See how the vote works ↓') }
     ],
     figures: [
@@ -1029,15 +990,9 @@ function cinemaPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Tu comunidad tiene que decidir algo cada semana?', 'Does your community have to decide something every week?'),
-      text: t('Puedo construir una votación simple, con reglas claras y resultados a la vista de todos.', 'I can build a simple vote, with clear rules and results in plain sight.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Tu comunidad tiene que decidir algo cada semana?', 'Does your community have to decide something every week?'),
+      t('Puedo construir una votación simple, con reglas claras y resultados a la vista de todos.', 'I can build a simple vote, with clear rules and results in plain sight.'))
   };
 }
 
@@ -1045,7 +1000,6 @@ function cinemaPage() {
 // Its facts and figures come from the app's code and data; it gives no sales figures and does not link its private repository.
 function pyzzaPage() {
   const project = panel('pizzas');
-  const contactId = 'contacto';
   // The app's other screens: the panel shows only the Margarita's costing.
   const recipes = shot('pyzza-recetas.webp', t('Recetas con foto, ingredientes y precio de venta', 'Recipes with photo, ingredients and sale price'), t('Recetas', 'Recipes'));
   const preparations = shot('pyzza-preparaciones.webp', t('Preparaciones con su rendimiento y costo por unidad', 'Preparations with their yield and cost per unit'), t('Preparaciones', 'Preparations'));
@@ -1060,10 +1014,7 @@ function pyzzaPage() {
       'Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio.',
       'Pyzza!: the app that worked out the real cost of every vegan pizza of a business of my own in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     highlight: t('Py'),
     pitch: t(
       'Vendía pizzas veganas con quesos vegetales de producción propia y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé Pyzza!, la aplicación que suma ingredientes, preparaciones, merma, caja y gas, y propone el precio de venta.',
@@ -1071,7 +1022,7 @@ function pyzzaPage() {
     ),
     capture: windowCapture(project.app),
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: '#advisor-title', label: t('Ver cómo se calcula ↓', 'See how it is worked out ↓') }
     ],
     figures: [
@@ -1154,21 +1105,14 @@ function pyzzaPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Sabés cuánto te cuesta de verdad lo que vendés?', 'Do you know what what you sell really costs you?'),
-      text: t('Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta.', 'I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Sabés cuánto te cuesta de verdad lo que vendés?', 'Do you know what what you sell really costs you?'),
+      t('Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta.', 'I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.'))
   };
 }
 
 function centroPage() {
   const project = panel('leadership');
-  const contactId = 'contacto';
   const [photo] = project.photos;
   // The 2023 election as the list's own reel showed it: votes and share of each list.
   const lists = [
@@ -1186,10 +1130,7 @@ function centroPage() {
       'Centro de Estudiantes de la Facultad de Informática de la UNLP: la elección de 2023, ganada con el 61,92 % de los votos, la presidencia en 2024, las clases abiertas y el software hecho para los estudiantes.',
       "The Student Union of the UNLP School of Computer Science: the 2023 election, won with 61.92% of the vote, the 2024 presidency, the open classes and the software built for the students."
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     highlight: t('Centro', 'Student'),
     pitch: t(
       'En noviembre de 2023 nuestra lista, Franja Morada, ganó la elección del Centro de Estudiantes de la Facultad de Informática con más del doble de votos que la segunda, y en 2024 lo presidí. Además di clases abiertas y desarrollé el software que usaron los estudiantes.',
@@ -1197,7 +1138,7 @@ function centroPage() {
     ),
     capture: { src: photo, alt: t('El equipo de Franja Morada frente a la Facultad de Informática', 'The Franja Morada team in front of the School of Computer Science'), frame: 'photo' },
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: '#election-title', label: t('Ver la elección ↓', 'See the election ↓') }
     ],
     figures: [
@@ -1269,15 +1210,9 @@ function centroPage() {
         ]
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Necesitás a alguien que lidere y también construya?', 'Need someone who leads and also builds?'),
-      text: t('Coordiné un equipo, representé a miles de estudiantes y escribí el software que usaban. Puedo hacer lo mismo en tu equipo.', 'I coordinated a team, represented thousands of students and wrote the software they used. I can do the same in your team.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Necesitás a alguien que lidere y también construya?', 'Need someone who leads and also builds?'),
+      t('Coordiné un equipo, representé a miles de estudiantes y escribí el software que usaban. Puedo hacer lo mismo en tu equipo.', 'I coordinated a team, represented thousands of students and wrote the software they used. I can do the same in your team.'))
   };
 }
 
@@ -1287,15 +1222,11 @@ const MENU_APP = 'https://menu.reimon.dev/';
 function menuPage() {
   const project = panel('menu');
   const scenarios = groupedNumber(project.scenarios);
-  const contactId = 'contacto';
   const shots = [
     ...project.shots,
     shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button'), t('Recetas · buscador', 'Recipes · search'))
   ];
-  const capture = (name) => {
-    const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
-    return { src, alt };
-  };
+  const capture = captureFrom(shots);
   // R57: the desktop capture, shown only by the page's header, framed in a desktop frame (R43).
   const desktop = shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'));
   // The `Scenario` lines of the implemented features of the repository's features/ on 2026-12-18; they add up to the badge's count.
@@ -1313,17 +1244,14 @@ function menuPage() {
       'Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras.',
       'Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list.'
     ),
-    back: { href: panelAddress(project.id), label: t('← Volver al portfolio', '← Back to the portfolio') },
-    chapter: project.chapter,
-    eyebrow: project.eyebrow,
-    title: project.title,
+    ...fromPanel(project),
     pitch: t(
       '«¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás.',
       '“What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.'
     ),
     capture: windowCapture(desktop),
     actions: [
-      { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
+      talk(),
       { href: MENU_APP, label: t('Abrir Menú ↗', 'Open Menú ↗') },
       { href: MENU_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
     ],
@@ -1400,7 +1328,7 @@ function menuPage() {
           'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase.'
         ),
         uses: areas,
-        more: { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') }
+        more: howItWorks()
       },
       {
         id: 'stack',
@@ -1413,15 +1341,9 @@ function menuPage() {
         )
       }
     ],
-    contact: {
-      id: contactId,
-      title: t('¿Una app que varias personas usan a la vez?', 'An app several people use at once?'),
-      text: t('Puedo diseñar la sincronización, los permisos y las reglas, y probarlos uno por uno.', 'I can design the sync, the permissions and the rules, and test them one by one.'),
-      actions: [
-        { href: `mailto:${PROFILE.email}`, label: t(PROFILE.email) },
-        { href: panelAddress(project.id), label: t('Volver al portfolio', 'Back to the portfolio') }
-      ]
-    }
+    contact: contactCall(project,
+      t('¿Una app que varias personas usan a la vez?', 'An app several people use at once?'),
+      t('Puedo diseñar la sincronización, los permisos y las reglas, y probarlos uno por uno.', 'I can design the sync, the permissions and the rules, and test them one by one.'))
   };
 }
 

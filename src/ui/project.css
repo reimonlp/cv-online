@@ -24,12 +24,11 @@ body.project {
 .topbar .back { display: inline-flex; align-items: center; min-height: 44px; color: #cbd5e1; font: 13px var(--font-mono); text-decoration: none; }
 .topbar .back:hover { color: var(--c); }
 
-/* ---------- Header: label, logo, title, pitch, two buttons and four figures ---------- */
+/* ---------- Header: label, title, pitch, buttons, capture and four figures ---------- */
 
 .intro { position: relative; isolation: isolate; padding: 28px 0 40px; }
 .grid-bg { position: absolute; inset: -40px -50vw 0; z-index: -1; background-image: linear-gradient(rgba(148, 163, 184, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .06) 1px, transparent 1px); background-size: 36px 36px; mask-image: linear-gradient(#000 60%, transparent); }
 .project .kicker { margin: 0 0 18px; color: #94a3b8; font: 12px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
-.intro .bdd-mark { display: flex; width: 72px; height: 72px; margin-bottom: 14px; filter: drop-shadow(0 18px 40px #10b98126); }
 .intro h1 { margin: 0; font-size: clamp(44px, 12vw, 88px); line-height: 1; color: #fff; }
 .intro h1 em { font-style: normal; color: var(--c); }
 .pitch { max-width: 36ch; margin: 18px 0 24px; font-size: clamp(18px, 4.6vw, 24px); line-height: 1.4; color: #e2e8f0; }
@@ -52,8 +51,7 @@ body.project {
 .block > p { max-width: 64ch; margin: 0 0 12px; font-size: 16px; line-height: 1.65; color: #cbd5e1; }
 :is(.stages, .rows) code { padding: 1px 6px; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; font: 13px var(--font-mono); }
 
-/* 02: the steps, then the case in its window frame; beside them from 960px. */
-.how { display: grid; gap: 28px; container-type: inline-size; }
+/* The numbered steps of a section. */
 .stages { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: stage; }
 .stages > li { position: relative; padding-left: 40px; font-size: 16px; line-height: 1.6; color: #cbd5e1; counter-increment: stage; }
 .stages > li::before { content: counter(stage); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--c); border-radius: 8px; color: var(--c); font: 600 13px var(--font-mono); }
@@ -83,13 +81,10 @@ body.project {
 .rows code { justify-self: start; color: var(--c); }
 .rows p { margin: 0; font-size: 15px; line-height: 1.55; color: #cbd5e1; }
 
-/* 05: one bar per project, its count over the largest (R48). */
+/* 05: one bar per tested area, its count over the largest (R48). */
 .bars { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
 .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; }
-.bars a { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-height: 44px; color: #fff; text-decoration: none; }
-.bars a:hover .name { color: var(--c); }
 .bars .name { font: 600 16px var(--font); }
-.bars .note { font-size: 13px; color: #94a3b8; }
 .bars .track { height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; }
 .bars .fill { display: block; width: var(--w); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #059669, var(--c)); }
 .bars b { font: 600 15px var(--font-mono); color: var(--c); }
@@ -113,12 +108,9 @@ body.project {
   .block { padding: 72px 0; }
 }
 @media (min-width: 960px) {
-  .how { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; gap: 48px; }
-  .how .case-frame { position: sticky; top: 80px; }
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .intro { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: end; }
-  .intro .kicker, .intro .pitch, .intro .actions, .figures { grid-column: 1 / -1; }
-  .intro .bdd-mark { width: 96px; height: 96px; margin: 0; }
+  .figures { grid-column: 1 / -1; }
 }
 
 /* ---------- Germinator (R49): near-black green, its bright green, and amber for what fails ---------- */
@@ -132,14 +124,12 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .menu) :is(.kicker, .figures dd) { color: var(--soft); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) :is(.block, .figures div) { border-color: var(--edge); }
-.germinator .figures div { background: #0c1610cc; }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .menu) .kicker, .menu .figures dd { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) .block, .menu .figures div { border-color: var(--edge); }
 :is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
-.germinator .grid-bg { background-image: linear-gradient(#38e28d0d 1px, transparent 1px), linear-gradient(90deg, #38e28d0d 1px, transparent 1px); }
 
 /* Tareas Hogar: the deep green and soft sage of its panel, calmer than Germinator's. */
 body.tareas-hogar {
@@ -175,19 +165,11 @@ body.reibot {
   background: radial-gradient(circle at 80% 0, #5a0d08 0, transparent 50%) no-repeat, #0c0203;
 }
 .reibot .topbar { background: linear-gradient(#0c0203 70%, #0c020300); }
-.reibot .figures div { background: #1a0807cc; }
 .reibot .btn { color: #1a0503; }
 .reibot .btn.outline { color: var(--c); }
 .reibot .btn.outline:hover { background: #ff5a451a; }
-.reibot .grid-bg { background-image: linear-gradient(#ff5a450d 1px, transparent 1px), linear-gradient(90deg, #ff5a450d 1px, transparent 1px); }
-.reibot .leaf { display: none; }
 .reibot h1 { font-family: var(--font-mono); letter-spacing: -.08em; }
 .reibot h1 em { font-style: normal; color: var(--c); }
-.reibot .stages code { color: var(--c); }
-.reibot .cards { grid-template-columns: 1fr; }
-.reibot .cards li { border-color: var(--edge); background: linear-gradient(#1f0907, #120403); }
-.reibot .cards p { color: var(--soft); }
-@media (min-width: 960px) { .reibot .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Curso Inicial: the panel's deep violet with its glow and the intake's gold. */
 body.curso-inicial {
   --c: #ffc50f;
@@ -198,19 +180,10 @@ body.curso-inicial {
   background: radial-gradient(circle at 80% 0, #6a1a86 0, transparent 50%) no-repeat, #16021f;
 }
 .curso-inicial .topbar { background: linear-gradient(#16021f 70%, #16021f00); }
-.curso-inicial .figures div { background: #26093599; }
 .curso-inicial .btn { color: #1c0628; }
 .curso-inicial .btn.outline { color: var(--c); }
 .curso-inicial .btn.outline:hover { background: #ffc50f1a; }
-.curso-inicial .grid-bg { background-image: linear-gradient(#ffc50f0d 1px, transparent 1px), linear-gradient(90deg, #ffc50f0d 1px, transparent 1px); }
-.curso-inicial .leaf { display: none; }
 .curso-inicial h1 em { font-style: normal; color: var(--c); }
-.curso-inicial .stages code { color: var(--c); }
-.curso-inicial .cards { grid-template-columns: 1fr; }
-.curso-inicial .cards li { border-color: var(--edge); background: linear-gradient(#260935, #170421); }
-.curso-inicial .cards p { color: var(--soft); }
-.curso-inicial .avatar img { filter: drop-shadow(0 0 48px #ffc50f40); }
-@media (min-width: 960px) { .curso-inicial .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Cinema CEFI: the panel's midnight-blue theatre, the projector's glow and the marquee amber. */
 body.cinema {
   --c: #ffc65c;
@@ -221,20 +194,10 @@ body.cinema {
   background: radial-gradient(circle at 80% 0, #14244f 0, transparent 55%) no-repeat, #050915;
 }
 .cinema .topbar { background: linear-gradient(#050915 70%, #05091500); }
-.cinema .figures div { background: #0d143399; }
 .cinema .btn { color: #1a1205; }
 .cinema .btn.outline { color: var(--c); }
 .cinema .btn.outline:hover { background: #ffc65c1a; }
-.cinema .grid-bg { background-image: linear-gradient(#ffc65c0b 1px, transparent 1px), linear-gradient(90deg, #ffc65c0b 1px, transparent 1px); }
-.cinema .leaf { display: none; }
 .cinema h1 em { font-style: normal; color: var(--c); }
-.cinema .stages code { color: var(--c); }
-.cinema .cards { grid-template-columns: 1fr; }
-.cinema .cards li { border-color: var(--edge); background: linear-gradient(#0f1838, #070c1d); }
-.cinema .cards p { color: var(--soft); }
-.cinema .intro .screen { padding: 6px; border-radius: 4px; background: #000; box-shadow: 0 0 0 1px #ffffff1a, 0 0 80px #ffe2a82e, 0 30px 60px #000c; }
-.cinema .intro .screen img { border: 0; border-radius: 2px; box-shadow: none; }
-@media (min-width: 960px) { .cinema .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* Pyzza!: the panel's charcoal with its tomato-red and Python-blue glows and its sky-blue accent. */
 body.pyzza {
   --c: #8bbce8;
@@ -245,19 +208,11 @@ body.pyzza {
   background: radial-gradient(circle at 82% 0, #dc354540 0, transparent 48%) no-repeat, radial-gradient(circle at 0 60%, #3776ab33 0, transparent 40%) no-repeat, #141719;
 }
 .pyzza .topbar { background: linear-gradient(#141719 70%, #14171900); }
-.pyzza .figures div { background: #22272b99; }
 .pyzza .btn { color: #0f1a24; }
 .pyzza .btn.outline:hover { background: #8bbce81a; }
-.pyzza .grid-bg { background-image: linear-gradient(#8bbce80b 1px, transparent 1px), linear-gradient(90deg, #8bbce80b 1px, transparent 1px); }
-.pyzza .stages code { color: var(--c); }
-.pyzza .cards { grid-template-columns: 1fr; }
-.pyzza .cards li { border-color: var(--edge); background: linear-gradient(#22272b, #16191c); }
-.pyzza .cards p { color: var(--soft); }
-@media (min-width: 960px) { .pyzza .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Pyzza! and Centro de Estudiantes: no leaf, the outlined button and the title's word in the accent. */
+/* The outlined button, and Centro de Estudiantes' word of the title, in the accent. */
 :is(.pyzza, .centro-estudiantes, .menu) .btn.outline { color: var(--c); }
-:is(.pyzza, .centro-estudiantes, .menu) .leaf { display: none; }
-:is(.pyzza, .centro-estudiantes, .menu) h1 em { font-style: normal; color: var(--c); }
+.centro-estudiantes h1 em { font-style: normal; color: var(--c); }
 /* Centro de Estudiantes: the panel's night violet with a violet and a gold glow, and its lilac accent. */
 body.centro-estudiantes {
   --c: #c59bff;
@@ -268,11 +223,8 @@ body.centro-estudiantes {
   background: radial-gradient(circle at 82% 0, #7c3aed44 0, transparent 48%) no-repeat, radial-gradient(circle at 0 60%, #f5c51826 0, transparent 40%) no-repeat, #100d18;
 }
 .centro-estudiantes .topbar { background: linear-gradient(#100d18 70%, #100d1800); }
-.centro-estudiantes .figures div { background: #1d172b99; }
 .centro-estudiantes .btn { color: #160d26; }
 .centro-estudiantes .btn.outline:hover { background: #c59bff1a; }
-.centro-estudiantes .grid-bg { background-image: linear-gradient(#c59bff0b 1px, transparent 1px), linear-gradient(90deg, #c59bff0b 1px, transparent 1px); }
-.centro-estudiantes .intro .still { width: 100%; }
 .centro-estudiantes h1 { font-size: clamp(44px, 5vw, 68px); }
 /* Menú: the app's own warm dark ground and its terracotta accent. */
 body.menu {
@@ -292,15 +244,6 @@ body.menu {
 .menu .rows li { border-bottom-color: var(--edge); }
 .menu .rows code { border-color: var(--edge); background: #221d1999; color: var(--c); }
 .menu .cards li { border-color: var(--edge); background: linear-gradient(#241d18, #1a1512); }
-.votes { max-width: 880px; }
-.votes li { grid-template-columns: minmax(0, 1fr) 150px; }
-.votes .name { grid-column: 1 / -1; font-size: 18px; }
-.votes .note { margin-left: 8px; }
-.votes .track { display: block; height: 18px; background: #1d172b; }
-.votes .fill { background: linear-gradient(90deg, #7c3aed, var(--c)); }
-.votes li + li .fill { background: linear-gradient(90deg, #5b5170, #8d82a3); }
-.votes b { font-size: 20px; color: #fff; }
-.votes b small { margin-left: 6px; font-size: 14px; color: var(--c); }
 .apps { grid-template-columns: 1fr; }
 .apps li { display: flex; flex-direction: column; border-color: var(--edge); background: linear-gradient(#1d172b, #130f1d); }
 .apps p { color: var(--soft); }
@@ -314,15 +257,9 @@ body.menu {
 .class-frames img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: top; border: 1px solid var(--edge); border-radius: 8px; }
 .class-frames figcaption { margin-top: 6px; color: var(--soft); font-size: 13px; }
 @media (min-width: 960px) {
-  .centro-estudiantes .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 460px); column-gap: 48px; align-items: start; }
-  .centro-estudiantes .intro .still { margin: 56px 0 0; }
   .apps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .class-frames { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
-/* The panel's conversation in the site's phone, sized by its figure; the avatar's eye on its own, glowing. */
-.project .still .rb-phone { position: static; width: 100%; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
-.project .still .wa-head img { width: 32px; height: 32px; }
-.avatar img { display: block; width: 100%; height: auto; border-radius: 50%; filter: drop-shadow(0 0 48px #ff5a4555); }
 /* A desktop capture in the site's window frame; a photo with rounded corners. */
 .still.wide { width: 100%; margin: 28px 0 0; container-type: inline-size; }
 .views .browser { container-type: normal; }
@@ -333,9 +270,7 @@ body.menu {
 .tv-panel img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
 .tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
 .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
-:is(.turnero, .cinema, .pyzza) .views li { grid-template-columns: minmax(0, 1fr); }
-/* The panel's leaf, drawn as PCB traces, faint behind the header. */
-.leaf { position: absolute; inset: 0 -12vw 0 auto; z-index: -1; width: 60%; background: url("../../assets/site/pcb-leaf.svg") 100% 40% / cover no-repeat; opacity: .28; mask-image: linear-gradient(90deg, transparent, #000 40%, #000 80%, transparent); pointer-events: none; }
+:is(.turnero, .cinema) .views li { grid-template-columns: minmax(0, 1fr); }
 /* A capture on its own, in the phone: under its copy, beside it from 960px. */
 .still { width: min(230px, 70%); margin: 28px auto 0; }
 :is(.still, .views figure) img { display: block; width: 100%; height: auto; }
@@ -345,8 +280,8 @@ body.menu {
 .tier { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(#0e1a13, #0a110d); }
 .tier.core { border-color: var(--c); box-shadow: 0 0 40px #38e28d1f; }
 .tier small { color: var(--c); font: 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
-:is(.tier, .cuts, .views) h3 { margin: 4px 0 6px; color: #fff; font-size: 20px; }
-:is(.tier, .cuts, .views) p { margin: 0; color: var(--text); font-size: 15px; line-height: 1.55; }
+:is(.tier, .views) h3 { margin: 4px 0 6px; color: #fff; font-size: 20px; }
+:is(.tier, .views) p { margin: 0; color: var(--text); font-size: 15px; line-height: 1.55; }
 .tier .fails { align-self: center; padding: 12px 14px; border-left: 2px solid var(--warn); background: #ffc53d0d; color: #e6e1cf; font-size: 14px; line-height: 1.5; }
 .fails b { display: block; color: var(--warn); font: 12px var(--font-mono); }
 .wire { position: relative; padding: 16px 0 16px 46px; color: var(--soft); font: 12px/1.5 var(--font-mono); }
@@ -354,15 +289,7 @@ body.menu {
 .outs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .outs li { padding: 4px 10px; border: 1px solid #2a5f42; border-radius: 6px; color: #dfeae2; font: 12px var(--font-mono); }
 
-/* 03: the five cuts in the order the firmware checks them, and a full-heat run to scale. */
-.cuts { display: grid; margin: 24px 0 0; padding: 0; list-style: none; counter-reset: cut; }
-.cuts li { display: grid; grid-template-columns: 44px minmax(0, 1fr); padding: 14px 0; border-bottom: 1px solid var(--edge); counter-increment: cut; }
-.cuts li::before { content: counter(cut); grid-row: span 2; color: var(--warn); font: 700 28px/1.1 var(--font-display); }
-.cuts h3 { margin: 0 0 4px; font-size: 18px; }
-
-/* 02: the cabinet's parts and its render, a numbered marker over each part; the render comes first on phones. */
-.cabinet { display: flex; flex-direction: column; }
-.cabinet .stages { order: 1; margin-top: 8px; }
+/* 02: the cabinet's render, a numbered marker over each part. */
 .model { margin: 8px auto 0; width: 100%; max-width: 520px; }
 .model .shot { position: relative; isolation: isolate; }
 .model .shot::before { content: ''; position: absolute; inset: 4% -6%; z-index: -1; background: radial-gradient(closest-side, #ff2fa433, transparent); }
@@ -379,43 +306,23 @@ body.menu {
 .views figure { margin: 0; }
 
 /* 06: a bar per area, its name over it on phones and beside it from 720px. */
-:is(.germinator, .reibot) .bars .track { display: block; background: #12211a; }
+.germinator .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
 @media (min-width: 720px) {
   .tier { grid-template-columns: minmax(0, 1fr) 230px; padding: 22px 24px; }
-  .cuts li { grid-template-columns: 56px 240px minmax(0, 1fr); align-items: baseline; }
-  .cuts li::before { grid-row: auto; }
   .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.germinator .views { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-  body:is(.turnero, .cinema, .pyzza) .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  body:is(.turnero, .cinema) .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
   .areas { gap: 12px; }
   .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
-  :is(.curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
-  :is(.curso-inicial, .cinema, .pyzza) .intro .still.wide { width: 100%; }
-  /* The projected results are shorter than the text beside them: they start level with the title. */
-  :is(.cinema, .pyzza) .intro .still { align-self: start; margin-top: 56px; }
-  /* Up to 1199px the title needs the room: the screen's column is narrower until then. */
-  :is(.cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); }
   .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
-  /* Pyzza!'s ingredients table needs the width to be read. */
-  .pyzza .advisor { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 56px; }
-  .pyzza .advisor .still { width: 100%; }
-  .cabinet { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; }
-  .cabinet > .num { grid-area: 2 / 1; }
-  .cabinet > h2 { grid-area: 3 / 1; }
-  .cabinet .stages { grid-area: 4 / 1; order: 0; margin-top: 20px; }
-  .cabinet .model { grid-area: 1 / 2 / -1; align-self: center; margin: 0; }
 }
-/* From 1200px the title has room: the header capture's column widens to 600px (R54, R55). */
-@media (min-width: 1200px) { :is(.cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); } }
 
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
@@ -423,7 +330,7 @@ body.menu {
   body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza, body.centro-estudiantes, body.menu { background: #fff; color: #111; }
   :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .centro-estudiantes, .menu) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
-  .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg, .leaf { display: none; }
+  .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg { display: none; }
   .project main { max-width: none; padding: 0; }
   /* Every text outside the window frame and the logo prints dark on the page's white; the frame prints as on screen. */
   .topbar *, .project main :not(figure, figure *, .bdd-mark, .bdd-mark *, .track, .track *) {
@@ -432,24 +339,20 @@ body.menu {
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  .project main :is(.figures div, .cards li, .stages code, .rows code, .stack .chips li, .tier, .fails, .outs li, .cuts li) { border-color: #999 !important; }
+  .project main :is(.figures div, .cards li, .stages code, .rows code, .stack .chips li, .tier, .fails, .outs li) { border-color: #999 !important; }
   .stages > li::before { color: #111; border-color: #999; }
   .model figcaption { color: #111 !important; }
   .cards h3::before { display: none; }
   /* A heading never ends a page without its body. */
   .num, .block h2 { break-after: avoid; }
-  .intro .bdd-mark { filter: none; }
   .bars .track { background: #e2e8f0; }
   .bars .fill { background: #059669; }
   .case-frame, .bars .track { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .block, .intro { padding: 6mm 0; }
-  .how { display: block; }
   .case-frame { margin-top: 6mm; break-inside: avoid; }
-  .cards li, .rows li, .bars li, .figures div, .tier, .cuts li, .views li, .still, .model { break-inside: avoid; }
-  .cuts li::before { color: #111; }
+  .cards li, .rows li, .bars li, .figures div, .tier, .views li, .still, .model { break-inside: avoid; }
   .more { display: inline; }
 }
-.gates .ticket { margin-top: 28px; }
 
 /* ---------- Pages with a structure of their own (reiBOT, Pyzza!): each continues its panel ---------- */
 

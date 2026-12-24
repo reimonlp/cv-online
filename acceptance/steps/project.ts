@@ -63,6 +63,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const idOf = (w: World) => (w.kind === 'page' && new URL(w.dom.window.location.href).pathname.replaceAll('/', '')) || fail('No project page is open');
   const data = (w: World) => projectPage(idOf(w)) ?? fail(`The page data has no ${idOf(w)} page`);
   const code = (w: World): Language => (w.document.documentElement.lang === 'en' ? 'en' : 'es');
+  const dataSection = (w: World, id: string) => data(w).sections.find((item: { id: string }) => item.id === id)!;
   const open = (w: World) => (w.kind === 'page' ? w.document : fail('No project page is open'));
   const main = (w: World) => query(w, 'main');
   const all = (w: World, selector: string) => Array.from(open(w).querySelectorAll(selector));
@@ -493,7 +494,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       };
       if (checks[piece]) return checks[piece]();
       const selector = ({
-        leaf: '.leaf',
         'language toggle': '[data-role="language-toggle"]',
         'header buttons': 'main > section:first-child .actions a, main .rb-hero .actions a, main .pz-hero .actions a',
         'buttons of the contact call to action': '#contacto .actions a',
@@ -1044,7 +1044,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   };
   const thHistory = (w: World) => {
     const rows = listOf(w, '05');
-    if (rows.length !== data(w).sections.find((item: { id: string }) => item.id === 'speed')!.rows!.length) fail(`${rows.length} evolution rows`);
+    if (rows.length !== dataSection(w, 'speed').rows!.length) fail(`${rows.length} evolution rows`);
     return rows;
   };
   // A row of the history: its day is its first element, its line the paragraph after it.
@@ -1136,6 +1136,19 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const [a, b] = [cells.get(day)!, cells.get(line)!];
     return a.column === b.column && a.row < b.row;
   };
+
+  // Every value of a page's data, none of them under a key that holds a count; `read` sees each one that holds no other.
+  const refuseCountKeys = (node: unknown, path: string, read?: (value: unknown, path: string) => void) => {
+    if (Array.isArray(node)) node.forEach((item, index) => refuseCountKeys(item, `${path}[${index}]`, read));
+    else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) {
+      if (COUNT_KEYS.test(key)) fail(`The page data holds "${path}.${key}"`);
+      refuseCountKeys(value, `${path}.${key}`, read);
+    } else read?.(node, path);
+  };
+  // The ::before or ::after of a node that draws something beyond the values `nothing` allows.
+  const generatedOn = (w: World, node: Element, nothing: (string | undefined)[] = ['none', undefined]) =>
+    (['before', 'after'] as const).find((pseudo) => !nothing.includes(pseudoIn(w, node, pseudo, 'content')));
+  const EMPTY_CONTENT = ['none', undefined, '""'];
 
   // R50: the text of the hero stands over the stones: the gradient that darkens them, over the page's ground, is behind it too.
   const textsReachContrastOverStones = (w: World) => {
@@ -1292,7 +1305,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (declared(w, list, 'list-style') !== 'none') fail('The list draws its markers');
       if (list.querySelector('hr, img, svg')) fail('The list holds a mark or a rule');
       for (const node of [list, ...items]) {
-        for (const pseudo of ['before', 'after'] as const) if (!['none', undefined].includes(pseudoIn(w, node, pseudo, 'content'))) fail(`A fact draws a ::${pseudo}`);
+        const drawn = generatedOn(w, node);
+        if (drawn) fail(`A fact draws a ::${drawn}`);
         for (const property of ['border', 'border-block', 'border-top', 'border-bottom', 'border-left', 'border-right', 'text-decoration', 'list-style']) {
           if (!drawsNothing(declared(w, node, property))) fail(`A fact has a rule or a mark (${property}: ${declared(w, node, property)})`);
         }
@@ -1313,7 +1327,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (source !== 'areas in its tested areas list') fail(`Unknown source "${source}"`);
       const areas = thAreas(w).length;
       same(figureOf(w, at).number, String(areas), `Figure ${at}`);
-      const listed = data(w).sections.find((item: { id: string }) => item.id === 'tested')!.uses!.length;
+      const listed = dataSection(w, 'tested').uses!.length;
       if (listed !== areas) fail(`The page data lists ${listed} areas, the page ${areas}`);
     } },
 
@@ -1345,7 +1359,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         const what = `The row "${text(row.querySelector('h2'))}"`;
         const [box, body] = [row.firstElementChild!, row.children[1] ?? fail(`${what} has no body`)];
         if (!box.matches('.th-box') || box.childNodes.length) fail(`${what} does not open on an empty box`);
-        for (const pseudo of ['before', 'after'] as const) if (!['none', undefined, '""'].includes(pseudoIn(w, box, pseudo, 'content'))) fail(`${what}'s box is not empty`);
+        if (generatedOn(w, box, EMPTY_CONTENT)) fail(`${what}'s box is not empty`);
         const [wide, high] = [lengthDeclared(w, box, 'width') ?? 0, lengthDeclared(w, box, 'height') ?? 0];
         if (wide <= 0 || wide !== high || !borderOn(w, box, 'top') || (lengthDeclared(w, box, 'border-radius') ?? 0) >= wide / 2) fail(`${what}'s box is no checkbox`);
         if (fillsOf(w, box).some((colour) => colour[3] > 0)) fail(`${what}'s box is filled`);
@@ -1373,8 +1387,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       onTareas(w);
       const last = contact(w);
       if (last.closest('.th-list') || last.querySelector('.th-box, input, [role="checkbox"]')) fail('The contact has a checkbox');
-      for (const node of [last, ...Array.from(last.querySelectorAll('h2, p'))]) for (const pseudo of ['before', 'after'] as const) {
-        if (!['none', undefined].includes(pseudoIn(w, node, pseudo, 'content'))) fail(`The contact draws a ::${pseudo}`);
+      for (const node of [last, ...Array.from(last.querySelectorAll('h2, p'))]) {
+        const drawn = generatedOn(w, node);
+        if (drawn) fail(`The contact draws a ::${drawn}`);
       }
     } },
 
@@ -1507,7 +1522,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(item), area, `Tested area ${at}`);
       if (item.children.length) fail(`Tested area ${at} holds more than its name`);
       if (['title', 'aria-label', 'data-count', 'style'].some((name) => item.hasAttribute(name))) fail(`Tested area ${at} carries more than its name`);
-      for (const pseudo of ['before', 'after'] as const) if (!['none', undefined, '""'].includes(pseudoIn(w, item, pseudo, 'content'))) fail(`Tested area ${at} draws a ::${pseudo}`);
+      const drawn = generatedOn(w, item, EMPTY_CONTENT);
+      if (drawn) fail(`Tested area ${at} draws a ::${drawn}`);
     } },
     { pattern: /^the tested areas of the Tareas Hogar project page are a list of outlined pills, with no count, no bar, no share and no total$/, run: (w) => {
       onTareas(w);
@@ -1536,15 +1552,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the page data of the Tareas Hogar project page in src\/core holds no count of scenarios and no share$/, run: (w) => {
       onTareas(w);
       const badgeCount = String(panel('neurohogar').scenarios);
-      const walk = (node: unknown, path: string) => {
-        if (Array.isArray(node)) node.forEach((item, index) => walk(item, `${path}[${index}]`));
-        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) {
-          if (COUNT_KEYS.test(key)) fail(`The page data holds "${path}.${key}"`);
-          walk(value, `${path}.${key}`);
-        } else if (String(node).includes(badgeCount) || SCENARIO_COUNT.test(String(node))) fail(`The page data holds a count of scenarios at ${path}: "${node}"`);
-      };
-      walk(data(w), 'page');
-      for (const use of data(w).sections.find((item: { id: string }) => item.id === 'tested')!.uses!) if (Object.keys(use).join() !== 'name') fail(`An area holds ${Object.keys(use)}, not its name alone`);
+      refuseCountKeys(data(w), 'page', (value, path) => {
+        if (String(value).includes(badgeCount) || SCENARIO_COUNT.test(String(value))) fail(`The page data holds a count of scenarios at ${path}: "${value}"`);
+      });
+      for (const use of dataSection(w, 'tested').uses!) if (Object.keys(use).join() !== 'name') fail(`An area holds ${Object.keys(use)}, not its name alone`);
     } },
 
     // ---------- Menú (R57): the tag of its progress rows, which Tareas Hogar's template rows had ----------
@@ -4057,14 +4068,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (figures.length) fail(`The section shows a figure: "${text(figures[0])}"`);
     } },
     { pattern: /^the page data of the bdd-pipeline project page in src\/core holds no count of scenarios$/, run: (w) => {
-      const walk = (node: unknown, path: string) => {
-        if (Array.isArray(node)) node.forEach((item, index) => walk(item, `${path}[${index}]`));
-        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) {
-          if (COUNT_KEYS.test(key)) fail(`The page data holds "${path}.${key}"`);
-          walk(value, `${path}.${key}`);
-        }
-      };
-      walk(data(w), 'page');
+      refuseCountKeys(data(w), 'page');
       for (const use of data(w).sections.find((item: { uses?: unknown[] }) => item.uses)?.uses ?? []) if (Object.keys(use).sort().join() !== 'href,name,note') fail(`A use holds ${Object.keys(use)}, not its name, note and link`);
     } },
     { pattern: /^every usage row of the bdd-pipeline project page is one link with a green light at its left and an arrow "(.+)" at its right$/, run: (w, arrow) => {
