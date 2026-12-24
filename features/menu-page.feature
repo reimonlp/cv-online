@@ -422,3 +422,33 @@ Feature: Menú page
       | language toggle                       |
       | header buttons                        |
       | buttons of the contact call to action |
+
+  # The tag of each progress row sits beside its line from 720px and above it below (R57).
+  @s32
+  # Menú page 31
+  Scenario: Menú page 31
+    Given the screen is <size>
+    And I open the Menú project page with no stored language
+    Then the tag of every evolution row of the Menú project page sits <place> its line
+
+    Examples:
+      | size     | place  |
+      | 390x844  | above  |
+      | 719x900  | above  |
+      | 720x900  | beside |
+      | 1440x900 | beside |
+
+  # The two app screens are in a row from 720px and one under the other, with the text beside the phone, below (R57).
+  @s31
+  # Menú page 32
+  Scenario: Menú page 32
+    Given the screen is <size>
+    And I open the Menú project page with no stored language
+    Then the app screens of the Menú project page sit <layout>
+
+    Examples:
+      | size     | layout                                                   |
+      | 390x844  | one under the other, each with its text beside the phone |
+      | 719x900  | one under the other, each with its text beside the phone |
+      | 720x900  | side by side in a row                                    |
+      | 1440x900 | side by side in a row                                    |

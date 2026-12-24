@@ -208,20 +208,20 @@ Feature: Project page
       | 1        | projects in its uses list               |
       | 2        | roles of the bdd-pipeline panel's chain |
 
-  # On the two pages that use the template, Tareas Hogar and Menú, the figures are four in a row from 720px wide and two by two below; the pages with a layout of their own show them their own way (R48, R61, R51).
+  # On the one page that uses the template, Menú, the figures are four in a row from 720px wide and two by two below; the pages with a layout of their own show them their own way (R48, R61, R51, R50).
   @s2 @s4
   # Project page 19
   Scenario: Project page 19
     Given the screen is <size>
-    And I open the <project> project page with no stored language
-    Then the figures of the <project> project page sit <layout>
+    And I open the Menú project page with no stored language
+    Then the figures of the Menú project page sit <layout>
 
     Examples:
-      | project      | size     | layout        |
-      | Tareas Hogar | 390x844  | two by two    |
-      | Menú         | 719x900  | two by two    |
-      | Menú         | 720x900  | four in a row |
-      | Tareas Hogar | 1440x900 | four in a row |
+      | size     | layout        |
+      | 390x844  | two by two    |
+      | 719x900  | two by two    |
+      | 720x900  | four in a row |
+      | 1440x900 | four in a row |
 
   # Six sections in order, each with its name line shown without its number, then the contact call to action with no number and name line (R61, R48).
   @s7 @s28
@@ -669,8 +669,8 @@ Feature: Project page
       | Spanish  | Ramón Ligorria |
       | English  | Ramón Ligorria |
 
-  # The bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes and Turnero del CED pages have a layout of their own, with no forced row of figures and no numbered sections; the other two project pages, Tareas Hogar and Menú, use the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages; the template's print does not apply to the pages with a layout of their own (R48, R61, R49, R52, R53, R54, R55, R56, R51, R7, §6).
-  @s1 @s2 @s3 @s4 @s6 @s27
+  # The bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes, Turnero del CED and Tareas Hogar pages have a layout of their own, with no forced row of figures and no numbered sections; the other project page, Menú, uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages; the template's print does not apply to the pages with a layout of their own (R48, R61, R49, R52, R53, R54, R55, R56, R51, R50, R7, §6).
+  @s1 @s2 @s3 @s4 @s5 @s6 @s8 @s29 @s33
   # Project page 51
   Scenario: Project page 51
     Given I open the <project> project page in <language>
@@ -683,7 +683,7 @@ Feature: Project page
       | Pyzza!                | English  | its own layout, with no row of figures and no section numbers |
       | bdd-pipeline          | English  | its own layout, with no row of figures and no section numbers |
       | Germinator            | Spanish  | its own layout, with no row of figures and no section numbers |
-      | Tareas Hogar          | English  | the project page template, with numbered sections             |
+      | Tareas Hogar          | English  | its own layout, with no row of figures and no section numbers |
       | Turnero               | Spanish  | its own layout, with no row of figures and no section numbers |
       | Curso Inicial         | English  | its own layout, with no row of figures and no section numbers |
       | Cinema CEFI           | Spanish  | its own layout, with no row of figures and no section numbers |

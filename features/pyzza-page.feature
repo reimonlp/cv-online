@@ -128,8 +128,8 @@ Feature: Pyzza! page
       | 960x900  | Spanish  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
       | 1440x900 | English  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
 
-  # The costing window is wider than R48's captures: from 960px it is wider than the header capture of a page of the template at the same size (R55, R48).
-  @s12
+  # The costing window is wider than R48's captures: from 960px it is wider than the header window of Menú, the page of the template, at the same size (R55, R48, R57).
+  @s30
   # Pyzza! page 11
   Scenario: Pyzza! page 11
     Given the screen is <size>
@@ -137,10 +137,10 @@ Feature: Pyzza! page
     Then the window of the Pyzza! project page's header is wider than the header capture of the <template> project page at the same size
 
     Examples:
-      | size      | template      |
-      | 960x900   | Tareas Hogar  |
-      | 1440x900  | Menú          |
-      | 1920x1080 | Tareas Hogar  |
+      | size      | template |
+      | 960x900   | Menú     |
+      | 1440x900  | Menú     |
+      | 1920x1080 | Menú     |
 
   # The header's two buttons: the jump to the contact and the jump to how it is worked out, the second section (R55).
   @s14

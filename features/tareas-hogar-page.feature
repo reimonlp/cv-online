@@ -12,8 +12,8 @@ Feature: Tareas Hogar page
     Given I build the portfolio
     Then dist/ ships tareas-hogar/index.html
 
-  # Every text of the page comes from its data in src/core, in the page language (R50, R48).
-  @s1
+  # Every text of the page, the hero's callout included, comes from its data in src/core, in the page language (R50, R48).
+  @s8 @s10
   # Tareas Hogar page 2
   Scenario: Tareas Hogar page 2
     Given I open the Tareas Hogar project page in <language>
@@ -34,13 +34,18 @@ Feature: Tareas Hogar page
     And the Tareas Hogar project page has a single main landmark
     And the Tareas Hogar project page scrolls with no panel snapping
 
-  # It is dark in the palette of the Tareas Hogar panel (R50, R20).
-  @s2
+  # It is dark in the palette of the Tareas Hogar panel: a deep green ground with a soft green glow at its top right, and the sage accent, which fills the button and the done checks with the ground's dark green on them (R50, R20).
+  @s7
   # Tareas Hogar page 4
   Scenario: Tareas Hogar page 4
     Given I open the Tareas Hogar project page with no stored language
-    Then the Tareas Hogar project page's ground is the deep green #0b221a with a #26543e glow
-    And the accent of the Tareas Hogar project page is the sage #9ed0b4
+    Then the Tareas Hogar project page's ground is the deep green <ground> with a <glow> glow at its top right
+    And the accent of the Tareas Hogar project page is the sage <accent>
+    And the filled button and the done checks of the Tareas Hogar project page are the sage <accent> with dark <ground>
+
+    Examples:
+      | ground  | glow    | accent  |
+      | #0b221a | #26543e | #9ed0b4 |
 
   # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R50, R2, R19).
   @s1
@@ -106,20 +111,22 @@ Feature: Tareas Hogar page
       | Spanish  | Software · Proyecto propio · 2026 | Una lista de tareas del hogar tranquila, para cabezas que olvidan, se traban o se saturan. Cada decisión de diseño sale de la investigación sobre TDAH, autismo y altas capacidades. |
       | English  | Software · My own project · 2026  | A calm household task list for minds that forget, freeze or get overwhelmed. Every design decision comes from research on ADHD, autism and giftedness.                               |
 
-  # The header shows the pending list capture in the site's Android phone, beside the title from 960px and under it below (R50, R45).
-  @s5
+  # The hero is the panel's: the pending list capture in the site's Android phone, tilted about 4deg to the left, at the left of the copy from 960px and on top of it below (R50, R45).
+  @s9
   # Tareas Hogar page 10
   Scenario: Tareas Hogar page 10
     Given the screen is <size>
-    And I open the Tareas Hogar project page with no stored language
-    Then the header of the Tareas Hogar project page shows the capture "Lista de pendientes con fecha sin culpa, primer paso y versión mínima" in the Android phone
-    And the header phone of the Tareas Hogar project page sits <place> the title
+    And I open the Tareas Hogar project page in <language>
+    Then the header of the Tareas Hogar project page shows the capture "<capture>" in the Android phone
+    And the header phone of the Tareas Hogar project page sits <place> the copy
+    And the header phone of the Tareas Hogar project page is tilted about <tilt>deg to the left
 
     Examples:
-      | size     | place  |
-      | 390x844  | under  |
-      | 768x1024 | under  |
-      | 1440x900 | beside |
+      | size     | language | place          | tilt | capture                                                               |
+      | 390x844  | Spanish  | on top of      | 4    | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
+      | 959x900  | English  | on top of      | 4    | Pending list with guilt-free dates, first step and minimum version    |
+      | 960x900  | Spanish  | at the left of | 4    | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
+      | 1440x900 | English  | at the left of | 4    | Pending list with guilt-free dates, first step and minimum version    |
 
   # The header's two buttons: the jump to the contact, and the repository in a new tab (R50, R5).
   @s5 @s15
@@ -134,39 +141,40 @@ Feature: Tareas Hogar page
       | Spanish  | Hablemos   | Ver el código en GitHub ↗ |
       | English  | Let's talk | View the code on GitHub ↗ |
 
-  # Four figures, each a number and a line (R50).
-  @s6
+  # Four facts, each a number and a line, in R50's order and words: the first says how many areas of the app the scenarios cover and not how many scenarios there are, and none is kept up to date with the app (R50).
+  @s13 @s15
   # Tareas Hogar page 12
   Scenario: Tareas Hogar page 12
     Given I open the Tareas Hogar project page in <language>
     Then figure <position> of the Tareas Hogar project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number | line                                              |
-      | Spanish  | 1        | 889    | escenarios Gherkin, cada uno probado por mutación |
-      | English  | 1        | 889    | Gherkin scenarios, each one tested by mutation    |
-      | Spanish  | 2        | 4      | informes de investigación detrás del diseño       |
-      | English  | 2        | 4      | research reports behind the design                |
-      | Spanish  | 3        | 0      | rachas, puntos o contadores de atrasadas          |
-      | English  | 3        | 0      | streaks, points or overdue counters               |
-      | Spanish  | 4        | 2      | funciones retiradas porque no se usaban           |
-      | English  | 4        | 2      | features retired because nobody used them         |
+      | language | position | number | line                                                                  |
+      | Spanish  | 1        | 8      | áreas de la app con escenarios Gherkin, cada uno probado por mutación |
+      | English  | 1        | 8      | areas of the app with Gherkin scenarios, each one tested by mutation  |
+      | Spanish  | 2        | 4      | informes de investigación detrás del diseño                           |
+      | English  | 2        | 4      | research reports behind the design                                    |
+      | Spanish  | 3        | 0      | rachas, puntos o contadores de atrasadas                              |
+      | English  | 3        | 0      | streaks, points or overdue counters                                   |
+      | Spanish  | 4        | 2      | funciones retiradas porque no se usaban                               |
+      | English  | 4        | 2      | features retired because nobody used them                             |
 
-  # Seven numbered sections in order, then the contact call to action with no number (R50).
-  @s7
+  # Seven sections in order, each with its name line shown without its number, then the contact call to action with no number and name line (R50).
+  @s6 @s16
   # Tareas Hogar page 13
   Scenario: Tareas Hogar page 13
     Given I open the Tareas Hogar project page in <language>
-    Then the number and name lines of the Tareas Hogar project page's sections read, in order, "<sections>"
+    Then the name lines of the Tareas Hogar project page's sections read, in order, "<sections>"
+    And no name line of the Tareas Hogar project page carries a number
     And the contact call to action closes the Tareas Hogar project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                                |
-      | Spanish  | 01 · El problema, 02 · Diseño basado en evidencia, 03 · Cómo se usa, 04 · La app, 05 · Cómo evoluciona, 06 · Cómo está probado, 07 · Con qué está hecho |
-      | English  | 01 · The problem, 02 · Evidence-based design, 03 · How it works, 04 · The app, 05 · How it evolves, 06 · How it is tested, 07 · What it is built with   |
+      | language | sections                                                                                                             |
+      | Spanish  | El problema, Diseño basado en evidencia, Cómo se usa, La app, Cómo evoluciona, Cómo está probado, Con qué está hecho |
+      | English  | The problem, Evidence-based design, How it works, The app, How it evolves, How it is tested, What it is built with   |
 
-  # Each section has its heading (R50).
-  @s7
+  # Each section has its heading; the one of how it is tested names no count of scenarios (R50).
+  @s16 @s17
   # Tareas Hogar page 14
   Scenario: Tareas Hogar page 14
     Given I open the Tareas Hogar project page in <language>
@@ -184,8 +192,8 @@ Feature: Tareas Hogar page
       | English  | 04      | Three screens, no noise                          |
       | Spanish  | 05      | Lo que no se usa, se saca                        |
       | English  | 05      | What nobody uses comes out                       |
-      | Spanish  | 06      | 889 escenarios, de la fila al historial          |
-      | English  | 06      | 889 scenarios, from the row to the history       |
+      | Spanish  | 06      | Todo probado, de la fila al historial            |
+      | English  | 06      | Everything tested, from the row to the history   |
       | Spanish  | 07      | Funciona sin conexión, en cualquier teléfono     |
       | English  | 07      | It works offline, on any phone                   |
 
@@ -207,26 +215,27 @@ Feature: Tareas Hogar page
       | Spanish  | 07      | Funciona sin conexión y sincroniza entre dispositivos cuando vuelve. Trae su propia tipografía, Atkinson Hyperlegible, y sus emoji, así se ve igual en cualquier teléfono. Es software libre: cualquiera puede publicar su propia copia con un proyecto gratuito de Firebase.                                                          |
       | English  | 07      | It works offline and syncs across devices when the connection comes back. It bundles its own typeface, Atkinson Hyperlegible, and its emoji, so it looks the same on every phone. It is free software: anyone can publish their own copy with a free Firebase project.                                                                 |
 
-  # The four research rules, numbered, each with its title and line (R50).
-  @s8
+  # The four research rules, in order, each with its number before its title and then its line (R50).
+  @s19
   # Tareas Hogar page 16
   Scenario: Tareas Hogar page 16
     Given I open the Tareas Hogar project page in <language>
     Then research rule <position> of the Tareas Hogar project page reads "<title>" with "<line>"
+    And research rule <position> of the Tareas Hogar project page shows the number "<number>" before its title
 
     Examples:
-      | language | position | title                | line                                                                                  |
-      | Spanish  | 1        | Empezar cuesta menos | Un primer paso concreto y una tarea por vez.                                          |
-      | English  | 1        | Starting costs less  | A concrete first step, and one task at a time.                                        |
-      | Spanish  | 2        | Cero culpa           | Sin rachas que se rompen ni contadores de atrasadas que crecen.                       |
-      | English  | 2        | Zero guilt           | No streaks to break and no overdue counters that keep growing.                        |
-      | Spanish  | 3        | Invitar, no ordenar  | La persona decide de qué se entera y cuándo; la app no cambia nada por su cuenta.     |
-      | English  | 3        | Invite, do not order | The person decides what they hear about and when; the app changes nothing on its own. |
-      | Spanish  | 4        | Tono adulto          | Sin puntos, medallas ni mascotas: describe hechos, no felicita ni reta.               |
-      | English  | 4        | Adult tone           | No points, badges or mascots: it states facts, and neither praises nor scolds.        |
+      | language | position | number | title                | line                                                                                  |
+      | Spanish  | 1        | 1 ·    | Empezar cuesta menos | Un primer paso concreto y una tarea por vez.                                          |
+      | English  | 1        | 1 ·    | Starting costs less  | A concrete first step, and one task at a time.                                        |
+      | Spanish  | 2        | 2 ·    | Cero culpa           | Sin rachas que se rompen ni contadores de atrasadas que crecen.                       |
+      | English  | 2        | 2 ·    | Zero guilt           | No streaks to break and no overdue counters that keep growing.                        |
+      | Spanish  | 3        | 3 ·    | Invitar, no ordenar  | La persona decide de qué se entera y cuándo; la app no cambia nada por su cuenta.     |
+      | English  | 3        | 3 ·    | Invite, do not order | The person decides what they hear about and when; the app changes nothing on its own. |
+      | Spanish  | 4        | 4 ·    | Tono adulto          | Sin puntos, medallas ni mascotas: describe hechos, no felicita ni reta.               |
+      | English  | 4        | 4 ·    | Adult tone           | No points, badges or mascots: it states facts, and neither praises nor scolds.        |
 
   # How it works: four numbered steps, each with its lead in bold, and the task panel capture in the phone, which lives on this page and not on the panel (R50, R45, R58).
-  @s8 @s84
+  @s20 @s21
   # Tareas Hogar page 17
   Scenario: Tareas Hogar page 17
     Given I open the Tareas Hogar project page in <language>
@@ -263,26 +272,29 @@ Feature: Tareas Hogar page
       | Spanish  | 3        | Historial      | Lo hecho, agrupado por día, con las mínimas marcadas y la opción de deshacer.       | Historial agrupado por día con una mínima marcada                     | does not show |
       | English  | 3        | History        | What was done, grouped by day, with the minimum ones marked and the option to undo. | History grouped by day with one minimum marked                        | does not show |
 
-  # The three app screens are in a row from 720px and one under the other below (R50).
-  @s10
+  # The app's phones are tilted about 2.5deg, alternately to each side, the first to the left, each with its title and line centred under it at every width; three in a row from 720px and one under the other below (R50).
+  @s22
   # Tareas Hogar page 19
   Scenario: Tareas Hogar page 19
     Given the screen is <size>
     And I open the Tareas Hogar project page with no stored language
     Then the app screens of the Tareas Hogar project page are in <columns> columns
+    And the phones of the app screens of the Tareas Hogar project page are tilted about <tilt>deg, alternately to each side, the first to the left
+    And the title and line of every app screen of the Tareas Hogar project page are centred under its phone
 
     Examples:
-      | size     | columns |
-      | 390x844  | 1       |
-      | 768x1024 | 3       |
-      | 1440x900 | 3       |
+      | size     | columns | tilt |
+      | 390x844  | 1       | 2.5  |
+      | 719x900  | 1       | 2.5  |
+      | 720x900  | 3       | 2.5  |
+      | 1440x900 | 3       | 2.5  |
 
-  # Evolution: six dated rows, the date as code (R50).
-  @s11
+  # Evolution: six dated rows, in order; the day is written as in the page's data, its capitals are only style (R50).
+  @s24 @s25
   # Tareas Hogar page 20
   Scenario: Tareas Hogar page 20
     Given I open the Tareas Hogar project page in <language>
-    Then evolution row <position> of the Tareas Hogar project page has the code tag "<date>" and reads "<line>"
+    Then evolution row <position> of the Tareas Hogar project page is dated "<date>" and reads "<line>"
 
     Examples:
       | language | position | date   | line                                                                                                             |
@@ -299,54 +311,63 @@ Feature: Tareas Hogar page
       | Spanish  | 6        | 24 nov | Reprogramar en bloque: todas las recurrentes vencidas de una vez, con vista previa y 5 segundos para deshacer.   |
       | English  | 6        | 24 Nov | Block rescheduling: every overdue recurring task at once, with a preview and 5 seconds to undo.                  |
 
-  # The date sits beside its line from 720px and above it below (R50).
-  @s11
+  # The evolution is the app's history: each row a done one with a sage check, decoration hidden from assistive technology, its day in monospace capitals and sage, its line under the day at every width, and a rule under it (R50).
+  @s24 @s25
   # Tareas Hogar page 21
   Scenario: Tareas Hogar page 21
     Given the screen is <size>
     And I open the Tareas Hogar project page with no stored language
-    Then the date of every evolution row of the Tareas Hogar project page sits <place> its line
+    Then every evolution row of the Tareas Hogar project page is a done row with a check in the sage <sage>
+    And the checks of the evolution rows of the Tareas Hogar project page are hidden from assistive technology
+    And the day of every evolution row of the Tareas Hogar project page is in monospace capitals in the sage <sage>, above its line
+    And a rule runs under every evolution row of the Tareas Hogar project page
 
     Examples:
-      | size     | place  |
-      | 390x844  | above  |
-      | 768x1024 | beside |
-      | 1440x900 | beside |
+      | size     | sage    |
+      | 390x844  | #9ed0b4 |
+      | 720x900  | #9ed0b4 |
+      | 1440x900 | #9ed0b4 |
 
-  # Eight areas from the largest count to the smallest, each with its count as text and its bar over the largest (R50, R25).
-  @s12
+  # The eight tested areas, by name only, in the order the page's data writes them (R50).
+  @s26 @s27
   # Tareas Hogar page 22
   Scenario: Tareas Hogar page 22
     Given I open the Tareas Hogar project page in <language>
-    Then area row <position> of the Tareas Hogar project page reads "<area>" and shows the count <count>
-    And the bar of area row <position> of the Tareas Hogar project page is <count>/173 of the full bar and hidden from screen readers
+    Then tested area <position> of the Tareas Hogar project page reads "<area>" and nothing else
 
     Examples:
-      | language | position | area                            | count |
-      | Spanish  | 1        | Estado y textos sin culpa       | 173   |
-      | English  | 1        | Guilt-free status and texts     | 173   |
-      | Spanish  | 2        | Primer paso y pasos             | 135   |
-      | English  | 2        | First step and steps            | 135   |
-      | Spanish  | 3        | Versión mínima                  | 135   |
-      | English  | 3        | Minimum version                 | 135   |
-      | Spanish  | 4        | Horarios, recurrencia y orden   | 125   |
-      | English  | 4        | Schedules, recurrence and order | 125   |
-      | Spanish  | 5        | Posponer, pausar y reprogramar  | 99    |
-      | English  | 5        | Snooze, pause and reschedule    | 99    |
-      | Spanish  | 6        | Edición y cambios sin guardar   | 85    |
-      | English  | 6        | Editing and unsaved changes     | 85    |
-      | Spanish  | 7        | Historial, avisos y deshacer    | 81    |
-      | English  | 7        | History, notices and undo       | 81    |
-      | Spanish  | 8        | Carga y actualizaciones         | 56    |
-      | English  | 8        | Loading and updates             | 56    |
+      | language | position | area                            |
+      | Spanish  | 1        | Estado y textos sin culpa       |
+      | English  | 1        | Guilt-free status and texts     |
+      | Spanish  | 2        | Primer paso y pasos             |
+      | English  | 2        | First step and steps            |
+      | Spanish  | 3        | Versión mínima                  |
+      | English  | 3        | Minimum version                 |
+      | Spanish  | 4        | Horarios, recurrencia y orden   |
+      | English  | 4        | Schedules, recurrence and order |
+      | Spanish  | 5        | Posponer, pausar y reprogramar  |
+      | English  | 5        | Snooze, pause and reschedule    |
+      | Spanish  | 6        | Edición y cambios sin guardar   |
+      | English  | 6        | Editing and unsaved changes     |
+      | Spanish  | 7        | Historial, avisos y deshacer    |
+      | English  | 7        | History, notices and undo       |
+      | Spanish  | 8        | Carga y actualizaciones         |
+      | English  | 8        | Loading and updates             |
 
-  # The areas add up to the first figure, which is the count of the panel's badge (R50, R40).
-  @s6 @s12
+  # The areas are outlined pills with no count, bar, share or total; the first fact is counted from that same list, never typed; the page shows no count of scenarios anywhere, and its data holds none, nor any share, so it needs no update as the app moves on (R50).
+  @s13 @s14 @s15 @s27
   # Tareas Hogar page 23
   Scenario: Tareas Hogar page 23
-    Given I open the Tareas Hogar project page with no stored language
-    Then the first figure of the Tareas Hogar project page is the sum of the counts of its area rows
-    And the first figure of the Tareas Hogar project page is the count of the Tareas Hogar badge
+    Given I open the Tareas Hogar project page in <language>
+    Then figure <position> of the Tareas Hogar project page is the number of <source>
+    And the tested areas of the Tareas Hogar project page are a list of outlined pills, with no count, no bar, no share and no total
+    And the Tareas Hogar project page shows no count of scenarios
+    And the page data of the Tareas Hogar project page in src/core holds no count of scenarios and no share
+
+    Examples:
+      | language | position | source                         |
+      | Spanish  | 1        | areas in its tested areas list |
+      | English  | 1        | areas in its tested areas list |
 
   # Under the areas, the link to the bdd-pipeline page, in the same tab (R50).
   @s12
@@ -413,8 +434,8 @@ Feature: Tareas Hogar page
       | Spanish  | Ramón    |
       | English  | Ligorria |
 
-  # Contrast, touch targets and focus rings (R50, R10, R11).
-  @s1
+  # Contrast, touch targets and focus rings, those of the texts and controls over the stones included (R50, R10, R11).
+  @s7
   # Tareas Hogar page 29
   Scenario: Tareas Hogar page 29
     Given I open the Tareas Hogar project page with no stored language
@@ -422,19 +443,116 @@ Feature: Tareas Hogar page
     And every control and link of the Tareas Hogar project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Tareas Hogar project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, without controls or the stones (R50, R7).
-  @s16
-  # Tareas Hogar page 30
-  Scenario: Tareas Hogar page 30
-    Given I open the Tareas Hogar project page with no stored language
-    When I print the Tareas Hogar project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Tareas Hogar project page is printed whole
-    And the <piece> of the Tareas Hogar project page is not printed
+  # The hero's copy, in order, with the panel's callout between the pitch and the facts: a sage rule at its left on a dark green ground; the page's data takes it from the panel and keeps no second copy (R50, R41).
+  @s10 @s7
+  # Tareas Hogar page 31
+  Scenario: Tareas Hogar page 31
+    Given I open the Tareas Hogar project page in <language>
+    Then the hero copy of the Tareas Hogar project page holds, in order, the label, the title, the pitch, the callout, the facts and the buttons
+    And the callout of the Tareas Hogar project page reads "<callout>"
+    And the callout of the Tareas Hogar project page has a sage rule at its left and a dark green <ground> ground
+    And the page data of the Tareas Hogar project page in src/core takes its callout from the Tareas Hogar panel, with no second copy of it
 
     Examples:
-      | piece                                 |
-      | stones                                |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
+      | language | ground  | callout                                                                                      |
+      | Spanish  | #061610 | Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima. |
+      | English  | #061610 | No streaks, no red alerts: every task shows its first step and accepts its minimum version.  |
+
+  # The panel's stones span the screen edge to edge behind the hero at every width and fade into the page at their foot, as decoration; neither they nor the tilted phone cause sideways scroll at any size, in either language (R50, R14).
+  @s9 @s11
+  # Tareas Hogar page 32
+  Scenario: Tareas Hogar page 32
+    Given the screen is <size>
+    And I open the Tareas Hogar project page in <language>
+    Then the panel's stones span the screen edge to edge behind the hero of the Tareas Hogar project page, fading into the page at their foot
+    And the stones of the Tareas Hogar project page are hidden from assistive technology
+    And neither the header phone nor the stones of the Tareas Hogar project page cause sideways scroll
+
+    Examples:
+      | size      | language |
+      | 360x640   | Spanish  |
+      | 390x844   | English  |
+      | 768x1024  | Spanish  |
+      | 1024x768  | English  |
+      | 1280x720  | Spanish  |
+      | 1366x768  | English  |
+      | 1440x900  | Spanish  |
+      | 1920x1080 | English  |
+
+  # The four facts are one list in the hero's copy, and not a row of figures nor boxes of figures: one under the other at every width, in monospace, each its number in bold sage and its label after it, with no mark, no rule and no box (R50).
+  @s12
+  # Tareas Hogar page 33
+  Scenario: Tareas Hogar page 33
+    Given the screen is <size>
+    And I open the Tareas Hogar project page in <language>
+    Then the figures of the Tareas Hogar project page are one list in the hero's copy
+    And every figure of the Tareas Hogar project page is in monospace: its number in bold in the sage <sage>, then its label
+    And no figure of the Tareas Hogar project page has a mark or a rule
+    And the figures of the Tareas Hogar project page are in <columns> columns
+    And no figure of the Tareas Hogar project page sits in a box of its own
+
+    Examples:
+      | size      | language | sage    | columns |
+      | 360x640   | Spanish  | #9ed0b4 | 1       |
+      | 768x1024  | English  | #9ed0b4 | 1       |
+      | 1440x900  | Spanish  | #9ed0b4 | 1       |
+      | 1920x1080 | English  | #9ed0b4 | 1       |
+
+  # The page is the app's pending list: each of the seven sections is a row, one under the other in one column, with a rule over the first and under every one; each opens on an empty checkbox in the gutter, before its name line and its heading, which is decoration and not a control; the contact is no row and has none (R50).
+  @s6 @s7 @s18
+  # Tareas Hogar page 34
+  Scenario: Tareas Hogar page 34
+    Given the screen is <size>
+    And I open the Tareas Hogar project page with no stored language
+    Then the sections of the Tareas Hogar project page are <rows> rows of the pending list, one under the other in one column
+    And a rule in <rule> runs over the first row of the Tareas Hogar project page and under every row
+    And every row of the Tareas Hogar project page opens on an empty checkbox in the gutter, before its name line and its heading
+    And the checkboxes of the Tareas Hogar project page are hidden from assistive technology and are not controls
+    And the contact call to action of the Tareas Hogar project page has no checkbox
+
+    Examples:
+      | size      | rows | rule    |
+      | 360x640   | 7    | #3a6651 |
+      | 720x900   | 7    | #3a6651 |
+      | 1920x1080 | 7    | #3a6651 |
+
+  # The research rules are an ordered list of callouts like the hero's, their numbers in sage and decoration, as the list carries the order; two by two from 720px and one under the other below (R50).
+  @s7 @s19
+  # Tareas Hogar page 35
+  Scenario: Tareas Hogar page 35
+    Given the screen is <size>
+    And I open the Tareas Hogar project page with no stored language
+    Then the research rules of the Tareas Hogar project page are an ordered list of callouts, each with a sage rule at its left and a dark green <ground> ground
+    And the numbers of the research rules of the Tareas Hogar project page are in sage and hidden from assistive technology
+    And the research rules of the Tareas Hogar project page are in <columns> columns
+
+    Examples:
+      | size     | ground  | columns |
+      | 390x844  | #061610 | 1       |
+      | 719x900  | #061610 | 1       |
+      | 720x900  | #061610 | 2       |
+      | 1440x900 | #061610 | 2       |
+
+  # How it works: the four steps numbered in rounded sage squares, not rings, and the task panel's phone tilted about 3deg to the right, at their right from 960px and under them, centred, below (R50).
+  @s20 @s21
+  # Tareas Hogar page 36
+  Scenario: Tareas Hogar page 36
+    Given the screen is <size>
+    And I open the Tareas Hogar project page with no stored language
+    Then every step of section 03 of the Tareas Hogar project page is numbered in a rounded sage square
+    And the phone of section 03 of the Tareas Hogar project page sits <place> the steps
+    And the phone of section 03 of the Tareas Hogar project page is tilted about <tilt>deg to the right
+
+    Examples:
+      | size     | place           | tilt |
+      | 390x844  | centred under   | 3    |
+      | 959x900  | centred under   | 3    |
+      | 960x900  | at the right of | 3    |
+      | 1440x900 | at the right of | 3    |
+
+  # Every capture of the page is a still image, not a button and not enlarged: the hero's, the task panel's and the three of the app (R50, R17, R58).
+  @s9 @s21 @s23
+  # Tareas Hogar page 37
+  Scenario: Tareas Hogar page 37
+    Given I open the Tareas Hogar project page with no stored language
+    Then no capture of the Tareas Hogar project page is a button
