@@ -16,6 +16,7 @@ What changed (see `src/ui/project.mjs` `menuLayout`, `src/ui/project.css`, `src/
 - L1 (2026-12-24): the user's request for this page, verbatim: «si, arrancá la muestra de menú».
 - L2 (2026-12-24): after the sample was shown, verbatim: «si, apruebo la muestra de menú».
 - L3 (2026-12-24): asked how the CV's Menú entry should end (P1), the user chose: «Sacar las cifras» (the entry names the calendar and the shopping list and says it is tested with BDD and pgTAP, with no numbers that age; the badge stays at 92).
+- L4 (2026-12-24): after the scenarios were shown, verbatim: «si, aprobado, seguí con el pipeline».
 
 ## Decisions
 
