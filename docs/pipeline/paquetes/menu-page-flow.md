@@ -15,6 +15,7 @@ What changed (see `src/ui/project.mjs` `menuLayout`, `src/ui/project.css`, `src/
 
 - L1 (2026-12-24): the user's request for this page, verbatim: «si, arrancá la muestra de menú».
 - L2 (2026-12-24): after the sample was shown, verbatim: «si, apruebo la muestra de menú».
+- L3 (2026-12-24): asked how the CV's Menú entry should end (P1), the user chose: «Sacar las cifras» (the entry names the calendar and the shopping list and says it is tested with BDD and pgTAP, with no numbers that age; the badge stays at 92).
 
 ## Decisions
 
@@ -46,9 +47,8 @@ What changed (see `src/ui/project.mjs` `menuLayout`, `src/ui/project.css`, `src/
 - D26 (2026-12-24, analyst): the sample's data was checked and is right. The four totals (Cebolla 6, Huevos 9, Papa 8, Queso cremoso 300 g) are the sums of the recipes and the month of `scripts/captures/menu.capture.ts` for 13 to 19 December; the merge follows `formulario-abierto.feature` 1, 2, 5 and 7, with its exact notice. The tests keep it so: each total is the sum of its meals, and the form's marked rows are exactly each side's rows minus the one that lost. If the captures are ever retaken with another month, the script, the page's data and its dates change together. "Milanesas" is a dish's name and stays in Spanish, and the captures are in Spanish in both languages. Why: the page shows real sums, and a wrong one would be worse than none.
 - D27 (2026-12-24, analyst): what the review of the built sample leaves for a role. **ui**: the month's window is drawn 918px wide while its image's `sizes` promises 640px, so it is soft on screens of density around 1.5: give it its true `sizes`; and the comment of `menuLayout` that calls the list "as the app writes it" follows D21. Nothing to fix in accessibility: the lowest contrast is 6.4 to 1 (Spanish, four sizes from 390x844 to 1440x900; the English was not measured), every list reads as a list, the decorations are absent from the accessibility tree, every control is at least 44px and there is no sideways scroll from 360x640 to 1920x1080 in either language. Why: measured on the sample's `dist/`.
 
+- D28 (2026-12-24, usuario): P1 answered by L3. The CV's Menú entry ends "Con calendario del mes y lista de compras; probada con escenarios BDD y pgTAP." in place of "92 escenarios BDD y 145 pruebas pgTAP; calendario y compras en desarrollo."; the rest of the entry stays, and no figure takes their place. The ui role edits `cv.html` and regenerates `cv.pdf` (`npm run build:cv`), two pages, `npm run check:cv` green. R57's "Menú in the CV", Menú panel 15 and Flow 45 step 16 follow. The panel's badge stays at 92 (D8). If a rule asks every CV entry built with bdd-pipeline to give its count, Menú is its named exception.
+
 ## Open questions
 
-- P1 (for the user): the printed CV contradicts the new page. The Menú entry of `cv.html` and `cv.pdf` ends "92 escenarios BDD y 145 pruebas pgTAP; calendario y compras en desarrollo.", which R57 ("Menú in the CV"), Menú panel 15 and Flow 45 step 16 check, while the page now shows the calendar and the shopping list working (D2). A claim of the CV changes only on the user's word (`CODING_STANDARDS.md`, CV claims). What should the CV say?
-  - a (recommended): only the ending changes, to "92 escenarios BDD y 145 pruebas pgTAP; con calendario del mes y lista de compras." The CV and the page agree, the 92 stays equal to the panel's badge (D8), and `cv.pdf` is regenerated, still two pages.
-  - b: the ending changes and the counts too, to today's 175 scenarios and 206 pgTAP tests, in the CV and in the panel's badge. All three are current, D8 is reopened, and they will be out of date again with the app's next release.
-  - c: the CV stays as it is. This feature does not touch it, and the CV says "in development" of what the page shows working.
+None: P1 is answered by D28.
