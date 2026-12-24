@@ -37,6 +37,20 @@ test('every page renders its data in either language, with its own layout or the
   }
 });
 
+test('R50 (S10, S18, S24): the Tareas Hogar page reads its callout from its own data, and its rows and days are plain, valid markup', () => {
+  const page = { ...projectPage('tareas-hogar'), callout: { es: 'Otro texto', en: 'Another text' } };
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, page);
+    assert.equal(document.querySelector('.th-callout').textContent, page.callout[language]);
+    const rows = [...document.querySelector('.th-list').children];
+    assert.equal(rows.length, page.sections.length);
+    for (const { firstElementChild: box } of rows) assert.deepEqual([box.className, box.getAttribute('aria-hidden'), box.childNodes.length], ['th-box', 'true', 0]);
+    // "12 nov" names no year, so it is no value a <time> can hold.
+    assert.equal(document.querySelectorAll('time').length, 0);
+    assert.deepEqual([...document.querySelectorAll('.th-day')].map((day) => day.textContent), page.sections.find(({ id }) => id === 'speed').rows.map((row) => row.tag[language]));
+  }
+});
+
 test('role ids are code and only the links out of the site open a new tab', () => {
   const { document } = setup();
   assert.deepEqual([...document.querySelectorAll('.bd-phases code')].map((node) => node.textContent), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);

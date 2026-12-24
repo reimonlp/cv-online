@@ -144,24 +144,15 @@ body.germinator {
 /* Tareas Hogar: the deep green and soft sage of its panel, calmer than Germinator's. */
 body.tareas-hogar {
   --c: #9ed0b4;
-  --warn: #e6c98f;
   --edge: #2c5443;
   --text: #d3e2d8;
   --soft: #b9d3c3;
   background: radial-gradient(circle at 80% 0, #26543e 0, transparent 50%) no-repeat, #0b221a;
 }
 .tareas-hogar .topbar { background: linear-gradient(#0b221a 70%, #0b221a00); }
-.tareas-hogar .figures div { background: #10302399; }
 .tareas-hogar .btn { color: #0b221a; }
 .tareas-hogar .btn.outline { color: #b0dcc3; }
 .tareas-hogar .btn.outline:hover { background: #9ed0b41a; }
-.tareas-hogar .grid-bg { background-image: linear-gradient(#9ed0b40d 1px, transparent 1px), linear-gradient(90deg, #9ed0b40d 1px, transparent 1px); }
-.tareas-hogar .rows code { color: var(--c); }
-.tareas-hogar .bars .track { background: #163a2b; }
-.tareas-hogar .leaf { background: url("../../assets/site/stones-bg.webp") 100% 50% / cover no-repeat; opacity: .35; }
-.tareas-hogar .rows li { border-bottom-color: var(--edge); }
-.tareas-hogar .rows code { border-color: var(--edge); background: #10302399; }
-@media (min-width: 720px) { .tareas-hogar .rows li { grid-template-columns: 96px minmax(0, 1fr); } }
 /* Turnero del CED (R51): the near-black of its panel with a plum glow and its orchid accent. */
 body.turnero {
   --c: #d986cf;
@@ -388,7 +379,7 @@ body.menu {
 .views figure { margin: 0; }
 
 /* 06: a bar per area, its name over it on phones and beside it from 720px. */
-:is(.germinator, .tareas-hogar, .reibot) .bars .track { display: block; background: #12211a; }
+:is(.germinator, .reibot) .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
@@ -398,7 +389,6 @@ body.menu {
   .cuts li::before { grid-row: auto; }
   .views { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   body.germinator .views { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
-  body.tareas-hogar .views { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   body:is(.turnero, .cinema, .pyzza) .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
   .areas { gap: 12px; }
@@ -406,8 +396,8 @@ body.menu {
   .areas .name { grid-column: auto; }
 }
 @media (min-width: 960px) {
-  :is(.germinator, .tareas-hogar, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
-  :is(.germinator, .tareas-hogar, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
+  :is(.germinator, .reibot, .curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) 250px; column-gap: 64px; align-items: center; }
+  :is(.germinator, .reibot, .curso-inicial, .cinema, .pyzza) .still { width: 250px; margin: 0; }
   :is(.curso-inicial, .cinema, .pyzza) .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); column-gap: 48px; }
   :is(.curso-inicial, .cinema, .pyzza) .intro .still.wide { width: 100%; }
   /* The projected results are shorter than the text beside them: they start level with the title. */
@@ -1001,14 +991,14 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
   .tn-ticket { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 48px; }
 }
 
-/* Tareas Hogar: the page is the app's calm pending list, over the panel's stones. */
-body.project:has(.list-page) { background: radial-gradient(circle at 80% 0, #26543e 0, transparent 50%) no-repeat, #0b221a; }
-.list-page { --c: #9ed0b4; --paper: #f6f4ee; --ink-dark: #1d2a24; }
+/* Tareas Hogar (R50): the page is the app's calm pending list, over the panel's stones; its ground and accent are its palette's, above. */
 .th-hero { position: relative; isolation: isolate; display: grid; gap: 40px; align-items: center; padding: 28px 0 0; }
 /* The panel's stones behind the hero, edge to edge, fading into the page. */
 .th-hero::before { content: ""; position: absolute; inset: -120px calc(50% - 50vw) -80px; z-index: -1; background: linear-gradient(155deg, #091d16eb 0%, #103125d9 55%, #1d4937b3 100%), url("../../assets/site/stones-bg.webp") 100% 50% / cover no-repeat; mask: linear-gradient(#000 70%, transparent); }
 .th-phone { justify-self: center; width: min(62vw, 280px); margin: 0; transform: rotate(-4deg); filter: drop-shadow(0 28px 54px #000b) drop-shadow(0 0 36px #9ed0b422); }
 .th-phone .droid, .th-side .droid, .th-screens .droid { width: 100%; }
+/* The texts stand over the phones' shadows, which would darken them. */
+:is(.th-copy, .th-row > :is(.tag, h2), .th-how .stages, .th-screens li > div) { position: relative; z-index: 1; }
 .list-page .kicker { width: fit-content; margin: 0 0 12px; }
 .list-page h1 { width: fit-content; margin: 0 0 16px; font-size: clamp(48px, 11vw, 84px); line-height: .98; letter-spacing: -.04em; color: #f6f7f2; }
 .list-page .pitch { max-width: 46ch; margin: 0; color: #e2eee6; }
@@ -1016,7 +1006,6 @@ body.project:has(.list-page) { background: radial-gradient(circle at 80% 0, #265
 /* The facts as the app writes its data: quiet lines of text, no boxes. */
 .th-facts { display: grid; gap: 4px; margin: 18px 0 24px; padding: 0; list-style: none; color: #c3d6c8; font: 13px/1.6 var(--font-mono); }
 .th-facts b { color: var(--c); font-weight: 700; }
-.list-page .actions .btn:not(.outline) { background: var(--c); color: #0b221a; }
 /* The list: each section a task row, its empty checkbox in the gutter, rows ruled as the app's. */
 .th-list { margin-top: 88px; border-top: 1px solid #3a6651; }
 .th-task { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 0 16px; padding: 40px 0 48px; border-bottom: 1px solid #3a6651; }
@@ -1042,12 +1031,11 @@ body.project:has(.list-page) { background: radial-gradient(circle at 80% 0, #265
 .th-history { margin: 22px 0 0; padding: 0; list-style: none; }
 .th-history li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid #3a665199; }
 .th-history li::before { content: "✓" / ""; grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 6px; background: var(--c); color: #0b221a; font: 800 13px/1 var(--font-mono); }
-.th-history time { color: var(--c); font: 700 12px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.th-history .th-day { color: var(--c); font: 700 12px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
 .th-history p { margin: 0; color: #e2eee6; font-size: 15px; line-height: 1.5; }
 .th-areas { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; padding: 0; list-style: none; }
 .th-areas li { padding: 6px 12px; border: 1px solid #4a7d61; border-radius: 999px; color: #d6efdd; font-size: 14px; }
 .th-stack .chips li { border-color: #4a7d61; color: #d6efdd; }
-.list-page .more { color: var(--c); }
 
 @media (min-width: 720px) {
   .th-task { grid-template-columns: 40px minmax(0, 1fr); gap: 0 22px; }

@@ -214,6 +214,12 @@ async function readerTree() {
   const { nodes } = await send('Accessibility.getFullAXTree');
   return nodes.filter((node) => !node.ignored).map((node) => ({ role: node.role?.value, name: String(node.name?.value ?? '') }));
 }
+// The role one element has in that tree, or 'ignored'.
+const roleOf = async (selector) => {
+  const { result } = await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
+  const { nodes } = await send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
+  return nodes[0].ignored ? 'ignored' : nodes[0].role.value;
+};
 const readerText = async () => (await readerTree()).map(({ name }) => name).join('\n');
 
 // Seen on screen: laid out, and not squeezed into the one-pixel box that only screen readers use.
@@ -497,6 +503,59 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
       .filter(({ ratio }) => ratio < 4.5)
       .map(({ text, ratio }) => text + ' ' + ratio.toFixed(2));
   })()`;
+
+// The same on the painted pixels of the whole page: photos, gradients and shadows count as they are drawn, whether
+// they lie under a text or over it. One capture with the letters gone gives what is behind each text, another with
+// each text's box filled in its ink gives the ink; every text whose worst pixel is under 4.5 to 1 is returned.
+// It repaints the page: open it again afterwards. The captures' own text, inside the phones, is left out.
+async function paintedContrast() {
+  const capture = async () => {
+    await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+    const [width, height] = await evaluate('[innerWidth, document.documentElement.scrollHeight]');
+    return (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } })).data;
+  };
+  // The browser may still hand over the frame before the change: ask again until it differs.
+  const changed = async (previous) => {
+    for (let tries = 0; tries < 20; tries++) {
+      const now = await capture();
+      if (now !== previous) return now;
+      await sleep(100);
+    }
+    return assert.fail('the repainted page was never drawn');
+  };
+  await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
+  const page = await capture();
+  await evaluate(`(() => {
+    const written = (node) => [...node.childNodes].filter((child) => child.nodeType === 3 && child.textContent.trim());
+    window.__texts = [...document.querySelectorAll('body *')].filter((node) => !node.closest('.android, .sr-only, script, style, svg') && written(node).length && node.getClientRects().length).map((node) => {
+      // A line's letters may stand taller than a block's own box, which is what gets filled.
+      const own = getComputedStyle(node).display === 'inline' ? { left: 0, top: 0, right: Infinity, bottom: Infinity } : node.getBoundingClientRect();
+      const boxes = written(node).flatMap((child) => { const range = document.createRange(); range.selectNodeContents(child); return [...range.getClientRects()]; })
+        .map((box) => [Math.max(box.left, own.left), Math.max(box.top, own.top), Math.min(box.right, own.right), Math.min(box.bottom, own.bottom)]);
+      return { node, boxes, ink: getComputedStyle(node).color, text: node.textContent.trim().slice(0, 40) };
+    });
+    const style = document.createElement('style');
+    style.textContent = '*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; }';
+    document.head.append(style);
+  })()`);
+  const behind = await changed(page);
+  await evaluate(`window.__texts.forEach(({ node, ink }) => node.style.setProperty('background', ink, 'important'))`);
+  const inks = await changed(behind);
+  return evaluate(`(async () => {
+    ${COLOUR_TOOLS}
+    const pixels = async (data) => { const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob()); const context = new OffscreenCanvas(image.width, image.height).getContext('2d'); context.drawImage(image, 0, 0); return context.getImageData(0, 0, image.width, image.height); };
+    const [behind, inks] = [await pixels('${behind}'), await pixels('${inks}')];
+    const light = ({ data }, at) => luminance({ r: data[at], g: data[at + 1], b: data[at + 2] });
+    return window.__texts.map(({ text, boxes }) => {
+      let worst = Infinity;
+      for (const [left, top, right, bottom] of boxes) for (let y = Math.ceil(top) + 1; y < Math.floor(bottom) - 1; y += 2) for (let x = Math.ceil(left) + 1; x < Math.floor(right) - 1; x += 2) {
+        const [a, b] = [light(behind, 4 * (y * behind.width + x)), light(inks, 4 * (y * behind.width + x))];
+        worst = Math.min(worst, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
+      }
+      return { text, worst };
+    }).filter(({ worst }) => !(worst >= 4.5 && worst < Infinity)).map(({ text, worst }) => text + ' ' + worst.toFixed(2));
+  })()`);
+}
 
 flow('Flow 8 — Contrast', async () => {
   await open({ fresh: true });
@@ -1130,7 +1189,7 @@ flow('Flow 16 — Reduced motion', async () => {
   await press('Escape');
 
   // Step 3: on the way to and from the pages with a layout of their own nothing travels or fades: the page is in place at once.
-  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline'], ['turnero', 'turnero']]) {
+  for (const [home, id] of [['reibot', 'reibot'], ['pizzas', 'pyzza'], ['proyectos', 'germinator'], ['leadership', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline'], ['turnero', 'turnero'], ['neurohogar', 'tareas-hogar']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
@@ -3496,17 +3555,16 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
   const part = (id) => data.sections.find((section) => section.id === id);
   const openPage = projectPageAt(PATH);
   const REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
-  const COUNTS = [173, 135, 135, 125, 99, 85, 81, 56];
+  const [SAGE, GROUND, GLOW, RULE] = ['rgb(158, 208, 180)', 'rgb(11, 34, 26)', 'rgb(38, 84, 62)', 'rgb(58, 102, 81)'];
+  const CALLOUT = 'rgba(6, 22, 16, 0.65)';
 
-  // Steps 1 and 13: first visit in Spanish, deep green with its glow and its stones, its title and favicon; nothing from outside the site.
+  // Steps 1 and 14: first visit in Spanish, deep green with its glow at the top right and its sage accent, its title and favicon; nothing from outside the site.
   await open({ fresh: true, path: PATH });
   const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('.num')).color,
-    stones: getComputedStyle(document.querySelector('.leaf')).backgroundImage })`);
+    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('main .tag')).color })`);
   assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Tareas Hogar — reimon.dev', '/assets/icon.svg']);
-  assert.deepEqual([first.ground, first.accent], ['rgb(11, 34, 26)', 'rgb(158, 208, 180)']);
-  assert.ok(first.glow.includes('rgb(38, 84, 62)'), 'the green glow');
-  assert.match(first.stones, /stones-bg\.webp/, 'the panel\'s stones behind the header');
+  assert.deepEqual([first.ground, first.accent], [GROUND, SAGE]);
+  assert.ok(first.glow.includes(`at 80% 0px, ${GLOW}`), `the green glow at the top right: ${first.glow}`);
   await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
@@ -3515,7 +3573,7 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
   await openIn('en', '#neurohogar');
   const button = await evaluate(`(() => { const link = document.querySelector('#neurohogar .to-page a'); const style = getComputedStyle(link);
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, repository: document.getElementById('neurohogar').innerHTML.includes('github.com/neurohogar') }; })()`);
-  assert.deepEqual(button, { text: panel('neurohogar').page.label.en, fill: 'rgb(158, 208, 180)', ink: 'rgb(11, 34, 26)', repository: false });
+  assert.deepEqual(button, { text: panel('neurohogar').page.label.en, fill: SAGE, ink: GROUND, repository: false });
   await follow('#neurohogar .to-page a');
   assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/tareas-hogar/', 'en']);
   await clickOn('[data-role="language-toggle"]');
@@ -3523,14 +3581,14 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
   await follow('.topbar .back');
   assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#neurohogar', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('neurohogar').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
-  const software = await evaluate(`getComputedStyle(document.querySelector('#neurohogar .chapter')).color`);
+  const home = await evaluate(`({ software: getComputedStyle(document.querySelector('#neurohogar .chapter')).color, callout: document.querySelector('#neurohogar .callout').textContent })`);
 
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 10: every text of the data in this language, none of the other; no name, phone or endpoint, and the one repository.
+    // Steps 3 to 11: every text of the data in this language, none of the other; no name, phone or endpoint, and the one repository.
     const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of pageStrings(data)) {
+    for (const pair of shownStrings(data)) {
       assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
       if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
     }
@@ -3538,57 +3596,142 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:/i, `${language}: no author's name or phone`);
     assert.deepEqual([...new Set(source.match(/github\.com\/[\w.\/-]+/g))], ['github.com/neurohogar/tareas-hogar'], `${language}: the one repository`);
     assert.equal(hasForbiddenText(source), false);
-    assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .num')].map((node) => node.textContent)`), data.sections.map((section) => section.name[language]));
-    const content = await evaluate(`(() => { const box = (node) => node.getBoundingClientRect(); const bar = (row) => box(row.querySelector('.fill')).width / box(row.querySelector('.track')).width;
+    // Step 10: no number of scenarios anywhere on the page, the panel's count included.
+    // Without the page's scripts: the build's version in their addresses may hold any digits.
+    const read = await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt)].join(' ').replace(/\\s+/g, ' ')`);
+    assert.ok(!read.includes(String(panel('neurohogar').scenarios)), `${language}: the panel's count is not on the page`);
+    assert.doesNotMatch(read, /\d[\d.,]*\s+(?:Gherkin\s+)?(?:escenarios|scenarios)/i, `${language}: no count of scenarios`);
+
+    // Step 5: seven rows of the pending list, each opening on its empty checkbox, then its name with no number, its heading and its body; the contact has none.
+    const rows = await evaluate(`[...document.querySelector('.th-list').children].map((row) => { const [box, name, heading] = [row.firstElementChild, row.querySelector('.tag'), row.querySelector('h2')]; const [own, a, b] = [box, name, heading].map((node) => node.getBoundingClientRect());
+      const [square, rule] = [getComputedStyle(box), getComputedStyle(row)];
+      return [name.textContent, heading.textContent, box.matches('.th-box') && !box.childNodes.length && box.getAttribute('aria-hidden') === 'true', own.width === own.height && parseFloat(square.borderTopWidth) > 0 && square.backgroundColor === 'rgba(0, 0, 0, 0)',
+        a.bottom <= b.top, rule.borderBottomStyle + ' ' + rule.borderBottomColor]; })`);
+    assert.deepEqual(rows, data.sections.map((section) => [sectionName(data, section)[language], section.title[language], true, true, true, `solid ${RULE}`]), `${language}: the seven rows`);
+    assert.equal(rows.length, 7);
+    assert.equal(await evaluate(`(({ borderTopStyle, borderTopColor }) => borderTopStyle + ' ' + borderTopColor)(getComputedStyle(document.querySelector('.th-list')))`), `solid ${RULE}`, `${language}: a rule over the first row`);
+    assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
+    assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto :is(.th-box, .tag, .num)').length]`), ['contacto', 0], `${language}: the contact closes the page, with no checkbox and no number`);
+
+    const content = await evaluate(`(() => { const plain = (node) => { const style = getComputedStyle(node); return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none' && style.boxShadow === 'none' && ['Top', 'Right', 'Bottom', 'Left'].every((side) => !parseFloat(style['border' + side + 'Width']))
+        && ['::before', '::after'].every((mark) => ['none', 'normal'].includes(getComputedStyle(node, mark).content)); };
+      const callout = (node) => (({ borderLeftStyle, borderLeftColor, backgroundColor }) => [borderLeftStyle, borderLeftColor, backgroundColor])(getComputedStyle(node));
       return { software: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
-        rules: [...document.querySelectorAll('.safety li h3')].map((node) => node.textContent), screens: [...document.querySelectorAll('.views h3')].map((node) => node.textContent),
-        bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
-        dates: [...document.querySelectorAll('.rows code')].map((node) => node.textContent), bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
-        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main button').length };
+        copy: [...document.querySelector('.th-copy').children].map((node) => node.classList[0] ?? node.localName), callout: [document.querySelector('.th-callout').textContent, ...callout(document.querySelector('.th-callout'))],
+        stones: ((style) => [/stones-bg\\.webp/.test(style.backgroundImage), /^linear-gradient\\(.*rgba\\(0, 0, 0, 0\\)\\)$/.test(style.maskImage)])(getComputedStyle(document.querySelector('.th-hero'), '::before')),
+        figures: document.querySelectorAll('.figures, main dl').length, list: [document.querySelector('.th-facts').localName, plain(document.querySelector('.th-facts'))],
+        facts: [...document.querySelectorAll('.th-facts > li')].map((line) => { const number = line.querySelector('b'); const bold = getComputedStyle(number);
+          return [number.textContent, line.textContent, line.firstChild === number, getComputedStyle(line).fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, plain(line) && plain(number)]; }),
+        rules: [...document.querySelectorAll('ol.th-rules > li')].map((item) => { const number = getComputedStyle(item.querySelector('h3'), '::before'); return [item.querySelector('h3').textContent, number.content, number.color, ...callout(item)]; }),
+        steps: [...document.querySelectorAll('.th-how ol.stages > li')].map((step) => { const square = getComputedStyle(step, '::before'); return [step.querySelector('b').textContent, Number(getComputedStyle(step.querySelector('b')).fontWeight) >= 600, square.content, square.borderTopColor, square.width === square.height && parseFloat(square.borderTopLeftRadius) > 0 && parseFloat(square.borderTopLeftRadius) < parseFloat(square.width) / 2]; }),
+        screens: [...document.querySelectorAll('.th-screens h3')].map((node) => node.textContent),
+        history: [...document.querySelectorAll('ol.th-history > li')].map((row) => { const [day, line] = row.children; const [check, own, rule] = [getComputedStyle(row, '::before'), getComputedStyle(day), getComputedStyle(row)];
+          return [day.innerText, line.textContent, check.content, check.backgroundColor, own.fontFamily.includes('JetBrains Mono'), own.color, rule.borderBottomStyle]; }),
+        areas: [...document.querySelectorAll('ul.th-areas > li')].map((node) => { const style = getComputedStyle(node); return [node.textContent, node.children.length, style.borderTopStyle, style.backgroundColor, parseFloat(style.borderTopLeftRadius) >= node.offsetHeight / 2]; }),
+        tested: [document.querySelector('.th-tested').textContent, document.querySelectorAll('.th-tested :is(.track, .bars, progress, meter)').length],
+        chips: [...document.querySelectorAll('.th-stack .chips li')].map((node) => node.textContent),
+        email: (({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('#contacto a[href^="mailto:"]'))),
+        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
     })()`);
-    assert.deepEqual([content.software, content.logo, content.buttons], [software, 0, 0], `${language}: "Software" in its colour, no logo, still captures`);
-    assert.deepEqual(content.rules, part('safety').cuts.map((cut) => cut.title[language]), `${language}: the four rules`);
-    assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
+    // Step 3: the copy in order, the panel's callout, the stones fading at their foot.
+    assert.deepEqual([content.software, content.logo, content.buttons], [home.software, 0, 0], `${language}: "Software" in its colour, no logo, no control but the links`);
+    assert.deepEqual(content.copy, ['kicker', 'h1', 'pitch', 'th-callout', 'th-facts', 'actions'], `${language}: the copy in order`);
+    assert.deepEqual(content.callout, [data.callout[language], 'solid', SAGE, CALLOUT], `${language}: the callout`);
+    if (language === 'es') assert.equal(content.callout[0], home.callout, 'the callout is the panel\'s');
+    assert.deepEqual(content.stones, [true, true], `${language}: the panel's stones, fading into the page at their foot`);
+    // Step 4: one list of quiet lines, no box of figures; the first is the number of areas of step 10.
+    assert.deepEqual([content.figures, content.list], [0, ['ul', true]], `${language}: no row of figures`);
+    assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, SAGE, true]), `${language}: each fact a line, its number in bold sage`);
+    assert.deepEqual(content.facts.map(([number]) => number), ['8', '4', '0', '2']);
+    assert.equal(content.facts[0][0], String(content.areas.length), `${language}: the first fact counts the areas`);
+    // Steps 6 to 9: the rules, the steps, the screens and the history.
+    assert.deepEqual(content.rules, part('safety').cuts.map((cut) => [cut.title[language], 'counter(rule) " · " / ""', SAGE, 'solid', SAGE, CALLOUT]), `${language}: the four rules as callouts`);
+    assert.deepEqual(content.steps, part('advisor').steps.map((step) => [step.lead[language], true, 'counter(stage)', SAGE, true]), `${language}: the four steps in rounded sage squares`);
     assert.deepEqual(content.screens, part('app').screens.map((screen) => screen.title[language]), `${language}: the three screens`);
-    assert.deepEqual(content.dates, part('speed').rows.map((row) => row.tag[language]), `${language}: the evolution's dates`);
-    // Step 9: each bar is its count over 173, and the counts are the first figure.
-    assert.deepEqual(content.bars.map(([count]) => count), COUNTS);
-    assert.equal(content.bars.reduce((sum, [count]) => sum + count, 0), 889);
-    for (const [count, share] of content.bars) assert.ok(Math.abs(share - count / 173) < 0.005, `${language}: the bar of ${count} is ${share}`);
+    assert.deepEqual(content.history, part('speed').rows.map((row) => [row.tag[language].toUpperCase(), row.text[language], '"✓" / ""', SAGE, true, SAGE, 'solid']), `${language}: the app's history`);
+    assert.equal(content.history.length, 6);
+    // Step 10: the areas by name only, no figure of any kind in the section.
+    assert.deepEqual(content.areas, part('tested').uses.map((area) => [area.name[language], 0, 'solid', 'rgba(0, 0, 0, 0)', true]), `${language}: the eight areas as outlined pills`);
+    assert.deepEqual([/\d/.test(content.tested[0]), content.tested[1]], [false, 0], `${language}: no count, bar, percentage or total`);
+    // Step 11.
+    assert.deepEqual(content.chips, part('stack').chips.map((chip) => chip[language]));
+    assert.deepEqual(content.email, [SAGE, GROUND], `${language}: the contact button's sage`);
     assert.deepEqual(content.anchors, ['../#neurohogar', '#contacto', `${REPOSITORY} _blank noopener noreferrer`, '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#neurohogar'], `${language}: six links, only the repository in a new tab`);
 
-    // Steps 3, 6, 7, 8, 9, 11, 12: the layout by width, nothing past the sides, targets and contrast.
+    // Steps 3 to 9, 12 and 13: the layout by width, nothing past the sides, targets and contrast.
     for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
       const width = widthOf(size);
       const m = await evaluate(`(() => {
-        const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const of = (node) => node.getBoundingClientRect();
+        const box = (selector) => of(document.querySelector(selector));
         const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
         const under = (above, below) => box(below).top >= box(above).bottom;
-        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
+        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(of(node).top)); return tops.filter((top) => top === tops[0]).length; };
+        const middle = (rect) => (rect.left + rect.right) / 2;
+        const tilt = (node) => { const { a, b } = new DOMMatrix(getComputedStyle(node).transform); return Math.round(Math.atan2(b, a) * 1800 / Math.PI) / 10; };
+        const stacked = (selector) => { const all = [...document.querySelectorAll(selector)].map(of); return all.every((own, index) => !index || (own.left === all[0].left && own.top >= all[index - 1].bottom)); };
+        const stones = getComputedStyle(document.querySelector('.th-hero'), '::before');
+        const left = box('.th-hero').left + parseFloat(stones.left);
         return { wide: document.documentElement.scrollWidth - innerWidth,
-          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.grid-bg, .leaf') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          figures: inFirstRow('.figures > div'), views: inFirstRow('.views > li'), bars: [...document.querySelectorAll('.areas .fill')].every((node) => node.getBoundingClientRect().width > 20 && node.getBoundingClientRect().height > 4),
-          phone: [beside('.intro h1', '.intro .android'), under('.intro .actions', '.intro .android')], advisor: [beside('.advisor .stages', '.advisor .android'), under('.advisor .stages', '.advisor .android')],
-          view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')], date: [beside('.rows code', '.rows p'), under('.rows code', '.rows p')] };
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = of(node); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          stones: [Math.abs(left) <= 1, Math.abs(left + parseFloat(stones.width) - innerWidth) <= 1],
+          tilts: [tilt(document.querySelector('.th-phone')), tilt(document.querySelector('.th-side')), ...[...document.querySelectorAll('.th-screens figure')].map(tilt)],
+          phone: [beside('.th-phone', '.th-copy'), under('.th-phone', '.th-copy')], side: [beside('.th-how .stages', '.th-side'), under('.th-how .stages', '.th-side') && Math.abs(middle(box('.th-side')) - middle(box('.th-how'))) <= 1],
+          stacked: [stacked('.th-facts > li'), stacked('.th-list > section'), stacked('.th-history > li')],
+          gutter: [...document.querySelectorAll('.th-task')].every((row) => of(row.firstElementChild).right <= of(row.querySelector('.tag')).left && of(row.firstElementChild).width > 0),
+          rules: inFirstRow('.th-rules > li'), screens: inFirstRow('.th-screens > li'),
+          titles: [...document.querySelectorAll('.th-screens > li')].every((item) => { const [figure, title, line] = [item.querySelector('figure'), item.querySelector('h3'), item.querySelector('p')];
+            return of(title).top >= of(figure).bottom && of(line).top >= of(title).bottom && [title, line].every((node) => getComputedStyle(node).textAlign === 'center' && Math.abs(middle(of(node)) - middle(of(figure))) <= 1); }),
+          days: [...document.querySelectorAll('.th-history > li')].every((row) => of(row.children[1]).top >= of(row.children[0]).bottom && of(row.children[1]).left === of(row.children[0]).left) };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
-      assert.deepEqual([m.wide, m.past, m.figures, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 3 : 1, true], `${at}: the layout`);
-      assert.deepEqual([m.phone, m.advisor, m.view, m.date], [[wide, !wide], [wide, !wide], [!tablet, tablet], [tablet, !tablet]], `${at}: the phones and the dates beside or under their text`);
+      assert.deepEqual([m.wide, m.past, m.stones], [0, [], [true, true]], `${at}: the stones edge to edge, no sideways scroll, nothing past the sides`);
+      assert.deepEqual(m.tilts, [-4, 3, -2.5, 2.5, -2.5], `${at}: the turned phones`);
+      assert.deepEqual([m.phone, m.side], [[wide, !wide], [wide, !wide]], `${at}: the phones beside the copy and the steps, or on top of the one and centred under the other`);
+      assert.deepEqual([m.stacked, m.gutter], [[true, true, true], true], `${at}: the facts, the rows and the history in one column, the checkboxes in the gutter`);
+      assert.deepEqual([m.rules, m.screens, m.titles, m.days], [tablet ? 2 : 1, tablet ? 3 : 1, true, true], `${at}: the rules, the screens with their text centred under them, the days over their lines`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
       if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
+      // Step 13: the audit above reads the declared colours; over the stones, the callouts and the phones' shadows the pixels themselves are read.
+      if (['360x640', '390x844', '720x900', '960x900', '1366x768'].includes(size)) {
+        assert.deepEqual(await paintedContrast(), [], `${at}: contrast on the painted pixels`);
+        await openPage(language, { size });
+      }
     }
 
-    // Step 12: one main landmark, the captures described, the bars and the stones out of the tree, and every control by keyboard.
+    // Step 13: what the stylesheet draws: the rules' and the steps' numbers over the lightest green of the ground, and the checks.
+    assert.deepEqual(await evaluate(`(() => { ${COLOUR_TOOLS}
+      const ratio = (ink, under) => { const [a, b] = [luminance(parse(ink)), luminance(parse(under))]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+      const drawn = (selector) => getComputedStyle(document.querySelector(selector), '::before');
+      return [ratio(drawn('.th-rules h3').color, '${GLOW}'), ratio(drawn('.th-how .stages > li').color, '${GLOW}'), ratio(drawn('.th-history > li').color, drawn('.th-history > li').backgroundColor)].map((value) => value >= 4.5); })()`), [true, true, true], `${language}: contrast of the drawn numbers and checks`);
+
+    // Steps 5 and 8: a click on a checkbox or a capture does nothing.
+    await viewport('1440x900');
+    await settle();
+    const before = await evaluate(`document.querySelector('main').outerHTML`);
+    for (const [selector, count] of [['.th-box', 7], ['.th-phone img', 1], ['.th-side img', 1], ['.th-screens img', 3]]) {
+      assert.equal(await evaluate(`document.querySelectorAll('${selector}').length`), count, `${language}: ${selector}`);
+      for (let index = 0; index < count; index++) {
+        await evaluate(`document.querySelectorAll('[data-qa]').forEach((node) => node.removeAttribute('data-qa')); document.querySelectorAll('${selector}')[${index}].setAttribute('data-qa', ''); document.querySelector('[data-qa]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+        await clickOn('[data-qa]');
+        assert.deepEqual(await evaluate(`(() => { document.querySelector('[data-qa]').removeAttribute('data-qa'); return [location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length, document.querySelector('main').contains(document.activeElement)]; })()`), ['/tareas-hogar/', 0, false], `${language}: clicking ${selector} ${index + 1} opens nothing`);
+      }
+    }
+    assert.ok(before === await evaluate(`document.querySelector('main').outerHTML`), `${language}: the checkboxes stay empty`);
+
+    // Step 13: one main landmark, the captures described, the lists read as lists, the decorations out of the tree, and every control by keyboard.
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures`);
-    assert.ok(tree.some(({ name }) => name === '173'), `${language}: the counts are read`);
-    await viewport('1440x900');
+    assert.deepEqual(tree.filter(({ role, name }) => role === 'checkbox' || /^(✓|\d ·)/.test(name.trim())), [], `${language}: the checkboxes, the checks and the rules' numbers are not read`);
+    for (const [list, tag, items] of [['.th-facts', 'UL', 4], ['.th-areas', 'UL', 8], ['.th-rules', 'OL', 4], ['.th-how .stages', 'OL', 4], ['.th-history', 'OL', 6]]) {
+      assert.deepEqual([await evaluate(`[document.querySelector('${list}').tagName, document.querySelector('${list}').children.length]`), await roleOf(list), await roleOf(`${list} > li:last-child`)], [[tag, items], 'list', 'listitem'], `${language}: ${list} reads as a list`);
+    }
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
     const reached = [];
@@ -3597,33 +3740,18 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
       assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
       reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
     }
-    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(7).keys()], `${language}: Tab reaches every control`);
+    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(7).keys()], `${language}: Tab reaches every control and nothing else`);
   }
 
-  // Steps 3, 9 and 10: the jump stays here, and the bdd-pipeline link and the last button lead inside the site.
+  // Steps 3, 10 and 11: the jump stays here, and the bdd-pipeline link and the last button lead inside the site.
   await open({ fresh: true, path: PATH });
-  await clickOn('.intro .actions a:first-child');
+  await clickOn('.th-copy .actions a:first-child');
   await sleep(200);
-  assert.deepEqual(await evaluate(`[location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['#contacto', true]);
-  for (const [selector, address] of [['.tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#neurohogar']]) {
+  assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/tareas-hogar/', '#contacto', true]);
+  for (const [selector, address] of [['.th-tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#neurohogar']]) {
     await open({ path: PATH });
     await follow(selector);
     assert.equal(await evaluate('location.pathname + location.hash'), address, `${selector} leads to ${address}`);
-  }
-
-  // Step 14: print from a desktop and a phone window.
-  for (const language of ['es', 'en']) {
-    for (const size of ['1440x900', '390x844']) {
-      await openPage(language, { size });
-      await send('Emulation.setEmulatedMedia', { media: 'print' });
-      const paper = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor,
-        controls: [...document.querySelectorAll('[data-role="language-toggle"], .actions a, .leaf')].filter((node) => node.getClientRects().length).length,
-        sections: [...document.querySelectorAll('main > section')].filter(${SEEN}).length, phones: [...document.querySelectorAll('.android')].filter(${SEEN}).length,
-        ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('.android')).map((node) => getComputedStyle(node).color))],
-        bezel: getComputedStyle(document.querySelector('.android')).backgroundColor })`);
-      await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', controls: 0, sections: 9, phones: 5, ink: ['rgb(17, 17, 17)'], bezel: 'rgb(10, 12, 11)' }, `${size} ${language}: the printed page`);
-    }
   }
 });
 
@@ -3743,11 +3871,6 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       return [printed.length, printed.filter((value) => value < 4.5), text.length > 8, text.filter((node) => ratio(getComputedStyle(node).color, bright) < 4.5).map((node) => node.textContent)];
     })()`), [5, [], true, []], `${language}: contrast of the printed marks and of the card over a white photo`);
     // Step 12: the facts read as a list and the receipt's steps as a list in the accessibility tree.
-    const roleOf = async (selector) => {
-      const { result } = await send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
-      const { nodes } = await send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false });
-      return nodes[0].ignored ? 'ignored' : nodes[0].role.value;
-    };
     for (const list of ['.tn-facts', '.tn-receipt']) {
       const roles = [await roleOf(list)];
       for (let place = 1; place <= 4; place++) roles.push(await roleOf(`${list} > li:nth-child(${place})`));
@@ -4376,6 +4499,13 @@ flow('Flow 42 — Pyzza! project page', async () => {
   assert.ok(await evaluate(`Math.abs(document.getElementById('pizzas').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const food = await evaluate(`getComputedStyle(document.querySelector('#pizzas .chapter')).color`);
 
+  // Step 3: the header window of the Menú page at the same sizes, the template's, for the costing window to be compared with.
+  const template = {};
+  for (const size of [...FIT_SIZES, '960x900'].filter((item) => widthOf(item) >= 960)) {
+    await open({ path: 'menu/', size });
+    template[size] = await evaluate(`document.querySelector('.intro .browser').getBoundingClientRect().width`);
+  }
+
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
@@ -4444,7 +4574,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
       assert.deepEqual(m.hero, [true, true, true, true], `${at}: the hero centred, the costing window under the buttons`);
       const file = await fileWidth(await evaluate(`document.querySelector('.pz-hero .browser img').currentSrc`));
       assert.ok(m.costingWidth <= file + 0.5, `${at}: the costing window (${m.costingWidth}px) is no wider than its image (${file}px)`);
-      if (wide) assert.ok(m.costingWidth > 600.5, `${at}: the costing window (${m.costingWidth}px) is wider than the template's header captures`);
+      if (wide) assert.ok(m.costingWidth > template[size] * 1.5, `${at}: the costing window (${m.costingWidth}px) is clearly wider than the header window of menu/ (${template[size]}px)`);
       assert.deepEqual([m.table, m.menu, m.rules], [true, [wide, !wide], [wide, !wide]], `${at}: the table under the steps, the menu and the receipt by width`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
@@ -4795,17 +4925,25 @@ flow('Flow 45 — Menú panel and project page', async () => {
     assert.deepEqual(content.bars, [[32, 1], [28, 0.875], [18, 0.563], [14, 0.438]], `${language}: the areas over 32`);
     assert.deepEqual(content.anchors, ['../#menu', '#contacto', 'https://menu.reimon.dev/ _blank noopener noreferrer', 'https://github.com/neurohogar/meal-planner _blank noopener noreferrer', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#menu'], `${language}: seven links`);
 
-    // Steps 5, 8, 12, 13: the window beside or under the title, the cards in three columns or one, nothing past the sides, targets and contrast.
-    for (const size of [...FIT_SIZES, '959x900', '960x900']) {
+    // Steps 5, 7, 8, 9, 12, 13: the window beside or under the title, the figures four in a row or two by two, the cards in three columns or one, the screens and
+    // the progress tags beside or above their text, nothing past the sides, targets and contrast.
+    for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
-      const wide = widthOf(size) >= 960;
+      const [wide, tablet] = [widthOf(size) >= 960, widthOf(size) >= 720];
       const m = await evaluate(`(() => { const box = (selector) => document.querySelector(selector).getBoundingClientRect();
+        const beside = (left, right) => { const [a, b] = [left, right].map((node) => node.getBoundingClientRect()); return a.right <= b.left && a.bottom > b.top && a.top < b.bottom; };
+        const under = (above, below) => below.getBoundingClientRect().top >= above.getBoundingClientRect().bottom;
+        const all = (row, first, second, holds) => [...document.querySelectorAll(row)].every((item) => holds(item.querySelector(first), item.querySelector(second)));
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
-        return { wide: document.documentElement.scrollWidth - innerWidth, cards: inFirstRow('.cards > li'),
-          beside: box('.intro h1').right <= box('.intro .browser').left, under: box('.intro .browser').top >= box('.intro .actions').bottom }; })()`);
-      assert.deepEqual([m.wide, m.cards, m.beside, m.under], [0, wide ? 3 : widthOf(size) >= 720 ? 2 : 1, wide, !wide], `${at}: the layout`);
+        return { wide: document.documentElement.scrollWidth - innerWidth, cards: inFirstRow('.cards > li'), figures: inFirstRow('.figures > div'), views: inFirstRow('.views > li'),
+          beside: box('.intro h1').right <= box('.intro .browser').left, under: box('.intro .browser').top >= box('.intro .actions').bottom,
+          advisor: [all('.advisor', '.stages', '.android', beside), all('.advisor', '.stages', '.android', under)],
+          view: [all('.views > li', '.android', 'h3', beside), all('.views > li', '.android', 'h3', under)], tag: [all('.rows > li', 'code', 'p', beside), all('.rows > li', 'code', 'p', under)] }; })()`);
+      assert.deepEqual([m.wide, m.cards, m.beside, m.under], [0, wide ? 3 : tablet ? 2 : 1, wide, !wide], `${at}: the layout`);
+      assert.deepEqual([m.figures, m.views], [tablet ? 4 : 2, tablet ? 2 : 1], `${at}: the figures and the screens`);
+      assert.deepEqual([m.advisor, m.view, m.tag], [[wide, !wide], [!tablet, tablet], [tablet, !tablet]], `${at}: the recipe's phone, the screens' text and the progress tags beside or above`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -5009,7 +5147,8 @@ const transitions = async (languages, sizes) => {
     'curso-inicial': ['ci-ghost', 'ci-kicker', 'ci-seal', 'ci-title', 'ci-window'],
     cinema: ['cn-curtain-left', 'cn-curtain-right', 'cn-kicker', 'cn-screen', 'cn-title'],
     'bdd-pipeline': ['bd-ghost', 'bd-kicker', 'bd-logo', 'bd-loop', 'bd-title'],
-    turnero: ['tn-card', 'tn-kicker', 'tn-photo', 'tn-title']
+    turnero: ['tn-card', 'tn-kicker', 'tn-photo', 'tn-title'],
+    'tareas-hogar': ['th-callout', 'th-kicker', 'th-phone', 'th-title']
   };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {
@@ -5076,7 +5215,7 @@ const transitions = async (languages, sizes) => {
         await openIn(language, '', size);
         const onPanel = () => open({ size, hash: `#${home}`, scripts: [TRANSITIONS] });
         const onPage = async () => { await onPanel(); await follow(`#${home} .to-page a`); };
-        // Steps 1, 3 and 3a to 3f: the panel's button; the module waits for the transition to end.
+        // Steps 1, 3 and 3a to 3g: the panel's button; the module waits for the transition to end.
         const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
         travels(there, names, `${at} to the page`);
         assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
@@ -5117,7 +5256,7 @@ const transitions = async (languages, sizes) => {
     }
     if (sizes.length) continue;
 
-    // Step 5: the other two pages and their panels share nothing: the whole page crossfades.
+    // Step 5: the other page, Menú, and its panel share nothing: the whole page crossfades.
     await openIn(language);
     for (const { id, back } of PAGES.filter((item) => !(item.id in SHARED))) {
       const home = back.href.split('#')[1];
@@ -5156,12 +5295,12 @@ for (const language of ['es', 'en']) {
     flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}`, () => transitions([language], [size]), { slow: true });
   }
 }
-flow('Flow 47 — Transitions between a panel and its page: the pages that share nothing, and a direct visit', () => transitions(['es', 'en'], []));
+flow('Flow 47 — Transitions between a panel and its page: the page that shares nothing, and a direct visit', () => transitions(['es', 'en'], []));
 
 // What a page shows in its first frame (R60): read in the last callback before the first paint, before any module runs.
 const FIRST_FRAME = `(() => {
   requestAnimationFrame(() => {
-    window.__first = { lang: document.documentElement.lang, title: document.title, toggle: Boolean(document.querySelector('[data-role="language-toggle"]:not([hidden])')) };
+    window.__first = { lang: document.documentElement.lang, title: document.title, toggle: Boolean(document.querySelector('[data-role="language-toggle"]:not([hidden])')), callout: document.querySelector('.th-callout')?.textContent };
   });
 })()`;
 
@@ -5174,6 +5313,8 @@ flow('Flow 48 — Language from the first frame', async () => {
     assert.ok(first, `${how}: the first frame was read`);
     assert.deepEqual([first.lang, first.title, first.toggle], [language, titleOf(id, language), true], `${how}: the first frame`);
     assert.deepEqual([now.lang, now.title], [language, titleOf(id, language)], `${how}: the language never changes in view`);
+    // Step 2: the Tareas Hogar callout travels already in the language of the page.
+    if (id === 'tareas-hogar') assert.equal(first.callout, projectPage(id).callout[language], `${how}: the callout in the first frame`);
   };
 
   for (const size of ['1440x900', '390x844']) {

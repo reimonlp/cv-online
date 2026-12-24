@@ -589,8 +589,10 @@ function turneroLayout(document, page, language) {
   ];
 }
 
+// Tareas Hogar: the app's calm pending list. The panel's tilted phone stands beside the copy over its stones,
+// the callout is the panel's and the facts are quiet lines of text; every section is a row of the list with its
+// empty checkbox, the rules are callouts like the hero's and the evolution is the app's history of done tasks.
 function tareasLayout(document, page, language) {
-  const project = panel('neurohogar');
   const problem = sectionOf(page, 'problem');
   const rules = sectionOf(page, 'safety');
   const how = sectionOf(page, 'advisor');
@@ -609,7 +611,7 @@ function tareasLayout(document, page, language) {
         label(document, page, language, 'kicker'),
         h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
         h(document, 'p', { class: 'pitch' }, page.pitch[language]),
-        h(document, 'blockquote', { class: 'th-callout' }, project.callout[language]),
+        h(document, 'blockquote', { class: 'th-callout' }, page.callout[language]),
         // The facts as the app writes an overdue task: plain data on one quiet line, no boxes of figures.
         h(document, 'ul', { class: 'th-facts' }, page.figures.map((figure) => h(document, 'li', {},
           h(document, 'b', {}, figure.value[language]), ' ', figure.label[language]))),
@@ -623,9 +625,9 @@ function tareasLayout(document, page, language) {
         h(document, 'figure', { class: 'th-side' }, phone(document, how.capture, language)))),
       task(screens, h(document, 'ul', { class: 'th-screens' }, screens.screens.map((screen) =>
         h(document, 'li', {}, h(document, 'figure', {}, phone(document, screen, language)), h(document, 'div', {}, titled(document, screen, language)))))),
-      // How it evolves, as the app's history: grouped by day, each change a done row.
+      // How it evolves, as the app's history: each change a done row under its day, which has no year, so it is text and not a <time>.
       task(history, h(document, 'ol', { class: 'th-history' }, history.rows.map((row) =>
-        h(document, 'li', {}, h(document, 'time', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))),
+        h(document, 'li', {}, h(document, 'span', { class: 'th-day' }, row.tag[language]), h(document, 'p', {}, row.text[language]))))),
       // What the scenarios cover, by name only: counts per area would go stale with every release.
       task(tested, h(document, 'p', {}, tested.lead[language]),
         h(document, 'ul', { class: 'th-areas' }, tested.uses.map((area) => h(document, 'li', {}, area.name[language]))),
