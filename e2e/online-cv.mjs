@@ -4893,9 +4893,10 @@ flow('Flow 45 — Menú panel and project page', async () => {
       await openIn(language, '#menu', size);
       const m = await evaluate(`(() => { const section = document.getElementById('menu'); const img = section.querySelector('[data-role="zoom"] img'); const own = img.getBoundingClientRect();
         const copy = section.querySelector('.lead').getBoundingClientRect();
-        return { button: ${SEEN}(section.querySelector('.to-page a')), capture: ${SEEN}(img) && Math.abs(own.width / own.height - img.naturalWidth / img.naturalHeight) < 0.03,
+        return { title: section.querySelector('h2').textContent.trim(), button: ${SEEN}(section.querySelector('.to-page a')), capture: ${SEEN}(img) && Math.abs(own.width / own.height - img.naturalWidth / img.naturalHeight) < 0.03,
           order: innerWidth >= 960 ? own.left >= copy.right : own.top >= copy.bottom }; })()`);
-      assert.deepEqual(m, { button: true, capture: true, order: true }, `${size} ${language}: what the Menú panel shows`);
+      // Step 1's title is the same in both languages.
+      assert.deepEqual(m, { title: 'Menú', button: true, capture: true, order: true }, `${size} ${language}: what the Menú panel shows`);
       await panelFits('menu', `${size} ${language}`);
     }
   }
