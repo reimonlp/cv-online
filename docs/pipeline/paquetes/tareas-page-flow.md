@@ -49,3 +49,45 @@ What changed (see `src/ui/project.mjs` `tareasLayout`, `src/ui/project.css`, `sr
 ## Open questions
 
 None: P1 is answered by D26.
+
+## Specs
+
+- **S1** (§2 Project page (definition), D10): «One of them uses R48's template (Menú); the bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes, Turnero del CED and Tareas Hogar pages have a layout of their own (R61, R49, R52, R53, R54, R55, R56, R51, R50)»
+- **S2** (R48 Content as data, D10): «(Menú uses it today)»
+- **S3** (R48 Content as data, D10): «the Turnero del CED page (R51) and the Tareas Hogar page (R50): their content»
+- **S4** (§6 Project pages, D10): «One uses R48's template (Menú), with numbered sections»
+- **S5** (§6 Project pages, D10): «the Turnero del CED page (R51) and the Tareas Hogar page (R50) have a layout of their own»
+- **S6** (R50 intro, D1, D2, D10): «except that its layout is its own and not the template's: the page is the app's calm pending list, with no numbered sections and no row of figures, and it continues the look of its panel»
+- **S7** (R50 intro, D16): «It is dark in the palette of the Tareas Hogar panel: a deep green #0b221a ground with a #26543e glow at its top right (a shade under the panel's #2b5c45, so the sage accent reaches 4.5 to 1 on it) and the sage accent #9ed0b4; the rules between the rows are #3a6651, the callouts have a dark green #061610 ground, and the filled button and the done checks are sage with dark #0b221a. Every text meets R11 and every control R10, those over the stones included.»
+- **S8** (R50 intro, D2, D10): «Its content is data of `src/core` in both languages (R48). It travels to and from its panel with a view transition (R59).»
+- **S9** (R50 Page header, D2, D14): «the hero, as the panel's, over the panel's stones photo: the pending list capture of the panel in the site's Android phone (R45), tilted about 4deg to the left, and the copy; from 960px the phone is at the left of the copy, and below it is on top of it. The phone is a still image, not a button and not enlarged (R17, R58).»
+- **S10** (R50 Page header, D5, D24): «the panel's callout (R41), "Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima." / "No streaks, no red alerts: every task shows its first step and accepts its minimum version.", with a sage rule at its left, which is part of the page's data in `src/core`, taken from the panel's callout and never a second copy of it»
+- **S11** (R50 Page header, D14): «The stones span the screen edge to edge at every width behind the hero and fade into the page at their foot, as decoration. Neither the tilted phone nor the stones cause sideways scroll at any R14 size, in either language.»
+- **S12** (R50 Tareas Hogar facts, D3, D15): «four, as one list in the hero's copy, and not as R48's row of figures nor boxes of figures: one under the other at every width, in monospace, each its number in bold sage and its label after it, with no mark, no rule and no box»
+- **S13** (R50 Tareas Hogar facts, D26): «"8" with "áreas de la app con escenarios Gherkin, cada uno probado por mutación" / "areas of the app with Gherkin scenarios, each one tested by mutation"»
+- **S14** (R50 Tareas Hogar facts, D26): «The first number is counted from the page's own list of tested areas (below), never typed. The page shows no count of scenarios anywhere; the panel's badge keeps its own (R40).»
+- **S15** (R50 Tareas Hogar facts, D25): «None of the four is a figure kept up to date with the app: "8" follows the page's own list, "4" is the reports written before the code, "0" is a rule of the design, and "2", like the six rows of "how it evolves", tells what had already happened between 12 and 24 November 2026.»
+- **S16** (R50 Seven sections, D10, D17): «each with a name line, without its number, and a heading»
+- **S17** (R50 Seven sections, D26): «"Cómo está probado" / "How it is tested", "Todo probado, de la fila al historial" / "Everything tested, from the row to the history"»
+- **S18** (R50 Tareas Hogar rows, D5, D17): «each of the seven sections, and not the contact, is a row of the app's pending list, one under the other in one column: an empty checkbox in the gutter, at every width, then the section's name line, its heading and its body, with a rule over the first row and under every row. The checkbox is decoration, hidden from assistive technology, and not a control: it takes no focus, does nothing and stays empty. The contact has no checkbox.»
+- **S19** (R50 Research rules, D18): «four rules as an ordered list of callouts like the hero's, each with its number "1 ·" … "4 ·" in sage before its title, then its line, two by two from 720px and one under the other below; the numbers are decoration, the list carries the order.»
+- **S20** (R50 How it works, D18): «four steps, each numbered in a rounded sage square, not a ring, and with its lead in bold»
+- **S21** (R50 How it works, D18): «At their right from 960px, and under them, centred, below, the task panel capture in the Android phone tilted about 3deg to the right, described "Panel de tarea con primer paso, otros pasos y versión mínima" / "Task panel with first step, further steps and minimum version"; it lives on this page, not on the panel (R58), and is a still image, not a button and not enlarged (R17).»
+- **S22** (R50 Tareas Hogar screens, D19): «the phones tilted about 2.5deg, alternately to each side (the first to the left), each with its title and line centred under it at every width, three in a row from 720px and one under the other below»
+- **S23** (R50 Tareas Hogar screens, D19): «All three are still images, not buttons and not enlarged (R17, R58).»
+- **S24** (R50 Evolution, D20): «six rows, in this order, as the app's history: each a done row with a sage check, its day in monospace capitals and sage, and its line under the day at every width, with a rule under each row»
+- **S25** (R50 Evolution, D5, D20): «The checks are decoration, hidden from assistive technology; the capitals are style, and the data keeps "12 nov" / "12 Nov".»
+- **S26** (R50 Tareas Hogar tested areas, D4, D21): «the eight areas by name only, as a list of outlined pills, in this order»
+- **S27** (R50 Tareas Hogar tested areas, D4, D21): «There is no count, no bar, no share and no total: the counts change with every release of the app, and the page would need updating all the time. The page's data in `src/core` holds no count per area and no share, and the order of the areas is written in the data, not sorted by any number.»
+- **S28** (R50 Tareas Hogar shared names, D23): «the phone, the title, the label and the callout, and no others: the same four names on the portfolio's panel and on the page, both ways; everything else crosses with a fade, the panel's lead and badge and the page's pitch, facts, buttons, stones, checkboxes, sections and other phones included. The panel keeps its own layout (R58).»
+- **S29** (R50 Tareas Hogar print, D6): «the page has no print rule of its own and no print check: nothing is designed or checked for printing it.»
+- **S30** (R55 Pyzza! page header, D8, D13): «centred and wider than R48's captures (Menú's header window, R57)»
+- **S31** (R57 Menú screens, D11): «in a row from 720px and one under the other, with the text beside the phone, below»
+- **S32** (R57 Menú progress, D11): «the tag beside its line from 720px and above it below»
+- **S33** (R61 intro, D10): «not the template's, as R49 to R56 do»
+- **S34** (R59 intro, D2, D10): «Turnero del CED and Tareas Hogar pages and their panels travel to each other»
+- **S35** (R59 Shared elements, D23): «and Tareas Hogar's phone, title, label and callout, and no others; everything else of the nine pages crosses with a fade.»
+- **S36** (R59 Shared elements, D23): «Nor are Tareas Hogar's panel's lead and badge, or its page's pitch, facts, buttons, stones, checkboxes, sections and other phones: they cross with the fade.»
+- **S37** (R59 The other pages, D10): «the other project page (Menú) and its panel have no shared elements; going to or from it is the plain crossfade of a same-site navigation, and it gets a layout and shared elements of its own in a later feature.»
+
+Decisions with no spec text of their own: D7 (the acceptance list, core), D9 (the sample's branch), D12 (where the template scenarios are read; the two new Menú scenarios read S31 and S32) and D22 (the stack, the contact, the links, the title and description and the back link are R50's, unchanged).
