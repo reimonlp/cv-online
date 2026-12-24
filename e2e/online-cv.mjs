@@ -3581,7 +3581,9 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
   await follow('.topbar .back');
   assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#neurohogar', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('neurohogar').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
-  const home = await evaluate(`({ software: getComputedStyle(document.querySelector('#neurohogar .chapter')).color, callout: document.querySelector('#neurohogar .callout').textContent })`);
+  const home = await evaluate(`({ software: getComputedStyle(document.querySelector('#neurohogar .chapter')).color, callout: document.querySelector('#neurohogar .callout').textContent,
+    panelImages: [...document.querySelectorAll('#neurohogar img')].map((image) => new URL(image.getAttribute('src'), location.href).pathname),
+    images: [...document.images].map((image) => new URL(image.getAttribute('src'), location.href).pathname) })`);
 
   for (const language of ['es', 'en']) {
     await openPage(language);
@@ -3598,16 +3600,16 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     assert.equal(hasForbiddenText(source), false);
     // Step 10: no number of scenarios anywhere on the page, the panel's count included.
     // Without the page's scripts: the build's version in their addresses may hold any digits.
-    const read = await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt)].join(' ').replace(/\\s+/g, ' ')`);
+    const read = await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt), ...[...document.querySelectorAll('[title], [aria-label]')].map((node) => (node.getAttribute('title') ?? '') + ' ' + (node.getAttribute('aria-label') ?? ''))].join(' ').replace(/\\s+/g, ' ')`);
     assert.ok(!read.includes(String(panel('neurohogar').scenarios)), `${language}: the panel's count is not on the page`);
-    assert.doesNotMatch(read, /\d[\d.,]*\s+(?:Gherkin\s+)?(?:escenarios|scenarios)/i, `${language}: no count of scenarios`);
+    assert.doesNotMatch(read, /\d[\d.,]*\s+(?:\S+\s+)?(?:escenarios?|scenarios?)\b/i, `${language}: no count of scenarios`);
 
     // Step 5: seven rows of the pending list, each opening on its empty checkbox, then its name with no number, its heading and its body; the contact has none.
     const rows = await evaluate(`[...document.querySelector('.th-list').children].map((row) => { const [box, name, heading] = [row.firstElementChild, row.querySelector('.tag'), row.querySelector('h2')]; const [own, a, b] = [box, name, heading].map((node) => node.getBoundingClientRect());
       const [square, rule] = [getComputedStyle(box), getComputedStyle(row)];
       return [name.textContent, heading.textContent, box.matches('.th-box') && !box.childNodes.length && box.getAttribute('aria-hidden') === 'true', own.width === own.height && parseFloat(square.borderTopWidth) > 0 && square.backgroundColor === 'rgba(0, 0, 0, 0)',
-        a.bottom <= b.top, rule.borderBottomStyle + ' ' + rule.borderBottomColor]; })`);
-    assert.deepEqual(rows, data.sections.map((section) => [sectionName(data, section)[language], section.title[language], true, true, true, `solid ${RULE}`]), `${language}: the seven rows`);
+        a.bottom <= b.top, rule.borderBottomWidth + ' ' + rule.borderBottomStyle + ' ' + rule.borderBottomColor]; })`);
+    assert.deepEqual(rows, data.sections.map((section) => [sectionName(data, section)[language], section.title[language], true, true, true, `1px solid ${RULE}`]), `${language}: the seven rows`);
     assert.equal(rows.length, 7);
     assert.equal(await evaluate(`(({ borderTopStyle, borderTopColor }) => borderTopStyle + ' ' + borderTopColor)(getComputedStyle(document.querySelector('.th-list')))`), `solid ${RULE}`, `${language}: a rule over the first row`);
     assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
@@ -3621,13 +3623,18 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
         stones: ((style) => [/stones-bg\\.webp/.test(style.backgroundImage), /^linear-gradient\\(.*rgba\\(0, 0, 0, 0\\)\\)$/.test(style.maskImage)])(getComputedStyle(document.querySelector('.th-hero'), '::before')),
         figures: document.querySelectorAll('.figures, main dl').length, list: [document.querySelector('.th-facts').localName, plain(document.querySelector('.th-facts'))],
         facts: [...document.querySelectorAll('.th-facts > li')].map((line) => { const number = line.querySelector('b'); const bold = getComputedStyle(number);
-          return [number.textContent, line.textContent, line.firstChild === number, getComputedStyle(line).fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, plain(line) && plain(number)]; }),
+          return [number.textContent, line.textContent, line.firstChild === number, getComputedStyle(line).fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, plain(line) && plain(number) && getComputedStyle(line).listStyleType === 'none']; }),
+        counters: [['.th-rules', 'rule'], ['.th-how .stages', 'stage']].map(([list]) => { const node = document.querySelector(list);
+          return [getComputedStyle(node).counterReset, [...node.children].map((item) => getComputedStyle(item).counterIncrement)]; }),
         rules: [...document.querySelectorAll('ol.th-rules > li')].map((item) => { const number = getComputedStyle(item.querySelector('h3'), '::before'); return [item.querySelector('h3').textContent, number.content, number.color, ...callout(item)]; }),
         steps: [...document.querySelectorAll('.th-how ol.stages > li')].map((step) => { const square = getComputedStyle(step, '::before'); return [step.querySelector('b').textContent, Number(getComputedStyle(step.querySelector('b')).fontWeight) >= 600, square.content, square.borderTopColor, square.width === square.height && parseFloat(square.borderTopLeftRadius) > 0 && parseFloat(square.borderTopLeftRadius) < parseFloat(square.width) / 2]; }),
         screens: [...document.querySelectorAll('.th-screens h3')].map((node) => node.textContent),
+        phones: ['.th-phone', '.th-side', '.th-screens figure'].map((holder) => document.querySelectorAll(holder + ' .android img').length),
+        captures: ['.th-phone img', '.th-screens img', '.th-side img'].flatMap((selector) => [...document.querySelectorAll(selector)].map((image) => new URL(image.getAttribute('src'), location.href).pathname)),
+        words: [document.querySelector('.th-copy h1').textContent, ...[...document.querySelectorAll('.th-copy .actions a, #contacto .actions a')].map((link) => link.textContent)],
         history: [...document.querySelectorAll('ol.th-history > li')].map((row) => { const [day, line] = row.children; const [check, own, rule] = [getComputedStyle(row, '::before'), getComputedStyle(day), getComputedStyle(row)];
           return [day.innerText, line.textContent, check.content, check.backgroundColor, own.fontFamily.includes('JetBrains Mono'), own.color, rule.borderBottomStyle]; }),
-        areas: [...document.querySelectorAll('ul.th-areas > li')].map((node) => { const style = getComputedStyle(node); return [node.textContent, node.children.length, style.borderTopStyle, style.backgroundColor, parseFloat(style.borderTopLeftRadius) >= node.offsetHeight / 2]; }),
+        areas: [...document.querySelectorAll('ul.th-areas > li')].map((node) => { const style = getComputedStyle(node); return [node.textContent, node.children.length, parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle, style.backgroundColor, parseFloat(style.borderTopLeftRadius) >= node.offsetHeight / 2]; }),
         tested: [document.querySelector('.th-tested').textContent, document.querySelectorAll('.th-tested :is(.track, .bars, progress, meter)').length],
         chips: [...document.querySelectorAll('.th-stack .chips li')].map((node) => node.textContent),
         email: (({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('#contacto a[href^="mailto:"]'))),
@@ -3639,6 +3646,8 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     assert.deepEqual(content.callout, [data.callout[language], 'solid', SAGE, CALLOUT], `${language}: the callout`);
     if (language === 'es') assert.equal(content.callout[0], home.callout, 'the callout is the panel\'s');
     assert.deepEqual(content.stones, [true, true], `${language}: the panel's stones, fading into the page at their foot`);
+    assert.deepEqual(content.words, language === 'es' ? ['Tareas Hogar', 'Hablemos', 'Ver el código en GitHub ↗', PROFILE.email, 'Volver al portfolio']
+      : ['Tareas Hogar', "Let's talk", 'View the code on GitHub ↗', PROFILE.email, 'Back to the portfolio'], `${language}: the title and the buttons`);
     // Step 4: one list of quiet lines, no box of figures; the first is the number of areas of step 10.
     assert.deepEqual([content.figures, content.list], [0, ['ul', true]], `${language}: no row of figures`);
     assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, SAGE, true]), `${language}: each fact a line, its number in bold sage`);
@@ -3650,7 +3659,15 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     assert.deepEqual(content.screens, part('app').screens.map((screen) => screen.title[language]), `${language}: the three screens`);
     assert.deepEqual(content.history, part('speed').rows.map((row) => [row.tag[language].toUpperCase(), row.text[language], '"✓" / ""', SAGE, true, SAGE, 'solid']), `${language}: the app's history`);
     assert.equal(content.history.length, 6);
+    assert.deepEqual([content.history[0][0], content.history[5][0]], ['12 NOV', '24 NOV'], `${language}: from 12 to 24 November`);
+    assert.deepEqual(content.counters, [['rule 0', Array(4).fill('rule 1')], ['stage 0', Array(4).fill('stage 1')]], `${language}: the rules and the steps are numbered 1 to 4`);
+    // Steps 3, 7 and 8: five captures in phones; the hero's and the first screen are the panel's, the other three are only here.
+    const [hero, pending, ...own] = content.captures;
+    assert.deepEqual(content.phones, [1, 1, 3], `${language}: the captures in Android phones`);
+    assert.deepEqual([hero, pending].map((path) => home.panelImages.includes(path)), [true, true], `${language}: the pending list is the panel's capture`);
+    assert.deepEqual([own.length, own.filter((path) => home.images.includes(path))], [3, []], `${language}: the other captures are only on this page`);
     // Step 10: the areas by name only, no figure of any kind in the section.
+    assert.deepEqual([content.areas[0][0], content.areas.at(-1)[0]], language === 'es' ? ['Estado y textos sin culpa', 'Carga y actualizaciones'] : ['Guilt-free status and texts', 'Loading and updates'], `${language}: the first and last areas`);
     assert.deepEqual(content.areas, part('tested').uses.map((area) => [area.name[language], 0, 'solid', 'rgba(0, 0, 0, 0)', true]), `${language}: the eight areas as outlined pills`);
     assert.deepEqual([/\d/.test(content.tested[0]), content.tested[1]], [false, 0], `${language}: no count, bar, percentage or total`);
     // Step 11.
