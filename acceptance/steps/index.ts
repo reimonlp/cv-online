@@ -6,7 +6,7 @@ import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
-import { PANEL_GLOWS, PHONE_PROPORTIONS, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
+import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
@@ -3018,8 +3018,13 @@ const definitions: StepDefinition[] = [
   { pattern: /^the title of the FAU entry of cv.html names "(.+)"$/, run: (_, text) => {
     if (!words(cvEntry('FAU').querySelector(TITLES)?.textContent ?? '').includes(text)) fail(`The title does not name "${text}"`);
   } },
-  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
+  { pattern: /^the (FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Germinator) entry of cv.html does not name "(.+)"$/, run: (_, name, text) => {
     if (cvEntryText(name).includes(text)) fail(`The ${name} entry names "${text}"`);
+  } },
+  { pattern: /^the Menú entry of cv.html does not name "(.+)"$/, run: (_, text) => {
+    // The example must be one of the figures the entry gave up, so a misspelt one cannot pass by being absent.
+    if (!RETIRED_MENU_CV_FIGURES.includes(text)) fail(`"${text}" is no figure the Menú entry gave up`);
+    if (cvEntryText('Menú').includes(text)) fail(`The Menú entry names "${text}"`);
   } },
   { pattern: /^the FAU entry of cv.html states no count of machines$/, run: () => {
     const entry = cvEntry('FAU').cloneNode(true) as Element;

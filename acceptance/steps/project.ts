@@ -278,7 +278,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   // Every anchor to an address opens where the sentence says: this tab, or a new one without the opener.
   const anchorsTo = (w: World, count: string, address: string, where: string) => {
-    if (!/^in (the same tab|a new tab)/.test(where)) fail(`Unknown place "${where}"`);
+    if (!/^in (the same tab|a new tab( without access to the opener)?)$/.test(where)) fail(`Unknown place "${where}"`);
     const found = all(w, 'a').filter((link) => link.getAttribute('href') === address);
     if (found.length !== Number(count)) fail(`${found.length} anchors to ${address}, not ${count}`);
     for (const link of found) {

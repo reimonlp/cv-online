@@ -354,5 +354,7 @@ export const CALENDAR_SHAPE = { width: 1000, height: 920 };
 export const MARKED_DAY_END = { x: 666 / 1000, y: 611 / 920 };
 /** R57, R15: an image's `sizes` promise at least the width it is drawn at, and at most 15% more. */
 export const promisesEnough = (promised: number, drawn: number) => promised >= drawn && promised <= drawn * 1.15;
+/** R57: what Menú's CV entry no longer gives: its counts of scenarios and tests, and what was in progress. */
+export const RETIRED_MENU_CV_FIGURES = ['92', '145', 'en desarrollo'];
 /** R57: a total of the shopping list is the sum of the amounts of its meals. */
 export const sumOf = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
