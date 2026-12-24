@@ -51,6 +51,30 @@ test('R50 (S10, S18, S24): the Tareas Hogar page reads its callout from its own 
   }
 });
 
+test('property: every text and description of the Tareas Hogar page is one of its page data, in the page language (R50)', () => {
+  // Each pair of the data swapped for a mark of its own: whatever the layout writes unmarked came from somewhere else.
+  let count = 0;
+  const marked = (value) => {
+    if (Array.isArray(value)) return value.map(marked);
+    if (!value || typeof value !== 'object') return value;
+    if (typeof value.es === 'string' && typeof value.en === 'string') { count += 1; return { es: `«es${count}»`, en: `«en${count}»` }; }
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, marked(item)]));
+  };
+  const page = marked(projectPage('tareas-hogar'));
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, page);
+    document.querySelector('[data-role="language-toggle"]').remove();
+    const written = [];
+    const walker = document.createTreeWalker(document.body, 4);
+    while (walker.nextNode()) written.push(walker.currentNode.textContent);
+    written.push(...[...document.querySelectorAll('#app [alt], #app [aria-label]')].map((node) => node.getAttribute('alt') || node.getAttribute('aria-label') || ''));
+    const own = new RegExp(`«${language}\\d+»`, 'g');
+    // What is left with no word in it (spaces, the clock of the phone's drawn status bar) is no text of the page.
+    const stray = written.map((text) => text.replace(own, '').trim()).filter((text) => /\p{L}{2,}/u.test(text));
+    assert.deepEqual(stray, []);
+  }
+});
+
 test('role ids are code and only the links out of the site open a new tab', () => {
   const { document } = setup();
   assert.deepEqual([...document.querySelectorAll('.bd-phases code')].map((node) => node.textContent), ['analyst', 'spec-writer', 'gherkin-writer', 'core', 'qa']);

@@ -483,12 +483,11 @@ test('R53 (S9): five numbered sections in order', () => {
   course.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
 });
 
-test('R53 (S11–S14): four steps beside the round seal, the group code the only code; four rule cards and four pass items', () => {
-  const { seal } = panel('curso-inicial');
+test('R53 (S11–S14): four steps with no image of their own, the group code the only code; four rule cards and four pass items', () => {
   const steps = coursePart('advisor').steps;
   assert.deepEqual(steps.map((step) => step.lead.es), ['Escribir.', 'Ver el mes.', 'Compartir.', 'Imprimir.']);
   assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code).map((part) => part.text)), ['M7A', 'M7A']);
-  assert.deepEqual(coursePart('advisor').capture, { src: seal.src, alt: seal.alt, frame: 'avatar' });
+  assert.equal(coursePart('advisor').capture, undefined);
   assert.deepEqual(coursePart('gates').cards.map((card) => card.title.es), ['Turno y división', 'Dos divisiones, un aula', 'Teoría por Webex', 'COC semana por medio']);
   assert.deepEqual(coursePart('safety').cuts.map((cut) => cut.title.es), ['Lee la comisión', 'Recorre el curso', 'Decide la modalidad', 'Entrega el mes']);
 });

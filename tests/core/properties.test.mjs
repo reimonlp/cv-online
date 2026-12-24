@@ -425,8 +425,8 @@ test('property: a project page built on a private repository, or linking none, l
   }
 });
 
-test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a round frame and a projection screen a described image, and a frame is one the template knows (R52, R53, R54)", () => {
-  const FRAMES = ['window', 'tv', 'screen', 'photo', 'chat', 'avatar', undefined];
+test("property: a capture that draws a panel's chat names a panel of the page that has one, a window has its title, a projection screen a described image, and a frame is one the UI knows (R52, R53, R54)", () => {
+  const FRAMES = ['window', 'tv', 'screen', 'photo', 'chat', undefined];
   const captures = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => captures(item, found));
     else if (node && typeof node === 'object') {
@@ -444,8 +444,6 @@ test("property: a capture that draws a panel's chat names a panel of the page th
       }
       // A window is titled by its caption, the same in both languages when it reproduces an app's own title (R43, R53).
       if (capture.frame === 'window') assert.ok(capture.caption?.es && capture.caption?.en, `${page.id}: the window of ${capture.src} has a title`);
-      // A round frame holds a still image of the panel: never a chat or a window's caption.
-      if (capture.frame === 'avatar') assert.ok(capture.src && capture.alt?.es && capture.alt?.en && !capture.caption && !capture.of, `${page.id}: the round image ${capture.src} is described`);
       // A projection screen shows a bare, described capture: no window header and no chat (R54).
       if (capture.frame === 'screen') assert.ok(capture.src && capture.alt?.es && capture.alt?.en && !capture.caption && !capture.of, `${page.id}: the projected ${capture.src} is described and bare`);
     }
@@ -653,4 +651,33 @@ test('property: a capture shown as a bare photo is placed by a layout of its own
     return found;
   };
   for (const page of PAGES.filter((item) => !hasOwnLayout(item))) assert.deepEqual(frames(page), [], page.id);
+});
+
+// Every node of a project page's data, the page itself included.
+const nodes = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodes)] : []);
+
+test('property: a page has a layout of its own or uses the template, which Menú alone does, and every section is named in the data with its place number, the same in both languages (R48, R50)', () => {
+  assert.deepEqual(PAGES.filter((page) => !hasOwnLayout(page)).map((page) => page.id), ['menu']);
+  for (const page of PAGES) page.sections.forEach((section, index) => {
+    for (const language of LANGUAGES) assert.ok(section.name[language].startsWith(`0${index + 1} · `), `${page.id}: ${section.name[language]}`);
+  });
+});
+
+test("property: a callout of a project page is its panel's own record, never an equal copy (R41, R50)", () => {
+  const withCallout = PAGES.filter((page) => page.callout);
+  assert.ok(withCallout.some((page) => page.id === 'tareas-hogar'));
+  for (const page of withCallout) assert.equal(page.callout, PANELS.find((item) => item.page?.href === `${page.id}/`).callout, page.id);
+});
+
+test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R50)', () => {
+  const byName = PAGES.filter((page) => page.sections.some((section) => section.uses?.every((use) => use.count === undefined)));
+  assert.ok(byName.some((page) => page.id === 'tareas-hogar'));
+  for (const page of byName) {
+    for (const node of nodes(page)) for (const key of ['count', 'share', 'scenarios']) assert.equal(node[key], undefined, `${page.id}: ${key}`);
+    const badge = PANELS.find((item) => item.page?.href === `${page.id}/`).scenarios;
+    for (const language of LANGUAGES) for (const pair of pageStrings(page)) {
+      assert.doesNotMatch(pair[language], /\d\s*(escenarios|scenarios)/i, page.id);
+      if (badge) assert.ok(![String(badge), groupedNumber(badge)[language]].some((total) => pair[language].includes(total)), `${page.id}: ${pair[language]}`);
+    }
+  }
 });

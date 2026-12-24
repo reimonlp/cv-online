@@ -1,5 +1,6 @@
 // Copy of the project pages (R48, R49), one entry per project, each text in both languages side by side.
-// One template renders any entry, so another project gets a page by adding its data here.
+// The template renders any entry, so another project gets a page by adding its data here; most pages then get a
+// layout of their own (OWN_LAYOUTS).
 // Addresses are relative to the page, which lives one level below the portfolio.
 import { PROFILE, margaritaReceipt, panel, shot, site, t, tech, textPairs } from './panels.mjs';
 
@@ -27,9 +28,9 @@ const contactCall = (project, title, text) => ({
 });
 
 // The header's button that jumps to the call to action.
-const talk = () => ({ href: `#${CONTACT_ID}`, label: t('Hablemos', "Let's talk") });
+const talkButton = () => ({ href: `#${CONTACT_ID}`, label: t('Hablemos', "Let's talk") });
 // The link from a page's tested areas to bdd-pipeline's page.
-const howItWorks = () => ({ href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') });
+const pipelinePageLink = () => ({ href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') });
 
 // The capture of the shot whose file is `name`: its image and description.
 const captureFrom = (shots) => (name) => {
@@ -87,7 +88,7 @@ function bddPipelinePage() {
     ),
     actions: [
       { href: BDD_PIPELINE_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
-      talk()
+      talkButton()
     ],
     // The run's summary: counted from the page's own data or fixed by the design, so none goes stale with time.
     figures: [
@@ -279,7 +280,7 @@ function germinatorPage() {
     ),
     capture: capture('clima-mobile'),
     actions: [
-      talk(),
+      talkButton(),
       { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Cómo lo pruebo', 'How I test it') }
     ],
     figures: [
@@ -403,7 +404,7 @@ function germinatorPage() {
           "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated."
         ),
         uses: areas,
-        more: howItWorks()
+        more: pipelinePageLink()
       },
       {
         id: 'stack',
@@ -461,7 +462,7 @@ function tareasHogarPage() {
     callout: project.callout,
     capture: capture('th-pending'),
     actions: [
-      talk(),
+      talkButton(),
       { href: TAREAS_HOGAR_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
     ],
     // R50 (S13, S14, S15): the first is counted from the areas above; none is kept up to date with the app.
@@ -540,7 +541,7 @@ function tareasHogarPage() {
           'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, complexity, duplication, and a Playwright suite against the Firebase emulators.'
         ),
         uses: areas,
-        more: howItWorks()
+        more: pipelinePageLink()
       },
       {
         id: 'stack',
@@ -591,7 +592,7 @@ function turneroPage() {
     ),
     capture: capture('monitor', 'tv'),
     actions: [
-      talk(),
+      talkButton(),
       { href: '#app-title', label: t('Ver las pantallas ↓', 'See the screens ↓') }
     ],
     figures: [
@@ -685,7 +686,7 @@ function reibotPage() {
     ),
     capture: { of: project.id, frame: 'chat' },
     actions: [
-      talk(),
+      talkButton(),
       { href: '#advisor-title', label: t('Ver los comandos ↓', 'See the commands ↓') }
     ],
     figures: [
@@ -786,7 +787,7 @@ function cursoInicialPage() {
     ),
     capture: windowCapture(timetable, t('Curso Inicial 2022 - UNLP Informática')),
     actions: [
-      talk(),
+      talkButton(),
       { href: '#advisor-title', label: t('Ver cómo se usa ↓', 'See how it works ↓') }
     ],
     figures: [
@@ -816,8 +817,7 @@ function cursoInicialPage() {
           { lead: t('Ver el mes.', 'See the month.'), text: t('El calendario muestra del 1/2 al 4/3 cada clase con su materia, su horario y un ícono: un edificio para el aula, una cámara para Webex, un diagrama para la teoría.', 'The calendar shows every class from 1 Feb to 4 Mar with its subject, its time and an icon: a building for the classroom, a camera for Webex, a diagram for lectures.') },
           { lead: t('Compartir.', 'Share.'), text: t('Cada horario tiene su propia dirección, así el mismo enlace sirve para todo el grupo.', 'Every timetable has an address of its own, so one link serves the whole group.') },
           { lead: t('Imprimir.', 'Print.'), text: t('Al imprimir, el mes sale sobre fondo blanco y sin el botón de búsqueda.', 'Printed, the month comes out on a white background, without the search button.') }
-        ],
-        capture: { src: project.seal.src, alt: project.seal.alt, frame: 'avatar' }
+        ]
       },
       {
         id: 'gates',
@@ -893,7 +893,7 @@ function cinemaPage() {
     ),
     capture: { src: project.app.src, alt: project.app.alt, frame: 'screen' },
     actions: [
-      talk(),
+      talkButton(),
       { href: '#advisor-title', label: t('Ver cómo se vota ↓', 'See how the vote works ↓') }
     ],
     figures: [
@@ -1022,7 +1022,7 @@ function pyzzaPage() {
     ),
     capture: windowCapture(project.app),
     actions: [
-      talk(),
+      talkButton(),
       { href: '#advisor-title', label: t('Ver cómo se calcula ↓', 'See how it is worked out ↓') }
     ],
     figures: [
@@ -1138,7 +1138,7 @@ function centroPage() {
     ),
     capture: { src: photo, alt: t('El equipo de Franja Morada frente a la Facultad de Informática', 'The Franja Morada team in front of the School of Computer Science'), frame: 'photo' },
     actions: [
-      talk(),
+      talkButton(),
       { href: '#election-title', label: t('Ver la elección ↓', 'See the election ↓') }
     ],
     figures: [
@@ -1251,7 +1251,7 @@ function menuPage() {
     ),
     capture: windowCapture(desktop),
     actions: [
-      talk(),
+      talkButton(),
       { href: MENU_APP, label: t('Abrir Menú ↗', 'Open Menú ↗') },
       { href: MENU_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
     ],
@@ -1328,7 +1328,7 @@ function menuPage() {
           'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase.'
         ),
         uses: areas,
-        more: howItWorks()
+        more: pipelinePageLink()
       },
       {
         id: 'stack',

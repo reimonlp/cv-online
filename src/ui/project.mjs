@@ -349,7 +349,6 @@ function centroLayout(document, page, language) {
   const spread = (section, ...body) => part(document, section, `cs-spread cs-${section.id}`,
     h(document, 'div', { class: 'cs-margin' }, heading(document, page, section, language)),
     h(document, 'div', { class: 'cs-body' }, ...body));
-  const figure = (item) => h(document, 'li', {}, h(document, 'b', {}, item.value[language]), ' ', item.label[language]);
   return [
     h(document, 'section', { class: 'cs-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'figure', { class: 'cs-photo' }, image(document, page.capture.src, page.capture.alt[language], { sizes: '(min-width: 1180px) 1140px, 100vw', loading: 'eager' }, SITE)),
@@ -359,7 +358,7 @@ function centroLayout(document, page, language) {
           headline(document, page, language),
           pitch(document, page, language),
           actions(document, page.actions, language)),
-        h(document, 'ul', { class: 'cs-stats' }, [share, views].map(figure)))),
+        facts(document, 'cs-stats', [share, views], language))),
     spread(election,
       lead(document, election, language),
       h(document, 'ol', { class: 'cs-count' }, election.lists.map((list) => h(document, 'li', {},
@@ -536,7 +535,7 @@ function turneroLayout(document, page, language) {
       h(document, 'div', { class: 'tn-photo' }, image(document, how.capture.src, how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
       h(document, 'div', { class: 'tn-card' },
         label(document, page, language, 'kicker'),
-        h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
+        headline(document, page, language),
         pitch(document, page, language),
         // The facts as a printed list of the card, one per line, as a ticket would print them: no boxes of figures.
         facts(document, 'tn-facts', page.figures, language),
@@ -575,7 +574,7 @@ function tareasLayout(document, page, language) {
       h(document, 'figure', { class: 'th-phone' }, phone(document, page.capture, language, { loading: 'eager' })),
       h(document, 'div', { class: 'th-copy' },
         label(document, page, language, 'kicker'),
-        h(document, 'h1', { id: `${page.id}-title` }, page.title[language]),
+        headline(document, page, language),
         pitch(document, page, language),
         h(document, 'blockquote', { class: 'th-callout' }, page.callout[language]),
         // The facts as the app writes an overdue task: plain data on one quiet line, no boxes of figures.

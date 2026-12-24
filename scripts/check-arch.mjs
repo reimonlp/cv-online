@@ -44,4 +44,11 @@ const drawn = [...registry.matchAll(/^ {2}'?([\w-]+)'?:/gm)].map(([, id]) => id)
 const declared = PAGES.filter(hasOwnLayout).map((page) => page.id).sort();
 if (drawn.join() !== declared.join()) throw new Error(`${uiDir}/project.mjs draws layouts for [${drawn}] but core declares [${declared}]`);
 
+// A panel and its page share transition names (R59) only when the page has a layout of its own to receive them:
+// the panels styles.css names while `.flowing` are exactly those the core's pages of that kind return to.
+const shared = [...readFileSync(`${uiDir}/styles.css`, 'utf8').matchAll(/#([\w-]+)\.flowing [^{}]*\{ view-transition-name:/g)].map(([, id]) => id);
+const named = [...new Set(shared)].sort();
+const travelling = PAGES.filter(hasOwnLayout).map((page) => page.back.href.split('#')[1]).sort();
+if (named.join() !== travelling.join()) throw new Error(`${uiDir}/styles.css shares names for the panels [${named}] but core has layouts of their own for [${travelling}]`);
+
 console.log(`arquitectura OK: ${coreFiles.length} módulos core sin IO, UI depende de core`);
