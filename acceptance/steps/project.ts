@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { AGING_FIGURES, COUNT_KEYS, LARGEST_AREA, SPEED_ROWS, barPercent, drawsNothing, hasLayoutOfItsOwn, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
+import { AGING_FIGURES, COUNT_KEYS, LARGEST_AREA, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, hasLayoutOfItsOwn, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
@@ -26,7 +26,7 @@ export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared'
 export const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
   { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .tag', controls: 7 },
-  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .num', controls: 7 },
+  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .tag', controls: 7 },
   { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
@@ -41,9 +41,9 @@ export const SUBJECTS = [
 // the section of their area rows, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
 const APPS = {
   Germinator: { screens: '06', screenCount: 5, areas: '07', areaCount: 9, largest: LARGEST_AREA },
-  'Tareas Hogar': { screens: '04', screenCount: 3, areas: '06', areaCount: 8, largest: 173 },
+  'Tareas Hogar': { screens: '04', screenCount: 3, areas: '06', areaCount: 8 },
   'Menú': { screens: '04', screenCount: 2, areas: '06', areaCount: 4, largest: 32 }
-} as Record<string, { screens: string; screenCount: number; areas: string; areaCount: number; largest: number }>;
+} as Record<string, { screens: string; screenCount: number; areas: string; areaCount: number; largest?: number }>;
 const appOf = (name: string) => APPS[name];
 const subjectOf = (name: string) => SUBJECTS.find((page) => page.name === name)!;
 type Subject = (typeof SUBJECTS)[number];
@@ -53,7 +53,7 @@ const PAGE_MARK = '<page>';
 // Where each page that prints its figures as lines of text keeps them (a number in bold, then its words).
 const FIGURE_LINES: Record<string, string> = {
   'bdd-pipeline': 'main .bd-checks > li', 'curso-inicial': 'main .ci-header > li', cinema: 'main .cn-marquee > li',
-  'centro-estudiantes': 'main .cs-stats > li', turnero: 'main .tn-facts > li'
+  'centro-estudiantes': 'main .cs-stats > li', turnero: 'main .tn-facts > li', 'tareas-hogar': 'main .th-facts > li'
 };
 
 const SHARES = { half: 0.5, 'a tenth': 0.1 } as Record<string, number>;
@@ -82,7 +82,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
   const onCoursePage = (w: World) => idOf(w) === 'curso-inicial';
   const onCinemaPage = (w: World) => idOf(w) === 'cinema';
-  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero, main .tn-hero')
+  const header = (w: World) => (ownLayout(w) ? query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero, main .tn-hero, main .th-hero')
     : main(w).firstElementChild?.matches('section') ? main(w).firstElementChild! : fail('The page opens with no header section'));
   const sections = (w: World) => (ownLayout(w) ? Array.from(main(w).querySelectorAll('section')) : Array.from(main(w).children).filter((node) => node.matches('section')));
   // A section is found by its place among the parts, or on the template by the number its name line starts with.
@@ -96,7 +96,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const figure = nth(Array.from(header(w).querySelectorAll('.figures > *')), at, 'figure');
       return { node: figure, number: text(figure.querySelector('dt')), line: text(figure.querySelector('dd')) };
     }
-    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts).
+    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts, Tareas Hogar's quiet lines).
     const bold = FIGURE_LINES[idOf(w)];
     if (bold) {
       const item = nth(all(w, bold), at, 'figure');
@@ -494,7 +494,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (checks[piece]) return checks[piece]();
       const selector = ({
         leaf: '.leaf',
-        stones: '.leaf',
         'language toggle': '[data-role="language-toggle"]',
         'header buttons': 'main > section:first-child .actions a, main .rb-hero .actions a, main .pz-hero .actions a',
         'buttons of the contact call to action': '#contacto .actions a',
@@ -547,7 +546,11 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^text contrast of the <page> project page is at least 4.5 to 1 in both languages$/, run: (w) => {
       open(w);
       // The Curso Inicial ghost "16" is decorative and hidden from assistive technology (R53), exempt as the panels' ghosts are (R11).
-      h.inBothLanguages(w, () => h.textsReachContrast(w, w.document.body, 'The page', '.ci-ghost'));
+      h.inBothLanguages(w, () => {
+        h.textsReachContrast(w, w.document.body, 'The page', '.ci-ghost');
+        // Tareas Hogar's stones are drawn by a pseudo-element, which the reading of each text's ancestors does not reach (R50).
+        if (page.id === 'tareas-hogar') textsReachContrastOverStones(w);
+      });
     } },
     { pattern: /^every control and link of the <page> project page has a touch target of at least 44 by 44 pixels$/, run: (w) => {
       const controls = controlsOf(w);
@@ -908,7 +911,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(headings[0]), title, 'The title');
     } },
     { pattern: /^the header of the (Germinator|Tareas Hogar|Menú) project page shows the capture "(.+)" in the Android phone$/, run: (w, name, alt) => { onApp(w, name); capturedIn(w, header(w), alt, 'the header'); } },
-    { pattern: /^the header phone of the (Germinator|Tareas Hogar|Menú) project page sits (under|beside|<place>) the title$/, run: (w, name, place) => {
+    { pattern: /^the header phone of the (Germinator|Menú) project page sits (under|beside|<place>) the title$/, run: (w, name, place) => {
       onApp(w, name);
       if (place !== 'under' && place !== 'beside') fail(`Unknown place "${place}"`);
       const [title, phone] = [query(w, 'h1'), headerPhone(w)];
@@ -921,14 +924,14 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
       if (button.hasAttribute('target')) fail('The button opens another tab');
     } },
-    { pattern: /^the first figure of the (Germinator|Tareas Hogar|Menú) project page is the sum of the counts of its area rows$/, run: (w, name) => {
+    { pattern: /^the first figure of the (Germinator|Menú) project page is the sum of the counts of its area rows$/, run: (w, name) => {
       onApp(w, name);
       const counts = areasOf(w, name).map(areaCount);
       const sum = counts.reduce((total, count) => total + count, 0);
       const shown = Number(figureOf(w, '1').number.replace(/[.,]/g, ''));
       if (shown !== sum) fail(`The first figure is ${shown}, the counts ${counts} add up to ${sum}`);
     } },
-    { pattern: /^the first figure of the (Germinator|Tareas Hogar|Menú) project page is the count of the (?:Germinator|Tareas Hogar|Menú) badge$/, run: (w, name) => {
+    { pattern: /^the first figure of the (Germinator|Menú) project page is the count of the (?:Germinator|Menú) badge$/, run: (w, name) => {
       onApp(w, name);
       const counted = badge(panelIn(code(w)).document, name);
       const count = Array.from(counted.querySelectorAll('*')).find((node) => !node.children.length && /^[\d.,]+$/.test(text(node)));
@@ -981,17 +984,17 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const found = columns(w, (cardsOf(w, onApp(w, name).screens)[0] ?? fail('The page has no app screen')).parentElement!);
       if (found !== Number(count)) fail(`The app screens are in ${found} columns, not ${count}`);
     } },
-    { pattern: /^area row (.+) of the (Germinator|Tareas Hogar|Menú) project page reads "(.+)" and shows the count (.+)$/, run: (w, at, name, area, count) => {
+    { pattern: /^area row (.+) of the (Germinator|Menú) project page reads "(.+)" and shows the count (.+)$/, run: (w, at, name, area, count) => {
       const app = onApp(w, name);
       if (areasOf(w, name).length !== app.areaCount) fail(`${areasOf(w, name).length} area rows`);
       const row = nth(areasOf(w, name), at, 'area row');
       same(readText(row).replace(/\s+/g, ' '), `${area} ${count}`, `Area row ${at}`);
     } },
-    { pattern: /^the bar of area row (.+) of the (Germinator|Tareas Hogar|Menú) project page is (.+)\/(\d+) of the full bar and hidden from screen readers$/, run: (w, at, name, count, largest) => {
+    { pattern: /^the bar of area row (.+) of the (Germinator|Menú) project page is (.+)\/(\d+) of the full bar and hidden from screen readers$/, run: (w, at, name, count, largest) => {
       const app = onApp(w, name);
       if (Number(largest) !== app.largest) fail(`The full bar is ${app.largest}, the largest count, not ${largest}`);
       const row = nth(areasOf(w, name), at, 'area row');
-      barIs(row, Number(count), app.largest);
+      barIs(row, Number(count), app.largest!);
       if (inAccessibilityTree(w.sheet, row.querySelector('.track')!, w.media)) fail(`The bar of area row ${at} is read by screen readers`);
     } },
     { pattern: /^the link of section (\d+) of the (Germinator|Tareas Hogar|Menú) project page reads "(.+)" and leads to (\S+)$/, run: (w, number, name, label, address) => {
@@ -1019,37 +1022,549 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
   ];
 
-  // ---------- The steps of Tareas Hogar's own content (R50) ----------
+  // ---------- The steps of Tareas Hogar's own content and layout, the app's pending list (R50) ----------
+
+  const onTareas = (w: World) => onNamed(w, 'Tareas Hogar');
+  const thHero = (w: World) => query(w, 'main .th-hero');
+  const thPhone = (w: World) => query(w, 'main .th-hero .th-phone');
+  const thCopy = (w: World) => query(w, 'main .th-hero .th-copy');
+  const thCallout = (w: World) => query(w, 'main .th-hero .th-callout');
+  const thFacts = (w: World) => {
+    const list = query(w, 'main .th-copy > .th-facts');
+    const items = Array.from(list.children);
+    if (list.tagName !== 'UL' || items.length !== data(w).figures.length || items.some((item) => item.tagName !== 'LI')) fail('The facts are not one list of the page\'s figures in the hero\'s copy');
+    return { list, items };
+  };
+  const thRows = (w: World) => all(w, 'main .th-list > section');
+  const thAreas = (w: World) => {
+    const items = Array.from(section(w, '06').querySelectorAll('li'));
+    const list = items[0]?.parentElement;
+    if (!list || !['UL', 'OL'].includes(list.tagName) || items.some((item) => item.parentElement !== list)) fail('The tested areas are not one list');
+    return items;
+  };
+  const thHistory = (w: World) => {
+    const rows = listOf(w, '05');
+    if (rows.length !== data(w).sections.find((item: { id: string }) => item.id === 'speed')!.rows!.length) fail(`${rows.length} evolution rows`);
+    return rows;
+  };
+  // A row of the history: its day is its first element, its line the paragraph after it.
+  const dayAndLine = (row: Element) => {
+    const [day, line] = [row.firstElementChild, row.querySelector('p')];
+    if (!day || !line || day === line || !(day.compareDocumentPosition(line) & 4)) fail(`The row "${text(row)}" is not a day and then its line`);
+    return { day: day!, line: line! };
+  };
+  const thSide = (w: World) => {
+    const figure = query(w, 'main .th-how .th-side');
+    if (!section(w, '03').contains(figure)) fail('The task panel\'s phone is not in section 03');
+    return figure;
+  };
+  const screenPhones = (w: World) => {
+    const cards = cardsOf(w, appOf('Tareas Hogar').screens);
+    if (cards.length !== appOf('Tareas Hogar').screenCount) fail(`${cards.length} app screens`);
+    return cards.map((card) => ({ card, figure: card.querySelector('figure') ?? fail('A screen has no phone') }));
+  };
+
+  // The turn a node is drawn at, in degrees: its own `rotate` and `transform: rotate()` and those of what holds it inside main.
+  const degreesIn = (w: World, node: Element, property: 'rotate' | 'transform') => {
+    const value = declared(w, node, property);
+    if (value === undefined || value === 'none') return 0;
+    if (property === 'rotate') return Number(/^(-?\d*\.?\d+)deg$/.exec(value)?.[1] ?? fail(`rotate: ${value} is not an angle in degrees`));
+    if (/matrix|scaleX?\(\s*-|skew|rotate(3d|X|Y)\(/i.test(value)) fail(`transform: ${value} cannot be read as a tilt`);
+    return Array.from(value.matchAll(/rotate(?:Z)?\(([^()]*)\)/g)).reduce((sum, [, angle]) => sum + Number(/^\s*(-?\d*\.?\d+)deg\s*$/.exec(angle)?.[1] ?? fail(`rotate(${angle}) is not an angle in degrees`)), 0);
+  };
+  const tiltOf = (w: World, node: Element) => [node, ...h.ancestorsUntil(node, undefined).filter((item) => main(w).contains(item))]
+    .reduce((sum, item) => sum + degreesIn(w, item, 'rotate') + degreesIn(w, item, 'transform'), 0);
+  // Positive angles turn clockwise, to the right.
+  const tilted = (w: World, node: Element, wanted: number, what: string) => {
+    const angle = tiltOf(w, node);
+    if (!isAbout(angle, wanted)) fail(`${what} is turned ${angle}deg, not about ${wanted}deg`);
+  };
+
+  // The colour and width of a border on one side, from the shorthand of that side or of all four.
+  const borderOn = (w: World, node: Element, side: 'left' | 'top' | 'bottom') => {
+    const value = declared(w, node, `border-${side}`) ?? declared(w, node, 'border') ?? '';
+    const colour = coloursIn(declared(w, node, `border-${side}-color`) ?? value).find((item) => item[3] > 0);
+    const width = Number(/(?:^|\s)(\d*\.?\d+)px(?=\s|$)/.exec(value)?.[1] ?? 0);
+    return drawsNothing(value) || !/solid/.test(value) || !colour ? undefined : { colour: hexOf(colour), width, value };
+  };
+  // A callout of the page: a sage rule at its left on the dark ground the sentence names.
+  const sageCallout = (w: World, node: Element, ground: string, what: string) => {
+    const rule = borderOn(w, node, 'left');
+    if (!rule || rule.colour !== TAREAS_SAGE || rule.width < 2) fail(`${what} has no sage rule at its left (${declared(w, node, 'border-left')})`);
+    const fills = fillsOf(w, node).filter((colour) => colour[3] > 0).map(hexOf);
+    if (fills.length !== 1 || fills[0] !== ground) fail(`${what}'s ground is ${JSON.stringify(fills)}, not ${ground}`);
+  };
+  const isHiddenPiece = (w: World, node: Element) => node.getAttribute('aria-hidden') === 'true' && !inAccessibilityTree(w.sheet, node, w.media);
+
+  // What a generated content says when it counts: its counters and its strings, without its empty alternative.
+  const countedContent = (w: World, item: Element, content: string) => {
+    const drawn = content.replace(/\s*\/\s*""\s*$/, '');
+    return words(Array.from(drawn.matchAll(/counter\(\s*([\w-]+)[^)]*\)|"([^"]*)"/g), ([, counter, written]) => {
+      if (counter === undefined) return written;
+      const counts = (node: Element) => (declared(w, node, 'counter-increment') ?? '').split(' ').includes(counter);
+      if (!(declared(w, item.parentElement!, 'counter-reset') ?? '').split(' ').includes(counter) || !counts(item)) fail(`The counter ${counter} does not count this item`);
+      return String(Array.from(item.parentElement!.children).slice(0, Array.from(item.parentElement!.children).indexOf(item) + 1).filter(counts).length);
+    }).join(''));
+  };
+
+  // Where grid auto-placement puts the items of a box: its drawn ::before and its children, each with the rows it spans.
+  const gridCells = (w: World, box: Element) => {
+    const tracks = columns(w, box);
+    const taken = new Set<string>();
+    const cells = new Map<Element | 'before', { row: number; column: number }>();
+    let [row, column] = [0, 0];
+    const before = pseudoIn(w, box, 'before', 'content');
+    const items: (Element | 'before')[] = [...(before !== undefined && before !== 'none' ? ['before' as const] : []), ...Array.from(box.children)];
+    for (const item of items) {
+      const read = (property: string) => (item === 'before' ? pseudoIn(w, box, 'before', property) : declared(w, item, property));
+      if (['order', 'grid-area', 'grid-column', 'grid-row-start', 'grid-column-start'].some((property) => read(property) !== undefined)) fail('A piece of the row is placed by hand, which the reading cannot follow');
+      const span = read('grid-row') === undefined ? 1 : Number(/^span (\d+)$/.exec(read('grid-row')!)?.[1] ?? fail(`grid-row: ${read('grid-row')} cannot be read`));
+      while (column >= tracks || Array.from({ length: span }, (_, at) => `${row + at}:${column}`).some((cell) => taken.has(cell))) {
+        column += 1;
+        if (column >= tracks) [row, column] = [row + 1, 0];
+      }
+      for (let at = 0; at < span; at += 1) taken.add(`${row + at}:${column}`);
+      cells.set(item, { row, column });
+      column += 1;
+    }
+    return cells;
+  };
+  // The line stands under the day: in the same track of a grid and a later row, or in a flow or a column.
+  const liesUnder = (w: World, row: Element, day: Element, line: Element) => {
+    if (!/grid$/.test(declared(w, row, 'display') ?? '')) return !laysInRow(w, row) && declared(w, row, 'flex-direction') !== 'column-reverse';
+    const cells = gridCells(w, row);
+    const [a, b] = [cells.get(day)!, cells.get(line)!];
+    return a.column === b.column && a.row < b.row;
+  };
+
+  // R50: the text of the hero stands over the stones: the gradient that darkens them, over the page's ground, is behind it too.
+  const textsReachContrastOverStones = (w: World) => {
+    const hero = thHero(w);
+    const painted = splitList(pseudoIn(w, hero, 'before', 'background') ?? '').filter((layer) => /gradient\(/.test(layer)).flatMap(coloursIn);
+    const [ground] = coloursIn(splitList(declared(w, open(w).body, 'background') ?? '').at(-1) ?? '');
+    if (!painted.length || !ground) fail('The stones or the page\'s ground name no colour');
+    const holders = Array.from(hero.querySelectorAll('*')).filter((node) => shownElement(w.sheet, node, w.media)
+      && Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? '')));
+    for (const node of holders) {
+      // The fills between the hero and the text, outermost first; an opaque one hides the stones.
+      const fills = [...h.ancestorsUntil(node, undefined).filter((item) => hero.contains(item) && item !== hero).reverse(), node]
+        .map((item) => fillsOf(w, item).filter((colour) => colour[3] > 0)).filter((colours) => colours.length);
+      const behind = fills.reduce((under, layer) => layer.flatMap((top) => under.map((below) => over(top, below))), painted.map((stop) => over(stop, ground)));
+      const got = Math.min(...h.inkOf(w, node).colours.flatMap((ink) => behind.map((colour) => ratio(over(ink, colour), colour))));
+      if (got < 4.5) fail(`"${text(node).slice(0, 40)}" reaches ${got.toFixed(2)} to 1 over the stones`);
+    }
+  };
 
   const tareasHogar: StepDefinition[] = [
-    { pattern: /^the Tareas Hogar project page's ground is the deep green #0b221a with a #26543e glow$/, run: (w) => { onApp(w, 'Tareas Hogar'); groundNames(w, ['#0b221a', '#26543e']); } },
-    { pattern: /^the accent of the Tareas Hogar project page is the sage #9ed0b4$/, run: (w) => { onApp(w, 'Tareas Hogar'); accentIs(w, [query(w, '.figures dt'), query(w, '.num')], '#9ed0b4'); } },
-    // The rules of the research (section 02) are a numbered list of titled items, as Germinator's cuts.
+    // ---------- Palette ----------
+    { pattern: /^the Tareas Hogar project page's ground is the deep green (#[0-9a-f]{6}|<ground>) with a (#[0-9a-f]{6}|<glow>) glow at its top right$/, run: (w, ground, glow) => {
+      onTareas(w);
+      const layers = splitList(declared(w, open(w).body, 'background') ?? '');
+      const base = coloursIn(layers.at(-1) ?? '').map(hexOf);
+      if (base.length !== 1 || base[0] !== ground) fail(`The ground is ${JSON.stringify(base)}, not ${ground}`);
+      const lit = layers.find((layer) => /radial-gradient/.test(layer) && coloursIn(layer).map(hexOf).includes(glow)) ?? fail(`No gradient of the ground is the ${glow} glow`);
+      const [, x, y] = /\bat\s+([^\s,]+)\s+([^\s,]+)/.exec(lit) ?? fail(`The glow "${lit}" names no centre`);
+      if (!(parseFloat(x) >= 50 && /%$/.test(x) || x === 'right') || !(parseFloat(y) <= 10 || y === 'top')) fail(`The glow is centred at ${x} ${y}, not at the top right`);
+    } },
+    { pattern: /^the accent of the Tareas Hogar project page is the sage (#[0-9a-f]{6}|<accent>)$/, run: (w, accent) => {
+      onTareas(w);
+      accentIs(w, [query(w, 'main .th-facts b'), query(w, 'main .tag'), query(w, 'main .more')], accent);
+    } },
+    { pattern: /^the filled button and the done checks of the Tareas Hogar project page are the sage (#[0-9a-f]{6}|<accent>) with dark (#[0-9a-f]{6}|<ground>)$/, run: (w, accent, ground) => {
+      onTareas(w);
+      const buttons = all(w, 'main .actions .btn:not(.outline)');
+      if (!thHero(w).querySelector('.actions .btn:not(.outline)')) fail('The hero has no filled button');
+      for (const button of buttons) {
+        const fill = fillsOf(w, button).map(hexOf);
+        const ink = colourOf(w, button);
+        if (fill.length !== 1 || fill[0] !== accent) fail(`The button "${text(button)}" is filled with ${JSON.stringify(fill)}, not ${accent}`);
+        if (!ink || hexOf(ink) !== ground) fail(`The button "${text(button)}" is written in ${ink && hexOf(ink)}, not ${ground}`);
+      }
+      for (const row of thHistory(w)) {
+        const [fill, ink] = [pseudoColour(w, row, 'before', 'background'), pseudoColour(w, row, 'before', 'color')];
+        if (!fill || hexOf(fill) !== accent || !ink || hexOf(ink) !== ground) fail(`A done check is ${fill && hexOf(fill)} with ${ink && hexOf(ink)}, not ${accent} with ${ground}`);
+      }
+    } },
+
+    // ---------- The hero ----------
+    { pattern: /^the header phone of the Tareas Hogar project page sits (on top of|at the left of|<place>) the copy$/, run: (w, place) => {
+      onTareas(w);
+      if (place !== 'on top of' && place !== 'at the left of') fail(`Unknown place "${place}"`);
+      const [hero, figure, copy] = [thHero(w), thPhone(w), thCopy(w)];
+      if (!figure.querySelector('.android')) fail('The header has no phone');
+      if (laysInRow(w, hero) !== (place === 'at the left of') || !drawnBefore(w, hero, figure, copy)) fail(`The phone is not ${place} the copy`);
+    } },
+    { pattern: /^the header phone of the Tareas Hogar project page is tilted about (\d*\.?\d+|<tilt>)deg to the left$/, run: (w, angle) => {
+      onTareas(w);
+      tilted(w, thPhone(w).querySelector('.android') ?? fail('The header has no phone'), -Number(angle), 'The header phone');
+    } },
+    { pattern: /^the hero copy of the Tareas Hogar project page holds, in order, the label, the title, the pitch, the callout, the facts and the buttons$/, run: (w) => {
+      onTareas(w);
+      const children = Array.from(thCopy(w).children);
+      const roles = children.map((node) => (node.matches('.kicker') ? 'label' : node.tagName === 'H1' ? 'title' : node.matches('.pitch') ? 'pitch' : node.matches('.th-callout') ? 'callout' : node.matches('.th-facts') ? 'facts' : node.matches('.actions') ? 'buttons' : node.tagName));
+      same(roles.join(', '), 'label, title, pitch, callout, facts, buttons', 'The copy holds');
+      for (const node of children) if (declared(w, node, 'order') !== undefined) fail(`${node.className || node.tagName} is moved out of the reading order`);
+    } },
+    { pattern: /^the callout of the Tareas Hogar project page reads "(.+)"$/, run: (w, callout) => {
+      onTareas(w);
+      same(text(thCallout(w)), callout, 'The callout');
+      same(data(w).callout?.[code(w)] ?? '', callout, 'The callout of the page data');
+    } },
+    { pattern: /^the callout of the Tareas Hogar project page has a sage rule at its left and a dark green (#[0-9a-f]{6}|<ground>) ground$/, run: (w, ground) => {
+      onTareas(w);
+      sageCallout(w, thCallout(w), ground, 'The callout');
+    } },
+    { pattern: /^the page data of the Tareas Hogar project page in src\/core takes its callout from the Tareas Hogar panel, with no second copy of it$/, run: (w) => {
+      onTareas(w);
+      const own = panel('neurohogar').callout;
+      if (data(w).callout !== own) fail('The page\'s callout is not the panel\'s own record');
+      const copies = (pageStrings(data(w)) as Record<Language, string>[]).filter((pair) => pair.es === own.es || pair.en === own.en);
+      if (copies.length !== 1) fail(`The page data holds the callout ${copies.length} times`);
+    } },
+
+    // ---------- The stones ----------
+    { pattern: /^the panel's stones span the screen edge to edge behind the hero of the Tareas Hogar project page, fading into the page at their foot$/, run: (w) => {
+      onTareas(w);
+      const hero = thHero(w);
+      const given = (property: string) => pseudoIn(w, hero, 'before', property);
+      const home = panelIn(code(w));
+      const spot = home.document.getElementById('neurohogar') ?? fail('The portfolio has no Tareas Hogar panel');
+      const photoOf = (value: string) => /url\(\s*"?[^")]*?([\w.-]+\.(?:webp|jpg|png|avif))"?\s*\)/.exec(value)?.[1];
+      const stones = photoOf(declared(home, spot, 'background') ?? '') ?? fail('The panel names no stones photo');
+      const background = given('background') ?? given('background-image') ?? '';
+      if (photoOf(background) !== stones || !existsSync(normalize(`assets/site/${stones}`))) fail(`The hero paints ${photoOf(background)}, not the panel's ${stones}`);
+      if (!/\bcover\b/.test(`${background} ${given('background-size') ?? ''}`)) fail('The stones do not cover their box');
+      if (given('content') === undefined || given('position') !== 'absolute') fail('The stones are not a layer of the hero');
+      if (!(Number(given('z-index') ?? NaN) < 0) || declared(w, hero, 'position') !== 'relative' || declared(w, hero, 'isolation') !== 'isolate') fail('The stones are not behind the hero');
+      const [top, right = top, , left = right] = splitSpaces(given('inset') ?? '');
+      for (const [side, value] of [['left', given('left') ?? left], ['right', given('right') ?? right]] as const) {
+        if (value !== 'calc(50% - 50vw)') fail(`The stones' ${side} is ${value}, not the screen's edge (calc(50% - 50vw))`);
+      }
+      if (given('width') !== undefined) fail(`The stones are ${given('width')} wide`);
+      const mask = given('mask') ?? given('mask-image') ?? '';
+      const inner = /^linear-gradient\((.*)\)$/.exec(mask)?.[1] ?? fail(`The stones' foot does not fade (mask: ${mask || 'none'})`);
+      const stops = splitList(inner);
+      const direction = /deg|^to /.test(stops[0]) ? stops.shift()! : 'to bottom';
+      if (!['to bottom', '180deg'].includes(direction) || !/^transparent( 100%)?$/.test(stops.at(-1)!) || !coloursIn(stops[0]).some((colour) => colour[3] === 1)) fail(`The mask "${mask}" does not fade the stones out at their foot`);
+    } },
+    { pattern: /^the stones of the Tareas Hogar project page are hidden from assistive technology$/, run: (w) => {
+      onTareas(w);
+      silentMark(w, thHero(w), 'before', 'The hero');
+      hiddenMark(w, thHero(w), 'before', 'The stones');
+      for (const image of all(w, 'main img')) if (/stones/.test(image.getAttribute('src') ?? '') && image.getAttribute('alt') !== '') fail('The stones have a text alternative');
+    } },
+    { pattern: /^neither the header phone nor the stones of the Tareas Hogar project page cause sideways scroll$/, run: (w) => {
+      onTareas(w);
+      clipsSpill(w);
+      // The stones end at the screen's edges (their step); the tilted phone's box, turned, is no wider than the screen.
+      const figure = thPhone(w);
+      const screen = w.media.width;
+      const declaredWidth = declared(w, figure, 'width') ?? fail('The header phone declares no width');
+      const wide = lengthOf(declaredWidth.replaceAll('100%', `${screen}px`), w.media) ?? fail(`The phone's width "${declaredWidth}" cannot be decided`);
+      const turn = Math.abs(tiltOf(w, figure)) * Math.PI / 180;
+      const across = wide * Math.cos(turn) + wide * PHONE_PROPORTIONS * Math.sin(turn);
+      if (across > screen) fail(`The tilted phone is ${Math.round(across)}px across on a ${screen}px screen`);
+    } },
+
+    // ---------- The facts ----------
+    { pattern: /^the figures of the Tareas Hogar project page are one list in the hero's copy$/, run: (w) => {
+      onTareas(w);
+      thFacts(w);
+      if (all(w, 'main .figures, main dl').length) fail('The page has a row of figures too');
+    } },
+    { pattern: /^every figure of the Tareas Hogar project page is in monospace: its number in bold in the sage (#[0-9a-f]{6}|<sage>), then its label$/, run: (w, sage) => {
+      onTareas(w);
+      thFacts(w).items.forEach((item, index) => {
+        const what = `"${text(item)}"`;
+        const figure = data(w).figures[index];
+        if (!monoIn(w, item)) fail(`${what} is not set in JetBrains Mono`);
+        const [number, ...rest] = Array.from(item.children);
+        if (!number || number.tagName !== 'B' || rest.length) fail(`${what} is not a number and its label`);
+        same(text(item), `${figure.value[code(w)]} ${figure.label[code(w)]}`, `Fact ${index + 1}`);
+        same(text(number), figure.value[code(w)], `The number of fact ${index + 1}`);
+        if (Number(declared(w, number, 'font-weight') ?? 700) < 600) fail(`The number of ${what} is not bold`);
+        accentIs(w, [number], sage);
+      });
+    } },
+    { pattern: /^no figure of the Tareas Hogar project page has a mark or a rule$/, run: (w) => {
+      onTareas(w);
+      const { list, items } = thFacts(w);
+      if (declared(w, list, 'list-style') !== 'none') fail('The list draws its markers');
+      if (list.querySelector('hr, img, svg')) fail('The list holds a mark or a rule');
+      for (const node of [list, ...items]) {
+        for (const pseudo of ['before', 'after'] as const) if (!['none', undefined].includes(pseudoIn(w, node, pseudo, 'content'))) fail(`A fact draws a ::${pseudo}`);
+        for (const property of ['border', 'border-block', 'border-top', 'border-bottom', 'border-left', 'border-right', 'text-decoration', 'list-style']) {
+          if (!drawsNothing(declared(w, node, property))) fail(`A fact has a rule or a mark (${property}: ${declared(w, node, property)})`);
+        }
+      }
+    } },
+    { pattern: /^the figures of the Tareas Hogar project page are in (\d+|<columns>) columns$/, run: (w, count) => {
+      onTareas(w);
+      const { list, items } = thFacts(w);
+      if (columns(w, list) !== Number(count) || laysInRow(w, list)) fail(`The facts are in ${columns(w, list)} columns, not ${count}`);
+      for (const line of items) if (/^(inline|table-cell)/.test(declared(w, line, 'display') ?? '') || /left|right/.test(declared(w, line, 'float') ?? '')) fail('The facts share a line');
+    } },
+    { pattern: /^no figure of the Tareas Hogar project page sits in a box of its own$/, run: (w) => {
+      onTareas(w);
+      for (const item of thFacts(w).items) for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) boxless(w, node, 'A figure');
+    } },
+    { pattern: /^figure (\S+) of the Tareas Hogar project page is the number of (areas in its tested areas list|<source>)$/, run: (w, at, source) => {
+      onTareas(w);
+      if (source !== 'areas in its tested areas list') fail(`Unknown source "${source}"`);
+      const areas = thAreas(w).length;
+      same(figureOf(w, at).number, String(areas), `Figure ${at}`);
+      const listed = data(w).sections.find((item: { id: string }) => item.id === 'tested')!.uses!.length;
+      if (listed !== areas) fail(`The page data lists ${listed} areas, the page ${areas}`);
+    } },
+
+    // ---------- The sections as rows of the pending list ----------
+    { pattern: /^the sections of the Tareas Hogar project page are (\d+|<rows>) rows of the pending list, one under the other in one column$/, run: (w, count) => {
+      onTareas(w);
+      const list = query(w, 'main .th-list');
+      const rows = thRows(w);
+      if (rows.length !== Number(count) || list.children.length !== rows.length) fail(`${rows.length} rows, not ${count}`);
+      // Every section of the page but the hero and the contact is a row.
+      const others = all(w, 'main section').filter((node) => !rows.includes(node));
+      if (others.length !== 2 || others[0] !== thHero(w) || others[1].id !== 'contacto') fail('A section of the page is no row of the list');
+      if (laysInRow(w, list) || columns(w, list) !== 1) fail('The rows are not in one column');
+      for (const row of rows) if (/left|right/.test(declared(w, row, 'float') ?? '') || /^(inline|table-cell)/.test(declared(w, row, 'display') ?? '') || declared(w, row, 'order') !== undefined) fail('A row does not stand under the one before it');
+    } },
+    { pattern: /^a rule in (#[0-9a-f]{6}|<rule>) runs over the first row of the Tareas Hogar project page and under every row$/, run: (w, colour) => {
+      onTareas(w);
+      const rows = thRows(w);
+      const top = borderOn(w, query(w, 'main .th-list'), 'top') ?? borderOn(w, rows[0] ?? fail('The page has no row'), 'top');
+      if (!top || top.colour !== colour || !top.width) fail(`Over the first row runs ${top?.value ?? 'no rule'}, not one in ${colour}`);
+      for (const row of rows) {
+        const rule = borderOn(w, row, 'bottom');
+        if (!rule || rule.colour !== colour || !rule.width) fail(`Under "${text(row.querySelector('h2'))}" runs ${rule?.value ?? 'no rule'}, not one in ${colour}`);
+      }
+    } },
+    { pattern: /^every row of the Tareas Hogar project page opens on an empty checkbox in the gutter, before its name line and its heading$/, run: (w) => {
+      onTareas(w);
+      for (const row of thRows(w)) {
+        const what = `The row "${text(row.querySelector('h2'))}"`;
+        const [box, body] = [row.firstElementChild!, row.children[1] ?? fail(`${what} has no body`)];
+        if (!box.matches('.th-box') || box.childNodes.length) fail(`${what} does not open on an empty box`);
+        for (const pseudo of ['before', 'after'] as const) if (!['none', undefined, '""'].includes(pseudoIn(w, box, pseudo, 'content'))) fail(`${what}'s box is not empty`);
+        const [wide, high] = [lengthDeclared(w, box, 'width') ?? 0, lengthDeclared(w, box, 'height') ?? 0];
+        if (wide <= 0 || wide !== high || !borderOn(w, box, 'top') || (lengthDeclared(w, box, 'border-radius') ?? 0) >= wide / 2) fail(`${what}'s box is no checkbox`);
+        if (fillsOf(w, box).some((colour) => colour[3] > 0)) fail(`${what}'s box is filled`);
+        const gutter = lengthOf(splitSpaces(declared(w, row, 'grid-template-columns') ?? '')[0] ?? '', w.media);
+        if (!laysInRow(w, row) || gutter === undefined || gutter < wide || gutter > 48) fail(`${what}'s box stands in no gutter`);
+        const [name, heading] = [body.querySelector('.tag'), body.querySelector('h2')];
+        if (!name || !heading || !(name.compareDocumentPosition(heading) & 4) || !(box.compareDocumentPosition(name) & 4)) fail(`${what} is not its box, its name line and its heading`);
+      }
+    } },
+    { pattern: /^the checkboxes of the Tareas Hogar project page are hidden from assistive technology and are not controls$/, run: (w) => {
+      onTareas(w);
+      const boxes = all(w, 'main .th-box');
+      if (boxes.length !== thRows(w).length) fail(`${boxes.length} checkboxes`);
+      for (const box of boxes) {
+        if (!isHiddenPiece(w, box)) fail('A checkbox is read by screen readers');
+        if (!['SPAN', 'DIV', 'I'].includes(box.tagName) || box.closest('a, button, label, summary') || ['tabindex', 'role', 'onclick', 'contenteditable'].some((name) => box.hasAttribute(name))) fail('A checkbox is a control');
+        if (/pointer/.test(declared(w, box, 'cursor') ?? '')) fail('A checkbox offers to be ticked');
+        const before = box.outerHTML;
+        (box as HTMLElement).click();
+        if (box.outerHTML !== before) fail('A checkbox changes when it is clicked');
+      }
+      if (all(w, 'main input, main [role="checkbox"]').length) fail('The page has a real checkbox');
+    } },
+    { pattern: /^the contact call to action of the Tareas Hogar project page has no checkbox$/, run: (w) => {
+      onTareas(w);
+      const last = contact(w);
+      if (last.closest('.th-list') || last.querySelector('.th-box, input, [role="checkbox"]')) fail('The contact has a checkbox');
+      for (const node of [last, ...Array.from(last.querySelectorAll('h2, p'))]) for (const pseudo of ['before', 'after'] as const) {
+        if (!['none', undefined].includes(pseudoIn(w, node, pseudo, 'content'))) fail(`The contact draws a ::${pseudo}`);
+      }
+    } },
+
+    // ---------- The rules of the research ----------
+    // Section 02 is a numbered list of titled items, as Germinator's cuts.
     { pattern: /^research rule (.+) of the Tareas Hogar project page reads "(.+)" with "(.+)"$/, run: (w, at, title, line) => {
-      onApp(w, 'Tareas Hogar');
+      onTareas(w);
       const rules = cardsOf(w, '02');
       if (rules.length !== 4 || rules.some((rule) => rule.parentElement!.tagName !== 'OL')) fail(`${rules.length} research rules, or not in a numbered list`);
       const rule = nth(rules, at, 'research rule');
       same(text(rule.querySelector('h3')), title, `Research rule ${at}`);
       same(lineOf(rule), line, `Research rule ${at}'s line`);
     } },
-    // The evolution (section 05) is a list of rows, each a date set as code before its line.
-    { pattern: /^evolution row (.+) of the (Tareas Hogar|Menú) project page has the code tag "(.+)" and reads "(.+)"$/, run: (w, at, name, date, line) => {
-      onApp(w, name);
-      const row = nth(listOf(w, '05'), at, 'evolution row');
-      same(text(row.querySelector('code') ?? fail(`Evolution row ${at} has no code tag`)), date, `Evolution row ${at}'s date`);
-      same(text(row.querySelector('p')), line, `Evolution row ${at}'s line`);
+    { pattern: /^research rule (.+) of the Tareas Hogar project page shows the number "(.+)" before its title$/, run: (w, at, number) => {
+      onTareas(w);
+      const rule = nth(cardsOf(w, '02'), at, 'research rule');
+      const title = rule.querySelector('h3')!;
+      if (rule.firstElementChild !== title) fail('The title does not open its rule');
+      same(countedContent(w, rule, silentMark(w, title, 'before', `Research rule ${at}'s number`)), number, `Research rule ${at}'s number`);
     } },
-    { pattern: /^the date of every evolution row of the Tareas Hogar project page sits (above|beside|<place>) its line$/, run: (w, place) => {
-      onApp(w, 'Tareas Hogar');
+    { pattern: /^the research rules of the Tareas Hogar project page are an ordered list of callouts, each with a sage rule at its left and a dark green (#[0-9a-f]{6}|<ground>) ground$/, run: (w, ground) => {
+      onTareas(w);
+      const rules = cardsOf(w, '02');
+      if (rules.length !== 4 || rules.some((rule) => rule.parentElement!.tagName !== 'OL' || rule.parentElement !== rules[0].parentElement)) fail('The rules are not one ordered list of four');
+      rules.forEach((rule, index) => sageCallout(w, rule, ground, `Research rule ${index + 1}`));
+    } },
+    { pattern: /^the numbers of the research rules of the Tareas Hogar project page are in sage and hidden from assistive technology$/, run: (w) => {
+      onTareas(w);
+      const rules = cardsOf(w, '02');
+      if (declared(w, rules[0]?.parentElement ?? fail('No research rule'), 'list-style') !== 'none') fail('The list draws markers beside the numbers');
+      for (const rule of rules) {
+        const title = rule.querySelector('h3')!;
+        if (!/counter\(/.test(silentMark(w, title, 'before', 'A rule\'s number'))) fail('A rule\'s number is not counted');
+        hiddenMark(w, title, 'before', 'A rule\'s number');
+        const colour = pseudoColour(w, title, 'before', 'color');
+        if (!colour || hexOf(colour) !== TAREAS_SAGE) fail(`A rule's number is ${colour && hexOf(colour)}, not sage`);
+      }
+    } },
+    { pattern: /^the research rules of the Tareas Hogar project page are in (\d+|<columns>) columns$/, run: (w, count) => {
+      onTareas(w);
+      const list = cardsOf(w, '02')[0]?.parentElement ?? fail('No research rule');
+      if (columns(w, list) !== Number(count)) fail(`The rules are in ${columns(w, list)} columns, not ${count}`);
+    } },
+
+    // ---------- How it works ----------
+    { pattern: /^every step of section 03 of the Tareas Hogar project page is numbered in a rounded sage square$/, run: (w) => {
+      onTareas(w);
+      const items = stepsOf(w, '03');
+      if (items.length !== 4 || items.some((item) => item.parentElement!.tagName !== 'OL')) fail(`${items.length} steps, or not in a numbered list`);
+      for (const item of items) {
+        const what = `Step "${text(item).slice(0, 20)}"`;
+        if (!/counter\(/.test(silentMark(w, item, 'before', `${what} has no number`))) fail(`${what}'s number is not counted`);
+        const ring = ringOf(w, item);
+        if (!ring || hexOf(ring) !== TAREAS_SAGE) fail(`${what}'s square is ${ring && hexOf(ring)}, not sage`);
+        const [wide, high, radius] = ['width', 'height', 'border-radius'].map((property) => lengthOf(pseudoIn(w, item, 'before', property) ?? '0', w.media) ?? 0);
+        if (!isRoundedSquare(radius, wide, high)) fail(`${what}'s number is in ${wide}x${high} with a radius of ${radius}px, not a rounded square`);
+      }
+    } },
+    { pattern: /^the phone of section 03 of the Tareas Hogar project page sits (centred under|at the right of|<place>) the steps$/, run: (w, place) => {
+      onTareas(w);
+      if (place !== 'centred under' && place !== 'at the right of') fail(`Unknown place "${place}"`);
+      const [box, figure, list] = [query(w, 'main .th-how'), thSide(w), stepsOf(w, '03')[0]?.parentElement ?? fail('Section 03 has no steps')];
+      if (!drawnBefore(w, box, list, figure) || laysInRow(w, box) !== (place === 'at the right of')) fail(`The phone is not ${place} the steps`);
+      if (place === 'centred under' && declared(w, figure, 'justify-self') !== 'center') fail('The phone is not centred');
+    } },
+    { pattern: /^the phone of section 03 of the Tareas Hogar project page is tilted about (\d*\.?\d+|<tilt>)deg to the right$/, run: (w, angle) => {
+      onTareas(w);
+      tilted(w, thSide(w).querySelector('.android') ?? fail('Section 03 has no phone'), Number(angle), 'The phone of section 03');
+    } },
+
+    // ---------- The app's screens ----------
+    { pattern: /^the phones of the app screens of the Tareas Hogar project page are tilted about (\d*\.?\d+|<tilt>)deg, alternately to each side, the first to the left$/, run: (w, angle) => {
+      onTareas(w);
+      screenPhones(w).forEach(({ figure }, index) => tilted(w, figure.querySelector('.android') ?? fail('A screen has no phone'), (index % 2 ? 1 : -1) * Number(angle), `The phone of app screen ${index + 1}`));
+    } },
+    { pattern: /^the title and line of every app screen of the Tareas Hogar project page are centred under its phone$/, run: (w) => {
+      onTareas(w);
+      for (const { card, figure } of screenPhones(w)) {
+        const [title, line] = [card.querySelector('h3')!, card.querySelector('p') ?? fail('A screen has no line')];
+        if (laysInRow(w, card) || !drawnBefore(w, card, figure, title) || !(figure.compareDocumentPosition(line) & 4)) fail(`"${text(title)}" is not under its phone`);
+        for (const node of [title, line]) if (w.sheet.inherited(node, 'text-align', w.media) !== 'center') fail(`"${text(node)}" is not centred`);
+        if (declared(w, card, 'justify-items') !== 'center') fail('The phone is not centred over its text');
+      }
+    } },
+
+    // ---------- How it evolves: the app's history ----------
+    { pattern: /^evolution row (.+) of the Tareas Hogar project page is dated "(.+)" and reads "(.+)"$/, run: (w, at, date, line) => {
+      onTareas(w);
+      const found = dayAndLine(nth(thHistory(w), at, 'evolution row'));
+      same(text(found.day), date, `Evolution row ${at}'s date`);
+      same(text(found.line), line, `Evolution row ${at}'s line`);
+    } },
+    { pattern: /^every evolution row of the Tareas Hogar project page is a done row with a check in the sage (#[0-9a-f]{6}|<sage>)$/, run: (w, sage) => {
+      onTareas(w);
+      for (const row of thHistory(w)) {
+        silentMark(w, row, 'before', `The row "${text(row)}" has no check`, '✓');
+        const fill = pseudoColour(w, row, 'before', 'background');
+        if (!fill || hexOf(fill) !== sage) fail(`The check of "${text(row)}" is ${fill && hexOf(fill)}, not ${sage}`);
+      }
+    } },
+    { pattern: /^the checks of the evolution rows of the Tareas Hogar project page are hidden from assistive technology$/, run: (w) => {
+      onTareas(w);
+      for (const row of thHistory(w)) {
+        silentMark(w, row, 'before', 'A row has no check', '✓');
+        hiddenMark(w, row, 'before', 'A check');
+      }
+    } },
+    { pattern: /^the day of every evolution row of the Tareas Hogar project page is in monospace capitals in the sage (#[0-9a-f]{6}|<sage>), above its line$/, run: (w, sage) => {
+      onTareas(w);
+      for (const row of thHistory(w)) {
+        const { day, line } = dayAndLine(row);
+        const what = `The day "${text(day)}"`;
+        if (!monoIn(w, day)) fail(`${what} is not set in JetBrains Mono`);
+        if (w.sheet.inherited(day, 'text-transform', w.media) !== 'uppercase') fail(`${what} is not in capitals`);
+        accentIs(w, [day], sage);
+        if (!liesUnder(w, row, day, line)) fail(`${what} is not above its line`);
+      }
+    } },
+    { pattern: /^a rule runs under every evolution row of the Tareas Hogar project page$/, run: (w) => {
+      onTareas(w);
+      for (const row of thHistory(w)) if (!borderOn(w, row, 'bottom')) fail(`No rule runs under "${text(row)}"`);
+    } },
+
+    // ---------- How it is tested ----------
+    { pattern: /^tested area (.+) of the Tareas Hogar project page reads "(.+)" and nothing else$/, run: (w, at, area) => {
+      onTareas(w);
+      const areas = thAreas(w);
+      if (areas.length !== 8) fail(`${areas.length} tested areas, not 8`);
+      const item = nth(areas, at, 'tested area');
+      same(text(item), area, `Tested area ${at}`);
+      if (item.children.length) fail(`Tested area ${at} holds more than its name`);
+      if (['title', 'aria-label', 'data-count', 'style'].some((name) => item.hasAttribute(name))) fail(`Tested area ${at} carries more than its name`);
+      for (const pseudo of ['before', 'after'] as const) if (!['none', undefined, '""'].includes(pseudoIn(w, item, pseudo, 'content'))) fail(`Tested area ${at} draws a ::${pseudo}`);
+    } },
+    { pattern: /^the tested areas of the Tareas Hogar project page are a list of outlined pills, with no count, no bar, no share and no total$/, run: (w) => {
+      onTareas(w);
+      for (const item of thAreas(w)) {
+        const what = `"${text(item)}"`;
+        const border = declared(w, item, 'border') ?? '';
+        if (!/(^|\s)[1-9]\d*px\b/.test(border) || !/solid/.test(border) || !coloursIn(border).some((colour) => colour[3] > 0)) fail(`${what} has no outline`);
+        if (fillsOf(w, item).some((colour) => colour[3] > 0)) fail(`${what} is filled, not outlined`);
+        if (!isPill(lengthDeclared(w, item, 'border-radius') ?? 0, heightOf(w, item))) fail(`${what} is no pill`);
+      }
+      const part = section(w, '06');
+      if (part.querySelector('.track, .bars, progress, meter, [style], [class*="count"], [class*="total"], [class*="share"]')) fail('The section draws a bar or a count');
+      const figure = /\d/.exec(text(part));
+      if (figure) fail(`The section shows a figure: "${text(part).slice(Math.max(0, figure.index - 20), figure.index + 20)}"`);
+    } },
+    { pattern: /^the Tareas Hogar project page shows no count of scenarios$/, run: (w) => {
+      onTareas(w);
+      const badgeCount = String(panel('neurohogar').scenarios);
+      const seen = [open(w).title, text(open(w).body), ...all(w, '[content], [alt], [aria-label], [title]')
+        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))];
+      for (const read of seen) {
+        const found = SCENARIO_COUNT.exec(read);
+        if (found || read.includes(badgeCount)) fail(`The page shows a count of scenarios: "${found?.[0] ?? badgeCount}"`);
+      }
+    } },
+    { pattern: /^the page data of the Tareas Hogar project page in src\/core holds no count of scenarios and no share$/, run: (w) => {
+      onTareas(w);
+      const badgeCount = String(panel('neurohogar').scenarios);
+      const walk = (node: unknown, path: string) => {
+        if (Array.isArray(node)) node.forEach((item, index) => walk(item, `${path}[${index}]`));
+        else if (node && typeof node === 'object') for (const [key, value] of Object.entries(node)) {
+          if (COUNT_KEYS.test(key)) fail(`The page data holds "${path}.${key}"`);
+          walk(value, `${path}.${key}`);
+        } else if (String(node).includes(badgeCount) || SCENARIO_COUNT.test(String(node))) fail(`The page data holds a count of scenarios at ${path}: "${node}"`);
+      };
+      walk(data(w), 'page');
+      for (const use of data(w).sections.find((item: { id: string }) => item.id === 'tested')!.uses!) if (Object.keys(use).join() !== 'name') fail(`An area holds ${Object.keys(use)}, not its name alone`);
+    } },
+
+    // ---------- Menú (R57): the tag of its progress rows, which Tareas Hogar's template rows had ----------
+    { pattern: /^the tag of every evolution row of the Menú project page sits (above|beside|<place>) its line$/, run: (w, place) => {
+      onMenu(w);
       if (place !== 'above' && place !== 'beside') fail(`Unknown place "${place}"`);
       const rows = listOf(w, '05');
       if (!rows.length) fail('Section 05 has no rows');
       for (const row of rows) {
-        const [tag, line] = [row.querySelector('code') ?? fail('A row has no date'), row.querySelector('p') ?? fail('A row has no line')];
-        if (!(tag.compareDocumentPosition(line) & 4)) fail('A date does not come before its line');
-        if (laysInRow(w, row) !== (place === 'beside')) fail(`A date sits ${place === 'beside' ? 'above' : 'beside'} its line`);
+        const [tag, line] = [row.querySelector('code') ?? fail('A row has no tag'), row.querySelector('p') ?? fail('A row has no line')];
+        if (!(tag.compareDocumentPosition(line) & 4)) fail('A tag does not come before its line');
+        if (laysInRow(w, row) !== (place === 'beside')) fail(`A tag sits ${place === 'beside' ? 'above' : 'beside'} its line`);
       }
+    } },
+    // The evolution of Menú, the template's: a list of rows, each a tag set as code before its line.
+    { pattern: /^evolution row (.+) of the Menú project page has the code tag "(.+)" and reads "(.+)"$/, run: (w, at, date, line) => {
+      onMenu(w);
+      const row = nth(listOf(w, '05'), at, 'evolution row');
+      same(text(row.querySelector('code') ?? fail(`Evolution row ${at} has no code tag`)), date, `Evolution row ${at}'s date`);
+      same(text(row.querySelector('p')), line, `Evolution row ${at}'s line`);
     } }
   ];
 
@@ -2481,11 +2996,35 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const common = h.ancestorsUntil(frameEl, undefined).find((node) => node.contains(title)) ?? fail('The title and the window share no container');
       if (laysInRow(w, common) !== (place === 'beside')) fail(`The window is not ${place} the title`);
     } },
-    { pattern: /^no capture of the Menú project page is a button$/, run: (w) => {
-      onMenu(w);
+    { pattern: /^no capture of the (Menú|Tareas Hogar) project page is a button$/, run: (w, name) => {
+      onNamed(w, name);
       const images = all(w, 'main img');
-      if (!images.length) fail('The page shows no capture');
-      for (const image of images) if (image.closest('button, a, [data-role="zoom"]')) fail(`${image.getAttribute('src')} is a control`);
+      // Every capture the page's data names is one of them.
+      const captures = new Set(pageCaptures(w).map((item) => item.src));
+      if (!images.length || images.length < captures.size) fail(`The page shows ${images.length} images for ${captures.size} captures`);
+      for (const image of images) {
+        if (image.closest('button, a, [data-role="zoom"], [tabindex], [role="button"]')) fail(`${image.getAttribute('src')} is a control`);
+        for (const node of [image, ...h.ancestorsUntil(image, undefined)]) if (/zoom|pointer/.test(declared(w, node, 'cursor') ?? '')) fail(`${image.getAttribute('src')} offers to be enlarged`);
+      }
+    } },
+    { pattern: /^the app screens of the Menú project page sit (one under the other, each with its text beside the phone|side by side in a row|<layout>)$/, run: (w, layout) => {
+      onMenu(w);
+      const screens = cardsOf(w, appOf('Menú').screens);
+      if (screens.length !== appOf('Menú').screenCount) fail(`${screens.length} app screens`);
+      const list = screens[0].parentElement!;
+      const inRow = layout === 'side by side in a row';
+      if (!inRow && layout !== 'one under the other, each with its text beside the phone') fail(`Unknown layout "${layout}"`);
+      for (const screen of screens) if (declared(w, screen, 'grid-column') !== undefined) fail('A screen is placed by hand');
+      if (inRow) {
+        if (!laysInRow(w, list) || columns(w, list) < screens.length) fail(`The screens are in ${columns(w, list)} columns, not side by side`);
+        return;
+      }
+      if (laysInRow(w, list) || columns(w, list) !== 1) fail('The screens are not one under the other');
+      for (const screen of screens) {
+        const [phone, words_] = [screen.querySelector(':scope > figure'), screen.querySelector('h3')];
+        if (!phone?.querySelector('.android') || !words_ || phone.contains(words_)) fail('A screen is not a phone and its text');
+        if (!laysInRow(w, screen)) fail('A screen\'s text is not beside its phone');
+      }
     } }
   ];
 
@@ -3143,8 +3682,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
 
   const bddLayoutSteps: StepDefinition[] = [
     // ---------- Under the figures, the template's row, and the run's summary on the pages that use neither ----------
-    { pattern: /^the figures of the (<project>) project page sit (<layout>)$/, run: (w, project, layout) => {
-      if (idOf(w) !== subjectOf(project).id) fail(`The ${project} project page is not open`);
+    { pattern: /^the figures of the Menú project page sit (two by two|four in a row|<layout>)$/, run: (w, layout) => {
+      onMenu(w);
       if (layout !== 'two by two' && layout !== 'four in a row') fail(`Unknown layout "${layout}"`);
       const count = columns(w, query(w, '.figures'));
       const expected = layout === 'two by two' ? 2 : 4;

@@ -377,27 +377,22 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the <project> project page with no stored language",
-      "parameters" : [ "project" ]
+      "text" : "I open the Menú project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the figures of the <project> project page sit <layout>",
-      "parameters" : [ "project", "layout" ]
+      "text" : "the figures of the Menú project page sit <layout>",
+      "parameters" : [ "layout" ]
     } ],
     "examples" : [ {
-      "project" : "Tareas Hogar",
       "size" : "390x844",
       "layout" : "two by two"
     }, {
-      "project" : "Menú",
       "size" : "719x900",
       "layout" : "two by two"
     }, {
-      "project" : "Menú",
       "size" : "720x900",
       "layout" : "four in a row"
     }, {
-      "project" : "Tareas Hogar",
       "size" : "1440x900",
       "layout" : "four in a row"
     } ]
@@ -1449,7 +1444,7 @@
     }, {
       "project" : "Tareas Hogar",
       "language" : "English",
-      "layout" : "the project page template, with numbered sections"
+      "layout" : "its own layout, with no row of figures and no section numbers"
     }, {
       "project" : "Turnero",
       "language" : "Spanish",

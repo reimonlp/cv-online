@@ -52,12 +52,22 @@
       "text" : "I open the Tareas Hogar project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Tareas Hogar project page's ground is the deep green #0b221a with a #26543e glow"
+      "text" : "the Tareas Hogar project page's ground is the deep green <ground> with a <glow> glow at its top right",
+      "parameters" : [ "ground", "glow" ]
     }, {
       "keyword" : "And",
-      "text" : "the accent of the Tareas Hogar project page is the sage #9ed0b4"
+      "text" : "the accent of the Tareas Hogar project page is the sage <accent>",
+      "parameters" : [ "accent" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the filled button and the done checks of the Tareas Hogar project page are the sage <accent> with dark <ground>",
+      "parameters" : [ "accent", "ground" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "ground" : "#0b221a",
+      "glow" : "#26543e",
+      "accent" : "#9ed0b4"
+    } ]
   }, {
     "name" : "Tareas Hogar page 5",
     "steps" : [ {
@@ -185,24 +195,45 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the Tareas Hogar project page with no stored language"
+      "text" : "I open the Tareas Hogar project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header of the Tareas Hogar project page shows the capture \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" in the Android phone"
+      "text" : "the header of the Tareas Hogar project page shows the capture \"<capture>\" in the Android phone",
+      "parameters" : [ "capture" ]
     }, {
       "keyword" : "And",
-      "text" : "the header phone of the Tareas Hogar project page sits <place> the title",
+      "text" : "the header phone of the Tareas Hogar project page sits <place> the copy",
       "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header phone of the Tareas Hogar project page is tilted about <tilt>deg to the left",
+      "parameters" : [ "tilt" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "place" : "under"
+      "language" : "Spanish",
+      "place" : "on top of",
+      "tilt" : "4",
+      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     }, {
-      "size" : "768x1024",
-      "place" : "under"
+      "size" : "959x900",
+      "language" : "English",
+      "place" : "on top of",
+      "tilt" : "4",
+      "capture" : "Pending list with guilt-free dates, first step and minimum version"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "place" : "at the left of",
+      "tilt" : "4",
+      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
     }, {
       "size" : "1440x900",
-      "place" : "beside"
+      "language" : "English",
+      "place" : "at the left of",
+      "tilt" : "4",
+      "capture" : "Pending list with guilt-free dates, first step and minimum version"
     } ]
   }, {
     "name" : "Tareas Hogar page 11",
@@ -242,13 +273,13 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "889",
-      "line" : "escenarios Gherkin, cada uno probado por mutación"
+      "number" : "8",
+      "line" : "áreas de la app con escenarios Gherkin, cada uno probado por mutación"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "889",
-      "line" : "Gherkin scenarios, each one tested by mutation"
+      "number" : "8",
+      "line" : "areas of the app with Gherkin scenarios, each one tested by mutation"
     }, {
       "language" : "Spanish",
       "position" : "2",
@@ -288,18 +319,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Tareas Hogar project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Tareas Hogar project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Tareas Hogar project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Tareas Hogar project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Diseño basado en evidencia, 03 · Cómo se usa, 04 · La app, 05 · Cómo evoluciona, 06 · Cómo está probado, 07 · Con qué está hecho"
+      "sections" : "El problema, Diseño basado en evidencia, Cómo se usa, La app, Cómo evoluciona, Cómo está probado, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · Evidence-based design, 03 · How it works, 04 · The app, 05 · How it evolves, 06 · How it is tested, 07 · What it is built with"
+      "sections" : "The problem, Evidence-based design, How it works, The app, How it evolves, How it is tested, What it is built with"
     } ]
   }, {
     "name" : "Tareas Hogar page 14",
@@ -355,11 +389,11 @@
     }, {
       "language" : "Spanish",
       "section" : "06",
-      "heading" : "889 escenarios, de la fila al historial"
+      "heading" : "Todo probado, de la fila al historial"
     }, {
       "language" : "English",
       "section" : "06",
-      "heading" : "889 scenarios, from the row to the history"
+      "heading" : "Everything tested, from the row to the history"
     }, {
       "language" : "Spanish",
       "section" : "07",
@@ -423,45 +457,57 @@
       "keyword" : "Then",
       "text" : "research rule <position> of the Tareas Hogar project page reads \"<title>\" with \"<line>\"",
       "parameters" : [ "position", "title", "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "research rule <position> of the Tareas Hogar project page shows the number \"<number>\" before its title",
+      "parameters" : [ "position", "number" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
+      "number" : "1 ·",
       "title" : "Empezar cuesta menos",
       "line" : "Un primer paso concreto y una tarea por vez."
     }, {
       "language" : "English",
       "position" : "1",
+      "number" : "1 ·",
       "title" : "Starting costs less",
       "line" : "A concrete first step, and one task at a time."
     }, {
       "language" : "Spanish",
       "position" : "2",
+      "number" : "2 ·",
       "title" : "Cero culpa",
       "line" : "Sin rachas que se rompen ni contadores de atrasadas que crecen."
     }, {
       "language" : "English",
       "position" : "2",
+      "number" : "2 ·",
       "title" : "Zero guilt",
       "line" : "No streaks to break and no overdue counters that keep growing."
     }, {
       "language" : "Spanish",
       "position" : "3",
+      "number" : "3 ·",
       "title" : "Invitar, no ordenar",
       "line" : "La persona decide de qué se entera y cuándo; la app no cambia nada por su cuenta."
     }, {
       "language" : "English",
       "position" : "3",
+      "number" : "3 ·",
       "title" : "Invite, do not order",
       "line" : "The person decides what they hear about and when; the app changes nothing on its own."
     }, {
       "language" : "Spanish",
       "position" : "4",
+      "number" : "4 ·",
       "title" : "Tono adulto",
       "line" : "Sin puntos, medallas ni mascotas: describe hechos, no felicita ni reta."
     }, {
       "language" : "English",
       "position" : "4",
+      "number" : "4 ·",
       "title" : "Adult tone",
       "line" : "No points, badges or mascots: it states facts, and neither praises nor scolds."
     } ]
@@ -608,16 +654,30 @@
       "keyword" : "Then",
       "text" : "the app screens of the Tareas Hogar project page are in <columns> columns",
       "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the phones of the app screens of the Tareas Hogar project page are tilted about <tilt>deg, alternately to each side, the first to the left",
+      "parameters" : [ "tilt" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the title and line of every app screen of the Tareas Hogar project page are centred under its phone"
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "columns" : "1"
+      "columns" : "1",
+      "tilt" : "2.5"
     }, {
-      "size" : "768x1024",
-      "columns" : "3"
+      "size" : "719x900",
+      "columns" : "1",
+      "tilt" : "2.5"
+    }, {
+      "size" : "720x900",
+      "columns" : "3",
+      "tilt" : "2.5"
     }, {
       "size" : "1440x900",
-      "columns" : "3"
+      "columns" : "3",
+      "tilt" : "2.5"
     } ]
   }, {
     "name" : "Tareas Hogar page 20",
@@ -627,7 +687,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "evolution row <position> of the Tareas Hogar project page has the code tag \"<date>\" and reads \"<line>\"",
+      "text" : "evolution row <position> of the Tareas Hogar project page is dated \"<date>\" and reads \"<line>\"",
       "parameters" : [ "position", "date", "line" ]
     } ],
     "examples" : [ {
@@ -702,18 +762,28 @@
       "text" : "I open the Tareas Hogar project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the date of every evolution row of the Tareas Hogar project page sits <place> its line",
-      "parameters" : [ "place" ]
+      "text" : "every evolution row of the Tareas Hogar project page is a done row with a check in the sage <sage>",
+      "parameters" : [ "sage" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the checks of the evolution rows of the Tareas Hogar project page are hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the day of every evolution row of the Tareas Hogar project page is in monospace capitals in the sage <sage>, above its line",
+      "parameters" : [ "sage" ]
+    }, {
+      "keyword" : "And",
+      "text" : "a rule runs under every evolution row of the Tareas Hogar project page"
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "place" : "above"
+      "sage" : "#9ed0b4"
     }, {
-      "size" : "768x1024",
-      "place" : "beside"
+      "size" : "720x900",
+      "sage" : "#9ed0b4"
     }, {
       "size" : "1440x900",
-      "place" : "beside"
+      "sage" : "#9ed0b4"
     } ]
   }, {
     "name" : "Tareas Hogar page 22",
@@ -723,107 +793,103 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "area row <position> of the Tareas Hogar project page reads \"<area>\" and shows the count <count>",
-      "parameters" : [ "position", "area", "count" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the bar of area row <position> of the Tareas Hogar project page is <count>/173 of the full bar and hidden from screen readers",
-      "parameters" : [ "position", "count" ]
+      "text" : "tested area <position> of the Tareas Hogar project page reads \"<area>\" and nothing else",
+      "parameters" : [ "position", "area" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "area" : "Estado y textos sin culpa",
-      "count" : "173"
+      "area" : "Estado y textos sin culpa"
     }, {
       "language" : "English",
       "position" : "1",
-      "area" : "Guilt-free status and texts",
-      "count" : "173"
+      "area" : "Guilt-free status and texts"
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "area" : "Primer paso y pasos",
-      "count" : "135"
+      "area" : "Primer paso y pasos"
     }, {
       "language" : "English",
       "position" : "2",
-      "area" : "First step and steps",
-      "count" : "135"
+      "area" : "First step and steps"
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "area" : "Versión mínima",
-      "count" : "135"
+      "area" : "Versión mínima"
     }, {
       "language" : "English",
       "position" : "3",
-      "area" : "Minimum version",
-      "count" : "135"
+      "area" : "Minimum version"
     }, {
       "language" : "Spanish",
       "position" : "4",
-      "area" : "Horarios, recurrencia y orden",
-      "count" : "125"
+      "area" : "Horarios, recurrencia y orden"
     }, {
       "language" : "English",
       "position" : "4",
-      "area" : "Schedules, recurrence and order",
-      "count" : "125"
+      "area" : "Schedules, recurrence and order"
     }, {
       "language" : "Spanish",
       "position" : "5",
-      "area" : "Posponer, pausar y reprogramar",
-      "count" : "99"
+      "area" : "Posponer, pausar y reprogramar"
     }, {
       "language" : "English",
       "position" : "5",
-      "area" : "Snooze, pause and reschedule",
-      "count" : "99"
+      "area" : "Snooze, pause and reschedule"
     }, {
       "language" : "Spanish",
       "position" : "6",
-      "area" : "Edición y cambios sin guardar",
-      "count" : "85"
+      "area" : "Edición y cambios sin guardar"
     }, {
       "language" : "English",
       "position" : "6",
-      "area" : "Editing and unsaved changes",
-      "count" : "85"
+      "area" : "Editing and unsaved changes"
     }, {
       "language" : "Spanish",
       "position" : "7",
-      "area" : "Historial, avisos y deshacer",
-      "count" : "81"
+      "area" : "Historial, avisos y deshacer"
     }, {
       "language" : "English",
       "position" : "7",
-      "area" : "History, notices and undo",
-      "count" : "81"
+      "area" : "History, notices and undo"
     }, {
       "language" : "Spanish",
       "position" : "8",
-      "area" : "Carga y actualizaciones",
-      "count" : "56"
+      "area" : "Carga y actualizaciones"
     }, {
       "language" : "English",
       "position" : "8",
-      "area" : "Loading and updates",
-      "count" : "56"
+      "area" : "Loading and updates"
     } ]
   }, {
     "name" : "Tareas Hogar page 23",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the Tareas Hogar project page with no stored language"
+      "text" : "I open the Tareas Hogar project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the first figure of the Tareas Hogar project page is the sum of the counts of its area rows"
+      "text" : "figure <position> of the Tareas Hogar project page is the number of <source>",
+      "parameters" : [ "position", "source" ]
     }, {
       "keyword" : "And",
-      "text" : "the first figure of the Tareas Hogar project page is the count of the Tareas Hogar badge"
+      "text" : "the tested areas of the Tareas Hogar project page are a list of outlined pills, with no count, no bar, no share and no total"
+    }, {
+      "keyword" : "And",
+      "text" : "the Tareas Hogar project page shows no count of scenarios"
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Tareas Hogar project page in src/core holds no count of scenarios and no share"
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "source" : "areas in its tested areas list"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "source" : "areas in its tested areas list"
+    } ]
   }, {
     "name" : "Tareas Hogar page 24",
     "steps" : [ {
@@ -958,32 +1024,254 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Tareas Hogar page 30",
+    "name" : "Tareas Hogar page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Tareas Hogar project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero copy of the Tareas Hogar project page holds, in order, the label, the title, the pitch, the callout, the facts and the buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the callout of the Tareas Hogar project page reads \"<callout>\"",
+      "parameters" : [ "callout" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the callout of the Tareas Hogar project page has a sage rule at its left and a dark green <ground> ground",
+      "parameters" : [ "ground" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Tareas Hogar project page in src/core takes its callout from the Tareas Hogar panel, with no second copy of it"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ground" : "#061610",
+      "callout" : "Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima."
+    }, {
+      "language" : "English",
+      "ground" : "#061610",
+      "callout" : "No streaks, no red alerts: every task shows its first step and accepts its minimum version."
+    } ]
+  }, {
+    "name" : "Tareas Hogar page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Tareas Hogar project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the panel's stones span the screen edge to edge behind the hero of the Tareas Hogar project page, fading into the page at their foot"
+    }, {
+      "keyword" : "And",
+      "text" : "the stones of the Tareas Hogar project page are hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "neither the header phone nor the stones of the Tareas Hogar project page cause sideways scroll"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "1024x768",
+      "language" : "English"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish"
+    }, {
+      "size" : "1366x768",
+      "language" : "English"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Tareas Hogar page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Tareas Hogar project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the Tareas Hogar project page are one list in the hero's copy"
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the Tareas Hogar project page is in monospace: its number in bold in the sage <sage>, then its label",
+      "parameters" : [ "sage" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Tareas Hogar project page has a mark or a rule"
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the Tareas Hogar project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Tareas Hogar project page sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "sage" : "#9ed0b4",
+      "columns" : "1"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "sage" : "#9ed0b4",
+      "columns" : "1"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "sage" : "#9ed0b4",
+      "columns" : "1"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English",
+      "sage" : "#9ed0b4",
+      "columns" : "1"
+    } ]
+  }, {
+    "name" : "Tareas Hogar page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Tareas Hogar project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the sections of the Tareas Hogar project page are <rows> rows of the pending list, one under the other in one column",
+      "parameters" : [ "rows" ]
+    }, {
+      "keyword" : "And",
+      "text" : "a rule in <rule> runs over the first row of the Tareas Hogar project page and under every row",
+      "parameters" : [ "rule" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every row of the Tareas Hogar project page opens on an empty checkbox in the gutter, before its name line and its heading"
+    }, {
+      "keyword" : "And",
+      "text" : "the checkboxes of the Tareas Hogar project page are hidden from assistive technology and are not controls"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Tareas Hogar project page has no checkbox"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "rows" : "7",
+      "rule" : "#3a6651"
+    }, {
+      "size" : "720x900",
+      "rows" : "7",
+      "rule" : "#3a6651"
+    }, {
+      "size" : "1920x1080",
+      "rows" : "7",
+      "rule" : "#3a6651"
+    } ]
+  }, {
+    "name" : "Tareas Hogar page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Tareas Hogar project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the research rules of the Tareas Hogar project page are an ordered list of callouts, each with a sage rule at its left and a dark green <ground> ground",
+      "parameters" : [ "ground" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the numbers of the research rules of the Tareas Hogar project page are in sage and hidden from assistive technology"
+    }, {
+      "keyword" : "And",
+      "text" : "the research rules of the Tareas Hogar project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "ground" : "#061610",
+      "columns" : "1"
+    }, {
+      "size" : "719x900",
+      "ground" : "#061610",
+      "columns" : "1"
+    }, {
+      "size" : "720x900",
+      "ground" : "#061610",
+      "columns" : "2"
+    }, {
+      "size" : "1440x900",
+      "ground" : "#061610",
+      "columns" : "2"
+    } ]
+  }, {
+    "name" : "Tareas Hogar page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Tareas Hogar project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every step of section 03 of the Tareas Hogar project page is numbered in a rounded sage square"
+    }, {
+      "keyword" : "And",
+      "text" : "the phone of section 03 of the Tareas Hogar project page sits <place> the steps",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the phone of section 03 of the Tareas Hogar project page is tilted about <tilt>deg to the right",
+      "parameters" : [ "tilt" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "centred under",
+      "tilt" : "3"
+    }, {
+      "size" : "959x900",
+      "place" : "centred under",
+      "tilt" : "3"
+    }, {
+      "size" : "960x900",
+      "place" : "at the right of",
+      "tilt" : "3"
+    }, {
+      "size" : "1440x900",
+      "place" : "at the right of",
+      "tilt" : "3"
+    } ]
+  }, {
+    "name" : "Tareas Hogar page 37",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the Tareas Hogar project page with no stored language"
     }, {
-      "keyword" : "When",
-      "text" : "I print the Tareas Hogar project page"
-    }, {
       "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Tareas Hogar project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Tareas Hogar project page is not printed",
-      "parameters" : [ "piece" ]
+      "text" : "no capture of the Tareas Hogar project page is a button"
     } ],
-    "examples" : [ {
-      "piece" : "stones"
-    }, {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    } ]
+    "examples" : [ ]
   } ]
 }

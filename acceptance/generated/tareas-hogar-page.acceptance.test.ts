@@ -34,5 +34,11 @@ describe("Tareas Hogar page", () => {
 	scenario(feature, 26, "Tareas Hogar page 27");
 	scenario(feature, 27, "Tareas Hogar page 28");
 	scenario(feature, 28, "Tareas Hogar page 29");
-	scenario(feature, 29, "Tareas Hogar page 30");
+	scenario(feature, 29, "Tareas Hogar page 31");
+	scenario(feature, 30, "Tareas Hogar page 32");
+	scenario(feature, 31, "Tareas Hogar page 33");
+	scenario(feature, 32, "Tareas Hogar page 34");
+	scenario(feature, 33, "Tareas Hogar page 35");
+	scenario(feature, 34, "Tareas Hogar page 36");
+	scenario(feature, 35, "Tareas Hogar page 37");
 });

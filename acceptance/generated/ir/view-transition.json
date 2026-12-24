@@ -29,6 +29,8 @@
       "page" : "bdd-pipeline project page"
     }, {
       "page" : "Turnero project page"
+    }, {
+      "page" : "Tareas Hogar project page"
     } ]
   }, {
     "name" : "View transition 2",
@@ -152,6 +154,18 @@
     }, {
       "project" : "Turnero",
       "element" : "label"
+    }, {
+      "project" : "Tareas Hogar",
+      "element" : "phone"
+    }, {
+      "project" : "Tareas Hogar",
+      "element" : "title"
+    }, {
+      "project" : "Tareas Hogar",
+      "element" : "label"
+    }, {
+      "project" : "Tareas Hogar",
+      "element" : "callout"
     } ]
   }, {
     "name" : "View transition 3",
@@ -188,6 +202,9 @@
     }, {
       "project" : "Turnero",
       "elements" : "photo, card, title, label"
+    }, {
+      "project" : "Tareas Hogar",
+      "elements" : "phone, title, label, callout"
     } ]
   }, {
     "name" : "View transition 4",
@@ -226,6 +243,8 @@
       "project" : "bdd-pipeline"
     }, {
       "project" : "Turnero"
+    }, {
+      "project" : "Tareas Hogar"
     } ]
   }, {
     "name" : "View transition 5",
@@ -349,6 +368,18 @@
       "project" : "Turnero",
       "hash" : "#turnero",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Tareas Hogar",
+      "hash" : "#neurohogar",
+      "way" : "the back link of the Tareas Hogar project page"
+    }, {
+      "project" : "Tareas Hogar",
+      "hash" : "#neurohogar",
+      "way" : "the contact's way back button of the Tareas Hogar project page"
+    }, {
+      "project" : "Tareas Hogar",
+      "hash" : "#neurohogar",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -399,6 +430,9 @@
     }, {
       "project" : "Turnero",
       "hash" : "#turnero"
+    }, {
+      "project" : "Tareas Hogar",
+      "hash" : "#neurohogar"
     } ]
   }, {
     "name" : "View transition 7",
@@ -445,6 +479,10 @@
       "rest" : "0.35"
     }, {
       "page" : "Turnero project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Tareas Hogar project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -505,6 +543,9 @@
     }, {
       "project" : "Turnero",
       "hash" : "#turnero"
+    }, {
+      "project" : "Tareas Hogar",
+      "hash" : "#neurohogar"
     } ]
   }, {
     "name" : "View transition 9",
@@ -567,6 +608,9 @@
     }, {
       "project" : "Turnero",
       "hash" : "#turnero"
+    }, {
+      "project" : "Tareas Hogar",
+      "hash" : "#neurohogar"
     } ]
   }, {
     "name" : "View transition 10",
@@ -634,6 +678,12 @@
     }, {
       "project" : "Turnero",
       "arrival" : "a new tab"
+    }, {
+      "project" : "Tareas Hogar",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Tareas Hogar",
+      "arrival" : "a new tab"
     } ]
   }, {
     "name" : "View transition 11",
@@ -660,8 +710,6 @@
       "text" : "no element of the portfolio carries a transition name while the transition runs"
     } ],
     "examples" : [ {
-      "project" : "Tareas Hogar"
-    }, {
       "project" : "Menú"
     } ]
   }, {
@@ -782,6 +830,27 @@
     }, {
       "project" : "Turnero",
       "piece" : "header button"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "pitch"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "figure"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "header button"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "stones"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "checkbox"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "section"
+    }, {
+      "project" : "Tareas Hogar",
+      "piece" : "phone of a section"
     } ]
   }, {
     "name" : "View transition 14",

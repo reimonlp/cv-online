@@ -277,7 +277,7 @@ export const facing = (turn: number) => (turn > 0 ? 'the right' : 'the left');
 
 // ---------- The project pages' layouts and the language a page arrives in (R48, R52, R55, R59, R60) ----------
 
-/** The project pages with a layout of their own (R49, R51 to R56, R61); every other page uses the template of R48. */
+/** The project pages with a layout of their own (R49 to R56, R61); Menú alone uses the template of R48. */
 export const OWN_LAYOUT_PAGES = ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'turnero', 'tareas-hogar'];
 export const hasLayoutOfItsOwn = (id: string) => OWN_LAYOUT_PAGES.includes(id);
 
@@ -316,3 +316,18 @@ export const isPositional = (selector: string) => /:(nth-child|nth-of-type|nth-l
 export const drawsNothing = (value: string | undefined) => value === undefined
   || /^(none|0|0px|transparent|initial|unset|inherit)?(\s+(none|solid|0|0px|transparent))*$/.test(value.trim())
   || !/\d*[1-9]\d*px|#|rgb|[a-z]{3,}\(/.test(value.replace(/\bnone\b|\btransparent\b/g, ''));
+
+// ---------- The Tareas Hogar page's own layout, the app's pending list (R50), written from the spec ----------
+
+/** R50: the sage accent of the page, of its callouts' rules, its pills' text, its rules' numbers and its steps' squares. */
+export const TAREAS_SAGE = '#9ed0b4';
+
+/** R50: a phone tilted "about" an angle is within half a degree of it. */
+export const isAbout = (angle: number, wanted: number) => Math.abs(angle - wanted) < 0.5;
+
+/** R50: the page shows no count of scenarios: a figure right before the word, in either language. */
+export const SCENARIO_COUNT = /\d[\d.,]*\s*(escenarios?|scenarios?)\b/i;
+
+/** R50: a pill has its ends fully round (a radius of at least half its height); a rounded square has soft corners short of that, so it is no ring. */
+export const isPill = (radius: number, height: number) => radius >= height / 2;
+export const isRoundedSquare = (radius: number, width: number, height: number) => width === height && radius > 0 && radius < width / 2;

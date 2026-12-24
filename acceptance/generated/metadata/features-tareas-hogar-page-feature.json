@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/tareas-hogar-page.feature",
   "ir_path": "acceptance/generated/ir/tareas-hogar-page.json",
-  "implementation_hash": "sha256:4a439102f71f1fbccb19c41a28ff2dbaacf282f114c3e4e1e4a1534d67d27161",
+  "implementation_hash": "sha256:52930d73a47d13ac4c709fa85ca91d3d8cdbbd7cd1576bd6b60376dc96270f76",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/tareas-hogar-page.acceptance.test.ts"

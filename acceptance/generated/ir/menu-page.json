@@ -931,5 +931,59 @@
     }, {
       "piece" : "buttons of the contact call to action"
     } ]
+  }, {
+    "name" : "Menú page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the tag of every evolution row of the Menú project page sits <place> its line",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "above"
+    }, {
+      "size" : "719x900",
+      "place" : "above"
+    }, {
+      "size" : "720x900",
+      "place" : "beside"
+    }, {
+      "size" : "1440x900",
+      "place" : "beside"
+    } ]
+  }, {
+    "name" : "Menú page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the app screens of the Menú project page sit <layout>",
+      "parameters" : [ "layout" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "layout" : "one under the other, each with its text beside the phone"
+    }, {
+      "size" : "719x900",
+      "layout" : "one under the other, each with its text beside the phone"
+    }, {
+      "size" : "720x900",
+      "layout" : "side by side in a row"
+    }, {
+      "size" : "1440x900",
+      "layout" : "side by side in a row"
+    } ]
   } ]
 }

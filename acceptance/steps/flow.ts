@@ -78,6 +78,12 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     card: { panel: '.work-copy', page: '.tn-card' },
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.eyebrow', page: '.tn-card .kicker' }
+  },
+  'Tareas Hogar': {
+    phone: { panel: '.hero-phone .droid', page: '.th-phone .droid' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.kicker', page: '.th-copy .kicker' },
+    callout: { panel: '.callout', page: '.th-callout' }
   }
 };
 
@@ -403,7 +409,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages with a layout of their own that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|stones|checkbox|phone of a section|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -412,11 +418,17 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
         'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' },
         'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
-        Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' }
+        Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' },
+        // The stones are drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
+        'Tareas Hogar': { pitch: 'main .th-copy .pitch', figure: 'main .th-facts li', 'header button': 'main .th-copy .actions a, main .th-copy .actions button', stones: 'main .th-hero', checkbox: 'main .th-box', section: 'main .th-task', 'phone of a section': 'main .th-side, main .th-screens figure' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
       const found = Array.from(page.document.querySelectorAll(selector));
       if (!found.length) fail(`The page has no ${piece}`);
+      if (piece === 'stones') {
+        for (const node of found) if (nameOf(page, node, w) || page.sheet.value(node, 'view-transition-name', w.media, { pseudo: true })) fail('The stones carry a name');
+        return;
+      }
       for (const node of named(page, w)) if (found.some((item) => item.contains(node))) fail(`The ${piece} carries a name (${node.className || node.tagName})`);
     } },
     { pattern: /^no element of the (<project>) project page carries a transition name$/, run: (w, project) => {

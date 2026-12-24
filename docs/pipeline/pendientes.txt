@@ -1,6 +1,0 @@
-germinator-page
-tareas-hogar-page
-menu-page
-project-page
-pyzza-page
-view-transition

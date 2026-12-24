@@ -35,4 +35,6 @@ describe("Menú page", () => {
 	scenario(feature, 27, "Menú page 28");
 	scenario(feature, 28, "Menú page 29");
 	scenario(feature, 29, "Menú page 30");
+	scenario(feature, 30, "Menú page 31");
+	scenario(feature, 31, "Menú page 32");
 });
