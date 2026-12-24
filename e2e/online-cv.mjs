@@ -1440,7 +1440,19 @@ async function clickAt({ x, y }) {
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
   await sleep(60);
 }
-const openShot = async (shot) => clickAt(await shotCentre(shot.caption, shot.scope));
+// Closing the viewer gives the focus back to the capture that opened it, which may scroll to it: the click waits
+// until this capture stands still under the pointer, and it must open this capture.
+const openShot = async (shot) => {
+  let centre = {};
+  await until(async () => {
+    const before = centre;
+    centre = await shotCentre(shot.caption, shot.scope);
+    return before.x === centre.x && before.y === centre.y && await evaluate(`Boolean(document.elementFromPoint(${centre.x}, ${centre.y})?.closest(${JSON.stringify(`${shot.scope} [data-role="zoom"]`)}))`);
+  }, `the ${shot.name} capture still under the pointer`);
+  await clickAt(centre);
+  const { open: opened, title } = await viewerNow();
+  assert.deepEqual([opened, title], [true, shot.caption], `the click opens the ${shot.name} capture`);
+};
 const viewerNow = () => evaluate(`(() => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
   const matrix = image ? new DOMMatrix(getComputedStyle(image).transform) : new DOMMatrix();
   return { open: Boolean(dialog?.open), title: dialog?.querySelector('.viewer-title').textContent, hint: dialog?.querySelector('.viewer-hint').textContent,
