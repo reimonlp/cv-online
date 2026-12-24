@@ -229,3 +229,23 @@ test('R56 (S10, S11, S13, S14, S15): the Centro de Estudiantes page draws the vo
     assert.deepEqual([...document.querySelectorAll('.cs-lessons figcaption')].map((caption) => caption.textContent), lessons.flatMap((course) => course.shots.map((shot) => shot.caption[language])));
   }
 });
+
+test('R57 (S32, S33, S35, S37): the Menú page states the width of its month alone, and draws its list, boxes and merge as text', () => {
+  const page = projectPage('menu');
+  const [shopping, gates] = ['shopping', 'gates'].map((id) => page.sections.find((section) => section.id === id));
+  const sizesOf = (document, selector) => document.querySelector(selector).getAttribute('sizes');
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, page);
+    // The month is wider than the other pages' windows, which keep their own width.
+    assert.match(sizesOf(document, '.mn-window img'), /918px$/);
+    assert.match(sizesOf(setup(language, projectPage('pyzza')).document, '.pz-window img'), /640px, 100vw$/);
+    assert.equal(document.querySelectorAll('main button, main input, main dl').length, 0, 'still captures, no control and no row of figures');
+    const items = [...document.querySelectorAll('.mn-list > li')];
+    assert.deepEqual(items.map((item) => [item.querySelector('p').textContent, [...item.querySelectorAll('ul > li')].map((meal) => meal.textContent)]),
+      shopping.needs.map((need) => [`${need.name[language]} ${need.amount}`, need.uses.map((use) => `${use.recipe[language]} ${use.amount}`)]));
+    for (const { firstElementChild: box } of items) assert.deepEqual([box.className, box.getAttribute('aria-hidden'), box.childNodes.length], ['mn-box', 'true', 0]);
+    const { theirs, result } = gates.merge;
+    assert.deepEqual([...document.querySelectorAll('.mn-merge s')].map((row) => row.textContent), theirs.rows.filter((row) => row.lost).map((row) => row.text[language]));
+    assert.deepEqual([...document.querySelectorAll('.mn-form li')].map((row) => row.querySelector('small')?.textContent), result.rows.map((row) => result.marks[row.by]?.[language]));
+  }
+});

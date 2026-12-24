@@ -1,7 +1,7 @@
-// The project pages (R48): each renders its page data of src/core/pages.mjs in the page language, with the
-// layout of its own or with the template. The case diagram is the panel's own markup, so ui/case plays it;
+// The project pages (R48): each renders its page data of src/core/pages.mjs in the page language, with a
+// layout of its own. The case diagram is the panel's own markup, so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
-import { codeParts, hasOwnLayout, sectionCall, sectionName } from '../core/pages.mjs';
+import { codeParts, sectionCall, sectionName } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
 import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -35,6 +35,8 @@ const phone = (document, { src, alt }, language, extra = {}) =>
   android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
 // A desktop capture sits in the site's window frame, titled by its caption (R43), in a television or bare; a photo sits on its own.
 const WINDOW_WIDTH = '(min-width: 960px) 640px, 100vw';
+// Menú's month spans the page's column, less the open day's room from 960px (project.css, .mn-window), inside the window's 1px borders.
+const MONTH_WIDTH = '(max-width: 719px) calc(100vw - 42px), (max-width: 959px) calc(100vw - 82px), (max-width: 1119px) calc(100vw - 202px), 918px';
 const still = (document, capture, language, extra = {}) => {
   if (capture.frame === 'window') return h(document, 'div', { class: 'browser' },
     windowBar(document, capture.caption[language]),
@@ -54,19 +56,6 @@ const stillClass = (capture) => (['window', 'tv', 'screen'].includes(capture.fra
 const headline = (document, page, language) =>
   h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language]));
 const pitch = (document, page, language) => h(document, 'p', { class: 'pitch' }, page.pitch[language]);
-
-// The template's header: the label, title, pitch and buttons beside the page's capture, then the figures.
-function intro(document, page, language) {
-  return h(document, 'section', { class: 'intro', 'aria-labelledby': `${page.id}-title` },
-    h(document, 'div', { class: 'grid-bg', 'aria-hidden': 'true' }),
-    h(document, 'div', { class: 'intro-copy' },
-      label(document, page, language, 'kicker'),
-      headline(document, page, language),
-      pitch(document, page, language),
-      actions(document, page.actions, language)),
-    h(document, 'figure', { class: stillClass(page.capture) }, still(document, page.capture, language, { loading: 'eager' })),
-    h(document, 'dl', { class: 'figures' }, pairs(document, page.figures, language)));
-}
 
 // Figures as the terms of a description list, the value over its line.
 const pairs = (document, figures, language) => figures.map((figure) => h(document, 'div', {},
@@ -101,12 +90,8 @@ const builtWith = (document, { chips, body }, language) => [
   h(document, 'p', {}, body[language])
 ];
 
-// What each kind of section holds: `head` is its number and name line with its heading.
+// The section bodies more than one layout takes, or that stand as they are: `head` is the section's name line with its heading.
 const BODIES = {
-  problem: (document, section, language, head) => [head, h(document, 'p', {}, section.body[language])],
-  gates: (document, section, language, head) => [head, lead(document, section, language), titledList(document, 'ul', 'cards', section.cards, language)],
-  speed: (document, section, language, head) => [head, h(document, 'ul', { class: 'rows' }, section.rows.map((row) =>
-    h(document, 'li', {}, h(document, 'code', {}, row.tag[language]), h(document, 'p', {}, row.text[language]))))],
   // Germinator's layers, from the interface down to the board, with the link to the next one between them.
   layers: (document, section, language, head) => [head, h(document, 'ol', { class: 'tiers' }, section.layers.flatMap((layer) => [
     h(document, 'li', { class: layer.parts ? 'tier core' : 'tier' },
@@ -163,22 +148,13 @@ const BODIES = {
   stack: (document, section, language, head) => [head, ...builtWith(document, section, language)]
 };
 
-// A section with no body of its own shows its number and heading only.
-const headOnly = (document, section, language, head) => head;
-
-const numbered = (document, section, language, page) => h(document, 'section', { class: `block ${section.id}`, 'aria-labelledby': `${section.id}-title` },
-  (BODIES[section.id] ?? headOnly)(document, section, language, [
-    h(document, 'p', { class: 'num' }, sectionName(page, section)[language]),
-    h(document, 'h2', { id: `${section.id}-title` }, section.title[language])
-  ]).flat());
-
 const contact = (document, { id, title, text, actions: items }, language) => h(document, 'section', { class: 'block cta', id, 'aria-labelledby': `${id}-title` },
   h(document, 'h2', { id: `${id}-title` }, title[language]),
   h(document, 'p', {}, text[language]),
   actions(document, items, language));
 
 // Renders a project page in the state's language: the document's language, title and description, the
-// top bar with the way back and the language toggle, then the header, the numbered sections and the call to action.
+// top bar with the way back and the language toggle, then what the page's own layout draws.
 export function renderProjectPage(document, state, page) {
   state.language = resolveLanguage(state.language);
   const { language } = state;
@@ -186,15 +162,11 @@ export function renderProjectPage(document, state, page) {
   document.title = page.documentTitle[language];
   document.querySelector('meta[name="description"]')?.setAttribute('content', page.description[language]);
 
-  const own = hasOwnLayout(page) ? LAYOUTS[page.id] : null;
-  const main = own ? h(document, 'main', { class: own.name }, own.render(document, page, language)) : h(document, 'main', {},
-    intro(document, page, language),
-    page.sections.map((section) => numbered(document, section, language, page)),
-    contact(document, page.contact, language));
+  const { name, render } = LAYOUTS[page.id];
   const toggle = languageToggle(document, language);
   (document.querySelector('#app') ?? document.body).replaceChildren(
     h(document, 'header', { class: 'topbar' }, link(document, page.back, language, { class: 'back' }), toggle),
-    main);
+    h(document, 'main', { class: name }, render(document, page, language)));
   toggle.addEventListener('click', () => {
     state.language = nextLanguage(state.language);
     renderProjectPage(document, state, page);
@@ -203,17 +175,17 @@ export function renderProjectPage(document, state, page) {
   });
 }
 
-// ---------- Pages with a structure of their own: each continues its panel's look ----------
+// ---------- The layouts: each page continues its panel's look ----------
 
 const sectionOf = (page, id) => page.sections.find((section) => section.id === id);
-// A section's name line, without its number on these pages, and its heading.
+// A section's name line, without its number, and its heading.
 const heading = (document, page, section, language, kind = 'h2') => [
   h(document, 'p', { class: 'tag' }, sectionName(page, section)[language]),
   h(document, kind, { id: `${section.id}-title` }, section.title[language])
 ];
 const part = (document, section, className, ...children) =>
   h(document, 'section', { class: `part part-${section.id} ${className}`.trim(), 'aria-labelledby': `${section.id}-title` }, ...children);
-// A section a layout takes from the template's bodies, under its own heading, classed with the layout's prefix.
+// A section a layout takes from the shared bodies, under its own heading, classed with the layout's prefix.
 const borrowed = (document, page, language, prefix) => (section, key) =>
   part(document, section, `${prefix}-${key}`, BODIES[key](document, section, language, heading(document, page, section, language)).flat());
 // The first role id between backticks in a text: the command a step is about.
@@ -631,10 +603,10 @@ function menuLayout(document, page, language) {
       h(document, 'figure', { class: 'mn-tilt' }, phone(document, how.capture, language))),
     part(document, month, 'mn-month', head(month), lead(document, month, language),
       h(document, 'div', { class: 'mn-screens' },
-        h(document, 'figure', { class: 'mn-window' }, still(document, month.month, language)),
+        h(document, 'figure', { class: 'mn-window' }, still(document, month.month, language, { sizes: MONTH_WIDTH })),
         h(document, 'figure', { class: 'mn-day' }, phone(document, month.day, language)))),
     part(document, shopping, 'mn-shopping', h(document, 'div', {}, head(shopping), lead(document, shopping, language), h(document, 'p', { class: 'mn-note' }, shopping.note[language])),
-      // The list as the app writes it, each item with the meals that ask for it; the boxes are decoration.
+      // Each item with its total and, as the page's own explanation, the meals behind it: the app's list shows only name and amount. The boxes are decoration.
       h(document, 'ul', { class: 'mn-list' }, shopping.needs.map((item) => h(document, 'li', {},
         h(document, 'span', { class: 'mn-box', 'aria-hidden': 'true' }),
         h(document, 'p', {}, h(document, 'b', {}, `${item.name[language]} ${item.amount}`)),

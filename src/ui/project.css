@@ -24,32 +24,21 @@ body.project {
 .topbar .back { display: inline-flex; align-items: center; min-height: 44px; color: #cbd5e1; font: 13px var(--font-mono); text-decoration: none; }
 .topbar .back:hover { color: var(--c); }
 
-/* ---------- Header: label, title, pitch, buttons, capture and four figures ---------- */
+/* ---------- Header: the label, the pitch and the buttons every page has ---------- */
 
-.intro { position: relative; isolation: isolate; padding: 28px 0 40px; }
-.grid-bg { position: absolute; inset: -40px -50vw 0; z-index: -1; background-image: linear-gradient(rgba(148, 163, 184, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .06) 1px, transparent 1px); background-size: 36px 36px; mask-image: linear-gradient(#000 60%, transparent); }
 .project .kicker { margin: 0 0 18px; color: #94a3b8; font: 12px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
-.intro h1 { margin: 0; font-size: clamp(44px, 12vw, 88px); line-height: 1; color: #fff; }
-.intro h1 em { font-style: normal; color: var(--c); }
 .pitch { max-width: 36ch; margin: 18px 0 24px; font-size: clamp(18px, 4.6vw, 24px); line-height: 1.4; color: #e2e8f0; }
 .project .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 .project .btn { padding: 0 18px; border: 1px solid var(--c); background: var(--c); color: #022c22; font: 600 14px var(--font); }
 .project .btn.outline { background: transparent; color: var(--c); box-shadow: none; }
 .project .btn.outline:hover { background: #34d3991a; }
 
-.figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 32px 0 0; }
-.figures div { padding: 14px 16px; border: 1px solid #1e293b; border-radius: 12px; background: #0f172acc; }
-.figures dt { font: 700 clamp(28px, 8vw, 40px) var(--font-display); color: var(--c); }
-.figures dd { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: #94a3b8; }
-
-/* ---------- Sections: a number and name line, a heading and its body ---------- */
+/* ---------- Sections: the contact's block, and the bodies more than one page draws ---------- */
 
 .block { padding: 48px 0; border-top: 1px solid #1e293b; }
-.block .num { margin: 0 0 10px; color: var(--c); font: 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
-.block .num ~ h2 { scroll-margin-top: 32px; }
 .block h2 { margin: 0 0 16px; font-size: clamp(26px, 7vw, 40px); line-height: 1.1; color: #fff; }
 .block > p { max-width: 64ch; margin: 0 0 12px; font-size: 16px; line-height: 1.65; color: #cbd5e1; }
-:is(.stages, .rows) code { padding: 1px 6px; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; font: 13px var(--font-mono); }
+.stages code { padding: 1px 6px; border: 1px solid #334155; border-radius: 6px; background: #0f172a; color: #e2e8f0; font: 13px var(--font-mono); }
 
 /* The numbered steps of a section. */
 .stages { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: stage; }
@@ -68,20 +57,14 @@ body.project {
 }
 .case-body { padding: 20px 18px 18px; }
 
-/* 03: the gate cards, one, two and three columns. */
+/* The cards, one, two and three columns. */
 .cards { display: grid; gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
 .cards li { padding: 18px; border: 1px solid #1e293b; border-radius: 12px; background: linear-gradient(#0f172a, #020617); }
 .cards h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
 .cards h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .cards p { margin: 0; font-size: 14px; line-height: 1.55; color: #94a3b8; }
 
-/* 04: a tag over its line, beside it from 720px. */
-.rows { display: grid; margin: 8px 0 0; padding: 0; list-style: none; }
-.rows li { display: grid; gap: 6px; padding: 16px 0; border-bottom: 1px dashed #1e293b; }
-.rows code { justify-self: start; color: var(--c); }
-.rows p { margin: 0; font-size: 15px; line-height: 1.55; color: #cbd5e1; }
-
-/* 05: one bar per tested area, its count over the largest (R48). */
+/* One bar per tested area, its count over the largest. */
 .bars { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
 .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; }
 .bars .name { font: 600 16px var(--font); }
@@ -89,9 +72,9 @@ body.project {
 .bars .fill { display: block; width: var(--w); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #059669, var(--c)); }
 .bars b { font: 600 15px var(--font-mono); color: var(--c); }
 
-/* 06: the chips, then the paragraph. */
-:is(.stack, .part-stack) .chips { gap: 6px; margin: 0 0 18px; }
-:is(.stack, .part-stack) .chips li { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
+/* What a project is built with: the chips, then the paragraph. */
+.part-stack .chips { gap: 6px; margin: 0 0 18px; }
+.part-stack .chips li { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
 
 /* The contact call to action closes the page. */
 .cta { text-align: center; }
@@ -101,16 +84,11 @@ body.project {
 @media (min-width: 720px) {
   .project main { padding-inline: 40px; }
   .topbar { padding-inline: max(40px, 50% - 520px); }
-  .intro { padding: 56px 0 64px; }
-  .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .rows li { grid-template-columns: 210px minmax(0, 1fr); align-items: baseline; gap: 24px; }
   .block { padding: 72px 0; }
 }
 @media (min-width: 960px) {
   .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .intro { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 28px; align-items: end; }
-  .figures { grid-column: 1 / -1; }
 }
 
 /* ---------- Germinator (R49): near-black green, its bright green, and amber for what fails ---------- */
@@ -124,9 +102,9 @@ body.germinator {
   background: radial-gradient(circle at 80% 0, #12301f 0, transparent 45%) no-repeat, #070b08;
 }
 .germinator .topbar { background: linear-gradient(#070b08 70%, #070b0800); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .menu) .kicker, .menu .figures dd { color: var(--soft); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) .block, .menu .figures div { border-color: var(--edge); }
-:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) :is(.block > p:not(.num), .stages > li, .rows p) { color: var(--text); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .menu) .kicker { color: var(--soft); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) .block { border-color: var(--edge); }
+:is(.germinator, .tareas-hogar, .turnero, .reibot, .menu) :is(.block > p, .stages > li) { color: var(--text); }
 .germinator .btn { color: #04140b; }
 .germinator .btn.outline { color: var(--c); }
 .germinator .btn.outline:hover { background: #38e28d1a; }
@@ -236,14 +214,8 @@ body.menu {
   background: radial-gradient(circle at 82% 0, #f58e5b30 0, transparent 46%) no-repeat, #161311;
 }
 .menu .topbar { background: linear-gradient(#161311 70%, #16131100); }
-.menu .figures div { background: #221d1999; }
 .menu .btn { color: #1c120c; }
 .menu .btn.outline:hover { background: #f58e5b1a; }
-.menu .grid-bg { background-image: linear-gradient(#f58e5b0b 1px, transparent 1px), linear-gradient(90deg, #f58e5b0b 1px, transparent 1px); }
-.menu .bars .track { background: #2a221d; }
-.menu .rows li { border-bottom-color: var(--edge); }
-.menu .rows code { border-color: var(--edge); background: #221d1999; color: var(--c); }
-.menu .cards li { border-color: var(--edge); background: linear-gradient(#241d18, #1a1512); }
 .apps { grid-template-columns: 1fr; }
 .apps li { display: flex; flex-direction: column; border-color: var(--edge); background: linear-gradient(#1d172b, #130f1d); }
 .apps p { color: var(--soft); }
@@ -275,7 +247,7 @@ body.menu {
 .still { width: min(230px, 70%); margin: 28px auto 0; }
 :is(.still, .views figure) img { display: block; width: 100%; height: auto; }
 
-/* 02: the layers from the interface down to the board, joined by their links. */
+/* The layers from the interface down to the board, joined by their links. */
 .tiers { max-width: 880px; margin: 28px 0 0; padding: 0; list-style: none; }
 .tier { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(#0e1a13, #0a110d); }
 .tier.core { border-color: var(--c); box-shadow: 0 0 40px #38e28d1f; }
@@ -289,7 +261,7 @@ body.menu {
 .outs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
 .outs li { padding: 4px 10px; border: 1px solid #2a5f42; border-radius: 6px; color: #dfeae2; font: 12px var(--font-mono); }
 
-/* 02: the cabinet's render, a numbered marker over each part. */
+/* The cabinet's render, a numbered marker over each part. */
 .model { margin: 8px auto 0; width: 100%; max-width: 520px; }
 .model .shot { position: relative; isolation: isolate; }
 .model .shot::before { content: ''; position: absolute; inset: 4% -6%; z-index: -1; background: radial-gradient(closest-side, #ff2fa433, transparent); }
@@ -297,15 +269,12 @@ body.menu {
 .pin { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid #070b08; border-radius: 50%; background: var(--c); color: #03140a; font: 700 14px var(--font-mono); box-shadow: 0 2px 10px #000a; }
 .model figcaption { margin-top: 10px; text-align: center; color: var(--soft); font-size: 13px; line-height: 1.5; }
 
-/* 04: the advisor's steps and its capture. */
-.advisor { display: grid; gap: 4px; }
-
-/* 05: the app's screens, each beside its text on phones and over it in a row from 720px. */
+/* The app's screens, each beside its text on phones and over it in a row from 720px. */
 .views { display: grid; gap: 22px; margin: 24px 0 0; padding: 0; list-style: none; }
 .views li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 18px; align-items: center; }
 .views figure { margin: 0; }
 
-/* 06: a bar per area, its name over it on phones and beside it from 720px. */
+/* A bar per area, its name over it on phones and beside it from 720px. */
 .germinator .bars .track { display: block; background: #12211a; }
 .areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
@@ -320,9 +289,6 @@ body.menu {
   .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
   .areas .name { grid-column: auto; }
 }
-@media (min-width: 960px) {
-  .advisor { grid-template-columns: minmax(0, 1fr) 250px; gap: 72px; align-items: center; }
-}
 
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
 
@@ -330,7 +296,7 @@ body.menu {
   body.project, body.germinator, body.tareas-hogar, body.turnero, body.reibot, body.curso-inicial, body.cinema, body.pyzza, body.centro-estudiantes, body.menu { background: #fff; color: #111; }
   :is(.germinator, .tareas-hogar, .turnero, .reibot, .curso-inicial, .cinema, .pyzza, .centro-estudiantes, .menu) .topbar { background: none; }
   .topbar { position: static; padding: 0 0 4mm; background: none; }
-  .topbar [data-role="language-toggle"], .intro .actions, #contacto .actions, .grid-bg { display: none; }
+  .topbar [data-role="language-toggle"], #contacto .actions { display: none; }
   .project main { max-width: none; padding: 0; }
   /* Every text outside the window frame and the logo prints dark on the page's white; the frame prints as on screen. */
   .topbar *, .project main :not(figure, figure *, .bdd-mark, .bdd-mark *, .track, .track *) {
@@ -339,22 +305,22 @@ body.menu {
     box-shadow: none !important;
     text-shadow: none !important;
   }
-  .project main :is(.figures div, .cards li, .stages code, .rows code, .stack .chips li, .tier, .fails, .outs li) { border-color: #999 !important; }
+  .project main :is(.cards li, .stages code, .tier, .fails, .outs li) { border-color: #999 !important; }
   .stages > li::before { color: #111; border-color: #999; }
   .model figcaption { color: #111 !important; }
   .cards h3::before { display: none; }
   /* A heading never ends a page without its body. */
-  .num, .block h2 { break-after: avoid; }
+  .block h2 { break-after: avoid; }
   .bars .track { background: #e2e8f0; }
   .bars .fill { background: #059669; }
   .case-frame, .bars .track { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .block, .intro { padding: 6mm 0; }
+  .block { padding: 6mm 0; }
   .case-frame { margin-top: 6mm; break-inside: avoid; }
-  .cards li, .rows li, .bars li, .figures div, .tier, .views li, .still, .model { break-inside: avoid; }
+  .cards li, .bars li, .tier, .views li, .still, .model { break-inside: avoid; }
   .more { display: inline; }
 }
 
-/* ---------- Pages with a structure of their own (reiBOT, Pyzza!): each continues its panel ---------- */
+/* ---------- The layouts: each page continues its panel ---------- */
 
 .part { padding: 64px 0 0; }
 .part .tag { margin: 0 0 10px; color: var(--c); font: 12px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
@@ -758,7 +724,7 @@ body.cinema { overflow-x: clip; }
   .cn-strip li + li { margin-top: 0; }
 }
 
-/* On paper both pages print as the template's (R48): no buttons, nothing tilted. */
+/* On paper reiBOT and Pyzza! print under the rules above (R48): no buttons, nothing tilted. */
 @media print {
   .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
   .pz-rules .ticket, .pz-screens li figure { rotate: none !important; transform: none !important; }
@@ -960,7 +926,8 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .mn-phone { width: min(62vw, 280px); }
 .mn-tilt { width: min(58vw, 250px); }
 :is(.mn-phone, .mn-tilt, .mn-day) .droid { width: 100%; filter: drop-shadow(0 28px 54px #000b); }
-:is(.mn-copy, .part-advisor > div) { position: relative; z-index: 1; }
+/* The copies stand over the phones' shadows, which would darken them. */
+:is(.mn-copy, .mn-how > div) { position: relative; z-index: 1; }
 .recipe-page .android .screen-area > img { aspect-ratio: 780 / 1560; }
 .recipe-page .kicker { width: fit-content; margin: 0 0 12px; }
 .recipe-page h1 { width: fit-content; margin: 0 0 16px; font-size: clamp(60px, 16vw, 116px); line-height: .92; letter-spacing: -.045em; color: #fdf6ee; }
