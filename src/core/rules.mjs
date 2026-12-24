@@ -52,7 +52,7 @@ export const IMAGES = {
   'turnero-monitor.webp': { width: 2880, height: 1620, variants: [640], sizes: SHOT_STRIP },
   ...named(['turnero-puesto', 'turnero-config'], { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP }),
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
-  // R57: the Menú phone captures, and its desktop capture framed in the page header
+  // R57: the Menú phone captures, and the desktop calendar framed in the page's month section
   ...named(['menu-recetas', 'menu-receta', 'menu-dia'], { width: 780, height: 1560, variants: [480], sizes: '(max-width: 959px) 130px, 220px' }),
   'menu-mes.webp': { width: 2000, height: 1840, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
   ...named(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) => `${view}-mobile`),

@@ -1,6 +1,5 @@
 // Copy of the project pages (R48, R49), one entry per project, each text in both languages side by side.
-// The template renders any entry, so another project gets a page by adding its data here; most pages then get a
-// layout of their own (OWN_LAYOUTS).
+// Another project can get a page: it needs its data here, in both languages, and a layout of its own in the UI.
 // Addresses are relative to the page, which lives one level below the portfolio.
 import { PROFILE, margaritaReceipt, panel, shot, site, t, tech, textPairs } from './panels.mjs';
 
@@ -1226,8 +1225,9 @@ function menuPage() {
     shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button')),
     shot('menu-dia.webp', t('Jueves 17 de diciembre: tarta de zapallo y ensalada mixta en el almuerzo, omelette en la cena', 'Thursday 17 December: pumpkin tart and mixed salad for lunch, an omelette for dinner'))
   ]);
-  // The desktop calendar in the site's window frame (R43).
+  // R57 (S32): the desktop calendar in the site's window frame (R43).
   const month = shot('menu-mes.webp', t('El calendario de diciembre en la computadora: almuerzos y cenas de cada día, con el jueves 17 marcado', 'The December calendar on a computer: each day’s lunches and dinners, with Thursday 17 marked'), t('menu.reimon.dev'));
+  // R57 (S28, S38): the tested areas, by name only; the hero's second fact counts them.
   const areas = [
     t('Entrar, grupos e invitaciones', 'Sign-in, groups and invitations'),
     t('Recetas, buscador y sugerencias', 'Recipes, search and suggestions'),
@@ -1235,7 +1235,7 @@ function menuPage() {
     t('El calendario del mes', 'The month’s calendar'),
     t('La lista de compras y sus tildes', 'The shopping list and its ticks')
   ];
-  // What the captured week (13 to 19 December) adds up to, as the app counts it: one amount per meal that uses it.
+  // R57 (S35): an item of the captured week (13 to 19 December) with the meals behind it; its total is always their sum.
   const need = (name, unit, ...uses) => ({
     name, amount: `${uses.reduce((sum, use) => sum + use.amount, 0)}${unit}`, uses: uses.map(({ recipe, amount }) => ({ recipe, amount: `${amount}${unit}` }))
   });
@@ -1388,12 +1388,12 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
 
-// R48, R49, R50, R51, R52, R53, R54, R55, R56, R61 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline, Turnero del CED, Tareas Hogar), built around their piece; Menú alone uses the template.
+// R48 (S4): the pages with a layout of their own, which are all ten.
 const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero', 'tareas-hogar', 'menu'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
-// R49, R50, R52, R53, R54, R55, R56 (S3, S10, S16): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
-// with a layout of its own, numbered ("02 · Cómo se usa") on the template.
+// R48 (S4): the name line of a section, { es, en }: the data may number it ("02 · Cómo se usa"), a page with a layout of its own
+// shows it without the number ("Cómo se usa").
 export function sectionName(page, section) {
   if (!hasOwnLayout(page)) return section.name;
   const unnumbered = (text) => text.replace(/^\d+\s*·\s*/, '');

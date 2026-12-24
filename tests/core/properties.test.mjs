@@ -317,7 +317,7 @@ test('property: code parts rejoin to the text without backticks', () => {
   assert.deepEqual(codeParts('un `rol` aquí'), [{ text: 'un ', code: false }, { text: 'rol', code: true }, { text: ' aquí', code: false }]);
 });
 
-test('property: every project page has both languages in every text and, when it lists uses, its first figure sums their counts (and their shares are bars) or, when they hold none, counts the uses (R48, R50, R61)', () => {
+test('property: every project page has both languages in every text and, when it lists uses, one figure (the second on Menú, the first elsewhere) sums their counts (and their shares are bars) or, when they hold none, counts the uses (R48, R50, R57, R61)', () => {
   assert.ok(PAGES.length > 0);
   for (const page of PAGES) {
     for (const pair of pageStrings(page)) {
@@ -331,7 +331,8 @@ test('property: every project page has both languages in every text and, when it
     if (used) {
       const counted = used.uses.some((use) => use.count !== undefined);
       const total = counted ? used.uses.reduce((sum, use) => sum + use.count, 0) : used.uses.length;
-      assert.equal(page.figures[0].value.en.replaceAll(',', ''), String(total), page.id);
+      const figure = page.figures[page.id === 'menu' ? 1 : 0];
+      assert.equal(figure.value.en.replaceAll(',', ''), String(total), page.id);
       if (counted) {
         assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
         assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
@@ -537,17 +538,15 @@ test('property: the arrival language is what resolving the stored value gives, a
   for (const error of [new Error('refused'), 'refused', null, undefined]) assert.equal(arrivalLanguage(() => { throw error; }), resolveLanguage(undefined));
 });
 
-test('property: a section name loses its number exactly on a page with a layout of its own, and never changes the text beyond it (R49, R52, R55, R56)', () => {
+test('property: a section name loses its number on every page, and never changes the text beyond it (R48, R49, R52, R55, R56, R57)', () => {
   for (const page of PAGES) {
     for (const section of page.sections) {
       const name = sectionName(page, section);
       assert.deepEqual(Object.keys(name), Object.keys(section.name));
       for (const language of LANGUAGES) {
-        if (hasOwnLayout(page)) {
-          assert.doesNotMatch(name[language], /^\d+\s*·/);
-          assert.ok(section.name[language].endsWith(name[language]));
-          assert.deepEqual(sectionName(page, { name }), name, 'idempotent');
-        } else assert.equal(name[language], section.name[language]);
+        assert.doesNotMatch(name[language], /^\d+\s*·/);
+        assert.ok(name[language] && section.name[language].endsWith(name[language]));
+        assert.deepEqual(sectionName(page, { name }), name, 'idempotent');
       }
     }
   }
@@ -602,8 +601,6 @@ test('property: a section has a call exactly when its page has call data, number
       assert.ok(calls.every((call) => call === undefined), page.id);
       continue;
     }
-    // The template draws no calls, so only a page with a layout of its own may declare them.
-    assert.ok(hasOwnLayout(page), page.id);
     assert.deepEqual(calls.map((call) => call.number), calls.map((_, place) => `T0${place + 1}`), page.id);
     for (const call of calls) for (const language of LANGUAGES) assert.ok(call.word[language].trim(), `${page.id}: ${language}`);
     for (const other of [page.contact, page.sections[0] && { ...page.sections[0] }, undefined, null]) assert.equal(sectionCall(page, other), undefined, page.id);
@@ -641,23 +638,25 @@ test("property: every image a project page names is a registered one, save its p
   }
 });
 
-test('property: a capture shown as a bare photo is placed by a layout of its own: the template draws no such frame', () => {
+test('property: a capture shown as a bare photo is described in both languages and carries no caption (R48, R51, R56)', () => {
   const frames = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => frames(item, found));
     else if (node && typeof node === 'object') {
-      if (node.frame === 'photo') found.push(node.src);
+      if (node.frame === 'photo') found.push(node);
       Object.values(node).forEach((item) => frames(item, found));
     }
     return found;
   };
-  for (const page of PAGES.filter((item) => !hasOwnLayout(item))) assert.deepEqual(frames(page), [], page.id);
+  const photos = PAGES.flatMap((page) => frames(page));
+  assert.ok(photos.length > 0, 'some page shows a bare photo');
+  for (const photo of photos) assert.ok(photo.src && photo.alt?.es && photo.alt?.en && !photo.caption, photo.src);
 });
 
 // Every node of a project page's data, the page itself included.
 const nodes = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodes)] : []);
 
-test('property: a page has a layout of its own or uses the template, which Menú alone does, and every section is named in the data with its place number, the same in both languages (R48, R50)', () => {
-  assert.deepEqual(PAGES.filter((page) => !hasOwnLayout(page)).map((page) => page.id), ['menu']);
+test('property: every page has a layout of its own, and every section is named in the data with its place number, the same in both languages (R48, R50, R57)', () => {
+  for (const page of PAGES) assert.ok(hasOwnLayout(page), page.id);
   for (const page of PAGES) page.sections.forEach((section, index) => {
     for (const language of LANGUAGES) assert.ok(section.name[language].startsWith(`0${index + 1} · `), `${page.id}: ${section.name[language]}`);
   });
@@ -669,9 +668,9 @@ test("property: a callout of a project page is its panel's own record, never an 
   for (const page of withCallout) assert.equal(page.callout, PANELS.find((item) => item.page?.href === `${page.id}/`).callout, page.id);
 });
 
-test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R50)', () => {
+test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R50, R57)', () => {
   const byName = PAGES.filter((page) => page.sections.some((section) => section.uses?.every((use) => use.count === undefined)));
-  assert.ok(byName.some((page) => page.id === 'tareas-hogar'));
+  for (const id of ['tareas-hogar', 'menu']) assert.ok(byName.some((page) => page.id === id), id);
   for (const page of byName) {
     for (const node of nodes(page)) for (const key of ['count', 'share', 'scenarios']) assert.equal(node[key], undefined, `${page.id}: ${key}`);
     const badge = PANELS.find((item) => item.page?.href === `${page.id}/`).scenarios;

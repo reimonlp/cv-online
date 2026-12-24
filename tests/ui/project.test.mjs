@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { PAGES, hasOwnLayout, projectPage, sectionName } from '../../src/core/pages.mjs';
+import { PAGES, projectPage, sectionName } from '../../src/core/pages.mjs';
 import { panel } from '../../src/core/panels.mjs';
 import { createCasePlayer, watchCase } from '../../src/ui/case.mjs';
 import { CASE_FRAME, renderProjectPage } from '../../src/ui/project.mjs';
@@ -25,14 +25,14 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('every page renders its data in either language, with its own layout or the template; any other one falls back to Spanish', () => {
+test('every page renders its data in either language, with a layout of its own and unnumbered name lines; any other language falls back to Spanish', () => {
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
     assert.equal(document.querySelector('.pitch').textContent, page.pitch[language]);
-    assert.equal(document.querySelector('main').classList.length > 0, hasOwnLayout(page), `${page.id}: a layout of its own names its main`);
-    const nameLines = hasOwnLayout(page) ? '.tag' : '.num';
-    assert.deepEqual([...document.querySelectorAll(nameLines)].map((node) => node.textContent), page.sections.map((section) => sectionName(page, section)[language]));
+    assert.ok(document.querySelector('main').classList.length > 0, `${page.id}: a layout of its own names its main`);
+    assert.equal(document.querySelectorAll('main .num').length, 0, page.id);
+    assert.deepEqual([...document.querySelectorAll('.tag')].map((node) => node.textContent), page.sections.map((section) => sectionName(page, section)[language]));
     assert.equal(document.querySelectorAll('main section:not(section section)').length, page.sections.length + 2);
   }
 });

@@ -277,8 +277,8 @@ export const facing = (turn: number) => (turn > 0 ? 'the right' : 'the left');
 
 // ---------- The project pages' layouts and the language a page arrives in (R48, R52, R55, R59, R60) ----------
 
-/** The project pages with a layout of their own (R49 to R56, R61); Menú alone uses the template of R48. */
-export const OWN_LAYOUT_PAGES = ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'turnero', 'tareas-hogar'];
+/** The project pages with a layout of their own (R49 to R57, R61), which are all ten. */
+export const OWN_LAYOUT_PAGES = ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'turnero', 'tareas-hogar', 'menu'];
 export const hasLayoutOfItsOwn = (id: string) => OWN_LAYOUT_PAGES.includes(id);
 
 /** On a page with a layout of its own a section's name line carries no number: "01 · El problema" is "El problema" (R52, R55). */

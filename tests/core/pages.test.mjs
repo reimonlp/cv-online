@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, hasOwnLayout, pageStrings, projectPage, sectionCall, sectionName, usageRows } from '../../src/core/pages.mjs';
-import { hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
+import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
 const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
@@ -705,38 +705,128 @@ test('R56 (S12, S14, S16, S17, S74): the systems lead to their own pages, the co
 const menu = projectPage('menu');
 const menuPart = (id) => menu.sections.find((item) => item.id === id);
 
-test('R57 (S1, S4, S12–S17): the Menú page: its title, back link, window capture, three buttons and figures, and the panel links to it', () => {
+test('R57 (S25, S26, S27): the Menú page: its title, description, back link, pitch, the panel\'s open recipe and three buttons, and the panel links to it', () => {
   const home = panel('menu');
   assert.deepEqual([menu.title, menu.eyebrow, menu.chapter], [home.title, home.eyebrow, 'software']);
   assert.deepEqual(menu.documentTitle, both('Menú — reimon.dev'));
+  assert.deepEqual(menu.description, both(
+    'Menú: una PWA de código abierto donde una casa comparte sus recetas, arma el menú del mes y saca la lista de compras, todo en tiempo real.',
+    'Menú: an open-source PWA where a household shares its recipes, plans the month’s meals and gets its shopping list, all in real time.'
+  ));
   assert.equal(menu.back.href, '../#menu');
-  assert.deepEqual(menu.actions.map((action) => action.href), ['#contacto', 'https://menu.reimon.dev/', 'https://github.com/neurohogar/meal-planner']);
-  assert.deepEqual([menu.capture.src, menu.capture.frame, menu.capture.caption], ['assets/site/menu-escritorio.webp', 'window', both('menu.reimon.dev')]);
-  assert.deepEqual(menu.figures.map((figure) => figure.value.es), ['92', '145', '6', '0']);
-  assert.equal(home.scenarios, 92);
+  assert.deepEqual(menu.pitch, both(
+    '«¿Qué comemos esta semana y qué compramos?» se contesta en un solo lugar. La casa carga sus recetas, las reparte en el mes y la lista de compras sale sumada, en el teléfono de todos y al instante.',
+    '“What are we eating this week, and what do we buy?” gets answered in one place. The household adds its recipes, spreads them over the month, and the shopping list comes out added up, on everyone’s phone at once.'
+  ));
+  assert.deepEqual(menu.capture, { src: 'assets/site/menu-receta.webp', alt: home.shots[0].alt });
+  assert.deepEqual(menu.actions, [
+    { href: '#contacto', label: both('Hablemos', "Let's talk") },
+    { href: 'https://menu.reimon.dev/', label: both('Abrir Menú ↗', 'Open Menú ↗') },
+    { href: 'https://github.com/neurohogar/meal-planner', label: both('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
+  ]);
   assert.deepEqual(home.page, { href: 'menu/', label: both('Explorar la app →', 'Explore the app →') });
-  assert.ok(onlyOnThePage(menu.capture.src), 'the desktop window lives only on this page');
 });
 
-test('R57 (S18, S20–S24): seven sections; four steps, four cards, two screens, five progress rows, four areas that add up to the badge', () => {
-  assert.equal(menu.sections.length, 7);
-  menu.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
-  assert.equal(menuPart('advisor').steps.length, 4);
-  assert.equal(menuPart('gates').cards.length, 4);
-  assert.deepEqual(menuPart('app').screens.map((screen) => screen.src), ['assets/site/menu-recetas.webp', panel('menu').shots[0].src]);
-  assert.ok(onlyOnThePage(menuPart('app').screens[0].src), 'the recipe list lives only on this page');
-  assert.deepEqual(menuPart('speed').rows.map((row) => row.tag.es), ['16 dic', '17 dic', '18 dic', 'Ahora', 'Después']);
+test('R57 (S28, S38): three facts, none a count that ages; the second counts the tested areas, which are names only, in their written order', () => {
+  assert.deepEqual(menu.figures, [
+    { value: both('1'), label: both('link para sumar a toda la casa', 'link to bring in the whole household') },
+    { value: both('5'), label: both('áreas con escenarios Gherkin, probadas por mutación', 'areas with Gherkin scenarios, tested by mutation') },
+    { value: both('0'), label: both('reglas o avisos sobre lo que se come', 'rules or warnings about what you eat') }
+  ]);
   const { uses, more } = menuPart('tested');
-  assert.deepEqual(uses.map((use) => use.count), [32, 28, 18, 14]);
-  assert.equal(uses.reduce((sum, use) => sum + use.count, 0), panel('menu').scenarios);
-  assert.deepEqual(uses.map((use) => use.share), [1, 28 / 32, 18 / 32, 14 / 32]);
-  assert.equal(more.href, '../bdd-pipeline/');
+  assert.deepEqual(uses, [
+    { name: both('Entrar, grupos e invitaciones', 'Sign-in, groups and invitations') },
+    { name: both('Recetas, buscador y sugerencias', 'Recipes, search and suggestions') },
+    { name: both('Dos personas editando la misma receta', 'Two people editing the same recipe') },
+    { name: both('El calendario del mes', 'The month’s calendar') },
+    { name: both('La lista de compras y sus tildes', 'The shopping list and its ticks') }
+  ]);
+  assert.deepEqual(more, { href: '../bdd-pipeline/', label: both('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') });
 });
 
-test('R57 (S2, S26, S27): the contact leads back to the panel; nothing names the author, an endpoint or the private notes', () => {
+test('R57 (S29): seven sections, from the problem to the stack, each with its name line and its heading; none tells the progress', () => {
+  assert.deepEqual(menu.sections.map(({ name, title }) => [name, title]), [
+    [both('01 · El problema', '01 · The problem'), both('Qué comemos y qué compramos', 'What we eat and what we buy')],
+    [both('02 · Cómo se usa', '02 · How it works'), both('De la invitación a la mesa', 'From the invitation to the table')],
+    [both('03 · El mes', '03 · The month'), both('Todo el mes a la vista', 'The whole month in view')],
+    [both('04 · Las compras', '04 · The shopping'), both('La lista se escribe sola', 'The list writes itself')],
+    [both('05 · En tiempo real', '05 · In real time'), both('Dos personas, la misma receta', 'Two people, one recipe')],
+    [both('06 · Cómo está probado', '06 · How it is tested'), both('Todo probado, del link a los tildes', 'Everything tested, from the link to the ticks')],
+    [both('07 · Con qué está hecho', '07 · What it is built with'), both('Un core puro y cáscaras finas', 'A pure core and thin shells')]
+  ]);
+  assert.ok(menu.sections.every((item) => !item.rows), 'no dated progress rows');
+});
+
+test('R57 (S31, S32): four steps beside the recipe list, and the month in a window with one open day; the three captures live only on this page', () => {
+  assert.deepEqual(menuPart('advisor').steps.map((step) => [step.lead.es, step.lead.en]), [['Invitar.', 'Invite.'], ['Cargar.', 'Add.'], ['Buscar.', 'Search.'], ['Planificar.', 'Plan.']]);
+  const list = menuPart('advisor').capture;
+  const { month, day } = menuPart('app');
+  assert.deepEqual(list, { src: 'assets/site/menu-recetas.webp', alt: both('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button') });
+  assert.deepEqual(month, {
+    src: 'assets/site/menu-mes.webp',
+    alt: both('El calendario de diciembre en la computadora: almuerzos y cenas de cada día, con el jueves 17 marcado', 'The December calendar on a computer: each day’s lunches and dinners, with Thursday 17 marked'),
+    caption: both('menu.reimon.dev'),
+    frame: 'window'
+  });
+  assert.deepEqual(day, {
+    src: 'assets/site/menu-dia.webp',
+    alt: both('Jueves 17 de diciembre: tarta de zapallo y ensalada mixta en el almuerzo, omelette en la cena', 'Thursday 17 December: pumpkin tart and mixed salad for lunch, an omelette for dinner')
+  });
+  for (const { src } of [list, month, day]) assert.ok(onlyOnThePage(src), `${src} is not on the portfolio`);
+  assert.deepEqual(Object.keys(IMAGES).filter((file) => file.startsWith('menu-')).sort(), ['menu-dia.webp', 'menu-mes.webp', 'menu-receta.webp', 'menu-recetas.webp'], 'no other Menú capture is on the site');
+});
+
+test('R57 (S33, S34, S35): four items of the shopping, each with the total of its meals, in the order of their Spanish names', () => {
+  const { needs } = menuPart('shopping');
+  const written = (language) => needs.map(({ name, amount, uses }) => [`${name[language]} ${amount}`, uses.map((use) => `${use.recipe[language]} ${use.amount}`)]);
+  assert.deepEqual(written('es'), [
+    ['Cebolla 6', ['Guiso de lentejas 1', 'Ensalada mixta 1', 'Sopa de calabaza 1', 'Tarta de zapallo 2', 'Ensalada mixta 1']],
+    ['Huevos 9', ['Tarta de zapallo 3', 'Omelette 4', 'Milanesas 2']],
+    ['Papa 8', ['Guiso de lentejas 3', 'Sopa de calabaza 1', 'Pollo al limón 4']],
+    ['Queso cremoso 300 g', ['Tarta de zapallo 200 g', 'Omelette 100 g']]
+  ]);
+  assert.deepEqual(written('en'), [
+    ['Onion 6', ['Lentil stew 1', 'Mixed salad 1', 'Squash soup 1', 'Pumpkin tart 2', 'Mixed salad 1']],
+    ['Eggs 9', ['Pumpkin tart 3', 'Omelette 4', 'Milanesas 2']],
+    ['Potato 8', ['Lentil stew 3', 'Squash soup 1', 'Lemon chicken 4']],
+    ['Soft cheese 300 g', ['Pumpkin tart 200 g', 'Omelette 100 g']]
+  ]);
+  const names = needs.map(({ name }) => name.es);
+  assert.deepEqual(names, [...names].sort((one, other) => one.localeCompare(other, 'es')));
+});
+
+test('R57 (S36, S37): the merge of two people on one recipe: what each wrote, the row that loses, and the form with whose each row is', () => {
+  const { merge: { yours, theirs, result }, cards } = menuPart('gates');
+  assert.deepEqual(yours, { who: both('Vos, editando', 'You, editing'), rows: [{ text: both('Porciones: 8', 'Servings: 8') }, { text: both('Zapallo 1,5 kg', 'Pumpkin 1.5 kg') }] });
+  assert.deepEqual(theirs, {
+    who: both('Otra persona guarda', 'Someone else saves'),
+    rows: [{ text: both('Porciones: 6', 'Servings: 6'), lost: both('queda la tuya', 'yours wins') }, { text: both('Cebolla 3', 'Onion 3') }, { text: both('Nuez moscada', 'Nutmeg') }]
+  });
+  assert.deepEqual([result.who, result.notice, result.title], [both('Tu formulario', 'Your form'), both('Otro miembro cambió esta receta.', 'Another member changed this recipe.'), both('Tarta de zapallo', 'Pumpkin tart')]);
+  assert.deepEqual(result.marks, { yours: both('tuyo', 'yours'), theirs: both('del otro', 'theirs') });
+  assert.deepEqual(result.rows.map(({ text, by }) => [text.es, text.en, by]), [
+    ['Porciones: 8', 'Servings: 8', 'yours'],
+    ['Zapallo 1,5 kg', 'Pumpkin 1.5 kg', 'yours'],
+    ['Cebolla 3', 'Onion 3', 'theirs'],
+    ['Queso cremoso 200 g', 'Soft cheese 200 g', undefined],
+    ['Huevos 3', 'Eggs 3', undefined],
+    ['Sal a gusto', 'Salt to taste', undefined],
+    ['Nuez moscada', 'Nutmeg', 'theirs']
+  ]);
+  // The marked rows are exactly each side's rows minus the one that lost, which is not in the form.
+  const marked = (side) => result.rows.filter((row) => row.by === side).map((row) => row.text);
+  assert.deepEqual(marked('yours'), yours.rows.map((row) => row.text));
+  assert.deepEqual(marked('theirs'), theirs.rows.filter((row) => !row.lost).map((row) => row.text));
+  for (const { text } of theirs.rows.filter((row) => row.lost)) assert.ok(result.rows.every((row) => row.text.es !== text.es && row.text.en !== text.en), text.es);
+  assert.deepEqual(cards.map((card) => [card.title.es, card.title.en]), [
+    ['Lo tuyo se queda', 'Yours stays'], ['Lo del otro llega', 'Theirs arrives'], ['Fila por fila', 'Row by row'], ['Un aviso, solo si hace falta', 'One notice, only when needed']
+  ]);
+});
+
+test('R57 (S23, S25): the contact leads back to the panel; the page names no progress, no count that ages, no author, endpoint or private notes', () => {
   assert.deepEqual(menu.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#menu']);
   assert.doesNotMatch(JSON.stringify(menu), /Ramón|Ligorria|Agus|service_role|supabase\.co|localhost/i);
-  assert.match(menuPart('speed').rows[3].text.es, /calendario/);
+  assert.doesNotMatch(JSON.stringify(menu), /\b92\b|\b145\b|casos de edición|simultaneous-editing|Cómo avanza|How it is going|18 dic|en desarrollo|pronto|\bsoon\b/i);
 });
 
 // Every capture a page shows, wherever it is nested.
@@ -749,13 +839,12 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R50, R51, R52, R53, R54, R55, R56, R59, R61 (S1, S2, S3, S4, S5, S6, S16): only the bdd-pipeline, Germinator, Tareas Hogar, Turnero del CED, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; Menú alone uses the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
-  assert.deepEqual(PAGES.filter((item) => !hasOwnLayout(item)).map((item) => item.id), ['menu']);
+test('R48 (S1, S4): the ten project pages, Menú included, have a layout of their own', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
   assert.equal(hasOwnLayout(undefined), false);
 });
 
-test('R49, R52, R53, R54, R55, R56, R61 (S3, S10, S28): a page with a layout of its own names its sections without their number; the template keeps it', () => {
+test('R48 (S4), R49, R52, R53, R54, R55, R56, R57, R61: every page names its sections without the number their data carries', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(germinator, item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -780,11 +869,12 @@ test('R49, R52, R53, R54, R55, R56, R61 (S3, S10, S28): a page with a layout of 
     both('El problema', 'The problem'), both('Cómo funciona', 'How it works'), both('Los gates', 'The gates'),
     both('Velocidad', 'Speed'), both('En uso', 'In use'), both('Con qué está hecho', 'What it is built with')
   ]);
-  for (const item of PAGES.filter(hasOwnLayout)) {
+  assert.deepEqual(menu.sections.map((item) => sectionName(menu, item)), [
+    both('El problema', 'The problem'), both('Cómo se usa', 'How it works'), both('El mes', 'The month'), both('Las compras', 'The shopping'),
+    both('En tiempo real', 'In real time'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
+  ]);
+  for (const item of PAGES) {
     for (const part of item.sections) for (const text of Object.values(sectionName(item, part))) assert.doesNotMatch(text, /\d\s*·/, text);
-  }
-  for (const item of PAGES.filter((one) => !hasOwnLayout(one))) {
-    for (const part of item.sections) assert.deepEqual(sectionName(item, part), part.name, item.id);
   }
 });
 
