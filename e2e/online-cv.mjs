@@ -4863,7 +4863,10 @@ flow('Flow 45 — Menú panel and project page', async () => {
       badge: section.querySelector('.built-badge').textContent.replace(/\\s+/g, ''), badgeAt: [badge.left - section.getBoundingClientRect().left < innerWidth / 2, section.getBoundingClientRect().bottom - badge.bottom < 80],
       links: [...section.querySelectorAll('a')].map((node) => node.getAttribute('href')), button: [link.textContent, style.backgroundColor, style.color],
       phones: section.querySelectorAll('.android').length, captures: section.querySelectorAll('[data-role="zoom"]').length, phoneRight: phone.left >= copy.right - 1,
-      captions: [...section.querySelectorAll('figcaption')].filter(${SEEN}).length, text: section.innerText }; })()`);
+      captions: [...section.querySelectorAll('figcaption')].filter(${SEEN}).length, text: section.innerText,
+      yaw: Math.round(${YAW}(section.querySelector('.hero-phone .droid'))), glow: ${GLOW}(section.querySelector('.hero-phone')) }; })()`);
+  // The other way from Tareas Hogar's, which is turned 12deg toward its copy (Flow 32).
+  assert.deepEqual([shown.yaw, shown.glow], [-12, true], 'the phone turned about 12deg toward the copy, with a soft glow behind it');
   assert.deepEqual([shown.before, shown.after], ['neurohogar', 'disparate'], 'Menú after Tareas Hogar and before Mate, Tinta y Disparate');
   assert.equal(shown.label, home.eyebrow.es);
   assert.ok(shown.ground.includes('linear-gradient') && shown.ground.includes('rgb(22, 19, 17)') && shown.ground.includes('rgb(74, 42, 26)'), `the warm gradient from #161311 to #4a2a1a: ${shown.ground}`);
@@ -4879,19 +4882,22 @@ flow('Flow 45 — Menú panel and project page', async () => {
   await clickOn('#menu [data-role="zoom"]');
   await sleep(250);
   assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] img')?.getAttribute('src')`), home.shots[0].src, 'the capture opens in the viewer');
+  assert.equal((await viewerNow()).title, home.shots[0].caption.es, 'the viewer is captioned with the capture\'s caption');
   await press('Escape');
   await sleep(250);
   assert.equal(await evaluate(`document.activeElement?.closest('#menu [data-role="zoom"]') !== null`), true, 'Escape returns focus to the capture');
 
-  // Step 3: below 960px the copy, then the phone; the button and the capture stay whole; the panel fits every size.
-  for (const size of FIT_SIZES) {
-    await openIn('en', '#menu', size);
-    const m = await evaluate(`(() => { const section = document.getElementById('menu'); const img = section.querySelector('[data-role="zoom"] img'); const own = img.getBoundingClientRect();
-      const copy = section.querySelector('.lead').getBoundingClientRect();
-      return { button: ${SEEN}(section.querySelector('.to-page a')), capture: ${SEEN}(img) && Math.abs(own.width / own.height - img.naturalWidth / img.naturalHeight) < 0.03,
-        order: innerWidth >= 960 ? own.left >= copy.right : own.top >= copy.bottom }; })()`);
-    assert.deepEqual(m, { button: true, capture: true, order: true }, `${size}: what the Menú panel shows`);
-    await panelFits('menu', `${size} en`);
+  // Step 3: below 960px the copy, then the phone; the button and the capture stay whole; the panel fits every size in both languages.
+  for (const language of ['es', 'en']) {
+    for (const size of FIT_SIZES) {
+      await openIn(language, '#menu', size);
+      const m = await evaluate(`(() => { const section = document.getElementById('menu'); const img = section.querySelector('[data-role="zoom"] img'); const own = img.getBoundingClientRect();
+        const copy = section.querySelector('.lead').getBoundingClientRect();
+        return { button: ${SEEN}(section.querySelector('.to-page a')), capture: ${SEEN}(img) && Math.abs(own.width / own.height - img.naturalWidth / img.naturalHeight) < 0.03,
+          order: innerWidth >= 960 ? own.left >= copy.right : own.top >= copy.bottom }; })()`);
+      assert.deepEqual(m, { button: true, capture: true, order: true }, `${size} ${language}: what the Menú panel shows`);
+      await panelFits('menu', `${size} ${language}`);
+    }
   }
 
   // Step 4: the page opens in the stored language, its ground, glow and accent; the toggle and the way back.
@@ -4963,6 +4969,8 @@ flow('Flow 45 — Menú panel and project page', async () => {
         areas: [...document.querySelectorAll('ul.mn-areas > li')].map((area) => { const style = getComputedStyle(area); return [area.textContent, area.children.length, parseFloat(style.borderBottomWidth) > 0 && style.borderBottomStyle]; }),
         tested: [document.querySelector('.mn-tested').textContent, document.querySelectorAll('.mn-tested :is(.track, .bars, progress, meter)').length],
         chips: [...document.querySelectorAll('.mn-stack .chips li')].map((node) => node.textContent),
+        built: ((list, paragraph) => [paragraph.textContent, paragraph.getBoundingClientRect().top >= list.getBoundingClientRect().bottom])(document.querySelector('.mn-stack .chips'), document.querySelector('.mn-stack .chips ~ p')),
+        shopping: [...document.querySelectorAll('.mn-shopping p:not(.tag)')].filter((node) => !node.closest('.mn-list')).map((node) => node.textContent),
         email: (({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('#contacto a[href^="mailto:"]'))),
         anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
     })()`);
@@ -5009,6 +5017,9 @@ flow('Flow 45 — Menú panel and project page', async () => {
     assert.deepEqual([/\d/.test(content.tested[0]), content.tested[1]], [false, 0], `${language}: no count, bar, percentage or total`);
     assert.deepEqual(content.chips, part('stack').chips.map((chip) => chip[language]));
     assert.deepEqual([content.chips[0], content.chips.at(-1)], ['Svelte 5', 'AGPL-3.0']);
+    assert.deepEqual(content.built, [part('stack').body[language], true], `${language}: the paragraph under the chips`);
+    // Step 10: no other text in the section, so none says that the app shows the meals behind an amount.
+    assert.deepEqual(content.shopping, [part('shopping').lead[language], part('shopping').note[language]], `${language}: the shopping section's lead and note, and no other paragraph`);
     assert.deepEqual(content.email, [TERRACOTTA, 'rgb(28, 18, 12)'], `${language}: the contact button's terracotta`);
     assert.deepEqual(content.anchors, ['../#menu', '#contacto', 'https://menu.reimon.dev/ _blank noopener noreferrer', 'https://github.com/neurohogar/meal-planner _blank noopener noreferrer', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#menu'], `${language}: seven links, two in a new tab`);
 
@@ -5048,7 +5059,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
       const [wide, tablet] = [width >= 960, width >= 720];
       assert.deepEqual([m.wide, m.past, m.band], [0, [], [true, true]], `${at}: the band edge to edge, no sideways scroll, nothing past the sides`);
       assert.deepEqual([m.hero, m.how, m.problem, m.shopping], Array(4).fill([wide, !wide]), `${at}: the hero, the steps, the problem and the shopping beside or under`);
-      assert.deepEqual([Math.abs(m.turns[0]), Math.abs(m.turns[1]), Math.sign(m.turns[0]) === -Math.sign(m.turns[1])], wide ? [12, 10, true] : [0, 0, true], `${at}: the phones' turns (${m.turns})`);
+      assert.deepEqual(m.turns.slice(0, 2), wide ? [-12, 10] : [0, 0], `${at}: the hero's phone turned toward the copy, the steps' the other way (${m.turns})`);
       assert.deepEqual(m.straight, [!wide, !wide, true, true], `${at}: the phones straight below 960px, the open day and the window always`);
       assert.deepEqual([m.facts, m.rules], [true, tablet ? 2 : 1], `${at}: the facts in one column, the rules two by two or one under the other`);
       // The page's column, less the open day's room from 960px.
@@ -5119,8 +5130,16 @@ flow('Flow 45 — Menú panel and project page', async () => {
     assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(8).keys()], `${language}: Tab reaches every control and nothing else`);
   }
 
-  // Steps 5, 13 and 14: the jump stays here, and the bdd-pipeline link and the last button lead inside the site.
+  // Steps 5, 13 and 14: the two new tabs cannot reach back, the jump stays here, and the bdd-pipeline link and the last button lead inside the site.
   await open({ fresh: true, path: PATH });
+  for (const [position, address] of [[2, 'https://menu.reimon.dev/'], [3, 'https://github.com/neurohogar/meal-planner']]) {
+    const selector = `.mn-copy .actions a:nth-child(${position})`;
+    await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    const tab = await clickOpensTab(selector);
+    assert.equal(tab.canAccessOpener, false, `${selector} cannot reach back`);
+    assert.equal(await evaluate(`document.querySelector('${selector}').href`), address, `${selector} leads to ${address}`);
+  }
+  await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
   await clickOn('.mn-copy .actions a:first-child');
   await sleep(200);
   assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/menu/', '#contacto', true]);
@@ -5137,6 +5156,19 @@ flow('Flow 45 — Menú panel and project page', async () => {
   assert.doesNotMatch(entry, /\d+ (?:escenarios|pruebas)|en desarrollo/, 'the Menú entry gives no count and nothing unfinished');
   for (const text of ['Gobierna Tareas Hogar, Menú, Germinator', 'reiBOT — bot de WhatsApp para grupos estudiantiles']) assert.ok(cv.includes(text), `cv.html names "${text}"`);
   assert.ok(cv.indexOf('Mate, Tinta y Disparate — sitio') < cv.indexOf('Menú — recetas'), 'the Menú entry follows Mate, Tinta y Disparate');
+  // cv.pdf says the same, on two A4 pages.
+  const pdf = join(profile, 'cv-menu.pdf');
+  writeFileSync(pdf, Buffer.from(await (await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`)).arrayBuffer()));
+  const converted = spawnSync('pdftotext', [pdf, '-'], { encoding: 'utf8' });
+  if (converted.status === 0) {
+    const printed = converted.stdout.slice(converted.stdout.indexOf('Menú — recetas compartidas en tiempo real'), converted.stdout.indexOf('bdd-pipeline — CLI BDD')).replace(/\s+/g, ' ');
+    for (const text of ['menu.reimon.dev', 'github.com/neurohogar/meal-planner', '2026', 'Svelte 5', 'TypeScript', 'Supabase', 'campo por campo. Con calendario del mes y lista de compras; probada con escenarios BDD y pgTAP.']) assert.ok(printed.includes(text), `the Menú entry of cv.pdf names "${text}"`);
+    assert.doesNotMatch(printed, /\d+ (?:escenarios|pruebas)|en desarrollo/, 'the Menú entry of cv.pdf gives no count and nothing unfinished');
+    assert.equal(converted.stdout.split('\f').filter((sheet) => sheet.trim()).length, 2, 'cv.pdf is two pages');
+  }
+  // `npm run check:cv`: two A4 sheets, the contact data and the QR.
+  const checked = spawnSync(process.execPath, ['scripts/check-cv.mjs'], { encoding: 'utf8' });
+  assert.equal(checked.status, 0, `check:cv: ${checked.stdout}${checked.stderr}`);
 });
 
 flow('Flow 46 — Panels variety', async () => {
@@ -5246,7 +5278,7 @@ flow('Flow 46 — Panels variety', async () => {
   }
 
   // Steps 8 and 9: what left the panels lives on the project pages as still images, none on the portfolio; the polaroids, the phone version and the prints are gone.
-  const GONE = /pizza-paparella|pizza-primera-venta|mtd-mobile|friends-sound|friends-show|polaroid/;
+  const GONE = /pizza-paparella|pizza-primera-venta|mtd-mobile|friends-sound|friends-show|menu-escritorio|polaroid/;
   await openIn('es', '');
   const portfolio = await evaluate(`Object.fromEntries([...document.querySelectorAll('section[id]')].map((section) => [section.id, [...section.querySelectorAll('img')].map((image) => new URL(image.src).pathname)]))`);
   const anywhere = Object.values(portfolio).flat();
