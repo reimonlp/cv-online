@@ -3,7 +3,7 @@
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { codeParts, sectionCall, sectionName } from '../core/pages.mjs';
 import { panel } from '../core/panels.mjs';
-import { nextLanguage, resolveLanguage } from '../core/rules.mjs';
+import { imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
@@ -35,8 +35,6 @@ const phone = (document, { src, alt }, language, extra = {}) =>
   android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
 // A desktop capture sits in the site's window frame, titled by its caption (R43), in a television or bare; a photo sits on its own.
 const WINDOW_WIDTH = '(min-width: 960px) 640px, 100vw';
-// Menú's month spans the page's column, less the open day's room from 960px (project.css, .mn-window), inside the window's 1px borders.
-const MONTH_WIDTH = '(max-width: 719px) calc(100vw - 42px), (max-width: 959px) calc(100vw - 82px), (max-width: 1119px) calc(100vw - 202px), 918px';
 const still = (document, capture, language, extra = {}) => {
   if (capture.frame === 'window') return h(document, 'div', { class: 'browser' },
     windowBar(document, capture.caption[language]),
@@ -627,7 +625,7 @@ function menuLayout(document, page, language) {
       h(document, 'figure', { class: 'mn-tilt' }, phone(document, how.capture, language))),
     part(document, month, 'mn-month', head(month), lead(document, month, language),
       h(document, 'div', { class: 'mn-screens' },
-        h(document, 'figure', { class: 'mn-window' }, still(document, month.month, language, { sizes: MONTH_WIDTH })),
+        h(document, 'figure', { class: 'mn-window' }, still(document, month.month, language, { sizes: imageEntry(month.month.src).sizes })),
         h(document, 'figure', { class: 'mn-day' }, phone(document, month.day, language)))),
     part(document, shopping, 'mn-shopping', h(document, 'div', {}, head(shopping), lead(document, shopping, language), h(document, 'p', { class: 'mn-note' }, shopping.note[language])),
       shoppingList(document, shopping.needs, language)),

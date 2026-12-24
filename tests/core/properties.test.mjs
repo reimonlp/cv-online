@@ -4,7 +4,7 @@ import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, 
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed, usageRows } from '../../src/core/pages.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -677,5 +677,49 @@ test('property: a page that lists its areas or uses by name only shows no count 
       assert.doesNotMatch(pair[language], /\d\s*(escenarios|scenarios)/i, page.id);
       if (badge) assert.ok(![String(badge), groupedNumber(badge)[language]].some((total) => pair[language].includes(total)), `${page.id}: ${pair[language]}`);
     }
+  }
+});
+
+test('property: a shopping item totals its meals, whatever their amounts, in their unit, and keeps every meal in order (R57)', () => {
+  const next = random(11);
+  for (let i = 0; i < 200; i++) {
+    const unit = ['', ' g', ' ml'][i % 3];
+    const uses = Array.from({ length: 1 + Math.floor(between(next, 0, 8)) }, (_, at) => ({ recipe: `dish ${at}`, amount: Math.floor(between(next, 0, 5000)) }));
+    const name = { es: `n${i}`, en: `m${i}` };
+    const given = structuredClone(uses);
+    const item = shoppingNeed(name, unit, uses);
+    assert.equal(item.name, name);
+    assert.equal(item.amount, `${uses.reduce((sum, use) => sum + use.amount, 0)}${unit}`);
+    assert.deepEqual(item.uses, uses.map((use) => ({ recipe: use.recipe, amount: `${use.amount}${unit}` })));
+    assert.equal(shoppingNeed(name, unit, [...uses].reverse()).amount, item.amount, 'the order of the meals does not change the total');
+    assert.deepEqual(uses, given, 'the meals are not changed');
+  }
+});
+
+test("property: the form of a merge marks exactly each side's own rows that did not lose, and never holds a row that lost (R57)", () => {
+  const merges = PAGES.flatMap((page) => page.sections.filter((section) => section.merge).map((section) => section.merge));
+  assert.ok(merges.length > 0);
+  for (const { yours, theirs, result } of merges) {
+    for (const [side, { rows }] of Object.entries({ yours, theirs })) {
+      const marked = result.rows.filter((row) => row.by === side).map((row) => row.text);
+      const kept = rows.filter((row) => !row.lost).map((row) => row.text);
+      assert.equal(marked.length, kept.length, side);
+      marked.forEach((text, at) => assert.equal(text, kept[at], `${side}: ${text.es}`));
+      assert.ok(result.marks[side].es && result.marks[side].en, side);
+    }
+    for (const { text } of [...yours.rows, ...theirs.rows].filter((row) => row.lost)) {
+      for (const language of LANGUAGES) assert.ok(result.rows.every((row) => row.text[language] !== text[language]), text[language]);
+    }
+  }
+});
+
+test('property: whatever number a section name carries, and whatever follows it, only the number goes (R48)', () => {
+  const next = random(13);
+  for (let i = 0; i < 200; i++) {
+    const words = Array.from({ length: 1 + Math.floor(between(next, 0, 4)) }, () => `w${next().toString(36).slice(2, 8)}`).join([' ', ' · ', ' - '][i % 3]);
+    const prefix = `${String(Math.floor(between(next, 0, 1000))).padStart(1 + (i % 3), '0')}${['·', ' · ', '  ·  '][i % 3]}`;
+    const name = sectionName({ name: { es: `${prefix}${words}`, en: words } });
+    assert.deepEqual(name, { es: words, en: words });
+    assert.deepEqual(sectionName({ name }), name);
   }
 });

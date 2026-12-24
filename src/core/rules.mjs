@@ -54,7 +54,8 @@ export const IMAGES = {
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),
   // R57: the Menú phone captures, and the desktop calendar framed in the page's month section
   ...named(['menu-recetas', 'menu-receta', 'menu-dia'], { width: 780, height: 1560, variants: [480], sizes: '(max-width: 959px) 130px, 220px' }),
-  'menu-mes.webp': { width: 2000, height: 1840, variants: [1000], sizes: '(max-width: 959px) 90vw, 600px' },
+  // Menú's month spans its page's column, less the open day's room from 960px, inside the window's 1px borders.
+  'menu-mes.webp': { width: 2000, height: 1840, variants: [1000], sizes: '(max-width: 719px) calc(100vw - 42px), (max-width: 959px) calc(100vw - 82px), (max-width: 1119px) calc(100vw - 202px), 918px' },
   ...named(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) => `${view}-mobile`),
     { ...PHONE, sizes: '(max-width: 719px) 28vw, 150px' }),
   'pyzza-margarita.webp': { width: 2276, height: 1150, variants: [1000], sizes: '(max-width: 959px) 30vw, 640px' },

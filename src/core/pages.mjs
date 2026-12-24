@@ -1218,6 +1218,48 @@ function centroPage() {
 const MENU_REPOSITORY = 'https://github.com/neurohogar/meal-planner';
 const MENU_APP = 'https://menu.reimon.dev/';
 
+// R57 (S35): an item of the shopping list, { name, amount, uses }, from the meals that ask for it, each
+// { recipe, amount }: its total is always their sum, never typed. Amounts are whole, and `unit` follows each one.
+export function shoppingNeed(name, unit, uses) {
+  return {
+    name,
+    amount: `${uses.reduce((sum, use) => sum + use.amount, 0)}${unit}`,
+    uses: uses.map(({ recipe, amount }) => ({ recipe, amount: `${amount}${unit}` }))
+  };
+}
+
+// R57 (S37): the merge of two people's changes to one recipe, by the app's own rules. The form holds each side's own
+// rows, marked with whose they are, so it cannot say something else than what each one wrote; the row that lost stays out.
+function menuMerge(title) {
+  const row = (es, en) => ({ text: t(es, en) });
+  const servings = row('Porciones: 8', 'Servings: 8');
+  const pumpkin = row('Zapallo 1,5 kg', 'Pumpkin 1.5 kg');
+  const lostServings = { ...row('Porciones: 6', 'Servings: 6'), lost: t('queda la tuya', 'yours wins') };
+  const onion = row('Cebolla 3', 'Onion 3');
+  const nutmeg = row('Nuez moscada', 'Nutmeg');
+  const by = (side, { text }) => ({ text, by: side });
+  return {
+    yours: { who: t('Vos, editando', 'You, editing'), rows: [servings, pumpkin] },
+    theirs: { who: t('Otra persona guarda', 'Someone else saves'), rows: [lostServings, onion, nutmeg] },
+    result: {
+      title,
+      who: t('Tu formulario', 'Your form'),
+      notice: t('Otro miembro cambió esta receta.', 'Another member changed this recipe.'),
+      // Yours first, then what only the other changed, what nobody changed and the row the other added.
+      rows: [
+        by('yours', servings),
+        by('yours', pumpkin),
+        by('theirs', onion),
+        row('Queso cremoso 200 g', 'Soft cheese 200 g'),
+        row('Huevos 3', 'Eggs 3'),
+        row('Sal a gusto', 'Salt to taste'),
+        by('theirs', nutmeg)
+      ],
+      marks: { yours: t('tuyo', 'yours'), theirs: t('del otro', 'theirs') }
+    }
+  };
+}
+
 function menuPage() {
   const project = panel('menu');
   const phones = captureFrom([
@@ -1235,10 +1277,7 @@ function menuPage() {
     t('El calendario del mes', 'The month’s calendar'),
     t('La lista de compras y sus tildes', 'The shopping list and its ticks')
   ];
-  // R57 (S35): an item of the captured week (13 to 19 December) with the meals behind it; its total is always their sum.
-  const need = (name, unit, ...uses) => ({
-    name, amount: `${uses.reduce((sum, use) => sum + use.amount, 0)}${unit}`, uses: uses.map(({ recipe, amount }) => ({ recipe, amount: `${amount}${unit}` }))
-  });
+  // R57 (S35): the meals of the captured week (13 to 19 December) behind each item of the shopping.
   const from = (recipe, amount) => ({ recipe, amount });
   const [tart, omelette, stew, soup, salad, chicken, schnitzel] = [
     t('Tarta de zapallo', 'Pumpkin tart'), t('Omelette'), t('Guiso de lentejas', 'Lentil stew'), t('Sopa de calabaza', 'Squash soup'),
@@ -1310,10 +1349,10 @@ function menuPage() {
           'Pick the week, the month or any dates, and Menú adds up the ingredients of every meal. These are four lines of the week of 13 to 19 December, the one in the calendar above:'
         ),
         needs: [
-          need(t('Cebolla', 'Onion'), '', from(stew, 1), from(salad, 1), from(soup, 1), from(tart, 2), from(salad, 1)),
-          need(t('Huevos', 'Eggs'), '', from(tart, 3), from(omelette, 4), from(schnitzel, 2)),
-          need(t('Papa', 'Potato'), '', from(stew, 3), from(soup, 1), from(chicken, 4)),
-          need(t('Queso cremoso', 'Soft cheese'), ' g', from(tart, 200), from(omelette, 100))
+          shoppingNeed(t('Cebolla', 'Onion'), '', [from(stew, 1), from(salad, 1), from(soup, 1), from(tart, 2), from(salad, 1)]),
+          shoppingNeed(t('Huevos', 'Eggs'), '', [from(tart, 3), from(omelette, 4), from(schnitzel, 2)]),
+          shoppingNeed(t('Papa', 'Potato'), '', [from(stew, 3), from(soup, 1), from(chicken, 4)]),
+          shoppingNeed(t('Queso cremoso', 'Soft cheese'), ' g', [from(tart, 200), from(omelette, 100)])
         ],
         note: t('Los tildes son de todo el grupo: lo que alguien ya puso en el changuito, los demás lo ven tachado.', 'The ticks belong to the whole group: what someone already put in the cart, the others see crossed out.')
       },
@@ -1325,25 +1364,7 @@ function menuPage() {
           'Si alguien guarda una receta mientras la estás editando, tu formulario se actualiza sin perder lo que escribiste:',
           'If someone saves a recipe while you are editing it, your form updates without losing what you typed:'
         ),
-        merge: {
-          yours: { who: t('Vos, editando', 'You, editing'), rows: [{ text: t('Porciones: 8', 'Servings: 8') }, { text: t('Zapallo 1,5 kg', 'Pumpkin 1.5 kg') }] },
-          theirs: { who: t('Otra persona guarda', 'Someone else saves'), rows: [{ text: t('Porciones: 6', 'Servings: 6'), lost: t('queda la tuya', 'yours wins') }, { text: t('Cebolla 3', 'Onion 3') }, { text: t('Nuez moscada', 'Nutmeg') }] },
-          result: {
-            title: t('Tarta de zapallo', 'Pumpkin tart'),
-            who: t('Tu formulario', 'Your form'),
-            notice: t('Otro miembro cambió esta receta.', 'Another member changed this recipe.'),
-            rows: [
-              { text: t('Porciones: 8', 'Servings: 8'), by: 'yours' },
-              { text: t('Zapallo 1,5 kg', 'Pumpkin 1.5 kg'), by: 'yours' },
-              { text: t('Cebolla 3', 'Onion 3'), by: 'theirs' },
-              { text: t('Queso cremoso 200 g', 'Soft cheese 200 g') },
-              { text: t('Huevos 3', 'Eggs 3') },
-              { text: t('Sal a gusto', 'Salt to taste') },
-              { text: t('Nuez moscada', 'Nutmeg'), by: 'theirs' }
-            ],
-            marks: { yours: t('tuyo', 'yours'), theirs: t('del otro', 'theirs') }
-          }
-        },
+        merge: menuMerge(tart),
         cards: [
           { title: t('Lo tuyo se queda', 'Yours stays'), text: t('Un campo que tocaste conserva tu valor, aunque el otro también lo haya cambiado.', 'A field you touched keeps your value, even if the other person changed it too.') },
           { title: t('Lo del otro llega', 'Theirs arrives'), text: t('Lo que cambió solo la otra persona aparece en tu formulario, sin recargar.', 'What only the other person changed shows up in your form, with no reload.') },

@@ -5,7 +5,7 @@ import { projectPage } from '../../src/core/pages.mjs';
 import { watchCase } from '../../src/ui/case.mjs';
 import { renderProjectPage } from '../../src/ui/project.mjs';
 
-describe('project page template', () => {
+describe('project page actions', () => {
   test('only the first action of a list is the filled button; the others are outlined', () => {
     const { document } = new JSDOM(readFileSync('bdd-pipeline/index.html', 'utf8'), { url: 'https://reimon.dev/bdd-pipeline/' }).window;
     renderProjectPage(document, { language: 'es' }, projectPage('bdd-pipeline'));
