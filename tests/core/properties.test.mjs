@@ -317,7 +317,7 @@ test('property: code parts rejoin to the text without backticks', () => {
   assert.deepEqual(codeParts('un `rol` aquí'), [{ text: 'un ', code: false }, { text: 'rol', code: true }, { text: ' aquí', code: false }]);
 });
 
-test('property: every project page has both languages in every text and, when it lists uses, its first figure sums their counts (and their shares are bars) or, when they hold none, counts the uses (R48, R61)', () => {
+test('property: every project page has both languages in every text and, when it lists uses, its first figure sums their counts (and their shares are bars) or, when they hold none, counts the uses (R48, R50, R61)', () => {
   assert.ok(PAGES.length > 0);
   for (const page of PAGES) {
     for (const pair of pageStrings(page)) {

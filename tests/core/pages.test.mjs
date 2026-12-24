@@ -303,18 +303,35 @@ test('R50 (S3–S6): the header follows the panel; the repository is the page\'s
   assert.equal(hogar.back.href, '../#neurohogar');
   assert.deepEqual(hogar.actions.map((action) => action.href), ['#contacto', 'https://github.com/neurohogar/tareas-hogar']);
   assert.deepEqual(hogar.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
-  assert.deepEqual(hogar.figures.map((figure) => figure.value.es), ['889', '4', '0', '2']);
   assert.deepEqual(home.page, { href: 'tareas-hogar/', label: both('Ver más detalles →', 'See more details →') });
   assert.equal(home.link, undefined);
 });
 
-test('R50 (S7): seven numbered sections in order', () => {
+test('R50 (S6, S8, S16, S17): seven sections in order, each named without its number, and a heading of how it is tested with no count', () => {
   assert.deepEqual(hogar.sections.map((item) => item.id), ['problem', 'safety', 'advisor', 'app', 'speed', 'tested', 'stack']);
-  hogar.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
-  assert.deepEqual(hogarPart('tested').title, both('889 escenarios, de la fila al historial', '889 scenarios, from the row to the history'));
+  assert.deepEqual(hogar.sections.map((item) => sectionName(hogar, item)), [
+    both('El problema', 'The problem'), both('Diseño basado en evidencia', 'Evidence-based design'), both('Cómo se usa', 'How it works'), both('La app', 'The app'),
+    both('Cómo evoluciona', 'How it evolves'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
+  ]);
+  assert.deepEqual(hogarPart('tested').title, both('Todo probado, de la fila al historial', 'Everything tested, from the row to the history'));
 });
 
-test('R50 (S62): four rules, four steps beside the task panel, three screens of which only the pending list is the panel\'s, and six dated rows', () => {
+test('R50, R41 (S10): the callout of the page is the panel\'s own record, not a second copy of it', () => {
+  assert.ok(hogar.callout);
+  assert.equal(hogar.callout, panel('neurohogar').callout);
+});
+
+test('R50 (S13, S14, S15): four facts, the first one the number of tested areas and not of scenarios', () => {
+  assert.deepEqual(hogar.figures, [
+    { value: both('8'), label: both('áreas de la app con escenarios Gherkin, cada uno probado por mutación', 'areas of the app with Gherkin scenarios, each one tested by mutation') },
+    { value: both('4'), label: both('informes de investigación detrás del diseño', 'research reports behind the design') },
+    { value: both('0'), label: both('rachas, puntos o contadores de atrasadas', 'streaks, points or overdue counters') },
+    { value: both('2'), label: both('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
+  ]);
+  assert.equal(hogar.figures[0].value.es, String(hogarPart('tested').uses.length));
+});
+
+test('R50 (S25, S62): four rules, four steps beside the task panel, three screens of which only the pending list is the panel\'s, and six dated rows', () => {
   assert.deepEqual(hogarPart('safety').cuts.map((rule) => rule.title.es), ['Empezar cuesta menos', 'Cero culpa', 'Invitar, no ordenar', 'Tono adulto']);
   assert.deepEqual(hogarPart('advisor').steps.map((step) => step.lead.es), ['Primer paso.', 'Versión mínima.', 'Sin culpa.', 'Vuelve sola.']);
   const screens = hogarPart('app').screens;
@@ -324,14 +341,23 @@ test('R50 (S62): four rules, four steps beside the task panel, three screens of 
   assert.deepEqual(screens[0].alt, panel('neurohogar').shots[0].alt);
   assert.equal(hogarPart('advisor').capture.src, 'assets/site/th-panel.webp');
   for (const { src } of screens.slice(1)) assert.ok(onlyOnThePage(src), `${src} left the panel`);
-  assert.deepEqual(hogarPart('speed').rows.map((row) => row.tag.es), ['12 nov', '13 nov', '15 nov', '17 nov', '20 nov', '24 nov']);
+  assert.deepEqual(hogarPart('speed').rows.map((row) => row.tag), [
+    both('12 nov', '12 Nov'), both('13 nov', '13 Nov'), both('15 nov', '15 Nov'), both('17 nov', '17 Nov'), both('20 nov', '20 Nov'), both('24 nov', '24 Nov')
+  ]);
 });
 
-test('R50 (S12): eight areas from the largest count down that add up to the badge, each bar over the largest', () => {
+test('R50 (S26, S27): eight areas by name only, in their written order; the page data holds no count of scenarios and no share', () => {
   const { uses, more } = hogarPart('tested');
-  assert.deepEqual(uses.map((use) => use.count), [173, 135, 135, 125, 99, 85, 81, 56]);
-  assert.equal(uses.reduce((sum, use) => sum + use.count, 0), panel('neurohogar').scenarios);
-  assert.deepEqual([uses[0].share, uses[7].share], [1, 56 / 173]);
+  assert.deepEqual(uses, [
+    both('Estado y textos sin culpa', 'Guilt-free status and texts'), both('Primer paso y pasos', 'First step and steps'), both('Versión mínima', 'Minimum version'),
+    both('Horarios, recurrencia y orden', 'Schedules, recurrence and order'), both('Posponer, pausar y reprogramar', 'Snooze, pause and reschedule'),
+    both('Edición y cambios sin guardar', 'Editing and unsaved changes'), both('Historial, avisos y deshacer', 'History, notices and undo'), both('Carga y actualizaciones', 'Loading and updates')
+  ].map((name) => ({ name })));
+  const { scenarios } = panel('neurohogar');
+  for (const text of pageStrings(hogar).flatMap(({ es, en }) => [es, en])) {
+    assert.ok(!text.includes(String(scenarios)), text);
+    assert.doesNotMatch(text, /\d\s+(escenarios|scenarios)/i);
+  }
   assert.equal(more.href, '../bdd-pipeline/');
 });
 
@@ -724,9 +750,9 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48, R49, R51, R52, R53, R54, R55, R56, R59, R61 (S1, S2, S3, S4, S6, S16): only the bdd-pipeline, Germinator, Turnero del CED, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; the other two use the template', () => {
-  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
-  assert.deepEqual(PAGES.filter((item) => !hasOwnLayout(item)).map((item) => item.id), ['tareas-hogar', 'menu']);
+test('R48, R49, R50, R51, R52, R53, R54, R55, R56, R59, R61 (S1, S2, S3, S4, S5, S6, S16): only the bdd-pipeline, Germinator, Tareas Hogar, Turnero del CED, reiBOT, Curso Inicial, Cinema CEFI, Pyzza! and Centro de Estudiantes pages have a layout of their own; Menú alone uses the template', () => {
+  assert.deepEqual(PAGES.filter(hasOwnLayout).map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes']);
+  assert.deepEqual(PAGES.filter((item) => !hasOwnLayout(item)).map((item) => item.id), ['menu']);
   assert.equal(hasOwnLayout(undefined), false);
 });
 

@@ -419,7 +419,6 @@ const TAREAS_HOGAR_REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
 
 function tareasHogarPage() {
   const project = panel('neurohogar');
-  const scenarios = groupedNumber(project.scenarios);
   const contactId = 'contacto';
   const shots = [
     ...project.shots,
@@ -430,17 +429,17 @@ function tareasHogarPage() {
     const { src, alt } = shots.find((item) => item.src.endsWith(`/${name}.webp`));
     return { src, alt };
   };
-  // The `Scenario` lines of the repository's features/ on 2026-12-17, grouped by what they cover; they add up to the badge's count.
-  const areas = usageRows([
-    { name: t('Estado y textos sin culpa', 'Guilt-free status and texts'), count: 173 },
-    { name: t('Primer paso y pasos', 'First step and steps'), count: 135 },
-    { name: t('Versión mínima', 'Minimum version'), count: 135 },
-    { name: t('Horarios, recurrencia y orden', 'Schedules, recurrence and order'), count: 125 },
-    { name: t('Posponer, pausar y reprogramar', 'Snooze, pause and reschedule'), count: 99 },
-    { name: t('Edición y cambios sin guardar', 'Editing and unsaved changes'), count: 85 },
-    { name: t('Historial, avisos y deshacer', 'History, notices and undo'), count: 81 },
-    { name: t('Carga y actualizaciones', 'Loading and updates'), count: 56 }
-  ]);
+  // R50 (S26, S27): by name only, in an order written here and not sorted by any number; a count per area would go stale with every release.
+  const areas = [
+    { name: t('Estado y textos sin culpa', 'Guilt-free status and texts') },
+    { name: t('Primer paso y pasos', 'First step and steps') },
+    { name: t('Versión mínima', 'Minimum version') },
+    { name: t('Horarios, recurrencia y orden', 'Schedules, recurrence and order') },
+    { name: t('Posponer, pausar y reprogramar', 'Snooze, pause and reschedule') },
+    { name: t('Edición y cambios sin guardar', 'Editing and unsaved changes') },
+    { name: t('Historial, avisos y deshacer', 'History, notices and undo') },
+    { name: t('Carga y actualizaciones', 'Loading and updates') }
+  ];
 
   return {
     id: 'tareas-hogar',
@@ -457,13 +456,16 @@ function tareasHogarPage() {
       'Una lista de tareas del hogar tranquila, para cabezas que olvidan, se traban o se saturan. Cada decisión de diseño sale de la investigación sobre TDAH, autismo y altas capacidades.',
       'A calm household task list for minds that forget, freeze or get overwhelmed. Every design decision comes from research on ADHD, autism and giftedness.'
     ),
+    // R50, R41 (S10): the panel's own callout, never a second copy of its text.
+    callout: project.callout,
     capture: capture('th-pending'),
     actions: [
       { href: `#${contactId}`, label: t('Hablemos', "Let's talk") },
       { href: TAREAS_HOGAR_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
     ],
+    // R50 (S13, S14, S15): the first is counted from the areas above; none is kept up to date with the app.
     figures: [
-      { value: scenarios, label: t('escenarios Gherkin, cada uno probado por mutación', 'Gherkin scenarios, each one tested by mutation') },
+      { value: groupedNumber(areas.length), label: t('áreas de la app con escenarios Gherkin, cada uno probado por mutación', 'areas of the app with Gherkin scenarios, each one tested by mutation') },
       { value: t('4'), label: t('informes de investigación detrás del diseño', 'research reports behind the design') },
       { value: t('0'), label: t('rachas, puntos o contadores de atrasadas', 'streaks, points or overdue counters') },
       { value: t('2'), label: t('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
@@ -531,7 +533,7 @@ function tareasHogarPage() {
       {
         id: 'tested',
         name: t('06 · Cómo está probado', '06 · How it is tested'),
-        title: t(`${scenarios.es} escenarios, de la fila al historial`, `${scenarios.en} scenarios, from the row to the history`),
+        title: t('Todo probado, de la fila al historial', 'Everything tested, from the row to the history'),
         lead: t(
           'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, complejidad, duplicación y una suite de Playwright contra los emuladores de Firebase.',
           'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, complexity, duplication, and a Playwright suite against the Firebase emulators.'
@@ -1432,11 +1434,11 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 // R48 (S16): every { es, en } pair of a project page, wherever it is nested.
 export const pageStrings = (page) => textPairs(page);
 
-// R48, R49, R51, R52, R53, R54, R55, R56, R61 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline, Turnero del CED), built around their piece; the other two (Tareas Hogar, Menú) use the template.
+// R48, R49, R50, R51, R52, R53, R54, R55, R56, R61 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline, Turnero del CED, Tareas Hogar), built around their piece; Menú alone uses the template.
 const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero', 'tareas-hogar'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
-// R49, R52, R53, R54, R55, R56 (S3, S10): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
+// R49, R50, R52, R53, R54, R55, R56 (S3, S10, S16): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
 // with a layout of its own, numbered ("02 · Cómo se usa") on the template.
 export function sectionName(page, section) {
   if (!hasOwnLayout(page)) return section.name;
