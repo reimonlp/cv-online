@@ -31,6 +31,8 @@
       "page" : "Turnero project page"
     }, {
       "page" : "Tareas Hogar project page"
+    }, {
+      "page" : "Menú project page"
     } ]
   }, {
     "name" : "View transition 2",
@@ -166,6 +168,15 @@
     }, {
       "project" : "Tareas Hogar",
       "element" : "callout"
+    }, {
+      "project" : "Menú",
+      "element" : "phone"
+    }, {
+      "project" : "Menú",
+      "element" : "title"
+    }, {
+      "project" : "Menú",
+      "element" : "label"
     } ]
   }, {
     "name" : "View transition 3",
@@ -205,6 +216,9 @@
     }, {
       "project" : "Tareas Hogar",
       "elements" : "phone, title, label, callout"
+    }, {
+      "project" : "Menú",
+      "elements" : "phone, title, label"
     } ]
   }, {
     "name" : "View transition 4",
@@ -245,6 +259,8 @@
       "project" : "Turnero"
     }, {
       "project" : "Tareas Hogar"
+    }, {
+      "project" : "Menú"
     } ]
   }, {
     "name" : "View transition 5",
@@ -380,6 +396,18 @@
       "project" : "Tareas Hogar",
       "hash" : "#neurohogar",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Menú",
+      "hash" : "#menu",
+      "way" : "the back link of the Menú project page"
+    }, {
+      "project" : "Menú",
+      "hash" : "#menu",
+      "way" : "the contact's way back button of the Menú project page"
+    }, {
+      "project" : "Menú",
+      "hash" : "#menu",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -433,6 +461,9 @@
     }, {
       "project" : "Tareas Hogar",
       "hash" : "#neurohogar"
+    }, {
+      "project" : "Menú",
+      "hash" : "#menu"
     } ]
   }, {
     "name" : "View transition 7",
@@ -483,6 +514,10 @@
       "rest" : "0.35"
     }, {
       "page" : "Tareas Hogar project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Menú project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -546,6 +581,9 @@
     }, {
       "project" : "Tareas Hogar",
       "hash" : "#neurohogar"
+    }, {
+      "project" : "Menú",
+      "hash" : "#menu"
     } ]
   }, {
     "name" : "View transition 9",
@@ -611,6 +649,9 @@
     }, {
       "project" : "Tareas Hogar",
       "hash" : "#neurohogar"
+    }, {
+      "project" : "Menú",
+      "hash" : "#menu"
     } ]
   }, {
     "name" : "View transition 10",
@@ -684,33 +725,12 @@
     }, {
       "project" : "Tareas Hogar",
       "arrival" : "a new tab"
-    } ]
-  }, {
-    "name" : "View transition 11",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
     }, {
-      "keyword" : "When",
-      "text" : "I activate the <project> panel's detail link",
-      "parameters" : [ "project" ]
+      "project" : "Menú",
+      "arrival" : "a direct visit"
     }, {
-      "keyword" : "Then",
-      "text" : "no element of the portfolio carries a transition name"
-    }, {
-      "keyword" : "And",
-      "text" : "no element of the <project> project page carries a transition name",
-      "parameters" : [ "project" ]
-    }, {
-      "keyword" : "When",
-      "text" : "I go back to the portfolio by the back link of the <project> project page",
-      "parameters" : [ "project" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "no element of the portfolio carries a transition name while the transition runs"
-    } ],
-    "examples" : [ {
-      "project" : "Menú"
+      "project" : "Menú",
+      "arrival" : "a new tab"
     } ]
   }, {
     "name" : "View transition 12",
@@ -851,6 +871,33 @@
     }, {
       "project" : "Tareas Hogar",
       "piece" : "phone of a section"
+    }, {
+      "project" : "Menú",
+      "piece" : "pitch"
+    }, {
+      "project" : "Menú",
+      "piece" : "figure"
+    }, {
+      "project" : "Menú",
+      "piece" : "header button"
+    }, {
+      "project" : "Menú",
+      "piece" : "band"
+    }, {
+      "project" : "Menú",
+      "piece" : "section"
+    }, {
+      "project" : "Menú",
+      "piece" : "month window"
+    }, {
+      "project" : "Menú",
+      "piece" : "phone of a section"
+    }, {
+      "project" : "Menú",
+      "piece" : "shopping list"
+    }, {
+      "project" : "Menú",
+      "piece" : "merge"
     } ]
   }, {
     "name" : "View transition 14",

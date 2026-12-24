@@ -290,11 +290,7 @@
     }, {
       "claim" : "campo por campo"
     }, {
-      "claim" : "92 escenarios BDD"
-    }, {
-      "claim" : "145 pruebas pgTAP"
-    }, {
-      "claim" : "calendario y compras en desarrollo"
+      "claim" : "Con calendario del mes y lista de compras; probada con escenarios BDD y pgTAP."
     } ]
   }, {
     "name" : "Menú panel 16",
@@ -309,5 +305,22 @@
       "text" : "cv.pdf is two A4 pages"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Menú panel 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Menú entry of cv.html does not name \"<text>\"",
+      "parameters" : [ "text" ]
+    } ],
+    "examples" : [ {
+      "text" : "92"
+    }, {
+      "text" : "145"
+    }, {
+      "text" : "en desarrollo"
+    } ]
   } ]
 }

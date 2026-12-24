@@ -7,7 +7,7 @@ import { dirname, join, normalize } from 'node:path';
 import { UI, panel, panelStrings } from '../../src/core/panels.mjs';
 import { pageStrings, projectPage } from '../../src/core/pages.mjs';
 import { PUBLIC_LINKS, STORAGE_KEYS } from '../../src/core/rules.mjs';
-import { TRANSITION_SECONDS, arrivalLanguage, hasLayoutOfItsOwn, withoutNumber } from '../oracle';
+import { TRANSITION_SECONDS, arrivalLanguage, withoutNumber } from '../oracle';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { createStylesheet, mediaMatches, parseStylesheet, type Stylesheet } from './css';
 import { animates, shownElement, shownText } from './pieces';
@@ -84,6 +84,11 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.kicker', page: '.th-copy .kicker' },
     callout: { panel: '.callout', page: '.th-callout' }
+  },
+  'Menú': {
+    phone: { panel: '.hero-phone .droid', page: '.mn-phone .droid' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.kicker', page: '.mn-copy .kicker' }
   }
 };
 
@@ -170,9 +175,9 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   // ---------- The language of a page ----------
 
   const clean = (value: string) => words(value.replaceAll('`', ''));
-  // The texts of a page's data as the page shows them: on a layout of its own the name lines carry no number.
+  // The texts of a page's data as the page shows them: a project page's name lines carry no number.
   const pairsOf = (ref: Ref) => (ref.id ? (pageStrings(projectPage(ref.id)) as Record<Language, string>[])
-    .map((pair) => (hasLayoutOfItsOwn(ref.id!) ? { es: withoutNumber(pair.es), en: withoutNumber(pair.en) } : pair)) : panelStrings()) as Record<Language, string>[];
+    .map((pair) => ({ es: withoutNumber(pair.es), en: withoutNumber(pair.en) })) : panelStrings()) as Record<Language, string>[];
   const headOf = (ref: Ref, language: Language) => (ref.id
     ? { title: projectPage(ref.id).documentTitle[language], description: projectPage(ref.id).description[language] }
     : { title: UI.title[language], description: UI.description[language] });
@@ -336,16 +341,9 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     { pattern: /^the (<project>) project page is laid out in (<layout>)$/, run: (w, project, layout) => {
       const page = subjectOf(project);
       if (openId(w) !== page.id) fail(`The ${project} project page is not open`);
-      const names = Array.from(w.document.querySelectorAll('main .num, main .tag'));
-      const numbered = names.filter((node) => /^\d+\s*·/.test(words(node.textContent ?? '')));
-      const row = w.document.querySelector('main .figures');
-      const expected = hasLayoutOfItsOwn(page.id) ? 'its own layout, with no row of figures and no section numbers' : 'the project page template, with numbered sections';
-      if (layout !== expected) fail(`The ${project} page has ${expected}, not ${layout}`);
-      if (layout === 'its own layout, with no row of figures and no section numbers') {
-        if (row || numbered.length || !names.length) fail('The page has the template\'s row of figures or numbered sections');
-      } else if (layout === 'the project page template, with numbered sections') {
-        if (!row || !numbered.length || numbered.length !== names.length) fail('The page is not the template: no row of figures or sections without a number');
-      } else fail(`Unknown layout "${layout}"`);
+      if (layout !== 'its own layout, with no row of figures and no section numbers') fail(`Unknown layout "${layout}"`);
+      const names = Array.from(w.document.querySelectorAll('main .tag'));
+      if (w.document.querySelector('main .figures') || !names.length || names.some((node) => /^\d+\s*·/.test(words(node.textContent ?? '')))) fail('The page has a row of figures or numbered sections');
     } },
 
     // ---------- The shared elements ----------
@@ -378,10 +376,6 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const view = portfolioAtRest(w);
       if (named(view, w).length) fail(`${named(view, w).length} elements of the portfolio carry a name: ${named(view, w).map((node) => node.className || node.tagName)}`);
     } },
-    { pattern: /^no element of the portfolio carries a transition name while the transition runs$/, run: (w) => {
-      const view = portfolioRunning(w);
-      if (named(view, w).length) fail(`${named(view, w).length} elements of the portfolio carry a name`);
-    } },
     { pattern: /^once the transition is over no element of the portfolio carries a transition name$/, run: (w) => {
       const page = arrival(w, PORTFOLIO);
       page.finish();
@@ -408,8 +402,8 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const strays = named(portfolio, w).filter((node) => !mine.contains(node));
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
-    // The pieces of the pages with a layout of their own that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|stones|checkbox|phone of a section|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    // The pieces of the pages that cross with the fade: none of them, nor anything inside, carries a name (R59).
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|stones|checkbox|phone of a section|band|month window|shopping list|merge|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -420,20 +414,18 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
         Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' },
         // The stones are drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
-        'Tareas Hogar': { pitch: 'main .th-copy .pitch', figure: 'main .th-facts li', 'header button': 'main .th-copy .actions a, main .th-copy .actions button', stones: 'main .th-hero', checkbox: 'main .th-box', section: 'main .th-task', 'phone of a section': 'main .th-side, main .th-screens figure' }
+        'Tareas Hogar': { pitch: 'main .th-copy .pitch', figure: 'main .th-facts li', 'header button': 'main .th-copy .actions a, main .th-copy .actions button', stones: 'main .th-hero', checkbox: 'main .th-box', section: 'main .th-task', 'phone of a section': 'main .th-side, main .th-screens figure' },
+        // The band is drawn by the hero's ::before, as the stones are.
+        'Menú': { pitch: 'main .mn-copy .pitch', figure: 'main .mn-facts li', 'header button': 'main .mn-copy .actions a, main .mn-copy .actions button', band: 'main .mn-hero', section: 'main .part', 'month window': 'main .mn-window', 'phone of a section': 'main .mn-tilt, main .mn-day', 'shopping list': 'main .mn-list', merge: 'main .mn-merge' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
       const found = Array.from(page.document.querySelectorAll(selector));
       if (!found.length) fail(`The page has no ${piece}`);
-      if (piece === 'stones') {
-        for (const node of found) if (nameOf(page, node, w) || page.sheet.value(node, 'view-transition-name', w.media, { pseudo: true })) fail('The stones carry a name');
+      if (piece === 'stones' || piece === 'band') {
+        for (const node of found) if (nameOf(page, node, w) || page.sheet.value(node, 'view-transition-name', w.media, { pseudo: true })) fail(`The ${piece} carry a name`);
         return;
       }
       for (const node of named(page, w)) if (found.some((item) => item.contains(node))) fail(`The ${piece} carries a name (${node.className || node.tagName})`);
-    } },
-    { pattern: /^no element of the (<project>) project page carries a transition name$/, run: (w, project) => {
-      const page = pageView(w, subjectOf(project).id);
-      if (named(page, w).length) fail(`${named(page, w).length} elements of the page carry a name`);
     } },
 
     // ---------- The role chain on arrival (R61, R59) ----------

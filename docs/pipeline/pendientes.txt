@@ -1,6 +1,2 @@
 menu-page
 menu-panel
-project-page
-pyzza-page
-panels-variety
-view-transition

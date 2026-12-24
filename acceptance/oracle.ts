@@ -22,9 +22,26 @@ export function rgbaOf(text: string): Rgba | undefined {
   return undefined;
 }
 
+// `color-mix(in srgb, a p%, b q%)` (CSS Color 5): the two mixed with premultiplied alpha, as the browser paints them.
+function mixColours(text: string): string {
+  return text.replace(/color-mix\(\s*in srgb\s*,((?:[^()]|\([^()]*\))*)\)/gi, (whole, args: string) => {
+    const [first, second, ...rest] = splitList(args).map((item) => {
+      const [, colour, share] = /^(.*?)(?:\s+(\d*\.?\d+)%)?$/.exec(item)!;
+      return { colour: rgbaOf(colour), share: share === undefined ? undefined : Number(share) / 100 };
+    });
+    if (rest.length || !first?.colour || !second?.colour) return whole;
+    const p = first.share ?? 1 - (second.share ?? 0.5);
+    const q = second.share ?? 1 - p;
+    const [a, b] = [first.colour, second.colour];
+    const alpha = (a[3] * p + b[3] * q) / (p + q);
+    const channels = [0, 1, 2].map((i) => (alpha ? (a[i] * a[3] * p + b[i] * b[3] * q) / (p + q) / alpha : 0));
+    return `rgba(${channels.join(', ')}, ${alpha * Math.min(1, p + q)})`;
+  });
+}
+
 /** Every colour a declaration names, in order (gradient stops and layers included; `transparent` has alpha 0). */
 export function coloursIn(text: string): Rgba[] {
-  const found = text.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black|transparent)\b/gi) ?? [];
+  const found = mixColours(text).match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|\b(?:white|black|transparent)\b/gi) ?? [];
   return found.map((item) => rgbaOf(item)).filter((item): item is Rgba => !!item);
 }
 
@@ -277,11 +294,7 @@ export const facing = (turn: number) => (turn > 0 ? 'the right' : 'the left');
 
 // ---------- The project pages' layouts and the language a page arrives in (R48, R52, R55, R59, R60) ----------
 
-/** The project pages with a layout of their own (R49 to R57, R61), which are all ten. */
-export const OWN_LAYOUT_PAGES = ['bdd-pipeline', 'germinator', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'turnero', 'tareas-hogar', 'menu'];
-export const hasLayoutOfItsOwn = (id: string) => OWN_LAYOUT_PAGES.includes(id);
-
-/** On a page with a layout of its own a section's name line carries no number: "01 · El problema" is "El problema" (R52, R55). */
+/** On a project page, each of which has a layout of its own (R49 to R57, R61), a section's name line carries no number: "01 · El problema" is "El problema" (R52, R55). */
 export const withoutNumber = (name: string) => name.replace(/^\d+\s*·\s*/, '');
 
 /** The language a page arrives in: the one a visit stored if it is English or Spanish; otherwise Spanish, also when storage is refused or scripts are off (R60, R2). */
@@ -331,3 +344,15 @@ export const SCENARIO_COUNT = /\d[\d.,]*\s*(?:\S+\s+)?(escenarios?|scenarios?)\b
 /** R50: a pill has its ends fully round (a radius of at least half its height); a rounded square has soft corners short of that, so it is no ring. */
 export const isPill = (radius: number, height: number) => radius >= height / 2;
 export const isRoundedSquare = (radius: number, width: number, height: number) => width === height && radius > 0 && radius < width / 2;
+
+// ---------- The Menú page's own layout, the app's open recipe (R57), written from the spec ----------
+
+/** R57: the words a row of the merge's form says for the side it came from. */
+export const MERGE_MARKS = { es: { "the editor's": 'tuyo', "the other person's": 'del otro' }, en: { "the editor's": 'yours', "the other person's": 'theirs' } };
+/** R57: the calendar's capture is 1000 by 920, and the cell of the marked day ends at 666 of its width and 611 of its height. */
+export const CALENDAR_SHAPE = { width: 1000, height: 920 };
+export const MARKED_DAY_END = { x: 666 / 1000, y: 611 / 920 };
+/** R57, R15: an image's `sizes` promise at least the width it is drawn at, and at most 15% more. */
+export const promisesEnough = (promised: number, drawn: number) => promised >= drawn && promised <= drawn * 1.15;
+/** R57: a total of the shopping list is the sum of the amounts of its meals. */
+export const sumOf = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);

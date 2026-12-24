@@ -370,33 +370,6 @@
       "source" : "roles of the bdd-pipeline panel's chain"
     } ]
   }, {
-    "name" : "Project page 19",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Menú project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the figures of the Menú project page sit <layout>",
-      "parameters" : [ "layout" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "layout" : "two by two"
-    }, {
-      "size" : "719x900",
-      "layout" : "two by two"
-    }, {
-      "size" : "720x900",
-      "layout" : "four in a row"
-    }, {
-      "size" : "1440x900",
-      "layout" : "four in a row"
-    } ]
-  }, {
     "name" : "Project page 20",
     "steps" : [ {
       "keyword" : "Given",
@@ -1464,7 +1437,7 @@
     }, {
       "project" : "Menú",
       "language" : "Spanish",
-      "layout" : "the project page template, with numbered sections"
+      "layout" : "its own layout, with no row of figures and no section numbers"
     } ]
   }, {
     "name" : "Project page 52",

@@ -251,18 +251,27 @@
       "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the window of the Pyzza! project page's header is wider than the header capture of the <template> project page at the same size",
-      "parameters" : [ "template" ]
+      "text" : "the window of the Pyzza! project page's header is <width>px wide",
+      "parameters" : [ "width" ]
     } ],
     "examples" : [ {
+      "size" : "390x844",
+      "width" : "350"
+    }, {
+      "size" : "768x1024",
+      "width" : "688"
+    }, {
       "size" : "960x900",
-      "template" : "Menú"
+      "width" : "880"
+    }, {
+      "size" : "1280x720",
+      "width" : "980"
     }, {
       "size" : "1440x900",
-      "template" : "Menú"
+      "width" : "980"
     }, {
       "size" : "1920x1080",
-      "template" : "Menú"
+      "width" : "980"
     } ]
   }, {
     "name" : "Pyzza! page 12",

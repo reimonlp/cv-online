@@ -17,4 +17,5 @@ describe("Menú panel", () => {
 	scenario(feature, 9, "Menú panel 14");
 	scenario(feature, 10, "Menú panel 15");
 	scenario(feature, 11, "Menú panel 16");
+	scenario(feature, 12, "Menú panel 17");
 });

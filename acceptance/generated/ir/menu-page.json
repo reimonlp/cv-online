@@ -52,12 +52,22 @@
       "text" : "I open the Menú project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Menú project page's ground is #161311 with a terracotta #f58e5b glow"
+      "text" : "the Menú project page's ground is <ground> with a terracotta <accent> glow at its top right",
+      "parameters" : [ "ground", "accent" ]
     }, {
       "keyword" : "And",
-      "text" : "the accent of the Menú project page is the terracotta #f58e5b"
+      "text" : "the accent of the Menú project page is the terracotta <accent>",
+      "parameters" : [ "accent" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the other person's marks, the form's notice and the rule of the shopping note of the Menú project page are the pale gold <gold>",
+      "parameters" : [ "gold" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "ground" : "#161311",
+      "accent" : "#f58e5b",
+      "gold" : "#f7d486"
+    } ]
   }, {
     "name" : "Menú page 5",
     "steps" : [ {
@@ -105,10 +115,10 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "description" : "Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras."
+      "description" : "Menú: una PWA de código abierto donde una casa comparte sus recetas, arma el menú del mes y saca la lista de compras, todo en tiempo real."
     }, {
       "language" : "English",
-      "description" : "Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list."
+      "description" : "Menú: an open-source PWA where a household shares its recipes, plans the month’s meals and gets its shopping list, all in real time."
     } ]
   }, {
     "name" : "Menú page 7",
@@ -174,11 +184,11 @@
     "examples" : [ {
       "language" : "Spanish",
       "label" : "Software · Proyecto propio · 2026",
-      "pitch" : "«¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás."
+      "pitch" : "«¿Qué comemos esta semana y qué compramos?» se contesta en un solo lugar. La casa carga sus recetas, las reparte en el mes y la lista de compras sale sumada, en el teléfono de todos y al instante."
     }, {
       "language" : "English",
       "label" : "Software · My own project · 2026",
-      "pitch" : "“What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone."
+      "pitch" : "“What are we eating this week, and what do we buy?” gets answered in one place. The household adds its recipes, spreads them over the month, and the shopping list comes out added up, on everyone’s phone at once."
     } ]
   }, {
     "name" : "Menú page 10",
@@ -192,32 +202,41 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header of the Menú project page shows the capture \"<capture>\" in a window frame captioned \"menu.reimon.dev\"",
+      "text" : "the header of the Menú project page shows the capture \"<capture>\" in the Android phone",
       "parameters" : [ "capture" ]
     }, {
       "keyword" : "And",
-      "text" : "the header window of the Menú project page sits <place> the title",
+      "text" : "the header phone of the Menú project page sits <place> the copy",
       "parameters" : [ "place" ]
     }, {
       "keyword" : "And",
-      "text" : "the portfolio does not show the capture \"<capture>\"",
-      "parameters" : [ "capture" ]
+      "text" : "the header phone of the Menú project page stands <turn>",
+      "parameters" : [ "turn" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
       "language" : "Spanish",
-      "place" : "under",
-      "capture" : "Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba"
+      "place" : "centred under",
+      "turn" : "straight",
+      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
     }, {
-      "size" : "768x1024",
+      "size" : "959x900",
       "language" : "English",
-      "place" : "under",
-      "capture" : "Menú on a computer: the recipe list with search and the tab bar at the top"
+      "place" : "centred under",
+      "turn" : "straight",
+      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "place" : "at the right of",
+      "turn" : "turned about 12deg toward the left",
+      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
     }, {
       "size" : "1440x900",
-      "language" : "Spanish",
-      "place" : "beside",
-      "capture" : "Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba"
+      "language" : "English",
+      "place" : "at the right of",
+      "turn" : "turned about 12deg toward the left",
+      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
     } ]
   }, {
     "name" : "Menú page 11",
@@ -263,41 +282,31 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "92",
-      "line" : "escenarios Gherkin, cada uno probado por mutación"
+      "number" : "1",
+      "line" : "link para sumar a toda la casa"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "92",
-      "line" : "Gherkin scenarios, each one tested by mutation"
+      "number" : "1",
+      "line" : "link to bring in the whole household"
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "number" : "145",
-      "line" : "pruebas de permisos y funciones en la base"
+      "number" : "5",
+      "line" : "áreas con escenarios Gherkin, probadas por mutación"
     }, {
       "language" : "English",
       "position" : "2",
-      "number" : "145",
-      "line" : "permission and function tests in the database"
+      "number" : "5",
+      "line" : "areas with Gherkin scenarios, tested by mutation"
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "number" : "6",
-      "line" : "casos de edición simultánea, resueltos fila por fila"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "number" : "6",
-      "line" : "simultaneous-editing cases, resolved row by row"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
       "number" : "0",
       "line" : "reglas o avisos sobre lo que se come"
     }, {
       "language" : "English",
-      "position" : "4",
+      "position" : "3",
       "number" : "0",
       "line" : "rules or warnings about what you eat"
     } ]
@@ -309,18 +318,21 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the number and name lines of the Menú project page's sections read, in order, \"<sections>\"",
+      "text" : "the name lines of the Menú project page's sections read, in order, \"<sections>\"",
       "parameters" : [ "sections" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no name line of the Menú project page carries a number"
     }, {
       "keyword" : "And",
       "text" : "the contact call to action closes the Menú project page, with no number and name line"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "sections" : "01 · El problema, 02 · Cómo se usa, 03 · En tiempo real, 04 · La app, 05 · Cómo avanza, 06 · Cómo está probado, 07 · Con qué está hecho"
+      "sections" : "El problema, Cómo se usa, El mes, Las compras, En tiempo real, Cómo está probado, Con qué está hecho"
     }, {
       "language" : "English",
-      "sections" : "01 · The problem, 02 · How it works, 03 · In real time, 04 · The app, 05 · How it is going, 06 · How it is tested, 07 · What it is built with"
+      "sections" : "The problem, How it works, The month, The shopping, In real time, How it is tested, What it is built with"
     } ]
   }, {
     "name" : "Menú page 14",
@@ -344,43 +356,43 @@
     }, {
       "language" : "Spanish",
       "section" : "02",
-      "heading" : "Del link de invitación a la receta"
+      "heading" : "De la invitación a la mesa"
     }, {
       "language" : "English",
       "section" : "02",
-      "heading" : "From the invitation link to the recipe"
+      "heading" : "From the invitation to the table"
     }, {
       "language" : "Spanish",
       "section" : "03",
+      "heading" : "Todo el mes a la vista"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "heading" : "The whole month in view"
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "heading" : "La lista se escribe sola"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "heading" : "The list writes itself"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
       "heading" : "Dos personas, la misma receta"
     }, {
       "language" : "English",
-      "section" : "03",
+      "section" : "05",
       "heading" : "Two people, one recipe"
     }, {
       "language" : "Spanish",
-      "section" : "04",
-      "heading" : "Pensada para el teléfono"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "heading" : "Built for the phone"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "heading" : "Lo que ya funciona y lo que sigue"
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "heading" : "What already works and what comes next"
-    }, {
-      "language" : "Spanish",
       "section" : "06",
-      "heading" : "92 escenarios, del link de invitación al formulario"
+      "heading" : "Todo probado, del link a los tildes"
     }, {
       "language" : "English",
       "section" : "06",
-      "heading" : "92 scenarios, from the invitation link to the form"
+      "heading" : "Everything tested, from the link to the ticks"
     }, {
       "language" : "Spanish",
       "section" : "07",
@@ -412,11 +424,27 @@
     }, {
       "language" : "Spanish",
       "section" : "03",
-      "body" : "Si alguien guarda una receta mientras otra persona la está editando, el formulario abierto se actualiza sin perder lo que esa persona escribió:"
+      "body" : "En la computadora, la grilla del mes; en el teléfono, un día abierto con sus dos comidas. Es la misma app, y lo que agrega una persona aparece en las dos pantallas sin recargar."
     }, {
       "language" : "English",
       "section" : "03",
-      "body" : "If someone saves a recipe while another person is editing it, the open form updates without losing what that person typed:"
+      "body" : "On a computer, the month’s grid; on a phone, one day open with its two meals. It is the same app, and what one person adds shows up on both screens with no reload."
+    }, {
+      "language" : "Spanish",
+      "section" : "04",
+      "body" : "Se elige la semana, el mes o las fechas, y Menú suma los ingredientes de cada comida. Estas son cuatro líneas de la semana del 13 al 19 de diciembre, la del calendario de arriba:"
+    }, {
+      "language" : "English",
+      "section" : "04",
+      "body" : "Pick the week, the month or any dates, and Menú adds up the ingredients of every meal. These are four lines of the week of 13 to 19 December, the one in the calendar above:"
+    }, {
+      "language" : "Spanish",
+      "section" : "05",
+      "body" : "Si alguien guarda una receta mientras la estás editando, tu formulario se actualiza sin perder lo que escribiste:"
+    }, {
+      "language" : "English",
+      "section" : "05",
+      "body" : "If someone saves a recipe while you are editing it, your form updates without losing what you typed:"
     }, {
       "language" : "Spanish",
       "section" : "06",
@@ -444,59 +472,47 @@
       "keyword" : "Then",
       "text" : "step <position> of section 02 of the Menú project page reads \"<step>\", with \"<lead>\" in bold",
       "parameters" : [ "position", "step", "lead" ]
-    }, {
-      "keyword" : "And",
-      "text" : "section 02 of the Menú project page shows the capture \"<capture>\" in the Android phone",
-      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "lead" : "Entrar.",
-      "step" : "Entrar. Con la cuenta de Google, sin registrarse ni esperar aprobación.",
-      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
+      "lead" : "Invitar.",
+      "step" : "Invitar. Se entra con la cuenta de Google y cada grupo tiene un link: quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante."
     }, {
       "language" : "English",
       "position" : "1",
-      "lead" : "Sign in.",
-      "step" : "Sign in. With a Google account, with no sign-up and no approval to wait for.",
-      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "lead" : "Invitar.",
-      "step" : "Invitar. Cada grupo tiene un link; quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.",
-      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
-    }, {
-      "language" : "English",
-      "position" : "2",
       "lead" : "Invite.",
-      "step" : "Invite. Every group has a link; whoever opens it is in. “New link” voids the old one at once.",
-      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
+      "step" : "Invite. You sign in with a Google account and every group has a link: whoever opens it is in. “New link” voids the old one at once."
     }, {
       "language" : "Spanish",
-      "position" : "3",
+      "position" : "2",
       "lead" : "Cargar.",
-      "step" : "Cargar. Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.",
-      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
+      "step" : "Cargar. Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "lead" : "Add.",
+      "step" : "Add. Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "lead" : "Buscar.",
+      "step" : "Buscar. «limon» encuentra «Limonada»: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota."
     }, {
       "language" : "English",
       "position" : "3",
-      "lead" : "Add.",
-      "step" : "Add. Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.",
-      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
+      "lead" : "Search.",
+      "step" : "Search. “limon” finds “Limonada”: ignoring case and accents, in the name, the ingredients and the note."
     }, {
       "language" : "Spanish",
       "position" : "4",
-      "lead" : "Buscar.",
-      "step" : "Buscar. «limon» encuentra «Limonada» por su ingrediente: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota.",
-      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
+      "lead" : "Planificar.",
+      "step" : "Planificar. Almuerzo y cena de cada día, con varias recetas por comida. Si la receta no existe, se crea desde el mismo buscador."
     }, {
       "language" : "English",
       "position" : "4",
-      "lead" : "Search.",
-      "step" : "Search. “limon” finds “Limonada” through its ingredient: ignoring case and accents, in the name, the ingredients and the note.",
-      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note"
+      "lead" : "Plan.",
+      "step" : "Plan. Lunch and dinner for each day, with several recipes per meal. If the recipe does not exist, it is created from the same search."
     } ]
   }, {
     "name" : "Menú page 17",
@@ -506,7 +522,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "card <position> of section 03 of the Menú project page reads \"<title>\" with \"<line>\"",
+      "text" : "card <position> of section 05 of the Menú project page reads \"<title>\" with \"<line>\"",
       "parameters" : [ "position", "title", "line" ]
     } ],
     "examples" : [ {
@@ -543,12 +559,12 @@
       "language" : "Spanish",
       "position" : "4",
       "title" : "Un aviso, solo si hace falta",
-      "line" : "«Otro miembro cambió esta receta.» sale solo si cambió algo de lo que ves."
+      "line" : "El aviso sale solo si cambió algo de lo que ves."
     }, {
       "language" : "English",
       "position" : "4",
       "title" : "One notice, only when needed",
-      "line" : "“Another member changed this recipe.” shows only if something you see changed."
+      "line" : "The notice shows only if something you see changed."
     } ]
   }, {
     "name" : "Menú page 18",
@@ -561,18 +577,21 @@
       "text" : "I open the Menú project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the cards of section 03 of the Menú project page are in <columns> columns",
+      "text" : "the cards of section 05 of the Menú project page are in <columns> columns",
       "parameters" : [ "columns" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
       "columns" : "1"
     }, {
-      "size" : "960x900",
-      "columns" : "3"
+      "size" : "719x900",
+      "columns" : "1"
+    }, {
+      "size" : "720x900",
+      "columns" : "2"
     }, {
       "size" : "1440x900",
-      "columns" : "3"
+      "columns" : "2"
     } ]
   }, {
     "name" : "Menú page 19",
@@ -582,177 +601,44 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "app screen <position> of the Menú project page shows the capture \"<capture>\" in the Android phone",
-      "parameters" : [ "position", "capture" ]
+      "text" : "section <section> of the Menú project page shows the capture \"<capture>\" in <frame>",
+      "parameters" : [ "section", "capture", "frame" ]
     }, {
       "keyword" : "And",
-      "text" : "app screen <position> of the Menú project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the portfolio <portfolio> the capture \"<capture>\"",
-      "parameters" : [ "portfolio", "capture" ]
+      "text" : "the portfolio does not show the capture \"<capture>\"",
+      "parameters" : [ "capture" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "position" : "1",
-      "title" : "Recetas",
-      "line" : "El buscador filtra mientras se escribe; «+» agrega una receta nueva.",
-      "capture" : "Lista de recetas del grupo con buscador y botón para agregar",
-      "portfolio" : "does not show"
+      "section" : "02",
+      "frame" : "the Android phone",
+      "capture" : "Lista de recetas del grupo con buscador y botón para agregar"
     }, {
       "language" : "English",
-      "position" : "1",
-      "title" : "Recipes",
-      "line" : "The search filters as you type; “+” adds a new recipe.",
-      "capture" : "The group’s recipe list with search and an add button",
-      "portfolio" : "does not show"
+      "section" : "02",
+      "frame" : "the Android phone",
+      "capture" : "The group’s recipe list with search and an add button"
     }, {
       "language" : "Spanish",
-      "position" : "2",
-      "title" : "Receta",
-      "line" : "Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota.",
-      "capture" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota",
-      "portfolio" : "shows"
+      "section" : "03",
+      "frame" : "a window frame captioned \"menu.reimon.dev\"",
+      "capture" : "El calendario de diciembre en la computadora: almuerzos y cenas de cada día, con el jueves 17 marcado"
     }, {
       "language" : "English",
-      "position" : "2",
-      "title" : "Recipe",
-      "line" : "Ingredients in the order they were added, servings, carbs and a note.",
-      "capture" : "An open recipe with ingredients, servings, carbs per serving and a note",
-      "portfolio" : "shows"
+      "section" : "03",
+      "frame" : "a window frame captioned \"menu.reimon.dev\"",
+      "capture" : "The December calendar on a computer: each day’s lunches and dinners, with Thursday 17 marked"
+    }, {
+      "language" : "Spanish",
+      "section" : "03",
+      "frame" : "the Android phone",
+      "capture" : "Jueves 17 de diciembre: tarta de zapallo y ensalada mixta en el almuerzo, omelette en la cena"
+    }, {
+      "language" : "English",
+      "section" : "03",
+      "frame" : "the Android phone",
+      "capture" : "Thursday 17 December: pumpkin tart and mixed salad for lunch, an omelette for dinner"
     } ]
-  }, {
-    "name" : "Menú page 20",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Menú project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "evolution row <position> of the Menú project page has the code tag \"<tag>\" and reads \"<line>\"",
-      "parameters" : [ "position", "tag", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "tag" : "16 dic",
-      "line" : "Diseño: grupos con link de invitación, Supabase y el pipeline BDD."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "tag" : "16 Dec",
-      "line" : "Design: groups with an invitation link, Supabase and the BDD pipeline."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "tag" : "17 dic",
-      "line" : "Entrar con Google, grupos, invitaciones, sacar a un miembro y salir."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "tag" : "17 Dec",
-      "line" : "Google sign-in, groups, invitations, removing a member and leaving."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "tag" : "18 dic",
-      "line" : "Recetas, buscador, sugerencias y edición simultánea."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "tag" : "18 Dec",
-      "line" : "Recipes, search, suggestions and simultaneous editing."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "tag" : "Ahora",
-      "line" : "El calendario del mes, con almuerzo y cena y varias recetas por comida."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "tag" : "Now",
-      "line" : "The month’s calendar, with lunch and dinner and several recipes per meal."
-    }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "tag" : "Después",
-      "line" : "La lista de compras por semana o por mes, y la lectura sin conexión."
-    }, {
-      "language" : "English",
-      "position" : "5",
-      "tag" : "Next",
-      "line" : "The shopping list by week or month, and offline reading."
-    } ]
-  }, {
-    "name" : "Menú page 21",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Menú project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "area row <position> of the Menú project page reads \"<area>\" and shows the count <count>",
-      "parameters" : [ "position", "area", "count" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the bar of area row <position> of the Menú project page is <count>/32 of the full bar and hidden from screen readers",
-      "parameters" : [ "position", "count" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "area" : "Entrar, grupos e invitaciones",
-      "count" : "32"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "area" : "Sign-in, groups and invitations",
-      "count" : "32"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "area" : "Cargar, editar y borrar recetas",
-      "count" : "28"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "area" : "Adding, editing and deleting recipes",
-      "count" : "28"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "area" : "Lista, buscador y sugerencias",
-      "count" : "18"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "area" : "List, search and suggestions",
-      "count" : "18"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "area" : "Dos personas editando la misma receta",
-      "count" : "14"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "area" : "Two people editing the same recipe",
-      "count" : "14"
-    } ]
-  }, {
-    "name" : "Menú page 22",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Menú project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the first figure of the Menú project page is the sum of the counts of its area rows"
-    }, {
-      "keyword" : "And",
-      "text" : "the first figure of the Menú project page is the count of the Menú badge"
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Menú page 23",
     "steps" : [ {
@@ -906,33 +792,70 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Menú page 30",
+    "name" : "Menú page 33",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the Menú project page with no stored language"
     }, {
-      "keyword" : "When",
-      "text" : "I print the Menú project page"
+      "keyword" : "Then",
+      "text" : "the hero copy of the Menú project page holds, in order, the label, the title, the pitch, the facts and the buttons"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Menú page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
+      "text" : "the figures of the Menú project page are one list in the hero's copy"
     }, {
       "keyword" : "And",
-      "text" : "every section of the Menú project page is printed whole"
+      "text" : "every figure of the Menú project page is its number in bold in the terracotta <number>, in the display font, then its label in the soft <label>",
+      "parameters" : [ "number", "label" ]
     }, {
       "keyword" : "And",
-      "text" : "the <piece> of the Menú project page is not printed",
-      "parameters" : [ "piece" ]
+      "text" : "no figure of the Menú project page has a mark or a rule"
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the Menú project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Menú project page sits in a box of its own"
     } ],
     "examples" : [ {
-      "piece" : "language toggle"
+      "size" : "360x640",
+      "language" : "Spanish",
+      "number" : "#f58e5b",
+      "label" : "#d2c4b6",
+      "columns" : "1"
     }, {
-      "piece" : "header buttons"
+      "size" : "768x1024",
+      "language" : "English",
+      "number" : "#f58e5b",
+      "label" : "#d2c4b6",
+      "columns" : "1"
     }, {
-      "piece" : "buttons of the contact call to action"
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "number" : "#f58e5b",
+      "label" : "#d2c4b6",
+      "columns" : "1"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English",
+      "number" : "#f58e5b",
+      "label" : "#d2c4b6",
+      "columns" : "1"
     } ]
   }, {
-    "name" : "Menú page 31",
+    "name" : "Menú page 35",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "the screen is <size>",
@@ -942,48 +865,755 @@
       "text" : "I open the Menú project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the tag of every evolution row of the Menú project page sits <place> its line",
+      "text" : "a warm band from <from> through <through> to <to> spans the screen edge to edge behind the hero of the Menú project page, fading into the page at its foot",
+      "parameters" : [ "from", "through", "to" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the band of the Menú project page is hidden from assistive technology"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "from" : "#161311",
+      "through" : "#2a1d16",
+      "to" : "#4a2a1a"
+    }, {
+      "size" : "1440x900",
+      "from" : "#161311",
+      "through" : "#2a1d16",
+      "to" : "#4a2a1a"
+    } ]
+  }, {
+    "name" : "Menú page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "neither the band nor any phone of the Menú project page causes sideways scroll"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "960x900",
+      "language" : "English"
+    }, {
+      "size" : "1024x768",
+      "language" : "Spanish"
+    }, {
+      "size" : "1280x720",
+      "language" : "English"
+    }, {
+      "size" : "1366x768",
+      "language" : "Spanish"
+    }, {
+      "size" : "1440x900",
+      "language" : "English"
+    }, {
+      "size" : "1920x1080",
+      "language" : "Spanish"
+    } ]
+  }, {
+    "name" : "Menú page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <second> of section <section> of the Menú project page sits <place> its <first>",
+      "parameters" : [ "second", "section", "place", "first" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "section" : "01",
+      "first" : "heading",
+      "second" : "body",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "section" : "01",
+      "first" : "heading",
+      "second" : "body",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "section" : "01",
+      "first" : "heading",
+      "second" : "body",
+      "place" : "at the right of"
+    }, {
+      "size" : "1440x900",
+      "section" : "01",
+      "first" : "heading",
+      "second" : "body",
+      "place" : "at the right of"
+    }, {
+      "size" : "390x844",
+      "section" : "04",
+      "first" : "copy",
+      "second" : "list",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "section" : "04",
+      "first" : "copy",
+      "second" : "list",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "section" : "04",
+      "first" : "copy",
+      "second" : "list",
+      "place" : "at the right of"
+    }, {
+      "size" : "1440x900",
+      "section" : "04",
+      "first" : "copy",
+      "second" : "list",
+      "place" : "at the right of"
+    } ]
+  }, {
+    "name" : "Menú page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every step of section 02 of the Menú project page is numbered in a rounded square outlined in the terracotta <outline>",
+      "parameters" : [ "outline" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the phone of section 02 of the Menú project page sits <place> the steps",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the phone of section 02 of the Menú project page stands <turn>",
+      "parameters" : [ "turn" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "outline" : "#f58e5b",
+      "place" : "centred under",
+      "turn" : "straight"
+    }, {
+      "size" : "959x900",
+      "outline" : "#f58e5b",
+      "place" : "centred under",
+      "turn" : "straight"
+    }, {
+      "size" : "960x900",
+      "outline" : "#f58e5b",
+      "place" : "at the right of",
+      "turn" : "turned about 10deg toward the right"
+    }, {
+      "size" : "1440x900",
+      "outline" : "#f58e5b",
+      "place" : "at the right of",
+      "turn" : "turned about 10deg toward the right"
+    } ]
+  }, {
+    "name" : "Menú page 39",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the month's window of the Menú project page is <width>px wide, from the left edge of the page's column",
+      "parameters" : [ "width" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the open day's phone of the Menú project page stands straight over the foot of the month's window, <corner>, and hangs below it",
+      "parameters" : [ "corner" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "width" : "320",
+      "corner" : "flush with its right edge"
+    }, {
+      "size" : "390x844",
+      "width" : "350",
+      "corner" : "flush with its right edge"
+    }, {
+      "size" : "768x1024",
+      "width" : "688",
+      "corner" : "flush with its right edge"
+    }, {
+      "size" : "959x900",
+      "width" : "879",
+      "corner" : "flush with its right edge"
+    }, {
+      "size" : "960x900",
+      "width" : "760",
+      "corner" : "past its right edge"
+    }, {
+      "size" : "1024x768",
+      "width" : "824",
+      "corner" : "past its right edge"
+    }, {
+      "size" : "1440x900",
+      "width" : "920",
+      "corner" : "past its right edge"
+    }, {
+      "size" : "1920x1080",
+      "width" : "920",
+      "corner" : "past its right edge"
+    } ]
+  }, {
+    "name" : "Menú page 40",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the day marked in the calendar of the Menú project page, Thursday 17, is clear of the open day's phone"
+    }, {
+      "keyword" : "And",
+      "text" : "the open day's phone of the Menú project page covers no text of the page"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "390x844",
+      "language" : "English"
+    }, {
+      "size" : "768x1024",
+      "language" : "Spanish"
+    }, {
+      "size" : "959x900",
+      "language" : "English"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish"
+    }, {
+      "size" : "1024x768",
+      "language" : "English"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish"
+    }, {
+      "size" : "1366x768",
+      "language" : "English"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish"
+    }, {
+      "size" : "1920x1080",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Menú page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the sizes of the calendar's image of the Menú project page promise at least the <width>px it is drawn at, and at most 15% more",
+      "parameters" : [ "width" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "width" : "348"
+    }, {
+      "size" : "959x900",
+      "width" : "877"
+    }, {
+      "size" : "960x900",
+      "width" : "758"
+    }, {
+      "size" : "1440x900",
+      "width" : "918"
+    }, {
+      "size" : "1920x1080",
+      "width" : "918"
+    } ]
+  }, {
+    "name" : "Menú page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "shopping item <position> of the Menú project page reads \"<item>\" in bold",
+      "parameters" : [ "position", "item" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the meals under shopping item <position> of the Menú project page read, in order, \"<meals>\"",
+      "parameters" : [ "position", "meals" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "item" : "Cebolla 6",
+      "meals" : "Guiso de lentejas 1, Ensalada mixta 1, Sopa de calabaza 1, Tarta de zapallo 2, Ensalada mixta 1"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "item" : "Onion 6",
+      "meals" : "Lentil stew 1, Mixed salad 1, Squash soup 1, Pumpkin tart 2, Mixed salad 1"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "item" : "Huevos 9",
+      "meals" : "Tarta de zapallo 3, Omelette 4, Milanesas 2"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "item" : "Eggs 9",
+      "meals" : "Pumpkin tart 3, Omelette 4, Milanesas 2"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "item" : "Papa 8",
+      "meals" : "Guiso de lentejas 3, Sopa de calabaza 1, Pollo al limón 4"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "item" : "Potato 8",
+      "meals" : "Lentil stew 3, Squash soup 1, Lemon chicken 4"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "item" : "Queso cremoso 300 g",
+      "meals" : "Tarta de zapallo 200 g, Omelette 100 g"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "item" : "Soft cheese 300 g",
+      "meals" : "Pumpkin tart 200 g, Omelette 100 g"
+    } ]
+  }, {
+    "name" : "Menú page 43",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the shopping list of the Menú project page has <items> items",
+      "parameters" : [ "items" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the amounts of the meals under shopping item <position> of the Menú project page are \"<amounts>\", which add up to its total, <total>",
+      "parameters" : [ "position", "amounts", "total" ]
+    } ],
+    "examples" : [ {
+      "items" : "4",
+      "position" : "1",
+      "amounts" : "1 + 1 + 1 + 2 + 1",
+      "total" : "6"
+    }, {
+      "items" : "4",
+      "position" : "2",
+      "amounts" : "3 + 4 + 2",
+      "total" : "9"
+    }, {
+      "items" : "4",
+      "position" : "3",
+      "amounts" : "3 + 1 + 4",
+      "total" : "8"
+    }, {
+      "items" : "4",
+      "position" : "4",
+      "amounts" : "200 + 100",
+      "total" : "300"
+    } ]
+  }, {
+    "name" : "Menú page 44",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every item of the shopping list of the Menú project page opens on an empty box"
+    }, {
+      "keyword" : "And",
+      "text" : "the boxes of the shopping list of the Menú project page are hidden from assistive technology and are not controls"
+    }, {
+      "keyword" : "And",
+      "text" : "the meals of every item of the shopping list of the Menú project page are joined by a \"+\", with none after the last, hidden from assistive technology"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Menú page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the shopping note of the Menú project page reads \"<note>\"",
+      "parameters" : [ "note" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "note" : "Los tildes son de todo el grupo: lo que alguien ya puso en el changuito, los demás lo ven tachado."
+    }, {
+      "language" : "English",
+      "note" : "The ticks belong to the whole group: what someone already put in the cart, the others see crossed out."
+    } ]
+  }, {
+    "name" : "Menú page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <side> side of the merge of the Menú project page is headed \"<who>\"",
+      "parameters" : [ "side", "who" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the rows of the <side> side of the merge of the Menú project page are, in order and only, \"<rows>\"",
+      "parameters" : [ "side", "rows" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "side" : "editor's",
+      "who" : "Vos, editando",
+      "rows" : "Porciones: 8; Zapallo 1,5 kg"
+    }, {
+      "language" : "English",
+      "side" : "editor's",
+      "who" : "You, editing",
+      "rows" : "Servings: 8; Pumpkin 1.5 kg"
+    }, {
+      "language" : "Spanish",
+      "side" : "other person's",
+      "who" : "Otra persona guarda",
+      "rows" : "Porciones: 6 queda la tuya; Cebolla 3; Nuez moscada"
+    }, {
+      "language" : "English",
+      "side" : "other person's",
+      "who" : "Someone else saves",
+      "rows" : "Servings: 6 yours wins; Onion 3; Nutmeg"
+    } ]
+  }, {
+    "name" : "Menú page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "row <position> of the form of the merge of the Menú project page reads \"<row>\" and is <origin>",
+      "parameters" : [ "position", "row", "origin" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "row" : "Porciones: 8",
+      "origin" : "the editor's, marked \"tuyo\""
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "row" : "Servings: 8",
+      "origin" : "the editor's, marked \"yours\""
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "row" : "Zapallo 1,5 kg",
+      "origin" : "the editor's, marked \"tuyo\""
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "row" : "Pumpkin 1.5 kg",
+      "origin" : "the editor's, marked \"yours\""
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "row" : "Cebolla 3",
+      "origin" : "the other person's, marked \"del otro\""
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "row" : "Onion 3",
+      "origin" : "the other person's, marked \"theirs\""
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "row" : "Queso cremoso 200 g",
+      "origin" : "nobody's change, with no mark"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "row" : "Soft cheese 200 g",
+      "origin" : "nobody's change, with no mark"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "row" : "Huevos 3",
+      "origin" : "nobody's change, with no mark"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "row" : "Eggs 3",
+      "origin" : "nobody's change, with no mark"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "row" : "Sal a gusto",
+      "origin" : "nobody's change, with no mark"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "row" : "Salt to taste",
+      "origin" : "nobody's change, with no mark"
+    }, {
+      "language" : "Spanish",
+      "position" : "7",
+      "row" : "Nuez moscada",
+      "origin" : "the other person's, marked \"del otro\""
+    }, {
+      "language" : "English",
+      "position" : "7",
+      "row" : "Nutmeg",
+      "origin" : "the other person's, marked \"theirs\""
+    } ]
+  }, {
+    "name" : "Menú page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the form of the merge of the Menú project page shows, in order, \"<who>\", the notice \"<notice>\", the recipe \"<recipe>\" and <rows> rows",
+      "parameters" : [ "who", "notice", "recipe", "rows" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "who" : "Tu formulario",
+      "notice" : "Otro miembro cambió esta receta.",
+      "recipe" : "Tarta de zapallo",
+      "rows" : "7"
+    }, {
+      "language" : "English",
+      "who" : "Your form",
+      "notice" : "Another member changed this recipe.",
+      "recipe" : "Pumpkin tart",
+      "rows" : "7"
+    } ]
+  }, {
+    "name" : "Menú page 49",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the only struck row of the merge of the Menú project page is the other person's \"<lost>\", which says \"<verdict>\"",
+      "parameters" : [ "lost", "verdict" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the form of the merge of the Menú project page does not hold \"<lost>\"",
+      "parameters" : [ "lost" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the form of the merge of the Menú project page marks as the editor's exactly the rows of the editor's side, and as the other person's exactly the rows of theirs that did not lose"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "lost" : "Porciones: 6",
+      "verdict" : "queda la tuya"
+    }, {
+      "language" : "English",
+      "lost" : "Servings: 6",
+      "verdict" : "yours wins"
+    } ]
+  }, {
+    "name" : "Menú page 50",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Menú project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "section 05 of the Menú project page reads, in order, the editor's side, the other person's side, the form and the rules"
+    }, {
+      "keyword" : "And",
+      "text" : "the form of the merge of the Menú project page is drawn <place>",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "place" : "above"
+      "place" : "under both sides, one under the other"
     }, {
-      "size" : "719x900",
-      "place" : "above"
+      "size" : "959x900",
+      "place" : "under both sides, one under the other"
     }, {
-      "size" : "720x900",
-      "place" : "beside"
+      "size" : "960x900",
+      "place" : "between the two sides, the editor's at its left"
     }, {
       "size" : "1440x900",
-      "place" : "beside"
+      "place" : "between the two sides, the editor's at its left"
     } ]
   }, {
-    "name" : "Menú page 32",
+    "name" : "Menú page 51",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Menú project page with no stored language"
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the app screens of the Menú project page sit <layout>",
-      "parameters" : [ "layout" ]
+      "text" : "tested area <position> of the Menú project page reads \"<area>\" and nothing else",
+      "parameters" : [ "position", "area" ]
     } ],
     "examples" : [ {
-      "size" : "390x844",
-      "layout" : "one under the other, each with its text beside the phone"
+      "language" : "Spanish",
+      "position" : "1",
+      "area" : "Entrar, grupos e invitaciones"
     }, {
-      "size" : "719x900",
-      "layout" : "one under the other, each with its text beside the phone"
+      "language" : "English",
+      "position" : "1",
+      "area" : "Sign-in, groups and invitations"
     }, {
-      "size" : "720x900",
-      "layout" : "side by side in a row"
+      "language" : "Spanish",
+      "position" : "2",
+      "area" : "Recetas, buscador y sugerencias"
     }, {
-      "size" : "1440x900",
-      "layout" : "side by side in a row"
+      "language" : "English",
+      "position" : "2",
+      "area" : "Recipes, search and suggestions"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "area" : "Dos personas editando la misma receta"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "area" : "Two people editing the same recipe"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "area" : "El calendario del mes"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "area" : "The month’s calendar"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "area" : "La lista de compras y sus tildes"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "area" : "The shopping list and its ticks"
+    } ]
+  }, {
+    "name" : "Menú page 52",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "figure <position> of the Menú project page is the number of <source>",
+      "parameters" : [ "position", "source" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the tested areas of the Menú project page are a ruled list, with no count, no bar, no share and no total"
+    }, {
+      "keyword" : "And",
+      "text" : "the Menú project page shows no count of scenarios"
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Menú project page in src/core holds no count of scenarios and no share"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "2",
+      "source" : "areas in its tested areas list"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "source" : "areas in its tested areas list"
+    } ]
+  }, {
+    "name" : "Menú page 53",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Menú project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no text, title, description or image alternative of the Menú project page names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "92"
+    }, {
+      "language" : "English",
+      "name" : "92"
+    }, {
+      "language" : "Spanish",
+      "name" : "145"
+    }, {
+      "language" : "English",
+      "name" : "145"
+    }, {
+      "language" : "Spanish",
+      "name" : "casos de edición"
+    }, {
+      "language" : "English",
+      "name" : "simultaneous-editing"
+    }, {
+      "language" : "Spanish",
+      "name" : "Cómo avanza"
+    }, {
+      "language" : "English",
+      "name" : "How it is going"
+    }, {
+      "language" : "Spanish",
+      "name" : "18 dic"
+    }, {
+      "language" : "English",
+      "name" : "18 Dec"
+    }, {
+      "language" : "Spanish",
+      "name" : "en desarrollo"
+    }, {
+      "language" : "Spanish",
+      "name" : "pronto"
+    }, {
+      "language" : "English",
+      "name" : "soon"
     } ]
   } ]
 }
