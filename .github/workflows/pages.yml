@@ -48,7 +48,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
+      # Flow 45 runs check:cv, which needs the same tools as in `build`.
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils zbar-tools ghostscript
       - run: npm run build
       - run: npm run qa -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
