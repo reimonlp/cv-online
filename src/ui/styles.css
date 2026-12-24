@@ -2322,5 +2322,8 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#neurohogar.flowing h2, .list-page h1) { view-transition-name: th-title; }
 :is(#neurohogar.flowing .kicker, .th-copy .kicker) { view-transition-name: th-kicker; }
 :is(#neurohogar.flowing .callout, .th-callout) { view-transition-name: th-callout; }
+:is(#menu.flowing .hero-phone .droid, .mn-phone .droid) { view-transition-name: mn-phone; }
+:is(#menu.flowing h2, .recipe-page h1) { view-transition-name: mn-title; }
+:is(#menu.flowing .kicker, .mn-copy .kicker) { view-transition-name: mn-kicker; }
 /* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
 .flowing :is(h2, .kicker, .eyebrow) { width: fit-content; }

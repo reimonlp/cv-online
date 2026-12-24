@@ -599,6 +599,65 @@ function tareasLayout(document, page, language) {
   ];
 }
 
+// Menú: the page is the app's open recipe, and it follows the food. The panel's phone stands at the right of the
+// copy, whose facts read as the recipe's ingredients; the month spans the page with one day open over it, the
+// shopping list shows the meals behind each amount, and the two editors' changes meet in the form between them.
+function menuLayout(document, page, language) {
+  const problem = sectionOf(page, 'problem');
+  const how = sectionOf(page, 'advisor');
+  const month = sectionOf(page, 'app');
+  const shopping = sectionOf(page, 'shopping');
+  const live = sectionOf(page, 'gates');
+  const tested = sectionOf(page, 'tested');
+  const stack = sectionOf(page, 'stack');
+  const { yours, theirs, result } = live.merge;
+  const head = (section) => heading(document, page, section, language);
+  const editor = (side, className) => h(document, 'div', { class: `mn-side ${className}` },
+    h(document, 'h3', {}, side.who[language]),
+    h(document, 'ul', {}, side.rows.map((row) => h(document, 'li', { class: row.lost && 'lost' },
+      row.lost ? h(document, 's', {}, row.text[language]) : row.text[language], row.lost && ' ', row.lost && h(document, 'small', {}, row.lost[language])))));
+  return [
+    h(document, 'section', { class: 'mn-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'mn-copy' },
+        label(document, page, language, 'kicker'),
+        headline(document, page, language),
+        pitch(document, page, language),
+        facts(document, 'mn-facts', page.figures, language),
+        actions(document, page.actions, language)),
+      h(document, 'figure', { class: 'mn-phone' }, phone(document, page.capture, language, { loading: 'eager' }))),
+    part(document, problem, 'mn-problem', h(document, 'div', {}, head(problem)), h(document, 'p', {}, problem.body[language])),
+    part(document, how, 'mn-how',
+      h(document, 'div', {}, head(how), stages(document, how.steps, language)),
+      h(document, 'figure', { class: 'mn-tilt' }, phone(document, how.capture, language))),
+    part(document, month, 'mn-month', head(month), lead(document, month, language),
+      h(document, 'div', { class: 'mn-screens' },
+        h(document, 'figure', { class: 'mn-window' }, still(document, month.month, language)),
+        h(document, 'figure', { class: 'mn-day' }, phone(document, month.day, language)))),
+    part(document, shopping, 'mn-shopping', h(document, 'div', {}, head(shopping), lead(document, shopping, language), h(document, 'p', { class: 'mn-note' }, shopping.note[language])),
+      // The list as the app writes it, each item with the meals that ask for it; the boxes are decoration.
+      h(document, 'ul', { class: 'mn-list' }, shopping.needs.map((item) => h(document, 'li', {},
+        h(document, 'span', { class: 'mn-box', 'aria-hidden': 'true' }),
+        h(document, 'p', {}, h(document, 'b', {}, `${item.name[language]} ${item.amount}`)),
+        h(document, 'ul', {}, item.uses.map((use) => h(document, 'li', {}, `${use.recipe[language]} `, h(document, 'b', {}, use.amount)))))))),
+    part(document, live, 'mn-live', head(live), lead(document, live, language),
+      h(document, 'div', { class: 'mn-merge' },
+        editor(yours, 'yours'),
+        editor(theirs, 'theirs'),
+        h(document, 'div', { class: 'mn-form' },
+          h(document, 'h3', {}, result.who[language]),
+          h(document, 'p', { class: 'mn-notice' }, result.notice[language]),
+          h(document, 'p', { class: 'mn-dish' }, result.title[language]),
+          h(document, 'ul', {}, result.rows.map((row) => h(document, 'li', { class: row.by },
+            row.text[language], row.by && ' ', row.by && h(document, 'small', {}, result.marks[row.by][language])))))),
+      titledList(document, 'ul', 'mn-rules', live.cards, language)),
+    part(document, tested, 'mn-tested', head(tested), lead(document, tested, language),
+      h(document, 'ul', { class: 'mn-areas' }, tested.uses.map((area) => h(document, 'li', {}, area.name[language]))),
+      link(document, tested.more, language, { class: 'more' })),
+    part(document, stack, 'mn-stack', head(stack), builtWith(document, stack, language)),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
@@ -608,5 +667,6 @@ const LAYOUTS = {
   cinema: { name: 'theatre-page', render: cinemaLayout },
   'bdd-pipeline': { name: 'pipeline-page', render: bddLayout },
   turnero: { name: 'room-page', render: turneroLayout },
-  'tareas-hogar': { name: 'list-page', render: tareasLayout }
+  'tareas-hogar': { name: 'list-page', render: tareasLayout },
+  menu: { name: 'recipe-page', render: menuLayout }
 };

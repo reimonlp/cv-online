@@ -1221,44 +1221,51 @@ const MENU_APP = 'https://menu.reimon.dev/';
 
 function menuPage() {
   const project = panel('menu');
-  const scenarios = groupedNumber(project.scenarios);
-  const shots = [
+  const phones = captureFrom([
     ...project.shots,
-    shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button'), t('Recetas · buscador', 'Recipes · search'))
-  ];
-  const capture = captureFrom(shots);
-  // R57: the desktop capture, shown only by the page's header, framed in a desktop frame (R43).
-  const desktop = shot('menu-escritorio.webp', t('Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba', 'Menú on a computer: the recipe list with search and the tab bar at the top'), t('menu.reimon.dev'));
-  // The `Scenario` lines of the implemented features of the repository's features/ on 2026-12-18; they add up to the badge's count.
-  const areas = usageRows([
-    { name: t('Entrar, grupos e invitaciones', 'Sign-in, groups and invitations'), count: 32 },
-    { name: t('Cargar, editar y borrar recetas', 'Adding, editing and deleting recipes'), count: 28 },
-    { name: t('Lista, buscador y sugerencias', 'List, search and suggestions'), count: 18 },
-    { name: t('Dos personas editando la misma receta', 'Two people editing the same recipe'), count: 14 }
+    shot('menu-recetas.webp', t('Lista de recetas del grupo con buscador y botón para agregar', 'The group’s recipe list with search and an add button')),
+    shot('menu-dia.webp', t('Jueves 17 de diciembre: tarta de zapallo y ensalada mixta en el almuerzo, omelette en la cena', 'Thursday 17 December: pumpkin tart and mixed salad for lunch, an omelette for dinner'))
   ]);
+  // The desktop calendar in the site's window frame (R43).
+  const month = shot('menu-mes.webp', t('El calendario de diciembre en la computadora: almuerzos y cenas de cada día, con el jueves 17 marcado', 'The December calendar on a computer: each day’s lunches and dinners, with Thursday 17 marked'), t('menu.reimon.dev'));
+  const areas = [
+    t('Entrar, grupos e invitaciones', 'Sign-in, groups and invitations'),
+    t('Recetas, buscador y sugerencias', 'Recipes, search and suggestions'),
+    t('Dos personas editando la misma receta', 'Two people editing the same recipe'),
+    t('El calendario del mes', 'The month’s calendar'),
+    t('La lista de compras y sus tildes', 'The shopping list and its ticks')
+  ];
+  // What the captured week (13 to 19 December) adds up to, as the app counts it: one amount per meal that uses it.
+  const need = (name, unit, ...uses) => ({
+    name, amount: `${uses.reduce((sum, use) => sum + use.amount, 0)}${unit}`, uses: uses.map(({ recipe, amount }) => ({ recipe, amount: `${amount}${unit}` }))
+  });
+  const from = (recipe, amount) => ({ recipe, amount });
+  const [tart, omelette, stew, soup, salad, chicken, schnitzel] = [
+    t('Tarta de zapallo', 'Pumpkin tart'), t('Omelette'), t('Guiso de lentejas', 'Lentil stew'), t('Sopa de calabaza', 'Squash soup'),
+    t('Ensalada mixta', 'Mixed salad'), t('Pollo al limón', 'Lemon chicken'), t('Milanesas')
+  ];
 
   return {
     id: 'menu',
     documentTitle: t('Menú — reimon.dev'),
     description: t(
-      'Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras.',
-      'Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list.'
+      'Menú: una PWA de código abierto donde una casa comparte sus recetas, arma el menú del mes y saca la lista de compras, todo en tiempo real.',
+      'Menú: an open-source PWA where a household shares its recipes, plans the month’s meals and gets its shopping list, all in real time.'
     ),
     ...fromPanel(project),
     pitch: t(
-      '«¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás.',
-      '“What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.'
+      '«¿Qué comemos esta semana y qué compramos?» se contesta en un solo lugar. La casa carga sus recetas, las reparte en el mes y la lista de compras sale sumada, en el teléfono de todos y al instante.',
+      '“What are we eating this week, and what do we buy?” gets answered in one place. The household adds its recipes, spreads them over the month, and the shopping list comes out added up, on everyone’s phone at once.'
     ),
-    capture: windowCapture(desktop),
+    capture: phones('menu-receta'),
     actions: [
       talkButton(),
       { href: MENU_APP, label: t('Abrir Menú ↗', 'Open Menú ↗') },
       { href: MENU_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
     ],
     figures: [
-      { value: scenarios, label: t('escenarios Gherkin, cada uno probado por mutación', 'Gherkin scenarios, each one tested by mutation') },
-      { value: t('145'), label: t('pruebas de permisos y funciones en la base', 'permission and function tests in the database') },
-      { value: t('6'), label: t('casos de edición simultánea, resueltos fila por fila', 'simultaneous-editing cases, resolved row by row') },
+      { value: t('1'), label: t('link para sumar a toda la casa', 'link to bring in the whole household') },
+      { value: t(String(areas.length)), label: t('áreas con escenarios Gherkin, probadas por mutación', 'areas with Gherkin scenarios, tested by mutation') },
       { value: t('0'), label: t('reglas o avisos sobre lo que se come', 'rules or warnings about what you eat') }
     ],
     sections: [
@@ -1274,60 +1281,85 @@ function menuPage() {
       {
         id: 'advisor',
         name: t('02 · Cómo se usa', '02 · How it works'),
-        title: t('Del link de invitación a la receta', 'From the invitation link to the recipe'),
+        title: t('De la invitación a la mesa', 'From the invitation to the table'),
         steps: [
-          { lead: t('Entrar.', 'Sign in.'), text: t('Con la cuenta de Google, sin registrarse ni esperar aprobación.', 'With a Google account, with no sign-up and no approval to wait for.') },
-          { lead: t('Invitar.', 'Invite.'), text: t('Cada grupo tiene un link; quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.', 'Every group has a link; whoever opens it is in. “New link” voids the old one at once.') },
+          { lead: t('Invitar.', 'Invite.'), text: t('Se entra con la cuenta de Google y cada grupo tiene un link: quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.', 'You sign in with a Google account and every group has a link: whoever opens it is in. “New link” voids the old one at once.') },
           { lead: t('Cargar.', 'Add.'), text: t('Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.', 'Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.') },
-          { lead: t('Buscar.', 'Search.'), text: t('«limon» encuentra «Limonada» por su ingrediente: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota.', '“limon” finds “Limonada” through its ingredient: ignoring case and accents, in the name, the ingredients and the note.') }
+          { lead: t('Buscar.', 'Search.'), text: t('«limon» encuentra «Limonada»: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota.', '“limon” finds “Limonada”: ignoring case and accents, in the name, the ingredients and the note.') },
+          { lead: t('Planificar.', 'Plan.'), text: t('Almuerzo y cena de cada día, con varias recetas por comida. Si la receta no existe, se crea desde el mismo buscador.', 'Lunch and dinner for each day, with several recipes per meal. If the recipe does not exist, it is created from the same search.') }
         ],
-        capture: capture('menu-receta')
+        capture: phones('menu-recetas')
+      },
+      {
+        id: 'app',
+        name: t('03 · El mes', '03 · The month'),
+        title: t('Todo el mes a la vista', 'The whole month in view'),
+        lead: t(
+          'En la computadora, la grilla del mes; en el teléfono, un día abierto con sus dos comidas. Es la misma app, y lo que agrega una persona aparece en las dos pantallas sin recargar.',
+          'On a computer, the month’s grid; on a phone, one day open with its two meals. It is the same app, and what one person adds shows up on both screens with no reload.'
+        ),
+        month: windowCapture(month),
+        day: phones('menu-dia')
+      },
+      {
+        id: 'shopping',
+        name: t('04 · Las compras', '04 · The shopping'),
+        title: t('La lista se escribe sola', 'The list writes itself'),
+        lead: t(
+          'Se elige la semana, el mes o las fechas, y Menú suma los ingredientes de cada comida. Estas son cuatro líneas de la semana del 13 al 19 de diciembre, la del calendario de arriba:',
+          'Pick the week, the month or any dates, and Menú adds up the ingredients of every meal. These are four lines of the week of 13 to 19 December, the one in the calendar above:'
+        ),
+        needs: [
+          need(t('Cebolla', 'Onion'), '', from(stew, 1), from(salad, 1), from(soup, 1), from(tart, 2), from(salad, 1)),
+          need(t('Huevos', 'Eggs'), '', from(tart, 3), from(omelette, 4), from(schnitzel, 2)),
+          need(t('Papa', 'Potato'), '', from(stew, 3), from(soup, 1), from(chicken, 4)),
+          need(t('Queso cremoso', 'Soft cheese'), ' g', from(tart, 200), from(omelette, 100))
+        ],
+        note: t('Los tildes son de todo el grupo: lo que alguien ya puso en el changuito, los demás lo ven tachado.', 'The ticks belong to the whole group: what someone already put in the cart, the others see crossed out.')
       },
       {
         id: 'gates',
-        name: t('03 · En tiempo real', '03 · In real time'),
+        name: t('05 · En tiempo real', '05 · In real time'),
         title: t('Dos personas, la misma receta', 'Two people, one recipe'),
         lead: t(
-          'Si alguien guarda una receta mientras otra persona la está editando, el formulario abierto se actualiza sin perder lo que esa persona escribió:',
-          'If someone saves a recipe while another person is editing it, the open form updates without losing what that person typed:'
+          'Si alguien guarda una receta mientras la estás editando, tu formulario se actualiza sin perder lo que escribiste:',
+          'If someone saves a recipe while you are editing it, your form updates without losing what you typed:'
         ),
+        merge: {
+          yours: { who: t('Vos, editando', 'You, editing'), rows: [{ text: t('Porciones: 8', 'Servings: 8') }, { text: t('Zapallo 1,5 kg', 'Pumpkin 1.5 kg') }] },
+          theirs: { who: t('Otra persona guarda', 'Someone else saves'), rows: [{ text: t('Porciones: 6', 'Servings: 6'), lost: t('queda la tuya', 'yours wins') }, { text: t('Cebolla 3', 'Onion 3') }, { text: t('Nuez moscada', 'Nutmeg') }] },
+          result: {
+            title: t('Tarta de zapallo', 'Pumpkin tart'),
+            who: t('Tu formulario', 'Your form'),
+            notice: t('Otro miembro cambió esta receta.', 'Another member changed this recipe.'),
+            rows: [
+              { text: t('Porciones: 8', 'Servings: 8'), by: 'yours' },
+              { text: t('Zapallo 1,5 kg', 'Pumpkin 1.5 kg'), by: 'yours' },
+              { text: t('Cebolla 3', 'Onion 3'), by: 'theirs' },
+              { text: t('Queso cremoso 200 g', 'Soft cheese 200 g') },
+              { text: t('Huevos 3', 'Eggs 3') },
+              { text: t('Sal a gusto', 'Salt to taste') },
+              { text: t('Nuez moscada', 'Nutmeg'), by: 'theirs' }
+            ],
+            marks: { yours: t('tuyo', 'yours'), theirs: t('del otro', 'theirs') }
+          }
+        },
         cards: [
           { title: t('Lo tuyo se queda', 'Yours stays'), text: t('Un campo que tocaste conserva tu valor, aunque el otro también lo haya cambiado.', 'A field you touched keeps your value, even if the other person changed it too.') },
           { title: t('Lo del otro llega', 'Theirs arrives'), text: t('Lo que cambió solo la otra persona aparece en tu formulario, sin recargar.', 'What only the other person changed shows up in your form, with no reload.') },
           { title: t('Fila por fila', 'Row by row'), text: t('Cada ingrediente se combina como una unidad: agregados, cambios y borrados de los dos quedan en un orden previsible.', 'Each ingredient merges as one unit: both people’s additions, changes and deletions end up in a predictable order.') },
-          { title: t('Un aviso, solo si hace falta', 'One notice, only when needed'), text: t('«Otro miembro cambió esta receta.» sale solo si cambió algo de lo que ves.', '“Another member changed this recipe.” shows only if something you see changed.') }
-        ]
-      },
-      {
-        id: 'app',
-        name: t('04 · La app', '04 · The app'),
-        title: t('Pensada para el teléfono', 'Built for the phone'),
-        screens: [
-          { ...capture('menu-recetas'), title: t('Recetas', 'Recipes'), text: t('El buscador filtra mientras se escribe; «+» agrega una receta nueva.', 'The search filters as you type; “+” adds a new recipe.') },
-          { ...capture('menu-receta'), title: t('Receta', 'Recipe'), text: t('Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota.', 'Ingredients in the order they were added, servings, carbs and a note.') }
-        ]
-      },
-      {
-        id: 'speed',
-        name: t('05 · Cómo avanza', '05 · How it is going'),
-        title: t('Lo que ya funciona y lo que sigue', 'What already works and what comes next'),
-        rows: [
-          { tag: t('16 dic', '16 Dec'), text: t('Diseño: grupos con link de invitación, Supabase y el pipeline BDD.', 'Design: groups with an invitation link, Supabase and the BDD pipeline.') },
-          { tag: t('17 dic', '17 Dec'), text: t('Entrar con Google, grupos, invitaciones, sacar a un miembro y salir.', 'Google sign-in, groups, invitations, removing a member and leaving.') },
-          { tag: t('18 dic', '18 Dec'), text: t('Recetas, buscador, sugerencias y edición simultánea.', 'Recipes, search, suggestions and simultaneous editing.') },
-          { tag: t('Ahora', 'Now'), text: t('El calendario del mes, con almuerzo y cena y varias recetas por comida.', 'The month’s calendar, with lunch and dinner and several recipes per meal.') },
-          { tag: t('Después', 'Next'), text: t('La lista de compras por semana o por mes, y la lectura sin conexión.', 'The shopping list by week or month, and offline reading.') }
+          { title: t('Un aviso, solo si hace falta', 'One notice, only when needed'), text: t('El aviso sale solo si cambió algo de lo que ves.', 'The notice shows only if something you see changed.') }
         ]
       },
       {
         id: 'tested',
         name: t('06 · Cómo está probado', '06 · How it is tested'),
-        title: t(`${scenarios.es} escenarios, del link de invitación al formulario`, `${scenarios.en} scenarios, from the invitation link to the form`),
+        title: t('Todo probado, del link a los tildes', 'Everything tested, from the link to the ticks'),
         lead: t(
           'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, pruebas de propiedades, pgTAP sobre los permisos de la base y Playwright contra Supabase local.',
           'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase.'
         ),
-        uses: areas,
+        uses: areas.map((name) => ({ name })),
         more: pipelinePageLink()
       },
       {
@@ -1357,7 +1389,7 @@ export const projectPage = (id) => PAGES.find((page) => page.id === id);
 export const pageStrings = (page) => textPairs(page);
 
 // R48, R49, R50, R51, R52, R53, R54, R55, R56, R61 (S1, S2, S3): the pages with a layout of their own (Germinator, reiBOT, Pyzza!, Centro de Estudiantes, Curso Inicial, Cinema CEFI, bdd-pipeline, Turnero del CED, Tareas Hogar), built around their piece; Menú alone uses the template.
-const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero', 'tareas-hogar'];
+const OWN_LAYOUTS = ['germinator', 'reibot', 'pyzza', 'centro-estudiantes', 'curso-inicial', 'cinema', 'bdd-pipeline', 'turnero', 'tareas-hogar', 'menu'];
 export const hasOwnLayout = (page) => OWN_LAYOUTS.includes(page?.id);
 
 // R49, R50, R52, R53, R54, R55, R56 (S3, S10, S16): the name line of a section, { es, en }: without its number ("Cómo se usa") on a page
