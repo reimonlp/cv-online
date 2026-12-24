@@ -16,6 +16,7 @@ What changed (see `src/ui/project.mjs` `tareasLayout`, `src/ui/project.css`, `sr
 - L3 (2026-12-22): paused by the user, verbatim: «no sigas con tareas».
 - L4 (2026-12-24): resumed by the user, asked whether to start Menú's sample or go back to Tareas Hogar, verbatim: «tareas».
 - L5 (2026-12-24): asked whether the page keeps the "889" (P1), the user chose: «Sacarlo y poner las áreas (Recommended)».
+- L6 (2026-12-24): after the scenarios were shown, verbatim: «si, aprobado, seguí con el pipeline».
 
 ## Decisions
 
