@@ -141,8 +141,8 @@ Feature: Menú panel
       | 1440x900  | Spanish  |
       | 1920x1080 | English  |
 
-  # The CV gains a full-width Menú entry after Mate, Tinta y Disparate that names the panel's facts (R57, §3).
-  @s29
+  # The CV's full-width Menú entry, after Mate, Tinta y Disparate, names the panel's facts and closes on what works, with no count (R57, §3).
+  @s41
   # Menú panel 15
   Scenario: Menú panel 15
     Given I open the printable CV
@@ -150,17 +150,15 @@ Feature: Menú panel
     And the Menú entry of cv.html names "<claim>"
 
     Examples:
-      | claim                              |
-      | menu.reimon.dev                    |
-      | github.com/neurohogar/meal-planner |
-      | AGPL-3.0                           |
-      | Svelte 5                           |
-      | Supabase                           |
-      | Row Level Security                 |
-      | campo por campo                    |
-      | 92 escenarios BDD                  |
-      | 145 pruebas pgTAP                  |
-      | calendario y compras en desarrollo |
+      | claim                                                                          |
+      | menu.reimon.dev                                                                |
+      | github.com/neurohogar/meal-planner                                             |
+      | AGPL-3.0                                                                       |
+      | Svelte 5                                                                       |
+      | Supabase                                                                       |
+      | Row Level Security                                                             |
+      | campo por campo                                                                |
+      | Con calendario del mes y lista de compras; probada con escenarios BDD y pgTAP. |
 
   # cv.pdf is regenerated: it says what the Menú entry says and stays two A4 pages (R57, R42).
   @s30
@@ -169,3 +167,16 @@ Feature: Menú panel
     Given I open the printable CV
     Then cv.pdf says what the Menú entry of cv.html says
     And cv.pdf is two A4 pages
+
+  # The CV's Menú entry gives no figure that ages: no count of scenarios or tests, and nothing in progress (R57).
+  @s41
+  # Menú panel 17
+  Scenario: Menú panel 17
+    Given I open the printable CV
+    Then the Menú entry of cv.html does not name "<text>"
+
+    Examples:
+      | text          |
+      | 92            |
+      | 145           |
+      | en desarrollo |

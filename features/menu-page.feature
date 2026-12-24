@@ -5,14 +5,14 @@
 
 Feature: Menú page
   # The build ships the page at menu/index.html, the address /menu/ (R57, R18, §7).
-  @s1
+  @s25
   # Menú page 1
   Scenario: Menú page 1
     Given I build the portfolio
     Then dist/ ships menu/index.html
 
-  # Every text of the page comes from its data in src/core, in the page language (R57, R48).
-  @s1
+  # Every text of the page, the shopping list and the merge included, comes from its data in src/core, in the page language (R57, R48).
+  @s4 @s25
   # Menú page 2
   Scenario: Menú page 2
     Given I open the Menú project page in <language>
@@ -24,7 +24,7 @@ Feature: Menú page
       | English  |
 
   # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R57, R8, R10, R13).
-  @s1
+  @s25
   # Menú page 3
   Scenario: Menú page 3
     Given I open the Menú project page with no stored language
@@ -33,16 +33,21 @@ Feature: Menú page
     And the Menú project page has a single main landmark
     And the Menú project page scrolls with no panel snapping
 
-  # It is dark in the app's own palette (R57, R20).
-  @s11
+  # It is dark in the app's own palette: the ground with a terracotta glow at its top right, the terracotta accent, and a pale gold for what the other person wrote, the form's notice and the rule of the shopping note (R57, R20).
+  @s25
   # Menú page 4
   Scenario: Menú page 4
     Given I open the Menú project page with no stored language
-    Then the Menú project page's ground is #161311 with a terracotta #f58e5b glow
-    And the accent of the Menú project page is the terracotta #f58e5b
+    Then the Menú project page's ground is <ground> with a terracotta <accent> glow at its top right
+    And the accent of the Menú project page is the terracotta <accent>
+    And the other person's marks, the form's notice and the rule of the shopping note of the Menú project page are the pale gold <gold>
+
+    Examples:
+      | ground  | accent  | gold    |
+      | #161311 | #f58e5b | #f7d486 |
 
   # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R57, R2, R19).
-  @s1
+  @s25
   # Menú page 5
   Scenario: Menú page 5
     Given I have switched the portfolio to English
@@ -54,8 +59,8 @@ Feature: Menú page
     When I open the portfolio keeping what is stored
     Then the visible language is Spanish
 
-  # Title and description per language, and the site's favicon (R57, R16).
-  @s12
+  # Title and description per language, and the site's favicon; the description sells the month and the shopping list as working (R57, R16).
+  @s23 @s26
   # Menú page 6
   Scenario: Menú page 6
     Given I open the Menú project page in <language>
@@ -64,12 +69,12 @@ Feature: Menú page
     And the Menú project page has the site's favicon
 
     Examples:
-      | language | description                                                                                                                               |
-      | Spanish  | Menú: una PWA de código abierto donde una casa comparte sus recetas en tiempo real y, pronto, arma el menú del mes y su lista de compras. |
-      | English  | Menú: an open-source PWA where a household shares its recipes in real time and, soon, plans the month’s meals and its shopping list.      |
+      | language | description                                                                                                                                |
+      | Spanish  | Menú: una PWA de código abierto donde una casa comparte sus recetas, arma el menú del mes y saca la lista de compras, todo en tiempo real. |
+      | English  | Menú: an open-source PWA where a household shares its recipes, plans the month’s meals and gets its shopping list, all in real time.       |
 
   # The top bar: the back link to the Menú panel and the language toggle, always in view (R57, R18).
-  @s13
+  @s25
   # Menú page 7
   Scenario: Menú page 7
     Given I open the Menú project page in <language>
@@ -83,7 +88,7 @@ Feature: Menú page
       | English  | ← Back to the portfolio |
 
   # Following the back link opens the portfolio at the Menú panel (R57, R18).
-  @s13
+  @s25
   # Menú page 8
   Scenario: Menú page 8
     Given I open the Menú project page with no stored language
@@ -91,7 +96,7 @@ Feature: Menú page
     Then the Menú panel is in view and the address ends in #menu
 
   # The header: the label with "Software" in its chapter colour, the title with no logo and the pitch (R57, R31, R4).
-  @s14
+  @s27
   # Menú page 9
   Scenario: Menú page 9
     Given I open the Menú project page in <language>
@@ -102,28 +107,29 @@ Feature: Menú page
     And the pitch of the Menú project page reads "<pitch>"
 
     Examples:
-      | language | label                             | pitch                                                                                                                                                                                                                        |
-      | Spanish  | Software · Proyecto propio · 2026 | «¿Qué comemos esta semana y qué compramos?» no debería necesitar planillas ni archivos. Menú reúne las recetas de la casa en una app instalable, y lo que carga una persona aparece al instante en el teléfono de las demás. |
-      | English  | Software · My own project · 2026  | “What are we eating this week, and what do we buy?” should not need spreadsheets or files. Menú keeps the household’s recipes in an installable app, and what one person adds shows up instantly on everyone else’s phone.   |
+      | language | label                             | pitch                                                                                                                                                                                                               |
+      | Spanish  | Software · Proyecto propio · 2026 | «¿Qué comemos esta semana y qué compramos?» se contesta en un solo lugar. La casa carga sus recetas, las reparte en el mes y la lista de compras sale sumada, en el teléfono de todos y al instante.                |
+      | English  | Software · My own project · 2026  | “What are we eating this week, and what do we buy?” gets answered in one place. The household adds its recipes, spreads them over the month, and the shopping list comes out added up, on everyone’s phone at once. |
 
-  # The header shows the desktop capture in the site's window frame, beside the title from 960px and under it below; it lives only on this page, not on the panel (R57, R43, R58).
-  @s8 @s84
+  # The hero is the panel's: the open recipe in the site's Android phone, turned toward the copy as on the panel and at its right from 960px, straight and centred under the copy below. "About" is half a degree (R57, R45, R58).
+  @s24 @s27
   # Menú page 10
   Scenario: Menú page 10
     Given the screen is <size>
     And I open the Menú project page in <language>
-    Then the header of the Menú project page shows the capture "<capture>" in a window frame captioned "menu.reimon.dev"
-    And the header window of the Menú project page sits <place> the title
-    And the portfolio does not show the capture "<capture>"
+    Then the header of the Menú project page shows the capture "<capture>" in the Android phone
+    And the header phone of the Menú project page sits <place> the copy
+    And the header phone of the Menú project page stands <turn>
 
     Examples:
-      | size     | language | place  | capture                                                                                |
-      | 390x844  | Spanish  | under  | Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba |
-      | 768x1024 | English  | under  | Menú on a computer: the recipe list with search and the tab bar at the top             |
-      | 1440x900 | Spanish  | beside | Menú en la computadora: la lista de recetas con buscador y la barra de pestañas arriba |
+      | size     | language | place           | turn                               | capture                                                                      |
+      | 390x844  | Spanish  | centred under   | straight                           | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | 959x900  | English  | centred under   | straight                           | An open recipe with ingredients, servings, carbs per serving and a note      |
+      | 960x900  | Spanish  | at the right of | turned about 12deg toward the left | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
+      | 1440x900 | English  | at the right of | turned about 12deg toward the left | An open recipe with ingredients, servings, carbs per serving and a note      |
 
   # The header's three buttons: the jump to the contact, the live app and the repository, both in a new tab (R57, R5).
-  @s15 @s27 @s32
+  @s27
   # Menú page 11
   Scenario: Menú page 11
     Given I open the Menú project page in <language>
@@ -136,63 +142,62 @@ Feature: Menú page
       | Spanish  | Hablemos   | Abrir Menú ↗ | Ver el código en GitHub ↗ |
       | English  | Let's talk | Open Menú ↗  | View the code on GitHub ↗ |
 
-  # Four figures, each a number and a line (R57).
-  @s17
+  # Three facts, each a number and a line, in this order; none ages with the app (R57).
+  @s28
   # Menú page 12
   Scenario: Menú page 12
     Given I open the Menú project page in <language>
     Then figure <position> of the Menú project page reads "<number>" with "<line>"
 
     Examples:
-      | language | position | number | line                                                 |
-      | Spanish  | 1        | 92     | escenarios Gherkin, cada uno probado por mutación    |
-      | English  | 1        | 92     | Gherkin scenarios, each one tested by mutation       |
-      | Spanish  | 2        | 145    | pruebas de permisos y funciones en la base           |
-      | English  | 2        | 145    | permission and function tests in the database        |
-      | Spanish  | 3        | 6      | casos de edición simultánea, resueltos fila por fila |
-      | English  | 3        | 6      | simultaneous-editing cases, resolved row by row      |
-      | Spanish  | 4        | 0      | reglas o avisos sobre lo que se come                 |
-      | English  | 4        | 0      | rules or warnings about what you eat                 |
+      | language | position | number | line                                                |
+      | Spanish  | 1        | 1      | link para sumar a toda la casa                      |
+      | English  | 1        | 1      | link to bring in the whole household                |
+      | Spanish  | 2        | 5      | áreas con escenarios Gherkin, probadas por mutación |
+      | English  | 2        | 5      | areas with Gherkin scenarios, tested by mutation    |
+      | Spanish  | 3        | 0      | reglas o avisos sobre lo que se come                |
+      | English  | 3        | 0      | rules or warnings about what you eat                |
 
-  # Seven numbered sections in order, then the contact call to action with no number (R57).
-  @s18
+  # Seven sections in order, each with its name line shown without its number, then the contact call to action with no number and name line (R57).
+  @s4 @s25 @s29
   # Menú page 13
   Scenario: Menú page 13
     Given I open the Menú project page in <language>
-    Then the number and name lines of the Menú project page's sections read, in order, "<sections>"
+    Then the name lines of the Menú project page's sections read, in order, "<sections>"
+    And no name line of the Menú project page carries a number
     And the contact call to action closes the Menú project page, with no number and name line
 
     Examples:
-      | language | sections                                                                                                                                      |
-      | Spanish  | 01 · El problema, 02 · Cómo se usa, 03 · En tiempo real, 04 · La app, 05 · Cómo avanza, 06 · Cómo está probado, 07 · Con qué está hecho       |
-      | English  | 01 · The problem, 02 · How it works, 03 · In real time, 04 · The app, 05 · How it is going, 06 · How it is tested, 07 · What it is built with |
+      | language | sections                                                                                                  |
+      | Spanish  | El problema, Cómo se usa, El mes, Las compras, En tiempo real, Cómo está probado, Con qué está hecho      |
+      | English  | The problem, How it works, The month, The shopping, In real time, How it is tested, What it is built with |
 
   # Each section has its heading (R57).
-  @s18
+  @s29
   # Menú page 14
   Scenario: Menú page 14
     Given I open the Menú project page in <language>
     Then the heading of section <section> of the Menú project page reads "<heading>"
 
     Examples:
-      | language | section | heading                                             |
-      | Spanish  | 01      | Qué comemos y qué compramos                         |
-      | English  | 01      | What we eat and what we buy                         |
-      | Spanish  | 02      | Del link de invitación a la receta                  |
-      | English  | 02      | From the invitation link to the recipe              |
-      | Spanish  | 03      | Dos personas, la misma receta                       |
-      | English  | 03      | Two people, one recipe                              |
-      | Spanish  | 04      | Pensada para el teléfono                            |
-      | English  | 04      | Built for the phone                                 |
-      | Spanish  | 05      | Lo que ya funciona y lo que sigue                   |
-      | English  | 05      | What already works and what comes next              |
-      | Spanish  | 06      | 92 escenarios, del link de invitación al formulario |
-      | English  | 06      | 92 scenarios, from the invitation link to the form  |
-      | Spanish  | 07      | Un core puro y cáscaras finas                       |
-      | English  | 07      | A pure core and thin shells                         |
+      | language | section | heading                                       |
+      | Spanish  | 01      | Qué comemos y qué compramos                   |
+      | English  | 01      | What we eat and what we buy                   |
+      | Spanish  | 02      | De la invitación a la mesa                    |
+      | English  | 02      | From the invitation to the table              |
+      | Spanish  | 03      | Todo el mes a la vista                        |
+      | English  | 03      | The whole month in view                       |
+      | Spanish  | 04      | La lista se escribe sola                      |
+      | English  | 04      | The list writes itself                        |
+      | Spanish  | 05      | Dos personas, la misma receta                 |
+      | English  | 05      | Two people, one recipe                        |
+      | Spanish  | 06      | Todo probado, del link a los tildes           |
+      | English  | 06      | Everything tested, from the link to the ticks |
+      | Spanish  | 07      | Un core puro y cáscaras finas                 |
+      | English  | 07      | A pure core and thin shells                   |
 
-  # The bodies and leads of the sections that have one (R57).
-  @s19 @s21 @s24 @s25
+  # The bodies and leads of the sections that have one; the month and the shopping list are sold as working (R57).
+  @s23 @s30 @s32 @s33 @s36 @s38
   # Menú page 15
   Scenario: Menú page 15
     Given I open the Menú project page in <language>
@@ -202,38 +207,41 @@ Feature: Menú page
       | language | section | body                                                                                                                                                                                                                                                                                                                           |
       | Spanish  | 01      | Antes, el menú de la casa vivía en archivos de texto y un script de Python con validaciones: funcionaba, pero había que abrir una terminal para decidir la cena. Menú lo reemplaza por algo que se usa desde el teléfono, entre varias personas, sin reglas sobre la comida: los carbohidratos y las porciones son solo datos. |
       | English  | 01      | The household menu used to live in text files and a Python script with validations: it worked, but deciding dinner meant opening a terminal. Menú replaces it with something used from a phone, by several people, with no rules about food: carbs and servings are just data.                                                 |
-      | Spanish  | 03      | Si alguien guarda una receta mientras otra persona la está editando, el formulario abierto se actualiza sin perder lo que esa persona escribió:                                                                                                                                                                                |
-      | English  | 03      | If someone saves a recipe while another person is editing it, the open form updates without losing what that person typed:                                                                                                                                                                                                     |
+      | Spanish  | 03      | En la computadora, la grilla del mes; en el teléfono, un día abierto con sus dos comidas. Es la misma app, y lo que agrega una persona aparece en las dos pantallas sin recargar.                                                                                                                                              |
+      | English  | 03      | On a computer, the month’s grid; on a phone, one day open with its two meals. It is the same app, and what one person adds shows up on both screens with no reload.                                                                                                                                                            |
+      | Spanish  | 04      | Se elige la semana, el mes o las fechas, y Menú suma los ingredientes de cada comida. Estas son cuatro líneas de la semana del 13 al 19 de diciembre, la del calendario de arriba:                                                                                                                                             |
+      | English  | 04      | Pick the week, the month or any dates, and Menú adds up the ingredients of every meal. These are four lines of the week of 13 to 19 December, the one in the calendar above:                                                                                                                                                   |
+      | Spanish  | 05      | Si alguien guarda una receta mientras la estás editando, tu formulario se actualiza sin perder lo que escribiste:                                                                                                                                                                                                              |
+      | English  | 05      | If someone saves a recipe while you are editing it, your form updates without losing what you typed:                                                                                                                                                                                                                           |
       | Spanish  | 06      | Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, pruebas de propiedades, pgTAP sobre los permisos de la base y Playwright contra Supabase local.                                                                                                                         |
       | English  | 06      | Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, property tests, pgTAP on the database permissions, and Playwright against a local Supabase.                                                                                                                                       |
       | Spanish  | 07      | Las reglas viven en TypeScript puro, sin Svelte, Supabase ni navegador, y un chequeo de arquitectura lo verifica. Los permisos están en la base: cada fila es visible solo para su grupo, y crear, unirse o salir son funciones de Postgres, no escrituras directas.                                                           |
       | English  | 07      | The rules live in plain TypeScript, with no Svelte, Supabase or browser, and an architecture check enforces it. Permissions live in the database: every row is visible only to its group, and creating, joining or leaving are Postgres functions, not direct writes.                                                          |
 
-  # How it works: four numbered steps, each with its lead in bold, and the open recipe capture in the phone (R57, R45).
-  @s20
+  # How it works: four numbered steps, each with its lead in bold (R57).
+  @s31
   # Menú page 16
   Scenario: Menú page 16
     Given I open the Menú project page in <language>
     Then step <position> of section 02 of the Menú project page reads "<step>", with "<lead>" in bold
-    And section 02 of the Menú project page shows the capture "<capture>" in the Android phone
 
     Examples:
-      | language | position | lead     | step                                                                                                                                     | capture                                                                      |
-      | Spanish  | 1        | Entrar.  | Entrar. Con la cuenta de Google, sin registrarse ni esperar aprobación.                                                                  | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 1        | Sign in. | Sign in. With a Google account, with no sign-up and no approval to wait for.                                                             | An open recipe with ingredients, servings, carbs per serving and a note      |
-      | Spanish  | 2        | Invitar. | Invitar. Cada grupo tiene un link; quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante.                           | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 2        | Invite.  | Invite. Every group has a link; whoever opens it is in. “New link” voids the old one at once.                                            | An open recipe with ingredients, servings, carbs per serving and a note      |
-      | Spanish  | 3        | Cargar.  | Cargar. Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.                 | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 3        | Add.     | Add. Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.                  | An open recipe with ingredients, servings, carbs per serving and a note      |
-      | Spanish  | 4        | Buscar.  | Buscar. «limon» encuentra «Limonada» por su ingrediente: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota. | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
-      | English  | 4        | Search.  | Search. “limon” finds “Limonada” through its ingredient: ignoring case and accents, in the name, the ingredients and the note.           | An open recipe with ingredients, servings, carbs per serving and a note      |
+      | language | position | lead        | step                                                                                                                                              |
+      | Spanish  | 1        | Invitar.    | Invitar. Se entra con la cuenta de Google y cada grupo tiene un link: quien lo abre queda adentro. «Nuevo link» invalida el anterior al instante. |
+      | English  | 1        | Invite.     | Invite. You sign in with a Google account and every group has a link: whoever opens it is in. “New link” voids the old one at once.               |
+      | Spanish  | 2        | Cargar.     | Cargar. Ingredientes con cantidad y unidad, porciones, carbohidratos por porción y nota; el grupo sugiere lo que ya usa.                          |
+      | English  | 2        | Add.        | Add. Ingredients with amount and unit, servings, carbs per serving and a note; the group suggests what it already uses.                           |
+      | Spanish  | 3        | Buscar.     | Buscar. «limon» encuentra «Limonada»: sin distinguir mayúsculas ni acentos, en el nombre, los ingredientes y la nota.                             |
+      | English  | 3        | Search.     | Search. “limon” finds “Limonada”: ignoring case and accents, in the name, the ingredients and the note.                                           |
+      | Spanish  | 4        | Planificar. | Planificar. Almuerzo y cena de cada día, con varias recetas por comida. Si la receta no existe, se crea desde el mismo buscador.                  |
+      | English  | 4        | Plan.       | Plan. Lunch and dinner for each day, with several recipes per meal. If the recipe does not exist, it is created from the same search.             |
 
-  # Real time: four cards, each with its title and line (R57).
-  @s21
+  # Real time: the four rules, in order, each with its title and line (R57).
+  @s36
   # Menú page 17
   Scenario: Menú page 17
     Given I open the Menú project page in <language>
-    Then card <position> of section 03 of the Menú project page reads "<title>" with "<line>"
+    Then card <position> of section 05 of the Menú project page reads "<title>" with "<line>"
 
     Examples:
       | language | position | title                        | line                                                                                                                 |
@@ -243,88 +251,43 @@ Feature: Menú page
       | English  | 2        | Theirs arrives               | What only the other person changed shows up in your form, with no reload.                                            |
       | Spanish  | 3        | Fila por fila                | Cada ingrediente se combina como una unidad: agregados, cambios y borrados de los dos quedan en un orden previsible. |
       | English  | 3        | Row by row                   | Each ingredient merges as one unit: both people’s additions, changes and deletions end up in a predictable order.    |
-      | Spanish  | 4        | Un aviso, solo si hace falta | «Otro miembro cambió esta receta.» sale solo si cambió algo de lo que ves.                                           |
-      | English  | 4        | One notice, only when needed | “Another member changed this recipe.” shows only if something you see changed.                                       |
+      | Spanish  | 4        | Un aviso, solo si hace falta | El aviso sale solo si cambió algo de lo que ves.                                                                     |
+      | English  | 4        | One notice, only when needed | The notice shows only if something you see changed.                                                                  |
 
-  # The cards are three in a row from 960px and one under the other below (R57).
-  @s21
+  # The four rules are two by two from 720px and one under the other below (R57).
+  @s36
   # Menú page 18
   Scenario: Menú page 18
     Given the screen is <size>
     And I open the Menú project page with no stored language
-    Then the cards of section 03 of the Menú project page are in <columns> columns
+    Then the cards of section 05 of the Menú project page are in <columns> columns
 
     Examples:
       | size     | columns |
       | 390x844  | 1       |
-      | 960x900  | 3       |
-      | 1440x900 | 3       |
+      | 719x900  | 1       |
+      | 720x900  | 2       |
+      | 1440x900 | 2       |
 
-  # The app: two captures in the phone, each with its title and line: the recipe list, which lives only on this page, and the open recipe of the panel (R57, R45, R58).
-  @s8 @s79 @s84
+  # Three captures live only on this page, each in its section: the recipe list and one open day in the site's Android phone, and the December calendar in the site's window frame headed "menu.reimon.dev" (R57, R43, R45, R58).
+  @s31 @s32 @s42
   # Menú page 19
   Scenario: Menú page 19
     Given I open the Menú project page in <language>
-    Then app screen <position> of the Menú project page shows the capture "<capture>" in the Android phone
-    And app screen <position> of the Menú project page reads "<title>" with "<line>"
-    And the portfolio <portfolio> the capture "<capture>"
+    Then section <section> of the Menú project page shows the capture "<capture>" in <frame>
+    And the portfolio does not show the capture "<capture>"
 
     Examples:
-      | language | position | title   | line                                                                          | capture                                                                      | portfolio     |
-      | Spanish  | 1        | Recetas | El buscador filtra mientras se escribe; «+» agrega una receta nueva.          | Lista de recetas del grupo con buscador y botón para agregar                 | does not show |
-      | English  | 1        | Recipes | The search filters as you type; “+” adds a new recipe.                        | The group’s recipe list with search and an add button                        | does not show |
-      | Spanish  | 2        | Receta  | Ingredientes en el orden en que se cargaron, porciones, carbohidratos y nota. | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota | shows         |
-      | English  | 2        | Recipe  | Ingredients in the order they were added, servings, carbs and a note.         | An open recipe with ingredients, servings, carbs per serving and a note      | shows         |
-
-  # Progress: five rows, the tag as code; the last two name what comes next (R57).
-  @s2 @s23
-  # Menú page 20
-  Scenario: Menú page 20
-    Given I open the Menú project page in <language>
-    Then evolution row <position> of the Menú project page has the code tag "<tag>" and reads "<line>"
-
-    Examples:
-      | language | position | tag     | line                                                                      |
-      | Spanish  | 1        | 16 dic  | Diseño: grupos con link de invitación, Supabase y el pipeline BDD.        |
-      | English  | 1        | 16 Dec  | Design: groups with an invitation link, Supabase and the BDD pipeline.    |
-      | Spanish  | 2        | 17 dic  | Entrar con Google, grupos, invitaciones, sacar a un miembro y salir.      |
-      | English  | 2        | 17 Dec  | Google sign-in, groups, invitations, removing a member and leaving.       |
-      | Spanish  | 3        | 18 dic  | Recetas, buscador, sugerencias y edición simultánea.                      |
-      | English  | 3        | 18 Dec  | Recipes, search, suggestions and simultaneous editing.                    |
-      | Spanish  | 4        | Ahora   | El calendario del mes, con almuerzo y cena y varias recetas por comida.   |
-      | English  | 4        | Now     | The month’s calendar, with lunch and dinner and several recipes per meal. |
-      | Spanish  | 5        | Después | La lista de compras por semana o por mes, y la lectura sin conexión.      |
-      | English  | 5        | Next    | The shopping list by week or month, and offline reading.                  |
-
-  # Four areas from the largest count to the smallest, each with its count as text and its bar over the largest (R57, R25).
-  @s24
-  # Menú page 21
-  Scenario: Menú page 21
-    Given I open the Menú project page in <language>
-    Then area row <position> of the Menú project page reads "<area>" and shows the count <count>
-    And the bar of area row <position> of the Menú project page is <count>/32 of the full bar and hidden from screen readers
-
-    Examples:
-      | language | position | area                                  | count |
-      | Spanish  | 1        | Entrar, grupos e invitaciones         | 32    |
-      | English  | 1        | Sign-in, groups and invitations       | 32    |
-      | Spanish  | 2        | Cargar, editar y borrar recetas       | 28    |
-      | English  | 2        | Adding, editing and deleting recipes  | 28    |
-      | Spanish  | 3        | Lista, buscador y sugerencias         | 18    |
-      | English  | 3        | List, search and suggestions          | 18    |
-      | Spanish  | 4        | Dos personas editando la misma receta | 14    |
-      | English  | 4        | Two people editing the same recipe    | 14    |
-
-  # The areas add up to the first figure, which is the count of the panel's badge (R57, R40).
-  @s4 @s17 @s24
-  # Menú page 22
-  Scenario: Menú page 22
-    Given I open the Menú project page with no stored language
-    Then the first figure of the Menú project page is the sum of the counts of its area rows
-    And the first figure of the Menú project page is the count of the Menú badge
+      | language | section | frame                                      | capture                                                                                               |
+      | Spanish  | 02      | the Android phone                          | Lista de recetas del grupo con buscador y botón para agregar                                          |
+      | English  | 02      | the Android phone                          | The group’s recipe list with search and an add button                                                 |
+      | Spanish  | 03      | a window frame captioned "menu.reimon.dev" | El calendario de diciembre en la computadora: almuerzos y cenas de cada día, con el jueves 17 marcado |
+      | English  | 03      | a window frame captioned "menu.reimon.dev" | The December calendar on a computer: each day’s lunches and dinners, with Thursday 17 marked          |
+      | Spanish  | 03      | the Android phone                          | Jueves 17 de diciembre: tarta de zapallo y ensalada mixta en el almuerzo, omelette en la cena         |
+      | English  | 03      | the Android phone                          | Thursday 17 December: pumpkin tart and mixed salad for lunch, an omelette for dinner                  |
 
   # Under the areas, the link to the bdd-pipeline page, in the same tab (R57).
-  @s24
+  @s38
   # Menú page 23
   Scenario: Menú page 23
     Given I open the Menú project page in <language>
@@ -343,7 +306,7 @@ Feature: Menú page
     Then the chips of section 07 of the Menú project page read, in order, "Svelte 5, TypeScript, Vite, Supabase, Postgres, Realtime, Row Level Security, PWA, Vitest, fast-check, Playwright, pgTAP, AGPL-3.0"
 
   # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R57, R3).
-  @s26
+  @s29
   # Menú page 25
   Scenario: Menú page 25
     Given I open the Menú project page in <language>
@@ -360,7 +323,7 @@ Feature: Menú page
       | English  | An app several people use at once?          | I can design the sync, the permissions and the rules, and test them one by one.      | Back to the portfolio |
 
   # The page has exactly these anchors; only the live app and the repository open a new tab (R57, R5).
-  @s27 @s32
+  @s25
   # Menú page 26
   Scenario: Menú page 26
     Given I open the Menú project page with no stored language
@@ -377,7 +340,7 @@ Feature: Menú page
       | 1     | mailto:contacto@reimon.dev |
 
   # It names no endpoint, not the author and none of the design notes' private details (R57, R47, R48).
-  @s1
+  @s25
   # Menú page 27
   Scenario: Menú page 27
     Given I open the Menú project page in <language>
@@ -391,15 +354,15 @@ Feature: Menú page
       | Spanish  | Agus         |
       | English  | service_role |
 
-  # Every capture of the page is a still image, not a button (R57, R48).
-  @s16 @s22
+  # Every capture of the page is a still image, not a button and not enlarged: the hero's, the recipe list, the calendar and the open day (R57, R17, R58).
+  @s25
   # Menú page 28
   Scenario: Menú page 28
     Given I open the Menú project page with no stored language
     Then no capture of the Menú project page is a button
 
-  # Contrast, touch targets and focus rings (R57, R10, R11).
-  @s1
+  # Contrast, touch targets and focus rings, those of the texts and controls over the hero's band included (R57, R10, R11).
+  @s25
   # Menú page 29
   Scenario: Menú page 29
     Given I open the Menú project page with no stored language
@@ -407,48 +370,350 @@ Feature: Menú page
     And every control and link of the Menú project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Menú project page shows a visible focus ring when focused
 
-  # It prints under R7: dark ink on a light background, every section whole, without controls (R57, R7).
-  @s28
-  # Menú page 30
-  Scenario: Menú page 30
+  # The hero's copy, in order (R57).
+  @s27 @s28
+  # Menú page 33
+  Scenario: Menú page 33
     Given I open the Menú project page with no stored language
-    When I print the Menú project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Menú project page is printed whole
-    And the <piece> of the Menú project page is not printed
+    Then the hero copy of the Menú project page holds, in order, the label, the title, the pitch, the facts and the buttons
+
+  # The three facts are one list in the hero's copy, one under the other at every width: each its number in bold terracotta in the display font and its label after it in the soft text colour, with no mark, no rule and no box (R57).
+  @s28
+  # Menú page 34
+  Scenario: Menú page 34
+    Given the screen is <size>
+    And I open the Menú project page in <language>
+    Then the figures of the Menú project page are one list in the hero's copy
+    And every figure of the Menú project page is its number in bold in the terracotta <number>, in the display font, then its label in the soft <label>
+    And no figure of the Menú project page has a mark or a rule
+    And the figures of the Menú project page are in <columns> columns
+    And no figure of the Menú project page sits in a box of its own
 
     Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
+      | size      | language | number  | label   | columns |
+      | 360x640   | Spanish  | #f58e5b | #d2c4b6 | 1       |
+      | 768x1024  | English  | #f58e5b | #d2c4b6 | 1       |
+      | 1440x900  | Spanish  | #f58e5b | #d2c4b6 | 1       |
+      | 1920x1080 | English  | #f58e5b | #d2c4b6 | 1       |
 
-  # The tag of each progress row sits beside its line from 720px and above it below (R57).
-  @s32
-  # Menú page 31
-  Scenario: Menú page 31
+  # Behind the hero the panel's gradient runs as a warm band, edge to edge of the screen, and fades at its foot, as decoration (R57, R14).
+  @s27
+  # Menú page 35
+  Scenario: Menú page 35
     Given the screen is <size>
     And I open the Menú project page with no stored language
-    Then the tag of every evolution row of the Menú project page sits <place> its line
+    Then a warm band from <from> through <through> to <to> spans the screen edge to edge behind the hero of the Menú project page, fading into the page at its foot
+    And the band of the Menú project page is hidden from assistive technology
 
     Examples:
-      | size     | place  |
-      | 390x844  | above  |
-      | 719x900  | above  |
-      | 720x900  | beside |
-      | 1440x900 | beside |
+      | size     | from    | through | to      |
+      | 390x844  | #161311 | #2a1d16 | #4a2a1a |
+      | 1440x900 | #161311 | #2a1d16 | #4a2a1a |
 
-  # The two app screens are in a row from 720px and one under the other, with the text beside the phone, below (R57).
+  # Nothing of the page sticks out of the screen at any size, in either language: neither the band, nor a turned phone, nor the open day that hangs past the month's window (R57, R14).
+  @s27 @s31 @s32
+  # Menú page 36
+  Scenario: Menú page 36
+    Given the screen is <size>
+    And I open the Menú project page in <language>
+    Then neither the band nor any phone of the Menú project page causes sideways scroll
+
+    Examples:
+      | size      | language |
+      | 360x640   | Spanish  |
+      | 390x844   | English  |
+      | 768x1024  | Spanish  |
+      | 960x900   | English  |
+      | 1024x768  | Spanish  |
+      | 1280x720  | English  |
+      | 1366x768  | Spanish  |
+      | 1440x900  | English  |
+      | 1920x1080 | Spanish  |
+
+  # The problem has its heading at the left and its body at the right from 960px, one under the other below; the shopping, its copy at the left and its list at the right in the same way (R57).
+  @s30 @s35
+  # Menú page 37
+  Scenario: Menú page 37
+    Given the screen is <size>
+    And I open the Menú project page with no stored language
+    Then the <second> of section <section> of the Menú project page sits <place> its <first>
+
+    Examples:
+      | size     | section | first   | second | place           |
+      | 390x844  | 01      | heading | body   | under           |
+      | 959x900  | 01      | heading | body   | under           |
+      | 960x900  | 01      | heading | body   | at the right of |
+      | 1440x900 | 01      | heading | body   | at the right of |
+      | 390x844  | 04      | copy    | list   | under           |
+      | 959x900  | 04      | copy    | list   | under           |
+      | 960x900  | 04      | copy    | list   | at the right of |
+      | 1440x900 | 04      | copy    | list   | at the right of |
+
+  # How it works: the four steps numbered in rounded squares outlined in terracotta, and the recipe list's phone at their right from 960px, turned the other way from the hero's, and centred and straight under them below. "About" is half a degree (R57).
   @s31
-  # Menú page 32
-  Scenario: Menú page 32
+  # Menú page 38
+  Scenario: Menú page 38
     Given the screen is <size>
     And I open the Menú project page with no stored language
-    Then the app screens of the Menú project page sit <layout>
+    Then every step of section 02 of the Menú project page is numbered in a rounded square outlined in the terracotta <outline>
+    And the phone of section 02 of the Menú project page sits <place> the steps
+    And the phone of section 02 of the Menú project page stands <turn>
 
     Examples:
-      | size     | layout                                                   |
-      | 390x844  | one under the other, each with its text beside the phone |
-      | 719x900  | one under the other, each with its text beside the phone |
-      | 720x900  | side by side in a row                                    |
-      | 1440x900 | side by side in a row                                    |
+      | size     | outline | place           | turn                                |
+      | 390x844  | #f58e5b | centred under   | straight                            |
+      | 959x900  | #f58e5b | centred under   | straight                            |
+      | 960x900  | #f58e5b | at the right of | turned about 10deg toward the right |
+      | 1440x900 | #f58e5b | at the right of | turned about 10deg toward the right |
+
+  # The month: from 960px the window leaves 120px of the column at its right, and the open day's phone, straight, stands over its bottom right corner, past its right edge; below 960px the window takes the whole column and the phone hangs at the right over its foot. The widths are exact, to the pixel (R57, R43, R45).
+  @s32
+  # Menú page 39
+  Scenario: Menú page 39
+    Given the screen is <size>
+    And I open the Menú project page with no stored language
+    Then the month's window of the Menú project page is <width>px wide, from the left edge of the page's column
+    And the open day's phone of the Menú project page stands straight over the foot of the month's window, <corner>, and hangs below it
+
+    Examples:
+      | size      | width | corner                    |
+      | 360x640   | 320   | flush with its right edge |
+      | 390x844   | 350   | flush with its right edge |
+      | 768x1024  | 688   | flush with its right edge |
+      | 959x900   | 879   | flush with its right edge |
+      | 960x900   | 760   | past its right edge       |
+      | 1024x768  | 824   | past its right edge       |
+      | 1440x900  | 920   | past its right edge       |
+      | 1920x1080 | 920   | past its right edge       |
+
+  # The phone may cover part of the captured calendar, never the marked day, whose cell ends at 66.6% of the capture's width and 66.4% of its height, nor a text of the page: not the month's lead above nor the shopping below (R57).
+  @s32
+  # Menú page 40
+  Scenario: Menú page 40
+    Given the screen is <size>
+    And I open the Menú project page in <language>
+    Then the day marked in the calendar of the Menú project page, Thursday 17, is clear of the open day's phone
+    And the open day's phone of the Menú project page covers no text of the page
+
+    Examples:
+      | size      | language |
+      | 360x640   | Spanish  |
+      | 390x844   | English  |
+      | 768x1024  | Spanish  |
+      | 959x900   | English  |
+      | 960x900   | Spanish  |
+      | 1024x768  | English  |
+      | 1280x720  | Spanish  |
+      | 1366x768  | English  |
+      | 1440x900  | Spanish  |
+      | 1920x1080 | English  |
+
+  # The calendar's image is sharp on dense screens: its sizes promise the width it is drawn at, the window's less its two 1px borders, never less and at most 15% more (R57, R15).
+  @s32
+  # Menú page 41
+  Scenario: Menú page 41
+    Given the screen is <size>
+    And I open the Menú project page with no stored language
+    Then the sizes of the calendar's image of the Menú project page promise at least the <width>px it is drawn at, and at most 15% more
+
+    Examples:
+      | size      | width |
+      | 390x844   | 348   |
+      | 959x900   | 877   |
+      | 960x900   | 758   |
+      | 1440x900  | 918   |
+      | 1920x1080 | 918   |
+
+  # The shopping list: four items in the app's order, that of their Spanish names, the same in both languages, each with its total and, under it, the meals behind it, each with its amount, in the order of the week (R57).
+  @s33 @s34 @s35
+  # Menú page 42
+  Scenario: Menú page 42
+    Given I open the Menú project page in <language>
+    Then shopping item <position> of the Menú project page reads "<item>" in bold
+    And the meals under shopping item <position> of the Menú project page read, in order, "<meals>"
+
+    Examples:
+      | language | position | item                | meals                                                                                           |
+      | Spanish  | 1        | Cebolla 6           | Guiso de lentejas 1, Ensalada mixta 1, Sopa de calabaza 1, Tarta de zapallo 2, Ensalada mixta 1 |
+      | English  | 1        | Onion 6             | Lentil stew 1, Mixed salad 1, Squash soup 1, Pumpkin tart 2, Mixed salad 1                      |
+      | Spanish  | 2        | Huevos 9            | Tarta de zapallo 3, Omelette 4, Milanesas 2                                                     |
+      | English  | 2        | Eggs 9              | Pumpkin tart 3, Omelette 4, Milanesas 2                                                         |
+      | Spanish  | 3        | Papa 8              | Guiso de lentejas 3, Sopa de calabaza 1, Pollo al limón 4                                       |
+      | English  | 3        | Potato 8            | Lentil stew 3, Squash soup 1, Lemon chicken 4                                                   |
+      | Spanish  | 4        | Queso cremoso 300 g | Tarta de zapallo 200 g, Omelette 100 g                                                          |
+      | English  | 4        | Soft cheese 300 g   | Pumpkin tart 200 g, Omelette 100 g                                                              |
+
+  # Every total is the sum of the amounts of its meals, added up in src/core and never typed; the list has four items and no more (R57).
+  @s33 @s35
+  # Menú page 43
+  Scenario: Menú page 43
+    Given I open the Menú project page with no stored language
+    Then the shopping list of the Menú project page has <items> items
+    And the amounts of the meals under shopping item <position> of the Menú project page are "<amounts>", which add up to its total, <total>
+
+    Examples:
+      | items | position | amounts           | total |
+      | 4     | 1        | 1 + 1 + 1 + 2 + 1 | 6     |
+      | 4     | 2        | 3 + 4 + 2         | 9     |
+      | 4     | 3        | 3 + 1 + 4         | 8     |
+      | 4     | 4        | 200 + 100         | 300   |
+
+  # Each item opens on an empty box, which is decoration and not a control, and a "+" joins its meals, decoration too (R57).
+  @s33 @s35
+  # Menú page 44
+  Scenario: Menú page 44
+    Given I open the Menú project page with no stored language
+    Then every item of the shopping list of the Menú project page opens on an empty box
+    And the boxes of the shopping list of the Menú project page are hidden from assistive technology and are not controls
+    And the meals of every item of the shopping list of the Menú project page are joined by a "+", with none after the last, hidden from assistive technology
+
+  # Under the shopping's lead, the note on the ticks the group shares (R57).
+  @s33
+  # Menú page 45
+  Scenario: Menú page 45
+    Given I open the Menú project page in <language>
+    Then the shopping note of the Menú project page reads "<note>"
+
+    Examples:
+      | language | note                                                                                                   |
+      | Spanish  | Los tildes son de todo el grupo: lo que alguien ya puso en el changuito, los demás lo ven tachado.     |
+      | English  | The ticks belong to the whole group: what someone already put in the cart, the others see crossed out. |
+
+  # The merge: what each of the two people wrote, row by row, under who wrote it (R57).
+  @s36 @s37
+  # Menú page 46
+  Scenario: Menú page 46
+    Given I open the Menú project page in <language>
+    Then the <side> side of the merge of the Menú project page is headed "<who>"
+    And the rows of the <side> side of the merge of the Menú project page are, in order and only, "<rows>"
+
+    Examples:
+      | language | side           | who                 | rows                                                |
+      | Spanish  | editor's       | Vos, editando       | Porciones: 8; Zapallo 1,5 kg                        |
+      | English  | editor's       | You, editing        | Servings: 8; Pumpkin 1.5 kg                         |
+      | Spanish  | other person's | Otra persona guarda | Porciones: 6 queda la tuya; Cebolla 3; Nuez moscada |
+      | English  | other person's | Someone else saves  | Servings: 6 yours wins; Onion 3; Nutmeg             |
+
+  # The form where both meet: its name, the app's notice and the recipe, then seven rows in this order; a row that came from a side says so in words, and a row nobody touched says nothing (R57).
+  @s37
+  # Menú page 47
+  Scenario: Menú page 47
+    Given I open the Menú project page in <language>
+    Then row <position> of the form of the merge of the Menú project page reads "<row>" and is <origin>
+
+    Examples:
+      | language | position | row                 | origin                                |
+      | Spanish  | 1        | Porciones: 8        | the editor's, marked "tuyo"           |
+      | English  | 1        | Servings: 8         | the editor's, marked "yours"          |
+      | Spanish  | 2        | Zapallo 1,5 kg      | the editor's, marked "tuyo"           |
+      | English  | 2        | Pumpkin 1.5 kg      | the editor's, marked "yours"          |
+      | Spanish  | 3        | Cebolla 3           | the other person's, marked "del otro" |
+      | English  | 3        | Onion 3             | the other person's, marked "theirs"   |
+      | Spanish  | 4        | Queso cremoso 200 g | nobody's change, with no mark         |
+      | English  | 4        | Soft cheese 200 g   | nobody's change, with no mark         |
+      | Spanish  | 5        | Huevos 3            | nobody's change, with no mark         |
+      | English  | 5        | Eggs 3              | nobody's change, with no mark         |
+      | Spanish  | 6        | Sal a gusto         | nobody's change, with no mark         |
+      | English  | 6        | Salt to taste       | nobody's change, with no mark         |
+      | Spanish  | 7        | Nuez moscada        | the other person's, marked "del otro" |
+      | English  | 7        | Nutmeg              | the other person's, marked "theirs"   |
+
+  # The form is headed as the editor's, shows the app's own notice and names the recipe (R57).
+  @s37
+  # Menú page 48
+  Scenario: Menú page 48
+    Given I open the Menú project page in <language>
+    Then the form of the merge of the Menú project page shows, in order, "<who>", the notice "<notice>", the recipe "<recipe>" and <rows> rows
+
+    Examples:
+      | language | who           | notice                              | recipe           | rows |
+      | Spanish  | Tu formulario | Otro miembro cambió esta receta.    | Tarta de zapallo | 7    |
+      | English  | Your form     | Another member changed this recipe. | Pumpkin tart     | 7    |
+
+  # The one field both touched keeps the editor's value: the other person's is struck, says so in words and is not in the form; the marked rows of the form are exactly each side's rows, less the one that lost (R57).
+  @s37
+  # Menú page 49
+  Scenario: Menú page 49
+    Given I open the Menú project page in <language>
+    Then the only struck row of the merge of the Menú project page is the other person's "<lost>", which says "<verdict>"
+    And the form of the merge of the Menú project page does not hold "<lost>"
+    And the form of the merge of the Menú project page marks as the editor's exactly the rows of the editor's side, and as the other person's exactly the rows of theirs that did not lose
+
+    Examples:
+      | language | lost         | verdict       |
+      | Spanish  | Porciones: 6 | queda la tuya |
+      | English  | Servings: 6  | yours wins    |
+
+  # The merge reads yours, theirs, the form and the rules at every width; from 960px the form is drawn between the two sides, and below it is under them (R57).
+  @s37
+  # Menú page 50
+  Scenario: Menú page 50
+    Given the screen is <size>
+    And I open the Menú project page with no stored language
+    Then section 05 of the Menú project page reads, in order, the editor's side, the other person's side, the form and the rules
+    And the form of the merge of the Menú project page is drawn <place>
+
+    Examples:
+      | size     | place                                           |
+      | 390x844  | under both sides, one under the other           |
+      | 959x900  | under both sides, one under the other           |
+      | 960x900  | between the two sides, the editor's at its left |
+      | 1440x900 | between the two sides, the editor's at its left |
+
+  # The five tested areas, by name only, in the order the page's data writes them (R57).
+  @s38
+  # Menú page 51
+  Scenario: Menú page 51
+    Given I open the Menú project page in <language>
+    Then tested area <position> of the Menú project page reads "<area>" and nothing else
+
+    Examples:
+      | language | position | area                                  |
+      | Spanish  | 1        | Entrar, grupos e invitaciones         |
+      | English  | 1        | Sign-in, groups and invitations       |
+      | Spanish  | 2        | Recetas, buscador y sugerencias       |
+      | English  | 2        | Recipes, search and suggestions       |
+      | Spanish  | 3        | Dos personas editando la misma receta |
+      | English  | 3        | Two people editing the same recipe    |
+      | Spanish  | 4        | El calendario del mes                 |
+      | English  | 4        | The month’s calendar                  |
+      | Spanish  | 5        | La lista de compras y sus tildes      |
+      | English  | 5        | The shopping list and its ticks       |
+
+  # The areas are a ruled list with no count, bar, share or total; the second fact is counted from that same list, never typed, and the page's data holds no count of scenarios (R57).
+  @s28 @s38
+  # Menú page 52
+  Scenario: Menú page 52
+    Given I open the Menú project page in <language>
+    Then figure <position> of the Menú project page is the number of <source>
+    And the tested areas of the Menú project page are a ruled list, with no count, no bar, no share and no total
+    And the Menú project page shows no count of scenarios
+    And the page data of the Menú project page in src/core holds no count of scenarios and no share
+
+    Examples:
+      | language | position | source                         |
+      | Spanish  | 2        | areas in its tested areas list |
+      | English  | 2        | areas in its tested areas list |
+
+  # No figure that ages and nothing in progress: the counts the page used to show (92 scenarios, 145 database tests, its cases of simultaneous editing), the dated progress and the "soon" of the calendar and the shopping list are nowhere, not even in the description or an image's alternative (R57).
+  @s23 @s25
+  # Menú page 53
+  Scenario: Menú page 53
+    Given I open the Menú project page in <language>
+    Then no text, title, description or image alternative of the Menú project page names "<name>"
+
+    Examples:
+      | language | name                 |
+      | Spanish  | 92                   |
+      | English  | 92                   |
+      | Spanish  | 145                  |
+      | English  | 145                  |
+      | Spanish  | casos de edición     |
+      | English  | simultaneous-editing |
+      | Spanish  | Cómo avanza          |
+      | English  | How it is going      |
+      | Spanish  | 18 dic               |
+      | English  | 18 Dec               |
+      | Spanish  | en desarrollo        |
+      | Spanish  | pronto               |
+      | English  | soon                 |

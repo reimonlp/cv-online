@@ -114,3 +114,149 @@ None: P1 is answered by D28.
 Removed from the spec, with no text left to cite: R57's "Menú figures", "Menú screens", "Menú progress" and "Menú scenarios by area" (D2, D3, D24; "Menú tested areas" takes the last one's place) and R59's "The other pages" (D10, D15).
 
 Decisions with no spec text of their own: D9 (the sample's branch), D13 (the unused code, by role), D14 (`acceptance/oracle.ts`) and D15 (where the scenarios, the QA flows and the e2e that read the template move; the rules they read are S4 to S10, S24 and S44). D7 is the sample itself (S25 to S39).
+
+## Artifacts
+
+- Gherkin: `features/menu-page.feature` (S4, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38, S40, S42), 47 scenarios (S40 only by the retirement of 30: nothing checks the print of this page). Changed: 2 (comment: the list and the merge are page data too), 4 (the palette as Examples, with the pale gold), 6 (description), 9 (pitch), 10 (the panel's phone in the hero, across 960px), 12 (three facts), 13 (name lines without numbers), 14, 15, 16 (the new sections and steps), 17 (section 05, the last line), 18 (two by two across 720px), 19 (the three captures that live only on this page), 28 and 29 (comments). 23 is unchanged but for its tag. New: 33 (the hero copy in order), 34 (the facts as one list), 35 (the band), 36 (no sideways scroll), 37 (the problem and the shopping across 960px), 38 (the steps' squares and the recipe list's phone), 39 and 40 (the month's window and the open day; day 17 and the page's texts clear), 41 (the calendar's `sizes`), 42 to 45 (the shopping list row by row with its meals, its sums, its boxes and "+", its note), 46 to 50 (the merge: each side, each row of the form and whose it is, the notice, the row that loses, the order and the place), 51 and 52 (the five areas, no count, the "5" counted), 53 (what must not appear). Retired: 20, 21, 22, 30, 31, 32. `features/menu-panel.feature` (S41): 15 changed (the CV entry's new end), 17 new (what it no longer says). `features/project-page.feature` (S1, S3, S4, S5, S6, S7, S8, S9, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S22, S25, S46, S47; S5, S8 and S9 by scenarios that do not change): 51 changed (Menú has its own layout), 19 retired. `features/pyzza-page.feature` (S2, S10, S21; S2 and S10 by 29, unchanged): 11 changed (the window's own width); 13 only its comment. `features/panels-variety.feature` (S24, S31, S42): 14 changed (the recipe list in both languages). `features/view-transition.feature` (S39, S43, S44, S45): Menú rows added to 1 to 10 and 13; 11 retired; 12 already had it. Germinator page 39 changes only in its comment, which named the template. reiBOT page 26, unchanged, covers S2 and S10 too. Retired indices are not reused. The scenarios this package touches carry only its `@s` tags; the others keep those of their own packages.
+- QA: `qa/online-cv.md` Flow 45 (panel steps 1 to 3 as they were; the page rewritten in steps 4 to 17, with no print step, D6; the CV in 18); Flow 47 new step 3h (the Menú transition), step 5 gone, step 6 (its direct visit and new tab); Flow 46 steps 8 and 9 (the desktop recipe list left the site); Flow 42 step 3 (the Pyzza! window's own width); Flow 16 step 3 and Flow 48 step 2 name Menú too.
+- Measured on the sample's `dist/` (a2a3d1d), in both languages, from 360x640 to 1920x1080: the month's window is 320, 350, 679, 640, 688, 879, 760, 824 and 920px wide at 360, 390, 719, 720, 768, 959, 960, 1024 and from 1280px; the image inside is 2px narrower. Day 17's cell ends at 66.6% of the capture's width and 66.4% of its height, and is clear of the phone at every size. The Pyzza! window is 350, 688, 880 and 980px, as D16 says.
+
+### Traceability (@s ↔ test)
+
+- S1: project-page «Project page 51»
+- S2: reibot-page «reiBOT page 26», pyzza-page «Pyzza! page 29» (unchanged)
+- S3: project-page «Project page 51»
+- S4: project-page «Project page 51»; menu-page «Menú page 2», «Menú page 13»
+- S5: project-page «Project page 15» (unchanged)
+- S6: project-page «Project page 51», «Project page 53» (53 unchanged)
+- S7: project-page «Project page 51», «Project page 20», «Project page 21» (20 and 21 unchanged)
+- S8: project-page «Project page 25», «Project page 26», «Project page 27», «Project page 28», «Project page 29», «Project page 30», «Project page 31», «Project page 32», «Project page 55» (unchanged)
+- S9: project-page «Project page 37», «Project page 38» (unchanged)
+- S10: reibot-page «reiBOT page 26», pyzza-page «Pyzza! page 29» (unchanged)
+- S11: project-page «Project page 51»; germinator-page «Germinator page 14», «Germinator page 40» (unchanged)
+- S12: project-page «Project page 51»; germinator-page «Germinator page 39» (only its comment)
+- S13: project-page «Project page 51»; tareas-hogar-page «Tareas Hogar page 13», «Tareas Hogar page 34» (unchanged)
+- S14: project-page «Project page 51»; tareas-hogar-page «Tareas Hogar page 33» (unchanged)
+- S15: project-page «Project page 51»; turnero-page «Turnero page 10», «Turnero page 31» (unchanged)
+- S16: project-page «Project page 51»; turnero-page «Turnero page 30» (unchanged)
+- S17: project-page «Project page 51»; reibot-page «reiBOT page 10», «reiBOT page 12» (unchanged)
+- S18: project-page «Project page 51»; curso-inicial-page «Curso Inicial page 10», «Curso Inicial page 33» (unchanged)
+- S19: project-page «Project page 51»; cinema-page «Cinema CEFI page 10», «Cinema CEFI page 34» (unchanged)
+- S20: project-page «Project page 51»; pyzza-page «Pyzza! page 10», «Pyzza! page 13», «Pyzza! page 39» (unchanged but for a comment)
+- S21: pyzza-page «Pyzza! page 11» («Pyzza! page 10», unchanged, for the place and the turn)
+- S22: project-page «Project page 51»; centro-estudiantes-page «Centro de Estudiantes page 13», «Centro de Estudiantes page 36», «Centro de Estudiantes page 39» (unchanged)
+- S23: menu-page «Menú page 6», «Menú page 15», «Menú page 53»
+- S24: menu-page «Menú page 10»; panels-variety «Panels variety 14»; menu-panel «Menú panel 3», «Menú panel 5», «Menú panel 8» (unchanged)
+- S25: menu-page «Menú page 1», «Menú page 2», «Menú page 3», «Menú page 4», «Menú page 5», «Menú page 7», «Menú page 8», «Menú page 13», «Menú page 24», «Menú page 26», «Menú page 27», «Menú page 28», «Menú page 29», «Menú page 53»; project-page «Project page 51»
+- S26: menu-page «Menú page 6»
+- S27: menu-page «Menú page 9», «Menú page 10», «Menú page 11», «Menú page 33», «Menú page 35», «Menú page 36»
+- S28: menu-page «Menú page 12», «Menú page 33», «Menú page 34», «Menú page 52»
+- S29: menu-page «Menú page 13», «Menú page 14», «Menú page 25»
+- S30: menu-page «Menú page 15», «Menú page 37»
+- S31: menu-page «Menú page 16», «Menú page 19», «Menú page 36», «Menú page 38»; panels-variety «Panels variety 14»
+- S32: menu-page «Menú page 15», «Menú page 19», «Menú page 36», «Menú page 39», «Menú page 40», «Menú page 41»
+- S33: menu-page «Menú page 15», «Menú page 42», «Menú page 43», «Menú page 44», «Menú page 45»
+- S34: menu-page «Menú page 42»
+- S35: menu-page «Menú page 37», «Menú page 42», «Menú page 43», «Menú page 44» (that no text says the app shows the meals: the exact texts of «Menú page 15» and «Menú page 45», and Flow 45 step 10)
+- S36: menu-page «Menú page 15», «Menú page 17», «Menú page 18», «Menú page 46»
+- S37: menu-page «Menú page 46», «Menú page 47», «Menú page 48», «Menú page 49», «Menú page 50»
+- S38: menu-page «Menú page 15», «Menú page 23», «Menú page 51», «Menú page 52»
+- S39: view-transition «View transition 2», «View transition 3», «View transition 4», «View transition 13»
+- S40: none, on purpose: the page has no print rule and no print check (D6); «Menú page 30» is retired
+- S41: menu-panel «Menú panel 15», «Menú panel 17» («Menú panel 16», unchanged, for `cv.pdf`)
+- S42: menu-page «Menú page 19»; panels-variety «Panels variety 14»
+- S43: view-transition «View transition 1», «View transition 4», «View transition 5», «View transition 6», «View transition 7», «View transition 8», «View transition 9», «View transition 10»
+- S44: view-transition «View transition 2», «View transition 3»
+- S45: view-transition «View transition 4», «View transition 13»
+- S46: project-page «Project page 51»
+- S47: project-page «Project page 51»
+
+## core
+**Allowed edits**: `src/core/pages.mjs`, `src/core/rules.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `tests/ui/render.test.mjs`, `tests/ui/build.test.mjs`, `acceptance/oracle.ts` (only `OWN_LAYOUT_PAGES`)
+**Rules**: S1, S4, S23, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S35, S36, S37, S38.
+- The sample is not on master (D9). It reaches the roles' branch by the merge of `docs/pipeline/design-gate.md` step 6, before this role starts: check it with `git merge-base --is-ancestor feat/menu-flow HEAD`, and stop and say so if it fails. With it come `menuPage()`, `menu` in `OWN_LAYOUTS`, and `IMAGES` with `menu-dia` and `menu-mes` and without `menu-escritorio`. What is left is to test it and to tidy the comments that still speak of Menú on the template or of "R48 (S16)" pages without a layout.
+- D13: do **not** remove `OWN_LAYOUTS` nor `hasOwnLayout`: `ui` still imports the latter while this gate runs; the cleaner takes both. The section names keep their numbers in the data (D12).
+- The unit tests that name Menú as the one page of the template (`tests/core/pages.test.mjs` around line 754, `tests/core/properties.test.mjs` around 653 and 660, `tests/ui/project.test.mjs` around 33) follow D10, and those of its old figures, progress, areas with counts, app screens and `menu-escritorio` go.
+- D21, D26: each total is the sum of its meals' amounts, computed (`need`), never typed. Unit tests: the four totals, 6, 9, 8 and 300 g, from their meals in both languages; the order of the items is that of their Spanish names.
+- D4, D22: the form's rows marked `yours` are exactly the rows of the editor's side, and those marked `theirs` exactly the other side's rows that carry no `lost`; the lost row is not in the form.
+- D18, D23: the "5" is `String(areas.length)`; the areas are names only (no `count`, no `share`, no `usageRows`).
+- D14: `acceptance/oracle.ts`'s `OWN_LAYOUT_PAGES` gains `menu`, nothing else of that file.
+- The ui tests are listed only so core can bring in line those the approved sample breaks, to the sample as it is; the layout itself stays with ui.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- Two things wait for ui: the CV entry (Menú panel 15 and 17, D28) and the calendar's `sizes` (Menú page 41, D27). Leave `menu-panel` and `menu-page` in `pendientes.txt` if only those are red, and say so.
+- `acceptance/steps/flow.ts`: `SHARED` gains `Menú`, in this order: phone (`.hero-phone .droid` / `.mn-phone .droid`), title (`h2` / `h1`), label (`.kicker` / `.mn-copy .kicker`), as the sample's `src/ui/styles.css` names them (`mn-phone`, `mn-title`, `mn-kicker`). `no <piece> of the <project> project page carries a transition name` gains Menú's `pitch`, `figure` (`.mn-facts li`), `header button`, `band` (drawn by the hero's `::before`: neither the hero nor that pseudo-element carries a name; "nor anything inside" does not apply, as the hero holds the shared elements), `section` (`.part`), `month window` (`.mn-window`), `phone of a section` (`.mn-tilt`, `.mn-day`), `shopping list` (`.mn-list`) and `merge` (`.mn-merge`).
+- `acceptance/steps/project.ts`: the `mono` of Menú's `SUBJECTS` entry (`main .num` is gone), its header lookup (`.mn-hero`), and its `APPS` entry (no app screens and no counts; section 06 stays for the link of page 23).
+- Existing forms now called for Menú, that may need its name in their pattern: `the name lines of the … sections read, in order, "…"`, `no name line of the … carries a number`, `the header of the … shows the capture "…" in the Android phone`, `section <section> of the … shows the capture "…" in the Android phone`, `figure <position> of the … is the number of <source>`, `the figures of the … are one list in the hero's copy`, `the figures of the … are in <columns> columns`, `no figure of the … has a mark or a rule`, `no figure of the … sits in a box of its own`, `tested area <position> of the … reads "…" and nothing else` (five, not eight), `the … shows no count of scenarios` and `the page data of the … in src/core holds no count of scenarios and no share` (against Menú's badge count), `the Menú entry of cv.html does not name "…"`, and every view-transition form with `Menú` and `#menu`.
+- `no text, title, description or image alternative of the <page> project page names "<name>"` keeps a list of the names it knows, and gains Menú page 53's: `92`, `145`, `casos de edición`, `simultaneous-editing`, `Cómo avanza`, `How it is going`, `18 dic`, `18 Dec`, `en desarrollo`, `pronto`, `soon`. A name outside the list still fails, so a mutated cell is caught.
+- "About" an angle is a tolerance under half a degree (`isAbout`), read from the `rotateY` of the phone; `straight` is no `rotateX`, `rotateY` nor `rotate` at that size. Widths are exact, to the pixel, worked out from the CSS at that size.
+- Menú page 40: the marked day ends at 666/1000 of the capture's width and 611/920 of its height; compare that corner with the phone's left and top edges worked out from the CSS. "Covers no text of the page": the phone starts under the month's lead and its foot ends above the next section.
+- Menú page 41: evaluate the image's `sizes` at that width: at least the drawn width, at most 1.15 times it.
+- New step forms:
+  - `the Menú project page's ground is <ground> with a terracotta <accent> glow at its top right`
+  - `the accent of the Menú project page is the terracotta <accent>` (the value now an Examples cell)
+  - `the other person's marks, the form's notice and the rule of the shopping note of the Menú project page are the pale gold <gold>`
+  - `the header phone of the Menú project page sits <place> the copy` (`centred under`, `at the right of`)
+  - `the header phone of the Menú project page stands <turn>` and `the phone of section 02 of the Menú project page stands <turn>` (`straight`, `turned about <n>deg toward the left`, `… toward the right`; left and right as Panels variety 10 reads them)
+  - `section <section> of the Menú project page shows the capture "<capture>" in <frame>`, with <frame> `the Android phone` (the existing form) or `a window frame captioned "menu.reimon.dev"` (section 03 holds both: look for the one of the capture)
+  - `the hero copy of the Menú project page holds, in order, the label, the title, the pitch, the facts and the buttons`
+  - `every figure of the Menú project page is its number in bold in the terracotta <number>, in the display font, then its label in the soft <label>`
+  - `a warm band from <from> through <through> to <to> spans the screen edge to edge behind the hero of the Menú project page, fading into the page at its foot`
+  - `the band of the Menú project page is hidden from assistive technology`
+  - `neither the band nor any phone of the Menú project page causes sideways scroll`
+  - `the <second> of section <section> of the Menú project page sits <place> its <first>` (`body`/`heading` in 01, `list`/`copy` in 04; `under`, `at the right of`)
+  - `every step of section 02 of the Menú project page is numbered in a rounded square outlined in the terracotta <outline>`
+  - `the phone of section 02 of the Menú project page sits <place> the steps`
+  - `the month's window of the Menú project page is <width>px wide, from the left edge of the page's column`
+  - `the open day's phone of the Menú project page stands straight over the foot of the month's window, <corner>, and hangs below it` (`flush with its right edge`, `past its right edge`)
+  - `the day marked in the calendar of the Menú project page, Thursday 17, is clear of the open day's phone`
+  - `the open day's phone of the Menú project page covers no text of the page`
+  - `the sizes of the calendar's image of the Menú project page promise at least the <width>px it is drawn at, and at most 15% more`
+  - `shopping item <position> of the Menú project page reads "<item>" in bold`
+  - `the meals under shopping item <position> of the Menú project page read, in order, "<meals>"` (joined here by ", "; the page's "+" is decoration)
+  - `the shopping list of the Menú project page has <items> items`
+  - `the amounts of the meals under shopping item <position> of the Menú project page are "<amounts>", which add up to its total, <total>` (add the drawn amounts in the step and compare with the drawn total and with <total>)
+  - `every item of the shopping list of the Menú project page opens on an empty box`
+  - `the boxes of the shopping list of the Menú project page are hidden from assistive technology and are not controls`
+  - `the meals of every item of the shopping list of the Menú project page are joined by a "+", with none after the last, hidden from assistive technology`
+  - `the shopping note of the Menú project page reads "<note>"`
+  - `the <side> side of the merge of the Menú project page is headed "<who>"` (`editor's`, `other person's`)
+  - `the rows of the <side> side of the merge of the Menú project page are, in order and only, "<rows>"` (joined here by "; ")
+  - `row <position> of the form of the merge of the Menú project page reads "<row>" and is <origin>` (`the editor's, marked "…"`, `the other person's, marked "…"`, `nobody's change, with no mark`)
+  - `the form of the merge of the Menú project page shows, in order, "<who>", the notice "<notice>", the recipe "<recipe>" and <rows> rows`
+  - `the only struck row of the merge of the Menú project page is the other person's "<lost>", which says "<verdict>"`
+  - `the form of the merge of the Menú project page does not hold "<lost>"`
+  - `the form of the merge of the Menú project page marks as the editor's exactly the rows of the editor's side, and as the other person's exactly the rows of theirs that did not lose`
+  - `section 05 of the Menú project page reads, in order, the editor's side, the other person's side, the form and the rules`
+  - `the form of the merge of the Menú project page is drawn <place>` (`under both sides, one under the other`, `between the two sides, the editor's at its left`)
+  - `the tested areas of the Menú project page are a ruled list, with no count, no bar, no share and no total`
+  - `the window of the Pyzza! project page's header is <width>px wide`
+- Retired step forms, with nothing left to call them: `the figures of the Menú project page sit <layout>`, `the number and name lines of the … sections read, in order, "…"` (if no other page calls it), the layout `the project page template, with numbered sections` of Project page 51, `the header of the Menú project page shows the capture "…" in a window frame captioned "…"`, `the header window of the Menú project page sits <place> the title`, `evolution row … of the Menú project page has the code tag …`, `the tag of every evolution row of the Menú project page sits <place> its line`, `the app screens of the Menú project page sit <layout>`, `the window of the Pyzza! project page's header is wider than the header capture of the <template> project page …`, `no element of the <project> project page carries a transition name`, `no element of the portfolio carries a transition name while the transition runs`. Menú leaves `app screen …`, `area row …`, `the bar of area row …`, `the first figure … is the sum …`, `… is the count of the … badge` and the print forms; Germinator, Tareas Hogar, reiBOT and Pyzza! keep theirs.
+- D14: once the steps read ten of ten, `OWN_LAYOUT_PAGES` and `hasLayoutOfItsOwn` of `acceptance/oracle.ts` and the readings only the template needed go.
+
+## ui
+**Allowed edits**: `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `menu/`, `cv.html`, `cv.pdf`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: every S; `npm run fit` at every R14 size in both languages; `npm run check:cv`.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 5, 6, 8, 9, 11, 12, 16, 19, 29, 33, 39, 42, 45, 46, 47 and 48.
+- The layout and the transition come with the sample merged before core (`menuLayout`, the `.mn-*` rules, the `mn-*` transition names); they are not on master (D9).
+- D27: the month's window is drawn 920px wide and its image's `sizes` promise 640px (`WINDOW_WIDTH` of `src/ui/project.mjs`, shared by other pages: pass Menú's own through `still`'s `extra`). Menú page 41 wants, at every width, at least the drawn width and at most 15% more: below 960px the column (100vw less 40px, less 80px from 720px), from 960px that less 120px, up to 920px. The comment of `menuLayout` that says "as the app writes it" follows D21.
+- D28: `cv.html`'s Menú entry ends "Con calendario del mes y lista de compras; probada con escenarios BDD y pgTAP.", then `npm run build:cv`; two pages.
+- D13: what only the template drew goes, each confirmed by a search first: in `src/ui/project.mjs` `intro`, `numbered`, `headOnly`, `BODIES.problem`, `BODIES.gates`, `BODIES.speed`, and the fallback of `renderProjectPage` with its `hasOwnLayout` import; in `src/ui/project.css` `.intro*`, `.grid-bg`, `.figures*`, `.block .num`, `.rows*`, the `.stack .chips` half of its rule, `.advisor`, every `.menu` rule on them and their print rules. The bodies and styles D13 names as staying stay, and so do the print styles of reiBOT and Pyzza!.
+- `e2e/online-cv.mjs`: Flow 45 is rewritten to its procedure (it reads `.figures`, `.num`, `.rows`, `.bars`, the header window and prints); Flow 42 stops opening `menu/` (around line 4522) and measures the window's own width; Flow 47's `SHARED` gains `menu` (`mn-phone`, `mn-title`, `mn-kicker`) and its check of the plain page goes; Flow 46 step 8 loses the desktop window; Flows 16 and 48 gain Menú.
+- Transition: probe it with `node scripts/vt.mjs rate menu` and `node scripts/vt.mjs frames menu`, and report the rate.
+- Check against the scenarios: the hero's phone (10), the steps' phone (38), the problem and the shopping (37), the month (39) and the form (50) change exactly at 960px, the rules exactly at 720px (18); no sideways scroll at any R14 size (36); day 17 clear at every size (40); the texts over the band, the struck row, the marks and the notice reaching 4.5 to 1, in English too, which D27 did not measure (29). D6: no print rule of its own. D3: no figure in a box.
+
+## cleaner
+Files to clean (the ones this feature changes): `src/core/pages.mjs`, `src/core/rules.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `acceptance/steps/flow.ts`, `acceptance/steps/project.ts`, `acceptance/oracle.ts`, `scripts/check-arch.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`.
+- D13, in one commit: `OWN_LAYOUTS` and `hasOwnLayout` of `src/core/pages.mjs`, true for every page, go with their unit tests; `sectionName` always drops the number; `scripts/check-arch.mjs` reads `PAGES`. `usageRows` stays: Germinator uses it.
+
+## architect
+Boundaries to check, and the invariants worth a property test: every page in `PAGES` has a layout in `ui`'s `LAYOUTS` and the other way round, and none falls back; no name line of any page carries a number, whatever its data says; every total of the shopping list is the sum of its meals' amounts, whatever they are, in the same unit; the marked rows of the merge's form are exactly each side's rows minus the ones that lost, and a lost row is never in the form; the "5" is the length of the areas list; the page's data holds no count and no share; no text of `menuLayout` is a literal in one language; the shared names exist on both sides for all ten pages; nothing in `src/`, `tests/` or `assets/` names `menu-escritorio`.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`; `features/menu-page.feature`, `features/menu-panel.feature`, `features/project-page.feature`, `features/pyzza-page.feature`, `features/panels-variety.feature`, `features/view-transition.feature`. `features/germinator-page.feature` changed only in a comment, and its stamp covers comments: seal it again.
+
+## qa
+New or changed flows, and what only QA covers: Flow 45 (the page rewritten: how it reads as a continuation of its panel; the warm band fading into the page; the month with the open day over its corner, day 17 whole and the calendar sharp on a dense screen; the shopping list added up by hand and compared with the calendar's week; the merge read row by row, and by reading order in the accessibility tree; the boxes, which do nothing and take no focus; no "92", "145", "pronto" or "soon" on the page; the CV's entry); Flow 47 step 3h (new: the phone, the title and the label travelling both ways, with the simulated clock and screenshots at the start, middle and end; everything else fading) and that no page is left with a plain crossfade; Flow 42 step 3 (the Pyzza! window's own width); Flow 46 steps 8 and 9; Flows 16 and 48 (Menú added). No print step for this page (D6); Flow 9 and the print of reiBOT and Pyzza! (Flows 39 and 42) must read as before, since the template's styles leave.

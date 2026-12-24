@@ -128,19 +128,22 @@ Feature: Pyzza! page
       | 960x900  | Spanish  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
       | 1440x900 | English  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
 
-  # The costing window is wider than R48's captures: from 960px it is wider than the header window of Menú, the page of the template, at the same size (R55, R48, R57).
-  @s30
+  # The costing window is as wide as the page's column up to 980px, exact to the pixel, and no wider on larger screens (R55).
+  @s21
   # Pyzza! page 11
   Scenario: Pyzza! page 11
     Given the screen is <size>
     And I open the Pyzza! project page with no stored language
-    Then the window of the Pyzza! project page's header is wider than the header capture of the <template> project page at the same size
+    Then the window of the Pyzza! project page's header is <width>px wide
 
     Examples:
-      | size      | template |
-      | 960x900   | Menú     |
-      | 1440x900  | Menú     |
-      | 1920x1080 | Menú     |
+      | size      | width |
+      | 390x844   | 350   |
+      | 768x1024  | 688   |
+      | 960x900   | 880   |
+      | 1280x720  | 980   |
+      | 1440x900  | 980   |
+      | 1920x1080 | 980   |
 
   # The header's two buttons: the jump to the contact and the jump to how it is worked out, the second section (R55).
   @s14
@@ -156,7 +159,7 @@ Feature: Pyzza! page
       | Spanish  | Hablemos   | Ver cómo se calcula ↓      | 02      |
       | English  | Let's talk | See how it is worked out ↓ | 02      |
 
-  # Four figures, each a number and a line, counted in the app's data; no sales or customer figures; laid out as a menu beside the problem, not as R48's row (R55).
+  # Four figures, each a number and a line, counted in the app's data; no sales or customer figures; laid out as a menu beside the problem (R55).
   @s10
   # Pyzza! page 13
   Scenario: Pyzza! page 13

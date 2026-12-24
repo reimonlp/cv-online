@@ -274,7 +274,7 @@ Feature: Panels variety
       | English  | See the project in detail →  |
 
   # Where the rest went: the captures that left the panels are data of the project pages, shown there as still images that are not enlarged, and not on the portfolio (R58, R17, R48).
-  @s8 @s10 @s84
+  @s24 @s31 @s42
   # Panels variety 14
   Scenario: Panels variety 14
     Given I open the <page> project page in <language>
@@ -282,24 +282,24 @@ Feature: Panels variety
     And the portfolio does not show the capture "<capture>"
 
     Examples:
-      | page                  | language | capture                                                                    |
-      | Tareas Hogar          | Spanish  | Panel de tarea con primer paso, otros pasos y versión mínima               |
-      | Tareas Hogar          | English  | History grouped by day with one minimum marked                             |
-      | Menú                  | Spanish  | Lista de recetas del grupo con buscador y botón para agregar               |
-      | Menú                  | English  | Menú on a computer: the recipe list with search and the tab bar at the top |
-      | Germinator            | Spanish  | Macetas activas con etapa y trasplante                                     |
-      | Germinator            | English  | Gemini advisor: questions about plants and climate                         |
-      | Germinator            | Spanish  | Historial de plantas: descartadas y cosechadas                             |
-      | Turnero               | Spanish  | Monitor de la sala con el turno llamado, el puesto y los turnos previos    |
-      | Turnero               | English  | Settings for the queues the kiosk offers                                   |
-      | Cinema CEFI           | Spanish  | Películas en votación, con sus pósters                                     |
-      | Cinema CEFI           | English  | One film: trailer, synopsis and the button to vote for it                  |
-      | Cinema CEFI           | Spanish  | Votos y participantes de la semana, del mes y en total                     |
-      | Pyzza!                | Spanish  | Recetas con foto, ingredientes y precio de venta                           |
-      | Pyzza!                | English  | Preparations with their yield and cost per unit                            |
-      | Pyzza!                | Spanish  | Ingredientes con cantidad, rendimiento y precio                            |
-      | Centro de Estudiantes | Spanish  | Ramas de git dibujadas en clase                                            |
-      | Centro de Estudiantes | English  | Memory a terminal needs, in bits and bytes                                 |
+      | page                  | language | capture                                                                 |
+      | Tareas Hogar          | Spanish  | Panel de tarea con primer paso, otros pasos y versión mínima            |
+      | Tareas Hogar          | English  | History grouped by day with one minimum marked                          |
+      | Menú                  | Spanish  | Lista de recetas del grupo con buscador y botón para agregar            |
+      | Menú                  | English  | The group’s recipe list with search and an add button                   |
+      | Germinator            | Spanish  | Macetas activas con etapa y trasplante                                  |
+      | Germinator            | English  | Gemini advisor: questions about plants and climate                      |
+      | Germinator            | Spanish  | Historial de plantas: descartadas y cosechadas                          |
+      | Turnero               | Spanish  | Monitor de la sala con el turno llamado, el puesto y los turnos previos |
+      | Turnero               | English  | Settings for the queues the kiosk offers                                |
+      | Cinema CEFI           | Spanish  | Películas en votación, con sus pósters                                  |
+      | Cinema CEFI           | English  | One film: trailer, synopsis and the button to vote for it               |
+      | Cinema CEFI           | Spanish  | Votos y participantes de la semana, del mes y en total                  |
+      | Pyzza!                | Spanish  | Recetas con foto, ingredientes y precio de venta                        |
+      | Pyzza!                | English  | Preparations with their yield and cost per unit                         |
+      | Pyzza!                | Spanish  | Ingredientes con cantidad, rendimiento y precio                         |
+      | Centro de Estudiantes | Spanish  | Ramas de git dibujadas en clase                                         |
+      | Centro de Estudiantes | English  | Memory a terminal needs, in bits and bytes                              |
 
   # The Margarita receipt is on the Pyzza! page; the polaroids, Mate's phone version and the show night prints left the site (R58, R27, R35, R38).
   @s5 @s22 @s84

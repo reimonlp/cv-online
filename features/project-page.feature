@@ -208,21 +208,6 @@ Feature: Project page
       | 1        | projects in its uses list               |
       | 2        | roles of the bdd-pipeline panel's chain |
 
-  # On the one page that uses the template, Menú, the figures are four in a row from 720px wide and two by two below; the pages with a layout of their own show them their own way (R48, R61, R51, R50).
-  @s2 @s4
-  # Project page 19
-  Scenario: Project page 19
-    Given the screen is <size>
-    And I open the Menú project page with no stored language
-    Then the figures of the Menú project page sit <layout>
-
-    Examples:
-      | size     | layout        |
-      | 390x844  | two by two    |
-      | 719x900  | two by two    |
-      | 720x900  | four in a row |
-      | 1440x900 | four in a row |
-
   # Six sections in order, each with its name line shown without its number, then the contact call to action with no number and name line (R61, R48).
   @s7 @s28
   # Project page 20
@@ -669,8 +654,8 @@ Feature: Project page
       | Spanish  | Ramón Ligorria |
       | English  | Ramón Ligorria |
 
-  # The bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes, Turnero del CED and Tareas Hogar pages have a layout of their own, with no forced row of figures and no numbered sections; the other project page, Menú, uses the template, with its row of figures and numbered sections; the content of all ten is data of src/core in both languages; the template's print does not apply to the pages with a layout of their own (R48, R61, R49, R52, R53, R54, R55, R56, R51, R50, R7, §6).
-  @s1 @s2 @s3 @s4 @s5 @s6 @s8 @s29 @s33
+  # Each of the ten project pages (bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes, Turnero del CED, Tareas Hogar and Menú) has a layout of its own, with no forced row of figures and no section number shown, though its data may carry one; the content of all ten is data of src/core in both languages (R48, R61, R49, R52, R53, R54, R55, R56, R51, R50, R57, §2, §6).
+  @s1 @s3 @s4 @s6 @s7 @s11 @s12 @s13 @s14 @s15 @s16 @s17 @s18 @s19 @s20 @s22 @s25 @s46 @s47
   # Project page 51
   Scenario: Project page 51
     Given I open the <project> project page in <language>
@@ -688,7 +673,7 @@ Feature: Project page
       | Curso Inicial         | English  | its own layout, with no row of figures and no section numbers |
       | Cinema CEFI           | Spanish  | its own layout, with no row of figures and no section numbers |
       | Centro de Estudiantes | English  | its own layout, with no row of figures and no section numbers |
-      | Menú                  | Spanish  | the project page template, with numbered sections             |
+      | Menú                  | Spanish  | its own layout, with no row of figures and no section numbers |
 
   # Behind the hero, the panel's slate grid of 36px squares, edge to edge of the screen and fading out under the hero, painted on the page's own background and not as an element; and the panel's outlined ghost "Given / When / Then" in three lines; both decoration, the ghost hidden from assistive technology (R61).
   @s19

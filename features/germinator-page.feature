@@ -530,7 +530,7 @@ Feature: Germinator page
       | Spanish  | 3        | Acceso  | Web app · Tailscale · Gemini |
       | English  | 3        | Access  | Web app · Tailscale · Gemini |
 
-  # The four figures read as one readout strip, the board's display, and not as the template's row: four cells in a row from 720px and two by two below, each value in monospace with its line under it (R49).
+  # The four figures read as one readout strip, the board's display: four cells in a row from 720px and two by two below, each value in monospace with its line under it (R49).
   @s7
   # Germinator page 39
   Scenario: Germinator page 39

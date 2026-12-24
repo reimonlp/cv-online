@@ -6,7 +6,7 @@
 Feature: View transition
 
   # Every page of the site takes part in cross-document view transitions between pages of the site (R59).
-  @s34
+  @s43
   # View transition 1
   Scenario: View transition 1
     Given I open the <page> with no stored language
@@ -24,9 +24,10 @@ Feature: View transition
       | bdd-pipeline project page          |
       | Turnero project page               |
       | Tareas Hogar project page          |
+      | Menú project page                  |
 
-  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61, R51, R50).
-  @s28 @s35
+  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61, R51, R50, R57).
+  @s39 @s44
   # View transition 2
   Scenario: View transition 2
     Given I open the portfolio with no stored language
@@ -75,9 +76,12 @@ Feature: View transition
       | Tareas Hogar          | title                       |
       | Tareas Hogar          | label                       |
       | Tareas Hogar          | callout                     |
+      | Menú                  | phone                       |
+      | Menú                  | title                       |
+      | Menú                  | label                       |
 
   # The shared elements are these and no others; everything else of the page crosses with a fade (R59, R61).
-  @s28 @s35
+  @s39 @s44
   # View transition 3
   Scenario: View transition 3
     Given I open the <project> project page with no stored language
@@ -94,9 +98,10 @@ Feature: View transition
       | bdd-pipeline          | logo, title, label, role chain, ghost "Given / When / Then" |
       | Turnero               | photo, card, title, label                                   |
       | Tareas Hogar          | phone, title, label, callout                                |
+      | Menú                  | phone, title, label                                         |
 
-  # On the portfolio only the panel being left carries the shared names, and only on its shared elements: Tareas Hogar's lead and badge carry none; at rest, none does (R59).
-  @s34 @s36
+  # On the portfolio only the panel being left carries the shared names, and only on its shared elements: Tareas Hogar's and Menú's lead and badge carry none; at rest, none does (R59).
+  @s39 @s43 @s45
   # View transition 4
   Scenario: View transition 4
     Given I open the portfolio with no stored language
@@ -116,9 +121,10 @@ Feature: View transition
       | bdd-pipeline          |
       | Turnero               |
       | Tareas Hogar          |
+      | Menú                  |
 
   # Every way back animates the shared elements into their panel, with the portfolio placed on that panel; once the transition is over, no panel keeps the names (R59, R18).
-  @s34
+  @s43
   # View transition 5
   Scenario: View transition 5
     Given I open the portfolio at an address ending in <hash>
@@ -157,9 +163,12 @@ Feature: View transition
       | Tareas Hogar          | #neurohogar    | the back link of the Tareas Hogar project page                          |
       | Tareas Hogar          | #neurohogar    | the contact's way back button of the Tareas Hogar project page          |
       | Tareas Hogar          | #neurohogar    | the browser's back button                                               |
+      | Menú                  | #menu          | the back link of the Menú project page                                  |
+      | Menú                  | #menu          | the contact's way back button of the Menú project page                  |
+      | Menú                  | #menu          | the browser's back button                                               |
 
   # The browser's forward button animates as well: the panel and the page carry the same names again (R59).
-  @s34
+  @s43
   # View transition 6
   Scenario: View transition 6
     Given I open the portfolio at an address ending in <hash>
@@ -180,9 +189,10 @@ Feature: View transition
       | bdd-pipeline          | #bdd-pipeline  |
       | Turnero               | #turnero       |
       | Tareas Hogar          | #neurohogar    |
+      | Menú                  | #menu          |
 
   # The shared elements travel in 0.6 s and the rest crosses in 0.35 s (R59).
-  @s34
+  @s43
   # View transition 7
   Scenario: View transition 7
     Given I open the <page> with no stored language
@@ -200,9 +210,10 @@ Feature: View transition
       | bdd-pipeline project page          | 0.6    | 0.35 |
       | Turnero project page               | 0.6    | 0.35 |
       | Tareas Hogar project page          | 0.6    | 0.35 |
+      | Menú project page                  | 0.6    | 0.35 |
 
   # With reduced motion nothing animates: the page appears in place, whole and usable, both ways (R59, R21).
-  @s34
+  @s43
   # View transition 8
   Scenario: View transition 8
     Given reduced motion is on
@@ -225,9 +236,10 @@ Feature: View transition
       | bdd-pipeline          | #bdd-pipeline  |
       | Turnero               | #turnero       |
       | Tareas Hogar          | #neurohogar    |
+      | Menú                  | #menu          |
 
   # A browser without cross-document view transitions navigates plainly: the page opens whole and usable, its module loading at once (R59).
-  @s34
+  @s43
   # View transition 9
   Scenario: View transition 9
     Given the browser has no cross-document view transitions
@@ -251,9 +263,10 @@ Feature: View transition
       | bdd-pipeline          | #bdd-pipeline  |
       | Turnero               | #turnero       |
       | Tareas Hogar          | #neurohogar    |
+      | Menú                  | #menu          |
 
   # On a direct visit and when the page opens in a new tab nothing animates, and the module loads at once (R59).
-  @s34
+  @s43
   # View transition 10
   Scenario: View transition 10
     Given I arrive at the <project> project page by <arrival>
@@ -281,21 +294,8 @@ Feature: View transition
       | Turnero               | a new tab      |
       | Tareas Hogar          | a direct visit |
       | Tareas Hogar          | a new tab      |
-
-  # The other project page, Menú, and its panel have no shared elements: going to it, and back, is the plain crossfade of a same-site navigation (R59).
-  @s37
-  # View transition 11
-  Scenario: View transition 11
-    Given I open the portfolio with no stored language
-    When I activate the <project> panel's detail link
-    Then no element of the portfolio carries a transition name
-    And no element of the <project> project page carries a transition name
-    When I go back to the portfolio by the back link of the <project> project page
-    Then no element of the portfolio carries a transition name while the transition runs
-
-    Examples:
-      | project |
-      | Menú    |
+      | Menú                  | a direct visit |
+      | Menú                  | a new tab      |
 
   # The arriving page's module loads only once the transition is over, so the page is whole in its first frame and the transition is not dropped (R59, §7).
   @s23
@@ -315,8 +315,8 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its facts, its buttons, its stones, its checkboxes, its sections and its other phones: they cross with the fade (R59, R61, R51, R50).
-  @s28 @s36
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its facts, its buttons, its stones, its checkboxes, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge: they cross with the fade (R59, R61, R51, R50, R57).
+  @s39 @s45
   # View transition 13
   Scenario: View transition 13
     Given I open the portfolio with no stored language
@@ -355,6 +355,15 @@ Feature: View transition
       | Tareas Hogar          | checkbox                    |
       | Tareas Hogar          | section                     |
       | Tareas Hogar          | phone of a section          |
+      | Menú                  | pitch                       |
+      | Menú                  | figure                      |
+      | Menú                  | header button               |
+      | Menú                  | band                        |
+      | Menú                  | section                     |
+      | Menú                  | month window                |
+      | Menú                  | phone of a section          |
+      | Menú                  | shopping list               |
+      | Menú                  | merge                       |
 
   # On arrival through the transition the role chain travels into the page's chain as the page first paints it, and only then plays, as R61 says (R59, R61).
   @s23
