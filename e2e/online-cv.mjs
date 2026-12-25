@@ -363,6 +363,58 @@ async function worstRatio(selector) {
   })()`);
 }
 
+// What the hero says, word for word, and its three buttons in order, in both languages (R62, Flow 1).
+const FACTS = {
+  es: [['+20 años', 'de programación autodidacta'], ['4 sistemas', 'usados por estudiantes de la Universidad de La Plata'], ['Open source', 'Neurohogar, herramientas para hogares neurodivergentes']],
+  en: [['20+ years', 'of programming, self-taught'], ['4 systems', 'used by students at the University of La Plata'], ['Open source', 'Neurohogar, tools for neurodivergent homes']]
+};
+const LINES = { es: ['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT'], en: ['IT Consultant', 'Web Development, Linux Systems & IoT'] };
+const LIME = 'rgb(232, 255, 89)';
+const NO_FILL = 'rgba(0, 0, 0, 0)';
+const WIDE_BUTTONS = { es: ['Contactame', 'Ver proyectos ↓', 'Descargar CV'], en: ['Get in touch', 'See projects ↓', 'Download CV'] };
+const PHONE_BUTTONS = { es: ['Contactame', 'Ver proyectos', 'CV ↓'], en: ['Get in touch', 'See projects', 'CV ↓'] };
+// The buttons as they are seen: the words and arrows on the picture, whether they are filled, and what each measures.
+const readHeroAsSeen = () => evaluate(`(() => {
+  const shown = (node) => { const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); const parts = []; while (walker.nextNode()) if (${SEEN}(walker.currentNode.parentElement)) parts.push(walker.currentNode.textContent.trim()); return parts.join(' '); };
+  const hero = document.querySelector('#hero'); const size = (selector) => parseFloat(getComputedStyle(hero.querySelector(selector)).fontSize);
+  const buttons = [...hero.querySelectorAll('.controls a')];
+  const facts = [...hero.querySelectorAll('.facts > div')];
+  const box = (node) => node.getBoundingClientRect();
+  return { lines: ['.role', '.sub'].map((selector) => hero.querySelector(selector).textContent), facts: facts.map((fact) => [...fact.children].map((part) => part.textContent)),
+    buttons: buttons.map(shown), fills: buttons.map((button) => getComputedStyle(button).backgroundColor), outlined: buttons.map((button) => /inset/.test(getComputedStyle(button).boxShadow)),
+    hrefs: buttons.map((button) => button.getAttribute('href')),
+    // The width the row leaves: the buttons and their gaps take it whole.
+    spare: Math.round(hero.querySelector('.controls').clientWidth - (box(buttons[2]).right - box(buttons[0]).left)),
+    columns: facts.every((fact, at) => !at || box(fact).left >= box(facts[at - 1]).right - 1 && Math.abs(box(fact).top - box(facts[at - 1]).top) < 1), rows: facts.every((fact, at) => !at || box(fact).top >= box(facts[at - 1]).bottom),
+    over: facts.every((fact) => box(fact.children[0]).bottom <= box(fact.children[1]).top + 1), beside: facts.every((fact) => box(fact.children[0]).right <= box(fact.children[1]).left && box(fact.children[0]).top < box(fact.children[1]).bottom),
+    hairlines: facts.map((fact) => parseFloat(getComputedStyle(fact).borderLeftWidth)),
+    boxes: facts.flatMap((fact) => [fact, ...fact.children]).filter((node) => { const style = getComputedStyle(node); return style.backgroundColor !== '${NO_FILL}' || style.boxShadow !== 'none' || ['Top', 'Right', 'Bottom'].some((side) => parseFloat(style['border' + side + 'Width'])); }).length,
+    smallest: Math.min(...[...hero.querySelectorAll('*')].filter((node) => ${SEEN}(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())).map((node) => parseFloat(getComputedStyle(node).fontSize))),
+    factSizes: Math.min(size('dt'), size('dd')), role: size('.role'), sub: size('.sub') };
+})()`);
+// Flow 1, steps 4 and 6 to 8. It leaves the page in English.
+async function heroSaysAndShows() {
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of [...FIT_SIZES, '719x900', ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE]) {
+      await viewport(size);
+      const at = `${size} ${language}`;
+      const found = await readHeroAsSeen();
+      const phone = Number(size.split('x')[0]) < 720;
+      assert.deepEqual([found.lines, found.facts], [LINES[language], FACTS[language]], at);
+      assert.deepEqual(found.buttons, (phone ? PHONE_BUTTONS : WIDE_BUTTONS)[language], `${at}: the buttons as seen`);
+      assert.deepEqual([found.fills, found.outlined], [[LIME, NO_FILL, NO_FILL], [false, true, true]], `${at}: the first one filled, the others outlined`);
+      assert.deepEqual(found.hrefs, ['mailto:contacto@reimon.dev', '#bdd-pipeline', CV_ADDRESS], `${at}: where the buttons lead`);
+      // Steps 6 and 7: lines or columns, and the width "Contactame" takes on phones.
+      assert.deepEqual([found.rows, found.beside, found.columns, found.over], [phone, phone, !phone, !phone], `${at}: the facts ${phone ? 'are lines, each beside its label' : 'are columns, each over its label'}`);
+      assert.deepEqual([found.hairlines, found.boxes], [phone ? [0, 0, 0] : [0, 1, 1], 0], `${at}: ${phone ? 'no border' : 'hairlines between the columns'}, never boxes`);
+      if (phone) assert.equal(found.spare, 0, `${at}: the contact button takes the width that is left`);
+      // Step 8: the text sizes.
+      assert.ok(found.smallest >= 12 && found.sub < found.role && (!phone || found.factSizes >= 13), `${at}: the smallest text is ${found.smallest}px, the facts ${found.factSizes}px, the specialization ${found.sub}px and the role ${found.role}px`);
+    }
+  }
+}
+
 // ---------- Flows ----------
 
 const flows = [];
@@ -383,54 +435,8 @@ flow('Flow 1 — First visit', async () => {
   const hero = await evaluate(`document.querySelector('#hero').innerText`);
   for (const fact of [panel('hero').role.es, panel('hero').subtitle.es, ...panel('hero').facts.flatMap(({ value, label }) => [value.es, label.es]),
     panel('hero').jumps.projects.es, panel('hero').jumps.contact.es]) assert.ok(hero.includes(fact), fact);
-  // Step 4: what it says, word for word, and its three buttons in order, in both languages.
-  const FACTS = {
-    es: [['+20 años', 'de programación autodidacta'], ['4 sistemas', 'usados por estudiantes de la Universidad de La Plata'], ['Open source', 'Neurohogar, herramientas para hogares neurodivergentes']],
-    en: [['20+ years', 'of programming, self-taught'], ['4 systems', 'used by students at the University of La Plata'], ['Open source', 'Neurohogar, tools for neurodivergent homes']]
-  };
-  const LINES = { es: ['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT'], en: ['IT Consultant', 'Web Development, Linux Systems & IoT'] };
-  const LIME = 'rgb(232, 255, 89)';
-  const NO_FILL = 'rgba(0, 0, 0, 0)';
-  const WIDE_BUTTONS = { es: ['Contactame', 'Ver proyectos ↓', 'Descargar CV'], en: ['Get in touch', 'See projects ↓', 'Download CV'] };
-  const PHONE_BUTTONS = { es: ['Contactame', 'Ver proyectos', 'CV ↓'], en: ['Get in touch', 'See projects', 'CV ↓'] };
-  // The buttons as they are seen: the words and arrows on the picture, whether they are filled, and what each measures.
-  const readHero = () => evaluate(`(() => {
-    const shown = (node) => { const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); const parts = []; while (walker.nextNode()) if (${SEEN}(walker.currentNode.parentElement)) parts.push(walker.currentNode.textContent.trim()); return parts.join(' '); };
-    const hero = document.querySelector('#hero'); const size = (selector) => parseFloat(getComputedStyle(hero.querySelector(selector)).fontSize);
-    const buttons = [...hero.querySelectorAll('.controls a')];
-    const facts = [...hero.querySelectorAll('.facts > div')];
-    const box = (node) => node.getBoundingClientRect();
-    return { lines: ['.role', '.sub'].map((selector) => hero.querySelector(selector).textContent), facts: facts.map((fact) => [...fact.children].map((part) => part.textContent)),
-      buttons: buttons.map(shown), fills: buttons.map((button) => getComputedStyle(button).backgroundColor), outlined: buttons.map((button) => /inset/.test(getComputedStyle(button).boxShadow)),
-      hrefs: buttons.map((button) => button.getAttribute('href')),
-      // The width the row leaves: the buttons and their gaps take it whole.
-      spare: Math.round(hero.querySelector('.controls').clientWidth - (box(buttons[2]).right - box(buttons[0]).left)),
-      columns: facts.every((fact, at) => !at || box(fact).left >= box(facts[at - 1]).right - 1 && Math.abs(box(fact).top - box(facts[at - 1]).top) < 1), rows: facts.every((fact, at) => !at || box(fact).top >= box(facts[at - 1]).bottom),
-      over: facts.every((fact) => box(fact.children[0]).bottom <= box(fact.children[1]).top + 1), beside: facts.every((fact) => box(fact.children[0]).right <= box(fact.children[1]).left && box(fact.children[0]).top < box(fact.children[1]).bottom),
-      hairlines: facts.map((fact) => parseFloat(getComputedStyle(fact).borderLeftWidth)),
-      boxes: facts.flatMap((fact) => [fact, ...fact.children]).filter((node) => { const style = getComputedStyle(node); return style.backgroundColor !== '${NO_FILL}' || style.boxShadow !== 'none' || ['Top', 'Right', 'Bottom'].some((side) => parseFloat(style['border' + side + 'Width'])); }).length,
-      smallest: Math.min(...[...hero.querySelectorAll('*')].filter((node) => ${SEEN}(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())).map((node) => parseFloat(getComputedStyle(node).fontSize))),
-      factSizes: Math.min(size('dt'), size('dd')), role: size('.role'), sub: size('.sub') };
-  })()`);
-  for (const language of ['es', 'en']) {
-    if (language === 'en') await clickOn('[data-role="language-toggle"]');
-    for (const size of [...FIT_SIZES, '719x900', ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE]) {
-      await viewport(size);
-      const at = `${size} ${language}`;
-      const found = await readHero();
-      const phone = Number(size.split('x')[0]) < 720;
-      assert.deepEqual([found.lines, found.facts], [LINES[language], FACTS[language]], at);
-      assert.deepEqual(found.buttons, (phone ? PHONE_BUTTONS : WIDE_BUTTONS)[language], `${at}: the buttons as seen`);
-      assert.deepEqual([found.fills, found.outlined], [[LIME, NO_FILL, NO_FILL], [false, true, true]], `${at}: the first one filled, the others outlined`);
-      assert.deepEqual(found.hrefs, ['mailto:contacto@reimon.dev', '#bdd-pipeline', CV_ADDRESS], `${at}: where the buttons lead`);
-      // Steps 6 and 7: lines or columns, and the width "Contactame" takes on phones.
-      assert.deepEqual([found.rows, found.beside, found.columns, found.over], [phone, phone, !phone, !phone], `${at}: the facts ${phone ? 'are lines, each beside its label' : 'are columns, each over its label'}`);
-      assert.deepEqual([found.hairlines, found.boxes], [phone ? [0, 0, 0] : [0, 1, 1], 0], `${at}: ${phone ? 'no border' : 'hairlines between the columns'}, never boxes`);
-      if (phone) assert.equal(found.spare, 0, `${at}: the contact button takes the width that is left`);
-      // Step 8: the text sizes.
-      assert.ok(found.smallest >= 12 && found.sub < found.role && (!phone || found.factSizes >= 13), `${at}: the smallest text is ${found.smallest}px, the facts ${found.factSizes}px, the specialization ${found.sub}px and the role ${found.role}px`);
-    }
-  }
+  // Steps 4 and 6 to 8, at every size, in both languages.
+  await heroSaysAndShows();
   await viewport('1440x900');
   await clickOn('[data-role="language-toggle"]');
   // Step 5: the contact button gains a ring under the pointer.

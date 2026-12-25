@@ -1,7 +1,7 @@
 import { PANELS, PROFILE, UI, badgeParts, logoPlacement } from '../core/panels.mjs';
 import { ROOT, otherAddress } from '../core/addresses.mjs';
 import { CONTACT, DELIVERY, fullSize, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
-import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
+import { CASE_ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
 // ---------- DOM helpers ----------
@@ -516,11 +516,9 @@ const RENDERERS = {
 
 // ---------- The bdd-pipeline logo (R40) ----------
 
-// The logo holds both plates; the stylesheet shows the one for the real background behind it. The
-// insignia is named by the project's name, the built-with mark by what it claims, also its tooltip.
-function bddMark(document, language, kind) {
-  const name = kind === 'insignia' ? 'bdd-pipeline' : UI.builtWith[language];
-  return h(document, 'span', { class: `bdd-mark ${kind}`, role: 'img', 'aria-label': name, title: kind === 'insignia' ? undefined : name },
+// The logo holds both plates; the stylesheet shows the one for the real background behind it.
+function bddMark(document, kind, attributes) {
+  return h(document, 'span', { class: `bdd-mark ${kind}`, ...attributes },
     image(document, 'assets/site/bdd-logo.svg', '', { class: 'on-light' }),
     image(document, 'assets/site/bdd-logo-light.svg', '', { class: 'on-dark' }));
 }
@@ -546,21 +544,19 @@ function siteSeal(document, language) {
   const [claim, name] = UI.builtWith[language].split(/ (?=\S+$)/);
   return h(document, 'p', { class: 'built-with' },
     h(document, 'a', { href: PANELS.find(({ id }) => id === 'bdd-pipeline').page.href, 'data-role': 'site-seal' },
-      h(document, 'span', { class: 'bdd-mark mini', 'aria-hidden': 'true' },
-        image(document, 'assets/site/bdd-logo.svg', '', { class: 'on-light' }),
-        image(document, 'assets/site/bdd-logo-light.svg', '', { class: 'on-dark' })),
+      bddMark(document, 'mini', { 'aria-hidden': 'true' }),
       h(document, 'span', { class: 'seal-text' }, `${claim} `, h(document, 'b', {}, name))));
 }
 
 // The insignia opens the bdd-pipeline title row (above the title, beside it on short phones); a panel
 // built with the pipeline ends its title row with its badge, which wider screens lift to the panel's
-// bottom right; the hero carries the site's own mark at its bottom right, larger, as a quality seal (D37).
+// bottom right; the hero carries the site's own seal at its bottom right.
 function brand(document, panel, language, node) {
   const placement = logoPlacement(panel);
   if (!placement) return node;
   const title = node.querySelector(`#${panel.id}-title`);
   const row = (kind, ...parts) => { const holder = h(document, 'div', { class: kind }); title.replaceWith(holder); holder.append(...parts); };
-  if (placement === 'insignia') row('insignia-row', bddMark(document, language, 'insignia'), title);
+  if (placement === 'insignia') row('insignia-row', bddMark(document, 'insignia', { role: 'img', 'aria-label': 'bdd-pipeline' }), title);
   else if (placement === 'footer') node.append(siteSeal(document, language));
   else row('title-row', title, builtBadge(document, panel, language));
   return node;

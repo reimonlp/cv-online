@@ -453,8 +453,10 @@ function ancestorsUntil(node: Element, id: string | undefined): Element[] {
 // Whether an element lays its children side by side: a flex row or a grid of two or more columns.
 function laysInRow(w: PortfolioWorld, node: Element) {
   const display = declared(w, node, 'display') ?? '';
-  if (/flex$/.test(display)) return !/^column/.test(declared(w, node, 'flex-direction') ?? 'row');
-  if (display === 'grid' || display === 'inline-grid') return columnsOf(declared(w, node, 'grid-template-columns') ?? '') >= 2;
+  if (/flex$/.test(display)) return !/^column/.test(declared(w, node, 'flex-direction') ?? declared(w, node, 'flex-flow') ?? 'row');
+  if (display === 'grid' || display === 'inline-grid') {
+    return /^column/.test(declared(w, node, 'grid-auto-flow') ?? '') || columnsOf(declared(w, node, 'grid-template-columns') ?? '') >= 2;
+  }
   return false;
 }
 // The node, itself or an ancestor inside the panel, that is out of the flow with a right and a bottom offset.

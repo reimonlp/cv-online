@@ -6,7 +6,7 @@ import { JSDOM } from 'jsdom';
 import { PROFILE } from '../../src/core/panels.mjs';
 import { DELIVERY } from '../../src/core/rules.mjs';
 import {
-  buttonStyle, coloursIn, columnsOf, drawsBorder, drawsNothing, firstColumn, isDarkInk, isFocusRing, isHairline, lengthOf,
+  buttonStyle, coloursIn, drawsBorder, drawsNothing, firstColumn, isDarkInk, isFocusRing, isHairline, lengthOf,
   movesOffTheStart, ringsInside, sealBox, splitSpaces
 } from '../oracle';
 import { mediaMatches, parseStylesheet, specificity } from './css';
@@ -17,7 +17,7 @@ import type { PortfolioWorld as World } from './world';
 type StepDefinition = { pattern: RegExp; run: (world: World, ...values: string[]) => void };
 
 export function heroSteps(h: Helpers): StepDefinition[] {
-  const { query, words, fail, declared, lengthDeclared, sidesOf, activate, panelId } = h;
+  const { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow: sideBySide, activate, panelId } = h;
   const all = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll(selector));
   const nameOf = (node: Element) => `${node.tagName.toLowerCase()}${node.className ? `.${node.getAttribute('class')}` : ''}`;
   const shown = (w: World, node: Element, what = nameOf(node)) => {
@@ -34,21 +34,22 @@ export function heroSteps(h: Helpers): StepDefinition[] {
     return found;
   };
 
+  const textOf = (node: Element) => words(node.textContent ?? '');
+  const exactlyThree = <T>(found: T[], what: string) => (found.length === 3 ? found : fail(`The hero has ${found.length} ${what}`));
+  const same = (found: string[], expected: string[], what: string) => {
+    if (JSON.stringify(found) !== JSON.stringify(expected)) fail(`${what} ${JSON.stringify(found)}`);
+  };
+
   // ---------- What the hero holds ----------
 
   const facts = (w: World) => all(query(w, '#hero'), '.facts > div').map((box) => ({
     box, fact: box.querySelector('dt') ?? fail('A fact of the hero has no figure'), label: box.querySelector('dd') ?? fail('A fact of the hero has no label')
   }));
-  const threeFacts = (w: World) => {
-    const found = facts(w);
-    return found.length === 3 ? found : fail(`The hero has ${found.length} facts`);
-  };
+  const threeFacts = (w: World) => exactlyThree(facts(w), 'facts');
+  const factTexts = (w: World) => threeFacts(w).flatMap((item) => [item.fact, item.label]);
   // The hero's buttons are its links and buttons other than the quality seal's.
   const buttons = (w: World) => all(query(w, '#hero'), 'a, button').filter((node) => !node.matches('[data-role="site-seal"]'));
-  const threeButtons = (w: World) => {
-    const found = buttons(w);
-    return found.length === 3 ? found : fail(`The hero has ${found.length} buttons`);
-  };
+  const threeButtons = (w: World) => exactlyThree(buttons(w), 'buttons');
   const row = (w: World) => {
     const holders = new Set(threeButtons(w).map((button) => button.parentElement!));
     return holders.size === 1 ? [...holders][0] : fail('The buttons of the hero do not share a row');
@@ -57,13 +58,6 @@ export function heroSteps(h: Helpers): StepDefinition[] {
   const seal = (w: World) => query(w, '#hero [data-role="site-seal"]');
   const sealLogo = (w: World) => seal(w).querySelector('.bdd-mark') ?? fail('The quality seal has no logo');
 
-  // Whether a box lays its children side by side: a flex row, or a grid of two or more columns or filled column by column.
-  const sideBySide = (w: World, node: Element) => {
-    const display = declared(w, node, 'display') ?? '';
-    if (/flex$/.test(display)) return !/^column/.test(declared(w, node, 'flex-direction') ?? declared(w, node, 'flex-flow') ?? 'row');
-    if (/grid$/.test(display)) return /^column/.test(declared(w, node, 'grid-auto-flow') ?? '') || columnsOf(declared(w, node, 'grid-template-columns') ?? '') >= 2;
-    return false;
-  };
   const reversed = (w: World, node: Element) => /reverse/.test(`${declared(w, node, 'flex-direction') ?? ''} ${declared(w, node, 'flex-flow') ?? ''}`)
     || Array.from(node.children).some((child) => declared(w, child, 'order') !== undefined);
   const precedes = (first: Node, second: Node) => !!(first.compareDocumentPosition(second) & 4);
@@ -86,6 +80,10 @@ export function heroSteps(h: Helpers): StepDefinition[] {
       return /^\d*\.?\d+$/.test(value) ? parseFloat(value) * fontSize(w, node) : lengthOf(value, w.media) ?? fail(`A line is "${value}" tall`);
     }
     return 1.5 * fontSize(w, node);
+  };
+  const noTextUnder = (w: World, minimum: string, texts: { text: string; holder: Element }[]) => {
+    if (!(Number(minimum) > 0)) fail(`Bad size "${minimum}"`);
+    for (const { text, holder } of texts) if (fontSize(w, holder) < Number(minimum)) fail(`"${text}" is ${fontSize(w, holder)}px, under ${minimum}px`);
   };
   const heroTexts = (w: World) => {
     const found = seenTexts(w, query(w, '#hero'));
@@ -113,55 +111,62 @@ export function heroSteps(h: Helpers): StepDefinition[] {
     return false;
   };
 
-  // The seal, whole, sits clear of every text and button of the hero when the geometry the stylesheet declares proves it
-  // (QA Flows 7 and 29 measure the real pixels). Either (a) it lies inside the strip at the bottom of the hero that no text
-  // reaches: the bottom padding, plus the portrait when it closes a single column; or (b) in the two-column hero it lies
-  // right of the copy column, which holds every text and button.
-  function sealIsClear(w: World) {
-    const hero = query(w, '#hero');
-    const link = seal(w);
+  // The box that holds the seal at the bottom right of the hero, and how far from those edges it stands.
+  const sealAnchor = (w: World, hero: Element) => {
     let anchor: Element | undefined;
-    for (let node: Element | null = link; node && node !== hero; node = node.parentElement) {
+    for (let node: Element | null = seal(w); node && node !== hero; node = node.parentElement) {
       if (['absolute', 'fixed'].includes(declared(w, node, 'position') ?? '') && declared(w, node, 'right') !== undefined && declared(w, node, 'bottom') !== undefined) { anchor = node; break; }
     }
     if (!anchor) fail('The seal is not positioned with right and bottom inside the hero');
     if (!['relative', 'absolute'].includes(declared(w, hero, 'position') ?? '')) fail('The hero is not the seal\'s containing block');
     const [right, bottom] = ['right', 'bottom'].map((side) => lengthDeclared(w, anchor!, side));
     if (right === undefined || bottom === undefined) fail('The seal\'s right and bottom are not lengths');
+    return { node: anchor!, right: right!, bottom: bottom! };
+  };
+  const sealSize = (w: World) => {
+    const link = seal(w);
     const mark = sealLogo(w);
     const logo = lengthDeclared(w, mark, 'width');
     if (logo === undefined || lengthDeclared(w, mark, 'height') !== logo) fail('The seal\'s logo declares no square size');
     const beside = sealBesideItsLines(w);
     const gap = lengthDeclared(w, link, beside ? 'column-gap' : 'row-gap') ?? lengthDeclared(w, link, 'gap') ?? 0;
     const lines = sealLines(w).map(({ text, holder }) => ({ characters: text.length, size: fontSize(w, holder), lineHeight: lineHeight(w, holder) }));
-    const { width, height } = sealBox({ logo: logo!, gap, padding: sidesOf(w, link, 'padding'), lines, beside });
+    return sealBox({ logo: logo!, gap, padding: sidesOf(w, link, 'padding'), lines, beside });
+  };
+  // The height of the strip at the bottom of the hero that no text reaches: its bottom padding, plus the portrait when it
+  // closes a single column.
+  const bottomStrip = (w: World, hero: Element, texts: Element[]) => {
+    const [, , padBottom] = sidesOf(w, hero, 'padding');
+    const portrait = hero.querySelector('.portrait');
+    const closesTheColumn = portrait && shownElement(w.sheet, portrait, w.media) && /flex$/.test(declared(w, hero, 'display') ?? '')
+      && declared(w, hero, 'flex-direction') === 'column' && !['absolute', 'fixed'].includes(declared(w, portrait, 'position') ?? '')
+      && [portrait, ...texts].every((node) => declared(w, node, 'order') === undefined) && texts.every((node) => precedes(node, portrait));
+    const height = closesTheColumn ? lengthDeclared(w, portrait, 'height') : undefined;
+    return height === undefined ? padBottom : padBottom + Math.max(height, 0) + sidesOf(w, portrait!, 'margin')[2];
+  };
 
-    const texts = Array.from(hero.children).filter((child) => child !== anchor && !child.contains(link) && child.tagName !== 'IMG' && (words(child.textContent ?? '') || child.querySelector('a, button')));
+  // The seal, whole, sits clear of every text and button of the hero when the geometry the stylesheet declares proves it
+  // (QA Flows 7 and 29 measure the real pixels). Either (a) it lies inside the strip at the bottom of the hero that no text
+  // reaches; or (b) in the two-column hero it lies right of the copy column, which holds every text and button.
+  function sealIsClear(w: World) {
+    const hero = query(w, '#hero');
+    const link = seal(w);
+    const { node: anchor, right, bottom } = sealAnchor(w, hero);
+    const { width, height } = sealSize(w);
+    const texts = Array.from(hero.children).filter((child) => child !== anchor && !child.contains(link) && child.tagName !== 'IMG' && (textOf(child) || child.querySelector('a, button')));
     if (!texts.length) fail('The hero has no text');
-    const [, padRight, padBottom, padLeft] = sidesOf(w, hero, 'padding');
     const here = `${w.media.width}x${w.media.height}`;
 
-    // (a) the strip at the bottom of the hero.
-    let strip = padBottom;
-    const portrait = hero.querySelector('.portrait');
-    const display = declared(w, hero, 'display') ?? '';
-    if (portrait && shownElement(w.sheet, portrait, w.media) && /flex$/.test(display) && declared(w, hero, 'flex-direction') === 'column'
-      && !['absolute', 'fixed'].includes(declared(w, portrait, 'position') ?? '') && [portrait, ...texts].every((node) => declared(w, node, 'order') === undefined)
-      && texts.every((node) => precedes(node, portrait))) {
-      const portraitHeight = lengthDeclared(w, portrait, 'height');
-      if (portraitHeight !== undefined) strip += Math.max(portraitHeight, 0) + sidesOf(w, portrait, 'margin')[2];
-    }
-    if (bottom! + height <= strip) return;
+    const strip = bottomStrip(w, hero, texts);
+    if (bottom + height <= strip) return;
 
-    // (b) the copy column of the two-column hero.
-    if (display === 'grid') {
-      const columnGap = lengthDeclared(w, hero, 'column-gap') ?? lengthDeclared(w, hero, 'gap') ?? 0;
-      const column = firstColumn(declared(w, hero, 'grid-template-columns') ?? '', w.media.width - padLeft - padRight, columnGap, w.media);
-      const inFirst = texts.every((node) => /^(1|1 \/ 2|1 \/ span 1|span 1)$/.test(declared(w, node, 'grid-column') ?? ''));
-      if (column !== undefined && inFirst && w.media.width - right! - width >= padLeft + column) return;
-      fail(`At ${here} the seal (${width.toFixed(0)}x${height.toFixed(0)}px, ${right}px from the right, ${bottom}px from the bottom) is not proved clear: it reaches ${(bottom! + height).toFixed(0)}px up against ${strip}px of strip, and its left edge is at ${(w.media.width - right! - width).toFixed(0)}px against a copy column ending at ${column === undefined ? 'an unknown width' : (padLeft + column).toFixed(0)}px${inFirst ? '' : ' (a text is not in the first column)'}`);
-    }
-    fail(`At ${here} the seal reaches ${(bottom! + height).toFixed(0)}px up from the bottom of the hero, and only ${strip}px at the bottom hold no text`);
+    if (declared(w, hero, 'display') !== 'grid') fail(`At ${here} the seal reaches ${(bottom + height).toFixed(0)}px up from the bottom of the hero, and only ${strip}px at the bottom hold no text`);
+    const [, padRight, , padLeft] = sidesOf(w, hero, 'padding');
+    const columnGap = lengthDeclared(w, hero, 'column-gap') ?? lengthDeclared(w, hero, 'gap') ?? 0;
+    const column = firstColumn(declared(w, hero, 'grid-template-columns') ?? '', w.media.width - padLeft - padRight, columnGap, w.media);
+    const inFirst = texts.every((node) => /^(1|1 \/ 2|1 \/ span 1|span 1)$/.test(declared(w, node, 'grid-column') ?? ''));
+    if (column !== undefined && inFirst && w.media.width - right - width >= padLeft + column) return;
+    fail(`At ${here} the seal (${width.toFixed(0)}x${height.toFixed(0)}px, ${right}px from the right, ${bottom}px from the bottom) is not proved clear: it reaches ${(bottom + height).toFixed(0)}px up against ${strip}px of strip, and its left edge is at ${(w.media.width - right - width).toFixed(0)}px against a copy column ending at ${column === undefined ? 'an unknown width' : (padLeft + column).toFixed(0)}px${inFirst ? '' : ' (a text is not in the first column)'}`);
   }
 
   // ---------- Print ----------
@@ -209,6 +214,10 @@ export function heroSteps(h: Helpers): StepDefinition[] {
       holder = node;
     }
     if (offset > 8) fail(`${what} is ${offset}px in from the left margin`);
+  };
+
+  const printing = (w: World) => {
+    if (w.media.type !== 'print') fail('The page is not printing');
   };
 
   // ---------- Hover ----------
@@ -302,7 +311,7 @@ export function heroSteps(h: Helpers): StepDefinition[] {
       if (sideBySide(w, list) !== (layout === 'columns') || reversed(w, list)) fail(`The facts are not ${layout}`);
       for (const { box, fact, label } of found) {
         for (const node of [fact, label]) shown(w, node);
-        if (sideBySide(w, box) !== (place === 'beside') || reversed(w, box) || !precedes(fact, label)) fail(`"${words(fact.textContent ?? '')}" does not stand ${place} its label`);
+        if (sideBySide(w, box) !== (place === 'beside') || reversed(w, box) || !precedes(fact, label)) fail(`"${textOf(fact)}" does not stand ${place} its label`);
         if (place === 'over' && [fact, label].some((node) => /^inline/.test(declared(w, node, 'display') ?? ''))) fail('A fact and its label share a line');
       }
       const nodes = [list, ...found.flatMap((item) => [item.box, item.fact, item.label])];
@@ -330,19 +339,15 @@ export function heroSteps(h: Helpers): StepDefinition[] {
 
     // ---------- Text sizes ----------
     { pattern: /^no text of the hero is under (.+)px$/, run: (w, minimum) => {
-      if (!(Number(minimum) > 0)) fail(`Bad size "${minimum}"`);
-      for (const { text, holder } of heroTexts(w)) if (fontSize(w, holder) < Number(minimum)) fail(`"${text}" is ${fontSize(w, holder)}px, under ${minimum}px`);
+      noTextUnder(w, minimum, heroTexts(w));
     } },
     { pattern: /^the specialization of the hero is smaller than its role$/, run: (w) => {
       const [specialization, role] = [fontSize(w, query(w, '#hero .sub')), fontSize(w, query(w, '#hero .role'))];
       if (!(specialization < role)) fail(`The specialization is ${specialization}px and the role ${role}px`);
     } },
     { pattern: /^no fact of the hero and no label of a fact is under (.+)px$/, run: (w, minimum) => {
-      if (!(Number(minimum) > 0)) fail(`Bad size "${minimum}"`);
-      for (const node of threeFacts(w).flatMap((item) => [item.fact, item.label])) {
-        shown(w, node);
-        if (fontSize(w, node) < Number(minimum)) fail(`"${words(node.textContent ?? '')}" is ${fontSize(w, node)}px, under ${minimum}px`);
-      }
+      for (const node of factTexts(w)) shown(w, node);
+      noTextUnder(w, minimum, factTexts(w).map((node) => ({ text: textOf(node), holder: node })));
     } },
 
     // ---------- The buttons ----------
@@ -361,11 +366,10 @@ export function heroSteps(h: Helpers): StepDefinition[] {
     { pattern: /^the buttons of the hero show, in order, "(.+)", "(.+)" and "(.+)"$/, run: (w, ...expected) => {
       // Arrows are decoration for assistive technology, and part of what is seen.
       const seen = threeButtons(w).map((button) => seenTexts(w, button).map((item) => item.text).join(' '));
-      if (JSON.stringify(seen) !== JSON.stringify(expected)) fail(`The buttons show ${JSON.stringify(seen)}`);
+      same(seen, expected, 'The buttons show');
     } },
     { pattern: /^screen readers get the buttons of the hero, in order, as "(.+)", "(.+)" and "(.+)"$/, run: (w, ...expected) => {
-      const read = threeButtons(w).map((button) => spoken(w, button));
-      if (JSON.stringify(read) !== JSON.stringify(expected)) fail(`Screen readers get ${JSON.stringify(read)}`);
+      same(threeButtons(w).map((button) => spoken(w, button)), expected, 'Screen readers get');
     } },
     { pattern: /^the contact button of the hero (takes the width that is left in the row|is as wide as its text|<width>)$/, run: (w, width) => {
       const list = row(w);
@@ -420,8 +424,7 @@ export function heroSteps(h: Helpers): StepDefinition[] {
       if (read !== name) fail(`Screen readers get "${read}", not "${name}"`);
     } },
     { pattern: /^the hero's quality seal shows the lines "(.+)" and "(.+)"$/, run: (w, ...expected) => {
-      const read = sealLines(w).map((line) => line.text);
-      if (JSON.stringify(read) !== JSON.stringify(expected)) fail(`The seal shows ${JSON.stringify(read)}`);
+      same(sealLines(w).map((line) => line.text), expected, 'The seal shows');
     } },
     { pattern: /^the hero's quality seal has no tooltip$/, run: (w) => {
       const nodes = [seal(w), ...all(seal(w), '*')];
@@ -445,7 +448,7 @@ export function heroSteps(h: Helpers): StepDefinition[] {
     { pattern: /^the hero's quality seal sits clear of every text and button of the hero$/, run: (w) => sealIsClear(w) },
     { pattern: /^the hero shows its name, its three facts, its three buttons and its quality seal$/, run: (w) => {
       shown(w, query(w, '#hero h1'), 'The name');
-      for (const item of threeFacts(w)) for (const node of [item.fact, item.label]) shown(w, node, `"${words(node.textContent ?? '')}"`);
+      for (const node of factTexts(w)) shown(w, node, `"${textOf(node)}"`);
       for (const button of threeButtons(w)) {
         shown(w, button, `"${spoken(w, button)}"`);
         if (!seenTexts(w, button).length) fail(`"${spoken(w, button)}" shows no text`);
@@ -455,14 +458,14 @@ export function heroSteps(h: Helpers): StepDefinition[] {
       sealLines(w);
     } },
     { pattern: /^the hero's quality seal is printed with the lines "(.+)" and "(.+)" in dark ink$/, run: (w, ...expected) => {
-      if (w.media.type !== 'print') fail('The page is not printing');
+      printing(w);
       const lines = sealLines(w);
-      if (JSON.stringify(lines.map((line) => line.text)) !== JSON.stringify(expected)) fail(`The seal prints ${JSON.stringify(lines.map((line) => line.text))}`);
+      same(lines.map((line) => line.text), expected, 'The seal prints');
       for (const { text, holder } of lines) if (!h.inkOf(w, holder).colours.every(isDarkInk)) fail(`"${text}" does not print in dark ink`);
       shown(w, sealLogo(w), 'The logo of the quality seal');
     } },
     { pattern: /^the hero's quality seal is printed at the left margin, where the name of the hero starts$/, run: (w) => {
-      if (w.media.type !== 'print') fail('The page is not printing');
+      printing(w);
       atLeftMargin(w, query(w, '#hero h1'), 'The name');
       atLeftMargin(w, sealLogo(w), 'The logo of the quality seal');
       for (const { text, holder } of sealLines(w)) atLeftMargin(w, holder, `"${text}"`);

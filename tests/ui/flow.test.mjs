@@ -82,18 +82,28 @@ const loader = () => {
 };
 const later = () => new Promise((done) => setTimeout(done, 0));
 
-// R59: the built portfolio, before its module is there, follows the same rule as enableFlow.
+// The built portfolio before its module is there, revealed by a transition from the pyzza page that ends when `finished` does.
+const builtPortfolio = (ids, hash, loaded) => {
+  const html = ids.map((id) => `<section id="${id}"></section>`).join('');
+  const { window } = new JSDOM(html, { url: `https://reimon.dev/es/${hash}`, runScripts: 'outside-only' });
+  Object.assign(window, { onpagereveal: null, asked: 0, requestAnimationFrame: () => {} });
+  Object.defineProperty(window, 'navigation', { value: { activation: { from: { url: 'https://reimon.dev/es/pyzza/' } } } });
+  window.eval(loaderScript('./src/main.mjs', { pyzza: 'pyzza' }).replace('import(', loaded));
+  const reveal = (finished) => {
+    const viewTransition = { ready: Promise.resolve(), updateCallbackDone: Promise.resolve(), finished };
+    window.dispatchEvent(Object.assign(new window.Event('pagereveal'), { viewTransition }));
+  };
+  const flowing = () => [...window.document.querySelectorAll('.flowing')].map((node) => node.id);
+  return { window, reveal, flowing };
+};
+
+// R59: the built portfolio follows the same rule as enableFlow.
 test('the loader of the built portfolio names the panel it comes back to only when it is in view, until the transition ends', async () => {
   for (const [at, expected] of [[0, ['pyzza']], [384, ['pyzza']], [385, []], [-384, []], [-383, ['pyzza']], [768, []]]) {
-    const { window } = new JSDOM('<section id="pyzza"></section>', { url: 'https://reimon.dev/es/#pyzza', runScripts: 'outside-only' });
-    Object.assign(window, { onpagereveal: null, asked: 0, requestAnimationFrame: () => {} });
-    Object.defineProperty(window, 'navigation', { value: { activation: { from: { url: 'https://reimon.dev/es/pyzza/' } } } });
+    const { window, reveal, flowing } = builtPortfolio(['pyzza'], '#pyzza', '(() => { window.asked++; })(');
     place(window, { pyzza: at });
-    window.eval(loaderScript('./src/main.mjs', { pyzza: 'pyzza' }).replace('import(', '(() => { window.asked++; })('));
     let end;
-    const viewTransition = { ready: Promise.resolve(), updateCallbackDone: Promise.resolve(), finished: new Promise((done) => { end = done; }) };
-    window.dispatchEvent(Object.assign(new window.Event('pagereveal'), { viewTransition }));
-    const flowing = () => [...window.document.querySelectorAll('.flowing')].map((node) => node.id);
+    reveal(new Promise((done) => { end = done; }));
     assert.deepEqual(flowing(), expected, `${at}px down`);
     end();
     await later();
@@ -104,18 +114,14 @@ test('the loader of the built portfolio names the panel it comes back to only wh
 // R59: the panel in view is decided where the visitor arrives, even if the browser has not taken them there yet.
 test('a portfolio revealed before the browser scrolled to the panel of its address goes there first, and the panel carries the names', () => {
   for (const [hash, scrolled, expected] of [['#pyzza', ['pyzza'], ['pyzza']], ['#reibot', ['reibot'], []], ['', [], []], ['#no-panel', [], []], ['#%', [], []]]) {
-    const { window } = new JSDOM('<section id="hero"></section><section id="reibot"></section><section id="pyzza"></section>', { url: `https://reimon.dev/es/${hash}`, runScripts: 'outside-only' });
-    Object.assign(window, { onpagereveal: null, requestAnimationFrame: () => {} });
-    Object.defineProperty(window, 'navigation', { value: { activation: { from: { url: 'https://reimon.dev/es/pyzza/' } } } });
+    const { window, reveal, flowing } = builtPortfolio(['hero', 'reibot', 'pyzza'], hash, '(() => {})(');
     const panels = ['hero', 'reibot', 'pyzza'];
     const show = (id) => place(window, Object.fromEntries(panels.map((panel, at) => [panel, (at - panels.indexOf(id)) * 768])));
     show('hero');
     const went = [];
     window.Element.prototype.scrollIntoView = function scrollIntoView() { went.push(this.id); show(this.id); };
-    window.eval(loaderScript('./src/main.mjs', { pyzza: 'pyzza' }).replace('import(', '(() => {})('));
-    const viewTransition = { ready: Promise.resolve(), updateCallbackDone: Promise.resolve(), finished: new Promise(() => {}) };
-    window.dispatchEvent(Object.assign(new window.Event('pagereveal'), { viewTransition }));
-    assert.deepEqual([went, [...window.document.querySelectorAll('.flowing')].map((node) => node.id)], [scrolled, expected], hash || 'no hash');
+    reveal(new Promise(() => {}));
+    assert.deepEqual([went, flowing()], [scrolled, expected], hash || 'no hash');
   }
 });
 

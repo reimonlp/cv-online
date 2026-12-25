@@ -4,10 +4,10 @@ import { panel } from '../../src/core/panels.mjs';
 import type { Media, Stylesheet } from './css';
 
 // `any` marks a piece the page may draw in more than one place of which the visitor meets one (the Pyzza! costing capture).
-const CV_VERB = 'word "Descargar" of the hero\'s CV button';
 export type Piece = { elements: Element[]; texts?: undefined; any?: boolean } | { texts: Text[]; elements?: undefined; any?: undefined };
 
 const all = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll(selector));
+const CV_VERB = 'word "Descargar" of the hero\'s CV button';
 // Selectors by name; a piece is every element any of its selectors matches.
 const SELECTORS: Record<string, string> = {
   'corner controls': '.corner-controls',

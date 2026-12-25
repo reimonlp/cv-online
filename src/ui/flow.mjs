@@ -30,7 +30,7 @@ const nameIfInView = (section) => {
   return section;
 };
 
-// The portfolio's half while it leaves: the panel of the page it opens carries the names.
+// The portfolio's half while it leaves: the panel of the page it opens carries the names, if it is in view.
 export function enableFlow(window) {
   const { document } = window;
   window.addEventListener('pageswap', (event) => {
@@ -40,8 +40,8 @@ export function enableFlow(window) {
     nameIfInView(document.getElementById(PANEL_OF[projectOf(event.activation?.entry?.url)]));
   });
   // Back from the back/forward cache (the browser's back and forward) the inline loader is long gone: the
-  // portfolio names the panel of the page it returns from for the arriving transition, and drops the names it
-  // left with. `pagereveal` comes before the frame the transition captures, unlike `pageshow`.
+  // portfolio names the panel of the page it returns from (if in view) for the arriving transition, and drops the
+  // names it left with. `pagereveal` comes before the frame the transition captures, unlike `pageshow`.
   window.addEventListener('pagereveal', (event) => {
     for (const left of document.querySelectorAll('.flowing')) left.classList.remove('flowing');
     const transition = event.viewTransition;
