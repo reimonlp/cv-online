@@ -52,7 +52,4 @@ An open identity does not reopen these preferences, which the user stated separa
 
 Sources: `docs/spec.md` (rules cited as R#), `CONTEXT.md` (vocabulary), `CODING_STANDARDS.md`, `docs/pipeline/design-gate.md`, `docs/pipeline/paquetes/pyzza-panel.md` (the site's job, L1 point 9), `docs/superpowers/specs/2026-12-16-project-pages-design.md` (why project pages exist), and the user's answers of 2026-12-25.
 
-Open:
-
-- Whether the hero's role, "Asesor Informático" / "IT Consultant", speaks to the first reader as well as it does to clients.
-- Whether the hero's actions should change, now that writing is the main one: today the CV download is the filled button, and the contact one comes third, in outline. Observed, not requested.
+Decided on 2026-12-25, after a review of the hero: the role stays "Asesor Informático" / "IT Consultant", and the contact button leads the hero at every size (`docs/pipeline/paquetes/hero-flow.md`).
