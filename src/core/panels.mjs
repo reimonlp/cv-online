@@ -94,9 +94,9 @@ export const PANELS = [
     download: t('Descargar CV', 'Download CV'),
     // Proof a reader can check further down the page, read before the first scroll.
     facts: [
-      { value: t('25 años', '25 years'), label: t('con PCs, del hardware al código', 'with PCs, from hardware to code') },
-      { value: t('4 sistemas', '4 systems'), label: t('usados por estudiantes de la UNLP', 'used by UNLP students') },
-      { value: t('Open source'), label: t('Neurohogar en GitHub', 'Neurohogar on GitHub') }
+      { value: t('+20 años', '20+ years'), label: t('de programación autodidacta', 'of programming, self-taught') },
+      { value: t('4 sistemas', '4 systems'), label: t('usados por estudiantes de la Universidad de La Plata', 'used by students at the University of La Plata') },
+      { value: t('Open source'), label: t('Neurohogar, herramientas para hogares neurodivergentes', 'Neurohogar, tools for neurodivergent homes') }
     ],
     jumps: { projects: t('Ver proyectos', 'See projects'), contact: t('Contactame', 'Get in touch') },
     // A 3D figure of Ramón, cut at the hips so it stands on the panel's bottom edge; width and height reserve its box.
