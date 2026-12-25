@@ -55,6 +55,7 @@ Who the hero is for: `.flawless-ui-ux/product.md`.
   - Browser QA (`e2e/online-cv.mjs` and `qa/online-cv.md`): Flow 1 (the facts, the text of the download), Flow 3 (the globe), Flow 7 (three buttons, not two, and the sizes of D18), Flow 8 (its audit reads `main *`, which leaves out the toggle, now a text), Flow 9 (the seal prints with its words), Flow 17 (the email button shows and is read at every size), Flow 29 steps 5, 6, 8, 12, 14 and 15 (Tab now lands on the seal) and Flow 47.
 - D25 (2026-12-25, analyst): `docs/pipeline/pendientes.txt` gets, from the **gherkin-writer**, the features with a scenario that `src/` on master does not meet: `design`, `bdd-logo`, `screen-sizes`, `navigation`, `project-page`, `delivery` (the printed seal's words) and `view-transition`. Not `panel-format`, whose scenario passes before and after.
 - D26 (2026-12-25, analyst): D16 also takes what the search found with no reader: the whole `ICONS` of `src/ui/art.mjs` (the sun and the moon lost theirs with the theme toggle) and `.icon-btn.accent`. The comments of `src/core/panels.mjs` that give the seal a tooltip are corrected.
+- D27 (2026-12-25, orchestrator): **core** also updates the two tests of `tests/ui/render.test.mjs` that describe the seal before the sample, to what R40 says, and `everyText` of `acceptance/steps/project.ts`, to admit the toggle's "EN" / "ES" (D10). Why: the pre-commit hook and core's gate run them, and they are red on the approved sample; nothing else of those files is core's.
 
 ## Open questions
 
@@ -156,7 +157,7 @@ None.
 - S32: delivery «Delivery 7» (unchanged); QA Flow 7 step 6, Flow 12 step 2b
 
 ## core
-**Allowed edits**: `src/core/panels.mjs`, `tests/core/`
+**Allowed edits**: `src/core/panels.mjs`, `tests/core/`, `tests/ui/render.test.mjs` (only the two tests of the seal, D27), `acceptance/steps/project.ts` (only `everyText`, D27)
 **Rules**: S9, S21, S22, S23 (data).
 - Done in the sample: the three facts of `panels.mjs`, values and labels, in both languages. The role, the specialization, the button texts and `UI.builtWith` are already right and do not change; neither do `cv.html`, `cv.pdf` and `FIT_SIZES`.
 - Missing: the two comments of `panels.mjs` that give the seal a tooltip or a place of its own (over `UI.builtWith` and over `builtWith` of the hero): the seal shows the text and is named by it, only the badges have it as their tooltip (D26); the title of the matching test in `tests/core/panel-format.test.mjs`.
