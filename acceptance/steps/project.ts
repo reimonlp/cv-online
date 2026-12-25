@@ -20,7 +20,7 @@ type StepDefinition = { pattern: RegExp; run: (world: World, ...values: string[]
 
 /** The helpers of the portfolio's steps this file builds on (handed over by index.ts, which owns them). */
 export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared' | 'lengthDeclared' | 'sidesOf' | 'laysInRow' | 'ancestorsUntil' | 'readText'
-  | 'languageCode' | 'inBothLanguages' | 'textsReachContrast' | 'chapterColour' | 'logoSize' | 'hexes' | 'inkOf' | 'backdropsOf' | 'print' | 'activate' | 'record' | 'sharedHeader'>;
+  | 'languageCode' | 'inBothLanguages' | 'textsReachContrast' | 'chapterColour' | 'logoSize' | 'hexes' | 'inkOf' | 'backdropsOf' | 'print' | 'activate' | 'record' | 'sharedHeader' | 'panelId'>;
 
 // What tells the two pages apart for the steps they share: the name the scenarios give each, its folder, its panel on the portfolio, the
 // chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.

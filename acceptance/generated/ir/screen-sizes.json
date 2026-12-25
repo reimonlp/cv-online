@@ -16,7 +16,7 @@
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "piece" : "hero's email button"
+      "piece" : "word \"Descargar\" of the hero's CV button"
     }, {
       "size" : "390x844",
       "piece" : "Given/When/Then ghost"
@@ -34,7 +34,7 @@
       "piece" : "Mate, Tinta y Disparate publish flow"
     }, {
       "size" : "360x640",
-      "piece" : "hero's email button"
+      "piece" : "word \"Descargar\" of the hero's CV button"
     }, {
       "size" : "360x640",
       "piece" : "Given/When/Then ghost"
@@ -182,6 +182,8 @@
       "parameters" : [ "piece" ]
     } ],
     "examples" : [ {
+      "piece" : "word \"Descargar\" of the hero's CV button"
+    }, {
       "piece" : "bdd-pipeline stack chips"
     }, {
       "piece" : "FAU tiles"
@@ -191,24 +193,6 @@
       "piece" : "reiBOT's chips"
     }, {
       "piece" : "fan controller's board render description"
-    } ]
-  }, {
-    "name" : "Screen sizes 7",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the portfolio with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the hero's email button is hidden from screen readers"
-    } ],
-    "examples" : [ {
-      "size" : "360x640"
-    }, {
-      "size" : "390x844"
     } ]
   }, {
     "name" : "Screen sizes 8",
@@ -314,6 +298,50 @@
       "size" : "768x1024"
     }, {
       "size" : "1440x900"
+    } ]
+  }, {
+    "name" : "Screen sizes 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero shows its name, its three facts, its three buttons and its quality seal"
+    } ],
+    "examples" : [ {
+      "size" : "320x568"
+    }, {
+      "size" : "360x560"
+    }, {
+      "size" : "360x640"
+    }, {
+      "size" : "390x844"
+    }, {
+      "size" : "430x932"
+    }, {
+      "size" : "568x320"
+    }, {
+      "size" : "667x375"
+    }, {
+      "size" : "844x390"
+    }, {
+      "size" : "932x430"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1024x768"
+    }, {
+      "size" : "1280x720"
+    }, {
+      "size" : "1366x768"
+    }, {
+      "size" : "1440x900"
+    }, {
+      "size" : "1920x1080"
     } ]
   } ]
 }

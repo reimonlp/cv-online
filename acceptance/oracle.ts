@@ -369,3 +369,48 @@ export const touches = (gap: number) => gap <= 0.25;
 export const isLevel = (offset: number) => Math.abs(offset) <= 0.5;
 /** R49: an alignment that leaves a name as tall as its own lines, so the middle of its box is the middle of its text: any but stretching it to its row. */
 export const keepsItsHeight = (alignment: string) => /^((safe|unsafe) )?(center|start|end|flex-start|flex-end|self-start|self-end|((first|last) )?baseline)$/.test(alignment);
+
+// ---------- The hero that leads the reader to write to Ramón (R62, R40), written from the spec ----------
+
+/** R13: the lime accent. */
+export const LIME = '#e8ff59';
+
+/** R62: a button is filled with the lime accent, or outlined: no fill of its own and a line around it. */
+export function buttonStyle(fills: Rgba[], lined: boolean): 'filled with the lime accent' | 'outlined' | 'neither' {
+  const painted = fills.filter((colour) => colour[3] > 0);
+  if (painted.length) return painted.every((colour) => hexOf(colour) === LIME) ? 'filled with the lime accent' : 'neither';
+  return lined ? 'outlined' : 'neither';
+}
+
+/** Whether a declared border draws a line: a width above zero, a style and a colour that shows. */
+export function drawsBorder(value: string | undefined): boolean {
+  if (value === undefined || /\b(none|hidden)\b/.test(value) || /^\s*0(px)?\b/.test(value)) return false;
+  return /\b(solid|dashed|dotted|double)\b/.test(value) && !/\btransparent\b/.test(value);
+}
+
+/** R62: the columns of the facts are split by hairlines: a line of at most 1px. */
+export const isHairline = (value: string | undefined) => drawsBorder(value) && Number(/(?:^|\s)(\d*\.?\d+)px(?=\s|$)/.exec(value!)?.[1] ?? Number.NaN) <= 1;
+
+/** A box around one side of a line of text or all of it: an outline around it, as an outlined button has (R62). */
+export const ringsInside = (shadow: string | undefined) => !!shadow && splitList(shadow).some((layer) => {
+  const [x, y, , spread] = (layer.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}\b/gi, '').match(/-?\d*\.?\d+(?:px)?(?=\s|$)/g) ?? []).map(parseFloat);
+  return /\binset\b/.test(layer) && x === 0 && y === 0 && (spread ?? 0) >= 1 && coloursIn(layer).some((colour) => colour[3] > 0);
+});
+
+/** An alignment that moves what it aligns off the start of its line: centred, at the end or spread out. */
+export const movesOffTheStart = (value: string | undefined) => value !== undefined && /\b(center|end|flex-end|right|space-around|space-evenly)\b/.test(value);
+
+/** The widest a character of the seal's words can be, as a share of its size: JetBrains Mono's advance, above Inter's for these words. */
+export const GLYPH_ADVANCE = 0.6;
+
+/** R40: the room the whole seal takes: its logo above its two lines, or beside them, inside the padding of its link. */
+export function sealBox({ logo, gap, padding: [top, right, bottom, left], lines, beside }: {
+  logo: number; gap: number; padding: [number, number, number, number]; lines: { characters: number; size: number; lineHeight: number }[]; beside: boolean;
+}) {
+  const textWidth = Math.max(...lines.map((line) => line.characters * line.size * GLYPH_ADVANCE));
+  const textHeight = lines.reduce((sum, line) => sum + line.lineHeight, 0);
+  return {
+    width: left + right + (beside ? logo + gap + textWidth : Math.max(logo, textWidth)),
+    height: top + bottom + (beside ? Math.max(logo, textHeight) : logo + gap + textHeight)
+  };
+}

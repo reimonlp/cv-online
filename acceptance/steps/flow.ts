@@ -130,6 +130,11 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     const page = subjectOf(project);
     return query(w, `#${page.panel} a[href="${page.id}/"]`);
   };
+  // A visitor clicks a panel they see: that panel is in view when its link is activated.
+  const activatePanelLink = (w: World, project: string) => {
+    w.scrollTo(subjectOf(project).panel);
+    activate(w, panelLink(w, project));
+  };
   const arriveBy = (w: World, ref: Ref, how: string) => {
     const kinds: Record<string, Navigation['kind']> = { 'a direct visit': 'direct', 'a reload': 'reload', 'a new tab': 'new tab' };
     if (kinds[how]) return visit(w, ref, kinds[how]);
@@ -138,7 +143,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     if (panelOf) {
       if (ref.id !== subjectOf(panelOf).id) fail(`The ${panelOf} panel does not lead to the ${ref.name}`);
       if (w.kind !== 'portfolio') w.open();
-      return activate(w, panelLink(w, panelOf));
+      return activatePanelLink(w, panelOf);
     }
     if (backOf) {
       if (ref.id !== null) fail(`The back link of the ${backOf} project page does not lead to the ${ref.name}`);
@@ -157,7 +162,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     const nav = w.nav ?? fail('No page has been visited');
     let page = arrivals.get(nav);
     if (!page) {
-      page = openBuilt(w, { id: projectIdOf(nav.address), address: nav.address, from: nav.from, transition: nav.transition });
+      page = openBuilt(w, { id: projectIdOf(nav.address), address: nav.address, from: nav.from, transition: nav.transition, restored: nav.restored });
       arrivals.set(nav, page);
     }
     if (ref && projectIdOf(nav.address) !== ref.id) fail(`The page arrived at is not the ${ref.name}`);
@@ -302,6 +307,12 @@ export function flowSteps(h: Helpers): StepDefinition[] {
 
   const goBack = (w: World, way: string) => {
     if (way === "the browser's back button") return w.go(-1);
+    const usage = /^the usage row "(.+)" of the bdd-pipeline project page$/.exec(way)?.[1];
+    if (usage) {
+      if (openId(w) !== 'bdd-pipeline') fail('The bdd-pipeline project page is not open');
+      const link = Array.from(w.document.querySelectorAll('main .bd-runs > li a')).find((item) => words(item.querySelector('.name')?.textContent ?? '') === usage);
+      return activate(w, link ?? fail(`No usage row is named "${usage}"`));
+    }
     const project = /^the (?:back link|contact's way back button) of the (.+) project page$/.exec(way)?.[1] ?? fail(`Unknown way back "${way}"`);
     if (openId(w) !== subjectOf(project).id) fail(`The ${project} project page is not open`);
     if (way.startsWith('the back link')) return activate(w, query(w, '.topbar a'));
@@ -331,7 +342,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     } },
     { pattern: /^I activate the (<project>) panel's detail link$/, run: (w, project) => {
       if (w.kind !== 'portfolio') fail('The portfolio is not open');
-      activate(w, panelLink(w, project));
+      activatePanelLink(w, project);
     } },
     ...forPage((page) => `I arrive at the ${page} by (<arrival>)`, (w, ref, how) => arriveBy(w, ref, how)),
     { pattern: /^I go back to the portfolio by (<way>|the browser's back button)$/, run: (w, way) => goBack(w, way) },
@@ -380,6 +391,11 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     { pattern: /^no element of the portfolio carries a transition name$/, run: (w) => {
       const view = portfolioAtRest(w);
       if (named(view, w).length) fail(`${named(view, w).length} elements of the portfolio carry a name: ${named(view, w).map((node) => node.className || node.tagName)}`);
+    } },
+    { pattern: /^no element of the portfolio carries a transition name while the transition runs$/, run: (w) => {
+      const view = portfolioRunning(w);
+      const carrying = named(view, w);
+      if (carrying.length) fail(`${carrying.length} elements of the portfolio carry a name: ${carrying.map((node) => node.className || node.tagName)}`);
     } },
     { pattern: /^once the transition is over no element of the portfolio carries a transition name$/, run: (w) => {
       const page = arrival(w, PORTFOLIO);

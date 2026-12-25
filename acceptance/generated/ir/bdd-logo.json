@@ -171,47 +171,47 @@
       "size" : "360x640",
       "insignia" : "44",
       "badge" : "30",
-      "seal" : "56"
+      "seal" : "48"
     }, {
       "size" : "390x844",
       "insignia" : "72",
       "badge" : "30",
-      "seal" : "56"
+      "seal" : "48"
     }, {
       "size" : "768x1024",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     }, {
       "size" : "1024x768",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     }, {
       "size" : "1280x720",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     }, {
       "size" : "1366x768",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     }, {
       "size" : "1440x900",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     }, {
       "size" : "1920x1080",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     }, {
       "size" : "844x390",
       "insignia" : "120",
       "badge" : "46",
-      "seal" : "72"
+      "seal" : "48"
     } ]
   }, {
     "name" : "bdd-pipeline logo 5",
@@ -310,7 +310,7 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "no bdd-pipeline logo is a link or inside one"
+      "text" : "no bdd-pipeline logo other than the hero's quality seal is a link or inside one"
     }, {
       "keyword" : "And",
       "text" : "no bdd-pipeline logo is a button that enlarges it"
@@ -328,8 +328,14 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "screen readers get the bdd-pipeline insignia as \"bdd-pipeline\" and the built-with mark of the hero panel as \"<name>\"",
+      "text" : "screen readers get the bdd-pipeline insignia as \"bdd-pipeline\""
+    }, {
+      "keyword" : "And",
+      "text" : "screen readers get the hero's quality seal as the link \"<name>\"",
       "parameters" : [ "name" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the logo of the hero's quality seal is hidden from screen readers"
     } ],
     "examples" : [ {
       "size" : "360x640",
@@ -416,20 +422,14 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the built-with mark of the hero panel is shown <seal>px wide",
-      "parameters" : [ "seal" ]
-    }, {
-      "keyword" : "And",
       "text" : "the logo of every built-with badge is shown <badge>px wide",
       "parameters" : [ "badge" ]
     } ],
     "examples" : [ {
       "size" : "600x900",
-      "seal" : "56",
       "badge" : "30"
     }, {
       "size" : "601x900",
-      "seal" : "72",
       "badge" : "46"
     } ]
   }, {
@@ -460,7 +460,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the built-with mark of the hero panel sits clear of every text and button of the hero"
+      "text" : "the hero's quality seal sits clear of every text and button of the hero"
     } ],
     "examples" : [ {
       "size" : "360x640",
@@ -687,15 +687,20 @@
       "text" : "the built-with mark of the hero panel sits at its bottom right"
     }, {
       "keyword" : "And",
-      "text" : "the built-with mark of the hero panel is named \"<name>\" with the same tooltip",
-      "parameters" : [ "name" ]
+      "text" : "the hero's quality seal shows the lines \"<first_line>\" and \"<second_line>\"",
+      "parameters" : [ "first_line", "second_line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the hero's quality seal has no tooltip"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "name" : "Construido con bdd-pipeline"
+      "first_line" : "Construido con",
+      "second_line" : "bdd-pipeline"
     }, {
       "language" : "English",
-      "name" : "Built with bdd-pipeline"
+      "first_line" : "Built with",
+      "second_line" : "bdd-pipeline"
     } ]
   }, {
     "name" : "bdd-pipeline logo 23",
@@ -998,6 +1003,72 @@
       "file" : "assets/site/bdd-logo-light.svg",
       "plate" : "#f1f5f9",
       "light" : "#059669"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 30",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the hero's quality seal"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the address is reimon.dev<address>",
+      "parameters" : [ "address" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "address" : "/es/bdd-pipeline/"
+    }, {
+      "language" : "English",
+      "address" : "/en/bdd-pipeline/"
+    } ]
+  }, {
+    "name" : "bdd-pipeline logo 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the logo of the hero's quality seal stands <place> its two lines",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "320x568",
+      "place" : "beside"
+    }, {
+      "size" : "360x560",
+      "place" : "beside"
+    }, {
+      "size" : "375x550",
+      "place" : "beside"
+    }, {
+      "size" : "375x600",
+      "place" : "beside"
+    }, {
+      "size" : "375x601",
+      "place" : "above"
+    }, {
+      "size" : "390x844",
+      "place" : "above"
+    }, {
+      "size" : "568x320",
+      "place" : "above"
+    }, {
+      "size" : "844x390",
+      "place" : "above"
+    }, {
+      "size" : "1440x900",
+      "place" : "above"
     } ]
   } ]
 }

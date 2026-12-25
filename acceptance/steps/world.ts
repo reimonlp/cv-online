@@ -45,7 +45,22 @@ type State = { language: string | null; panel: number };
 /** The page a navigation left: its document and the styles it was laid out with. */
 export interface Left { dom: JSDOM; document: Document; kind: 'portfolio' | 'page'; sheet: Stylesheet; cssSource: string; address: string }
 /** How a page was reached: by a link, the browser's buttons or, with no page before it, a visit, a reload or a new tab. */
-export interface Navigation { kind: 'link' | 'back' | 'forward' | 'direct' | 'reload' | 'new tab'; address: string; from: string | null; transition: boolean }
+export interface Navigation { kind: 'link' | 'back' | 'forward' | 'direct' | 'reload' | 'new tab'; address: string; from: string | null; transition: boolean; /** The panel the browser restores on the portfolio, going back or forward. */ restored?: string }
+
+// jsdom lays nothing out and gives every box 0. A panel of the portfolio is as tall as the window: the one in view fills
+// it, crossing the middle of the screen, and the others stand above and below it, out of sight.
+export function placePanels(window: JSDOM['window'], inView: () => string) {
+  const unlaid = window.Element.prototype.getBoundingClientRect;
+  Object.defineProperty(window.HTMLHtmlElement.prototype, 'clientHeight', { get: () => window.innerHeight, configurable: true });
+  window.Element.prototype.getBoundingClientRect = function place(this: Element) {
+    if (!this.matches('main > section')) return unlaid.call(this);
+    const panels = Array.from(this.parentElement!.querySelectorAll(':scope > section'));
+    const current = Math.max(panels.findIndex((item) => item.id === inView()), 0);
+    const [width, height] = [window.innerWidth, window.innerHeight];
+    const top = (panels.indexOf(this) - current) * height;
+    return { x: 0, y: top, top, left: 0, right: width, bottom: top + height, width, height, toJSON() { return this; } } as DOMRect;
+  };
+}
 
 interface Timer { id: number; run: () => void; at: number; delay: number }
 interface Listener { query: string; matches: boolean; handlers: Set<(event: unknown) => void> }
@@ -274,6 +289,7 @@ export function createWorld(): PortfolioWorld {
       (opener as HTMLElement | null)?.focus?.();
       this.dispatchEvent(new window.Event('close'));
     };
+    if (kind === 'portfolio') placePanels(window, () => world.viewport.panel);
     // After the dialog stand-ins above, so the network wraps them and records what the viewer shows from showModal on.
     world.network = createNetwork(world.dom, world.withTimers);
     (world.document as unknown as { elementFromPoint: (x: number, y: number) => Element | null }).elementFromPoint =
@@ -321,15 +337,19 @@ export function createWorld(): PortfolioWorld {
   const start = (asked: string, kind: Navigation['kind'] = 'direct') => {
     const address = world.entrance(asked);
     world.leaving = null;
+    positions.length = 0;
     visit(address);
     world.history = { entries: [address], index: 0 };
     world.nav = { kind, address, from: null, transition: false };
   };
   world.open = (address = 'https://reimon.dev/', kind) => start(address, kind);
   world.openPage = (id, address = pageAddress(id), kind) => start(address, kind);
+  // The panel in view on each entry of the tab's history, as the browser keeps the scroll position of each.
+  const positions: (string | undefined)[] = [];
   // The page being left is told a view transition starts (pageswap) when the browser has them, and its document is kept as it was.
-  const leave = (address: string, kind: Navigation['kind']) => {
+  const leave = (address: string, kind: Navigation['kind'], restored?: string) => {
     const from = world.dom.window.location.href;
+    positions[world.history.index] = world.kind === 'portfolio' ? world.viewport.panel : undefined;
     // The page may have replaced its own address: a panel in view, a switch of language.
     world.history.entries[world.history.index] = from;
     if (world.supportsTransitions) {
@@ -339,20 +359,23 @@ export function createWorld(): PortfolioWorld {
     }
     world.leaving = { dom: world.dom, document: world.document, kind: world.kind, sheet: world.sheet, cssSource: world.cssSource, address: from };
     visit(address);
-    world.nav = { kind, address, from, transition: world.supportsTransitions };
+    world.nav = { kind, address, from, transition: world.supportsTransitions, restored };
+    // The browser puts the portfolio back where the tab left it.
+    if (restored && world.kind === 'portfolio' && world.viewport.panel !== restored) world.scrollTo(restored);
   };
   world.navigate = (address) => {
     const target = new URL(address, world.dom.window.location.href);
     if (target.origin !== 'https://reimon.dev') throw new Error(`${target.href} leads outside the site`);
     leave(target.href, 'link');
     const { entries, index } = world.history;
+    positions.length = index + 1;
     world.history = { entries: [...entries.slice(0, index + 1), target.href], index: index + 1 };
   };
   world.go = (delta) => {
     const index = world.history.index + delta;
     const address = world.history.entries[index];
     if (!address) throw new Error(`The tab has no page to go ${delta < 0 ? 'back' : 'forward'} to`);
-    leave(address, delta < 0 ? 'back' : 'forward');
+    leave(address, delta < 0 ? 'back' : 'forward', positions[index]);
     world.history.index = index;
   };
   return world;

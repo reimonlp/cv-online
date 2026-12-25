@@ -922,5 +922,116 @@
       "project" : "bdd-pipeline",
       "hash" : "#bdd-pipeline"
     } ]
+  }, {
+    "name" : "View transition 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the hero's quality seal"
+    }, {
+      "keyword" : "Then",
+      "text" : "the bdd-pipeline project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "no element of the portfolio carries a transition name while the transition runs"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "View transition 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the hero's quality seal"
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no element of the portfolio carries a transition name while the transition runs"
+    }, {
+      "keyword" : "And",
+      "text" : "the <panel> panel is in view",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "And",
+      "text" : "once the transition is over no element of the portfolio carries a transition name"
+    } ],
+    "examples" : [ {
+      "way" : "the browser's back button",
+      "panel" : "hero"
+    }, {
+      "way" : "the usage row \"Este sitio\" of the bdd-pipeline project page",
+      "panel" : "hero"
+    }, {
+      "way" : "the usage row \"Germinator\" of the bdd-pipeline project page",
+      "panel" : "Germinator"
+    }, {
+      "way" : "the usage row \"Tareas Hogar\" of the bdd-pipeline project page",
+      "panel" : "Tareas Hogar"
+    }, {
+      "way" : "the usage row \"Mate, Tinta y Disparate\" of the bdd-pipeline project page",
+      "panel" : "Mate, Tinta y Disparate"
+    }, {
+      "way" : "the usage row \"Menú\" of the bdd-pipeline project page",
+      "panel" : "Menú"
+    } ]
+  }, {
+    "name" : "View transition 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the hero's quality seal"
+    }, {
+      "keyword" : "When",
+      "text" : "I go back to the portfolio by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <project> panel carries the same transition names as the <project> project page while the transition runs",
+      "parameters" : [ "project", "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the <project> panel is in view and the address ends in <hash>",
+      "parameters" : [ "project", "hash" ]
+    }, {
+      "keyword" : "And",
+      "text" : "once the transition is over no element of the portfolio carries a transition name"
+    } ],
+    "examples" : [ {
+      "project" : "bdd-pipeline",
+      "hash" : "#bdd-pipeline",
+      "way" : "the back link of the bdd-pipeline project page"
+    }, {
+      "project" : "bdd-pipeline",
+      "hash" : "#bdd-pipeline",
+      "way" : "the contact's way back button of the bdd-pipeline project page"
+    } ]
+  }, {
+    "name" : "View transition 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the hero's quality seal"
+    }, {
+      "keyword" : "Then",
+      "text" : "the role chain of the <project> project page stays as the page first paints it while the transition runs",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "And",
+      "text" : "once the transition is over the <project> project page's case plays while about a third of it is on screen",
+      "parameters" : [ "project" ]
+    } ],
+    "examples" : [ {
+      "project" : "bdd-pipeline"
+    } ]
   } ]
 }

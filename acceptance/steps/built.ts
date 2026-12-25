@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { BUILD } from '../../src/core/rules.mjs';
 import { mediaMatches } from './css';
-import { cookieJar, placeOf, type PortfolioWorld } from './world';
+import { cookieJar, placePanels, placeOf, type PortfolioWorld } from './world';
 
 /** A page of the built site, first frame on screen. */
 export interface BuiltPage {
@@ -40,11 +40,13 @@ interface Arrival {
   from: string | null;
   /** Whether a view transition leads into the page. */
   transition: boolean;
+  /** The panel the browser restores on the portfolio, going back or forward. */
+  restored?: string;
 }
 
 // Opens a built page the way a browser does: parsed (inline scripts run, unless scripts are off), then revealed.
 // The module import of the inline loader is the one thing stood in for: `import(` is recorded.
-export function openBuilt(w: PortfolioWorld, { id, address, from, transition }: Arrival): BuiltPage {
+export function openBuilt(w: PortfolioWorld, { id, address, from, transition, restored }: Arrival): BuiltPage {
   ensureBuilt();
   const source = readFileSync(builtFile(id, placeOf(address).language ?? 'es'), 'utf8').replace(/\bimport\(/g, '__load(');
   const loads: string[] = [];
@@ -60,6 +62,8 @@ export function openBuilt(w: PortfolioWorld, { id, address, from, transition }: 
       const jar = cookieJar(w);
       Object.defineProperty(window.document, 'cookie', { get: () => jar.cookie, set: (line: string) => { jar.cookie = line; }, configurable: true });
       scope.matchMedia = (query: string) => ({ matches: mediaMatches(query, w.media), media: query, addEventListener() {}, removeEventListener() {} });
+      // At the reveal the browser already stands where it restores, or on the panel the address names.
+      if (!id) placePanels(window, () => restored ?? (new URL(address).hash.slice(1) || 'hero'));
       if (w.supportsTransitions) scope.onpagereveal = null;
       if (from) scope.navigation = { activation: { from: { url: from }, entry: { url: address } } };
     }

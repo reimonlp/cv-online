@@ -1777,5 +1777,100 @@
       "action" : "focus with the keyboard",
       "shift" : "3"
     } ]
+  }, {
+    "name" : "Project page 63",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <project> project page in <language>",
+      "parameters" : [ "project", "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the language toggle shows \"<code>\" and nothing else",
+      "parameters" : [ "code" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the code of the language toggle is hidden from screen readers"
+    } ],
+    "examples" : [ {
+      "project" : "bdd-pipeline",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "bdd-pipeline",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Germinator",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Germinator",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Tareas Hogar",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Tareas Hogar",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Turnero",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Turnero",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "reiBOT",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "reiBOT",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Curso Inicial",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Curso Inicial",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Cinema CEFI",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Cinema CEFI",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Pyzza!",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Pyzza!",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Centro de Estudiantes",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Menú",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Menú",
+      "language" : "English",
+      "code" : "ES"
+    } ]
   } ]
 }

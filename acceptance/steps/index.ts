@@ -5,11 +5,12 @@ import { projectPage } from '../../src/core/pages.mjs';
 import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
+import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, spokenText, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
 import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
+import { heroSteps } from './hero';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 
@@ -377,51 +378,6 @@ function sidesOf(w: PortfolioWorld, node: Element, property: 'padding' | 'margin
   }) as [number, number, number, number];
 }
 
-// The seal sits clear of every text and button of the hero when the geometry the stylesheet declares proves it
-// (jsdom lays nothing out; QA Flow 29 measures the real pixels). Either (a) the seal lies inside the strip at the
-// bottom of the hero that no text reaches: the bottom padding, plus the portrait when it closes a single column;
-// or (b) in the two-column hero the seal lies right of the copy column, which holds every text and button.
-function sealIsClear(w: PortfolioWorld) {
-  const hero = query(w, '#hero');
-  const seal = logo(w.document, 'built-with mark of the hero panel');
-  let anchor: Element | undefined;
-  for (let node: Element | null = seal; node && node !== hero; node = node.parentElement) {
-    if (['absolute', 'fixed'].includes(declared(w, node, 'position') ?? '') && declared(w, node, 'right') !== undefined && declared(w, node, 'bottom') !== undefined) { anchor = node; break; }
-  }
-  if (!anchor) fail('The seal is not positioned with right and bottom inside the hero');
-  if (!['relative', 'absolute'].includes(declared(w, hero, 'position') ?? '')) fail('The hero is not the seal\'s containing block');
-  const [right, bottom] = ['right', 'bottom'].map((side) => lengthDeclared(w, anchor!, side));
-  const width = lengthDeclared(w, seal, 'width') ?? lengthDeclared(w, anchor!, 'width');
-  const height = lengthDeclared(w, seal, 'height') ?? lengthDeclared(w, anchor!, 'height');
-  if (right === undefined || bottom === undefined || width === undefined || height === undefined) fail(`The seal's right, bottom, width and height are not all declared in lengths (${right}, ${bottom}, ${width}, ${height})`);
-  const texts = Array.from(hero.children).filter((child) => child !== anchor && !child.contains(seal) && child.tagName !== 'IMG' && (words(child.textContent ?? '') || child.querySelector('a, button')));
-  if (!texts.length) fail('The hero has no text');
-  const [, padRight, padBottom, padLeft] = sidesOf(w, hero, 'padding');
-  const here = `${w.media.width}x${w.media.height}`;
-
-  // (a) the strip at the bottom of the hero.
-  let strip = padBottom;
-  const portrait = hero.querySelector('.portrait');
-  const display = declared(w, hero, 'display') ?? '';
-  if (portrait && shownElement(w.sheet, portrait, w.media) && /flex$/.test(display) && declared(w, hero, 'flex-direction') === 'column'
-    && !['absolute', 'fixed'].includes(declared(w, portrait, 'position') ?? '') && [portrait, ...texts].every((node) => declared(w, node, 'order') === undefined)
-    && texts.every((node) => node.compareDocumentPosition(portrait) & 4)) {
-    const portraitHeight = lengthDeclared(w, portrait, 'height');
-    if (portraitHeight !== undefined) strip += portraitHeight + sidesOf(w, portrait, 'margin')[2];
-  }
-  if (bottom + height <= strip) return;
-
-  // (b) the copy column of the two-column hero.
-  if (display === 'grid') {
-    const gap = lengthDeclared(w, hero, 'column-gap') ?? lengthDeclared(w, hero, 'gap') ?? 0;
-    const column = firstColumn(declared(w, hero, 'grid-template-columns') ?? '', w.media.width - padLeft - padRight, gap, w.media);
-    const inFirst = texts.every((node) => /^(1|1 \/ 2|1 \/ span 1|span 1)$/.test(declared(w, node, 'grid-column') ?? ''));
-    if (column !== undefined && inFirst && w.media.width - right - width >= padLeft + column) return;
-    fail(`At ${here} the seal (${width}px, ${right}px from the right, ${bottom}px from the bottom) is not proved clear: it is ${bottom + height}px tall from the bottom against ${strip}px of strip, and its left edge is at ${w.media.width - right - width}px against a copy column ending at ${column === undefined ? 'an unknown width' : padLeft + column}px${inFirst ? '' : ' (a text is not in the first column)'}`);
-  }
-  fail(`At ${here} the seal reaches ${bottom + height}px up from the bottom of the hero, and only ${strip}px at the bottom hold no text`);
-}
-
 // Runs a check in Spanish and in English, leaving the page in the language it opened in.
 function inBothLanguages(w: PortfolioWorld, check: (language: Language) => void) {
   const start = pageLanguage(w);
@@ -749,11 +705,12 @@ const MARKS: Record<string, { selector: string; groups: string[][] }[]> = {
 const COUNT = /\d|\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i;
 
 
-export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, record, sharedHeader };
+export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, record, sharedHeader, panelId };
 
-const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record, sharedHeader };
+const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record, sharedHeader, panelId };
 const project = projectSteps(helpers);
 const flow = flowSteps(helpers);
+const hero = heroSteps(helpers);
 
 // ---------- Panels variety (R58): less content, one capture per panel, layouts, page buttons ----------
 
@@ -1231,6 +1188,7 @@ const varietyDefinitions: StepDefinition[] = [
 const definitions: StepDefinition[] = [
   ...project.steps,
   ...flow,
+  ...hero,
   ...varietyDefinitions,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open(w.dom.window.location.href, 'reload') },
@@ -1434,7 +1392,9 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^the hero link "(.+)" downloads cv.pdf$/, run: (w, label) => {
     const download = query(w, '#hero [data-role="cv-download"]');
-    if (download.textContent?.trim() !== label) fail(`Download reads ${download.textContent}`);
+    // Its name, without the arrow the button shows on phones, which is decoration (R62).
+    const name = spokenText(w.sheet, download, w.media);
+    if (name !== label) fail(`Download reads "${name}"`);
     if (download.getAttribute('href') !== `../${DELIVERY.cvPdf}` || !download.hasAttribute('download')) fail('Download does not fetch cv.pdf');
   } },
   { pattern: /^every image below the hero loads lazily$/, run: (w) => {
@@ -1475,15 +1435,6 @@ const definitions: StepDefinition[] = [
       if (!tokens.includes(face)) fail(`Missing ${face}`);
     }
     if (!w.document.querySelector('.chips')) fail('No technical data on the page');
-  } },
-  { pattern: /^the hero shows the name, the role, the specialization and the CV download$/, run: (w) => {
-    const hero = query(w, '#hero');
-    const text = hero.textContent?.replace(/\s+/g, ' ') ?? '';
-    const facts = panel('hero');
-    for (const fact of [facts.role.es, facts.subtitle.es, facts.download.es]) {
-      if (!text.includes(fact)) fail(`Hero misses ${fact}`);
-    }
-    if (hero.querySelector('h1')?.textContent?.replace(/\s+/g, '') !== PROFILE.name.replace(/\s+/g, '')) fail('Hero misses the name');
   } },
 
   // ---------- Opening the page ----------
@@ -1567,16 +1518,6 @@ const definitions: StepDefinition[] = [
 
   // ---------- The hero, the skills and the colours ----------
 
-  { pattern: /^the hero shows the facts "(.+)", "(.+)" and "(.+)"$/, run: (w, ...facts) => {
-    const shown = Array.from(w.document.querySelectorAll('#hero .facts dt')).map((item) => words(item.textContent ?? ''));
-    if (JSON.stringify(shown) !== JSON.stringify(facts)) fail(`Facts: ${shown}`);
-  } },
-  { pattern: /^the hero jumps to the projects with "(.+)" and to email with "(.+)"$/, run: (w, projects, email) => {
-    const jump = query(w, '#hero [data-role="jump-projects"]');
-    const mail = query(w, '#hero [data-role="hero-email"]');
-    if (readText(jump) !== projects || jump.getAttribute('href') !== '#bdd-pipeline') fail(`Projects jump: ${readText(jump)} ${jump.getAttribute('href')}`);
-    if (readText(mail) !== email || mail.getAttribute('href') !== 'mailto:contacto@reimon.dev') fail(`Email jump: ${readText(mail)} ${mail.getAttribute('href')}`);
-  } },
   { pattern: /^the hero shows the 3D figure of Ramón described as "(.+)"$/, run: (w, description) => {
     const figure = query<HTMLImageElement>(w, '#hero img.portrait');
     if (!figure.getAttribute('src')?.endsWith('avatar.webp')) fail(`The hero shows ${figure.getAttribute('src')}`);
@@ -2333,11 +2274,6 @@ const definitions: StepDefinition[] = [
     }
     if (!positioned) fail('The hero mark is not positioned with right and bottom');
   } },
-  { pattern: /^the built-with mark of the hero panel is named "(.+)" with the same tooltip$/, run: (w, text) => {
-    const mark = logo(w.document, 'built-with mark of the hero panel');
-    if (mark.getAttribute('role') !== 'img' || mark.getAttribute('aria-label') !== text) fail(`The mark is named "${mark.getAttribute('aria-label')}"`);
-    if (mark.getAttribute('title') !== text) fail(`The tooltip is "${mark.getAttribute('title')}"`);
-  } },
   // The badge of a project panel (R40): a box of its own, at the panel's bottom right above 600px and at the end of the title row on phones.
   { pattern: /^the built-with badge of the (.+) panel sits (at its bottom right, out of the content flow|at its bottom left, out of the content flow|at the end of its title row, beside the title|<[A-Za-z0-9_]+>)$/, run: (w, name, place) => {
     const box = badge(w.document, name);
@@ -2390,7 +2326,6 @@ const definitions: StepDefinition[] = [
     if (shadow === 'no shadow' && blurs.length) fail('The seal casts a shadow');
     if (shadow === 'a soft shadow' && !blurs.some((blur) => blur! > 0)) fail('The seal casts no soft shadow');
   } },
-  { pattern: /^the built-with mark of the hero panel sits clear of every text and button of the hero$/, run: (w) => sealIsClear(w) },
   { pattern: /^the (.+) shows the (.+) plate$/, run: (w, name, plate) => {
     const shown = platesShown(w, logo(w.document, name));
     const expected = { light: LIGHT_PLATE, dark: DARK_PLATE, platinum: PLATINUM_PLATE }[plate] ?? fail(`Unknown plate "${plate}"`);
@@ -2402,19 +2337,8 @@ const definitions: StepDefinition[] = [
     const shown = platesShown(w, mark);
     if (shown.length !== 1 || shown[0] !== DARK_PLATE) fail(`The ${name} prints ${JSON.stringify(shown)}`);
   } },
-  { pattern: /^no bdd-pipeline logo is a link or inside one$/, run: (w) => {
-    for (const mark of allLogos(w)) if (mark.closest('a') || mark.querySelector('a')) fail('A logo is a link');
-  } },
   { pattern: /^no bdd-pipeline logo is a button that enlarges it$/, run: (w) => {
     for (const mark of allLogos(w)) if (mark.closest('button, [data-role="zoom"]') || mark.querySelector('button, [data-role="zoom"]')) fail('A logo is a button');
-  } },
-  { pattern: /^screen readers get the bdd-pipeline insignia as "bdd-pipeline" and the built-with mark of the hero panel as "(.+)"$/, run: (w, name) => {
-    const named: [Element, string][] = [[logo(w.document, LOGO_ID), 'bdd-pipeline'], [logo(w.document, 'built-with mark of the hero panel'), name]];
-    for (const [mark, expected] of named) {
-      if (mark.getAttribute('role') !== 'img' || mark.getAttribute('aria-label') !== expected) fail(`A logo is named "${mark.getAttribute('aria-label')}", not "${expected}"`);
-      if (!inAccessibilityTree(w.sheet, mark, w.media)) fail(`"${expected}" is not read by screen readers`);
-      for (const img of Array.from(mark.querySelectorAll('img'))) if (img.getAttribute('alt') !== '') fail('A logo image has a text alternative of its own');
-    }
   } },
   // The badge's parts (R40): its count and two lines of explanation, then its logo.
   { pattern: /^the built-with badge of the (.+) panel is a dark box showing the count "(.+)" beside the lines "(.+)" and "(.+)", and past a thin divider its logo$/, run: (w, name, count, first, second) => {

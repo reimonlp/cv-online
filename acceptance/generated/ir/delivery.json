@@ -118,6 +118,8 @@
       "parameters" : [ "panel" ]
     } ],
     "examples" : [ {
+      "panel" : "hero"
+    }, {
       "panel" : "Turnero del CED"
     }, {
       "panel" : "Germinator"
@@ -264,6 +266,32 @@
       "piece" : "reiBOT's chips"
     }, {
       "piece" : "reiBOT's quoted messages"
+    } ]
+  }, {
+    "name" : "Delivery 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero's quality seal is printed with the lines \"<first_line>\" and \"<second_line>\" in dark ink",
+      "parameters" : [ "first_line", "second_line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the hero's quality seal is printed at the left margin, where the name of the hero starts"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "first_line" : "Construido con",
+      "second_line" : "bdd-pipeline"
+    }, {
+      "language" : "English",
+      "first_line" : "Built with",
+      "second_line" : "bdd-pipeline"
     } ]
   } ]
 }

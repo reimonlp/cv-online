@@ -18,4 +18,8 @@ describe("View transition", () => {
 	scenario(feature, 10, "View transition 12");
 	scenario(feature, 11, "View transition 13");
 	scenario(feature, 12, "View transition 14");
+	scenario(feature, 13, "View transition 15");
+	scenario(feature, 14, "View transition 16");
+	scenario(feature, 15, "View transition 17");
+	scenario(feature, 16, "View transition 18");
 });

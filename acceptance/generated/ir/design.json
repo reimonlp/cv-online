@@ -33,21 +33,28 @@
     "name" : "Design 3",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the hero shows the name, the role, the specialization and the CV download"
+      "text" : "the hero holds, in order, the name, the role \"<role>\", the specialization \"<specialization>\", three facts, three buttons, the 3D figure and the quality seal",
+      "parameters" : [ "role", "specialization" ]
     }, {
       "keyword" : "And",
-      "text" : "the hero shows the facts \"25 años\", \"4 sistemas\" and \"Open source\""
-    }, {
-      "keyword" : "And",
-      "text" : "the hero jumps to the projects with \"Ver proyectos\" and to email with \"Contactame\""
-    }, {
-      "keyword" : "And",
-      "text" : "the hero shows the 3D figure of Ramón described as \"Ramón Ligorria como muñeco 3D, con las manos en los bolsillos\""
+      "text" : "the hero shows the 3D figure of Ramón described as \"<figure>\"",
+      "parameters" : [ "figure" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "language" : "Spanish",
+      "role" : "Asesor Informático",
+      "specialization" : "Desarrollo Web, Sistemas Linux & IoT",
+      "figure" : "Ramón Ligorria como muñeco 3D, con las manos en los bolsillos"
+    }, {
+      "language" : "English",
+      "role" : "IT Consultant",
+      "specialization" : "Web Development, Linux Systems & IoT",
+      "figure" : "Ramón Ligorria as a 3D figure, hands in pockets"
+    } ]
   }, {
     "name" : "Design 4",
     "steps" : [ {
@@ -207,6 +214,368 @@
     }, {
       "keyword" : "Then",
       "text" : "the skills panel shows programming languages, technology groups and spoken languages"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Design 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero has 3 facts"
+    }, {
+      "keyword" : "And",
+      "text" : "fact <position> of the hero reads \"<fact>\", with the label \"<label>\"",
+      "parameters" : [ "position", "fact", "label" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "fact" : "+20 años",
+      "label" : "de programación autodidacta"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "fact" : "4 sistemas",
+      "label" : "usados por estudiantes de la Universidad de La Plata"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "fact" : "Open source",
+      "label" : "Neurohogar, herramientas para hogares neurodivergentes"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "fact" : "20+ years",
+      "label" : "of programming, self-taught"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "fact" : "4 systems",
+      "label" : "used by students at the University of La Plata"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "fact" : "Open source",
+      "label" : "Neurohogar, tools for neurodivergent homes"
+    } ]
+  }, {
+    "name" : "Design 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv.html states \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "más de dos décadas de práctica autodidacta en programación"
+    }, {
+      "claim" : "organización de código abierto dedicada a herramientas basadas en evidencia para hogares neurodivergentes"
+    } ]
+  }, {
+    "name" : "Design 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the facts of the hero are three <layout>, each fact <place> its label, <rule>",
+      "parameters" : [ "layout", "place", "rule" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no fact of the hero sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "layout" : "lines",
+      "place" : "beside",
+      "rule" : "with no border"
+    }, {
+      "size" : "568x320",
+      "layout" : "lines",
+      "place" : "beside",
+      "rule" : "with no border"
+    }, {
+      "size" : "719x900",
+      "layout" : "lines",
+      "place" : "beside",
+      "rule" : "with no border"
+    }, {
+      "size" : "720x900",
+      "layout" : "columns",
+      "place" : "over",
+      "rule" : "split by hairlines"
+    }, {
+      "size" : "844x390",
+      "layout" : "columns",
+      "place" : "over",
+      "rule" : "split by hairlines"
+    }, {
+      "size" : "1440x900",
+      "layout" : "columns",
+      "place" : "over",
+      "rule" : "split by hairlines"
+    } ]
+  }, {
+    "name" : "Design 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the hero is under <minimum>px",
+      "parameters" : [ "minimum" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the specialization of the hero is smaller than its role"
+    } ],
+    "examples" : [ {
+      "size" : "320x568",
+      "minimum" : "12"
+    }, {
+      "size" : "360x560",
+      "minimum" : "12"
+    }, {
+      "size" : "360x640",
+      "minimum" : "12"
+    }, {
+      "size" : "390x844",
+      "minimum" : "12"
+    }, {
+      "size" : "568x320",
+      "minimum" : "12"
+    }, {
+      "size" : "844x390",
+      "minimum" : "12"
+    }, {
+      "size" : "768x1024",
+      "minimum" : "12"
+    }, {
+      "size" : "960x900",
+      "minimum" : "12"
+    }, {
+      "size" : "1024x768",
+      "minimum" : "12"
+    }, {
+      "size" : "1280x720",
+      "minimum" : "12"
+    }, {
+      "size" : "1366x768",
+      "minimum" : "12"
+    }, {
+      "size" : "1440x900",
+      "minimum" : "12"
+    }, {
+      "size" : "1920x1080",
+      "minimum" : "12"
+    } ]
+  }, {
+    "name" : "Design 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "no fact of the hero and no label of a fact is under <minimum>px",
+      "parameters" : [ "minimum" ]
+    } ],
+    "examples" : [ {
+      "size" : "320x568",
+      "minimum" : "13"
+    }, {
+      "size" : "360x640",
+      "minimum" : "13"
+    }, {
+      "size" : "390x844",
+      "minimum" : "13"
+    }, {
+      "size" : "568x320",
+      "minimum" : "13"
+    }, {
+      "size" : "719x900",
+      "minimum" : "13"
+    } ]
+  }, {
+    "name" : "Design 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero has 3 buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "button <position> of the hero is \"<button>\", <style>, and leads to <destination>",
+      "parameters" : [ "position", "button", "style", "destination" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "button" : "Contactame",
+      "style" : "filled with the lime accent",
+      "destination" : "mailto:contacto@reimon.dev"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "button" : "Ver proyectos",
+      "style" : "outlined",
+      "destination" : "#bdd-pipeline"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "button" : "Descargar CV",
+      "style" : "outlined",
+      "destination" : "the download of cv.pdf"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "button" : "Get in touch",
+      "style" : "filled with the lime accent",
+      "destination" : "mailto:contacto@reimon.dev"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "button" : "See projects",
+      "style" : "outlined",
+      "destination" : "#bdd-pipeline"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "button" : "Download CV",
+      "style" : "outlined",
+      "destination" : "the download of cv.pdf"
+    } ]
+  }, {
+    "name" : "Design 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the buttons of the hero show, in order, \"<contact>\", \"<projects>\" and \"<cv>\"",
+      "parameters" : [ "contact", "projects", "cv" ]
+    }, {
+      "keyword" : "And",
+      "text" : "screen readers get the buttons of the hero, in order, as \"<contact>\", \"<projects_name>\" and \"<cv_name>\"",
+      "parameters" : [ "contact", "projects_name", "cv_name" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "English",
+      "contact" : "Get in touch",
+      "projects" : "See projects",
+      "cv" : "CV ↓",
+      "projects_name" : "See projects",
+      "cv_name" : "Download CV"
+    }, {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "contact" : "Contactame",
+      "projects" : "Ver proyectos",
+      "cv" : "CV ↓",
+      "projects_name" : "Ver proyectos",
+      "cv_name" : "Descargar CV"
+    }, {
+      "size" : "568x320",
+      "language" : "Spanish",
+      "contact" : "Contactame",
+      "projects" : "Ver proyectos",
+      "cv" : "CV ↓",
+      "projects_name" : "Ver proyectos",
+      "cv_name" : "Descargar CV"
+    }, {
+      "size" : "719x900",
+      "language" : "English",
+      "contact" : "Get in touch",
+      "projects" : "See projects",
+      "cv" : "CV ↓",
+      "projects_name" : "See projects",
+      "cv_name" : "Download CV"
+    }, {
+      "size" : "720x900",
+      "language" : "Spanish",
+      "contact" : "Contactame",
+      "projects" : "Ver proyectos ↓",
+      "cv" : "Descargar CV",
+      "projects_name" : "Ver proyectos",
+      "cv_name" : "Descargar CV"
+    }, {
+      "size" : "844x390",
+      "language" : "English",
+      "contact" : "Get in touch",
+      "projects" : "See projects ↓",
+      "cv" : "Download CV",
+      "projects_name" : "See projects",
+      "cv_name" : "Download CV"
+    }, {
+      "size" : "1280x720",
+      "language" : "Spanish",
+      "contact" : "Contactame",
+      "projects" : "Ver proyectos ↓",
+      "cv" : "Descargar CV",
+      "projects_name" : "Ver proyectos",
+      "cv_name" : "Descargar CV"
+    } ]
+  }, {
+    "name" : "Design 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact button of the hero <width>",
+      "parameters" : [ "width" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "width" : "takes the width that is left in the row"
+    }, {
+      "size" : "719x900",
+      "width" : "takes the width that is left in the row"
+    }, {
+      "size" : "720x900",
+      "width" : "is as wide as its text"
+    }, {
+      "size" : "1280x720",
+      "width" : "is as wide as its text"
+    } ]
+  }, {
+    "name" : "Design 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I hover over the contact button of the hero"
+    }, {
+      "keyword" : "Then",
+      "text" : "a ring shows around the contact button of the hero"
     } ],
     "examples" : [ ]
   } ]

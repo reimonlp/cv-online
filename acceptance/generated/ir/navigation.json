@@ -291,5 +291,55 @@
       "position" : "18",
       "panel" : "contact"
     } ]
+  }, {
+    "name" : "Navigation 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the language toggle shows \"<code>\" and nothing else",
+      "parameters" : [ "code" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the code of the language toggle is hidden from screen readers"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "language" : "English",
+      "code" : "ES"
+    } ]
+  }, {
+    "name" : "Navigation 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "stop <position> of the Tab order is <control>",
+      "parameters" : [ "position", "control" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "control" : "the language toggle"
+    }, {
+      "position" : "2",
+      "control" : "the hero link \"Contactame\""
+    }, {
+      "position" : "3",
+      "control" : "the hero link \"Ver proyectos\""
+    }, {
+      "position" : "4",
+      "control" : "the hero link \"Descargar CV\""
+    }, {
+      "position" : "5",
+      "control" : "the hero's quality seal"
+    }, {
+      "position" : "6",
+      "control" : "the bdd-pipeline panel's detail link"
+    } ]
   } ]
 }

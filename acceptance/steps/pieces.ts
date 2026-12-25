@@ -4,6 +4,7 @@ import { panel } from '../../src/core/panels.mjs';
 import type { Media, Stylesheet } from './css';
 
 // `any` marks a piece the page may draw in more than one place of which the visitor meets one (the Pyzza! costing capture).
+const CV_VERB = 'word "Descargar" of the hero\'s CV button';
 export type Piece = { elements: Element[]; texts?: undefined; any?: boolean } | { texts: Text[]; elements?: undefined; any?: undefined };
 
 const all = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll(selector));
@@ -31,7 +32,9 @@ const SELECTORS: Record<string, string> = {
   'Centro de Estudiantes detail link': '#centro-estudiantes a[href="centro-estudiantes/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
-  "hero's email button": '#hero [data-role="hero-email"]',
+  // What the language toggle shows, and the logo inside the hero's quality seal (R19, R40).
+  'code of the language toggle': '[data-role="language-toggle"] > span',
+  "logo of the hero's quality seal": '#hero [data-role="site-seal"] .bdd-mark',
   'bdd-pipeline stack chips': '#bdd-pipeline .chips',
   'line saying what each bdd-pipeline role does': '#bdd-pipeline .roles [data-row] > span',
   // The costing capture's own thumbnail (the fourth) is drawn only below 960px, where the browser window is not; the other three always show.
@@ -129,6 +132,13 @@ export function piece(root: ParentNode, name: string): Piece {
     if (!elements.length) throw new Error('Nothing on the page matches the piece "Pyzza! costing capture"');
     return { elements, any: true };
   }
+  if (name === CV_VERB) {
+    // The first word of the button's text, "Descargar" or "Download", in an element of its own that the phones take out of view.
+    const verbs = Object.values(panel('hero').download).map((text) => text.split(' ')[0]);
+    const elements = all(root, '#hero [data-role="cv-download"] *').filter((node) => !node.children.length && verbs.includes(node.textContent?.trim() ?? ''));
+    if (!elements.length) throw new Error(`Nothing on the page matches the piece "${name}"`);
+    return { elements };
+  }
   const selector = SELECTORS[name] ?? (() => { throw new Error(`Unknown piece "${name}"`); })();
   const elements = all(root, selector);
   if (!elements.length) throw new Error(`Nothing on the page matches the piece "${name}"`);
@@ -137,7 +147,7 @@ export function piece(root: ParentNode, name: string): Piece {
 
 // The R24 table (S11, S12): what drops on phones, and in addition on the short phone.
 export const PHONE_DROPS = [
-  "hero's email button", 'Given/When/Then ghost', 'bdd-pipeline stack chips',
+  CV_VERB, 'Given/When/Then ghost', 'bdd-pipeline stack chips',
   'line saying what each bdd-pipeline role does',
   'FAU tiles', 'Mate, Tinta y Disparate publish flow'
 ];
@@ -225,4 +235,16 @@ export function reachableByTab(sheet: Stylesheet, element: Element, media: Media
     if (node.hasAttribute('hidden') || node.hasAttribute('inert') || sheet.value(node, 'display', media)?.trim() === 'none') return false;
   }
   return !['hidden', 'collapse'].includes(sheet.inherited(element, 'visibility', media) ?? 'visible');
+}
+
+// The text assistive technology gets from an element's content: what is hidden from it is left out, what is only out of view is not.
+export function spokenText(sheet: Stylesheet, element: Element, media: Media) {
+  const read = (node: Node): string => {
+    if (node.nodeType === 3) return node.textContent ?? '';
+    const item = node as Element;
+    if (!inAccessibilityTree(sheet, item, media)) return '';
+    if (item.tagName === 'IMG') return item.getAttribute('alt') ?? '';
+    return Array.from(item.childNodes).map(read).join('');
+  };
+  return read(element).replace(/\s+/g, ' ').trim();
 }

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/screen-sizes.feature",
   "ir_path": "acceptance/generated/ir/screen-sizes.json",
-  "implementation_hash": "sha256:a62bee11641d6b402e1892aa9b004229d6b9d4ec97038265c17b674ef6978573",
+  "implementation_hash": "sha256:ea3ff348a47fe4cfd36471657d92bc6b4024c8138bec526e6927e23ef309872c",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/screen-sizes.acceptance.test.ts"

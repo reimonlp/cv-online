@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/view-transition.feature",
   "ir_path": "acceptance/generated/ir/view-transition.json",
-  "implementation_hash": "sha256:5756aa196e7bbbed0dd83853546dd0872036480157cd8fcf342b97a24366b909",
+  "implementation_hash": "sha256:2cd219779c619538cc5b7dc890293fe159ef6a800f4ea3463820f9444cc243d5",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/view-transition.acceptance.test.ts"
