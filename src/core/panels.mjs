@@ -464,9 +464,9 @@ export const PANELS = [
     ],
     groups: [
       { title: t('Web'), items: tech('React', 'SvelteKit', 'Astro', 'PWA', 'Offline-first', 'FullCalendar') },
-      { title: t('Datos', 'Data'), items: tech('Node.js', 'Express', 'Flask', 'MySQL', 'MongoDB', 'Firebase') },
+      { title: t('Datos', 'Data'), items: tech('Node.js', 'Express', 'Flask', 'PostgreSQL', 'MySQL', 'SQLite', 'MongoDB', 'Firebase') },
       { title: t('Sistemas', 'Systems'), items: [...tech('Linux', 'Arch', 'Ubuntu', 'Docker', 'Nginx', 'Samba'), t('Redes', 'Networking'), t('Reparación de PC', 'PC repair')] },
-      { title: t('Hardware'), items: [...tech('ESP32', 'Arduino', 'PlatformIO', 'KiCad', 'SPICE'), t('Electrónica básica', 'Basic electronics')] },
+      { title: t('Hardware'), items: [...tech('ESP32', 'Arduino', 'PlatformIO', 'KiCad', 'SPICE'), t('Diseño de PCB', 'PCB design')] },
       { title: t('Calidad e IA', 'Quality and AI'), items: [...tech('BDD / Gherkin', 'TDD', 'Mutation testing', 'Playwright'), t('Diseño con IA', 'AI-assisted design'), t('Prompt engineering')] }
     ],
     spoken: [

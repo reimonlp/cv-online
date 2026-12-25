@@ -17,7 +17,7 @@ test('every string is translated and none states a forbidden or dropped fact', (
 test('technologies lists every stack, language and skill item once', () => {
   const names = technologies();
   assert.equal(new Set(names).size, names.length);
-  for (const name of ['React', 'ESP32', 'KiCad', 'Node.js', 'Flask', 'Python', 'HTML / CSS', 'Playwright', 'bcachefs', 'Puppeteer']) {
+  for (const name of ['React', 'ESP32', 'KiCad', 'Node.js', 'Flask', 'Python', 'HTML / CSS', 'Playwright', 'PostgreSQL', 'SQLite', 'bcachefs', 'Puppeteer']) {
     assert.ok(names.includes(name), name);
   }
 });

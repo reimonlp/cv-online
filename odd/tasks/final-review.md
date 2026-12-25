@@ -44,7 +44,7 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - [x] **C5** Two leads differ by language: Centro ("las herramientas del equipo" / "the tools students used") and FAU ("atención al público" / "public network").
 - [x] **C6** The CV: Student Union presidency without a result; the degree "2022 – 2023 · carrera en curso"; the restobar "2014 – 2016 · iniciada en 2011"; "este sitio" in a PDF.
 - [x] **C7** Hero: "3 sistemas" while the index shows four UNLP systems.
-- [ ] **C8** Skills leave out PostgreSQL/Supabase and SQLite and say "Electrónica básica".
+- [x] **C8** Skills leave out PostgreSQL/Supabase and SQLite and say "Electrónica básica".
 - [ ] **C9** One pass over literal English, "+3,500" for "3,500+", the school's names, d/m dates and straight quotes.
 - [ ] **C10** Cinema's results capture has last week's winner as a candidate again; Turnero says "los cinco anteriores" and its capture shows the current one and four [x].
 - [ ] **C11** Tareas Hogar: two features retired against three in the timeline; the capture's alt promises dates it does not show.
