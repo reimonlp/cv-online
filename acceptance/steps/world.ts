@@ -29,8 +29,9 @@ export const pageAddress = (id: string) => `${SITE_ADDRESS}${id}/`;
 
 /** What an address of the site names: its language, if it says one, and its project, if any. */
 export function placeOf(address: string): { language: 'es' | 'en' | null; id: string | null } {
-  const [, language, id] = /^\/(?:(es|en)\/)?(?:([\w-]+)\/)?$/.exec(new URL(address).pathname) ?? [];
-  if (id && !PROJECT_PAGES.includes(id)) throw new Error(`${address} is no page of the site`);
+  const found = /^\/(?:(es|en)\/)?(?:([\w-]+)\/)?$/.exec(new URL(address).pathname);
+  const [, language, id] = found ?? [];
+  if (!found || (id && !PROJECT_PAGES.includes(id))) throw new Error(`${address} is no page of the site`);
   return { language: (language as 'es' | 'en') ?? null, id: id ?? null };
 }
 

@@ -327,7 +327,12 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   const steps: StepDefinition[] = [
     // ---------- Opening ----------
     { pattern: /^English was stored by an earlier visit$/, run: (w) => { w.storage.set(STORAGE_KEYS.language, 'en'); } },
-    { pattern: /^I open reimon\.dev(\/\S*|<address>)$/, run: (w, address) => w.open(new URL(address, SITE_ADDRESS).href) },
+    { pattern: /^I open reimon\.dev(\/\S*|<address>)$/, run: (w, address) => {
+      w.open(new URL(address, SITE_ADDRESS).href);
+      // An address names a panel of the page it opens, or none.
+      const { hash } = new URL(w.dom.window.location.href);
+      if (hash && !w.document.getElementById(hash.slice(1))) fail(`The page has no panel "${hash}"`);
+    } },
     { pattern: /^the address is reimon\.dev(\/\S*|<address>|<opened>)$/, run: (w, address) => {
       if (w.dom.window.location.href !== new URL(address, SITE_ADDRESS).href) fail(`The address is ${w.dom.window.location.href}`);
     } },
