@@ -100,8 +100,8 @@ Feature: View transition
       | Tareas Hogar          | phone, title, label, callout                                |
       | Menú                  | phone, title, label                                         |
 
-  # On the portfolio only the panel being left carries the shared names, and only on its shared elements: Tareas Hogar's and Menú's lead and badge carry none; at rest, none does (R59).
-  @s39 @s43 @s45
+  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's and Menú's lead and badge carry none; at rest, none does (R59).
+  @s17
   # View transition 4
   Scenario: View transition 4
     Given I open the portfolio with no stored language
@@ -377,3 +377,61 @@ Feature: View transition
     Examples:
       | project      | hash          |
       | bdd-pipeline | #bdd-pipeline |
+
+  # Leaving by the hero's quality seal the pages cross with the fade alone: nothing of the hero carries a name, the seal's logo included, and neither does the bdd-pipeline panel, which is not in view (R59, R40).
+  @s15 @s17 @s18
+  # View transition 15
+  Scenario: View transition 15
+    Given I open the portfolio with no stored language
+    When I activate the hero's quality seal
+    Then the bdd-pipeline project page is open in the same tab
+    And no element of the portfolio carries a transition name while the transition runs
+
+  # Coming back from the bdd-pipeline page to a place where its panel is not in view, nothing carries a name: the browser's back to the hero, and the page's links to the portfolio and to the panels of other projects (R59, R48).
+  @s17 @s18
+  # View transition 16
+  Scenario: View transition 16
+    Given I open the portfolio with no stored language
+    And I activate the hero's quality seal
+    When I go back to the portfolio by <way>
+    Then no element of the portfolio carries a transition name while the transition runs
+    And the <panel> panel is in view
+    And once the transition is over no element of the portfolio carries a transition name
+
+    Examples:
+      | way                                                                      | panel                   |
+      | the browser's back button                                                | hero                    |
+      | the usage row "Este sitio" of the bdd-pipeline project page              | hero                    |
+      | the usage row "Germinator" of the bdd-pipeline project page              | Germinator              |
+      | the usage row "Tareas Hogar" of the bdd-pipeline project page            | Tareas Hogar            |
+      | the usage row "Mate, Tinta y Disparate" of the bdd-pipeline project page | Mate, Tinta y Disparate |
+      | the usage row "Menú" of the bdd-pipeline project page                    | Menú                    |
+
+  # Every way back to the bdd-pipeline panel travels with the shared elements, also after arriving by the hero's quality seal, as the panel is then the one in view (R59).
+  @s17 @s18
+  # View transition 17
+  Scenario: View transition 17
+    Given I open the portfolio with no stored language
+    And I activate the hero's quality seal
+    When I go back to the portfolio by <way>
+    Then the <project> panel carries the same transition names as the <project> project page while the transition runs
+    And the <project> panel is in view and the address ends in <hash>
+    And once the transition is over no element of the portfolio carries a transition name
+
+    Examples:
+      | project      | hash          | way                                                            |
+      | bdd-pipeline | #bdd-pipeline | the back link of the bdd-pipeline project page                 |
+      | bdd-pipeline | #bdd-pipeline | the contact's way back button of the bdd-pipeline project page |
+
+  # Arriving from the hero's quality seal the page's role chain crosses with the fade as the page first paints it, and then plays as R61 says (R61, R59).
+  @s19
+  # View transition 18
+  Scenario: View transition 18
+    Given I open the portfolio with no stored language
+    When I activate the hero's quality seal
+    Then the role chain of the <project> project page stays as the page first paints it while the transition runs
+    And once the transition is over the <project> project page's case plays while about a third of it is on screen
+
+    Examples:
+      | project      |
+      | bdd-pipeline |

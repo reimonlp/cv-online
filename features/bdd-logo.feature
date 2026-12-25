@@ -54,8 +54,8 @@ Feature: bdd-pipeline logo
     Given I open the portfolio with no stored language
     Then the page carries 4 built-with badges and 1 quality seal
 
-  # At every size the insignia is 120px from 768px wide up, 72px on the phone taller than 700px and 44px on the short phone; the logo of every badge is 46px wider than 600px and 30px at 600px and below; the hero's quality seal is 72px on desktops and tablets and 56px on phones: the logos never drop and are never under 16px (R40, R24).
-  @s89 @s91 @s92 @s94 @s96 @s99 @s25 @s41 @s43 @s44
+  # At every size the insignia is 120px from 768px wide up, 72px on the phone taller than 700px and 44px on the short phone; the logo of every badge is 46px wider than 600px and 30px at 600px and below; the logo of the hero's quality seal is 48px at every size: the logos never drop and are never under 16px (R40, R24).
+  @s11 @s7
   # bdd-pipeline logo 4
   Scenario: bdd-pipeline logo 4
     Given the screen is <size>
@@ -66,15 +66,15 @@ Feature: bdd-pipeline logo
 
     Examples:
       | size      | insignia | badge | seal |
-      | 360x640   | 44       | 30    | 56   |
-      | 390x844   | 72       | 30    | 56   |
-      | 768x1024  | 120      | 46    | 72   |
-      | 1024x768  | 120      | 46    | 72   |
-      | 1280x720  | 120      | 46    | 72   |
-      | 1366x768  | 120      | 46    | 72   |
-      | 1440x900  | 120      | 46    | 72   |
-      | 1920x1080 | 120      | 46    | 72   |
-      | 844x390   | 120      | 46    | 72   |
+      | 360x640   | 44       | 30    | 48   |
+      | 390x844   | 72       | 30    | 48   |
+      | 768x1024  | 120      | 46    | 48   |
+      | 1024x768  | 120      | 46    | 48   |
+      | 1280x720  | 120      | 46    | 48   |
+      | 1366x768  | 120      | 46    | 48   |
+      | 1440x900  | 120      | 46    | 48   |
+      | 1920x1080 | 120      | 46    | 48   |
+      | 844x390   | 120      | 46    | 48   |
 
   # The screen is dark everywhere, so the insignia and the hero's quality seal show the light plate; the badges are the exception, with the platinum plate on their own dark box (R40, R20).
   @s90 @s99 @s21 @s39 @s40 @s50
@@ -111,7 +111,7 @@ Feature: bdd-pipeline logo
       | built-with mark of the hero panel                     | light    |
 
   # The printed background is light, so every logo prints, with the dark plate, the badges' logos included (R40, R7).
-  @s90 @s95 @s14 @s40 @s48
+  @s3 @s15
   # bdd-pipeline logo 7
   Scenario: bdd-pipeline logo 7
     Given I open the portfolio with no stored language
@@ -127,21 +127,23 @@ Feature: bdd-pipeline logo
       | built-with badge of the Germinator panel              |
       | built-with mark of the hero panel                     |
 
-  # The logos, the badges included, are not links and are not enlarged (R40, R5, R17).
-  @s93 @s47
+  # The logos, the badges included, are not links and are not enlarged; the logo of the hero's quality seal is the one exception, part of the seal's link inside the site, and is not enlarged either (R40, R5, R17).
+  @s16
   # bdd-pipeline logo 8
   Scenario: bdd-pipeline logo 8
     Given I open the portfolio with no stored language
-    Then no bdd-pipeline logo is a link or inside one
+    Then no bdd-pipeline logo other than the hero's quality seal is a link or inside one
     And no bdd-pipeline logo is a button that enlarges it
 
-  # Screen readers get the insignia and the hero's quality seal with their names at every size (R40, R25).
-  @s94 @s97 @s99 @s27 @s50
+  # Screen readers get the insignia as an image with its name and the hero's quality seal as a link named by its own two lines, at every size; the logo in the seal is decoration (R40, R25).
+  @s8 @s12
   # bdd-pipeline logo 9
   Scenario: bdd-pipeline logo 9
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then screen readers get the bdd-pipeline insignia as "bdd-pipeline" and the built-with mark of the hero panel as "<name>"
+    Then screen readers get the bdd-pipeline insignia as "bdd-pipeline"
+    And screen readers get the hero's quality seal as the link "<name>"
+    And the logo of the hero's quality seal is hidden from screen readers
 
     Examples:
       | size      | language | name                        |
@@ -180,22 +182,21 @@ Feature: bdd-pipeline logo
       | assets/site/bdd-logo-light.svg    |
       | assets/site/bdd-logo-platinum.svg |
 
-  # The quality seal is 72px above 600px wide and 56px at 600px and below; the badges' logo is 46px above 600px wide and 30px at 600px and below, smaller than the seal (R40).
-  @s99 @s43 @s44 @s50
+  # The badges' logo is 46px above 600px wide and 30px at 600px and below (R40).
+  @s43 @s44
   # bdd-pipeline logo 12
   Scenario: bdd-pipeline logo 12
     Given the screen is <size>
     And I open the portfolio with no stored language
-    Then the built-with mark of the hero panel is shown <seal>px wide
-    And the logo of every built-with badge is shown <badge>px wide
+    Then the logo of every built-with badge is shown <badge>px wide
 
     Examples:
-      | size    | seal | badge |
-      | 600x900 | 56   | 30    |
-      | 601x900 | 72   | 46    |
+      | size    | badge |
+      | 600x900 | 30    |
+      | 601x900 | 46    |
 
   # The quality seal casts a soft drop shadow on screen and prints without it (R40, R7).
-  @s95 @s99 @s50
+  @s3 @s11
   # bdd-pipeline logo 13
   Scenario: bdd-pipeline logo 13
     Given I open the portfolio with no stored language
@@ -203,13 +204,13 @@ Feature: bdd-pipeline logo
     When I print the portfolio
     Then the built-with mark of the hero panel casts no shadow
 
-  # At every size the quality seal sits clear of the hero's texts and buttons (R40, R14).
-  @s2 @s99
+  # At every size the quality seal, its words included, sits clear of the hero's texts and buttons (R40, R62, R14).
+  @s14 @s30
   # bdd-pipeline logo 14
   Scenario: bdd-pipeline logo 14
     Given the screen is <size>
     And I open the portfolio in <language>
-    Then the built-with mark of the hero panel sits clear of every text and button of the hero
+    Then the hero's quality seal sits clear of every text and button of the hero
 
     Examples:
       | size      | language |
@@ -324,18 +325,19 @@ Feature: bdd-pipeline logo
       | asking me                  | ?    |
       | handed to a stronger model | ⇧    |
 
-  # The site's own quality seal stays at the bottom right of the hero, named and with the tooltip "Construido con bdd-pipeline" / "Built with bdd-pipeline" in the page language (R40).
-  @s2 @s99 @s50
+  # The site's own quality seal stays at the bottom right of the hero and says in words what it is, in two lines, "Construido con" and "bdd-pipeline" / "Built with" and "bdd-pipeline"; with the words showing it has no tooltip (R40).
+  @s1 @s11 @s12
   # bdd-pipeline logo 22
   Scenario: bdd-pipeline logo 22
     Given I open the portfolio in <language>
     Then the built-with mark of the hero panel sits at its bottom right
-    And the built-with mark of the hero panel is named "<name>" with the same tooltip
+    And the hero's quality seal shows the lines "<first_line>" and "<second_line>"
+    And the hero's quality seal has no tooltip
 
     Examples:
-      | language | name                        |
-      | Spanish  | Construido con bdd-pipeline |
-      | English  | Built with bdd-pipeline     |
+      | language | first_line     | second_line  |
+      | Spanish  | Construido con | bdd-pipeline |
+      | English  | Built with     | bdd-pipeline |
 
   # Wider than 600px the badge is a dark box: on one side the project's scenario count, large, beside two lines of explanation; on the other, past a thin divider, the logo. The count is the project's own, kept as data on its panel (R40, R41).
   @s4 @s42 @s43 @s57 @s3
@@ -453,3 +455,37 @@ Feature: bdd-pipeline logo
       | file                           | plate   | light   |
       | assets/site/bdd-logo.svg       | #0f172a | #10b981 |
       | assets/site/bdd-logo-light.svg | #f1f5f9 | #059669 |
+
+  # The quality seal opens the bdd-pipeline project page, in the same tab and in the page's language (R40, R48, R5).
+  @s2 @s10
+  # bdd-pipeline logo 30
+  Scenario: bdd-pipeline logo 30
+    Given I open the portfolio in <language>
+    When I activate the hero's quality seal
+    Then the bdd-pipeline project page is open in the same tab
+    And the address is reimon.dev<address>
+
+    Examples:
+      | language | address           |
+      | Spanish  | /es/bdd-pipeline/ |
+      | English  | /en/bdd-pipeline/ |
+
+  # The logo of the quality seal stands above its two lines, and beside them on upright phones at most 600px tall, as the insignia does on the short phone (R40).
+  @s11
+  # bdd-pipeline logo 31
+  Scenario: bdd-pipeline logo 31
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the logo of the hero's quality seal stands <place> its two lines
+
+    Examples:
+      | size     | place  |
+      | 320x568  | beside |
+      | 360x560  | beside |
+      | 375x550  | beside |
+      | 375x600  | beside |
+      | 375x601  | above  |
+      | 390x844  | above  |
+      | 568x320  | above  |
+      | 844x390  | above  |
+      | 1440x900 | above  |

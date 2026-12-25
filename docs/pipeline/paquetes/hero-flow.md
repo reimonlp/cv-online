@@ -116,18 +116,123 @@ None.
 
 ## Artifacts
 
+- Gherkin: `features/design.feature` (S1, S8, S9, S20, S21, S22, S23, S24, S25, S26, S27, S28), changed: 3 (what the hero holds, in order, in both languages); new: 10 (the three facts), 11 (the CV states them), 12 (lines and columns across 720px), 13 and 14 (text sizes), 15 (the three buttons: order, style, destination), 16 (the arrows and the short CV button, and the names screen readers get), 17 (the width of the contact button), 18 (its ring on hover). `features/bdd-logo.feature` (S1, S2, S3, S8, S10, S11, S12, S13, S14, S15, S16, S30), changed: 4 (the seal's logo at 48px), 8 (no logo but the seal's is a link), 9 (the seal read as a link), 12 (only the badges' size), 14 (the seal with its words sits clear), 22 (its two lines, no tooltip); 3, 5, 6, 7 and 13 keep their steps; new: 30 (its destination), 31 (the logo above or beside its lines). `features/screen-sizes.feature` (S4, S6, S7, S8, S13, S27, S31), changed: 1 and 6 (the word "Descargar" of the CV button); new: 12 (what the hero never drops); retired: 7. `features/navigation.feature` (S5, S13, S20, S26, S29), new: 13 (the code on the toggle), 14 (the Tab order of the hero). `features/project-page.feature` (S5), new: 63 (the code on the ten pages). `features/delivery.feature` (S2, S3, S15, S26, S32), changed: 8 (the row "hero"); 5 and 7 keep their steps; new: 12 (the printed seal). `features/view-transition.feature` (S15, S17, S18, S19), changed: 4 (its comment); new: 15 (leaving by the seal), 16 (arriving where the panel is not in view), 17 (the ways back to the panel after the seal), 18 (the chain when arriving by the seal). Retired indices are not reused. Panel format 14 keeps its steps and passes before and after; only its comment changed (D24, D25).
+- QA: `qa/online-cv.md` Flow 1 steps 4 to 9; Flow 2 steps 1, 2 and 6; Flow 3 step 1; Flow 5 steps 2 to 4; Flow 6 steps 1 and 3; Flow 7 steps 2 to 6; Flow 8 step 2; Flow 9 step 4; Flow 10 step 3; Flow 12 step 2b; Flow 17 steps 1, 4 and 6; Flow 29 steps 5, 6, 8, 12, 14 and 15; Flow 47 steps 3i, 3j and 3k. What covers what, the sizes with the browser's bars showing, one row or two and the focus rings are checked there and not in Gherkin.
+
 ### Traceability (@s ↔ test)
 
+- S1: design «Design 3», «Design 10»; bdd-logo «bdd-pipeline logo 3», «bdd-pipeline logo 22»
+- S2: delivery «Delivery 8»; bdd-logo «bdd-pipeline logo 30»
+- S3: delivery «Delivery 12»; bdd-logo «bdd-pipeline logo 7», «bdd-pipeline logo 13»
+- S4: screen-sizes «Screen sizes 12»; QA Flow 7 step 2
+- S5: navigation «Navigation 13», «Navigation 9», «Navigation 10», «Navigation 11» (9 to 11 unchanged); project-page «Project page 63», «Project page 9», «Project page 10» (9 and 10 unchanged)
+- S6: screen-sizes «Screen sizes 1»; design «Design 16»
+- S7: screen-sizes «Screen sizes 12»; bdd-logo «bdd-pipeline logo 4»
+- S8: design «Design 16»; screen-sizes «Screen sizes 6»; bdd-logo «bdd-pipeline logo 9»
+- S9: design «Design 15»; panel-format «Panel format 14» (unchanged)
+- S10: bdd-logo «bdd-pipeline logo 30»
+- S11: bdd-logo «bdd-pipeline logo 4», «bdd-pipeline logo 5», «bdd-pipeline logo 13», «bdd-pipeline logo 22», «bdd-pipeline logo 31» (5 unchanged)
+- S12: bdd-logo «bdd-pipeline logo 9», «bdd-pipeline logo 22»
+- S13: screen-sizes «Screen sizes 12»; navigation «Navigation 5», «Navigation 14» (5 unchanged); QA Flow 5 step 3, Flow 6
+- S14: bdd-logo «bdd-pipeline logo 14»; QA Flow 7 step 3, Flow 29 step 6
+- S15: view-transition «View transition 15»; delivery «Delivery 12»; bdd-logo «bdd-pipeline logo 7»
+- S16: bdd-logo «bdd-pipeline logo 8»
+- S17: view-transition «View transition 4», «View transition 15», «View transition 16», «View transition 17»
+- S18: view-transition «View transition 15», «View transition 16», «View transition 17»
+- S19: view-transition «View transition 18»
+- S20: design «Design 6»; navigation «Navigation 6» (both unchanged); QA Flow 7 step 1, Flow 8
+- S21: design «Design 3»
+- S22: design «Design 10»
+- S23: design «Design 11»; contact-and-facts «Contact and facts 1» (unchanged: the line of the contact panel)
+- S24: design «Design 12»
+- S25: design «Design 13», «Design 14»
+- S26: design «Design 15»; delivery «Delivery 5» (unchanged); navigation «Navigation 14»
+- S27: screen-sizes «Screen sizes 12»; design «Design 18»; QA Flow 7 step 5
+- S28: design «Design 16», «Design 17»
+- S29: navigation «Navigation 14»; QA Flow 5 step 3
+- S30: bdd-logo «bdd-pipeline logo 14»; QA Flow 7 steps 3 and 4
+- S31: screen-sizes «Screen sizes 12»; QA Flow 7 step 2
+- S32: delivery «Delivery 7» (unchanged); QA Flow 7 step 6, Flow 12 step 2b
+
 ## core
+**Allowed edits**: `src/core/panels.mjs`, `tests/core/`
+**Rules**: S9, S21, S22, S23 (data).
+- Done in the sample: the three facts of `panels.mjs`, values and labels, in both languages. The role, the specialization, the button texts and `UI.builtWith` are already right and do not change; neither do `cv.html`, `cv.pdf` and `FIT_SIZES`.
+- Missing: the two comments of `panels.mjs` that give the seal a tooltip or a place of its own (over `UI.builtWith` and over `builtWith` of the hero): the seal shows the text and is named by it, only the badges have it as their tooltip (D26); the title of the matching test in `tests/core/panel-format.test.mjs`.
+- Missing tests: the three facts exactly, in order and in both languages; the role equal to the one of `cv.html`; the "25 años" line of the contact panel unchanged. No core test is red on the sample.
 
 ## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- Names: "the built-with mark of the hero panel" is the logo inside the seal (`logo()` in `steps/pieces.ts`), and "the hero's quality seal" the whole link with its words (`[data-role="site-seal"]`).
+- Existing steps to change (D24):
+  - `the hero link "…" downloads cv.pdf` compares the raw text: read the name without what is `aria-hidden`.
+  - `sealIsClear` measures the whole seal, two lines included, and serves the new form `the hero's quality seal sits clear of every text and button of the hero`.
+  - `I activate the <project> panel's detail link`: a visitor clicks a panel they see, so the step brings that panel into view first; from then on `view-transition` 2, 4, 12 and 13 leave with the panel in view, as D21 asks. The panels need positions, in the open page and in `openBuilt`, since jsdom gives every box 0: the panel in view (`w.viewport.panel` when leaving, the address's panel or the one the browser restores when arriving) crosses the middle of the screen and no other does.
+  - `piece()`: `hero's email button` goes, from `PHONE_DROPS` too; in its place `word "Descargar" of the hero's CV button`, hidden from view and still read. New: `code of the language toggle` (it is read on the project pages too), `logo of the hero's quality seal`.
+  - `I go back to the portfolio by <way>` also takes `the usage row "<name>" of the bdd-pipeline project page`.
+- New forms:
+  - `the hero holds, in order, the name, the role "<role>", the specialization "<specialization>", three facts, three buttons, the 3D figure and the quality seal`
+  - `the hero has 3 facts`, `fact <position> of the hero reads "<fact>", with the label "<label>"`
+  - `cv.html states "<claim>"` (the text of the page, tags aside)
+  - `the facts of the hero are three <layout>, each fact <place> its label, <rule>` (`lines`, `beside`, `with no border`; `columns`, `over`, `split by hairlines`), `no fact of the hero sits in a box of its own`
+  - `no text of the hero is under <minimum>px` (every text shown, the seal's included), `the specialization of the hero is smaller than its role`, `no fact of the hero and no label of a fact is under <minimum>px`
+  - `the hero has 3 buttons`, `button <position> of the hero is "<button>", <style>, and leads to <destination>` (`filled with the lime accent`, `outlined`; an address or `the download of cv.pdf`)
+  - `the buttons of the hero show, in order, "<contact>", "<projects>" and "<cv>"` (what is seen, arrows included), `screen readers get the buttons of the hero, in order, as "<contact>", "<projects_name>" and "<cv_name>"`
+  - `the contact button of the hero <width>` (`takes the width that is left in the row`, `is as wide as its text`)
+  - `I hover over the contact button of the hero`, `a ring shows around the contact button of the hero` (none before the hover)
+  - `no bdd-pipeline logo other than the hero's quality seal is a link or inside one`
+  - `screen readers get the bdd-pipeline insignia as "bdd-pipeline"`, `screen readers get the hero's quality seal as the link "<name>"` (the name comes from its text: no `aria-label`, no `role="img"`)
+  - `the hero's quality seal shows the lines "<first_line>" and "<second_line>"`, `the hero's quality seal has no tooltip`
+  - `I activate the hero's quality seal` (a navigation, as the detail links)
+  - `the logo of the hero's quality seal stands <place> its two lines` (`above`, `beside`)
+  - `the hero shows its name, its three facts, its three buttons and its quality seal`
+  - `the language toggle shows "<code>" and nothing else` (on the portfolio and on every project page)
+  - `stop <position> of the Tab order is <control>` (`the language toggle`, `the hero link "…"`, `the hero's quality seal`, `the bdd-pipeline panel's detail link`)
+  - `the hero's quality seal is printed with the lines "<first_line>" and "<second_line>" in dark ink`, `the hero's quality seal is printed at the left margin, where the name of the hero starts`
+  - `no element of the portfolio carries a transition name while the transition runs` (it fails when no transition runs), `the <panel> panel is in view`
+- Retired forms, nothing calls them: `the hero shows the name, the role, the specialization and the CV download`; `the hero shows the facts "…", "…" and "…"`; `the built-with mark of the hero panel is named "…" with the same tooltip`; `the built-with mark of the hero panel sits clear of every text and button of the hero`; `no bdd-pipeline logo is a link or inside one`; `screen readers get the bdd-pipeline insignia as "bdd-pipeline" and the built-with mark of the hero panel as "…"`.
+- `equivalence.ts`: in Design 13 and 14 `minimum` is a floor, so a lower one can only pass more, as `height` in "pixels high".
+- `pendientes.txt`: `design`, `screen-sizes`, `navigation` and `project-page` leave it here once green on the sample. `bdd-logo` (31, the logo beside its lines), `delivery` (12, the left margin) and `view-transition` (15 to 17) stay red until ui does D19 (a), D19 (h) and D21.
 
 ## ui
+**Allowed edits**: `src/ui/render.mjs`, `src/ui/styles.css`, `src/ui/flow.mjs`, `src/main.mjs`, `tests/ui/`, `e2e/online-cv.mjs`, `scripts/vt.mjs`, `assets/og-image.jpg`, `assets/og/en/portfolio.jpg`, `docs/pipeline/pendientes.txt`
+**Rules**: S3 to S8, S10 to S20, S24 to S32.
+- Done in the sample: the order, style and texts of the buttons, the verb hidden below 720px, the arrows, the hover ring, the facts as lines and columns, the text sizes, the seal as a link with its words and its 48px logo, the code on the toggle (portfolio and pages). D20 lists what was measured and holds: check it, do not redo it. The look at the sizes the user saw stays as approved.
+- Missing, the defects of D19, all of them:
+  - (a) upright phones at most 600px tall: the seal's logo beside its two lines, and the seal off "CV ↓" (375x550, 360x560).
+  - (b) 360x800 and 360x844, and (c) 732x412: the seal's words off the figure's arm; D19 gives the tried heights of the figure, 78vw and 38vw at most.
+  - (d) on its side under 360px tall (568x320, 667x331): the buttons inside the first screen, the figure off the third fact and off the seal's words.
+  - (e) 320px wide: two rows are allowed, with nothing cut or covered.
+  - (f) 960px wide in Spanish: the three buttons on one row.
+  - (g) 640x480: the figure off the CV button.
+  - (h) print: the seal at the left margin.
+  - (i) 1200x630: the hero fits whole.
+- Missing, D21: a panel carries its shared names, leaving and returning, only when it is the one crossing the middle of the screen. Two places in `src/ui/flow.mjs` name it: `enableFlow` (`pageswap`, and `pagereveal` from the back/forward cache) and the inline `loaderScript` of the built page. The ways back to `#bdd-pipeline` must keep travelling: check that at the reveal the browser is already placed on the panel.
+- Missing, D22: after (i), `npm run build`, `npm run og` and `npm run build` again; commit only the two pictures of the allowed edits.
+- Tests: in `tests/ui/render.test.mjs` the two seal tests are red on the sample; add the buttons, the facts and the toggle's code on the portfolio and on a page. `tests/ui/flow.test.mjs`: panels with a position, and the case of a panel out of view, both ways.
+- `scripts/vt.mjs`: a way to leave from the hero by the seal, to freeze its trip.
+- `e2e/online-cv.mjs`: Flow 1 (the facts, the raw text of the download), Flow 2 (the code), Flow 3 (the globe's messages), Flow 5 (the whole Tab order), Flow 6 (the taps), Flow 7 (three buttons and not `slice(0, 2)`, the sizes of steps 2 to 6, the figure's drawn pixels), Flow 8 (`main *` leaves out the toggle), Flow 9 and 29 (the printed seal), Flow 17 (`email` goes from the drops and from the tree's absences), Flow 29 (size, name, tooltip, click and Tab of the seal, whose centre now navigates), Flow 47 (steps 3i to 3k, in a part of its own).
+- `pendientes.txt` is empty when this role ends.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): `npm run qa -- 1 2 3 4 5 6 7 8 9 10 11 12 17 29 30 35 47 48`
 
 ## cleaner
+Files to clean (the ones this feature changes): `src/core/panels.mjs`, `src/ui/render.mjs`, `src/ui/art.mjs`, `src/ui/styles.css`, `src/ui/flow.mjs`, `src/main.mjs`, `acceptance/steps/index.ts`, `acceptance/steps/flow.ts`, `acceptance/steps/pieces.ts`, `acceptance/steps/built.ts`, `acceptance/steps/world.ts`, `acceptance/equivalence.ts`, `tests/core/`, `tests/ui/render.test.mjs`, `tests/ui/flow.test.mjs`, `e2e/online-cv.mjs`, `scripts/vt.mjs`.
+- D16 and D26, what goes once a search confirms no reader: the `mini` branch of `bddMark` (the `mini` class stays while the seal's style uses it), the whole `ICONS` of `art.mjs` and its import in `render.mjs`, the `.icon-btn svg` rules and `.icon-btn.accent`. `CASE_ICONS` and `TILE_ICONS` stay.
+- In `styles.css` the sample added to `.hero` rules it also kept: join the repeated ones (`.hero h1` in the 960px block, `.icon-btn`), and correct the comment over `.built-with` ("larger").
+- The comments of `flow.mjs` say that the panel of the page carries the names: now only when it is in view.
 
 ## architect
+Boundaries to check, and the invariants worth a property test: the texts of the hero, the seal and the toggle are data of `src/core` and `ui` only draws them; the short CV button is the same text with a part hidden from view, with no second string; the code on the toggle is the `lang` of the language it leads to; whether a panel is in view is decided the same way in `enableFlow` and in the inline script; the hero has three facts, each in both languages; no link of the hero leads outside the site but the email.
 
 ## hardener
+Core files and features to mutate: `src/core/panels.mjs`; `features/design.feature`, `features/bdd-logo.feature`, `features/screen-sizes.feature`, `features/navigation.feature`, `features/project-page.feature`, `features/delivery.feature`, `features/view-transition.feature`, and `features/panel-format.feature` (only a comment changed, so its stamp has to be renewed).
 
 ## qa
+New or changed flows, and what only QA covers: `npm run qa -- 1 2 3 4 5 6 7 8 9 10 11 12 17 29 30 35 47 48`
+- Flow 7: the figure and the seal cover nothing, at the R14 sizes and with the browser's bars showing, upright from 360x560 to 430x932 and on their side from 568x320 to 932x430 (S14, S30, S31); one row of buttons (S27); 640x480; 1200x630.
+- Flow 6: the taps on the three buttons and the seal at the short phones, where the sample failed.
+- Flow 5: the Tab order with a whole focus ring at each stop. Flow 8: the toggle's code over every panel.
+- Flow 9 and 29: the printed seal at the left margin with its words.
+- Flow 12: the two pictures of the link preview, looked at.
+- Flow 47 steps 3i to 3k: frozen frames of the trip from the hero and back; nothing flies in from outside the screen.

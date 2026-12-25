@@ -841,3 +841,34 @@ Feature: Project page
       | position | action                  | shift |
       | 1        | hover over              | 3     |
       | 6        | focus with the keyboard | 3     |
+
+  # On the ten project pages the language toggle shows the code of the language it leads to, as on the portfolio (R19, R48).
+  @s5
+  # Project page 63
+  Scenario: Project page 63
+    Given I open the <project> project page in <language>
+    Then the language toggle shows "<code>" and nothing else
+    And the code of the language toggle is hidden from screen readers
+
+    Examples:
+      | project               | language | code |
+      | bdd-pipeline          | Spanish  | EN   |
+      | bdd-pipeline          | English  | ES   |
+      | Germinator            | Spanish  | EN   |
+      | Germinator            | English  | ES   |
+      | Tareas Hogar          | Spanish  | EN   |
+      | Tareas Hogar          | English  | ES   |
+      | Turnero               | Spanish  | EN   |
+      | Turnero               | English  | ES   |
+      | reiBOT                | Spanish  | EN   |
+      | reiBOT                | English  | ES   |
+      | Curso Inicial         | Spanish  | EN   |
+      | Curso Inicial         | English  | ES   |
+      | Cinema CEFI           | Spanish  | EN   |
+      | Cinema CEFI           | English  | ES   |
+      | Pyzza!                | Spanish  | EN   |
+      | Pyzza!                | English  | ES   |
+      | Centro de Estudiantes | Spanish  | EN   |
+      | Centro de Estudiantes | English  | ES   |
+      | Menú                  | Spanish  | EN   |
+      | Menú                  | English  | ES   |

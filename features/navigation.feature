@@ -152,3 +152,32 @@ Feature: Navigation
       | 16       | skills                     |
       | 17       | education                  |
       | 18       | contact                    |
+
+  # The language toggle shows the code of the language it leads to, in place of a globe; assistive technology gets its name and not the code (R19).
+  @s5
+  # Navigation 13
+  Scenario: Navigation 13
+    Given I open the portfolio in <language>
+    Then the language toggle shows "<code>" and nothing else
+    And the code of the language toggle is hidden from screen readers
+
+    Examples:
+      | language | code |
+      | Spanish  | EN   |
+      | English  | ES   |
+
+  # Tab goes through the hero in this order: the language toggle, the three buttons, the quality seal, and then what the bdd-pipeline panel holds (R62, R10).
+  @s13 @s26 @s29
+  # Navigation 14
+  Scenario: Navigation 14
+    Given I open the portfolio with no stored language
+    Then stop <position> of the Tab order is <control>
+
+    Examples:
+      | position | control                              |
+      | 1        | the language toggle                  |
+      | 2        | the hero link "Contactame"           |
+      | 3        | the hero link "Ver proyectos"        |
+      | 4        | the hero link "Descargar CV"         |
+      | 5        | the hero's quality seal              |
+      | 6        | the bdd-pipeline panel's detail link |

@@ -5,8 +5,8 @@
 
 Feature: Screen sizes
 
-  # Secondary content drops to fit one screen, by screen size: on phones the hero's email button, the ghost, the bdd-pipeline chips and role line, the FAU tiles and the Mate, Tinta y Disparate flow; on the short phone also the caption under the Germinator capture, reiBOT's chips and the board render. The project panels carry no bullets, tags, thumbnails, receipt or polaroids to trim (R14, R24, R58).
-  @s11 @s12
+  # Secondary content drops to fit one screen, by screen size: on phones the word "Descargar" of the hero's CV button, the ghost, the bdd-pipeline chips and role line, the FAU tiles and the Mate, Tinta y Disparate flow; on the short phone also the caption under the Germinator capture, reiBOT's chips and the board render. The project panels carry no bullets, tags, thumbnails, receipt or polaroids to trim (R14, R24, R58, R62).
+  @s6
   # Screen sizes 1
   Scenario: Screen sizes 1
     Given the screen is <size>
@@ -15,13 +15,13 @@ Feature: Screen sizes
 
     Examples:
       | size    | piece                                        |
-      | 390x844 | hero's email button                          |
+      | 390x844 | word "Descargar" of the hero's CV button     |
       | 390x844 | Given/When/Then ghost                        |
       | 390x844 | bdd-pipeline stack chips                     |
       | 390x844 | line saying what each bdd-pipeline role does |
       | 390x844 | FAU tiles                                    |
       | 390x844 | Mate, Tinta y Disparate publish flow         |
-      | 360x640 | hero's email button                          |
+      | 360x640 | word "Descargar" of the hero's CV button     |
       | 360x640 | Given/When/Then ghost                        |
       | 360x640 | bdd-pipeline stack chips                     |
       | 360x640 | line saying what each bdd-pipeline role does |
@@ -101,8 +101,8 @@ Feature: Screen sizes
       | 390x844 |
       | 844x390 |
 
-  # Screen readers get the full text at every size: what a size trims, and the text alternative of a trimmed image, stay available; the caption under the Germinator capture is the exception (R25).
-  @s12 @s15
+  # Screen readers get the full text at every size: what a size trims, and the text alternative of a trimmed image, stay available; the caption under the Germinator capture is the exception (R25, R62).
+  @s8
   # Screen sizes 6
   Scenario: Screen sizes 6
     Given the screen is 360x640
@@ -111,24 +111,12 @@ Feature: Screen sizes
 
     Examples:
       | piece                                     |
+      | word "Descargar" of the hero's CV button  |
       | bdd-pipeline stack chips                  |
       | FAU tiles                                 |
       | Mate, Tinta y Disparate publish flow      |
       | reiBOT's chips                            |
       | fan controller's board render description |
-
-  # The hero's email button is a control: where it drops, it drops for screen readers too (R25).
-  @s13
-  # Screen sizes 7
-  Scenario: Screen sizes 7
-    Given the screen is <size>
-    And I open the portfolio with no stored language
-    Then the hero's email button is hidden from screen readers
-
-    Examples:
-      | size    |
-      | 360x640 |
-      | 390x844 |
 
   # Pieces that repeat or decorate content read elsewhere stay hidden from screen readers: reiBOT's phone header and input bar, the Curso Inicial window header and the ghost (R25, R43, R46).
   @s13 @s28 @s68 @s81
@@ -194,3 +182,29 @@ Feature: Screen sizes
       | 390x844  |
       | 768x1024 |
       | 1440x900 |
+
+  # The hero's name, three facts, three buttons and quality seal never drop, phones on their side and phones with the browser's bars showing included (R24, R62, R40, R14).
+  @s4 @s7 @s13 @s27 @s31
+  # Screen sizes 12
+  Scenario: Screen sizes 12
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the hero shows its name, its three facts, its three buttons and its quality seal
+
+    Examples:
+      | size      |
+      | 320x568   |
+      | 360x560   |
+      | 360x640   |
+      | 390x844   |
+      | 430x932   |
+      | 568x320   |
+      | 667x375   |
+      | 844x390   |
+      | 932x430   |
+      | 768x1024  |
+      | 1024x768  |
+      | 1280x720  |
+      | 1366x768  |
+      | 1440x900  |
+      | 1920x1080 |

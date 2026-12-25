@@ -223,7 +223,7 @@ Feature: Panel format
       | Spanish  | fan controller | Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz; si falla el sensor o se traba uno de los ventiladores, los lleva al 100 %.                         |
       | English  | fan controller | KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM; if the sensor fails or a fan jams, it drives them to 100%.                                  |
 
-  # The hero's contact jump reads "Contactame" / "Get in touch" instead of "Escribime" / "Email me"; where it leads does not change (R34).
+  # The hero's contact button reads "Contactame" / "Get in touch" instead of "Escribime" / "Email me" and opens the email; it does not jump to the contact panel (R34, R62).
   @s37
   # Panel format 14
   Scenario: Panel format 14

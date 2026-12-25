@@ -44,7 +44,8 @@ Feature: Delivery
     Then dist/ contains the static site and a CNAME for reimon.dev
     And dist/ ships cv.pdf and cv.html unchanged
 
-  # The hero downloads the printable CV (R9).
+  # The hero downloads the printable CV; the arrow the button shows on phones is not part of its name (R9, R62).
+  @s26
   # Delivery 5
   Scenario: Delivery 5
     Given I open the portfolio with no stored language
@@ -57,14 +58,15 @@ Feature: Delivery
     Then every image below the hero loads lazily
     And the faculty logo has a narrow version for small screens
 
-  # The page has a title, a description, a link preview and a favicon (R16).
+  # The page has a title, a description, a link preview and a favicon (R16, §6).
+  @s32
   # Delivery 7
   Scenario: Delivery 7
     Given I open the portfolio with no stored language
     Then the page has a title, a description, a link preview image and a favicon
 
-  # Only the public links are anchors: 6 links lead outside the site; the Tareas Hogar and Menú panels link their project pages, not their repositories or the live Menú app; private or internal projects and the FAU panel are text without a link; Curso Inicial, Cinema CEFI and the vegan pizza venture link only their project pages, and the Student Union panel links only its project page, not the class playlists (R5, R29, R32, R37, R44, R53, R54, R55, R56, R57).
-  @s3 @s4 @s26
+  # Only the public links are anchors: 6 links lead outside the site; the Tareas Hogar and Menú panels link their project pages, not their repositories or the live Menú app; private or internal projects and the FAU panel are text without a link; Curso Inicial, Cinema CEFI and the vegan pizza venture link only their project pages, and the Student Union panel links only its project page, not the class playlists; the hero's quality seal leads inside the site (R5, R40, R29, R32, R37, R44, R53, R54, R55, R56, R57).
+  @s2
   # Delivery 8
   Scenario: Delivery 8
     Given I open the portfolio with no stored language
@@ -73,6 +75,7 @@ Feature: Delivery
 
     Examples:
       | panel                 |
+      | hero                  |
       | Turnero del CED       |
       | Germinator            |
       | Tareas Hogar          |
@@ -157,3 +160,17 @@ Feature: Delivery
       | Curso Inicial seal                           |
       | reiBOT's chips                               |
       | reiBOT's quoted messages                     |
+
+  # The hero's quality seal prints its two lines in dark ink with its logo, and starts at the left margin as the rest of the hero does, not centred on the page (R7, R40).
+  @s3 @s15
+  # Delivery 12
+  Scenario: Delivery 12
+    Given I open the portfolio in <language>
+    When I print the portfolio
+    Then the hero's quality seal is printed with the lines "<first_line>" and "<second_line>" in dark ink
+    And the hero's quality seal is printed at the left margin, where the name of the hero starts
+
+    Examples:
+      | language | first_line     | second_line  |
+      | Spanish  | Construido con | bdd-pipeline |
+      | English  | Built with     | bdd-pipeline |
