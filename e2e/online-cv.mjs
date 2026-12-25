@@ -287,6 +287,82 @@ async function tap(x, y) {
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 
+// The hero's sizes beyond FIT_SIZES: the phones people carry with the browser's bars showing, upright and on their side (R62, Flow 7).
+const UPRIGHT_PHONES = ['360x560', '375x550', '360x640', '360x800', '360x844', '375x812', '384x854', '390x844', '412x915', '430x932'];
+const PHONES_ON_THEIR_SIDE = ['568x320', '640x360', '667x331', '667x375', '732x412', '740x360', '844x390', '932x430'];
+
+// What the hero's figure draws, not the empty corners of its box: the middles of its opaque pixels, on a grid 400 wide.
+const FIGURE = `(async () => {
+  const figure = document.querySelector('#hero .portrait');
+  await figure.decode();
+  const canvas = new OffscreenCanvas(400, Math.round(400 * figure.naturalHeight / figure.naturalWidth));
+  const context = canvas.getContext('2d');
+  context.drawImage(figure, 0, 0, canvas.width, canvas.height);
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const box = figure.getBoundingClientRect();
+  const points = [];
+  for (let y = 0; y < canvas.height; y++) for (let x = 0; x < canvas.width; x++) if (data[4 * (y * canvas.width + x) + 3] > 25)
+    points.push([box.left + (x + .5) * box.width / canvas.width, box.top + (y + .5) * box.height / canvas.height]);
+  return points;
+})()`;
+
+// The hero as it is laid out, from its own top: its texts line by line (the lime dot after the name apart), its buttons and its seal; what the
+// figure or the seal covers; what runs off the screen; how many rows the buttons take and how far down the last of them ends (R40, R62).
+const HERO = `(async () => {
+  scrollTo({ top: 0, behavior: 'instant' });
+  const hero = document.querySelector('#hero');
+  const plain = ({ left, top, right, bottom }) => ({ left, top, right, bottom });
+  const lines = (node) => {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode()) { const range = document.createRange(); range.selectNodeContents(walker.currentNode); found.push(...[...range.getClientRects()].filter((box) => box.width > 1.5)); }
+    return found.map(plain);
+  };
+  // The dot is a generated text, which has no box to read: a real one takes its place while it is measured.
+  const title = hero.querySelector('h1');
+  const muted = Object.assign(document.createElement('style'), { textContent: '#hero h1::after { content: none !important; }' });
+  document.head.append(muted);
+  const dot = Object.assign(document.createElement('span'), { textContent: '.' });
+  title.append(dot);
+  const things = [{ what: 'the dot after the name', ...plain(dot.getBoundingClientRect()) }];
+  dot.remove(); muted.remove();
+  for (const node of hero.querySelectorAll('h1, .role, .sub, .facts dt, .facts dd')) for (const box of lines(node)) things.push({ what: node.textContent, ...box });
+  const buttons = [...hero.querySelectorAll('.controls a')].map((button) => ({ what: button.dataset.role, ...plain(button.getBoundingClientRect()) }));
+  things.push(...buttons);
+  const link = hero.querySelector('[data-role="site-seal"]');
+  const seal = { what: 'the seal', ...plain(link.getBoundingClientRect()) };
+  const figure = await ${FIGURE};
+  const drawnOn = (box) => figure.some(([x, y]) => x > box.left && x < box.right && y > box.top && y < box.bottom);
+  const covered = things.concat(seal, lines(link.querySelector('.seal-text')).map((box) => ({ what: 'the words of the seal', ...box }))).filter(drawnOn).map(({ what }) => 'the figure over ' + what)
+    .concat(things.filter((box) => Math.min(box.right, seal.right) > Math.max(box.left, seal.left) && Math.min(box.bottom, seal.bottom) > Math.max(box.top, seal.top)).map(({ what }) => 'the seal over ' + what));
+  const own = hero.getBoundingClientRect();
+  return { covered: [...new Set(covered)], buttons: buttons.length, rows: new Set(buttons.map(({ top }) => Math.round(top))).size,
+    off: things.concat(seal).filter(({ left, right, top, bottom }) => left < 0 || right > innerWidth || top < own.top || bottom > own.bottom).map(({ what }) => what),
+    end: Math.max(...things.map(({ bottom }) => bottom)) - own.top, height: own.height, screen: innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
+})()`;
+
+// The worst contrast of a text on the painted screen: its ink against every pixel drawn behind its letters, through whatever lies over the page.
+async function worstRatio(selector) {
+  const clip = await evaluate(`(() => { const node = document.querySelector(${JSON.stringify(selector)}); const range = document.createRange(); range.selectNodeContents(node);
+    const { left, top, width, height } = range.getBoundingClientRect();
+    document.head.append(Object.assign(document.createElement('style'), { id: 'no-letters', textContent: '* { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; }' }));
+    return { x: left + scrollX, y: top + scrollY, width, height, scale: 1 }; })()`);
+  await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
+  const { data } = await send('Page.captureScreenshot', { format: 'png', clip });
+  return evaluate(`(async () => {
+    ${COLOUR_TOOLS}
+    const node = document.querySelector(${JSON.stringify(selector)});
+    document.getElementById('no-letters').remove();
+    const image = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob());
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d'); context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, image.width, image.height).data;
+    const ink = luminance(parse(getComputedStyle(node).color));
+    let worst = Infinity;
+    for (let at = 0; at < pixels.length; at += 4) { const behind = luminance({ r: pixels[at], g: pixels[at + 1], b: pixels[at + 2] }); worst = Math.min(worst, (Math.max(ink, behind) + 0.05) / (Math.min(ink, behind) + 0.05)); }
+    return worst;
+  })()`);
+}
+
 // ---------- Flows ----------
 
 const flows = [];
@@ -307,10 +383,67 @@ flow('Flow 1 — First visit', async () => {
   const hero = await evaluate(`document.querySelector('#hero').innerText`);
   for (const fact of [panel('hero').role.es, panel('hero').subtitle.es, ...panel('hero').facts.flatMap(({ value, label }) => [value.es, label.es]),
     panel('hero').jumps.projects.es, panel('hero').jumps.contact.es]) assert.ok(hero.includes(fact), fact);
-  assert.deepEqual(['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT', '25 años', '4 sistemas', 'Open source', 'Ver proyectos', 'Contactame'].filter((text) => !hero.includes(text)), []);
+  // Step 4: what it says, word for word, and its three buttons in order, in both languages.
+  const FACTS = {
+    es: [['+20 años', 'de programación autodidacta'], ['4 sistemas', 'usados por estudiantes de la Universidad de La Plata'], ['Open source', 'Neurohogar, herramientas para hogares neurodivergentes']],
+    en: [['20+ years', 'of programming, self-taught'], ['4 systems', 'used by students at the University of La Plata'], ['Open source', 'Neurohogar, tools for neurodivergent homes']]
+  };
+  const LINES = { es: ['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT'], en: ['IT Consultant', 'Web Development, Linux Systems & IoT'] };
+  const LIME = 'rgb(232, 255, 89)';
+  const NO_FILL = 'rgba(0, 0, 0, 0)';
+  const WIDE_BUTTONS = { es: ['Contactame', 'Ver proyectos ↓', 'Descargar CV'], en: ['Get in touch', 'See projects ↓', 'Download CV'] };
+  const PHONE_BUTTONS = { es: ['Contactame', 'Ver proyectos', 'CV ↓'], en: ['Get in touch', 'See projects', 'CV ↓'] };
+  // The buttons as they are seen: the words and arrows on the picture, whether they are filled, and what each measures.
+  const readHero = () => evaluate(`(() => {
+    const shown = (node) => { const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT); const parts = []; while (walker.nextNode()) if (${SEEN}(walker.currentNode.parentElement)) parts.push(walker.currentNode.textContent.trim()); return parts.join(' '); };
+    const hero = document.querySelector('#hero'); const size = (selector) => parseFloat(getComputedStyle(hero.querySelector(selector)).fontSize);
+    const buttons = [...hero.querySelectorAll('.controls a')];
+    const facts = [...hero.querySelectorAll('.facts > div')];
+    const box = (node) => node.getBoundingClientRect();
+    return { lines: ['.role', '.sub'].map((selector) => hero.querySelector(selector).textContent), facts: facts.map((fact) => [...fact.children].map((part) => part.textContent)),
+      buttons: buttons.map(shown), fills: buttons.map((button) => getComputedStyle(button).backgroundColor), outlined: buttons.map((button) => /inset/.test(getComputedStyle(button).boxShadow)),
+      hrefs: buttons.map((button) => button.getAttribute('href')),
+      // The width the row leaves: the buttons and their gaps take it whole.
+      spare: Math.round(hero.querySelector('.controls').clientWidth - (box(buttons[2]).right - box(buttons[0]).left)),
+      columns: facts.every((fact, at) => !at || box(fact).left >= box(facts[at - 1]).right - 1 && Math.abs(box(fact).top - box(facts[at - 1]).top) < 1), rows: facts.every((fact, at) => !at || box(fact).top >= box(facts[at - 1]).bottom),
+      over: facts.every((fact) => box(fact.children[0]).bottom <= box(fact.children[1]).top + 1), beside: facts.every((fact) => box(fact.children[0]).right <= box(fact.children[1]).left && box(fact.children[0]).top < box(fact.children[1]).bottom),
+      hairlines: facts.map((fact) => parseFloat(getComputedStyle(fact).borderLeftWidth)),
+      boxes: facts.flatMap((fact) => [fact, ...fact.children]).filter((node) => { const style = getComputedStyle(node); return style.backgroundColor !== '${NO_FILL}' || style.boxShadow !== 'none' || ['Top', 'Right', 'Bottom'].some((side) => parseFloat(style['border' + side + 'Width'])); }).length,
+      smallest: Math.min(...[...hero.querySelectorAll('*')].filter((node) => ${SEEN}(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())).map((node) => parseFloat(getComputedStyle(node).fontSize))),
+      factSizes: Math.min(size('dt'), size('dd')), role: size('.role'), sub: size('.sub') };
+  })()`);
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of [...FIT_SIZES, '719x900', ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE]) {
+      await viewport(size);
+      const at = `${size} ${language}`;
+      const found = await readHero();
+      const phone = Number(size.split('x')[0]) < 720;
+      assert.deepEqual([found.lines, found.facts], [LINES[language], FACTS[language]], at);
+      assert.deepEqual(found.buttons, (phone ? PHONE_BUTTONS : WIDE_BUTTONS)[language], `${at}: the buttons as seen`);
+      assert.deepEqual([found.fills, found.outlined], [[LIME, NO_FILL, NO_FILL], [false, true, true]], `${at}: the first one filled, the others outlined`);
+      assert.deepEqual(found.hrefs, ['mailto:contacto@reimon.dev', '#bdd-pipeline', CV_ADDRESS], `${at}: where the buttons lead`);
+      // Steps 6 and 7: lines or columns, and the width "Contactame" takes on phones.
+      assert.deepEqual([found.rows, found.beside, found.columns, found.over], [phone, phone, !phone, !phone], `${at}: the facts ${phone ? 'are lines, each beside its label' : 'are columns, each over its label'}`);
+      assert.deepEqual([found.hairlines, found.boxes], [phone ? [0, 0, 0] : [0, 1, 1], 0], `${at}: ${phone ? 'no border' : 'hairlines between the columns'}, never boxes`);
+      if (phone) assert.equal(found.spare, 0, `${at}: the contact button takes the width that is left`);
+      // Step 8: the text sizes.
+      assert.ok(found.smallest >= 12 && found.sub < found.role && (!phone || found.factSizes >= 13), `${at}: the smallest text is ${found.smallest}px, the facts ${found.factSizes}px, the specialization ${found.sub}px and the role ${found.role}px`);
+    }
+  }
+  await viewport('1440x900');
+  await clickOn('[data-role="language-toggle"]');
+  // Step 5: the contact button gains a ring under the pointer.
+  const contactShadow = () => evaluate(`getComputedStyle(document.querySelector('[data-role="hero-email"]')).boxShadow`);
+  assert.equal(await contactShadow(), 'none');
+  const [hoverX, hoverY] = await evaluate(`(() => { const box = document.querySelector('[data-role="hero-email"]').getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2]; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hoverX, y: hoverY });
+  await sleep(60);
+  assert.match(await contactShadow(), /0px 0px 0px 4px/, 'a ring shows around the contact button');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
   assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
-    return { text: link.textContent.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
+    return { text: link.innerText.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
   assert.deepEqual(download, { text: 'Descargar CV', href: CV_ADDRESS, download: true });
   const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
   assert.equal(pdf.status, 200);
@@ -326,6 +459,9 @@ flow('Flow 2 — Language toggle', async () => {
   const label = () => evaluate(`document.querySelector('[data-role="language-toggle"]').getAttribute('aria-label')`);
   assert.equal(await label(), UI.language.label.es);
   assert.equal(await label(), 'Switch language to English');
+  // The code of the language it leads to, no picture, and its label as the tooltip.
+  const toggle = () => evaluate(`(() => { const node = document.querySelector('[data-role="language-toggle"]'); return [node.innerText.trim(), node.querySelectorAll('svg, img').length, node.title]; })()`);
+  assert.deepEqual(await toggle(), ['EN', 0, 'Switch language to English']);
   await scrollToPanel(panelAt('cinema'));
   const scrolled = await evaluate('scrollY');
   const entries = await evaluate('history.length');
@@ -334,6 +470,7 @@ flow('Flow 2 — Language toggle', async () => {
   await clickOn('[data-role="language-toggle"]');
   assert.equal(await page.language(), 'en');
   assert.equal(await label(), 'Cambiar el idioma a español');
+  assert.deepEqual(await toggle(), ['ES', 0, 'Cambiar el idioma a español']);
   assert.equal(await evaluate('document.title'), UI.title.en);
   assert.equal(await evaluate(`document.querySelector('meta[name="description"]').content`), UI.description.en);
   assert.equal(await evaluate(`document.querySelector('#turnero .work-copy h2').textContent`), panel('turnero').title.en);
@@ -370,12 +507,23 @@ flow('Flow 2 — Language toggle', async () => {
   assert.equal(await label(), 'Switch language to English');
   await reload();
   assert.equal(await page.language(), 'es', 'Spanish was not restored');
+  // Step 6: the same button on the ten project pages: a link with its label, whose code is not read.
+  for (const [language, code] of [['es', 'EN'], ['en', 'ES']]) {
+    if (language === 'en') { await open(); await clickOn('[data-role="language-toggle"]'); }
+    for (const { id } of PAGES) {
+      await open({ path: `${id}/` });
+      assert.deepEqual([await page.language(), ...await toggle()], [language, code, 0, UI.language.label[language]], `/${language}/${id}/`);
+      const tree = await readerTree();
+      assert.equal(tree.filter(({ role, name }) => role === 'link' && name === UI.language.label[language]).length, 1, `/${language}/${id}/: read as a link with its label`);
+      assert.ok(!tree.some(({ name }) => name === code), `/${language}/${id}/: the code is not read`);
+    }
+  }
 });
 
 flow('Flow 3 — One theme, dark', async () => {
   await open({ fresh: true });
-  // Step 1: the corner holds the globe button only.
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-role$="-toggle"]')].map((button) => button.dataset.role)`), ['language-toggle'], 'the globe button is the only corner control');
+  // Step 1: the corner holds the language button only.
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('[data-role$="-toggle"]')].map((button) => button.dataset.role)`), ['language-toggle'], 'the language button is the only corner control');
   assert.equal(await page.theme(), undefined, 'no theme attribute');
   // Step 2: every panel dark, one colour per chapter.
   const paint = (id) => evaluate(`(() => { let node = document.getElementById(${JSON.stringify(id)}); while (node && getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)') node = node.parentElement;
@@ -460,6 +608,40 @@ flow('Flow 5 — Keyboard', async () => {
   await press('Tab');
   assert.notEqual(await page.focused(), 'language-toggle', 'the next Tab leaves the corner');
   assert.equal(await evaluate(`document.activeElement.closest('main') !== null`), true, 'and goes into the page');
+  // Step 3: the order of the hero, each stop with a focus ring that is whole: inside the screen and its panel, and clear of the figure.
+  const stop = () => evaluate(`(async () => {
+    const node = document.activeElement; const style = getComputedStyle(node); const box = node.getBoundingClientRect();
+    const reach = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+    const ring = { left: box.left - reach, top: box.top - reach, right: box.right + reach, bottom: box.bottom + reach };
+    const panel = (node.closest('main > section') ?? document.documentElement).getBoundingClientRect();
+    // The seal stands over the figure, so its ring does too; the buttons stand under it.
+    const over = Number(getComputedStyle(node.closest('.built-with') ?? node).zIndex) > 0;
+    const figure = node.closest('#hero') && !over ? await ${FIGURE} : [];
+    return { name: node.dataset.role ?? node.getAttribute('href'), ringed: style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2,
+      whole: ring.left >= 0 && ring.top >= Math.max(panel.top, 0) && ring.right <= innerWidth && ring.bottom <= Math.min(panel.bottom, innerHeight),
+      covered: figure.some(([x, y]) => x > ring.left && x < ring.right && y > ring.top && y < ring.bottom) };
+  })()`);
+  for (const language of ['es', 'en']) {
+    for (const size of ['1440x900', '390x844']) {
+      await open({ fresh: true, size });
+      // Opened again after the switch: Tab goes on from where the last click was.
+      if (language === 'en') { await clickOn('[data-role="language-toggle"]'); await open({ size }); }
+      for (const name of ['language-toggle', 'hero-email', 'jump-projects', 'cv-download', 'site-seal', 'bdd-pipeline/']) {
+        await press('Tab');
+        // The browser scrolls to a stop that is out of sight.
+        await sleep(name === 'bdd-pipeline/' ? 700 : 60);
+        assert.deepEqual(await stop(), { name, ringed: true, whole: true, covered: false }, `${size} ${language}: the stop ${name}`);
+      }
+    }
+  }
+  // Step 4: Enter on the seal opens the bdd-pipeline page in the same tab.
+  await open({ fresh: true });
+  await evaluate(`document.querySelector('[data-role="site-seal"]').focus()`);
+  const opened = once('Page.loadEventFired');
+  await press('Enter');
+  await opened;
+  await settle();
+  assert.equal(await evaluate('location.pathname'), '/es/bdd-pipeline/', 'Enter on the seal opens the page');
 });
 
 flow('Flow 6 — Touch targets', async () => {
@@ -486,6 +668,24 @@ flow('Flow 6 — Touch targets', async () => {
     assert.ok(link[0] >= 44 && link[1] >= 44, `${size}: the page button is ${link.join('x')}`);
     assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `${size}: the panel fits one screen`);
   }
+  // Step 3: the hero's three buttons and its seal take a finger on their centre and near their four corners.
+  for (const language of ['es', 'en']) {
+    await open({ fresh: true, size: '390x844' });
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of ['320x568', '360x560', '375x550', '360x640', '390x844', '568x320', '844x390']) {
+      await viewport(size);
+      await settle();
+      const missed = await evaluate(`(() => { scrollTo({ top: 0, behavior: 'instant' });
+        return [...document.querySelectorAll('#hero .controls a, #hero [data-role="site-seal"]')].flatMap((control) => {
+          // On the smallest screens the foot of the hero may lie under the fold.
+          control.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+          const { left, top, right, bottom, width, height } = control.getBoundingClientRect(); const near = 8;
+          const points = [[left + width / 2, top + height / 2], [left + near, top + near], [right - near, top + near], [left + near, bottom - near], [right - near, bottom - near]];
+          return points.filter(([x, y]) => document.elementFromPoint(x, y)?.closest('a') !== control).map((point) => control.dataset.role + ' at ' + point.map(Math.round)).concat(width < 44 || height < 44 ? control.dataset.role + ' is small' : []);
+        }); })()`);
+      assert.deepEqual(missed, [], `${size} ${language}: every tap lands on its control`);
+    }
+  }
 });
 
 flow('Flow 7 — One panel per screen', async () => {
@@ -505,18 +705,27 @@ flow('Flow 7 — One panel per screen', async () => {
       }
     }
   }
-  // The hero's first screen on landscape phones: name, facts and the first two buttons, from its own top.
-  for (const size of ['667x375', '740x360', '844x390']) {
-    await viewport(size);
-    await settle();
-    assert.deepEqual(await evaluate(`(() => { const hero = document.querySelector('.hero'); const top = hero.getBoundingClientRect().top;
-      return [hero.querySelector('h1'), hero.querySelector('.facts'), ...[...hero.querySelectorAll('.controls a')].slice(0, 2)].map((node) => { const box = node.getBoundingClientRect(); return box.height > 0 && box.top >= top && box.bottom - top <= innerHeight; }); })()`),
-      [true, true, true, true], `${size}: the hero fits its first screen`);
-  }
   await viewport('844x390');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'landscape phone scrolls sideways');
   assert.equal(await seen('#germinator .hero-phone [data-role="zoom"]'), true, 'the landscape phone shows the capture');
   assert.equal(await count('#germinator .hero-phone [data-role="zoom"]'), 1);
+  await clickOn('[data-role="language-toggle"]');
+  // Steps 2 to 6: the hero at the sizes above, on the phones people carry, and at the sizes where a rule of its own applies.
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of new Set([...FIT_SIZES, ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE, '640x480', '320x568', '960x900', '960x768', '1200x630'])) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const hero = await evaluate(HERO);
+      assert.deepEqual([hero.covered, hero.off, hero.buttons], [[], [], 3], `${at}: nothing of the hero covered, cut or off the screen`);
+      assert.ok(hero.sideways <= 0, `${at}: no sideways scroll`);
+      if (size === '320x568') assert.ok(hero.rows <= 2, `${at}: the buttons take ${hero.rows} rows`);
+      else assert.equal(hero.rows, 1, `${at}: the buttons on one row`);
+      if (PHONES_ON_THEIR_SIDE.includes(size)) assert.ok(hero.end <= hero.screen, `${at}: the name, the facts and the buttons end at ${hero.end} of the first screen's ${hero.screen}`);
+      if (size === '1200x630') assert.ok(hero.height <= hero.screen, `${at}: the hero is ${hero.height}px tall and the link preview cuts it`);
+    }
+  }
   await clickOn('[data-role="language-toggle"]');
 });
 
@@ -619,6 +828,22 @@ flow('Flow 8 — Contrast', async () => {
     assert.deepEqual(await evaluate(audit), [], language);
   }
   await clickOn('[data-role="language-toggle"]');
+  // Step 2: the code on the language button, over whatever scrolls under it, and the seal's two lines, on the painted pixels.
+  const readable = async (selector, at) => { const ratio = await worstRatio(selector); assert.ok(ratio >= 4.5 && ratio < Infinity, `${at}: ${ratio.toFixed(2)} to 1`); };
+  for (const size of ['1440x900', '390x844']) {
+    await viewport(size);
+    await settle();
+    for (const [index, { id }] of PANELS.entries()) {
+      await scrollToPanel(index);
+      await readable('.lang-code', `${size}: the code over ${id}`);
+    }
+    await scrollToPanel(0);
+    for (const line of ['.seal-text', '.seal-text b']) await readable(line, `${size}: ${line} of the seal`);
+  }
+  for (const { id } of PAGES) {
+    await open({ path: `${id}/` });
+    await readable('.lang-code', `${id}/: the code`);
+  }
 });
 
 flow('Flow 9 — Browser print', async () => {
@@ -632,7 +857,7 @@ flow('Flow 9 — Browser print', async () => {
     '#bdd-pipeline .chips', '#bdd-pipeline .roles span', '#pyzza .lead', '#pyzza .browser .bar', '#pyzza .browser img',
     '#centro-estudiantes .poster-photo img', '#centro-estudiantes .lead', '#centro-estudiantes .poster-stats > li',
     '#reibot .chips li', '#reibot .android', '#reibot .chat li', '#reibot .chat blockquote',
-    '.bdd-mark.insignia', '#hero .bdd-mark.mini', '.built-badge', '.built-badge .count'];
+    '.bdd-mark.insignia', '#hero .bdd-mark.mini', '#hero .seal-text', '#hero .seal-text b', '.built-badge', '.built-badge .count'];
   const sample = `({
     hidden: ${JSON.stringify(notPrinted)}.map((selector) => [selector, [...document.querySelectorAll(selector)].every((node) => node.getClientRects().length === 0)]).filter(([, hidden]) => !hidden).map(([selector]) => selector),
     panels: [...document.querySelectorAll('main > section')].filter((section) => getComputedStyle(section).display !== 'none').length,
@@ -811,6 +1036,25 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
     assert.ok(images.has(bare.image), `/${path}: the card of the Spanish page`);
   }
   assert.equal(images.size, 2 * (PAGES.length + 1), 'one share image per page and language');
+
+  // Step 2b: the portfolio's two pictures show the hero as it is now, whole, with no control over it: the site drawn at their size
+  // and the picture differ only by what the JPEG loses.
+  for (const [language, file] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg']]) {
+    await openIn(language, '', '1200x630');
+    await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .progress { visibility: hidden !important; }</style>'); document.activeElement.blur()`);
+    await sleep(500);
+    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    const compared = await evaluate(`(async () => {
+      const pixels = async (url) => { const image = await createImageBitmap(await (await fetch(url)).blob()); const context = new OffscreenCanvas(image.width, image.height).getContext('2d'); context.drawImage(image, 0, 0); return context.getImageData(0, 0, image.width, image.height); };
+      const [now, kept] = [await pixels('data:image/png;base64,${data}'), await pixels('/assets/${file}')];
+      // The share of pixels that changed for good, not by the compression.
+      let changed = 0;
+      for (let at = 0; at < now.data.length; at += 4) if (Math.max(...[0, 1, 2].map((channel) => Math.abs(now.data[at + channel] - kept.data[at + channel]))) > 60) changed++;
+      return { size: [kept.width, kept.height], changed: changed / (now.width * now.height) };
+    })()`);
+    assert.deepEqual(compared.size, [1200, 630], file);
+    assert.ok(compared.changed < 0.005, `${file} is not the hero of today: ${(100 * compared.changed).toFixed(2)}% of it differs (npm run og takes it again)`);
+  }
 });
 
 flow('Flow 13 — Screenshot viewer', async () => {
@@ -1286,12 +1530,12 @@ const STILL_ARRIVAL = `addEventListener('pagereveal', (event) => {
 })`;
 
 flow('Flow 17 — What drops by screen size', async () => {
-  const everywhere = { email: '.hero [data-role="hero-email"]', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
+  const everywhere = { verb: '#hero .verb', ghost: '#bdd-pipeline .ghost', chips: '#bdd-pipeline .chips', does: '#bdd-pipeline .roles span',
     fauTiles: '#fau .scope', mateFlow: '#disparate .mtd-flow', logos: '.bdd-mark, .built-badge', chatHeader: '#reibot .wa-head', quotes: '#reibot .chat blockquote',
     leadershipPoster: '#centro-estudiantes :is(.poster-photo img, .lead, .poster-stats > li)', fauCopy: '#fau :is(.lead, .order li, .bench-photo img)',
-    pageButtons: '.to-page a', captures: '[data-role="zoom"]', pyzzaWindow: '#pyzza .browser' };
+    heroButtons: '#hero .controls a', seal: '#hero :is([data-role="site-seal"], .bdd-mark, .seal-text)', pageButtons: '.to-page a', captures: '[data-role="zoom"]', pyzzaWindow: '#pyzza .browser' };
   const short = { germinatorCaption: '#germinator .hero-phone figcaption', reibotChips: '#reibot .chips', board: '#ventiladores .board' };
-  const phone = new Set(['email', 'ghost', 'chips', 'does', 'fauTiles', 'mateFlow']);
+  const phone = new Set(['verb', 'ghost', 'chips', 'does', 'fauTiles', 'mateFlow']);
   const hiddenAt = (size) => {
     if (size === '844x390') return new Set();
     if (size === '360x640') return new Set([...phone, ...Object.keys(short)]);
@@ -1342,7 +1586,9 @@ flow('Flow 17 — What drops by screen size', async () => {
   const names = tree.map(({ name }) => name).join('\n');
   const missing = Object.entries(texts).flatMap(([name, list]) => list.filter((text) => !names.toLowerCase().includes(text.trim().toLowerCase())).map((text) => `${name}: ${text}`));
   assert.deepEqual(missing, [], 'screen readers still get every trimmed text');
-  assert.ok(!tree.some(({ role, name }) => role === 'link' && name.includes(panel('hero').jumps.contact.es)), 'the hero email button is not in the tree');
+  const { jumps, download } = panel('hero');
+  for (const name of [jumps.contact.es, jumps.projects.es]) assert.equal(tree.filter((node) => node.role === 'link' && node.name === name).length, 1, `the link "${name}" is read, with no arrow`);
+  assert.ok(tree.some((node) => node.role === 'link' && node.name === download.es), 'the CV button is read whole, with no arrow');
   for (const size of [...FIT_SIZES, '844x390']) {
     await viewport(size);
     const text = await readerText();
@@ -2670,7 +2916,8 @@ flow('Flow 28 — Skills panel', async () => {
 
 flow('Flow 29 — bdd-pipeline logo', async () => {
   const BUILT = UI.builtWith;
-  // The three project badges (R40) and the hero's quality seal (D37); Contacto carries none.
+  const SEAL_LINES = { es: ['Construido con', 'bdd-pipeline'], en: ['Built with', 'bdd-pipeline'] };
+  // The project badges and the hero's quality seal, a link with its words (R40); Contacto carries none.
   const BADGED = ['tareas-hogar', 'menu', 'disparate', 'germinator'];
   const DARK_PLATE = 'bdd-logo.svg';
   const LIGHT_PLATE = 'bdd-logo-light.svg';
@@ -2711,7 +2958,12 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
     return { insignia: { box: box(insignia), name: insignia.getAttribute('aria-label'), role: insignia.getAttribute('role'), plate: plate(insignia), before: insignia.nextElementSibling?.id ?? insignia.parentElement.nextElementSibling?.id,
         beside: insignia.getBoundingClientRect().right <= title.getBoundingClientRect().left && insignia.getBoundingClientRect().bottom > title.getBoundingClientRect().top, above: insignia.getBoundingClientRect().bottom <= title.getBoundingClientRect().top + 1,
         focusable: focusable(insignia), shown: seen(insignia) },
-      seal: { box: box(seal), name: seal.getAttribute('aria-label'), role: seal.getAttribute('role'), title: seal.getAttribute('title'), plate: plate(seal), filter: getComputedStyle(seal).filter, focusable: focusable(seal), shown: seen(seal), section: box(seal.closest('section')) },
+      seal: (() => { const link = seal.closest('a'); const text = link.querySelector('.seal-text'); const range = document.createRange(); range.selectNodeContents(text);
+        const lines = [...range.getClientRects()].filter((rect) => rect.width > 2); const mark = seal.getBoundingClientRect();
+        const words = [...text.childNodes].map((node) => { const own = document.createRange(); own.selectNodeContents(node); return { text: node.textContent.trim(), ink: getComputedStyle(node.nodeType === 3 ? text : node).color, ...box(own) }; });
+        return { box: box(seal), link: box(link), words, text: link.textContent, overrides: [link, ...link.querySelectorAll('*'), link.parentElement].filter((node) => ['title', 'aria-label', 'role'].some((name) => node.hasAttribute(name))).length,
+          above: mark.bottom <= Math.min(...lines.map((line) => line.top)), beside: mark.right <= Math.min(...lines.map((line) => line.left)) && mark.top < Math.max(...lines.map((line) => line.bottom)),
+          plate: plate(seal), filter: getComputedStyle(seal).filter, shown: seen(seal) && seen(text), section: box(link.closest('section')), margin: document.querySelector('#hero h1').getBoundingClientRect().left }; })(),
       badges, marks: document.querySelectorAll('.bdd-mark').length, panelsWith: [...new Set([...document.querySelectorAll('.bdd-mark, .built-badge')].map((mark) => mark.closest('section').id))].sort(),
       hero: [...document.querySelectorAll('#hero :is(h1, .role, .sub, .facts > div, .controls a, .controls button)')].filter(seen).map(box),
       lead: document.querySelector('#bdd-pipeline .lead').textContent, scroll: document.documentElement.scrollWidth - innerWidth };
@@ -2761,16 +3013,17 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
         // Step 7: clear of the panel's content.
         assert.deepEqual(badge.covers, [], `${at}: ${id} badge covers nothing`);
       }
-      // Step 5: the hero's seal, larger, with a soft shadow, named.
-      const sealSide = width <= 600 ? 56 : 72;
-      assert.deepEqual([m.seal.box.width, m.seal.box.height], [sealSide, sealSide], `${at}: the seal ${sealSide}px`);
-      assert.deepEqual([m.seal.role, m.seal.name, m.seal.title], ['img', BUILT[language], BUILT[language]], `${at}: the seal named, with its tooltip`);
+      // Step 5: the hero's seal: its logo at 48px with a soft shadow, its two lines under it, and no tooltip or name but its words.
+      assert.deepEqual([m.seal.box.width, m.seal.box.height], [48, 48], `${at}: the seal's logo at 48px`);
+      assert.deepEqual([m.seal.words.map(({ text }) => text), m.seal.text, m.seal.overrides], [SEAL_LINES[language], BUILT[language], 0], `${at}: the seal says what it is, with no tooltip`);
+      assert.ok(m.seal.above && m.seal.words[0].bottom <= m.seal.words[1].top + 1, `${at}: the logo over its two lines`);
       assert.match(m.seal.filter, /drop-shadow/, `${at}: the seal's soft shadow`);
-      assert.ok(m.seal.shown && m.seal.box.right <= m.seal.section.right + 1 && m.seal.box.bottom <= m.seal.section.bottom + 1, `${at}: the seal inside the hero`);
-      // Step 6: clear of the hero's content.
-      assert.ok(m.hero.length >= 5 && clear(m.seal.box, m.hero), `${at}: the seal sits clear of every text and button of the hero`);
-      // Step 8: none takes focus.
-      assert.equal(m.insignia.focusable + m.seal.focusable, 0, `${at}: no logo takes focus`);
+      assert.ok(m.seal.shown && m.seal.link.right <= m.seal.section.right && m.seal.link.bottom <= m.seal.section.bottom && m.seal.link.left > m.seal.section.right - 130, `${at}: the seal at the hero's bottom right`);
+      // Step 6: the whole seal clear of the hero's content, and of the figure (Flow 7 measures the other sizes the same way).
+      assert.ok(m.hero.length >= 5 && clear(m.seal.link, m.hero), `${at}: the seal sits clear of every text and button of the hero`);
+      assert.deepEqual((await evaluate(HERO)).covered, [], `${at}: nothing of the hero covered`);
+      // Step 8: the insignia takes no focus.
+      assert.equal(m.insignia.focusable, 0, `${at}: the insignia takes no focus`);
       // Step 9: plates.
       assert.deepEqual(m.insignia.plate, [LIGHT_PLATE], `${at}: the insignia, light plate`);
       assert.deepEqual(m.seal.plate, [LIGHT_PLATE], `${at}: the seal, light plate`);
@@ -2779,19 +3032,40 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
       if (fitsAt(size) && sizes.indexOf(size) < ALL_SIZES.length) assert.deepEqual(fitProblems(await evaluate(FIT_MEASURE)), [], `fit ${at}`);
     }
   }
-  // Steps 8: clicks and Tab skip the logos.
+  // Step 5: on the short upright phones the logo stands beside its two lines.
+  for (const language of ['es', 'en']) {
+    await openIn(language);
+    for (const size of ['375x550', '360x560']) {
+      await viewport(size);
+      await settle();
+      const { seal } = await read();
+      assert.deepEqual([seal.beside, seal.above, seal.box.width, seal.box.height, seal.words.map(({ text }) => text)], [true, false, 48, 48, SEAL_LINES[language]], `${size} ${language}: the logo beside its two lines`);
+    }
+    // Step 5: a click opens the bdd-pipeline page, in the same tab and language.
+    await open({ size: '1440x900' });
+    const loaded = once('Page.loadEventFired');
+    await clickOn('[data-role="site-seal"]');
+    await loaded;
+    await settle();
+    assert.equal(await evaluate('location.pathname'), `/${language}/bdd-pipeline/`, `${language}: where the seal leads`);
+  }
+  // Step 8: clicks and Tab skip the logos, all but the hero's seal, which is a link.
   await openIn('es');
-  for (const id of ['bdd-pipeline', 'hero', ...BADGED]) {
+  for (const id of ['bdd-pipeline', ...BADGED]) {
     await scrollToPanel(panelAt(id));
     await clickOn(`#${id} :is(.bdd-mark, .built-badge)`);
     assert.equal((await viewerNow()).open, false, `${id}: the logo opens nothing`);
     assert.equal(await evaluate(`document.activeElement.closest('.bdd-mark, .built-badge')`), null, `${id}: the logo takes no focus`);
   }
   await evaluate(`document.querySelector('main').firstElementChild.querySelector('a, button')?.focus()`);
+  let sealed = 0;
   for (let step = 0; step < 120; step++) {
     await press('Tab');
-    assert.equal(await evaluate(`Boolean(document.activeElement?.closest('.bdd-mark, .built-badge'))`), false, 'Tab never lands on a logo');
+    const landed = await evaluate(`(() => { const node = document.activeElement; return { logo: Boolean(node?.closest('.bdd-mark, .built-badge') || node?.querySelector('.bdd-mark, .built-badge') && node !== document.body), seal: node?.dataset.role === 'site-seal', ring: getComputedStyle(node).outlineStyle }; })()`);
+    assert.equal(landed.logo, landed.seal, 'Tab lands on no logo but the seal');
+    if (landed.seal) { sealed++; assert.equal(landed.ring, 'solid', 'the seal shows its ring'); }
   }
+  assert.ok(sealed >= 1, 'Tab reaches the seal');
   // Step 10: a stored light theme changes nothing.
   const before = await read();
   await evaluate(`localStorage.setItem('cv-theme', 'light')`);
@@ -2827,7 +3101,8 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
       // Line boxes repeat their text's words (InlineTextBox): count each text once.
       const names = tree.filter(({ role }) => role !== 'InlineTextBox').map(({ name }) => name.trim()).filter(Boolean);
       assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === 'bdd-pipeline').length, 1, `a11y ${size} ${language}: the insignia`);
-      assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === BUILT[language]).length, 1, `a11y ${size} ${language}: the seal, once`);
+      assert.equal(tree.filter(({ role, name }) => role === 'link' && name === BUILT[language]).length, 1, `a11y ${size} ${language}: the seal, a link, once`);
+      assert.equal(tree.filter(({ role, name }) => (role === 'img' || role === 'image') && name === BUILT[language]).length, 0, `a11y ${size} ${language}: the seal's logo is not read`);
       for (const id of BADGED) {
         const parts = [String(panel(id).scenarios), UI.badge.scenarios[language], UI.badge.verified[language]];
         // The tree lists nodes in no guaranteed order: each part is read, as text; the DOM keeps them in order.
@@ -2845,6 +3120,8 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
     assert.equal(printed.seal.filter, 'none', `${size}: the seal prints without its shadow`);
     assert.ok(printed.insignia.shown && printed.seal.shown, `${size}: the insignia and the seal print`);
     assert.deepEqual([printed.insignia.plate, printed.seal.plate], [[DARK_PLATE], [DARK_PLATE]], `${size}: dark plates`);
+    assert.deepEqual(printed.seal.words.map(({ text, ink }) => [text, ink]), SEAL_LINES.es.map((line) => [line, 'rgb(17, 17, 17)']), `${size}: the seal's two lines in dark ink`);
+    for (const { left } of [printed.seal.box, ...printed.seal.words]) assert.ok(Math.abs(left - printed.seal.margin) <= 1, `${size}: the seal starts at the left margin, with the name (${left} against ${printed.seal.margin})`);
     for (const id of BADGED) {
       const badge = printed.badges[id];
       assert.ok(badge.shown, `${size}: the ${id} badge prints`);
@@ -5503,8 +5780,9 @@ const TRANSITIONS = `(() => {
 const latency = (delay) => send('Network.emulateNetworkConditions', { offline: false, latency: delay, downloadThroughput: -1, uploadThroughput: -1 });
 
 // Flow 47 waits for hundreds of real transitions, so it runs in parts: for each language and size, one for
-// each half of the pages, and a last one, with no size, for step 6.
+// each half of the pages and one for the trips from the hero's seal (steps 3i to 3k), and a last one, with no size, for step 6.
 const HALVES = [1, 2];
+const BY_THE_SEAL = 'by the seal';
 const transitions = async (languages, sizes, half) => {
   const SHARED = {
     germinator: ['gm-caption', 'gm-kicker', 'gm-phone', 'gm-specs', 'gm-title'],
@@ -5570,8 +5848,51 @@ const transitions = async (languages, sizes, half) => {
     assert.deepEqual([state.path, state.lang, state.sections > 3], [`/${id}/`, language, true], `${how}: the page whole, in the same tab`);
   };
 
+  // Steps 3i to 3k: the pages cross with the fade alone wherever the bdd-pipeline panel is out of view, and its shared
+  // elements still travel on every way back to it.
+  const fromTheHero = async (language, size) => {
+    const { back, sections } = projectPage('bdd-pipeline');
+    const names = widthOf(size) < 720 ? SHARED['bdd-pipeline'].filter((name) => name !== 'bd-ghost') : SHARED['bdd-pipeline'];
+    const home = back.href.split('#')[1];
+    const at = `${language} ${size} the seal`;
+    await openIn(language, '', size);
+    const onHero = () => open({ size, scripts: [TRANSITIONS] });
+    // Clicked where it stands: the visitor is on the hero.
+    const seal = async () => { const loaded = once('Page.loadEventFired'); await clickOn('[data-role="site-seal"]'); await loaded; await settle(); };
+    const onPage = async () => { await onHero(); await seal(); };
+    const fades = (record, how) => { travels(record, [], how); assert.deepEqual(record.flowing, [], `${how}: no panel carries the names`); };
+    const onPanel = async (id, how) => assert.deepEqual(await evaluate(`({ path: ${PATH_NAME}, top: Math.abs(Math.round(document.getElementById(${JSON.stringify(id)}).getBoundingClientRect().top)) <= 2, flowing: document.querySelectorAll('.flowing').length })`),
+      { path: '/', top: true, flowing: 0 }, `${how}: the portfolio on ${id}`);
+
+    // Step 3i: there, back and forward again.
+    const there = await across(`${at} to the page`, onHero, seal);
+    fades(there, `${at} to the page`);
+    assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
+    assert.deepEqual(there.chainAtEnd, there.chainAtStart, `${at}: the chain stays as first painted while the pages cross`);
+    await usable('bdd-pipeline', language, `${at} to the page`);
+    fades(await across(`${at} browser back`, onPage, () => history(-1)), `${at} browser back`);
+    await onPanel('hero', `${at} browser back`);
+    fades(await across(`${at} forward`, async () => { await onPage(); await sleep(1000); await history(-1); }, () => history(1)), `${at} forward`);
+    // Step 3j: the page's links to the other panels, and to the site itself.
+    const uses = sections.find((section) => section.uses).uses;
+    for (const [name, id] of [['Este sitio', 'hero'], ['Germinator', 'germinator'], ['Tareas Hogar', 'tareas-hogar'], ['Mate, Tinta y Disparate', 'disparate'], ['Menú', 'menu']]) {
+      const row = uses.findIndex((use) => use.name.es === name) + 1;
+      assert.ok(row, `the page links to ${name}`);
+      fades(await across(`${at} ${name}`, () => open({ size, path: 'bdd-pipeline/', scripts: [TRANSITIONS] }), () => follow(`.bd-runs > li:nth-child(${row}) a`)), `${at} ${name}`);
+      await onPanel(id, `${at} ${name}`);
+    }
+    // Step 3k: the page's ways back to its panel.
+    for (const [way, selector] of [['back link', '.topbar .back'], ['contact button', `.cta a[href="${back.href}"]`]]) {
+      const returned = await across(`${at} ${way}`, onPage, () => follow(selector));
+      travels(returned, names, `${at} ${way}`);
+      assert.deepEqual(returned.flowing, [home], `${at} ${way}: only its panel carries the names`);
+      await placedOn(home, `${at} ${way}`);
+    }
+  };
+
   for (const language of languages) {
     for (const size of sizes) {
+      if (half === BY_THE_SEAL) { await fromTheHero(language, size); continue; }
       for (const [id, shared] of Object.entries(SHARED).filter((_, at) => at % HALVES.length === half - 1)) {
         // The phones drop the panel's ghost (Flow 17), so on them the page's has nothing to travel from: it fades with the rest.
         const names = widthOf(size) < 720 ? shared.filter((name) => name !== 'bd-ghost') : shared;
@@ -5650,6 +5971,7 @@ for (const language of ['es', 'en']) {
     for (const half of HALVES) {
       flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${half} of ${HALVES.length}`, () => transitions([language], [size], half), { slow: true });
     }
+    flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${BY_THE_SEAL}`, () => transitions([language], [size], BY_THE_SEAL), { slow: true });
   }
 }
 flow('Flow 47 — Transitions between a panel and its page: a direct visit and a new tab', () => transitions([], []));

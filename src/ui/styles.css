@@ -201,11 +201,18 @@ a { color: inherit; }
   .hero .controls { flex-wrap: nowrap; }
   .hero .btn { font-size: 14px; padding-inline: 13px; white-space: nowrap; }
   .hero [data-role="hero-email"] { flex: 1 1 auto; }
-  /* A little to the left, so the seal's words stay clear of the arm. */
-  .hero .portrait { height: min(40svh, 340px, calc(100svh - 478px)); translate: -20px 0; }
+  /* A little to the left, and no taller than the narrow phones allow, so the seal's words stay clear of the arm. */
+  .hero .portrait { height: min(40svh, 340px, 190vw - 403px, 100svh - 478px); translate: -20px 0; }
   .hero .jump-arrow { display: none; }
   .hero .file-arrow { display: inline; }
   .hero .verb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* The smallest phones: tighter buttons, which take a second row before they run off the screen. */
+@media (max-width: 359px) {
+  .panel.hero { padding-top: 54px; }
+  .hero .sub { font-size: 14px; }
+  .hero .controls { flex-wrap: wrap; gap: 6px; }
+  .hero .btn { font-size: 13px; padding-inline: 10px; }
 }
 
 /* Two columns: copy on the left, portrait on the right. */
@@ -239,6 +246,9 @@ a { color: inherit; }
   .hero .facts > div { padding: 0 12px; }
   .hero .facts dd { font-size: 13.5px; }
 }
+@media (min-width: 960px) and (max-width: 1023px) {
+  .hero .btn { padding-inline: 11px; }
+}
 
 /* Wide screens give the copy column room for larger facts. */
 @media (min-width: 1200px) {
@@ -246,6 +256,11 @@ a { color: inherit; }
   .hero .facts dd { font-size: 15px; }
   .hero .facts > div { padding: 0 16px; }
   .hero .btn { font-size: 15px; padding-inline: 20px; }
+}
+
+/* Short windows, the link preview's 1200x630 among them: a smaller name keeps the hero whole on one screen. */
+@media (min-width: 960px) and (max-height: 680px) {
+  .hero h1 { font-size: min(10vw, 17svh); }
 }
 
 @media (min-width: 720px) and (max-height: 600px) {
@@ -264,15 +279,28 @@ a { color: inherit; }
   .hero .facts > div { padding: 0 10px; }
   .hero .controls { flex-wrap: nowrap; gap: 6px; margin-top: 14px; }
   .hero .btn { font-size: 12.5px; padding-inline: 10px; white-space: nowrap; }
-  .hero .portrait { height: 74svh; margin-bottom: -14px; translate: -18px 0; }
+  .hero .portrait { height: min(74svh, 38vw); margin-bottom: -14px; translate: -18px 0; }
 }
 @media (orientation: landscape) and (max-width: 719px) and (max-height: 480px) {
   .panel.hero { gap: 6px; padding-top: 20px; padding-bottom: 20px; }
   .hero h1 { margin-bottom: 6px; font-size: 40px; }
   .hero .facts, .hero .controls { margin-top: 10px; }
-  .hero .facts, .hero .role, .hero .sub, .hero .controls { max-width: 54vw; }
+  .hero .facts, .hero .role, .hero .sub { max-width: 54vw; }
+  .hero .controls { max-width: min(54vw, 330px); }
   .hero .facts { gap: 4px; }
-  .hero .portrait { position: absolute; right: 76px; bottom: 0; height: 62svh; margin: 0; translate: none; }
+  .hero .portrait { position: absolute; right: 76px; bottom: 0; height: min(62svh, 35vw); margin: 0; translate: none; }
+}
+/* The shortest of them give up margins and a little of every size, so the buttons end above the fold. */
+@media (orientation: landscape) and (max-width: 719px) and (max-height: 359px) {
+  .panel.hero { gap: 4px; padding-block: 12px; }
+  .hero h1 { margin-bottom: 4px; font-size: 34px; }
+  .hero .role { margin-bottom: 2px; font-size: 17px; }
+  .hero .sub { margin-bottom: 2px; font-size: 15px; }
+  .hero .facts { margin-top: 6px; }
+  .hero .facts dt, .hero .facts dd { font-size: 13px; }
+  .hero .controls { gap: 6px; margin-top: 6px; }
+  .hero .btn { padding-inline: 11px; }
+  .hero .portrait { right: 98px; height: min(62svh, 27vw); }
 }
 
 
@@ -1434,10 +1462,10 @@ a { color: inherit; }
 }
 
 /* ---------- What a screen size drops (R24) ----------
-   Dropped from view, still read by screen readers (R25): the same box as .sr-only. Only the hero's
-   email button (a control) and pieces already hidden from them (the ghost, the role lines) use
-   display: none, as does the Pyzza! costing capture's copy a size does not show (a repeat, announced
-   once). Print is not a screen size, so none of this reaches it. */
+   Dropped from view, still read by screen readers (R25): the same box as .sr-only, as the verb of the
+   hero's CV button has in its own rules. Only pieces already hidden from them (the ghost, the role lines,
+   the arrows of the hero's buttons) use display: none, as does the Pyzza! costing capture's copy a size
+   does not show (a repeat, announced once). Print is not a screen size, so none of this reaches it. */
 
 @media screen and (max-width: 719px) {
   #fau .scope, #disparate .mtd-flow, #bdd-pipeline .chips {
@@ -1700,6 +1728,12 @@ html:has(.viewer[open]) { overflow: hidden; }
 .built-with a:hover b { color: var(--accent); text-decoration-color: currentColor; }
 #hero .built-with .bdd-mark.mini { width: 48px; height: 48px; margin: 0; filter: drop-shadow(0 12px 28px #0009); }
 @media (min-width: 720px) { .built-with { right: 22px; bottom: 20px; } }
+/* Upright phones with little height: the logo stands beside its two lines, so the seal stays under the buttons. */
+@media screen and (max-width: 719px) and (max-height: 600px) and (orientation: portrait) {
+  .built-with a { grid-auto-flow: column; align-items: center; gap: 9px; }
+  .seal-text { justify-items: start; }
+  .hero .portrait { translate: -76px 0; }
+}
 @media (max-width: 719px) {
   .bdd-mark.insignia { width: 72px; height: 72px; margin-bottom: 10px; }
 }
@@ -1758,7 +1792,10 @@ html:has(.viewer[open]) { overflow: hidden; }
   .bdd-mark .on-light, .built-badge .on-light { display: block; }
   .bdd-mark .on-dark, .built-badge .on-dark { display: none; }
   .bdd-mark.insignia, #hero .built-with .bdd-mark.mini { filter: none; }
+  /* The seal starts at the left margin, as the rest of the hero does. */
   .built-with { position: static; margin-top: 4mm; }
+  .built-with a, .seal-text { justify-items: start; }
+  .built-with a { padding: 0; }
   /* A badge prints in the flow at the end of its panel, its words in dark ink, with no box, shadow or blur (R7). */
   .title-row, #disparate .mtd-copy { display: contents; }
   .built-badge { order: 99; margin-top: 4mm; padding: 0; border: 0; }
@@ -2343,7 +2380,8 @@ html:has(.viewer[open]) { overflow: hidden; }
 
 /* ---------- Between the portfolio and a project page: the panel's shared elements travel ---------- */
 /* Same-origin navigations morph the elements that carry the same view-transition-name on both pages.
-   The portfolio names one panel's elements only while it leaves for, or comes back from, its page (ui/flow). */
+   The portfolio names one panel's elements only while it leaves for, or comes back from, its page with that
+   panel in view (ui/flow). */
 @view-transition { navigation: auto; }
 ::view-transition-group(*) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }

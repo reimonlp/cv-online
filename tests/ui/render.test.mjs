@@ -443,6 +443,35 @@ test('the hero states three facts and jumps to the projects and to email', () =>
   }
 });
 
+// R62, R25: writing to Ramón comes first and is the only filled button; what phones hide of the CV's name is still in it,
+// and the arrows are no part of any name.
+test('the hero has three buttons in order, the first one filled, whose names carry no arrow', () => {
+  const hero = PANELS.find((panel) => panel.id === 'hero');
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark' });
+    const buttons = [...document.querySelectorAll('#hero .controls a')];
+    assert.deepEqual(buttons.map((button) => [button.dataset.role, button.classList.contains('outline')]), [['hero-email', false], ['jump-projects', true], ['cv-download', true]]);
+    const arrows = buttons.flatMap((button) => [...button.querySelectorAll('[aria-hidden="true"]')]);
+    assert.deepEqual(arrows.map((arrow) => arrow.textContent), ['↓', '↓']);
+    for (const arrow of arrows) arrow.remove();
+    assert.deepEqual(buttons.map((button) => button.textContent), [hero.jumps.contact[language], hero.jumps.projects[language], hero.download[language]]);
+    assert.equal(document.querySelector('#hero .verb').textContent.trim(), { es: 'Descargar', en: 'Download' }[language]);
+  }
+});
+
+// R19: the code of the language it leads to, which assistive technology does not get, on the portfolio and on the pages.
+test('the language toggle shows the code of the language it leads to, hidden from screen readers, and draws nothing else', () => {
+  for (const [language, code] of [['es', 'EN'], ['en', 'ES']]) {
+    const page = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: `https://reimon.dev/${language}/menu/` }).window.document;
+    startProjectPage(page, { language }, PAGES.find(({ id }) => id === 'menu'));
+    for (const document of [setup({ language }).document, page]) {
+      const toggle = document.querySelector('[data-role="language-toggle"]');
+      assert.deepEqual([...toggle.childNodes].map((node) => [node.textContent, node.getAttribute('aria-hidden'), node.children.length]), [[code, 'true', 0]]);
+      assert.deepEqual([toggle.getAttribute('aria-label'), toggle.title], [UI.language.label[language], UI.language.label[language]]);
+    }
+  }
+});
+
 test('contact shows the email, location, GitHub and the CV download, with no phone', () => {
   const contact = PANELS.find((panel) => panel.id === 'contacto');
   for (const language of ['es', 'en']) {

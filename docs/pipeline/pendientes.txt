@@ -1,3 +1,0 @@
-bdd-logo
-delivery
-view-transition

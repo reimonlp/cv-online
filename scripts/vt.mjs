@@ -1,10 +1,11 @@
 // Probes the cross-document view transitions between the index and a project page, headless.
-// usage: node scripts/vt.mjs rate <page> [--latency 0] [--runs 20]
+// usage: node scripts/vt.mjs rate <page> [--latency 0] [--runs 20] [--seal]
 //          How many transitions ran, going to the page and coming back. Headless Chromium skips some at
 //          zero latency (a race in the browser, not the site): compare rates, never expect 100%.
-//        node scripts/vt.mjs frames <page> [--size 1440x900] [--at 0.25,0.5,0.75] [--back]
-//          Freezes the transition at each fraction of its length and saves tmp/vt-<page>-<fraction>.png.
-//   Serves dist/ (run npm run build first). Every run leaves from the page's panel, as a visitor's click does.
+//        node scripts/vt.mjs frames <page> [--size 1440x900] [--at 0.25,0.5,0.75] [--back] [--seal]
+//          Freezes the transition at each fraction of its length, saves tmp/vt-<page>-<fraction>.png and names what travels.
+//   Serves dist/ (run npm run build first). Every run leaves from the page's panel, as a visitor's click does; with
+//   --seal (bdd-pipeline only) it leaves from the hero, by its quality seal, and comes back to it.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
@@ -18,10 +19,11 @@ const { values, positionals: [mode, page] } = parseArgs({
   allowPositionals: true,
   options: {
     latency: { type: 'string', default: '0' }, runs: { type: 'string', default: '20' },
-    size: { type: 'string', default: '1440x900' }, at: { type: 'string', default: '0.25,0.5,0.75' }, back: { type: 'boolean' }
+    size: { type: 'string', default: '1440x900' }, at: { type: 'string', default: '0.25,0.5,0.75' }, back: { type: 'boolean' }, seal: { type: 'boolean' }
   }
 });
 if (!['rate', 'frames'].includes(mode) || !page) throw new Error('usage: node scripts/vt.mjs rate|frames <page> (see the top of the file)');
+if (values.seal && page !== 'bdd-pipeline') throw new Error('--seal leads to bdd-pipeline only');
 
 // Records on every arrival whether a transition ran ('true'), was skipped, or never started ('false').
 // In frames mode it pauses every animation at the stored fraction once the transition is ready.
@@ -44,7 +46,7 @@ const tab = await launch();
 const project = PAGES.find((item) => item.id === page);
 if (!project) throw new Error(`no project page ${page}`);
 const [home, there] = [`/${pagePath(DEFAULT_LANGUAGE)}`, `/${pagePath(DEFAULT_LANGUAGE, page)}`];
-const index = `${server.origin}${home}#${project.back.href.split('#')[1]}`;
+const index = `${server.origin}${home}${values.seal ? '' : `#${project.back.href.split('#')[1]}`}`;
 const target = `${server.origin}${there}`;
 // Waits for the arrival at `path` and returns what RECORD stored, after the transition had time to end.
 const arrival = async (path, settle = 900) => {
@@ -90,9 +92,10 @@ try {
       }
       await tab.evaluate(`sessionStorage.removeItem('vt-at')`).catch(() => {});
       if (state !== 'frozen') { console.log(`${fraction}: ${state} after 6 tries`); continue; }
-      const file = `tmp/vt-${page}${values.back ? '-back' : ''}-${fraction}.png`;
+      const file = `tmp/vt-${page}${values.seal ? '-seal' : ''}${values.back ? '-back' : ''}-${fraction}.png`;
       writeFileSync(file, await tab.screenshot());
-      console.log(`${fraction}: ${file}`);
+      const travelling = await tab.evaluate(`[...new Set(document.documentElement.getAnimations({ subtree: true }).map((animation) => /^::view-transition-group\\((.+)\\)$/.exec(animation.effect.pseudoElement ?? '')?.[1]).filter((name) => name && name !== 'root'))].join(' ')`);
+      console.log(`${fraction}: ${file} travelling: ${travelling || 'nothing'}`);
     }
   }
 } finally {
