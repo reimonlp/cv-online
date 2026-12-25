@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -22,6 +23,16 @@ test('the build versions the stylesheet, the entry script and every module impor
   const imports = modules.flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/from '(\.{1,2}\/[^']+)'/g)].map(([, url]) => url));
   assert.ok(imports.length > 0);
   for (const url of imports) assert.match(url, new RegExp(`\\.mjs\\?v=${version}$`), url);
+});
+
+// Browsers may keep cv.pdf for hours: an updated CV has to be a new address, the same before and after the module renders the page again.
+test('the links to the CV carry the version of cv.pdf, in the page and in its modules', () => {
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  const address = `cv.pdf?v=${createHash('sha256').update(readFileSync('cv.pdf')).digest('hex').slice(0, 10)}`;
+  const links = [...readFileSync('dist/index.html', 'utf8').matchAll(/href="(cv\.pdf[^"]*)"/g)].map(([, href]) => href);
+  assert.ok(links.length >= 2, 'the hero and the contact link the CV');
+  assert.deepEqual([...new Set(links)], [address]);
+  assert.ok(readFileSync('dist/src/core/rules.mjs', 'utf8').includes(`cvPdf: '${address}'`));
 });
 
 test('the version follows the source content and leaves the source files untouched', () => {

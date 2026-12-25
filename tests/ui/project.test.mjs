@@ -163,7 +163,7 @@ test('the Germinator cabinet: its list, its render with a narrower copy, numbere
   const { document } = setup('en', projectPage('germinator'));
   const section = document.querySelector('section.gm-cabinet');
   assert.deepEqual([...section.children].map((node) => node.tagName.toLowerCase()), ['p', 'h2', 'ol', 'figure']);
-  assert.deepEqual([...section.querySelectorAll('ol.stages > li > b')].map((bold) => bold.textContent), ['250 W infrared heater.', 'Eight LED grow bulbs.', '120 mm exhaust fan at 3,000 rpm.', 'ESP32-C3 and relays.', 'The server phone.', 'Two 80 mm intake fans at 5,000 rpm.']);
+  assert.deepEqual([...section.querySelectorAll('ol.stages > li > b')].map((bold) => bold.textContent.replaceAll('\u00a0', ' ')), ['250 W infrared heater.', 'Eight LED grow bulbs.', '120 mm exhaust fan at 3,000 rpm.', 'ESP32-C3 and relays.', 'The server phone.', 'Two 80 mm intake fans at 5,000 rpm.']);
   const image = section.querySelector('figure .shot > img');
   assert.equal(image.getAttribute('src'), '../assets/site/germinator-gabinete.webp');
   assert.equal(image.getAttribute('alt'), "3D model of Germinator's cabinet");
@@ -217,7 +217,7 @@ test('R56 (S10, S11, S13, S14, S15): the Centro de Estudiantes page draws the vo
     const intro = document.querySelector('.cs-hero .cs-photo img');
     assert.ok(intro && !intro.closest('button, .browser'), 'the team photo, bare and still');
     const rows = [...document.querySelectorAll('.cs-election .cs-count > li')];
-    assert.deepEqual(rows.map((row) => [row.querySelector('.cs-share').textContent, row.querySelector('.cs-votes').textContent]), language === 'es'
+    assert.deepEqual(rows.map((row) => [row.querySelector('.cs-share').textContent.replaceAll('\u00a0', ' '), row.querySelector('.cs-votes').textContent]), language === 'es'
       ? [['61,92 %', '1.670 votos'], ['29 %', '782 votos']]
       : [['61.92%', '1,670 votes'], ['29%', '782 votes']]);
     assert.ok(rows.every((row) => row.querySelector('.track').getAttribute('aria-hidden') === 'true'));

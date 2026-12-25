@@ -512,11 +512,11 @@ Feature: Cinema CEFI page
     Examples:
       | language | position | film                     | date                             | description                                                                       |
       | Spanish  | 1        | Dragon Ball Super: Broly | 14 sep. 2022 · función inaugural | Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly  |
-      | English  | 1        | Dragon Ball Super: Broly | Sep 14, 2022 · opening night     | Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly |
+      | English  | 1        | Dragon Ball Super: Broly | 14 Sep 2022 · opening night     | Flyer for the Wednesday 14 September screening in the CEFI room: Dragon Ball Super: Broly |
       | Spanish  | 2        | The Animatrix            | 28 sep. 2022                     | Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix             |
-      | English  | 2        | The Animatrix            | Sep 28, 2022                     | Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix            |
+      | English  | 2        | The Animatrix            | 28 Sep 2022                     | Flyer for the Wednesday 28 September screening in the CEFI room: The Animatrix            |
       | Spanish  | 3        | Moonfall                 | 5 oct. 2022                      | Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall                  |
-      | English  | 3        | Moonfall                 | Oct 5, 2022                      | Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall                 |
+      | English  | 3        | Moonfall                 | 5 Oct 2022                      | Flyer for the Wednesday 5 October screening in the CEFI room: Moonfall                 |
 
   # Beside the posters, the Cinema CEFI card: a square still image, described and captioned; not a button and not enlarged (R54, R17).
   @s13 @s15

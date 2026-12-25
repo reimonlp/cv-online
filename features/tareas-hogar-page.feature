@@ -123,10 +123,10 @@ Feature: Tareas Hogar page
 
     Examples:
       | size     | language | place          | tilt | capture                                                               |
-      | 390x844  | Spanish  | on top of      | 4    | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
-      | 959x900  | English  | on top of      | 4    | Pending list with guilt-free dates, first step and minimum version    |
-      | 960x900  | Spanish  | at the left of | 4    | Lista de pendientes con fecha sin culpa, primer paso y versión mínima |
-      | 1440x900 | English  | at the left of | 4    | Pending list with guilt-free dates, first step and minimum version    |
+      | 390x844  | Spanish  | on top of      | 4    | Lista de pendientes con primer paso y versión mínima |
+      | 959x900  | English  | on top of      | 4    | Pending list with first step and minimum version    |
+      | 960x900  | Spanish  | at the left of | 4    | Lista de pendientes con primer paso y versión mínima |
+      | 1440x900 | English  | at the left of | 4    | Pending list with first step and minimum version    |
 
   # The header's two buttons: the jump to the contact, and the repository in a new tab (R50, R5).
   @s5 @s15
@@ -156,8 +156,8 @@ Feature: Tareas Hogar page
       | English  | 2        | 4      | research reports behind the design                                    |
       | Spanish  | 3        | 0      | rachas, puntos o contadores de atrasadas                              |
       | English  | 3        | 0      | streaks, points or overdue counters                                   |
-      | Spanish  | 4        | 2      | funciones retiradas porque no se usaban                               |
-      | English  | 4        | 2      | features retired because nobody used them                             |
+      | Spanish  | 4        | 3      | funciones retiradas porque no se usaban                               |
+      | English  | 4        | 3      | features retired because nobody used them                             |
 
   # Seven sections in order, each with its name line shown without its number, then the contact call to action with no number and name line (R50).
   @s6 @s16
@@ -265,8 +265,8 @@ Feature: Tareas Hogar page
 
     Examples:
       | language | position | title          | line                                                                                | capture                                                               | portfolio     |
-      | Spanish  | 1        | Pendientes     | Lo que toca ahora, con su primer paso y su versión mínima a mano.                   | Lista de pendientes con fecha sin culpa, primer paso y versión mínima | shows         |
-      | English  | 1        | Pending        | What is due now, with its first step and its minimum version at hand.               | Pending list with guilt-free dates, first step and minimum version    | shows         |
+      | Spanish  | 1        | Pendientes     | Lo que toca ahora, con su primer paso y su versión mínima a mano.                   | Lista de pendientes con primer paso y versión mínima | shows         |
+      | English  | 1        | Pending        | What is due now, with its first step and its minimum version at hand.               | Pending list with first step and minimum version    | shows         |
       | Spanish  | 2        | Panel de tarea | El primer paso, los pasos siguientes y la versión mínima de cada tarea.             | Panel de tarea con primer paso, otros pasos y versión mínima          | does not show |
       | English  | 2        | Task panel     | The first step, the next steps and the minimum version of each task.                | Task panel with first step, further steps and minimum version         | does not show |
       | Spanish  | 3        | Historial      | Lo hecho, agrupado por día, con las mínimas marcadas y la opción de deshacer.       | Historial agrupado por día con una mínima marcada                     | does not show |
@@ -305,13 +305,13 @@ Feature: Tareas Hogar page
       | Spanish  | 3        | 15 nov | Versión mínima, que queda marcada en el historial.                                                               |
       | English  | 3        | 15 Nov | Minimum version, marked as such in the history.                                                                  |
       | Spanish  | 4        | 17 nov | Etiquetas y esfuerzo, fuera: nadie los usaba. Se borraron del código, de los tests y de los datos guardados.     |
-      | English  | 4        | 17 Nov | Labels and effort, out: nobody used them. They were deleted from the code, the tests and the stored data.        |
+      | English  | 4        | 17 Nov | Labels and effort removed: nobody used them. They are gone from the code, the tests and the stored data.        |
       | Spanish  | 5        | 20 nov | Las anotaciones, fuera: cada función se evalúa por lo que cuentan quienes la usan y por los datos que ya guarda. |
-      | English  | 5        | 20 Nov | Annotations, out: every feature is judged by what its users report and by the data it already stores.            |
+      | English  | 5        | 20 Nov | Annotations removed: every feature is judged by what its users report and by the data it already stores.            |
       | Spanish  | 6        | 24 nov | Reprogramar en bloque: todas las recurrentes vencidas de una vez, con vista previa y 5 segundos para deshacer.   |
       | English  | 6        | 24 Nov | Block rescheduling: every overdue recurring task at once, with a preview and 5 seconds to undo.                  |
 
-  # The evolution is the app's history: each row a done one with a sage check, decoration hidden from assistive technology, its day in monospace capitals and sage, its line under the day at every width, and a rule under it (R50).
+  # The evolution is the app's history: each row a done one with a sage check, decoration hidden from assistive technology, its day in monospace capitals and sage, its line under the day at every width, and a rule between one row and the next (R50).
   @s24 @s25
   # Tareas Hogar page 21
   Scenario: Tareas Hogar page 21
@@ -320,7 +320,7 @@ Feature: Tareas Hogar page
     Then every evolution row of the Tareas Hogar project page is a done row with a check in the sage <sage>
     And the checks of the evolution rows of the Tareas Hogar project page are hidden from assistive technology
     And the day of every evolution row of the Tareas Hogar project page is in monospace capitals in the sage <sage>, above its line
-    And a rule runs under every evolution row of the Tareas Hogar project page
+    And a rule runs between the evolution rows of the Tareas Hogar project page, and none under the last
 
     Examples:
       | size     | sage    |

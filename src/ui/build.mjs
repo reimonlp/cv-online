@@ -44,6 +44,16 @@ for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'
   rewrite(file, /(from '\.{1,2}\/[^'?]+\.mjs)(')/g);
 }
 
+// The CDN also lets browsers keep cv.pdf for hours: its link carries a version of its own, so an updated CV is a new address.
+const cvVersion = createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10);
+const cvAddress = `${DELIVERY.cvPdf}?v=${cvVersion}`;
+const versionCv = (file, before, after) => {
+  const source = readFileSync(file, 'utf8');
+  if (!source.includes(before)) throw new Error(`${file}: no ${before} to version`);
+  writeFileSync(file, source.replaceAll(before, after));
+};
+versionCv(`${staging}/src/core/rules.mjs`, `cvPdf: '${DELIVERY.cvPdf}'`, `cvPdf: '${cvAddress}'`);
+
 // Every page arrives rendered, so a view transition has the whole page to show: in the default language in
 // place and in the others as templates, which an inline script swaps in for the stored language before the first
 // frame (ui/arrival, R60). Its module loads afterwards (ui/flow), renders it again and brings it to life.
@@ -79,6 +89,7 @@ const prerender = (file, render, { panels, page } = {}) => {
   writeFileSync(file, dom.serialize());
 };
 prerender(`${staging}/index.html`, (document, language) => renderPage(document, { language, panel: 0 }), { panels: PANEL_OF });
+versionCv(`${staging}/index.html`, `href="${DELIVERY.cvPdf}"`, `href="${cvAddress}"`);
 for (const page of PAGES) {
   prerender(`${staging}/${page.id}/index.html`, (document, language) => renderProjectPage(document, { language }, projectPage(page.id)), { page });
 }

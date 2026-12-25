@@ -24,8 +24,9 @@ const content = (file) => {
   const bytes = readFileSync(file);
   return file.endsWith('.mjs') ? Buffer.from(bytes.toString('utf8').replace(/\?v=[0-9a-f]{10}(?=["'])/g, '')) : bytes;
 };
-// A prerendered page is fresh when every code URL it holds carries the version of the current sources.
-const versionsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/\?v=([0-9a-f]{10})(?=["'])/g)].map(([, version]) => version);
+// A prerendered page is fresh when every code URL it holds carries the version of the current sources; the CV's link has
+// a version of its own, and cv.pdf is compared byte by byte below.
+const versionsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/(?<!cv\.pdf)\?v=([0-9a-f]{10})(?=["'])/g)].map(([, version]) => version);
 const carries = (file, version) => {
   const versions = versionsOf(file);
   return versions.length > 0 && versions.every((found) => found === version);

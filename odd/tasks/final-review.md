@@ -9,7 +9,9 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - **R1** 2026-12-24, the user, on the numbered questions: "1 si / 2 si / 2022-2024 / 2014 / 4 / fijate si validaron / si tiene". That is: fix points 2 to 10 and the finishing touches (Curso Inicial's rules in one column on phones included, which changes R53); prepare a design sample of reiBOT and Germinator without boxes; the degree is 2022 to 2024; the restobar from 2014; four UNLP systems; look whether the advisor's scenarios were validated; Germinator has manual control.
 - The advisor was validated: its feature closed on 2026-12-21 in the app's repository, audit 7/7, so the page no longer says it is pending.
 - **Fixed** on `fix/final-review`: B1 to B8, C1 to C5, C7, S1 to S3, S6, F1 to F3, F5 to F9 (the bulbs, the stub and the `sizes`; "line-up" is left to the browser), the monitor's frame of F4, C6 except the presidency, S5's icon, the smaller captures of F10, Centro's course details of F11, high contrast, the hero's row and the links' names of F12.
-- **Open**: D1 (the sample); B9 and S4 (Cloudflare's panel, only the user can); C6's presidency line, C8 to C11 (the user's words or facts); S5's four hours of cache; F4's soft photo (its source is 720px wide); the late module of F10; the units and doubled rules of F11; the short landscape, the fan controller's link and the archnas seam of F12.
+- **Fixed** on `feat/boxless-flow`: D1. On master: C8; nothing is said of the presidency's result (C6), by the user's word.
+- **Fixed** on `fix/minor-details`: C9; C10 (the capture's past winners never run again); C11 (three features retired, the alts promise no date); S5 (the link to `cv.pdf` carries its version); F11 (a no-break space between number and unit, the doubled rules); F12 (the hero on short landscape screens, the fan controller's link, the archnas seam).
+- **Open**: B9 and S4 (Cloudflare's panel, only the user can); F4's soft photo (its source is 720px wide, it needs a larger one); F10's late module and every page loading the text of the ten; "line-up" of F9, left to the browser.
 
 ## Passed
 
@@ -45,9 +47,9 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - [x] **C6** The CV: Student Union presidency without a result; the degree "2022 – 2023 · carrera en curso"; the restobar "2014 – 2016 · iniciada en 2011"; "este sitio" in a PDF.
 - [x] **C7** Hero: "3 sistemas" while the index shows four UNLP systems.
 - [x] **C8** Skills leave out PostgreSQL/Supabase and SQLite and say "Electrónica básica".
-- [ ] **C9** One pass over literal English, "+3,500" for "3,500+", the school's names, d/m dates and straight quotes.
-- [ ] **C10** Cinema's results capture has last week's winner as a candidate again; Turnero says "los cinco anteriores" and its capture shows the current one and four [x].
-- [ ] **C11** Tareas Hogar: two features retired against three in the timeline; the capture's alt promises dates it does not show.
+- [x] **C9** One pass over literal English, "+3,500" for "3,500+", the school's names, d/m dates and straight quotes.
+- [x] **C10** Cinema's results capture has last week's winner as a candidate again; Turnero says "los cinco anteriores" and its capture shows the current one and four [x].
+- [x] **C11** Tareas Hogar: two features retired against three in the timeline; the capture's alt promises dates it does not show.
 
 ## Sharing and the published site
 
@@ -55,7 +57,7 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - [x] **S2** The share image is an old hero ("Escribime").
 - [x] **S3** A mistyped address shows GitHub's 404, with no way back.
 - [x] **S4** `www.reimon.dev` has no DNS record (Cloudflare).
-- [ ] **S5** `cv.html` has no icon; an updated `cv.pdf` can be served old for up to four hours.
+- [x] **S5** `cv.html` has no icon; an updated `cv.pdf` can be served old for up to four hours.
 - [x] **S6** Turnero's page keeps its Spanish title in English.
 
 ## Finish
@@ -68,7 +70,7 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - [x] **F6** Skills on phones: "Prompt engineering" leaves its column, and touches the one before it in English.
 - [x] **F7** Hero at 1024x768: "Contactame" alone on a second row.
 - [x] **F8** Images of the project pages reserve no height (no `width`/`height`).
-- [ ] **F9** Cinema: "line-up" breaks in two in English, bulbs cut in half, stub numbers off centre. Pyzza! and Cinema: `sizes` understates the hero capture, soft at 125 and 150%.
+- [x] **F9** Cinema: "line-up" breaks in two in English, bulbs cut in half, stub numbers off centre. Pyzza! and Cinema: `sizes` understates the hero capture, soft at 125 and 150%.
 - [ ] **F10** Phones download 2560 to 2880px captures; the module arrives late on slow networks and takes the focus; every page loads the text of the ten.
-- [ ] **F11** Number and unit split at the end of a line; Centro's course details wrap over the class images on phones; doubled rules on Curso Inicial and Tareas Hogar.
-- [ ] **F12** High contrast mode turns the ghost words solid; short landscape screens clip the hero's buttons; the fan controller's link crosses the artwork; the archnas seam below 960px; three links named "Ver el proyecto".
+- [x] **F11** Number and unit split at the end of a line; Centro's course details wrap over the class images on phones; doubled rules on Curso Inicial and Tareas Hogar.
+- [x] **F12** High contrast mode turns the ghost words solid; short landscape screens clip the hero's buttons; the fan controller's link crosses the artwork; the archnas seam below 960px; three links named "Ver el proyecto".

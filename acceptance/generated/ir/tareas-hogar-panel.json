@@ -57,13 +57,13 @@
       "size" : "1440x900",
       "language" : "Spanish",
       "label" : "Ampliar captura",
-      "description" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima",
+      "description" : "Lista de pendientes con primer paso y versión mínima",
       "caption" : "Pendientes · sin culpa"
     }, {
       "size" : "390x844",
       "language" : "English",
       "label" : "Enlarge screenshot",
-      "description" : "Pending list with guilt-free dates, first step and minimum version",
+      "description" : "Pending list with first step and minimum version",
       "caption" : "Pending · no guilt"
     } ]
   }, {

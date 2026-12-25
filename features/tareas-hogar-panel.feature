@@ -33,8 +33,8 @@ Feature: Tareas Hogar panel
 
     Examples:
       | size     | language | label              | description                                                           | caption                |
-      | 1440x900 | Spanish  | Ampliar captura    | Lista de pendientes con fecha sin culpa, primer paso y versión mínima | Pendientes · sin culpa |
-      | 390x844  | English  | Enlarge screenshot | Pending list with guilt-free dates, first step and minimum version    | Pending · no guilt     |
+      | 1440x900 | Spanish  | Ampliar captura    | Lista de pendientes con primer paso y versión mínima | Pendientes · sin culpa |
+      | 390x844  | English  | Enlarge screenshot | Pending list with first step and minimum version    | Pending · no guilt     |
 
   # The panel drops nothing at any size: the capture stays whole and enlargeable and the button stays (R41, R24).
   @s49

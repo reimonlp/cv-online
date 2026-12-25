@@ -18,14 +18,15 @@ cine.getJsonTrello = lambda: board
 cine.isWendsday = False
 cine.weekoff = lambda: False
 
-films = {card['name']: card['id'] for card in board['cards'] if any(label['name'] == 'Votación' for label in card['labels'])}
+films = {card['name']: card['id'] for card in board['cards']}
 WEEK = "strftime('%W', date('now', '-3 hours', 'weekday 3'))"
 # Votes per film, this week first; each voter casts up to three, one per film, as the rules allow.
+# A week's winner is screened and never runs again; its second and third run the week after.
 TALLIES = [
     {'Matrix 4: Resurrecciones (2021)': 19, 'Sonic 2 (2022)': 14, 'Samaritan (2022)': 12, 'Rubikon (2022)': 9, 'Autómata (2014)': 7, 'Vacaciones (2015)': 4},
-    {'Samaritan (2022)': 16, 'Autómata (2014)': 13, 'Matrix 4: Resurrecciones (2021)': 11, 'Sonic 2 (2022)': 8, 'Vacaciones (2015)': 6, 'Rubikon (2022)': 5},
-    {'Sonic 2 (2022)': 12, 'Matrix 4: Resurrecciones (2021)': 10, 'Samaritan (2022)': 9, 'Autómata (2014)': 6, 'Vacaciones (2015)': 5, 'Rubikon (2022)': 3},
-    {'Autómata (2014)': 9, 'Sonic 2 (2022)': 8, 'Samaritan (2022)': 7, 'Vacaciones (2015)': 4, 'Rubikon (2022)': 3, 'Matrix 4: Resurrecciones (2021)': 2}
+    {'Moonfall (2022)': 16, 'Samaritan (2022)': 13, 'Sonic 2 (2022)': 11, 'Autómata (2014)': 8, 'Vacaciones (2015)': 6, 'Rubikon (2022)': 5},
+    {'Pánico y Locura en las Vegas (1998)': 12, 'Moonfall (2022)': 10, 'Samaritan (2022)': 9, 'Autómata (2014)': 6, 'Vacaciones (2015)': 5, 'Rubikon (2022)': 3},
+    {'Hackers (1995)': 9, 'Pánico y Locura en las Vegas (1998)': 8, 'Moonfall (2022)': 7, 'Vacaciones (2015)': 4, 'Rubikon (2022)': 3, 'Samaritan (2022)': 2}
 ]
 
 database = sqlite3.connect('votacion.db')

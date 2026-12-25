@@ -111,7 +111,7 @@
     }, {
       "language" : "English",
       "title" : "Pyzza! — reimon.dev",
-      "description" : "Pyzza!: the app that worked out the real cost of every vegan pizza of a business of my own in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price."
+      "description" : "Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price."
     } ]
   }, {
     "name" : "Pyzza! page 7",
@@ -337,7 +337,7 @@
       "language" : "English",
       "position" : "2",
       "number" : "12",
-      "line" : "own preparations with a cost per unit"
+      "line" : "house-made preparations with a cost per unit"
     }, {
       "language" : "Spanish",
       "position" : "3",
@@ -461,7 +461,7 @@
     }, {
       "language" : "English",
       "section" : "01",
-      "body" : "A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand could not be kept up."
+      "body" : "A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand was not sustainable."
     }, {
       "language" : "Spanish",
       "section" : "03",

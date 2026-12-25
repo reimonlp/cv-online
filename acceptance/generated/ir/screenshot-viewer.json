@@ -25,7 +25,7 @@
       "text" : "the viewer's buttons are labelled \"Alejar\", \"Acercar\" and \"Cerrar\""
     } ],
     "examples" : [ {
-      "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima",
+      "screenshot" : "Lista de pendientes con primer paso y versión mínima",
       "title" : "Pendientes · sin culpa"
     }, {
       "screenshot" : "Resultados de la semana: porcentaje de cada película y podio de esta semana y la anterior",
@@ -41,7 +41,7 @@
       "text" : "I activate the language toggle"
     }, {
       "keyword" : "And",
-      "text" : "I activate the screenshot \"Pending list with guilt-free dates, first step and minimum version\""
+      "text" : "I activate the screenshot \"Pending list with first step and minimum version\""
     }, {
       "keyword" : "Then",
       "text" : "the viewer shows the title \"Pending · no guilt\""
@@ -57,7 +57,7 @@
     "name" : "Screenshot viewer 3",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"+\" key until the zoom stops changing"
@@ -76,7 +76,7 @@
     "name" : "Screenshot viewer 4",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"+\" key"
@@ -95,7 +95,7 @@
     "name" : "Screenshot viewer 5",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I activate the viewer's \"+\" button"
@@ -114,7 +114,7 @@
     "name" : "Screenshot viewer 6",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"+\" key"
@@ -130,7 +130,7 @@
     "name" : "Screenshot viewer 7",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I double click the screenshot"
@@ -149,7 +149,7 @@
     "name" : "Screenshot viewer 8",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I activate the viewer's \"×\" button"
@@ -158,10 +158,10 @@
       "text" : "the viewer is closed"
     }, {
       "keyword" : "And",
-      "text" : "focus is on the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "focus is on the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"Escape\" key"
@@ -170,14 +170,14 @@
       "text" : "the viewer is closed"
     }, {
       "keyword" : "And",
-      "text" : "focus is on the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "focus is on the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     } ],
     "examples" : [ ]
   }, {
     "name" : "Screenshot viewer 9",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I tap beside the screenshot"
@@ -186,14 +186,14 @@
       "text" : "the viewer is closed"
     }, {
       "keyword" : "And",
-      "text" : "focus is on the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "focus is on the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     } ],
     "examples" : [ ]
   }, {
     "name" : "Screenshot viewer 10",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"+\" key"
@@ -212,16 +212,16 @@
     "name" : "Screenshot viewer 11",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "And",
       "text" : "the largest file of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" arrives"
     }, {
       "keyword" : "And",
       "text" : "I press the \"Escape\" key"
@@ -240,13 +240,13 @@
     "name" : "Screenshot viewer 12",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "And",
       "text" : "the largest file of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"Escape\" key"
@@ -255,7 +255,7 @@
       "text" : "I activate the screenshot \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\""
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" arrives"
     }, {
       "keyword" : "Then",
       "text" : "the viewer shows the thumbnail of \"Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3\""
@@ -268,32 +268,32 @@
     "name" : "Screenshot viewer 13",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"Escape\" key"
     }, {
       "keyword" : "And",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the thumbnail of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer shows the thumbnail of \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
-      "text" : "the viewer has shown nothing but the thumbnail of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" since it opened"
+      "text" : "the viewer has shown nothing but the thumbnail of \"Lista de pendientes con primer paso y versión mínima\" since it opened"
     } ],
     "examples" : [ ]
   }, {
     "name" : "Screenshot viewer 14",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "Then",
       "text" : "the viewer's zoom is 1x"
@@ -314,7 +314,7 @@
       "text" : "the viewer is closed"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"Escape\" key"
@@ -323,7 +323,7 @@
       "text" : "the viewer is closed"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I tap beside the screenshot"
@@ -367,7 +367,7 @@
       "text" : "the change of file had no fade, animation or move"
     } ],
     "examples" : [ {
-      "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+      "screenshot" : "Lista de pendientes con primer paso y versión mínima"
     }, {
       "screenshot" : "Clima en vivo: temperatura, humedad, VPD y gráfico"
     }, {
@@ -377,44 +377,44 @@
     "name" : "Screenshot viewer 16",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" arrives"
     }, {
       "keyword" : "And",
       "text" : "I press the \"Escape\" key"
     }, {
       "keyword" : "And",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "Then",
-      "text" : "the viewer is open with the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" at 1x"
+      "text" : "the viewer is open with the largest file of \"Lista de pendientes con primer paso y versión mínima\" at 1x"
     }, {
       "keyword" : "And",
-      "text" : "the viewer has shown nothing but the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" since it opened"
+      "text" : "the viewer has shown nothing but the largest file of \"Lista de pendientes con primer paso y versión mínima\" since it opened"
     } ],
     "examples" : [ ]
   }, {
     "name" : "Screenshot viewer 17",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" fails to load"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" fails to load"
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the thumbnail of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer shows the thumbnail of \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
-      "text" : "the viewer's screenshot has the size of the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer's screenshot has the size of the largest file of \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "the viewer shows no notice"
@@ -436,10 +436,10 @@
     "name" : "Screenshot viewer 18",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"+\" key"
@@ -448,10 +448,10 @@
       "text" : "the viewer's zoom is between 1x and 4x"
     }, {
       "keyword" : "When",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" arrives"
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer shows the largest file of \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "the viewer's zoom and position are as they were before the largest file arrived"
@@ -461,13 +461,13 @@
     "name" : "Screenshot viewer 19",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the thumbnail of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the thumbnail of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "And",
-      "text" : "the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" has not arrived yet"
+      "text" : "the largest file of \"Lista de pendientes con primer paso y versión mínima\" has not arrived yet"
     }, {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "Then",
       "text" : "the viewer shows no image"
@@ -482,22 +482,22 @@
       "text" : "the viewer's buttons are labelled \"Alejar\", \"Acercar\" and \"Cerrar\""
     }, {
       "keyword" : "When",
-      "text" : "the <first_file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives",
+      "text" : "the <first_file> of \"Lista de pendientes con primer paso y versión mínima\" arrives",
       "parameters" : [ "first_file" ]
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the <first_file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\"",
+      "text" : "the viewer shows the <first_file> of \"Lista de pendientes con primer paso y versión mínima\"",
       "parameters" : [ "first_file" ]
     }, {
       "keyword" : "And",
-      "text" : "the viewer's screenshot has the size of the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer's screenshot has the size of the largest file of \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "When",
-      "text" : "the <second_file> of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\" arrives",
+      "text" : "the <second_file> of \"Lista de pendientes con primer paso y versión mínima\" arrives",
       "parameters" : [ "second_file" ]
     }, {
       "keyword" : "Then",
-      "text" : "the viewer shows the largest file of \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "the viewer shows the largest file of \"Lista de pendientes con primer paso y versión mínima\""
     } ],
     "examples" : [ {
       "first_file" : "thumbnail",
@@ -530,7 +530,7 @@
       "parameters" : [ "screenshot" ]
     } ],
     "examples" : [ {
-      "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+      "screenshot" : "Lista de pendientes con primer paso y versión mínima"
     }, {
       "screenshot" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
     } ]

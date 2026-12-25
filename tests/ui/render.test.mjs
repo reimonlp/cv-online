@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI, badgeParts } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
-import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
+import { h, openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
 import { createCasePlayer } from '../../src/ui/case.mjs';
 import { renderProjectPage } from '../../src/ui/project.mjs';
 import { PAGES } from '../../src/core/pages.mjs';
@@ -698,7 +698,7 @@ test('the Pyzza! panel: its wordmark and its one link, with no bullets and no re
     const ticket = own.querySelector('section.part-gates figure.ticket');
     assert.equal(ticket.getAttribute('aria-hidden'), null);
     assert.equal(ticket.querySelector('figcaption').textContent, receipt.title[language]);
-    assert.deepEqual([...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent, row.className]),
+    assert.deepEqual([...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent.replaceAll('\u00a0', ' '), row.querySelector('dd').textContent, row.className]),
       receipt.rows.map((row) => [row.label[language], row.value[language], row.kind ?? '']));
     assert.equal(ticket.querySelector(':scope > p').textContent, receipt.note[language]);
   }
@@ -1088,4 +1088,11 @@ test('R7 (S13): print keeps the window frames and the Android phones as on scree
   const css = STYLES();
   assert.match(css, /@media print \{\s*@page [^@]*\.panel, \.panel :not\(\.mtd-desk, \.browser, \.bar, \.bar \*, \.android, \.android \*\) \{ background: transparent !important;/);
   assert.match(css, /@media print \{\s*@page [^@]*\.mtd-desk, \.browser, \.android \{ -webkit-print-color-adjust: exact; print-color-adjust: exact; \}/);
+});
+
+test('a number stays with its unit at the end of a line, and other words after a number do not (R14)', () => {
+  const { document } = setup();
+  const copy = (text) => h(document, 'p', {}, text).textContent;
+  assert.equal(copy('250 W, 80 mm a 5000 rpm y 61,92 %'), '250\u00a0W, 80\u00a0mm a 5000\u00a0rpm y 61,92\u00a0%');
+  assert.equal(copy('4 sistemas, 25 años y 2 Webex'), '4 sistemas, 25 años y 2 Webex');
 });

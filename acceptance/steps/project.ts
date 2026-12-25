@@ -1481,9 +1481,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         if (!liesUnder(w, row, day, line)) fail(`${what} is not above its line`);
       }
     } },
-    { pattern: /^a rule runs under every evolution row of the Tareas Hogar project page$/, run: (w) => {
+    { pattern: /^a rule runs between the evolution rows of the Tareas Hogar project page, and none under the last$/, run: (w) => {
       onTareas(w);
-      for (const row of thHistory(w)) if (!borderOn(w, row, 'bottom')) fail(`No rule runs under "${text(row)}"`);
+      const rows = thHistory(w);
+      for (const row of rows) {
+        const last = row === rows.at(-1);
+        if (borderOn(w, row, 'bottom') === last) fail(`${last ? 'A' : 'No'} rule runs under "${text(row)}"`);
+      }
     } },
 
     // ---------- How it is tested ----------

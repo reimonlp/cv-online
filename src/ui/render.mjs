@@ -5,13 +5,17 @@ import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
 // ---------- DOM helpers ----------
 
+// A number and its unit never part at the end of a line.
+const UNIT = /(\d) (?=(?:°C|W|mm|kHz|rpm|s|%)(?![\p{L}\d]))/gu;
+const bound = (child) => (typeof child === 'string' ? child.replace(UNIT, '$1\u00a0') : child);
+
 export function h(document, tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) {
     if (value === undefined || value === false) continue;
     node.setAttribute(name, value === true ? '' : String(value));
   }
-  node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+  node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false).map(bound));
   return node;
 }
 

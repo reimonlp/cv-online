@@ -215,25 +215,25 @@
       "language" : "Spanish",
       "place" : "on top of",
       "tilt" : "4",
-      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+      "capture" : "Lista de pendientes con primer paso y versión mínima"
     }, {
       "size" : "959x900",
       "language" : "English",
       "place" : "on top of",
       "tilt" : "4",
-      "capture" : "Pending list with guilt-free dates, first step and minimum version"
+      "capture" : "Pending list with first step and minimum version"
     }, {
       "size" : "960x900",
       "language" : "Spanish",
       "place" : "at the left of",
       "tilt" : "4",
-      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+      "capture" : "Lista de pendientes con primer paso y versión mínima"
     }, {
       "size" : "1440x900",
       "language" : "English",
       "place" : "at the left of",
       "tilt" : "4",
-      "capture" : "Pending list with guilt-free dates, first step and minimum version"
+      "capture" : "Pending list with first step and minimum version"
     } ]
   }, {
     "name" : "Tareas Hogar page 11",
@@ -303,12 +303,12 @@
     }, {
       "language" : "Spanish",
       "position" : "4",
-      "number" : "2",
+      "number" : "3",
       "line" : "funciones retiradas porque no se usaban"
     }, {
       "language" : "English",
       "position" : "4",
-      "number" : "2",
+      "number" : "3",
       "line" : "features retired because nobody used them"
     } ]
   }, {
@@ -603,14 +603,14 @@
       "position" : "1",
       "title" : "Pendientes",
       "line" : "Lo que toca ahora, con su primer paso y su versión mínima a mano.",
-      "capture" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima",
+      "capture" : "Lista de pendientes con primer paso y versión mínima",
       "portfolio" : "shows"
     }, {
       "language" : "English",
       "position" : "1",
       "title" : "Pending",
       "line" : "What is due now, with its first step and its minimum version at hand.",
-      "capture" : "Pending list with guilt-free dates, first step and minimum version",
+      "capture" : "Pending list with first step and minimum version",
       "portfolio" : "shows"
     }, {
       "language" : "Spanish",
@@ -729,7 +729,7 @@
       "language" : "English",
       "position" : "4",
       "date" : "17 Nov",
-      "line" : "Labels and effort, out: nobody used them. They were deleted from the code, the tests and the stored data."
+      "line" : "Labels and effort removed: nobody used them. They are gone from the code, the tests and the stored data."
     }, {
       "language" : "Spanish",
       "position" : "5",
@@ -739,7 +739,7 @@
       "language" : "English",
       "position" : "5",
       "date" : "20 Nov",
-      "line" : "Annotations, out: every feature is judged by what its users report and by the data it already stores."
+      "line" : "Annotations removed: every feature is judged by what its users report and by the data it already stores."
     }, {
       "language" : "Spanish",
       "position" : "6",
@@ -773,7 +773,7 @@
       "parameters" : [ "sage" ]
     }, {
       "keyword" : "And",
-      "text" : "a rule runs under every evolution row of the Tareas Hogar project page"
+      "text" : "a rule runs between the evolution rows of the Tareas Hogar project page, and none under the last"
     } ],
     "examples" : [ {
       "size" : "390x844",

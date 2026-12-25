@@ -208,7 +208,7 @@ export const PANELS = [
     // R41, R50: the panel's one link, to its project page; that page, not the panel, links the repository.
     page: { href: 'tareas-hogar/', label: t('Ver más detalles →', 'See more details →') },
     shots: [
-      shot('th-pending.webp', t('Lista de pendientes con fecha sin culpa, primer paso y versión mínima', 'Pending list with guilt-free dates, first step and minimum version'), t('Pendientes · sin culpa', 'Pending · no guilt'))
+      shot('th-pending.webp', t('Lista de pendientes con primer paso y versión mínima', 'Pending list with first step and minimum version'), t('Pendientes · sin culpa', 'Pending · no guilt'))
     ]
   },
   {
@@ -482,11 +482,11 @@ export const PANELS = [
       {
         meta: t('UNLP · 2022–2024'),
         title: t('Licenciatura en Informática', 'Computer Science degree'),
-        detail: t('Facultad de Informática · 9 materias aprobadas.', 'Computer Science School · 9 courses passed.'),
+        detail: t('Facultad de Informática · 9 materias aprobadas.', 'School of Computer Science · 9 courses passed.'),
         link: 'https://www.info.unlp.edu.ar/',
-        linkLabel: t('Sitio oficial de la Facultad de Informática de la UNLP', 'Official site of the UNLP Computer Science School'),
+        linkLabel: t('Sitio oficial de la Facultad de Informática de la UNLP', 'Official site of the UNLP School of Computer Science'),
         // The wide lockup does not fit the narrow phone plate; phones get the square seal.
-        logo: { ...shot('logo-informatica-ancho.webp', t('Logo de la Facultad de Informática de la UNLP', 'UNLP Computer Science School logo')), narrow: site('logo-facultad-informatica.webp') }
+        logo: { ...shot('logo-informatica-ancho.webp', t('Logo de la Facultad de Informática de la UNLP', 'UNLP School of Computer Science logo')), narrow: site('logo-facultad-informatica.webp') }
       },
       {
         meta: t('Formación gastronómica · IGA', 'Culinary training · IGA'),

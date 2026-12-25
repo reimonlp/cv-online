@@ -651,7 +651,7 @@ body.curso-inicial { overflow-x: clip; }
 .ci-pass p { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
 .ci-stack .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0; padding: 0; list-style: none; }
 .ci-stack .chips li { padding: 4px 10px; border: 1px solid #ffc50f73; border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
-.month-page .cta { margin-top: 88px; }
+.month-page .cta { margin-top: 0; border-top: 0; }
 
 @media (min-width: 600px) {
   .ci-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -910,7 +910,8 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .th-screens p { margin: 0; color: #c3d6c8; font-size: 14.5px; }
 /* How it evolves, as the app's history: each change a done row under its day. */
 .th-history { margin: 22px 0 0; padding: 0; list-style: none; }
-/* The last task's line already closes the list. */
+/* A task's own line closes its last history row, and the last task's closes the list. */
+.th-history li:last-child { padding-bottom: 0; border-bottom: 0; }
 .list-page .cta { border-top: 0; }
 .th-history li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid #3a665199; }
 .th-history li::before { content: "✓" / ""; grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 6px; background: var(--c); color: #0b221a; font: 800 13px/1 var(--font-mono); }

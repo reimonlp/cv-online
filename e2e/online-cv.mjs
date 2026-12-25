@@ -1,6 +1,7 @@
 // Browser QA for the built site: serves dist/ over HTTP, drives a headless Chromium through the
 // DevTools protocol with real keys and clicks, and checks the flows of qa/online-cv.md.
 // Run `npm run build` first. Set CHROME_PATH to pick the browser binary.
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -62,7 +63,15 @@ function once(event) {
 async function evaluate(expression) {
   const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
   if (exceptionDetails) throw new Error(`${exceptionDetails.exception?.description ?? exceptionDetails.text}\n${expression}`);
-  return result.value;
+  return plain(result.value);
+}
+
+// The page binds a number to its unit with a no-break space; the flows read it as a space.
+function plain(value) {
+  if (typeof value === 'string') return value.replaceAll('\u00a0', ' ');
+  if (Array.isArray(value)) return value.map(plain);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, plain(item)]));
+  return value;
 }
 
 async function connect() {
@@ -212,7 +221,7 @@ const reduceMotion = (on) => send('Emulation.setEmulatedMedia', { media: '', fea
 // What a screen reader gets: the names and text of every node the browser's accessibility tree keeps.
 async function readerTree() {
   const { nodes } = await send('Accessibility.getFullAXTree');
-  return nodes.filter((node) => !node.ignored).map((node) => ({ role: node.role?.value, name: String(node.name?.value ?? '') }));
+  return nodes.filter((node) => !node.ignored).map((node) => ({ role: node.role?.value, name: plain(String(node.name?.value ?? '')) }));
 }
 // The role one element has in that tree, or 'ignored'.
 const roleOf = async (selector) => {
@@ -291,7 +300,7 @@ flow('Flow 1 — First visit', async () => {
   assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
     return { text: link.textContent.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
-  assert.deepEqual(download, { text: 'Descargar CV', href: DELIVERY.cvPdf, download: true });
+  assert.deepEqual(download, { text: 'Descargar CV', href: CV_ADDRESS, download: true });
   const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
   assert.equal(pdf.status, 200);
   assert.ok(Buffer.from(await pdf.arrayBuffer()).equals(readFileSync(DELIVERY.cvPdf)), 'served cv.pdf differs from the source');
@@ -481,6 +490,14 @@ flow('Flow 7 — One panel per screen', async () => {
       }
     }
   }
+  // The hero's first screen on landscape phones: name, facts and the first two buttons, from its own top.
+  for (const size of ['667x375', '740x360', '844x390']) {
+    await viewport(size);
+    await settle();
+    assert.deepEqual(await evaluate(`(() => { const hero = document.querySelector('.hero'); const top = hero.getBoundingClientRect().top;
+      return [hero.querySelector('h1'), hero.querySelector('.facts'), ...[...hero.querySelectorAll('.controls a')].slice(0, 2)].map((node) => { const box = node.getBoundingClientRect(); return box.height > 0 && box.top >= top && box.bottom - top <= innerHeight; }); })()`),
+      [true, true, true, true], `${size}: the hero fits its first screen`);
+  }
   await viewport('844x390');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'landscape phone scrolls sideways');
   assert.equal(await seen('#proyectos .hero-phone [data-role="zoom"]'), true, 'the landscape phone shows the capture');
@@ -660,7 +677,7 @@ flow('Flow 9 — Browser print', async () => {
   const sizes = new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map(([, width, height]) => `${Math.round(width)}x${Math.round(height)}`));
   assert.deepEqual([...sizes], ['595x842'], 'pages are not A4 portrait');
   // Printing is not the distributed CV: the download link is.
-  assert.equal(await evaluate(`document.querySelector('[data-role="cv-download"]').getAttribute('href')`), DELIVERY.cvPdf);
+  assert.equal(await evaluate(`document.querySelector('[data-role="cv-download"]').getAttribute('href')`), CV_ADDRESS);
 });
 
 flow('Flow 10 — Contact, facts and links', async () => {
@@ -688,7 +705,7 @@ flow('Flow 10 — Contact, facts and links', async () => {
       download: section.querySelector('[data-role="contact-cv"]').hasAttribute('download'), github: section.querySelector('[data-role="contact-github"]').textContent }; })()`);
   assert.equal(channels.mail.includes(PROFILE.email), true);
   assert.equal(PROFILE.email, 'contacto@reimon.dev');
-  assert.equal(channels.cv, DELIVERY.cvPdf);
+  assert.equal(channels.cv, CV_ADDRESS);
   assert.equal(channels.download, true);
   assert.ok(channels.github.includes('github.com/reimonlp'));
   // Each outside link opens a new tab that cannot reach back to the portfolio.
@@ -2056,6 +2073,8 @@ async function follow(selector) {
 }
 
 // The real width of the file the browser picked for an image, which naturalWidth hides behind the srcset density.
+// The CV's link in the built site: its address changes with the file, so no browser keeps an old one.
+const CV_ADDRESS = `${DELIVERY.cvPdf}?v=${createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10)}`;
 const fileWidth = (url) => evaluate(`fetch(${JSON.stringify(url)}).then((reply) => reply.blob()).then(createImageBitmap).then((bitmap) => bitmap.width)`);
 const focusRingNow = () => evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0; })()`);
 
@@ -2806,9 +2825,9 @@ flow('Flow 30 — bdd-pipeline panel: the detail button, no repository link, no 
   const read = () => evaluate(`(() => {
     const root = document.querySelector('#bdd-pipeline'); const link = root.querySelector('a'); const lead = root.querySelector('.lead'); const loop = root.querySelector('.loop');
     const box = (node) => { const { left, right, top, bottom } = node.getBoundingClientRect(); return { left, right, top, bottom }; };
-    // How much of a link's own box a finger reaches: nothing else answers inside it.
+    // How much of a link's own box a finger reaches: nothing else answers inside it. On whole pixels: the browser rounds a point between two.
     const reach = (node) => { node.scrollIntoView({ block: 'center', behavior: 'instant' }); const { left, top, bottom } = node.getBoundingClientRect(); let own = 0;
-      for (let y = top + 0.5; y < bottom; y += 1) if (node.contains(document.elementFromPoint(left + 20, y))) own += 1; return own; };
+      for (let y = Math.round(top); y < Math.round(bottom); y += 1) if (node.contains(document.elementFromPoint(left + 20, y))) own += 1; return own; };
     return { links: root.querySelectorAll('a').length, text: link.textContent, href: link.getAttribute('href'), shown: ${SEEN}(link), link: box(link), fill: getComputedStyle(link).backgroundColor, reach: reach(link), lead: box(lead), loop: box(loop), leadText: lead.textContent,
       terminal: root.querySelectorAll('.term').length, words: root.innerText };
   })()`);
@@ -3730,13 +3749,13 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     // Step 4: one list of quiet lines, no box of figures; the first is the number of areas of step 10.
     assert.deepEqual([content.figures, content.list], [0, ['ul', true]], `${language}: no row of figures`);
     assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, SAGE, true]), `${language}: each fact a line, its number in bold sage`);
-    assert.deepEqual(content.facts.map(([number]) => number), ['8', '4', '0', '2']);
+    assert.deepEqual(content.facts.map(([number]) => number), ['8', '4', '0', '3']);
     assert.equal(content.facts[0][0], String(content.areas.length), `${language}: the first fact counts the areas`);
     // Steps 6 to 9: the rules, the steps, the screens and the history.
     assert.deepEqual(content.rules, part('safety').cuts.map((cut) => [cut.title[language], 'counter(rule) " · " / ""', SAGE, 'solid', SAGE, CALLOUT]), `${language}: the four rules as callouts`);
     assert.deepEqual(content.steps, part('advisor').steps.map((step) => [step.lead[language], true, 'counter(stage)', SAGE, true]), `${language}: the four steps in rounded sage squares`);
     assert.deepEqual(content.screens, part('app').screens.map((screen) => screen.title[language]), `${language}: the three screens`);
-    assert.deepEqual(content.history, part('speed').rows.map((row) => [row.tag[language].toUpperCase(), row.text[language], '"✓" / ""', SAGE, true, SAGE, 'solid']), `${language}: the app's history`);
+    assert.deepEqual(content.history, part('speed').rows.map((row, at, all) => [row.tag[language].toUpperCase(), row.text[language], '"✓" / ""', SAGE, true, SAGE, at < all.length - 1 ? 'solid' : 'none']), `${language}: the app's history`);
     assert.equal(content.history.length, 6);
     assert.deepEqual([content.history[0][0], content.history[5][0]], ['12 NOV', '24 NOV'], `${language}: from 12 to 24 November`);
     assert.deepEqual(content.counters, [['rule 0', Array(4).fill('rule 1')], ['stage 0', Array(4).fill('stage 1')]], `${language}: the rules and the steps are numbered 1 to 4`);

@@ -313,7 +313,7 @@ test('R41, R58 (S49, S52, S53): Tareas Hogar has a callout, one phone capture, i
     'Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima.',
     'No streaks, no red alerts: every task shows its first step and accepts its minimum version.'));
   assert.deepEqual(hogar.shots.map(({ src, alt, caption }) => [src, alt, caption]), [
-    ['assets/site/th-pending.webp', both('Lista de pendientes con fecha sin culpa, primer paso y versión mínima', 'Pending list with guilt-free dates, first step and minimum version'), both('Pendientes · sin culpa', 'Pending · no guilt')]
+    ['assets/site/th-pending.webp', both('Lista de pendientes con primer paso y versión mínima', 'Pending list with first step and minimum version'), both('Pendientes · sin culpa', 'Pending · no guilt')]
   ]);
   assert.deepEqual(hogar.page, { href: 'tareas-hogar/', label: both('Ver más detalles →', 'See more details →') });
   for (const gone of ['bullets', 'stack', 'tags', 'link']) assert.equal(hogar[gone], undefined, gone);

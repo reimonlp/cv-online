@@ -32,7 +32,7 @@
     "name" : "Motion 3",
     "steps" : [ {
       "keyword" : "When",
-      "text" : "I activate the screenshot \"Lista de pendientes con fecha sin culpa, primer paso y versión mínima\""
+      "text" : "I activate the screenshot \"Lista de pendientes con primer paso y versión mínima\""
     }, {
       "keyword" : "And",
       "text" : "I press the \"+\" key"

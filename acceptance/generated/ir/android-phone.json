@@ -176,7 +176,7 @@
       "parameters" : [ "screenshot" ]
     } ],
     "examples" : [ {
-      "screenshot" : "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+      "screenshot" : "Lista de pendientes con primer paso y versión mínima"
     }, {
       "screenshot" : "Receta abierta con ingredientes, porciones, carbohidratos por porción y nota"
     }, {

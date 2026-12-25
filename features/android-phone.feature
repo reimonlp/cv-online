@@ -98,7 +98,7 @@ Feature: Android phone
 
     Examples:
       | screenshot                                                                   |
-      | Lista de pendientes con fecha sin culpa, primer paso y versión mínima        |
+      | Lista de pendientes con primer paso y versión mínima        |
       | Receta abierta con ingredientes, porciones, carbohidratos por porción y nota |
       | Clima en vivo: temperatura, humedad, VPD y gráfico                           |
 

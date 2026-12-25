@@ -335,7 +335,7 @@ test('R50 (S13, S14, S15): four facts, the first one the number of tested areas 
     { value: both('8'), label: both('áreas de la app con escenarios Gherkin, cada uno probado por mutación', 'areas of the app with Gherkin scenarios, each one tested by mutation') },
     { value: both('4'), label: both('informes de investigación detrás del diseño', 'research reports behind the design') },
     { value: both('0'), label: both('rachas, puntos o contadores de atrasadas', 'streaks, points or overdue counters') },
-    { value: both('2'), label: both('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
+    { value: both('3'), label: both('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
   ]);
   assert.equal(hogar.figures[0].value.es, String(hogarPart('tested').uses.length));
 });
@@ -543,12 +543,12 @@ test('R54 (S10, S11): seven sections in the order of the night, the screens fift
 
 test('R54 (S12): the billboard shows the three 2022 flyers in screening order, each with its description, film and date', () => {
   assert.deepEqual(cinemaPart('billboard').posters.map(({ src, alt, caption, when }) => [src, alt, caption, when]), [
-    ['assets/site/cine-flyer-broly.webp', both('Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly', 'Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly'),
-      both('Dragon Ball Super: Broly'), both('14 sep. 2022 · función inaugural', 'Sep 14, 2022 · opening night')],
-    ['assets/site/cine-flyer-animatrix.webp', both('Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix', 'Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix'),
-      both('The Animatrix'), both('28 sep. 2022', 'Sep 28, 2022')],
-    ['assets/site/cine-flyer-moonfall.webp', both('Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall', 'Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall'),
-      both('Moonfall'), both('5 oct. 2022', 'Oct 5, 2022')]
+    ['assets/site/cine-flyer-broly.webp', both('Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly', 'Flyer for the Wednesday 14 September screening in the CEFI room: Dragon Ball Super: Broly'),
+      both('Dragon Ball Super: Broly'), both('14 sep. 2022 · función inaugural', '14 Sep 2022 · opening night')],
+    ['assets/site/cine-flyer-animatrix.webp', both('Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix', 'Flyer for the Wednesday 28 September screening in the CEFI room: The Animatrix'),
+      both('The Animatrix'), both('28 sep. 2022', '28 Sep 2022')],
+    ['assets/site/cine-flyer-moonfall.webp', both('Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall', 'Flyer for the Wednesday 5 October screening in the CEFI room: Moonfall'),
+      both('Moonfall'), both('5 oct. 2022', '5 Oct 2022')]
   ]);
 });
 

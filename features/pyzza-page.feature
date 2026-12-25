@@ -67,7 +67,7 @@ Feature: Pyzza! page
     Examples:
       | language | title               | description                                                                                                                                                                          |
       | Spanish  | Pyzza! — reimon.dev | Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio. |
-      | English  | Pyzza! — reimon.dev | Pyzza!: the app that worked out the real cost of every vegan pizza of a business of my own in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.    |
+      | English  | Pyzza! — reimon.dev | Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.    |
 
   # The top bar: the back link to the Pyzza! panel and the language toggle, always in view (R55, R18).
   @s5
@@ -172,7 +172,7 @@ Feature: Pyzza! page
       | Spanish  | 1        | 11     | pizzas en la carta, cada una con su costo     |
       | English  | 1        | 11     | pizzas on the menu, each with its cost        |
       | Spanish  | 2        | 12     | preparaciones propias con costo por unidad    |
-      | English  | 2        | 12     | own preparations with a cost per unit         |
+      | English  | 2        | 12     | house-made preparations with a cost per unit         |
       | Spanish  | 3        | 53     | ingredientes con precio fechado y merma       |
       | English  | 3        | 53     | ingredients with a dated price and trim waste |
       | Spanish  | 4        | $50    | el redondeo del precio de venta               |
@@ -224,7 +224,7 @@ Feature: Pyzza! page
     Examples:
       | language | section | body                                                                                                                                                                                                                                                                                                                            |
       | Spanish  | 01      | Una pizza vegana casera no es harina más tomate: lleva una prepizza, una salsa y un queso vegetal que son recetas en sí mismas, ingredientes que pierden peso al limpiarlos, una caja y minutos de horno a gas. Los precios de los insumos cambiaban seguido, y recalcular a mano el costo de once pizzas no se podía sostener. |
-      | English  | 01      | A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand could not be kept up.           |
+      | English  | 01      | A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand was not sustainable.           |
       | Spanish  | 03      | Pyzza! no guarda ningún costo: lo calcula cada vez, con el último precio de cada ingrediente y estas reglas:                                                                                                                                                                                                                    |
       | English  | 03      | Pyzza! stores no cost: it works it out every time, from the latest price of each ingredient and these rules:                                                                                                                                                                                                                    |
       | Spanish  | 04      | Un solo precio cambia y todo se recalcula, en cada página:                                                                                                                                                                                                                                                                      |

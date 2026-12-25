@@ -466,7 +466,7 @@ function tareasHogarPage() {
       { value: groupedNumber(areas.length), label: t('áreas de la app con escenarios Gherkin, cada uno probado por mutación', 'areas of the app with Gherkin scenarios, each one tested by mutation') },
       { value: t('4'), label: t('informes de investigación detrás del diseño', 'research reports behind the design') },
       { value: t('0'), label: t('rachas, puntos o contadores de atrasadas', 'streaks, points or overdue counters') },
-      { value: t('2'), label: t('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
+      { value: t('3'), label: t('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
     ],
     sections: [
       {
@@ -523,8 +523,8 @@ function tareasHogarPage() {
           { tag: t('12 nov', '12 Nov'), text: t('Publicación con licencia AGPL-3.0 y un plan de doce épicas ordenadas a partir de la investigación.', 'Public release under AGPL-3.0, and a plan of twelve epics ordered from the research.') },
           { tag: t('13 nov', '13 Nov'), text: t('Estado sin culpa y primer paso: lo atrasado deja de decir «Atrasada».', 'Guilt-free status and first step: overdue tasks stop saying "Overdue".') },
           { tag: t('15 nov', '15 Nov'), text: t('Versión mínima, que queda marcada en el historial.', 'Minimum version, marked as such in the history.') },
-          { tag: t('17 nov', '17 Nov'), text: t('Etiquetas y esfuerzo, fuera: nadie los usaba. Se borraron del código, de los tests y de los datos guardados.', 'Labels and effort, out: nobody used them. They were deleted from the code, the tests and the stored data.') },
-          { tag: t('20 nov', '20 Nov'), text: t('Las anotaciones, fuera: cada función se evalúa por lo que cuentan quienes la usan y por los datos que ya guarda.', 'Annotations, out: every feature is judged by what its users report and by the data it already stores.') },
+          { tag: t('17 nov', '17 Nov'), text: t('Etiquetas y esfuerzo, fuera: nadie los usaba. Se borraron del código, de los tests y de los datos guardados.', 'Labels and effort removed: nobody used them. They are gone from the code, the tests and the stored data.') },
+          { tag: t('20 nov', '20 Nov'), text: t('Las anotaciones, fuera: cada función se evalúa por lo que cuentan quienes la usan y por los datos que ya guarda.', 'Annotations removed: every feature is judged by what its users report and by the data it already stores.') },
           { tag: t('24 nov', '24 Nov'), text: t('Reprogramar en bloque: todas las recurrentes vencidas de una vez, con vista previa y 5 segundos para deshacer.', 'Block rescheduling: every overdue recurring task at once, with a preview and 5 seconds to undo.') }
         ]
       },
@@ -969,9 +969,9 @@ function cinemaPage() {
           "Every screening was announced on the Student Union's social accounts; from October on, the film came out of the vote:"
         ),
         posters: [
-          { ...shot('cine-flyer-broly.webp', t('Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly', 'Flyer for the Wednesday 14/9 screening in the CEFI room: Dragon Ball Super: Broly'), t('Dragon Ball Super: Broly')), when: t('14 sep. 2022 · función inaugural', 'Sep 14, 2022 · opening night') },
-          { ...shot('cine-flyer-animatrix.webp', t('Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix', 'Flyer for the Wednesday 28/9 screening in the CEFI room: The Animatrix'), t('The Animatrix')), when: t('28 sep. 2022', 'Sep 28, 2022') },
-          { ...shot('cine-flyer-moonfall.webp', t('Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall', 'Flyer for the Wednesday 5/10 screening in the CEFI room: Moonfall'), t('Moonfall')), when: t('5 oct. 2022', 'Oct 5, 2022') }
+          { ...shot('cine-flyer-broly.webp', t('Flyer de la función del miércoles 14/9 en la Sala CEFI: Dragon Ball Super: Broly', 'Flyer for the Wednesday 14 September screening in the CEFI room: Dragon Ball Super: Broly'), t('Dragon Ball Super: Broly')), when: t('14 sep. 2022 · función inaugural', '14 Sep 2022 · opening night') },
+          { ...shot('cine-flyer-animatrix.webp', t('Flyer de la función del miércoles 28/9 en la Sala CEFI: The Animatrix', 'Flyer for the Wednesday 28 September screening in the CEFI room: The Animatrix'), t('The Animatrix')), when: t('28 sep. 2022', '28 Sep 2022') },
+          { ...shot('cine-flyer-moonfall.webp', t('Flyer de la función del miércoles 5/10 en la Sala CEFI: Moonfall', 'Flyer for the Wednesday 5 October screening in the CEFI room: Moonfall'), t('Moonfall')), when: t('5 oct. 2022', '5 Oct 2022') }
         ],
         call: shot('cine-placa.webp', t('Placa de Cinema CEFI: «Elegí la película», con la dirección cinecefi.franjainfounlp.ar', 'Cinema CEFI card: “Pick the film”, with the address cinecefi.franjainfounlp.ar'), t('La placa que llevaba a la votación', 'The card that sent students to the vote'))
       },
@@ -1008,7 +1008,7 @@ function pyzzaPage() {
     documentTitle: t('Pyzza! — reimon.dev'),
     description: t(
       'Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio.',
-      'Pyzza!: the app that worked out the real cost of every vegan pizza of a business of my own in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.'
+      'Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.'
     ),
     ...fromPanel(project),
     highlight: t('Py'),
@@ -1023,7 +1023,7 @@ function pyzzaPage() {
     ],
     figures: [
       { value: t('11'), label: t('pizzas en la carta, cada una con su costo', 'pizzas on the menu, each with its cost') },
-      { value: t('12'), label: t('preparaciones propias con costo por unidad', 'own preparations with a cost per unit') },
+      { value: t('12'), label: t('preparaciones propias con costo por unidad', 'house-made preparations with a cost per unit') },
       { value: t('53'), label: t('ingredientes con precio fechado y merma', 'ingredients with a dated price and trim waste') },
       { value: t('$50'), label: t('el redondeo del precio de venta', 'the rounding of the sale price') }
     ],
@@ -1034,7 +1034,7 @@ function pyzzaPage() {
         title: t('Cuánto cuesta una pizza de verdad', 'What a pizza really costs'),
         body: t(
           'Una pizza vegana casera no es harina más tomate: lleva una prepizza, una salsa y un queso vegetal que son recetas en sí mismas, ingredientes que pierden peso al limpiarlos, una caja y minutos de horno a gas. Los precios de los insumos cambiaban seguido, y recalcular a mano el costo de once pizzas no se podía sostener.',
-          "A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand could not be kept up."
+          "A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand was not sustainable."
         )
       },
       {
@@ -1165,7 +1165,7 @@ function centroPage() {
         ),
         apps: [
           built('reibot', t('El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.', "The WhatsApp bot that ran the School's student groups.")),
-          built('cinema', t('La web que elegía por votación la película de cada miércoles en la Sala CEFI.', 'The web app where students voted the film shown every Wednesday in the CEFI room.')),
+          built('cinema', t('La web que elegía por votación la película de cada miércoles en la Sala CEFI.', 'The web app where students voted for the film shown every Wednesday in the CEFI room.')),
           built('curso-inicial', t('Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.', 'The timetables of the 16 groups of the intake course, online and on site.'), t('Curso Inicial 2022', 'Curso Inicial 2022'))
         ],
         more: t('Ver el proyecto →', 'See the project →')

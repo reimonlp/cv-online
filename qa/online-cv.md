@@ -41,7 +41,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 
 ## Flow 7 — One panel per screen
 1. At every R14 size (360x640, 390x844, 768x1024, 1024x768, 1280x720, 1366x768, 1440x900, 1920x1080), in Spanish and English, each panel fits the screen with no text cut and no sideways scroll. The 360x640 phone is checked again with the Germinator capture and the Tareas Hogar page button showing.
-2. On a landscape phone (844x390) panels may scroll vertically, never sideways.
+2. On a landscape phone (844x390) panels may scroll vertically, never sideways. At 667x375, 740x360 and 844x390 the hero's name, facts and first two buttons are inside its first screen.
 
 ## Flow 8 — Contrast
 1. In both languages, every text has a contrast of at least 4.5 to 1 against the colour behind it. The one exception is the Pyzza! wordmark, a logotype that keeps the app's colours (Flow 21).

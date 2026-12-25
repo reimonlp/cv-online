@@ -34,6 +34,6 @@ Feature: Motion
   @s9
   # Motion 3
   Scenario: Motion 3
-    When I activate the screenshot "Lista de pendientes con fecha sin culpa, primer paso y versión mínima"
+    When I activate the screenshot "Lista de pendientes con primer paso y versión mínima"
     And I press the "+" key
     Then the viewer's zoom changes without a transition

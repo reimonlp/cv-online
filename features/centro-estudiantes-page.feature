@@ -246,7 +246,7 @@ Feature: Centro de Estudiantes page
       | Spanish  | 1        | reiBOT             | El bot de WhatsApp que administraba los grupos de estudiantes de la Facultad.     | Ver el proyecto → | ../reibot/        |
       | English  | 1        | reiBOT             | The WhatsApp bot that ran the School's student groups.                            | See the project → | ../reibot/        |
       | Spanish  | 2        | Cinema CEFI        | La web que elegía por votación la película de cada miércoles en la Sala CEFI.     | Ver el proyecto → | ../cinema/        |
-      | English  | 2        | Cinema CEFI        | The web app where students voted the film shown every Wednesday in the CEFI room. | See the project → | ../cinema/        |
+      | English  | 2        | Cinema CEFI        | The web app where students voted for the film shown every Wednesday in the CEFI room. | See the project → | ../cinema/        |
       | Spanish  | 3        | Curso Inicial 2022 | Los horarios de las 16 comisiones del curso de ingreso, virtual y presencial.     | Ver el proyecto → | ../curso-inicial/ |
       | English  | 3        | Curso Inicial 2022 | The timetables of the 16 groups of the intake course, online and on site.         | See the project → | ../curso-inicial/ |
 
