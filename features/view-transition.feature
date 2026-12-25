@@ -135,37 +135,37 @@ Feature: View transition
     And once the transition is over no element of the portfolio carries a transition name
 
     Examples:
-      | project               | hash           | way                                                                     |
-      | Germinator            | #proyectos     | the back link of the Germinator project page                            |
-      | Germinator            | #proyectos     | the contact's way back button of the Germinator project page            |
-      | Germinator            | #proyectos     | the browser's back button                                               |
-      | reiBOT                | #reibot        | the back link of the reiBOT project page                                |
-      | reiBOT                | #reibot        | the contact's way back button of the reiBOT project page                |
-      | reiBOT                | #reibot        | the browser's back button                                               |
-      | Pyzza!                | #pizzas        | the back link of the Pyzza! project page                                |
-      | Pyzza!                | #pizzas        | the contact's way back button of the Pyzza! project page                |
-      | Pyzza!                | #pizzas        | the browser's back button                                               |
-      | Centro de Estudiantes | #leadership    | the back link of the Centro de Estudiantes project page                 |
-      | Centro de Estudiantes | #leadership    | the contact's way back button of the Centro de Estudiantes project page |
-      | Centro de Estudiantes | #leadership    | the browser's back button                                               |
-      | Curso Inicial         | #curso-inicial | the back link of the Curso Inicial project page                         |
-      | Curso Inicial         | #curso-inicial | the contact's way back button of the Curso Inicial project page         |
-      | Curso Inicial         | #curso-inicial | the browser's back button                                               |
-      | Cinema CEFI           | #cinema        | the back link of the Cinema CEFI project page                           |
-      | Cinema CEFI           | #cinema        | the contact's way back button of the Cinema CEFI project page           |
-      | Cinema CEFI           | #cinema        | the browser's back button                                               |
-      | bdd-pipeline          | #bdd-pipeline  | the back link of the bdd-pipeline project page                          |
-      | bdd-pipeline          | #bdd-pipeline  | the contact's way back button of the bdd-pipeline project page          |
-      | bdd-pipeline          | #bdd-pipeline  | the browser's back button                                               |
-      | Turnero               | #turnero       | the back link of the Turnero project page                               |
-      | Turnero               | #turnero       | the contact's way back button of the Turnero project page               |
-      | Turnero               | #turnero       | the browser's back button                                               |
-      | Tareas Hogar          | #neurohogar    | the back link of the Tareas Hogar project page                          |
-      | Tareas Hogar          | #neurohogar    | the contact's way back button of the Tareas Hogar project page          |
-      | Tareas Hogar          | #neurohogar    | the browser's back button                                               |
-      | Menú                  | #menu          | the back link of the Menú project page                                  |
-      | Menú                  | #menu          | the contact's way back button of the Menú project page                  |
-      | Menú                  | #menu          | the browser's back button                                               |
+      | project               | hash                | way                                                                     |
+      | Germinator            | #germinator         | the back link of the Germinator project page                            |
+      | Germinator            | #germinator         | the contact's way back button of the Germinator project page            |
+      | Germinator            | #germinator         | the browser's back button                                               |
+      | reiBOT                | #reibot             | the back link of the reiBOT project page                                |
+      | reiBOT                | #reibot             | the contact's way back button of the reiBOT project page                |
+      | reiBOT                | #reibot             | the browser's back button                                               |
+      | Pyzza!                | #pyzza              | the back link of the Pyzza! project page                                |
+      | Pyzza!                | #pyzza              | the contact's way back button of the Pyzza! project page                |
+      | Pyzza!                | #pyzza              | the browser's back button                                               |
+      | Centro de Estudiantes | #centro-estudiantes | the back link of the Centro de Estudiantes project page                 |
+      | Centro de Estudiantes | #centro-estudiantes | the contact's way back button of the Centro de Estudiantes project page |
+      | Centro de Estudiantes | #centro-estudiantes | the browser's back button                                               |
+      | Curso Inicial         | #curso-inicial      | the back link of the Curso Inicial project page                         |
+      | Curso Inicial         | #curso-inicial      | the contact's way back button of the Curso Inicial project page         |
+      | Curso Inicial         | #curso-inicial      | the browser's back button                                               |
+      | Cinema CEFI           | #cinema             | the back link of the Cinema CEFI project page                           |
+      | Cinema CEFI           | #cinema             | the contact's way back button of the Cinema CEFI project page           |
+      | Cinema CEFI           | #cinema             | the browser's back button                                               |
+      | bdd-pipeline          | #bdd-pipeline       | the back link of the bdd-pipeline project page                          |
+      | bdd-pipeline          | #bdd-pipeline       | the contact's way back button of the bdd-pipeline project page          |
+      | bdd-pipeline          | #bdd-pipeline       | the browser's back button                                               |
+      | Turnero               | #turnero            | the back link of the Turnero project page                               |
+      | Turnero               | #turnero            | the contact's way back button of the Turnero project page               |
+      | Turnero               | #turnero            | the browser's back button                                               |
+      | Tareas Hogar          | #tareas-hogar       | the back link of the Tareas Hogar project page                          |
+      | Tareas Hogar          | #tareas-hogar       | the contact's way back button of the Tareas Hogar project page          |
+      | Tareas Hogar          | #tareas-hogar       | the browser's back button                                               |
+      | Menú                  | #menu               | the back link of the Menú project page                                  |
+      | Menú                  | #menu               | the contact's way back button of the Menú project page                  |
+      | Menú                  | #menu               | the browser's back button                                               |
 
   # The browser's forward button animates as well: the panel and the page carry the same names again (R59).
   @s43
@@ -179,17 +179,17 @@ Feature: View transition
     And the <project> project page is open in the same tab
 
     Examples:
-      | project               | hash           |
-      | Germinator            | #proyectos     |
-      | reiBOT                | #reibot        |
-      | Pyzza!                | #pizzas        |
-      | Centro de Estudiantes | #leadership    |
-      | Curso Inicial         | #curso-inicial |
-      | Cinema CEFI           | #cinema        |
-      | bdd-pipeline          | #bdd-pipeline  |
-      | Turnero               | #turnero       |
-      | Tareas Hogar          | #neurohogar    |
-      | Menú                  | #menu          |
+      | project               | hash                |
+      | Germinator            | #germinator         |
+      | reiBOT                | #reibot             |
+      | Pyzza!                | #pyzza              |
+      | Centro de Estudiantes | #centro-estudiantes |
+      | Curso Inicial         | #curso-inicial      |
+      | Cinema CEFI           | #cinema             |
+      | bdd-pipeline          | #bdd-pipeline       |
+      | Turnero               | #turnero            |
+      | Tareas Hogar          | #tareas-hogar       |
+      | Menú                  | #menu               |
 
   # The shared elements travel in 0.6 s and the rest crosses in 0.35 s (R59).
   @s43
@@ -226,17 +226,17 @@ Feature: View transition
     And the <project> panel is in view and the address ends in <hash>
 
     Examples:
-      | project               | hash           |
-      | Germinator            | #proyectos     |
-      | reiBOT                | #reibot        |
-      | Pyzza!                | #pizzas        |
-      | Centro de Estudiantes | #leadership    |
-      | Curso Inicial         | #curso-inicial |
-      | Cinema CEFI           | #cinema        |
-      | bdd-pipeline          | #bdd-pipeline  |
-      | Turnero               | #turnero       |
-      | Tareas Hogar          | #neurohogar    |
-      | Menú                  | #menu          |
+      | project               | hash                |
+      | Germinator            | #germinator         |
+      | reiBOT                | #reibot             |
+      | Pyzza!                | #pyzza              |
+      | Centro de Estudiantes | #centro-estudiantes |
+      | Curso Inicial         | #curso-inicial      |
+      | Cinema CEFI           | #cinema             |
+      | bdd-pipeline          | #bdd-pipeline       |
+      | Turnero               | #turnero            |
+      | Tareas Hogar          | #tareas-hogar       |
+      | Menú                  | #menu               |
 
   # A browser without cross-document view transitions navigates plainly: the page opens whole and usable, its module loading at once (R59).
   @s43
@@ -253,17 +253,17 @@ Feature: View transition
     Then the <project> panel is in view and the address ends in <hash>
 
     Examples:
-      | project               | hash           |
-      | Germinator            | #proyectos     |
-      | reiBOT                | #reibot        |
-      | Pyzza!                | #pizzas        |
-      | Centro de Estudiantes | #leadership    |
-      | Curso Inicial         | #curso-inicial |
-      | Cinema CEFI           | #cinema        |
-      | bdd-pipeline          | #bdd-pipeline  |
-      | Turnero               | #turnero       |
-      | Tareas Hogar          | #neurohogar    |
-      | Menú                  | #menu          |
+      | project               | hash                |
+      | Germinator            | #germinator         |
+      | reiBOT                | #reibot             |
+      | Pyzza!                | #pyzza              |
+      | Centro de Estudiantes | #centro-estudiantes |
+      | Curso Inicial         | #curso-inicial      |
+      | Cinema CEFI           | #cinema             |
+      | bdd-pipeline          | #bdd-pipeline       |
+      | Turnero               | #turnero            |
+      | Tareas Hogar          | #tareas-hogar       |
+      | Menú                  | #menu               |
 
   # On a direct visit and when the page opens in a new tab nothing animates, and the module loads at once (R59).
   @s43

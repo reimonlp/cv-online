@@ -21,36 +21,36 @@ const SELECTORS: Record<string, string> = {
   // The bdd-pipeline panel's only link, to the project page (R44, R48).
   'bdd-pipeline detail link': '#bdd-pipeline a[href="bdd-pipeline/"]',
   // The Germinator panel's only link, to its project page (R41, R49).
-  'Germinator detail link': '#proyectos a[href="germinator/"]',
+  'Germinator detail link': '#germinator a[href="germinator/"]',
   'Turnero detail link': '#turnero a[href="turnero/"]',
   'Turnero del CED detail link': '#turnero a[href="turnero/"]',
   'reiBOT detail link': '#reibot a[href="reibot/"]',
   'Curso Inicial detail link': '#curso-inicial a[href="curso-inicial/"]',
   'Cinema CEFI detail link': '#cinema a[href="cinema/"]',
-  'Pyzza! detail link': '#pizzas a[href="pyzza/"]',
-  'Centro de Estudiantes detail link': '#leadership a[href="centro-estudiantes/"]',
+  'Pyzza! detail link': '#pyzza a[href="pyzza/"]',
+  'Centro de Estudiantes detail link': '#centro-estudiantes a[href="centro-estudiantes/"]',
   // The case drawing of the bdd-pipeline project page, with its narration line (R48).
   'case drawing of the bdd-pipeline project page': 'main .loop, main .narration',
   "hero's email button": '#hero [data-role="hero-email"]',
   'bdd-pipeline stack chips': '#bdd-pipeline .chips',
   'line saying what each bdd-pipeline role does': '#bdd-pipeline .roles [data-row] > span',
   // The costing capture's own thumbnail (the fourth) is drawn only below 960px, where the browser window is not; the other three always show.
-  'captions under the Germinator screenshots': '#proyectos figcaption',
-  'Germinator capture': '#proyectos [data-role="zoom"]',
+  'captions under the Germinator screenshots': '#germinator figcaption',
+  'Germinator capture': '#germinator [data-role="zoom"]',
   // The panels' captures keep their caption in the markup for the viewer; the panel neither shows nor reads it (R25, R58).
-  'caption of the Tareas Hogar capture': '#neurohogar figcaption',
+  'caption of the Tareas Hogar capture': '#tareas-hogar figcaption',
   'caption of the Menú capture': '#menu figcaption',
-  "vegan pizza venture panel's lead": '#pizzas .lead',
-  'Centro de Estudiantes photo': '#leadership .poster-photo',
-  'Centro de Estudiantes lead': '#leadership .lead',
-  'Centro de Estudiantes figures': '#leadership .poster-stats',
+  "vegan pizza venture panel's lead": '#pyzza .lead',
+  'Centro de Estudiantes photo': '#centro-estudiantes .poster-photo',
+  'Centro de Estudiantes lead': '#centro-estudiantes .lead',
+  'Centro de Estudiantes figures': '#centro-estudiantes .poster-stats',
   'Mate, Tinta y Disparate desktop window': '#disparate .mtd-desk',
-  'Pyzza! window header': '#pizzas .browser .bar',
-  'Pyzza! polaroids': '#pizzas .polaroids',
+  'Pyzza! window header': '#pyzza .browser .bar',
+  'Pyzza! polaroids': '#pyzza .polaroids',
   // The Margarita receipt is printed by the Pyzza! project page (R55, R58).
   'receipt of the Pyzza! project page': 'main .ticket',
-  'Pyzza! browser window': '#pizzas .browser',
-  "Pyzza! wordmark's pizza slice": '#pizzas h2 svg',
+  'Pyzza! browser window': '#pyzza .browser',
+  "Pyzza! wordmark's pizza slice": '#pyzza h2 svg',
   // reiBOT's phone: the WhatsApp header and input bar are decoration, the glowing eye is artwork behind the phone (R46).
   "reiBOT's chips": '#reibot .chips',
   "reiBOT's quoted messages": '#reibot .chat blockquote',
@@ -59,7 +59,7 @@ const SELECTORS: Record<string, string> = {
   "reiBOT's glowing eye": '#reibot .eye',
   "fan controller's board render": '#ventiladores img.board',
   'fan controller\'s board render description': '#ventiladores img.board',
-  'Tareas Hogar detail link': '#neurohogar a[href="tareas-hogar/"]',
+  'Tareas Hogar detail link': '#tareas-hogar a[href="tareas-hogar/"]',
   // Tareas Hogar's bullets are "Head: detail": the head in bold, the detail after the colon (R41).
   // Menú's panel is laid out as Tareas Hogar's (R57): "Head: detail" bullets, its chips and its detail button.
   'Menú detail link': '#menu a[href="menu/"]',
@@ -99,7 +99,7 @@ export const ITEMS: Record<string, string> = {
 // The bdd-pipeline logos: the insignia and the hero's seal are `.bdd-mark` wrappers holding one image per plate; the
 // built-with badge of a project panel is a `.built-badge` box holding the count, two lines and its own logo images (R40).
 export const LOGO_ID = 'bdd-pipeline insignia';
-const BADGE_PANELS: Record<string, string> = { 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos' };
+const BADGE_PANELS: Record<string, string> = { 'Tareas Hogar': 'tareas-hogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'germinator' };
 export const BADGE_PANEL_NAMES = Object.keys(BADGE_PANELS);
 export function badge(root: ParentNode, panelName: string): Element {
   const id = BADGE_PANELS[panelName] ?? fail(`Unknown badge panel "${panelName}"`);
@@ -124,8 +124,8 @@ export function piece(root: ParentNode, name: string): Piece {
   }
   if (name === 'Pyzza! costing capture') {
     // One screenshot, drawn in the browser window and as the fourth thumbnail: the visitor meets one of them per size.
-    const alt = panel('pizzas').app.alt;
-    const elements = all(root, '#pizzas [data-role="zoom"]').filter((button) => Object.values(alt).includes(button.querySelector('img')?.getAttribute('alt') ?? ''));
+    const alt = panel('pyzza').app.alt;
+    const elements = all(root, '#pyzza [data-role="zoom"]').filter((button) => Object.values(alt).includes(button.querySelector('img')?.getAttribute('alt') ?? ''));
     if (!elements.length) throw new Error('Nothing on the page matches the piece "Pyzza! costing capture"');
     return { elements, any: true };
   }

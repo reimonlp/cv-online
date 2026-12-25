@@ -76,7 +76,7 @@ Feature: Centro de Estudiantes page
     Given I open the Centro de Estudiantes project page in <language>
     Then the top bar of the Centro de Estudiantes project page stays in view at the top while the page scrolls
     And the top bar of the Centro de Estudiantes project page holds, in order, the back link and the language toggle
-    And the back link of the Centro de Estudiantes project page reads "<back>" and leads to ../#leadership
+    And the back link of the Centro de Estudiantes project page reads "<back>" and leads to ../#centro-estudiantes
 
     Examples:
       | language | back                    |
@@ -89,7 +89,7 @@ Feature: Centro de Estudiantes page
   Scenario: Centro de Estudiantes page 8
     Given I open the Centro de Estudiantes project page with no stored language
     When I activate the back link of the Centro de Estudiantes project page
-    Then the Centro de Estudiantes panel is in view and the address ends in #leadership
+    Then the Centro de Estudiantes panel is in view and the address ends in #centro-estudiantes
 
   # The header: the label with its chapter in the chapter colour, the title with its first word in the accent and no logo, and the pitch (R56, R31, R4).
   @s6
@@ -326,7 +326,7 @@ Feature: Centro de Estudiantes page
     And the heading of the contact call to action of the Centro de Estudiantes project page reads "<heading>"
     And the contact call to action of the Centro de Estudiantes project page reads "<line>"
     And the contact call to action of the Centro de Estudiantes project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
-    And the contact call to action of the Centro de Estudiantes project page has a button "<back>" to ../#leadership
+    And the contact call to action of the Centro de Estudiantes project page has a button "<back>" to ../#centro-estudiantes
     And no phone number is in the Centro de Estudiantes project page's DOM
 
     Examples:
@@ -345,7 +345,7 @@ Feature: Centro de Estudiantes page
 
     Examples:
       | count | address                                                                  | tab          |
-      | 2     | ../#leadership                                                           | the same tab |
+      | 2     | ../#centro-estudiantes                                                   | the same tab |
       | 1     | #contacto                                                                | the same tab |
       | 1     | #election-title                                                          | the same tab |
       | 1     | mailto:contacto@reimon.dev                                               | the same tab |

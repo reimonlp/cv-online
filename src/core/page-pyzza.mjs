@@ -5,7 +5,7 @@ import { margaritaReceipt, panel, shot, t, tech } from './panels.mjs';
 // The Pyzza! page, the case of the app that costed every pizza of a vegan pizza business.
 // Its facts and figures come from the app's code and data; it gives no sales figures and does not link its private repository.
 function pyzzaPage() {
-  const project = panel('pizzas');
+  const project = panel('pyzza');
   // The app's other screens: the panel shows only the Margarita's costing.
   const recipes = shot('pyzza-recetas.webp', t('Recetas con foto, ingredientes y precio de venta', 'Recipes with photo, ingredients and sale price'), t('Recetas', 'Recipes'));
   const preparations = shot('pyzza-preparaciones.webp', t('Preparaciones con su rendimiento y costo por unidad', 'Preparations with their yield and cost per unit'), t('Preparaciones', 'Preparations'));

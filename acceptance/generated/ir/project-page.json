@@ -1100,28 +1100,28 @@
       "position" : "1",
       "name" : "Germinator",
       "note" : "IoT de punta a punta: firmware, gateway y web",
-      "address" : "../#proyectos"
+      "address" : "../#germinator"
     }, {
       "language" : "English",
       "total" : "6",
       "position" : "1",
       "name" : "Germinator",
       "note" : "end-to-end IoT: firmware, gateway and web",
-      "address" : "../#proyectos"
+      "address" : "../#germinator"
     }, {
       "language" : "Spanish",
       "total" : "6",
       "position" : "2",
       "name" : "Tareas Hogar",
       "note" : "PWA offline-first para hogares neurodivergentes",
-      "address" : "../#neurohogar"
+      "address" : "../#tareas-hogar"
     }, {
       "language" : "English",
       "total" : "6",
       "position" : "2",
       "name" : "Tareas Hogar",
       "note" : "offline-first PWA for neurodivergent households",
-      "address" : "../#neurohogar"
+      "address" : "../#tareas-hogar"
     }, {
       "language" : "Spanish",
       "total" : "6",
@@ -1279,7 +1279,7 @@
       "count" : "1",
       "where" : "in the same tab"
     }, {
-      "address" : "../#neurohogar",
+      "address" : "../#tareas-hogar",
       "count" : "1",
       "where" : "in the same tab"
     }, {
@@ -1287,7 +1287,7 @@
       "count" : "1",
       "where" : "in the same tab"
     }, {
-      "address" : "../#proyectos",
+      "address" : "../#germinator",
       "count" : "1",
       "where" : "in the same tab"
     }, {

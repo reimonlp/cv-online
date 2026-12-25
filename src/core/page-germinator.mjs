@@ -7,7 +7,7 @@ import { panel, shot, site, t, tech } from './panels.mjs';
 const cabinetPart = (x, y, lead, text) => ({ lead, text, marker: { x, y } });
 
 function germinatorPage() {
-  const project = panel('proyectos');
+  const project = panel('germinator');
   const shots = [
     ...project.shots,
     shot('plantas-mobile.webp', t('Macetas activas con etapa y trasplante', 'Active pots with stage and transplant'), t('Plantas · en vivo', 'Plants · live')),

@@ -14,7 +14,7 @@ const onlyOnThePage = (src) => !portfolioImages.includes(src);
 
 test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
   assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['neurohogar', 'tareas-hogar/'], ['menu', 'menu/'], ['proyectos', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['leadership', 'centro-estudiantes/'], ['pizzas', 'pyzza/']]);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['tareas-hogar', 'tareas-hogar/'], ['menu', 'menu/'], ['germinator', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['centro-estudiantes', 'centro-estudiantes/'], ['pyzza', 'pyzza/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -83,7 +83,7 @@ test('R48, R61 (S6, S27, S11): the first figure counts the uses list and the sec
   const roles = panel('bdd-pipeline').loop.phases.flatMap((phase) => phase.roles);
   assert.deepEqual(page.figures[0].value, groupedNumber(uses.length));
   assert.deepEqual(page.figures[1].value, groupedNumber(roles.length));
-  for (const id of ['proyectos', 'neurohogar', 'disparate', 'menu']) assert.ok(Number.isInteger(panel(id).scenarios) && panel(id).scenarios > 0, id);
+  for (const id of ['germinator', 'tareas-hogar', 'disparate', 'menu']) assert.ok(Number.isInteger(panel(id).scenarios) && panel(id).scenarios > 0, id);
 });
 
 test('R48 (S22, S26–S29): six numbered sections in order, each with its heading', () => {
@@ -157,8 +157,8 @@ test('R48 (S27, S7): seven speed rows, whose command and setting tags are not tr
 
 test('R48, R57 (S9, S12, S15): six projects in their fixed order, each a name and a note, inside the site but for the public repository', () => {
   assert.deepEqual(section('used').uses.map(({ name, note, href }) => [name.es, name.en, note.es, note.en, href]), [
-    ['Germinator', 'Germinator', 'IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web', '../#proyectos'],
-    ['Tareas Hogar', 'Tareas Hogar', 'PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households', '../#neurohogar'],
+    ['Germinator', 'Germinator', 'IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web', '../#germinator'],
+    ['Tareas Hogar', 'Tareas Hogar', 'PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households', '../#tareas-hogar'],
     ['Este sitio', 'This site', 'el portfolio que estás leyendo', 'the portfolio you are reading', '../'],
     ['Mate, Tinta y Disparate', 'Mate, Tinta y Disparate', 'sitio en producción de un taller literario', "a writing workshop's site, live in production", '../#disparate'],
     ['Menú', 'Menú', 'PWA de recetas compartidas en tiempo real', 'a PWA for recipes shared in real time', '../#menu'],
@@ -196,10 +196,10 @@ const germinator = projectPage('germinator');
 const part = (id) => germinator.sections.find((item) => item.id === id);
 
 test('R49 (S12, S13, S14): the header is the panel\'s, with the way back to it, the contact and the bdd-pipeline page', () => {
-  const home = panel('proyectos');
+  const home = panel('germinator');
   assert.deepEqual([germinator.title, germinator.eyebrow, germinator.chapter], [home.title, home.eyebrow, 'hardware']);
   assert.deepEqual(germinator.documentTitle, both('Germinator — reimon.dev'));
-  assert.equal(germinator.back.href, '../#proyectos');
+  assert.equal(germinator.back.href, '../#germinator');
   assert.deepEqual(germinator.actions.map((action) => action.href), [`#${germinator.contact.id}`, '../bdd-pipeline/']);
   assert.deepEqual(germinator.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
 });
@@ -273,7 +273,7 @@ test('R49 (S10, S60, S61): the advisor\'s four steps and five app screens; only 
     ['clima-historial-mobile.webp', 'Historial', 'History'], ['plantas-historial-mobile.webp', 'Cosechas', 'Harvests']
   ]);
   const [climate, ...rest] = part('app').screens;
-  assert.deepEqual(climate.alt, panel('proyectos').shots[0].alt);
+  assert.deepEqual(climate.alt, panel('germinator').shots[0].alt);
   for (const { src, alt } of [part('advisor').capture, ...rest]) {
     assert.ok(onlyOnThePage(src), `${src} left the panel`);
     assert.ok(alt.es && alt.en, `${src} is described`);
@@ -293,7 +293,7 @@ test('R49 (S22): nine areas by name only, from the board to the advisor, with no
 
 test('R49, R3 (S23, S24): the chips are names, and the contact has the address and the way back', () => {
   assert.ok(part('stack').chips.every((chip) => chip.es === chip.en));
-  assert.deepEqual(germinator.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#proyectos']);
+  assert.deepEqual(germinator.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#germinator']);
 });
 
 test('R49, R5 (S26): no text of the page names or links a repository', () => {
@@ -306,10 +306,10 @@ const hogar = projectPage('tareas-hogar');
 const hogarPart = (id) => hogar.sections.find((item) => item.id === id);
 
 test('R50 (S3–S6): the header follows the panel; the repository is the page\'s, the panel links the page and not the repository', () => {
-  const home = panel('neurohogar');
+  const home = panel('tareas-hogar');
   assert.deepEqual([hogar.title, hogar.eyebrow, hogar.chapter], [home.title, home.eyebrow, 'software']);
   assert.deepEqual(hogar.documentTitle, both('Tareas Hogar — reimon.dev'));
-  assert.equal(hogar.back.href, '../#neurohogar');
+  assert.equal(hogar.back.href, '../#tareas-hogar');
   assert.deepEqual(hogar.actions.map((action) => action.href), ['#contacto', 'https://github.com/neurohogar/tareas-hogar']);
   assert.deepEqual(hogar.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
   assert.deepEqual(home.page, { href: 'tareas-hogar/', label: both('Ver más detalles →', 'See more details →') });
@@ -327,7 +327,7 @@ test('R50 (S6, S8, S16, S17): seven sections in order, each named without its nu
 
 test('R50, R41 (S10): the callout of the page is the panel\'s own record, not a second copy of it', () => {
   assert.ok(hogar.callout);
-  assert.equal(hogar.callout, panel('neurohogar').callout);
+  assert.equal(hogar.callout, panel('tareas-hogar').callout);
 });
 
 test('R50 (S13, S14, S15): four facts, the first one the number of tested areas and not of scenarios', () => {
@@ -347,7 +347,7 @@ test('R50 (S25, S62): four rules, four steps beside the task panel, three screen
   assert.deepEqual(screens.map(({ src, title }) => [src, title.es]), [
     ['assets/site/th-pending.webp', 'Pendientes'], ['assets/site/th-panel.webp', 'Panel de tarea'], ['assets/site/th-history.webp', 'Historial']
   ]);
-  assert.deepEqual(screens[0].alt, panel('neurohogar').shots[0].alt);
+  assert.deepEqual(screens[0].alt, panel('tareas-hogar').shots[0].alt);
   assert.equal(hogarPart('advisor').capture.src, 'assets/site/th-panel.webp');
   for (const { src } of screens.slice(1)) assert.ok(onlyOnThePage(src), `${src} left the panel`);
   assert.deepEqual(hogarPart('speed').rows.map((row) => row.tag), [
@@ -362,7 +362,7 @@ test('R50 (S26, S27): eight areas by name only, in their written order; the page
     both('Horarios, recurrencia y orden', 'Schedules, recurrence and order'), both('Posponer, pausar y reprogramar', 'Snooze, pause and reschedule'),
     both('Edición y cambios sin guardar', 'Editing and unsaved changes'), both('Historial, avisos y deshacer', 'History, notices and undo'), both('Carga y actualizaciones', 'Loading and updates')
   ].map((name) => ({ name })));
-  const { scenarios } = panel('neurohogar');
+  const { scenarios } = panel('tareas-hogar');
   for (const text of pageStrings(hogar).flatMap(({ es, en }) => [es, en])) {
     assert.ok(!text.includes(String(scenarios)), text);
     assert.doesNotMatch(text, /\d\s+(escenarios|scenarios)/i);
@@ -372,7 +372,7 @@ test('R50 (S26, S27): eight areas by name only, in their written order; the page
 
 test('R50 (S13–S15): the chips are names, and the contact has the address and the way back', () => {
   assert.deepEqual(hogarPart('stack').chips.map((chip) => chip.es), ['SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0']);
-  assert.deepEqual(hogar.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#neurohogar']);
+  assert.deepEqual(hogar.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#tareas-hogar']);
 });
 
 // ---------- R51: the Turnero del CED page ----------
@@ -610,11 +610,11 @@ const pyzza = projectPage('pyzza');
 const pyzzaPart = (id) => pyzza.sections.find((item) => item.id === id);
 
 test('R55 (S4–S8, S19, S23): the header follows the panel, shows its costing capture in a window and jumps to the cost rules; the panel links the page', () => {
-  const home = panel('pizzas');
+  const home = panel('pyzza');
   assert.deepEqual([pyzza.title, pyzza.eyebrow, pyzza.chapter], [home.title, home.eyebrow, 'food']);
   assert.deepEqual(pyzza.highlight, both('Py'));
   assert.deepEqual(pyzza.documentTitle, both('Pyzza! — reimon.dev'));
-  assert.equal(pyzza.back.href, '../#pizzas');
+  assert.equal(pyzza.back.href, '../#pyzza');
   assert.deepEqual(pyzza.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
   assert.deepEqual(pyzza.actions[1].label, both('Ver cómo se calcula ↓', 'See how it is worked out ↓'));
   assert.deepEqual(pyzza.capture, { src: home.app.src, alt: home.app.alt, caption: both('Costeo · Margarita', 'Costing · Margarita'), frame: 'window' });
@@ -659,7 +659,7 @@ test('R55, R58 (S71, S72): the rules section prints the Margarita receipt with i
 
 test('R55 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository or the image host', () => {
   assert.deepEqual(pyzzaPart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript']);
-  assert.deepEqual(pyzza.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#pizzas']);
+  assert.deepEqual(pyzza.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#pyzza']);
   assert.doesNotMatch(JSON.stringify(pyzza), /github|reimonlp|imgur|https?:/i);
 });
 
@@ -667,11 +667,11 @@ const centro = projectPage('centro-estudiantes');
 const centroPart = (id) => centro.sections.find((item) => item.id === id);
 
 test('R56 (S1, S4, S5, S6, S7, S8, S19): the Centro de Estudiantes page: its title, back link, header photo and figures, and the panel links to it', () => {
-  const home = panel('leadership');
+  const home = panel('centro-estudiantes');
   assert.deepEqual([centro.title, centro.eyebrow, centro.chapter], [home.title, home.eyebrow, 'unlp']);
   assert.deepEqual(centro.highlight, both('Centro', 'Student'));
   assert.deepEqual(centro.documentTitle, both('Centro de Estudiantes — reimon.dev', 'Student Union — reimon.dev'));
-  assert.equal(centro.back.href, '../#leadership');
+  assert.equal(centro.back.href, '../#centro-estudiantes');
   assert.deepEqual(centro.actions.map((action) => action.href), ['#contacto', '#election-title']);
   assert.deepEqual(centro.actions[1].label, both('Ver la elección ↓', 'See the election ↓'));
   assert.deepEqual(centro.capture, {
@@ -711,8 +711,8 @@ test('R56 (S12, S14, S16, S17, S74): the systems lead to their own pages, the co
   ]);
   assert.deepEqual(courses.map((course) => course.shots.length), [5, 4]);
   for (const { src } of courses.flatMap((course) => course.shots)) assert.ok(onlyOnThePage(src), `${src} is not on the portfolio`);
-  assert.equal(panel('leadership').lessons, undefined);
-  assert.deepEqual(centro.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#leadership']);
+  assert.equal(panel('centro-estudiantes').lessons, undefined);
+  assert.deepEqual(centro.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#centro-estudiantes']);
   assert.doesNotMatch(JSON.stringify(centro), /github|reimonlp|instagram|blanco|blank/i);
 });
 

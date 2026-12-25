@@ -118,11 +118,11 @@ describe('hasPhoneNumber', () => {
 describe('panelStrings', () => {
   test('reaches strings nested in arrays and objects, including a stat value and label', () => {
     const all = panelStrings().map((text) => text.es);
-    const leadership = panel('leadership');
-    expect(all).toContain(leadership.stats[0].label.es);
-    expect(all).toContain(leadership.stats[0].value.es);
-    expect(all).toContain(leadership.stats[leadership.stats.length - 1].label.es);
-    expect(all).toContain(leadership.title.es);
+    const union = panel('centro-estudiantes');
+    expect(all).toContain(union.stats[0].label.es);
+    expect(all).toContain(union.stats[0].value.es);
+    expect(all).toContain(union.stats[union.stats.length - 1].label.es);
+    expect(all).toContain(union.title.es);
     expect(all.length).toBeGreaterThan(200);
   });
 

@@ -6,7 +6,7 @@ import { panel, shot, t, tech } from './panels.mjs';
 const TAREAS_HOGAR_REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
 
 function tareasHogarPage() {
-  const project = panel('neurohogar');
+  const project = panel('tareas-hogar');
   const shots = [
     ...project.shots,
     shot('th-panel.webp', t('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), t('Panel · pasos y mínima', 'Panel · steps and minimum')),

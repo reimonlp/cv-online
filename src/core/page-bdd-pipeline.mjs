@@ -12,8 +12,8 @@ function bddPipelinePage() {
   const portfolioUse = (id, note) => ({ name: panel(id).title, note, href: panelAddress(id) });
   // In a fixed order, written here, not sorted by any count.
   const uses = [
-    portfolioUse('proyectos', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
-    portfolioUse('neurohogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
+    portfolioUse('germinator', t('IoT de punta a punta: firmware, gateway y web', 'end-to-end IoT: firmware, gateway and web')),
+    portfolioUse('tareas-hogar', t('PWA offline-first para hogares neurodivergentes', 'offline-first PWA for neurodivergent households')),
     { name: t('Este sitio', 'This site'), note: t('el portfolio que estás leyendo', 'the portfolio you are reading'), href: PORTFOLIO },
     portfolioUse('disparate', t('sitio en producción de un taller literario', "a writing workshop's site, live in production")),
     portfolioUse('menu', t('PWA de recetas compartidas en tiempo real', 'a PWA for recipes shared in real time')),

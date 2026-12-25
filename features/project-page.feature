@@ -530,10 +530,10 @@ Feature: Project page
 
     Examples:
       | language | total | position | name                    | note                                            | address                                  |
-      | Spanish  | 6     | 1        | Germinator              | IoT de punta a punta: firmware, gateway y web   | ../#proyectos                            |
-      | English  | 6     | 1        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#proyectos                            |
-      | Spanish  | 6     | 2        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#neurohogar                           |
-      | English  | 6     | 2        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#neurohogar                           |
+      | Spanish  | 6     | 1        | Germinator              | IoT de punta a punta: firmware, gateway y web   | ../#germinator                           |
+      | English  | 6     | 1        | Germinator              | end-to-end IoT: firmware, gateway and web       | ../#germinator                           |
+      | Spanish  | 6     | 2        | Tareas Hogar            | PWA offline-first para hogares neurodivergentes | ../#tareas-hogar                         |
+      | English  | 6     | 2        | Tareas Hogar            | offline-first PWA for neurodivergent households | ../#tareas-hogar                         |
       | Spanish  | 6     | 3        | Este sitio              | el portfolio que estás leyendo                  | ../                                      |
       | English  | 6     | 3        | This site               | the portfolio you are reading                   | ../                                      |
       | Spanish  | 6     | 4        | Mate, Tinta y Disparate | sitio en producción de un taller literario      | ../#disparate                            |
@@ -598,9 +598,9 @@ Feature: Project page
       | address                                  | count | where                                     |
       | ../#bdd-pipeline                         | 2     | in the same tab                           |
       | #contacto                                | 1     | in the same tab                           |
-      | ../#neurohogar                           | 1     | in the same tab                           |
+      | ../#tareas-hogar                         | 1     | in the same tab                           |
       | ../                                      | 1     | in the same tab                           |
-      | ../#proyectos                            | 1     | in the same tab                           |
+      | ../#germinator                           | 1     | in the same tab                           |
       | ../#disparate                            | 1     | in the same tab                           |
       | ../#menu                                 | 1     | in the same tab                           |
       | https://github.com/reimonlp/bdd-pipeline | 2     | in a new tab without access to the opener |

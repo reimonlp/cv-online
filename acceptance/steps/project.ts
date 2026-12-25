@@ -26,16 +26,16 @@ export type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared'
 // chapter of its label, the font-bearing piece set in JetBrains Mono and how many controls it has at least.
 export const SUBJECTS = [
   { name: 'bdd-pipeline', id: 'bdd-pipeline', panel: 'bdd-pipeline', chapter: 'Software', mono: 'main code', controls: 10 },
-  { name: 'Germinator', id: 'germinator', panel: 'proyectos', chapter: 'Hardware', mono: 'main .tag', controls: 7 },
-  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'neurohogar', chapter: 'Software', mono: 'main .tag', controls: 7 },
+  { name: 'Germinator', id: 'germinator', panel: 'germinator', chapter: 'Hardware', mono: 'main .tag', controls: 7 },
+  { name: 'Tareas Hogar', id: 'tareas-hogar', panel: 'tareas-hogar', chapter: 'Software', mono: 'main .tag', controls: 7 },
   { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
-  { name: 'Pyzza!', id: 'pyzza', panel: 'pizzas', chapter: 'food', mono: 'main .tag', controls: 6 },
-  { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'leadership', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
+  { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', mono: 'main .tag', controls: 6 },
+  { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'centro-estudiantes', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
   { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .tag', controls: 8 }
 ];
 // Where the pages built on a panel's captures (R49, R50, R57) keep what they share: the section of their app screens and how many,
@@ -141,7 +141,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     };
     walk(data(w));
     // The Germinator hero's spec rows and caption are the panel's data (R49, R41).
-    if (idOf(w) === 'germinator') { walk(panel('proyectos').specs); walk(panel('proyectos').shots[0].caption); }
+    if (idOf(w) === 'germinator') { walk(panel('germinator').specs); walk(panel('germinator').shots[0].caption); }
     // The Turnero's calls (R51): each section's place, "T01" to "T05", on the tile after the call's word (which is data); not a text of the data (D4).
     if (idOf(w) === 'turnero') data(w).sections.forEach((_: unknown, at: number) => found.add(`T${String(at + 1).padStart(2, '0')}`));
     return found;
@@ -983,12 +983,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const thCallout = (w: World) => query(w, 'main .th-hero .th-callout');
   // The pages whose facts are quiet lines of one list in the hero's copy, and whose tested areas are named with no count (R50, R57).
   const QUIET_PAGES = {
-    'Tareas Hogar': { facts: 'main .th-copy > .th-facts', panel: 'neurohogar' },
+    'Tareas Hogar': { facts: 'main .th-copy > .th-facts', panel: 'tareas-hogar' },
     'Menú': { facts: 'main .mn-copy > .mn-facts', panel: 'menu' }
   } as Record<string, { facts: string; panel: string }>;
   const QUIET = '(Tareas Hogar|Menú)';
   // The pages whose tested areas are named with no count (R49, R50, R57), with the panel whose badge keeps one.
-  const NAMED_PAGES: Record<string, { panel: string }> = { ...QUIET_PAGES, Germinator: { panel: 'proyectos' } };
+  const NAMED_PAGES: Record<string, { panel: string }> = { ...QUIET_PAGES, Germinator: { panel: 'germinator' } };
   const NAMED = '(Germinator|Tareas Hogar|Menú)';
   const factsOf = (w: World, name: string) => {
     onNamed(w, name);
@@ -1217,7 +1217,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the page data of the Tareas Hogar project page in src\/core takes its callout from the Tareas Hogar panel, with no second copy of it$/, run: (w) => {
       onTareas(w);
-      const own = panel('neurohogar').callout;
+      const own = panel('tareas-hogar').callout;
       if (data(w).callout !== own) fail('The page\'s callout is not the panel\'s own record');
       const copies = (pageStrings(data(w)) as Record<Language, string>[]).filter((pair) => pair.es === own.es || pair.en === own.en);
       if (copies.length !== 1) fail(`The page data holds the callout ${copies.length} times`);
@@ -1229,7 +1229,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const hero = thHero(w);
       const given = (property: string) => pseudoIn(w, hero, 'before', property);
       const home = panelIn(code(w));
-      const spot = home.document.getElementById('neurohogar') ?? fail('The portfolio has no Tareas Hogar panel');
+      const spot = home.document.getElementById('tareas-hogar') ?? fail('The portfolio has no Tareas Hogar panel');
       const photoOf = (value: string) => /url\(\s*"?[^")]*?([\w.-]+\.(?:webp|jpg|png|avif))"?\s*\)/.exec(value)?.[1];
       const stones = photoOf(declared(home, spot, 'background') ?? '') ?? fail('The panel names no stones photo');
       const background = given('background') ?? given('background-image') ?? '';
@@ -2606,7 +2606,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza"$/, run: (w) => {
       onPyzza(w);
-      const [title, mark] = [query(w, 'h1'), panelIn(code(w)).document.querySelector('#pizzas .wordmark') ?? fail('The panel has no wordmark')];
+      const [title, mark] = [query(w, 'h1'), panelIn(code(w)).document.querySelector('#pyzza .wordmark') ?? fail('The panel has no wordmark')];
       const slice = (node: Element) => node.querySelector('svg')?.innerHTML.replace(/\s+/g, ' ') ?? fail('The wordmark draws no slice');
       same(slice(title), slice(mark), 'The slice');
       if (title.querySelector('svg')!.getAttribute('aria-hidden') !== 'true') fail('The slice is read by screen readers');
@@ -2809,7 +2809,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the header of the Centro de Estudiantes project page shows the panel's team photo described as "(.+)"$/, run: (w, alt) => {
       onCentro(w);
       const image = panelImage(w, teamPhoto(w), alt, 'the header photo');
-      if (normalize(join(idOf(w), image.getAttribute('src') ?? '')) !== normalize(panel('leadership').photos[0])) fail('The header photo is not the panel\'s team photo');
+      if (normalize(join(idOf(w), image.getAttribute('src') ?? '')) !== normalize(panel('centro-estudiantes').photos[0])) fail('The header photo is not the panel\'s team photo');
     } },
     { pattern: /^the photo of the Centro de Estudiantes project page's header has rounded corners and no window frame$/, run: (w) => {
       onCentro(w);
@@ -3543,7 +3543,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const gmBus = (w: World) => query(w, 'main .gm-bus');
   const gmSeries = (w: World) => query(w, 'main .gm-series');
   const gmLeaf = (w: World) => query(w, 'main .gm-leaf');
-  const panelOfGerminator = (w: World) => panelIn(code(w)).document.getElementById('proyectos') ?? fail('The portfolio has no Germinator panel');
+  const panelOfGerminator = (w: World) => panelIn(code(w)).document.getElementById('germinator') ?? fail('The portfolio has no Germinator panel');
 
   const germinatorLayoutSteps: StepDefinition[] = [
     { pattern: /^the caption under the header phone of the Germinator project page reads "(.+)"$/, run: (w, caption) => {
@@ -4111,7 +4111,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const csPanelFigures = (w: World, language: string) => {
     const wanted = LANGUAGE_NAMES[language] ?? fail(`Unknown language "${language}"`);
     if (code(w) !== wanted) fail(`The page is in ${code(w)}`);
-    return Array.from(panelIn(wanted).document.querySelectorAll('#leadership .poster-stats > li'));
+    return Array.from(panelIn(wanted).document.querySelectorAll('#centro-estudiantes .poster-stats > li'));
   };
   // The size a node's text is set in, from `font-size` or from the size inside a `font` shorthand (a length or a clamp()).
   const csFontSize = (w: World, node: Element) => {
@@ -4129,7 +4129,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // ---------- The figure lines of the Centro de Estudiantes: two lines of text, no card (R29, R56) ----------
 
   const figureList = (w: World, who: string) => {
-    if (who === 'panel') return query(w, '#leadership .poster-stats');
+    if (who === 'panel') return query(w, '#centro-estudiantes .poster-stats');
     onCentro(w);
     return csStats(w);
   };

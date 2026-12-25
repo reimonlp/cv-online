@@ -6,7 +6,7 @@
 // Browsers without cross-document view transitions never fire these events and navigate plainly.
 import { PANELS } from '../core/panels.mjs';
 
-// The panel each project page belongs to, read from the panel's own button: `pyzza/` leads out of `pizzas`. The pages'
+// The panel each project page belongs to, read from the panel's own button (`pyzza/`). The pages'
 // data stays out of the portfolio, which would load the text of the ten for this.
 export const PANEL_OF = Object.fromEntries(PANELS.filter((panel) => panel.page).map((panel) => [panel.page.href.replace(/\/$/, ''), panel.id]));
 

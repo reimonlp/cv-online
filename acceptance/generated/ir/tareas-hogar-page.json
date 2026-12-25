@@ -134,7 +134,7 @@
       "text" : "the top bar of the Tareas Hogar project page holds, in order, the back link and the language toggle"
     }, {
       "keyword" : "And",
-      "text" : "the back link of the Tareas Hogar project page reads \"<back>\" and leads to ../#neurohogar",
+      "text" : "the back link of the Tareas Hogar project page reads \"<back>\" and leads to ../#tareas-hogar",
       "parameters" : [ "back" ]
     } ],
     "examples" : [ {
@@ -154,7 +154,7 @@
       "text" : "I activate the back link of the Tareas Hogar project page"
     }, {
       "keyword" : "Then",
-      "text" : "the Tareas Hogar panel is in view and the address ends in #neurohogar"
+      "text" : "the Tareas Hogar panel is in view and the address ends in #tareas-hogar"
     } ],
     "examples" : [ ]
   }, {
@@ -940,7 +940,7 @@
       "text" : "the contact call to action of the Tareas Hogar project page has a button \"contacto@reimon.dev\" to mailto:contacto@reimon.dev"
     }, {
       "keyword" : "And",
-      "text" : "the contact call to action of the Tareas Hogar project page has a button \"<back>\" to ../#neurohogar",
+      "text" : "the contact call to action of the Tareas Hogar project page has a button \"<back>\" to ../#tareas-hogar",
       "parameters" : [ "back" ]
     }, {
       "keyword" : "And",
@@ -975,7 +975,7 @@
     } ],
     "examples" : [ {
       "count" : "2",
-      "address" : "../#neurohogar"
+      "address" : "../#tareas-hogar"
     }, {
       "count" : "1",
       "address" : "#contacto"

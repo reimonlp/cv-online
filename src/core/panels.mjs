@@ -190,7 +190,7 @@ export const PANELS = [
     }
   },
   {
-    id: 'neurohogar',
+    id: 'tareas-hogar',
     chapter: 'software',
     eyebrow: t('Software · Proyecto propio · 2026', 'Software · My own project · 2026'),
     title: t('Tareas Hogar'),
@@ -248,7 +248,7 @@ export const PANELS = [
     captures: { desktop: site('mtd-desktop.webp') }
   },
   {
-    id: 'proyectos',
+    id: 'germinator',
     chapter: 'hardware',
     eyebrow: t('Hardware · Proyecto propio · 2026', 'Hardware · My own project · 2026'),
     title: t('Germinator'),
@@ -375,7 +375,7 @@ export const PANELS = [
     page: { href: 'curso-inicial/', label: t('Ver cómo funcionó →', 'See how it worked →') }
   },
   {
-    id: 'leadership',
+    id: 'centro-estudiantes',
     chapter: 'unlp',
     // R29 (S12): the classes were recorded in 2023, the presidency is 2024.
     eyebrow: t('UNLP · CEFI · 2023–2024'),
@@ -439,7 +439,7 @@ export const PANELS = [
     photos: [site('friends-dance.webp')]
   },
   {
-    id: 'pizzas',
+    id: 'pyzza',
     chapter: 'food',
     eyebrow: t('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022'),
     title: t('Pyzza!'),

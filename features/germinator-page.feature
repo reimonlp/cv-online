@@ -82,7 +82,7 @@ Feature: Germinator page
     Given I open the Germinator project page in <language>
     Then the top bar of the Germinator project page stays in view at the top while the page scrolls
     And the top bar of the Germinator project page holds, in order, the back link and the language toggle
-    And the back link of the Germinator project page reads "<back>" and leads to ../#proyectos
+    And the back link of the Germinator project page reads "<back>" and leads to ../#germinator
 
     Examples:
       | language | back                    |
@@ -95,7 +95,7 @@ Feature: Germinator page
   Scenario: Germinator page 9
     Given I open the Germinator project page with no stored language
     When I activate the back link of the Germinator project page
-    Then the Germinator panel is in view and the address ends in #proyectos
+    Then the Germinator panel is in view and the address ends in #germinator
 
   # The header: the label with "Hardware" in its chapter colour, the title and the pitch (R49, R31, R4).
   @s14
@@ -394,7 +394,7 @@ Feature: Germinator page
     And the heading of the contact call to action of the Germinator project page reads "<heading>"
     And the contact call to action of the Germinator project page reads "<line>"
     And the contact call to action of the Germinator project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
-    And the contact call to action of the Germinator project page has a button "<back>" to ../#proyectos
+    And the contact call to action of the Germinator project page has a button "<back>" to ../#germinator
     And no phone number is in the Germinator project page's DOM
 
     Examples:
@@ -412,7 +412,7 @@ Feature: Germinator page
 
     Examples:
       | address                    | count |
-      | ../#proyectos              | 2     |
+      | ../#germinator             | 2     |
       | #contacto                  | 1     |
       | ../bdd-pipeline/           | 2     |
       | mailto:contacto@reimon.dev | 1     |

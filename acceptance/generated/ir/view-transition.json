@@ -290,15 +290,15 @@
     } ],
     "examples" : [ {
       "project" : "Germinator",
-      "hash" : "#proyectos",
+      "hash" : "#germinator",
       "way" : "the back link of the Germinator project page"
     }, {
       "project" : "Germinator",
-      "hash" : "#proyectos",
+      "hash" : "#germinator",
       "way" : "the contact's way back button of the Germinator project page"
     }, {
       "project" : "Germinator",
-      "hash" : "#proyectos",
+      "hash" : "#germinator",
       "way" : "the browser's back button"
     }, {
       "project" : "reiBOT",
@@ -314,27 +314,27 @@
       "way" : "the browser's back button"
     }, {
       "project" : "Pyzza!",
-      "hash" : "#pizzas",
+      "hash" : "#pyzza",
       "way" : "the back link of the Pyzza! project page"
     }, {
       "project" : "Pyzza!",
-      "hash" : "#pizzas",
+      "hash" : "#pyzza",
       "way" : "the contact's way back button of the Pyzza! project page"
     }, {
       "project" : "Pyzza!",
-      "hash" : "#pizzas",
+      "hash" : "#pyzza",
       "way" : "the browser's back button"
     }, {
       "project" : "Centro de Estudiantes",
-      "hash" : "#leadership",
+      "hash" : "#centro-estudiantes",
       "way" : "the back link of the Centro de Estudiantes project page"
     }, {
       "project" : "Centro de Estudiantes",
-      "hash" : "#leadership",
+      "hash" : "#centro-estudiantes",
       "way" : "the contact's way back button of the Centro de Estudiantes project page"
     }, {
       "project" : "Centro de Estudiantes",
-      "hash" : "#leadership",
+      "hash" : "#centro-estudiantes",
       "way" : "the browser's back button"
     }, {
       "project" : "Curso Inicial",
@@ -386,15 +386,15 @@
       "way" : "the browser's back button"
     }, {
       "project" : "Tareas Hogar",
-      "hash" : "#neurohogar",
+      "hash" : "#tareas-hogar",
       "way" : "the back link of the Tareas Hogar project page"
     }, {
       "project" : "Tareas Hogar",
-      "hash" : "#neurohogar",
+      "hash" : "#tareas-hogar",
       "way" : "the contact's way back button of the Tareas Hogar project page"
     }, {
       "project" : "Tareas Hogar",
-      "hash" : "#neurohogar",
+      "hash" : "#tareas-hogar",
       "way" : "the browser's back button"
     }, {
       "project" : "Menú",
@@ -436,16 +436,16 @@
     } ],
     "examples" : [ {
       "project" : "Germinator",
-      "hash" : "#proyectos"
+      "hash" : "#germinator"
     }, {
       "project" : "reiBOT",
       "hash" : "#reibot"
     }, {
       "project" : "Pyzza!",
-      "hash" : "#pizzas"
+      "hash" : "#pyzza"
     }, {
       "project" : "Centro de Estudiantes",
-      "hash" : "#leadership"
+      "hash" : "#centro-estudiantes"
     }, {
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial"
@@ -460,7 +460,7 @@
       "hash" : "#turnero"
     }, {
       "project" : "Tareas Hogar",
-      "hash" : "#neurohogar"
+      "hash" : "#tareas-hogar"
     }, {
       "project" : "Menú",
       "hash" : "#menu"
@@ -556,16 +556,16 @@
     } ],
     "examples" : [ {
       "project" : "Germinator",
-      "hash" : "#proyectos"
+      "hash" : "#germinator"
     }, {
       "project" : "reiBOT",
       "hash" : "#reibot"
     }, {
       "project" : "Pyzza!",
-      "hash" : "#pizzas"
+      "hash" : "#pyzza"
     }, {
       "project" : "Centro de Estudiantes",
-      "hash" : "#leadership"
+      "hash" : "#centro-estudiantes"
     }, {
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial"
@@ -580,7 +580,7 @@
       "hash" : "#turnero"
     }, {
       "project" : "Tareas Hogar",
-      "hash" : "#neurohogar"
+      "hash" : "#tareas-hogar"
     }, {
       "project" : "Menú",
       "hash" : "#menu"
@@ -624,16 +624,16 @@
     } ],
     "examples" : [ {
       "project" : "Germinator",
-      "hash" : "#proyectos"
+      "hash" : "#germinator"
     }, {
       "project" : "reiBOT",
       "hash" : "#reibot"
     }, {
       "project" : "Pyzza!",
-      "hash" : "#pizzas"
+      "hash" : "#pyzza"
     }, {
       "project" : "Centro de Estudiantes",
-      "hash" : "#leadership"
+      "hash" : "#centro-estudiantes"
     }, {
       "project" : "Curso Inicial",
       "hash" : "#curso-inicial"
@@ -648,7 +648,7 @@
       "hash" : "#turnero"
     }, {
       "project" : "Tareas Hogar",
-      "hash" : "#neurohogar"
+      "hash" : "#tareas-hogar"
     }, {
       "project" : "Menú",
       "hash" : "#menu"

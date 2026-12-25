@@ -5,8 +5,8 @@ import { PANELS, UI, badgeParts, externalLinks, logoPlacement, panel, panelStrin
 import { IMAGES, PUBLIC_LINKS, fullSize } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
-const PROJECTS = ['bdd-pipeline', 'neurohogar', 'disparate', 'proyectos', 'ventiladores', 'turnero', 'reibot', 'cinema',
-  'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas'];
+const PROJECTS = ['bdd-pipeline', 'tareas-hogar', 'disparate', 'germinator', 'ventiladores', 'turnero', 'reibot', 'cinema',
+  'curso-inicial', 'centro-estudiantes', 'fau', 'friends', 'pyzza'];
 const CHAPTER_NAMES = { software: both('Software'), hardware: both('Hardware'), unlp: both('UNLP'), food: both('Gastronomía', 'Food') };
 const WHERE = {
   es: ['CED', 'CEFI', 'CEFAU', 'Taller literario', 'Proyecto propio', 'Negocio propio', 'Negocio familiar'],
@@ -21,8 +21,8 @@ const projectLabels = () => PROJECTS.flatMap((id) => {
 
 test('D24, R57 (S57, S58): eighteen panels, bdd-pipeline first after the hero and Turnero first in UNLP', () => {
   assert.deepEqual(PANELS.map((item) => item.id), [
-    'hero', 'bdd-pipeline', 'neurohogar', 'menu', 'disparate', 'proyectos', 'ventiladores', 'turnero', 'reibot', 'cinema',
-    'curso-inicial', 'leadership', 'fau', 'friends', 'pizzas', 'conocimientos', 'formacion', 'contacto'
+    'hero', 'bdd-pipeline', 'tareas-hogar', 'menu', 'disparate', 'germinator', 'ventiladores', 'turnero', 'reibot', 'cinema',
+    'curso-inicial', 'centro-estudiantes', 'fau', 'friends', 'pyzza', 'conocimientos', 'formacion', 'contacto'
   ]);
 });
 
@@ -31,19 +31,19 @@ test('R31 (S17, S19, S20, S21, S64): every project label reads as the table says
   const hardware = both('Hardware · Proyecto propio · 2026', 'Hardware · My own project · 2026');
   assert.deepEqual(projectLabels().map(({ id, eyebrow }) => [id, eyebrow]), [
     ['bdd-pipeline', own],
-    ['neurohogar', own],
+    ['tareas-hogar', own],
     ['disparate', both('Software · Taller literario · 2026', 'Software · Writing workshop · 2026')],
-    ['proyectos', hardware],
+    ['germinator', hardware],
     ['ventiladores', hardware],
     ['ventiladores', hardware],
     ['turnero', both('UNLP · CED · 2023')],
     ['reibot', both('UNLP · CEFI · 2023')],
     ['cinema', both('UNLP · CEFI · 2022')],
     ['curso-inicial', both('UNLP · CEFI · 2022')],
-    ['leadership', both('UNLP · CEFI · 2023–2024')],
+    ['centro-estudiantes', both('UNLP · CEFI · 2023–2024')],
     ['fau', both('UNLP · CEFAU · 2022–2024')],
     ['friends', both('Gastronomía · Negocio familiar · 2014–2016', 'Food · Family business · 2014–2016')],
-    ['pizzas', both('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022')]
+    ['pyzza', both('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022')]
   ]);
 });
 
@@ -100,7 +100,7 @@ test('R34 (S36, S37, S38, S39): every project lead is the approved text of R34, 
     'bdd-pipeline': both(
       'Una CLI en TypeScript donde los agentes de IA no dicen «listo»: un gate determinista juzga cada paso y nada avanza hasta que tests y mutation testing lo prueban.',
       'A TypeScript CLI where AI agents do not get to say "done": a deterministic gate judges every step, and nothing moves on until tests and mutation testing prove it.'),
-    neurohogar: both(
+    'tareas-hogar': both(
       'PWA offline-first de código abierto (AGPL-3.0) para hogares neurodivergentes, diseñada desde la evidencia sobre TDAH, autismo y altas capacidades.',
       'Open-source (AGPL-3.0) offline-first PWA for neurodivergent households, designed from research on ADHD, autism and giftedness.'),
     menu: both(
@@ -109,7 +109,7 @@ test('R34 (S36, S37, S38, S39): every project lead is the approved text of R34, 
     disparate: both(
       'Sitio en producción del taller de lectura y escritura de La Plata y Berisso. Su coordinadora publica fotos, preguntas y reseñas desde su propio panel, sin tocar código.',
       'Live site of the reading and writing workshop in La Plata and Berisso. Its coordinator publishes photos, questions and reviews from her own panel, without touching code.'),
-    proyectos: both(
+    germinator: both(
       'Sistema IoT edge diseñado de punta a punta: regula calor y luz de un germinador sin depender del wifi y suma un asesor con Gemini que mira cada planta.',
       'End-to-end edge IoT system: regulates a germinator’s heat and light without depending on Wi-Fi, with a Gemini advisor that checks each plant.'),
     ventiladores: both(
@@ -127,7 +127,7 @@ test('R34 (S36, S37, S38, S39): every project lead is the approved text of R34, 
     'curso-inicial': both(
       'Tras la pandemia, cada comisión alternaba aula y Webex semana a semana. Armé la web en Flask y FullCalendar para que cada ingresante viera su mes en un clic.',
       'After the pandemic, every group rotated between classroom and Webex each week. I built the Flask + FullCalendar app so each incoming student saw their month at a glance.'),
-    leadership: both(
+    'centro-estudiantes': both(
       'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé el software que usaron los estudiantes.',
       'I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.'),
     fau: both(
@@ -136,7 +136,7 @@ test('R34 (S36, S37, S38, S39): every project lead is the approved text of R34, 
     friends: both(
       'Restobar familiar en La Plata donde cubrí servicio, cocina, barra, sonido en vivo y soporte técnico de PCs, audio y electricidad.',
       'Family restobar in La Plata where I covered service, kitchen, bar, live sound and technical support for PCs, audio and electrics.'),
-    pizzas: both(
+    pyzza: both(
       'Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno.',
       'Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.')
   };
@@ -247,7 +247,7 @@ test('R38, R58 (S46, S47): Restobar Friends: its five areas as chips and its pho
 });
 
 test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, Menú, Mate, Tinta y Disparate and Germinator only; Contacto carries none', () => {
-  assert.deepEqual(PANELS.filter((item) => item.builtWith).map((item) => item.id), ['hero', 'neurohogar', 'menu', 'disparate', 'proyectos']);
+  assert.deepEqual(PANELS.filter((item) => item.builtWith).map((item) => item.id), ['hero', 'tareas-hogar', 'menu', 'disparate', 'germinator']);
   assert.equal(panel('contacto').builtWith, undefined);
   for (const item of PANELS) assert.ok(item.builtWith === undefined || item.builtWith === true, item.id);
 });
@@ -258,7 +258,7 @@ test('R40 (S46, S50): the badge tooltip and the hero seal are named "Construido 
 
 test('R40 (S42, S57): each built-with badge counts the Gherkin scenarios of its own repository; no other panel has a count', () => {
   const counts = Object.fromEntries(PANELS.filter((item) => item.scenarios !== undefined).map((item) => [item.id, item.scenarios]));
-  assert.deepEqual(counts, { neurohogar: 889, menu: 92, disparate: 93, proyectos: 1100 });
+  assert.deepEqual(counts, { 'tareas-hogar': 889, menu: 92, disparate: 93, germinator: 1100 });
   for (const item of PANELS) assert.equal(item.scenarios !== undefined, logoPlacement(item) === 'badge', item.id);
 });
 
@@ -275,9 +275,9 @@ const badgeText = (item, language) => {
 };
 
 test('R40 (S46): a badge reads as its count with both lines, and only the badge panels have one', () => {
-  assert.equal(badgeText(panel('neurohogar'), 'es'), '889 escenarios Gherkin, verificados con bdd-pipeline');
-  assert.equal(badgeText(panel('neurohogar'), 'en'), '889 Gherkin scenarios, verified with bdd-pipeline');
-  assert.equal(badgeText(panel('proyectos'), 'es'), '1100 escenarios Gherkin, verificados con bdd-pipeline');
+  assert.equal(badgeText(panel('tareas-hogar'), 'es'), '889 escenarios Gherkin, verificados con bdd-pipeline');
+  assert.equal(badgeText(panel('tareas-hogar'), 'en'), '889 Gherkin scenarios, verified with bdd-pipeline');
+  assert.equal(badgeText(panel('germinator'), 'es'), '1100 escenarios Gherkin, verificados con bdd-pipeline');
   assert.equal(badgeText(panel('disparate'), 'es'), '93 escenarios Gherkin, verificados con bdd-pipeline');
   for (const id of ['hero', 'bdd-pipeline', 'contacto']) assert.equal(badgeParts(panel(id), 'es'), null, id);
 });
@@ -294,7 +294,7 @@ test('R47 (S84): no page text names an endpoint', () => {
 });
 
 test('R41, R58 (S49, S50, S51): Germinator has three spec rows in monospace order, one phone capture, its page button, and no bullets or chips', () => {
-  const germinator = panel('proyectos');
+  const germinator = panel('germinator');
   assert.deepEqual(germinator.specs.map(({ key, val }) => [key, val]), [
     [both('Control'), both('ESP32-C3 · firmware C++')],
     [both('Central', 'Hub'), both('Moto E5 · Arch Linux ARM')],
@@ -308,7 +308,7 @@ test('R41, R58 (S49, S50, S51): Germinator has three spec rows in monospace orde
 });
 
 test('R41, R58 (S49, S52, S53): Tareas Hogar has a callout, one phone capture, its page button, and no bullets or chips', () => {
-  const hogar = panel('neurohogar');
+  const hogar = panel('tareas-hogar');
   assert.deepEqual(hogar.callout, both(
     'Sin rachas, sin alertas rojas: cada tarea muestra su primer paso y acepta su versión mínima.',
     'No streaks, no red alerts: every task shows its first step and accepts its minimum version.'));
@@ -321,7 +321,7 @@ test('R41, R58 (S49, S52, S53): Tareas Hogar has a callout, one phone capture, i
 
 test('R44, R48 (S56): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Menú, Turnero, reiBOT, Cinema CEFI, Curso Inicial, Centro de Estudiantes and Pyzza! ones do, and no other', () => {
   assert.deepEqual(panel('bdd-pipeline').page, { href: 'bdd-pipeline/', label: both('Ver los gates →', 'See the gates →') });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'neurohogar', 'menu', 'proyectos', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'leadership', 'pizzas']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'tareas-hogar', 'menu', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
@@ -378,19 +378,19 @@ test('R58 (S1, S81): each project panel keeps at most one capture as its protago
   const protagonists = Object.fromEntries(PROJECT_PANELS.map((item) => [item.id, captures(item).map((capture) => capture.src ?? capture)]));
   assert.deepEqual(protagonists, {
     'bdd-pipeline': [],
-    neurohogar: ['assets/site/th-pending.webp'],
+    'tareas-hogar': ['assets/site/th-pending.webp'],
     menu: ['assets/site/menu-receta.webp'],
     disparate: ['assets/site/mtd-desktop.webp'],
-    proyectos: ['assets/site/clima-mobile.webp'],
+    germinator: ['assets/site/clima-mobile.webp'],
     ventiladores: ['assets/site/fan-usb-header.webp'],
     turnero: [],
     reibot: ['assets/site/reibot-avatar.webp'],
     cinema: ['assets/site/cine-resultados.webp'],
     'curso-inicial': ['assets/site/curso-original.webp'],
-    leadership: [],
+    'centro-estudiantes': [],
     fau: [],
     friends: [],
-    pizzas: ['assets/site/pyzza-margarita.webp']
+    pyzza: ['assets/site/pyzza-margarita.webp']
   });
 });
 
@@ -413,15 +413,15 @@ test('R58 (S83): every page button has its own label of at most 20 characters wi
   const buttons = PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href, item.page.label.es, item.page.label.en]);
   assert.deepEqual(buttons, [
     ['bdd-pipeline', 'bdd-pipeline/', 'Ver los gates →', 'See the gates →'],
-    ['neurohogar', 'tareas-hogar/', 'Ver más detalles →', 'See more details →'],
+    ['tareas-hogar', 'tareas-hogar/', 'Ver más detalles →', 'See more details →'],
     ['menu', 'menu/', 'Explorar la app →', 'Explore the app →'],
-    ['proyectos', 'germinator/', 'Ver arquitectura →', 'See architecture →'],
+    ['germinator', 'germinator/', 'Ver arquitectura →', 'See architecture →'],
     ['turnero', 'turnero/', 'Ver las pantallas →', 'See the screens →'],
     ['reibot', 'reibot/', 'Ver comandos →', 'See commands →'],
     ['cinema', 'cinema/', 'Seguir leyendo →', 'Keep reading →'],
     ['curso-inicial', 'curso-inicial/', 'Ver cómo funcionó →', 'See how it worked →'],
-    ['leadership', 'centro-estudiantes/', 'Ver la historia →', 'Read the story →'],
-    ['pizzas', 'pyzza/', 'Continuar leyendo →', 'Continue reading →']
+    ['centro-estudiantes', 'centro-estudiantes/', 'Ver la historia →', 'Read the story →'],
+    ['pyzza', 'pyzza/', 'Continuar leyendo →', 'Continue reading →']
   ]);
   for (const language of [2, 3]) {
     const labels = buttons.map((button) => button[language]);

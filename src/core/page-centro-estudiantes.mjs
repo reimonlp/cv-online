@@ -3,7 +3,7 @@ import { contactCall, fromPanel, groupedNumber, PORTFOLIO, talkButton } from './
 import { panel, shot, site, t } from './panels.mjs';
 
 function centroPage() {
-  const project = panel('leadership');
+  const project = panel('centro-estudiantes');
   const [photo] = project.photos;
   // The 2023 election as the list's own reel showed it: votes and share of each list.
   const lists = [

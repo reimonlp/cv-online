@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PROFILE, externalLinks, margaritaReceipt, panel, panelStrings, pesos, salePrice, technologies } from '../../src/core/panels.mjs';
+import { PANELS, PROFILE, externalLinks, margaritaReceipt, panel, panelStrings, pesos, salePrice, technologies } from '../../src/core/panels.mjs';
 import { projectPage } from '../../src/core/pages.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
 
@@ -41,30 +41,30 @@ test('the profile holds name, email and GitHub, with no phone', () => {
 });
 
 test('R27 (S12): the pizza venture is titled with the app name, untranslated, with no highlighted word', () => {
-  const pizzas = panel('pizzas');
-  assert.deepEqual(pizzas.title, { es: 'Pyzza!', en: 'Pyzza!' });
-  assert.equal(pizzas.highlight, undefined);
+  const venture = panel('pyzza');
+  assert.deepEqual(venture.title, { es: 'Pyzza!', en: 'Pyzza!' });
+  assert.equal(venture.highlight, undefined);
 });
 
 
 test('R27, R34 (S18): the pizza venture keeps its label and its lead is the short one of R34', () => {
-  const pizzas = panel('pizzas');
-  assert.deepEqual(pizzas.eyebrow, { es: 'Gastronomía · Negocio propio · 2018–2022', en: 'Food · My own business · 2018–2022' });
-  assert.deepEqual(pizzas.lead, {
+  const venture = panel('pyzza');
+  assert.deepEqual(venture.eyebrow, { es: 'Gastronomía · Negocio propio · 2018–2022', en: 'Food · My own business · 2018–2022' });
+  assert.deepEqual(venture.lead, {
     es: 'Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno.',
     en: 'Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.'
   });
 });
 
 test('R27, R58 (S16, S17, S19, S21): one capture, the costing headed "Costeo · Margarita", one page button and nothing else', () => {
-  const pizzas = panel('pizzas');
-  assert.deepEqual(pizzas.app, {
+  const venture = panel('pyzza');
+  assert.deepEqual(venture.app, {
     src: 'assets/site/pyzza-margarita.webp',
     alt: { es: 'Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', en: 'Cost of the Margarita pizza: ingredients, preparations, baking and price' },
     caption: { es: 'Costeo · Margarita', en: 'Costing · Margarita' }
   });
-  assert.deepEqual(pizzas.page, { href: 'pyzza/', label: { es: 'Continuar leyendo →', en: 'Continue reading →' } });
-  for (const gone of ['bullets', 'stack', 'tags', 'shots', 'receipt', 'polaroids', 'link']) assert.equal(pizzas[gone], undefined, gone);
+  assert.deepEqual(venture.page, { href: 'pyzza/', label: { es: 'Continuar leyendo →', en: 'Continue reading →' } });
+  for (const gone of ['bullets', 'stack', 'tags', 'shots', 'receipt', 'polaroids', 'link']) assert.equal(venture[gone], undefined, gone);
 });
 
 test('R27 (S16): an amount in pesos has a decimal comma in Spanish and a decimal point in English', () => {
@@ -100,7 +100,7 @@ test('R27, R55 (S22, S72): the Margarita receipt follows the app order and its f
 test('R27, R55 (S22, S72): the receipt is printed under the cards of the Pyzza! page\'s rules section, not on the panel', () => {
   const rules = projectPage('pyzza').sections.find((section) => section.id === 'gates');
   assert.deepEqual(rules.receipt, margaritaReceipt());
-  assert.equal(panel('pizzas').receipt, undefined);
+  assert.equal(panel('pyzza').receipt, undefined);
 });
 
 const WORKSHOP = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym';
@@ -108,24 +108,24 @@ const COC = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2O31A8dexjSWuKbp6m
 const centroCourses = () => projectPage('centro-estudiantes').sections.find((section) => section.id === 'lessons').courses;
 
 test('R29 (S23): the Student Union keeps its title, its label spans 2023–2024 and it has no place, note or chips', () => {
-  const leadership = panel('leadership');
-  assert.deepEqual(leadership.title, { es: 'Centro de Estudiantes', en: 'Student Union' });
-  assert.deepEqual(leadership.eyebrow, { es: 'UNLP · CEFI · 2023–2024', en: 'UNLP · CEFI · 2023–2024' });
-  for (const gone of ['place', 'note', 'tags', 'stack']) assert.equal(leadership[gone], undefined, gone);
+  const union = panel('centro-estudiantes');
+  assert.deepEqual(union.title, { es: 'Centro de Estudiantes', en: 'Student Union' });
+  assert.deepEqual(union.eyebrow, { es: 'UNLP · CEFI · 2023–2024', en: 'UNLP · CEFI · 2023–2024' });
+  for (const gone of ['place', 'note', 'tags', 'stack']) assert.equal(union[gone], undefined, gone);
 });
 
 test('R29 (S24, S25, S27): the Student Union poster: its photo, its short lead, two figures and the story button', () => {
-  const leadership = panel('leadership');
-  assert.deepEqual(leadership.lead, {
+  const union = panel('centro-estudiantes');
+  assert.deepEqual(union.lead, {
     es: 'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé el software que usaron los estudiantes.',
     en: 'I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.'
   });
-  assert.deepEqual(leadership.stats.map(({ value, label }) => [value.es, label.es, value.en, label.en]), [
+  assert.deepEqual(union.stats.map(({ value, label }) => [value.es, label.es, value.en, label.en]), [
     ['61,92 %', 'de los votos en 2023', '61.92%', 'of the vote in 2023'],
     ['+3.500', 'vistas en clases abiertas', '3,500+', 'views on open classes']
   ]);
-  assert.deepEqual(leadership.photos, ['assets/site/centro-estudiantes.webp']);
-  assert.deepEqual(leadership.page, { href: 'centro-estudiantes/', label: { es: 'Ver la historia →', en: 'Read the story →' } });
+  assert.deepEqual(union.photos, ['assets/site/centro-estudiantes.webp']);
+  assert.deepEqual(union.page, { href: 'centro-estudiantes/', label: { es: 'Ver la historia →', en: 'Read the story →' } });
 });
 
 test('R29, R56 (S26, S28, S74, S75): the two courses, the workshop first, live on the project page; the panel has no course, frame or playlist', () => {
@@ -133,9 +133,9 @@ test('R29, R56 (S26, S28, S74, S75): the two courses, the workshop first, live o
     { title: { es: 'Taller Fullstack con React', en: 'Fullstack workshop with React' }, meta: { es: '5 clases · 10 h · 2023', en: '5 classes · 10 h · 2023' }, link: WORKSHOP },
     { title: { es: 'Organización de Computadoras', en: 'Computer Organization' }, meta: { es: '3 prácticas · ingreso 2023', en: '3 practice classes · 2023 intake' }, link: COC }
   ]);
-  const leadership = panel('leadership');
-  for (const gone of ['lessons', 'link', 'shots']) assert.equal(leadership[gone], undefined, gone);
-  assert.doesNotMatch(JSON.stringify(leadership), /youtube|clase-/);
+  const union = panel('centro-estudiantes');
+  for (const gone of ['lessons', 'link', 'shots']) assert.equal(union[gone], undefined, gone);
+  assert.doesNotMatch(JSON.stringify(union), /youtube|clase-/);
 });
 
 test('R29, R56 (S29, S74): nine self-hosted class frames on the project page, each with its description and caption in both languages', () => {
@@ -166,4 +166,11 @@ test('R57, R58 (S39, S76–S78): the Menú panel: its label, short lead, one pho
   assert.deepEqual(menu.page, { href: 'menu/', label: { es: 'Explorar la app →', en: 'Explore the app →' } });
   for (const gone of ['bullets', 'tags', 'stack', 'link']) assert.equal(menu[gone], undefined, gone);
   assert.doesNotMatch(JSON.stringify(menu), /github|menu\.reimon\.dev/);
+});
+
+test('R18: a panel with a project page has the name of its page, and the replaced names are gone', () => {
+  const paged = PANELS.filter((item) => item.page);
+  assert.equal(paged.length, 10);
+  for (const item of paged) assert.equal(item.page.href, `${item.id}/`);
+  for (const old of ['proyectos', 'neurohogar', 'leadership', 'pizzas']) assert.ok(!PANELS.some(({ id }) => id === old), old);
 });

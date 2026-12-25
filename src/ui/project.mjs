@@ -242,7 +242,7 @@ function reibotLayout(document, page, language) {
 // costing window straightens under it; the figures read as the menu, the rules surround the receipt
 // they produce, and the chain of a price change runs left to right.
 function pyzzaLayout(document, page, language) {
-  const project = panel('pizzas');
+  const project = panel('pyzza');
   const problem = sectionOf(page, 'problem');
   const advisor = sectionOf(page, 'advisor');
   const gates = sectionOf(page, 'gates');
@@ -251,7 +251,7 @@ function pyzzaLayout(document, page, language) {
   const stack = sectionOf(page, 'stack');
   const [left, right] = [gates.cards.slice(0, 2), gates.cards.slice(2)];
   return [
-    h(document, 'section', { class: 'pz-hero', 'aria-labelledby': 'pizzas-title' },
+    h(document, 'section', { class: 'pz-hero', 'aria-labelledby': 'pyzza-title' },
       label(document, page, language, 'kicker'),
       wordmark(document, project, language, 'h1'),
       pitch(document, page, language),
@@ -282,7 +282,7 @@ function pyzzaLayout(document, page, language) {
 // are the trace's first taps, the heater's five cuts sit in series on one line, the layers stack as boards
 // wired one under the other, and the tested areas are the pins of one chip.
 function germinatorLayout(document, page, language) {
-  const project = panel('proyectos');
+  const project = panel('germinator');
   const problem = sectionOf(page, 'problem');
   const cabinet = sectionOf(page, 'cabinet');
   const layers = sectionOf(page, 'layers');

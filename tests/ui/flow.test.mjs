@@ -5,7 +5,7 @@ import { enableFlow, loaderScript } from '../../src/ui/flow.mjs';
 
 // The portfolio with two panels, and a transition whose end the test decides.
 const portfolio = (from) => {
-  const { window } = new JSDOM('<section id="reibot"></section><section id="pizzas"></section>', { url: 'https://reimon.dev/#reibot' });
+  const { window } = new JSDOM('<section id="reibot"></section><section id="pyzza"></section>', { url: 'https://reimon.dev/#reibot' });
   Object.defineProperty(window, 'navigation', { value: { activation: { from: from && { url: from } } } });
   enableFlow(window);
   let end;
@@ -18,7 +18,7 @@ const portfolio = (from) => {
 test('the panel of the page the portfolio leaves for carries the shared names', () => {
   const { window, transition, event, flowing } = portfolio();
   window.dispatchEvent(event('pageswap', { viewTransition: transition, activation: { entry: { url: 'https://reimon.dev/pyzza/' } } }));
-  assert.deepEqual(flowing(), ['pizzas']);
+  assert.deepEqual(flowing(), ['pyzza']);
 });
 
 // R59 (D4, D7): back from the back/forward cache the portfolio names the panel it returns to, and only for the transition.

@@ -240,7 +240,7 @@ test('R40 (S49): the site\'s quality seal sits at the foot of the hero, the badg
   assert.equal(byId.hero, 'footer');
   assert.equal(byId.contacto, null);
   assert.equal(byId['bdd-pipeline'], 'insignia');
-  for (const id of ['neurohogar', 'disparate', 'proyectos']) assert.equal(byId[id], 'badge', id);
+  for (const id of ['tareas-hogar', 'disparate', 'germinator']) assert.equal(byId[id], 'badge', id);
   assert.ok(!Object.values(byId).includes('title'), 'no panel carries the mark inline in its title');
 });
 

@@ -105,7 +105,7 @@
       "hash" : "#turnero",
       "panel" : "Turnero del CED"
     }, {
-      "hash" : "#neurohogar",
+      "hash" : "#tareas-hogar",
       "panel" : "Tareas Hogar"
     }, {
       "hash" : "#menu",
@@ -117,7 +117,7 @@
       "hash" : "#bdd-pipeline",
       "panel" : "bdd-pipeline"
     }, {
-      "hash" : "#proyectos",
+      "hash" : "#germinator",
       "panel" : "Germinator"
     }, {
       "hash" : "#ventiladores",
@@ -132,7 +132,7 @@
       "hash" : "#curso-inicial",
       "panel" : "Curso Inicial 2022"
     }, {
-      "hash" : "#leadership",
+      "hash" : "#centro-estudiantes",
       "panel" : "Centro de Estudiantes"
     }, {
       "hash" : "#fau",
@@ -141,7 +141,7 @@
       "hash" : "#friends",
       "panel" : "Restobar Friends"
     }, {
-      "hash" : "#pizzas",
+      "hash" : "#pyzza",
       "panel" : "vegan pizza venture"
     }, {
       "hash" : "#conocimientos",
@@ -168,6 +168,14 @@
       "hash" : "#hero"
     }, {
       "hash" : "#no-panel"
+    }, {
+      "hash" : "#proyectos"
+    }, {
+      "hash" : "#neurohogar"
+    }, {
+      "hash" : "#leadership"
+    }, {
+      "hash" : "#pizzas"
     } ]
   }, {
     "name" : "Navigation 9",

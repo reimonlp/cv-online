@@ -33,12 +33,12 @@ const languageCode = (name: string): Language => {
 const click = (w: PortfolioWorld, role: string) => query(w, `[data-role="${role}"]`).click();
 // The app screenshots the viewer enlarges (R17): each project panel shows one; the rest live on its project page.
 const APP_SCREENSHOTS = [
-  ['neurohogar', panel('neurohogar').shots[0].src],
+  ['tareas-hogar', panel('tareas-hogar').shots[0].src],
   ['menu', panel('menu').shots[0].src],
-  ['proyectos', panel('proyectos').shots[0].src],
+  ['germinator', panel('germinator').shots[0].src],
   ['cinema', panel('cinema').app.src],
   ['curso-inicial', panel('curso-inicial').shots[0].src],
-  ['pizzas', panel('pizzas').app.src]
+  ['pyzza', panel('pyzza').app.src]
 ] as const;
 const sectionIds = (w: PortfolioWorld) => Array.from(w.document.querySelectorAll('main > section')).map((node) => node.id);
 
@@ -145,9 +145,9 @@ const contactPanel = (w: PortfolioWorld) => query(w, '#contacto');
 
 // The panel names of the features, mapped once to the published panel addresses (S6, S15).
 const PANEL_IDS: Record<string, string> = {
-  hero: 'hero', 'bdd-pipeline': 'bdd-pipeline', 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'proyectos',
-  'archnas and fan controller': 'ventiladores', 'Turnero del CED': 'turnero', Turnero: 'turnero', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Pyzza!': 'pizzas', 'Curso Inicial 2022': 'curso-inicial',
-  'Centro de Estudiantes': 'leadership', 'FAU technical support': 'fau', 'Restobar Friends': 'friends', 'vegan pizza venture': 'pizzas',
+  hero: 'hero', 'bdd-pipeline': 'bdd-pipeline', 'Tareas Hogar': 'tareas-hogar', 'Menú': 'menu', 'Mate, Tinta y Disparate': 'disparate', Germinator: 'germinator',
+  'archnas and fan controller': 'ventiladores', 'Turnero del CED': 'turnero', Turnero: 'turnero', reiBOT: 'reibot', 'Cinema CEFI': 'cinema', 'Pyzza!': 'pyzza', 'Curso Inicial 2022': 'curso-inicial',
+  'Centro de Estudiantes': 'centro-estudiantes', 'FAU technical support': 'fau', 'Restobar Friends': 'friends', 'vegan pizza venture': 'pyzza',
   skills: 'conocimientos', education: 'formacion', contact: 'contacto', 'Curso Inicial': 'curso-inicial'
 };
 const panelId = (name: string) => PANEL_IDS[name] ?? fail(`Unknown panel "${name}"`);
@@ -306,8 +306,8 @@ const panelLabels = (w: PortfolioWorld, id: string) => Array.from(query(w, `#${i
 const labelParts = (item: Element) => words(item.textContent ?? '').split(' · ');
 // The project panels of R31 and the chapter each belongs to.
 const CHAPTER_OF: Record<string, string> = {
-  'bdd-pipeline': 'software', neurohogar: 'software', menu: 'software', disparate: 'software', proyectos: 'hardware', ventiladores: 'hardware',
-  turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', leadership: 'unlp', fau: 'unlp', friends: 'food', pizzas: 'food'
+  'bdd-pipeline': 'software', 'tareas-hogar': 'software', menu: 'software', disparate: 'software', germinator: 'hardware', ventiladores: 'hardware',
+  turnero: 'unlp', reibot: 'unlp', cinema: 'unlp', 'curso-inicial': 'unlp', 'centro-estudiantes': 'unlp', fau: 'unlp', friends: 'food', pyzza: 'food'
 };
 const CHAPTER_NAMES: Record<string, Record<Language, string>> = {
   software: { es: 'Software', en: 'Software' }, hardware: { es: 'Hardware', en: 'Hardware' }, unlp: { es: 'UNLP', en: 'UNLP' }, food: { es: 'Gastronomía', en: 'Food' }
@@ -483,7 +483,7 @@ function plateOf(w: PortfolioWorld, node: Element) {
 
 const PLATINUM_PLATE = 'assets/site/bdd-logo-platinum.svg';
 // The panels that carry the built-with badge (R40) and the badge's two lines in the page's language.
-const BADGE_IDS = ['neurohogar', 'menu', 'disparate', 'proyectos'];
+const BADGE_IDS = ['tareas-hogar', 'menu', 'disparate', 'germinator'];
 const badgeCopy = (language: Language) => [UI.badge.scenarios[language], UI.badge.verified[language]] as const;
 
 // ---------- Layout the stylesheet declares (jsdom lays nothing out, so the steps read the declarations) ----------
@@ -635,7 +635,7 @@ function asOnScreen(w: PortfolioWorld, nodes: Element[], what: string) {
 const PORTFOLIO_FRAMES: Record<string, string> = {
   'Mate, Tinta y Disparate desktop window': '#disparate .mtd-desk',
   'Curso Inicial window': '#curso-inicial .browser',
-  'Pyzza! browser window': '#pizzas .browser'
+  'Pyzza! browser window': '#pyzza .browser'
 };
 const FRAMES: Record<string, string> = { ...PORTFOLIO_FRAMES };
 const frameOf = (w: PortfolioWorld, name: string) => query(w, FRAMES[name] ?? fail(`Unknown frame "${name}"`));
@@ -684,7 +684,7 @@ function followsContainer(w: PortfolioWorld, node: Element, what: string) {
   if (!container) fail(`${what} has no container to measure by`);
 }
 // The root of a phone: the node that holds its bezel, bars and screen.
-const PHONE_PANELS: Record<string, string> = { 'Mate, Tinta y Disparate': 'disparate', 'Tareas Hogar': 'neurohogar', 'Menú': 'menu', Germinator: 'proyectos', reiBOT: 'reibot' };
+const PHONE_PANELS: Record<string, string> = { 'Mate, Tinta y Disparate': 'disparate', 'Tareas Hogar': 'tareas-hogar', 'Menú': 'menu', Germinator: 'germinator', reiBOT: 'reibot' };
 const phonesOf = (w: PortfolioWorld, name: string) => {
   const id = PHONE_PANELS[name] ?? fail(`Unknown phone panel "${name}"`);
   return Array.from(w.document.querySelectorAll(`#${id} .android`));
@@ -780,18 +780,18 @@ const noContent = (w: PortfolioWorld, name: string, content: string) => {
 
 // The protagonist of each project panel, and the copy beside it: the element each is found by, and the file its image is (R58).
 const PROTAGONISTS: Record<string, { id: string; kind: 'phone' | 'window' | 'photo' | 'screen'; figure: string; copy: string; image: () => string }> = {
-  'Tareas Hogar': { id: 'neurohogar', kind: 'phone', figure: '.hero-phone', copy: '.spot-copy', image: () => panel('neurohogar').shots[0].src },
+  'Tareas Hogar': { id: 'tareas-hogar', kind: 'phone', figure: '.hero-phone', copy: '.spot-copy', image: () => panel('tareas-hogar').shots[0].src },
   'Menú': { id: 'menu', kind: 'phone', figure: '.hero-phone', copy: '.spot-copy', image: () => panel('menu').shots[0].src },
   'Mate, Tinta y Disparate': { id: 'disparate', kind: 'window', figure: '.mtd-figure', copy: '.mtd-copy', image: () => panel('disparate').captures.desktop },
-  Germinator: { id: 'proyectos', kind: 'phone', figure: '.hero-phone', copy: '.bp-copy', image: () => panel('proyectos').shots[0].src },
+  Germinator: { id: 'germinator', kind: 'phone', figure: '.hero-phone', copy: '.bp-copy', image: () => panel('germinator').shots[0].src },
   'Turnero del CED': { id: 'turnero', kind: 'photo', figure: '.work-photo', copy: '.work-copy', image: () => panel('turnero').photos[0] },
   reiBOT: { id: 'reibot', kind: 'phone', figure: '.art-figure', copy: '.art-copy', image: () => panel('reibot').shots[0].src },
   'Cinema CEFI': { id: 'cinema', kind: 'screen', figure: '.cinema-screen', copy: '.cinema-bar', image: () => panel('cinema').app.src },
   'Curso Inicial 2022': { id: 'curso-inicial', kind: 'window', figure: '.art-figure', copy: '.art-copy', image: () => panel('curso-inicial').shots[0].src },
-  'Centro de Estudiantes': { id: 'leadership', kind: 'photo', figure: '.poster-photo', copy: '.poster-band', image: () => panel('leadership').photos[0] },
+  'Centro de Estudiantes': { id: 'centro-estudiantes', kind: 'photo', figure: '.poster-photo', copy: '.poster-band', image: () => panel('centro-estudiantes').photos[0] },
   'FAU technical support': { id: 'fau', kind: 'photo', figure: '.bench-proof', copy: '.bench-copy', image: () => panel('fau').photo.src },
   'Restobar Friends': { id: 'friends', kind: 'photo', figure: '.rb-frame', copy: '.rb-copy', image: () => panel('friends').photos[0] },
-  'vegan pizza venture': { id: 'pizzas', kind: 'window', figure: '.art-figure', copy: '.art-copy', image: () => panel('pizzas').app.src }
+  'vegan pizza venture': { id: 'pyzza', kind: 'window', figure: '.art-figure', copy: '.art-copy', image: () => panel('pyzza').app.src }
 };
 // What each protagonist is, in the words of the spec: the description the Gherkin gives has to be this one.
 const PROTAGONIST_DESCRIPTIONS: Record<string, string> = {
@@ -1035,7 +1035,7 @@ const varietyDefinitions: StepDefinition[] = [
     if (query(w, '#turnero').closest('main') === null || !['relative', 'absolute'].includes(declared(w, query(w, '#turnero'), 'position') ?? '')) fail('The panel is not the photo\'s box');
   } },
   { pattern: /^the protagonist of the (.+) panel is turned about (<angle>)deg toward (<direction>)$/, run: (w, name, angle, direction) => {
-    const target = name === 'vegan pizza venture' ? query(w, '#pizzas .browser') : protagonist(w, name).figure.querySelector('.droid') ?? fail('No phone');
+    const target = name === 'vegan pizza venture' ? query(w, '#pyzza .browser') : protagonist(w, name).figure.querySelector('.droid') ?? fail('No phone');
     const turn = turnOf(w, target);
     if (Math.abs(Math.abs(turn) - Number(angle)) > 1) fail(`The protagonist is turned ${turn}deg, not about ${angle}deg`);
     const toward = facing(turn);
@@ -1086,13 +1086,13 @@ const varietyDefinitions: StepDefinition[] = [
     if (sentencesOf(lead) !== Number(count)) fail(`The lead has ${sentencesOf(lead)} sentences: "${lead}"`);
   } },
   { pattern: /^the Pyzza! detail link sits under the lead of the Pyzza! panel$/, run: (w) => {
-    arrangedAs(w, query(w, '#pizzas .lead'), pageButton(w, 'Pyzza!'), 'above', 'The lead and the button');
+    arrangedAs(w, query(w, '#pyzza .lead'), pageButton(w, 'Pyzza!'), 'above', 'The lead and the button');
   } },
   { pattern: /^the Centro de Estudiantes detail link sits under the lead of the Centro de Estudiantes panel$/, run: (w) => {
-    arrangedAs(w, query(w, '#leadership .lead'), pageButton(w, 'Centro de Estudiantes'), 'above', 'The lead and the button');
+    arrangedAs(w, query(w, '#centro-estudiantes .lead'), pageButton(w, 'Centro de Estudiantes'), 'above', 'The lead and the button');
   } },
   { pattern: /^the lead of the Centro de Estudiantes panel is set (smaller|no smaller|<relation>) than on the 390x844 phone$/, run: (w, relation) => {
-    const lead = query(w, '#leadership .lead');
+    const lead = query(w, '#centro-estudiantes .lead');
     const sizeAt = (media: PortfolioWorld['media']) => lengthOf(w.sheet.resolve(lead, w.sheet.value(lead, 'font-size', media) ?? fail('The lead sets no size'), media), media) ?? fail('The lead\'s size cannot be measured');
     const here = sizeAt(w.media);
     const there = sizeAt({ ...w.media, width: 390, height: 844 });
@@ -1114,18 +1114,18 @@ const varietyDefinitions: StepDefinition[] = [
     if (inAccessibilityTree(w.sheet, caption, w.media)) fail('The caption is read by screen readers');
   } },
   { pattern: /^the Germinator panel shows only the phone capture "(.+)"$/, run: (w, description) => {
-    const buttons = Array.from(query(w, '#proyectos').querySelectorAll('[data-role="zoom"]'));
+    const buttons = Array.from(query(w, '#germinator').querySelectorAll('[data-role="zoom"]'));
     if (buttons.length !== 1) fail(`${buttons.length} captures`);
     if (!buttons[0].closest('.android .screen-area')) fail('The capture is not in the Android phone');
     if (buttons[0].querySelector('img')?.getAttribute('alt') !== description) fail(`The capture is described "${buttons[0].querySelector('img')?.getAttribute('alt')}"`);
     if (!shownElement(w.sheet, buttons[0], w.media)) fail('The capture is not shown');
   } },
   { pattern: /^the Germinator panel has 3 spec rows$/, run: (w) => {
-    const rows = query(w, '#proyectos').querySelectorAll('.specs > div');
+    const rows = query(w, '#germinator').querySelectorAll('.specs > div');
     if (rows.length !== 3) fail(`${rows.length} spec rows`);
   } },
   { pattern: /^spec row (.+) of the Germinator panel reads "(.+)" with "(.+)" in monospace$/, run: (w, position, key, value) => {
-    const row = query(w, '#proyectos').querySelectorAll('.specs > div')[Number(position) - 1] ?? fail(`No spec row ${position}`);
+    const row = query(w, '#germinator').querySelectorAll('.specs > div')[Number(position) - 1] ?? fail(`No spec row ${position}`);
     const [name, text] = [row.querySelector('dt'), row.querySelector('dd')];
     if (words(name?.textContent ?? '') !== key || words(text?.textContent ?? '') !== value) fail(`Row ${position} reads "${words(name?.textContent ?? '')}" with "${words(text?.textContent ?? '')}"`);
     for (const node of [name!, text!]) if (!monospaced(w, node)) fail('A spec row is not in monospace');
@@ -1135,7 +1135,7 @@ const varietyDefinitions: StepDefinition[] = [
     if (images.length !== 1 || !images[0].closest('.rb-frame')) fail(`The panel draws ${images.length} images`);
   } },
   { pattern: /^the Pyzza! costing capture shows whole in the browser window headed "(.+)", with nothing over it$/, run: (w, caption) => {
-    const window = query(w, '#pizzas .browser');
+    const window = query(w, '#pyzza .browser');
     if (words(window.querySelector('.bar .addr')?.textContent ?? '') !== caption) fail(`The window is headed "${words(window.querySelector('.bar .addr')?.textContent ?? '')}"`);
     const found = window.querySelectorAll('img');
     if (found.length !== 1) fail(`The window holds ${found.length} images`);
@@ -1145,11 +1145,11 @@ const varietyDefinitions: StepDefinition[] = [
   { pattern: /^the Pyzza! browser window is at the left of the copy, turned about 8deg around its vertical axis and rotated -1deg$/, run: (w) => {
     const { figure, copy } = protagonist(w, 'vegan pizza venture');
     arrangedAs(w, figure, copy, 'left', 'The window and the copy');
-    const transform = declared(w, query(w, '#pizzas .browser'), 'transform') ?? fail('The window is not transformed');
+    const transform = declared(w, query(w, '#pyzza .browser'), 'transform') ?? fail('The window is not transformed');
     if (!/rotateY\(\s*8deg\s*\)/.test(transform) || !/rotate\(\s*-1deg\s*\)/.test(transform)) fail(`The window's transform is "${transform}"`);
   } },
   { pattern: /^the Pyzza! browser window headed "(.+)" is on top of the copy, full width and not rotated$/, run: (w, caption) => {
-    const window = query(w, '#pizzas .browser');
+    const window = query(w, '#pyzza .browser');
     if (words(window.querySelector('.bar .addr')?.textContent ?? '') !== caption) fail('The window is headed otherwise');
     const { figure, copy } = protagonist(w, 'vegan pizza venture');
     arrangedAs(w, figure, copy, 'above', 'The window and the copy');
@@ -1160,12 +1160,12 @@ const varietyDefinitions: StepDefinition[] = [
     if (width !== undefined && width !== 'none') fail(`The window's figure is capped at ${width}`);
   } },
   { pattern: /^the Pyzza! browser window shows the costing capture cropped to a square from its top left corner$/, run: (w) => {
-    const image = query(w, '#pizzas .browser img');
+    const image = query(w, '#pyzza .browser img');
     if (declared(w, image, 'aspect-ratio') !== '1') fail(`The capture's proportions are ${declared(w, image, 'aspect-ratio')}`);
     if (declared(w, image, 'object-fit') !== 'cover' || declared(w, image, 'object-position') !== 'left top') fail('The capture is not cropped from its top left corner');
   } },
   { pattern: /^the Pyzza! costing capture is printed whole, uncropped and without the tilt, in its window with its header$/, run: (w) => {
-    const window = query(w, '#pizzas .browser');
+    const window = query(w, '#pyzza .browser');
     for (const node of [window, window.querySelector('.bar') ?? fail('No header'), window.querySelector('img') ?? fail('No capture')]) if (!shownElement(w.sheet, node, w.media)) fail('A part of the window does not print');
     const transform = declared(w, window, 'transform');
     if (transform !== undefined && transform !== 'none') fail(`The window prints with "${transform}"`);
@@ -1183,7 +1183,7 @@ const varietyDefinitions: StepDefinition[] = [
     if (figure.querySelectorAll('img').length !== 1) fail('The window is not alone');
   } },
   { pattern: /^the Centro de Estudiantes photo is (<ratio>) and at most (<share>) % of the screen's height$/, run: (w, ratio, share) => {
-    const image = query(w, '#leadership .poster-photo img');
+    const image = query(w, '#centro-estudiantes .poster-photo img');
     const [a, b] = ratio.split(':').map(Number);
     if (!(a > 0 && b > 0)) fail(`"${ratio}" is not a proportion`);
     if (!(Math.abs((aspectOf(w, image) ?? 0) - a / b) <= 0.01)) fail(`The photo's proportions are ${declared(w, image, 'aspect-ratio')}, not ${ratio}`);
@@ -1202,17 +1202,17 @@ const varietyDefinitions: StepDefinition[] = [
     if (found.section.querySelector('[data-role="zoom"]')) fail('The panel has a screenshot button');
   } },
   { pattern: /^the Centro de Estudiantes panel has 2 figures$/, run: (w) => {
-    const found = query(w, '#leadership').querySelectorAll('.poster-stats > li');
+    const found = query(w, '#centro-estudiantes').querySelectorAll('.poster-stats > li');
     if (found.length !== 2) fail(`${found.length} figures`);
   } },
   { pattern: /^figure (.+) of the Centro de Estudiantes panel reads "(.+)" with "(.+)"$/, run: (w, position, value, label) => {
-    const item = query(w, '#leadership').querySelectorAll('.poster-stats > li')[Number(position) - 1] ?? fail(`No figure ${position}`);
+    const item = query(w, '#centro-estudiantes').querySelectorAll('.poster-stats > li')[Number(position) - 1] ?? fail(`No figure ${position}`);
     const number = words(item.querySelector('b')?.textContent ?? '');
     const line = words(item.textContent ?? '').slice(number.length).trim();
     if (number !== value || line !== label) fail(`Figure ${position} reads "${number}" with "${line}"`);
   } },
   { pattern: /^screen readers get the lead of the Centro de Estudiantes panel and both figures with their lines$/, run: (w) => {
-    const panelNode = query(w, '#leadership');
+    const panelNode = query(w, '#centro-estudiantes');
     const heard = [panelNode.querySelector('.lead'), ...Array.from(panelNode.querySelectorAll('.poster-stats li'))];
     if (heard.length !== 3) fail(`${heard.length} texts`);
     for (const node of heard) if (!inAccessibilityTree(w.sheet, node!, w.media)) fail(`"${words(node!.textContent ?? '')}" is not read by screen readers`);
@@ -1668,12 +1668,12 @@ const definitions: StepDefinition[] = [
   // ---------- The Pyzza! panel ----------
 
   { pattern: /^the vegan pizza venture panel's title is read as "(.+)"$/, run: (w, name) => {
-    const title = query(w, '#pizzas h2');
+    const title = query(w, '#pyzza h2');
     if (readText(title) !== name) fail(`The title is read as "${readText(title)}"`);
     if (!inAccessibilityTree(w.sheet, title, w.media)) fail('The title is hidden from screen readers');
   } },
   { pattern: /^the Pyzza! wordmark is a pizza slice, then "(.+)" in (#[0-9A-Fa-f]{6}) and "(.+)" in (#[0-9A-Fa-f]{6}), in italic (\d+)$/, run: (w, first, firstColour, second, secondColour, weight) => {
-    const title = query(w, '#pizzas h2');
+    const title = query(w, '#pyzza h2');
     const slice = title.querySelector('svg') ?? fail('The wordmark has no pizza slice');
     const firstText = Array.from(title.querySelectorAll('*')).filter((node) => !node.closest('svg')).flatMap((node) => Array.from(node.childNodes))
       .find((child) => child.nodeType === 3 && words(child.textContent ?? ''));
@@ -1744,7 +1744,7 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^the pizza venture entry of cv.html does not name "(.+)"$/, run: (_, example) => {
     // The example must be a real one from the app's worked examples, which live on its project page (R55, R58), so a misspelt example cannot pass by being absent.
-    if (!JSON.stringify([panel('pizzas'), projectPage('pyzza')]).includes(example)) fail(`"${example}" is not an example of the app`);
+    if (!JSON.stringify([panel('pyzza'), projectPage('pyzza')]).includes(example)) fail(`"${example}" is not an example of the app`);
     if (cvEntryText('pizza venture').includes(example)) fail(`The entry names "${example}"`);
   } },
   { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html says$/, run: (_, name) => {
@@ -1813,12 +1813,12 @@ const definitions: StepDefinition[] = [
     }[name] ?? fail(`Unknown piece "${name}"`)));
   } },
   { pattern: /^no Germinator capture alternates, fades or pauses$/, run: (w) => {
-    for (const node of Array.from(w.document.querySelectorAll('#proyectos, #proyectos *'))) {
+    for (const node of Array.from(w.document.querySelectorAll('#germinator, #germinator *'))) {
       if (animates(w.sheet, node, w.media)) fail(`${node.className || node.tagName} in the Germinator panel moves`);
     }
   } },
   { pattern: /^Germinator capture (.+) in Tab order is the screenshot "(.+)"$/, run: (w, position, description) => {
-    const order = Array.from(w.document.querySelectorAll('#proyectos [data-role="zoom"]')).filter((item) => reachableByTab(w.sheet, item, w.media));
+    const order = Array.from(w.document.querySelectorAll('#germinator [data-role="zoom"]')).filter((item) => reachableByTab(w.sheet, item, w.media));
     if (order.length !== 1) fail(`Tab reaches ${order.length} captures`);
     if (order[Number(position) - 1] !== screenshotButton(w, description)) fail(`Capture ${position} is ${order[Number(position) - 1]?.getAttribute('aria-label')}`);
   } },
@@ -2715,10 +2715,10 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^the Pyzza! browser window is rotated -1deg with nothing over it$/, run: (w) => {
     const frame = frameOf(w, 'Pyzza! browser window');
-    const turned = [frame, ...ancestorsUntil(frame, 'pizzas')].map((node) => `${declared(w, node, 'transform') ?? ''} ${declared(w, node, 'rotate') ?? ''}`).join(' ');
+    const turned = [frame, ...ancestorsUntil(frame, 'pyzza')].map((node) => `${declared(w, node, 'transform') ?? ''} ${declared(w, node, 'rotate') ?? ''}`).join(' ');
     if (!/rotate\(\s*-1deg\s*\)/.test(turned) && !/(^|\s)-1deg(\s|$)/.test(turned)) fail(`The window is not rotated -1deg (${turned.trim() || 'no transform'})`);
     // Nothing positioned over it: nothing else of the panel is out of the flow in its place, after it in the document.
-    const panelEl = query(w, '#pizzas');
+    const panelEl = query(w, '#pyzza');
     for (const node of Array.from(panelEl.querySelectorAll('*'))) {
       if (frame.contains(node) || node.contains(frame) || !(frame.compareDocumentPosition(node) & 4)) continue;
       if (node.closest('[aria-hidden="true"]') && !node.querySelector('img')) continue;
@@ -2738,7 +2738,7 @@ const definitions: StepDefinition[] = [
     if (!(frame.compareDocumentPosition(seal) & 4) && Number(declared(w, seal, 'z-index') ?? 0) <= 0) fail('The seal is not painted over the window');
   } },
   { pattern: /^the Pyzza! caption "(.+)" is announced once by screen readers$/, run: (w, caption) => {
-    const holders = Array.from(query(w, '#pizzas').querySelectorAll('*')).filter((node) => words(node.textContent ?? '') === caption
+    const holders = Array.from(query(w, '#pyzza').querySelectorAll('*')).filter((node) => words(node.textContent ?? '') === caption
       && !Array.from(node.children).some((child) => words(child.textContent ?? '') === caption));
     const read = holders.filter((node) => inAccessibilityTree(w.sheet, node, w.media));
     if (read.length !== 1) fail(`The caption "${caption}" is announced ${read.length} times`);

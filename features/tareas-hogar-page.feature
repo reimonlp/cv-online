@@ -81,7 +81,7 @@ Feature: Tareas Hogar page
     Given I open the Tareas Hogar project page in <language>
     Then the top bar of the Tareas Hogar project page stays in view at the top while the page scrolls
     And the top bar of the Tareas Hogar project page holds, in order, the back link and the language toggle
-    And the back link of the Tareas Hogar project page reads "<back>" and leads to ../#neurohogar
+    And the back link of the Tareas Hogar project page reads "<back>" and leads to ../#tareas-hogar
 
     Examples:
       | language | back                    |
@@ -94,7 +94,7 @@ Feature: Tareas Hogar page
   Scenario: Tareas Hogar page 8
     Given I open the Tareas Hogar project page with no stored language
     When I activate the back link of the Tareas Hogar project page
-    Then the Tareas Hogar panel is in view and the address ends in #neurohogar
+    Then the Tareas Hogar panel is in view and the address ends in #tareas-hogar
 
   # The header: the label with "Software" in its chapter colour, the title and the pitch (R50, R31, R4).
   @s5
@@ -397,7 +397,7 @@ Feature: Tareas Hogar page
     And the heading of the contact call to action of the Tareas Hogar project page reads "<heading>"
     And the contact call to action of the Tareas Hogar project page reads "<line>"
     And the contact call to action of the Tareas Hogar project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
-    And the contact call to action of the Tareas Hogar project page has a button "<back>" to ../#neurohogar
+    And the contact call to action of the Tareas Hogar project page has a button "<back>" to ../#tareas-hogar
     And no phone number is in the Tareas Hogar project page's DOM
 
     Examples:
@@ -416,7 +416,7 @@ Feature: Tareas Hogar page
 
     Examples:
       | count | address                    |
-      | 2     | ../#neurohogar             |
+      | 2     | ../#tareas-hogar           |
       | 1     | #contacto                  |
       | 1     | ../bdd-pipeline/           |
       | 1     | mailto:contacto@reimon.dev |

@@ -61,26 +61,26 @@ Feature: Navigation
     Then the <panel> panel is in view and the address ends in <hash>
 
     Examples:
-      | hash           | panel                      |
-      | #turnero       | Turnero del CED            |
-      | #neurohogar    | Tareas Hogar               |
-      | #menu          | Menú                       |
-      | #disparate     | Mate, Tinta y Disparate    |
-      | #bdd-pipeline  | bdd-pipeline               |
-      | #proyectos     | Germinator                 |
-      | #ventiladores  | archnas and fan controller |
-      | #reibot        | reiBOT                     |
-      | #cinema        | Cinema CEFI                |
-      | #curso-inicial | Curso Inicial 2022         |
-      | #leadership    | Centro de Estudiantes      |
-      | #fau           | FAU technical support      |
-      | #friends       | Restobar Friends           |
-      | #pizzas        | vegan pizza venture        |
-      | #conocimientos | skills                     |
-      | #formacion     | education                  |
-      | #contacto      | contact                    |
+      | hash                | panel                      |
+      | #turnero            | Turnero del CED            |
+      | #tareas-hogar       | Tareas Hogar               |
+      | #menu               | Menú                       |
+      | #disparate          | Mate, Tinta y Disparate    |
+      | #bdd-pipeline       | bdd-pipeline               |
+      | #germinator         | Germinator                 |
+      | #ventiladores       | archnas and fan controller |
+      | #reibot             | reiBOT                     |
+      | #cinema             | Cinema CEFI                |
+      | #curso-inicial      | Curso Inicial 2022         |
+      | #centro-estudiantes | Centro de Estudiantes      |
+      | #fau                | FAU technical support      |
+      | #friends            | Restobar Friends           |
+      | #pyzza              | vegan pizza venture        |
+      | #conocimientos      | skills                     |
+      | #formacion          | education                  |
+      | #contacto           | contact                    |
 
-  # An address whose hash names no panel, or names the hero, is left to the browser (R18).
+  # An address whose hash names no panel, or names the hero, is left to the browser; so are the four replaced names (R18).
   @s6
   # Navigation 8
   Scenario: Navigation 8
@@ -88,9 +88,13 @@ Feature: Navigation
     Then the hero panel is in view and the address ends in <hash>
 
     Examples:
-      | hash      |
-      | #hero     |
-      | #no-panel |
+      | hash        |
+      | #hero       |
+      | #no-panel   |
+      | #proyectos  |
+      | #neurohogar |
+      | #leadership |
+      | #pizzas     |
 
   # Switching language keeps the panel in view and focus on the language toggle (R19).
   @s7 @s20

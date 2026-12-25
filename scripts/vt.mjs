@@ -39,7 +39,7 @@ const RECORD = `addEventListener('pagereveal', (event) => {
 assertFreshDist();
 const server = await serve(BUILD.outputDir);
 const tab = await launch();
-// The portfolio opened at the page's panel, where a visitor clicks it: `#leadership` for centro-estudiantes.
+// The portfolio opened at the page's panel, where a visitor clicks it: `#centro-estudiantes` for centro-estudiantes.
 const project = PAGES.find((item) => item.id === page);
 if (!project) throw new Error(`no project page ${page}`);
 const index = `${server.origin}/#${project.back.href.split('#')[1]}`;

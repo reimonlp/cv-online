@@ -76,7 +76,7 @@ Feature: Pyzza! page
     Given I open the Pyzza! project page in <language>
     Then the top bar of the Pyzza! project page stays in view at the top while the page scrolls
     And the top bar of the Pyzza! project page holds, in order, the back link and the language toggle
-    And the back link of the Pyzza! project page reads "<back>" and leads to ../#pizzas
+    And the back link of the Pyzza! project page reads "<back>" and leads to ../#pyzza
 
     Examples:
       | language | back                    |
@@ -89,7 +89,7 @@ Feature: Pyzza! page
   Scenario: Pyzza! page 8
     Given I open the Pyzza! project page with no stored language
     When I activate the back link of the Pyzza! project page
-    Then the Pyzza! panel is in view and the address ends in #pizzas
+    Then the Pyzza! panel is in view and the address ends in #pyzza
 
   # The hero is centred: the label with its chapter in the chapter colour, the title h1, which is the panel's wordmark (the slice, "Py" in the accent and "zza"), and the pitch (R55, R31, R4).
   @s11
@@ -348,7 +348,7 @@ Feature: Pyzza! page
     And the heading of the contact call to action of the Pyzza! project page reads "<heading>"
     And the contact call to action of the Pyzza! project page reads "<line>"
     And the contact call to action of the Pyzza! project page has a button "contacto@reimon.dev" to mailto:contacto@reimon.dev
-    And the contact call to action of the Pyzza! project page has a button "<back>" to ../#pizzas
+    And the contact call to action of the Pyzza! project page has a button "<back>" to ../#pyzza
     And no phone number is in the Pyzza! project page's DOM
 
     Examples:
@@ -367,7 +367,7 @@ Feature: Pyzza! page
 
     Examples:
       | count | address                    |
-      | 2     | ../#pizzas                 |
+      | 2     | ../#pyzza                  |
       | 1     | #contacto                  |
       | 1     | #advisor-title             |
       | 1     | mailto:contacto@reimon.dev |

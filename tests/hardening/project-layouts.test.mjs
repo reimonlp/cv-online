@@ -15,7 +15,7 @@ describe('Germinator header', () => {
   test('the phone is captioned with the words of its capture, in the page language', () => {
     for (const language of ['es', 'en']) {
       const captions = [...render('germinator', language).querySelectorAll('.gm-phone figcaption')];
-      expect(captions.map((node) => node.textContent)).toEqual([panel('proyectos').shots[0].caption[language]]);
+      expect(captions.map((node) => node.textContent)).toEqual([panel('germinator').shots[0].caption[language]]);
     }
   });
 });
