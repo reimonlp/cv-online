@@ -5180,7 +5180,8 @@ flow('Flow 45 — Menú panel and project page', async () => {
   // cv.pdf says the same, on two A4 pages.
   const pdf = join(profile, 'cv-menu.pdf');
   writeFileSync(pdf, Buffer.from(await (await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`)).arrayBuffer()));
-  const converted = spawnSync('pdftotext', [pdf, '-'], { encoding: 'utf8' });
+  // By lines of the sheet: the plain order may put the year, at the end of the title's line, before the title.
+  const converted = spawnSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' });
   if (converted.status === 0) {
     const printed = converted.stdout.slice(converted.stdout.indexOf('Menú — recetas compartidas en tiempo real'), converted.stdout.indexOf('bdd-pipeline — CLI BDD')).replace(/\s+/g, ' ');
     for (const text of ['menu.reimon.dev', 'github.com/neurohogar/meal-planner', '2026', 'Svelte 5', 'TypeScript', 'Supabase', 'campo por campo. Con calendario del mes y lista de compras; probada con escenarios BDD y pgTAP.']) assert.ok(printed.includes(text), `the Menú entry of cv.pdf names "${text}"`);
