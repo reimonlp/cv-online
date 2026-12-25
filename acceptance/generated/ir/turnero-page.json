@@ -100,7 +100,8 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero project page is titled \"Turnero del CED — reimon.dev\""
+      "text" : "the Turnero project page is titled \"<title>\"",
+      "parameters" : [ "title" ]
     }, {
       "keyword" : "And",
       "text" : "the Turnero project page has the description \"<description>\"",
@@ -111,9 +112,11 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
+      "title" : "Turnero del CED — reimon.dev",
       "description" : "Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso."
     }, {
       "language" : "English",
+      "title" : "CED queue system — reimon.dev",
       "description" : "CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket."
     } ]
   }, {
@@ -284,7 +287,7 @@
     }, {
       "language" : "English",
       "position" : "2",
-      "number" : "+5",
+      "number" : "5+",
       "line" : "service desks calling at the same time"
     }, {
       "language" : "Spanish",
@@ -444,12 +447,12 @@
       "language" : "Spanish",
       "position" : "2",
       "lead" : "Esperar sentado.",
-      "step" : "Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando."
+      "step" : "Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los últimos cinco turnos y la demora promedio, entre avisos que van rotando."
     }, {
       "language" : "English",
       "position" : "2",
       "lead" : "Wait seated.",
-      "step" : "Wait seated. The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices."
+      "step" : "Wait seated. The waiting-room monitor shows the called ticket and its desk, the last five tickets and the average wait, between rotating notices."
     }, {
       "language" : "Spanish",
       "position" : "3",
@@ -566,7 +569,7 @@
       "window" : "Configuración",
       "title" : "Configuración",
       "line" : "Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.",
-      "capture" : "Configuración de las colas que ofrece el totem"
+      "capture" : "Configuración de las colas que ofrece el tótem"
     }, {
       "language" : "English",
       "position" : "2",

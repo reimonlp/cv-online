@@ -99,7 +99,7 @@ Feature: Germinator
     Examples:
       | claim                |
       | cada planta          |
-      | sin modos manuales   |
+      | automática, manual o de la IA   |
       | Tailscale            |
       | 1.100 escenarios BDD |
       | Python               |

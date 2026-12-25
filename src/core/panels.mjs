@@ -93,7 +93,7 @@ export const PANELS = [
     // Proof a reader can check further down the page, read before the first scroll.
     facts: [
       { value: t('25 años', '25 years'), label: t('con PCs, del hardware al código', 'with PCs, from hardware to code') },
-      { value: t('3 sistemas', '3 systems'), label: t('usados por estudiantes de la UNLP', 'used by UNLP students') },
+      { value: t('4 sistemas', '4 systems'), label: t('usados por estudiantes de la UNLP', 'used by UNLP students') },
       { value: t('Open source'), label: t('Neurohogar en GitHub', 'Neurohogar on GitHub') }
     ],
     jumps: { projects: t('Ver proyectos', 'See projects'), contact: t('Contactame', 'Get in touch') },
@@ -288,8 +288,8 @@ export const PANELS = [
     title: t('Controlador de ventiladores', 'Fan controller'),
     highlight: t('ventiladores', 'controller'),
     lead: t(
-      'Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %.',
-      'KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe.'
+      'Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz; si falla el sensor o se traba uno de los ventiladores, los lleva al 100 %.',
+      'KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM; if the sensor fails or a fan jams, it drives them to 100%.'
     ),
     stack: tech('KiCad', 'Arduino', 'C++', 'PWM'),
     link: 'https://github.com/reimonlp/nas-fan-controller',
@@ -381,12 +381,12 @@ export const PANELS = [
     eyebrow: t('UNLP · CEFI · 2023–2024'),
     title: t('Centro de Estudiantes', 'Student Union'),
     lead: t(
-      'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé las herramientas del equipo.',
+      'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé el software que usaron los estudiantes.',
       'I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.'
     ),
     stats: [
       { value: t('61,92 %', '61.92%'), label: t('de los votos en 2023', 'of the vote in 2023') },
-      { value: t('+3.500', '+3,500'), label: t('vistas en clases abiertas', 'views on open classes') }
+      { value: t('+3.500', '3,500+'), label: t('vistas en clases abiertas', 'views on open classes') }
     ],
     photos: [site('centro-estudiantes.webp')],
     page: { href: 'centro-estudiantes/', label: t('Ver la historia →', 'Read the story →') }
@@ -399,7 +399,7 @@ export const PANELS = [
     // R32 (S32): no server software and no count of machines, here or in the CV.
     lead: t(
       'A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público.',
-      'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.'
+      'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable network for the service counter.'
     ),
     // R32 (S28): the work order beside the photo.
     checklist: {
@@ -480,7 +480,7 @@ export const PANELS = [
     title: t('La formación detrás de mi trabajo', 'The training behind my work'),
     courses: [
       {
-        meta: t('UNLP · en curso', 'UNLP · in progress'),
+        meta: t('UNLP · 2022–2024'),
         title: t('Licenciatura en Informática', 'Computer Science degree'),
         detail: t('Facultad de Informática · 9 materias aprobadas.', 'Computer Science School · 9 courses passed.'),
         link: 'https://www.info.unlp.edu.ar/',

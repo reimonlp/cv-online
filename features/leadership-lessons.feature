@@ -16,7 +16,7 @@ Feature: Leadership lessons
 
     Examples:
       | language | title                 | lead                                                                                                                                                 |
-      | Spanish  | Centro de Estudiantes | Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé las herramientas del equipo. |
+      | Spanish  | Centro de Estudiantes | Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé el software que usaron los estudiantes. |
       | English  | Student Union         | I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.              |
 
   # The panel is a poster: the team photo, the lead and two figures; the courses, their class frames, the playlist links and the chips live on the project page, not on the panel (R29, R56, R58).
@@ -46,7 +46,7 @@ Feature: Leadership lessons
       | Spanish  | 1        | 61,92 % | de los votos en 2023      |
       | English  | 1        | 61.92%  | of the vote in 2023       |
       | Spanish  | 2        | +3.500  | vistas en clases abiertas |
-      | English  | 2        | +3,500  | views on open classes     |
+      | English  | 2        | 3,500+  | views on open classes     |
 
   # The team photo is on top: 16:9 and at most 36 % of the screen's height on phones and tablets, 21:9 and at most 46 % from 960px; it is decorative and not enlarged (R29, R17).
   @s23 @s13
@@ -152,4 +152,4 @@ Feature: Leadership lessons
       | 360x640  | Spanish  | 1        | 61,92 % | de los votos en 2023      |
       | 390x844  | English  | 1        | 61.92%  | of the vote in 2023       |
       | 768x1024 | Spanish  | 2        | +3.500  | vistas en clases abiertas |
-      | 1440x900 | English  | 2        | +3,500  | views on open classes     |
+      | 1440x900 | English  | 2        | 3,500+  | views on open classes     |

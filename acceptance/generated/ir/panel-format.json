@@ -485,11 +485,11 @@
     }, {
       "language" : "Spanish",
       "half" : "fan controller",
-      "lead" : "Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %."
+      "lead" : "Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz; si falla el sensor o se traba uno de los ventiladores, los lleva al 100 %."
     }, {
       "language" : "English",
       "half" : "fan controller",
-      "lead" : "KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe."
+      "lead" : "KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM; if the sensor fails or a fan jams, it drives them to 100%."
     } ]
   }, {
     "name" : "Panel format 14",

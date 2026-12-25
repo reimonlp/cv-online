@@ -265,7 +265,7 @@ flow('Flow 1 — First visit', async () => {
   const hero = await evaluate(`document.querySelector('#hero').innerText`);
   for (const fact of [panel('hero').role.es, panel('hero').subtitle.es, ...panel('hero').facts.flatMap(({ value, label }) => [value.es, label.es]),
     panel('hero').jumps.projects.es, panel('hero').jumps.contact.es]) assert.ok(hero.includes(fact), fact);
-  assert.deepEqual(['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT', '25 años', '3 sistemas', 'Open source', 'Ver proyectos', 'Contactame'].filter((text) => !hero.includes(text)), []);
+  assert.deepEqual(['Asesor Informático', 'Desarrollo Web, Sistemas Linux & IoT', '25 años', '4 sistemas', 'Open source', 'Ver proyectos', 'Contactame'].filter((text) => !hero.includes(text)), []);
   assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
     return { text: link.textContent.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
@@ -1335,7 +1335,7 @@ flow('Flow 19 — Printable CV', async () => {
   const entry = await evaluate(`(() => { const card = [...document.querySelectorAll('.mini-card')].find((item) => item.querySelector('.mini-title')?.textContent.includes('bdd-pipeline'));
     return card ? { text: card.innerText.replace(/\\s+/g, ' '), links: card.querySelectorAll('a').length, mono: [...card.querySelectorAll('.mono-link')].map((node) => node.textContent) } : null; })()`);
   assert.ok(entry, 'cv.html has the bdd-pipeline entry');
-  const CLAIMS = ['TS, Flutter o Python', 'por rol', 'reabre la cadena', 'lo que cambió', 'Tareas Hogar, Menú, Germinator, Mate, Tinta y Disparate y este sitio'];
+  const CLAIMS = ['TS, Flutter o Python', 'por rol', 'reabre la cadena', 'lo que cambió', 'Tareas Hogar, Menú, Germinator, «Mate, Tinta y Disparate» y reimon.dev'];
   assert.deepEqual(CLAIMS.filter((claim) => !entry.text.includes(claim)), [], 'cv.html: the bdd-pipeline entry claims');
   assert.ok(!entry.text.includes('integrada en Tareas Hogar'), 'cv.html: no longer "integrada en Tareas Hogar"');
   assert.deepEqual([entry.links, entry.mono], [0, ['github.com/reimonlp/bdd-pipeline']], 'cv.html: the repository in the unlinked monospaced style');
@@ -1961,6 +1961,7 @@ const ALL_SIZES = [...FIT_SIZES, '844x390'];
 const fitsAt = (size) => size !== '844x390';
 const CHAPTER_COLOUR = { software: 'rgb(111, 214, 255)', hardware: 'rgb(255, 201, 77)', unlp: 'rgb(201, 162, 255)', food: 'rgb(255, 143, 102)' };
 const widthOf = (size) => Number(size.split('x')[0]);
+const heightOf = (size) => Number(size.split('x')[1]);
 
 // Opens the site at a panel in one language, from a clean state.
 async function openIn(language, hashOf = '', size = '1440x900') {
@@ -2081,7 +2082,7 @@ flow('Flow 23 — FAU technical support panel', async () => {
     // Step 2: the lead.
     assert.equal(m.lead, language === 'es'
       ? 'A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público.'
-      : 'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.', `${at}: the lead`);
+      : 'In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable network for the service counter.', `${at}: the lead`);
     // Step 3: the work order with four ticked rows, and no chips (R58).
     assert.equal(m.checkTitle, language === 'es' ? 'Trabajo realizado' : 'Work done', `${at}: the checklist title`);
     assert.deepEqual(m.rows, language === 'es'
@@ -3256,15 +3257,20 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     await viewport('1440x900');
     // Step 13: the arrow of a use at rest, under the mouse and with the keyboard's focus.
     const arrowOf = (at) => evaluate(`(() => { const link = document.querySelectorAll('.bd-runs a')[${at}]; const arrow = getComputedStyle(link, '::after'); return [arrow.color, arrow.translate, getComputedStyle(link).borderTopColor]; })()`);
+    // A busy machine can draw a transition late, so the look is read once the link has none running.
+    const moved = async (at) => {
+      await sleep(50);
+      await evaluate(`Promise.allSettled(document.querySelectorAll('.bd-runs a')[${at}].getAnimations({ subtree: true }).map((run) => run.finished)).then(() => true)`);
+    };
     const [RESTING, LIT] = [['rgb(71, 85, 105)', 'none', 'rgb(30, 41, 59)'], [EMERALD, '3px', 'rgba(52, 211, 153, 0.4)']];
     for (let at = 0; at < used.uses.length; at++) {
       await evaluate(`document.querySelectorAll('.bd-runs a')[${at}].scrollIntoView({ block: 'center', behavior: 'instant' })`);
       const spot = await evaluate(`(() => { const box = document.querySelectorAll('.bd-runs a')[${at}].getBoundingClientRect(); return { x: box.left + box.width / 2, y: box.top + box.height / 2 }; })()`);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
-      await sleep(300);
+      await moved(at);
       assert.deepEqual(await arrowOf(at), RESTING, `${language}: use ${at + 1} at rest`);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...spot });
-      await sleep(300);
+      await moved(at);
       assert.deepEqual(await arrowOf(at), LIT, `${language}: use ${at + 1} under the mouse`);
     }
     await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
@@ -3852,7 +3858,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
       facts: [...document.querySelectorAll('.tn-facts > li')].map((line) => { const number = line.querySelector('b'); const [own, bold, mark] = [getComputedStyle(line), getComputedStyle(number), getComputedStyle(line, '::before')];
         return [number.textContent, line.textContent, line.firstChild === number, own.fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, mark.content, mark.color,
           own.backgroundColor, parseFloat(own.borderTopWidth) + parseFloat(own.borderRightWidth) + parseFloat(own.borderBottomWidth) + parseFloat(own.borderLeftWidth)]; }),
-      tv: [document.querySelectorAll('.tn-how .tv').length, document.querySelectorAll('main .tv').length, document.querySelector('.tv-panel img').alt, getComputedStyle(document.querySelector('.tv-panel')).aspectRatio, document.querySelectorAll('.tn-how :is(.android, .browser, .photo, a, button)').length],
+      tv: [document.querySelectorAll('.tn-how .tv').length, document.querySelectorAll('main .tv').length, document.querySelector('.tv-panel img').alt, getComputedStyle(document.querySelector('.tv-panel img')).aspectRatio, document.querySelectorAll('.tn-how :is(.android, .browser, .photo, a, button)').length],
       rings: [...document.querySelectorAll('.tn-how .stages > li')].map((step) => { const ring = getComputedStyle(step, '::before'); return [ring.borderTopColor, ring.color]; }),
       windows: [...document.querySelectorAll('.views .browser .addr')].map((node) => node.textContent), screens: [...document.querySelectorAll('.views h3')].map((node) => node.textContent),
       bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
@@ -3869,7 +3875,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     // Step 4: one printed list between two dashed rules, a line per fact and no box.
     assert.deepEqual(content.list, ['ul', 'dashed', 'dashed', 0], `${language}: the facts are one printed list`);
     assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, 'rgb(255, 255, 255)', '"›" / ""', ORCHID, 'rgba(0, 0, 0, 0)', 0]), `${language}: each fact a line, its number in bold white`);
-    assert.deepEqual(content.facts.map(([number]) => number), ['3', '+5', '6', '5 s']);
+    assert.deepEqual(content.facts.map(([number]) => number), ['3', language === 'es' ? '+5' : '5+', '6', '5 s']);
     // Step 6: the steps and the monitor in its television, no other frame.
     assert.deepEqual(content.tv, [1, 1, data.capture.alt[language], '16 / 9', 0], `${language}: the monitor in a 16:9 television, still`);
     assert.deepEqual(content.rings, Array(4).fill([ORCHID, ORCHID]), `${language}: four steps numbered in orchid`);
@@ -3918,7 +3924,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
         const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
         const [photo, card] = [box('.tn-photo img'), box('.tn-card')];
-        const [screen, tv] = [box('.tv-panel'), getComputedStyle(document.querySelector('.tn-monitor .tv'))];
+        const [screen, tv] = [box('.tv-panel img'), getComputedStyle(document.querySelector('.tn-monitor .tv'))];
         return { wide: document.documentElement.scrollWidth - innerWidth,
           flat: [Math.abs(screen.width / screen.height - 16 / 9) < 0.02, tv.transform, tv.rotate],
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
@@ -4264,7 +4270,7 @@ flow('Flow 40 — Curso Inicial project page', async () => {
       assert.equal(m.bandUnder, true, `${at}: the band under the hero`);
       assert.equal(m.rows, 5, `${at}: five week rows`);
       assert.equal(m.gutter, width >= 720 ? 110 : 64, `${at}: the gutter`);
-      assert.deepEqual([m.events, m.rules, m.pass, m.arrows], [wide ? 4 : width >= 720 ? 2 : 1, wide ? 4 : 2, wide ? 4 : 1, wide ? 3 : 0], `${at}: the events, the rules and the pass`);
+      assert.deepEqual([m.events, m.rules, m.pass, m.arrows], [wide ? 4 : width >= 720 ? 2 : 1, wide ? 4 : width >= 600 ? 2 : 1, wide ? 4 : 1, wide ? 3 : 0], `${at}: the events, the rules and the pass`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -4770,7 +4776,9 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
       })()`);
       assert.deepEqual([m.wide, m.past, m.cards, m.frames, m.sizes.length], [0, [], widthOf(size) >= 720 ? 3 : 1, wide ? 5 : 2, 1], `${at}: the layout, every frame the same size (${m.sizes})`);
       assert.equal(m.spans, true, `${at}: the photo spans the column above the band`);
-      if (wide) assert.ok(m.height <= 0.441 && (Math.abs(m.ratio - 21 / 9) < 0.03 || m.height > 0.435), `${at}: the photo is a 21:9 strip at most 44 % of the screen (${m.ratio.toFixed(2)}, ${(100 * m.height).toFixed(1)} %)`);
+      // On laptops the cap never drops under 360px, so the whole team is in the photo.
+      const cap = Math.max(0.44, heightOf(size) <= 880 ? 360 / heightOf(size) : 0);
+      if (wide) assert.ok(m.height <= cap + 0.001 && (Math.abs(m.ratio - 21 / 9) < 0.03 || m.height > cap - 0.005), `${at}: the photo is a 21:9 strip at most ${(100 * cap).toFixed(0)} % of the screen (${m.ratio.toFixed(2)}, ${(100 * m.height).toFixed(1)} %)`);
       else assert.ok(Math.abs(m.ratio - 16 / 9) < 0.03, `${at}: the photo is 16:9 (${m.ratio.toFixed(2)})`);
       assert.equal(m.copyOrder, true, `${at}: the label, the title, the pitch and the buttons in order`);
       assert.deepEqual(m.card, { beside: wide, under: !wide }, `${at}: the figure lines beside or under the copy`);

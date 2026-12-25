@@ -238,7 +238,7 @@ test('R57 (S32, S33, S35, S37): the Menú page states the width of its month alo
     const { document } = setup(language, page);
     // The month is wider than the other pages' windows, which keep their own width.
     assert.match(sizesOf(document, '.mn-window img'), /918px$/);
-    assert.match(sizesOf(setup(language, projectPage('pyzza')).document, '.pz-window img'), /640px, 100vw$/);
+    assert.match(sizesOf(setup(language, projectPage('pyzza')).document, '.pz-window img'), /980px, 100vw$/);
     assert.equal(document.querySelectorAll('main button, main input, main dl').length, 0, 'still captures, no control and no row of figures');
     const items = [...document.querySelectorAll('.mn-list > li')];
     assert.deepEqual(items.map((item) => [item.querySelector('p').textContent, [...item.querySelectorAll('ul > li')].map((meal) => meal.textContent)]),
@@ -247,5 +247,21 @@ test('R57 (S32, S33, S35, S37): the Menú page states the width of its month alo
     const { theirs, result } = gates.merge;
     assert.deepEqual([...document.querySelectorAll('.mn-merge s')].map((row) => row.textContent), theirs.rows.filter((row) => row.lost).map((row) => row.text[language]));
     assert.deepEqual([...document.querySelectorAll('.mn-form li')].map((row) => row.querySelector('small')?.textContent), result.rows.map((row) => result.marks[row.by]?.[language]));
+  }
+});
+
+test('R19, R48: switching the language keeps the focus on its button without scrolling the page to it', () => {
+  const { document } = setup();
+  const asked = [];
+  const focus = document.defaultView.HTMLElement.prototype.focus;
+  document.defaultView.HTMLElement.prototype.focus = function (options) { asked.push(options); focus.call(this, options); };
+  document.querySelector('[data-role="language-toggle"]').click();
+  assert.equal(document.activeElement, document.querySelector('[data-role="language-toggle"]'));
+  assert.deepEqual(asked, [{ preventScroll: true }]);
+});
+
+test('every raster image of a project page reserves the box of its file, so the text does not move while it arrives', () => {
+  for (const page of PAGES) for (const image of setup('es', page).document.querySelectorAll('main img[srcset]')) {
+    assert.ok(Number(image.getAttribute('width')) > 0 && Number(image.getAttribute('height')) > 0, `${page.id}: ${image.getAttribute('src')}`);
   }
 });

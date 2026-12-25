@@ -1,5 +1,5 @@
 import { PANELS, PROFILE, UI, badgeParts, logoPlacement } from '../core/panels.mjs';
-import { CONTACT, DELIVERY, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
+import { CONTACT, DELIVERY, fullSize, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
@@ -31,8 +31,9 @@ function responsive(src, site = '') {
   return { srcset, sizes: entry.sizes };
 }
 
+// On a project page, which scrolls, the file's pixels reserve the image's box, so the text does not move while it arrives.
 export const image = (document, src, alt = '', extra = {}, site = '') =>
-  h(document, 'img', { src: `${site}${src}`, alt, loading: 'lazy', decoding: 'async', ...responsive(src, site), ...extra });
+  h(document, 'img', { src: `${site}${src}`, alt, loading: 'lazy', decoding: 'async', ...responsive(src, site), ...(site ? fullSize(src) : {}), ...extra });
 
 // A screenshot the viewer can enlarge: activating it opens the full file in ui/viewer.
 // `extra` reaches the image, e.g. the width and height that reserve the box of a capture shown whole.
@@ -633,6 +634,8 @@ export function openPanelFromAddress(document, state) {
   const id = decodeURIComponent(document.defaultView.location.hash.slice(1));
   const index = PANELS.findIndex((panel) => panel.id === id);
   if (index < 1) return;
-  document.getElementById(id).scrollIntoView?.({ block: 'start' });
+  // A built page arrives rendered, so the browser has already opened it on the panel, and the visitor may have moved on
+  // while the module loaded: scrolling again would throw them back.
+  if (!document.defaultView.scrollY) document.getElementById(id).scrollIntoView?.({ block: 'start' });
   setActivePanel(document, state, index);
 }

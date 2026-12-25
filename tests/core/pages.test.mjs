@@ -88,7 +88,7 @@ test('R48, R61 (S6, S27, S11): the first figure counts the uses list and the sec
 
 test('R48 (S22, S26–S29): six numbered sections in order, each with its heading', () => {
   assert.deepEqual(page.sections.map(({ id, name, title }) => [id, name.es, name.en, title.es, title.en]), [
-    ['problem', '01 · El problema', '01 · The problem', 'Que un agente diga «listo» no prueba nada', 'An agent saying "done" proves nothing'],
+    ['problem', '01 · El problema', '01 · The problem', 'Que un agente diga «listo» no prueba nada', 'An agent saying “done” proves nothing'],
     ['how', '02 · Cómo funciona', '02 · How it works', 'Dos cadenas de roles y mi aprobación en el medio', 'Two chains of roles and my approval in between'],
     ['gates', '03 · Los gates', '03 · The gates', 'Qué revisa cada gate', 'What each gate checks'],
     ['speed', '04 · Velocidad', '04 · Speed', 'Rápido, sin saltear controles', 'Fast, without skipping checks'],
@@ -374,7 +374,7 @@ const turneroPart = (id) => turnero.sections.find((item) => item.id === id);
 test('R51 (S4–S8, S13, S15, S19, S63): the hero follows the panel with its four facts, the monitor is the page\'s television, and it jumps to the screens; the panel links the page', () => {
   const home = panel('turnero');
   assert.deepEqual([turnero.title, turnero.eyebrow, turnero.chapter], [home.title, home.eyebrow, 'unlp']);
-  assert.deepEqual(turnero.documentTitle, both('Turnero del CED — reimon.dev'));
+  assert.deepEqual(turnero.documentTitle, both('Turnero del CED — reimon.dev', 'CED queue system — reimon.dev'));
   assert.equal(turnero.back.href, '../#turnero');
   assert.deepEqual(turnero.actions.map((action) => action.href), ['#contacto', '#app-title']);
   assert.deepEqual(turnero.capture, {
@@ -666,7 +666,7 @@ test('R56 (S1, S4, S5, S6, S7, S8, S19): the Centro de Estudiantes page: its tit
     frame: 'photo'
   });
   // R56 (S6): the 1.670 is no figure of its own; it shows only as Franja Morada's votes under its bar.
-  assert.deepEqual(centro.figures.map((figure) => [figure.value.es, figure.value.en]), [['61,92 %', '61.92%'], ['+888', '+888'], ['+3.500', '+3,500']]);
+  assert.deepEqual(centro.figures.map((figure) => [figure.value.es, figure.value.en]), [['61,92 %', '61.92%'], ['+888', '+888'], ['+3.500', '3,500+']]);
   assert.deepEqual(home.page, { href: 'centro-estudiantes/', label: both('Ver la historia →', 'Read the story →') });
 });
 

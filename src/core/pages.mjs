@@ -100,7 +100,7 @@ function bddPipelinePage() {
       {
         id: 'problem',
         name: t('01 · El problema', '01 · The problem'),
-        title: t('Que un agente diga «listo» no prueba nada', 'An agent saying "done" proves nothing'),
+        title: t('Que un agente diga «listo» no prueba nada', 'An agent saying “done” proves nothing'),
         body: t(
           'Los agentes de IA escriben código en minutos, pero su propia evaluación no es evidencia: pueden dar por terminada una tarea con tests que no verifican nada o con un requisito a medias. Diseñé bdd-pipeline para reemplazar la confianza por verificación. Entre cada par de roles hay un gate escrito en código, no un modelo, que decide si el trabajo avanza.',
           'AI agents write code in minutes, but their own assessment is not evidence: they can call a task finished with tests that verify nothing or a requirement half met. I designed bdd-pipeline to replace trust with verification. Between every pair of roles sits a gate written in code, not a model, that decides whether the work moves on.'
@@ -399,8 +399,8 @@ function germinatorPage() {
         name: t('07 · Cómo está probado', '07 · How it is tested'),
         title: t(`${scenarios.es} escenarios, del relé a la pantalla`, `${scenarios.en} scenarios, from the relay to the screen`),
         lead: t(
-          'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación. Los escenarios del asesor todavía están en validación.',
-          "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated."
+          'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación.',
+          "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification."
         ),
         uses: areas,
         more: pipelinePageLink()
@@ -564,7 +564,7 @@ function turneroPage() {
   const shots = [
     shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),
     shot('turnero-puesto.webp', t('Puesto de atención con la cola de turnos en espera', 'Service desk with the queue of waiting tickets'), t('Puesto · cola', 'Desk · queue')),
-    shot('turnero-config.webp', t('Configuración de las colas que ofrece el totem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'))
+    shot('turnero-config.webp', t('Configuración de las colas que ofrece el tótem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'))
   ];
   // Only a window shows its caption, as the window's title (R43).
   const capture = (name, frame) => {
@@ -579,7 +579,7 @@ function turneroPage() {
 
   return {
     id: 'turnero',
-    documentTitle: t('Turnero del CED — reimon.dev'),
+    documentTitle: t('Turnero del CED — reimon.dev', 'CED queue system — reimon.dev'),
     description: t(
       'Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso.',
       'CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.'
@@ -596,7 +596,7 @@ function turneroPage() {
     ],
     figures: [
       { value: t('3'), label: t('aplicaciones: tótem, puesto de atención y monitor', 'apps: kiosk, service desk and monitor') },
-      { value: t('+5'), label: t('puestos de atención llamando a la vez', 'service desks calling at the same time') },
+      { value: t('+5', '5+'), label: t('puestos de atención llamando a la vez', 'service desks calling at the same time') },
       { value: t('6'), label: t('colas en el tótem, una de atención prioritaria', 'queues on the kiosk, one of them for priority service') },
       { value: t('5 s'), label: t('entre cada actualización del monitor', 'between updates of the monitor') }
     ],
@@ -618,7 +618,7 @@ function turneroPage() {
         title: t('Del botón al puesto, sin fila', 'From the button to the desk, with no line'),
         steps: [
           { lead: t('Sacar turno.', 'Take a ticket.'), text: t('En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora.', 'At the kiosk each student picks what they came for and takes a ticket with their number and the time.') },
-          { lead: t('Esperar sentado.', 'Wait seated.'), text: t('El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando.', 'The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices.') },
+          { lead: t('Esperar sentado.', 'Wait seated.'), text: t('El monitor de la sala muestra el turno llamado y su puesto, los últimos cinco turnos y la demora promedio, entre avisos que van rotando.', 'The waiting-room monitor shows the called ticket and its desk, the last five tickets and the average wait, between rotating notices.') },
           { lead: t('Llamar.', 'Call.'), text: t('Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último.', 'Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call.') },
           { lead: t('Ajustar.', 'Adjust.'), text: t('Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.', 'From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code.') }
         ],
@@ -1105,7 +1105,7 @@ function pyzzaPage() {
       }
     ],
     contact: contactCall(project,
-      t('¿Sabés cuánto te cuesta de verdad lo que vendés?', 'Do you know what what you sell really costs you?'),
+      t('¿Sabés cuánto te cuesta de verdad lo que vendés?', 'Do you know the real cost of what you sell?'),
       t('Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta.', 'I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.'))
   };
 }
@@ -1143,7 +1143,7 @@ function centroPage() {
     figures: [
       { value: t('61,92 %', '61.92%'), label: t('de los votos en 2023', 'of the vote in 2023') },
       { value: t('+888'), label: t('votos de ventaja sobre la segunda lista', 'votes ahead of the runner-up list') },
-      { value: t('+3.500', '+3,500'), label: t('vistas en clases abiertas', 'views on open classes') }
+      { value: t('+3.500', '3,500+'), label: t('vistas en clases abiertas', 'views on open classes') }
     ],
     sections: [
       {

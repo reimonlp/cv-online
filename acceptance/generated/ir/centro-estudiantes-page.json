@@ -238,6 +238,16 @@
       "shape" : "21:9, at most 44 % of the screen's height",
       "photo" : "The Franja Morada team in front of the School of Computer Science"
     }, {
+      "size" : "1280x720",
+      "language" : "Spanish",
+      "shape" : "21:9, at most 360 pixels high",
+      "photo" : "El equipo de Franja Morada frente a la Facultad de Informática"
+    }, {
+      "size" : "1366x768",
+      "language" : "English",
+      "shape" : "21:9, at most 360 pixels high",
+      "photo" : "The Franja Morada team in front of the School of Computer Science"
+    }, {
       "size" : "1440x900",
       "language" : "Spanish",
       "shape" : "21:9, at most 44 % of the screen's height",
@@ -308,7 +318,7 @@
     }, {
       "language" : "English",
       "position" : "2",
-      "number" : "+3,500",
+      "number" : "3,500+",
       "line" : "views on open classes"
     } ]
   }, {
@@ -1180,7 +1190,7 @@
       "size" : "1440x900",
       "language" : "English",
       "position" : "2",
-      "number" : "+3,500",
+      "number" : "3,500+",
       "words" : "views on open classes"
     } ]
   } ]

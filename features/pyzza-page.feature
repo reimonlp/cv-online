@@ -354,7 +354,7 @@ Feature: Pyzza! page
     Examples:
       | language | heading                                          | line                                                                                                              | back                  |
       | Spanish  | ¿Sabés cuánto te cuesta de verdad lo que vendés? | Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta. | Volver al portfolio   |
-      | English  | Do you know what what you sell really costs you? | I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.         | Back to the portfolio |
+      | English  | Do you know the real cost of what you sell? | I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.         | Back to the portfolio |
 
   # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R55, R5).
   @s3 @s17

@@ -1,8 +1,15 @@
 # Final review of the site (T5)
 
-Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages in both languages, the copy, the CV, the behaviour and the published site. Nothing is fixed yet: the user picks what goes in.
+Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages in both languages, the copy, the CV, the behaviour and the published site. 
 
 `[x]` measured, reproduced or read in the source again after the reviewer reported it; `[ ]` reported by one reviewer with evidence, to confirm before fixing.
+
+## Answer and state
+
+- **R1** 2026-12-24, the user, on the numbered questions: "1 si / 2 si / 2022-2024 / 2014 / 4 / fijate si validaron / si tiene". That is: fix points 2 to 10 and the finishing touches (Curso Inicial's rules in one column on phones included, which changes R53); prepare a design sample of reiBOT and Germinator without boxes; the degree is 2022 to 2024; the restobar from 2014; four UNLP systems; look whether the advisor's scenarios were validated; Germinator has manual control.
+- The advisor was validated: its feature closed on 2026-12-21 in the app's repository, audit 7/7, so the page no longer says it is pending.
+- **Fixed** on `fix/final-review`: B1 to B8, C1 to C5, C7, S1 to S3, S6, F1 to F3, F5 to F9 (the bulbs, the stub and the `sizes`; "line-up" is left to the browser), the monitor's frame of F4, C6 except the presidency, S5's icon, the smaller captures of F10, Centro's course details of F11, high contrast, the hero's row and the links' names of F12.
+- **Open**: D1 (the sample); B9 and S4 (Cloudflare's panel, only the user can); C6's presidency line, C8 to C11 (the user's words or facts); S5's four hours of cache; F4's soft photo (its source is 720px wide); the late module of F10; the units and doubled rules of F11; the short landscape, the fan controller's link and the archnas seam of F12.
 
 ## Passed
 

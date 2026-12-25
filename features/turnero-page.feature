@@ -64,14 +64,14 @@ Feature: Turnero page
   # Turnero page 6
   Scenario: Turnero page 6
     Given I open the Turnero project page in <language>
-    Then the Turnero project page is titled "Turnero del CED — reimon.dev"
+    Then the Turnero project page is titled "<title>"
     And the Turnero project page has the description "<description>"
     And the Turnero project page has the site's favicon
 
     Examples:
-      | language | description                                                                                                                                                                   |
-      | Spanish  | Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso. |
-      | English  | CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.      |
+      | language | title                          | description                                                                                                                                                                   |
+      | Spanish  | Turnero del CED — reimon.dev   | Turnero del CED: el sistema de turnos de la fotocopiadora del Centro de Estudiantes de Derecho de la UNLP. Tótem, puestos de atención y monitor, del botón al ticket impreso. |
+      | English  | CED queue system — reimon.dev  | CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.      |
 
   # The top bar: the back link to the Turnero panel and the language toggle, always in view (R51, R18).
   @s5
@@ -155,7 +155,7 @@ Feature: Turnero page
       | Spanish  | 1        | 3      | aplicaciones: tótem, puesto de atención y monitor     |
       | English  | 1        | 3      | apps: kiosk, service desk and monitor                 |
       | Spanish  | 2        | +5     | puestos de atención llamando a la vez                 |
-      | English  | 2        | +5     | service desks calling at the same time                |
+      | English  | 2        | 5+     | service desks calling at the same time                |
       | Spanish  | 3        | 6      | colas en el tótem, una de atención prioritaria        |
       | English  | 3        | 6      | queues on the kiosk, one of them for priority service |
       | Spanish  | 4        | 5 s    | entre cada actualización del monitor                  |
@@ -222,8 +222,8 @@ Feature: Turnero page
       | language | position | lead             | step                                                                                                                                                  |
       | Spanish  | 1        | Sacar turno.     | Sacar turno. En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora.                                               |
       | English  | 1        | Take a ticket.   | Take a ticket. At the kiosk each student picks what they came for and takes a ticket with their number and the time.                                  |
-      | Spanish  | 2        | Esperar sentado. | Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los cinco anteriores y la demora promedio, entre avisos que van rotando. |
-      | English  | 2        | Wait seated.     | Wait seated. The waiting-room monitor shows the called ticket and its desk, the five before it and the average wait, between rotating notices.        |
+      | Spanish  | 2        | Esperar sentado. | Esperar sentado. El monitor de la sala muestra el turno llamado y su puesto, los últimos cinco turnos y la demora promedio, entre avisos que van rotando. |
+      | English  | 2        | Wait seated.     | Wait seated. The waiting-room monitor shows the called ticket and its desk, the last five tickets and the average wait, between rotating notices.        |
       | Spanish  | 3        | Llamar.          | Llamar. Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último.                 |
       | English  | 3        | Call.            | Call. Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call.                  |
       | Spanish  | 4        | Ajustar.         | Ajustar. Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.                         |
@@ -263,7 +263,7 @@ Feature: Turnero page
       | language | position | window        | title              | line                                                                                                                 | capture                                            |
       | Spanish  | 1        | Puesto · cola | Puesto de atención | La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.                 | Puesto de atención con la cola de turnos en espera |
       | English  | 1        | Desk · queue  | Service desk       | The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away. | Service desk with the queue of waiting tickets     |
-      | Spanish  | 2        | Configuración | Configuración      | Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.                      | Configuración de las colas que ofrece el totem     |
+      | Spanish  | 2        | Configuración | Configuración      | Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.                      | Configuración de las colas que ofrece el tótem     |
       | English  | 2        | Settings      | Settings           | The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.             | Settings for the queues the kiosk offers           |
 
   # The two screens are in a row from 720px and one under the other below, as R51's screens say (R51).

@@ -16,7 +16,7 @@ Feature: FAU panel
     Examples:
       | language | title             | lead                                                                                                                                                             |
       | Spanish  | Soporte técnico   | A cargo de la infraestructura de la fotocopiadora de Arquitectura (CEFAU): renovación de equipos, mantenimiento preventivo y red lista para atención al público. |
-      | English  | Technical support | In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable public network.                 |
+      | English  | Technical support | In charge of IT infrastructure at the Architecture copy centre (CEFAU): hardware upgrades, preventive maintenance and a reliable network for the service counter.                 |
 
   # A "Trabajo realizado" work order of four rows; one row left the panel (R32, R58).
   @s33 @s84

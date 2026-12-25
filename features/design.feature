@@ -27,7 +27,7 @@ Feature: Design
   Scenario: Design 3
     Given I open the portfolio with no stored language
     Then the hero shows the name, the role, the specialization and the CV download
-    And the hero shows the facts "25 años", "3 sistemas" and "Open source"
+    And the hero shows the facts "25 años", "4 sistemas" and "Open source"
     And the hero jumps to the projects with "Ver proyectos" and to email with "Contactame"
     And the hero shows the 3D figure of Ramón described as "Ramón Ligorria como muñeco 3D, con las manos en los bolsillos"
 

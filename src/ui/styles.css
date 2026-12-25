@@ -173,6 +173,10 @@ a { color: inherit; }
   max-width: 100%;
   margin: auto 0 -32px;
 }
+/* The panel's own padding grows with the tablet, and the figure still reaches its edge. */
+@media (min-width: 720px) {
+  .hero .portrait { margin-bottom: -64px; }
+}
 /* Narrow screens keep one row of buttons; contact is the last panel anyway. */
 @media (max-width: 719px) {
   .hero [data-role="hero-email"] { display: none; }
@@ -198,6 +202,12 @@ a { color: inherit; }
   .hero .controls { grid-row: 6; margin-top: 30px; }
   .hero .btn { font-size: 14px; padding-inline: 18px; }
   .hero .portrait { grid-column: 2; grid-row: 1 / 8; align-self: end; justify-self: center; height: min(84svh, 640px); margin: 0 0 -64px; }
+}
+
+/* The narrowest desktops keep the three buttons on one row. */
+@media (min-width: 960px) and (max-width: 1099px) {
+  .hero .controls { gap: 8px; }
+  .hero .btn { font-size: 13px; padding-inline: 13px; }
 }
 
 /* Wide screens give the copy column room for larger facts. */
@@ -1139,7 +1149,7 @@ a { color: inherit; }
 .sk-rows > div { display: grid; gap: 5px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .sk-rows > div:last-child { border-bottom: 1px solid var(--rule); }
 .sk-rows dt { font: 700 16px / 1 var(--font-display); letter-spacing: -.02em; color: var(--ink); }
-.sk-rows dd { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 10px; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
+.sk-rows dd { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 35fr) minmax(0, 36fr); gap: 3px 10px; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
 .sk-rows dd span { white-space: nowrap; }
 
 .spoken { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding-top: 10px; border-top: 1px solid var(--rule); font: 12px var(--font-mono); }
@@ -2327,3 +2337,8 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#menu.flowing .kicker, .mn-copy .kicker) { view-transition-name: mn-kicker; }
 /* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
 .flowing :is(h2, .kicker, .eyebrow) { width: fit-content; }
+
+/* High contrast repaints the near-transparent ornaments in the system's text colour, over the content. */
+@media (forced-colors: active) {
+  #bdd-pipeline .ghost, #curso-inicial .ghost, .skills::after { display: none; }
+}

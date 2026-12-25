@@ -565,6 +565,12 @@
     } ],
     "examples" : [ {
       "size" : "390x844",
+      "columns" : "1"
+    }, {
+      "size" : "599x900",
+      "columns" : "1"
+    }, {
+      "size" : "600x900",
       "columns" : "2"
     }, {
       "size" : "959x900",

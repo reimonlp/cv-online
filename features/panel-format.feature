@@ -220,8 +220,8 @@ Feature: Panel format
       | language | half           | lead                                                                                                                                                            |
       | Spanish  | archnas        | NAS casero sobre hardware reutilizado con Arch Linux: pool bcachefs con caché SSD, discos que se apagan sin uso y servicios en Docker accesibles por Tailscale. |
       | English  | archnas        | Home NAS on reused hardware with Arch Linux: bcachefs pool with SSD cache, idle disks that spin down and Docker services reached over Tailscale.                |
-      | Spanish  | fan controller | Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz y falla segura al 100 %.                         |
-      | English  | fan controller | KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM and 100% fail-safe.                                  |
+      | Spanish  | fan controller | Placa diseñada en KiCad para Arduino Nano enchufada directo al header USB de la mother. PWM inaudible a 25 kHz; si falla el sensor o se traba uno de los ventiladores, los lleva al 100 %.                         |
+      | English  | fan controller | KiCad-designed Arduino Nano board plugged straight into the motherboard’s USB header. Inaudible 25 kHz PWM; if the sensor fails or a fan jams, it drives them to 100%.                                  |
 
   # The hero's contact jump reads "Contactame" / "Get in touch" instead of "Escribime" / "Email me"; where it leads does not change (R34).
   @s37

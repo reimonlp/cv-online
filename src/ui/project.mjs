@@ -35,6 +35,10 @@ const phone = (document, { src, alt }, language, extra = {}) =>
   android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
 // A desktop capture sits in the site's window frame, titled by its caption (R43), in a television or bare; a photo sits on its own.
 const WINDOW_WIDTH = '(min-width: 960px) 640px, 100vw';
+// The hero's captures span more than the windows beside a text, and the app's screens in a row are smaller than a lone phone.
+const HERO_WINDOW_WIDTH = '(min-width: 1060px) 980px, 100vw';
+const HERO_SCREEN_WIDTH = '(min-width: 960px) 884px, 100vw';
+const VIEW_WIDTH = '(min-width: 960px) 184px, 118px';
 const still = (document, capture, language, extra = {}) => {
   if (capture.frame === 'window') return h(document, 'div', { class: 'browser' },
     windowBar(document, capture.caption[language]),
@@ -48,6 +52,8 @@ const still = (document, capture, language, extra = {}) => {
   if (capture.frame === 'chat') return h(document, 'div', { class: 'rb-phone' }, android(document, whatsapp(document, panel(capture.of), language, SITE)));
   return phone(document, capture, language, extra);
 };
+// The app's screens side by side: a phone among them is smaller than one on its own.
+const smallPhone = (document, capture, language) => still(document, capture, language, capture.frame ? {} : { sizes: VIEW_WIDTH });
 const stillClass = (capture) => (['window', 'tv', 'screen'].includes(capture.frame) ? 'still wide' : 'still');
 
 // The page's `h1`, with its highlighted word in the accent when it names one.
@@ -121,7 +127,7 @@ const BODIES = {
     h(document, 'div', {}, head, stages(document, section.steps, language)),
     h(document, 'figure', { class: stillClass(section.capture) }, still(document, section.capture, language))
   ],
-  app: (document, section, language, head) => [head, screenList(document, 'views', section.screens, language)],
+  app: (document, section, language, head) => [head, screenList(document, 'views', section.screens, language, smallPhone)],
   tested: (document, section, language, head) => [
     head,
     lead(document, section, language),
@@ -137,7 +143,7 @@ const BODIES = {
     lead(document, section, language),
     h(document, 'ul', { class: 'cards apps' }, section.apps.map((app) => h(document, 'li', {},
       titled(document, app, language),
-      anchor(document, app.href, { class: 'more' }, section.more[language]))))
+      anchor(document, app.href, { class: 'more', 'aria-label': `${section.more[language].replace(/\s*→$/, '')}: ${app.title[language]}` }, section.more[language]))))
   ],
   // The courses taught: the title links to its playlist, then its frames, still, each named under it.
   lessons: (document, section, language, head) => [
@@ -174,7 +180,8 @@ export function renderProjectPage(document, state, page) {
   toggle.addEventListener('click', () => {
     state.language = nextLanguage(state.language);
     renderProjectPage(document, state, page);
-    document.querySelector('[data-role="language-toggle"]').focus();
+    // The bar is always in view: revealing the button would scroll the page away from what is being read.
+    document.querySelector('[data-role="language-toggle"]').focus({ preventScroll: true });
     document.dispatchEvent(new document.defaultView.CustomEvent('project:change', { detail: { language: state.language } }));
   });
 }
@@ -250,7 +257,7 @@ function pyzzaLayout(document, page, language) {
       wordmark(document, project, language, 'h1'),
       pitch(document, page, language),
       actions(document, page.actions, language),
-      h(document, 'figure', { class: 'pz-window' }, still(document, page.capture, language, { loading: 'eager' }))),
+      h(document, 'figure', { class: 'pz-window' }, still(document, page.capture, language, { loading: 'eager', sizes: HERO_WINDOW_WIDTH }))),
     part(document, problem, 'pz-problem',
       h(document, 'div', {}, heading(document, problem, language), body(document, problem, language)),
       h(document, 'dl', { class: 'pz-menu' }, page.figures.map((figure) =>
@@ -404,7 +411,7 @@ function cinemaLayout(document, page, language) {
     h(document, 'div', { class: 'cn-stage', 'aria-hidden': 'true' },
       h(document, 'i', { class: 'cn-curtain' }), h(document, 'i', { class: 'cn-curtain' }), h(document, 'i', { class: 'cn-beam' })),
     h(document, 'section', { class: 'cn-hero', 'aria-labelledby': `${page.id}-title` },
-      h(document, 'div', { class: 'cn-screen' }, still(document, page.capture, language, { loading: 'eager' })),
+      h(document, 'div', { class: 'cn-screen' }, still(document, page.capture, language, { loading: 'eager', sizes: HERO_SCREEN_WIDTH })),
       h(document, 'div', { class: 'cn-bar' },
         h(document, 'div', {},
           label(document, page, language, 'kicker'),

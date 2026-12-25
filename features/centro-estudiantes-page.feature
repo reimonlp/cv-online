@@ -108,7 +108,7 @@ Feature: Centro de Estudiantes page
       | Spanish  | Centro de Estudiantes | Centro  | En noviembre de 2023 nuestra lista, Franja Morada, ganó la elección del Centro de Estudiantes de la Facultad de Informática con más del doble de votos que la segunda, y en 2024 lo presidí. Además di clases abiertas y desarrollé el software que usaron los estudiantes. |
       | English  | Student Union         | Student | In November 2023 our list, Franja Morada, won the election of the Student Union of the School of Computer Science with more than twice the votes of the runner-up, and in 2024 I presided over it. I also taught open classes and built the software the students used.     |
 
-  # The header opens with the panel's team photo, described, with rounded corners and no window frame, spanning the full width of the page's column above the rest of the header: 16:9 below 960px wide, and 21:9 at most 44 % of the screen's height from 960px; it is not enlarged (R56).
+  # The header opens with the panel's team photo, described, with rounded corners and no window frame, spanning the full width of the page's column above the rest of the header: 16:9 below 960px wide, and 21:9 at most 44 % of the screen's height from 960px, which on laptops (880px high or less) never drops under 360 pixels so the team is whole; it is not enlarged (R56).
   @s5
   # Centro de Estudiantes page 10
   Scenario: Centro de Estudiantes page 10
@@ -126,6 +126,8 @@ Feature: Centro de Estudiantes page
       | 768x1024  | English  | 16:9                                      | The Franja Morada team in front of the School of Computer Science |
       | 959x900   | Spanish  | 16:9                                      | El equipo de Franja Morada frente a la Facultad de Informática    |
       | 960x900   | English  | 21:9, at most 44 % of the screen's height | The Franja Morada team in front of the School of Computer Science |
+      | 1280x720  | Spanish  | 21:9, at most 360 pixels high             | El equipo de Franja Morada frente a la Facultad de Informática    |
+      | 1366x768  | English  | 21:9, at most 360 pixels high             | The Franja Morada team in front of the School of Computer Science |
       | 1440x900  | Spanish  | 21:9, at most 44 % of the screen's height | El equipo de Franja Morada frente a la Facultad de Informática    |
       | 1920x1080 | English  | 21:9, at most 44 % of the screen's height | The Franja Morada team in front of the School of Computer Science |
 
@@ -156,7 +158,7 @@ Feature: Centro de Estudiantes page
       | Spanish  | 1        | 61,92 % | de los votos en 2023      |
       | English  | 1        | 61.92%  | of the vote in 2023       |
       | Spanish  | 2        | +3.500  | vistas en clases abiertas |
-      | English  | 2        | +3,500  | views on open classes     |
+      | English  | 2        | 3,500+  | views on open classes     |
 
   # Three sections in order, each with its name line and no number, then the contact call to action with no number (R56).
   @s3 @s14
@@ -544,4 +546,4 @@ Feature: Centro de Estudiantes page
       | 360x640  | Spanish  | 1        | 61,92 % | de los votos en 2023      |
       | 959x900  | English  | 1        | 61.92%  | of the vote in 2023       |
       | 960x900  | Spanish  | 2        | +3.500  | vistas en clases abiertas |
-      | 1440x900 | English  | 2        | +3,500  | views on open classes     |
+      | 1440x900 | English  | 2        | 3,500+  | views on open classes     |

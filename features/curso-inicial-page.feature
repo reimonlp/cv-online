@@ -257,7 +257,7 @@ Feature: Curso Inicial page
       | Spanish  | 4        | COC semana por medio         | Los miércoles de COC alternan aula y Webex cada semana y terminan después de la cuarta.                                     |
       | English  | 4        | COC every other week         | The Wednesday COC classes switch between classroom and Webex every week and end after the fourth.                           |
 
-  # The four cards are the cells of one week: two by two below 960px wide and four in a row from 960px (R53).
+  # The four cards are the cells of one week: one under the other below 600px wide, two by two from 600px and four in a row from 960px (R53).
   @s13
   # Curso Inicial page 21
   Scenario: Curso Inicial page 21
@@ -267,7 +267,9 @@ Feature: Curso Inicial page
 
     Examples:
       | size     | columns |
-      | 390x844  | 2       |
+      | 390x844  | 1       |
+      | 599x900  | 1       |
+      | 600x900  | 2       |
       | 959x900  | 2       |
       | 960x900  | 4       |
       | 1440x900 | 4       |

@@ -21,7 +21,7 @@
     "examples" : [ {
       "language" : "Spanish",
       "title" : "Centro de Estudiantes",
-      "lead" : "Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé las herramientas del equipo."
+      "lead" : "Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé el software que usaron los estudiantes."
     }, {
       "language" : "English",
       "title" : "Student Union",
@@ -78,7 +78,7 @@
     }, {
       "language" : "English",
       "position" : "2",
-      "value" : "+3,500",
+      "value" : "3,500+",
       "label" : "views on open classes"
     } ]
   }, {
@@ -292,7 +292,7 @@
       "size" : "1440x900",
       "language" : "English",
       "position" : "2",
-      "number" : "+3,500",
+      "number" : "3,500+",
       "words" : "views on open classes"
     } ]
   } ]

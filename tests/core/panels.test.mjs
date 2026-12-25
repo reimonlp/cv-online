@@ -117,12 +117,12 @@ test('R29 (S23): the Student Union keeps its title, its label spans 2023–2024 
 test('R29 (S24, S25, S27): the Student Union poster: its photo, its short lead, two figures and the story button', () => {
   const leadership = panel('leadership');
   assert.deepEqual(leadership.lead, {
-    es: 'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé las herramientas del equipo.',
+    es: 'Presidí en 2024 el Centro de Estudiantes de la Facultad de Informática (CEFI), di clases abiertas grabadas y desarrollé el software que usaron los estudiantes.',
     en: 'I presided over the UNLP Computer Science Student Union (CEFI) in 2024, taught recorded open classes and built the tools students used.'
   });
   assert.deepEqual(leadership.stats.map(({ value, label }) => [value.es, label.es, value.en, label.en]), [
     ['61,92 %', 'de los votos en 2023', '61.92%', 'of the vote in 2023'],
-    ['+3.500', 'vistas en clases abiertas', '+3,500', 'views on open classes']
+    ['+3.500', 'vistas en clases abiertas', '3,500+', 'views on open classes']
   ]);
   assert.deepEqual(leadership.photos, ['assets/site/centro-estudiantes.webp']);
   assert.deepEqual(leadership.page, { href: 'centro-estudiantes/', label: { es: 'Ver la historia →', en: 'Read the story →' } });

@@ -17,6 +17,9 @@ body.project {
 }
 .project :focus-visible, .project .btn:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; box-shadow: 0 0 0 2px #020617; }
 .project main { max-width: 1120px; margin: 0 auto; padding: 0 20px 64px; }
+/* No heading breaks inside a word and no paragraph ends on a unit left without its number. */
+.project :is(h1, h2, h3) { text-wrap: balance; }
+.project :is(p, li):not(.loop *) { text-wrap: pretty; }
 
 /* ---------- Top bar: the way back and the language toggle, always in view ---------- */
 
@@ -32,6 +35,9 @@ body.project {
 .project .btn { padding: 0 18px; border: 1px solid var(--c); background: var(--c); color: #022c22; font: 600 14px var(--font); }
 .project .btn.outline { background: transparent; color: var(--c); box-shadow: none; }
 .project .btn.outline:hover { background: #34d3991a; }
+/* The filled button answers the mouse as the panels' do, and a text link by its underline. */
+.project .btn:not(.outline):hover { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 20%, transparent); }
+:is(.more, .course-taught h3 a):hover { text-decoration-thickness: 2px; }
 
 /* ---------- Sections: the contact's block, and the bodies more than one page draws ---------- */
 
@@ -223,6 +229,8 @@ body.menu {
 .course-taught h3 { margin: 0 0 12px; font-size: 20px; }
 .course-taught h3 a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; text-decoration-color: var(--c); text-underline-offset: 5px; }
 .course-taught h3 small { margin-left: 10px; color: var(--soft); font: 13px var(--font-mono); }
+/* On a phone the course's details take their own line, over its frames. */
+@media (max-width: 719px) { .course-taught h3 small { display: block; margin: 0; } }
 .class-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .class-frames figure { margin: 0; }
 .class-frames img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 7; object-fit: cover; object-position: top; border: 1px solid var(--edge); border-radius: 8px; }
@@ -237,8 +245,8 @@ body.menu {
 .views figure { container-type: inline-size; }
 /* The flat television: a thin black bezel around a 16:9 panel, on a low stand. */
 .tv { position: relative; padding-bottom: 22px; }
-.tv-panel { aspect-ratio: 16 / 9; overflow: hidden; padding: 1.4%; border: 1px solid #2a2a2e; border-radius: 10px; background: linear-gradient(#141417, #070708); box-shadow: 0 30px 60px #000b, inset 0 0 0 1px #ffffff0d; }
-.tv-panel img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 2px; }
+.tv-panel { overflow: hidden; padding: 1.4%; border: 1px solid #2a2a2e; border-radius: 10px; background: linear-gradient(#141417, #070708); box-shadow: 0 30px 60px #000b, inset 0 0 0 1px #ffffff0d; }
+.tv-panel img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; }
 .tv-stand { position: absolute; left: 50%; bottom: 0; width: 30%; height: 22px; transform: translateX(-50%); background: linear-gradient(#1c1c20, #0b0b0d) center top / 14% 16px no-repeat, linear-gradient(#232328, #111114) center bottom / 100% 6px no-repeat; }
 .screen img { display: block; width: 100%; height: auto; border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 18px 40px #0009; }
 :is(.turnero, .cinema) .views li { grid-template-columns: minmax(0, 1fr); }
@@ -328,7 +336,7 @@ body.menu {
 .part h3 { margin: 0 0 4px; font-size: 16px; color: #fff; }
 .part li p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
 :is(.bot-page, .pizza-page) code { padding: 1px 6px; border: 1px solid var(--edge); border-radius: 6px; background: #0006; color: var(--c); font: 13px var(--font-mono); }
-:is(.bot-page, .pizza-page) .cta { margin-top: 72px; }
+:is(.bot-page, .pizza-page, .board-page, .room-page, .recipe-page) .cta { margin-top: 72px; }
 
 /* reiBOT: the rings of its panel run behind the whole page; the phone stays beside the story from 960px. */
 .bot-page { position: relative; display: grid; max-width: 1180px; }
@@ -349,7 +357,10 @@ body.menu {
 .bot-page .kicker { width: fit-content; }
 .bot-page .pitch { max-width: 40ch; }
 .rb-device { order: 1; display: grid; justify-items: center; padding: 28px 0 0; }
-.rb-device .rb-phone { position: static; width: 240px; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
+.rb-device .rb-phone { position: static; justify-self: center; width: 240px; margin: 0; filter: drop-shadow(0 30px 50px #000c); }
+/* The whole phone shows here, so its chat fills it and stands on the input bar, in plain WhatsApp type. */
+.rb-device .rb-phone .chat { flex: 1 1 0; align-content: end; }
+.bot-page .rb-phone .chat code { padding: 0; border: 0; background: none; color: inherit; }
 .rb-device .wa-head img { width: 32px; height: 32px; }
 /* The page's phone keeps its whole height on short screens, where the panel's phone runs past the bottom edge (styles.css). */
 @media screen {
@@ -426,7 +437,7 @@ body.pyzza { --py: #3776ab; --zza: #6c757d; }
 .pz-steps b { color: #fff; }
 .pz-table { max-width: 900px; margin: 0; }
 /* The rules around the receipt they print. */
-.pz-rules { display: grid; gap: 16px; margin-top: 22px; }
+.pz-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 22px; }
 .pz-rules ul, .pz-chain, .pz-screens { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .pz-rules li, .pz-chain li { padding: 16px 18px; border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(#22272b, #16191c); }
 /* Below 960px the receipt closes the rules, under every card. */
@@ -496,9 +507,9 @@ body.germinator { overflow-x: clip; }
 .gm-bus { position: relative; padding-left: 30px; }
 .gm-bus::before { content: ""; position: absolute; top: 72px; bottom: 40px; left: 7px; width: 2px; background: linear-gradient(#38e28d, #1a5a38 40%, #38e28d55); }
 .gm-bus > .part { position: relative; }
-.gm-bus > .part::before { content: ""; position: absolute; top: 66px; left: -30px; width: 10px; height: 10px; border: 3px solid var(--c); border-radius: 50%; background: #070b08; box-shadow: 0 0 12px #38e28d88; }
+.gm-bus > .part::before { content: ""; position: absolute; top: 66px; left: -30px; width: 16px; height: 16px; border: 3px solid var(--c); border-radius: 50%; background: #070b08; box-shadow: 0 0 12px #38e28d88; }
 .gm-bus > .part > .tag, .gm-bus > .part > div > .tag { position: relative; }
-.gm-problem p { font-size: 18px !important; }
+.gm-problem p:not(.tag) { font-size: 18px !important; }
 /* Below 960px the cabinet's image comes first, under the heading, then its list. */
 .gm-cabinet { display: flex; flex-direction: column; }
 .gm-cabinet .stages { order: 1; margin-top: 20px; }
@@ -509,7 +520,7 @@ body.germinator { overflow-x: clip; }
 .gm-series li::after { content: ""; position: absolute; top: 32px; bottom: 0; left: 15px; width: 2px; background: #4a3a10; }
 .gm-series li:last-child::after { content: "→ 250 W" / ""; top: auto; bottom: -6px; left: 0; width: auto; background: none; color: var(--warn); font: 600 12px var(--font-mono); letter-spacing: .08em; }
 .gm-series h3 { margin: 4px 0 4px; font-size: 17px; color: #fff; }
-.gm-advisor .still { width: 220px; margin: 18px 0 0; }
+.gm-advisor .still { width: 220px; margin: 18px auto 0; }
 
 @media (min-width: 720px) {
   .gm-readout { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -532,7 +543,7 @@ body.germinator { overflow-x: clip; }
   .gm-series li::after { top: 14px; bottom: auto; left: 32px; right: -18px; width: auto; height: 2px; }
   /* The line runs on from the last cut and ends at the right at the heater, "→ 250 W". */
   .gm-series li:last-child::after { content: "→ 250 W" / ""; top: 7px; bottom: auto; left: 38px; right: 0; height: auto; text-align: right; background: linear-gradient(90deg, #4a3a10, var(--warn)) 0 50% / calc(100% - 64px) 2px no-repeat; line-height: 16px; }
-  .gm-advisor { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 56px; align-items: center; }
+  .gm-advisor { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 56px; align-items: start; }
   .gm-advisor .still { width: 240px; margin: 0; }
 }
 
@@ -595,6 +606,15 @@ body.germinator { overflow-x: clip; }
   .cs-margin { position: sticky; top: 76px; align-self: start; }
 }
 
+/* A laptop's window: the strip keeps enough height for every face, and the copy gives up some air for it. */
+@media (min-width: 960px) and (max-height: 880px) {
+  .cs-hero { gap: 20px; padding-top: 6px; }
+  .cs-photo img { max-height: max(44svh, 360px); object-position: center 33%; }
+  .cs-band { grid-template-columns: minmax(0, 1.7fr) minmax(0, .9fr); }
+  .poster-page .pitch { max-width: 72ch; }
+  .cs-copy .actions { margin-top: 16px; }
+}
+
 /* Curso Inicial: the panel's month. The window and its seal beside the copy over the ghost "16", the
    figures on the panel's crimson band as the calendar's header row, the story as the course's five weeks. */
 body.curso-inicial { overflow-x: clip; }
@@ -628,7 +648,7 @@ body.curso-inicial { overflow-x: clip; }
 .ci-events b { display: block; font-size: 15px; }
 .ci-events code { padding: 0 5px; border-radius: 4px; background: #0003; color: #fff; font: 13px var(--font-mono); }
 /* The rules as the cells of one week, each a day. */
-.ci-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 20px 0 0; padding: 0; border: 1px solid var(--edge); background: var(--edge); list-style: none; }
+.ci-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; margin: 20px 0 0; padding: 0; border: 1px solid var(--edge); background: var(--edge); list-style: none; }
 .ci-rules li { padding: 16px; background: #1c0628; }
 .ci-rules h3 { margin: 0 0 6px; color: #fff; font-size: 15.5px; }
 .ci-rules p { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
@@ -642,6 +662,9 @@ body.curso-inicial { overflow-x: clip; }
 .ci-stack .chips li { padding: 4px 10px; border: 1px solid #ffc50f73; border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
 .month-page .cta { margin-top: 88px; }
 
+@media (min-width: 600px) {
+  .ci-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (min-width: 720px) {
   .ci-week { grid-template-columns: 110px minmax(0, 1fr); }
   .ci-cell { padding-left: 32px; }
@@ -664,11 +687,11 @@ body.cinema { overflow-x: clip; }
 .cn-stage { position: absolute; top: -64px; left: calc(50% - 50vw); z-index: -1; width: 100vw; height: min(100svh, 980px); overflow: hidden; pointer-events: none; }
 .cn-curtain { position: absolute; top: 0; bottom: 0; left: 0; width: clamp(12px, 4vw, 64px); border-bottom-right-radius: 70% 10%; background: linear-gradient(90deg, #0007, transparent 45%, #0006), repeating-linear-gradient(90deg, #15204d 0 9px, #26367a 9px 16px, #0d1433 16px 24px); box-shadow: 6px 0 30px #000c; }
 .cn-curtain + .cn-curtain { right: 0; left: auto; transform: scaleX(-1); }
-.cn-beam { position: absolute; inset: 0; background: conic-gradient(from 156deg at 50% -14%, transparent 0deg, #ffe2a80f 12deg, #ffe2a824 24deg, #ffe2a80f 36deg, transparent 48deg); }
+.cn-beam { position: absolute; inset: 0; background: conic-gradient(from 156deg at 50% -14%, transparent 0deg, #ffe2a80f 12deg, #ffe2a824 24deg, #ffe2a80f 36deg, transparent 48deg); mask: linear-gradient(#000 45%, transparent 92%); }
 .cn-hero { display: grid; gap: 22px; padding: 24px clamp(0px, 3vw, 40px) 0; }
 .cn-screen { display: grid; place-items: center; }
 .cn-screen .screen { width: min(900px, 100%); padding: 8px; border-radius: 6px; background: #000; box-shadow: 0 0 0 1px #ffffff20, 0 0 90px #ffe2a838, 0 32px 72px #000d; }
-.cn-screen .screen img { display: block; width: 100%; height: auto; max-height: 58svh; object-fit: cover; object-position: top; border-radius: 2px; }
+.cn-screen .screen img { display: block; width: 100%; height: auto; max-height: min(58svh, max(240px, 100svh - 400px)); object-fit: cover; object-position: top; border-radius: 2px; }
 .cn-bar { display: grid; gap: 16px; width: min(900px, 100%); margin: 0 auto; padding-top: 16px; border-top: 1px solid #ffc65c36; }
 .theatre-page .kicker { width: fit-content; margin: 0 0 8px; }
 .theatre-page h1 { width: fit-content; margin: 0 0 10px; font-size: clamp(40px, 10vw, 60px); line-height: 1; letter-spacing: -.03em; color: #fff; }
@@ -677,7 +700,7 @@ body.cinema { overflow-x: clip; }
 /* The marquee: the figures in light, framed by a row of bulbs. */
 /* The programme: one centred column, every section opening on its ticket. */
 .cn-programme { max-width: 900px; margin: 0 auto; }
-.cn-marquee { width: min(760px, 100%); margin: 64px auto 0; padding: 22px; list-style: none; border-radius: 10px; background: radial-gradient(circle, #ffe2a8 0 2.5px, transparent 3.5px) 0 0 / 18px 18px, #120c02; box-shadow: 0 0 40px #ffc65c26; }
+.cn-marquee { width: min(760px, 100%); margin: 64px auto 0; padding: 22px; list-style: none; border-radius: 10px; background: radial-gradient(circle, #ffe2a8 0 2.5px, transparent 3.5px) 0 0 / 18px 18px round, #120c02; box-shadow: 0 0 40px #ffc65c26; }
 .cn-marquee li { padding: 10px 18px; background: #f7f1e3; color: #15110a; font: 700 clamp(13px, 2.4vw, 17px)/1.35 var(--font-display); letter-spacing: .05em; text-transform: uppercase; text-align: center; box-shadow: inset 0 0 24px #ffe2a8aa; }
 .cn-marquee li + li { border-top: 3px solid #120c02; }
 .cn-marquee li:first-child { border-radius: 4px 4px 0 0; }
@@ -690,7 +713,7 @@ body.cinema { overflow-x: clip; }
 /* The rules: four tickets, each torn along its stub. */
 .cn-tickets { display: grid; gap: 14px; margin: 22px 0 0; padding: 0; list-style: none; counter-reset: ticket; }
 .cn-tickets li { position: relative; padding: 16px 18px 16px 64px; border: 1px dashed #ffc65c55; border-radius: 10px; background: linear-gradient(90deg, #ffc65c1f 0 46px, transparent 46px), #0d1433; counter-increment: ticket; }
-.cn-tickets li::before { content: counter(ticket, decimal-leading-zero) / ""; position: absolute; top: 50%; left: 0; width: 46px; translate: 0 -50%; text-align: center; color: var(--c); font: 700 15px var(--font-mono); writing-mode: vertical-rl; rotate: 180deg; }
+.cn-tickets li::before { content: counter(ticket, decimal-leading-zero) / ""; position: absolute; top: 50%; left: 0; width: 46px; translate: 0 -50%; text-align: center; color: var(--c); font: 700 15px/46px var(--font-mono); writing-mode: vertical-rl; rotate: 180deg; }
 .cn-tickets h3 { margin: 0 0 4px; color: #fff; }
 /* From Trello to the screen: four frames of one film strip, its sprockets as decoration. */
 .cn-strip { display: grid; gap: 0; margin: 22px 0 0; padding: 22px 0; list-style: none; border-radius: 6px; background: radial-gradient(circle, #050915 0 4px, transparent 4.5px) 0 6px / 22px 100% repeat-x, radial-gradient(circle, #050915 0 4px, transparent 4.5px) 0 calc(100% - 6px) / 22px 100% repeat-x, #1b1b1f; background-size: 22px 12px, 22px 12px, auto; background-position: 0 4px, 0 calc(100% - 4px), 0 0; background-repeat: repeat-x, repeat-x, no-repeat; }
@@ -760,7 +783,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .bd-phases li::before { content: counter(phase); position: absolute; top: 14px; left: 14px; display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--c); border-radius: 7px; color: var(--c); font: 600 12px var(--font-mono); }
 .bd-phases li:not(:last-child)::after { content: "↓" / ""; position: absolute; left: 16px; bottom: -25px; display: grid; place-items: center; width: 20px; height: 24px; color: var(--c); font: 600 17px/1 var(--font-mono); }
 .bd-phases b { color: #fff; }
-.bd-phases code { font-family: var(--font-mono); font-size: .86em; }
+.bd-phases code { white-space: nowrap; font-family: var(--font-mono); font-size: .86em; }
 /* The approval is the human gate of the panel: dashed and amber, marked by the data (`gate: 'human'`). */
 .bd-phases .is-human { border: 1px dashed #fbbf2499; background: #1c150588; }
 .bd-phases .is-human::before { border-color: #fbbf24; color: #ffe3a1; }
@@ -788,7 +811,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 @keyframes bd-cursor { 50% { background-size: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .bd-lines::after { animation: none; } }
 .bd-runs { display: grid; gap: 10px; margin: 22px 0 0; padding: 0; list-style: none; }
-.bd-runs a { position: relative; display: grid; gap: 2px; padding: 14px 40px 14px 46px; border: 1px solid var(--line); border-radius: 10px; background: #0b1222; color: inherit; text-decoration: none; }
+.bd-runs a { position: relative; display: grid; align-content: start; gap: 2px; height: 100%; padding: 14px 40px 14px 46px; border: 1px solid var(--line); border-radius: 10px; background: #0b1222; color: inherit; text-decoration: none; }
 .bd-runs a::before { content: "" ; position: absolute; top: 18px; left: 16px; width: 12px; height: 12px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b98199; }
 .bd-runs a::after { content: "→" / ""; position: absolute; top: 14px; right: 16px; color: #475569; transition: color .2s, translate .2s; }
 .bd-runs a:hover, .bd-runs a:focus-visible { border-color: #34d39966; }
@@ -820,7 +843,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
    room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
 .room-page { --wine: #6b1530; --gold: #f5c04a; }
 .tn-hero { position: relative; display: grid; margin: 0 calc(50% - 50vw); }
-.tn-photo { position: relative; height: clamp(300px, 62vh, 640px); overflow: hidden; mask: linear-gradient(#000 55%, transparent); }
+.tn-photo { position: relative; height: calc(clamp(300px, 62vh, 640px) + 60px); margin-top: -60px; overflow: hidden; mask: linear-gradient(#000 55%, transparent); }
 .tn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 58%; filter: saturate(.92) contrast(1.04); }
 /* The photo travels as its image alone, without its frame's fade: while it does, the image fades its own foot. */
 :root:active-view-transition .tn-photo img { mask: linear-gradient(#000 55%, transparent); }
@@ -888,7 +911,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .th-how .stages > li::before { border-color: var(--c); color: var(--c); }
 .th-side { justify-self: center; width: min(58vw, 250px); margin: 0; transform: rotate(3deg); filter: drop-shadow(0 24px 44px #000a); }
 .th-screens { display: grid; gap: 36px; margin: 26px 0 0; padding: 0; list-style: none; }
-.th-screens li { display: grid; gap: 16px; justify-items: center; text-align: center; }
+.th-screens li { display: grid; align-content: start; gap: 16px; justify-items: center; text-align: center; }
 .th-screens figure { width: min(56vw, 220px); margin: 0; filter: drop-shadow(0 22px 40px #000a); }
 .th-screens li:nth-child(odd) figure { transform: rotate(-2.5deg); }
 .th-screens li:nth-child(even) figure { transform: rotate(2.5deg); }
@@ -896,6 +919,8 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .th-screens p { margin: 0; color: #c3d6c8; font-size: 14.5px; }
 /* How it evolves, as the app's history: each change a done row under its day. */
 .th-history { margin: 22px 0 0; padding: 0; list-style: none; }
+/* The last task's line already closes the list. */
+.list-page .cta { border-top: 0; }
 .th-history li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 2px 14px; padding: 14px 0; border-bottom: 1px solid #3a665199; }
 .th-history li::before { content: "✓" / ""; grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; margin-top: 2px; border-radius: 6px; background: var(--c); color: #0b221a; font: 800 13px/1 var(--font-mono); }
 .th-history .th-day { color: var(--c); font: 700 12px/1.4 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; }
@@ -1002,4 +1027,9 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
   .mn-side.theirs { grid-area: 1 / 3; }
   .mn-side.yours li { margin-left: auto; }
   .mn-side.yours h3 { text-align: right; }
+}
+
+/* High contrast repaints the near-transparent ornaments in the system's text colour, over the content. */
+@media (forced-colors: active) {
+  :is(.bd-ghost, .ci-ghost) { display: none; }
 }

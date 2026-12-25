@@ -263,6 +263,18 @@ test('an address with a panel hash opens on that panel', () => {
   assert.equal(document.defaultView.location.hash, '#formacion');
 });
 
+test('R18: a visitor who has already moved is not thrown back to the panel of the address', () => {
+  const { document, state } = setup(undefined, 'https://reimon.dev/#formacion');
+  const window = document.defaultView;
+  let scrolls = 0;
+  window.Element.prototype.scrollIntoView = () => { scrolls += 1; };
+  openPanelFromAddress(document, state);
+  assert.equal(scrolls, 1, 'a page still at its top goes to the panel');
+  Object.defineProperty(window, 'scrollY', { value: 900 });
+  openPanelFromAddress(document, state);
+  assert.equal(scrolls, 1);
+});
+
 test('an address with any other hash opens on the first panel and keeps its hash', () => {
   const { document, state } = setup(undefined, 'https://reimon.dev/#arriba');
   openPanelFromAddress(document, state);
@@ -852,9 +864,9 @@ test('the skills panel lists one row per field with its tools, all in the accent
     assert.equal(document.querySelectorAll('#conocimientos .on, #conocimientos .band').length, 0, 'no tool is highlighted over the others');
   }
   const css = STYLES();
-  assert.match(css, /\.sk-rows dd \{ display: grid; grid-template-columns: repeat\(3, [^}]*color: var\(--accent\); \}/);
+  assert.match(css, /\.sk-rows dd \{ display: grid; grid-template-columns: minmax\(0, 27fr\) minmax\(0, 35fr\) minmax\(0, 36fr\); [^}]*color: var\(--accent\); \}/);
   assert.match(css, /\.sk-rows dd span \{ white-space: nowrap; \}/);
-  for (const match of css.matchAll(/\.sk-rows dd \{[^}]*grid-template-columns: ([^;]+);/g)) assert.match(match[1], /^repeat\(3, /);
+  for (const match of css.matchAll(/\.sk-rows dd \{[^}]*grid-template-columns: ([^;]+);/g)) assert.match(match[1], /^(repeat\(3, minmax\(0, \d+px\)\)|(minmax\(0, \d+fr\) ?){3})$/, 'three columns the rows share');
 });
 
 test('the bdd-pipeline logo: the insignia opens its title row, the hero carries the seal and the panels built with it a badge', () => {

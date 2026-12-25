@@ -444,11 +444,11 @@
     }, {
       "language" : "Spanish",
       "section" : "07",
-      "body" : "Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación. Los escenarios del asesor todavía están en validación."
+      "body" : "Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación."
     }, {
       "language" : "English",
       "section" : "07",
-      "body" : "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification. The advisor's scenarios are still being validated."
+      "body" : "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification."
     }, {
       "language" : "Spanish",
       "section" : "08",

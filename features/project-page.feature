@@ -232,7 +232,7 @@ Feature: Project page
     Examples:
       | language | section | heading                                          |
       | Spanish  | 01      | Que un agente diga «listo» no prueba nada        |
-      | English  | 01      | An agent saying "done" proves nothing            |
+      | English  | 01      | An agent saying “done” proves nothing            |
       | Spanish  | 02      | Dos cadenas de roles y mi aprobación en el medio |
       | English  | 02      | Two chains of roles and my approval in between   |
       | Spanish  | 03      | Qué revisa cada gate                             |

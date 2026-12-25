@@ -1747,7 +1747,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const tvs = Array.from(section(w, '02').querySelectorAll('.tv'));
       if (tvs.length !== 1) fail(`Section 02 has ${tvs.length} televisions`);
       const screen = tvs[0].querySelector('.tv-panel') ?? fail('The television has no screen');
-      if (words(declared(w, screen, 'aspect-ratio') ?? '').replace(/\s/g, '') !== '16/9') fail(`The television's screen is ${declared(w, screen, 'aspect-ratio')}, not 16:9`);
+      // The capture sets the screen's shape, so the frame is as thick on every side.
+      const lit = screen.querySelector('img') ?? fail('The screen shows no capture');
+      if (words(declared(w, lit, 'aspect-ratio') ?? '').replace(/\s/g, '') !== '16/9') fail(`The television's screen is ${declared(w, lit, 'aspect-ratio')}, not 16:9`);
       panelImage(w, screen, alt, 'the television');
       if (section(w, '02').querySelector('.android, .browser')) fail('Section 02 has a phone or a window too');
     } },
@@ -3845,7 +3847,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(photo.compareDocumentPosition(query(w, 'main .cs-band')) & 4)) fail('The rest of the header does not come under the photo');
       if (declared(w, main(w), 'max-width') === undefined) fail('The page has no column of its own');
     } },
-    { pattern: /^the photo of the Centro de Estudiantes project page's header is (16:9|21:9, at most \d+ % of the screen's height|<shape>)$/, run: (w, shape) => {
+    { pattern: /^the photo of the Centro de Estudiantes project page's header is (16:9|21:9, at most \d+ (?:% of the screen's height|pixels high)|<shape>)$/, run: (w, shape) => {
       onCentro(w);
       if (shape === '<shape>') return;
       const image = teamPhoto(w).querySelector('img') ?? fail('The photo holds no image');
@@ -3860,8 +3862,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         if (cap !== undefined) fail(`The photo is capped at ${cap}px`);
         return;
       }
-      const share = /^at most (\d+) % of the screen's height$/.exec(rest)?.[1] ?? fail(`Unknown shape "${rest}"`);
       if (cap === undefined) fail('The photo has no height cap');
+      const pixels = /^at most (\d+) pixels high$/.exec(rest)?.[1];
+      if (pixels !== undefined) {
+        if (cap !== Number(pixels)) fail(`The photo is capped at ${cap}px, not ${pixels}px`);
+        return;
+      }
+      const share = /^at most (\d+) % of the screen's height$/.exec(rest)?.[1] ?? fail(`Unknown shape "${rest}"`);
       if ((cap / w.media.height) * 100 > Number(share) + 0.01) fail(`The photo is capped at ${((cap / w.media.height) * 100).toFixed(1)} % of the screen`);
     } },
     { pattern: /^under the photo of the Centro de Estudiantes project page's header the copy holds, in order, the label, the title, the pitch and the buttons$/, run: (w) => {

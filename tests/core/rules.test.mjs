@@ -108,7 +108,7 @@ test('an image not listed has no known full size', () => {
 
 test('R17 (S6): the Margarita costing capture is the cropped one; the uncropped capture leaves the page', () => {
   assert.deepEqual(fullSize('assets/site/pyzza-margarita.webp'), { width: 2276, height: 1150 });
-  assert.deepEqual(IMAGES['pyzza-margarita.webp'].variants, [1000]);
+  assert.deepEqual(IMAGES['pyzza-margarita.webp'].variants, [1000, 1600]);
   assert.equal(fullSize('assets/site/pyzza-receta.webp'), null);
   assert.equal(existsSync('assets/site/pyzza-receta.webp'), false);
   assert.equal(existsSync('assets/site/pyzza-margarita-1000.webp'), true);

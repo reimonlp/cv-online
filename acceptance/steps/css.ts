@@ -109,6 +109,8 @@ function featureHolds(feature: string, media: Media) {
     case 'max-height': return media.height <= px(value);
     case 'prefers-reduced-motion': return value === 'reduce' ? media.reducedMotion : !media.reducedMotion;
     case 'orientation': return value === (media.width >= media.height ? 'landscape' : 'portrait');
+    // The scenarios describe the page in its own colours.
+    case 'forced-colors': return value === 'none';
     default: throw new Error(`Media feature not supported by the acceptance evaluator: ${name}`);
   }
 }
