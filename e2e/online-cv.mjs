@@ -3228,7 +3228,9 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
       rows: gates.cards.map((card) => [card.title[language], plain(card.text[language]), '"✓" / ""', '"PASS" / ""', WHITE, true, SLATE, true]) }, `${language}: the gates panel`);
 
     // Step 12: the session under the window's header, whose glyphs do nothing, and the prompt with its blinking cursor.
+    // The cursor is read in the lit half of its blink: read at any moment, it can be the dark one.
     const terminal = await evaluate(`(() => { const end = getComputedStyle(document.querySelector('.bd-lines'), '::after');
+      const blink = document.getAnimations().find((animation) => animation.animationName === 'bd-cursor'); blink.pause(); blink.currentTime = 100;
       return { bar: [document.querySelector('.bd-term .addr').textContent, [...document.querySelectorAll('.bd-term .ctl i')].map((glyph) => glyph.className)],
         rows: [...document.querySelectorAll('.bd-lines > li')].map((row) => { const tag = row.querySelector('code'); return [tag.textContent, getComputedStyle(tag, '::before').content, getComputedStyle(tag).color, row.querySelector('p').getBoundingClientRect().top >= tag.getBoundingClientRect().bottom]; }),
         prompt: [end.content, end.backgroundSize, end.animationName, end.animationIterationCount] }; })()`);
