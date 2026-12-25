@@ -473,7 +473,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         glow: () => { glowOf('#5a0d08')(); noShadows(); },
         'red glow': () => { glowOf('#dc3545')(); noShadows(); },
         'Python blue glow': () => { glowOf('#3776ab')(); noShadows(); },
-        "dark ground of the bot's message": () => { for (const node of named('main .rb-reply')) if ([node, ...Array.from(node.querySelectorAll('*'))].some(darkGround)) fail('The bot\'s message prints on a dark ground'); },
+        "dark ground of the bot's message": () => { for (const node of named('main .rb-reply')) if (withDescendants(node).some(darkGround)) fail('The bot\'s message prints on a dark ground'); },
         'dark ground of the sent bubbles': () => { for (const node of named('main .rb-sent')) if (darkGround(node)) fail('A sent bubble prints on a dark ground'); },
         'dark ground of the moderation notices': () => { for (const node of named('main .rb-notices li')) if (darkGround(node)) fail('A moderation notice prints on a dark ground'); }
       };
@@ -1001,7 +1001,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const thRows = (w: World) => all(w, 'main .th-list > section');
   const areaList = (w: World, name: string) => {
     onNamed(w, name);
-    const items = Array.from(section(w, appOf(name).areas).querySelectorAll('li'));
+    const items = areasOf(w, name);
     const list = items[0]?.parentElement;
     if (!list || !['UL', 'OL'].includes(list.tagName) || items.some((item) => item.parentElement !== list)) fail('The tested areas are not one list');
     return items;
@@ -1580,16 +1580,18 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const fillsOf = (w: World, node: Element) => coloursIn(w.sheet.resolve(node, declared(w, node, 'background') ?? declared(w, node, 'background-color') ?? '', w.media));
   const maskOf = (w: World, node: Element, ...more: string[]) => ['mask', 'mask-image', '-webkit-mask-image', ...more].map((property) => declared(w, node, property) ?? '').join(' ');
   const ringOf = (w: World, step: Element) => pseudoColour(w, step, 'before', 'border-color') ?? pseudoColour(w, step, 'before', 'border');
+  const withDescendants = (node: Element) => [node, ...Array.from(node.querySelectorAll('*'))];
+  // What the stylesheet writes before or after a node and everything inside it.
+  const drawnIn = (w: World, root: Element) => withDescendants(root).flatMap((node) => (['before', 'after'] as const)
+    .map((pseudo) => ({ node, pseudo, content: pseudoIn(w, node, pseudo, 'content') ?? '' })).filter(({ content }) => content !== ''));
+  const wraps = (w: World, node: Element) => !/nowrap|^pre$/.test(w.sheet.inherited(node, 'white-space', w.media) ?? '');
   // The section of the tested areas names them with no figure and nothing that measures them, drawn pieces included.
   const noCountOrBar = (w: World, number = '06') => {
     const part = section(w, number);
     if (part.querySelector('.track, .bars, progress, meter, [style], [class*="count"], [class*="total"], [class*="share"]')) fail('The section draws a bar or a count');
     const figure = /\d/.exec(text(part));
     if (figure) fail(`The section shows a figure: "${text(part).slice(Math.max(0, figure.index - 20), figure.index + 20)}"`);
-    for (const node of [part, ...Array.from(part.querySelectorAll('*'))]) for (const pseudo of ['before', 'after'] as const) {
-      const content = pseudoIn(w, node, pseudo, 'content') ?? '';
-      if (/counter|attr\(|\d/.test(content)) fail(`The section draws a figure: ${content}`);
-    }
+    for (const { content } of drawnIn(w, part)) if (/counter|attr\(|\d/.test(content)) fail(`The section draws a figure: ${content}`);
   };
   const clipsSpill = (w: World) => {
     if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
@@ -3726,7 +3728,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     same(text(number), figure.value[code(w)], `The number of figure ${index + 1}`);
     if (![undefined, 'block', 'list-item'].includes(declared(w, item, 'display')) || ![undefined, 'inline', 'inline-block'].includes(declared(w, number, 'display'))
       || ![undefined, 'static', 'relative'].includes(declared(w, number, 'position')) || /left|right/.test(declared(w, number, 'float') ?? '') || generatedOn(w, number, EMPTY_CONTENT)) fail(`The label of ${what} is not on the line of its number`);
-    if (/nowrap|^pre$/.test(w.sheet.inherited(item, 'white-space', w.media) ?? '')) fail(`${what} does not wrap`);
+    if (!wraps(w, item)) fail(`${what} does not wrap`);
     return number;
   };
   // A decoration the stylesheet draws: there, and read by no one.
@@ -3775,6 +3777,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     return at;
   };
 
+  // A piece the stylesheet draws on its node, out of the flow: there, painted and placed against it.
+  const isDrawnPiece = (w: World, node: Element, pseudo: 'before' | 'after', what: string) => {
+    silentMark(w, node, pseudo, what);
+    if (declared(w, node, 'position') !== 'relative' || pseudoIn(w, node, pseudo, 'position') !== 'absolute' || !paintsOwn(w, node, pseudo)) fail(`${what} is not a drawn piece placed on ${text(node)}`);
+  };
+
   // The wire and the dot of each figure of Germinator, in px: across from the left of the trace's box, down from the figure's own top.
   const gmTaps = (w: World) => {
     const bus = gmBus(w);
@@ -3784,11 +3792,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     for (const node of [list, ...items]) if (h.sidesOf(w, node, 'margin')[3] !== 0 || h.sidesOf(w, node, 'padding')[3] !== 0) fail('A figure is indented, so its wire cannot be placed');
     return { bus, list, items, gutter, taps: items.map((item) => {
       const what = `"${text(item)}"`;
-      if (declared(w, item, 'position') !== 'relative') fail(`The wire of ${what} is not placed on its figure`);
       const [wire, dot] = (['before', 'after'] as const).map((pseudo) => {
         const piece = `The ${pseudo === 'before' ? 'wire' : 'dot'} of ${what}`;
-        silentMark(w, item, pseudo, piece);
-        if (pseudoIn(w, item, pseudo, 'position') !== 'absolute' || !paintsOwn(w, item, pseudo)) fail(`${piece} is not a drawn piece out of the flow`);
+        isDrawnPiece(w, item, pseudo, piece);
         const [width, height] = [pseudoPixels(w, item, pseudo, 'width', piece), pseudoPixels(w, item, pseudo, 'height', piece)];
         const left = gutter + startOf(w, item, pseudo, 'x', 0, width);
         const top = startOf(w, item, pseudo, 'y', 0, height);
@@ -3805,13 +3811,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     if (items.length !== appOf('Germinator').areaCount) fail(`${items.length} tested areas`);
     return { list: items[0].parentElement!, items };
   };
+  const testedPart = (w: World) => section(w, appOf('Germinator').areas);
   const chipLabelIsSilent = (w: World) => {
     const { list } = gmChip(w);
     const content = silentMark(w, list, 'before', 'The chip');
     const label = drawnText(content);
     if (!label || !generatedIsSilent(content)) fail(`The label of the chip is read or missing: ${content}`);
-    const part = section(w, appOf('Germinator').areas);
-    for (const node of [part, ...Array.from(part.querySelectorAll('*'))]) {
+    for (const node of withDescendants(testedPart(w))) {
       const own = Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => words(child.textContent ?? ''));
       if ([...own, node.getAttribute('aria-label'), node.getAttribute('title')].includes(label)) fail(`"${label}" is a text of the section too`);
     }
@@ -3870,7 +3876,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^no figure of the (Germinator|reiBOT) project page sits in a box of its own$/, run: (w, name) => {
       const { list, items } = factList(w, name);
-      for (const item of [list, ...items]) for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) {
+      for (const node of withDescendants(list)) {
         boxless(w, node, 'A figure');
         // A drawn piece that paints stands wholly beside the figure, at its left: never around or behind its text.
         for (const pseudo of ['before', 'after'] as const) {
@@ -3931,11 +3937,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         silentMark(w, item, 'before', `The pin of "${text(item)}"`);
         if (!paintsOwn(w, item, 'before')) fail(`"${text(item)}" has no pin`);
       }
-      const part = section(w, appOf('Germinator').areas);
-      for (const node of [part, ...Array.from(part.querySelectorAll('*'))]) for (const pseudo of ['before', 'after'] as const) {
+      for (const { node, pseudo, content: other } of drawnIn(w, testedPart(w))) {
         if (node === list && pseudo === 'before') continue;
-        const other = pseudoIn(w, node, pseudo, 'content');
-        if (other !== undefined && other !== 'none' && drawnText(other)) fail(`A second chip or label: ${other}`);
+        if (other !== 'none' && drawnText(other)) fail(`A second chip or label: ${other}`);
       }
     } },
     { pattern: /^the chip of the Germinator project page stands (at the left of the names|in the middle of the names|<place>)$/, run: (w, place) => {
@@ -3966,8 +3970,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       board.items.forEach((item, index) => {
         const what = `The pin of "${text(item)}"`;
         const track = board.tracks[board.places[index].column];
-        silentMark(w, item, 'before', what);
-        if (declared(w, item, 'position') !== 'relative' || pseudoIn(w, item, 'before', 'position') !== 'absolute' || !paintsOwn(w, item, 'before')) fail(`${what} is not a drawn piece on its name`);
+        isDrawnPiece(w, item, 'before', what);
         const width = pseudoPixels(w, item, 'before', 'width', what);
         const left = track.left + startOf(w, item, 'before', 'x', track.right - track.left, width);
         const right = left + width;
@@ -4049,7 +4052,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const [, right, , left] = h.sidesOf(w, message, 'margin');
       if (left < 0 || right < 0) fail('The message is pulled past its column');
       for (const item of [message, ...items]) {
-        if (/nowrap|^pre$/.test(w.sheet.inherited(item, 'white-space', w.media) ?? '')) fail('A line of the message does not wrap');
+        if (!wraps(w, item)) fail('A line of the message does not wrap');
         if (item !== message && (declared(w, item, 'width') !== undefined || declared(w, item, 'min-width') !== undefined)) fail('A line of the message has a width of its own');
       }
     } },

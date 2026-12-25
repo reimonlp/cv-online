@@ -61,10 +61,6 @@ const headline = (document, page, language) =>
   h(document, 'h1', { id: `${page.id}-title` }, emphasised(document, page.title[language], page.highlight?.[language]));
 const pitch = (document, page, language) => h(document, 'p', { class: 'pitch' }, page.pitch[language]);
 
-// Figures as the terms of a description list, the value over its line.
-const pairs = (document, figures, language) => figures.map((figure) => h(document, 'div', {},
-  h(document, 'dt', {}, figure.value[language]),
-  h(document, 'dd', {}, figure.label[language])));
 // Figures as quiet lines of one list, each its value in bold and then its line: no boxes.
 const facts = (document, className, figures, language) => h(document, 'ul', { class: className }, figures.map((figure) =>
   h(document, 'li', {}, h(document, 'b', {}, figure.value[language]), ' ', figure.label[language])));
@@ -75,7 +71,7 @@ const steps = (document, className, items, language) =>
   h(document, 'ol', { class: className }, items.map((step) => h(document, 'li', {}, stepLine(document, step, language))));
 const stages = (document, items, language) => steps(document, 'stages', items, language);
 
-// A bar as decoration: the share of the largest count (R25).
+// A bar as decoration, filled to its share (R25): the election's lists.
 const track = (document, share) => h(document, 'span', { class: 'track', 'aria-hidden': 'true' },
   h(document, 'span', { class: 'fill', style: `--w:${(share * 100).toFixed(1)}%` }));
 
@@ -128,15 +124,6 @@ const BODIES = {
     h(document, 'figure', { class: stillClass(section.capture) }, still(document, section.capture, language))
   ],
   app: (document, section, language, head) => [head, screenList(document, 'views', section.screens, language, smallPhone)],
-  tested: (document, section, language, head) => [
-    head,
-    lead(document, section, language),
-    h(document, 'ul', { class: 'bars areas' }, section.uses.map((area) => h(document, 'li', {},
-      h(document, 'span', { class: 'name' }, area.name[language]), ' ',
-      track(document, area.share),
-      h(document, 'b', {}, String(area.count))))),
-    link(document, section.more, language, { class: 'more' })
-  ],
   // The apps built for the union, each a card that leads to its own page.
   built: (document, section, language, head) => [
     head,
@@ -282,8 +269,8 @@ function pyzzaLayout(document, page, language) {
 
 // Germinator: the page is the panel's board. A copper trace runs down the page and every section hangs
 // from it as a part; the hero keeps the panel's spec rows and phone over the leaf of traces, the figures
-// read as the board's readout, the heater's five cuts sit in series on one line, and the layers stack as
-// boards wired one under the other.
+// are the trace's first taps, the heater's five cuts sit in series on one line, the layers stack as boards
+// wired one under the other, and the tested areas are the pins of one chip.
 function germinatorLayout(document, page, language) {
   const project = panel('proyectos');
   const problem = sectionOf(page, 'problem');

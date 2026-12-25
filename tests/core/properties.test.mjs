@@ -4,7 +4,7 @@ import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, 
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -275,24 +275,6 @@ test('property: the theme is not a choice, so no value of any kind selects anoth
   assert.deepEqual(Object.keys(rules.STORAGE_KEYS), ['language']);
   for (const name of ['THEMES', 'DEFAULT_THEME', 'resolveTheme', 'nextTheme']) assert.equal(name in rules, false, name);
   assert.equal('theme' in UI, false);
-});
-
-test('property: usage rows keep their order, shares stay in 0..1 and the largest count fills the bar', () => {
-  const next = random(7);
-  for (let round = 0; round < 200; round += 1) {
-    const uses = Array.from({ length: 1 + Math.floor(next() * 8) }, (_, index) => ({ name: String(index), count: Math.floor(next() * 500) }));
-    const rows = usageRows(uses);
-    assert.deepEqual(rows.map((row) => row.name), uses.map((use) => use.name));
-    for (const row of rows) assert.ok(row.share >= 0 && row.share <= 1);
-    const largest = Math.max(...uses.map((use) => use.count));
-    if (largest > 0) {
-      assert.ok(rows.some((row) => row.share === 1));
-      for (const row of rows) assert.equal(row.share, row.count / largest);
-    } else {
-      assert.ok(rows.every((row) => row.share === 0));
-    }
-  }
-  assert.deepEqual(usageRows([]), []);
 });
 
 test('property: grouped numbers read back to the number in both languages', () => {

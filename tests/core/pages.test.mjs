@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
-import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName, usageRows } from '../../src/core/pages.mjs';
+import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 
 const both = (es, en = es) => ({ es, en });
@@ -170,10 +170,6 @@ test('R48 (S10): the uses hold no count of scenarios, no bar and no total', () =
   for (const use of section('used').uses) assert.deepEqual(Object.keys(use).sort(), ['href', 'name', 'note'], use.name.en);
   assert.equal(section('used').total, undefined);
   assert.equal(page.scenarios, undefined);
-});
-
-test('R48 (S28): a usage bar is its count over the largest, wherever the largest stands', () => {
-  assert.deepEqual(usageRows([{ count: 50 }, { count: 200 }, { count: 100 }]).map((use) => use.share), [0.25, 1, 0.5]);
 });
 
 test('R48 (S29, S48): the chips are names, the same in both languages, with no version of a tool', () => {

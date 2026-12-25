@@ -69,14 +69,6 @@ body.project {
 .cards h3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 2px 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 10px var(--c); }
 .cards p { margin: 0; font-size: 14px; line-height: 1.55; color: #94a3b8; }
 
-/* One bar per tested area, its count over the largest. */
-.bars { display: grid; gap: 14px; margin: 24px 0 0; padding: 0; list-style: none; }
-.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; }
-.bars .name { font: 600 16px var(--font); }
-.bars .track { height: 10px; border-radius: 999px; background: #0f172a; overflow: hidden; }
-.bars .fill { display: block; width: var(--w); height: 100%; border-radius: inherit; background: linear-gradient(90deg, #059669, var(--c)); }
-.bars b { font: 600 15px var(--font-mono); color: var(--c); }
-
 /* What a project is built with: the chips, then the paragraph. */
 .part-stack .chips { gap: 6px; margin: 0 0 18px; }
 .part-stack .chips li { padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 999px; color: var(--c); font: 12px var(--font-mono); }
@@ -281,9 +273,6 @@ body.menu {
 .views li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 18px; align-items: center; }
 .views figure { margin: 0; }
 
-/* A bar per area, its name over it on phones and beside it from 720px. */
-.germinator .bars .track { display: block; background: #12211a; }
-.areas .name { grid-column: 1 / -1; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; color: var(--c); font-size: 15px; text-underline-offset: 4px; }
 
 @media (min-width: 720px) {
@@ -292,9 +281,6 @@ body.menu {
   body.germinator .views { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
   body:is(.turnero, .cinema) .views { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
   .views li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
-  .areas { gap: 12px; }
-  .areas li { grid-template-columns: 230px minmax(0, 1fr) 44px; }
-  .areas .name { grid-column: auto; }
 }
 
 /* ---------- Print (R7): ink on white in A4, no controls, the case finished in its window ---------- */
@@ -318,12 +304,10 @@ body.menu {
   .cards h3::before { display: none; }
   /* A heading never ends a page without its body. */
   .block h2 { break-after: avoid; }
-  .bars .track { background: #e2e8f0; }
-  .bars .fill { background: #059669; }
-  .case-frame, .bars .track { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .case-frame { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .block { padding: 6mm 0; }
   .case-frame { margin-top: 6mm; break-inside: avoid; }
-  .cards li, .bars li, .tier, .views li, .still, .model { break-inside: avoid; }
+  .cards li, .tier, .views li, .still, .model { break-inside: avoid; }
   .more { display: inline; }
 }
 
@@ -396,8 +380,6 @@ body.menu {
 .rb-api li::before { content: ""; position: absolute; top: 4px; left: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 16px #ff3b26aa; }
 .rb-api h3 { font-family: var(--font-mono); }
 
-@media (min-width: 720px) {
-}
 @media (min-width: 960px) {
   .bot-page { grid-template-columns: minmax(0, 1fr) 300px; gap: 0 72px; }
   .rb-flow { display: block; grid-area: 1 / 1; }
@@ -495,7 +477,6 @@ body.germinator { overflow-x: clip; }
 .gm-phone { display: grid; justify-items: center; gap: 10px; margin: 0; }
 .gm-phone .droid { width: min(64vw, 268px); filter: drop-shadow(0 28px 54px #000c) drop-shadow(0 0 40px #00d97a1f); }
 .gm-phone figcaption { padding: 5px 12px; border: 1px solid #00d97a44; border-radius: 999px; background: #07140dd9; color: #96f2c0; font: 500 12px/1.2 var(--font-mono); letter-spacing: .04em; }
-/* The figures as the board's readout: one strip of cells, the value in mono green. */
 /* The facts are the first pads of the trace: each a short tap off it, with its line. */
 .gm-taps { display: grid; gap: 14px; margin: 44px 0 0; padding: 12px 0 0; list-style: none; color: var(--soft); font-size: 16px; line-height: 1.45; }
 .gm-taps li { position: relative; }
@@ -535,8 +516,6 @@ body.germinator { overflow-x: clip; }
 .gm-series h3 { margin: 4px 0 4px; font-size: 17px; color: #fff; }
 .gm-advisor .still { width: 220px; margin: 18px auto 0; }
 
-@media (min-width: 720px) {
-}
 @media (min-width: 960px) {
   .gm-hero { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: 72px; min-height: calc(100svh - 160px); padding-top: 12px; }
   .gm-leaf { opacity: .6; background-position: 92% 100%; }
@@ -709,9 +688,9 @@ body.cinema { overflow-x: clip; }
 .theatre-page h1 { width: fit-content; margin: 0 0 10px; font-size: clamp(40px, 10vw, 60px); line-height: 1; letter-spacing: -.03em; color: #fff; }
 .theatre-page .pitch { max-width: 60ch; margin: 0; font-size: 16px; line-height: 1.6; }
 .cn-bar .actions { margin: 0; }
-/* The marquee: the figures in light, framed by a row of bulbs. */
 /* The programme: one centred column, every section opening on its ticket. */
 .cn-programme { max-width: 900px; margin: 0 auto; }
+/* The marquee: the figures in light, framed by a row of bulbs. */
 .cn-marquee { width: min(760px, 100%); margin: 64px auto 0; padding: 22px; list-style: none; border-radius: 10px; background: radial-gradient(circle, #ffe2a8 0 2.5px, transparent 3.5px) 0 0 / 18px 18px round, #120c02; box-shadow: 0 0 40px #ffc65c26; }
 .cn-marquee li { padding: 10px 18px; background: #f7f1e3; color: #15110a; font: 700 clamp(13px, 2.4vw, 17px)/1.35 var(--font-display); letter-spacing: .05em; text-transform: uppercase; text-align: center; box-shadow: inset 0 0 24px #ffe2a8aa; }
 .cn-marquee li + li { border-top: 3px solid #120c02; }

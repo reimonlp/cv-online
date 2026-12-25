@@ -43,12 +43,6 @@ export function groupedNumber(number) {
   return t(en.replaceAll(',', '.'), en);
 }
 
-// R48 (S28): the usage rows with `share`, the length of each bar: its count over the largest one (1 is the full bar).
-export function usageRows(uses) {
-  const largest = Math.max(0, ...uses.map((use) => use.count));
-  return uses.map((use) => ({ ...use, share: largest ? use.count / largest : 0 }));
-}
-
 // R48 (S22): a text cut into parts in order; what stands between backticks is code (role ids), the rest is prose.
 export function codeParts(text) {
   return text.split('`').map((part, index) => ({ text: part, code: index % 2 === 1 })).filter((part) => part.text);
