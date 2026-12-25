@@ -894,22 +894,29 @@ test('the bdd-pipeline logo: the insignia opens its title row, the hero carries 
   const built = PANELS.filter((p) => p.builtWith).map((p) => p.id);
   assert.deepEqual(built, ['hero', 'tareas-hogar', 'menu', 'disparate', 'germinator']);
   for (const language of ['es', 'en']) {
-    const { document } = setup({ language, theme: 'dark' });
+    const { document } = setup({ language, theme: 'dark' }, `https://reimon.dev/${language}/`);
     const insignia = document.querySelector('#bdd-pipeline .bdd-mark.insignia');
     assert.equal(insignia.nextElementSibling, document.getElementById('bdd-pipeline-title'));
     assert.ok(insignia.parentElement.matches('.insignia-row'));
     assert.deepEqual([insignia.getAttribute('role'), insignia.getAttribute('aria-label'), insignia.getAttribute('title')], ['img', 'bdd-pipeline', null]);
     const marks = [...document.querySelectorAll('.bdd-mark:not(.insignia)')];
     assert.deepEqual(marks.map((mark) => mark.closest('section').id), ['hero']);
-    const [seal] = marks;
-    assert.deepEqual([seal.getAttribute('role'), seal.getAttribute('aria-label'), seal.getAttribute('title')], ['img', UI.builtWith[language], UI.builtWith[language]]);
+    // The seal is a link to the bdd-pipeline page, in the same tab, named by its own text; its logo is decoration.
+    const [logo] = marks;
+    const seal = logo.closest('a');
+    assert.equal(seal.href, `https://reimon.dev/${language}/bdd-pipeline/`);
+    assert.equal(seal.getAttribute('target'), null);
+    assert.equal(seal.textContent, UI.builtWith[language]);
+    for (const node of [seal, ...seal.querySelectorAll('*')]) assert.deepEqual(['role', 'aria-label', 'title'].filter((name) => node.hasAttribute(name)), []);
+    assert.equal(logo.getAttribute('aria-hidden'), 'true');
     assert.ok(seal.parentElement.matches('.built-with') && !seal.closest('h1, h2'));
+    assert.equal(insignia.closest('a'), null);
     assert.deepEqual([...document.querySelectorAll('.built-badge')].map((badge) => badge.closest('section').id), built.slice(1));
     for (const id of built.slice(1)) assert.equal(document.querySelector(`#${id}-title`).querySelector('img, .bdd-mark'), null, `${id}: no mark in the title`);
-    for (const mark of [insignia, seal]) {
+    for (const mark of [insignia, logo]) {
       assert.deepEqual([...mark.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt'), img.getAttribute('loading')]),
         [['on-light', '../assets/site/bdd-logo.svg', '', 'lazy'], ['on-dark', '../assets/site/bdd-logo-light.svg', '', 'lazy']]);
-      assert.equal(mark.closest('a, button, [data-role="zoom"]'), null);
+      assert.equal(mark.closest('button, [data-role="zoom"]'), null);
       assert.ok(!mark.classList.contains('seal'));
     }
   }
@@ -930,16 +937,17 @@ test('the stylesheet sizes the logos in fixed pixels and shows the plate for the
   assert.match(css, /\.built-with \{ position: absolute; right: [^;]+; bottom: [^;]+;/);
 });
 
-// D37-D39: the hero's quality seal is 72px, 56px at 600px wide and below, with a soft shadow that print drops.
-test('the hero seal is 72px, 56px on phones, and casts a soft shadow on screen only', () => {
+// R40: the logo of the hero's quality seal is 48px at every size, with a soft shadow that print drops.
+test('the hero seal is 48px at every size, and casts a soft shadow on screen only', () => {
   const css = STYLES();
-  assert.match(css, /#hero \.built-with \.bdd-mark\.mini \{[^}]*width: 72px; height: 72px;[^}]*filter: drop-shadow\(0 \d+px [1-9]\d*px [^)]+\);/);
-  assert.match(css, /@media \(max-width: 600px\) \{\s*#hero \.built-with \.bdd-mark\.mini \{ width: 56px; height: 56px; \}/);
+  assert.match(css, /#hero \.built-with \.bdd-mark\.mini \{[^}]*width: 48px; height: 48px;[^}]*filter: drop-shadow\(0 \d+px [1-9]\d*px [^)]+\);/);
+  const sizes = [...css.matchAll(/([^{}]*\.bdd-mark\.mini[^{}]*)\{([^}]*)\}/g)].filter(([, , body]) => /(^|[\s;])(width|height):/.test(body));
+  assert.equal(sizes.length, 1, 'no screen gives the seal another size');
   assert.match(css, /@media print \{[^@]*\.bdd-mark\.insignia, #hero \.built-with \.bdd-mark\.mini \{ filter: none; \}/);
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'light' });
-    const seal = document.querySelector('#hero > .built-with > .bdd-mark.mini');
-    assert.ok(seal, 'the seal is held at the end of the hero');
+    const seal = document.querySelector('#hero > .built-with > a');
+    assert.ok(seal?.querySelector('.bdd-mark.mini'), 'the seal is held at the end of the hero');
     assert.equal(document.querySelector('#hero').lastElementChild, seal.parentElement);
     assert.equal(document.querySelectorAll('#contacto .bdd-mark').length, 0);
   }

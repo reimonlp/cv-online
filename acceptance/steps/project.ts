@@ -314,6 +314,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const holder = node.parentElement!;
       const spoken = words(node.textContent ?? '');
       if (!spoken || holder.closest('script, style, .loop, .narration, .wa, .sr-only, .android .status, .bd-ghost')) continue;
+      // The language toggle shows the code of the language it leads to (R19).
+      if (holder.closest('[data-role="language-toggle"]') && spoken === other.toUpperCase()) continue;
       if (!allowed.some((item) => item.includes(spoken)) && !written.has(spoken)) fail(`"${spoken}" is no text of the page data`);
     }
     const read = [document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))

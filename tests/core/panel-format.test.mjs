@@ -81,7 +81,7 @@ test('R31 (S22): no project panel has a place line or a note line', () => {
   }
 });
 
-test('R34 (S37): the hero jumps to contact with "Contactame", and education and contact keep their titles', () => {
+test('R34, R62: the contact button of the hero reads "Contactame", and education and contact keep their titles', () => {
   assert.deepEqual(panel('hero').jumps.contact, both('Contactame', 'Get in touch'));
   assert.deepEqual(panel('formacion').title, both('La formación detrás de mi trabajo', 'The training behind my work'));
   assert.deepEqual(panel('contacto').title, both('Hablemos', "Let's talk"));
@@ -252,7 +252,7 @@ test('R40 (S92, S99, D37): the built-with mark goes on the hero, Tareas Hogar, M
   for (const item of PANELS) assert.ok(item.builtWith === undefined || item.builtWith === true, item.id);
 });
 
-test('R40 (S46, S50): the badge tooltip and the hero seal are named "Construido con bdd-pipeline" / "Built with bdd-pipeline"', () => {
+test('R40: the badge tooltip and the words of the hero seal are "Construido con bdd-pipeline" / "Built with bdd-pipeline"', () => {
   assert.deepEqual(UI.builtWith, both('Construido con bdd-pipeline', 'Built with bdd-pipeline'));
 });
 

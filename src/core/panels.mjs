@@ -67,7 +67,7 @@ export const UI = {
   stack: t('Tecnologías', 'Technologies'),
   features: t('Funciones', 'Features'),
   languages: t('Lenguajes de programación', 'Programming languages'),
-  // R40 (S46, S50): the tooltip of every built-with badge and the name and tooltip of the hero's quality seal.
+  // R40: the tooltip of every built-with badge, and the words of the hero's quality seal, which name it (it has no tooltip).
   builtWith: t('Construido con bdd-pipeline', 'Built with bdd-pipeline'),
   // R40 (S43, S44): the two lines that explain a badge's count.
   badge: {
@@ -86,13 +86,13 @@ export const UI = {
 export const PANELS = [
   {
     id: 'hero',
-    // R40 (S99, D37): the site itself is built with bdd-pipeline; its quality seal sits at the foot of the hero.
+    // R40: the site itself is built with bdd-pipeline; its quality seal, a link to that page, sits at the bottom right of the hero.
     builtWith: true,
     title: t(PROFILE.name),
     role: t('Asesor Informático', 'IT Consultant'),
     subtitle: t('Desarrollo Web, Sistemas Linux & IoT', 'Web Development, Linux Systems & IoT'),
     download: t('Descargar CV', 'Download CV'),
-    // Proof a reader can check further down the page, read before the first scroll.
+    // R62: what someone who does not know Ramón reads before the first scroll; cv.html backs all three (R6).
     facts: [
       { value: t('+20 años', '20+ years'), label: t('de programación autodidacta', 'of programming, self-taught') },
       { value: t('4 sistemas', '4 systems'), label: t('usados por estudiantes de la Universidad de La Plata', 'used by students at the University of La Plata') },

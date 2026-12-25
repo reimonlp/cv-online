@@ -40,6 +40,14 @@ test('the profile holds name, email and GitHub, with no phone', () => {
   assert.match(panel('contacto').lead.es, /^25 años en el mundo de las PC\. Integro hardware, software e IA, del cliente a la solución\.$/);
 });
 
+test('R62: the hero states three facts, in order and in both languages', () => {
+  assert.deepEqual(panel('hero').facts, [
+    { value: { es: '+20 años', en: '20+ years' }, label: { es: 'de programación autodidacta', en: 'of programming, self-taught' } },
+    { value: { es: '4 sistemas', en: '4 systems' }, label: { es: 'usados por estudiantes de la Universidad de La Plata', en: 'used by students at the University of La Plata' } },
+    { value: { es: 'Open source', en: 'Open source' }, label: { es: 'Neurohogar, herramientas para hogares neurodivergentes', en: 'Neurohogar, tools for neurodivergent homes' } }
+  ]);
+});
+
 test('R27 (S12): the pizza venture is titled with the app name, untranslated, with no highlighted word', () => {
   const venture = panel('pyzza');
   assert.deepEqual(venture.title, { es: 'Pyzza!', en: 'Pyzza!' });
