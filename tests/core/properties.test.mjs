@@ -317,7 +317,7 @@ test('property: code parts rejoin to the text without backticks', () => {
   assert.deepEqual(codeParts('un `rol` aquí'), [{ text: 'un ', code: false }, { text: 'rol', code: true }, { text: ' aquí', code: false }]);
 });
 
-test('property: every project page has both languages in every text and, when it lists uses, one figure (the second on Menú, the first elsewhere) sums their counts (and their shares are bars) or, when they hold none, counts the uses (R48, R50, R57, R61)', () => {
+test('property: every project page has both languages in every text and, when it lists uses, one figure (the second on Menú, the first elsewhere) counts them, but on Germinator, whose facts count no area (R48, R49, R50, R57, R61)', () => {
   assert.ok(PAGES.length > 0);
   for (const page of PAGES) {
     for (const pair of pageStrings(page)) {
@@ -328,15 +328,9 @@ test('property: every project page has both languages in every text and, when it
     }
     assert.equal(projectPage(page.id), page);
     const used = page.sections.find((section) => section.uses);
-    if (used) {
-      const counted = used.uses.some((use) => use.count !== undefined);
-      const total = counted ? used.uses.reduce((sum, use) => sum + use.count, 0) : used.uses.length;
+    if (used && page.id !== 'germinator') {
       const figure = page.figures[page.id === 'menu' ? 1 : 0];
-      assert.equal(figure.value.en.replaceAll(',', ''), String(total), page.id);
-      if (counted) {
-        assert.equal(Math.max(...used.uses.map((use) => use.share)), 1);
-        assert.ok(used.uses.every((use) => use.share > 0 && use.share <= 1));
-      } else assert.ok(used.uses.every((use) => use.share === undefined), page.id);
+      assert.equal(figure.value.en, String(used.uses.length), page.id);
     }
     for (const action of [...page.actions, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
   }
@@ -667,9 +661,9 @@ test("property: a callout of a project page is its panel's own record, never an 
   for (const page of withCallout) assert.equal(page.callout, PANELS.find((item) => item.page?.href === `${page.id}/`).callout, page.id);
 });
 
-test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R50, R57)', () => {
+test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R49, R50, R57)', () => {
   const byName = PAGES.filter((page) => page.sections.some((section) => section.uses?.every((use) => use.count === undefined)));
-  for (const id of ['tareas-hogar', 'menu']) assert.ok(byName.some((page) => page.id === id), id);
+  for (const id of ['germinator', 'tareas-hogar', 'menu']) assert.ok(byName.some((page) => page.id === id), id);
   for (const page of byName) {
     for (const node of nodes(page)) for (const key of ['count', 'share', 'scenarios']) assert.equal(node[key], undefined, `${page.id}: ${key}`);
     const badge = PANELS.find((item) => item.page?.href === `${page.id}/`).scenarios;

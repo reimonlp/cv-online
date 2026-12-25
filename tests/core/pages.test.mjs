@@ -208,9 +208,19 @@ test('R49 (S12, S13, S14): the header is the panel\'s, with the way back to it, 
   assert.deepEqual(germinator.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
 });
 
-test('R49 (S15): the four figures; the first is the count of the badge', () => {
-  assert.deepEqual(germinator.figures.map((figure) => figure.value), [groupedNumber(panel('proyectos').scenarios), both('2 s'), both('5'), both('90 días', '90 days')]);
-  assert.deepEqual(germinator.figures[0].value, both('1.100', '1,100'));
+test('R49 (S15): four facts in order, each its value and its label, none a count of scenarios', () => {
+  assert.deepEqual(germinator.figures, [
+    { value: both('2 s'), label: both('entre un control de seguridad y el siguiente', 'between one safety check and the next') },
+    { value: both('5'), label: both('condiciones que cortan el calefactor por sí solas', 'conditions that each cut the heater on their own') },
+    { value: both('32 °C'), label: both('es el techo que la IA no puede subir', 'is the ceiling the AI cannot raise') },
+    { value: both('90 días', '90 days'), label: both('de historial de clima, minuto a minuto', 'of climate history, minute by minute') }
+  ]);
+});
+
+test('R49 (S15): the ceiling of the facts is the one the advisor\'s fourth step gives', () => {
+  const ceiling = part('advisor').steps[3];
+  assert.deepEqual(ceiling.lead, both('Tiene un techo.', 'It has a ceiling.'));
+  for (const language of ['es', 'en']) assert.deepEqual(ceiling.text[language].match(/\d+ °C/g), [germinator.figures[2].value[language]]);
 });
 
 test('R49 (S16): eight numbered sections in order', () => {
@@ -218,7 +228,7 @@ test('R49 (S16): eight numbered sections in order', () => {
   assert.deepEqual(part('cabinet').name, both('02 · El gabinete', '02 · The cabinet'));
   assert.deepEqual(part('cabinet').title, both('Un clima completo en un gabinete hecho a medida', 'A complete climate in a cabinet built to measure'));
   germinator.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
-  assert.deepEqual(part('tested').title, both('1.100 escenarios, del relé a la pantalla', '1,100 scenarios, from the relay to the screen'));
+  assert.deepEqual(part('tested').title, both('Todo probado, del relé a la pantalla', 'Everything tested, from the relay to the screen'));
 });
 
 test('R49 (S28): the cabinet\'s six parts in order, each with its bold lead and a marker inside the image', () => {
@@ -254,7 +264,7 @@ test('R49 (S17): three layers, each with what happens when it fails, and a link 
 test('R49 (S18): as many cuts as the figure says, in the order of the firmware, with no heater cycle under them', () => {
   const { cuts } = part('safety');
   assert.deepEqual(cuts.map((cut) => cut.title.es), ['Sensor sin lectura válida', 'Sensor trabado', 'Sobretemperatura', 'Pausa obligatoria', 'Tope continuo']);
-  assert.equal(germinator.figures[2].value.es, String(cuts.length));
+  assert.equal(germinator.figures[1].value.es, String(cuts.length));
   assert.deepEqual(Object.keys(part('safety')), ['id', 'name', 'title', 'lead', 'cuts']);
 });
 
@@ -274,12 +284,15 @@ test('R49 (S10, S60, S61): the advisor\'s four steps and five app screens; only 
   }
 });
 
-test('R49 (S22): nine areas from the largest count down that add up to the badge, each bar over the largest', () => {
-  const { uses, more } = part('tested');
-  assert.deepEqual(uses.map((use) => use.count), [298, 188, 145, 137, 102, 64, 63, 62, 41]);
-  assert.equal(uses.reduce((sum, use) => sum + use.count, 0), panel('proyectos').scenarios);
-  assert.deepEqual([uses[0].share, uses[8].share], [1, 41 / 298]);
-  assert.equal(more.href, '../bdd-pipeline/');
+test('R49 (S22): nine areas by name only, from the board to the advisor, with no total beside them', () => {
+  const tested = part('tested');
+  assert.deepEqual(tested.uses, [
+    both('Seguridad de actuadores', 'Actuator safety'), both('Control de clima', 'Climate control'), both('Relés y escrituras firmadas', 'Relays and signed writes'),
+    both('Telemetría y energía', 'Telemetry and energy'), both('Alertas', 'Alerts'), both('Cámara y timelapse', 'Camera and timelapse'),
+    both('Plantas', 'Plants'), both('Programas agronómicos', 'Growing programmes'), both('Asesor con IA', 'AI advisor')
+  ].map((name) => ({ name })));
+  assert.deepEqual(Object.keys(tested), ['id', 'name', 'title', 'lead', 'uses', 'more']);
+  assert.deepEqual(tested.more, { href: '../bdd-pipeline/', label: both('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') });
 });
 
 test('R49, R3 (S23, S24): the chips are names, and the contact has the address and the way back', () => {
@@ -439,7 +452,12 @@ test('R52 (S4–S8, S19): the header follows the panel, shows its sample chat in
   assert.equal(reibot.back.href, '../#reibot');
   assert.deepEqual(reibot.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
   assert.deepEqual(reibot.capture, { of: 'reibot', frame: 'chat' });
-  assert.deepEqual(reibot.figures.map((figure) => figure.value.es), ['22', '6', '1', '4']);
+  assert.deepEqual(reibot.figures, [
+    { value: both('22'), label: both('respuestas frecuentes, cada una a un comando de distancia', 'frequent answers, each one command away') },
+    { value: both('6'), label: both('caracteres en el código de cada grupo', "characters in each group's code") },
+    { value: both('1'), label: both('grupo por comisión, creado desde la API', 'group per class section, created from the API') },
+    { value: both('4'), label: both('comandos de lista negra para los administradores', 'blacklist commands for the admins') }
+  ]);
   assert.deepEqual(home.page, { href: 'reibot/', label: both('Ver comandos →', 'See commands →') });
   assert.equal(home.link, undefined);
 });

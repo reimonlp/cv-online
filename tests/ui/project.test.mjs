@@ -176,13 +176,14 @@ test('the Germinator cabinet: its list, its render with a narrower copy, numbere
   assert.equal(section.querySelector('figure > figcaption').textContent, 'With one side cut open to show the inside.');
 });
 
-test('the Germinator page draws its layers with a link between them, and its five cuts in series on one line', () => {
+test('the Germinator page draws its layers with a link between them, its five cuts in series on one line and its tested areas by name only', () => {
   const { document } = setup('es', projectPage('germinator'));
   assert.deepEqual([...document.querySelectorAll('.tiers > li')].map((item) => item.className), ['tier', 'wire', 'tier', 'wire', 'tier core']);
   const safety = document.querySelector('section.gm-safety');
   assert.deepEqual([...safety.children].map((node) => node.className || node.tagName.toLowerCase()), ['tag', 'h2', 'p', 'gm-series']);
   assert.equal(safety.querySelectorAll('.gm-series > li').length, 5);
-  assert.deepEqual([...document.querySelectorAll('.areas .fill')].slice(0, 2).map((bar) => bar.getAttribute('style')), ['--w:100.0%', '--w:63.1%']);
+  const { uses } = projectPage('germinator').sections.find((section) => section.id === 'tested');
+  assert.deepEqual([...document.querySelectorAll('.gm-pins > li')].map((item) => item.textContent), uses.map((area) => area.name.es));
 });
 
 test('R51 (S5, S7, S12, S13): the Turnero page shows the kiosk photo in its hero with no frame, the monitor in a television in how it works, and the desk and settings in windows', () => {
