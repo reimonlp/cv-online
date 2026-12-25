@@ -515,7 +515,7 @@ function turneroLayout(document, page, language) {
   return [
     h(document, 'section', { class: 'tn-hero', 'aria-labelledby': `${page.id}-title` },
       // The kiosk photo and its description are one record of the data, held by how it works.
-      h(document, 'div', { class: 'tn-photo' }, image(document, how.capture.src, how.capture.alt[language], { loading: 'eager', sizes: '100vw' }, SITE)),
+      h(document, 'div', { class: 'tn-photo' }, image(document, how.capture.src, how.capture.alt[language], { loading: 'eager' }, SITE)),
       h(document, 'div', { class: 'tn-card' },
         label(document, page, language, 'kicker'),
         headline(document, page, language),

@@ -12,7 +12,8 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - **Fixed** on `feat/boxless-flow`: D1. On master: C8; nothing is said of the presidency's result (C6), by the user's word.
 - **Fixed** on `fix/minor-details`: C9; C10 (the capture's past winners never run again); C11 (three features retired, the alts promise no date); S5 (the link to `cv.pdf` carries its version); F11 (a no-break space between number and unit, the doubled rules); F12 (the hero on short landscape screens, the fan controller's link, the archnas seam).
 - **Fixed** on `perf/page-data`: F10. Each page loads its own data only, all its modules are asked for at once, and the module keeps the arrived page instead of rendering it again, so the focus stays.
-- **Open**: B9 and S4 (Cloudflare's panel, only the user can); F4's soft photo (its source is 720px wide, it needs a larger one); "line-up" of F9, left to the browser.
+- **Fixed** on `fix/turnero-photo`: F4. The kiosk photo is enlarged to 1440px with Real-ESRGAN (realesrgan-x4plus, 88% over the original); the small line of the logo keeps the original, which the model garbled, and the laptop's screen is blurred.
+- **Open**: B9 and S4 (Cloudflare's panel, only the user can);  "line-up" of F9, left to the browser.
 
 ## Passed
 
