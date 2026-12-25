@@ -28,6 +28,13 @@ describe('Turnero calls', () => {
   });
 });
 
+describe('Centro de Estudiantes election bars', () => {
+  test('each list\'s bar is filled to its votes over the most voted list\'s', () => {
+    const fills = [...render('centro-estudiantes').querySelectorAll('.cs-count .fill')];
+    expect(fills.map((fill) => fill.getAttribute('style'))).toEqual(['--w:100.0%', '--w:46.8%']);
+  });
+});
+
 describe('Menú merge', () => {
   const rows = (selector) => [...render('menu', 'en').querySelectorAll(`.mn-merge ${selector} li`)].map((row) => [row.getAttribute('class'), row.innerHTML]);
 
