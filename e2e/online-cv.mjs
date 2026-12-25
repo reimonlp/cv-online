@@ -221,6 +221,28 @@ const roleOf = async (selector) => {
   return nodes[0].ignored ? 'ignored' : nodes[0].role.value;
 };
 const readerText = async () => (await readerTree()).map(({ name }) => name).join('\n');
+// Its texts alone, in the order they are read.
+const spokenTexts = (tree) => tree.filter(({ role }) => role === 'StaticText').map(({ name }) => name.trim()).filter(Boolean);
+// Whether these texts are read one after the other, with nothing between them.
+const readTogether = (tree, texts) => { const spoken = spokenTexts(tree); return spoken.some((_, index) => texts.every((text, at) => spoken[index + at] === text)); };
+// The texts of a page's facts: each value, then its label.
+const factTexts = (data, language) => data.figures.flatMap((figure) => [figure.value[language], figure.label[language]]);
+
+// Where a generated piece is drawn: an absolute ::before or ::after of `node`, moved by its own `translate`.
+const PIECE = `((node, pseudo) => { const own = node.getBoundingClientRect(); const style = getComputedStyle(node, pseudo);
+  const [width, height] = [parseFloat(style.width), parseFloat(style.height)];
+  const [x, y = '0'] = style.translate === 'none' ? ['0'] : style.translate.split(' ');
+  const shift = (value, side) => value.endsWith('%') ? parseFloat(value) * side / 100 : parseFloat(value);
+  const [left, top] = [own.left + parseFloat(style.left) + shift(x, width), own.top + parseFloat(style.top) + shift(y, height)];
+  return { left, top, right: left + width, bottom: top + height, middle: top + height / 2 }; })`;
+// A list of facts (R49, R52): whether they run one under the other, each opening with its number and the label after it
+// on the same line of text, and whether nothing draws a box around the list or a fact.
+const FACT_LINES = `((list) => { const items = [...list.children]; const boxes = items.map((item) => item.getBoundingClientRect());
+  const bare = (node) => { const style = getComputedStyle(node); return style.borderStyle === 'none' && style.boxShadow === 'none' && style.outlineStyle === 'none' && style.backgroundImage === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)'; };
+  return { stacked: boxes.every((box, index) => !index || box.top >= boxes[index - 1].bottom), bare: [list, ...items].every(bare),
+    inline: items.every((item) => { const number = item.firstChild; const label = document.createRange(); label.selectNodeContents(item.lastChild);
+      const [own] = number.getClientRects(); const first = [...label.getClientRects()].find((line) => line.width > 1);
+      return number.localName === 'b' && number.getClientRects().length === 1 && first.left >= own.right - 1 && first.top < own.bottom && first.bottom > own.top; }) }; })`;
 
 // Seen on screen: laid out, and not squeezed into the one-pixel box that only screen readers use.
 // The Centro de Estudiantes figure lines (R29, R56): each line's number, its words, and whether it reads as a line of text and not a card
@@ -3390,6 +3412,8 @@ flow('Flow 36 — Germinator project page', async () => {
   await follow('.topbar .back');
   assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#proyectos', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('proyectos').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+  // Step 9: the count of scenarios stays on the panel's badge.
+  assert.match(await evaluate(`document.querySelector('#proyectos .built-badge').textContent`), /^1100\D/, "the panel's badge keeps its count");
   const hardware = await evaluate(`getComputedStyle(document.querySelector('#proyectos .chapter')).color`);
 
   for (const language of ['es', 'en']) {
@@ -3406,7 +3430,9 @@ flow('Flow 36 — Germinator project page', async () => {
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github/i, `${language}: no author's name, phone or repository`);
     assert.equal(hasForbiddenText(source), false);
     assert.deepEqual(await evaluate(`[...document.querySelectorAll('main .part .tag')].map((node) => node.textContent)`), data.sections.map((section) => sectionName(section)[language]), `${language}: the eight names, unnumbered`);
-    const content = await evaluate(`(() => { const box = (node) => node.getBoundingClientRect(); const bar = (row) => box(row.querySelector('.fill')).width / box(row.querySelector('.track')).width;
+    // Step 9: no count of scenarios, however it is written.
+    assert.doesNotMatch(body, /1[.,]?100/, `${language}: no count of scenarios`);
+    const content = await evaluate(`(() => {
       const after = (node, pseudo) => getComputedStyle(node, pseudo);
       return { hardware: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length, title: document.querySelector('h1').textContent,
         specs: [...document.querySelectorAll('.gm-hero .gm-specs > div')].map((row) => [row.querySelector('dt').textContent, row.querySelector('dd').textContent]),
@@ -3414,7 +3440,7 @@ flow('Flow 36 — Germinator project page', async () => {
         order: ['.pitch', '.gm-specs', '.actions'].map((selector) => [...document.querySelector('.gm-copy').children].indexOf(document.querySelector('.gm-copy > ' + selector))),
         caption: document.querySelector('.gm-phone figcaption')?.textContent, phones: document.querySelectorAll('.gm-phone .android').length,
         leaf: [document.querySelector('.gm-leaf').getAttribute('aria-hidden'), getComputedStyle(document.querySelector('.gm-leaf')).pointerEvents, Number(getComputedStyle(document.querySelector('.gm-leaf')).opacity) < 1],
-        readout: [...document.querySelectorAll('.gm-readout > div')].map((cell) => [cell.querySelector('dt').textContent, cell.querySelector('dd').textContent]), readoutMono: ${MONO('.gm-readout dt')},
+        facts: [...document.querySelectorAll('.gm-taps > li')].map((line) => { const value = line.querySelector('b'); const style = getComputedStyle(value); return [value.textContent, line.textContent, style.color, Number(style.fontWeight) >= 600]; }), factsMono: ${MONO('.gm-taps b')},
         trace: [after(document.querySelector('.gm-bus'), '::before').content, parseFloat(after(document.querySelector('.gm-bus'), '::before').width)],
         pads: [...document.querySelectorAll('.gm-bus > .part')].map((node) => after(node, '::before').content !== 'none' && parseFloat(after(node, '::before').width) > 4),
         titles: [...document.querySelectorAll('.tier h3')].map((node) => node.textContent),
@@ -3422,7 +3448,9 @@ flow('Flow 36 — Germinator project page', async () => {
         bold: [...document.querySelectorAll('.stages b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
         cuts: [...document.querySelectorAll('.gm-series > li h3')].map((node) => node.textContent),
         heater: after(document.querySelector('.gm-series > li:last-child'), '::after').content,
-        bars: [...document.querySelectorAll('.areas li')].map((row) => [Number(row.querySelector('b').textContent), bar(row)]),
+        areas: [...document.querySelectorAll('.gm-pins > li')].map((name) => [name.textContent, name.children.length]), areasMono: ${MONO('.gm-pins > li')},
+        chip: after(document.querySelector('.gm-pins'), '::before').content,
+        tested: [document.querySelector('.gm-tested').textContent, document.querySelectorAll('.gm-tested :is(.track, .bars, progress, meter)').length],
         anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length };
     })()`);
     // Step 3: the header as the panel's: the label, the title with no logo, the pitch, the panel's three spec rows in monospace, the buttons, the phone with its caption.
@@ -3433,9 +3461,10 @@ flow('Flow 36 — Germinator project page', async () => {
     assert.deepEqual([content.phones, content.caption], [1, board.shots[0].caption[language]], `${language}: the climate capture in its phone, with the panel's caption`);
     // Step 3a: the leaf of traces, faint decoration.
     assert.deepEqual(content.leaf, ['true', 'none', true], `${language}: the leaf of traces is faint, unread and lets the pointer through`);
-    // Step 3b: one readout strip of four cells, the value in monospace.
-    assert.deepEqual(content.readout, data.figures.map((figure) => [figure.value[language], figure.label[language]]), `${language}: the four figures`);
-    assert.equal(content.readoutMono, true, `${language}: the figures in monospace`);
+    // Step 3b: four facts, the value in bold green monospace and its label after it.
+    assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, 'rgb(56, 226, 141)', true]), `${language}: the four facts`);
+    assert.deepEqual(content.facts.map(([value]) => value), language === 'es' ? ['2 s', '5', '32 °C', '90 días'] : ['2 s', '5', '32 °C', '90 days']);
+    assert.equal(content.factsMono, true, `${language}: the values in monospace`);
     // Step 4: the copper trace and a pad per section.
     assert.ok(content.trace[0] !== 'none' && content.trace[1] >= 1, `${language}: the copper trace`);
     assert.deepEqual(content.pads, data.sections.map(() => true), `${language}: a pad per section`);
@@ -3455,10 +3484,12 @@ flow('Flow 36 — Germinator project page', async () => {
       assert.deepEqual([number, hidden], [String(index + 1), 'true'], `${language}: marker ${index + 1}`);
       assert.ok(Math.abs(x - marker.x) < 0.6 && Math.abs(y - marker.y) < 0.6, `${language}: marker ${index + 1} lies at ${x}%, ${y}%`);
     });
-    // Step 9: each bar is its count over 298, and the counts are the first figure.
-    assert.deepEqual(content.bars.map(([count]) => count), [298, 188, 145, 137, 102, 64, 63, 62, 41]);
-    assert.equal(content.bars.reduce((sum, [count]) => sum + count, 0), 1100);
-    for (const [count, share] of content.bars) assert.ok(Math.abs(share - count / 298) < 0.005, `${language}: the bar of ${count} is ${share}`);
+    // Step 9: nine names in monospace, the pins of one chip, with no figure of any kind in the section.
+    const areas = part('tested').uses.map((area) => area.name[language]);
+    assert.deepEqual([areas.length, areas[0], areas.at(-1)], language === 'es' ? [9, 'Seguridad de actuadores', 'Asesor con IA'] : [9, 'Actuator safety', 'AI advisor']);
+    assert.deepEqual(content.areas, areas.map((name) => [name, 0]), `${language}: the nine areas by name only`);
+    assert.deepEqual([content.areasMono, content.chip], [true, '"GHERKIN" / ""'], `${language}: the names in monospace, on a chip whose label is not read`);
+    assert.deepEqual([/\d/.test(content.tested[0]), content.tested[1]], [false, 0], `${language}: no count, bar, share or total`);
     // Step 10: six links, all in this tab.
     assert.deepEqual(content.anchors, ['../#proyectos', '#contacto', '../bdd-pipeline/', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#proyectos'], `${language}: six links, all in this tab`);
 
@@ -3480,7 +3511,7 @@ flow('Flow 36 — Germinator project page', async () => {
         const traceRight = box('.gm-bus').left + parseFloat(trace.left) + parseFloat(trace.width);
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return !node.matches('.gm-leaf') && own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          readout: inFirstRow('.gm-readout > div'), views: inFirstRow('.views > li'), bars: [...document.querySelectorAll('.areas .fill')].every((node) => node.getBoundingClientRect().width > 20 && node.getBoundingClientRect().height > 4),
+          views: inFirstRow('.views > li'),
           phone: [beside('.gm-copy', '.gm-phone'), under('.gm-hero .actions', '.gm-phone')], advisor: [beside('.gm-advisor .stages', '.gm-advisor .android'), under('.gm-advisor .stages', '.gm-advisor .android')],
           cabinet: [beside('.gm-cabinet .stages', '.gm-cabinet .model'), under('.gm-cabinet .model', '.gm-cabinet .stages'), under('.gm-cabinet h2', '.gm-cabinet .model')],
           layers: tiers.every((own, index) => !index || own.top >= tiers[index - 1].bottom - 1),
@@ -3490,7 +3521,28 @@ flow('Flow 36 — Germinator project page', async () => {
           view: [beside('.views .android', '.views h3'), under('.views .android', '.views h3')] };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
-      assert.deepEqual([m.wide, m.past, m.readout, m.views, m.bars], [0, [], tablet ? 4 : 2, tablet ? 5 : 1, true], `${at}: the layout`);
+      assert.deepEqual([m.wide, m.past, m.views], [0, [], tablet ? 5 : 1], `${at}: the layout`);
+      // Steps 3b and 4: the facts hang from the trace by a wire that ends in a dot, and the trace starts at the first one.
+      const taps = await evaluate(`(() => { const piece = ${PIECE}; const list = document.querySelector('.gm-taps'); const box = list.getBoundingClientRect(); const trace = piece(document.querySelector('.gm-bus'), '::before');
+        return { lines: ${FACT_LINES}(list), between: document.querySelector('.gm-hero').getBoundingClientRect().bottom <= box.top && box.bottom <= document.querySelector('.gm-bus > .part').getBoundingClientRect().top,
+          joined: [...list.children].map((line) => { const [wire, dot, text] = [piece(line, '::before'), piece(line, '::after'), line.firstChild.getBoundingClientRect()];
+            return wire.left >= trace.left && wire.left <= trace.right && wire.right >= dot.left && wire.right <= dot.right && Math.abs(wire.middle - dot.middle) <= 0.5 && dot.right < text.left && dot.middle > text.top && dot.middle < text.bottom; }),
+          start: ((dot) => trace.top >= dot.top && trace.top <= dot.bottom)(piece(list.firstElementChild, '::after')) }; })()`);
+      assert.deepEqual(taps, { lines: { stacked: true, bare: true, inline: true }, between: true, joined: Array(4).fill(true), start: true }, `${at}: the facts hang from the trace`);
+      // Step 9: which side of the chip each name runs down, its pin touching the chip and level with the name's own text.
+      const board = await evaluate(`(() => { const piece = ${PIECE}; const chip = piece(document.querySelector('.gm-pins'), '::before');
+        return [...document.querySelectorAll('.gm-pins > li')].map((name) => { const pin = piece(name, '::before'); const range = document.createRange(); range.selectNodeContents(name); const text = range.getBoundingClientRect();
+          const right = text.left > chip.right;
+          return { side: right ? 'right' : text.right < chip.left ? 'left' : 'over', top: text.top, bottom: text.bottom, gap: right ? pin.left - chip.right : chip.left - pin.right,
+            clear: right ? pin.right <= text.left : pin.left >= text.right, off: pin.middle - (text.top + text.bottom) / 2, inside: pin.top > chip.top && pin.bottom < chip.bottom }; }); })()`);
+      assert.deepEqual(board.map(({ side }) => side), areas.map((_, index) => tablet && index < 5 ? 'left' : 'right'), `${at}: the names at the sides of the chip`);
+      board.forEach(({ side, top, gap, clear, off, inside }, index) => {
+        const which = `${at}: "${areas[index]}"`;
+        const above = board[index - 1];
+        if (above?.side === side) assert.ok(top >= above.bottom, `${which} runs under the name before it`);
+        assert.ok(Math.abs(gap) <= 0.25 && inside && clear, `${which}: its pin touches the chip and not the name (a gap of ${gap}px)`);
+        assert.ok(Math.abs(off) <= 1, `${which}: its pin is ${off}px off the middle of the name`);
+      });
       assert.deepEqual([m.phone, m.advisor, m.view], [[wide, !wide], [wide, !wide], [!tablet, tablet]], `${at}: the phones beside or under their text`);
       // The heading spans the section at every size; from 960px the list and the render share the row under it.
       assert.deepEqual(m.cabinet, [wide, !wide, true], `${at}: the render beside the list, or first under the heading`);
@@ -3517,7 +3569,10 @@ flow('Flow 36 — Germinator project page', async () => {
     const tree = await readerTree();
     assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
     assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('cabinet').figure, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures and the render`);
-    assert.ok(tree.some(({ name }) => name === '298'), `${language}: the counts are read`);
+    assert.ok(readTogether(tree, factTexts(data, language)), `${language}: the four facts are read, each value with its label, and nothing between them`);
+    assert.ok(readTogether(tree, areas), `${language}: the nine names are read in order, and nothing between them`);
+    assert.ok(!tree.some(({ name }) => name.includes('GHERKIN')), `${language}: the chip's label is not read`);
+    assert.deepEqual([await roleOf('.gm-taps'), await roleOf('.gm-pins')], ['list', 'list'], `${language}: the facts and the areas read as lists`);
     assert.deepEqual([tree.filter(({ role }) => role === 'term').length, tree.filter(({ role }) => role === 'definition').length].map((total) => total >= 3), [true, true], `${language}: the spec rows read as keys and values`);
     assert.ok(!tree.some(({ name }) => name.includes('250 W') && name.includes('→')), `${language}: the heater at the end of the line is not read`);
     // The cuts read in order as text, each heading with no number read before it inside its item.
@@ -4049,7 +4104,9 @@ flow('Flow 39 — reiBOT project page', async () => {
       phone: [document.querySelectorAll('aside.rb-device .android').length, document.querySelectorAll('.rb-device :is(.wa-head, .wa-input)').length, document.querySelectorAll('main :is(.browser, .tv, .avatar)').length],
       chat: [...document.querySelectorAll('.rb-device .chat > li')].map((item) => [item.lang, [...item.querySelectorAll('.text')].map((node) => node.textContent.replace(/\\s+/g, ' ').trim()).at(-1)]),
       avatars: [...document.images].filter((image) => /avatar/i.test(image.alt)).length,
-      figures: [...document.querySelectorAll('.rb-figures b')].map((node) => node.textContent),
+      facts: [...document.querySelectorAll('.rb-facts > li')].map((line) => { const number = line.querySelector('b'); const style = getComputedStyle(number); return [number.textContent, line.textContent, style.color, Number(style.fontWeight) >= 600, getComputedStyle(line, '::before').content]; }),
+      reply: ((style) => [style.backgroundColor, style.borderTopLeftRadius, [style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius].every((corner) => parseFloat(corner) > 0)])(getComputedStyle(document.querySelector('.rb-reply'))),
+      sender: ((node) => [node.textContent, getComputedStyle(node).color, getComputedStyle(node).fontFamily.includes('JetBrains Mono'), node.getAttribute('aria-hidden')])(document.querySelector('.rb-reply > :first-child')),
       bold: [...document.querySelectorAll('.rb-commands li > p:last-child b')].filter((node) => Number(getComputedStyle(node).fontWeight) >= 600).map((node) => node.textContent),
       mono: [...document.querySelectorAll('.rb-commands code')].every((node) => getComputedStyle(node).fontFamily.includes('JetBrains Mono')),
       sent: [...document.querySelectorAll('.rb-commands > li')].map((item) => item.querySelector('.rb-sent')?.textContent ?? null),
@@ -4063,7 +4120,10 @@ flow('Flow 39 — reiBOT project page', async () => {
     assert.deepEqual(content.chat.map(([lang]) => lang), chat.map(() => 'es'), `${language}: the chat in Spanish`);
     assert.equal(content.chat.at(-1)[1], chat.at(-1), `${language}: the panel's chat`);
     assert.equal(content.avatars, 0, `${language}: no avatar`);
-    assert.deepEqual(content.figures, data.figures.map((figure) => figure.value[language]), `${language}: the four figures`);
+    assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, 'rgb(255, 255, 255)', true, '"•" / ""']), `${language}: the four facts, each a bullet with its number in bold white`);
+    assert.deepEqual(content.facts.map(([number]) => number), ['22', '6', '1', '4']);
+    assert.deepEqual(content.reply, ['rgb(32, 44, 51)', '0px', true], `${language}: one bubble of a received message, its top left corner square`);
+    assert.deepEqual(content.sender, ['reiBOT', 'rgb(255, 90, 69)', true, 'true'], `${language}: the sender on top, in red monospace, unread`);
     assert.deepEqual(content.bold, part('advisor').steps.map((step) => step.lead[language]));
     assert.equal(content.mono, true, `${language}: the commands in monospace`);
     assert.deepEqual(content.sent, part('advisor').steps.map((step) => /`([^`]+)`/.exec(step.text[language])?.[1] ?? null), `${language}: each step after its sent command`);
@@ -4086,10 +4146,16 @@ flow('Flow 39 — reiBOT project page', async () => {
         return { wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
           cards: inFirstRow('.rb-notices > li'),
-          phone: [beside('.rb-hero h1', '.rb-device .android'), under('.rb-hero .actions', '.rb-device .android') && box('.rb-device .android').bottom <= box('.rb-figures').top + 1] };
+          phone: [beside('.rb-hero h1', '.rb-device .android'), under('.rb-hero .actions', '.rb-device .android') && box('.rb-device .android').bottom <= box('.rb-reply').top + 1],
+          reply: (() => { const [reply, list] = [document.querySelector('.rb-reply'), document.querySelector('.rb-facts')]; const own = reply.getBoundingClientRect(); const column = document.querySelector('.rb-hero').getBoundingClientRect();
+            const lines = [...reply.children, ...list.children].filter((node) => node !== list).map((node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); });
+            const wraps = [...list.children].some((line) => line.getBoundingClientRect().height > 1.5 * line.firstChild.getBoundingClientRect().height);
+            const longest = Math.max(...lines.map((line) => line.right)) + parseFloat(getComputedStyle(reply).paddingRight);
+            return { after: under('.rb-hero', '.rb-reply') && reply.previousElementSibling.matches('.rb-hero'), lines: ${FACT_LINES}(list), within: own.right <= column.right + 0.5, fits: Math.abs(own.right - (wraps ? column.right : longest)) <= 1 }; })() };
       })()`);
       assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
       assert.deepEqual(m.phone, [wide, !wide], `${at}: the phone beside the story or under the hero`);
+      assert.deepEqual(m.reply, { after: true, lines: { stacked: true, bare: true, inline: true }, within: true, fits: true }, `${at}: the facts as one message of the bot, as wide as its longest line`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -4109,6 +4175,8 @@ flow('Flow 39 — reiBOT project page', async () => {
     assert.ok(tree.some(({ role, name }) => role === 'list' && name === panel('reibot').chat.label[language]), `${language}: the chat is announced`);
     assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name), [], `${language}: no image is read`);
     assert.ok(!tree.some(({ name }) => [panel('reibot').chat.status.es, panel('reibot').chat.input.es].includes(name)), `${language}: the phone's header and input bar are not in the tree`);
+    assert.ok(readTogether(tree, factTexts(data, language)), `${language}: the four facts are read, each number with its label, and nothing between them`);
+    assert.deepEqual([spokenTexts(tree).filter((text) => text === 'reiBOT' || text.includes('•')), await roleOf('.rb-facts')], [[], 'list'], `${language}: a list, with neither its sender nor its bullets`);
     await press('Escape');
     await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
     const reached = [];
@@ -4141,7 +4209,7 @@ flow('Flow 39 — reiBOT project page', async () => {
         sections: [...document.querySelectorAll('main section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
         messages: [...document.querySelectorAll('.rb-device .chat > li')].filter(${SEEN}).length, chrome: [...document.querySelectorAll('.wa-head, .wa-input')].filter(${SEEN}).length,
         rings: ${SEEN}(document.querySelector('.rb-rings')),
-        grounds: [...document.querySelectorAll('.rb-figures li, .rb-sent, .rb-notices li')].map((node) => getComputedStyle(node).backgroundColor).filter((color) => color !== 'rgba(0, 0, 0, 0)').length,
+        grounds: [...document.querySelectorAll('.rb-reply, .rb-facts li, .rb-sent, .rb-notices li')].map((node) => getComputedStyle(node).backgroundColor).filter((color) => color !== 'rgba(0, 0, 0, 0)').length,
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', glow: 'none', controls: 0, sections: 7, frames: 1, messages: chat.length, chrome: 0, rings: false, grounds: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
