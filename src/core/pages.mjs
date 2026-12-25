@@ -257,6 +257,16 @@ function germinatorPage() {
     { name: t('Programas agronómicos', 'Growing programmes') },
     { name: t('Asesor con IA', 'AI advisor') }
   ];
+  // The heater's cuts, in the order the firmware checks them, and the ceiling the gateway holds the AI to:
+  // the header's facts read both from here (R49).
+  const cuts = [
+    { title: t('Sensor sin lectura válida', 'No valid sensor reading'), text: t('Cuatro lecturas malas seguidas, unos 8 segundos, y el calor se apaga.', 'Four bad readings in a row, about 8 seconds, and the heat goes off.') },
+    { title: t('Sensor trabado', 'Stuck sensor'), text: t('Tras 6 minutos de calor, si la temperatura no subió medio grado, el dato no es confiable.', 'After 6 minutes of heat, if the temperature has not risen half a degree, the reading cannot be trusted.') },
+    { title: t('Sobretemperatura', 'Overheating'), text: t('Corta el calor y prende el extractor hasta volver al rango.', 'It cuts the heat and runs the extractor fan until the temperature is back in range.') },
+    { title: t('Pausa obligatoria', 'Mandatory pause'), text: t('30 segundos de descanso después de cada tanda.', '30 seconds of rest after every run.') },
+    { title: t('Tope continuo', 'Continuous limit'), text: t('Nunca más de 3 minutos seguidos, lo haya prendido quien lo haya prendido.', 'Never more than 3 minutes in a row, whoever turned it on.') }
+  ];
+  const ceiling = '32 °C';
 
   return {
     id: 'germinator',
@@ -277,8 +287,8 @@ function germinatorPage() {
     ],
     figures: [
       { value: t('2 s'), label: t('entre un control de seguridad y el siguiente', 'between one safety check and the next') },
-      { value: t('5'), label: t('condiciones que cortan el calefactor por sí solas', 'conditions that each cut the heater on their own') },
-      { value: t('32 °C'), label: t('es el techo que la IA no puede subir', 'is the ceiling the AI cannot raise') },
+      { value: groupedNumber(cuts.length), label: t('condiciones que cortan el calefactor por sí solas', 'conditions that each cut the heater on their own') },
+      { value: t(ceiling), label: t('es el techo que la IA no puede subir', 'is the ceiling the AI cannot raise') },
       { value: t('90 días', '90 days'), label: t('de historial de clima, minuto a minuto', 'of climate history, minute by minute') }
     ],
     sections: [
@@ -355,13 +365,7 @@ function germinatorPage() {
           'Toda orden de calor, sea automática, manual o de la IA, pasa por la misma compuerta en el firmware. Se evalúan en este orden y basta con una.',
           'Every request for heat, whether automatic, manual or from the AI, goes through the same gate in the firmware. They are checked in this order, and one is enough.'
         ),
-        cuts: [
-          { title: t('Sensor sin lectura válida', 'No valid sensor reading'), text: t('Cuatro lecturas malas seguidas, unos 8 segundos, y el calor se apaga.', 'Four bad readings in a row, about 8 seconds, and the heat goes off.') },
-          { title: t('Sensor trabado', 'Stuck sensor'), text: t('Tras 6 minutos de calor, si la temperatura no subió medio grado, el dato no es confiable.', 'After 6 minutes of heat, if the temperature has not risen half a degree, the reading cannot be trusted.') },
-          { title: t('Sobretemperatura', 'Overheating'), text: t('Corta el calor y prende el extractor hasta volver al rango.', 'It cuts the heat and runs the extractor fan until the temperature is back in range.') },
-          { title: t('Pausa obligatoria', 'Mandatory pause'), text: t('30 segundos de descanso después de cada tanda.', '30 seconds of rest after every run.') },
-          { title: t('Tope continuo', 'Continuous limit'), text: t('Nunca más de 3 minutos seguidos, lo haya prendido quien lo haya prendido.', 'Never more than 3 minutes in a row, whoever turned it on.') }
-        ]
+        cuts
       },
       {
         id: 'advisor',
@@ -371,7 +375,7 @@ function germinatorPage() {
           { lead: t('Mira.', 'It looks.'), text: t('Antes de diagnosticar, busca en el timelapse un cuadro con las luces encendidas y revisa maceta por maceta.', 'Before diagnosing, it finds a timelapse frame taken with the lights on and checks pot by pot.') },
           { lead: t('Fundamenta.', 'It shows its sources.'), text: t('Cada número sale del estado en vivo o del historial, con su unidad y su fuente.', 'Every number comes from the live state or the history, with its unit and its source.') },
           { lead: t('Propone.', 'It proposes.'), text: t('Un cambio llega como una tarjeta con su motivo. Nada se ejecuta hasta que una persona toca «Aplicar».', 'A change arrives as a card with its reason. Nothing runs until a person taps "Apply".') },
-          { lead: t('Tiene un techo.', 'It has a ceiling.'), text: t('El gateway rechaza toda propuesta fuera de rango: la IA no puede subir los topes térmicos por encima de 32 °C.', 'The gateway rejects any proposal out of range: the AI cannot raise the thermal limits above 32 °C.') }
+          { lead: t('Tiene un techo.', 'It has a ceiling.'), text: t(`El gateway rechaza toda propuesta fuera de rango: la IA no puede subir los topes térmicos por encima de ${ceiling}.`, `The gateway rejects any proposal out of range: the AI cannot raise the thermal limits above ${ceiling}.`) }
         ],
         capture: capture('asesor-mobile')
       },
