@@ -459,6 +459,19 @@ test('the hero has three buttons in order, the first one filled, whose names car
   }
 });
 
+// R62, R5: whatever the hero links to stays in the site, save the email.
+test('no link of the hero leads outside the site but the email, and the seal opens a page the build ships', () => {
+  for (const language of ['es', 'en']) {
+    const base = `https://reimon.dev/${language}/`;
+    const { document } = setup({ language }, base);
+    const links = [...document.querySelectorAll('#hero a[href]')].map((link) => new URL(link.getAttribute('href'), base));
+    assert.ok(links.length > 0);
+    for (const url of links) assert.ok(url.origin === 'https://reimon.dev' || url.href === `mailto:${PROFILE.email}`, url.href);
+    const seal = new URL(document.querySelector('#hero [data-role="site-seal"]').getAttribute('href'), base);
+    assert.ok(PAGES.some(({ id }) => seal.pathname === `/${language}/${id}/`), seal.pathname);
+  }
+});
+
 // R19: the code of the language it leads to, which assistive technology does not get, on the portfolio and on the pages.
 test('the language toggle shows the code of the language it leads to, hidden from screen readers, and draws nothing else', () => {
   for (const [language, code] of [['es', 'EN'], ['en', 'ES']]) {

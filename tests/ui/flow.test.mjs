@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
-import { enableFlow, loaderScript } from '../../src/ui/flow.mjs';
+import { PANEL_OF, enableFlow, loaderScript } from '../../src/ui/flow.mjs';
 
 // jsdom lays nothing out: each panel is given as tall as the window, `at` pixels below its top. The middle is at 384.
 const place = (window, places) => {
@@ -122,6 +122,59 @@ test('a portfolio revealed before the browser scrolled to the panel of its addre
     window.Element.prototype.scrollIntoView = function scrollIntoView() { went.push(this.id); show(this.id); };
     reveal(new Promise(() => {}));
     assert.deepEqual([went, flowing()], [scrolled, expected], hash || 'no hash');
+  }
+});
+
+// §5, R59: the property that holds on both sides. Panels of any height stacked down the page, in a window of any height,
+// with any point of the page at the middle of the screen (their edges included): leaving, coming back from the
+// back/forward cache and arriving at the built page, the panel to be named carries the names exactly when it holds that point.
+test('property: enableFlow and the inline loader name a panel exactly when it is the one crossing the middle of the screen', () => {
+  let seed = 17;
+  const below = (limit) => { seed = (seed * 1664525 + 1013904223) % 4294967296; return Math.floor((seed / 4294967296) * limit); };
+  const ids = ['reibot', 'cinema', 'pyzza'];
+  const open = () => {
+    const { window } = new JSDOM(ids.map((id) => `<section id="${id}"></section>`).join(''), { url: 'https://reimon.dev/es/', runScripts: 'outside-only' });
+    const from = { url: '' };
+    Object.defineProperty(window, 'navigation', { value: { activation: { from } } });
+    const flowing = () => [...window.document.querySelectorAll('.flowing')].map((node) => node.id);
+    const send = (type, fields) => window.dispatchEvent(Object.assign(new window.Event(type), fields));
+    return { window, from, flowing, send };
+  };
+  const live = open();
+  enableFlow(live.window);
+  const built = open();
+  Object.assign(built.window, { onpagereveal: null, requestAnimationFrame: () => {} });
+  const script = loaderScript('./src/main.mjs', PANEL_OF).replace('import(', '(() => {})(');
+  const viewTransition = { ready: Promise.resolve(), updateCallbackDone: Promise.resolve(), finished: new Promise(() => {}) };
+
+  for (let round = 0; round < 300; round += 1) {
+    const screen = 200 + below(1900);
+    const heights = ids.map(() => 1 + below(1500));
+    const tops = heights.map((_, at) => heights.slice(0, at).reduce((sum, height) => sum + height, 0));
+    const total = tops.at(-1) + heights.at(-1);
+    const middle = round % 3 === 0 ? tops[below(ids.length)] : below(total);
+    const holds = ids[tops.findLastIndex((top) => top <= middle)];
+    const target = ids[below(ids.length)];
+    const expected = target === holds ? [target] : [];
+    const url = `https://reimon.dev/es/${target}/`;
+    for (const { window, from } of [live, built]) {
+      from.url = url;
+      Object.defineProperty(window, 'innerHeight', { value: screen, configurable: true });
+      for (const [at, id] of ids.entries()) {
+        const top = tops[at] - middle + screen / 2;
+        const node = window.document.getElementById(id);
+        node.classList.remove('flowing');
+        node.getBoundingClientRect = () => ({ top, bottom: top + heights[at] });
+      }
+    }
+    const at = `round ${round}: ${target} of ${heights}, ${middle} at the middle of ${screen}`;
+    live.send('pageswap', { viewTransition, activation: { entry: { url } } });
+    assert.deepEqual(live.flowing(), expected, `leaving, ${at}`);
+    live.send('pagereveal', { viewTransition });
+    assert.deepEqual(live.flowing(), expected, `back from the cache, ${at}`);
+    built.window.eval(script);
+    built.send('pagereveal', { viewTransition });
+    assert.deepEqual(built.flowing(), expected, `the built page, ${at}`);
   }
 });
 

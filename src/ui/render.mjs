@@ -1,4 +1,4 @@
-import { PANELS, PROFILE, UI, badgeParts, logoPlacement } from '../core/panels.mjs';
+import { PANELS, PROFILE, UI, badgeParts, logoPlacement, panel as panelById, splitLastWord } from '../core/panels.mjs';
 import { ROOT, otherAddress } from '../core/addresses.mjs';
 import { CONTACT, DELIVERY, fullSize, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { CASE_ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
@@ -84,7 +84,7 @@ function section(document, panel, kind, ...children) {
 function hero(document, panel, language) {
   const [first, ...rest] = panel.title[language].split(' ');
   // "Descargar CV": phones show only the last word, and assistive technology reads both.
-  const [, verb, file] = panel.download[language].match(/^(.* )(\S+)$/);
+  const [verb, file] = splitLastWord(panel.download[language]);
   return section(document, panel, 'hero',
     h(document, 'h1', { id: `${panel.id}-title` }, first, h(document, 'br'), rest.join(' ')),
     h(document, 'p', { class: 'role' }, panel.role[language]),
@@ -541,11 +541,11 @@ function builtBadge(document, panel, language) {
 
 // The site's own seal says what it is and opens the page that explains it.
 function siteSeal(document, language) {
-  const [claim, name] = UI.builtWith[language].split(/ (?=\S+$)/);
+  const [claim, name] = splitLastWord(UI.builtWith[language]);
   return h(document, 'p', { class: 'built-with' },
-    h(document, 'a', { href: PANELS.find(({ id }) => id === 'bdd-pipeline').page.href, 'data-role': 'site-seal' },
+    h(document, 'a', { href: panelById('bdd-pipeline').page.href, 'data-role': 'site-seal' },
       bddMark(document, 'mini', { 'aria-hidden': 'true' }),
-      h(document, 'span', { class: 'seal-text' }, `${claim} `, h(document, 'b', {}, name))));
+      h(document, 'span', { class: 'seal-text' }, claim, h(document, 'b', {}, name))));
 }
 
 // The insignia opens the bdd-pipeline title row (above the title, beside it on short phones); a panel
@@ -567,11 +567,12 @@ function brand(document, panel, language, node) {
 // The language toggle, named in the language it switches to; the project pages carry the same one (R19, R48). It is a
 // link to the same page in the other language: search engines follow it, and it works with no script.
 export function languageToggle(document, language, id) {
-  const { label, lang } = UI.language;
+  const label = UI.language.label[language];
+  const target = nextLanguage(language);
   return h(document, 'a', {
-    href: otherAddress(language, id), hreflang: lang[language], class: 'icon-btn', 'data-role': 'language-toggle',
-    'aria-label': label[language], title: label[language], lang: lang[language]
-  }, h(document, 'span', { class: 'lang-code', 'aria-hidden': 'true' }, lang[language].toUpperCase()));
+    href: otherAddress(language, id), hreflang: target, class: 'icon-btn', 'data-role': 'language-toggle',
+    'aria-label': label, title: label, lang: target
+  }, h(document, 'span', { class: 'lang-code', 'aria-hidden': 'true' }, target.toUpperCase()));
 }
 
 // With scripts a plain click switches the page where it stands, so the reader keeps their place, and the address

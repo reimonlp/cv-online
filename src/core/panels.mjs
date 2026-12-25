@@ -62,8 +62,8 @@ export const UI = {
   // What the image of a shared link shows.
   cardAlt: t('Ramón Ligorria como muñeco 3D junto a su nombre y su rol: Asesor Informático', 'Ramón Ligorria as a 3D figure beside the name and the role: IT Consultant'),
   controls: t('Idioma', 'Language'),
-  // Written in the language the button switches to, so the target reader understands it.
-  language: { label: t('Switch language to English', 'Cambiar el idioma a español'), lang: t('en', 'es') },
+  // Written in the language the button switches to (rules.nextLanguage), so the target reader understands it.
+  language: { label: t('Switch language to English', 'Cambiar el idioma a español') },
   stack: t('Tecnologías', 'Technologies'),
   features: t('Funciones', 'Features'),
   languages: t('Lenguajes de programación', 'Programming languages'),
@@ -526,6 +526,13 @@ export const PANELS = [
 ];
 
 export const panel = (id) => PANELS.find((item) => item.id === id);
+
+// R62, R40: where the hero's two-part texts part: before their last word, the name of what the rest says of it
+// ("Descargar | CV", "Construido con | bdd-pipeline"). The first part keeps its space, so the two rejoin to the text.
+export function splitLastWord(text) {
+  const at = text.lastIndexOf(' ') + 1;
+  return [text.slice(0, at), text.slice(at)];
+}
 
 // R40 (S49): where a panel carries the bdd-pipeline logo: its own insignia, the built-with badge of a panel
 // built with the pipeline, or the site's quality seal at the foot of the hero; null for the rest.

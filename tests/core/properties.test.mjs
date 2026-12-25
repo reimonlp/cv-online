@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage, arrivalLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice } from '../../src/core/panels.mjs';
+import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice, splitLastWord } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 
@@ -697,5 +697,43 @@ test('property: whatever number a section name carries, and whatever follows it,
     const name = sectionName({ name: { es: `${prefix}${words}`, en: words } });
     assert.deepEqual(name, { es: words, en: words });
     assert.deepEqual(sectionName({ name }), name);
+  }
+});
+
+test('property: a text parts before its last word, loses nothing, and parting the last word again leaves it whole (R62, R40)', () => {
+  const next = random(41);
+  const word = () => Array.from({ length: 1 + Math.floor(next() * 8) }, () => 'aZñ-.+↓4'[Math.floor(next() * 8)]).join('');
+  for (let i = 0; i < 500; i += 1) {
+    const words = Array.from({ length: 1 + Math.floor(next() * 6) }, word);
+    const text = words.join(' ');
+    const [head, last] = splitLastWord(text);
+    assert.equal(head + last, text);
+    assert.equal(last, words.at(-1), text);
+    assert.equal(head, words.length > 1 ? `${words.slice(0, -1).join(' ')} ` : '', text);
+    assert.deepEqual(splitLastWord(last), ['', last]);
+  }
+});
+
+test("property: the hero's two-part texts have both parts in every language, and the seal ends in the name of the page it opens (R62, R40)", () => {
+  for (const language of LANGUAGES) {
+    for (const text of [panel('hero').download[language], UI.builtWith[language]]) {
+      for (const part of splitLastWord(text)) assert.ok(part.trim().length > 0, text);
+    }
+    assert.equal(splitLastWord(UI.builtWith[language])[1], panel('bdd-pipeline').title[language]);
+  }
+});
+
+test('property: the hero has three facts, each a fact and its label in both languages, none repeated (R62)', () => {
+  const { facts } = panel('hero');
+  assert.equal(facts.length, 3);
+  for (const language of LANGUAGES) {
+    for (const part of ['value', 'label']) {
+      const texts = facts.map((fact) => fact[part][language]);
+      for (const text of texts) {
+        assert.ok(text.trim().length > 0);
+        assert.equal(hasForbiddenText(text), false, text);
+      }
+      assert.equal(new Set(texts).size, texts.length, `${language} ${part}`);
+    }
   }
 });
