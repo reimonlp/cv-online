@@ -801,7 +801,7 @@
     }, {
       "piece" : "glow"
     }, {
-      "piece" : "dark ground of the figure bubbles"
+      "piece" : "dark ground of the bot's message"
     }, {
       "piece" : "dark ground of the sent bubbles"
     }, {
@@ -890,5 +890,89 @@
       "text" : "the red rings of the reiBOT project page are hidden from screen readers"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "reiBOT page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the reiBOT project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the figures of the reiBOT project page are one list in one message of the bot, <place>",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the bot's message of the reiBOT project page is one bubble on the ground <ground>, with its top left corner square and the other three rounded",
+      "parameters" : [ "ground" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the bot's message of the reiBOT project page is as wide as its longest line and never wider than its column"
+    }, {
+      "keyword" : "And",
+      "text" : "the bot's message of the reiBOT project page opens on the sender \"<sender>\" in monospace in the red <accent>",
+      "parameters" : [ "sender", "accent" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the figures of the reiBOT project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the reiBOT project page is a bullet, its number in bold white and its label on the same line of text"
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the reiBOT project page sits in a box of its own"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "place" : "under the phone",
+      "ground" : "#202c33",
+      "sender" : "reiBOT",
+      "accent" : "#ff5a45",
+      "columns" : "1"
+    }, {
+      "size" : "959x900",
+      "language" : "English",
+      "place" : "under the phone",
+      "ground" : "#202c33",
+      "sender" : "reiBOT",
+      "accent" : "#ff5a45",
+      "columns" : "1"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "place" : "right under the hero",
+      "ground" : "#202c33",
+      "sender" : "reiBOT",
+      "accent" : "#ff5a45",
+      "columns" : "1"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "place" : "right under the hero",
+      "ground" : "#202c33",
+      "sender" : "reiBOT",
+      "accent" : "#ff5a45",
+      "columns" : "1"
+    } ]
+  }, {
+    "name" : "reiBOT page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the reiBOT project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <decoration> of the bot's message of the reiBOT project page is hidden from assistive technology",
+      "parameters" : [ "decoration" ]
+    } ],
+    "examples" : [ {
+      "decoration" : "sender"
+    }, {
+      "decoration" : "bullets"
+    } ]
   } ]
 }

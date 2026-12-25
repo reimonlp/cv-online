@@ -35,4 +35,6 @@ describe("reiBOT page", () => {
 	scenario(feature, 27, "reiBOT page 28");
 	scenario(feature, 28, "reiBOT page 29");
 	scenario(feature, 29, "reiBOT page 30");
+	scenario(feature, 30, "reiBOT page 31");
+	scenario(feature, 31, "reiBOT page 32");
 });

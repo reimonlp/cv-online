@@ -239,8 +239,6 @@ export function columnsOf(template: string) {
 /** R10: the least size of a control's touch target, in px, on each side. */
 export const TOUCH_TARGET = 44;
 
-/** R49: the area of Germinator with the most scenarios, whose bar is full. */
-export const LARGEST_AREA = 298;
 /** R48: the speed section has seven rows. */
 export const SPEED_ROWS = 7;
 /** R48: a bar is its count over the largest one of its list, in percent. */
@@ -360,3 +358,14 @@ export const RETIRED_MENU_CV_FIGURES = ['92', '145', 'en desarrollo'];
 export const MENU_CV_COUNT = /\d[\d.,]*\s*(?:\S+\s+)?(?:escenarios?|pruebas?|tests?)\b/i;
 /** R57: a total of the shopping list is the sum of the amounts of its meals. */
 export const sumOf = (amounts: number[]) => amounts.reduce((total, amount) => total + amount, 0);
+
+// ---------- The reiBOT and Germinator figures without boxes (R49, R52), written from the spec ----------
+
+/** R49: a count as a page could write it: with no separator, or grouped by thousands as either language writes it ("1100", "1.100", "1,100"). */
+export const writtenCounts = (count: number) => ['', '.', ',', ' '].map((mark) => String(count).replace(/\B(?=(\d{3})+$)/g, mark));
+/** R49: each pin touches the chip, so no gap shows between them: a quarter of a pixel is under what a screen draws. */
+export const touches = (gap: number) => gap <= 0.25;
+/** R49: a name stands level with its pin when their middles are within half a pixel. */
+export const isLevel = (offset: number) => Math.abs(offset) <= 0.5;
+/** R49: an alignment that leaves a name as tall as its own lines, so the middle of its box is the middle of its text: any but stretching it to its row. */
+export const keepsItsHeight = (alignment: string) => /^((safe|unsafe) )?(center|start|end|flex-start|flex-end|self-start|self-end|((first|last) )?baseline)$/.test(alignment);

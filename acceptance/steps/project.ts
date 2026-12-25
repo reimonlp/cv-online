@@ -7,10 +7,10 @@ import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { AGING_FIGURES, COUNT_KEYS, LARGEST_AREA, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET, CALENDAR_SHAPE, MARKED_DAY_END, MERGE_MARKS, facing, promisesEnough, sumOf } from '../oracle';
+import { AGING_FIGURES, COUNT_KEYS, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET, CALENDAR_SHAPE, MARKED_DAY_END, MERGE_MARKS, facing, promisesEnough, sumOf, isLevel, keepsItsHeight, touches, writtenCounts } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { boxIn, column, pixels, sidesIn, turnsOf, windowIn } from './layout';
-import { animates, badge, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
+import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
 import type * as Index from './index';
 
@@ -39,12 +39,12 @@ export const SUBJECTS = [
   { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .tag', controls: 8 }
 ];
 // Where the pages built on a panel's captures (R49, R50, R57) keep what they share: the section of their app screens and how many,
-// the section of their areas, how many, the largest count, which fills the full bar, and the section that links bdd-pipeline.
+// the section of their areas, which links bdd-pipeline, and how many areas it lists.
 const APPS = {
-  Germinator: { screens: '06', screenCount: 5, areas: '07', areaCount: 9, largest: LARGEST_AREA },
+  Germinator: { screens: '06', screenCount: 5, areas: '07', areaCount: 9 },
   'Tareas Hogar': { screens: '04', screenCount: 3, areas: '06', areaCount: 8 },
   'Menú': { areas: '06', areaCount: 5 }
-} as Record<string, { screens?: string; screenCount?: number; areas: string; areaCount: number; largest?: number }>;
+} as Record<string, { screens?: string; screenCount?: number; areas: string; areaCount: number }>;
 const appOf = (name: string) => APPS[name];
 const subjectOf = (name: string) => SUBJECTS.find((page) => page.name === name)!;
 type Subject = (typeof SUBJECTS)[number];
@@ -54,7 +54,8 @@ const PAGE_MARK = '<page>';
 // Where each page that prints its figures as lines of text keeps them (a number in bold, then its words).
 const FIGURE_LINES: Record<string, string> = {
   'bdd-pipeline': 'main .bd-checks > li', 'curso-inicial': 'main .ci-header > li', cinema: 'main .cn-marquee > li',
-  'centro-estudiantes': 'main .cs-stats > li', turnero: 'main .tn-facts > li', 'tareas-hogar': 'main .th-facts > li', menu: 'main .mn-facts > li'
+  'centro-estudiantes': 'main .cs-stats > li', turnero: 'main .tn-facts > li', 'tareas-hogar': 'main .th-facts > li', menu: 'main .mn-facts > li',
+  germinator: 'main .gm-taps > li', reibot: 'main .rb-facts > li'
 };
 
 const SHARES = { half: 0.5, 'a tenth': 0.1 } as Record<string, number>;
@@ -89,26 +90,20 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const section = (w: World, number: string) => parts(w)[position(number)] ?? fail(`The page has no section ${number}`);
   const nameLines = (w: World) => all(w, 'main .tag');
   const lastSection = (w: World) => Array.from(main(w).querySelectorAll('section')).at(-1) ?? fail('The page has no section');
-  // What a figure of the header says: a line of text, a cell of a readout, reiBOT's reply bubbles or Pyzza!'s menu lines.
+  // What a figure of the header says: a line of text, or a line of Pyzza!'s menu.
   const figureOf = (w: World, at: string) => {
-    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts, Tareas Hogar's and Menú's quiet lines).
+    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts, Tareas Hogar's and Menú's quiet lines, the taps of Germinator's trace and the facts of reiBOT's message).
     const bold = FIGURE_LINES[idOf(w)];
     if (bold) {
       const item = nth(all(w, bold), at, 'figure');
       const number = text(item.querySelector('b'));
       return { node: item, number, line: text(item).slice(number.length).trim() };
     }
-    // Germinator's readout strip: each cell a value and its line.
-    if (onGerminator(w)) {
-      const cell = nth(all(w, 'main .gm-readout > div'), at, 'figure');
-      return { node: cell, number: text(cell.querySelector('dt')), line: text(cell.querySelector('dd')) };
-    }
-    const bubble = nth(all(w, 'main .rb-figures > li, main .pz-menu > div'), at, 'figure');
-    return bubble.querySelector('dt') ? { node: bubble, number: text(bubble.querySelector('dd')), line: text(bubble.querySelector('dt')) }
-      : { node: bubble, number: text(bubble.querySelector('b')), line: text(bubble.querySelector('span')) };
+    const dish = nth(all(w, 'main .pz-menu > div'), at, 'figure');
+    return { node: dish, number: text(dish.querySelector('dd')), line: text(dish.querySelector('dt')) };
   };
-  // The accent shows on the numbers of the figures and on the name lines.
-  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [query(w, 'main .gm-readout dt'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : [query(w, 'main .rb-figures b, main .pz-menu dd'), query(w, 'main .tag')]);
+  // The accent shows on the numbers of the figures, or on the sender of reiBOT's message, and on the name lines.
+  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [...all(w, 'main .gm-taps > li > b'), query(w, 'main .gm-taps b'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : [query(w, 'main .rb-reply > .rb-from, main .pz-menu dd'), query(w, 'main .tag')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
     const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('ci-day') && !item.classList.contains('mn-note') && !item.closest('li, figure, .actions, .bd-suite, .mn-merge'));
@@ -309,8 +304,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     // The layout writes one text of its own: how many gates passed out of how many, counted from the gates (R61).
     const gates = data(w).sections.find((item: { cards?: unknown[] }) => item.cards)?.cards.length;
     const written = new Set(gates ? [passedOf(gates)] : []);
-    // Germinator's area rows show their counts, which are data (R49).
-    for (const item of data(w).sections.flatMap((section: { uses?: unknown[] }) => section.uses ?? []) as { count?: number }[]) if (item.count !== undefined) written.add(String(item.count));
     // Menú's shopping list writes each item's name and its total as one line (R57): both are data.
     for (const need of data(w).sections.flatMap((section: { needs?: unknown[] }) => section.needs ?? []) as { name: Record<Language, string>; amount: string }[]) written.add(`${need.name[language]} ${need.amount}`);
     // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
@@ -480,7 +473,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         glow: () => { glowOf('#5a0d08')(); noShadows(); },
         'red glow': () => { glowOf('#dc3545')(); noShadows(); },
         'Python blue glow': () => { glowOf('#3776ab')(); noShadows(); },
-        'dark ground of the figure bubbles': () => { for (const node of named('main .rb-figures li')) if (darkGround(node)) fail('A figure bubble prints on a dark ground'); },
+        "dark ground of the bot's message": () => { for (const node of named('main .rb-reply')) if ([node, ...Array.from(node.querySelectorAll('*'))].some(darkGround)) fail('The bot\'s message prints on a dark ground'); },
         'dark ground of the sent bubbles': () => { for (const node of named('main .rb-sent')) if (darkGround(node)) fail('A sent bubble prints on a dark ground'); },
         'dark ground of the moderation notices': () => { for (const node of named('main .rb-notices li')) if (darkGround(node)) fail('A moderation notice prints on a dark ground'); }
       };
@@ -769,7 +762,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const layer = (w: World, at: string) => nth(layers(w), at, 'layer');
   const cardsOf = (w: World, number: string) => Array.from(section(w, number).querySelectorAll('li')).filter((item) => item.querySelector('h3'));
   const areasOf = (w: World, name = 'Germinator') => Array.from(section(w, appOf(name).areas).querySelectorAll('li'));
-  const areaCount = (row: Element) => Number(text(Array.from(row.querySelectorAll('*')).find((node) => !node.children.length && /^\d+$/.test(text(node)))) || NaN);
   // What an item says in paragraphs: its first one is its line.
   const lineOf = (item: Element) => text(item.querySelector('p'));
   const headerPhone = (w: World) => header(w).querySelector('.android') ?? fail('The header has no phone');
@@ -911,20 +903,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(button.getAttribute('href') ?? '', address, `The button "${label}" leads to`);
       if (button.hasAttribute('target')) fail('The button opens another tab');
     } },
-    { pattern: /^the first figure of the (Germinator) project page is the sum of the counts of its area rows$/, run: (w, name) => {
-      onApp(w, name);
-      const counts = areasOf(w, name).map(areaCount);
-      const sum = counts.reduce((total, count) => total + count, 0);
-      const shown = Number(figureOf(w, '1').number.replace(/[.,]/g, ''));
-      if (shown !== sum) fail(`The first figure is ${shown}, the counts ${counts} add up to ${sum}`);
-    } },
-    { pattern: /^the first figure of the (Germinator) project page is the count of the Germinator badge$/, run: (w, name) => {
-      onApp(w, name);
-      const counted = badge(panelIn(code(w)).document, name);
-      const count = Array.from(counted.querySelectorAll('*')).find((node) => !node.children.length && /^[\d.,]+$/.test(text(node)));
-      // The badge writes its count with no separator, the page as a figure of its language.
-      same(figureOf(w, '1').number.replace(/[.,]/g, ''), text(count), 'The first figure');
-    } },
     { pattern: /^layer (.+) of the Germinator project page is "(.+)", the "(.+)", and reads "(.+)"$/, run: (w, at, title, kind, line) => {
       if (layers(w).length !== 3) fail(`${layers(w).length} layers`);
       const item = layer(w, at);
@@ -971,26 +949,13 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const found = columns(w, (cardsOf(w, onApp(w, name).screens!)[0] ?? fail('The page has no app screen')).parentElement!);
       if (found !== Number(count)) fail(`The app screens are in ${found} columns, not ${count}`);
     } },
-    { pattern: /^area row (.+) of the (Germinator) project page reads "(.+)" and shows the count (.+)$/, run: (w, at, name, area, count) => {
-      const app = onApp(w, name);
-      if (areasOf(w, name).length !== app.areaCount) fail(`${areasOf(w, name).length} area rows`);
-      const row = nth(areasOf(w, name), at, 'area row');
-      same(readText(row).replace(/\s+/g, ' '), `${area} ${count}`, `Area row ${at}`);
-    } },
-    { pattern: /^the bar of area row (.+) of the (Germinator) project page is (.+)\/(\d+) of the full bar and hidden from screen readers$/, run: (w, at, name, count, largest) => {
-      const app = onApp(w, name);
-      if (Number(largest) !== app.largest) fail(`The full bar is ${app.largest}, the largest count, not ${largest}`);
-      const row = nth(areasOf(w, name), at, 'area row');
-      barIs(row, Number(count), app.largest!);
-      if (inAccessibilityTree(w.sheet, row.querySelector('.track')!, w.media)) fail(`The bar of area row ${at} is read by screen readers`);
-    } },
     { pattern: /^the link of section (\d+) of the (Germinator|Tareas Hogar|Menú) project page reads "(.+)" and leads to (\S+)$/, run: (w, number, name, label, address) => {
-      if (onApp(w, name).areas !== number) fail(`Section ${number} is not the section of the area rows`);
+      if (onApp(w, name).areas !== number) fail(`Section ${number} is not the section of the tested areas`);
       const links = Array.from(section(w, number).querySelectorAll('a'));
       if (links.length !== 1) fail(`Section ${number} has ${links.length} links`);
       same(text(links[0]), label, `The link of section ${number}`);
       same(links[0].getAttribute('href') ?? '', address, `The link of section ${number} leads to`);
-      if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the rows');
+      if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the areas');
     } },
 
     { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
@@ -1022,6 +987,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     'Menú': { facts: 'main .mn-copy > .mn-facts', panel: 'menu' }
   } as Record<string, { facts: string; panel: string }>;
   const QUIET = '(Tareas Hogar|Menú)';
+  // The pages whose tested areas are named with no count (R49, R50, R57), with the panel whose badge keeps one.
+  const NAMED_PAGES: Record<string, { panel: string }> = { ...QUIET_PAGES, Germinator: { panel: 'proyectos' } };
+  const NAMED = '(Germinator|Tareas Hogar|Menú)';
   const factsOf = (w: World, name: string) => {
     onNamed(w, name);
     const list = query(w, QUIET_PAGES[name].facts);
@@ -1033,7 +1001,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const thRows = (w: World) => all(w, 'main .th-list > section');
   const areaList = (w: World, name: string) => {
     onNamed(w, name);
-    const items = Array.from(section(w, '06').querySelectorAll('li'));
+    const items = Array.from(section(w, appOf(name).areas).querySelectorAll('li'));
     const list = items[0]?.parentElement;
     if (!list || !['UL', 'OL'].includes(list.tagName) || items.some((item) => item.parentElement !== list)) fail('The tested areas are not one list');
     return items;
@@ -1519,7 +1487,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
 
     // ---------- How it is tested ----------
-    { pattern: new RegExp(`^tested area (.+) of the ${QUIET} project page reads "(.+)" and nothing else$`), run: (w, at, name, area) => {
+    { pattern: new RegExp(`^tested area (.+) of the ${NAMED} project page reads "(.+)" and nothing else$`), run: (w, at, name, area) => {
       const areas = areaList(w, name);
       if (areas.length !== appOf(name).areaCount) fail(`${areas.length} tested areas, not ${appOf(name).areaCount}`);
       const item = nth(areas, at, 'tested area');
@@ -1540,21 +1508,21 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       }
       noCountOrBar(w);
     } },
-    { pattern: new RegExp(`^the ${QUIET} project page shows no count of scenarios$`), run: (w, name) => {
+    { pattern: new RegExp(`^the ${NAMED} project page shows no count of scenarios$`), run: (w, name) => {
       onNamed(w, name);
-      const badgeCount = String(panel(QUIET_PAGES[name].panel).scenarios);
+      const counts = writtenCounts(panel(NAMED_PAGES[name].panel).scenarios!);
       const seen = [open(w).title, text(open(w).body), ...all(w, '[content], [alt], [aria-label], [title]')
         .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))];
       for (const read of seen) {
-        const found = SCENARIO_COUNT.exec(read);
-        if (found || read.includes(badgeCount)) fail(`The page shows a count of scenarios: "${found?.[0] ?? badgeCount}"`);
+        const found = SCENARIO_COUNT.exec(read)?.[0] ?? counts.find((count) => read.includes(count));
+        if (found) fail(`The page shows a count of scenarios: "${found}"`);
       }
     } },
-    { pattern: new RegExp(`^the page data of the ${QUIET} project page in src/core holds no count of scenarios and no share$`), run: (w, name) => {
+    { pattern: new RegExp(`^the page data of the ${NAMED} project page in src/core holds no count of scenarios and no share$`), run: (w, name) => {
       onNamed(w, name);
-      const badgeCount = String(panel(QUIET_PAGES[name].panel).scenarios);
+      const counts = writtenCounts(panel(NAMED_PAGES[name].panel).scenarios!);
       refuseCountKeys(data(w), 'page', (value, path) => {
-        if (String(value).includes(badgeCount) || SCENARIO_COUNT.test(String(value))) fail(`The page data holds a count of scenarios at ${path}: "${value}"`);
+        if (counts.some((count) => String(value).includes(count)) || SCENARIO_COUNT.test(String(value))) fail(`The page data holds a count of scenarios at ${path}: "${value}"`);
       });
       for (const use of dataSection(w, 'tested').uses!) if (Object.keys(use).join() !== 'name') fail(`An area holds ${Object.keys(use)}, not its name alone`);
     } }
@@ -1612,12 +1580,16 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const fillsOf = (w: World, node: Element) => coloursIn(w.sheet.resolve(node, declared(w, node, 'background') ?? declared(w, node, 'background-color') ?? '', w.media));
   const maskOf = (w: World, node: Element, ...more: string[]) => ['mask', 'mask-image', '-webkit-mask-image', ...more].map((property) => declared(w, node, property) ?? '').join(' ');
   const ringOf = (w: World, step: Element) => pseudoColour(w, step, 'before', 'border-color') ?? pseudoColour(w, step, 'before', 'border');
-  // Section 06 names what is tested with no figure and nothing that measures it.
-  const noCountOrBar = (w: World) => {
-    const part = section(w, '06');
+  // The section of the tested areas names them with no figure and nothing that measures them, drawn pieces included.
+  const noCountOrBar = (w: World, number = '06') => {
+    const part = section(w, number);
     if (part.querySelector('.track, .bars, progress, meter, [style], [class*="count"], [class*="total"], [class*="share"]')) fail('The section draws a bar or a count');
     const figure = /\d/.exec(text(part));
     if (figure) fail(`The section shows a figure: "${text(part).slice(Math.max(0, figure.index - 20), figure.index + 20)}"`);
+    for (const node of [part, ...Array.from(part.querySelectorAll('*'))]) for (const pseudo of ['before', 'after'] as const) {
+      const content = pseudoIn(w, node, pseudo, 'content') ?? '';
+      if (/counter|attr\(|\d/.test(content)) fail(`The section draws a figure: ${content}`);
+    }
   };
   const clipsSpill = (w: World) => {
     if (!['clip', 'hidden'].some((clip) => [open(w).documentElement, open(w).body].some((node) => declared(w, node, 'overflow-x') === clip))) fail('The page does not clip what spills past the screen');
@@ -3613,27 +3585,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(mine.querySelector('dt')), text(theirs.querySelector('dt')), `Spec row ${at}'s key`);
       same(text(mine.querySelector('dd')), text(theirs.querySelector('dd')), `Spec row ${at}'s value`);
     } },
-    { pattern: /^the figures of the Germinator project page are one readout strip with its four cells in (.+) rows of (.+)$/, run: (w, rows, count) => {
-      onGerminatorPage(w);
-      if (all(w, 'main .gm-readout').length !== 1 || all(w, 'main .figures').length) fail('The figures are not one readout strip');
-      const strip = query(w, 'main .gm-readout');
-      const cells = Array.from(strip.children);
-      if (cells.length !== 4) fail(`${cells.length} cells`);
-      if (rows === '<rows>' || count === '<columns>') return;
-      const across = columns(w, strip);
-      if (across !== Number(count) || cells.length / across !== Number(rows)) fail(`The strip has its cells in ${cells.length / across} rows of ${across}`);
-      if (!declared(w, strip, 'border') && !declared(w, strip, 'border-width')) fail('The strip has no frame of its own');
-    } },
-    { pattern: /^every figure of the Germinator project page has its number in monospace and its line under it$/, run: (w) => {
-      onGerminatorPage(w);
-      const cells = all(w, 'main .gm-readout > div');
-      if (cells.length !== 4) fail(`${cells.length} cells`);
-      for (const cell of cells) {
-        const [number, line] = [cell.querySelector('dt')!, cell.querySelector('dd')!];
-        if (!monoOf(w, number)) fail(`"${text(number)}" is set in ${monoFamily(w, number)}`);
-        if (!after(number, line) || laysInRow(w, cell)) fail(`The line of "${text(number)}" is not under it`);
-      }
-    } },
     { pattern: /^a copper trace runs down the Germinator project page beside its sections$/, run: (w) => {
       onGerminatorPage(w);
       const bus = gmBus(w);
@@ -3739,11 +3690,394 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         'pads of the sections': () => quiet(all(w, 'main .gm-bus > .part'), 'before'),
         'numbers of the heater cuts': () => quiet(cuts, 'before'),
         'line of the heater cuts': () => quiet(cuts.slice(0, -1), 'after'),
-        'heater at the end of the line': () => quiet(cuts.slice(-1), 'after')
+        'heater at the end of the line': () => quiet(cuts.slice(-1), 'after'),
+        'wires of the figures': () => drawnQuiet(w, factList(w, 'Germinator').items, 'before', name),
+        'dots of the figures': () => drawnQuiet(w, factList(w, 'Germinator').items, 'after', name),
+        'chip of the tested areas': () => drawnQuiet(w, [gmChip(w).list], 'before', name),
+        'label of the chip': () => chipLabelIsSilent(w),
+        'pins of the chip': () => drawnQuiet(w, gmChip(w).items, 'before', name)
       };
       const check = found[name];
       if (!check) fail(`Unknown decoration "${name}"`);
       check();
+    } }
+  ];
+
+  // ---------- The figures without boxes (R49, R52) ----------
+
+  const FACT_LISTS: Record<string, string> = { Germinator: 'main .gm-taps', reiBOT: 'main .rb-facts' };
+  // The one list of a page's figures, an item each.
+  const factList = (w: World, name: string) => {
+    onNamed(w, name);
+    const lists = all(w, FACT_LISTS[name]);
+    if (lists.length !== 1 || all(w, 'main .figures').length) fail(`The figures are in ${lists.length} lists`);
+    const list = lists[0];
+    const items = Array.from(list.children);
+    if (!['UL', 'OL'].includes(list.tagName) || items.length !== data(w).figures.length || items.some((item) => item.tagName !== 'LI')) fail('The figures are not one list of the page\'s figures');
+    return { list, items };
+  };
+  // A figure is its number, set apart, then its label in the same run of text, which wraps as any text.
+  const numberThenLabel = (w: World, item: Element, index: number) => {
+    const what = `"${text(item)}"`;
+    const figure = data(w).figures[index];
+    const [number, ...rest] = Array.from(item.children);
+    if (!number || number.tagName !== 'B' || rest.length) fail(`${what} is not a number and its label`);
+    same(text(item), `${figure.value[code(w)]} ${figure.label[code(w)]}`, `Figure ${index + 1}`);
+    same(text(number), figure.value[code(w)], `The number of figure ${index + 1}`);
+    if (![undefined, 'block', 'list-item'].includes(declared(w, item, 'display')) || ![undefined, 'inline', 'inline-block'].includes(declared(w, number, 'display'))
+      || ![undefined, 'static', 'relative'].includes(declared(w, number, 'position')) || /left|right/.test(declared(w, number, 'float') ?? '') || generatedOn(w, number, EMPTY_CONTENT)) fail(`The label of ${what} is not on the line of its number`);
+    if (/nowrap|^pre$/.test(w.sheet.inherited(item, 'white-space', w.media) ?? '')) fail(`${what} does not wrap`);
+    return number;
+  };
+  // A decoration the stylesheet draws: there, and read by no one.
+  const drawnQuiet = (w: World, nodes: Element[], pseudo: 'before' | 'after', name: string) => {
+    if (!nodes.length) fail(`The page has no ${name}`);
+    for (const node of nodes) {
+      const content = silentMark(w, node, pseudo, `The ${name}`);
+      if (!generatedIsSilent(content)) fail(`The ${name} are read: ${content}`);
+    }
+  };
+  // Whether the ::before or ::after of a node paints anything of its own.
+  const paintsOwn = (w: World, node: Element, pseudo: 'before' | 'after') =>
+    ['background', 'background-color', 'background-image', 'border', 'border-width', 'border-top', 'border-right', 'border-bottom', 'border-left', 'box-shadow', 'outline']
+      .some((property) => !drawsNothing(pseudoIn(w, node, pseudo, property)));
+  const pseudoPixels = (w: World, node: Element, pseudo: 'before' | 'after', property: string, what: string, whole = 0) => {
+    const value = pseudoIn(w, node, pseudo, property);
+    return value === undefined ? fail(`${what} declares no ${property}`) : pixels(w, value, whole);
+  };
+  // One offset of a ::before or ::after, from its longhand or from `inset`, whichever the cascade applies last.
+  const offsetOf = (w: World, node: Element, pseudo: 'before' | 'after', side: 'top' | 'right' | 'bottom' | 'left') => {
+    const found = pseudoCandidates(w, node, pseudo, 'rest').flatMap(({ selector, rule }) => [side, 'inset'].filter((property) => rule.declarations.has(property))
+      .map((property) => ({ property, declaration: rule.declarations.get(property)!, weight: weightOf(selector), order: rule.order })));
+    found.sort((a, b) => Number(a.declaration.important) - Number(b.declaration.important) || a.weight - b.weight || a.order - b.order);
+    const best = found.at(-1);
+    if (!best) return undefined;
+    const value = words(w.sheet.resolve(node, best.declaration.value, w.media));
+    if (best.property === side) return value === 'auto' ? undefined : value;
+    const [a, b = a, c = a, d = b] = splitSpaces(value);
+    const taken = { top: a, right: b, bottom: c, left: d }[side];
+    return taken === 'auto' ? undefined : taken;
+  };
+  // Where a ::before or ::after starts along one axis of a box `whole` long, `size` long itself: its offset, its margin and its translation.
+  const startOf = (w: World, node: Element, pseudo: 'before' | 'after', axis: 'x' | 'y', whole: number, size: number) => {
+    const [near, far] = axis === 'x' ? ['left', 'right'] as const : ['top', 'bottom'] as const;
+    const [from, to] = [offsetOf(w, node, pseudo, near), offsetOf(w, node, pseudo, far)];
+    let at = from !== undefined ? pixels(w, from, whole) : to !== undefined ? whole - pixels(w, to, whole) - size : fail(`A drawn piece is not placed along ${axis}`);
+    at += pixels(w, pseudoIn(w, node, pseudo, `margin-${near}`) ?? '0', whole);
+    if (pseudoIn(w, node, pseudo, 'margin') !== undefined) fail('A drawn piece is moved by a margin shorthand, which the reading cannot follow');
+    const translate = pseudoIn(w, node, pseudo, 'translate');
+    if (translate !== undefined && translate !== 'none') at += pixels(w, splitSpaces(translate)[axis === 'x' ? 0 : 1] ?? '0', size);
+    const transform = pseudoIn(w, node, pseudo, 'transform');
+    if (transform !== undefined && transform !== 'none') {
+      const moved = /^translate([XY])\(([^()]*)\)$/.exec(transform) ?? fail(`transform: ${transform} cannot be read`);
+      if (moved[1] === axis.toUpperCase()) at += pixels(w, moved[2], size);
+    }
+    return at;
+  };
+
+  // The wire and the dot of each figure of Germinator, in px: across from the left of the trace's box, down from the figure's own top.
+  const gmTaps = (w: World) => {
+    const bus = gmBus(w);
+    const { list, items } = factList(w, 'Germinator');
+    if (list.parentElement !== bus) fail('The figures do not hang in the trace\'s box');
+    const gutter = h.sidesOf(w, bus, 'padding')[3];
+    for (const node of [list, ...items]) if (h.sidesOf(w, node, 'margin')[3] !== 0 || h.sidesOf(w, node, 'padding')[3] !== 0) fail('A figure is indented, so its wire cannot be placed');
+    return { bus, list, items, gutter, taps: items.map((item) => {
+      const what = `"${text(item)}"`;
+      if (declared(w, item, 'position') !== 'relative') fail(`The wire of ${what} is not placed on its figure`);
+      const [wire, dot] = (['before', 'after'] as const).map((pseudo) => {
+        const piece = `The ${pseudo === 'before' ? 'wire' : 'dot'} of ${what}`;
+        silentMark(w, item, pseudo, piece);
+        if (pseudoIn(w, item, pseudo, 'position') !== 'absolute' || !paintsOwn(w, item, pseudo)) fail(`${piece} is not a drawn piece out of the flow`);
+        const [width, height] = [pseudoPixels(w, item, pseudo, 'width', piece), pseudoPixels(w, item, pseudo, 'height', piece)];
+        const left = gutter + startOf(w, item, pseudo, 'x', 0, width);
+        const top = startOf(w, item, pseudo, 'y', 0, height);
+        return { left, right: left + width, width, height, top, middle: top + height / 2, radius: pseudoIn(w, item, pseudo, 'border-radius') };
+      });
+      return { what, wire, dot };
+    }) };
+  };
+
+  // ---------- The tested areas of Germinator as the pins of one chip (R49) ----------
+
+  const gmChip = (w: World) => {
+    const items = areaList(w, 'Germinator');
+    if (items.length !== appOf('Germinator').areaCount) fail(`${items.length} tested areas`);
+    return { list: items[0].parentElement!, items };
+  };
+  const chipLabelIsSilent = (w: World) => {
+    const { list } = gmChip(w);
+    const content = silentMark(w, list, 'before', 'The chip');
+    const label = drawnText(content);
+    if (!label || !generatedIsSilent(content)) fail(`The label of the chip is read or missing: ${content}`);
+    const part = section(w, appOf('Germinator').areas);
+    for (const node of [part, ...Array.from(part.querySelectorAll('*'))]) {
+      const own = Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => words(child.textContent ?? ''));
+      if ([...own, node.getAttribute('aria-label'), node.getAttribute('title')].includes(label)) fail(`"${label}" is a text of the section too`);
+    }
+  };
+  // The chip and the names' tracks across the list, in px from its left edge, and where each name falls, as grid auto-placement fills them.
+  const gmBoard = (w: World) => {
+    const { list, items } = gmChip(w);
+    const what = 'The chip';
+    silentMark(w, list, 'before', what);
+    if (declared(w, list, 'position') !== 'relative' || pseudoIn(w, list, 'before', 'position') !== 'absolute') fail('The chip is not placed on the list of names');
+    const whole = boxIn(w, list).width;
+    const width = pseudoPixels(w, list, 'before', 'width', what);
+    const left = startOf(w, list, 'before', 'x', whole, width);
+    const chip = { left, right: left + width, middle: left + width / 2 };
+    const padding = sidesIn(w, list, 'padding');
+    const [start, end] = [pixels(w, padding.left, whole), pixels(w, padding.right, whole)];
+    const count = columns(w, list);
+    if (count > 2) fail(`The names are in ${count} columns`);
+    if (count === 2 && !/^(1fr 1fr|repeat\(2, ?(1fr|minmax\(0, ?1fr\))\)|minmax\(0, ?1fr\) minmax\(0, ?1fr\))$/.test(declared(w, list, 'grid-template-columns') ?? '')) fail('The two columns of names are not equal');
+    const gap = count === 1 ? 0 : pixels(w, declared(w, list, 'column-gap') ?? splitSpaces(declared(w, list, 'gap') ?? '0').at(-1)!, whole);
+    const track = (whole - start - end - gap * (count - 1)) / count;
+    const tracks = Array.from({ length: count }, (_, at) => ({ left: start + at * (track + gap), right: start + at * (track + gap) + track }));
+    if (![undefined, 'normal', 'stretch'].includes(declared(w, list, 'justify-items'))) fail('A name does not fill its column');
+    const flow = declared(w, list, 'grid-auto-flow') ?? 'row';
+    if (flow !== 'row' && flow !== 'column') fail(`grid-auto-flow: ${flow} cannot be read`);
+    const rows = flow === 'column' ? columnsOf(declared(w, list, 'grid-template-rows') ?? '') : 0;
+    if (flow === 'column' && !rows) fail('The names flow by columns with no rows declared');
+    const places = items.map((item, index) => {
+      if (['order', 'grid-area', 'grid-column', 'grid-row'].some((property) => declared(w, item, property) !== undefined)) fail('A name is placed by hand, which the reading cannot follow');
+      if (![undefined, 'auto', 'stretch'].includes(declared(w, item, 'justify-self')) || h.sidesOf(w, item, 'margin')[1] || h.sidesOf(w, item, 'margin')[3]) fail('A name does not fill its column');
+      return flow === 'column' ? { column: Math.floor(index / rows), row: index % rows } : { column: index % count, row: Math.floor(index / count) };
+    });
+    if (places.some((place) => place.column >= count)) fail('The names run past the columns of the list');
+    return { list, items, chip, tracks, places, start };
+  };
+
+  // Where each name of the chip's list stands across it: on the right side of the chip, or on the left.
+  const onRight = (board: ReturnType<typeof gmBoard>, index: number) => {
+    const track = board.tracks[board.places[index].column];
+    return (track.left + track.right) / 2 > board.chip.middle;
+  };
+
+  const tapAndChipSteps: StepDefinition[] = [
+    { pattern: /^the figures of the Germinator project page are one list between the page header and the first section$/, run: (w) => {
+      const { list } = factList(w, 'Germinator');
+      const hero = gmHero(w);
+      const first = parts(w)[0] ?? fail('The page has no section');
+      if (hero.contains(list) || list.closest('section') || !after(hero, list) || !after(list, first)) fail('The list is not between the header and the first section');
+      if (declared(w, list, 'order') !== undefined) fail('The list is moved out of its place');
+    } },
+    { pattern: /^the figures of the (Germinator|reiBOT) project page are in (\d+|<columns>) columns$/, run: (w, name, count) => {
+      const { list, items } = factList(w, name);
+      if (columns(w, list) !== Number(count) || laysInRow(w, list) || /column/.test(declared(w, list, 'grid-auto-flow') ?? '')
+        || ['columns', 'column-count', 'column-width'].some((property) => !['auto', '1', undefined].includes(declared(w, list, property)))) fail(`The figures are not in ${count} columns`);
+      for (const item of items) if (/^(inline|table-cell)/.test(declared(w, item, 'display') ?? '') || /left|right/.test(declared(w, item, 'float') ?? '')) fail('The figures share a line');
+    } },
+    { pattern: /^no figure of the (Germinator|reiBOT) project page sits in a box of its own$/, run: (w, name) => {
+      const { list, items } = factList(w, name);
+      for (const item of [list, ...items]) for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) {
+        boxless(w, node, 'A figure');
+        // A drawn piece that paints stands wholly beside the figure, at its left: never around or behind its text.
+        for (const pseudo of ['before', 'after'] as const) {
+          if ((pseudoIn(w, node, pseudo, 'content') ?? 'none') === 'none' || !paintsOwn(w, node, pseudo)) continue;
+          const [left, width] = [pseudoPixels(w, node, pseudo, 'left', 'A drawn piece'), pseudoPixels(w, node, pseudo, 'width', 'A drawn piece')];
+          if (left + width > 0) fail(`A figure sits in a box: its ::${pseudo} paints over it`);
+        }
+      }
+    } },
+    { pattern: /^every figure of the Germinator project page is its number in bold monospace in the green (#[0-9a-f]{6}|<accent>), then its label on the same line of text$/, run: (w, accent) => {
+      factList(w, 'Germinator').items.forEach((item, index) => {
+        const number = numberThenLabel(w, item, index);
+        if (!monoIn(w, number)) fail(`"${text(number)}" is not set in JetBrains Mono`);
+        if (boldness(w, number) < 600) fail(`"${text(number)}" is not bold`);
+        accentIs(w, [number], accent);
+      });
+    } },
+    { pattern: /^every figure of the Germinator project page is joined to the copper trace by a short wire that ends in a dot$/, run: (w) => {
+      const { bus, gutter, taps } = gmTaps(w);
+      const [traceLeft, traceWidth] = [pseudoPixels(w, bus, 'before', 'left', 'The trace'), pseudoPixels(w, bus, 'before', 'width', 'The trace')];
+      for (const { what, wire, dot } of taps) {
+        if (wire.left < traceLeft || wire.left > traceLeft + traceWidth) fail(`The wire of ${what} starts at ${wire.left}px, not on the trace`);
+        if (wire.height < 1 || wire.height > 4 || wire.width > gutter || wire.right > gutter) fail(`The wire of ${what} is not a short thin line beside its figure`);
+        if (dot.width !== dot.height || dot.width <= wire.height || dot.radius !== '50%') fail(`The wire of ${what} does not end in a dot`);
+        if (wire.right < dot.left || wire.right > dot.right || !isLevel(wire.middle - dot.middle) || dot.right > gutter) fail(`The dot of ${what} is not at the end of its wire`);
+      }
+    } },
+    { pattern: /^no box, border or strip goes around the figures of the Germinator project page$/, run: (w) => {
+      const { list } = factList(w, 'Germinator');
+      for (const node of [list, ...h.ancestorsUntil(list, undefined)].filter((item) => !['MAIN', 'BODY', 'HTML'].includes(item.tagName))) boxless(w, node, 'The list of figures');
+      if (generatedOn(w, list)) fail('The list draws a piece of its own');
+    } },
+    { pattern: /^the copper trace of the Germinator project page starts at its first figure$/, run: (w) => {
+      const { bus, list, taps } = gmTaps(w);
+      if (bus.firstElementChild !== list) fail('The figures are not the first piece beside the trace');
+      // With no padding over it, the list's top margin passes through the trace's box.
+      const over = h.sidesOf(w, bus, 'padding')[0];
+      const first = (over ? over + h.sidesOf(w, list, 'margin')[0] : 0) + h.sidesOf(w, list, 'padding')[0] + h.sidesOf(w, list.firstElementChild!, 'margin')[0];
+      const top = pseudoPixels(w, bus, 'before', 'top', 'The trace');
+      const { dot } = taps[0];
+      if (top < first + dot.top || top > first + dot.top + dot.height) fail(`The trace starts ${top}px down, not at the first figure's dot (${first + dot.top} to ${first + dot.top + dot.height}px)`);
+    } },
+    { pattern: /^the tested areas of the Germinator project page have no count, no bar, no share and no total$/, run: (w) => {
+      noCountOrBar(w, appOf('Germinator').areas);
+      // Nothing measures a name: none is filled, and the pieces drawn beside the nine are alike.
+      const { items } = gmChip(w);
+      const drawn = items.map((item) => JSON.stringify((['before', 'after'] as const).map((pseudo) => ['content', 'width', 'height', 'background'].map((property) => pseudoIn(w, item, pseudo, property)))));
+      if (new Set(drawn).size !== 1) fail('The names are not drawn alike');
+      for (const item of items) if (fillsOf(w, item).some((colour) => colour[3] > 0)) fail(`"${text(item)}" is filled`);
+    } },
+    { pattern: /^the tested areas of the Germinator project page are, in monospace, the pins of one chip labelled "(.+)"$/, run: (w, label) => {
+      const { list, items } = gmChip(w);
+      const content = silentMark(w, list, 'before', 'The chip');
+      same(drawnText(content), label, 'The label of the chip');
+      if (!paintsOwn(w, list, 'before')) fail('The chip is not drawn');
+      for (const item of items) {
+        if (!monoIn(w, item)) fail(`"${text(item)}" is not set in JetBrains Mono`);
+        silentMark(w, item, 'before', `The pin of "${text(item)}"`);
+        if (!paintsOwn(w, item, 'before')) fail(`"${text(item)}" has no pin`);
+      }
+      const part = section(w, appOf('Germinator').areas);
+      for (const node of [part, ...Array.from(part.querySelectorAll('*'))]) for (const pseudo of ['before', 'after'] as const) {
+        if (node === list && pseudo === 'before') continue;
+        const other = pseudoIn(w, node, pseudo, 'content');
+        if (other !== undefined && other !== 'none' && drawnText(other)) fail(`A second chip or label: ${other}`);
+      }
+    } },
+    { pattern: /^the chip of the Germinator project page stands (at the left of the names|in the middle of the names|<place>)$/, run: (w, place) => {
+      const { chip, tracks, start } = gmBoard(w);
+      if (place === 'at the left of the names') {
+        if (tracks.length !== 1 || chip.left !== 0 || chip.right > start) fail(`The chip runs from ${chip.left} to ${chip.right}px, not at the left of names that start at ${start}px`);
+      } else if (place === 'in the middle of the names') {
+        if (tracks.length !== 2) fail('The names are in one column');
+        const [first, second] = tracks;
+        if (!isLevel(chip.middle - (first.right + second.left) / 2) || chip.left <= first.right || chip.right >= second.left) fail(`The chip (${chip.left} to ${chip.right}px) is not between the two columns of names`);
+      } else fail(`Unknown place "${place}"`);
+    } },
+    { pattern: /^the first (\d+|<left>) tested areas of the Germinator project page run down the left side of the chip and the other (\d+|<right>) down its right side$/, run: (w, left, right) => {
+      const board = gmBoard(w);
+      if (Number(left) + Number(right) !== board.items.length) fail(`${board.items.length} tested areas, not ${left} and ${right}`);
+      board.items.forEach((item, index) => {
+        if (onRight(board, index) !== (index >= Number(left))) fail(`"${text(item)}" is on the wrong side of the chip`);
+        const before = board.places[index - 1];
+        if (before && before.column === board.places[index].column && board.places[index].row !== before.row + 1) fail(`"${text(item)}" does not run down from the name before it`);
+        if (before && before.column !== board.places[index].column && board.places[index].row !== 0) fail(`"${text(item)}" does not start its side`);
+      });
+      if (/reverse/.test(`${declared(w, board.list, 'flex-direction') ?? ''} ${declared(w, board.list, 'direction') ?? ''}`) || declared(w, board.list, 'direction') === 'rtl') fail('The names run backwards');
+    } },
+    { pattern: /^every pin of the chip of the Germinator project page touches the chip$/, run: (w) => {
+      const board = gmBoard(w);
+      const { chip } = board;
+      if (offsetOf(w, board.list, 'before', 'top') !== '0' || offsetOf(w, board.list, 'before', 'bottom') !== '0') fail('The chip does not run the whole height of the names');
+      board.items.forEach((item, index) => {
+        const what = `The pin of "${text(item)}"`;
+        const track = board.tracks[board.places[index].column];
+        silentMark(w, item, 'before', what);
+        if (declared(w, item, 'position') !== 'relative' || pseudoIn(w, item, 'before', 'position') !== 'absolute' || !paintsOwn(w, item, 'before')) fail(`${what} is not a drawn piece on its name`);
+        const width = pseudoPixels(w, item, 'before', 'width', what);
+        const left = track.left + startOf(w, item, 'before', 'x', track.right - track.left, width);
+        const right = left + width;
+        const [padRight, padLeft] = [h.sidesOf(w, item, 'padding')[1], h.sidesOf(w, item, 'padding')[3]];
+        if (onRight(board, index)) {
+          if (!touches(left - chip.right) || right <= chip.right || right > track.left + padLeft) fail(`${what} runs from ${left} to ${right}px: it does not reach from the chip's side at ${chip.right}px toward its name`);
+        } else if (!touches(chip.left - right) || left >= chip.left || left < track.right - padRight) fail(`${what} runs from ${left} to ${right}px: it does not reach from the chip's side at ${chip.left}px toward its name`);
+      });
+    } },
+    { pattern: /^every tested area of the Germinator project page stands level with its pin$/, run: (w) => {
+      const { list, items } = gmChip(w);
+      const together = columns(w, list) > 1;
+      for (const item of items) {
+        const what = `"${text(item)}"`;
+        silentMark(w, item, 'before', `The pin of ${what}`);
+        const height = pseudoPixels(w, item, 'before', 'height', `The pin of ${what}`);
+        // The pin stands at the middle of the name's box, whatever the box's height.
+        for (const box of [40, 90]) {
+          const offset = startOf(w, item, 'before', 'y', box, height) + height / 2 - box / 2;
+          if (!isLevel(offset)) fail(`The pin of ${what} is ${offset}px off the middle of its name`);
+        }
+        const [top, , bottom] = h.sidesOf(w, item, 'padding');
+        if (top !== bottom) fail(`${what} is not in the middle of its own box`);
+        // The box is as tall as the name's own lines, or centres them: one stretched to a taller neighbour leaves them at its top.
+        const display = declared(w, item, 'display') ?? '';
+        const centred = (/flex$/.test(display) && (/^column/.test(declared(w, item, 'flex-direction') ?? '') ? declared(w, item, 'justify-content') : declared(w, item, 'align-items')) === 'center')
+          || declared(w, item, 'align-content') === 'center';
+        if (centred) continue;
+        if (declared(w, item, 'height') !== undefined || declared(w, item, 'min-height') !== undefined) fail(`${what} has a height of its own and does not centre its text`);
+        const own = declared(w, item, 'align-self');
+        const alignment = own !== undefined && own !== 'auto' ? own : declared(w, list, 'align-items') ?? splitSpaces(declared(w, list, 'place-items') ?? 'normal')[0];
+        if (together && !keepsItsHeight(alignment)) fail(`${what} is stretched to its row (${alignment}): its text stays at the top while its pin goes to the middle`);
+      }
+    } }
+  ];
+
+  // ---------- The facts of reiBOT as one message of the bot (R52) ----------
+
+  const botMessage = (w: World) => {
+    const { list, items } = factList(w, 'reiBOT');
+    const found = all(w, 'main .rb-reply');
+    if (found.length !== 1 || !found[0].contains(list)) fail(`The figures are not in one message of the bot (${found.length} messages)`);
+    return { message: found[0], list, items };
+  };
+  const cornersOf = (w: World, node: Element) => {
+    const [a, b = a, c = a, d = b] = splitSpaces(declared(w, node, 'border-radius') ?? '0');
+    return ['top-left', 'top-right', 'bottom-right', 'bottom-left'].map((corner, at) => pixels(w, declared(w, node, `border-${corner}-radius`) ?? [a, b, c, d][at], 100));
+  };
+  const botSteps: StepDefinition[] = [
+    { pattern: /^the figures of the reiBOT project page are one list in one message of the bot, (under the phone|right under the hero|<place>)$/, run: (w, place) => {
+      const { message } = botMessage(w);
+      const [hero, aside, story] = [header(w), deviceAside(w), storyOf(w)];
+      if (hero.nextElementSibling !== message) fail('The message does not follow the hero');
+      if (place === 'right under the hero') {
+        if (columns(w, main(w)) !== 2 || story.contains(aside) || ![undefined, 'block'].includes(declared(w, story, 'display'))) fail('The message does not stand right under the hero, beside the phone');
+      } else if (place === 'under the phone') {
+        if (declared(w, story, 'display') !== 'contents' || columns(w, main(w)) !== 1) fail('The phone cannot stand between the hero and the message');
+        const rest = Array.from(story.children).filter((node) => node !== hero);
+        if (!(orderOf(w, hero) < orderOf(w, aside) && orderOf(w, aside) < orderOf(w, message) && rest.every((node) => orderOf(w, message) <= orderOf(w, node)))) fail('The message does not come right after the phone, which stands under the hero');
+      } else fail(`Unknown place "${place}"`);
+    } },
+    { pattern: /^the bot's message of the reiBOT project page is one bubble on the ground (#[0-9a-f]{6}|<ground>), with its top left corner square and the other three rounded$/, run: (w, ground) => {
+      const { message } = botMessage(w);
+      const painted = ['background', 'background-color', 'background-image'].map((property) => declared(w, message, property) ?? '').join(' ');
+      const colours = coloursIn(painted).filter((colour) => colour[3] > 0);
+      if (/gradient|url\(/.test(painted) || colours.length !== 1 || colours[0][3] !== 1 || hexOf(colours[0]) !== ground) fail(`The bubble's ground is "${painted.trim()}", not ${ground}`);
+      const [first, ...others] = cornersOf(w, message);
+      if (first !== 0 || others.some((radius) => !(radius > 0))) fail(`The bubble's corners are ${[first, ...others]}`);
+      for (const node of Array.from(message.querySelectorAll('*'))) boxless(w, node, 'A piece of the message');
+    } },
+    { pattern: /^the bot's message of the reiBOT project page is as wide as its longest line and never wider than its column$/, run: (w) => {
+      const { message, items } = botMessage(w);
+      const width = declared(w, message, 'width');
+      const shrinks = width === 'fit-content' || width === 'max-content' || ((width === undefined || width === 'auto') && /^(inline-(block|flex|grid)|table|inline-table)$/.test(declared(w, message, 'display') ?? ''));
+      if (!shrinks) fail(`The message is ${width ?? 'as wide as its column'}, not as wide as its longest line`);
+      const cap = declared(w, message, 'max-width');
+      if (![undefined, 'none', '100%'].includes(cap) || (width === 'max-content' && cap !== '100%')) fail(`The message's widest is ${cap ?? 'uncapped'}`);
+      if (![undefined, '0', 'auto'].includes(declared(w, message, 'min-width'))) fail(`The message is at least ${declared(w, message, 'min-width')} wide`);
+      const [, right, , left] = h.sidesOf(w, message, 'margin');
+      if (left < 0 || right < 0) fail('The message is pulled past its column');
+      for (const item of [message, ...items]) {
+        if (/nowrap|^pre$/.test(w.sheet.inherited(item, 'white-space', w.media) ?? '')) fail('A line of the message does not wrap');
+        if (item !== message && (declared(w, item, 'width') !== undefined || declared(w, item, 'min-width') !== undefined)) fail('A line of the message has a width of its own');
+      }
+    } },
+    { pattern: /^the bot's message of the reiBOT project page opens on the sender "(.+)" in monospace in the red (#[0-9a-f]{6}|<accent>)$/, run: (w, sender, accent) => {
+      const { message, list } = botMessage(w);
+      const first = message.firstElementChild!;
+      same(text(first), sender, 'The sender');
+      if (first.contains(list) || !after(first, list) || declared(w, first, 'order') !== undefined) fail('The sender does not open the message');
+      if (!monoIn(w, first)) fail('The sender is not set in JetBrains Mono');
+      accentIs(w, [first], accent);
+    } },
+    { pattern: /^every figure of the reiBOT project page is a bullet, its number in bold white and its label on the same line of text$/, run: (w) => {
+      botMessage(w).items.forEach((item, index) => {
+        const what = `"${text(item)}"`;
+        same(drawnText(silentMark(w, item, 'before', `The bullet of ${what}`)), '•', `The bullet of ${what}`);
+        if (pseudoIn(w, item, 'before', 'position') === 'absolute' && !(h.sidesOf(w, item, 'padding')[3] > 0)) fail(`The bullet of ${what} is drawn over its text`);
+        const number = numberThenLabel(w, item, index);
+        if (!familyIs(w, number, 'white') || boldness(w, number) < 600) fail(`The number of ${what} is not bold white`);
+      });
+    } },
+    { pattern: /^the (sender|bullets|<decoration>) of the bot's message of the reiBOT project page is hidden from assistive technology$/, run: (w, name) => {
+      const { message, items } = botMessage(w);
+      if (name === 'bullets') return drawnQuiet(w, items, 'before', name);
+      if (name !== 'sender') fail(`Unknown decoration "${name}"`);
+      const first = message.firstElementChild!;
+      // The sender names the bot, as the h1 does.
+      same(text(first), text(query(w, 'h1')), 'The sender');
+      if (inAccessibilityTree(w.sheet, first, w.media)) fail('The sender is read by screen readers');
     } }
   ];
 
@@ -4541,7 +4875,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const steps = [
     ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...bddLayoutSteps, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
+    ...pipeline, ...bddLayoutSteps, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...tapAndChipSteps, ...botSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage };
 }

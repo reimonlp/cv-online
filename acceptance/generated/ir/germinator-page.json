@@ -276,33 +276,33 @@
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "1.100",
-      "line" : "escenarios Gherkin en 9 áreas del sistema"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "number" : "1,100",
-      "line" : "Gherkin scenarios across 9 areas of the system"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
       "number" : "2 s",
       "line" : "entre un control de seguridad y el siguiente"
     }, {
       "language" : "English",
-      "position" : "2",
+      "position" : "1",
       "number" : "2 s",
       "line" : "between one safety check and the next"
     }, {
       "language" : "Spanish",
-      "position" : "3",
+      "position" : "2",
       "number" : "5",
       "line" : "condiciones que cortan el calefactor por sí solas"
     }, {
       "language" : "English",
-      "position" : "3",
+      "position" : "2",
       "number" : "5",
       "line" : "conditions that each cut the heater on their own"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "number" : "32 °C",
+      "line" : "es el techo que la IA no puede subir"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "number" : "32 °C",
+      "line" : "is the ceiling the AI cannot raise"
     }, {
       "language" : "Spanish",
       "position" : "4",
@@ -400,11 +400,11 @@
     }, {
       "language" : "Spanish",
       "section" : "07",
-      "heading" : "1.100 escenarios, del relé a la pantalla"
+      "heading" : "Todo probado, del relé a la pantalla"
     }, {
       "language" : "English",
       "section" : "07",
-      "heading" : "1,100 scenarios, from the relay to the screen"
+      "heading" : "Everything tested, from the relay to the screen"
     }, {
       "language" : "Spanish",
       "section" : "08",
@@ -820,117 +820,82 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "area row <position> of the Germinator project page reads \"<area>\" and shows the count <count>",
-      "parameters" : [ "position", "area", "count" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the bar of area row <position> of the Germinator project page is <count>/298 of the full bar and hidden from screen readers",
-      "parameters" : [ "position", "count" ]
+      "text" : "tested area <position> of the Germinator project page reads \"<area>\" and nothing else",
+      "parameters" : [ "position", "area" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "area" : "Asesor con IA",
-      "count" : "298"
+      "area" : "Seguridad de actuadores"
     }, {
       "language" : "English",
       "position" : "1",
-      "area" : "AI advisor",
-      "count" : "298"
+      "area" : "Actuator safety"
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "area" : "Cámara y timelapse",
-      "count" : "188"
+      "area" : "Control de clima"
     }, {
       "language" : "English",
       "position" : "2",
-      "area" : "Camera and timelapse",
-      "count" : "188"
+      "area" : "Climate control"
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "area" : "Plantas",
-      "count" : "145"
+      "area" : "Relés y escrituras firmadas"
     }, {
       "language" : "English",
       "position" : "3",
-      "area" : "Plants",
-      "count" : "145"
+      "area" : "Relays and signed writes"
     }, {
       "language" : "Spanish",
       "position" : "4",
-      "area" : "Telemetría y energía",
-      "count" : "137"
+      "area" : "Telemetría y energía"
     }, {
       "language" : "English",
       "position" : "4",
-      "area" : "Telemetry and energy",
-      "count" : "137"
+      "area" : "Telemetry and energy"
     }, {
       "language" : "Spanish",
       "position" : "5",
-      "area" : "Relés y escrituras firmadas",
-      "count" : "102"
+      "area" : "Alertas"
     }, {
       "language" : "English",
       "position" : "5",
-      "area" : "Relays and signed writes",
-      "count" : "102"
+      "area" : "Alerts"
     }, {
       "language" : "Spanish",
       "position" : "6",
-      "area" : "Control de clima",
-      "count" : "64"
+      "area" : "Cámara y timelapse"
     }, {
       "language" : "English",
       "position" : "6",
-      "area" : "Climate control",
-      "count" : "64"
+      "area" : "Camera and timelapse"
     }, {
       "language" : "Spanish",
       "position" : "7",
-      "area" : "Alertas",
-      "count" : "63"
+      "area" : "Plantas"
     }, {
       "language" : "English",
       "position" : "7",
-      "area" : "Alerts",
-      "count" : "63"
+      "area" : "Plants"
     }, {
       "language" : "Spanish",
       "position" : "8",
-      "area" : "Seguridad de actuadores",
-      "count" : "62"
+      "area" : "Programas agronómicos"
     }, {
       "language" : "English",
       "position" : "8",
-      "area" : "Actuator safety",
-      "count" : "62"
+      "area" : "Growing programmes"
     }, {
       "language" : "Spanish",
       "position" : "9",
-      "area" : "Programas agronómicos",
-      "count" : "41"
+      "area" : "Asesor con IA"
     }, {
       "language" : "English",
       "position" : "9",
-      "area" : "Growing programmes",
-      "count" : "41"
+      "area" : "AI advisor"
     } ]
-  }, {
-    "name" : "Germinator page 26",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Germinator project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the first figure of the Germinator project page is the sum of the counts of its area rows"
-    }, {
-      "keyword" : "And",
-      "text" : "the first figure of the Germinator project page is the count of the Germinator badge"
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Germinator page 27",
     "steps" : [ {
@@ -1272,31 +1237,49 @@
       "parameters" : [ "size" ]
     }, {
       "keyword" : "And",
-      "text" : "I open the Germinator project page with no stored language"
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the figures of the Germinator project page are one readout strip with its four cells in <rows> rows of <columns>",
-      "parameters" : [ "rows", "columns" ]
+      "text" : "the figures of the Germinator project page are one list between the page header and the first section"
     }, {
       "keyword" : "And",
-      "text" : "every figure of the Germinator project page has its number in monospace and its line under it"
+      "text" : "the figures of the Germinator project page are in <columns> columns",
+      "parameters" : [ "columns" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the Germinator project page is its number in bold monospace in the green <accent>, then its label on the same line of text",
+      "parameters" : [ "accent" ]
+    }, {
+      "keyword" : "And",
+      "text" : "every figure of the Germinator project page is joined to the copper trace by a short wire that ends in a dot"
+    }, {
+      "keyword" : "And",
+      "text" : "no box, border or strip goes around the figures of the Germinator project page"
+    }, {
+      "keyword" : "And",
+      "text" : "no figure of the Germinator project page sits in a box of its own"
     } ],
     "examples" : [ {
       "size" : "390x844",
-      "rows" : "2",
-      "columns" : "2"
+      "language" : "Spanish",
+      "columns" : "1",
+      "accent" : "#38e28d"
     }, {
       "size" : "719x900",
-      "rows" : "2",
-      "columns" : "2"
+      "language" : "English",
+      "columns" : "1",
+      "accent" : "#38e28d"
     }, {
       "size" : "720x900",
-      "rows" : "1",
-      "columns" : "4"
+      "language" : "Spanish",
+      "columns" : "1",
+      "accent" : "#38e28d"
     }, {
       "size" : "1440x900",
-      "rows" : "1",
-      "columns" : "4"
+      "language" : "English",
+      "columns" : "1",
+      "accent" : "#38e28d"
     } ]
   }, {
     "name" : "Germinator page 40",
@@ -1310,6 +1293,9 @@
     }, {
       "keyword" : "Then",
       "text" : "a copper trace runs down the Germinator project page beside its sections"
+    }, {
+      "keyword" : "And",
+      "text" : "the copper trace of the Germinator project page starts at its first figure"
     }, {
       "keyword" : "And",
       "text" : "each of the 8 sections of the Germinator project page hangs from the copper trace on a pad"
@@ -1420,11 +1406,121 @@
     }, {
       "decoration" : "pads of the sections"
     }, {
+      "decoration" : "wires of the figures"
+    }, {
+      "decoration" : "dots of the figures"
+    }, {
+      "decoration" : "chip of the tested areas"
+    }, {
+      "decoration" : "label of the chip"
+    }, {
+      "decoration" : "pins of the chip"
+    }, {
       "decoration" : "numbers of the heater cuts"
     }, {
       "decoration" : "line of the heater cuts"
     }, {
       "decoration" : "heater at the end of the line"
+    } ]
+  }, {
+    "name" : "Germinator page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the tested areas of the Germinator project page have no count, no bar, no share and no total"
+    }, {
+      "keyword" : "And",
+      "text" : "the Germinator project page shows no count of scenarios"
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Germinator project page in src/core holds no count of scenarios and no share"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Germinator page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the tested areas of the Germinator project page are, in monospace, the pins of one chip labelled \"<label>\"",
+      "parameters" : [ "label" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the chip of the Germinator project page stands <place>",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the first <left> tested areas of the Germinator project page run down the left side of the chip and the other <right> down its right side",
+      "parameters" : [ "left", "right" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "label" : "GHERKIN",
+      "place" : "at the left of the names",
+      "left" : "0",
+      "right" : "9"
+    }, {
+      "size" : "719x900",
+      "language" : "English",
+      "label" : "GHERKIN",
+      "place" : "at the left of the names",
+      "left" : "0",
+      "right" : "9"
+    }, {
+      "size" : "720x900",
+      "language" : "Spanish",
+      "label" : "GHERKIN",
+      "place" : "in the middle of the names",
+      "left" : "5",
+      "right" : "4"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "label" : "GHERKIN",
+      "place" : "in the middle of the names",
+      "left" : "5",
+      "right" : "4"
+    } ]
+  }, {
+    "name" : "Germinator page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Germinator project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every pin of the chip of the Germinator project page touches the chip"
+    }, {
+      "keyword" : "And",
+      "text" : "every tested area of the Germinator project page stands level with its pin"
+    } ],
+    "examples" : [ {
+      "size" : "390x844"
+    }, {
+      "size" : "719x900"
+    }, {
+      "size" : "720x900"
+    }, {
+      "size" : "768x1024"
+    }, {
+      "size" : "1440x900"
     } ]
   } ]
 }

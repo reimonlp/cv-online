@@ -408,7 +408,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
         'bdd-pipeline': { 'summary of the run': 'main .bd-checks', rail: 'main .bd-rail', section: 'main .bd-rail > .part' },
-        Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-readout > div', section: 'main .gm-bus > section' },
+        Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-taps > li', section: 'main .gm-bus > section' },
         'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
         'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' },
         'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
