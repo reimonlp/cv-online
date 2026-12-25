@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { BUILD, DEFAULT_LANGUAGE, DELIVERY, LANGUAGES } from '../core/rules.mjs';
 import { JSDOM } from 'jsdom';
 import { PAGES, projectPage } from '../core/pages.mjs';
@@ -54,9 +54,23 @@ const versionCv = (file, before, after) => {
 };
 versionCv(`${staging}/src/core/rules.mjs`, `cvPdf: '${DELIVERY.cvPdf}'`, `cvPdf: '${cvAddress}'`);
 
+// Every module the entry reaches through its imports, as addresses from `base`, each with its version.
+const modulesFrom = (base, entry) => {
+  const found = new Set();
+  const visit = (address) => {
+    if (found.has(address)) return;
+    found.add(address);
+    const source = readFileSync(join(base, address.split('?')[0]), 'utf8');
+    for (const [, next] of source.matchAll(/^import .* from '([^']+)';$/gm)) visit(relative(base, join(base, dirname(address), next)));
+  };
+  visit(entry);
+  found.delete(entry);
+  return [...found];
+};
+
 // Every page arrives rendered, so a view transition has the whole page to show: in the default language in
 // place and in the others as templates, which an inline script swaps in for the stored language before the first
-// frame (ui/arrival, R60). Its module loads afterwards (ui/flow), renders it again and brings it to life.
+// frame (ui/arrival, R60). Its module loads afterwards (ui/flow) and brings it to life.
 const prerender = (file, render, { panels, page } = {}) => {
   const source = readFileSync(file, 'utf8');
   const renderIn = (language) => {
@@ -73,7 +87,8 @@ const prerender = (file, render, { panels, page } = {}) => {
   const script = document.querySelector('script[type="module"][src]');
   const loader = document.createElement('script');
   loader.id = 'arrival';
-  loader.textContent = `${arrival}\n${loaderScript(script.getAttribute('src'), panels)}`;
+  const entry = script.getAttribute('src');
+  loader.textContent = `${arrival}\n${loaderScript(entry, panels, modulesFrom(dirname(file), entry))}`;
   script.replaceWith(loader);
   // Rendering waits for the mark after this script, so the page is never painted in a language it then leaves. Waiting
   // for the script itself is not enough: it runs only once the stylesheets are there, and a frame painted in between

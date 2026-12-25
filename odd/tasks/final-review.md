@@ -11,7 +11,8 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - **Fixed** on `fix/final-review`: B1 to B8, C1 to C5, C7, S1 to S3, S6, F1 to F3, F5 to F9 (the bulbs, the stub and the `sizes`; "line-up" is left to the browser), the monitor's frame of F4, C6 except the presidency, S5's icon, the smaller captures of F10, Centro's course details of F11, high contrast, the hero's row and the links' names of F12.
 - **Fixed** on `feat/boxless-flow`: D1. On master: C8; nothing is said of the presidency's result (C6), by the user's word.
 - **Fixed** on `fix/minor-details`: C9; C10 (the capture's past winners never run again); C11 (three features retired, the alts promise no date); S5 (the link to `cv.pdf` carries its version); F11 (a no-break space between number and unit, the doubled rules); F12 (the hero on short landscape screens, the fan controller's link, the archnas seam).
-- **Open**: B9 and S4 (Cloudflare's panel, only the user can); F4's soft photo (its source is 720px wide, it needs a larger one); F10's late module and every page loading the text of the ten; "line-up" of F9, left to the browser.
+- **Fixed** on `perf/page-data`: F10. Each page loads its own data only, all its modules are asked for at once, and the module keeps the arrived page instead of rendering it again, so the focus stays.
+- **Open**: B9 and S4 (Cloudflare's panel, only the user can); F4's soft photo (its source is 720px wide, it needs a larger one); "line-up" of F9, left to the browser.
 
 ## Passed
 
@@ -71,6 +72,6 @@ Read-only review of 2026-12-24 at e185c69: every panel and the ten project pages
 - [x] **F7** Hero at 1024x768: "Contactame" alone on a second row.
 - [x] **F8** Images of the project pages reserve no height (no `width`/`height`).
 - [x] **F9** Cinema: "line-up" breaks in two in English, bulbs cut in half, stub numbers off centre. Pyzza! and Cinema: `sizes` understates the hero capture, soft at 125 and 150%.
-- [ ] **F10** Phones download 2560 to 2880px captures; the module arrives late on slow networks and takes the focus; every page loads the text of the ten.
+- [x] **F10** Phones download 2560 to 2880px captures; the module arrives late on slow networks and takes the focus; every page loads the text of the ten.
 - [x] **F11** Number and unit split at the end of a line; Centro's course details wrap over the class images on phones; doubled rules on Curso Inicial and Tareas Hogar.
 - [x] **F12** High contrast mode turns the ghost words solid; short landscape screens clip the hero's buttons; the fan controller's link crosses the artwork; the archnas seam below 960px; three links named "Ver el proyecto".

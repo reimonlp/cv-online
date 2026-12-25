@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 // The CDN keeps stylesheets for hours while the page itself is fetched fresh, so every
 // code URL carries the build's content version: a deploy can never pair new markup with old CSS.
@@ -49,7 +49,7 @@ test('the build ships each project page with the version of the portfolio on its
   const version = readFileSync('dist/index.html', 'utf8').match(/\?v=([0-9a-f]{10})/)[1];
   for (const id of ['bdd-pipeline', 'germinator']) {
     const urls = [...readFileSync(`dist/${id}/index.html`, 'utf8').matchAll(/(?:href=|src=|import\()"(\.\.\/src\/[^"]+)"/g)].map(([, url]) => url);
-    assert.deepEqual(urls, ['../src/ui/styles.css', '../src/ui/project.css', '../src/project.mjs'].map((url) => `${url}?v=${version}`));
+    assert.deepEqual(urls, ['../src/ui/styles.css', '../src/ui/project.css', `../src/pages/${id}.mjs`].map((url) => `${url}?v=${version}`));
     assert.deepEqual(readdirSync(`dist/${id}`), ['index.html']);
     assert.doesNotMatch(readFileSync(`${id}/index.html`, 'utf8'), /\?v=/);
   }
@@ -115,4 +115,51 @@ test('each project page carries its own share card and address, and the site a p
   const { document } = new JSDOM(readFileSync('dist/404.html', 'utf8')).window;
   assert.equal(document.querySelector('a').getAttribute('href'), '/');
   for (const link of document.querySelectorAll('[href]')) assert.match(link.getAttribute('href'), /^\//, 'served at any depth');
+});
+
+// Every module a built page asks for, following the imports from the entry its loader names.
+const loadedBy = (page) => {
+  const base = join('dist', page);
+  const html = readFileSync(join(base, 'index.html'), 'utf8');
+  const [, entry] = html.match(/import\("([^"]+)"\)/);
+  const found = new Set();
+  const visit = (file) => {
+    if (found.has(file)) return;
+    found.add(file);
+    for (const [, next] of readFileSync(file, 'utf8').matchAll(/from '(\.{1,2}\/[^'?]+)/g)) visit(join(dirname(file), next));
+  };
+  visit(join(base, entry.split('?')[0]));
+  const preloaded = JSON.parse(html.match(/for \(const href of (\[[^\]]*\])\)/)[1]);
+  return { modules: [...found].sort(), preloaded: [join(base, entry.split('?')[0]), ...preloaded.map((href) => join(base, href.split('?')[0]))].sort(), addresses: preloaded };
+};
+
+test('a page loads the data of no other page, the portfolio that of none, and asks for all its modules at once', async () => {
+  const { PAGES } = await import('../../src/core/pages.mjs');
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  for (const id of ['', ...PAGES.map((page) => page.id)]) {
+    const { modules, preloaded, addresses } = loadedBy(id);
+    const data = modules.filter((file) => /core\/pages?(-|\.)/.test(file) && !file.endsWith('page-parts.mjs'));
+    assert.deepEqual(data, id ? [`dist/src/core/page-${id}.mjs`] : [], id);
+    assert.deepEqual(preloaded, modules, `${id}: one request for each module, none waiting for another`);
+    for (const address of addresses) assert.match(address, /\?v=[0-9a-f]{10}$/, address);
+  }
+});
+
+// What a search engine or a browser without scripts reads: the module adds behaviour, never content.
+test('the HTML of each page carries every text of its data in both languages, with no script run', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { PAGES, pageStrings } = await import('../../src/core/pages.mjs');
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  const flat = (text) => text.replace(/[`\s\u00a0]+/g, '').toLowerCase();
+  for (const page of PAGES) {
+    const { document } = new JSDOM(readFileSync(`dist/${page.id}/index.html`, 'utf8')).window;
+    const english = document.querySelector('template[data-arrival="en"]');
+    const head = { es: [document.title, document.querySelector('meta[name="description"]').content], en: [english.dataset.title, english.dataset.description] };
+    for (const [language, root] of [['es', document.querySelector('#app')], ['en', english.content]]) {
+      const attributes = [...root.querySelectorAll('*')].flatMap((node) => [...node.attributes].map(({ value }) => value));
+      const read = flat([root.textContent, ...attributes, ...head[language]].join('\n'));
+      const missing = pageStrings(page).map((text) => text[language]).filter((text) => !read.includes(flat(text.replace(/^\d+\s*·\s*/, ''))));
+      assert.deepEqual(missing, [], `${page.id} ${language}`);
+    }
+  }
 });

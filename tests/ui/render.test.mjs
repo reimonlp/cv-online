@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PANELS, PROFILE, UI, badgeParts } from '../../src/core/panels.mjs';
 import { IMAGES, hasForbiddenText } from '../../src/core/rules.mjs';
-import { h, openPanelFromAddress, renderPage, setActivePanel, updateProgress } from '../../src/ui/render.mjs';
+import { h, openPanelFromAddress, renderPage, setActivePanel, startPage, updateProgress } from '../../src/ui/render.mjs';
 import { createCasePlayer } from '../../src/ui/case.mjs';
-import { renderProjectPage } from '../../src/ui/project.mjs';
+import { renderProjectPage, startProjectPage } from '../../src/ui/project.mjs';
 import { PAGES } from '../../src/core/pages.mjs';
 
 function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
@@ -1095,4 +1095,36 @@ test('a number stays with its unit at the end of a line, and other words after a
   const copy = (text) => h(document, 'p', {}, text).textContent;
   assert.equal(copy('250 W, 80 mm a 5000 rpm y 61,92 %'), '250\u00a0W, 80\u00a0mm a 5000\u00a0rpm y 61,92\u00a0%');
   assert.equal(copy('4 sistemas, 25 años y 2 Webex'), '4 sistemas, 25 años y 2 Webex');
+});
+
+// A slow network brings the module late: what the reader is doing by then goes on (R60).
+test('a page that arrived in the stored language is kept as it stands, and its toggle works; any other is rendered', () => {
+  const page = PAGES.find(({ id }) => id === 'pyzza');
+  for (const [render, start] of [
+    [renderPage, startPage],
+    [(document, state) => renderProjectPage(document, state, page), (document, state) => startProjectPage(document, state, page)]
+  ]) {
+    const arrive = () => {
+      const { document } = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url: 'https://reimon.dev/' }).window;
+      render(document, { language: 'es', panel: 0 });
+      // As prerendered: the markup alone, with no listener.
+      const app = document.querySelector('#app');
+      app.innerHTML = app.innerHTML;
+      const link = document.querySelector('main a');
+      link.focus();
+      return { document, link };
+    };
+    const kept = arrive();
+    start(kept.document, { language: 'es', panel: 0 });
+    assert.equal(kept.document.activeElement, kept.link, 'the focused link stays focused');
+    kept.document.querySelector('[data-role="language-toggle"]').click();
+    assert.equal(kept.document.documentElement.lang, 'en');
+    kept.document.querySelector('[data-role="language-toggle"]').click();
+    assert.equal(kept.document.documentElement.lang, 'es', 'one listener for each toggle');
+
+    const other = arrive();
+    start(other.document, { language: 'en', panel: 0 });
+    assert.equal(other.document.documentElement.lang, 'en');
+    assert.equal(other.link.isConnected, false);
+  }
 });

@@ -1,10 +1,10 @@
-// The project pages (R48): each renders its page data of src/core/pages.mjs in the page language, with a
+// The project pages (R48): each renders its page data of src/core/page-<id>.mjs in the page language, with a
 // layout of its own. The case diagram is the panel's own markup, so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
-import { codeParts, sectionCall, sectionName } from '../core/pages.mjs';
+import { codeParts, sectionCall, sectionName } from '../core/page-parts.mjs';
 import { panel } from '../core/panels.mjs';
 import { imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, android, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
+import { agentCase, android, arrivedIn, emphasised, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -160,11 +160,21 @@ export function renderProjectPage(document, state, page) {
   document.querySelector('meta[name="description"]')?.setAttribute('content', page.description[language]);
 
   const { name, render } = LAYOUTS[page.id];
-  const toggle = languageToggle(document, language);
   (document.querySelector('#app') ?? document.body).replaceChildren(
-    h(document, 'header', { class: 'topbar' }, link(document, page.back, language, { class: 'back' }), toggle),
+    h(document, 'header', { class: 'topbar' }, link(document, page.back, language, { class: 'back' }), languageToggle(document, language)),
     h(document, 'main', { class: name }, render(document, page, language)));
-  toggle.addEventListener('click', () => {
+  enableToggle(document, state, page);
+}
+
+// Brings a page to life: one the build prerendered in the state's language is kept as it stands, with whatever the
+// reader has focused or selected in it; any other is rendered.
+export function startProjectPage(document, state, page) {
+  if (arrivedIn(document, state.language)) enableToggle(document, state, page);
+  else renderProjectPage(document, state, page);
+}
+
+function enableToggle(document, state, page) {
+  document.querySelector('[data-role="language-toggle"]').addEventListener('click', () => {
     state.language = nextLanguage(state.language);
     renderProjectPage(document, state, page);
     // The bar is always in view: revealing the button would scroll the page away from what is being read.

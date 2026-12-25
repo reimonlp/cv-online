@@ -738,7 +738,7 @@ flow('Flow 10 — Contact, facts and links', async () => {
 });
 
 flow('Flow 11 — Static delivery', async () => {
-  for (const file of ['index.html', 'bdd-pipeline/index.html', 'src/main.mjs', 'src/project.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2']) {
+  for (const file of ['index.html', 'bdd-pipeline/index.html', 'src/main.mjs', 'src/project.mjs', 'src/pages/bdd-pipeline.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2']) {
     assert.ok(existsSync(join(DIST, file)), `dist/${file} missing`);
   }
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);

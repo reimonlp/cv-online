@@ -4,10 +4,11 @@
 // While the portfolio leaves for a page, or comes back from one, the panel of that project carries the
 // shared names (`.flowing`); only one panel at a time does, as a name must be unique on the page.
 // Browsers without cross-document view transitions never fire these events and navigate plainly.
-import { PAGES } from '../core/pages.mjs';
+import { PANELS } from '../core/panels.mjs';
 
-// The panel each project page belongs to, read from the page's way back: `../#pizzas` for `pyzza`.
-export const PANEL_OF = Object.fromEntries(PAGES.map((page) => [page.id, page.back.href.split('#')[1]]));
+// The panel each project page belongs to, read from the panel's own button: `pyzza/` leads out of `pizzas`. The pages'
+// data stays out of the portfolio, which would load the text of the ten for this.
+export const PANEL_OF = Object.fromEntries(PANELS.filter((panel) => panel.page).map((panel) => [panel.page.href.replace(/\/$/, ''), panel.id]));
 
 // The project a URL of this site opens, or none: `/pyzza/` names `pyzza`.
 const projectOf = (url) => (url ? new URL(url).pathname.split('/').filter(Boolean).at(-1) : undefined);
@@ -37,9 +38,14 @@ export function enableFlow(window) {
 
 // The inline script of a built page: it loads the page's module once the arriving transition is over,
 // or at once without one. On the portfolio it also names the panel of the page it comes back from.
-export function loaderScript(entry, panelOf = null) {
+// `modules` are the ones the entry ends up needing: asked for together, they do not wait for one another to be read.
+// They are preloaded here and not in the head, where they would be fetched during the transition.
+export function loaderScript(entry, panelOf = null, modules = []) {
   return `(() => {
-  const go = () => import(${JSON.stringify(entry)});
+  const go = () => {
+    for (const href of ${JSON.stringify(modules)}) document.head.append(Object.assign(document.createElement('link'), { rel: 'modulepreload', href }));
+    return import(${JSON.stringify(entry)});
+  };
   if (!('onpagereveal' in window)) return void go();
   const panels = ${JSON.stringify(panelOf)};
   // A transition the browser skips (a navigation before it ends, a back swipe it animates itself) rejects its

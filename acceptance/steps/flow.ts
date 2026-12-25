@@ -310,7 +310,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     return activate(w, buttons[0]);
   };
 
-  const moduleOf = (ref: Ref) => (ref.id ? 'project.mjs' : 'main.mjs');
+  const moduleOf = (ref: Ref) => (ref.id ? `pages/${ref.id}.mjs` : 'main.mjs');
   const loaded = (page: BuiltPage, ref: Ref) => page.loads.filter((entry) => entry.replace(/\?.*$/, '').endsWith(`/${moduleOf(ref)}`));
 
   const steps: StepDefinition[] = [

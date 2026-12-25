@@ -591,8 +591,22 @@ export function renderPage(document, state) {
     cornerControls(document, state),
     main);
 
-  app.querySelector('[data-role="language-toggle"]').addEventListener('click', () => toggleLanguage(document, state));
+  enableToggle(document, state);
   return app;
+}
+
+const enableToggle = (document, state) =>
+  document.querySelector('[data-role="language-toggle"]').addEventListener('click', () => toggleLanguage(document, state));
+
+// Whether the document already shows its content in `language`, as the build prerenders it (R60).
+export const arrivedIn = (document, language) =>
+  document.documentElement.lang === language && Boolean(document.querySelector('#app [data-role="language-toggle"]'));
+
+// Brings the portfolio to life: one that arrived in the state's language is kept as it stands, with whatever the
+// reader has focused or selected in it; any other is rendered.
+export function startPage(document, state) {
+  if (arrivedIn(document, state.language)) enableToggle(document, state);
+  else renderPage(document, state);
 }
 
 export function toggleLanguage(document, state) {

@@ -1,4 +1,4 @@
-import { openPanelFromAddress, renderPage, setActivePanel, updateProgress } from './ui/render.mjs';
+import { openPanelFromAddress, renderPage, setActivePanel, startPage, updateProgress } from './ui/render.mjs';
 import { enableViewer } from './ui/viewer.mjs';
 import { createCasePlayer, watchCase } from './ui/case.mjs';
 import { storeLanguage, storedLanguage } from './ui/storage.mjs';
@@ -32,7 +32,7 @@ addEventListener('scroll', () => {
   requestAnimationFrame(() => { pending = false; updateProgress(document); });
 }, { passive: true });
 
-renderPage(document, state);
+startPage(document, state);
 enableFlow(document.defaultView);
 enableViewer(document);
 // Before tracking, so the first report (the hero) does not clear a shared panel address.
