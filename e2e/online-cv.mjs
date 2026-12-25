@@ -10,7 +10,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
 import { PAGES, pageStrings, projectPage, sectionName } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
-import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, hasForbiddenText } from '../src/core/rules.mjs';
+import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
 import { assertFreshDist } from '../scripts/fresh-dist.mjs';
 import { within } from './within.mjs';
@@ -134,18 +134,29 @@ const CLOCK = `(() => {
     now = end;
   };
 })()`;
-// A browser that refuses local storage (private browsing).
+// A browser that refuses local storage and cookies (private browsing).
 const NO_STORAGE = `(() => {
   const refuse = () => { throw new DOMException('denied', 'SecurityError'); };
+  Object.defineProperty(Document.prototype, 'cookie', { get: refuse, set: refuse });
   Object.defineProperty(window, 'localStorage', { get: refuse });
 })()`;
 
-// `path` is the page under the site's origin: the portfolio by default, a project page as 'bdd-pipeline/'.
+// The language kept from the last use of the toggle (R2), which is where an address with no language sends to.
+const keptLanguage = async () => (await send('Network.getCookies', { urls: [ORIGIN] })).cookies.find(({ name }) => name === STORAGE_KEYS.language)?.value;
+
+// Where the open page is, as the flows name it: the address without its language, `/menu/#x` for `/en/menu/#x`. The
+// language stays in when it is not the one the page is in, so every comparison also checks that they agree.
+const PATH_NAME = `location.pathname.replace(new RegExp('^/' + document.documentElement.lang + '(?=/)'), '')`;
+const ADDRESS = `${PATH_NAME} + location.hash`;
+
+// `path` is the page inside its language: the portfolio by default, a project page as 'bdd-pipeline/'. The language is
+// the one kept by the browser, Spanish at first. Flow 49 opens the addresses that name no language.
 async function open({ size = '1440x900', fresh = false, path = '', hash = '', scripts = [] } = {}) {
   await viewport(size);
   while (injected.length) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: injected.pop() });
   for (const source of scripts) injected.push((await send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
-  if (fresh) await send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'local_storage' });
+  if (fresh) await send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'local_storage,cookies' });
+  const language = await keptLanguage() ?? 'es';
   // Moving only the hash of the open page loads nothing, so leave it first.
   if (hash) {
     const left = once('Page.loadEventFired');
@@ -153,7 +164,7 @@ async function open({ size = '1440x900', fresh = false, path = '', hash = '', sc
     await left;
   }
   const loaded = once('Page.loadEventFired');
-  await send('Page.navigate', { url: `${ORIGIN}/${path}${hash}` });
+  await send('Page.navigate', { url: `${ORIGIN}/${language}/${path}${hash}` });
   await loaded;
   await settle();
 }
@@ -317,6 +328,7 @@ flow('Flow 2 — Language toggle', async () => {
   assert.equal(await label(), 'Switch language to English');
   await scrollToPanel(panelAt('cinema'));
   const scrolled = await evaluate('scrollY');
+  const entries = await evaluate('history.length');
   const spanishText = await evaluate('document.body.innerText');
   const spanishAlts = await evaluate(`[...document.images].map((image) => image.alt)`);
   await clickOn('[data-role="language-toggle"]');
@@ -348,6 +360,9 @@ flow('Flow 2 — Language toggle', async () => {
   assert.deepEqual([panel('reibot').chat.status.es, panel('reibot').chat.input.es], ['en línea', 'Mensaje']);
   // The class frames left the panel for the Centro de Estudiantes page (R58, Flow 43).
   assert.equal(await evaluate(`document.querySelectorAll('#centro-estudiantes .frames figcaption').length`), 0, 'no class frame on the portfolio');
+  // The address follows, in place: a reload and a copied link keep the language and the panel (R18).
+  assert.equal(await evaluate('location.pathname + location.hash'), '/en/#cinema', 'the address says English');
+  assert.equal(await evaluate('history.length'), entries, 'a switch adds no history entry');
   await reload();
   assert.equal(await page.language(), 'en', 'English was not restored');
   await clickOn('[data-role="language-toggle"]');
@@ -390,7 +405,7 @@ flow('Flow 4 — Address follows the panel in view', async () => {
   const colours = new Map();
   for (const index of [1, 6, 9, PANELS.length - 1, 0]) {
     await scrollToPanel(index);
-    assert.equal(await evaluate('location.href'), index === 0 ? `${ORIGIN}/` : `${ORIGIN}/#${PANELS[index].id}`, `address for panel ${index}`);
+    assert.equal(await evaluate('location.href'), index === 0 ? `${ORIGIN}/es/` : `${ORIGIN}/es/#${PANELS[index].id}`, `address for panel ${index}`);
     const expected = index / (PANELS.length - 1);
     assert.ok(Math.abs(await page.progress() - expected) < 0.02, `progress bar for panel ${index}`);
     colours.set(index, await evaluate(`getComputedStyle(document.querySelector('[data-role="progress"]')).backgroundColor`));
@@ -440,7 +455,7 @@ flow('Flow 5 — Keyboard', async () => {
   await press('Enter');
   assert.equal(await page.language(), 'en');
   assert.equal(await page.focused(), 'language-toggle');
-  await press('Space');
+  await press('Enter');
   assert.equal(await page.language(), 'es');
   await press('Tab');
   assert.notEqual(await page.focused(), 'language-toggle', 'the next Tab leaves the corner');
@@ -738,14 +753,17 @@ flow('Flow 10 — Contact, facts and links', async () => {
 });
 
 flow('Flow 11 — Static delivery', async () => {
-  for (const file of ['index.html', 'bdd-pipeline/index.html', 'src/main.mjs', 'src/project.mjs', 'src/pages/bdd-pipeline.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2']) {
+  for (const file of ['', 'es/', 'en/'].flatMap((folder) => [`${folder}index.html`, `${folder}bdd-pipeline/index.html`]).concat(['src/main.mjs', 'src/project.mjs', 'src/pages/bdd-pipeline.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2'])) {
     assert.ok(existsSync(join(DIST, file)), `dist/${file} missing`);
   }
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
-  // The project pages and no other: the only folders are the pages', the code and the assets.
-  assert.deepEqual(readdirSync(DIST, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(), ['assets', 'bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'germinator', 'menu', 'pyzza', 'reibot', 'src', 'tareas-hogar', 'turnero']);
-  assert.deepEqual(readdirSync(join(DIST, 'bdd-pipeline')), ['index.html']);
+  // The project pages and no other, in each language and at the address with no language: besides them, the code and the assets.
+  const PROJECTS = ['bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'germinator', 'menu', 'pyzza', 'reibot', 'tareas-hogar', 'turnero'];
+  const foldersOf = (folder) => readdirSync(join(DIST, folder), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  assert.deepEqual(foldersOf(''), [...PROJECTS, 'assets', 'en', 'es', 'src'].sort());
+  for (const language of ['es', 'en']) assert.deepEqual(foldersOf(language), PROJECTS, `the pages in ${language}`);
+  for (const folder of ['', 'es', 'en']) assert.deepEqual(readdirSync(join(DIST, folder, 'bdd-pipeline')), ['index.html']);
   for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
     assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
   }
@@ -758,20 +776,41 @@ flow('Flow 11 — Static delivery', async () => {
 });
 
 flow('Flow 12 — Title, link preview and favicon', async () => {
+  const site = `https://${BUILD.cname}`;
+  // Read from the files as served, as a crawler does: no script runs.
+  const headOf = async (address) => {
+    const html = await (await fetch(`${ORIGIN}/${address}`)).text();
+    return evaluate(`(() => { const head = new DOMParser().parseFromString(${JSON.stringify(html)}, 'text/html'); const meta = (selector) => head.querySelector(selector)?.getAttribute('content');
+      const link = (selector) => head.querySelector(selector)?.getAttribute('href');
+      return { lang: head.documentElement.lang, title: head.title, description: meta('meta[name="description"]'), image: meta('meta[property="og:image"]'), card: meta('meta[name="twitter:card"]'),
+        url: meta('meta[property="og:url"]'), canonical: link('link[rel="canonical"]'), languages: Object.fromEntries([...head.querySelectorAll('link[rel="alternate"][hreflang]')].map((node) => [node.hreflang, node.getAttribute('href')])),
+        icon: link('link[rel="icon"]'), touch: link('link[rel="apple-touch-icon"]') }; })()`);
+  };
   await open({ fresh: true });
-  const head = await evaluate(`(() => { const meta = (selector) => document.querySelector(selector)?.getAttribute('content');
-    return { title: document.title, description: meta('meta[name="description"]'), image: meta('meta[property="og:image"]'),
-      card: meta('meta[name="twitter:card"]'), icon: document.querySelector('link[rel="icon"]').href,
-      touch: document.querySelector('link[rel="apple-touch-icon"]').href }; })()`);
-  assert.equal(head.title, UI.title.es);
-  assert.equal(head.description, UI.description.es);
-  assert.equal(head.card, 'summary_large_image');
-  assert.ok(head.image.startsWith(`https://${BUILD.cname}/`));
-  for (const [url, type] of [[head.image.replace(`https://${BUILD.cname}`, ORIGIN), 'image/jpeg'], [head.icon, 'image/svg+xml'], [head.touch, 'image/png']]) {
-    const response = await fetch(url);
-    assert.equal(response.status, 200, url);
-    assert.equal(response.headers.get('content-type'), type, url);
+  const images = new Set();
+  for (const id of [null, ...PAGES.map((item) => item.id)]) {
+    const path = id ? `${id}/` : '';
+    const languages = { es: `${site}/es/${path}`, en: `${site}/en/${path}`, 'x-default': `${site}/es/${path}` };
+    for (const language of ['es', 'en']) {
+      const head = await headOf(`${language}/${path}`);
+      const at = `/${language}/${path}`;
+      assert.deepEqual([head.lang, head.title, head.description], [language, id ? projectPage(id).documentTitle[language] : UI.title[language], id ? projectPage(id).description[language] : UI.description[language]], at);
+      assert.deepEqual([head.canonical, head.url, head.languages, head.card], [languages[language], languages[language], languages, 'summary_large_image'], `${at}: its own address and the other language's`);
+      assert.ok(head.image.startsWith(`${site}/`));
+      images.add(head.image);
+      const base = `${ORIGIN}${at}`;
+      for (const [url, type] of [[head.image.replace(site, ORIGIN), 'image/jpeg'], [new URL(head.icon, base).href, 'image/svg+xml'], ...(head.touch ? [[new URL(head.touch, base).href, 'image/png']] : [])]) {
+        const response = await fetch(url);
+        assert.equal(response.status, 200, url);
+        assert.equal(response.headers.get('content-type'), type, url);
+      }
+    }
+    // The address with no language is not a page of its own: it names the Spanish one and carries its card.
+    const bare = await headOf(path);
+    assert.deepEqual([bare.canonical, bare.title], [languages.es, id ? projectPage(id).documentTitle.es : UI.title.es], `/${path}`);
+    assert.ok(images.has(bare.image), `/${path}: the card of the Spanish page`);
   }
+  assert.equal(images.size, 2 * (PAGES.length + 1), 'one share image per page and language');
 });
 
 flow('Flow 13 — Screenshot viewer', async () => {
@@ -798,7 +837,7 @@ flow('Flow 13 — Screenshot viewer', async () => {
     await sleep(120);
   };
   const shot = '#tareas-hogar [data-role="zoom"]';
-  const full = panel('tareas-hogar').shots[0].src;
+  const full = onSite(panel('tareas-hogar').shots[0].src);
 
   await open({ fresh: true, hash: '#tareas-hogar' });
   await clickOn(shot);
@@ -888,7 +927,7 @@ flow('Flow 13 — Screenshot viewer', async () => {
   await sleep(250);
   state = await viewer();
   assert.equal(state.title, panel('cinema').app.alt.es, 'the Cinema CEFI results show their description');
-  assert.equal(state.src, panel('cinema').app.src);
+  assert.equal(state.src, onSite(panel('cinema').app.src));
   await press('Escape');
   await sleep(150);
   await clickOn('[data-role="language-toggle"]');
@@ -915,7 +954,7 @@ flow('Flow 13 — Screenshot viewer', async () => {
   await clickOn('#germinator .hero-phone [data-role="zoom"]');
   await sleep(250);
   state = await viewer();
-  assert.equal(state.src, panel('germinator').shots[0].src, 'the tapped phone opens');
+  assert.equal(state.src, onSite(panel('germinator').shots[0].src), 'the tapped phone opens');
   const middle = await stage();
   const touch = (type, spread) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : touchPoints([middle.x - spread, middle.y], [middle.x + spread, middle.y]) });
   await touch('touchStart', 40);
@@ -947,7 +986,7 @@ flow('Flow 14 — Germinator captures', async () => {
     await viewport(size);
     await settle();
     await scrollToPanel(panelAt('germinator'));
-    assert.deepEqual(await evaluate(onScreen), [[true, true, capture.src]], `one capture in the Android phone at ${size}`);
+    assert.deepEqual(await evaluate(onScreen), [[true, true, onSite(capture.src)]], `one capture in the Android phone at ${size}`);
     assert.deepEqual(await seenAll('#germinator .specs > div'), [true, true, true], `the three spec rows at ${size}`);
   }
 
@@ -974,7 +1013,7 @@ flow('Flow 14 — Germinator captures', async () => {
     const parsed = JSON.parse(before);
     assert.equal(parsed.indicators, 0, 'there is no set indicator');
     assert.equal(parsed.running, 0, 'nothing plays on the capture');
-    assert.deepEqual(parsed.phone, ['1', 'visible', 'grid', capture.src]);
+    assert.deepEqual(parsed.phone, ['1', 'visible', 'grid', onSite(capture.src)]);
   }
   await reduceMotion(false);
 
@@ -984,10 +1023,10 @@ flow('Flow 14 — Germinator captures', async () => {
   await evaluate(`document.querySelector('#germinator .to-page a').focus()`);
   assert.equal(await evaluate(`document.activeElement.textContent`), panel('germinator').page.label.es);
   await press('Tab');
-  assert.equal(await evaluate(`document.activeElement.querySelector('img')?.getAttribute('src')`), capture.src, 'Tab reaches the capture after the page button');
+  assert.equal(await evaluate(`document.activeElement.querySelector('img')?.getAttribute('src')`), onSite(capture.src), 'Tab reaches the capture after the page button');
   await press('Enter');
   await sleep(250);
-  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] .viewer-image').getAttribute('src')`), capture.src, 'Enter opens it');
+  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] .viewer-image').getAttribute('src')`), onSite(capture.src), 'Enter opens it');
   assert.equal(await evaluate(`document.querySelector('[data-role="viewer"]').open`), true);
   await press('Escape');
   await sleep(150);
@@ -1240,7 +1279,7 @@ flow('Flow 16 — Reduced motion', async () => {
 
 // How a page arrives with reduced motion: the view-transition animations it runs, none expected.
 const STILL_ARRIVAL = `addEventListener('pagereveal', (event) => {
-  window.__still = { path: location.pathname, animations: 0 };
+  window.__still = { path: ${PATH_NAME}, animations: 0 };
   event.viewTransition?.ready.then(() => {
     window.__still.animations = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement && animation.effect.getComputedTiming().duration > 0).length;
   }, () => {});
@@ -1329,15 +1368,18 @@ flow('Flow 18 — Private browsing', async () => {
   assert.equal(await evaluate('location.hash'), `#${PANELS[3].id}`, 'the page keeps working');
   assert.deepEqual(problems.slice(reported), [], 'no console errors');
   await reload();
-  assert.equal(await page.language(), 'es', 'the page opens again in Spanish');
+  assert.equal(await page.language(), 'en', 'the address keeps English');
   assert.equal(await page.theme(), undefined, 'and dark, the one theme');
   assert.deepEqual(problems.slice(reported), [], 'still no console errors');
-  // Step 4: English again, then the reiBOT page: it arrives in Spanish (the first frame itself is Flow 48).
+  // Step 4: English again, then the reiBOT page: its address keeps English with nothing stored.
   await open({ hash: '#reibot', scripts: [NO_STORAGE] });
   await clickOn('[data-role="language-toggle"]');
   assert.equal(await page.language(), 'en');
   await follow('#reibot .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/reibot/', 'es'], 'the reiBOT page arrives in Spanish');
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/reibot/', 'en'], 'the reiBOT page arrives in English');
+  // Step 5: the site's address, with nothing stored to read, sends to Spanish.
+  await send('Page.navigate', { url: `${ORIGIN}/` });
+  await until(async () => (await evaluate('location.pathname')) === '/es/', 'the site opened again in Spanish');
 });
 
 // What the CV says about Pyzza! (R28): the claims, and the panel's worked examples that stay out of it.
@@ -1673,7 +1715,7 @@ flow('Flow 20 — Screenshot viewer on a slow network', async () => {
     await send('Page.navigate', { url: 'about:blank' });
     await sleep(200);
     const dom = once('Page.domContentEventFired');
-    await send('Page.navigate', { url: `${ORIGIN}/#germinator` });
+    await send('Page.navigate', { url: `${ORIGIN}/es/#germinator` });
     await dom;
     await until(() => evaluate(`document.querySelector('#germinator .hero-phone [data-role="zoom"]') !== null && document.querySelector('[data-role="viewer"]') !== null`), 'the page script');
     await evaluate(`document.querySelector('#germinator .hero-phone [data-role="zoom"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
@@ -2073,8 +2115,10 @@ async function follow(selector) {
 }
 
 // The real width of the file the browser picked for an image, which naturalWidth hides behind the srcset density.
+// The address of a file both languages share, as the portfolio writes it.
+const onSite = (src) => `../${src}`;
 // The CV's link in the built site: its address changes with the file, so no browser keeps an old one.
-const CV_ADDRESS = `${DELIVERY.cvPdf}?v=${createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10)}`;
+const CV_ADDRESS = `../${DELIVERY.cvPdf}?v=${createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10)}`;
 const fileWidth = (url) => evaluate(`fetch(${JSON.stringify(url)}).then((reply) => reply.blob()).then(createImageBitmap).then((bitmap) => bitmap.width)`);
 const focusRingNow = () => evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0; })()`);
 
@@ -2867,12 +2911,12 @@ flow('Flow 30 — bdd-pipeline panel: the detail button, no repository link, no 
     await send('Emulation.setEmulatedMedia', { media: '' });
     assert.ok(onPaper.shown && !/terminal|bdd-pipeline gate|acceptance-mutate|github\.com/i.test(onPaper.text), `${language}: the print preview shows the link and names no terminal, command or repository`);
     await follow('#bdd-pipeline .to-page a');
-    assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/bdd-pipeline/', language], `${language}: the project page opens in the same tab`);
+    assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/bdd-pipeline/', language], `${language}: the project page opens in the same tab`);
     const back = once('Page.loadEventFired');
     await evaluate('history.back()');
     await Promise.race([back, sleep(1500)]);
     await sleep(300);
-    assert.equal(await evaluate('location.pathname'), '/', `${language}: Back returns to the portfolio`);
+    assert.equal(await evaluate(PATH_NAME), '/', `${language}: Back returns to the portfolio`);
   }
   await open({ fresh: true, hash: '#bdd-pipeline' });
   await send('Emulation.setEmulatedMedia', { media: 'print' });
@@ -2965,7 +3009,7 @@ flow('Flow 32 — Tareas Hogar and Germinator copy', async () => {
       assert.equal(t.callout, tareas.callout[language], `${at}: the callout`);
       assert.equal(t.gone, 0, `${at}: Tareas Hogar has no bullets and no chips`);
       assert.deepEqual(t.link, [tareas.page.label[language], tareas.page.href, '', true, true], `${at}: the Tareas Hogar page button`);
-      assert.deepEqual(t.captures, [[tareas.shots[0].src, true, true]], `${at}: one capture, whole in its phone`);
+      assert.deepEqual(t.captures, [[onSite(tareas.shots[0].src), true, true]], `${at}: one capture, whole in its phone`);
       assert.equal(t.caption[1], false, `${at}: the Tareas Hogar caption is not shown`);
       if (desktop) {
         assert.ok(t.figure.right <= t.copy.left + 1, `${at}: the phone at the left of the copy`);
@@ -2978,7 +3022,7 @@ flow('Flow 32 — Tareas Hogar and Germinator copy', async () => {
       assert.equal(g.gone, 0, `${at}: Germinator has no bullets and no chips`);
       assert.deepEqual(g.link, [germinator.page.label[language], 'germinator/', '', true, true], `${at}: the Germinator page button, in the same tab`);
       assert.equal(g.links, 1, `${at}: the page button is the Germinator panel's only link`);
-      assert.deepEqual(g.captures, [[germinator.shots[0].src, true, true]], `${at}: the live climate capture in its phone`);
+      assert.deepEqual(g.captures, [[onSite(germinator.shots[0].src), true, true]], `${at}: the live climate capture in its phone`);
       assert.deepEqual(g.caption, [germinator.shots[0].caption[language], size !== '360x640'], `${at}: the Germinator caption ${size === '360x640' ? 'drops' : 'shows'}`);
       if (desktop) assert.ok(g.figure.left >= g.copy.right - 1, `${at}: the Germinator capture at the right`);
       // Step 4: both panels fit one screen.
@@ -3165,7 +3209,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   await reload();
   assert.equal(await page.language(), 'es', 'the language holds');
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#bdd-pipeline', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#bdd-pipeline', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('bdd-pipeline').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
 
   for (const language of ['es', 'en']) {
@@ -3248,7 +3292,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
     used.uses.map((use) => [1, 2, use.name[language], use.note[language], WHITE, SLATE, 'rgb(16, 185, 129)', '"→" / ""', 'rgb(71, 85, 105)']), `${language}: the uses`);
     assert.deepEqual(used.uses.map((use) => use.name[language]), ['Germinator', 'Tareas Hogar', language === 'es' ? 'Este sitio' : 'This site', 'Mate, Tinta y Disparate', 'Menú', 'bdd-pipeline']);
     // Step 16: eleven links; only the two to GitHub open a new tab.
-    const links = await evaluate(`[...document.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.target])`);
+    const links = await evaluate(`[...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => [link.getAttribute('href'), link.target])`);
     assert.deepEqual(links.map(([href, target]) => `${href}${target && ` ${target}`}`), ['../#bdd-pipeline', `${REPOSITORY} _blank`, '#contacto',
       '../#germinator', '../#tareas-hogar', '../', '../#disparate', '../#menu', `${REPOSITORY} _blank`, `mailto:${PROFILE.email}`, '../#bdd-pipeline']);
 
@@ -3346,7 +3390,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
   for (const [index, hash] of ['#germinator', '#tareas-hogar', '', '#disparate', '#menu'].entries()) {
     await open({ path: PATH });
     await follow(`.bd-runs li:nth-child(${index + 1}) a`);
-    assert.equal(await evaluate('location.pathname + location.hash'), `/${hash}`);
+    assert.equal(await evaluate(ADDRESS), `/${hash}`);
     assert.ok(await evaluate(`Math.abs(document.querySelector('${hash || '#hero'}').getBoundingClientRect().top) < 2`), `${hash || 'the portfolio'} is in view`);
   }
 
@@ -3427,11 +3471,11 @@ flow('Flow 36 — Germinator project page', async () => {
   // Step 2: one stored language for both pages, switched on either, and the way back.
   await openIn('en', '#germinator');
   await follow('#germinator .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/germinator/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/germinator/', 'en']);
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#germinator', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#germinator', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('germinator').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   // Step 9: the count of scenarios stays on the panel's badge.
   assert.match(await evaluate(`document.querySelector('#germinator .built-badge').textContent`), /^1100\D/, "the panel's badge keeps its count");
@@ -3472,7 +3516,7 @@ flow('Flow 36 — Germinator project page', async () => {
         areas: [...document.querySelectorAll('.gm-pins > li')].map((name) => [name.textContent, name.children.length]), areasMono: ${MONO('.gm-pins > li')},
         chip: after(document.querySelector('.gm-pins'), '::before').content, heading: document.querySelector('.gm-tested h2').textContent,
         tested: [document.querySelector('.gm-tested').textContent, document.querySelectorAll('.gm-tested :is(.track, .bars, progress, meter)').length],
-        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length };
+        anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length };
     })()`);
     // Step 3: the header as the panel's: the label, the title with no logo, the pitch, the panel's three spec rows in monospace, the buttons, the phone with its caption.
     assert.deepEqual([content.hardware, content.logo, content.buttons, content.title], [hardware, 0, 0, 'Germinator'], `${language}: "Hardware" in its colour, no logo, still captures`);
@@ -3644,7 +3688,7 @@ flow('Flow 36 — Germinator project page', async () => {
   for (const [selector, address] of [['.gm-hero .actions a:last-child', '/bdd-pipeline/'], ['.gm-tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#germinator']]) {
     await open({ path: PATH });
     await follow(selector);
-    assert.equal(await evaluate('location.pathname + location.hash'), address, `${selector} leads to ${address}`);
+    assert.equal(await evaluate(ADDRESS), address, `${selector} leads to ${address}`);
   }
   // No print step: the Germinator page has no print rule of its own (D6).
 });
@@ -3675,11 +3719,11 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, repository: document.getElementById('tareas-hogar').innerHTML.includes('github.com/neurohogar') }; })()`);
   assert.deepEqual(button, { text: panel('tareas-hogar').page.label.en, fill: SAGE, ink: GROUND, repository: false });
   await follow('#tareas-hogar .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/tareas-hogar/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/tareas-hogar/', 'en']);
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#tareas-hogar', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#tareas-hogar', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('tareas-hogar').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const home = await evaluate(`({ software: getComputedStyle(document.querySelector('#tareas-hogar .chapter')).color, callout: document.querySelector('#tareas-hogar .callout').textContent,
     panelImages: [...document.querySelectorAll('#tareas-hogar img')].map((image) => new URL(image.getAttribute('src'), location.href).pathname),
@@ -3738,7 +3782,7 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
         tested: [document.querySelector('.th-tested').textContent, document.querySelectorAll('.th-tested :is(.track, .bars, progress, meter)').length],
         chips: [...document.querySelectorAll('.th-stack .chips li')].map((node) => node.textContent),
         email: (({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('#contacto a[href^="mailto:"]'))),
-        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
+        anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
     })()`);
     // Step 3: the copy in order, the panel's callout, the stones fading at their foot.
     assert.deepEqual([content.software, content.logo, content.buttons], [home.software, 0, 0], `${language}: "Software" in its colour, no logo, no control but the links`);
@@ -3836,7 +3880,7 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
       for (let index = 0; index < count; index++) {
         await evaluate(`document.querySelectorAll('[data-qa]').forEach((node) => node.removeAttribute('data-qa')); document.querySelectorAll('${selector}')[${index}].setAttribute('data-qa', ''); document.querySelector('[data-qa]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
         await clickOn('[data-qa]');
-        assert.deepEqual(await evaluate(`(() => { document.querySelector('[data-qa]').removeAttribute('data-qa'); return [location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length, document.querySelector('main').contains(document.activeElement)]; })()`), ['/tareas-hogar/', 0, false], `${language}: clicking ${selector} ${index + 1} opens nothing`);
+        assert.deepEqual(await evaluate(`(() => { document.querySelector('[data-qa]').removeAttribute('data-qa'); return [${ADDRESS}, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length, document.querySelector('main').contains(document.activeElement)]; })()`), ['/tareas-hogar/', 0, false], `${language}: clicking ${selector} ${index + 1} opens nothing`);
       }
     }
     assert.ok(before === await evaluate(`document.querySelector('main').outerHTML`), `${language}: the checkboxes stay empty`);
@@ -3864,11 +3908,11 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
   await open({ fresh: true, path: PATH });
   await clickOn('.th-copy .actions a:first-child');
   await sleep(200);
-  assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/tareas-hogar/', '#contacto', true]);
+  assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/tareas-hogar/', '#contacto', true]);
   for (const [selector, address] of [['.th-tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#tareas-hogar']]) {
     await open({ path: PATH });
     await follow(selector);
-    assert.equal(await evaluate('location.pathname + location.hash'), address, `${selector} leads to ${address}`);
+    assert.equal(await evaluate(ADDRESS), address, `${selector} leads to ${address}`);
   }
 });
 
@@ -3903,11 +3947,11 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#turnero a').length }; })()`);
   assert.deepEqual(button, { text: panel('turnero').page.label.en, fill: ORCHID, ink: 'rgb(26, 11, 25)', links: 1 });
   await follow('#turnero .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/turnero/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/turnero/', 'en']);
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#turnero', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#turnero', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('turnero').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const unlp = await evaluate(`getComputedStyle(document.querySelector('#turnero .chapter')).color`);
 
@@ -3949,7 +3993,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
         return [title.textContent, own.textTransform, own.fontFamily.includes('JetBrains Mono'), number.content, number.color, getComputedStyle(item).borderBottomStyle]; }),
       closing: (({ content, fontSize, borderTopStyle }) => [content, parseFloat(fontSize) >= 40, borderTopStyle])(getComputedStyle(document.querySelector('.tn-receipt'), '::after')),
       chips: [...document.querySelectorAll('.tn-stack .chips li')].map((node) => node.textContent),
-      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+      anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     // Step 3: the hero's card, in order, and the kiosk photo, only here and not a control.
     assert.deepEqual([content.card, content.rule], [['kicker', 'h1', 'pitch', 'tn-facts', 'actions'], [ORCHID, 'solid']], `${language}: the card with its orchid rule`);
@@ -4035,7 +4079,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     for (const selector of ['.tn-photo img', '.tn-monitor img', '.tn-app .views img']) {
       await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
       await clickOn(selector);
-      assert.deepEqual(await evaluate(`[location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), ['/turnero/', 0], `${language}: clicking ${selector} opens nothing`);
+      assert.deepEqual(await evaluate(`[${ADDRESS}, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), ['/turnero/', 0], `${language}: clicking ${selector} opens nothing`);
     }
 
     // Step 12: one main landmark, the captures and the photo described, the decorations out of the tree, and every control by keyboard.
@@ -4061,11 +4105,11 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
-    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/turnero/', hash, true]);
+    assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/turnero/', hash, true]);
   }
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
-  assert.equal(await evaluate('location.pathname + location.hash'), '/#turnero');
+  assert.equal(await evaluate(ADDRESS), '/#turnero');
 });
 
 flow('Flow 39 — reiBOT project page', async () => {
@@ -4099,11 +4143,11 @@ flow('Flow 39 — reiBOT project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#reibot a').length }; })()`);
   assert.deepEqual(button, { text: panel('reibot').page.label.en, fill: 'rgb(255, 90, 69)', ink: 'rgb(26, 5, 3)', links: 1 });
   await follow('#reibot .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/reibot/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/reibot/', 'en']);
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#reibot', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#reibot', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('reibot').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const unlp = await evaluate(`getComputedStyle(document.querySelector('#reibot .chapter')).color`);
   const chat = panel('reibot').chat.messages.map((message) => message.text);
@@ -4139,7 +4183,7 @@ flow('Flow 39 — reiBOT project page', async () => {
       sent: [...document.querySelectorAll('.rb-commands > li')].map((item) => item.querySelector('.rb-sent')?.textContent ?? null),
       cards: [...document.querySelectorAll('.rb-notices h3')].map((node) => node.textContent), api: [...document.querySelectorAll('.rb-api li h3')].map((node) => node.textContent),
       rings: [getComputedStyle(document.querySelector('main > .rb-rings')).position, document.querySelector('.rb-rings').getAttribute('aria-hidden')],
-      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+      anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     assert.deepEqual(content.title, ['reiBOT', 'i', 'rgb(255, 90, 69)'], `${language}: the title with its red "i"`);
     assert.deepEqual(content.eye, [1, '', '50%', 4], `${language}: the eye as a round badge over the label, decorative`);
@@ -4223,11 +4267,11 @@ flow('Flow 39 — reiBOT project page', async () => {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
-    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/reibot/', hash, true]);
+    assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/reibot/', hash, true]);
   }
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
-  assert.equal(await evaluate('location.pathname + location.hash'), '/#reibot');
+  assert.equal(await evaluate(ADDRESS), '/#reibot');
 
   // Step 13: print from a desktop and a phone window: the chat in its phone without the app's header and input bar, no rings or glows.
   for (const language of ['es', 'en']) {
@@ -4280,12 +4324,12 @@ flow('Flow 40 — Curso Inicial project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#curso-inicial a').length }; })()`);
   assert.deepEqual(button, { text: panel('curso-inicial').page.label.en, fill: 'rgb(255, 197, 15)', ink: 'rgb(28, 6, 40)', links: 1 });
   await follow('#curso-inicial .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/curso-inicial/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/curso-inicial/', 'en']);
   assert.equal(await evaluate('document.title'), 'Intro Course 2022 — reimon.dev');
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#curso-inicial', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#curso-inicial', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('curso-inicial').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const unlp = await evaluate(`getComputedStyle(document.querySelector('#curso-inicial .chapter')).color`);
 
@@ -4324,7 +4368,7 @@ flow('Flow 40 — Curso Inicial project page', async () => {
       mono: [...document.querySelectorAll('.ci-events code')].map((node) => [node.textContent, getComputedStyle(node).fontFamily.includes('JetBrains Mono')]),
       cards: [...document.querySelectorAll('.ci-rules h3')].map((node) => node.textContent), pass: [...document.querySelectorAll('.ci-pass li h3')].map((node) => node.textContent),
       chips: [...document.querySelectorAll('.ci-stack .chips li')].map((node) => node.textContent),
-      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+      anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     assert.deepEqual(content.title, [data.title[language], '2022', 'rgb(255, 197, 15)', 'block'], `${language}: the title with its gold "2022" on a line of its own`);
     assert.deepEqual(content.window, [1, HEADER, 1, 0, 0], `${language}: the capture alone in its window, untranslated header, not a control`);
@@ -4401,11 +4445,11 @@ flow('Flow 40 — Curso Inicial project page', async () => {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
-    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/curso-inicial/', hash, true]);
+    assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/curso-inicial/', hash, true]);
   }
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
-  assert.equal(await evaluate('location.pathname + location.hash'), '/#curso-inicial');
+  assert.equal(await evaluate(ADDRESS), '/#curso-inicial');
 });
 
 flow('Flow 41 — Cinema CEFI project page', async () => {
@@ -4443,12 +4487,12 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#cinema a').length }; })()`);
   assert.deepEqual(button, { text: panel('cinema').page.label.en, fill: AMBER, ink: 'rgb(26, 18, 5)', links: 1 });
   await follow('#cinema .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/cinema/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/cinema/', 'en']);
   assert.equal(await evaluate('document.title'), 'Cinema CEFI — reimon.dev');
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#cinema', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#cinema', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('cinema').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const unlp = await evaluate(`getComputedStyle(document.querySelector('#cinema .chapter')).color`);
 
@@ -4493,7 +4537,7 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
         Number(getComputedStyle(item.querySelector('figcaption b')).fontWeight) >= 600, getComputedStyle(item.querySelector('img')).boxShadow.includes('rgba(255, 226, 168'), item.querySelectorAll('a, button').length]),
       call: [document.querySelector('.cn-call figcaption').textContent, document.querySelector('.cn-call img').alt, document.querySelectorAll('.cn-call :is(a, button)').length],
       chips: [...document.querySelectorAll('.cn-stack .chips li')].map((node) => node.textContent),
-      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+      anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     assert.deepEqual(content.title, [data.title[language], 'CEFI', AMBER], `${language}: the title with its amber "CEFI"`);
     assert.deepEqual([content.screen, content.bezel], [[1, 1, 0, 0], ['rgb(0, 0, 0)', true]], `${language}: the results alone on their black bezel with its glow, no window, not a control`);
@@ -4558,7 +4602,7 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
     for (const selector of ['.cn-screen img', '.cn-app .views img', '.cn-posters img', '.cn-call img']) {
       await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
       await clickOn(selector);
-      assert.deepEqual(await evaluate(`[location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), ['/cinema/', 0], `${language}: clicking ${selector} opens nothing`);
+      assert.deepEqual(await evaluate(`[${ADDRESS}, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length]`), ['/cinema/', 0], `${language}: clicking ${selector} opens nothing`);
     }
 
     // Step 14: one main landmark, every image described, the windows' controls, the curtains and the beam out of the tree, and every control by keyboard.
@@ -4584,11 +4628,11 @@ flow('Flow 41 — Cinema CEFI project page', async () => {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
-    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/cinema/', hash, true]);
+    assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/cinema/', hash, true]);
   }
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
-  assert.equal(await evaluate('location.pathname + location.hash'), '/#cinema');
+  assert.equal(await evaluate(ADDRESS), '/#cinema');
 });
 
 flow('Flow 42 — Pyzza! project page', async () => {
@@ -4624,12 +4668,12 @@ flow('Flow 42 — Pyzza! project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color, links: document.querySelectorAll('#pyzza a').length }; })()`);
   assert.deepEqual(button, { text: panel('pyzza').page.label.en, fill: 'rgb(139, 188, 232)', ink: 'rgb(15, 26, 36)', links: 1 });
   await follow('#pyzza .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/pyzza/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/pyzza/', 'en']);
   assert.equal(await evaluate('document.title'), 'Pyzza! — reimon.dev');
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#pyzza', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#pyzza', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('pyzza').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const food = await evaluate(`getComputedStyle(document.querySelector('#pyzza .chapter')).color`);
 
@@ -4663,7 +4707,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
       views: [...document.querySelectorAll('.pz-screens > li')].map((item) => [item.querySelector('h3').textContent, item.querySelector('.browser .addr')?.textContent, item.querySelectorAll('img').length, item.querySelectorAll('a, button').length,
         getComputedStyle(item.querySelector('figure')).rotate !== 'none']),
       chips: [...document.querySelectorAll('.part-stack .chips li')].map((node) => node.textContent),
-      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+      anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual(content.views, part('app').screens.map((screen) => [screen.title[language], screen.caption[language], 1, 0, true]), `${language}: the two screens of "Las pantallas" in windows titled by their captions, still, slightly tilted`);
     assert.deepEqual([content.food, content.logo, content.buttons], [food, 0, 0], `${language}: the chapter in its colour, no logo, still captures`);
     assert.deepEqual(content.title, [data.title[language], 'Py', 'rgb(139, 188, 232)', 1], `${language}: the title is the wordmark, its "Py" in light blue, with the slice`);
@@ -4734,11 +4778,11 @@ flow('Flow 42 — Pyzza! project page', async () => {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
-    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/pyzza/', hash, true]);
+    assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/pyzza/', hash, true]);
   }
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
-  assert.equal(await evaluate('location.pathname + location.hash'), '/#pyzza');
+  assert.equal(await evaluate(ADDRESS), '/#pyzza');
 
   // Step 13: print from a desktop and a phone window: every window with its header, none tilted, the receipt, no glows.
   for (const language of ['es', 'en']) {
@@ -4793,12 +4837,12 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
     return { text: link.textContent, fill: style.backgroundColor, ink: style.color }; })()`);
   assert.deepEqual(button, { text: panel('centro-estudiantes').page.label.en, fill: 'rgb(197, 155, 255)', ink: 'rgb(22, 13, 38)' });
   await follow('#centro-estudiantes .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language()], ['/centro-estudiantes/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/centro-estudiantes/', 'en']);
   assert.equal(await evaluate('document.title'), 'Student Union — reimon.dev');
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#centro-estudiantes', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#centro-estudiantes', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('centro-estudiantes').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const unlp = await evaluate(`getComputedStyle(document.querySelector('#centro-estudiantes .chapter')).color`);
 
@@ -4834,7 +4878,7 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
       cards: [...document.querySelectorAll('.apps > li')].map((card) => [card.querySelector('h3').textContent, card.querySelector('a').getAttribute('href'), card.querySelector('a').target]),
       courses: [...document.querySelectorAll('.course-taught h3')].map((head) => [head.querySelector('a').textContent, head.querySelector('a').getAttribute('href'), head.querySelector('a').target, head.querySelector('a').relList.contains('noopener')]),
       frames: [...document.querySelectorAll('.class-frames figure')].map((figure) => [figure.querySelector('img').alt, figure.querySelector('figcaption').textContent, figure.querySelector('img').closest('a, button') === null]),
-      anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
+      anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length }))()`);
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: the chapter in its colour, no logo, still pictures`);
     assert.deepEqual(content.title, [data.title[language], data.highlight[language], 'rgb(197, 155, 255)'], `${language}: the title with its lilac word`);
     assert.deepEqual(content.photo, [1, data.capture.alt[language], true, 0, true], `${language}: the team photo, rounded, unframed, not a control`);
@@ -4932,11 +4976,11 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
     await open({ fresh: true, path: PATH });
     await clickOn(selector);
     await sleep(200);
-    assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/centro-estudiantes/', hash, true]);
+    assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('${target}').getBoundingClientRect().top < innerHeight]`), ['/centro-estudiantes/', hash, true]);
   }
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
-  assert.equal(await evaluate('location.pathname + location.hash'), '/#centro-estudiantes');
+  assert.equal(await evaluate(ADDRESS), '/#centro-estudiantes');
 
   // Step 9: the printable CV does not give the election figures.
   const cv = readFileSync(join(DIST, 'cv.html'), 'utf8');
@@ -5002,7 +5046,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
   assert.ok(!(await readerTree()).some(({ role, name }) => role === 'StaticText' && name === home.shots[0].caption.es), 'the caption is not read');
   await clickOn('#menu [data-role="zoom"]');
   await sleep(250);
-  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] img')?.getAttribute('src')`), home.shots[0].src, 'the capture opens in the viewer');
+  assert.equal(await evaluate(`document.querySelector('[data-role="viewer"] img')?.getAttribute('src')`), onSite(home.shots[0].src), 'the capture opens in the viewer');
   assert.equal((await viewerNow()).title, home.shots[0].caption.es, 'the viewer is captioned with the capture\'s caption');
   await press('Escape');
   await sleep(250);
@@ -5025,7 +5069,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
   // Step 4: the page opens in the stored language, its ground, glow and accent; the toggle and the way back.
   await openIn('en', '#menu');
   await follow('#menu .to-page a');
-  assert.deepEqual([await evaluate('location.pathname'), await page.language(), await evaluate('document.title')], ['/menu/', 'en', 'Menú — reimon.dev']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language(), await evaluate('document.title')], ['/menu/', 'en', 'Menú — reimon.dev']);
   const look = await evaluate(`({ ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('main .tag')).color,
     icon: new URL(document.querySelector('link[rel="icon"]').href).pathname })`);
   assert.deepEqual([look.ground, look.accent, look.icon], ['rgb(22, 19, 17)', TERRACOTTA, '/assets/icon.svg']);
@@ -5033,7 +5077,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
   await follow('.topbar .back');
-  assert.deepEqual([await evaluate('location.pathname + location.hash'), await page.language()], ['/#menu', 'es']);
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#menu', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('menu').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
   const portfolio = await evaluate(`({ software: getComputedStyle(document.querySelector('#menu .chapter')).color, hero: new URL(document.querySelector('#menu [data-role="zoom"] img').getAttribute('src'), location.href).pathname,
     images: [...document.images].map((image) => new URL(image.getAttribute('src'), location.href).pathname) })`);
@@ -5094,7 +5138,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
         built: ((list, paragraph) => [paragraph.textContent, paragraph.getBoundingClientRect().top >= list.getBoundingClientRect().bottom])(document.querySelector('.mn-stack .chips'), document.querySelector('.mn-stack .chips ~ p')),
         shopping: [...document.querySelectorAll('.mn-shopping p:not(.tag)')].filter((node) => !node.closest('.mn-list')).map((node) => node.textContent),
         email: (({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('#contacto a[href^="mailto:"]'))),
-        anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
+        anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
     })()`);
     // Step 5: the copy in order over the warm band, which fades at its foot.
     assert.deepEqual([content.software, content.logo, content.buttons, content.title], [portfolio.software, 0, 0, 'Menú'], `${language}: "Software" in its colour, no logo, no control but the links`);
@@ -5220,7 +5264,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
       for (let index = 0; index < count; index++) {
         await evaluate(`document.querySelectorAll('[data-qa]').forEach((node) => node.removeAttribute('data-qa')); document.querySelectorAll('${selector}')[${index}].setAttribute('data-qa', ''); document.querySelector('[data-qa]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
         await clickOn('[data-qa]');
-        assert.deepEqual(await evaluate(`(() => { document.querySelector('[data-qa]').removeAttribute('data-qa'); return [location.pathname + location.hash, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length, document.querySelector('main').contains(document.activeElement)]; })()`), ['/menu/', 0, false], `${language}: clicking ${selector} ${index + 1} opens nothing`);
+        assert.deepEqual(await evaluate(`(() => { document.querySelector('[data-qa]').removeAttribute('data-qa'); return [${ADDRESS}, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length, document.querySelector('main').contains(document.activeElement)]; })()`), ['/menu/', 0, false], `${language}: clicking ${selector} ${index + 1} opens nothing`);
       }
     }
     assert.ok(before === await evaluate(`document.querySelector('main').outerHTML`), `${language}: the boxes stay empty`);
@@ -5264,11 +5308,11 @@ flow('Flow 45 — Menú panel and project page', async () => {
   await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
   await clickOn('.mn-copy .actions a:first-child');
   await sleep(200);
-  assert.deepEqual(await evaluate(`[location.pathname, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/menu/', '#contacto', true]);
+  assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/menu/', '#contacto', true]);
   for (const [selector, address] of [['.mn-tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#menu']]) {
     await open({ path: PATH });
     await follow(selector);
-    assert.equal(await evaluate('location.pathname + location.hash'), address, `${selector} leads to ${address}`);
+    assert.equal(await evaluate(ADDRESS), address, `${selector} leads to ${address}`);
   }
 
   // Step 18: the CV entry after Mate, Tinta y Disparate, with no count and nothing unfinished, and the bdd-pipeline entry names Menú.
@@ -5517,12 +5561,12 @@ const transitions = async (languages, sizes, half) => {
   };
   // The portfolio, placed on the panel, with no panel left carrying the shared names.
   const placedOn = async (home, how) => {
-    const at = await evaluate(`({ path: location.pathname, hash: location.hash, top: Math.round(document.getElementById(${JSON.stringify(home)}).getBoundingClientRect().top),
+    const at = await evaluate(`({ path: ${PATH_NAME}, hash: location.hash, top: Math.round(document.getElementById(${JSON.stringify(home)}).getBoundingClientRect().top),
       flowing: document.querySelectorAll('.flowing').length })`);
     assert.deepEqual([at.path, at.hash, Math.abs(at.top) <= 2, at.flowing], ['/', `#${home}`, true, 0], `${how}: the portfolio placed on #${home}, nothing left lifted`);
   };
   const usable = async (id, language, how) => {
-    const state = await evaluate(`({ path: location.pathname, lang: document.documentElement.lang, sections: document.querySelectorAll('main section').length })`);
+    const state = await evaluate(`({ path: ${PATH_NAME}, lang: document.documentElement.lang, sections: document.querySelectorAll('main section').length })`);
     assert.deepEqual([state.path, state.lang, state.sections > 3], [`/${id}/`, language, true], `${how}: the page whole, in the same tab`);
   };
 
@@ -5594,11 +5638,11 @@ const transitions = async (languages, sizes, half) => {
   for (const id of Object.keys(SHARED)) {
     const home = projectPage(id).back.href.split('#')[1];
     await open({ fresh: true, hash: `#${home}` });
-    const { seen: opened } = await clickOpensTab(`#${home} .to-page a`, { button: 'middle', read: `({ path: location.pathname, lang: document.documentElement.lang,
+    const { seen: opened } = await clickOpensTab(`#${home} .to-page a`, { button: 'middle', read: `({ path: ${PATH_NAME}, lang: document.documentElement.lang,
       sections: document.querySelectorAll('main section').length, earlier: history.length - 1,
       travelling: document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement?.startsWith('::view-transition')).length })` });
     assert.deepEqual([opened.path, opened.lang, opened.sections > 3, opened.earlier, opened.travelling], [`/${id}/`, 'es', true, 0, 0], `${id}/ in a new tab: whole, with no transition`);
-    assert.equal(await evaluate('location.pathname + location.hash'), `/#${home}`, `${id}/ in a new tab: the portfolio stays`);
+    assert.equal(await evaluate(ADDRESS), `/#${home}`, `${id}/ in a new tab: the portfolio stays`);
   }
 };
 for (const language of ['es', 'en']) {
@@ -5669,35 +5713,45 @@ flow('Flow 48 — Language from the first frame', async () => {
   await Promise.race([back, sleep(1500)]);
   await settle();
   await sleep(300);
-  assert.deepEqual([await evaluate('location.pathname'), await page.language(), await evaluate('document.title')], ['/', 'en', UI.title.en], 'the browser\'s back button arrives in the language switched on reibot/');
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language(), await evaluate('document.title')], ['/', 'es', UI.title.es], 'the browser\'s back button returns to the address left, in its language');
 
-  // Step 4: a browser that refuses storage: a switch lasts for the page, and the next one arrives in Spanish.
+  // Step 4: a browser that refuses storage: the links keep the language switched to.
   await open({ fresh: true, hash: '#reibot', scripts: [NO_STORAGE, FIRST_FRAME] });
   await clickOn('[data-role="language-toggle"]');
   assert.equal(await page.language(), 'en');
   await follow('#reibot .to-page a');
-  await arrivesIn('es', 'reibot', 'refused storage');
+  await arrivesIn('en', 'reibot', 'refused storage');
 
-  // Step 5: scripts off, English stored: Spanish, whole and static, with no toggle and the case still.
+  // Step 5: scripts off: each address in its language, whole and static, with the case still and the toggle a plain link.
   await openIn('en');
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   try {
-    for (const id of [null, 'reibot', 'pyzza', 'bdd-pipeline']) {
+    for (const [language, id] of ['es', 'en'].flatMap((each) => [null, 'reibot', 'pyzza', 'bdd-pipeline'].map((id) => [each, id]))) {
       // Not open(): its settling waits on the page's own scripts and frames, which never come with scripts off.
       const loaded = once('Page.loadEventFired');
-      await send('Page.navigate', { url: `${ORIGIN}/${pathOf(id)}` });
+      await send('Page.navigate', { url: `${ORIGIN}/${language}/${pathOf(id)}` });
       await loaded;
       await sleep(300);
       const still = await evaluate(`({ lang: document.documentElement.lang, title: document.title, toggles: [...document.querySelectorAll('[data-role="language-toggle"]')].filter(${SEEN}).length,
         content: document.querySelectorAll('main section').length, images: [...document.querySelectorAll('main img')].length,
         case: [...document.querySelectorAll('[data-row]')].every((row) => row.dataset.state && row.dataset.state !== 'working') })`);
-      assert.deepEqual([still.lang, still.title, still.toggles, still.content > 3, still.case], ['es', titleOf(id, 'es'), 0, true, true], `${id ?? 'portfolio'}: scripts off`);
-      if (id) assert.ok(still.images > 0, `${id}: its images`);
+      assert.deepEqual([still.lang, still.title, still.toggles, still.content > 3, still.case], [language, titleOf(id, language), 1, true, true], `${language} ${id ?? 'portfolio'}: scripts off`);
+      if (id) assert.ok(still.images > 0, `${language} ${id}: its images`);
       // The case's own rows read as on the live page before any script: the approval in its dashed pill, no empty item left between rows.
       if (!id || id === 'bdd-pipeline') {
         assert.deepEqual(await evaluate(`[getComputedStyle(document.querySelector('.loop [data-row="approval"] span')).borderTopStyle, [...document.querySelectorAll('.loop > li')].filter((item) => !item.textContent.trim() && item.getClientRects().length).length]`),
-          ['dashed', 0], `${id ?? 'portfolio'}: the case's rows as the page first paints them`);
+          ['dashed', 0], `${language} ${id ?? 'portfolio'}: the case's rows as the page first paints them`);
       }
+    }
+    // The toggle followed as a link, and the address with no language sent to Spanish by its refresh.
+    const linked = once('Page.loadEventFired');
+    await send('Page.navigate', { url: `${ORIGIN}/en/reibot/` });
+    await linked;
+    await clickOn('[data-role="language-toggle"]');
+    await until(async () => (await evaluate('location.pathname')) === '/es/reibot/', 'the toggle leads to the other address');
+    for (const id of [null, 'menu']) {
+      await send('Page.navigate', { url: `${ORIGIN}/${pathOf(id)}` });
+      await until(async () => (await evaluate('location.pathname')) === `/es/${pathOf(id)}`, `/${pathOf(id)} sends to Spanish with scripts off`);
     }
   } finally {
     await send('Emulation.setScriptExecutionDisabled', { value: false });
@@ -5712,7 +5766,7 @@ flow('Flow 48 — Language from the first frame', async () => {
     for (const id of [null, 'tareas-hogar', 'turnero', null, 'tareas-hogar', 'turnero']) {
       hold(styles);
       const loaded = once('Page.loadEventFired');
-      await send('Page.navigate', { url: `${ORIGIN}/${pathOf(id)}` });
+      await send('Page.navigate', { url: `${ORIGIN}/en/${pathOf(id)}` });
       await until(() => held.length === (id ? 2 : 1), 'the stylesheets asked for');
       await sleep(200);
       await arrive(styles);
@@ -5726,6 +5780,35 @@ flow('Flow 48 — Language from the first frame', async () => {
   } finally {
     await network(false);
   }
+});
+
+flow('Flow 49 — Addresses with no language', async () => {
+  // Opens an address as typed and waits for the page it sends to; what it asked for comes from the browser's own history.
+  const sentFrom = async (address, target) => {
+    await send('Page.navigate', { url: 'about:blank' });
+    await send('Page.navigate', { url: ORIGIN + address });
+    await until(async () => (await evaluate(`document.readyState === 'complete' ? location.pathname + location.search + location.hash : ''`).catch(() => '')) === target, `${address} sent to ${target}`);
+    await settle();
+  };
+  // Step 1: a first visit goes to Spanish, on the portfolio and on every project page, and keeps the query and the panel.
+  await open({ fresh: true });
+  await sentFrom('/', '/es/');
+  for (const { id } of PAGES) await sentFrom(`/${id}/`, `/es/${id}/`);
+  await sentFrom('/?from=card#germinator', '/es/?from=card#germinator');
+  assert.ok(await evaluate(`Math.abs(document.getElementById('germinator').getBoundingClientRect().top) < 2`), 'the panel of the address is in view');
+
+  // Step 2: with English picked they go to English, and an address with a language keeps its own.
+  await clickOn('[data-role="language-toggle"]');
+  await sentFrom('/', '/en/');
+  for (const { id } of PAGES) await sentFrom(`/${id}/`, `/en/${id}/`);
+  await sentFrom('/#menu', '/en/#menu');
+  await sentFrom('/es/menu/', '/es/menu/');
+  assert.equal(await page.language(), 'es', 'a Spanish address opens in Spanish');
+  await sentFrom('/', '/en/');
+
+  // Step 3: Back leaves the site at once: the address with no language is not in the way.
+  const { entries, currentIndex } = await send('Page.getNavigationHistory');
+  assert.deepEqual(entries.slice(currentIndex - 1).map(({ url }) => url), ['about:blank', `${ORIGIN}/en/`]);
 });
 
 // ---------- Run ----------

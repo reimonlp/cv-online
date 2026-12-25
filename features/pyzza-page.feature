@@ -10,7 +10,7 @@ Feature: Pyzza! page
   # Pyzza! page 1
   Scenario: Pyzza! page 1
     Given I build the portfolio
-    Then dist/ ships pyzza/index.html
+    Then dist/ ships es/pyzza/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R55, R48).
   @s1
@@ -42,7 +42,7 @@ Feature: Pyzza! page
     Then the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow
     And the accent of the Pyzza! project page is the light blue #8bbce8
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R55, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R55, R2, R19).
   @s1
   # Pyzza! page 5
   Scenario: Pyzza! page 5
@@ -356,12 +356,12 @@ Feature: Pyzza! page
       | Spanish  | ¿Sabés cuánto te cuesta de verdad lo que vendés? | Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta. | Volver al portfolio   |
       | English  | Do you know the real cost of what you sell? | I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.         | Back to the portfolio |
 
-  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R55, R5).
+  # The page has exactly these five anchors besides the language toggle, all in the same tab; it links no repository and nothing outside the site (R55, R5).
   @s3 @s17
   # Pyzza! page 26
   Scenario: Pyzza! page 26
     Given I open the Pyzza! project page with no stored language
-    Then the Pyzza! project page has 5 anchors
+    Then the Pyzza! project page has 5 anchors besides the language toggle
     And the Pyzza! project page has <count> anchors to <address> that open in the same tab
     And no anchor of the Pyzza! project page leads outside the site, the mailto link aside
 

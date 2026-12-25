@@ -13,7 +13,7 @@ import { createStylesheet, mediaMatches, parseStylesheet, type Stylesheet } from
 import { animates, shownElement, shownText } from './pieces';
 import { builtFile, openBuilt, type BuiltPage } from './built';
 import { SUBJECTS, type Helpers } from './project';
-import { SITE_ADDRESS, createWorld, pageAddress, type Navigation, type PortfolioWorld } from './world';
+import { SITE_ADDRESS, createWorld, pageAddress, placeOf, type Navigation, type PortfolioWorld } from './world';
 
 type World = PortfolioWorld;
 type Language = 'es' | 'en';
@@ -108,7 +108,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     { pattern: new RegExp(`^${build('(<project>) project page')}$`), run: (w, project, ...rest) => run(w, refOfProject(project), ...rest) }
   ];
 
-  const openId = (w: World) => (w.kind === 'page' ? new URL(w.dom.window.location.href).pathname.replaceAll('/', '') : null);
+  const openId = (w: World) => placeOf(w.dom.window.location.href).id;
   const open = (w: World, ref: Ref) => {
     if (openId(w) !== ref.id) fail(`The ${ref.name} is not open`);
   };
@@ -120,7 +120,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   // Opens a page with no page before it: the open document runs its module as a tab does, unless scripts are off and no module runs at all.
   const visit = (w: World, ref: Ref, kind: Navigation['kind']) => {
     if (w.scriptsOff) {
-      w.nav = { kind, address: addressOf(ref), from: null, transition: false };
+      w.nav = { kind, address: w.entrance(addressOf(ref)), from: null, transition: false };
       return;
     }
     if (ref.id) w.openPage(ref.id, undefined, kind);
@@ -151,7 +151,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   // ---------- The built page a visitor first meets ----------
 
   const arrivals = new WeakMap<Navigation, BuiltPage>();
-  const projectIdOf = (address: string) => PROJECT_IDS.find((id) => new URL(address).pathname === `/${id}/`) ?? null;
+  const projectIdOf = (address: string) => placeOf(address).id;
   const PROJECT_IDS = SUBJECTS.map((page) => page.id);
   const arrival = (w: World, ref?: Ref) => {
     const nav = w.nav ?? fail('No page has been visited');
@@ -165,7 +165,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   };
   // What a document of the built site is laid out with: the stylesheets it links and the ones it holds.
   const cssOf = (document: Document, id: string | null) => {
-    const folder = dirname(builtFile(id));
+    const folder = dirname(builtFile(id, 'es'));
     const linked = Array.from(document.querySelectorAll('link[rel="stylesheet"][href]'))
       .map((link) => normalize(join(folder, (link.getAttribute('href') ?? '').replace(/\?.*$/, ''))));
     return [...linked.map((file) => readFileSync(file, 'utf8')), ...Array.from(document.querySelectorAll('style')).map((style) => style.textContent ?? '')].join('\n');
@@ -253,7 +253,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   };
   const pageView = (w: World, id: string): View => {
     if (openId(w) === id) return currentView(w);
-    if (w.leaving?.kind === 'page' && new URL(w.leaving.address).pathname === `/${id}/`) return leavingView(w, 'page');
+    if (w.leaving?.kind === 'page' && placeOf(w.leaving.address).id === id) return leavingView(w, 'page');
     return fail(`The ${id} project page is neither open nor the one just left`);
   };
   const sharedOf = (project: string) => SHARED[project] ?? fail(`The ${project} pages share no element`);
@@ -316,6 +316,11 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   const steps: StepDefinition[] = [
     // ---------- Opening ----------
     { pattern: /^English was stored by an earlier visit$/, run: (w) => { w.storage.set(STORAGE_KEYS.language, 'en'); } },
+    { pattern: /^I open reimon\.dev(\/\S*|<address>)$/, run: (w, address) => w.open(new URL(address, SITE_ADDRESS).href) },
+    { pattern: /^the address is reimon\.dev(\/\S*|<address>|<opened>)$/, run: (w, address) => {
+      if (w.dom.window.location.href !== new URL(address, SITE_ADDRESS).href) fail(`The address is ${w.dom.window.location.href}`);
+    } },
+    { pattern: /^(English|Spanish|<picked>) was picked on an earlier visit$/, run: (w, language) => { w.storage.set(STORAGE_KEYS.language, languageOf(language)); } },
     { pattern: /^scripts are off$/, run: (w) => { w.scriptsOff = true; } },
     { pattern: /^the browser has no cross-document view transitions$/, run: (w) => { w.supportsTransitions = false; } },
     ...forPage((page) => `I open the ${page} with no stored language`, (w, ref) => { w.storage.delete(STORAGE_KEYS.language); visit(w, ref, 'direct'); }, false),
@@ -334,7 +339,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     { pattern: /^I go forward by the browser's forward button$/, run: (w) => w.go(1) },
     { pattern: /^the (<project>) project page is open in the same tab$/, run: (w, project) => {
       const page = subjectOf(project);
-      if (w.kind !== 'page' || w.dom.window.location.href !== pageAddress(page.id)) fail(`This tab is at ${w.dom.window.location.href}`);
+      if (openId(w) !== page.id) fail(`This tab is at ${w.dom.window.location.href}`);
     } },
 
     // ---------- The page the project's sentence says it is ----------
@@ -504,21 +509,25 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     }),
     // ---------- The first frame ----------
     { pattern: /^dist\/(<file>) holds the content of its page before any script runs$/, run: (w, file) => {
-      const id = file === 'index.html' ? null : file.replace(/\/index\.html$/, '');
-      if (id !== null && !PROJECT_IDS.includes(id)) fail(`dist/${file} is no page of the site`);
+      const { language, id } = placeOf(SITE_ADDRESS + file.replace(/index\.html$/, ''));
+      if (!language) return fail(`dist/${file} is a page of no language`);
       const ref: Ref = id === null ? PORTFOLIO : refOfProject(SUBJECTS.find((page) => page.id === id)!.name);
       const scripts = w.scriptsOff;
       w.scriptsOff = true;
       try {
-        const page = openBuilt(w, { id, address: addressOf(ref), from: null, transition: false });
-        showsAll(viewOfBuilt(page, id), ref, 'es');
+        const page = openBuilt(w, { id, address: SITE_ADDRESS + file.replace(/index\.html$/, ''), from: null, transition: false });
+        showsAll(viewOfBuilt(page, id), ref, language);
       } finally { w.scriptsOff = scripts; }
     } },
     ...forPage((page) => `the first frame of the ${page} is in (English|Spanish), with its lang, tab title and description in (English|Spanish)`, (w, ref, language, again) => {
       if (language !== again) fail('The sentence names two languages');
       const code = languageOf(language);
-      const expected = arrivalLanguage(w.storage.get(STORAGE_KEYS.language), { refused: w.storageRefused, scripts: !w.scriptsOff });
-      if (code !== expected) fail(`A page arrives in ${expected === 'en' ? 'English' : 'Spanish'} with this storage, not in ${language}`);
+      const nav = w.nav ?? fail('No page has been visited');
+      const said = placeOf(nav.address).language;
+      if (code !== said) fail(`The address ${nav.address} does not say ${language}`);
+      // A visit that named no language was sent by the choice picked before; a link keeps the language of the page it is on.
+      const expected = nav.from ? placeOf(nav.from).language : arrivalLanguage(w.storage.get(STORAGE_KEYS.language), { refused: w.storageRefused, scripts: !w.scriptsOff });
+      if (!['back', 'forward'].includes(nav.kind) && code !== expected) fail(`The page should be in ${expected}, not in ${language}`);
       const problems = languageProblems(w, viewOfBuilt(arrival(w, ref), ref.id), ref, code);
       if (problems.length) fail(`The first frame of the ${ref.name} is not in ${language}: ${problems.join('; ')}`);
       firstFrames.set(w, code);
@@ -534,10 +543,12 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (problems.length) fail(`The ${ref.name} is not in Spanish: ${problems.join('; ')}`);
     }),
     ...forPage((page) => `the ${page} shows all its content`, (w, ref) => showsAll(viewOfBuilt(arrival(w, ref), ref.id), ref, 'es')),
-    ...forPage((page) => `the ${page} shows no language toggle`, (w, ref) => {
+    ...forPage((page) => `the language toggle of the ${page} is a link to its English address`, (w, ref) => {
       const view = viewOfBuilt(arrival(w, ref), ref.id);
-      const shown = Array.from(view.document.querySelectorAll('[data-role="language-toggle"]')).filter((node) => shownElement(view.sheet, node, w.media));
-      if (shown.length) fail(`The ${ref.name} shows ${shown.length} language toggle`);
+      const shown = Array.from(view.document.querySelectorAll<HTMLAnchorElement>('a[data-role="language-toggle"]')).filter((node) => shownElement(view.sheet, node, w.media));
+      if (shown.length !== 1) fail(`The ${ref.name} shows ${shown.length} language toggles`);
+      const { language, id } = placeOf(shown[0].href);
+      if (language !== 'en' || id !== ref.id) fail(`The toggle leads to ${shown[0].href}`);
     }),
     ...forPage((page) => `the bdd-pipeline case of the ${page} stands still`, (w, ref) => stillCase(w, viewOfBuilt(arrival(w, ref), ref.id), ref))
   ];

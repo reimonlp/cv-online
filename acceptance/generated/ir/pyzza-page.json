@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships pyzza/index.html"
+      "text" : "dist/ ships es/pyzza/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -794,7 +794,7 @@
       "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Pyzza! project page has 5 anchors"
+      "text" : "the Pyzza! project page has 5 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Pyzza! project page has <count> anchors to <address> that open in the same tab",

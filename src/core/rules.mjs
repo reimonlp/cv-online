@@ -2,7 +2,7 @@ import { PROFILE, externalLinks } from './panels.mjs';
 
 export const LANGUAGES = ['es', 'en'];
 export const DEFAULT_LANGUAGE = 'es';
-// R2, R20 (S8, S21): where the browser remembers the language between visits; the site has one theme, dark, so no theme is stored.
+// R2, R20 (S8, S21): the cookie that remembers the language between visits; the site has one theme, dark, so no theme is stored.
 export const STORAGE_KEYS = { language: 'cv-language' };
 
 // Screens where every panel must fit one screen (R14): portrait phones, a tablet and common desktops.
@@ -104,8 +104,8 @@ export function fullSize(src) {
 
 export const resolveLanguage = (value) => (LANGUAGES.includes(value) ? value : DEFAULT_LANGUAGE);
 
-// R60 (S21, S22): the language a page arrives in, read before its first frame: the stored one when it is
-// a known language; Spanish when nothing is stored, the value is unknown or the storage refuses to be read.
+// R2: the language an address that names none sends to: the stored one when it is a known language; Spanish
+// when nothing is stored, the value is unknown or the storage refuses to be read.
 export function arrivalLanguage(readStored) {
   try { return resolveLanguage(readStored()); } catch { return DEFAULT_LANGUAGE; }
 }

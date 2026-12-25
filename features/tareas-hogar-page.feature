@@ -10,7 +10,7 @@ Feature: Tareas Hogar page
   # Tareas Hogar page 1
   Scenario: Tareas Hogar page 1
     Given I build the portfolio
-    Then dist/ ships tareas-hogar/index.html
+    Then dist/ ships es/tareas-hogar/index.html
 
   # Every text of the page, the hero's callout included, comes from its data in src/core, in the page language (R50, R48).
   @s8 @s10
@@ -47,7 +47,7 @@ Feature: Tareas Hogar page
       | ground  | glow    | accent  |
       | #0b221a | #26543e | #9ed0b4 |
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R50, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R50, R2, R19).
   @s1
   # Tareas Hogar page 5
   Scenario: Tareas Hogar page 5
@@ -405,12 +405,12 @@ Feature: Tareas Hogar page
       | Spanish  | ¿Un producto que tiene que cuidar a quien lo usa?       | Puedo diseñarlo desde la evidencia y probarlo regla por regla. | Volver al portfolio   |
       | English  | A product that has to look after the people who use it? | I can design it from the evidence and test it rule by rule.    | Back to the portfolio |
 
-  # The page has exactly these anchors; only the repository opens a new tab (R50, R5).
+  # The page has exactly these anchors besides the language toggle; only the repository opens a new tab (R50, R5).
   @s15
   # Tareas Hogar page 27
   Scenario: Tareas Hogar page 27
     Given I open the Tareas Hogar project page with no stored language
-    Then the Tareas Hogar project page has 6 anchors
+    Then the Tareas Hogar project page has 6 anchors besides the language toggle
     And the Tareas Hogar project page has <count> anchors to <address> that open in the same tab
     And the Tareas Hogar project page has 1 anchor to https://github.com/neurohogar/tareas-hogar that opens in a new tab without access to the opener
 

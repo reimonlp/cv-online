@@ -12,4 +12,5 @@ describe("First frame", () => {
 	scenario(feature, 4, "First frame 5");
 	scenario(feature, 5, "First frame 6");
 	scenario(feature, 6, "First frame 7");
+	scenario(feature, 7, "First frame 8");
 });

@@ -10,7 +10,7 @@ Feature: Project page
   # Project page 1
   Scenario: Project page 1
     Given I build the portfolio
-    Then dist/ ships bdd-pipeline/index.html
+    Then dist/ ships es/bdd-pipeline/index.html
     And dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/
 
   # No page links to or announces a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/ (R48, R49, R50, R51, R52, R53, R54, R55, R56, R57).
@@ -65,7 +65,7 @@ Feature: Project page
     Given I open the bdd-pipeline project page with no stored language
     Then the bdd-pipeline project page is in Spanish
 
-  # The project page opens in the language the portfolio stored: the same stored choice (R48, R2).
+  # The project page opens in the language of the portfolio it is reached from (R48, R2).
   @s17 @s34
   # Project page 8
   Scenario: Project page 8
@@ -591,7 +591,7 @@ Feature: Project page
   # Project page 44
   Scenario: Project page 44
     Given I open the bdd-pipeline project page with no stored language
-    Then the bdd-pipeline project page has 11 anchors
+    Then the bdd-pipeline project page has 11 anchors besides the language toggle
     And the bdd-pipeline project page has <count> anchors to <address> that open <where>
 
     Examples:

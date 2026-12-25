@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships menu/index.html"
+      "text" : "dist/ ships es/menu/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -713,7 +713,7 @@
       "text" : "I open the Menú project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Menú project page has 7 anchors"
+      "text" : "the Menú project page has 7 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Menú project page has <count> anchors to <address> that open in the same tab",

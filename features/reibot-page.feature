@@ -10,7 +10,7 @@ Feature: reiBOT page
   # reiBOT page 1
   Scenario: reiBOT page 1
     Given I build the portfolio
-    Then dist/ ships reibot/index.html
+    Then dist/ ships es/reibot/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R52, R48).
   @s1
@@ -42,7 +42,7 @@ Feature: reiBOT page
     Then the reiBOT project page's ground is the near-black #0c0203 with a #5a0d08 glow
     And the accent of the reiBOT project page is the red #ff5a45
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R52, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R52, R2, R19).
   @s1
   # reiBOT page 5
   Scenario: reiBOT page 5
@@ -316,12 +316,12 @@ Feature: reiBOT page
       | Spanish  | ¿Tu comunidad vive en grupos de WhatsApp?    | Puedo automatizar lo repetitivo y dejarles a los administradores lo que importa. | Volver al portfolio   |
       | English  | Does your community live in WhatsApp groups? | I can automate the repetitive part and leave the admins what matters.            | Back to the portfolio |
 
-  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R52, R5, R6).
+  # The page has exactly these five anchors besides the language toggle, all in the same tab; it links no repository and nothing outside the site (R52, R5, R6).
   @s3 @s17
   # reiBOT page 23
   Scenario: reiBOT page 23
     Given I open the reiBOT project page with no stored language
-    Then the reiBOT project page has 5 anchors
+    Then the reiBOT project page has 5 anchors besides the language toggle
     And the reiBOT project page has <count> anchors to <address> that open in the same tab
     And no anchor of the reiBOT project page leads outside the site, the mailto link aside
 

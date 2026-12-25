@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships centro-estudiantes/index.html"
+      "text" : "dist/ ships es/centro-estudiantes/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -751,7 +751,7 @@
       "text" : "I open the Centro de Estudiantes project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Centro de Estudiantes project page has 10 anchors"
+      "text" : "the Centro de Estudiantes project page has 10 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Centro de Estudiantes project page has <count> anchors to <address> that open in <tab>",

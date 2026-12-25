@@ -78,9 +78,9 @@ function contrast(foreground: string, background: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-// A page the build ships beside index.html loads its code with the same `?v=` stamp as index.html (§7).
+// Every page the build ships loads its code with the `?v=` stamp of the portfolio (§7).
 function shippedPageIsStamped(file: string) {
-  const stamp = /\?v=([0-9a-f]{10})/.exec(readFileSync(`${BUILD.outputDir}/index.html`, 'utf8'))?.[1] ?? fail('dist/index.html carries no stamp');
+  const stamp = /\?v=([0-9a-f]{10})/.exec(readFileSync(`${BUILD.outputDir}/es/index.html`, 'utf8'))?.[1] ?? fail('dist/es/index.html carries no stamp');
   const code = Array.from(new JSDOM(readFileSync(`${BUILD.outputDir}/${file}`, 'utf8')).window.document.querySelectorAll('link[rel="stylesheet"][href], script[src]'))
     .map((node) => node.getAttribute('href') ?? node.getAttribute('src') ?? '');
   for (const address of code) if (!address.endsWith(`?v=${stamp}`)) fail(`dist/${file} loads ${address}, not stamped with ?v=${stamp}`);
@@ -1233,7 +1233,7 @@ const definitions: StepDefinition[] = [
   ...flow,
   ...varietyDefinitions,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
-  { pattern: /^I reload the portfolio$/, run: (w) => w.open() },
+  { pattern: /^I reload the portfolio$/, run: (w) => w.open(w.dom.window.location.href, 'reload') },
   // The build is deterministic: a dist/ already built from the current sources is the one this build would place. Building it
   // again in every worker swapped dist/ under the steps of other workers that were reading it.
   { pattern: /^I build the portfolio$/, run: () => { if (!existsSync(`${BUILD.outputDir}/index.html`) || staleFiles().length) execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' }); } },
@@ -1268,7 +1268,7 @@ const definitions: StepDefinition[] = [
     if (!['BUTTON', 'A'].includes(control.tagName)) fail(`${control.tagName} is not a native control`);
     control.click();
   } },
-  { pattern: /^the visible language is (Spanish|English)$/, run: (w, name) => {
+  { pattern: /^the visible language is (Spanish|English|<language>)$/, run: (w, name) => {
     const code = languageCode(name);
     if (root(w).lang !== code) fail(`Language is ${root(w).lang}`);
     if (w.document.title !== UI.title[code]) fail(`Title is ${w.document.title}`);
@@ -1296,7 +1296,7 @@ const definitions: StepDefinition[] = [
     if (w.document.querySelector('main [hidden], details, [aria-expanded="false"]')) fail('Collapsed content');
   } },
   { pattern: /^every app screenshot is a button labelled "([^"]+)" followed by its description$/, run: (w, label) => {
-    const shots = APP_SCREENSHOTS.map(([id, src]) => w.document.querySelector(`#${id} img[src="${src}"]`));
+    const shots = APP_SCREENSHOTS.map(([id, src]) => w.document.querySelector(`#${id} img[src="../${src}"]`));
     if (shots.some((shot) => !shot)) fail(`Missing screenshots: ${APP_SCREENSHOTS.filter((_, i) => !shots[i]).map(([, src]) => src)}`);
     for (const shot of shots) {
       const button = shot!.closest('button[data-role="zoom"]');
@@ -1314,7 +1314,7 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^no photo, logo or artwork is a button that enlarges it$/, run: (w) => {
     const zoomable = Array.from(new Set(Array.from(w.document.querySelectorAll('[data-role="zoom"] img')).map((img) => img.getAttribute('src'))));
-    const expected = APP_SCREENSHOTS.map(([, src]) => src);
+    const expected = APP_SCREENSHOTS.map(([, src]) => `../${src}`);
     if (JSON.stringify(zoomable.sort()) !== JSON.stringify([...expected].sort())) fail(`Enlargeable images: ${zoomable}`);
   } },
   { pattern: /^the page shows a progress bar hidden from assistive technology and no progress dots$/, run: (w) => {
@@ -1334,7 +1334,7 @@ const definitions: StepDefinition[] = [
     if (history.length !== 1) fail(`History has ${history.length} entries`);
   } },
   { pattern: /^the address has no panel name$/, run: (w) => {
-    if (w.dom.window.location.href !== 'https://reimon.dev/') fail(`Address is ${w.dom.window.location.href}`);
+    if (w.dom.window.location.href !== 'https://reimon.dev/es/') fail(`Address is ${w.dom.window.location.href}`);
   } },
   { pattern: /^the page has a single main landmark and Tab starts at the language toggle$/, run: (w) => {
     if (w.document.querySelectorAll('main').length !== 1) fail('There must be one main landmark');
@@ -1377,7 +1377,7 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^the contact panel downloads cv\.pdf$/, run: (w) => {
     const download = contactPanel(w).querySelector('[data-role="contact-cv"]');
-    if (download?.getAttribute('href') !== 'cv.pdf' || !download.hasAttribute('download')) fail('Contact CV download missing');
+    if (download?.getAttribute('href') !== '../cv.pdf' || !download.hasAttribute('download')) fail('Contact CV download missing');
   } },
   { pattern: /^no phone number is in the page DOM$/, run: (w) => {
     if (hasPhoneNumber(root(w).outerHTML) || w.document.querySelector('a[href^="tel:"]')) fail('Phone is in the DOM');
@@ -1435,7 +1435,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the hero link "(.+)" downloads cv.pdf$/, run: (w, label) => {
     const download = query(w, '#hero [data-role="cv-download"]');
     if (download.textContent?.trim() !== label) fail(`Download reads ${download.textContent}`);
-    if (download.getAttribute('href') !== DELIVERY.cvPdf || !download.hasAttribute('download')) fail('Download does not fetch cv.pdf');
+    if (download.getAttribute('href') !== `../${DELIVERY.cvPdf}` || !download.hasAttribute('download')) fail('Download does not fetch cv.pdf');
   } },
   { pattern: /^every image below the hero loads lazily$/, run: (w) => {
     const images = Array.from(w.document.querySelectorAll('main > section:not(#hero) img'));
@@ -1447,7 +1447,7 @@ const definitions: StepDefinition[] = [
   { pattern: /^the faculty logo has a narrow version for small screens$/, run: (w) => {
     const source = query(w, '#formacion picture source');
     const narrow = source.getAttribute('srcset') ?? '';
-    if (source.getAttribute('media') !== '(max-width: 719px)' || !existsSync(narrow)) fail('No narrow faculty logo');
+    if (source.getAttribute('media') !== '(max-width: 719px)' || !narrow.startsWith('../') || !existsSync(narrow.slice(3))) fail('No narrow faculty logo');
   } },
   { pattern: /^the page has a title, a description, a link preview image and a favicon$/, run: (w) => {
     const content = (selector: string) => w.document.querySelector(selector)?.getAttribute('content') ?? '';
@@ -1488,7 +1488,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Opening the page ----------
 
-  { pattern: /^the browser refuses local storage$/, run: (w) => { w.storageRefused = true; } },
+  { pattern: /^the browser refuses cookies$/, run: (w) => { w.storageRefused = true; } },
   { pattern: /^I open the portfolio in (.+)$/, run: (w, name) => {
     w.storage.clear();
     w.open();
@@ -2215,7 +2215,7 @@ const definitions: StepDefinition[] = [
     const content = Array.from(frame.children).filter((child) => !child.matches('.bar'));
     if (content.length !== 1 || !content[0].matches('button[data-role="zoom"]')) fail(`The frame holds ${content.map((child) => child.tagName)} besides its bar`);
     const images = Array.from(frame.querySelectorAll('img'));
-    if (images.length !== 1 || images[0].getAttribute('src') !== panel('curso-inicial').shots[0].src) fail('The frame does not hold the capture alone');
+    if (images.length !== 1 || images[0].getAttribute('src') !== `../${panel('curso-inicial').shots[0].src}`) fail('The frame does not hold the capture alone');
     const rebuilt = frame.querySelector('table, tr, td, ul, ol, dl, h1, h2, h3, h4, h5, h6, form, input, select, canvas, [class*="week"], [class*="grid"], [class*="class"]');
     if (rebuilt) fail(`The frame holds a ${rebuilt.tagName.toLowerCase()} of its own`);
   } },

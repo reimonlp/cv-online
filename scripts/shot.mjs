@@ -2,10 +2,12 @@
 // usage: npm run shot -- <file|url> <out.png> [WIDTHxHEIGHT] [<file|url> <out.png> [WIDTHxHEIGHT]]... [--lang es|en]
 //   A local file is served over HTTP from its folder, so its modules load: dist/index.html#formacion.
 //   A project page is served from the site it belongs to: dist/bdd-pipeline/index.html#how-title.
+//   The site's pages live under their language: dist/index.html and dist/menu/index.html mean the one of --lang (es).
 //   Several captures in one call share one Chromium: launching it per capture costs time and memory.
 import { existsSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
+import { BUILD, DEFAULT_LANGUAGE, LANGUAGES } from '../src/core/rules.mjs';
 import { launch, serve, SETTLE } from './browser.mjs';
 import { assertFreshDist, inDist } from './fresh-dist.mjs';
 
@@ -38,11 +40,14 @@ if (shots.some(({ target }) => inDist(target.split('#')[0]))) assertFreshDist();
 
 const servers = new Map();
 async function urlOf(target) {
-  const [file, hash = ''] = target.split('#');
-  if (!existsSync(file)) return target;
-  // A project page's folder holds no src/ of its own: its modules sit next to the folder, in the site.
+  const [named, hash = ''] = target.split('#');
+  if (!existsSync(named)) return target;
+  const inside = relative(BUILD.outputDir, named);
+  const page = inDist(named) && inside.endsWith('index.html') && !LANGUAGES.includes(inside.split(sep)[0]);
+  const file = page ? join(BUILD.outputDir, values.lang ?? DEFAULT_LANGUAGE, inside) : named;
+  // A page's folder holds no src/ of its own: the modules are at the root of the site it belongs to.
   const own = resolve(dirname(file));
-  const folder = !existsSync(join(own, 'src')) && existsSync(join(dirname(own), 'src')) ? dirname(own) : own;
+  const folder = [own, dirname(own), dirname(dirname(own))].find((dir) => existsSync(join(dir, 'src'))) ?? own;
   if (!servers.has(folder)) servers.set(folder, await serve(folder));
   return `${servers.get(folder).origin}/${relative(folder, resolve(file))}${hash ? `#${hash}` : ''}`;
 }
@@ -52,7 +57,6 @@ async function urlOf(target) {
 const tab = await launch();
 let loaded = '';
 try {
-  await tab.prefer({ language: values.lang });
   for (const { target, output, size } of shots) {
     await tab.viewport(size);
     const url = await urlOf(target);

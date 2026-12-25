@@ -159,6 +159,7 @@ export async function launch() {
       // Stores the visitor's language before any page script runs, as if they had picked it earlier.
       async prefer({ language } = {}) {
         if (!language) return;
+        // Refs older than the cookie read it from the local storage (scripts/compare.mjs).
         const write = `localStorage.setItem(${JSON.stringify(STORAGE_KEYS.language)}, ${JSON.stringify(language)});`;
         await send('Page.addScriptToEvaluateOnNewDocument', { source: `try { ${write} } catch {}` });
       },

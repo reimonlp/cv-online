@@ -68,13 +68,57 @@ Feature: Language
       | Curso Inicial 2022      | Curso Inicial 2022 - UNLP Informática |
       | Mate, Tinta y Disparate | disparate.com.ar                      |
 
-  # When the browser refuses local storage the choice lasts for the visit and the page still works (R2).
+  # When the browser refuses cookies the address keeps the choice, and an address with no language opens in Spanish (R2).
   @s2
   # Language 8
   Scenario: Language 8
-    Given the browser refuses local storage
+    Given the browser refuses cookies
     And I open the portfolio with no stored language
     When I activate the language toggle
     Then the visible language is English
     When I reload the portfolio
+    Then the visible language is English
+    When I open reimon.dev/
     Then the visible language is Spanish
+
+  # The address says the language: the same link opens the same for everyone, whatever they picked before (R18, R60).
+  @s2
+  # Language 9
+  Scenario: Language 9
+    Given <picked> was picked on an earlier visit
+    When I open reimon.dev<address>
+    Then the visible language is <language>
+    And the address is reimon.dev<address>
+
+    Examples:
+      | picked  | address         | language |
+      | English | /es/            | Spanish  |
+      | Spanish | /en/            | English  |
+      | English | /es/#formacion  | Spanish  |
+      | Spanish | /en/#germinator | English  |
+
+  # An address with no language, the root and the ones pages had before, leads to the language picked before, with its panel (R18, R2).
+  @s2
+  # Language 10
+  Scenario: Language 10
+    Given <picked> was picked on an earlier visit
+    When I open reimon.dev<address>
+    Then the address is reimon.dev<opened>
+
+    Examples:
+      | picked  | address      | opened          |
+      | English | /            | /en/            |
+      | Spanish | /            | /es/            |
+      | English | /#germinator | /en/#germinator |
+      | English | /menu/       | /en/menu/       |
+      | Spanish | /pyzza/      | /es/pyzza/      |
+
+  # The toggle moves the address to the other language, on the same panel (R18, R19).
+  @s7
+  # Language 11
+  Scenario: Language 11
+    Given I open reimon.dev/es/#cinema
+    When I activate the language toggle
+    Then the address is reimon.dev/en/#cinema
+    When I activate the language toggle
+    Then the address is reimon.dev/es/#cinema

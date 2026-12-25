@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships tareas-hogar/index.html"
+      "text" : "dist/ ships es/tareas-hogar/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -964,7 +964,7 @@
       "text" : "I open the Tareas Hogar project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Tareas Hogar project page has 6 anchors"
+      "text" : "the Tareas Hogar project page has 6 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Tareas Hogar project page has <count> anchors to <address> that open in the same tab",

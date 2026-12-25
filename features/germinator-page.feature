@@ -10,7 +10,7 @@ Feature: Germinator page
   # Germinator page 1
   Scenario: Germinator page 1
     Given I build the portfolio
-    Then dist/ ships germinator/index.html
+    Then dist/ ships es/germinator/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R49, R48).
   @s2 @s10
@@ -42,7 +42,7 @@ Feature: Germinator page
     Then the Germinator project page's ground is the near-black green #070b08 with a #12301f glow
     And the accent of the Germinator project page is the green #38e28d
 
-  # It opens in the language the portfolio stored (R49, R2).
+  # It opens in the language of the portfolio it is reached from (R49, R2).
   @s10
   # Germinator page 5
   Scenario: Germinator page 5
@@ -402,12 +402,12 @@ Feature: Germinator page
       | Spanish  | ¿Un proyecto que cruza hardware y software? | Puedo llevarlo de la placa a la pantalla.   | Volver al portfolio   |
       | English  | A project that spans hardware and software? | I can take it from the board to the screen. | Back to the portfolio |
 
-  # The page has exactly these anchors, all in the same tab; none leads to the repository of Germinator (R49, R5).
+  # The page has exactly these anchors besides the language toggle, all in the same tab; none leads to the repository of Germinator (R49, R5).
   @s25
   # Germinator page 30
   Scenario: Germinator page 30
     Given I open the Germinator project page with no stored language
-    Then the Germinator project page has 6 anchors
+    Then the Germinator project page has 6 anchors besides the language toggle
     And the Germinator project page has <count> anchors to <address> that open in the same tab
 
     Examples:

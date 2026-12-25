@@ -10,7 +10,7 @@ Feature: Curso Inicial page
   # Curso Inicial page 1
   Scenario: Curso Inicial page 1
     Given I build the portfolio
-    Then dist/ ships curso-inicial/index.html
+    Then dist/ ships es/curso-inicial/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R53, R48).
   @s1
@@ -42,7 +42,7 @@ Feature: Curso Inicial page
     Then the Curso Inicial project page's ground is the deep violet #16021f with a #6a1a86 glow
     And the accent of the Curso Inicial project page is the gold #ffc50f
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R53, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R53, R2, R19).
   @s1
   # Curso Inicial page 5
   Scenario: Curso Inicial page 5
@@ -316,12 +316,12 @@ Feature: Curso Inicial page
       | Spanish  | ¿Tus horarios cambian según quién los mire?            | Puedo convertir una grilla complicada en la vista que cada persona necesita. | Volver al portfolio   |
       | English  | Do your timetables change depending on who reads them? | I can turn a complicated grid into the view each person needs.               | Back to the portfolio |
 
-  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R53, R5).
+  # The page has exactly these five anchors besides the language toggle, all in the same tab; it links no repository and nothing outside the site (R53, R5).
   @s3 @s17
   # Curso Inicial page 25
   Scenario: Curso Inicial page 25
     Given I open the Curso Inicial project page with no stored language
-    Then the Curso Inicial project page has 5 anchors
+    Then the Curso Inicial project page has 5 anchors besides the language toggle
     And the Curso Inicial project page has <count> anchors to <address> that open in the same tab
     And no anchor of the Curso Inicial project page leads outside the site, the mailto link aside
 

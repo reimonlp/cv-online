@@ -1,9 +1,11 @@
-// The language choice that the portfolio and the project pages share (R2).
+// The language the reader picked with the toggle (R2). A cookie, because the redirect of an address that names no
+// language is made by the CDN (docs/cloudflare.md), which reads nothing else the browser keeps.
 import { STORAGE_KEYS } from '../core/rules.mjs';
 
-export const storedLanguage = () => {
-  try { return localStorage.getItem(STORAGE_KEYS.language); } catch { return null; }
-};
+const YEAR = 365 * 24 * 60 * 60;
+
+export const languageCookie = (language) => `${STORAGE_KEYS.language}=${language}; path=/; max-age=${YEAR}; SameSite=Lax`;
+
 export const storeLanguage = (language) => {
-  try { localStorage.setItem(STORAGE_KEYS.language, language); } catch { /* private mode: the choice lasts for this visit */ }
+  try { document.cookie = languageCookie(language); } catch { /* cookies refused: the address keeps the choice */ }
 };

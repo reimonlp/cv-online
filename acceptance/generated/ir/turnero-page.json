@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships turnero/index.html"
+      "text" : "dist/ ships es/turnero/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -710,7 +710,7 @@
       "text" : "I open the Turnero project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Turnero project page has 5 anchors"
+      "text" : "the Turnero project page has 5 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Turnero project page has <count> anchors to <address> that open in the same tab",

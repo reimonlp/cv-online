@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
-import { STORAGE_KEYS } from '../../src/core/rules.mjs';
+import { entrancePage } from '../../src/ui/entrance.mjs';
 import { createNetwork, type Network } from './network';
 import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './css';
 
@@ -24,7 +24,15 @@ function runEntry(file: string) {
 export const SITE_ADDRESS = 'https://reimon.dev/';
 /** The project pages (R48, R49), by the folder each is served from. */
 export const PROJECT_PAGES = ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu'];
+/** An address with no language (R18): the site sends it to the one picked before, or to Spanish. */
 export const pageAddress = (id: string) => `${SITE_ADDRESS}${id}/`;
+
+/** What an address of the site names: its language, if it says one, and its project, if any. */
+export function placeOf(address: string): { language: 'es' | 'en' | null; id: string | null } {
+  const [, language, id] = /^\/(?:(es|en)\/)?(?:([\w-]+)\/)?$/.exec(new URL(address).pathname) ?? [];
+  if (id && !PROJECT_PAGES.includes(id)) throw new Error(`${address} is no page of the site`);
+  return { language: (language as 'es' | 'en') ?? null, id: id ?? null };
+}
 
 export const SIZES = {
   desktop: { width: 1280, height: 720 },
@@ -69,6 +77,8 @@ export interface PortfolioWorld {
   scrolled: string[];
   timers: { now: number; queue: Timer[]; fired: number };
   open: (address?: string, kind?: Navigation['kind']) => void;
+  /** Where an address with no language sends the visitor (R18). */
+  entrance: (address: string) => string;
   openPage: (id: string, address?: string, kind?: Navigation['kind']) => void;
   /** Follows an address of the site the way a browser does: the other document opens in the same tab. */
   navigate: (address: string) => void;
@@ -102,6 +112,15 @@ function linkedStyles(document: Document, file: string) {
 // Opens index.html as a visitor would: the real src/main.mjs runs against a jsdom window that has the
 // browser parts jsdom lacks (storage that may refuse, matchMedia, IntersectionObserver, dialogs), and
 // the steps move the page the way a visitor does: scrolling, resizing, printing, pressing keys.
+/** The cookies of the site, kept by the world from one page to the next: a browser that refuses them holds none and says nothing. */
+export const cookieJar = (world: PortfolioWorld) => ({
+  get cookie() { return world.storageRefused ? '' : [...world.storage].map(([name, value]) => `${name}=${value}`).join('; '); },
+  set cookie(line: string) {
+    const [, name, value] = /^([^=;]+)=([^;]*)/.exec(line) ?? [];
+    if (!world.storageRefused && name) world.storage.set(name, value);
+  }
+});
+
 export function createWorld(): PortfolioWorld {
   const world = {
     storage: new Map<string, string>(),
@@ -198,9 +217,20 @@ export function createWorld(): PortfolioWorld {
     }
   };
 
-  const storage = {
-    getItem: (key: string) => { if (world.storageRefused) throw new Error('Storage refused'); return world.storage.get(key) ?? null; },
-    setItem: (key: string, value: string) => { if (world.storageRefused) throw new Error('Storage refused'); world.storage.set(key, String(value)); }
+  // The page behind an address with no language, as built: its own script sends the visitor on, or its refresh with scripts off.
+  world.entrance = (address) => {
+    const { language, id } = placeOf(address);
+    if (language) return address;
+    const { document } = new JSDOM(entrancePage(id ?? '')).window;
+    const base = new URL(address);
+    if (world.scriptsOff) {
+      const refresh = /url=([^"]+)/.exec(document.querySelector('noscript')?.innerHTML ?? '')?.[1] ?? '';
+      return new URL(refresh, base).href;
+    }
+    let sent = '';
+    const location = { search: base.search, hash: base.hash, replace: (to: string) => { sent = to; } };
+    new Function('document', 'location', document.querySelector('script')!.textContent!)(cookieJar(world), location);
+    return new URL(sent, base).href;
   };
 
   // Opens one document of the site as a visitor would: the file, at its address, with its own stylesheets and entry script.
@@ -208,13 +238,17 @@ export function createWorld(): PortfolioWorld {
     world.dom = new JSDOM(readFileSync(file, 'utf8'), { url: address, pretendToBeVisual: true });
     const { window } = world.dom;
     world.document = window.document;
+    // The source is one for both languages; the build gives each its own file, which arrives with its `lang`.
+    world.document.documentElement.lang = placeOf(address).language!;
+    const jar = cookieJar(world);
+    Object.defineProperty(world.document, 'cookie', { get: () => jar.cookie, set: (line: string) => { jar.cookie = line; }, configurable: true });
     world.kind = kind;
     if (kind === 'portfolio') Object.assign(world, portfolio);
     else {
       world.cssSource = linkedStyles(world.document, file).map((css) => readFileSync(css, 'utf8')).join('\n');
       world.sheet = createStylesheet(world.cssSource);
     }
-    world.state = { language: world.storage.get(STORAGE_KEYS.language) ?? null, panel: 0 };
+    world.state = { language: placeOf(address).language, panel: 0 };
     world.focused = null;
     world.viewport = { panel: 'hero', share: new Map(), elements: new Map() };
     world.scrolled = [];
@@ -249,7 +283,6 @@ export function createWorld(): PortfolioWorld {
     const globals = {
       document: world.document,
       Image: window.Image,
-      localStorage: storage,
       addEventListener: window.addEventListener.bind(window),
       requestAnimationFrame: (run: () => void) => { run(); return 0; },
       matchMedia: (query: string) => {
@@ -280,12 +313,13 @@ export function createWorld(): PortfolioWorld {
   };
   const visit = (address: string) => {
     const target = new URL(address);
-    const page = PROJECT_PAGES.find((id) => target.pathname === `/${id}/`);
+    const page = placeOf(address).id;
     if (page) launch(`${page}/index.html`, target.href, 'page');
     else launch('index.html', target.href, 'portfolio');
   };
   // A visit with no page before it: a direct visit, a reload or a new tab.
-  const start = (address: string, kind: Navigation['kind'] = 'direct') => {
+  const start = (asked: string, kind: Navigation['kind'] = 'direct') => {
+    const address = world.entrance(asked);
     world.leaving = null;
     visit(address);
     world.history = { entries: [address], index: 0 };
@@ -296,6 +330,8 @@ export function createWorld(): PortfolioWorld {
   // The page being left is told a view transition starts (pageswap) when the browser has them, and its document is kept as it was.
   const leave = (address: string, kind: Navigation['kind']) => {
     const from = world.dom.window.location.href;
+    // The page may have replaced its own address: a panel in view, a switch of language.
+    world.history.entries[world.history.index] = from;
     if (world.supportsTransitions) {
       const event = new world.dom.window.Event('pageswap');
       Object.assign(event, { viewTransition: {}, activation: { from: { url: from }, entry: { url: address } } });

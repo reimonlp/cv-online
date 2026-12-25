@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships curso-inicial/index.html"
+      "text" : "dist/ ships es/curso-inicial/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -690,7 +690,7 @@
       "text" : "I open the Curso Inicial project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Curso Inicial project page has 5 anchors"
+      "text" : "the Curso Inicial project page has 5 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Curso Inicial project page has <count> anchors to <address> that open in the same tab",

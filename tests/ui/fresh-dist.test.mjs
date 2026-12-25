@@ -18,18 +18,18 @@ test('a site just built from the sources is fresh; changed, missing and left ove
     execFileSync('node', ['src/ui/build.mjs'], { cwd: work, stdio: 'ignore' });
     const site = join(work, 'dist');
     assert.deepEqual(staleFiles(work, site), []);
-    assert.match(readFileSync(join(site, 'index.html'), 'utf8'), new RegExp(`\\?v=${sourceVersion(work)}`), 'the build stamps the version of its sources');
+    assert.match(readFileSync(join(site, 'es/index.html'), 'utf8'), new RegExp(`\\?v=${sourceVersion(work)}`), 'the build stamps the version of its sources');
 
     appendFileSync(join(site, 'src/ui/styles.css'), '/* old */');
-    const germinator = join(site, 'germinator/index.html');
+    const germinator = join(site, 'en/germinator/index.html');
     writeFileSync(germinator, readFileSync(germinator, 'utf8').replaceAll(sourceVersion(work), '0000000000'));
     rmSync(join(site, 'src/project.mjs'));
     writeFileSync(join(site, 'src/ui/removed.mjs'), '');
-    assert.deepEqual(staleFiles(work, site).sort(), ['germinator/index.html', 'src/project.mjs', 'src/ui/removed.mjs', 'src/ui/styles.css']);
+    assert.deepEqual(staleFiles(work, site).sort(), ['en/germinator/index.html', 'src/project.mjs', 'src/ui/removed.mjs', 'src/ui/styles.css']);
 
     // A changed source changes the version, so every prerendered page is from other sources.
     appendFileSync(join(work, 'src/ui/project.css'), '/* new */');
-    const pages = ['index.html', ...PAGES.map((page) => `${page.id}/index.html`)];
+    const pages = ['es', 'en'].flatMap((language) => [`${language}/index.html`, ...PAGES.map((page) => `${language}/${page.id}/index.html`)]);
     assert.deepEqual(staleFiles(work, site).filter((file) => file.endsWith('index.html')).sort(), pages.sort());
   } finally {
     rmSync(work, { recursive: true, force: true });

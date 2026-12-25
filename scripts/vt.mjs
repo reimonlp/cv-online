@@ -9,7 +9,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { PAGES } from '../src/core/pages.mjs';
-import { BUILD } from '../src/core/rules.mjs';
+import { pagePath } from '../src/core/addresses.mjs';
+import { BUILD, DEFAULT_LANGUAGE } from '../src/core/rules.mjs';
 import { launch, serve } from './browser.mjs';
 import { assertFreshDist } from './fresh-dist.mjs';
 
@@ -42,8 +43,9 @@ const tab = await launch();
 // The portfolio opened at the page's panel, where a visitor clicks it: `#centro-estudiantes` for centro-estudiantes.
 const project = PAGES.find((item) => item.id === page);
 if (!project) throw new Error(`no project page ${page}`);
-const index = `${server.origin}/#${project.back.href.split('#')[1]}`;
-const target = `${server.origin}/${page}/`;
+const [home, there] = [`/${pagePath(DEFAULT_LANGUAGE)}`, `/${pagePath(DEFAULT_LANGUAGE, page)}`];
+const index = `${server.origin}${home}#${project.back.href.split('#')[1]}`;
+const target = `${server.origin}${there}`;
 // Waits for the arrival at `path` and returns what RECORD stored, after the transition had time to end.
 const arrival = async (path, settle = 900) => {
   for (let i = 0; i < 100; i++) {
@@ -63,9 +65,9 @@ try {
     for (let run = 0; run < Number(values.runs); run++) {
       await tab.open(index);
       await tab.evaluate(`sessionStorage.removeItem('vt'); location.href = ${JSON.stringify(target)}`);
-      if ((await arrival(`/${page}/`)) === 'true') forward++;
+      if ((await arrival(there)) === 'true') forward++;
       await tab.evaluate(`sessionStorage.removeItem('vt'); history.back()`);
-      if ((await arrival('/')) === 'true') back++;
+      if ((await arrival(home)) === 'true') back++;
     }
     console.log(`${page} latency ${values.latency}ms: forward ${forward}/${values.runs}, back ${back}/${values.runs}`);
   } else {
@@ -77,13 +79,13 @@ try {
         if (values.back) {
           await tab.open(index);
           await tab.evaluate(`location.href = ${JSON.stringify(target)}`);
-          await arrival(`/${page}/`, 300);
+          await arrival(there, 300);
           await tab.evaluate(`sessionStorage.setItem('vt-at', '${fraction}'); sessionStorage.removeItem('vt'); history.back()`);
-          state = await arrival('/', 0);
+          state = await arrival(home, 0);
         } else {
           await tab.open(index);
           await tab.evaluate(`sessionStorage.setItem('vt-at', '${fraction}'); sessionStorage.removeItem('vt'); location.href = ${JSON.stringify(target)}`);
-          state = await arrival(`/${page}/`, 0);
+          state = await arrival(there, 0);
         }
       }
       await tab.evaluate(`sessionStorage.removeItem('vt-at')`).catch(() => {});

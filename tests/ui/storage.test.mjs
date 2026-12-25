@@ -1,24 +1,23 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
+import { JSDOM } from 'jsdom';
 import { STORAGE_KEYS } from '../../src/core/rules.mjs';
-import { storeLanguage, storedLanguage } from '../../src/ui/storage.mjs';
+import { storeLanguage } from '../../src/ui/storage.mjs';
 
-const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-const use = (storage) => Object.defineProperty(globalThis, 'localStorage', { value: storage, configurable: true, writable: true });
-afterEach(() => (original ? Object.defineProperty(globalThis, 'localStorage', original) : delete globalThis.localStorage));
+afterEach(() => delete globalThis.document);
 
-test('R2: the language is stored under its key and read back', () => {
-  const kept = new Map();
-  use({ getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) });
-  assert.equal(storedLanguage(), null);
+test('R2: the language is kept in one cookie of the whole site, whatever the page it is picked on', () => {
+  const { window } = new JSDOM('', { url: 'https://reimon.dev/en/menu/' });
+  globalThis.document = window.document;
   storeLanguage('en');
-  assert.deepEqual([...kept], [[STORAGE_KEYS.language, 'en']]);
-  assert.equal(storedLanguage(), 'en');
+  storeLanguage('es');
+  storeLanguage('en');
+  assert.equal(window.document.cookie, `${STORAGE_KEYS.language}=en`);
+  window.history.replaceState(null, '', '/');
+  assert.equal(window.document.cookie, `${STORAGE_KEYS.language}=en`, 'read at the root, where the redirect needs it');
 });
 
-test('R2: a browser that refuses storage reads as no choice and storing does not throw', () => {
-  const refuse = () => { throw new Error('refused'); };
-  use({ getItem: refuse, setItem: refuse });
-  assert.equal(storedLanguage(), null);
+test('R2: a browser that refuses cookies does not break the switch', () => {
+  globalThis.document = { set cookie(_) { throw new Error('refused'); } };
   assert.doesNotThrow(() => storeLanguage('en'));
 });

@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships reibot/index.html"
+      "text" : "dist/ ships es/reibot/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -702,7 +702,7 @@
       "text" : "I open the reiBOT project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the reiBOT project page has 5 anchors"
+      "text" : "the reiBOT project page has 5 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the reiBOT project page has <count> anchors to <address> that open in the same tab",

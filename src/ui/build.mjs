@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { ROOT, pagePath } from '../core/addresses.mjs';
 import { BUILD, DEFAULT_LANGUAGE, DELIVERY, LANGUAGES } from '../core/rules.mjs';
 import { JSDOM } from 'jsdom';
 import { PAGES, projectPage } from '../core/pages.mjs';
-import { addArrivals, prerendered } from './arrival.mjs';
+import { entrancePage } from './entrance.mjs';
 import { PANEL_OF, loaderScript } from './flow.mjs';
 import { renderProjectPage } from './project.mjs';
 import { renderPage } from './render.mjs';
@@ -18,10 +19,8 @@ const files = (dir) => readdirSync(dir, { withFileTypes: true })
 const staging = `tmp/build-${process.pid}`;
 rmSync(staging, { recursive: true, force: true });
 mkdirSync(`${staging}/src`, { recursive: true });
-cpSync('index.html', `${staging}/index.html`);
-// The project pages (R48): one folder per page, served at `<id>/`, and none for any other project.
+// The project pages (R48): one folder per page, and none for any other project.
 const pages = PAGES.map((page) => `${page.id}/index.html`);
-for (const page of pages) cpSync(page, `${staging}/${page}`);
 cpSync('src', `${staging}/src`, { recursive: true });
 cpSync(DELIVERY.cvPdf, `${staging}/${DELIVERY.cvPdf}`);
 cpSync(DELIVERY.cvHtml, `${staging}/${DELIVERY.cvHtml}`);
@@ -38,8 +37,6 @@ for (const file of ['index.html', ...pages, ...files('src')]) hash.update(file).
 const version = hash.digest('hex').slice(0, 10);
 
 const rewrite = (file, pattern) => writeFileSync(file, readFileSync(file, 'utf8').replace(pattern, `$1?v=${version}$2`));
-rewrite(`${staging}/index.html`, /((?:href|src)="\.\/src\/[^"?]+\.(?:css|mjs))(")/g);
-for (const page of pages) rewrite(`${staging}/${page}`, /((?:href|src)="\.\.\/src\/[^"?]+\.(?:css|mjs))(")/g);
 for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'))) {
   rewrite(file, /(from '\.{1,2}\/[^'?]+\.mjs)(')/g);
 }
@@ -47,12 +44,12 @@ for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'
 // The CDN also lets browsers keep cv.pdf for hours: its link carries a version of its own, so an updated CV is a new address.
 const cvVersion = createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10);
 const cvAddress = `${DELIVERY.cvPdf}?v=${cvVersion}`;
-const versionCv = (file, before, after) => {
-  const source = readFileSync(file, 'utf8');
-  if (!source.includes(before)) throw new Error(`${file}: no ${before} to version`);
-  writeFileSync(file, source.replaceAll(before, after));
+const versionCv = (source, before, after) => {
+  if (!source.includes(before)) throw new Error(`no ${before} to version`);
+  return source.replaceAll(before, after);
 };
-versionCv(`${staging}/src/core/rules.mjs`, `cvPdf: '${DELIVERY.cvPdf}'`, `cvPdf: '${cvAddress}'`);
+const rules = `${staging}/src/core/rules.mjs`;
+writeFileSync(rules, versionCv(readFileSync(rules, 'utf8'), `cvPdf: '${DELIVERY.cvPdf}'`, `cvPdf: '${cvAddress}'`));
 
 // Every module the entry reaches through its imports, as addresses from `base`, each with its version.
 const modulesFrom = (base, entry) => {
@@ -68,31 +65,29 @@ const modulesFrom = (base, entry) => {
   return [...found];
 };
 
-// Every page arrives rendered, so a view transition has the whole page to show: in the default language in
-// place and in the others as templates, which an inline script swaps in for the stored language before the first
-// frame (ui/arrival, R60). Its module loads afterwards (ui/flow) and brings it to life.
-const prerender = (file, render, { panels, page } = {}) => {
-  const source = readFileSync(file, 'utf8');
-  const renderIn = (language) => {
-    const dom = new JSDOM(source);
-    render(dom.window.document, language);
-    return dom;
-  };
-  const dom = renderIn(DEFAULT_LANGUAGE);
+// The sources sit one level above the folder of their language: the addresses of their own tags go one level up.
+const deeper = (source) => source
+  .replace(/((?:href|src)=")(?:\.\/|(?=\.\.\/))/g, '$1../')
+  .replace(/(imagesrcset=")([^"]+)/g, (_, name, set) => name + set.replaceAll('./', '../'))
+  .replace(/((?:href|src)="(?:\.\.\/)+src\/[^"?]+\.(?:css|mjs))"/g, `$1?v=${version}"`);
+
+// Every page arrives rendered, in a file for each language (R60), so a search engine reads each one at its address and
+// a view transition has the whole page to show. Its module loads afterwards (ui/flow) and brings it to life.
+const prerender = (language, page) => {
+  const id = page?.id ?? '';
+  const folder = join(staging, pagePath(language, id));
+  const dom = new JSDOM(deeper(readFileSync(join(id, 'index.html'), 'utf8')));
   const { document } = dom.window;
-  prerendered(document, DEFAULT_LANGUAGE);
-  const others = LANGUAGES.filter((language) => language !== DEFAULT_LANGUAGE)
-    .map((language) => prerendered(renderIn(language).window.document, language));
-  const arrival = addArrivals(document, others);
+  if (page) renderProjectPage(document, { language }, projectPage(id));
+  else renderPage(document, { language, panel: 0 });
   const script = document.querySelector('script[type="module"][src]');
   const loader = document.createElement('script');
   loader.id = 'arrival';
   const entry = script.getAttribute('src');
-  loader.textContent = `${arrival}\n${loaderScript(entry, panels, modulesFrom(dirname(file), entry))}`;
+  loader.textContent = loaderScript(entry, page ? undefined : PANEL_OF, modulesFrom(folder, entry));
   script.replaceWith(loader);
-  // Rendering waits for the mark after this script, so the page is never painted in a language it then leaves. Waiting
-  // for the script itself is not enough: it runs only once the stylesheets are there, and a frame painted in between
-  // also missed the `pagereveal` that loads the module, which left the page dead.
+  // Rendering waits for the mark after this script: it runs only once the stylesheets are there, and a frame painted
+  // before it missed the `pagereveal` that loads the module, which left the page dead.
   const arrived = document.createElement('template');
   arrived.id = 'arrived';
   loader.after(arrived);
@@ -100,13 +95,21 @@ const prerender = (file, render, { panels, page } = {}) => {
   Object.assign(expect, { rel: 'expect', href: '#arrived' });
   expect.setAttribute('blocking', 'render');
   document.head.append(expect);
-  if (page) addShareCard(document, page);
-  writeFileSync(file, dom.serialize());
+  addShareCard(document, language, page);
+  mkdirSync(folder, { recursive: true });
+  const html = dom.serialize();
+  writeFileSync(join(folder, 'index.html'), page ? html : versionCv(html, `href="${ROOT.portfolio}${DELIVERY.cvPdf}"`, `href="${ROOT.portfolio}${cvAddress}"`));
 };
-prerender(`${staging}/index.html`, (document, language) => renderPage(document, { language, panel: 0 }), { panels: PANEL_OF });
-versionCv(`${staging}/index.html`, `href="${DELIVERY.cvPdf}"`, `href="${cvAddress}"`);
-for (const page of PAGES) {
-  prerender(`${staging}/${page.id}/index.html`, (document, language) => renderProjectPage(document, { language }, projectPage(page.id)), { page });
+// The address without a language sends to one of them (ui/entrance).
+const entrance = (page) => {
+  const dom = new JSDOM(entrancePage(page?.id));
+  addShareCard(dom.window.document, DEFAULT_LANGUAGE, page);
+  mkdirSync(join(staging, page?.id ?? ''), { recursive: true });
+  writeFileSync(join(staging, page?.id ?? '', 'index.html'), dom.serialize());
+};
+for (const page of [undefined, ...PAGES]) {
+  for (const language of LANGUAGES) prerender(language, page);
+  entrance(page);
 }
 
 // The finished site takes the place of the last one in a single move, so a build running at the same

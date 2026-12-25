@@ -11,27 +11,49 @@
       "parameters" : [ "file" ]
     } ],
     "examples" : [ {
-      "file" : "index.html"
+      "file" : "es/index.html"
     }, {
-      "file" : "bdd-pipeline/index.html"
+      "file" : "es/bdd-pipeline/index.html"
     }, {
-      "file" : "germinator/index.html"
+      "file" : "es/germinator/index.html"
     }, {
-      "file" : "tareas-hogar/index.html"
+      "file" : "es/tareas-hogar/index.html"
     }, {
-      "file" : "turnero/index.html"
+      "file" : "es/turnero/index.html"
     }, {
-      "file" : "reibot/index.html"
+      "file" : "es/reibot/index.html"
     }, {
-      "file" : "curso-inicial/index.html"
+      "file" : "es/curso-inicial/index.html"
     }, {
-      "file" : "cinema/index.html"
+      "file" : "es/cinema/index.html"
     }, {
-      "file" : "pyzza/index.html"
+      "file" : "es/pyzza/index.html"
     }, {
-      "file" : "centro-estudiantes/index.html"
+      "file" : "es/centro-estudiantes/index.html"
     }, {
-      "file" : "menu/index.html"
+      "file" : "es/menu/index.html"
+    }, {
+      "file" : "en/index.html"
+    }, {
+      "file" : "en/bdd-pipeline/index.html"
+    }, {
+      "file" : "en/germinator/index.html"
+    }, {
+      "file" : "en/tareas-hogar/index.html"
+    }, {
+      "file" : "en/turnero/index.html"
+    }, {
+      "file" : "en/reibot/index.html"
+    }, {
+      "file" : "en/curso-inicial/index.html"
+    }, {
+      "file" : "en/cinema/index.html"
+    }, {
+      "file" : "en/pyzza/index.html"
+    }, {
+      "file" : "en/centro-estudiantes/index.html"
+    }, {
+      "file" : "en/menu/index.html"
     } ]
   }, {
     "name" : "First frame 2",
@@ -127,12 +149,6 @@
       "project" : "reiBOT",
       "way" : "the back link of the reiBOT project page"
     }, {
-      "project" : "reiBOT",
-      "way" : "the browser's back button"
-    }, {
-      "project" : "Pyzza!",
-      "way" : "the browser's back button"
-    }, {
       "project" : "Cinema CEFI",
       "way" : "the back link of the Cinema CEFI project page"
     } ]
@@ -164,7 +180,7 @@
     "name" : "First frame 5",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the browser refuses local storage"
+      "text" : "the browser refuses cookies"
     }, {
       "keyword" : "And",
       "text" : "I open the portfolio with no stored language"
@@ -177,12 +193,18 @@
       "parameters" : [ "project" ]
     }, {
       "keyword" : "Then",
-      "text" : "the first frame of the <project> project page is in Spanish, with its lang, tab title and description in Spanish",
+      "text" : "the first frame of the <project> project page is in English, with its lang, tab title and description in English",
       "parameters" : [ "project" ]
     }, {
       "keyword" : "And",
       "text" : "the language of the <project> project page never changes in view",
       "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open reimon.dev/"
+    }, {
+      "keyword" : "Then",
+      "text" : "the address is reimon.dev/es/"
     } ],
     "examples" : [ {
       "project" : "reiBOT"
@@ -213,7 +235,7 @@
       "parameters" : [ "page" ]
     }, {
       "keyword" : "And",
-      "text" : "the <page> shows no language toggle",
+      "text" : "the language toggle of the <page> is a link to its English address",
       "parameters" : [ "page" ]
     } ],
     "examples" : [ {
@@ -243,6 +265,33 @@
       "page" : "portfolio"
     }, {
       "page" : "bdd-pipeline project page"
+    } ]
+  }, {
+    "name" : "First frame 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I activate the <project> panel's detail link",
+      "parameters" : [ "project" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "I go back to the portfolio by the browser's back button"
+    }, {
+      "keyword" : "Then",
+      "text" : "the first frame of the portfolio is in Spanish, with its lang, tab title and description in Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "the language of the portfolio never changes in view"
+    } ],
+    "examples" : [ {
+      "project" : "reiBOT"
+    }, {
+      "project" : "Pyzza!"
     } ]
   } ]
 }

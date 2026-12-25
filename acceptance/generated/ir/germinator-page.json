@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships germinator/index.html"
+      "text" : "dist/ ships es/germinator/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -970,7 +970,7 @@
       "text" : "I open the Germinator project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Germinator project page has 6 anchors"
+      "text" : "the Germinator project page has 6 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Germinator project page has <count> anchors to <address> that open in the same tab",

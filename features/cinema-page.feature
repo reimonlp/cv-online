@@ -10,7 +10,7 @@ Feature: Cinema CEFI page
   # Cinema CEFI page 1
   Scenario: Cinema CEFI page 1
     Given I build the portfolio
-    Then dist/ ships cinema/index.html
+    Then dist/ ships es/cinema/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R54, R48).
   @s1
@@ -42,7 +42,7 @@ Feature: Cinema CEFI page
     Then the Cinema CEFI project page's ground is the midnight blue #050915 with a #14244f glow
     And the accent of the Cinema CEFI project page is the amber #ffc65c
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R54, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R54, R2, R19).
   @s1
   # Cinema CEFI page 5
   Scenario: Cinema CEFI page 5
@@ -355,12 +355,12 @@ Feature: Cinema CEFI page
       | Spanish  | ¿Tu comunidad tiene que decidir algo cada semana?        | Puedo construir una votación simple, con reglas claras y resultados a la vista de todos. | Volver al portfolio   |
       | English  | Does your community have to decide something every week? | I can build a simple vote, with clear rules and results in plain sight.                  | Back to the portfolio |
 
-  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R54, R5).
+  # The page has exactly these five anchors besides the language toggle, all in the same tab; it links no repository and nothing outside the site (R54, R5).
   @s3 @s17
   # Cinema CEFI page 25
   Scenario: Cinema CEFI page 25
     Given I open the Cinema CEFI project page with no stored language
-    Then the Cinema CEFI project page has 5 anchors
+    Then the Cinema CEFI project page has 5 anchors besides the language toggle
     And the Cinema CEFI project page has <count> anchors to <address> that open in the same tab
     And no anchor of the Cinema CEFI project page leads outside the site, the mailto link aside
 

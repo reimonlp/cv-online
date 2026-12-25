@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships cinema/index.html"
+      "text" : "dist/ ships es/cinema/index.html"
     } ],
     "examples" : [ ]
   }, {
@@ -787,7 +787,7 @@
       "text" : "I open the Cinema CEFI project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Cinema CEFI project page has 5 anchors"
+      "text" : "the Cinema CEFI project page has 5 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Cinema CEFI project page has <count> anchors to <address> that open in the same tab",

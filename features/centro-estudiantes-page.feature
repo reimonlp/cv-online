@@ -10,7 +10,7 @@ Feature: Centro de Estudiantes page
   # Centro de Estudiantes page 1
   Scenario: Centro de Estudiantes page 1
     Given I build the portfolio
-    Then dist/ ships centro-estudiantes/index.html
+    Then dist/ ships es/centro-estudiantes/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R56, R48).
   @s1
@@ -42,7 +42,7 @@ Feature: Centro de Estudiantes page
     Then the Centro de Estudiantes project page's ground is #100d18 with a violet #7c3aed glow and a gold #f5c518 glow
     And the accent of the Centro de Estudiantes project page is the lilac #c59bff
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R56, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R56, R2, R19).
   @s1
   # Centro de Estudiantes page 5
   Scenario: Centro de Estudiantes page 5
@@ -339,7 +339,7 @@ Feature: Centro de Estudiantes page
   # Centro de Estudiantes page 25
   Scenario: Centro de Estudiantes page 25
     Given I open the Centro de Estudiantes project page with no stored language
-    Then the Centro de Estudiantes project page has 10 anchors
+    Then the Centro de Estudiantes project page has 10 anchors besides the language toggle
     And the Centro de Estudiantes project page has <count> anchors to <address> that open in <tab>
     And no anchor of the Centro de Estudiantes project page leads outside the site, the mailto link and the two playlists aside
 

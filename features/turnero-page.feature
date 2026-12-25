@@ -10,7 +10,7 @@ Feature: Turnero page
   # Turnero page 1
   Scenario: Turnero page 1
     Given I build the portfolio
-    Then dist/ ships turnero/index.html
+    Then dist/ ships es/turnero/index.html
 
   # Every text of the page comes from its data in src/core, in the page language (R51, R48).
   @s1
@@ -46,7 +46,7 @@ Feature: Turnero page
       | ground  | glow    | accent  |
       | #120812 | #3b1438 | #d986cf |
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R51, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R51, R2, R19).
   @s1
   # Turnero page 5
   Scenario: Turnero page 5
@@ -322,12 +322,12 @@ Feature: Turnero page
       | Spanish  | ¿Tu atención al público todavía depende de una fila? | Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.     | Volver al portfolio   |
       | English  | Does your front desk still depend on a line?         | I can design the system and get it running on the hardware you already have. | Back to the portfolio |
 
-  # The page has exactly these five anchors, all in the same tab; it links no repository and nothing outside the site (R51, R5).
+  # The page has exactly these five anchors besides the language toggle, all in the same tab; it links no repository and nothing outside the site (R51, R5).
   @s3 @s17
   # Turnero page 23
   Scenario: Turnero page 23
     Given I open the Turnero project page with no stored language
-    Then the Turnero project page has 5 anchors
+    Then the Turnero project page has 5 anchors besides the language toggle
     And the Turnero project page has <count> anchors to <address> that open in the same tab
     And no anchor of the Turnero project page leads outside the site, the mailto link aside
 

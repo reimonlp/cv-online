@@ -11,7 +11,7 @@ import { AGING_FIGURES, COUNT_KEYS, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROW
 import { mediaMatches, parseStylesheet } from './css';
 import { boxIn, column, pixels, sidesIn, turnsOf, windowIn } from './layout';
 import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
-import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, type PortfolioWorld } from './world';
+import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
 import type * as Index from './index';
 
 type World = PortfolioWorld;
@@ -62,7 +62,9 @@ const SHARES = { half: 0.5, 'a tenth': 0.1 } as Record<string, number>;
 
 export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage: (w: World) => void } {
   const { query, words, fail, declared, lengthDeclared, laysInRow, readText, languageCode } = h;
-  const idOf = (w: World) => (w.kind === 'page' && new URL(w.dom.window.location.href).pathname.replaceAll('/', '')) || fail('No project page is open');
+  const idOf = (w: World) => (w.kind === 'page' && placeOf(w.dom.window.location.href).id) || fail('No project page is open');
+  // Where the open page is served from, below the site's root: its own files are named from there.
+  const folderOf = (w: World) => new URL(w.dom.window.location.href).pathname.slice(1);
   const data = (w: World) => projectPage(idOf(w)) ?? fail(`The page data has no ${idOf(w)} page`);
   const code = (w: World): Language => (w.document.documentElement.lang === 'en' ? 'en' : 'es');
   const dataSection = (w: World, id: string) => data(w).sections.find((item: { id: string }) => item.id === id)!;
@@ -242,7 +244,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const leadsToOtherPage = (address: string, base: string) => {
     const url = new URL(address, base);
     if (url.origin !== new URL(SITE_ADDRESS).origin) return false;
-    const [first] = url.pathname.split('/').filter(Boolean);
+    const [first] = url.pathname.replace(/^\/(es|en)\//, '/').split('/').filter(Boolean);
     return !!first && !/\./.test(first) && first !== 'assets' && first !== 'src' && !PROJECT_PAGES.includes(first);
   };
   const unknownPageIds = () => PAGES.map((page: { id: string }) => page.id).filter((id: string) => !PROJECT_PAGES.includes(id));
@@ -288,7 +290,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the <page> project page in (.+)$/, run: (w, name) => { w.storage.set(STORAGE_KEYS.language, languageCode(name)); w.openPage(page.id); } },
     { pattern: /^I activate the back link of the <page> project page$/, run: (w) => h.activate(w, query(w, '.topbar a')) },
     { pattern: /^the <page> project page is open in the same tab$/, run: (w) => {
-      if (w.kind !== 'page' || w.dom.window.location.href !== pageAddress(page.id)) fail(`This tab is at ${w.dom.window.location.href}`);
+      if (w.kind !== 'page' || idOf(w) !== page.id) fail(`This tab is at ${w.dom.window.location.href}`);
     } }
   ];
   // The texts of a page's data as the page shows them: the name lines carry no number (R52, R55).
@@ -391,7 +393,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the top bar of the <page> project page holds, in order, the back link and the language toggle$/, run: (w) => {
       const [back, toggle, ...rest] = Array.from(query(w, '.topbar').children);
-      if (!back?.matches('a[href]') || !toggle?.matches('button[data-role="language-toggle"]') || rest.length) fail('The top bar is not the back link and the language toggle');
+      if (!back?.matches('a[href]') || !toggle?.matches('a[data-role="language-toggle"]') || rest.length) fail('The top bar is not the back link and the language toggle');
     } },
     { pattern: /^the back link of the <page> project page reads "(.+)" and leads to (\S+)$/, run: (w, back, address) => {
       const link = query(w, '.topbar a');
@@ -515,8 +517,8 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (hasPhoneNumber(open(w).documentElement.outerHTML) || all(w, 'a[href^="tel:"]').length) fail('A phone is in the DOM');
     } },
     // ---------- Links, facts, access ----------
-    { pattern: /^the <page> project page has (\d+) anchors$/, run: (w, count) => {
-      const anchors = all(w, 'a');
+    { pattern: /^the <page> project page has (\d+) anchors besides the language toggle$/, run: (w, count) => {
+      const anchors = all(w, 'a:not([data-role="language-toggle"])');
       if (anchors.length !== Number(count) || anchors.some((link) => !link.getAttribute('href'))) fail(`${anchors.length} anchors`);
     } },
     // The Centro de Estudiantes page names the tab alone in its table: "in <tab>" (R56).
@@ -590,7 +592,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
         }
       };
       walk(BUILD.outputDir);
-      if (JSON.stringify(found.sort()) !== JSON.stringify([...PROJECT_PAGES.map((id) => `${id}/index.html`), 'index.html'].sort())) fail(`dist/ ships the pages ${found}`);
+      if (JSON.stringify(found.sort()) !== JSON.stringify(['', 'es/', 'en/'].flatMap((folder) => [`${folder}index.html`, ...PROJECT_PAGES.map((id) => `${folder}${id}/index.html`)]).sort())) fail(`dist/ ships the pages ${found}`);
     } },
     { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/, centro-estudiantes\/ and menu\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
@@ -768,7 +770,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   // Every narrower copy an image offers leads to a file next to the page.
   const copiesOnDisk = (w: World, image: Element) => {
     for (const candidate of (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(' ')[0]).filter(Boolean)) {
-      if (!existsSync(normalize(join(idOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
+      if (!existsSync(normalize(join(folderOf(w), candidate)))) fail(`${candidate} does not lead to a file`);
     }
   };
   // Every image file the page's data names (a `src`, or the file a crop is taken `from`), with its description when it has one.
@@ -795,7 +797,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const language = code(w);
     // The captures that left the panel are data of the page itself (R58).
     const known = pageCaptures(w).find((item) => item.alt?.[language] === alt) ?? fail(`"${alt}" is no capture of the page`);
-    const file = normalize(join(idOf(w), shot.getAttribute('src') ?? ''));
+    const file = normalize(join(folderOf(w), shot.getAttribute('src') ?? ''));
     if (file !== normalize(known.src) || !existsSync(file)) fail(`The capture of ${what} is ${file}, not ${known.src}`);
     copiesOnDisk(w, shot);
     if (shot.closest('button, a')) fail(`The capture of ${what} is a control`);
@@ -835,7 +837,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^section 02 of the Germinator project page shows the image (\S+) with the alternative "(.+)"$/, run: (w, address, alt) => {
       const image = cabinetImage(w);
-      const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
+      const file = normalize(join(folderOf(w), image.getAttribute('src') ?? ''));
       if (file !== normalize(address) || !existsSync(file)) fail(`Section 02 shows ${file}, not ${address}`);
       same(image.getAttribute('alt') ?? '', alt, 'The image of section 02');
       if (image.closest('button, a')) fail('The image of section 02 is a control');
@@ -846,7 +848,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const candidates = (image.getAttribute('srcset') ?? '').split(',').map((part) => part.trim().split(/\s+/)).filter(([file]) => file);
       const widths = candidates.map(([, width]) => Number(/^(\d+)w$/.exec(width ?? '')?.[1] ?? NaN));
       if (candidates.length < 2 || widths.some(Number.isNaN)) fail(`The image offers ${candidates.length} copies by width`);
-      for (const [file] of candidates) if (!existsSync(normalize(join(idOf(w), file)))) fail(`${file} does not lead to a file`);
+      for (const [file] of candidates) if (!existsSync(normalize(join(folderOf(w), file)))) fail(`${file} does not lead to a file`);
       if (Math.min(...widths) > 640) fail(`The narrowest copy is ${Math.min(...widths)}px wide`);
       if (!/max-width/.test(image.getAttribute('sizes') ?? '')) fail('The image does not say how wide phones show it');
     } },
@@ -1543,7 +1545,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     same(image.getAttribute('alt') ?? '', alt, `The image of ${what}`);
     // A page shows its panel's captures; Pyzza!'s page is not named as its panel (R55).
     const home = panel(SUBJECTS.find((page) => page.id === idOf(w))?.panel ?? idOf(w));
-    const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
+    const file = normalize(join(folderOf(w), image.getAttribute('src') ?? ''));
     const known = [...(home.shots ?? []).map((shot: { src: string }) => shot.src), ...(home.photos ?? []), ...(home.seal ? [home.seal.src] : []), ...(home.app ? [home.app.src] : []), ...pageCaptures(w).map((item) => item.src)].map((src: string) => normalize(src));
     if (!known.includes(file) || !existsSync(file)) fail(`The image of ${what} is ${file}, no capture or photo of the page`);
     copiesOnDisk(w, image);
@@ -2184,7 +2186,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const holder = courseWindow(w).closest('figure') ?? fail('The window stands in no figure');
       const seal = holder.querySelector('img.ci-seal') ?? fail('The window carries no seal');
       same(seal.getAttribute('alt') ?? '', alt, 'The seal\'s text alternative');
-      if (normalize(join(idOf(w), seal.getAttribute('src') ?? '')) !== normalize(panel('curso-inicial').seal.src)) fail('The seal is not the panel\'s image');
+      if (normalize(join(folderOf(w), seal.getAttribute('src') ?? '')) !== normalize(panel('curso-inicial').seal.src)) fail('The seal is not the panel\'s image');
       if (courseWindow(w).contains(seal)) fail('The seal is inside the window');
       if (declared(w, seal, 'position') !== 'absolute') fail('The seal is not placed over the window');
       if (!['relative', 'absolute'].includes(declared(w, holder, 'position') ?? '')) fail('The seal does not share a containing block with the window');
@@ -2809,7 +2811,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the header of the Centro de Estudiantes project page shows the panel's team photo described as "(.+)"$/, run: (w, alt) => {
       onCentro(w);
       const image = panelImage(w, teamPhoto(w), alt, 'the header photo');
-      if (normalize(join(idOf(w), image.getAttribute('src') ?? '')) !== normalize(panel('centro-estudiantes').photos[0])) fail('The header photo is not the panel\'s team photo');
+      if (normalize(join(folderOf(w), image.getAttribute('src') ?? '')) !== normalize(panel('centro-estudiantes').photos[0])) fail('The header photo is not the panel\'s team photo');
     } },
     { pattern: /^the photo of the Centro de Estudiantes project page's header has rounded corners and no window frame$/, run: (w) => {
       onCentro(w);
@@ -2887,7 +2889,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       const known = courses().flatMap((course) => course.shots.map((shot) => normalize(shot.src)));
       frames.forEach((frameEl, index) => {
         const image = frameEl.querySelector('img')!;
-        const file = normalize(join(idOf(w), image.getAttribute('src') ?? ''));
+        const file = normalize(join(folderOf(w), image.getAttribute('src') ?? ''));
         if (file !== known[index] || !existsSync(file)) fail(`Frame ${index + 1} is ${file}, not the panel's ${known[index]}`);
         copiesOnDisk(w, image);
         if (!shownElement(w.sheet, image, w.media)) fail(`Frame ${index + 1} is not shown`);
@@ -2977,7 +2979,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const browser = childOf(frameFigure, '.browser');
     const image = childOf(browser, 'img');
     // The browser gives the image the file's own shape: nothing in the page forces another.
-    const file = webpSize(normalize(join(idOf(w), image.getAttribute('src') ?? '')));
+    const file = webpSize(normalize(join(folderOf(w), image.getAttribute('src') ?? '')));
     if (file.height / file.width !== CALENDAR_SHAPE.height / CALENDAR_SHAPE.width) fail(`The calendar's image is ${file.width}x${file.height}, not the capture's shape`);
     if (declared(w, image, 'width') !== '100%' || declared(w, image, 'height') !== 'auto' || ['max-height', 'aspect-ratio', 'object-fit'].some((property) => declared(w, image, property) !== undefined)) fail('The calendar\'s image is not drawn at the window\'s width in its own shape');
     for (const node of [frameFigure, browser]) {
@@ -3245,7 +3247,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       same(text(found[0].querySelector('.bar .addr')), caption, 'The window\'s header');
       const image = panelImage(w, found[0], alt, `the window of section ${number}`);
       const known = pageCaptures(w).find((item) => item.alt?.[code(w)] === alt) ?? fail(`"${alt}" is no capture of the page`);
-      if (normalize(join(idOf(w), image.getAttribute('src') ?? '')) !== normalize(known.src)) fail(`The window shows ${image.getAttribute('src')}, not ${known.src}`);
+      if (normalize(join(folderOf(w), image.getAttribute('src') ?? '')) !== normalize(known.src)) fail(`The window shows ${image.getAttribute('src')}, not ${known.src}`);
       if (found[0].closest('.android')) fail('The window stands in a phone');
     } },
     { pattern: /^the month's window of the Menú project page is (\d+|<width>)px wide, from the left edge of the page's column$/, run: (w, width) => {
@@ -3460,7 +3462,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture$/, run: (w) => {
       onPyzza(w);
       const image = tableWindow(w).querySelector('img') ?? fail('The window holds no image');
-      const file = normalize(join('pyzza', image.getAttribute('src') ?? ''));
+      const file = normalize(join(folderOf(w), image.getAttribute('src') ?? ''));
       const capture = pageCaptures(w).find((item) => item.src.endsWith('/pyzza-ingredientes.webp')) ?? fail('The page has no ingredients capture');
       if (file === normalize(capture.src)) fail('The window shows the whole capture, not its table');
       if (!existsSync(file) || !existsSync(normalize(capture.src))) fail(`${file} or the capture is not on disk`);
@@ -3480,7 +3482,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       for (const image of shown) {
         if (image.closest('button, a, [data-role="zoom"]')) fail(`"${alt}" is a control`);
         if (!shownElement(w.sheet, image, w.media)) fail(`"${alt}" is not shown`);
-        if (!existsSync(normalize(join(idOf(w), image.getAttribute('src') ?? '')))) fail(`"${alt}" leads to no file`);
+        if (!existsSync(normalize(join(folderOf(w), image.getAttribute('src') ?? '')))) fail(`"${alt}" leads to no file`);
         if (!known.src) fail('The capture has no file');
       }
     } },

@@ -9,7 +9,7 @@ import { CASE_FRAME, renderProjectPage } from '../../src/ui/project.mjs';
 import { renderPage } from '../../src/ui/render.mjs';
 
 const setup = (language = 'es', page = projectPage('bdd-pipeline')) => {
-  const { document } = new JSDOM(readFileSync(`${page.id}/index.html`, 'utf8'), { url: `https://reimon.dev/${page.id}/` }).window;
+  const { document } = new JSDOM(readFileSync(`${page.id}/index.html`, 'utf8'), { url: `https://reimon.dev/es/${page.id}/` }).window;
   const state = { language };
   renderProjectPage(document, state, page);
   return { document, state };
@@ -91,6 +91,7 @@ test('the toggle switches the page, keeps focus, announces the choice and leaves
   for (const language of ['en', 'es']) {
     document.querySelector('[data-role="language-toggle"]').click();
     assert.deepEqual([state.language, document.documentElement.lang], [language, language]);
+    assert.equal(document.location.href, `https://reimon.dev/${language}/bdd-pipeline/`);
     assert.equal(document.activeElement, document.querySelector('[data-role="language-toggle"]'));
   }
   assert.deepEqual(announced, ['en', 'es']);
@@ -152,7 +153,7 @@ test('R49, R58 (S60): the Germinator page shows seven still captures whose files
   assert.equal(images.length, 7);
   for (const image of images) {
     const files = [image.getAttribute('src'), ...image.getAttribute('srcset').split(', ').map((part) => part.split(' ')[0])];
-    for (const file of files) assert.ok(file.startsWith('../') && existsSync(file.slice(3)), file);
+    for (const file of files) assert.ok(file.startsWith('../../assets/') && existsSync(file.slice(6)), file);
     assert.equal(image.closest('button, a'), null);
   }
   assert.deepEqual(images.map((image) => image.getAttribute('loading')), ['eager', ...Array(6).fill('lazy')]);
@@ -165,10 +166,10 @@ test('the Germinator cabinet: its list, its render with a narrower copy, numbere
   assert.deepEqual([...section.children].map((node) => node.tagName.toLowerCase()), ['p', 'h2', 'ol', 'figure']);
   assert.deepEqual([...section.querySelectorAll('ol.stages > li > b')].map((bold) => bold.textContent.replaceAll('\u00a0', ' ')), ['250 W infrared heater.', 'Eight LED grow bulbs.', '120 mm exhaust fan at 3,000 rpm.', 'ESP32-C3 and relays.', 'The server phone.', 'Two 80 mm intake fans at 5,000 rpm.']);
   const image = section.querySelector('figure .shot > img');
-  assert.equal(image.getAttribute('src'), '../assets/site/germinator-gabinete.webp');
+  assert.equal(image.getAttribute('src'), '../../assets/site/germinator-gabinete.webp');
   assert.equal(image.getAttribute('alt'), "3D model of Germinator's cabinet");
-  assert.equal(image.getAttribute('srcset'), '../assets/site/germinator-gabinete-600.webp 600w, ../assets/site/germinator-gabinete.webp 1200w');
-  for (const file of image.getAttribute('srcset').split(', ').map((part) => part.split(' ')[0])) assert.ok(existsSync(file.slice(3)), file);
+  assert.equal(image.getAttribute('srcset'), '../../assets/site/germinator-gabinete-600.webp 600w, ../../assets/site/germinator-gabinete.webp 1200w');
+  for (const file of image.getAttribute('srcset').split(', ').map((part) => part.split(' ')[0])) assert.ok(existsSync(file.slice(6)), file);
   assert.equal(image.closest('button, a'), null);
   const pins = [...section.querySelectorAll('.shot > .pin')];
   assert.deepEqual(pins.map((pin) => [pin.textContent, pin.getAttribute('aria-hidden'), pin.getAttribute('style')]),

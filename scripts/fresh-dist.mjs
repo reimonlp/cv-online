@@ -4,18 +4,21 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { PAGES } from '../src/core/pages.mjs';
-import { BUILD, DELIVERY } from '../src/core/rules.mjs';
+import { pagePath } from '../src/core/addresses.mjs';
+import { BUILD, DELIVERY, LANGUAGES } from '../src/core/rules.mjs';
 
 const files = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { withFileTypes: true }) : [])
   .flatMap((entry) => (entry.isDirectory() ? files(root, join(dir, entry.name)) : [join(dir, entry.name)]));
 
-// The pages the build prerenders (§7): they differ from their sources by design.
-const PRERENDERED = ['index.html', ...PAGES.map((page) => `${page.id}/index.html`)];
+// The sources of the pages, and the pages the build prerenders from them (§7), one for each language.
+const IDS = ['', ...PAGES.map((page) => page.id)];
+const SOURCES = IDS.map((id) => join(id, 'index.html'));
+const PRERENDERED = LANGUAGES.flatMap((language) => IDS.map((id) => join(pagePath(language, id), 'index.html')));
 
 // The content version of the sources, as src/ui/build.mjs computes it: the pages and every file under src/.
 export function sourceVersion(source = '.') {
   const hash = createHash('sha256');
-  for (const file of [...PRERENDERED, ...files(source, 'src').sort()]) hash.update(file).update(readFileSync(join(source, file)));
+  for (const file of [...SOURCES, ...files(source, 'src').sort()]) hash.update(file).update(readFileSync(join(source, file)));
   return hash.digest('hex').slice(0, 10);
 }
 
@@ -35,13 +38,13 @@ const carries = (file, version) => {
 // The files that differ between the sources and the built site: changed, missing or left over.
 export function staleFiles(source = '.', site = BUILD.outputDir) {
   const version = sourceVersion(source);
-  const single = [...PRERENDERED, DELIVERY.cvPdf, DELIVERY.cvHtml, '404.html'];
+  const single = [DELIVERY.cvPdf, DELIVERY.cvHtml, '404.html'];
   const all = new Set([...single, ...['src', 'assets'].flatMap((dir) => [...files(source, dir), ...files(site, dir)])]);
-  return [...all].filter((file) => {
+  const pages = PRERENDERED.filter((file) => !existsSync(join(site, file)) || !carries(join(site, file), version));
+  return [...pages, ...SOURCES.filter((file) => !existsSync(join(site, file))), ...[...all].filter((file) => {
     const [from, to] = [join(source, file), join(site, file)];
-    if (!existsSync(from) || !existsSync(to)) return true;
-    return PRERENDERED.includes(file) ? !carries(to, version) : !content(from).equals(content(to));
-  });
+    return !existsSync(from) || !existsSync(to) || !content(from).equals(content(to));
+  })];
 }
 
 export function assertFreshDist() {

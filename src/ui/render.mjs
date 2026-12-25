@@ -1,4 +1,5 @@
 import { PANELS, PROFILE, UI, badgeParts, logoPlacement } from '../core/panels.mjs';
+import { ROOT, otherAddress } from '../core/addresses.mjs';
 import { CONTACT, DELIVERY, fullSize, imageEntry, nextLanguage, resolveLanguage } from '../core/rules.mjs';
 import { CASE_ICONS, ICONS, fanSvg, pwmWaveSvg, seamSvg, towerSvg } from './art.mjs';
 import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
@@ -27,7 +28,7 @@ export function svg(document, markup) {
 
 // Narrower copies and the shown width, for the images that have them (see IMAGES); `site` is the way to
 // the site's root from the page that shows them.
-function responsive(src, site = '') {
+function responsive(src, site) {
   const entry = imageEntry(src);
   if (!entry) return {};
   const base = src.replace(/\.webp$/, '');
@@ -36,8 +37,8 @@ function responsive(src, site = '') {
 }
 
 // On a project page, which scrolls, the file's pixels reserve the image's box, so the text does not move while it arrives.
-export const image = (document, src, alt = '', extra = {}, site = '') =>
-  h(document, 'img', { src: `${site}${src}`, alt, loading: 'lazy', decoding: 'async', ...responsive(src, site), ...(site ? fullSize(src) : {}), ...extra });
+export const image = (document, src, alt = '', extra = {}, site = ROOT.portfolio) =>
+  h(document, 'img', { src: `${site}${src}`, alt, loading: 'lazy', decoding: 'async', ...responsive(src, site), ...(site === ROOT.page ? fullSize(src) : {}), ...extra });
 
 // A screenshot the viewer can enlarge: activating it opens the full file in ui/viewer.
 // `extra` reaches the image, e.g. the width and height that reserve the box of a capture shown whole.
@@ -90,13 +91,13 @@ function hero(document, panel, language) {
       h(document, 'dt', {}, fact.value[language]),
       h(document, 'dd', {}, fact.label[language])))),
     h(document, 'div', { class: 'controls' },
-      h(document, 'a', { class: 'btn', href: DELIVERY.cvPdf, download: true, 'data-role': 'cv-download' }, panel.download[language]),
+      h(document, 'a', { class: 'btn', href: ROOT.portfolio + DELIVERY.cvPdf, download: true, 'data-role': 'cv-download' }, panel.download[language]),
       h(document, 'a', { class: 'btn outline', href: `#${PANELS[1].id}`, 'data-role': 'jump-projects' }, panel.jumps.projects[language], h(document, 'span', { 'aria-hidden': 'true' }, '↓')),
       h(document, 'a', { class: 'btn outline', href: `mailto:${CONTACT.email}`, 'data-role': 'hero-email' }, panel.jumps.contact[language])),
     h(document, 'img', {
       class: 'portrait',
-      src: panel.portrait.src,
-      ...responsive(panel.portrait.src),
+      src: ROOT.portfolio + panel.portrait.src,
+      ...responsive(panel.portrait.src, ROOT.portfolio),
       alt: panel.portrait.alt[language],
       width: panel.portrait.width,
       height: panel.portrait.height,
@@ -282,7 +283,7 @@ function whatsappText(document, text) {
 
 // reiBOT's sample conversation as WhatsApp (R46): the header and the input bar are decoration, the list is
 // the conversation. `site` is the way to the site's root from the page that shows it.
-export const whatsapp = (document, panel, language, site = '') => {
+export const whatsapp = (document, panel, language, site = ROOT.portfolio) => {
   const [avatar] = panel.shots;
   return h(document, 'div', { class: 'wa' },
     h(document, 'div', { class: 'wa-head', 'aria-hidden': 'true' },
@@ -451,7 +452,7 @@ function education(document, panel, language) {
   const logo = ({ logo }) => {
     const img = image(document, logo.src, logo.alt[language]);
     if (!logo.narrow) return img;
-    return h(document, 'picture', {}, h(document, 'source', { media: '(max-width: 719px)', srcset: logo.narrow }), img);
+    return h(document, 'picture', {}, h(document, 'source', { media: '(max-width: 719px)', srcset: ROOT.portfolio + logo.narrow }), img);
   };
   return section(document, panel, 'education',
     heading(document, panel, language),
@@ -475,7 +476,7 @@ function contact(document, panel, language) {
     h(document, 'ul', { class: 'channels' },
       channel(document, panel.channels.github, language, { href: PROFILE.github, target: '_blank', rel: 'noopener noreferrer', 'data-role': 'contact-github' },
         PROFILE.github.replace('https://', ''), '↗'),
-      channel(document, panel.channels.cv, language, { href: DELIVERY.cvPdf, download: true, 'data-role': 'contact-cv' }, null, '↓')),
+      channel(document, panel.channels.cv, language, { href: ROOT.portfolio + DELIVERY.cvPdf, download: true, 'data-role': 'contact-cv' }, null, '↓')),
     h(document, 'span', { class: 'mark', 'aria-hidden': 'true' }, 'reimon'));
 }
 
@@ -552,13 +553,34 @@ function brand(document, panel, language, node) {
 
 // ---------- Page chrome ----------
 
-// The language toggle, named in the language it switches to; the project pages carry the same one (R19, R48).
-export function languageToggle(document, language) {
+// The language toggle, named in the language it switches to; the project pages carry the same one (R19, R48). It is a
+// link to the same page in the other language: search engines follow it, and it works with no script.
+export function languageToggle(document, language, id) {
   const { label, lang } = UI.language;
-  return h(document, 'button', {
-    type: 'button', class: 'icon-btn', 'data-role': 'language-toggle',
+  return h(document, 'a', {
+    href: otherAddress(language, id), hreflang: lang[language], class: 'icon-btn', 'data-role': 'language-toggle',
     'aria-label': label[language], title: label[language], lang: lang[language]
   }, svg(document, ICONS.globe));
+}
+
+// With scripts a plain click switches the page where it stands, so the reader keeps their place, and the address
+// follows, replaced and not pushed. Any other click (a new tab) is the link's own.
+export function enableToggle(document, state, render) {
+  const window = document.defaultView;
+  const toggle = document.querySelector('[data-role="language-toggle"]');
+  toggle.addEventListener('click', (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const address = new URL(toggle.getAttribute('href'), window.location.href);
+    address.search = window.location.search;
+    address.hash = window.location.hash;
+    // Before rendering: the new markup's addresses are read from the new one.
+    window.history.replaceState(window.history.state, '', address);
+    // What a browser shares is the canonical address.
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', address.origin + address.pathname);
+    state.language = nextLanguage(state.language);
+    render();
+  });
 }
 
 function cornerControls(document, state) {
@@ -591,12 +613,15 @@ export function renderPage(document, state) {
     cornerControls(document, state),
     main);
 
-  enableToggle(document, state);
+  enablePortfolioToggle(document, state);
   return app;
 }
 
-const enableToggle = (document, state) =>
-  document.querySelector('[data-role="language-toggle"]').addEventListener('click', () => toggleLanguage(document, state));
+const enablePortfolioToggle = (document, state) => enableToggle(document, state, () => {
+  renderPage(document, state);
+  document.querySelector('[data-role="language-toggle"]').focus();
+  emitChange(document, state);
+});
 
 // Whether the document already shows its content in `language`, as the build prerenders it (R60).
 export const arrivedIn = (document, language) =>
@@ -605,15 +630,8 @@ export const arrivedIn = (document, language) =>
 // Brings the portfolio to life: one that arrived in the state's language is kept as it stands, with whatever the
 // reader has focused or selected in it; any other is rendered.
 export function startPage(document, state) {
-  if (arrivedIn(document, state.language)) enableToggle(document, state);
+  if (arrivedIn(document, state.language)) enablePortfolioToggle(document, state);
   else renderPage(document, state);
-}
-
-export function toggleLanguage(document, state) {
-  state.language = nextLanguage(state.language);
-  renderPage(document, state);
-  document.querySelector('[data-role="language-toggle"]').focus();
-  emitChange(document, state);
 }
 
 // Shows the panel in view in the address, so a copied link opens on it. The address is replaced,

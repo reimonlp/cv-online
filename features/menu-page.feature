@@ -9,7 +9,7 @@ Feature: Menú page
   # Menú page 1
   Scenario: Menú page 1
     Given I build the portfolio
-    Then dist/ ships menu/index.html
+    Then dist/ ships es/menu/index.html
 
   # Every text of the page, the shopping list and the merge included, comes from its data in src/core, in the page language (R57, R48).
   @s4 @s25
@@ -46,7 +46,7 @@ Feature: Menú page
       | ground  | accent  | gold    |
       | #161311 | #f58e5b | #f7d486 |
 
-  # It opens in the language the portfolio stored, and its toggle switches the stored choice too (R57, R2, R19).
+  # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R57, R2, R19).
   @s25
   # Menú page 5
   Scenario: Menú page 5
@@ -322,12 +322,12 @@ Feature: Menú page
       | Spanish  | ¿Una app que varias personas usan a la vez? | Puedo diseñar la sincronización, los permisos y las reglas, y probarlos uno por uno. | Volver al portfolio   |
       | English  | An app several people use at once?          | I can design the sync, the permissions and the rules, and test them one by one.      | Back to the portfolio |
 
-  # The page has exactly these anchors; only the live app and the repository open a new tab (R57, R5).
+  # The page has exactly these anchors besides the language toggle; only the live app and the repository open a new tab (R57, R5).
   @s25
   # Menú page 26
   Scenario: Menú page 26
     Given I open the Menú project page with no stored language
-    Then the Menú project page has 7 anchors
+    Then the Menú project page has 7 anchors besides the language toggle
     And the Menú project page has <count> anchors to <address> that open in the same tab
     And the Menú project page has 1 anchor to https://menu.reimon.dev/ that opens in a new tab without access to the opener
     And the Menú project page has 1 anchor to https://github.com/neurohogar/meal-planner that opens in a new tab without access to the opener

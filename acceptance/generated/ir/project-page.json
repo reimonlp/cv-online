@@ -7,7 +7,7 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships bdd-pipeline/index.html"
+      "text" : "dist/ ships es/bdd-pipeline/index.html"
     }, {
       "keyword" : "And",
       "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
@@ -1264,7 +1264,7 @@
       "text" : "I open the bdd-pipeline project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the bdd-pipeline project page has 11 anchors"
+      "text" : "the bdd-pipeline project page has 11 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the bdd-pipeline project page has <count> anchors to <address> that open <where>",

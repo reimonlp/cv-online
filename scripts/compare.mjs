@@ -3,11 +3,12 @@
 //   The ref is exported into a temporary folder and built there; the working tree is rebuilt into dist/.
 //   Wide screens stack before above after; narrow ones put them side by side. Needs ImageMagick.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { BUILD } from '../src/core/rules.mjs';
+import { pagePath } from '../src/core/addresses.mjs';
+import { BUILD, DEFAULT_LANGUAGE } from '../src/core/rules.mjs';
 import { launch, serve } from './browser.mjs';
 
 const { values, positionals } = parseArgs({
@@ -27,6 +28,8 @@ const servers = [];
 const tab = await launch();
 try {
   execFileSync('sh', ['-c', `mkdir -p "${before}" && git archive "$1" | tar -x -C "${before}"`, 'sh', ref], { stdio: ['ignore', 'ignore', 'inherit'] });
+  // The build draws the pages with a DOM from the dependencies, which git does not hold.
+  symlinkSync(resolve('node_modules'), join(before, 'node_modules'));
   build(before);
   build(process.cwd());
 
@@ -36,7 +39,9 @@ try {
   for (const [name, folder] of [['before', join(before, BUILD.outputDir)], ['after', BUILD.outputDir]]) {
     const server = await serve(folder);
     servers.push(server);
-    await tab.open(`${server.origin}/${values.panel ? `#${values.panel}` : ''}`);
+    // A ref older than the addresses per language serves both at the root, where `prefer` picks.
+    const path = pagePath(values.lang ?? DEFAULT_LANGUAGE);
+    await tab.open(`${server.origin}/${existsSync(join(folder, path)) ? path : ''}${values.panel ? `#${values.panel}` : ''}`);
     await new Promise((done) => setTimeout(done, 400));
     const file = join(work, `${name}.png`);
     writeFileSync(file, await tab.screenshot());

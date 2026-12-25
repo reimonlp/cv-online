@@ -111,7 +111,7 @@
     "name" : "Language 8",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the browser refuses local storage"
+      "text" : "the browser refuses cookies"
     }, {
       "keyword" : "And",
       "text" : "I open the portfolio with no stored language"
@@ -126,7 +126,104 @@
       "text" : "I reload the portfolio"
     }, {
       "keyword" : "Then",
+      "text" : "the visible language is English"
+    }, {
+      "keyword" : "When",
+      "text" : "I open reimon.dev/"
+    }, {
+      "keyword" : "Then",
       "text" : "the visible language is Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Language 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "<picked> was picked on an earlier visit",
+      "parameters" : [ "picked" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open reimon.dev<address>",
+      "parameters" : [ "address" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the address is reimon.dev<address>",
+      "parameters" : [ "address" ]
+    } ],
+    "examples" : [ {
+      "picked" : "English",
+      "address" : "/es/",
+      "language" : "Spanish"
+    }, {
+      "picked" : "Spanish",
+      "address" : "/en/",
+      "language" : "English"
+    }, {
+      "picked" : "English",
+      "address" : "/es/#formacion",
+      "language" : "Spanish"
+    }, {
+      "picked" : "Spanish",
+      "address" : "/en/#germinator",
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Language 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "<picked> was picked on an earlier visit",
+      "parameters" : [ "picked" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open reimon.dev<address>",
+      "parameters" : [ "address" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the address is reimon.dev<opened>",
+      "parameters" : [ "opened" ]
+    } ],
+    "examples" : [ {
+      "picked" : "English",
+      "address" : "/",
+      "opened" : "/en/"
+    }, {
+      "picked" : "Spanish",
+      "address" : "/",
+      "opened" : "/es/"
+    }, {
+      "picked" : "English",
+      "address" : "/#germinator",
+      "opened" : "/en/#germinator"
+    }, {
+      "picked" : "English",
+      "address" : "/menu/",
+      "opened" : "/en/menu/"
+    }, {
+      "picked" : "Spanish",
+      "address" : "/pyzza/",
+      "opened" : "/es/pyzza/"
+    } ]
+  }, {
+    "name" : "Language 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open reimon.dev/es/#cinema"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the address is reimon.dev/en/#cinema"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the address is reimon.dev/es/#cinema"
     } ],
     "examples" : [ ]
   } ]

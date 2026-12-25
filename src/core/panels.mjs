@@ -59,6 +59,8 @@ export const UI = {
     'Asesor informático en La Plata: desarrollo web, sistemas Linux e IoT. Proyectos, experiencia y CV descargable.',
     'IT consultant in La Plata, Argentina: web development, Linux systems and IoT. Projects, experience and a downloadable CV.'
   ),
+  // What the image of a shared link shows.
+  cardAlt: t('Ramón Ligorria como muñeco 3D junto a su nombre y su rol: Asesor Informático', 'Ramón Ligorria as a 3D figure beside the name and the role: IT Consultant'),
   controls: t('Idioma', 'Language'),
   // Written in the language the button switches to, so the target reader understands it.
   language: { label: t('Switch language to English', 'Cambiar el idioma a español'), lang: t('en', 'es') },

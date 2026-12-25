@@ -13,4 +13,7 @@ describe("Language", () => {
 	scenario(feature, 5, "Language 6");
 	scenario(feature, 6, "Language 7");
 	scenario(feature, 7, "Language 8");
+	scenario(feature, 8, "Language 9");
+	scenario(feature, 9, "Language 10");
+	scenario(feature, 10, "Language 11");
 });

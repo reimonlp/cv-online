@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/language.feature",
   "ir_path": "acceptance/generated/ir/language.json",
-  "implementation_hash": "sha256:c2746eeea0735b9febf61f8d455c6b15f556502ab75dc032762938e7322e105f",
+  "implementation_hash": "sha256:bf347bb7e595e0c9f41a0b48a6756ec591910b26e0e1ed0f871d6c57e05f40b5",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/language.acceptance.test.ts"

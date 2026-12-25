@@ -7,7 +7,7 @@ import { JSDOM } from 'jsdom';
 import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { BUILD } from '../../src/core/rules.mjs';
 import { mediaMatches } from './css';
-import { SITE_ADDRESS, type PortfolioWorld } from './world';
+import { cookieJar, placeOf, type PortfolioWorld } from './world';
 
 /** A page of the built site, first frame on screen. */
 export interface BuiltPage {
@@ -31,7 +31,7 @@ export function ensureBuilt() {
   built = true;
 }
 
-export const builtFile = (id: string | null) => `${BUILD.outputDir}/${id ? `${id}/` : ''}index.html`;
+export const builtFile = (id: string | null, language: 'es' | 'en') => `${BUILD.outputDir}/${language}/${id ? `${id}/` : ''}index.html`;
 
 interface Arrival {
   id: string | null;
@@ -46,14 +46,10 @@ interface Arrival {
 // The module import of the inline loader is the one thing stood in for: `import(` is recorded.
 export function openBuilt(w: PortfolioWorld, { id, address, from, transition }: Arrival): BuiltPage {
   ensureBuilt();
-  const source = readFileSync(builtFile(id), 'utf8').replace(/\bimport\(/g, '__load(');
+  const source = readFileSync(builtFile(id, placeOf(address).language ?? 'es'), 'utf8').replace(/\bimport\(/g, '__load(');
   const loads: string[] = [];
   const page = { loads, running: false, transitioned: false } as BuiltPage;
   const callbacks: (() => void)[] = [];
-  const storage = {
-    getItem: (key: string) => { if (w.storageRefused) throw new Error('Storage refused'); return w.storage.get(key) ?? null; },
-    setItem: (key: string, value: string) => { if (w.storageRefused) throw new Error('Storage refused'); w.storage.set(key, String(value)); }
-  };
   const dom = new JSDOM(source, {
     url: address,
     pretendToBeVisual: true,
@@ -61,7 +57,8 @@ export function openBuilt(w: PortfolioWorld, { id, address, from, transition }: 
     beforeParse(window) {
       const scope = window as unknown as Record<string, unknown>;
       scope.__load = (entry: string) => { loads.push(entry); return Promise.resolve({}); };
-      Object.defineProperty(window, 'localStorage', { value: storage, configurable: true });
+      const jar = cookieJar(w);
+      Object.defineProperty(window.document, 'cookie', { get: () => jar.cookie, set: (line: string) => { jar.cookie = line; }, configurable: true });
       scope.matchMedia = (query: string) => ({ matches: mediaMatches(query, w.media), media: query, addEventListener() {}, removeEventListener() {} });
       if (w.supportsTransitions) scope.onpagereveal = null;
       if (from) scope.navigation = { activation: { from: { url: from }, entry: { url: address } } };
@@ -84,5 +81,3 @@ export function openBuilt(w: PortfolioWorld, { id, address, from, transition }: 
   }
   return page;
 }
-
-export const siteAddress = (id: string | null) => `${SITE_ADDRESS}${id ? `${id}/` : ''}`;

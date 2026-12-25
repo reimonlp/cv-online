@@ -9,7 +9,7 @@ import { createCasePlayer } from '../../src/ui/case.mjs';
 import { renderProjectPage, startProjectPage } from '../../src/ui/project.mjs';
 import { PAGES } from '../../src/core/pages.mjs';
 
-function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/') {
+function setup(state = { language: 'es', theme: 'dark', panel: 0 }, url = 'https://reimon.dev/es/') {
   const dom = new JSDOM('<!doctype html><html><body><div id="app"></div></body></html>', { url });
   const { document } = dom.window;
   const changes = [];
@@ -165,14 +165,14 @@ test('R27, R58 (S16, S17, S19, S21): the pizza venture shows only its costing wi
     assert.match(venture.querySelector('.kicker').textContent, want.kicker);
     assert.match(venture.querySelector('.lead').textContent, /Pyzza!/);
     // The costing capture alone, in the browser window headed by its caption, opening in the viewer.
-    assert.deepEqual([...venture.querySelectorAll('img')].map((image) => image.getAttribute('src')), ['assets/site/pyzza-margarita.webp']);
-    assert.ok(venture.querySelector('.art-figure .browser [data-role="zoom"] img[src="assets/site/pyzza-margarita.webp"]'), 'the recipe costing opens in the viewer');
+    assert.deepEqual([...venture.querySelectorAll('img')].map((image) => image.getAttribute('src')), ['../assets/site/pyzza-margarita.webp']);
+    assert.ok(venture.querySelector('.art-figure .browser [data-role="zoom"] img[src="../assets/site/pyzza-margarita.webp"]'), 'the recipe costing opens in the viewer');
     assert.equal(venture.querySelector('figure.browser > figcaption').textContent.trim(), want.header);
     assert.equal(venture.querySelector('.polaroid, .screens, .receipt, .bullets, .chips, ul'), null, 'no polaroid, thumbnail, receipt, bullet or chip');
     assert.equal(venture.querySelector('.to-page a').textContent, want.button);
     const friends = document.getElementById('friends');
     assert.equal(friends.querySelector('.venture, .polaroid'), null, 'the venture moved to its own panel');
-    assert.deepEqual([...friends.querySelectorAll('img')].map((image) => image.getAttribute('src')), ['assets/site/friends-dance.webp'], 'only the restobar photo, framed beside the copy');
+    assert.deepEqual([...friends.querySelectorAll('img')].map((image) => image.getAttribute('src')), ['../assets/site/friends-dance.webp'], 'only the restobar photo, framed beside the copy');
     assert.equal(friends.querySelectorAll('.rb-frame > img').length, 1);
   }
 });
@@ -251,7 +251,7 @@ test('the address follows the panel in view without adding history entries', () 
   assert.equal(location.hash, '#contacto');
   // The first panel is the bare address.
   setActivePanel(document, state, 0);
-  assert.equal(location.href, 'https://reimon.dev/');
+  assert.equal(location.href, 'https://reimon.dev/es/');
   assert.equal(history.length, entries);
 });
 
@@ -298,7 +298,7 @@ test('R23, R41 (S9, S49): Germinator shows one still phone capture, a screenshot
   assert.equal(phones.length, 1);
   assert.equal(document.querySelectorAll('#germinator .android').length, 1);
   const [phone] = phones;
-  assert.equal(phone.querySelector('.android > .screen-area > [data-role="zoom"] img').getAttribute('src'), 'assets/site/clima-mobile.webp');
+  assert.equal(phone.querySelector('.android > .screen-area > [data-role="zoom"] img').getAttribute('src'), '../assets/site/clima-mobile.webp');
   assert.equal(phone.querySelector(':scope > figcaption').textContent.trim(), 'Clima · en vivo');
   assert.deepEqual([...document.querySelectorAll('#germinator .specs dt')].map((key) => key.textContent), ['Control', 'Central', 'Acceso']);
   assert.equal(document.querySelector('#germinator .bullets, #germinator .chips'), null, 'no bullets and no chips');
@@ -373,6 +373,7 @@ test('the language button switches the whole page, keeps focus and announces the
   const { document, state, changes } = setup();
   assert.equal(document.documentElement.lang, 'es');
   const button = document.querySelector('[data-role="language-toggle"]');
+  assert.deepEqual([button.getAttribute('href'), button.hreflang], ['../en/', 'en'], 'a link to the same page in the other language');
   assert.equal(button.getAttribute('aria-label'), UI.language.label.es);
   assert.equal(button.getAttribute('lang'), 'en');
 
@@ -387,9 +388,29 @@ test('the language button switches the whole page, keeps focus and announces the
   assert.equal(document.documentElement.lang, 'es');
 });
 
+test('R18, R19: switching the language moves the address to the other language, in place, with its panel; another click is the link\'s own', () => {
+  const { document } = setup(undefined, 'https://reimon.dev/es/?x=1#cinema');
+  const { location, history, MouseEvent } = document.defaultView;
+  const canonical = document.head.appendChild(document.createElement('link'));
+  canonical.rel = 'canonical';
+  const [toggle, entries] = [() => document.querySelector('[data-role="language-toggle"]'), history.length];
+  for (const key of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, [key]: true });
+    // jsdom follows no link: only whether the page took the click over matters here.
+    assert.equal(toggle().dispatchEvent(click), true, key);
+    assert.equal(document.documentElement.lang, 'es', key);
+  }
+  toggle().click();
+  assert.equal(location.href, 'https://reimon.dev/en/?x=1#cinema');
+  assert.equal(canonical.getAttribute('href'), 'https://reimon.dev/en/');
+  toggle().click();
+  assert.equal(location.href, 'https://reimon.dev/es/?x=1#cinema');
+  assert.equal(history.length, entries, 'no entry of its own in the history');
+});
+
 test('R20 (S21): the corner controls are the language toggle only; a stored theme sets nothing', () => {
   const { document } = setup({ theme: 'light' });
-  assert.deepEqual([...document.querySelectorAll('.corner-controls button')].map((button) => button.dataset.role), ['language-toggle']);
+  assert.deepEqual([...document.querySelectorAll('.corner-controls :is(a, button)')].map((button) => button.dataset.role), ['language-toggle']);
   assert.equal(document.documentElement.dataset.theme, undefined);
 });
 
@@ -402,7 +423,7 @@ test('an unknown stored language falls back to Spanish', () => {
 test('the hero downloads the printable CV', () => {
   const { document } = setup();
   const download = document.querySelector('#hero [data-role="cv-download"]');
-  assert.equal(download.getAttribute('href'), 'cv.pdf');
+  assert.equal(download.getAttribute('href'), '../cv.pdf');
   assert.ok(download.hasAttribute('download'));
 });
 
@@ -437,7 +458,7 @@ test('contact shows the email, location, GitHub and the CV download, with no pho
     assert.ok(github.textContent.includes(contact.channels.github.label[language]));
     assert.ok(github.textContent.includes('github.com/reimonlp'));
     const cv = contacto.querySelector('[data-role="contact-cv"]');
-    assert.equal(cv.getAttribute('href'), 'cv.pdf');
+    assert.equal(cv.getAttribute('href'), '../cv.pdf');
     assert.ok(cv.hasAttribute('download'));
     assert.ok(cv.textContent.includes(contact.channels.cv.label[language]));
     assert.equal(contacto.querySelectorAll('a[href*="github"]').length, 1);
@@ -452,7 +473,7 @@ test('the hero shows the 3D figure of Ramón, described in the current language 
     const images = [...document.querySelectorAll('#hero img')].filter((img) => !img.closest('.bdd-mark'));
     assert.equal(images.length, 1);
     const [portrait] = images;
-    assert.equal(portrait.getAttribute('src'), 'assets/site/avatar.webp');
+    assert.equal(portrait.getAttribute('src'), '../assets/site/avatar.webp');
     assert.match(portrait.getAttribute('srcset'), /avatar-450\.webp 450w/);
     assert.equal(portrait.getAttribute('alt'), language === 'es'
       ? 'Ramón Ligorria como muñeco 3D, con las manos en los bolsillos'
@@ -467,7 +488,7 @@ test('index.html preloads the hero figure with the same candidates the image off
   const html = readFileSync('index.html', 'utf8');
   const { document } = setup();
   const portrait = document.querySelector('#hero img');
-  const withDot = (list) => list.split(', ').map((candidate) => `./${candidate}`).join(', ');
+  const withDot = (list) => list.split(', ').map((candidate) => candidate.replace('../', './')).join(', ');
   const preload = html.match(/<link rel="preload" as="image"[^>]*>/)?.[0] ?? '';
   assert.match(preload, /href="\.\/assets\/site\/avatar\.webp"/);
   assert.ok(preload.includes(`imagesrcset="${withDot(portrait.getAttribute('srcset'))}"`), preload);
@@ -526,7 +547,7 @@ test('large images offer their narrower copies and say how wide they are shown',
 
 test('the 3D figure of Ramón appears once on the page, in the hero, not in the skills panel', () => {
   const { document } = setup({ language: 'es', theme: 'dark' });
-  const figures = [...document.querySelectorAll('img')].filter((img) => img.getAttribute('src') === 'assets/site/avatar.webp');
+  const figures = [...document.querySelectorAll('img')].filter((img) => img.getAttribute('src') === '../assets/site/avatar.webp');
   assert.equal(figures.length, 1);
   assert.equal(figures[0].closest('section').id, 'hero');
   assert.equal(document.querySelectorAll('#conocimientos img:not(.langs img)').length, 0);
@@ -563,7 +584,7 @@ test('the faculty logo swaps to the narrow version on small screens', () => {
   const { document } = setup();
   const source = document.querySelector('#formacion picture source');
   assert.equal(source.getAttribute('media'), '(max-width: 719px)');
-  assert.match(source.getAttribute('srcset'), /^assets\/site\/.+\.webp$/);
+  assert.match(source.getAttribute('srcset'), /^\.\.\/assets\/site\/.+\.webp$/);
 });
 
 test('the rendered page states no forbidden fact in either language', () => {
@@ -576,7 +597,7 @@ test('the rendered page states no forbidden fact in either language', () => {
 });
 
 test('the page title and description follow the language', () => {
-  const dom = new JSDOM('<!doctype html><html><head><title>x</title><meta name="description" content="x"></head><body><div id="app"></div></body></html>');
+  const dom = new JSDOM('<!doctype html><html><head><title>x</title><meta name="description" content="x"></head><body><div id="app"></div></body></html>', { url: 'https://reimon.dev/es/' });
   const { document } = dom.window;
   const state = { language: 'es', theme: 'dark' };
   renderPage(document, state);
@@ -607,7 +628,7 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
     const sources = buttons.map((button) => [button.closest('section').id, button.querySelector('img').getAttribute('src')]);
-    assert.deepEqual(sources, ['tareas-hogar', 'menu', 'germinator', 'cinema', 'curso-inicial', 'pyzza'].map((id) => [id, capture(id).src]), language);
+    assert.deepEqual(sources, ['tareas-hogar', 'menu', 'germinator', 'cinema', 'curso-inicial', 'pyzza'].map((id) => [id, `../${capture(id).src}`]), language);
     for (const button of buttons) {
       assert.equal(button.getAttribute('type'), 'button');
       assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${button.querySelector('img').alt}`);
@@ -657,7 +678,7 @@ test('the fan controller is drawn plugged straight into the motherboard USB 2.0 
   for (const [language, plugged] of Object.entries(described)) {
     const { document } = setup({ language });
     const board = document.querySelector('#ventiladores .half-fan img.board');
-    assert.equal(board.getAttribute('src'), 'assets/site/fan-usb-header.webp');
+    assert.equal(board.getAttribute('src'), '../assets/site/fan-usb-header.webp');
     assert.match(board.getAttribute('alt'), plugged);
   }
   assert.match(STYLES(), /\.half-fan \.board \{[^}]*pointer-events: none;/, 'the enlarged render lets clicks through to the link above it');
@@ -739,7 +760,7 @@ test('R29 (S6, S24, S25, S26, S27): the Student Union panel is a poster: its dec
       union.stats.map(({ value, label }) => [value[language], label[language]]));
     const photo = panel.querySelector('figure.poster-photo');
     assert.equal(photo.getAttribute('aria-hidden'), 'true');
-    assert.equal(photo.querySelector('img').getAttribute('src'), 'assets/site/centro-estudiantes.webp');
+    assert.equal(photo.querySelector('img').getAttribute('src'), '../assets/site/centro-estudiantes.webp');
     assert.deepEqual([...panel.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent]), [['centro-estudiantes/', union.page.label[language]]]);
     assert.equal(panel.querySelector('.lessons, .taught, .frames, .chips, [data-role="zoom"]'), null, 'no course, frame, chip or button to enlarge');
     assert.equal(panel.querySelectorAll('iframe, video, embed, object').length, 0, 'no embedded player');
@@ -803,7 +824,7 @@ test('R35, R58 (S40–S43): the Mate, Tinta y Disparate panel: the flow, one liv
     assert.deepEqual([links[0].getAttribute('href'), links[0].target, links[0].rel], [mtd.live.href, '_blank', 'noopener noreferrer']);
     assert.equal(links[0].querySelector('.dot'), null, 'the live indicator is not a progress dot');
     const captures = [...panel.querySelectorAll('img')].filter((img) => !img.closest('.bdd-mark, .built-badge'));
-    assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[mtd.captures.desktop, '']]);
+    assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[`../${mtd.captures.desktop}`, '']]);
     assert.equal(panel.querySelector('.android'), null, 'its phone version left the site');
     assert.equal(panel.querySelector('button, [data-role="zoom"]'), null);
   }
@@ -838,7 +859,7 @@ test('Restobar Friends shows its photo framed as an image, decorative, beside th
   const images = frame.querySelectorAll('img');
   assert.equal(images.length, 1);
   assert.equal(images[0].getAttribute('alt'), '');
-  assert.equal(images[0].getAttribute('src'), panelData('friends').photos[0]);
+  assert.equal(images[0].getAttribute('src'), `../${panelData('friends').photos[0]}`);
   assert.equal(document.querySelector('#friends button, #friends a'), null);
   assert.doesNotMatch(STYLES(), /#friends[^{]*\{[^}]*url\(/);
 });
@@ -848,7 +869,7 @@ test('R38, R58 (S46, S47): Restobar Friends keeps its five areas as chips and it
     const { document } = setup({ language });
     assert.deepEqual([...document.querySelectorAll('#friends .chips li')].map(textOf), panelData('friends').tags.map((tag) => tag[language]));
     assert.equal(document.querySelector('#friends .chips').getAttribute('aria-label'), panelData('friends').tagsLabel[language]);
-    assert.deepEqual([...document.querySelectorAll('#friends img')].map((img) => img.getAttribute('src')), panelData('friends').photos);
+    assert.deepEqual([...document.querySelectorAll('#friends img')].map((img) => img.getAttribute('src')), panelData('friends').photos.map((src) => `../${src}`));
     assert.equal(document.querySelector('#friends .rb-prints, #friends .rb-print'), null, 'no prints');
   }
 });
@@ -887,7 +908,7 @@ test('the bdd-pipeline logo: the insignia opens its title row, the hero carries 
     for (const id of built.slice(1)) assert.equal(document.querySelector(`#${id}-title`).querySelector('img, .bdd-mark'), null, `${id}: no mark in the title`);
     for (const mark of [insignia, seal]) {
       assert.deepEqual([...mark.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt'), img.getAttribute('loading')]),
-        [['on-light', 'assets/site/bdd-logo.svg', '', 'lazy'], ['on-dark', 'assets/site/bdd-logo-light.svg', '', 'lazy']]);
+        [['on-light', '../assets/site/bdd-logo.svg', '', 'lazy'], ['on-dark', '../assets/site/bdd-logo-light.svg', '', 'lazy']]);
       assert.equal(mark.closest('a, button, [data-role="zoom"]'), null);
       assert.ok(!mark.classList.contains('seal'));
     }
@@ -1034,7 +1055,7 @@ test('R40 (S42-S48): each panel built with the pipeline ends its title row with 
       const logo = badge.querySelector('.badge-logo');
       assert.equal(logo.getAttribute('aria-hidden'), 'true');
       assert.deepEqual([...logo.querySelectorAll('img')].map((img) => [img.className, img.getAttribute('src'), img.getAttribute('alt')]),
-        [['on-dark', 'assets/site/bdd-logo-platinum.svg', ''], ['on-light', 'assets/site/bdd-logo.svg', '']]);
+        [['on-dark', '../assets/site/bdd-logo-platinum.svg', ''], ['on-light', '../assets/site/bdd-logo.svg', '']]);
       assert.equal(badge.closest('a, button'), null);
     }
   }
@@ -1053,7 +1074,7 @@ test('R41, R58 (S49, S52, S53): Tareas Hogar shows its callout, one phone captur
     const { document } = setup({ language, panel: 0 });
     const panel = document.getElementById('tareas-hogar');
     assert.equal(textOf(panel.querySelector('.callout')), hogar.callout[language]);
-    assert.deepEqual([...panel.querySelectorAll('.android [data-role="zoom"] img')].map((img) => img.getAttribute('src')), [hogar.shots[0].src]);
+    assert.deepEqual([...panel.querySelectorAll('.android [data-role="zoom"] img')].map((img) => img.getAttribute('src')), [`../${hogar.shots[0].src}`]);
     assert.deepEqual([...panel.querySelectorAll('a')].map((link) => [link.getAttribute('href'), link.textContent]), [['tareas-hogar/', hogar.page.label[language]]]);
     assert.equal(panel.querySelector('.why, .gains, .chips'), null, 'no bullets and no chips');
   }
