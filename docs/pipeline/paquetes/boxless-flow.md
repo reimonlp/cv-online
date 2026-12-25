@@ -13,6 +13,7 @@ What changed:
 
 - L1 (2026-12-24): asked "¿Preparo la muestra de reiBOT y Germinator sin cajas? Te la muestro antes de implementarla", the user answered, verbatim: «2 si». The request behind it, 2026-12-20, verbatim: «ojo no digo q dejes de mencionar todos esos datos, solo q odio esa estructura de 4 cajas con cifras».
 - L2 (2026-12-25): the sample was shown with its changes listed (the message of the bot, the taps of the trace, the chip without counts, the 32 °C fact in place of the scenario count, the badge untouched); asked "¿Aprobás la muestra?", the user answered, verbatim: «1 si».
+- L3 (2026-12-25): after the scenarios were shown, verbatim: «si, apruebo los escenarios y subí el CV».
 
 ## Decisions
 
