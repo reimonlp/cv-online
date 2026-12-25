@@ -2,7 +2,7 @@
 
 ## 1 Summary
 
-A static one-page online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. Seventeen full-screen panels present his projects, work and training, one per screen, with a Spanish/English toggle, a download of the printable A4 CV and, for bdd-pipeline and Germinator, a scrolling detail page of its own (R48, R49). The page needs no backend, prints cleanly and meets WCAG 2.2 AA contrast and keyboard accessibility.
+A static one-page online CV and technical portfolio for Ramón Ligorria, served at reimon.dev through GitHub Pages. Eighteen full-screen panels present his projects, work and training, one per screen, with a Spanish/English toggle, a download of the printable A4 CV and, for bdd-pipeline and Germinator, a scrolling detail page of its own (R48, R49). The page needs no backend, prints cleanly and meets WCAG 2.2 AA contrast and keyboard accessibility.
 
 ## 2 Glossary
 
@@ -489,7 +489,7 @@ The Pyzza! window also takes at least 55 % of the width of its panel from 960px,
 | 2 | "4 sistemas" "usados por estudiantes de la Universidad de La Plata" | "4 systems" "used by students at the University of La Plata" |
 | 3 | "Open source" "Neurohogar, herramientas para hogares neurodivergentes" | "Open source" "Neurohogar, tools for neurodivergent homes" |
 
-  - **Sources**: `cv.html` states all three (R6): more than two decades of self-taught practice in programming, and Neurohogar as an open-source organization of tools for neurodivergent homes. The line of the contact panel, "25 años en el mundo de las PC…" (R3), is another text and does not change.
+  - **Sources**: `cv.html` holds all three (R6): more than two decades of self-taught practice in programming; the four systems, each an entry of its own (the Turnero del CED, reiBOT, Cinema CEFI and Curso Inicial); and Neurohogar as an open-source organization of tools for neurodivergent homes. The line of the contact panel, "25 años en el mundo de las PC…" (R3), is another text and does not change.
   - **Layout of the facts**: below 720px wide they are three lines, each fact beside its label, with no border; from 720px they are three columns split by hairlines, each fact over its label. They are never boxes.
   - **Text sizes**: no text of the hero, the seal's words included, is under 12px at any size; below 720px wide the facts and their labels are at least 13px; the specialization is smaller than the role at every size.
   - **Buttons**, three, in this order in the page and in the tab order:

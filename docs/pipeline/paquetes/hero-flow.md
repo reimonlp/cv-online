@@ -11,6 +11,7 @@ Who the hero is for: `.flawless-ui-ux/product.md`.
 - L1 (2026-12-25): user request, verbatim: «sacale los objetivos, commiteá y revisá la portada». The goals left the product record (`02c0537`); the review of the hero listed nine findings.
 - L2 (2026-12-25): asked how to present himself, "Desarrollador de software" or "Asesor Informático", and whether to build the sample with the findings corrected, the user answered, verbatim: «asesor, armá la muestra».
 - L3 (2026-12-25): the sample was shown with its changes listed (the order of the buttons, the role kept, the three facts, the sizes, the figure clear of the name, the seal with its words and its link, "EN" / "ES" on every page); asked "¿La aprobás? Si es así, sigo con el pipeline.", the user answered, verbatim: «si, aprobado, seguí con el pipeline».
+- L4 (2026-12-25): the scenarios and QA flows were shown with the corrections of D19 and D21; asked "¿Los aprobás?", the user answered, verbatim: «si».
 
 ## Decisions
 
@@ -93,7 +94,7 @@ None.
   | 2 | "4 sistemas" "usados por estudiantes de la Universidad de La Plata" | "4 systems" "used by students at the University of La Plata" |
   | 3 | "Open source" "Neurohogar, herramientas para hogares neurodivergentes" | "Open source" "Neurohogar, tools for neurodivergent homes" |
   »
-- **S23** (§5 R62 Sources, D5): «**Sources**: `cv.html` states all three (R6): more than two decades of self-taught practice in programming, and Neurohogar as an open-source organization of tools for neurodivergent homes. The line of the contact panel, "25 años en el mundo de las PC…" (R3), is another text and does not change.»
+- **S23** (§5 R62 Sources, D5): «**Sources**: `cv.html` holds all three (R6): more than two decades of self-taught practice in programming; the four systems, each an entry of its own (the Turnero del CED, reiBOT, Cinema CEFI and Curso Inicial); and Neurohogar as an open-source organization of tools for neurodivergent homes. The line of the contact panel, "25 años en el mundo de las PC…" (R3), is another text and does not change.»
 - **S24** (§5 R62 Layout of the facts, D6): «**Layout of the facts**: below 720px wide they are three lines, each fact beside its label, with no border; from 720px they are three columns split by hairlines, each fact over its label. They are never boxes.»
 - **S25** (§5 R62 Text sizes, D7, D20): «**Text sizes**: no text of the hero, the seal's words included, is under 12px at any size; below 720px wide the facts and their labels are at least 13px; the specialization is smaller than the role at every size.»
 - **S26** (§5 R62 Buttons, D3, D4):
