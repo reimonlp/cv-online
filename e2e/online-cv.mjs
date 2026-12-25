@@ -4678,6 +4678,8 @@ flow('Flow 42 — Pyzza! project page', async () => {
       })()`);
       assert.deepEqual([m.wide, m.past, m.steps, m.chain, m.views], [0, [], wide ? 4 : widthOf(size) >= 720 ? 2 : 1, wide ? 4 : 1, widthOf(size) >= 720 ? 2 : 1], `${at}: the layout`);
       assert.deepEqual(m.hero, [true, true, true, true], `${at}: the hero centred, the costing window under the buttons`);
+      // Right after a change of size the browser may still be picking the file.
+      await until(() => evaluate(`Boolean(document.querySelector('.pz-hero .browser img').currentSrc)`), `${at}: the costing window's image`);
       const file = await fileWidth(await evaluate(`document.querySelector('.pz-hero .browser img').currentSrc`));
       assert.ok(m.costingWidth <= file + 0.5, `${at}: the costing window (${m.costingWidth}px) is no wider than its image (${file}px)`);
       // As wide as the page's column, up to 980px.
