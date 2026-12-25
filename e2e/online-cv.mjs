@@ -40,7 +40,8 @@ const BROWSER_DROPPED = [
 ];
 const problems = [];
 const requests = [];
-const foreignRequests = () => requests.filter((url) => !url.startsWith(ORIGIN) && !url.startsWith('data:'));
+// A `mailto:` a click asks for opens the reader's mail: the page fetches nothing with it.
+const foreignRequests = () => requests.filter((url) => !url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('mailto:'));
 let socket;
 let lastId = 0;
 const pending = new Map();
@@ -380,23 +381,29 @@ const readHeroAsSeen = () => evaluate(`(() => {
   const buttons = [...hero.querySelectorAll('.controls a')];
   const facts = [...hero.querySelectorAll('.facts > div')];
   const box = (node) => node.getBoundingClientRect();
+  // Whether a button is as wide as what it shows asks, no wider.
+  const snug = (button) => { const width = box(button).width; const was = button.style.cssText; button.style.flex = 'none'; button.style.width = 'max-content'; const own = box(button).width; button.style.cssText = was; return Math.abs(width - own) < 1; };
   return { lines: ['.role', '.sub'].map((selector) => hero.querySelector(selector).textContent), facts: facts.map((fact) => [...fact.children].map((part) => part.textContent)),
     buttons: buttons.map(shown), fills: buttons.map((button) => getComputedStyle(button).backgroundColor), outlined: buttons.map((button) => /inset/.test(getComputedStyle(button).boxShadow)),
     hrefs: buttons.map((button) => button.getAttribute('href')),
-    // The width the row leaves: the buttons and their gaps take it whole.
-    spare: Math.round(hero.querySelector('.controls').clientWidth - (box(buttons[2]).right - box(buttons[0]).left)),
+    // The order on screen is the order in the page.
+    inOrder: buttons.every((button, at) => !at || box(button).left >= box(buttons[at - 1]).right),
+    // The width the row leaves: the buttons and their gaps take it whole, and what is left over goes to the first one.
+    spare: Math.round(hero.querySelector('.controls').clientWidth - (box(buttons[2]).right - box(buttons[0]).left)), othersSnug: buttons.slice(1).every(snug),
     columns: facts.every((fact, at) => !at || box(fact).left >= box(facts[at - 1]).right - 1 && Math.abs(box(fact).top - box(facts[at - 1]).top) < 1), rows: facts.every((fact, at) => !at || box(fact).top >= box(facts[at - 1]).bottom),
     over: facts.every((fact) => box(fact.children[0]).bottom <= box(fact.children[1]).top + 1), beside: facts.every((fact) => box(fact.children[0]).right <= box(fact.children[1]).left && box(fact.children[0]).top < box(fact.children[1]).bottom),
     hairlines: facts.map((fact) => parseFloat(getComputedStyle(fact).borderLeftWidth)),
     boxes: facts.flatMap((fact) => [fact, ...fact.children]).filter((node) => { const style = getComputedStyle(node); return style.backgroundColor !== '${NO_FILL}' || style.boxShadow !== 'none' || ['Top', 'Right', 'Bottom'].some((side) => parseFloat(style['border' + side + 'Width'])); }).length,
     smallest: Math.min(...[...hero.querySelectorAll('*')].filter((node) => ${SEEN}(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim())).map((node) => parseFloat(getComputedStyle(node).fontSize))),
-    factSizes: Math.min(size('dt'), size('dd')), role: size('.role'), sub: size('.sub') };
+    factSizes: Math.min(...[...hero.querySelectorAll('.facts :is(dt, dd)')].map((part) => parseFloat(getComputedStyle(part).fontSize))), role: size('.role'), sub: size('.sub') };
 })()`);
+// The sizes of Flow 7: what each of its steps measures the hero at.
+const HERO_SIZES = () => [...new Set([...FIT_SIZES, ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE, '640x480', '320x568', '960x900', '960x768', '1200x630'])];
 // Flow 1, steps 4 and 6 to 8. It leaves the page in English.
 async function heroSaysAndShows() {
   for (const language of ['es', 'en']) {
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
-    for (const size of [...FIT_SIZES, '719x900', ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE]) {
+    for (const size of [...HERO_SIZES(), '719x900']) {
       await viewport(size);
       const at = `${size} ${language}`;
       const found = await readHeroAsSeen();
@@ -408,7 +415,11 @@ async function heroSaysAndShows() {
       // Steps 6 and 7: lines or columns, and the width "Contactame" takes on phones.
       assert.deepEqual([found.rows, found.beside, found.columns, found.over], [phone, phone, !phone, !phone], `${at}: the facts ${phone ? 'are lines, each beside its label' : 'are columns, each over its label'}`);
       assert.deepEqual([found.hairlines, found.boxes], [phone ? [0, 0, 0] : [0, 1, 1], 0], `${at}: ${phone ? 'no border' : 'hairlines between the columns'}, never boxes`);
-      if (phone) assert.equal(found.spare, 0, `${at}: the contact button takes the width that is left`);
+      // Under 360px wide the buttons may take two rows (Flow 7).
+      if (size !== '320x568') {
+        assert.equal(found.inOrder, true, `${at}: the buttons show in their order`);
+        if (phone) assert.deepEqual([found.spare, found.othersSnug], [0, true], `${at}: the contact button takes the width the other two leave`);
+      }
       // Step 8: the text sizes.
       assert.ok(found.smallest >= 12 && found.sub < found.role && (!phone || found.factSizes >= 13), `${at}: the smallest text is ${found.smallest}px, the facts ${found.factSizes}px, the specialization ${found.sub}px and the role ${found.role}px`);
     }
@@ -447,6 +458,23 @@ flow('Flow 1 — First visit', async () => {
   await sleep(60);
   assert.match(await contactShadow(), /0px 0px 0px 4px/, 'a ring shows around the contact button');
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 2, y: 2 });
+  // Step 5: "Contactame" asks for a new message and leaves the page where it is, "Descargar CV" downloads and "Ver proyectos" moves on.
+  const asked = once('Page.frameRequestedNavigation');
+  await clickOn('[data-role="hero-email"]');
+  assert.equal((await asked).url, 'mailto:contacto@reimon.dev', 'the contact button opens the email');
+  await sleep(700);
+  assert.deepEqual(await evaluate('[scrollY, location.hash]'), [0, ''], 'the page did not move to the contact panel');
+  // The download is announced and then refused: nothing is left on the machine.
+  await send('Page.setDownloadBehavior', { behavior: 'deny' });
+  const downloading = once('Page.downloadWillBegin');
+  await clickOn('[data-role="cv-download"]');
+  const { url, suggestedFilename } = await downloading;
+  assert.deepEqual([suggestedFilename, new URL(url).pathname], ['cv.pdf', `/${DELIVERY.cvPdf}`], 'the CV button downloads cv.pdf');
+  await send('Page.setDownloadBehavior', { behavior: 'default' });
+  await clickOn('[data-role="jump-projects"]');
+  await sleep(700);
+  assert.equal(await evaluate(`Math.abs(document.getElementById('bdd-pipeline').getBoundingClientRect().top) < 2`), true, '"Ver proyectos" moves to the bdd-pipeline panel');
+  await scrollToPanel(0);
   assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
     return { text: link.innerText.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
@@ -623,9 +651,11 @@ flow('Flow 5 — Keyboard', async () => {
     // The seal stands over the figure, so its ring does too; the buttons stand under it.
     const over = Number(getComputedStyle(node.closest('.built-with') ?? node).zIndex) > 0;
     const figure = node.closest('#hero') && !over ? await ${FIGURE} : [];
+    const crosses = (other) => { const its = other.getBoundingClientRect(); return its.width > 0 && Math.min(its.right, ring.right) > Math.max(its.left, ring.left) && Math.min(its.bottom, ring.bottom) > Math.max(its.top, ring.top); };
     return { name: node.dataset.role ?? node.getAttribute('href'), ringed: style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2,
       whole: ring.left >= 0 && ring.top >= Math.max(panel.top, 0) && ring.right <= innerWidth && ring.bottom <= Math.min(panel.bottom, innerHeight),
-      covered: figure.some(([x, y]) => x > ring.left && x < ring.right && y > ring.top && y < ring.bottom) };
+      covered: figure.some(([x, y]) => x > ring.left && x < ring.right && y > ring.top && y < ring.bottom)
+        || [...document.querySelectorAll('#hero .controls a, [data-role="site-seal"], [data-role="language-toggle"]')].some((other) => other !== node && crosses(other)) };
   })()`);
   for (const language of ['es', 'en']) {
     for (const size of ['1440x900', '390x844']) {
@@ -681,6 +711,7 @@ flow('Flow 6 — Touch targets', async () => {
     for (const size of ['320x568', '360x560', '375x550', '360x640', '390x844', '568x320', '844x390']) {
       await viewport(size);
       await settle();
+      assert.equal(await count('#hero .controls a, #hero [data-role="site-seal"]'), 4, `${size} ${language}: three buttons and the seal`);
       const missed = await evaluate(`(() => { scrollTo({ top: 0, behavior: 'instant' });
         return [...document.querySelectorAll('#hero .controls a, #hero [data-role="site-seal"]')].flatMap((control) => {
           // On the smallest screens the foot of the hero may lie under the fold.
@@ -719,11 +750,13 @@ flow('Flow 7 — One panel per screen', async () => {
   // Steps 2 to 6: the hero at the sizes above, on the phones people carry, and at the sizes where a rule of its own applies.
   for (const language of ['es', 'en']) {
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
-    for (const size of new Set([...FIT_SIZES, ...UPRIGHT_PHONES, ...PHONES_ON_THEIR_SIDE, '640x480', '320x568', '960x900', '960x768', '1200x630'])) {
+    for (const size of HERO_SIZES()) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
       const hero = await evaluate(HERO);
+      // A figure that does not show would cover nothing.
+      assert.equal(await seen('#hero .portrait'), true, `${at}: the 3D figure shows`);
       assert.deepEqual([hero.covered, hero.off, hero.buttons], [[], [], 3], `${at}: nothing of the hero covered, cut or off the screen`);
       assert.ok(hero.sideways <= 0, `${at}: no sideways scroll`);
       if (size === '320x568') assert.ok(hero.rows <= 2, `${at}: the buttons take ${hero.rows} rows`);
@@ -836,20 +869,27 @@ flow('Flow 8 — Contrast', async () => {
   await clickOn('[data-role="language-toggle"]');
   // Step 2: the code on the language button, over whatever scrolls under it, and the seal's two lines, on the painted pixels.
   const readable = async (selector, at) => { const ratio = await worstRatio(selector); assert.ok(ratio >= 4.5 && ratio < Infinity, `${at}: ${ratio.toFixed(2)} to 1`); };
-  for (const size of ['1440x900', '390x844']) {
-    await viewport(size);
-    await settle();
-    for (const [index, { id }] of PANELS.entries()) {
-      await scrollToPanel(index);
-      await readable('.lang-code', `${size}: the code over ${id}`);
+  for (const language of ['es', 'en']) {
+    await open();
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const size of ['1440x900', '390x844']) {
+      await viewport(size);
+      await settle();
+      for (const [index, { id }] of PANELS.entries()) {
+        await scrollToPanel(index);
+        await readable('.lang-code', `${size} ${language}: the code over ${id}`);
+      }
+      await scrollToPanel(0);
+      for (const line of ['.seal-text', '.seal-text b']) await readable(line, `${size} ${language}: ${line} of the seal`);
     }
-    await scrollToPanel(0);
-    for (const line of ['.seal-text', '.seal-text b']) await readable(line, `${size}: ${line} of the seal`);
+    for (const { id } of PAGES) {
+      await open({ path: `${id}/` });
+      await readable('.lang-code', `/${language}/${id}/: the code`);
+    }
   }
-  for (const { id } of PAGES) {
-    await open({ path: `${id}/` });
-    await readable('.lang-code', `${id}/: the code`);
-  }
+  // The language kept goes back to Spanish.
+  await open();
+  await clickOn('[data-role="language-toggle"]');
 });
 
 flow('Flow 9 — Browser print', async () => {
@@ -1043,23 +1083,38 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
   }
   assert.equal(images.size, 2 * (PAGES.length + 1), 'one share image per page and language');
 
-  // Step 2b: the portfolio's two pictures show the hero as it is now, whole, with no control over it: the site drawn at their size
-  // and the picture differ only by what the JPEG loses.
+  // Step 2b: the portfolio's two pictures show the hero as it is now, whole, with no language button: the site drawn at their size
+  // and the picture show the same, and where the button stands the picture is the site without it.
   for (const [language, file] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg']]) {
     await openIn(language, '', '1200x630');
-    await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .progress { visibility: hidden !important; }</style>'); document.activeElement.blur()`);
+    await evaluate('document.activeElement.blur()');
     await sleep(500);
-    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    const capture = async () => (await send('Page.captureScreenshot', { format: 'png' })).data;
+    const withButton = await capture();
+    const toggle = await evaluate(`(() => { const { x, y, width, height } = document.querySelector('[data-role="language-toggle"]').getBoundingClientRect(); return [x, y, width, height].map(Math.round); })()`);
+    await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .progress { visibility: hidden !important; }</style>')`);
+    await sleep(100);
+    const without = await capture();
     const compared = await evaluate(`(async () => {
       const pixels = async (url) => { const image = await createImageBitmap(await (await fetch(url)).blob()); const context = new OffscreenCanvas(image.width, image.height).getContext('2d'); context.drawImage(image, 0, 0); return context.getImageData(0, 0, image.width, image.height); };
-      const [now, kept] = [await pixels('data:image/png;base64,${data}'), await pixels('/assets/${file}')];
-      // The share of pixels that changed for good, not by the compression.
-      let changed = 0;
-      for (let at = 0; at < now.data.length; at += 4) if (Math.max(...[0, 1, 2].map((channel) => Math.abs(now.data[at + channel] - kept.data[at + channel]))) > 60) changed++;
-      return { size: [kept.width, kept.height], changed: changed / (now.width * now.height) };
+      const [kept, bare, buttoned] = [await pixels('/assets/${file}'), await pixels('data:image/png;base64,${without}'), await pixels('data:image/png;base64,${withButton}')];
+      const apart = (one, other, at) => Math.max(...[0, 1, 2].map((channel) => Math.abs(one.data[at + channel] - other.data[at + channel])));
+      // Squares of 8 pixels, each as one colour: what the JPEG loses and how a browser smooths its letters average out, a
+      // word that changed does not.
+      const side = 8; let changed = 0;
+      for (let top = 0; top + side <= bare.height; top += side) for (let left = 0; left + side <= bare.width; left += side) {
+        const sum = [0, 0, 0];
+        for (let y = top; y < top + side; y++) for (let x = left; x < left + side; x++) for (let channel = 0; channel < 3; channel++) sum[channel] += bare.data[4 * (y * bare.width + x) + channel] - kept.data[4 * (y * kept.width + x) + channel];
+        if (Math.max(...sum.map(Math.abs)) > 64 * side * side) changed++;
+      }
+      const [x0, y0, width, height] = ${JSON.stringify(toggle)}; let toBare = 0; let toButtoned = 0;
+      for (let y = y0; y < y0 + height; y++) for (let x = x0; x < x0 + width; x++) { const at = 4 * (y * kept.width + x); toBare += apart(kept, bare, at); toButtoned += apart(kept, buttoned, at); }
+      return { size: [kept.width, kept.height], changed, button: toBare >= toButtoned };
     })()`);
     assert.deepEqual(compared.size, [1200, 630], file);
-    assert.ok(compared.changed < 0.005, `${file} is not the hero of today: ${(100 * compared.changed).toFixed(2)}% of it differs (npm run og takes it again)`);
+    // Two squares of leeway for another machine's smoothing: an old fact changes five or more, an old hero hundreds.
+    assert.ok(compared.changed <= 2, `${file} is not the hero of today: ${compared.changed} squares of it differ (npm run og takes it again)`);
+    assert.equal(compared.button, false, `${file} shows the language button`);
   }
 });
 
@@ -1592,9 +1647,16 @@ flow('Flow 17 — What drops by screen size', async () => {
   const names = tree.map(({ name }) => name).join('\n');
   const missing = Object.entries(texts).flatMap(([name, list]) => list.filter((text) => !names.toLowerCase().includes(text.trim().toLowerCase())).map((text) => `${name}: ${text}`));
   assert.deepEqual(missing, [], 'screen readers still get every trimmed text');
+  // Each of the hero's buttons by its own name in the tree, with no arrow: the CV button whole, although its verb is not shown.
   const { jumps, download } = panel('hero');
-  for (const name of [jumps.contact.es, jumps.projects.es]) assert.equal(tree.filter((node) => node.role === 'link' && node.name === name).length, 1, `the link "${name}" is read, with no arrow`);
-  assert.ok(tree.some((node) => node.role === 'link' && node.name === download.es), 'the CV button is read whole, with no arrow');
+  const namedAs = async (role) => { const { result } = await send('Runtime.evaluate', { expression: `document.querySelector('#hero [data-role="${role}"]')` });
+    const [node] = (await send('Accessibility.getPartialAXTree', { objectId: result.objectId, fetchRelatives: false })).nodes; return node.ignored ? 'ignored' : `${node.role.value}: ${node.name.value}`; };
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    assert.deepEqual([await namedAs('hero-email'), await namedAs('cv-download')], [`link: ${jumps.contact[language]}`, `link: ${download[language]}`], `${language}: the names of the hero's buttons`);
+    assert.equal(await namedAs('jump-projects'), `link: ${jumps.projects[language]}`, `${language}: the name of the projects button`);
+  }
+  await clickOn('[data-role="language-toggle"]');
   for (const size of [...FIT_SIZES, '844x390']) {
     await viewport(size);
     const text = await readerText();
@@ -3118,16 +3180,17 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
     }
   }
   // Step 15: print, with the dark plate on every logo; badges in the flow with no box.
-  for (const size of ['1440x900', '390x844']) {
-    await open({ fresh: true, size });
+  for (const [language, size] of [['es', '1440x900'], ['es', '390x844'], ['en', '1440x900']]) {
+    await openIn(language, '', size);
     await send('Emulation.setEmulatedMedia', { media: 'print' });
     const printed = await read();
     await send('Emulation.setEmulatedMedia', { media: '' });
     assert.equal(printed.seal.filter, 'none', `${size}: the seal prints without its shadow`);
     assert.ok(printed.insignia.shown && printed.seal.shown, `${size}: the insignia and the seal print`);
     assert.deepEqual([printed.insignia.plate, printed.seal.plate], [[DARK_PLATE], [DARK_PLATE]], `${size}: dark plates`);
-    assert.deepEqual(printed.seal.words.map(({ text, ink }) => [text, ink]), SEAL_LINES.es.map((line) => [line, 'rgb(17, 17, 17)']), `${size}: the seal's two lines in dark ink`);
-    for (const { left } of [printed.seal.box, ...printed.seal.words]) assert.ok(Math.abs(left - printed.seal.margin) <= 1, `${size}: the seal starts at the left margin, with the name (${left} against ${printed.seal.margin})`);
+    assert.deepEqual(printed.seal.words.map(({ text, ink }) => [text, ink]), SEAL_LINES[language].map((line) => [line, 'rgb(17, 17, 17)']), `${size} ${language}: the seal's two lines in dark ink`);
+    assert.ok(printed.seal.margin < widthOf(size) / 10, `${size} ${language}: the name starts at the left margin (${printed.seal.margin})`);
+    for (const { left } of [printed.seal.box, ...printed.seal.words]) assert.ok(Math.abs(left - printed.seal.margin) <= 1, `${size} ${language}: the seal starts at the left margin, with the name (${left} against ${printed.seal.margin})`);
     for (const id of BADGED) {
       const badge = printed.badges[id];
       assert.ok(badge.shown, `${size}: the ${id} badge prints`);
