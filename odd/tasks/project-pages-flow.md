@@ -16,8 +16,8 @@ Objective: every project page keeps the look of its panel and has a structure of
 - [x] T1 Design gate sample: reiBOT and Pyzza! pages and the two-way transition; screenshots desktop and mobile plus a recording into `tmp/` (S1–S6)
 - [x] T2 User approval of the visual direction (design gate step 4)
 - [x] T3 Spec (replace R48), Gherkin, acceptance, UI for reiBOT and Pyzza! through the pipeline (S1–S6)
-- [ ] T4 The other 8 pages, one by one, each with its own structure (S1, S4)
-- [ ] T5 QA: fit, flows, browsers without view transitions navigate plainly
+- [x] T4 The other 8 pages, one by one, each with its own structure (S1, S4)
+- [x] T5 QA: fit, flows, browsers without view transitions navigate plainly
 
 ## Log
 
@@ -44,3 +44,4 @@ Objective: every project page keeps the look of its panel and has a structure of
 - **L21** 2026-12-24: Tareas Hogar and the four CI shards pushed and deployed (run 51620926966, 4m50s against 11m46s). "si, arrancá la muestra de menú". Menú's sample on feat/menu-flow (a2a3d1d, package menu-page-flow): the page as the open recipe that follows the food, recipe, month, shopping, and two people's changes meeting in one form. The app already ships the calendar and the shopping list, so the progress section and the ageing counts go. Shared names: mn-phone, mn-title, mn-kicker. Approved: "si, apruebo la muestra de menú". Specification starts.
 - **L22** 2026-12-24: "si, aprobado, seguí con el pipeline" to Menú's scenarios (menu-page-flow, features and QA flows at 362a972). R48's template is retired with it, as no page uses it any more; the CV's Menú entry drops its figures ("Sacar las cifras"). The sample is merged into wt/pipeline and the implementation starts there.
 - **L23** 2026-12-24: Menú done through the pipeline (menu-page-flow: 7/7 gates, audit OK, merged to master): the last of the ten pages, so T4 has no page left and R48's template is gone from the code. The full e2e passed 48 of 48 in qa and the other nine pages are identical to the previous master. After qa, two loose acceptance checks were tightened (the hero band's fade, any count in Menú's CV entry). Reported and not touched: the panel's badge says 92 while the app has 175 scenarios, and the app's shopping list draws each tick above its text. Next: T5, the final QA of the whole site, after the push.
+- **L24** 2026-12-24: Menú deployed (CI run 51679036671), then "si, arrancá la revisión final del sitio". T5 done read-only with four reviewers and a second measurement: 80 reports, many repeated, listed in `odd/tasks/final-review.md`. Browsers without view transitions navigate plainly. The main pending item is L10's: Germinator and reiBOT kept their four figures in boxes. Nothing is fixed until the user picks.
