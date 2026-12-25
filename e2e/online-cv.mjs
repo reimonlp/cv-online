@@ -3449,7 +3449,7 @@ flow('Flow 36 — Germinator project page', async () => {
         cuts: [...document.querySelectorAll('.gm-series > li h3')].map((node) => node.textContent),
         heater: after(document.querySelector('.gm-series > li:last-child'), '::after').content,
         areas: [...document.querySelectorAll('.gm-pins > li')].map((name) => [name.textContent, name.children.length]), areasMono: ${MONO('.gm-pins > li')},
-        chip: after(document.querySelector('.gm-pins'), '::before').content,
+        chip: after(document.querySelector('.gm-pins'), '::before').content, heading: document.querySelector('.gm-tested h2').textContent,
         tested: [document.querySelector('.gm-tested').textContent, document.querySelectorAll('.gm-tested :is(.track, .bars, progress, meter)').length],
         anchors: [...document.querySelectorAll('a')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target)), buttons: document.querySelectorAll('main button').length };
     })()`);
@@ -3463,7 +3463,9 @@ flow('Flow 36 — Germinator project page', async () => {
     assert.deepEqual(content.leaf, ['true', 'none', true], `${language}: the leaf of traces is faint, unread and lets the pointer through`);
     // Step 3b: four facts, the value in bold green monospace and its label after it.
     assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, 'rgb(56, 226, 141)', true]), `${language}: the four facts`);
-    assert.deepEqual(content.facts.map(([value]) => value), language === 'es' ? ['2 s', '5', '32 °C', '90 días'] : ['2 s', '5', '32 °C', '90 days']);
+    assert.deepEqual(content.facts.map(([, line]) => line), language === 'es'
+      ? ['2 s entre un control de seguridad y el siguiente', '5 condiciones que cortan el calefactor por sí solas', '32 °C es el techo que la IA no puede subir', '90 días de historial de clima, minuto a minuto']
+      : ['2 s between one safety check and the next', '5 conditions that each cut the heater on their own', '32 °C is the ceiling the AI cannot raise', '90 days of climate history, minute by minute']);
     assert.equal(content.factsMono, true, `${language}: the values in monospace`);
     // Step 4: the copper trace and a pad per section.
     assert.ok(content.trace[0] !== 'none' && content.trace[1] >= 1, `${language}: the copper trace`);
@@ -3485,8 +3487,10 @@ flow('Flow 36 — Germinator project page', async () => {
       assert.ok(Math.abs(x - marker.x) < 0.6 && Math.abs(y - marker.y) < 0.6, `${language}: marker ${index + 1} lies at ${x}%, ${y}%`);
     });
     // Step 9: nine names in monospace, the pins of one chip, with no figure of any kind in the section.
-    const areas = part('tested').uses.map((area) => area.name[language]);
-    assert.deepEqual([areas.length, areas[0], areas.at(-1)], language === 'es' ? [9, 'Seguridad de actuadores', 'Asesor con IA'] : [9, 'Actuator safety', 'AI advisor']);
+    const areas = language === 'es'
+      ? ['Seguridad de actuadores', 'Control de clima', 'Relés y escrituras firmadas', 'Telemetría y energía', 'Alertas', 'Cámara y timelapse', 'Plantas', 'Programas agronómicos', 'Asesor con IA']
+      : ['Actuator safety', 'Climate control', 'Relays and signed writes', 'Telemetry and energy', 'Alerts', 'Camera and timelapse', 'Plants', 'Growing programmes', 'AI advisor'];
+    assert.equal(content.heading, language === 'es' ? 'Todo probado, del relé a la pantalla' : 'Everything tested, from the relay to the screen');
     assert.deepEqual(content.areas, areas.map((name) => [name, 0]), `${language}: the nine areas by name only`);
     assert.deepEqual([content.areasMono, content.chip], [true, '"GHERKIN" / ""'], `${language}: the names in monospace, on a chip whose label is not read`);
     assert.deepEqual([/\d/.test(content.tested[0]), content.tested[1]], [false, 0], `${language}: no count, bar, share or total`);
@@ -3527,8 +3531,10 @@ flow('Flow 36 — Germinator project page', async () => {
         return { lines: ${FACT_LINES}(list), between: document.querySelector('.gm-hero').getBoundingClientRect().bottom <= box.top && box.bottom <= document.querySelector('.gm-bus > .part').getBoundingClientRect().top,
           joined: [...list.children].map((line) => { const [wire, dot, text] = [piece(line, '::before'), piece(line, '::after'), line.firstChild.getBoundingClientRect()];
             return wire.left >= trace.left && wire.left <= trace.right && wire.right >= dot.left && wire.right <= dot.right && Math.abs(wire.middle - dot.middle) <= 0.5 && dot.right < text.left && dot.middle > text.top && dot.middle < text.bottom; }),
-          start: ((dot) => trace.top >= dot.top && trace.top <= dot.bottom)(piece(list.firstElementChild, '::after')) }; })()`);
-      assert.deepEqual(taps, { lines: { stacked: true, bare: true, inline: true }, between: true, joined: Array(4).fill(true), start: true }, `${at}: the facts hang from the trace`);
+          start: ((dot) => trace.top >= dot.top && trace.top <= dot.bottom)(piece(list.firstElementChild, '::after')),
+          hung: [...document.querySelectorAll('.gm-bus > .part')].map((node) => { const pad = piece(node, '::before');
+            return Math.abs((pad.left + pad.right) / 2 - (trace.left + trace.right) / 2) <= 0.5 && pad.top >= trace.top && pad.bottom <= trace.bottom; }) }; })()`);
+      assert.deepEqual(taps, { lines: { stacked: true, bare: true, inline: true }, between: true, joined: Array(4).fill(true), start: true, hung: data.sections.map(() => true) }, `${at}: the facts and the sections hang from the trace`);
       // Step 9: which side of the chip each name runs down, its pin touching the chip and level with the name's own text.
       const board = await evaluate(`(() => { const piece = ${PIECE}; const chip = piece(document.querySelector('.gm-pins'), '::before');
         return [...document.querySelectorAll('.gm-pins > li')].map((name) => { const pin = piece(name, '::before'); const range = document.createRange(); range.selectNodeContents(name); const text = range.getBoundingClientRect();
@@ -4151,11 +4157,14 @@ flow('Flow 39 — reiBOT project page', async () => {
             const lines = [...reply.children, ...list.children].filter((node) => node !== list).map((node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); });
             const wraps = [...list.children].some((line) => line.getBoundingClientRect().height > 1.5 * line.firstChild.getBoundingClientRect().height);
             const longest = Math.max(...lines.map((line) => line.right)) + parseFloat(getComputedStyle(reply).paddingRight);
-            return { after: under('.rb-hero', '.rb-reply') && reply.previousElementSibling.matches('.rb-hero'), lines: ${FACT_LINES}(list), within: own.right <= column.right + 0.5, fits: Math.abs(own.right - (wraps ? column.right : longest)) <= 1 }; })() };
+            // Right under the hero from 960px, and under the phone below it, with no more than a section's gap between them.
+            const gap = own.top - box(innerWidth >= 960 ? '.rb-hero' : '.rb-device .android').bottom;
+            return { messages: document.querySelectorAll('.rb-reply').length, after: under('.rb-hero', '.rb-reply') && reply.previousElementSibling.matches('.rb-hero'), near: gap >= 0 && gap <= 64,
+              lines: ${FACT_LINES}(list), within: own.right <= column.right + 0.5, fits: Math.abs(own.right - (wraps ? column.right : longest)) <= 1 }; })() };
       })()`);
       assert.deepEqual([m.wide, m.past, m.cards], [0, [], wide ? 2 : 1], `${at}: the layout`);
       assert.deepEqual(m.phone, [wide, !wide], `${at}: the phone beside the story or under the hero`);
-      assert.deepEqual(m.reply, { after: true, lines: { stacked: true, bare: true, inline: true }, within: true, fits: true }, `${at}: the facts as one message of the bot, as wide as its longest line`);
+      assert.deepEqual(m.reply, { messages: 1, after: true, near: true, lines: { stacked: true, bare: true, inline: true }, within: true, fits: true }, `${at}: the facts as one message of the bot, as wide as its longest line`);
       if (size === '390x844') {
         assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
       }
@@ -4209,10 +4218,11 @@ flow('Flow 39 — reiBOT project page', async () => {
         sections: [...document.querySelectorAll('main section')].filter(${SEEN}).length, frames: [...document.querySelectorAll('${FRAMES}')].filter(${SEEN}).length,
         messages: [...document.querySelectorAll('.rb-device .chat > li')].filter(${SEEN}).length, chrome: [...document.querySelectorAll('.wa-head, .wa-input')].filter(${SEEN}).length,
         rings: ${SEEN}(document.querySelector('.rb-rings')),
+        facts: [...document.querySelectorAll('.rb-from, .rb-facts > li')].filter(${SEEN}).length,
         grounds: [...document.querySelectorAll('.rb-reply, .rb-facts li, .rb-sent, .rb-notices li')].map((node) => getComputedStyle(node).backgroundColor).filter((color) => color !== 'rgba(0, 0, 0, 0)').length,
         ink: [...new Set([...document.querySelectorAll('.topbar a, main :is(h1, h2, h3, p, li, dt, dd, b, small, a, figcaption, code)')].filter((node) => !node.closest('${FRAMES}')).map((node) => getComputedStyle(node).color))] })`);
       await send('Emulation.setEmulatedMedia', { media: '' });
-      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', glow: 'none', controls: 0, sections: 7, frames: 1, messages: chat.length, chrome: 0, rings: false, grounds: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
+      assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', glow: 'none', controls: 0, sections: 7, frames: 1, messages: chat.length, chrome: 0, rings: false, facts: 5, grounds: 0, ink: ['rgb(17, 17, 17)'] }, `${size} ${language}: the printed page`);
     }
   }
 });
