@@ -34,7 +34,7 @@ const carries = (file, version) => {
 // The files that differ between the sources and the built site: changed, missing or left over.
 export function staleFiles(source = '.', site = BUILD.outputDir) {
   const version = sourceVersion(source);
-  const single = [...PRERENDERED, DELIVERY.cvPdf, DELIVERY.cvHtml];
+  const single = [...PRERENDERED, DELIVERY.cvPdf, DELIVERY.cvHtml, '404.html'];
   const all = new Set([...single, ...['src', 'assets'].flatMap((dir) => [...files(source, dir), ...files(site, dir)])]);
   return [...all].filter((file) => {
     const [from, to] = [join(source, file), join(site, file)];

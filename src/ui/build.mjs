@@ -8,6 +8,7 @@ import { addArrivals, prerendered } from './arrival.mjs';
 import { PANEL_OF, loaderScript } from './flow.mjs';
 import { renderProjectPage } from './project.mjs';
 import { renderPage } from './render.mjs';
+import { addShareCard } from './share.mjs';
 
 const files = (dir) => readdirSync(dir, { withFileTypes: true })
   .flatMap((entry) => (entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)]))
@@ -24,6 +25,8 @@ for (const page of pages) cpSync(page, `${staging}/${page}`);
 cpSync('src', `${staging}/src`, { recursive: true });
 cpSync(DELIVERY.cvPdf, `${staging}/${DELIVERY.cvPdf}`);
 cpSync(DELIVERY.cvHtml, `${staging}/${DELIVERY.cvHtml}`);
+// Served by GitHub Pages at every address that does not exist.
+cpSync('404.html', `${staging}/404.html`);
 cpSync('assets', `${staging}/assets`, { recursive: true });
 writeFileSync(`${staging}/CNAME`, `${BUILD.cname}\n`);
 
@@ -44,7 +47,7 @@ for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'
 // Every page arrives rendered, so a view transition has the whole page to show: in the default language in
 // place and in the others as templates, which an inline script swaps in for the stored language before the first
 // frame (ui/arrival, R60). Its module loads afterwards (ui/flow), renders it again and brings it to life.
-const prerender = (file, render, panels) => {
+const prerender = (file, render, { panels, page } = {}) => {
   const source = readFileSync(file, 'utf8');
   const renderIn = (language) => {
     const dom = new JSDOM(source);
@@ -72,11 +75,12 @@ const prerender = (file, render, panels) => {
   Object.assign(expect, { rel: 'expect', href: '#arrived' });
   expect.setAttribute('blocking', 'render');
   document.head.append(expect);
+  if (page) addShareCard(document, page);
   writeFileSync(file, dom.serialize());
 };
-prerender(`${staging}/index.html`, (document, language) => renderPage(document, { language, panel: 0 }), PANEL_OF);
+prerender(`${staging}/index.html`, (document, language) => renderPage(document, { language, panel: 0 }), { panels: PANEL_OF });
 for (const page of PAGES) {
-  prerender(`${staging}/${page.id}/index.html`, (document, language) => renderProjectPage(document, { language }, projectPage(page.id)));
+  prerender(`${staging}/${page.id}/index.html`, (document, language) => renderProjectPage(document, { language }, projectPage(page.id)), { page });
 }
 
 // The finished site takes the place of the last one in a single move, so a build running at the same

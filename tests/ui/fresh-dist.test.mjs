@@ -12,7 +12,7 @@ test('a site just built from the sources is fresh; changed, missing and left ove
   // Its own copy of the sources: the other tests rebuild dist/ at the same time.
   const work = mkdtempSync(join(tmpdir(), 'cv-fresh-'));
   try {
-    for (const entry of ['index.html', 'src', 'assets', ...PAGES.map((page) => page.id), DELIVERY.cvPdf, DELIVERY.cvHtml]) cpSync(entry, join(work, entry), { recursive: true });
+    for (const entry of ['index.html', '404.html', 'src', 'assets', ...PAGES.map((page) => page.id), DELIVERY.cvPdf, DELIVERY.cvHtml]) cpSync(entry, join(work, entry), { recursive: true });
     // The build prerenders with jsdom, so the copy needs the installed packages.
     symlinkSync(resolve('node_modules'), join(work, 'node_modules'), 'dir');
     execFileSync('node', ['src/ui/build.mjs'], { cwd: work, stdio: 'ignore' });

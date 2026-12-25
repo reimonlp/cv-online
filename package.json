@@ -15,6 +15,7 @@
     "fit": "node scripts/fit.mjs",
     "compare": "node scripts/compare.mjs",
     "images": "node scripts/images.mjs",
+    "og": "node scripts/og.mjs",
     "check:arch": "node scripts/check-arch.mjs",
     "check:cv": "node scripts/check-cv.mjs",
     "check:dist": "node src/ui/build.mjs && node scripts/check-dist.mjs",

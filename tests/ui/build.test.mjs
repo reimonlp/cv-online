@@ -83,3 +83,25 @@ test('a built page arrives in the stored language, and in Spanish with no script
     assert.notEqual(description(english), description(still), file);
   }
 });
+
+test('each project page carries its own share card and address, and the site a page for a mistyped one', async () => {
+  const { JSDOM } = await import('jsdom');
+  const { PAGES } = await import('../../src/core/pages.mjs');
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  for (const page of PAGES) {
+    const { document } = new JSDOM(readFileSync(`dist/${page.id}/index.html`, 'utf8')).window;
+    const og = (name) => document.querySelector(`meta[property="og:${name}"]`).getAttribute('content');
+    const address = `https://reimon.dev/${page.id}/`;
+    assert.equal(document.querySelector('link[rel="canonical"]').getAttribute('href'), address);
+    assert.deepEqual([og('url'), og('title'), og('description')], [address, page.documentTitle.es, page.description.es]);
+    assert.equal(og('image'), `https://reimon.dev/assets/og/${page.id}.jpg`);
+    // The size of a JPEG is in its first frame header.
+    const jpeg = readFileSync(`dist/assets/og/${page.id}.jpg`);
+    const frame = jpeg.findIndex((byte, at) => byte === 0xff && [0xc0, 0xc2].includes(jpeg[at + 1]));
+    assert.deepEqual([jpeg.readUInt16BE(frame + 7), jpeg.readUInt16BE(frame + 5)], [1200, 630], page.id);
+    assert.equal(document.querySelector('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+  }
+  const { document } = new JSDOM(readFileSync('dist/404.html', 'utf8')).window;
+  assert.equal(document.querySelector('a').getAttribute('href'), '/');
+  for (const link of document.querySelectorAll('[href]')) assert.match(link.getAttribute('href'), /^\//, 'served at any depth');
+});
