@@ -51,3 +51,76 @@ None.
 - **S4** (§4 R49 Tested areas, D5, D6, D13, D20): «**Tested areas**: the lead "Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación." / "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification." and the nine areas of Germinator's `features/` by name only, from the board to the advisor, in this order: "Seguridad de actuadores" / "Actuator safety"; "Control de clima" / "Climate control"; "Relés y escrituras firmadas" / "Relays and signed writes"; "Telemetría y energía" / "Telemetry and energy"; "Alertas" / "Alerts"; "Cámara y timelapse" / "Camera and timelapse"; "Plantas" / "Plants"; "Programas agronómicos" / "Growing programmes"; "Asesor con IA" / "AI advisor". The nine names, in monospace, are the pins of one chip labelled "GHERKIN": below 720px wide the chip stands at the left and the nine pins run down its right side; from 720px the chip stands in the middle, the first five down its left side and the other four down its right, so the order reads down one side and then the other. At every size each pin touches the chip and each name stands level with its pin, also when a name takes two lines. The text is the nine names; the chip, its label and the pins are decoration hidden from assistive technology, and the label is the same in both languages (a technology name, R1). There is no count, no bar, no share and no total: the counts change with every release, and the page would need updating all the time. The page shows no count of scenarios anywhere, and its data in `src/core` holds no count and no share; the badge of its panel and `cv.html` keep their counts (R40, R42). Under the names, the link "Ver cómo funciona bdd-pipeline →" / "See how bdd-pipeline works →" to `../bdd-pipeline/`.»
 - **S5** (§4 R52 reiBOT figures, D3, D11): «**reiBOT figures**, four, as one message of the bot, after the hero at every size: right under it from 960px wide, and below that width under the phone, which stands under the hero. It is one bubble in the ground of the chat's received messages (#202c33), its top left corner square and the other three rounded, as wide as its longest line and never wider than its column. At its top, the sender "reiBOT", in monospace in the accent; under it the four facts as one list, one under the other at every width, each a bullet, its number in bold white and its label after it on the same line of text, which wraps as any text when it does not fit. In this order: "22" with "respuestas frecuentes, cada una a un comando de distancia" / "frequent answers, each one command away"; "6" with "caracteres en el código de cada grupo" / "characters in each group's code"; "1" with "grupo por comisión, creado desde la API" / "group per class section, created from the API"; "4" with "comandos de lista negra para los administradores" / "blacklist commands for the admins". No fact has a box of its own. The sender and the bullets are decoration hidden from assistive technology, because the `h1` already names the bot.»
 - **S6** (§4 R52 reiBOT print, D7, D14): «**reiBOT print**: it prints as R48's page: dark ink on a light background, the toggle and the buttons hidden and every section whole; the rings, the glows and the dark grounds of the bot's message, the command bubbles and the notices do not print; the phone prints its chat without its header and input bar, as the panel's (R7, R46).»
+
+## Artifacts
+
+- Gherkin: `features/germinator-page.feature` (S1, S2, S3, S4), changed: 13 (the four facts of D4), 15 (the heading of section 07), 25 (rewritten: the nine areas by name and nothing else), 39 (rewritten: the figures as the first taps of the trace), 40 (the trace starts at the first figure), 45 (the wires and dots of the figures, the chip, its label and its pins join the decoration); new: 46 (no count of scenarios on the page nor in its data), 47 (the chip's two shapes, across 720px), 48 (each pin touches the chip and each name stands level with it); retired: 26. `features/reibot-page.feature` (S5, S6), changed: 26 (the row "dark ground of the bot's message"); new: 31 (the four figures as one message of the bot), 32 (its sender and bullets are decoration). `features/view-transition.feature` 13 keeps its text (D16). Retired indices are not reused.
+- QA: `qa/online-cv.md` Flow 36 steps 3b, 4, 9 and 12; Flow 39 steps 3, 11 and 13; Flow 47 step 3a.
+
+### Traceability (@s ↔ test)
+
+- S1: germinator-page «Germinator page 13», «Germinator page 39», «Germinator page 45», «Germinator page 46»
+- S2: germinator-page «Germinator page 15»
+- S3: germinator-page «Germinator page 40», «Germinator page 45»
+- S4: germinator-page «Germinator page 25», «Germinator page 45», «Germinator page 46», «Germinator page 47», «Germinator page 48», «Germinator page 16», «Germinator page 27» (16 and 27 unchanged: the lead and the link)
+- S5: reibot-page «reiBOT page 12», «reiBOT page 31», «reiBOT page 32» (12 unchanged)
+- S6: reibot-page «reiBOT page 26»
+
+## core
+**Allowed edits**: `src/core/pages.mjs`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`
+**Rules**: S1, S2, S4, S5 (data).
+- `src/core/pages.mjs` comes finished from the sample; the work is the tests (D18). Six fail on it: in `pages.test.mjs` the four figures, the eight sections, the cuts (`figures[2]` becomes `figures[1]`, still the number of cuts) and the nine areas; in `properties.test.mjs` the one that ties a figure to the areas; in `project.test.mjs` the `.areas .fill` line of the Germinator layers test.
+- Add: the "32 °C" of the figure is the one of the advisor's fourth step; `germinator` in the ids listed by name of the property "a page that lists its areas or uses by name only".
+- `usageRows` and its two tests stay until the cleaner (D21).
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- D19: `figureOf`, `accentNodes`, the printed ground, the readout steps, the area rows and bars and the counts `everyText` lets through in `steps/project.ts`, and Germinator's `figure` in `steps/flow.ts` (line 411), read `.gm-taps > li`, `.gm-pins > li`, `.rb-reply` and `.rb-facts > li`. `LARGEST_AREA` leaves `oracle.ts`; `barPercent` stays.
+- Existing forms that now take Germinator too (today `QUIET`, Tareas Hogar and Menú):
+  - `tested area <position> of the Germinator project page reads "<area>" and nothing else` (a pin is a generated piece: it has to be silent, not absent)
+  - `the Germinator project page shows no count of scenarios`, `the page data of the Germinator project page in src/core holds no count of scenarios and no share` (both also refuse the count written "1.100" / "1,100")
+  - `the figures of the <Germinator|reiBOT> project page are in <columns> columns`, `no figure of the <Germinator|reiBOT> project page sits in a box of its own` (for reiBOT the message is the one box, around the list)
+- New forms:
+  - `the figures of the Germinator project page are one list between the page header and the first section`
+  - `every figure of the Germinator project page is its number in bold monospace in the green <accent>, then its label on the same line of text`
+  - `every figure of the Germinator project page is joined to the copper trace by a short wire that ends in a dot`
+  - `no box, border or strip goes around the figures of the Germinator project page`
+  - `the copper trace of the Germinator project page starts at its first figure`
+  - `the <decoration> of the Germinator project page is hidden from screen readers`: five new names (`wires of the figures`, `dots of the figures`, `chip of the tested areas`, `label of the chip`, `pins of the chip`)
+  - `the tested areas of the Germinator project page have no count, no bar, no share and no total`
+  - `the tested areas of the Germinator project page are, in monospace, the pins of one chip labelled "<label>"`
+  - `the chip of the Germinator project page stands <place>` (`at the left of the names`, `in the middle of the names`)
+  - `the first <left> tested areas of the Germinator project page run down the left side of the chip and the other <right> down its right side`
+  - `every pin of the chip of the Germinator project page touches the chip`
+  - `every tested area of the Germinator project page stands level with its pin`
+  - `the figures of the reiBOT project page are one list in one message of the bot, <place>` (`under the phone`, `right under the hero`)
+  - `the bot's message of the reiBOT project page is one bubble on the ground <ground>, with its top left corner square and the other three rounded`
+  - `the bot's message of the reiBOT project page is as wide as its longest line and never wider than its column`
+  - `the bot's message of the reiBOT project page opens on the sender "<sender>" in monospace in the red <accent>`
+  - `every figure of the reiBOT project page is a bullet, its number in bold white and its label on the same line of text`
+  - `the <decoration> of the bot's message of the reiBOT project page is hidden from assistive technology` (`sender`, `bullets`)
+  - `the dark ground of the bot's message of the reiBOT project page is not printed` (replaces the piece `dark ground of the figure bubbles`)
+- Retired forms, nothing calls them: the readout strip and `every figure … its line under it`; `area row …` and `the bar of area row …`; `the first figure of the Germinator project page is the sum …` and `… is the count of the Germinator badge`.
+- Germinator page 48 is red on the sample until ui fixes D20, so `germinator-page` stays in `pendientes.txt` for ui; `reibot-page` and `view-transition` leave it here once green.
+
+## ui
+**Allowed edits**: `src/ui/project.mjs`, `src/ui/project.css`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: S1, S3, S4, S5, S6.
+- The layout comes with the sample. Fix its two defects (D20): the names centred in their row from 720px (`align-items: center`), and the 1px gap between the pins and the chip below 720px. Then Germinator page 48 is green and `pendientes.txt` is empty.
+- `e2e/online-cv.mjs`: Flow 36 reads `.gm-readout`, `.areas`, the sum of 1100 and the "298" of the reader tree; Flow 39 reads `.rb-figures` in three places. Flow 36 step 9 measures, at every size of the flow and in both languages, that each pin touches the chip and each name stands level with its pin.
+- D22: the accent of the sender and the bubble's ground cannot move (4.63 to 1). No new shared name (D8), no new print rule beyond the message's ground (D7).
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): 11, 16, 36, 39, 44, 47 and 48.
+
+## cleaner
+Files to clean (the ones this feature changes): `src/core/pages.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `acceptance/oracle.ts`, `acceptance/steps/project.ts`, `acceptance/steps/flow.ts`, `tests/core/pages.test.mjs`, `tests/core/properties.test.mjs`, `tests/ui/project.test.mjs`, `e2e/online-cv.mjs`.
+- D21, what goes: `pairs` and `BODIES.tested` in `project.mjs`; every `.bars` and `.areas` rule of `project.css`, print ones included, its two empty `@media (min-width: 720px)` blocks and the comment "The figures as the board's readout"; `usageRows` and its two tests. The comment over `germinatorLayout` ("the figures read as the board's readout") follows. What stays: `groupedNumber`, `track`, `.cs-count .track` and `.fill`.
+
+## architect
+Boundaries to check, and the invariants worth a property test: the facts and the areas are data of `src/core` and `ui` only draws them; no page that lists its areas by name holds a count or a share, Germinator included; the "5" is the number of heater cuts and the "32 °C" the advisor's ceiling; the wires, dots, chip, label, pins, sender and bullets are never text of the page's data.
+
+## hardener
+Core files and features to mutate: `src/core/pages.mjs`; `features/germinator-page.feature`, `features/reibot-page.feature`, `features/view-transition.feature` (its steps change, not its text).
+
+## qa
+New or changed flows, and what only QA covers: Flow 36 (the facts hanging from the trace; the chip's two shapes across 720px; every pin touching the chip and level with its name, at 720x900 and 768x1024 in Spanish above all; no count on the page while the panel's badge keeps 1100; the reader tree without the chip); Flow 39 (the bot's message under the phone and under the hero, its width, its print without the dark ground); Flow 47 step 3a (the facts fade, they do not travel).

@@ -143,8 +143,8 @@ Feature: Germinator page
       | Spanish  | Hablemos   | Cómo lo pruebo |
       | English  | Let's talk | How I test it  |
 
-  # Four figures, each a number and a line (R49).
-  @s15
+  # Four figures, each a value and a line, none of them a count of scenarios (R49).
+  @s1
   # Germinator page 13
   Scenario: Germinator page 13
     Given I open the Germinator project page in <language>
@@ -152,12 +152,12 @@ Feature: Germinator page
 
     Examples:
       | language | position | number  | line                                              |
-      | Spanish  | 1        | 1.100   | escenarios Gherkin en 9 áreas del sistema         |
-      | English  | 1        | 1,100   | Gherkin scenarios across 9 areas of the system    |
-      | Spanish  | 2        | 2 s     | entre un control de seguridad y el siguiente      |
-      | English  | 2        | 2 s     | between one safety check and the next             |
-      | Spanish  | 3        | 5       | condiciones que cortan el calefactor por sí solas |
-      | English  | 3        | 5       | conditions that each cut the heater on their own  |
+      | Spanish  | 1        | 2 s     | entre un control de seguridad y el siguiente      |
+      | English  | 1        | 2 s     | between one safety check and the next             |
+      | Spanish  | 2        | 5       | condiciones que cortan el calefactor por sí solas |
+      | English  | 2        | 5       | conditions that each cut the heater on their own  |
+      | Spanish  | 3        | 32 °C   | es el techo que la IA no puede subir              |
+      | English  | 3        | 32 °C   | is the ceiling the AI cannot raise                |
       | Spanish  | 4        | 90 días | de historial de clima, minuto a minuto            |
       | English  | 4        | 90 days | of climate history, minute by minute              |
 
@@ -176,7 +176,7 @@ Feature: Germinator page
       | English  | The problem, The cabinet, Architecture, Safety, Advisor, The app, How it is tested, What it is built with |
 
   # Each section has its heading (R49).
-  @s16
+  @s2
   # Germinator page 15
   Scenario: Germinator page 15
     Given I open the Germinator project page in <language>
@@ -196,8 +196,8 @@ Feature: Germinator page
       | English  | 05      | The AI proposes, a person decides                   |
       | Spanish  | 06      | Todo el cultivo en el bolsillo                      |
       | English  | 06      | The whole grow in your pocket                       |
-      | Spanish  | 07      | 1.100 escenarios, del relé a la pantalla            |
-      | English  | 07      | 1,100 scenarios, from the relay to the screen       |
+      | Spanish  | 07      | Todo probado, del relé a la pantalla                |
+      | English  | 07      | Everything tested, from the relay to the screen     |
       | Spanish  | 08      | Todas las capas, un solo autor                      |
       | English  | 08      | Every layer, a single author                        |
 
@@ -338,42 +338,33 @@ Feature: Germinator page
       | 768x1024 | 5       |
       | 1440x900 | 5       |
 
-  # Nine areas from the largest count to the smallest, each with its count as text and its bar over the largest (R49, R25).
-  @s22
+  # The nine tested areas, by name only, from the board to the advisor (R49).
+  @s4
   # Germinator page 25
   Scenario: Germinator page 25
     Given I open the Germinator project page in <language>
-    Then area row <position> of the Germinator project page reads "<area>" and shows the count <count>
-    And the bar of area row <position> of the Germinator project page is <count>/298 of the full bar and hidden from screen readers
+    Then tested area <position> of the Germinator project page reads "<area>" and nothing else
 
     Examples:
-      | language | position | area                        | count |
-      | Spanish  | 1        | Asesor con IA               | 298   |
-      | English  | 1        | AI advisor                  | 298   |
-      | Spanish  | 2        | Cámara y timelapse          | 188   |
-      | English  | 2        | Camera and timelapse        | 188   |
-      | Spanish  | 3        | Plantas                     | 145   |
-      | English  | 3        | Plants                      | 145   |
-      | Spanish  | 4        | Telemetría y energía        | 137   |
-      | English  | 4        | Telemetry and energy        | 137   |
-      | Spanish  | 5        | Relés y escrituras firmadas | 102   |
-      | English  | 5        | Relays and signed writes    | 102   |
-      | Spanish  | 6        | Control de clima            | 64    |
-      | English  | 6        | Climate control             | 64    |
-      | Spanish  | 7        | Alertas                     | 63    |
-      | English  | 7        | Alerts                      | 63    |
-      | Spanish  | 8        | Seguridad de actuadores     | 62    |
-      | English  | 8        | Actuator safety             | 62    |
-      | Spanish  | 9        | Programas agronómicos       | 41    |
-      | English  | 9        | Growing programmes          | 41    |
-
-  # The areas add up to the first figure, which is the count of the panel's badge (R49, R40).
-  @s15 @s22
-  # Germinator page 26
-  Scenario: Germinator page 26
-    Given I open the Germinator project page with no stored language
-    Then the first figure of the Germinator project page is the sum of the counts of its area rows
-    And the first figure of the Germinator project page is the count of the Germinator badge
+      | language | position | area                        |
+      | Spanish  | 1        | Seguridad de actuadores     |
+      | English  | 1        | Actuator safety             |
+      | Spanish  | 2        | Control de clima            |
+      | English  | 2        | Climate control             |
+      | Spanish  | 3        | Relés y escrituras firmadas |
+      | English  | 3        | Relays and signed writes    |
+      | Spanish  | 4        | Telemetría y energía        |
+      | English  | 4        | Telemetry and energy        |
+      | Spanish  | 5        | Alertas                     |
+      | English  | 5        | Alerts                      |
+      | Spanish  | 6        | Cámara y timelapse          |
+      | English  | 6        | Camera and timelapse        |
+      | Spanish  | 7        | Plantas                     |
+      | English  | 7        | Plants                      |
+      | Spanish  | 8        | Programas agronómicos       |
+      | English  | 8        | Growing programmes          |
+      | Spanish  | 9        | Asesor con IA               |
+      | English  | 9        | AI advisor                  |
 
   # Under the areas, the link to the bdd-pipeline page, in the same tab (R49).
   @s22
@@ -530,29 +521,34 @@ Feature: Germinator page
       | Spanish  | 3        | Acceso  | Web app · Tailscale · Gemini |
       | English  | 3        | Access  | Web app · Tailscale · Gemini |
 
-  # The four figures read as one readout strip, the board's display: four cells in a row from 720px and two by two below, each value in monospace with its line under it (R49).
-  @s7
+  # The four figures are the first taps of the copper trace: one list between the page header and the first section, one under the other at every width, each its value in bold monospace in the accent and its label after it on the same line of text, joined to the trace by a short wire that ends in a dot; no box, border or strip goes around the list or a figure (R49).
+  @s1
   # Germinator page 39
   Scenario: Germinator page 39
     Given the screen is <size>
-    And I open the Germinator project page with no stored language
-    Then the figures of the Germinator project page are one readout strip with its four cells in <rows> rows of <columns>
-    And every figure of the Germinator project page has its number in monospace and its line under it
+    And I open the Germinator project page in <language>
+    Then the figures of the Germinator project page are one list between the page header and the first section
+    And the figures of the Germinator project page are in <columns> columns
+    And every figure of the Germinator project page is its number in bold monospace in the green <accent>, then its label on the same line of text
+    And every figure of the Germinator project page is joined to the copper trace by a short wire that ends in a dot
+    And no box, border or strip goes around the figures of the Germinator project page
+    And no figure of the Germinator project page sits in a box of its own
 
     Examples:
-      | size     | rows | columns |
-      | 390x844  | 2    | 2       |
-      | 719x900  | 2    | 2       |
-      | 720x900  | 1    | 4       |
-      | 1440x900 | 1    | 4       |
+      | size     | language | columns | accent  |
+      | 390x844  | Spanish  | 1       | #38e28d |
+      | 719x900  | English  | 1       | #38e28d |
+      | 720x900  | Spanish  | 1       | #38e28d |
+      | 1440x900 | English  | 1       | #38e28d |
 
-  # A copper trace runs down the page beside the sections, and every section hangs from it on a pad, as a part on the board (R49).
-  @s1 @s9
+  # A copper trace runs down the page beside the figures and the sections: it starts at the first figure, and every section hangs from it on a pad, as a part on the board (R49).
+  @s3
   # Germinator page 40
   Scenario: Germinator page 40
     Given the screen is <size>
     And I open the Germinator project page with no stored language
     Then a copper trace runs down the Germinator project page beside its sections
+    And the copper trace of the Germinator project page starts at its first figure
     And each of the 8 sections of the Germinator project page hangs from the copper trace on a pad
 
     Examples:
@@ -605,8 +601,8 @@ Feature: Germinator page
       | 960x900  | horizontal | left  | right  |
       | 1440x900 | horizontal | left  | right  |
 
-  # The leaf of traces, the copper trace and its pads, and the numbers, the line and the heater of the heater cuts are decoration: no screen reader reads them, the order of the cuts is the order of the text (R49).
-  @s6 @s9 @s11
+  # The leaf of traces, the copper trace and its pads, the wires and dots of the figures, the chip of the tested areas with its label and its pins, and the numbers, the line and the heater of the heater cuts are decoration: no screen reader reads them, the figures, the names and the cuts are the text, in their order (R49).
+  @s1 @s3 @s4
   # Germinator page 45
   Scenario: Germinator page 45
     Given I open the Germinator project page with no stored language
@@ -617,6 +613,59 @@ Feature: Germinator page
       | leaf of traces                |
       | copper trace                  |
       | pads of the sections          |
+      | wires of the figures          |
+      | dots of the figures           |
+      | chip of the tested areas      |
+      | label of the chip             |
+      | pins of the chip              |
       | numbers of the heater cuts    |
       | line of the heater cuts       |
       | heater at the end of the line |
+
+  # The page shows no count of scenarios anywhere, and its data holds none, nor any share, so it needs no update with every release; the badge of its panel keeps its own (R49, R40).
+  @s1 @s4
+  # Germinator page 46
+  Scenario: Germinator page 46
+    Given I open the Germinator project page in <language>
+    Then the tested areas of the Germinator project page have no count, no bar, no share and no total
+    And the Germinator project page shows no count of scenarios
+    And the page data of the Germinator project page in src/core holds no count of scenarios and no share
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The nine names, in monospace, are the pins of one chip labelled "GHERKIN" in both languages: below 720px the chip at the left and every pin down its right side; from 720px the chip in the middle, the first five down its left side and the other four down its right (R49, R1).
+  @s4
+  # Germinator page 47
+  Scenario: Germinator page 47
+    Given the screen is <size>
+    And I open the Germinator project page in <language>
+    Then the tested areas of the Germinator project page are, in monospace, the pins of one chip labelled "<label>"
+    And the chip of the Germinator project page stands <place>
+    And the first <left> tested areas of the Germinator project page run down the left side of the chip and the other <right> down its right side
+
+    Examples:
+      | size     | language | label   | place                      | left | right |
+      | 390x844  | Spanish  | GHERKIN | at the left of the names   | 0    | 9     |
+      | 719x900  | English  | GHERKIN | at the left of the names   | 0    | 9     |
+      | 720x900  | Spanish  | GHERKIN | in the middle of the names | 5    | 4     |
+      | 1440x900 | English  | GHERKIN | in the middle of the names | 5    | 4     |
+
+  # At every size each pin touches the chip and each name stands level with its pin, also when a name takes two lines, as "Relés y escrituras firmadas" does at 720 and 768px wide (R49).
+  @s4
+  # Germinator page 48
+  Scenario: Germinator page 48
+    Given the screen is <size>
+    And I open the Germinator project page with no stored language
+    Then every pin of the chip of the Germinator project page touches the chip
+    And every tested area of the Germinator project page stands level with its pin
+
+    Examples:
+      | size     |
+      | 390x844  |
+      | 719x900  |
+      | 720x900  |
+      | 768x1024 |
+      | 1440x900 |

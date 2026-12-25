@@ -355,8 +355,8 @@ Feature: reiBOT page
     And every control and link of the reiBOT project page has a touch target of at least 44 by 44 pixels
     And every control and link of the reiBOT project page shows a visible focus ring when focused
 
-  # It prints as R48's page: dark ink on a light background, every section whole, the chat in its phone without its header and input bar, no controls, and neither the rings, the glows nor the dark grounds of the bubbles and notices (R52, R7, R46).
-  @s9
+  # It prints as R48's page: dark ink on a light background, every section whole, the chat in its phone without its header and input bar, no controls, and neither the rings, the glows nor the dark grounds of the bot's message, the sent bubbles and the notices (R52, R7, R46).
+  @s6
   # reiBOT page 26
   Scenario: reiBOT page 26
     Given I open the reiBOT project page with no stored language
@@ -375,7 +375,7 @@ Feature: reiBOT page
       | phone input bar                       |
       | red rings                             |
       | glow                                  |
-      | dark ground of the figure bubbles     |
+      | dark ground of the bot's message      |
       | dark ground of the sent bubbles       |
       | dark ground of the moderation notices |
 
@@ -421,3 +421,36 @@ Feature: reiBOT page
     Given I open the reiBOT project page with no stored language
     Then the reiBOT panel's red rings run behind the whole reiBOT project page
     And the red rings of the reiBOT project page are hidden from screen readers
+
+  # The four figures are one message of the bot, right under the hero from 960px and under the phone below: one bubble in the ground of the chat's received messages, its top left corner square, as wide as its longest line and never wider than its column; the sender on top, in monospace in the accent, and the figures one under the other at every width, each a bullet, its number in bold white and its label after it on the same line of text, none in a box of its own (R52).
+  @s5
+  # reiBOT page 31
+  Scenario: reiBOT page 31
+    Given the screen is <size>
+    And I open the reiBOT project page in <language>
+    Then the figures of the reiBOT project page are one list in one message of the bot, <place>
+    And the bot's message of the reiBOT project page is one bubble on the ground <ground>, with its top left corner square and the other three rounded
+    And the bot's message of the reiBOT project page is as wide as its longest line and never wider than its column
+    And the bot's message of the reiBOT project page opens on the sender "<sender>" in monospace in the red <accent>
+    And the figures of the reiBOT project page are in <columns> columns
+    And every figure of the reiBOT project page is a bullet, its number in bold white and its label on the same line of text
+    And no figure of the reiBOT project page sits in a box of its own
+
+    Examples:
+      | size     | language | place                | ground  | sender | accent  | columns |
+      | 390x844  | Spanish  | under the phone      | #202c33 | reiBOT | #ff5a45 | 1       |
+      | 959x900  | English  | under the phone      | #202c33 | reiBOT | #ff5a45 | 1       |
+      | 960x900  | Spanish  | right under the hero | #202c33 | reiBOT | #ff5a45 | 1       |
+      | 1440x900 | English  | right under the hero | #202c33 | reiBOT | #ff5a45 | 1       |
+
+  # The sender and the bullets of the bot's message are decoration: the h1 already names the bot (R52).
+  @s5
+  # reiBOT page 32
+  Scenario: reiBOT page 32
+    Given I open the reiBOT project page with no stored language
+    Then the <decoration> of the bot's message of the reiBOT project page is hidden from assistive technology
+
+    Examples:
+      | decoration |
+      | sender     |
+      | bullets    |
