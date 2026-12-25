@@ -222,8 +222,10 @@ function reibotLayout(document, page, language) {
         headline(document, page, language),
         pitch(document, page, language),
         actions(document, page.actions, language)),
-      h(document, 'ul', { class: 'rb-figures' }, page.figures.map((figure) =>
-        h(document, 'li', {}, h(document, 'b', {}, figure.value[language]), h(document, 'span', {}, figure.label[language])))),
+      // The facts as one message of the bot, a line each: no boxes of figures.
+      h(document, 'div', { class: 'rb-reply' },
+        h(document, 'p', { class: 'rb-from', 'aria-hidden': 'true' }, project.title[language]),
+        facts(document, 'rb-facts', page.figures, language)),
       part(document, problem, '', heading(document, problem, language), h(document, 'p', { class: 'rb-quote' }, problem.body[language])),
       part(document, advisor, '', heading(document, advisor, language),
         h(document, 'ol', { class: 'rb-commands' }, advisor.steps.map((step) => h(document, 'li', {},
@@ -307,15 +309,16 @@ function germinatorLayout(document, page, language) {
         actions(document, page.actions, language)),
       h(document, 'figure', { class: 'gm-phone' }, still(document, page.capture, language, { loading: 'eager' }),
         project.shots[0].caption && h(document, 'figcaption', {}, project.shots[0].caption[language]))),
-    h(document, 'dl', { class: 'gm-readout' }, pairs(document, page.figures, language)),
     h(document, 'div', { class: 'gm-bus' },
+      // The facts are the first pads of the trace, one per line: no boxes of figures.
+      facts(document, 'gm-taps', page.figures, language),
       part(document, problem, 'gm-problem', head(problem), body(document, problem, language)),
       reused(cabinet, 'cabinet'),
       reused(layers, 'layers'),
       part(document, safety, 'gm-safety', head(safety), lead(document, safety, language), titledList(document, 'ol', 'gm-series', safety.cuts, language)),
       reused(advisor, 'advisor'),
       reused(screens, 'app'),
-      reused(tested, 'tested'),
+      part(document, tested, 'gm-tested', head(tested), lead(document, tested, language), areaNames(document, 'gm-pins', tested, language)),
       reused(stack, 'stack'),
       contact(document, page.contact, language))
   ];

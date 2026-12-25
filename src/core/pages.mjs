@@ -242,7 +242,6 @@ const windowCapture = (shot, caption = shot.caption) => ({ src: shot.src, alt: s
 
 function germinatorPage() {
   const project = panel('proyectos');
-  const scenarios = groupedNumber(project.scenarios);
   const shots = [
     ...project.shots,
     shot('plantas-mobile.webp', t('Macetas activas con etapa y trasplante', 'Active pots with stage and transplant'), t('Plantas · en vivo', 'Plants · live')),
@@ -252,18 +251,18 @@ function germinatorPage() {
     shot('plantas-historial-mobile.webp', t('Historial de plantas: descartadas y cosechadas', 'Plant history: discarded and harvested'), t('Cosechas · en vivo', 'Harvests · live'))
   ];
   const capture = captureFrom(shots);
-  // The `Scenario` lines of the repository's features/ on 2026-12-17, by area; they add up to the badge's count (R49).
-  const areas = usageRows([
-    { name: t('Asesor con IA', 'AI advisor'), count: 298 },
-    { name: t('Cámara y timelapse', 'Camera and timelapse'), count: 188 },
-    { name: t('Plantas', 'Plants'), count: 145 },
-    { name: t('Telemetría y energía', 'Telemetry and energy'), count: 137 },
-    { name: t('Relés y escrituras firmadas', 'Relays and signed writes'), count: 102 },
-    { name: t('Control de clima', 'Climate control'), count: 64 },
-    { name: t('Alertas', 'Alerts'), count: 63 },
-    { name: t('Seguridad de actuadores', 'Actuator safety'), count: 62 },
-    { name: t('Programas agronómicos', 'Growing programmes'), count: 41 }
-  ]);
+  // What the repository's features/ cover, from the board to the advisor, by name: counts would go stale (R49).
+  const areas = [
+    { name: t('Seguridad de actuadores', 'Actuator safety') },
+    { name: t('Control de clima', 'Climate control') },
+    { name: t('Relés y escrituras firmadas', 'Relays and signed writes') },
+    { name: t('Telemetría y energía', 'Telemetry and energy') },
+    { name: t('Alertas', 'Alerts') },
+    { name: t('Cámara y timelapse', 'Camera and timelapse') },
+    { name: t('Plantas', 'Plants') },
+    { name: t('Programas agronómicos', 'Growing programmes') },
+    { name: t('Asesor con IA', 'AI advisor') }
+  ];
 
   return {
     id: 'germinator',
@@ -283,9 +282,9 @@ function germinatorPage() {
       { href: `${PORTFOLIO}bdd-pipeline/`, label: t('Cómo lo pruebo', 'How I test it') }
     ],
     figures: [
-      { value: scenarios, label: t('escenarios Gherkin en 9 áreas del sistema', 'Gherkin scenarios across 9 areas of the system') },
       { value: t('2 s'), label: t('entre un control de seguridad y el siguiente', 'between one safety check and the next') },
       { value: t('5'), label: t('condiciones que cortan el calefactor por sí solas', 'conditions that each cut the heater on their own') },
+      { value: t('32 °C'), label: t('es el techo que la IA no puede subir', 'is the ceiling the AI cannot raise') },
       { value: t('90 días', '90 days'), label: t('de historial de clima, minuto a minuto', 'of climate history, minute by minute') }
     ],
     sections: [
@@ -397,7 +396,7 @@ function germinatorPage() {
       {
         id: 'tested',
         name: t('07 · Cómo está probado', '07 · How it is tested'),
-        title: t(`${scenarios.es} escenarios, del relé a la pantalla`, `${scenarios.en} scenarios, from the relay to the screen`),
+        title: t('Todo probado, del relé a la pantalla', 'Everything tested, from the relay to the screen'),
         lead: t(
           'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: firmware, gateway y web comparten la misma especificación.',
           "Every rule is written in Gherkin and developed with bdd-pipeline: firmware, gateway and web share one specification."
