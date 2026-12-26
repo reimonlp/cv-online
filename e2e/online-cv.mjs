@@ -469,7 +469,7 @@ flow('Flow 1 — First visit', async () => {
   const downloading = once('Page.downloadWillBegin');
   await clickOn('[data-role="cv-download"]');
   const { url, suggestedFilename } = await downloading;
-  assert.deepEqual([suggestedFilename, new URL(url).pathname], ['cv.pdf', `/${DELIVERY.cvPdf}`], 'the CV button downloads cv.pdf');
+  assert.deepEqual([suggestedFilename, new URL(url).pathname], ['Ramon-Ligorria-CV.pdf', `/${DELIVERY.cvPdf}`], 'the CV button downloads cv.pdf under the name of its owner');
   await send('Page.setDownloadBehavior', { behavior: 'default' });
   await clickOn('[data-role="jump-projects"]');
   await sleep(700);
@@ -988,11 +988,11 @@ flow('Flow 10 — Contact, facts and links', async () => {
   await clickOn('[data-role="language-toggle"]');
   const channels = await evaluate(`(() => { const section = document.querySelector('#contacto');
     return { mail: section.querySelector('[data-role="contact-email"]').textContent, cv: section.querySelector('[data-role="contact-cv"]').getAttribute('href'),
-      download: section.querySelector('[data-role="contact-cv"]').hasAttribute('download'), github: section.querySelector('[data-role="contact-github"]').textContent }; })()`);
+      download: section.querySelector('[data-role="contact-cv"]').getAttribute('download'), github: section.querySelector('[data-role="contact-github"]').textContent }; })()`);
   assert.equal(channels.mail.includes(PROFILE.email), true);
   assert.equal(PROFILE.email, 'contacto@reimon.dev');
   assert.equal(channels.cv, CV_ADDRESS);
-  assert.equal(channels.download, true);
+  assert.equal(channels.download, 'Ramon-Ligorria-CV.pdf');
   assert.ok(channels.github.includes('github.com/reimonlp'));
   // Each outside link opens a new tab that cannot reach back to the portfolio.
   // Only tabs: a site may start a service worker, and the browser would announce it as one more target.

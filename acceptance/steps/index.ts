@@ -1399,6 +1399,13 @@ const definitions: StepDefinition[] = [
     if (name !== label) fail(`Download reads "${name}"`);
     if (download.getAttribute('href') !== `../${DELIVERY.cvPdf}` || !download.hasAttribute('download')) fail('Download does not fetch cv.pdf');
   } },
+  { pattern: /^the hero and the contact panel save cv\.pdf as "(.+)"$/, run: (w, name) => {
+    for (const place of ['#hero', '#contacto']) {
+      const links = Array.from(w.document.querySelectorAll(`${place} a[href="../${DELIVERY.cvPdf}"]`));
+      if (links.length !== 1) fail(`${place} has ${links.length} links to cv.pdf`);
+      if (links[0].getAttribute('download') !== name) fail(`${place} saves cv.pdf as "${links[0].getAttribute('download')}"`);
+    }
+  } },
   { pattern: /^every image below the hero loads lazily$/, run: (w) => {
     const images = Array.from(w.document.querySelectorAll('main > section:not(#hero) img'));
     if (images.length < 10) fail('Too few images');

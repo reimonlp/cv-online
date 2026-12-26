@@ -79,6 +79,9 @@
     }, {
       "keyword" : "Then",
       "text" : "the hero link \"Descargar CV\" downloads cv.pdf"
+    }, {
+      "keyword" : "And",
+      "text" : "the hero and the contact panel save cv.pdf as \"Ramon-Ligorria-CV.pdf\""
     } ],
     "examples" : [ ]
   }, {

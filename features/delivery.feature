@@ -44,12 +44,13 @@ Feature: Delivery
     Then dist/ contains the static site and a CNAME for reimon.dev
     And dist/ ships cv.pdf and cv.html unchanged
 
-  # The hero downloads the printable CV; the arrow the button shows on phones is not part of its name (R9, R62).
+  # The hero downloads the printable CV; the arrow the button shows on phones is not part of its name. The hero and the contact panel save it under the name of its owner (R9, R62, R3).
   @s26
   # Delivery 5
   Scenario: Delivery 5
     Given I open the portfolio with no stored language
     Then the hero link "Descargar CV" downloads cv.pdf
+    And the hero and the contact panel save cv.pdf as "Ramon-Ligorria-CV.pdf"
 
   # Images below the hero load lazily and the faculty logo swaps on small screens (R15).
   # Delivery 6

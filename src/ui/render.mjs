@@ -96,7 +96,7 @@ function hero(document, panel, language) {
       // Writing to Ramón is what the page is for, so it comes first and filled, at every size.
       h(document, 'a', { class: 'btn', href: `mailto:${CONTACT.email}`, 'data-role': 'hero-email' }, panel.jumps.contact[language]),
       h(document, 'a', { class: 'btn outline', href: `#${PANELS[1].id}`, 'data-role': 'jump-projects' }, panel.jumps.projects[language], h(document, 'span', { class: 'jump-arrow', 'aria-hidden': 'true' }, '↓')),
-      h(document, 'a', { class: 'btn outline', href: ROOT.portfolio + DELIVERY.cvPdf, download: true, 'data-role': 'cv-download' },
+      h(document, 'a', { class: 'btn outline', href: ROOT.portfolio + DELIVERY.cvPdf, download: DELIVERY.cvName, 'data-role': 'cv-download' },
         h(document, 'span', {}, h(document, 'span', { class: 'verb' }, verb), file), h(document, 'span', { class: 'file-arrow', 'aria-hidden': 'true' }, '↓'))),
     h(document, 'img', {
       class: 'portrait',
@@ -480,7 +480,7 @@ function contact(document, panel, language) {
     h(document, 'ul', { class: 'channels' },
       channel(document, panel.channels.github, language, { href: PROFILE.github, target: '_blank', rel: 'noopener noreferrer', 'data-role': 'contact-github' },
         PROFILE.github.replace('https://', ''), '↗'),
-      channel(document, panel.channels.cv, language, { href: ROOT.portfolio + DELIVERY.cvPdf, download: true, 'data-role': 'contact-cv' }, null, '↓')),
+      channel(document, panel.channels.cv, language, { href: ROOT.portfolio + DELIVERY.cvPdf, download: DELIVERY.cvName, 'data-role': 'contact-cv' }, null, '↓')),
     h(document, 'span', { class: 'mark', 'aria-hidden': 'true' }, 'reimon'));
 }
 

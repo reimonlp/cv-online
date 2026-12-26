@@ -424,7 +424,7 @@ test('the hero downloads the printable CV', () => {
   const { document } = setup();
   const download = document.querySelector('#hero [data-role="cv-download"]');
   assert.equal(download.getAttribute('href'), '../cv.pdf');
-  assert.ok(download.hasAttribute('download'));
+  assert.equal(download.getAttribute('download'), 'Ramon-Ligorria-CV.pdf');
 });
 
 test('the hero states three facts and jumps to the projects and to email', () => {
@@ -501,7 +501,7 @@ test('contact shows the email, location, GitHub and the CV download, with no pho
     assert.ok(github.textContent.includes('github.com/reimonlp'));
     const cv = contacto.querySelector('[data-role="contact-cv"]');
     assert.equal(cv.getAttribute('href'), '../cv.pdf');
-    assert.ok(cv.hasAttribute('download'));
+    assert.equal(cv.getAttribute('download'), 'Ramon-Ligorria-CV.pdf');
     assert.ok(cv.textContent.includes(contact.channels.cv.label[language]));
     assert.equal(contacto.querySelectorAll('a[href*="github"]').length, 1);
     assert.equal(contacto.querySelectorAll('a[href^="tel:"]').length, 0);

@@ -33,7 +33,9 @@ export const BUILD = {
 
 export const DELIVERY = {
   cvPdf: 'cv.pdf',
-  cvHtml: 'cv.html'
+  cvHtml: 'cv.html',
+  // R9: what the download is saved as: whose CV it is, in letters every file system takes.
+  cvName: `${PROFILE.name.normalize('NFD').replace(/\p{M}/gu, '').replaceAll(' ', '-')}-CV.pdf`
 };
 
 // Large images in assets/site/ with narrower copies saved next to them as `<name>-<width>.webp`

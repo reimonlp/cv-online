@@ -67,7 +67,7 @@ test('build is static with a CNAME and no runtime dependencies', () => {
 });
 
 test('delivery ships the printable CV files', () => {
-  assert.deepEqual(DELIVERY, { cvPdf: 'cv.pdf', cvHtml: 'cv.html' });
+  assert.deepEqual(DELIVERY, { cvPdf: 'cv.pdf', cvHtml: 'cv.html', cvName: 'Ramon-Ligorria-CV.pdf' });
 });
 
 // Reads the pixel size from a WebP header (lossy VP8, lossless VP8L or extended VP8X).
