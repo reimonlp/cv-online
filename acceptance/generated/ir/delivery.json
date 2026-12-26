@@ -55,7 +55,7 @@
       "text" : "the page loads only its own module script and stylesheet"
     }, {
       "keyword" : "And",
-      "text" : "Space Grotesk, Inter and JetBrains Mono are served from assets/fonts"
+      "text" : "Space Grotesk, Inter, JetBrains Mono and Playfair Display are served from assets/fonts"
     } ],
     "examples" : [ ]
   }, {

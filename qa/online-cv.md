@@ -76,8 +76,8 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 5. Turnero del CED, Germinator, reiBOT, Cinema CEFI, Curso Inicial 2022, Centro de Estudiantes, FAU and the vegan pizzas show no link that leaves the site; `github.com/reimonlp/ingreso_info_unlp` is linked nowhere; each of Curso Inicial, Cinema CEFI, Centro de Estudiantes and Pyzza! has one link, its page button to `curso-inicial/`, `cinema/`, `centro-estudiantes/` and `pyzza/`. Mate, Tinta y Disparate has one link only, the live site "Visitar disparate.com.ar ↗" ("Visit disparate.com.ar ↗"), and no repository link.
 
 ## Flow 11 — Static delivery
-1. `npm run build` writes `dist/` with the page and the ten project pages in each language (`es/index.html`, `en/index.html`, `es/bdd-pipeline/index.html`), the redirect of each address with no language (`index.html`, `bdd-pipeline/index.html`), no page for any other project, `src/`, `assets/` (images and the three fonts), `CNAME` with `reimon.dev`, and `cv.pdf`, `cv.html`, `cv-en.pdf`, `cv-en.html` and `cv.css` byte-identical to the root files.
-2. While browsing, the page requests nothing outside the site, and Space Grotesk, Inter and JetBrains Mono load from `assets/fonts/`.
+1. `npm run build` writes `dist/` with the page and the ten project pages in each language (`es/index.html`, `en/index.html`, `es/bdd-pipeline/index.html`), the redirect of each address with no language (`index.html`, `bdd-pipeline/index.html`), no page for any other project, `src/`, `assets/` (images and the four fonts), `CNAME` with `reimon.dev`, and `cv.pdf`, `cv.html`, `cv-en.pdf`, `cv-en.html` and `cv.css` byte-identical to the root files.
+2. While browsing, the page requests nothing outside the site, and Space Grotesk, Inter, JetBrains Mono and Playfair Display, the lettering of one title (Flow 25), load from `assets/fonts/`.
 3. The browser console shows no errors.
 
 ## Flow 12 — Title, link preview and favicon
@@ -213,14 +213,14 @@ Open the site in Spanish, then repeat in English, at 1440x900 and again at 390x8
 
 ## Flow 25 — Mate, Tinta y Disparate panel
 Open `reimon.dev/#disparate` in Spanish, then repeat in English. Sizes as in Flow 7.
-1. At 1440x900: the panel sits after Menú and before Germinator. The label reads "Software · Taller literario · 2026" ("Software · Writing workshop · 2026") in the Software colour; the title "Mate, Tinta y Disparate" is the same in English and carries no logo inline; the panel carries the built-with badge of bdd-pipeline, counting 93 scenarios (Flow 29). The lead reads "Sitio en producción del taller de lectura y escritura de La Plata y Berisso." (R34 in English).
+1. At 1440x900: the panel sits after Menú and before Germinator. The label reads "Software · Taller literario · 2026" ("Software · Writing workshop · 2026") in the Software colour; the title "Mate, Tinta y Disparate" is the same in English and carries no logo inline; it is set in Playfair Display, the lettering of the site's own logo: "Mate, Tinta" in its heaviest weight and, on the line under it, "y Disparate" in gold italics; the panel carries the built-with badge of bdd-pipeline, counting 93 scenarios (Flow 29). The lead reads "Sitio en producción del taller de lectura y escritura de La Plata y Berisso." (R34 in English).
 2. The panel has no bullets and no chips. The publish flow, four steps in a row: "Edita en Decap", "Commit", "GitHub Actions", "Publicado" ("Edits in Decap", "Commit", "GitHub Actions", "Live"). `/admin` appears nowhere, in either language.
 3. The live link reads "Visitar disparate.com.ar ↗" ("Visit disparate.com.ar ↗"); activating it opens https://disparate.com.ar/ in a new tab that cannot reach back to the portfolio (`window.opener` is null). It is the panel's only link.
 4. The figure, at the left of the copy: the desktop capture of the live site, alone, in a window with the shared dark header of Flow 31 with `disparate.com.ar` (in English too). No phone sits over it: the phone version left the site. Clicking it opens nothing. In the accessibility tree the figure is absent (empty text alternative).
 5. The panel is dark. Same as steps 1 to 4 at 1024x768, 1280x720, 1366x768 and 1920x1080.
 6. At 768x1024, 390x844 and 360x640: the window goes on top. On the tablet nothing drops; on both phones the publish flow is not shown and the live link shows.
 7. On the 844x390 landscape phone the flow shows (the panel may scroll).
-8. At every size of Flow 7, in both languages, the panel fits one screen with no sideways scroll, and every text has a contrast of at least 4.5 to 1.
+8. At every size of Flow 7, in both languages, the title takes its two lines, the panel fits one screen with no sideways scroll, and every text has a contrast of at least 4.5 to 1.
 9. In the accessibility tree at 360x640 and 390x844: the flow steps are there although not shown.
 10. Print preview (as in Flow 9): the flow and the desktop capture print, the window with its header, as on screen.
 

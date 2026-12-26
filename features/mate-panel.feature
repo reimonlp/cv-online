@@ -131,3 +131,15 @@ Feature: Mate panel
     Given I open the printable CV
     Then cv.pdf says what the Mate, Tinta y Disparate entry of cv.html says
     And cv.pdf is two A4 pages
+
+  # The title wears the lettering of the site's own logo, in two lines; besides the Pyzza! wordmark, no other title leaves Space Grotesk (R35, R13, R8).
+  # Mate panel 11
+  Scenario: Mate panel 11
+    Given I open the portfolio with no stored language
+    Then "<words>" in the Mate, Tinta y Disparate title is set in <style> <weight> Playfair Display served from assets/fonts
+    And "y Disparate" stands on a line of its own in the Mate, Tinta y Disparate title, in #c9922a
+
+    Examples:
+      | words       | style   | weight |
+      | Mate, Tinta | upright | 900    |
+      | y Disparate | italic  | 700    |

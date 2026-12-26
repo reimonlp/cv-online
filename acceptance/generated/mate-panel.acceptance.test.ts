@@ -15,4 +15,5 @@ describe("Mate panel", () => {
 	scenario(feature, 7, "Mate panel 8");
 	scenario(feature, 8, "Mate panel 9");
 	scenario(feature, 9, "Mate panel 10");
+	scenario(feature, 10, "Mate panel 11");
 });

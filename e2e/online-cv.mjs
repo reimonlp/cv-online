@@ -1094,7 +1094,7 @@ flow('Flow 11 — Static delivery', async () => {
   await evaluate('document.fonts.ready.then(() => true)');
   assert.deepEqual(foreignRequests(), [], 'the page fetched something outside the site');
   const fonts = await evaluate(`[...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))].sort()`);
-  assert.deepEqual(fonts, ['Inter', 'JetBrains Mono', 'Space Grotesk']);
+  assert.deepEqual(fonts, ['Inter', 'JetBrains Mono', 'Playfair Display', 'Space Grotesk']);
 });
 
 flow('Flow 12 — Title, link preview and favicon', async () => {
@@ -2792,6 +2792,19 @@ flow('Flow 24 — Panel labels', async () => {
 });
 
 
+// The fonts the browser draws the text of an element with: the name inside each file, and whether the site serves it.
+const facesDrawn = async (selector) => {
+  const reported = problems.length;
+  for (const domain of ['DOM', 'CSS']) await send(`${domain}.enable`);
+  const { root } = await send('DOM.getDocument', { depth: 0 });
+  const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector });
+  const { fonts } = await send('CSS.getPlatformFontsForNode', { nodeId });
+  for (const domain of ['CSS', 'DOM']) await send(`${domain}.disable`);
+  // The CSS domain asks for the files of the page again, from the cache alone: one the cache lacks is no failure of the page.
+  assert.deepEqual(problems.splice(reported).filter((entry) => entry !== 'failed request net::ERR_CACHE_MISS'), [], 'nothing but the misses of the cache');
+  return fonts.map(({ postScriptName, isCustomFont }) => [postScriptName, isCustomFont]).sort(([a], [b]) => a.localeCompare(b));
+};
+
 flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
   const mate = panel('disparate');
   const read = () => evaluate(`(() => {
@@ -2802,6 +2815,9 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     const box = (node) => { const { left, right, top, bottom, width, height } = node.getBoundingClientRect(); return { left, right, top, bottom, width, height }; };
     return { order: [...document.querySelectorAll('main > section')].map((section) => section.id), label: eyebrow.textContent.replace(/\\s+/g, ' ').trim(), colour: getComputedStyle(eyebrow.querySelector('.chapter')).color,
       title: root.querySelector('h2').textContent, markInTitle: root.querySelector('h2 .bdd-mark, h2 .built-badge, h2 img') !== null, badge: badge && [badge.querySelector('.count b').textContent, shown(badge), badge.title],
+      lettering: [...root.querySelector('h2').childNodes].map((part) => { const range = document.createRange(); range.selectNodeContents(part);
+        const style = getComputedStyle(part.nodeType === 3 ? part.parentElement : part); const lines = [...new Set([...range.getClientRects()].map((line) => Math.round(line.top)))];
+        return { text: part.textContent.trim(), lines: lines.length, top: lines[0], face: [style.fontFamily.split(',')[0].replaceAll('"', ''), style.fontWeight, style.fontStyle].join(' ') }; }),
       words: root.innerText + ' ' + [...root.querySelectorAll('img')].map((image) => image.alt).join(' '),
       window: { address: desk.querySelector('.bar .addr').textContent, controls: desk.querySelectorAll('.bar .ctl i').length, dots: [...desk.querySelectorAll('.bar i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length },
       phones: root.querySelectorAll('.mtd-phone, .android, .droid').length, lead: root.querySelector('.lead').textContent,
@@ -2824,6 +2840,10 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     assert.equal(m.colour, CHAPTER_COLOUR.software, `${at}: the Software colour`);
     assert.equal(m.title, 'Mate, Tinta y Disparate');
     assert.equal(m.markInTitle, false, `${at}: no logo inside the title`);
+    // Steps 1 and 8: the lettering of the site's logo, in its two lines.
+    const [name, rest] = m.lettering;
+    assert.deepEqual([name, rest].map(({ text, lines, face }) => [text, lines, face]), [['Mate, Tinta', 1, 'Playfair Display 900 normal'], ['y Disparate', 1, 'Playfair Display 700 italic']], `${at}: the lettering of the title`);
+    assert.ok(rest.top > name.top, `${at}: "y Disparate" goes under "Mate, Tinta"`);
     assert.deepEqual(m.badge, [String(mate.scenarios), true, UI.builtWith[language]], `${at}: the badge counts ${mate.scenarios} scenarios`);
     assert.equal(m.lead, mate.lead[language]);
     assert.ok(m.lead.startsWith(language === 'es' ? 'Sitio en producción del taller de lectura y escritura de La Plata y Berisso.' : 'Live site of the reading and writing workshop in La Plata and Berisso.'), `${at}: the lead opens as R34 says`);
@@ -2858,6 +2878,8 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
       await settle();
       await check(size, language);
     }
+    // Step 1: the two files of the site draw every letter of the title, and no font of the machine does.
+    assert.deepEqual(await facesDrawn('#disparate h2'), [['PlayfairDisplay-Black', true], ['PlayfairDisplay-BoldItalic', true]], `${language}: the fonts that draw the title`);
     await viewport('1440x900');
     await settle();
     await scrollToPanel(panelAt('disparate'));

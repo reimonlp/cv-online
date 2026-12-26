@@ -195,5 +195,27 @@
       "text" : "cv.pdf is two A4 pages"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Mate panel 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "\"<words>\" in the Mate, Tinta y Disparate title is set in <style> <weight> Playfair Display served from assets/fonts",
+      "parameters" : [ "words", "style", "weight" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"y Disparate\" stands on a line of its own in the Mate, Tinta y Disparate title, in #c9922a"
+    } ],
+    "examples" : [ {
+      "words" : "Mate, Tinta",
+      "style" : "upright",
+      "weight" : "900"
+    }, {
+      "words" : "y Disparate",
+      "style" : "italic",
+      "weight" : "700"
+    } ]
   } ]
 }

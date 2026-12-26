@@ -35,7 +35,7 @@ Feature: Delivery
   Scenario: Delivery 3
     Given I open the portfolio with no stored language
     Then the page loads only its own module script and stylesheet
-    And Space Grotesk, Inter and JetBrains Mono are served from assets/fonts
+    And Space Grotesk, Inter, JetBrains Mono and Playfair Display are served from assets/fonts
 
   # The static build carries the CNAME and, unchanged, the CV of both languages with the stylesheet they share (R9, R63).
   # Delivery 4

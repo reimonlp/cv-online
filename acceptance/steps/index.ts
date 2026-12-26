@@ -107,6 +107,12 @@ function fontFace(w: PortfolioWorld, element: Element, property: 'font-style' | 
   }
   return property === 'font-style' ? 'normal' : '400';
 }
+// The element that holds a part of Mate's title: the title itself, or the emphasis inside it.
+const titlePart = (w: PortfolioWorld, text: string) => {
+  const title = query(w, '#disparate-title');
+  const own = (node: Element) => words(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent ?? '').join(''));
+  return [title, ...Array.from(title.children)].find((node) => own(node) === text) ?? fail(`The title has no "${text}" of its own`);
+};
 // The Pyzza! receipt: its figure, and its rows as the label and value pairs a reader gets (a description list, or a table with row headers).
 const receipt = (w: PortfolioWorld) => query(w, '.ticket');
 const receiptRows = (w: PortfolioWorld) => {
@@ -1394,9 +1400,9 @@ const definitions: StepDefinition[] = [
       if (/^(https?:)?\/\//.test(href) && link.getAttribute('rel') !== 'canonical') fail(`External resource ${href}`);
     }
   } },
-  { pattern: /^Space Grotesk, Inter and JetBrains Mono are served from assets\/fonts$/, run: () => {
+  { pattern: /^Space Grotesk, Inter, JetBrains Mono and Playfair Display are served from assets\/fonts$/, run: () => {
     const faces = Array.from(styles().matchAll(/@font-face \{ font-family: "([^"]+)";[^}]*url\("([^"]+)"\)/g));
-    for (const family of ['Space Grotesk', 'Inter', 'JetBrains Mono']) {
+    for (const family of ['Space Grotesk', 'Inter', 'JetBrains Mono', 'Playfair Display']) {
       const sources = faces.filter((face) => face[1] === family).map((face) => face[2]);
       if (!sources.length) fail(`${family} is not self-hosted`);
       for (const source of sources) {
@@ -2205,6 +2211,26 @@ const definitions: StepDefinition[] = [
 
   // ---------- Mate, Tinta y Disparate (R35) ----------
 
+  { pattern: /^"(.+)" in the Mate, Tinta y Disparate title is set in (\S+) (\S+) Playfair Display served from assets\/fonts$/, run: (w, text, style, weight) => {
+    const node = titlePart(w, text);
+    const family = w.sheet.resolve(node, w.sheet.inherited(node, 'font-family', w.media) ?? '', w.media);
+    if (!family.startsWith('"Playfair Display"')) fail(`"${text}" is set in ${family}`);
+    const slant = fontFace(w, node, 'font-style') === 'italic' ? 'italic' : 'upright';
+    if (slant !== style) fail(`"${text}" is ${slant}, not ${style}`);
+    if (fontFace(w, node, 'font-weight') !== weight) fail(`"${text}" has weight ${fontFace(w, node, 'font-weight')}, not ${weight}`);
+    // The file of that very face: without it the browser would slant or thicken another one.
+    const face = Array.from(styles().matchAll(/@font-face \{([^}]*)\}/g)).map((match) => match[1])
+      .find((own) => own.includes('font-family: "Playfair Display";') && own.includes(`font-weight: ${weight};`) && own.includes('font-style: italic;') === (style === 'italic')) ?? fail(`No Playfair Display ${style} ${weight} is declared`);
+    const source = /url\("\.\.\/\.\.\/(assets\/fonts\/[^"]+)"\)/.exec(face)?.[1] ?? fail(`The ${style} ${weight} face is not served from assets/fonts`);
+    if (!existsSync(source)) fail(`Missing font ${source}`);
+  } },
+  { pattern: /^"(.+)" stands on a line of its own in the Mate, Tinta y Disparate title, in (#[0-9a-f]{6})$/, run: (w, text, colour) => {
+    const node = titlePart(w, text);
+    const display = declared(w, node, 'display');
+    if (display !== 'block') fail(`"${text}" is laid out as ${display ?? 'inline'}`);
+    const ink = words(w.sheet.resolve(node, w.sheet.inherited(node, 'color', w.media) ?? '', w.media)).toLowerCase();
+    if (ink !== colour) fail(`"${text}" is ${ink}, not ${colour}`);
+  } },
   { pattern: /^the Mate, Tinta y Disparate panel's only link reads "(.+)"$/, run: (w, text) => {
     const links = Array.from(query(w, '#disparate').querySelectorAll('a'));
     if (links.length !== 1) fail(`The panel has ${links.length} links`);

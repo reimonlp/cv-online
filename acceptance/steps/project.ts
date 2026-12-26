@@ -33,8 +33,8 @@ export const SUBJECTS = [
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
-  // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food".
-  { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', mono: 'main .tag', controls: 6 },
+  // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food". Its title is the wordmark, in its own lettering (R13).
+  { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'centro-estudiantes', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
   { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .tag', controls: 8 }
 ];

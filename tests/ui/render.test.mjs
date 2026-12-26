@@ -888,6 +888,21 @@ test('R35, R58 (S40–S43): the Mate, Tinta y Disparate panel: the flow, one liv
   }
 });
 
+test("R8, R13, R35: each file of the lettering of Mate's title is asked for the letters it draws, and for no other", () => {
+  const lettersIn = (range) => range.split(',').flatMap((part) => {
+    const [first, last = first] = part.trim().slice(2).split('-').map((code) => parseInt(code, 16));
+    return Array.from({ length: last - first + 1 }, (_, at) => String.fromCodePoint(first + at));
+  });
+  const faces = Object.fromEntries([...STYLES().matchAll(/@font-face \{ font-family: "Playfair Display";([^}]*)\}/g)]
+    .map(([, face]) => [/url\("\.\.\/\.\.\/assets\/fonts\/([^"]+)"\)/.exec(face)[1], lettersIn(/unicode-range: ([^;]+);/.exec(face)[1])]));
+  for (const language of ['es', 'en']) {
+    const title = setup({ language, theme: 'dark' }).document.querySelector('#disparate h2');
+    const drawn = (node) => [...new Set(node.textContent)].sort();
+    assert.deepEqual([...title.childNodes].map(textOf), ['Mate, Tinta', 'y Disparate']);
+    assert.deepEqual(faces, { 'playfair-900.woff2': drawn(title.firstChild), 'playfair-700-italic.woff2': drawn(title.querySelector('em')) });
+  }
+});
+
 test('the Curso Inicial window frame holds only the capture of the original app, a button with its real size', () => {
   const curso = panelData('curso-inicial');
   const [capture] = curso.shots;
