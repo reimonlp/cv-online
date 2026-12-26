@@ -246,10 +246,10 @@ Open `reimon.dev/#friends` in Spanish, then repeat in English. Sizes as in Flow 
 
 ## Flow 28 — Skills panel
 Open `reimon.dev/#conocimientos` in Spanish, then repeat in English. Sizes as in Flow 7.
-1. At 1440x900: no label; the title "Con qué trabajo" ("What I work with"). Two columns: on the left the title, the grid of programming-language logos (Python, JavaScript, TypeScript, Java, C++, HTML / CSS) and the spoken languages; on the right one row per field, each with the field's name and its tools.
+1. At 1440x900: no label; the title "Con qué trabajo" ("What I work with"). Two columns: on the left the title, the grid of programming-language logos, each with its name under it (Python, JavaScript, TypeScript, Java, C++, HTML / CSS), and the spoken languages; on the right one row per field, each with the field's name and its tools.
 2. Every tool is written in the accent colour, none bolder, larger or highlighted over the others. The tools sit three per row in fixed, aligned columns, and no tool name wraps onto two lines.
 3. Same at 1024x768, 1280x720, 1366x768 and 1920x1080.
-4. Below 960px the two columns stack; still three tools per row, aligned, with no name broken across lines; nothing drops.
+4. Below 960px the two columns stack; still three tools per row, aligned, with no name broken across lines; nothing drops. Below 720px wide each language has its name beside its logo, whole and on one line, and the six sit in the three columns of the tools under them.
 5. The panel is dark, and every text, the tools included, has a contrast of at least 4.5 to 1.
 6. At every size of Flow 7, in both languages, the panel fits one screen with nothing cut and no sideways scroll. Fit risk: at 360x640 and 768x1024 the stacked columns are the tallest; check them first in English, whose tool names are longer.
 

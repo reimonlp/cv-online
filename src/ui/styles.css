@@ -1219,10 +1219,12 @@ a { color: inherit; }
 }
 .skills h2 { margin: 0 0 14px; font: 500 12px var(--font-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--accent); }
 
-.langs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 0 0 10px; padding: 16px 0 14px; list-style: none; }
-.langs figure { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; margin: 0; }
-.langs img { display: block; width: 36px; height: 36px; }
-.langs figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* On phones each language has its name beside its logo, and they sit in the three columns of the tools under them (R39). */
+.langs, .sk-rows dd { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 35fr) minmax(0, 36fr); column-gap: 10px; }
+.langs { row-gap: 10px; margin: 0 0 12px; padding: 14px 0 0; list-style: none; }
+.langs figure { display: flex; align-items: center; gap: 8px; margin: 0; }
+.langs img { display: block; flex: none; width: 24px; height: 24px; }
+.langs figcaption { font: 600 12.5px/1.2 var(--font); white-space: nowrap; }
 
 /* One row per field: its name, then its tools three per row in fixed aligned columns, every tool in
    the accent colour and none over the others (R39). */
@@ -1230,7 +1232,7 @@ a { color: inherit; }
 .sk-rows > div { display: grid; gap: 5px; padding: 8px 0; border-top: 1px solid var(--rule); }
 .sk-rows > div:last-child { border-bottom: 1px solid var(--rule); }
 .sk-rows dt { font: 700 16px / 1 var(--font-display); letter-spacing: -.02em; color: var(--ink); }
-.sk-rows dd { display: grid; grid-template-columns: minmax(0, 27fr) minmax(0, 35fr) minmax(0, 36fr); gap: 3px 10px; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
+.sk-rows dd { row-gap: 3px; margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--accent); }
 .sk-rows dd span { white-space: nowrap; }
 
 .spoken { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; padding-top: 10px; border-top: 1px solid var(--rule); font: 12px var(--font-mono); }
@@ -1238,9 +1240,10 @@ a { color: inherit; }
 
 @media (min-width: 720px) {
   .skills { padding-top: 64px; padding-bottom: 64px; }
-  .langs { margin-bottom: 2.6vh; padding: 3.4vh 0 2.4vh; }
+  .langs { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-bottom: 2.6vh; padding: 3.4vh 0 2.4vh; }
+  .langs figure { flex-direction: column; justify-content: center; gap: 16px; }
   .langs img { width: clamp(30px, 7vw, 104px); height: clamp(30px, 7vw, 104px); }
-  .langs figcaption { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 500 12px var(--font-mono); }
+  .langs figcaption { font: 500 12px var(--font-mono); }
   .sk-rows > div { grid-template-columns: 150px 1fr; align-items: baseline; gap: 18px; padding: 14px 0; }
   .sk-rows dt { font-size: 22px; }
   .sk-rows dd { grid-template-columns: repeat(3, minmax(0, 170px)); gap: 6px 14px; font-size: 16px; }
@@ -1450,7 +1453,8 @@ a { color: inherit; }
   .skills { padding-top: 60px; }
   .sk-rows > div { gap: 3px; padding: 5px 0; }
   .sk-rows dt { font-size: 14px; }
-  .sk-rows dd { font-size: 11.5px; gap: 1px 8px; }
+  .langs, .sk-rows dd { column-gap: 8px; }
+  .sk-rows dd { row-gap: 1px; font-size: 11.5px; }
 
   .education h2 { font-size: 24px; }
   .courses { gap: 8px; }

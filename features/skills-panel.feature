@@ -54,3 +54,33 @@ Feature: Skills panel
       | 360x640  | skills panel's field rows                 |
       | 360x640  | skills panel's spoken languages           |
       | 768x1024 | skills panel's spoken languages           |
+
+  # A logo alone does not say which language it is: each one has its name in view at every size, under the logo from 720px wide and beside it below (R39).
+  @s85
+  # Skills panel 5
+  Scenario: Skills panel 5
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then every programming language of the skills panel shows its logo and, <place> it, its name
+
+    Examples:
+      | size     | place  |
+      | 360x640  | beside |
+      | 390x844  | beside |
+      | 719x900  | beside |
+      | 720x900  | under  |
+      | 768x1024 | under  |
+      | 1440x900 | under  |
+
+  # Below 720px the languages line up with the tools under them (R39).
+  @s85
+  # Skills panel 6
+  Scenario: Skills panel 6
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the programming languages of the skills panel sit in the three columns of its tools
+
+    Examples:
+      | size    |
+      | 360x640 |
+      | 719x900 |

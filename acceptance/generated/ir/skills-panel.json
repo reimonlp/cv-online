@@ -81,5 +81,56 @@
       "size" : "768x1024",
       "piece" : "skills panel's spoken languages"
     } ]
+  }, {
+    "name" : "Skills panel 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every programming language of the skills panel shows its logo and, <place> it, its name",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "place" : "beside"
+    }, {
+      "size" : "390x844",
+      "place" : "beside"
+    }, {
+      "size" : "719x900",
+      "place" : "beside"
+    }, {
+      "size" : "720x900",
+      "place" : "under"
+    }, {
+      "size" : "768x1024",
+      "place" : "under"
+    }, {
+      "size" : "1440x900",
+      "place" : "under"
+    } ]
+  }, {
+    "name" : "Skills panel 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the programming languages of the skills panel sit in the three columns of its tools"
+    } ],
+    "examples" : [ {
+      "size" : "360x640"
+    }, {
+      "size" : "719x900"
+    } ]
   } ]
 }

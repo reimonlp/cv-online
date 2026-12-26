@@ -2279,6 +2279,23 @@ const definitions: StepDefinition[] = [
 
   // ---------- The skills panel (R39) ----------
 
+  { pattern: /^every programming language of the skills panel shows its logo and, (under|beside|<place>) it, its name$/, run: (w, place) => {
+    const tiles = Array.from(query(w, '#conocimientos .langs').children);
+    if (tiles.length !== panel('conocimientos').languages.length) fail(`The skills panel shows ${tiles.length} programming languages`);
+    for (const tile of tiles) {
+      const [logo, name] = ['img', 'figcaption'].map((part) => tile.querySelector(part) ?? fail(`"${words(tile.textContent ?? '')}" has no ${part}`));
+      if (!words(name.textContent ?? '')) fail('A programming language has no name');
+      for (const part of [logo, name]) if (!shownElement(w.sheet, part, w.media)) fail(`The ${part === logo ? 'logo' : 'name'} of ${words(name.textContent ?? '')} is not shown`);
+      const stands = { left: 'beside', above: 'under' }[arrange(w, logo, name) as string];
+      if (stands !== place) fail(`The name of ${words(name.textContent ?? '')} stands ${stands ?? 'before'} its logo, not ${place} it`);
+    }
+  } },
+  { pattern: /^the programming languages of the skills panel sit in the three columns of its tools$/, run: (w) => {
+    const [languages, tools] = ['.langs', '.sk-rows dd'].map((selector) => query(w, `#conocimientos ${selector}`));
+    const columns = (grid: Element) => `${/grid$/.test(declared(w, grid, 'display') ?? '') ? declared(w, grid, 'grid-template-columns') : 'none'} ${declared(w, grid, 'column-gap')} apart`;
+    if (columnsOf(declared(w, tools, 'grid-template-columns') ?? '') !== 3) fail(`The tools sit in ${columns(tools)}`);
+    if (columns(languages) !== columns(tools)) fail(`The languages sit in ${columns(languages)} and the tools in ${columns(tools)}`);
+  } },
   { pattern: /^the skills panel has one row per field, each with the field's name and its tools$/, run: (w) => {
     const lang = pageLanguage(w);
     const groups = panel('conocimientos').groups as { title: Record<Language, string>; items: Record<Language, string>[] }[];

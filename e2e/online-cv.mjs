@@ -3079,7 +3079,14 @@ flow('Flow 28 — Skills panel', async () => {
       const tops = [...new Set(kids.map((node) => Math.round(node.getBoundingClientRect().top)))];
       return { lefts: kids.map((node) => Math.round(node.getBoundingClientRect().left - left)), perRow: Math.max(...tops.map((top) => kids.filter((node) => Math.round(node.getBoundingClientRect().top) === top).length)) }; });
     return { label: root.querySelectorAll('.eyebrow, .kicker, .chapter').length, title: root.querySelector('h2').textContent, head: box(root.querySelector('.sk-head')), rowsBox: box(root.querySelector('.sk-rows')),
-      langs: [...root.querySelectorAll('.langs figcaption')].map((node) => node.textContent), spoken: root.querySelector('.spoken').textContent,
+      langs: [...root.querySelectorAll('.langs figcaption')].map((node) => node.textContent),
+      // Each language: whether its logo and its name are in view, where the name stands, and whether it is whole, on one line.
+      langNames: [...root.querySelectorAll('.langs li')].map((item) => { const [logo, name] = [item.querySelector('img'), item.querySelector('figcaption')]; const [a, b, own] = [logo, name, item].map(box);
+        const middle = (part) => [(part.left + part.right) / 2, (part.top + part.bottom) / 2]; const level = (axis) => Math.abs(middle(a)[axis] - middle(b)[axis]) <= 1.5;
+        const text = document.createRange(); text.selectNodeContents(name); const ink = text.getBoundingClientRect();
+        return { seen: ${SEEN}(logo) && ${SEEN}(name), stands: b.left >= a.right && level(1) ? 'beside' : b.top >= a.bottom && level(0) ? 'under' : 'elsewhere', whole: text.getClientRects().length === 1 && ink.left >= own.left - 1 && ink.right <= own.right + 1 }; }),
+      langLefts: [...new Set([...root.querySelectorAll('.langs li')].map((item) => Math.round(item.getBoundingClientRect().left - root.querySelector('.sk-rows dd').getBoundingClientRect().left)))],
+      spoken: root.querySelector('.spoken').textContent,
       names: [...root.querySelectorAll('.sk-rows dt')].map((node) => node.textContent), toolText: tools.map((node) => node.textContent),
       colours: [...new Set(tools.map((node) => getComputedStyle(node).color))], weights: [...new Set(tools.map((node) => getComputedStyle(node).fontWeight))], sizes: [...new Set(tools.map((node) => getComputedStyle(node).fontSize))],
       backgrounds: [...new Set(tools.map((node) => getComputedStyle(node).backgroundColor))], wrap: [...new Set(tools.map((node) => getComputedStyle(node).whiteSpace))],
@@ -3100,6 +3107,8 @@ flow('Flow 28 — Skills panel', async () => {
         assert.equal(m.h2s, 1);
         assert.equal(m.title, language === 'es' ? 'Con qué trabajo' : 'What I work with');
         assert.deepEqual(m.langs, ['Python', 'JavaScript', 'TypeScript', 'Java', 'C++', 'HTML / CSS'], `${at}: the language logos`);
+        for (const [index, name] of m.langNames.entries()) assert.deepEqual(name, { seen: true, stands: widthOf(size) >= 720 ? 'under' : 'beside', whole: true }, `${at}: the logo of ${m.langs[index]} with its name`);
+        if (widthOf(size) < 720) assert.deepEqual(m.langLefts, [...new Set(m.rows.flatMap((row) => row.lefts))], `${at}: the languages in the columns of the tools`);
         assert.deepEqual(m.names, skills.groups.map((group) => group.title[language]), `${at}: one row per field`);
         assert.deepEqual(m.toolText, expected, `${at}: every tool, nothing dropped`);
         if (widthOf(size) >= 960) assert.ok(m.rowsBox.left >= m.head.right - 1, `${at}: two columns, the rows on the right`);

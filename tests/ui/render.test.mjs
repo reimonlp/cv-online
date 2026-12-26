@@ -932,10 +932,11 @@ test('R38, R58 (S46, S47): Restobar Friends keeps its five areas as chips and it
   }
 });
 
-test('the skills panel lists one row per field with its tools, all in the accent colour, three per row without wrapping', () => {
+test('R39: the skills panel lists each language with its name, and one row per field with its tools, all in the accent colour, three per row without wrapping', () => {
   const skills = panelData('conocimientos');
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
+    assert.deepEqual([...document.querySelectorAll('#conocimientos .langs li')].map((item) => [...item.querySelector('figure').children].map((part) => part.localName + ' ' + textOf(part))), skills.languages.map((item) => ['img ', `figcaption ${item.name}`]));
     const rows = [...document.querySelectorAll('#conocimientos .sk-rows > div')];
     assert.deepEqual(rows.map((row) => textOf(row.querySelector('dt'))), skills.groups.map((group) => group.title[language]));
     rows.forEach((row, index) => assert.deepEqual([...row.querySelectorAll('dd > span')].map(textOf), skills.groups[index].items.map((item) => item[language])));
@@ -943,7 +944,8 @@ test('the skills panel lists one row per field with its tools, all in the accent
     assert.equal(document.querySelectorAll('#conocimientos .on, #conocimientos .band').length, 0, 'no tool is highlighted over the others');
   }
   const css = STYLES();
-  assert.match(css, /\.sk-rows dd \{ display: grid; grid-template-columns: minmax\(0, 27fr\) minmax\(0, 35fr\) minmax\(0, 36fr\); [^}]*color: var\(--accent\); \}/);
+  assert.match(css, /\.langs, \.sk-rows dd \{ display: grid; grid-template-columns: minmax\(0, 27fr\) minmax\(0, 35fr\) minmax\(0, 36fr\); column-gap: 10px; \}/, 'on phones the languages sit in the columns of the tools');
+  assert.match(css, /\.sk-rows dd \{[^}]*color: var\(--accent\); \}/);
   assert.match(css, /\.sk-rows dd span \{ white-space: nowrap; \}/);
   for (const match of css.matchAll(/\.sk-rows dd \{[^}]*grid-template-columns: ([^;]+);/g)) assert.match(match[1], /^(repeat\(3, minmax\(0, \d+px\)\)|(minmax\(0, \d+fr\) ?){3})$/, 'three columns the rows share');
 });
