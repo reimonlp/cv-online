@@ -1,0 +1,3 @@
+delivery
+panels-variety
+turnero-page

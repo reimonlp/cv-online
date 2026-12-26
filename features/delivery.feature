@@ -181,3 +181,18 @@ Feature: Delivery
       | language | first_line     | second_line  |
       | Spanish  | Construido con | bdd-pipeline |
       | English  | Built with     | bdd-pipeline |
+
+  # The Turnero del CED panel prints its photo of the kiosk above its copy, whole and 120mm wide, with no fade and no plum ground, covering no text, so its six queues print (R7, R51).
+  @s2
+  # Delivery 13
+  Scenario: Delivery 13
+    Given I open the portfolio in <language>
+    When I print the portfolio
+    Then the Turnero del CED photo is printed above the copy of its panel, <width> wide
+    And the printed Turnero del CED photo is the whole picture, with no fade and no ground behind it
+    And the printed Turnero del CED photo covers no text
+
+    Examples:
+      | language | width |
+      | Spanish  | 120mm |
+      | English  | 120mm |

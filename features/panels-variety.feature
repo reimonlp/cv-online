@@ -106,7 +106,7 @@ Feature: Panels variety
       | vegan pizza venture     | the costing window                       |
 
   # Where the protagonist stands, from 960px and below it (R58).
-  @s48 @s64 @s76 @s81
+  @s12
   # Panels variety 6
   Scenario: Panels variety 6
     Given the screen is <size>
@@ -123,7 +123,7 @@ Feature: Panels variety
       | 390x844  | Mate, Tinta y Disparate | the window on top                                                                      |
       | 1440x900 | Germinator              | the copy and three spec rows at the left, the phone at the right                       |
       | 390x844  | Germinator              | the copy and the rows, then the phone                                                  |
-      | 1440x900 | Turnero del CED         | the photo full-bleed, the copy on a card at the bottom left                            |
+      | 1440x900 | Turnero del CED         | the copy on a card at the bottom left, the photo at the right                          |
       | 390x844  | Turnero del CED         | the photo on top, the copy under it                                                    |
       | 1440x900 | reiBOT                  | the figure at the left, the copy at the right                                          |
       | 390x844  | reiBOT                  | the copy, the phone rising from the bottom edge                                        |
@@ -183,14 +183,13 @@ Feature: Panels variety
       | 360x640   | Cinema CEFI         | 25    |
       | 390x844   | Curso Inicial 2022  | 25    |
 
-  # From 960px the Pyzza! window takes at least 55 % of its panel's width and the Turnero photo covers its whole panel (R58, R27, R51).
-  @s16 @s64 @s82
+  # From 960px the Pyzza! window takes at least 55 % of its panel's width; the Turnero photo is held to keeping its six queues in sight, not to a share of its panel (R58, R27, R51).
+  @s13
   # Panels variety 9
   Scenario: Panels variety 9
     Given the screen is <size>
     And I open the portfolio with no stored language
     Then the Pyzza! browser window takes at least 55 % of its panel's width
-    And the Turnero del CED photo covers its whole panel
 
     Examples:
       | size      |

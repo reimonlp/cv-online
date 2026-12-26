@@ -56,29 +56,110 @@ None.
 
 ## Artifacts
 
+- Gherkin: `features/turnero-page.feature` (S1, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13), changed: 10 (the hero's photo by width: edge to edge below 960px, at the right beside the card from 960px, fading at its foot); 29 keeps its steps, only its comment changed; new: 35 (the same part of the photo on the panel and on the page, by width, and its shape before it loads), 36 (that part holds the queues and the title), 37 (the one file, its size and its copy), 38 (the former file is gone), 39 (the file each screen downloads), 40 (the queues clear of the card, where the stylesheet alone decides it), 41 (the panel from 960px: place, fades, ground, no wash), 42 (the panel below 960px: edge to edge, no empty band, its fade), 43 (the page's plum ground from 960px), 44 (the page's share card in each language: which file and its size, not what it shows). `features/panels-variety.feature` (S12, S13), changed: 6 (Turnero's row at 1440x900), 9 (without its Turnero step). `features/delivery.feature` (S2), new: 13 (the printed photo). No scenario is retired or renumbered.
+- QA: `qa/online-cv.md`, Flow 9 steps 2 and 4b, Flow 11 step 1, Flow 12 steps 2b and 2c, Flow 38 steps 2, 3 and 11, Flow 46 steps 3, 4, 5, 11 and 12 (11 and 12 are new), Flow 47 step 3f.
+- Pending: `delivery`, `panels-variety`, `turnero-page`.
+
 ### Traceability (@s ↔ test)
 
+- S1: panels-variety «Panels variety 5», «Panels variety 6»; turnero-page «Turnero page 29» (5 unchanged)
+- S2: delivery «Delivery 13»; QA Flow 9 steps 2 and 4b (the 21 pages)
+- S3: turnero-page «Turnero page 10», «Turnero page 29», «Turnero page 37», «Turnero page 38»
+- S4: turnero-page «Turnero page 35», «Turnero page 36», «Turnero page 39»; QA Flow 46 step 12
+- S5: turnero-page «Turnero page 36», «Turnero page 40»; QA Flow 46 step 11
+- S6: turnero-page «Turnero page 40»; QA Flow 46 step 11
+- S7: turnero-page «Turnero page 10», «Turnero page 40», «Turnero page 43»; QA Flow 38 step 3
+- S8: turnero-page «Turnero page 44»; QA Flow 12 step 2c (that the cards show the header with this photo)
+- S9: turnero-page «Turnero page 35»; view-transition «View transition 2», «View transition 3» (both unchanged); QA Flow 47 step 3f
+- S10: turnero-page «Turnero page 35», «Turnero page 40», «Turnero page 41», «Turnero page 42»; QA Flow 46 steps 3, 4 and 12
+- S11: turnero-page «Turnero page 29»
+- S12: panels-variety «Panels variety 6»; turnero-page «Turnero page 41», «Turnero page 42»
+- S13: panels-variety «Panels variety 9»; turnero-page «Turnero page 41»; QA Flow 46 step 5
+
 ## core
-Allowed edits (add `acceptance/oracle.ts` when a list it mirrors from `src/core/` changes):
+**Allowed edits**: `src/core/rules.mjs`, `src/core/panels.mjs`, `tests/core/`
+**Rules**: S3, S4 (data).
+- Done in the sample: `photos` of the Turnero in `panels.mjs` names `turnero-kiosk.webp`, and `IMAGES` in `rules.mjs` has its entry, 1560 by 1350 with the 1000px copy, in place of the former one. The page reads the photo and its description from there (`src/core/page-turnero.mjs`), which does not change; no text does (D10).
+- Missing, D12: the first size of that entry's `sizes` becomes `(max-width: 719px) 333px`, so three pixels per point ask for 999px and take the 1000px copy; the other two sizes stay. Its comment says why phones promise less than they draw.
+- Tests: the entry's size, copy and `sizes`; the Turnero has one photo, and no entry of `IMAGES` names the former file.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- No layout and no pixels here: the steps compute from what is declared, resolved for the screen of the scenario. The photo is the image, `#turnero .work-photo img` on the panel and `.tn-photo img` on the page, never its box alone: the box still spans the panel from 960px (D16). The stylesheet uses container units (`cqw`, `cqh`) inside `min()`, `max()` and `calc()`, and the custom property `--card`: the length reader has to resolve them against the box that declares `container-type`.
+- In `acceptance/oracle.ts`, from D4 and S4 and not from the stylesheet: the picture (1560 by 1350), the areas of the queues and of the title, and the three parts by width. A step also compares the numbers of its Examples with them, so a mutated cell fails.
+- The Turnero project page and the portfolio are both read in 35, 36, 37, 39 and 40, after `I build the portfolio`; `openBuilt` in `steps/built.ts` opens a built page.
+- New forms:
+  - `the hero of the Turnero project page shows the panel's kiosk photo described as "<photo>"`
+  - `the kiosk photo of the Turnero project page's hero stands <place>` (`edge to edge of the screen`; `at the right, beside the card`)
+  - `the kiosk photo of the Turnero project page's hero fades into the page at its foot` (the mask of the image)
+  - `the Turnero del CED panel and the Turnero project page show the same part of the kiosk photo across, from x <from> to x <to> of the picture` (from the `aspect-ratio`, `object-fit` and `object-position` in force at that width; within a pixel, as 95.7 % gives 326.3)
+  - `the kiosk photo of the Turnero del CED panel has the shape of that part before its file has loaded` (a declared proportion, not the file's own)
+  - `the part of the kiosk photo that the Turnero del CED panel and the Turnero project page show holds the <piece>, at x <left> to <right> and y <top> to <bottom> of the picture` (`icons and names of the six queues`; `kiosk's title`)
+  - `the Turnero del CED panel and the Turnero project page show the kiosk photo <file>, and no other photo of the kiosk`
+  - `<file> is <width> by <height> pixels, with a copy <copy> pixels wide` (read from the files, and offered by the `srcset`)
+  - `dist/ does not ship <file>`
+  - `the screen is <size> with <density> pixels per point`
+  - `the Turnero del CED panel and the Turnero project page download the kiosk photo <width> pixels wide` (what a browser picks: the narrowest file of the `srcset` that covers the size promised by `sizes` times the density)
+  - `the six queues of the kiosk photo of the <place> stand <where> its card` (`Turnero del CED panel`, `Turnero project page`; `at the right of` compares pixel x 500 of the picture with the card's right edge; `above` compares pixel y 1112 with the card's top, which on the page is its negative margin over the foot of the photo's box)
+  - `the Turnero del CED photo stands at the right of its panel, on its foot, and does not cover the whole panel`
+  - `the Turnero del CED photo fades at its left and at its top`
+  - `the ground behind the Turnero del CED photo is a radial gradient of <inner>, <middle> and <outer>`
+  - `nothing washes the Turnero del CED photo` (no layer over the image paints anything)
+  - `the Turnero del CED photo stands above the card of its panel, edge to edge of the screen`
+  - `the Turnero del CED photo fills the room its card leaves above it, with no empty band between the two` (it is in the flow, takes the room that is left and reaches the card)
+  - `the Turnero del CED photo fades at its foot into the panel's ground <ground>`
+  - `the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of <inner>, <middle> and <outer>`
+  - `that ground spans the screen edge to edge and fades into the page at its foot`
+  - `the Turnero project page in <language> names <file> as its share card`, `the share card <file> is a picture of <width> by <height> pixels` (`cardOf` in `src/ui/share.mjs` gives the page its card; read the built page and the file)
+  - `the Turnero del CED photo is printed above the copy of its panel, <width> wide`
+  - `the printed Turnero del CED photo is the whole picture, with no fade and no ground behind it`
+  - `the printed Turnero del CED photo covers no text` (in the flow, with no negative margin). A printed page is 703px wide, so the rules for screens under 960px are in force on it: the print rules have to win.
+- Changed: the layouts of `protagonist` in `steps/index.ts` gain `the copy on a card at the bottom left, the photo at the right`; the step of Turnero page 10 that reads that nothing reaches past the screen's width reads the photo at the right too.
+- Retired forms, nothing calls them: `the Turnero del CED photo covers its whole panel`; the layout `the photo full-bleed, the copy on a card at the bottom left`; `the hero of the Turnero project page shows the panel's kiosk photo described as "…", edge to edge of the screen, fading into the page at its foot`.
+- `equivalence.ts`: in Turnero page 39, under 720px wide, a density below the one written still takes the 1000px copy ("up to three"), so that mutant can only pass more.
+- `pendientes.txt`: `panels-variety` leaves it here once green. `turnero-page` stays until ui, red on the sample at 35 (1280x720 and 1920x1080, D11 d), 38 (the former files are still there) and 40 (the page at 768x768, 800x900, 900x1000 and 959x1280, D11 b); `delivery` stays too, red at 13 (D11 a). Any other red is of the step, or a finding for ui.
 
 ## ui
-Allowed edits:
-QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts):
+**Allowed edits**: `src/ui/styles.css`, `src/ui/project.css`, `src/ui/render.mjs`, `tests/ui/`, `e2e/online-cv.mjs`, `assets/site/turnero-ced.webp`, `assets/site/turnero-ced-720.webp`, `assets/og/turnero.jpg`, `assets/og/en/turnero.jpg`, `docs/pipeline/pendientes.txt`
+**Rules**: S1 to S13.
+- Done in the sample: the photo's part, place and fades on the panel and on the page, the plum ground, the band gone on phones. D13 lists what was measured and holds: check it, do not redo it. What the user saw stays as approved (D1).
+- Missing, the four defects of D11, with the values its trial used:
+  - (a) Print (S2, Delivery 13): the printed photo above the copy, whole, 120mm wide, with no mask, no margin, no ground and its place in the flow; it covers no text and the portfolio still prints 21 pages.
+  - (b) The page from 800 to 959px wide and at 768x768 (S6, Turnero page 40): the photo's `top` becomes `min(0px, 50cqh - 30px - 63.2cqw, 100cqh - 132px - 91.3cqw)`.
+  - (c) The panel from 960 to 1279px wide and up to 620px tall (S6, Flow 46 step 11): its cap by height becomes `1.34 * (100cqh - 78px)` instead of `119cqh`, so the language button leaves the title in sight.
+  - (d) The panel from 1280px (S10, Turnero page 35): `aspect-ratio: 1560 / 1350` for the image, with the parts of the other two stretches over it.
+- Missing, D2: delete `turnero-ced.webp` and `turnero-ced-720.webp` from `assets/site/`, after a search confirms no reader (`e2e/online-cv.mjs` Flow 11 has the last one).
+- Missing, D17: the two share cards of the page, and no other: `npm run build`, `npm run og -- turnero`, `npm run build`. Look at both.
+- The comments that call the photo a full-bleed backdrop (`work` in `render.mjs`, the Turnero headings of `styles.css`) say what it is now.
+- `e2e/online-cv.mjs`: Flow 9 (21 pages, the printed photo over no text), Flow 11 (the new files in the list and the former ones answering 404), Flow 38 (the fade is on the image and not on `.tn-photo`; the photo edge to edge only below 960px, at the right of the card from 960px; its later steps have not run on the sample), Flow 46 (`covers` goes for Turnero; its side, the band below 960px, and steps 11 and 12), Flow 47 step 3f (the photo keeps its proportion through the frames). Step 11 measures the image and what is over it with the coordinates of D4, never the box of the photo.
+- `scripts/vt.mjs` freezes the frames of the transition; `npm run fit` stays at 176 of 176.
+- `pendientes.txt` is empty when this role ends.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): `npm run qa -- 7 8 9 11 12 13 38 46 47`
 
 ## cleaner
-Files to clean (the ones this feature changes):
+Files to clean (the ones this feature changes): `src/core/rules.mjs`, `src/core/panels.mjs`, `src/ui/styles.css`, `src/ui/project.css`, `src/ui/render.mjs`, `acceptance/steps/index.ts`, `acceptance/steps/project.ts`, `acceptance/steps/pieces.ts`, `acceptance/oracle.ts`, `acceptance/equivalence.ts`, `tests/core/`, `tests/ui/`, `e2e/online-cv.mjs`.
+- D18: the `.work` rules have one reader left, the Turnero panel, whose own rules undo most of them (the photo's height, width and washes at each width, and the print block). Leave one rule for each thing, after a search confirms that nothing else reads them, `--work-wash` included. Nothing changes on the screen: `npm run compare` against the commit before.
+- What the panel and the page share of the photo (its part at each width, its fade below 960px) stays declared once, for both.
 
 ## architect
 Boundaries to check, and the invariants worth a property test:
+- The one worth most: at every width from 320 to 2560px, the part of the photo that shows, on the panel and on the page, holds the whole areas of the queues (x 500 to 1200) and of the title (x 372 to 1212), and is the same on both.
+- From 960px the left edge of the queues (x 500) is at the right of the card at every width, on the panel and on the page; on the page below 960px, at every upright size from 320x568 and at 768x768, the foot of the queues (y 1112) is above the card.
+- Under 720px wide, any density up to three takes the 1000px copy.
+- The file name lives only in `src/core` (`photos` of the panel and `IMAGES`): the page takes it from its panel, and `src/ui` does not name it.
 
 ## hardener
-Core files and features to mutate:
+Core files and features to mutate: `src/core/rules.mjs`, `src/core/panels.mjs`; `features/turnero-page.feature`, `features/panels-variety.feature`, `features/delivery.feature`.
 
 ## qa
-New or changed flows, and what only QA covers:
+New or changed flows, and what only QA covers: `npm run qa -- 7 8 9 11 12 13 38 46 47`
+- Flow 46 step 11: the six queues and the kiosk's title in sight, size by size, in both languages, on the panel and on the page as it opens, with nothing over them (S5, S6). Only a browser knows how tall the card's text is and where the language button falls. It is the rule this feature exists for: look at the pictures too, at 360x640, 390x664, 768x768, 959x1280, 960x480, 1024x600 and 1440x900 at least.
+- Flow 46 step 12: the photo does not move or change size when it arrives, and the file each screen downloads.
+- Flow 9: the printed photo with its six queues, over no text, and the 21 pages.
+- Flow 12 step 2c: the two share cards, looked at.
+- Flow 47 step 3f: frozen frames, both ways; the photo only moves and scales.
+- Flow 8: the texts of the card and the language button over the new photo and its ground.
 
 ## Log
 
