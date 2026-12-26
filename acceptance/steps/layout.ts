@@ -21,8 +21,8 @@ export interface Sides { top: string; right: string; bottom: string; left: strin
 const USER_AGENT: Record<string, Sides> = { 'margin FIGURE': { top: '16px', right: '40px', bottom: '16px', left: '40px' } };
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 
-/** The four sides of a node's margin or padding, the shorthands and longhands applied in the cascade's order. */
-export function sidesIn(w: World, node: Element, property: 'margin' | 'padding'): Sides {
+/** The four sides of a node's margin, padding or inset, the shorthands and longhands applied in the cascade's order. */
+export function sidesIn(w: World, node: Element, property: 'margin' | 'padding' | 'inset'): Sides {
   const matching = rulesOf(w.cssSource)
     .filter((rule) => rule.conditions.every((condition) => mediaMatches(condition, w.media)))
     .flatMap((rule) => {
@@ -31,7 +31,8 @@ export function sidesIn(w: World, node: Element, property: 'margin' | 'padding')
     });
   const found = matching.flatMap(({ rule, weight }) => Array.from(rule.declarations, ([name, declaration]) => ({ name, declaration, weight, order: rule.order })));
   found.sort((a, b) => Number(a.declaration.important) - Number(b.declaration.important) || a.weight - b.weight || a.order - b.order);
-  const sides: Sides = { ...(USER_AGENT[`${property} ${node.tagName}`] ?? { top: '0', right: '0', bottom: '0', left: '0' }) };
+  const unset = property === 'inset' ? 'auto' : '0';
+  const sides: Sides = { ...(USER_AGENT[`${property} ${node.tagName}`] ?? { top: unset, right: unset, bottom: unset, left: unset }) };
   for (const { name, declaration } of found) {
     const parts = () => splitSpaces(w.sheet.resolve(node, declaration.value, w.media).replace(/\s+/g, ' ').trim());
     if (name === property) {
@@ -41,7 +42,8 @@ export function sidesIn(w: World, node: Element, property: 'margin' | 'padding')
       const [a, b = a] = parts();
       Object.assign(sides, name.endsWith('inline') ? { left: a, right: b } : { top: a, bottom: b });
     } else {
-      const side = SIDES.find((item) => name === `${property}-${item}`);
+      // The longhands of `inset` are the bare names of the sides.
+      const side = SIDES.find((item) => name === (property === 'inset' ? item : `${property}-${item}`));
       if (side) sides[side] = parts().join(' ');
     }
   }

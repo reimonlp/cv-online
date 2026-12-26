@@ -10,6 +10,7 @@ import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNu
 import { AGING_FIGURES, COUNT_KEYS, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET, CALENDAR_SHAPE, MARKED_DAY_END, MERGE_MARKS, facing, promisesEnough, sumOf, isLevel, keepsItsHeight, touches, writtenCounts } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
 import { boxIn, column, pixels, sidesIn, turnsOf, windowIn } from './layout';
+import { heroPhotoInScreen, webpSize } from './photo';
 import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
 import type * as Index from './index';
@@ -1629,19 +1630,10 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (fill.length !== 1 || fill[0] !== accent) fail(`The filled button is ${JSON.stringify(fill)}, not ${accent}`);
     } },
 
-    // The hero is the panel's: its kiosk photo edge to edge, fading into the page at its foot, and over its foot the card.
-    { pattern: /^the hero of the Turnero project page shows the panel's kiosk photo described as "(.+)", edge to edge of the screen, fading into the page at its foot$/, run: (w, alt) => {
+    // The hero is the panel's: its kiosk photo, its place and fade in steps/photo.ts, and over its foot the card.
+    { pattern: /^the hero of the Turnero project page shows the panel's kiosk photo described as "(.+)"$/, run: (w, alt) => {
       onTurnero(w);
-      const hero = query(w, 'main .tn-hero');
-      const photo = query(w, 'main .tn-hero .tn-photo');
-      panelImage(w, photo, alt, 'the kiosk photo');
-      const margin = splitSpaces(declared(w, hero, 'margin-inline') ?? declared(w, hero, 'margin') ?? '').slice(-1)[0] ?? '';
-      if (!/^calc\(50% - 50vw\)$/.test(margin)) fail(`The hero's side margins are "${margin}", not the screen's width (calc(50% - 50vw))`);
-      clipsSpill(w);
-      const image = photo.querySelector('img')!;
-      if (declared(w, image, 'width') !== '100%' || declared(w, image, 'object-fit') !== 'cover') fail('The photo does not fill its box edge to edge');
-      const fade = maskOf(w, photo);
-      if (!/linear-gradient/.test(fade) || !/transparent/.test(fade)) fail(`The photo's foot does not fade (mask: ${fade.trim() || 'none'})`);
+      panelImage(w, query(w, 'main .tn-hero .tn-photo'), alt, 'the kiosk photo');
     } },
     { pattern: /^the kiosk photo of the Turnero project page's hero is not a button$/, run: (w) => {
       onTurnero(w);
@@ -1665,17 +1657,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^neither the photo nor the card of the Turnero project page reaches past the screen's width$/, run: (w) => {
       onTurnero(w);
-      const screen = w.media.width;
-      const inScreen = (value: string | undefined, what: string) => {
-        const wide = lengthOf((value ?? '').replaceAll('100%', `${screen}px`), w.media);
-        if (wide === undefined) fail(`${what} is "${value}", which the stylesheet reading cannot decide`);
-        return wide;
-      };
-      const [photo, card] = [query(w, 'main .tn-hero .tn-photo'), query(w, 'main .tn-card')];
-      if ((declared(w, photo, 'width') ?? '100%') !== '100%') fail('The photo is wider than the screen');
-      const wide = inScreen(declared(w, card, 'width') ?? declared(w, card, 'max-width'), 'The card\'s width');
-      const [, , , left] = h.sidesOf(w, card, 'margin');
-      if (left + wide > screen) fail(`The card reaches ${left + wide}px on a ${screen}px screen`);
+      heroPhotoInScreen(w);
       clipsSpill(w);
     } },
     { pattern: /^the kiosk photo of the Turnero project page shows only in its hero$/, run: (w) => {
@@ -2963,15 +2945,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   };
 
   // ---------- The month: the calendar's window and the open day's phone over its corner, worked out from the CSS ----------
-
-  // The pixels a WebP file holds, from its header: lossy, lossless or extended.
-  const webpSize = (file: string) => {
-    const bytes = readFileSync(file);
-    const kind = bytes.toString('ascii', 12, 16);
-    if (kind === 'VP8 ') return { width: bytes.readUInt16LE(26) & 0x3fff, height: bytes.readUInt16LE(28) & 0x3fff };
-    if (kind === 'VP8L') return { width: (bytes.readUInt32LE(21) & 0x3fff) + 1, height: ((bytes.readUInt32LE(21) >>> 14) & 0x3fff) + 1 };
-    return kind === 'VP8X' ? { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1 } : fail(`${file} is no WebP image`);
-  };
 
   const monthOf = (w: World) => {
     onMenu(w);

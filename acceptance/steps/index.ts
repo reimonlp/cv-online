@@ -12,6 +12,7 @@ import { projectSteps } from './project';
 import { flowSteps } from './flow';
 import { heroSteps } from './hero';
 import { lookSteps } from './look';
+import { kioskAtTheRight, photoSteps } from './photo';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 
@@ -911,13 +912,6 @@ const LAYOUTS: Record<string, (w: PortfolioWorld, found: Protagonist) => void> =
   'the window on top': (w, { figure, copy }) => arrangedAs(w, figure, copy, 'above', 'The window and the copy'),
   'the copy and three spec rows at the left, the phone at the right': (w, { figure, copy }) => { arrangedAs(w, copy, figure, 'left', 'The copy and the phone'); rowsIn(copy, 3); },
   'the copy and the rows, then the phone': (w, { figure, copy }) => { arrangedAs(w, copy, figure, 'above', 'The copy and the phone'); rowsIn(copy, 3); },
-  'the photo full-bleed, the copy on a card at the bottom left': (w, { section, figure, copy }) => {
-    if (!['absolute', 'fixed'].includes(declared(w, figure, 'position') ?? '')) fail('The photo is in the flow');
-    if (declared(w, figure, 'width') !== '100%' || declared(w, figure, 'height') !== '100%') fail('The photo does not cover the panel');
-    if (declared(w, section, 'justify-content') !== 'flex-end' || declared(w, section, 'align-items') !== 'flex-start') fail('The copy is not at the bottom left');
-    const fill = coloursIn(['background', 'background-color'].map((property) => declared(w, copy, property) ?? '').join(' '));
-    if (!fill.length) fail('The copy is not on a card');
-  },
   'the photo on top, the copy under it': (w, { figure, copy }) => {
     if (['absolute', 'fixed'].includes(declared(w, figure, 'position') ?? '')) {
       const inset = splitSpaces(declared(w, figure, 'inset') ?? '');
@@ -957,7 +951,13 @@ const LAYOUTS: Record<string, (w: PortfolioWorld, found: Protagonist) => void> =
     if (!copy.querySelector('.order') || !section.contains(copy)) fail('The work order is not in the copy');
   },
   'the photo on top': (w, { figure, copy }) => arrangedAs(w, figure, copy, 'above', 'The photo and the copy'),
-  'the copy at the left, the photo at the right': (w, { figure, copy }) => arrangedAs(w, copy, figure, 'left', 'The copy and the photo')
+  'the copy at the left, the photo at the right': (w, { figure, copy }) => arrangedAs(w, copy, figure, 'left', 'The copy and the photo'),
+  // The photo's box spans the panel, so its place is the image's (R51).
+  'the copy on a card at the bottom left, the photo at the right': (w, { section, copy }) => {
+    if (declared(w, section, 'justify-content') !== 'flex-end' || declared(w, section, 'align-items') !== 'flex-start') fail('The copy is not at the bottom left');
+    if (!coloursIn(['background', 'background-color'].map((property) => declared(w, copy, property) ?? '').join(' ')).length) fail('The copy is not on a card');
+    kioskAtTheRight(w);
+  }
 };
 
 const varietyDefinitions: StepDefinition[] = [
@@ -1010,14 +1010,6 @@ const varietyDefinitions: StepDefinition[] = [
     const width = declared(w, figure, 'max-width');
     if (width !== undefined && width !== 'none' && (lengthOf(width, w.media) ?? Infinity) < column) fail(`The window's figure is capped at ${width}`);
     if (!shownElement(w.sheet, holder, w.media)) fail('The window is not shown');
-  } },
-  { pattern: /^the Turnero del CED photo covers its whole panel$/, run: (w) => {
-    const photo = query(w, '#turnero .work-photo');
-    if (!['absolute', 'fixed'].includes(declared(w, photo, 'position') ?? '')) fail('The photo is not out of the flow');
-    for (const [property, value] of [['width', '100%'], ['height', '100%']]) if (declared(w, photo, property) !== value) fail(`The photo's ${property} is ${declared(w, photo, property)}`);
-    const inset = declared(w, photo, 'inset');
-    if (inset !== undefined && !/^0(px)?(\s+0(px)?)*$/.test(inset)) fail(`The photo's inset is ${inset}`);
-    if (query(w, '#turnero').closest('main') === null || !['relative', 'absolute'].includes(declared(w, query(w, '#turnero'), 'position') ?? '')) fail('The panel is not the photo\'s box');
   } },
   { pattern: /^the protagonist of the (.+) panel is turned about (<angle>)deg toward (<direction>)$/, run: (w, name, angle, direction) => {
     const target = name === 'vegan pizza venture' ? query(w, '#pyzza .browser') : protagonist(w, name).figure.querySelector('.droid') ?? fail('No phone');
@@ -1214,6 +1206,7 @@ const varietyDefinitions: StepDefinition[] = [
 ];
 
 const definitions: StepDefinition[] = [
+  ...photoSteps({ arrange }),
   ...project.steps,
   ...flow,
   ...hero,
@@ -1491,10 +1484,13 @@ const definitions: StepDefinition[] = [
     w.storage.clear();
     w.open(`https://reimon.dev/${hash}`);
   } },
-  { pattern: /^the screen is (.+)$/, run: (w, size) => {
+  { pattern: /^the screen is (.+?)(?: with (\S+) pixels per point)?$/, run: (w, size, density) => {
     if (!/^[1-9]\d*x[1-9]\d*$/.test(size)) fail(`Bad screen size "${size}"`);
     const [width, height] = size.split('x').map(Number);
     w.setMedia({ width, height });
+    if (density === undefined) return;
+    if (!(Number(density) > 0)) fail(`Bad density "${density}"`);
+    w.density = Number(density);
   } },
   { pattern: /^reduced motion is (.+)$/, run: (w, setting) => {
     // An unresolved placeholder (a name with a space is not one the runtime replaces) must not read as "off".

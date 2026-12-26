@@ -254,7 +254,7 @@
     }, {
       "size" : "1440x900",
       "panel" : "Turnero del CED",
-      "layout" : "the photo full-bleed, the copy on a card at the bottom left"
+      "layout" : "the copy on a card at the bottom left, the photo at the right"
     }, {
       "size" : "390x844",
       "panel" : "Turnero del CED",
@@ -435,9 +435,6 @@
     }, {
       "keyword" : "Then",
       "text" : "the Pyzza! browser window takes at least 55 % of its panel's width"
-    }, {
-      "keyword" : "And",
-      "text" : "the Turnero del CED photo covers its whole panel"
     } ],
     "examples" : [ {
       "size" : "1024x768"

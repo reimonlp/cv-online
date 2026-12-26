@@ -309,5 +309,32 @@
       "first_line" : "Built with",
       "second_line" : "bdd-pipeline"
     } ]
+  }, {
+    "name" : "Delivery 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I print the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED photo is printed above the copy of its panel, <width> wide",
+      "parameters" : [ "width" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the printed Turnero del CED photo is the whole picture, with no fade and no ground behind it"
+    }, {
+      "keyword" : "And",
+      "text" : "the printed Turnero del CED photo covers no text"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "width" : "120mm"
+    }, {
+      "language" : "English",
+      "width" : "120mm"
+    } ]
   } ]
 }

@@ -198,8 +198,15 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the hero of the Turnero project page shows the panel's kiosk photo described as \"<photo>\", edge to edge of the screen, fading into the page at its foot",
+      "text" : "the hero of the Turnero project page shows the panel's kiosk photo described as \"<photo>\"",
       "parameters" : [ "photo" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the kiosk photo of the Turnero project page's hero stands <place>",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the kiosk photo of the Turnero project page's hero fades into the page at its foot"
     }, {
       "keyword" : "And",
       "text" : "the kiosk photo of the Turnero project page's hero is not a button"
@@ -216,22 +223,37 @@
     "examples" : [ {
       "size" : "360x640",
       "language" : "Spanish",
+      "place" : "edge to edge of the screen",
       "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
     }, {
       "size" : "390x844",
       "language" : "English",
+      "place" : "edge to edge of the screen",
       "photo" : "The copy centre kiosk with its six queues to choose from"
     }, {
       "size" : "768x1024",
       "language" : "Spanish",
+      "place" : "edge to edge of the screen",
+      "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
+    }, {
+      "size" : "959x900",
+      "language" : "English",
+      "place" : "edge to edge of the screen",
+      "photo" : "The copy centre kiosk with its six queues to choose from"
+    }, {
+      "size" : "960x900",
+      "language" : "Spanish",
+      "place" : "at the right, beside the card",
       "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
     }, {
       "size" : "1440x900",
       "language" : "English",
+      "place" : "at the right, beside the card",
       "photo" : "The copy centre kiosk with its six queues to choose from"
     }, {
       "size" : "1920x1080",
       "language" : "Spanish",
+      "place" : "at the right, beside the card",
       "photo" : "El tótem de la fotocopiadora con las seis colas para elegir"
     } ]
   }, {
@@ -1060,6 +1082,397 @@
       "number" : "04 ·",
       "title" : "The ticket comes out",
       "red" : "#c8102e"
+    } ]
+  }, {
+    "name" : "Turnero page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED panel and the Turnero project page show the same part of the kiosk photo across, from x <from> to x <to> of the picture",
+      "parameters" : [ "from", "to" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the kiosk photo of the Turnero del CED panel has the shape of that part before its file has loaded"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "from" : "326",
+      "to" : "1545"
+    }, {
+      "size" : "390x844",
+      "from" : "326",
+      "to" : "1545"
+    }, {
+      "size" : "768x1024",
+      "from" : "326",
+      "to" : "1545"
+    }, {
+      "size" : "959x900",
+      "from" : "326",
+      "to" : "1545"
+    }, {
+      "size" : "960x900",
+      "from" : "0",
+      "to" : "1240"
+    }, {
+      "size" : "1024x768",
+      "from" : "0",
+      "to" : "1240"
+    }, {
+      "size" : "1279x720",
+      "from" : "0",
+      "to" : "1240"
+    }, {
+      "size" : "1280x720",
+      "from" : "0",
+      "to" : "1560"
+    }, {
+      "size" : "1920x1080",
+      "from" : "0",
+      "to" : "1560"
+    } ]
+  }, {
+    "name" : "Turnero page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the part of the kiosk photo that the Turnero del CED panel and the Turnero project page show holds the <piece>, at x <left> to <right> and y <top> to <bottom> of the picture",
+      "parameters" : [ "piece", "left", "right", "top", "bottom" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "piece" : "icons and names of the six queues",
+      "left" : "500",
+      "right" : "1200",
+      "top" : "608",
+      "bottom" : "1112"
+    }, {
+      "size" : "390x844",
+      "piece" : "kiosk's title",
+      "left" : "372",
+      "right" : "1212",
+      "top" : "424",
+      "bottom" : "494"
+    }, {
+      "size" : "1024x768",
+      "piece" : "icons and names of the six queues",
+      "left" : "500",
+      "right" : "1200",
+      "top" : "608",
+      "bottom" : "1112"
+    }, {
+      "size" : "1024x768",
+      "piece" : "kiosk's title",
+      "left" : "372",
+      "right" : "1212",
+      "top" : "424",
+      "bottom" : "494"
+    }, {
+      "size" : "1440x900",
+      "piece" : "icons and names of the six queues",
+      "left" : "500",
+      "right" : "1200",
+      "top" : "608",
+      "bottom" : "1112"
+    }, {
+      "size" : "1440x900",
+      "piece" : "kiosk's title",
+      "left" : "372",
+      "right" : "1212",
+      "top" : "424",
+      "bottom" : "494"
+    } ]
+  }, {
+    "name" : "Turnero page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED panel and the Turnero project page show the kiosk photo <file>, and no other photo of the kiosk",
+      "parameters" : [ "file" ]
+    }, {
+      "keyword" : "And",
+      "text" : "<file> is <width> by <height> pixels, with a copy <copy> pixels wide",
+      "parameters" : [ "file", "width", "height", "copy" ]
+    } ],
+    "examples" : [ {
+      "file" : "assets/site/turnero-kiosk.webp",
+      "width" : "1560",
+      "height" : "1350",
+      "copy" : "1000"
+    } ]
+  }, {
+    "name" : "Turnero page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ does not ship <file>",
+      "parameters" : [ "file" ]
+    } ],
+    "examples" : [ {
+      "file" : "assets/site/turnero-ced.webp"
+    }, {
+      "file" : "assets/site/turnero-ced-720.webp"
+    } ]
+  }, {
+    "name" : "Turnero page 39",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size> with <density> pixels per point",
+      "parameters" : [ "size", "density" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED panel and the Turnero project page download the kiosk photo <width> pixels wide",
+      "parameters" : [ "width" ]
+    } ],
+    "examples" : [ {
+      "size" : "320x568",
+      "density" : "3",
+      "width" : "1000"
+    }, {
+      "size" : "390x844",
+      "density" : "3",
+      "width" : "1000"
+    }, {
+      "size" : "430x932",
+      "density" : "3",
+      "width" : "1000"
+    }, {
+      "size" : "719x900",
+      "density" : "3",
+      "width" : "1000"
+    }, {
+      "size" : "390x844",
+      "density" : "1",
+      "width" : "1000"
+    }, {
+      "size" : "1440x900",
+      "density" : "1",
+      "width" : "1560"
+    } ]
+  }, {
+    "name" : "Turnero page 40",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the six queues of the kiosk photo of the <place> stand <where> its card",
+      "parameters" : [ "place", "where" ]
+    } ],
+    "examples" : [ {
+      "place" : "Turnero del CED panel",
+      "size" : "960x900",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero del CED panel",
+      "size" : "1024x768",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero del CED panel",
+      "size" : "1280x720",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero del CED panel",
+      "size" : "1920x1080",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "960x900",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "1024x768",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "1440x900",
+      "where" : "at the right of"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "360x640",
+      "where" : "above"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "390x844",
+      "where" : "above"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "768x768",
+      "where" : "above"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "768x1024",
+      "where" : "above"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "800x900",
+      "where" : "above"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "900x1000",
+      "where" : "above"
+    }, {
+      "place" : "Turnero project page",
+      "size" : "959x1280",
+      "where" : "above"
+    } ]
+  }, {
+    "name" : "Turnero page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED photo stands at the right of its panel, on its foot, and does not cover the whole panel"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED photo fades at its left and at its top"
+    }, {
+      "keyword" : "And",
+      "text" : "the ground behind the Turnero del CED photo is a radial gradient of <inner>, <middle> and <outer>",
+      "parameters" : [ "inner", "middle", "outer" ]
+    }, {
+      "keyword" : "And",
+      "text" : "nothing washes the Turnero del CED photo"
+    } ],
+    "examples" : [ {
+      "size" : "960x900",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    }, {
+      "size" : "1024x768",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    }, {
+      "size" : "1440x900",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    }, {
+      "size" : "1920x1080",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    } ]
+  }, {
+    "name" : "Turnero page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero del CED photo stands above the card of its panel, edge to edge of the screen"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED photo fills the room its card leaves above it, with no empty band between the two"
+    }, {
+      "keyword" : "And",
+      "text" : "the Turnero del CED photo fades at its foot into the panel's ground <ground>",
+      "parameters" : [ "ground" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "ground" : "#120a16"
+    }, {
+      "size" : "390x844",
+      "ground" : "#120a16"
+    }, {
+      "size" : "768x1024",
+      "ground" : "#120a16"
+    }, {
+      "size" : "959x900",
+      "ground" : "#120a16"
+    } ]
+  }, {
+    "name" : "Turnero page 43",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Turnero project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of <inner>, <middle> and <outer>",
+      "parameters" : [ "inner", "middle", "outer" ]
+    }, {
+      "keyword" : "And",
+      "text" : "that ground spans the screen edge to edge and fades into the page at its foot"
+    } ],
+    "examples" : [ {
+      "size" : "960x900",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    }, {
+      "size" : "1440x900",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    }, {
+      "size" : "1920x1080",
+      "inner" : "#3b1438",
+      "middle" : "#1c0b20",
+      "outer" : "#0b0710"
+    } ]
+  }, {
+    "name" : "Turnero page 44",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Turnero project page in <language> names <file> as its share card",
+      "parameters" : [ "language", "file" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the share card <file> is a picture of <width> by <height> pixels",
+      "parameters" : [ "file", "width", "height" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "file" : "assets/og/turnero.jpg",
+      "width" : "1200",
+      "height" : "630"
+    }, {
+      "language" : "English",
+      "file" : "assets/og/en/turnero.jpg",
+      "width" : "1200",
+      "height" : "630"
     } ]
   } ]
 }

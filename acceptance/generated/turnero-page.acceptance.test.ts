@@ -38,4 +38,14 @@ describe("Turnero page", () => {
 	scenario(feature, 30, "Turnero page 32");
 	scenario(feature, 31, "Turnero page 33");
 	scenario(feature, 32, "Turnero page 34");
+	scenario(feature, 33, "Turnero page 35");
+	scenario(feature, 34, "Turnero page 36");
+	scenario(feature, 35, "Turnero page 37");
+	scenario(feature, 36, "Turnero page 38");
+	scenario(feature, 37, "Turnero page 39");
+	scenario(feature, 38, "Turnero page 40");
+	scenario(feature, 39, "Turnero page 41");
+	scenario(feature, 40, "Turnero page 42");
+	scenario(feature, 41, "Turnero page 43");
+	scenario(feature, 42, "Turnero page 44");
 });

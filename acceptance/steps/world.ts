@@ -81,6 +81,8 @@ export interface PortfolioWorld {
   storageRefused: boolean;
   focused: HTMLElement | null;
   media: Media;
+  /** The screen's device pixels per CSS pixel: what a browser multiplies the width it is promised by to pick a file (R15). */
+  density: number;
   /** The image files the page asks for: they arrive at once unless a scenario holds them. */
   network: Network;
   sheet: Stylesheet;
@@ -120,7 +122,7 @@ export interface PortfolioWorld {
 const PORTFOLIO_CSS = 'src/ui/styles.css';
 
 // The stylesheets a document links, as files on disk: its addresses are relative to the file that holds it.
-function linkedStyles(document: Document, file: string) {
+export function linkedStyles(document: Document, file: string) {
   return Array.from(document.querySelectorAll('link[rel="stylesheet"][href]'))
     .map((link) => normalize(join(dirname(file), (link.getAttribute('href') ?? '').replace(/\?.*$/, ''))));
 }
@@ -143,6 +145,7 @@ export function createWorld(): PortfolioWorld {
     storageRefused: false,
     focused: null,
     media: { type: 'screen', ...SIZES.desktop, reducedMotion: false },
+    density: 1,
     kind: 'portfolio',
     history: { entries: [], index: -1 },
     supportsTransitions: true,

@@ -414,3 +414,53 @@ export function sealBox({ logo, gap, padding: [top, right, bottom, left], lines,
     height: top + bottom + (beside ? Math.max(logo, textHeight) : logo + gap + textHeight)
   };
 }
+
+// ---------- The kiosk photo of the Turnero (R7, R15, R51), written from the spec ----------
+
+/** R51, "Turnero photo": the one picture of the kiosk, and the width of its copy (R15). */
+export const KIOSK_PHOTO = { file: 'assets/site/turnero-kiosk.webp', width: 1560, height: 1350, copy: 1000 };
+/** R51: the former photo, tilted and with the laptop beside the kiosk, and its copy: neither is shipped. */
+export const FORMER_KIOSK_PHOTOS = ['assets/site/turnero-ced.webp', 'assets/site/turnero-ced-720.webp'];
+/** R51, "Turnero queues in sight": where the queues and the kiosk's title above them are, in the pixels of the picture. */
+export const KIOSK_AREAS: Record<string, { left: number; right: number; top: number; bottom: number }> = {
+  'icons and names of the six queues': { left: 500, right: 1200, top: 608, bottom: 1112 },
+  "kiosk's title": { left: 372, right: 1212, top: 424, bottom: 494 }
+};
+/** R51: the part of the picture that shows across: 1219 of its pixels from x 326 below 960px, its first 1240 up to 1279px, all of it from 1280px. */
+export const kioskPart = (screen: number) => (screen < 960 ? { from: 326, to: 1545 } : screen < 1280 ? { from: 0, to: 1240 } : { from: 0, to: KIOSK_PHOTO.width });
+/** A part worked out from a percentage falls a fraction of a pixel off the whole number the spec gives. */
+export const withinAPixel = (found: number, wanted: number) => Math.abs(found - wanted) <= 1;
+/** R7: the photo prints 120mm wide. */
+export const PRINTED_PHOTO_MM = 120;
+/** A millimetre in CSS px: an inch is 25.4mm and 96px. */
+export const mmToPx = (mm: number) => (mm * 96) / 25.4;
+/** R15: what a browser downloads of a `srcset`: the narrowest file that covers the pixels asked for, or else the widest. */
+export const widthDownloaded = (offered: number[], asked: number) => {
+  const sorted = [...offered].sort((a, b) => a - b);
+  return sorted.find((width) => width >= asked) ?? sorted[sorted.length - 1];
+};
+
+export type Edge = 'top' | 'right' | 'foot' | 'left';
+/** The edges a mask's gradient fades an image at, and the share of that side of the image each fade takes. */
+export function fadesOf(layer: string): { edge: Edge; share: number }[] | undefined {
+  const found = /^linear-gradient\((.*)\)$/s.exec(layer.trim());
+  if (!found) return undefined;
+  const parts = splitList(found[1]);
+  const turn = /^(-?\d*\.?\d+)deg$/.exec(parts[0])?.[1];
+  const to = /^to (top|right|bottom|left)$/.exec(parts[0])?.[1];
+  const angle = turn !== undefined ? ((Number(turn) % 360) + 360) % 360 : to ? { top: 0, right: 90, bottom: 180, left: 270 }[to]! : 180;
+  if (turn !== undefined || to) parts.shift();
+  // The edge a gradient starts from, by its direction, and the one it ends at.
+  const ends = ({ 0: ['foot', 'top'], 90: ['left', 'right'], 180: ['top', 'foot'], 270: ['right', 'left'] } as Record<number, Edge[]>)[angle];
+  const stops = parts.map((part, at) => {
+    const [colour, position] = splitSpaces(part);
+    return { alpha: rgbaOf(colour)?.[3], at: position === undefined ? at / (parts.length - 1) : Number(/^(\d*\.?\d+)%$/.exec(position)?.[1] ?? (position === '0' ? 0 : Number.NaN)) / 100 };
+  });
+  if (!ends || stops.length < 2 || stops.some((stop) => stop.alpha === undefined || Number.isNaN(stop.at))) return undefined;
+  const fades: { edge: Edge; share: number }[] = [];
+  const solid = stops.filter((stop) => stop.alpha === 1);
+  if (!solid.length) return undefined;
+  if (stops[0].alpha === 0) fades.push({ edge: ends[0], share: solid[0].at });
+  if (stops[stops.length - 1].alpha === 0) fades.push({ edge: ends[1], share: 1 - solid[solid.length - 1].at });
+  return fades;
+}
