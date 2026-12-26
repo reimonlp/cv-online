@@ -426,6 +426,8 @@ export const KIOSK_AREAS: Record<string, { left: number; right: number; top: num
   'icons and names of the six queues': { left: 500, right: 1200, top: 608, bottom: 1112 },
   "kiosk's title": { left: 372, right: 1212, top: 424, bottom: 494 }
 };
+/** R51, "Turnero panel": the plum gradient behind the photo from 960px, inner to outer, and the panel's ground it fades into below. */
+export const KIOSK_GROUNDS = { radial: ['#3b1438', '#1c0b20', '#0b0710'], panel: '#120a16' };
 /** R51: the part of the picture that shows across: 1219 of its pixels from x 326 below 960px, its first 1240 up to 1279px, all of it from 1280px. */
 export const kioskPart = (screen: number) => (screen < 960 ? { from: 326, to: 1545 } : screen < 1280 ? { from: 0, to: 1240 } : { from: 0, to: KIOSK_PHOTO.width });
 /** A part worked out from a percentage falls a fraction of a pixel off the whole number the spec gives. */

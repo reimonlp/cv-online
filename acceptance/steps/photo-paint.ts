@@ -1,5 +1,5 @@
 // What the stylesheet draws over, under and at the edges of the kiosk photo of the Turnero: its layers, grounds and fades.
-import { KIOSK_AREAS, coloursIn, fadesOf, hexOf, splitList, type Edge } from '../oracle';
+import { KIOSK_AREAS, KIOSK_GROUNDS, coloursIn, fadesOf, hexOf, splitList, type Edge } from '../oracle';
 import { declaredOn } from './layout';
 import type { Photo } from './photo-layout';
 import type { PortfolioWorld as World } from './world';
@@ -56,7 +56,8 @@ export function groundOf(w: World, photo: Photo) {
   return { background: layer('background') ?? layer('background-image') ?? '', mask: layer('mask') ?? layer('mask-image'), composite: layer('mask-composite'), layer: true };
 }
 export function radialOf(w: World, photo: Photo, colours: string[]) {
+  if (colours.join() !== KIOSK_GROUNDS.radial.join()) fail(`R51's ground is a radial gradient of ${KIOSK_GROUNDS.radial.join(', ')}, not ${colours.join(', ')}`);
   const gradient = splitList(groundOf(w, photo).background).find((layer) => layer.startsWith('radial-gradient(')) ?? fail('The ground is no radial gradient');
   const found = coloursIn(gradient);
-  if (found.some((colour) => colour[3] !== 1) || JSON.stringify(found.map(hexOf)) !== JSON.stringify(colours.map((colour) => colour.toLowerCase()))) fail(`The ground is "${gradient}", not ${colours.join(', ')}`);
+  if (found.some((colour) => colour[3] !== 1) || JSON.stringify(found.map(hexOf)) !== JSON.stringify(colours)) fail(`The ground is "${gradient}", not ${colours.join(', ')}`);
 }

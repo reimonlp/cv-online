@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { projectPage } from '../../src/core/pages.mjs';
 import { BUILD } from '../../src/core/rules.mjs';
-import { FORMER_KIOSK_PHOTOS, KIOSK_AREAS, KIOSK_PHOTO, PRINTED_PHOTO_MM, coloursIn, hexOf, kioskPart, mmToPx, splitSpaces, widthDownloaded, withinAPixel } from '../oracle';
+import { FORMER_KIOSK_PHOTOS, KIOSK_AREAS, KIOSK_GROUNDS, KIOSK_PHOTO, PRINTED_PHOTO_MM, coloursIn, hexOf, kioskPart, mmToPx, splitSpaces, widthDownloaded, withinAPixel } from '../oracle';
 import { builtFile, openBuilt } from './built';
 import { createStylesheet } from './css';
 import { declaredOn, promisedBy, sidesIn } from './layout';
@@ -172,11 +172,12 @@ function fillsTheRoom(w: World) {
 }
 
 function fadesIntoTheGround(w: World, ground: string) {
+  if (ground !== KIOSK_GROUNDS.panel) fail(`R51's ground of the panel is ${KIOSK_GROUNDS.panel}, not ${ground}`);
   const found = fadesAt(w, panelPhoto(w), ['foot']);
   if (found.length !== 1) fail(`The photo fades at its ${found.join(', ')}`);
   const { section, box } = panelOf(w);
   const colours = fills(w, section).flatMap((value) => coloursIn(value!));
-  if (colours.length !== 1 || colours[0][3] !== 1 || hexOf(colours[0]) !== ground.toLowerCase()) fail(`The panel's ground is ${JSON.stringify(fills(w, section))}, not ${ground}`);
+  if (colours.length !== 1 || colours[0][3] !== 1 || hexOf(colours[0]) !== ground) fail(`The panel's ground is ${JSON.stringify(fills(w, section))}, not ${ground}`);
   if (fills(w, box).length || layerDrawn(w, box, 'before') || layerDrawn(w, box, 'after')) fail('Something is drawn between the photo and the panel\'s ground');
 }
 
