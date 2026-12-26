@@ -99,9 +99,10 @@ async function connect() {
 
 // ---------- Page helpers ----------
 
-async function viewport(size) {
+// `density` is device pixels per CSS pixel.
+async function viewport(size, density = 1) {
   const [width, height] = size.split('x').map(Number);
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 720 });
+  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: density, mobile: width < 720 });
 }
 
 // A built page loads its module only once its arriving transition is over (R59), and the transition takes the
@@ -152,8 +153,8 @@ const ADDRESS = `${PATH_NAME} + location.hash`;
 
 // `path` is the page inside its language: the portfolio by default, a project page as 'bdd-pipeline/'. The language is
 // the one kept by the browser, Spanish at first. Flow 49 opens the addresses that name no language.
-async function open({ size = '1440x900', fresh = false, path = '', hash = '', scripts = [] } = {}) {
-  await viewport(size);
+async function open({ size = '1440x900', density = 1, fresh = false, path = '', hash = '', scripts = [] } = {}) {
+  await viewport(size, density);
   while (injected.length) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: injected.pop() });
   for (const source of scripts) injected.push((await send('Page.addScriptToEvaluateOnNewDocument', { source })).identifier);
   if (fresh) await send('Storage.clearDataForOrigin', { origin: ORIGIN, storageTypes: 'local_storage,cookies' });
@@ -280,6 +281,43 @@ const PAGE_BUTTON_PANELS = ['bdd-pipeline', 'tareas-hogar', 'menu', 'germinator'
 const seen = (selector, index = 0) => evaluate(`${SEEN}(document.querySelectorAll(${JSON.stringify(selector)})[${index}])`);
 const seenAll = (selector) => evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map(${SEEN})`);
 const count = (selector) => evaluate(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
+
+// The kiosk photo of the Turnero (R51), on its panel and on its page. It is read as the picture it draws, never as its box: its file is 1560 by 1350
+// pixels, and in them the icons and names of the six queues and the kiosk's title take these places (left, top, right, bottom).
+const KIOSK_FILE = [1560, 1350];
+const KIOSK_AREAS = { queues: [500, 608, 1200, 1112], title: [372, 424, 1212, 494] };
+const KIOSK_IN = { panel: { photo: '#turnero .work-photo img', card: '#turnero .work-copy' }, page: { photo: '.tn-photo img', card: '.tn-card' } };
+const KIOSK_FILES = /\/turnero-kiosk(-\d+)?\.webp$/;
+// Where the picture and those two areas are on the screen, the pixels of the file at the sides of the part that shows, and what keeps each area
+// from being in sight: the edge of the window or of a box that cuts the photo, or anything over it.
+const kioskIn = (place) => evaluate(`(() => {
+  const photo = document.querySelector('${KIOSK_IN[place].photo}'); const style = getComputedStyle(photo); const [width, height] = ${JSON.stringify(KIOSK_FILE)};
+  const plain = ({ left, top, right, bottom }) => ({ left, top, right, bottom });
+  const box = photo.getBoundingClientRect(); const across = box.width / width; const down = box.height / height;
+  const [x, y] = style.objectFit === 'cover' ? [Math.max(across, down), Math.max(across, down)] : [across, down];
+  const [atX, atY] = style.objectPosition.split(' ').map((value) => parseFloat(value) / 100);
+  const [left, top] = [box.left + (box.width - width * x) * atX, box.top + (box.height - height * y) * atY];
+  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const cuts = [{ left: 0, top: 0, right: innerWidth, bottom: innerHeight }, plain(box)];
+  for (let node = photo.parentElement; node; node = node.parentElement) if (getComputedStyle(node).overflow === 'hidden') cuts.push(plain(node.getBoundingClientRect()));
+  const areas = Object.fromEntries(Object.entries(${JSON.stringify(KIOSK_AREAS)}).map(([name, [x0, y0, x1, y1]]) => [name, { left: left + x0 * x, top: top + y0 * y, right: left + x1 * x, bottom: top + y1 * y }]));
+  const covers = [['the card', '${KIOSK_IN[place].card}'], ['the language button', '[data-role="language-toggle"]'], ['the top bar', '.topbar']].flatMap(([name, selector]) => [...document.querySelectorAll(selector)].map((node) => [name, node.getBoundingClientRect()]));
+  const hidden = (area) => {
+    const found = cuts.some((cut) => area.left < cut.left - 1 || area.top < cut.top - 1 || area.right > cut.right + 1 || area.bottom > cut.bottom + 1) ? ['cut'] : [];
+    for (const [name, cover] of covers) if (over(area, cover)) found.push('under ' + name);
+    // And whatever else the browser finds on top of it, on a grid.
+    for (let row = 0; row <= 12; row++) for (let column = 0; column <= 24; column++) {
+      const [a, b] = [area.left + (area.right - area.left) * column / 24, area.top + (area.bottom - area.top) * row / 12];
+      const stack = document.elementsFromPoint(a, b); const on = stack.slice(0, Math.max(0, stack.indexOf(photo))).find((node) => !node.contains(photo));
+      if (on && !found.length) found.push('under ' + on.localName + '.' + on.className);
+    }
+    return found.join(', ');
+  };
+  return { box: plain(box), card: plain(document.querySelector('${KIOSK_IN[place].card}').getBoundingClientRect()), areas, part: [(box.left - left) / x, (box.right - left) / x].map(Math.round),
+    hidden: Object.fromEntries(Object.entries(areas).map(([name, area]) => [name, hidden(area)])), scrolled: scrollY }; })()`);
+// The part of the picture that shows at each width, and its proportion.
+const kioskPart = (width) => (width < 960 ? [326, 1545] : width < 1280 ? [0, 1240] : [0, 1560]);
+const kioskShape = (width) => { const [from, to] = kioskPart(width); return (to - from) / KIOSK_FILE[1]; };
 
 // A finger: touch events the way a phone sends them.
 const touchPoints = (...points) => points.map(([x, y], id) => ({ x, y, id: id + 1 }));
@@ -1014,11 +1052,33 @@ flow('Flow 9 — Browser print', async () => {
   const { data } = await send('Page.printToPDF', { preferCSSPageSize: true, printBackground: true });
   const pdf = Buffer.from(data, 'base64').toString('latin1');
   const pages = pdf.match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
-  assert.ok(pages >= PANELS.length / 2, `only ${pages} printed pages`);
+  assert.equal(pages, 21, 'the portfolio prints 21 pages');
   const sizes = new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map(([, width, height]) => `${Math.round(width)}x${Math.round(height)}`));
   assert.deepEqual([...sizes], ['595x842'], 'pages are not A4 portrait');
   // Printing is not the distributed CV: the download link is.
   assert.equal(await evaluate(`document.querySelector('[data-role="cv-download"]').getAttribute('href')`), CV_ADDRESS.es);
+
+  // Step 4b: the kiosk photo above its copy, whole, 120mm wide, with no fade and no ground, over no text. The sheet is 703px wide between its margins.
+  for (const language of ['es', 'en']) {
+    await openIn(language);
+    await send('Emulation.setEmulatedMedia', { media: 'print' });
+    for (const size of ['703x1000', '1440x900']) {
+      await viewport(size);
+      await settle();
+      const kiosk = await evaluate(`(() => { const section = document.getElementById('turnero'); const photo = section.querySelector('.work-photo img'); const box = photo.getBoundingClientRect(); const style = getComputedStyle(photo);
+        const around = []; for (let node = photo.parentElement; node; node = node.parentElement) around.push(node);
+        const texts = []; const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) { const range = document.createRange(); range.selectNodeContents(walker.currentNode); for (const line of range.getClientRects()) if (line.width > 1) texts.push([walker.currentNode.textContent, line]); }
+        const label = section.querySelector('.eyebrow').getBoundingClientRect();
+        return { width: Math.round(box.width / 96 * 25.4), shape: Math.abs(box.width / box.height - ${KIOSK_FILE[0] / KIOSK_FILE[1]}) < .005, fade: style.maskImage,
+          grounds: around.map((node) => getComputedStyle(node).backgroundImage).concat(['::before', '::after'].map((piece) => { const own = getComputedStyle(photo.parentElement, piece); return own.display === 'none' || own.content === 'none' ? 'none' : own.backgroundImage; })).filter((image) => image !== 'none'),
+          cut: around.filter((node) => getComputedStyle(node).overflow !== 'visible').some((node) => { const own = node.getBoundingClientRect(); return own.left > box.left + 1 || own.top > box.top + 1 || own.right < box.right - 1 || own.bottom < box.bottom - 1; }),
+          covered: texts.filter(([, line]) => Math.min(line.right, box.right) - Math.max(line.left, box.left) > 1 && Math.min(line.bottom, box.bottom) - Math.max(line.top, box.top) > 1).map(([text]) => text),
+          above: box.bottom <= label.top && label.height > 0 }; })()`);
+      assert.deepEqual(kiosk, { width: 120, shape: true, fade: 'none', grounds: [], cut: false, covered: [], above: true }, `${size} ${language}: the printed kiosk photo`);
+    }
+    await send('Emulation.setEmulatedMedia', { media: '' });
+  }
 });
 
 flow('Flow 10 — Contact, facts and links', async () => {
@@ -1077,9 +1137,11 @@ flow('Flow 10 — Contact, facts and links', async () => {
 });
 
 flow('Flow 11 — Static delivery', async () => {
-  for (const file of ['', 'es/', 'en/'].flatMap((folder) => [`${folder}index.html`, `${folder}bdd-pipeline/index.html`]).concat(['src/main.mjs', 'src/project.mjs', 'src/pages/bdd-pipeline.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-ced.webp', 'assets/fonts/space-700.woff2'])) {
+  for (const file of ['', 'es/', 'en/'].flatMap((folder) => [`${folder}index.html`, `${folder}bdd-pipeline/index.html`]).concat(['src/main.mjs', 'src/project.mjs', 'src/pages/bdd-pipeline.mjs', 'src/ui/project.css', 'src/ui/styles.css', 'assets/site/turnero-kiosk.webp', 'assets/site/turnero-kiosk-1000.webp', 'assets/fonts/space-700.woff2'])) {
     assert.ok(existsSync(join(DIST, file)), `dist/${file} missing`);
   }
+  // The kiosk's former photo is not served any more.
+  for (const file of ['turnero-ced.webp', 'turnero-ced-720.webp']) assert.equal((await fetch(`${ORIGIN}/assets/site/${file}`)).status, 404, `${file} left the site`);
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other, in each language and at the address with no language: besides them, the code and the assets.
@@ -1134,16 +1196,17 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
   }
   assert.equal(images.size, 2 * (PAGES.length + 1), 'one share image per page and language');
 
-  // Step 2b: the portfolio's two pictures show the hero as it is now, whole, with no language button: the site drawn at their size
-  // and the picture show the same, and where the button stands the picture is the site without it.
-  for (const [language, file] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg']]) {
-    await openIn(language, '', '1200x630');
+  // Steps 2b and 2c: the portfolio's two pictures show the hero as it is now, whole, and the Turnero page's two its header, with no language
+  // button: the site drawn at their size and the picture show the same, and where the button stands the picture is the site without it.
+  for (const [language, file, path] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg'], ['es', 'og/turnero.jpg', 'turnero/'], ['en', 'og/en/turnero.jpg', 'turnero/']]) {
+    if (path) await projectPageAt(path)(language, { size: '1200x630' });
+    else await openIn(language, '', '1200x630');
     await evaluate('document.activeElement.blur()');
     await sleep(500);
     const capture = async () => (await send('Page.captureScreenshot', { format: 'png' })).data;
     const withButton = await capture();
     const toggle = await evaluate(`(() => { const { x, y, width, height } = document.querySelector('[data-role="language-toggle"]').getBoundingClientRect(); return [x, y, width, height].map(Math.round); })()`);
-    await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .progress { visibility: hidden !important; }</style>')`);
+    await evaluate(`document.head.insertAdjacentHTML('beforeend', '<style>.corner-controls, .topbar > *, .progress { visibility: hidden !important; }</style>')`);
     await sleep(100);
     const without = await capture();
     const compared = await evaluate(`(async () => {
@@ -1164,7 +1227,7 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
     })()`);
     assert.deepEqual(compared.size, [1200, 630], file);
     // Two squares of leeway for another machine's smoothing: an old fact changes five or more, an old hero hundreds.
-    assert.ok(compared.changed <= 2, `${file} is not the hero of today: ${compared.changed} squares of it differ (npm run og takes it again)`);
+    assert.ok(compared.changed <= 2, `${file} is not the site of today: ${compared.changed} squares of it differ (npm run og takes it again)`);
     assert.equal(compared.button, false, `${file} shows the language button`);
   }
 });
@@ -4501,7 +4564,6 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     const content = await evaluate(`(() => ({ unlp: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
       card: [...document.querySelector('.tn-card').children].map((node) => node.classList[0] ?? node.localName), rule: (({ borderLeftColor, borderLeftStyle }) => [borderLeftColor, borderLeftStyle])(getComputedStyle(document.querySelector('.tn-card'))),
       photo: [...document.images].filter((image) => image.getAttribute('src').endsWith('${KIOSK.split('/').pop()}')).map((image) => [Boolean(image.closest('.tn-hero')), image.alt, Boolean(image.closest('a, button'))]),
-      fade: getComputedStyle(document.querySelector('.tn-photo')).maskImage.includes('linear-gradient'),
       list: (({ borderTopStyle, borderBottomStyle }) => [document.querySelector('.tn-facts').localName, borderTopStyle, borderBottomStyle, document.querySelectorAll('.figures').length])(getComputedStyle(document.querySelector('.tn-facts'))),
       facts: [...document.querySelectorAll('.tn-facts > li')].map((line) => { const number = line.querySelector('b'); const [own, bold, mark] = [getComputedStyle(line), getComputedStyle(number), getComputedStyle(line, '::before')];
         return [number.textContent, line.textContent, line.firstChild === number, own.fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, mark.content, mark.color,
@@ -4519,7 +4581,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
     assert.deepEqual([content.unlp, content.logo, content.buttons], [unlp, 0, 0], `${language}: "UNLP" in its colour, no logo, still captures`);
     // Step 3: the hero's card, in order, and the kiosk photo, only here and not a control.
     assert.deepEqual([content.card, content.rule], [['kicker', 'h1', 'pitch', 'tn-facts', 'actions'], [ORCHID, 'solid']], `${language}: the card with its orchid rule`);
-    assert.deepEqual([content.photo, content.fade], [[[true, part('advisor').capture.alt[language], false]], true], `${language}: the kiosk photo once, in the hero, fading at its foot`);
+    assert.deepEqual(content.photo, [[true, part('advisor').capture.alt[language], false]], `${language}: the kiosk photo once, in the hero`);
     // Step 4: one printed list between two dashed rules, a line per fact and no box.
     assert.deepEqual(content.list, ['ul', 'dashed', 'dashed', 0], `${language}: the facts are one printed list`);
     assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, 'rgb(255, 255, 255)', '"›" / ""', ORCHID, 'rgba(0, 0, 0, 0)', 0]), `${language}: each fact a line, its number in bold white`);
@@ -4571,19 +4633,24 @@ flow('Flow 38 — Turnero del CED project page', async () => {
         const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
         const under = (above, below) => box(below).top >= box(above).bottom;
         const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(node.getBoundingClientRect().top)); return tops.filter((top) => top === tops[0]).length; };
-        const [photo, card] = [box('.tn-photo img'), box('.tn-card')];
+        const [photo, hero, card] = [box('.tn-photo img'), box('.tn-photo'), box('.tn-card')];
+        const ground = getComputedStyle(document.querySelector('.tn-photo'), '::before'); const foot = /linear-gradient\\(rgb\\(0, 0, 0\\) \\d+%, rgba\\(0, 0, 0, 0\\)\\)/;
         const [screen, tv] = [box('.tv-panel img'), getComputedStyle(document.querySelector('.tn-monitor .tv'))];
         return { wide: document.documentElement.scrollWidth - innerWidth,
           flat: [Math.abs(screen.width / screen.height - 16 / 9) < 0.02, tv.transform, tv.rotate],
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          photo: [Math.abs(photo.left) <= 1, Math.abs(photo.right - innerWidth) <= 1],
-          card: [card.top > photo.top && card.top < photo.bottom, card.bottom > photo.bottom, card.left > 0 && card.left < innerWidth - card.right + 1],
+          photo: [Math.abs(photo.left) <= 1, Math.abs(photo.right - innerWidth) <= 1], fades: foot.test(getComputedStyle(document.querySelector('.tn-photo img')).maskImage),
+          ground: ground.content === 'none' ? null : [Math.abs(parseFloat(ground.width) - innerWidth) <= 1, ['radial-gradient', 'rgb(59, 20, 56)', 'rgb(28, 11, 32)', 'rgb(11, 7, 16)'].every((piece) => ground.backgroundImage.includes(piece)), foot.test(ground.maskImage)],
+          card: [card.top > hero.top && card.top < hero.bottom, card.bottom > hero.bottom, card.left > 0 && card.left < innerWidth - card.right + 1],
           facts: inFirstRow('.tn-facts > li'), views: inFirstRow('.views > li'), receiptWidth: box('.tn-receipt').width,
           tv: [beside('.tn-how .stages', '.tn-monitor .tv'), under('.tn-how .stages', '.tn-monitor .tv')], receipt: [beside('.tn-ticket > div > p:last-child', '.tn-receipt'), under('.tn-ticket > div', '.tn-receipt')] };
       })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
       assert.deepEqual([m.wide, m.past], [0, []], `${at}: no sideways scroll, nothing past the sides`);
-      assert.deepEqual([m.photo, m.card], [[true, true], [true, true, true]], `${at}: the photo edge to edge, the card over its foot at the left`);
+      assert.deepEqual([m.photo, m.fades, m.card], [[!wide, true], true, [true, true, true]], `${at}: the photo ${wide ? 'at the right' : 'edge to edge'}, fading at its foot, the card over it at the left`);
+      assert.deepEqual(m.ground, wide ? [true, true, true] : null, `${at}: from 960px, a plum ground from edge to edge that fades at its foot`);
+      const kiosk = await kioskIn('page');
+      assert.ok(wide ? kiosk.areas.queues.left >= kiosk.card.right : kiosk.areas.queues.bottom <= kiosk.card.top, `${at}: the queues ${wide ? 'beside' : 'above'} the card`);
       assert.deepEqual([m.facts, m.views], [1, tablet ? 2 : 1], `${at}: one fact under the other, the screens`);
       assert.deepEqual(m.tv, [wide, !wide], `${at}: the television beside or under the steps`);
       assert.deepEqual(m.flat, [true, 'none', 'none'], `${at}: the television flat and 16:9`);
@@ -5873,11 +5940,17 @@ flow('Flow 46 — Panels variety', async () => {
       const section = document.getElementById(id); const own = box(section); const hero = box(section.querySelector(selector)); const title = box(section.querySelector('h2'));
       const lead = box(section.querySelector('.lead')); const button = section.querySelector('.to-page a');
       out[id] = { side: mid(hero) < mid(title) ? 'left' : 'right', above: hero.bottom <= title.top + 1, below: hero.top >= lead.bottom - 1,
-        height: hero.height / own.height, width: hero.width / own.width, covers: Math.abs(hero.top - own.top) < 2 && Math.abs(hero.bottom - own.bottom) < 2 && Math.abs(hero.width - own.width) < 2,
+        height: hero.height / own.height, width: hero.width / own.width,
         button: button ? [box(button).left >= lead.right - 1, box(button).top >= lead.bottom - 1] : null };
     }
     const card = box(document.querySelector('#turnero .work-copy')); const turnero = box(document.getElementById('turnero'));
-    out.turnero.card = [card.left < mid(turnero), turnero.bottom - card.bottom < 120, card.top >= box(document.querySelector('#turnero .work-photo')).top + 40];
+    // The kiosk photo is read as the image: its box spans the panel from 960px. What it touches, its fades, its ground and what lies over it.
+    const kiosk = document.querySelector('#turnero .work-photo img'); const photo = box(kiosk); const [holder, wash] = [getComputedStyle(kiosk.parentElement), getComputedStyle(kiosk.parentElement, '::after')];
+    out.turnero.card = [card.left < mid(turnero), turnero.bottom - card.bottom < 120];
+    out.turnero.photo = { left: Math.abs(photo.left - turnero.left) <= 1, right: Math.abs(photo.right - turnero.right) <= 1, foot: Math.abs(photo.bottom - turnero.bottom) <= 1, top: photo.top <= turnero.top + 1,
+      // Its room reaches the card, and its foot too or, on a tall phone, no further from it than the fade it ends in, 16 % of its height.
+      meetsCard: box(kiosk.parentElement).bottom >= card.top - 1 && photo.bottom >= card.top - .16 * photo.height, fades: getComputedStyle(kiosk).maskImage, washed: wash.backgroundImage !== 'none' || wash.backgroundColor !== 'rgba(0, 0, 0, 0)',
+      ground: holder.backgroundImage, panel: getComputedStyle(document.getElementById('turnero')).backgroundColor };
     const stats = box(document.querySelector('#centro-estudiantes .poster-stats')); const copy = box(document.querySelector('#centro-estudiantes .poster-copy'));
     out['centro-estudiantes'].stats = [stats.left >= copy.right - 1, stats.top >= box(document.querySelector('#centro-estudiantes .lead')).bottom - 1];
     out.fau.proof = mid(box(document.querySelector('#fau .bench-proof'))) < mid(box(document.querySelector('#fau .order'))) ? 'left' : 'right';
@@ -5912,7 +5985,12 @@ flow('Flow 46 — Panels variety', async () => {
       const at = `${size} ${language}`;
       assert.deepEqual(Object.fromEntries(['tareas-hogar', 'menu', 'disparate', 'germinator', 'reibot', 'curso-inicial', 'friends', 'pyzza'].map((id) => [id, m[id].side])),
         { 'tareas-hogar': 'left', menu: 'right', disparate: 'left', germinator: 'right', reibot: 'left', 'curso-inicial': 'right', friends: 'right', pyzza: 'left' }, `${at}: the figure's side`);
-      assert.deepEqual([m.turnero.covers, ...m.turnero.card], [true, true, true, true], `${at}: the Turnero photo full-bleed, the card at the bottom left`);
+      const { photo } = m.turnero;
+      assert.deepEqual([m.turnero.card, photo.left, photo.right, photo.foot, photo.washed], [[true, true], false, true, true, false], `${at}: the Turnero card at the bottom left, the photo at the right, on the panel's foot, with no wash`);
+      assert.match(photo.fades, /^linear-gradient\(90deg, rgba\(0, 0, 0, 0\), rgb\(0, 0, 0\) \d+%\), linear-gradient\(rgba\(0, 0, 0, 0\), rgb\(0, 0, 0\) \d+%\)$/, `${at}: the Turnero photo fades at its left and at its top`);
+      assert.ok(['radial-gradient', 'rgb(59, 20, 56)', 'rgb(28, 11, 32)', 'rgb(11, 7, 16)'].every((piece) => photo.ground.includes(piece)), `${at}: the Turnero's plum ground: ${photo.ground}`);
+      const { areas, card } = await kioskIn('panel');
+      assert.ok(areas.queues.left >= card.right, `${at}: the queues at the right of the Turnero's card`);
       assert.deepEqual([m.cinema.above, m.cinema.button[0]], [true, true], `${at}: the Cinema CEFI screen on top, the button at the right of the lead`);
       assert.deepEqual([m['centro-estudiantes'].above, m['centro-estudiantes'].stats[0]], [true, true], `${at}: the Student Union photo on top, the figures at the right of the copy`);
       assert.equal(m.fau.proof, 'left', `${at}: the Soporte técnico photo and tiles at the left of the work order`);
@@ -5933,7 +6011,11 @@ flow('Flow 46 — Panels variety', async () => {
       for (const id of ['tareas-hogar', 'menu', 'germinator']) assert.equal(m[id].below, true, `${at} ${id}: the copy, then the phone`);
       for (const id of ['disparate', 'curso-inicial', 'friends', 'pyzza', 'cinema', 'centro-estudiantes']) assert.equal(m[id].above, true, `${at} ${id}: the figure on top`);
       assert.equal(await evaluate(`document.querySelector('#fau .bench-photo').getBoundingClientRect().bottom <= document.querySelector('#fau h2').getBoundingClientRect().top + 1`), true, `${at} fau: the photo on top`);
-      assert.equal(m.turnero.card[2], true, `${at}: the Turnero photo on top, the copy under it`);
+      const { photo } = m.turnero;
+      assert.deepEqual([photo.left, photo.right, photo.top, photo.meetsCard, photo.washed, photo.ground, photo.panel], [true, true, true, true, false, 'none', 'rgb(18, 10, 22)'], `${at}: the Turnero photo on top, edge to edge, down to its card`);
+      assert.match(photo.fades, /^linear-gradient\(rgb\(0, 0, 0\) \d+%, rgba\(0, 0, 0, 0\)\)$/, `${at}: the Turnero photo fades at its foot`);
+      const { areas, card } = await kioskIn('panel');
+      assert.ok(areas.queues.bottom <= card.top, `${at}: the queues above the Turnero's card`);
       assert.equal(m.reibot.rises, true, `${at}: the reiBOT phone rises under the copy`);
       assert.equal(m.cinema.button[1], true, `${at}: Cinema CEFI: screen, title, lead, then the button`);
       assert.equal(m['centro-estudiantes'].stats[1], true, `${at}: Student Union: photo, copy, figures`);
@@ -5947,10 +6029,7 @@ flow('Flow 46 — Panels variety', async () => {
       await settle();
       const m = await measure();
       for (const [id, least] of Object.entries(SHARES[kind])) assert.ok(m[id].height >= least - 0.005, `${size} ${language} ${id}: the protagonist is ${Math.round(100 * m[id].height)} % of the panel's height, at least ${100 * least} %`);
-      if (kind === 'desktop') {
-        assert.ok(m.pyzza.width >= 0.55 - 0.005, `${size} ${language}: the Pyzza! window is ${Math.round(100 * m.pyzza.width)} % of the panel's width`);
-        assert.equal(m.turnero.covers, true, `${size} ${language}: the Turnero photo covers its panel`);
-      }
+      if (kind === 'desktop') assert.ok(m.pyzza.width >= 0.55 - 0.005, `${size} ${language}: the Pyzza! window is ${Math.round(100 * m.pyzza.width)} % of the panel's width`);
     }
     await viewport('1440x900');
     await settle();
@@ -5997,6 +6076,73 @@ flow('Flow 46 — Panels variety', async () => {
   assert.deepEqual(printed, [], 'the print keeps every protagonist and page button');
 });
 
+// Step 11: what each size asks for, on the panel and on the page.
+const BOTH_IN_SIGHT = [...FIT_SIZES, '390x664', '430x932', '820x1180', '960x900', '1100x800', '1279x720', '1536x730', '2560x1440'];
+const TITLE_ON_THE_PANEL = ['960x540', '1024x600', '1279x620'];
+const QUEUES_IN_SIGHT = ['320x568', '768x768', '800x900', '900x1000', '959x1280', '960x480'];
+flow('Flow 46 — Panels variety: the six queues of the Turnero in sight', async () => {
+  const hidden = [];
+  for (const language of ['es', 'en']) {
+    for (const place of ['panel', 'page']) {
+      if (place === 'panel') await openIn(language, '#turnero');
+      else await projectPageAt('turnero/')(language);
+      for (const size of [...BOTH_IN_SIGHT, ...TITLE_ON_THE_PANEL, ...QUEUES_IN_SIGHT]) {
+        await viewport(size);
+        await settle();
+        if (place === 'panel') await evaluate(`document.getElementById('turnero').scrollIntoView({ behavior: 'instant' })`);
+        const kiosk = await kioskIn(place);
+        const at = `${place} ${size} ${language}`;
+        if (place === 'page') assert.equal(kiosk.scrolled, 0, `${at}: before any scroll`);
+        assert.ok(kioskPart(widthOf(size)).every((side, index) => Math.abs(side - kiosk.part[index]) <= 1), `${at}: the photo shows x ${kiosk.part.join(' to ')} of the picture`);
+        const title = BOTH_IN_SIGHT.includes(size) || (place === 'panel' && TITLE_ON_THE_PANEL.includes(size));
+        if (kiosk.hidden.queues) hidden.push(`${at}: the queues ${kiosk.hidden.queues}`);
+        if (title && kiosk.hidden.title) hidden.push(`${at}: the title ${kiosk.hidden.title}`);
+      }
+    }
+  }
+  assert.deepEqual(hidden, [], 'the queues and the title of the kiosk are in sight');
+});
+
+// Step 12: the photo's place while its file is on the way, and the file each screen downloads.
+flow('Flow 46 — Panels variety: the kiosk photo while it loads', async () => {
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  await network(true);
+  try {
+    // Where the photo is in its panel, once everything else that could move it is there.
+    const placed = () => evaluate(`(async () => { await document.fonts.ready; await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const photo = document.querySelector('#turnero .work-photo img'); const [own, panel] = [photo, document.getElementById('turnero')].map((node) => node.getBoundingClientRect());
+      return { loaded: photo.complete && photo.naturalWidth > 0, box: [own.left - panel.left, own.top - panel.top, own.width, own.height].map((value) => Math.round(value * 10) / 10) }; })()`);
+    for (const size of ['390x844', '1024x768', '1440x900']) {
+      await open({ size });
+      await send('Page.navigate', { url: 'about:blank' });
+      hold(KIOSK_FILES);
+      await send('Page.navigate', { url: `${ORIGIN}/es/#turnero` });
+      await requested(KIOSK_FILES);
+      await until(() => evaluate(`document.readyState !== 'loading' && Boolean(document.querySelector('#turnero .work-copy'))`), 'the panel');
+      const before = await placed();
+      assert.equal(before.loaded, false, `${size}: the photo's file is still on the way`);
+      assert.ok(before.box[2] > 300 && Math.abs(before.box[2] / before.box[3] - kioskShape(widthOf(size))) < 0.01, `${size}: the photo has its shape before its file arrives: ${before.box}`);
+      await arrive(KIOSK_FILES);
+      await until(async () => (await placed()).loaded, 'the photo');
+      assert.deepEqual((await placed()).box, before.box, `${size}: the photo stays where it was when its file arrives`);
+    }
+  } finally {
+    await network(false);
+  }
+  try {
+    for (const [size, density, file] of [['390x844', 3, 'turnero-kiosk-1000.webp'], ['1440x900', 1, 'turnero-kiosk.webp']]) {
+      for (const address of [{ hash: '#turnero' }, { path: 'turnero/' }]) {
+        const before = requests.length;
+        await open({ ...address, size, density });
+        const asked = requests.slice(before).filter((url) => KIOSK_FILES.test(url)).map((url) => url.split('/').pop());
+        assert.deepEqual([...new Set(asked)], [file], `${size} at ${density} pixels per point, ${address.path ?? address.hash}: the file it downloads`);
+      }
+    }
+  } finally {
+    await send('Network.setCacheDisabled', { cacheDisabled: false });
+  }
+});
+
 // Every arrival of a page, recorded where the page reveals itself (R59): whether a view transition runs, the
 // view-transition groups it animates with their durations, whether the module was loaded when it started, how it ended.
 // The listener outlives a stay in the back/forward cache, so a page restored by the browser's back records too.
@@ -6007,6 +6153,17 @@ const TRANSITIONS = `(() => {
     const entry = /import\\("([^"]+)"\\)/.exec(document.getElementById('arrival')?.textContent ?? '')?.[1];
     const loaded = () => Boolean(entry) && performance.getEntriesByName(new URL(entry, location.href).href).length > 0;
     const chain = () => [...document.querySelectorAll('.bd-case [data-row]')].map((row) => row.dataset.state);
+    // The kiosk photo as it travels (step 3f), at the start, the middle and the end: the size of its group and of the two pictures of it that
+    // cross inside, as pictures of their own proportion. Read by moving its clock and putting it back, with no frame drawn in between.
+    const kiosk = () => {
+      const moving = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement === '::view-transition-group(tn-photo)');
+      const clocks = moving.map((animation) => animation.currentTime);
+      const sizes = moving.length ? [0, 300, 599].map((time) => { moving.forEach((animation) => { animation.currentTime = time; });
+        return ['group', 'old', 'new'].map((piece) => { const { width, height } = getComputedStyle(document.documentElement, '::view-transition-' + piece + '(tn-photo)'); return [parseFloat(width), parseFloat(height)]; }); }) : [];
+      moving.forEach((animation, index) => { animation.currentTime = clocks[index]; });
+      const photo = document.querySelector(':is(#turnero .work-photo, .tn-photo) img')?.getBoundingClientRect();
+      return { sizes, end: photo && [photo.width, photo.height] };
+    };
     const record = { at: Date.now(), from: navigation.activation?.from?.url ?? null, transition: Boolean(transition), animations: [], flowing: [], done: !transition };
     window.__reveals.push(record);
     if (!transition) return;
@@ -6014,6 +6171,7 @@ const TRANSITIONS = `(() => {
       record.animations = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement)
         .map((animation) => [animation.effect.pseudoElement, animation.effect.getComputedTiming().duration]);
       record.flowing = [...document.querySelectorAll('.flowing')].map((node) => node.id);
+      record.kiosk = kiosk();
       record.moduleAtStart = loaded();
       record.chainAtStart = chain();
     }, () => { record.skipped = true; });
@@ -6058,6 +6216,13 @@ const transitions = async (languages, sizes, half) => {
     const timing = durations(record);
     assert.deepEqual([timing['::view-transition-old(root)'], timing['::view-transition-new(root)']], [350, 350], `${how}: the rest crosses in 0.35 s`);
     for (const name of names) assert.equal(timing[`::view-transition-group(${name})`], 600, `${how}: ${name} travels in 0.6 s`);
+  };
+  // Step 3f: the kiosk photo shows the same part on both sides, so it only moves and scales, and it ends as the page has it.
+  const keepsItsShape = ({ kiosk: { sizes, end } }, size, how) => {
+    const shape = kioskShape(widthOf(size));
+    assert.equal(sizes.length, 3, `${how}: the kiosk photo travels`);
+    for (const [width, height] of [...sizes.flat(), end]) assert.ok(Math.abs(width / height - shape) < 0.01, `${how}: the kiosk photo at ${width}x${height} keeps its proportion, ${shape.toFixed(3)}`);
+    for (const [width] of sizes.at(-1)) assert.ok(Math.abs(width - end[0]) < 2, `${how}: the kiosk photo ends ${width}px wide, and the page has it at ${end[0]}px`);
   };
   const via = async (how, go) => { const since = await evaluate('Date.now()'); await go(); return arrival(since, how); };
   const history = (step) => via(step < 0 ? 'back' : 'forward', () => evaluate(`history.go(${step})`));
@@ -6150,6 +6315,7 @@ const transitions = async (languages, sizes, half) => {
         // Steps 1, 3 and 3a to 3h: the panel's button; the module waits for the transition to end.
         const there = await across(`${at} panel button`, onPanel, () => follow(`#${home} .to-page a`));
         travels(there, names, `${at} to the page`);
+        if (id === 'turnero') keepsItsShape(there, size, `${at} to the page`);
         assert.equal(there.moduleAtStart, false, `${at}: the module loads once the transition is over`);
         await usable(id, language, `${at} to the page`);
         // Step 3e: the role chain travels as the page first paints it, and plays only once the transition is over.
@@ -6163,6 +6329,7 @@ const transitions = async (languages, sizes, half) => {
         for (const [way, go] of [['back link', () => follow('.topbar .back')], ['contact button', () => follow(`.cta a[href="${back.href}"]`)], ['browser back', () => history(-1)]]) {
           const returned = await across(`${at} ${way}`, onPage, go);
           travels(returned, names, `${at} ${way}`);
+          if (id === 'turnero') keepsItsShape(returned, size, `${at} ${way}`);
           assert.deepEqual(returned.flowing, [home], `${at} ${way}: only its panel carries the names`);
           await placedOn(home, `${at} ${way}`);
           // Step 4: another panel and back: nothing out of place.
@@ -6174,6 +6341,7 @@ const transitions = async (languages, sizes, half) => {
         }
         const again = await across(`${at} forward`, async () => { await onPage(); await sleep(1000); await history(-1); }, () => history(1));
         travels(again, names, `${at} forward`);
+        if (id === 'turnero') keepsItsShape(again, size, `${at} forward`);
         await usable(id, language, `${at} forward`);
         // Step 8: right after the transition, the toggle and the page's own jumps work (its links are the ways back above).
         await clickOn('[data-role="language-toggle"]');

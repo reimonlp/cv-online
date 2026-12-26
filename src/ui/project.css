@@ -833,14 +833,15 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
   .bd-phases .is-loop::after { content: ""; position: absolute; top: calc(100% + 1px); right: 50%; width: calc(100% + 30px); height: 24px; border: 1.5px dashed #34d39988; border-top: 0; border-radius: 0 0 12px 12px; }
 }
 
-/* Turnero del CED: the copy centre's waiting room. The kiosk photo spans the page as on the panel, the copy
-   floats on it as the panel's card, its facts a printed list of it; every section is called as on the
+/* Turnero del CED: the copy centre's waiting room. The kiosk photo heads the page as on the panel, the copy
+   floats on its foot as the panel's card, its facts a printed list of it; every section is called as on the
    room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
 .room-page { --wine: #6b1530; --gold: #f5c04a; }
 .tn-hero { position: relative; display: grid; margin: 0 calc(50% - 50vw); }
-/* The photo shows its six queues as on the panel (styles.css): above the card on phones, beside it from 960px. */
+/* The photo shows its six queues as on the panel (styles.css): above the card below 960px, beside it from there. Below, it stands at the top of its box
+   unless that would leave the kiosk's screen off the middle or, first of all, its last queue under the card. */
 .tn-photo { --card: calc(max(20px, 50vw - 560px) + 560px); position: relative; height: calc(clamp(300px, 62vh, 640px) + 60px); margin-top: -60px; overflow: hidden; container-type: size; }
-.tn-photo img { position: absolute; inset: min(0px, 50cqh - 30px - 63.2cqw) 0 auto; filter: saturate(.96) contrast(1.03); }
+.tn-photo img { position: absolute; inset: min(0px, 50cqh - 30px - 63.2cqw, 100cqh - 132px - 91.3cqw) 0 auto; filter: saturate(.96) contrast(1.03); }
 .tn-card { position: relative; z-index: 1; width: min(560px, calc(100% - 40px)); margin: -120px auto 0 max(20px, calc(50vw - 560px)); padding: 26px 26px 28px; border-left: 5px solid var(--c); border-radius: 0 16px 16px 0; background: #1a0f20e6; backdrop-filter: blur(14px); box-shadow: 0 32px 64px #000b; }
 .tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
 .tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }

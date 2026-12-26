@@ -393,9 +393,10 @@ a { color: inherit; }
 }
 
 /* The kiosk's photo shows the six queues of its screen at every width (R51), here and on the project page: it is sized and
-   placed by where they are in it, from 29 % to 90 % of its width. Where it has no room for the whole of it, aspect-ratio
-   is the part it shows, the same on both, so the photo keeps its shape when it travels from one to the other. */
-:is(#turnero .work-photo, .tn-photo) img { height: auto; object-fit: cover; }
+   placed by where they are in it, from 32 % to 77 % of its width. Its aspect-ratio is the part it shows, the whole of it or
+   less where there is no room, the same on both: the photo has its shape before its file loads, and keeps it when it
+   travels from one to the other. */
+:is(#turnero .work-photo, .tn-photo) img { height: auto; aspect-ratio: 1560 / 1350; object-fit: cover; }
 @media (max-width: 959px) {
   :is(#turnero .work-photo, .tn-photo) img { width: 100%; aspect-ratio: 1219 / 1350; object-position: 95.7% 0; mask: linear-gradient(#000 84%, #0000); }
 }
@@ -2083,7 +2084,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   #germinator .hero-phone figcaption { display: none; }
 }
 
-/* ---------- 7. Turnero del CED (#turnero): Full-Bleed Documentary Backdrop + Bottom-Left Floating Card ---------- */
+/* ---------- 7. Turnero del CED (#turnero): Bottom-Left Floating Card + the Kiosk at the Right on a Plum Ground ---------- */
 
 @media (min-width: 960px) {
   #turnero.work {
@@ -2115,8 +2116,9 @@ html:has(.viewer[open]) { overflow: hidden; }
   #turnero .to-page { margin-top: 20px; }
 }
 
+/* In a short window the height is the limit: the 78px leave the language button above the kiosk's title, not over it. */
 @media (min-width: 960px) and (max-width: 1279px) {
-  #turnero .work-photo img { width: min(1.58 * (100cqw - var(--card) - 24px), 119cqh); }
+  #turnero .work-photo img { width: min(1.58 * (100cqw - var(--card) - 24px), 1.34 * (100cqh - 78px)); }
 }
 
 /* ---------- 8. reiBOT (#reibot): Reversed Spotlight (Glowing Eye + WhatsApp Phone Left / Minimal Copy Right) ---------- */
@@ -2450,8 +2452,10 @@ html:has(.viewer[open]) { overflow: hidden; }
   .spot .spot-copy, #germinator .bp-copy { display: contents; }
   #pyzza .browser { display: block; transform: none; }
   #pyzza .browser img { aspect-ratio: auto; max-height: none; }
-  /* The Turnero photo prints above its copy, not as the desktop's full-bleed backdrop. */
-  #turnero .work-photo { position: relative; inset: auto; width: 100%; height: 60mm; }
+  /* The Turnero photo prints whole above its copy, over no text and with no fade or ground. The sheet is 703px wide, so
+     the rules for screens under 960px are in force on it too. */
+  #turnero .work-photo { position: relative; inset: auto; width: 120mm; height: auto; margin: 0; container-type: normal; background: none; }
+  #turnero .work-photo img { position: static; width: 100%; aspect-ratio: 1560 / 1350; translate: none; mask: none; }
   #turnero .work-copy { width: auto; padding: 4mm 0 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
 }
 

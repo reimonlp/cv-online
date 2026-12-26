@@ -124,7 +124,7 @@ function hero(document, panel, language) {
     }));
 }
 
-// A documentary photo behind the copy: full-bleed at 960px or more, the card anchored bottom-left.
+// A documentary photo and the copy on a card: beside each other at 960px or more, the card anchored bottom-left; the photo on top below.
 function work(document, panel, language) {
   const [photo] = panel.photos;
   return section(document, panel, 'work',
