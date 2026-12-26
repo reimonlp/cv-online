@@ -20,7 +20,7 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
 - [x] **T1** (S1, S2) inline: rule, tests, browser flow, fix. Observed on 2026-12-25: `npm test` exit 0 (374 unit, acceptance, hardening, CV and dist checks), `npm run fit` 176 OK, `npm run qa` exit 0 with its 50 flows; Flow 50 fails against the older rule ("Wi-Fi" at 360x640).
 - [x] **T2** (S4) inline: the sample and its before and after, then stop for the approval. Approved on 2026-12-26 with Mate's title in Playfair Display (L7).
 - [x] **T3** (S3) inline: the English CV as HTML and PDF, for the user's review (approved, L7), then its links, build and checks. Observed on 2026-12-26: the tests red before the code; `npm test` exit 0 (381 unit, acceptance, hardening, CV and dist checks); browser flows 1, 10, 11, 19, 44 and 45 OK; the Spanish PDF differs from the former one only in the NAS entry, compared page by page. The full QA runs once, with T4.
-- [ ] **T4** (S4) the approved sample becomes rules, scenarios and code.
+- [x] **T4** (S4) inline: the approved sample as rules, scenarios and code, one commit for each change (L8). Observed on 2026-12-26: every new check red before its code; `npm test` exit 0 (383 unit, 3141 acceptance and hardening, CV and dist checks), `npm run fit` exit 0, `npm run qa` exit 0 (50 flows), with T3 in it; the captures of the changed panels looked at on desktop and phone.
 
 ## Log
 
@@ -36,3 +36,8 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - the mark: a dark circle with two arrows on the lower left corner of the frame, part of the button that opens the viewer, taking the panel's accent on hover and focus. On a phone's frame it hangs further out, clear of the first tab's name.
   T4 will touch R11, R13, R17, R24, R27, R35, R39 and R43 with their scenarios, tests and flows.
 - **L7** (2026-12-26) The user, verbatim: "1 quiero playfair, te doy permiso / 2 si / 3 si / 4 no". The questions: "¿Aprobás la muestra con Space Grotesk? Si preferís Playfair, necesito tu permiso para bajar dos archivos de Google Fonts."; "¿Está bien el texto del CV en inglés? Con tu OK, el sitio en inglés pasa a descargar ese."; the third, whether the NAS entry of both CVs drops two of its programs; "¿Hago push de los arreglos?". So the sample is approved with Playfair Display, and only its two font files may be downloaded; the English CV is linked; the NAS entry loses the two programs; nothing is pushed.
+- **L8** (2026-12-26) What T4 settled on the way from the sample to the code:
+  - shadows: Flow 8 now measures every text of the panels and of the project pages as it is painted. It found three shortfalls the sample had left: the gold of Mate's title over the light of its ground (2.9 to 1), a word of Germinator's lead over the traces of its board, and the red words of reiBOT's page over its rings on phones. The light of Mate's ground moved behind its window, the board is quieter under the copy from 960px and the rings fade before the words;
+  - the mark: its accent is the panel's own, it changes at once, with no fade, and its strokes take the text colour, which high contrast modes keep;
+  - languages: one rule holds the columns of the logos and of the tools, so they stay aligned on short phones too;
+  - Mate's title: it takes the two lines of the logo at every size; the picture of the sample showed three on phones. The two files hold only its letters, about 2 KB each.
