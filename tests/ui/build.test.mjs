@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 // The CDN keeps stylesheets for hours while the page itself is fetched fresh, so every
 // code URL carries the build's content version: a deploy can never pair new markup with old CSS.
@@ -25,14 +26,21 @@ test('the build versions the stylesheet, the entry script and every module impor
   for (const url of imports) assert.match(url, new RegExp(`\\.mjs\\?v=${version}$`), url);
 });
 
-// Browsers may keep cv.pdf for hours: an updated CV has to be a new address, the same before and after the module renders the page again.
-test('the links to the CV carry the version of cv.pdf, in the page and in its modules', () => {
+// Browsers may keep a PDF for hours: an updated CV has to be a new address, the same before and after the module renders the page again.
+test('the links to the CV carry the version of the PDF in the language of the page, in the page and in its modules', async () => {
   execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
-  const address = `cv.pdf?v=${createHash('sha256').update(readFileSync('cv.pdf')).digest('hex').slice(0, 10)}`;
-  const links = [...readFileSync('dist/es/index.html', 'utf8').matchAll(/href="\.\.\/(cv\.pdf[^"]*)"/g)].map(([, href]) => href);
-  assert.ok(links.length >= 2, 'the hero and the contact link the CV');
-  assert.deepEqual([...new Set(links)], [address]);
-  assert.ok(readFileSync('dist/src/core/rules.mjs', 'utf8').includes(`cvPdf: '${address}'`));
+  const { DELIVERY } = await import(`${pathToFileURL('dist/src/core/rules.mjs')}?built=${Date.now()}`);
+  for (const [language, file] of [['es', 'cv.pdf'], ['en', 'cv-en.pdf']]) {
+    const address = `${file}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}`;
+    const links = [...readFileSync(`dist/${language}/index.html`, 'utf8').matchAll(/href="\.\.\/(cv[^"]*)"/g)].map(([, href]) => href);
+    assert.deepEqual(links, [address, address], `${language}: the hero and the contact link the CV`);
+    assert.equal(DELIVERY.cvPdf[language], address);
+  }
+});
+
+test('the build ships the CV of both languages and their stylesheet as they are (R9, R63)', () => {
+  execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
+  for (const file of ['cv.pdf', 'cv.html', 'cv-en.pdf', 'cv-en.html', 'cv.css']) assert.ok(readFileSync(`dist/${file}`).equals(readFileSync(file)), file);
 });
 
 test('the version follows the source content and leaves the source files untouched', () => {

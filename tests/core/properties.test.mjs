@@ -493,15 +493,19 @@ test('property: every page button label is short, unique in each language and en
   for (const page of PAGES) assert.ok(buttons.some((button) => button.href === `${page.id}/`), `${page.id} has a button`);
 });
 
-test('property: a project panel has at most one capture and every technology a panel names is in cv.html (R58)', async () => {
+test('property: a project panel has at most one capture and every technology a panel names is in the CV of its language (R58, R63)', async () => {
   const { readFileSync } = await import('node:fs');
   const { PRINT_ALIASES, technologies } = await import('../../src/core/panels.mjs');
-  const cv = readFileSync(new URL('../../cv.html', import.meta.url), 'utf8').toLowerCase();
+  const { DELIVERY } = await import('../../src/core/rules.mjs');
   for (const item of PANELS) {
     const captures = [...(item.shots ?? []), ...(item.app ? [item.app] : []), ...Object.values(item.captures ?? {})];
     assert.ok(captures.length <= 1, `${item.id}: ${captures.length} captures`);
   }
-  for (const name of technologies()) assert.ok(cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase().replace(/&/g, '&amp;')) || cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase()), `${name} is in cv.html`);
+  for (const language of LANGUAGES) {
+    const file = DELIVERY.cvHtml[language];
+    const cv = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8').toLowerCase().replaceAll('&amp;', '&');
+    for (const name of technologies(language)) assert.ok(cv.includes((PRINT_ALIASES[language][name] ?? name).toLowerCase()), `${name} is in ${file}`);
+  }
 });
 
 test('property: the arrival language is what resolving the stored value gives, and a storage that throws arrives in the default language (R60)', () => {

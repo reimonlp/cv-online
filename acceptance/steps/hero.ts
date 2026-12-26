@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { PROFILE } from '../../src/core/panels.mjs';
-import { DELIVERY } from '../../src/core/rules.mjs';
 import {
   buttonStyle, coloursIn, drawsBorder, drawsNothing, firstColumn, isDarkInk, isFocusRing, isHairline, lengthOf,
   movesOffTheStart, ringsInside, sealBox, splitSpaces
@@ -298,9 +297,9 @@ export function heroSteps(h: Helpers): StepDefinition[] {
         if (spoken(w, node) !== text) fail(`Fact ${position} reads "${spoken(w, node)}", not "${text}"`);
       }
     } },
-    { pattern: /^cv\.html states "(.+)"$/, run: (w, claim) => {
-      const text = words(new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.body.textContent ?? '');
-      if (!text.includes(claim)) fail(`cv.html does not state "${claim}"`);
+    { pattern: /^(cv(?:-en)?\.html) states "(.+)"$/, run: (w, file, claim) => {
+      const text = words(new JSDOM(readFileSync(file, 'utf8')).window.document.body.textContent ?? '');
+      if (!text.includes(claim)) fail(`${file} does not state "${claim}"`);
     } },
     { pattern: /^the facts of the hero are three (.+), each fact (.+) its label, (.+)$/, run: (w, layout, place, rule) => {
       const expected = { lines: ['beside', 'with no border'], columns: ['over', 'split by hairlines'] }[layout] ?? fail(`Unknown layout "${layout}"`);
@@ -359,9 +358,9 @@ export function heroSteps(h: Helpers): StepDefinition[] {
       const button = buttons(w)[Number(position) - 1] ?? fail(`The hero has no button ${position}`);
       if (spoken(w, button) !== name) fail(`Button ${position} is "${spoken(w, button)}"`);
       if (styleOf(w, button) !== style) fail(`"${name}" is ${styleOf(w, button)}, not ${style}`);
-      const download = destination === 'the download of cv.pdf';
-      const href = download ? `../${DELIVERY.cvPdf}` : destination;
-      if (button.getAttribute('href') !== href || button.hasAttribute('download') !== download) fail(`"${name}" leads to ${button.getAttribute('href')}${button.hasAttribute('download') ? ' as a download' : ''}`);
+      const file = /^the download of (.+)$/.exec(destination)?.[1];
+      const href = file ? `../${file}` : destination;
+      if (button.getAttribute('href') !== href || button.hasAttribute('download') !== Boolean(file)) fail(`"${name}" leads to ${button.getAttribute('href')}${button.hasAttribute('download') ? ' as a download' : ''}`);
     } },
     { pattern: /^the buttons of the hero show, in order, "(.+)", "(.+)" and "(.+)"$/, run: (w, ...expected) => {
       // Arrows are decoration for assistive technology, and part of what is seen.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import * as rules from '../../src/core/rules.mjs';
 import {
-  BUILD, CONTACT, DEFAULT_LANGUAGE, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, STORAGE_KEYS,
+  BUILD, CONTACT, CV_FILES, DEFAULT_LANGUAGE, DELIVERY, FORBIDDEN_TEXT, IMAGES, LANGUAGES, PUBLIC_LINKS, STORAGE_KEYS,
   arrivalLanguage, fullSize, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage
 } from '../../src/core/rules.mjs';
 
@@ -66,8 +66,11 @@ test('build is static with a CNAME and no runtime dependencies', () => {
   });
 });
 
-test('delivery ships the printable CV files', () => {
-  assert.deepEqual(DELIVERY, { cvPdf: 'cv.pdf', cvHtml: 'cv.html', cvName: 'Ramon-Ligorria-CV.pdf' });
+test('delivery ships the printable CV of each language, with the stylesheet both share, saved under the name of its owner (R9, R63)', () => {
+  assert.deepEqual(DELIVERY, {
+    cvPdf: { es: 'cv.pdf', en: 'cv-en.pdf' }, cvHtml: { es: 'cv.html', en: 'cv-en.html' }, cvStyle: 'cv.css', cvName: 'Ramon-Ligorria-CV.pdf'
+  });
+  assert.deepEqual(CV_FILES, ['cv.pdf', 'cv-en.pdf', 'cv.html', 'cv-en.html', 'cv.css']);
 });
 
 // Reads the pixel size from a WebP header (lossy VP8, lossless VP8L or extended VP8X).

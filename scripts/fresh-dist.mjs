@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { PAGES } from '../src/core/pages.mjs';
 import { pagePath } from '../src/core/addresses.mjs';
-import { BUILD, DELIVERY, LANGUAGES } from '../src/core/rules.mjs';
+import { BUILD, CV_FILES, LANGUAGES } from '../src/core/rules.mjs';
 
 const files = (root, dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir), { withFileTypes: true }) : [])
   .flatMap((entry) => (entry.isDirectory() ? files(root, join(dir, entry.name)) : [join(dir, entry.name)]));
@@ -28,8 +28,8 @@ const content = (file) => {
   return file.endsWith('.mjs') ? Buffer.from(bytes.toString('utf8').replace(/\?v=[0-9a-f]{10}(?=["'])/g, '')) : bytes;
 };
 // A prerendered page is fresh when every code URL it holds carries the version of the current sources; the CV's link has
-// a version of its own, and cv.pdf is compared byte by byte below.
-const versionsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/(?<!cv\.pdf)\?v=([0-9a-f]{10})(?=["'])/g)].map(([, version]) => version);
+// a version of its own, and the PDFs are compared byte by byte below.
+const versionsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/(?<!\.pdf)\?v=([0-9a-f]{10})(?=["'])/g)].map(([, version]) => version);
 const carries = (file, version) => {
   const versions = versionsOf(file);
   return versions.length > 0 && versions.every((found) => found === version);
@@ -38,7 +38,7 @@ const carries = (file, version) => {
 // The files that differ between the sources and the built site: changed, missing or left over.
 export function staleFiles(source = '.', site = BUILD.outputDir) {
   const version = sourceVersion(source);
-  const single = [DELIVERY.cvPdf, DELIVERY.cvHtml, '404.html'];
+  const single = [...CV_FILES, '404.html'];
   const all = new Set([...single, ...['src', 'assets'].flatMap((dir) => [...files(source, dir), ...files(site, dir)])]);
   const pages = PRERENDERED.filter((file) => !existsSync(join(site, file)) || !carries(join(site, file), version));
   return [...pages, ...SOURCES.filter((file) => !existsSync(join(site, file))), ...[...all].filter((file) => {

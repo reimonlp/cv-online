@@ -552,18 +552,21 @@ export function panelStrings() {
   return textPairs([UI, PANELS]);
 }
 
-// Every technology the page names, once: project stacks, programming languages and skill groups.
-export function technologies() {
+// Every technology the page names in a language, once: project stacks, programming languages and skill groups.
+export function technologies(language) {
   const conocimientos = panel('conocimientos');
   return [...new Set([
-    ...PANELS.flatMap((item) => [...(item.nas?.stack ?? []), ...(item.stack ?? [])]).map((name) => name.es),
-    ...conocimientos.languages.map((language) => language.name),
-    ...conocimientos.groups.flatMap((group) => group.items).map((name) => name.es)
+    ...PANELS.flatMap((item) => [...(item.nas?.stack ?? []), ...(item.stack ?? [])]).map((name) => name[language]),
+    ...conocimientos.languages.map((item) => item.name),
+    ...conocimientos.groups.flatMap((group) => group.items).map((name) => name[language])
   ])];
 }
 
-// The printed CV words a few technologies differently from the web on purpose.
-export const PRINT_ALIASES = { 'Diseño con IA': 'Diseño asistido por IA', 'Reparación de PC': 'Armado/Reparación PC', 'Prompt engineering': 'Prompt Eng.' };
+// The printed CV of each language words a few technologies differently from the web on purpose.
+export const PRINT_ALIASES = {
+  es: { 'Diseño con IA': 'Diseño asistido por IA', 'Reparación de PC': 'Armado/Reparación PC', 'Prompt engineering': 'Prompt Eng.' },
+  en: { 'PC repair': 'PC building/repair', 'Prompt engineering': 'Prompt Eng.' }
+};
 
 // R5 (S2, S59): every external URL the page links to, in page order. A project links to its repository once
 // `link` is set on its panel (public repositories only), a live site to itself.

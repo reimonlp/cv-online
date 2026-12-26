@@ -14,12 +14,16 @@ test('every string is translated and none states a forbidden or dropped fact', (
   }
 });
 
-test('technologies lists every stack, language and skill item once', () => {
-  const names = technologies();
-  assert.equal(new Set(names).size, names.length);
-  for (const name of ['React', 'ESP32', 'KiCad', 'Node.js', 'Flask', 'Python', 'HTML / CSS', 'Playwright', 'PostgreSQL', 'SQLite', 'bcachefs', 'Puppeteer']) {
-    assert.ok(names.includes(name), name);
+test('technologies lists every stack, language and skill item once, as each language names it', () => {
+  const own = { es: ['Redes', 'Reparación de PC', 'Diseño con IA'], en: ['Networking', 'PC repair', 'AI-assisted design'] };
+  for (const language of ['es', 'en']) {
+    const names = technologies(language);
+    assert.equal(new Set(names).size, names.length);
+    for (const name of ['React', 'ESP32', 'KiCad', 'Node.js', 'Flask', 'Python', 'HTML / CSS', 'Playwright', 'PostgreSQL', 'SQLite', 'bcachefs', 'Puppeteer', ...own[language]]) {
+      assert.ok(names.includes(name), `${language}: ${name}`);
+    }
   }
+  assert.equal(technologies('es').length, technologies('en').length);
 });
 
 test('R5 (S3, S4): external links are the GitHub profile, the public repository, the live site and the course pages, six and no playlist', () => {

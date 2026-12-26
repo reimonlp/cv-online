@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import { projectPage } from '../../src/core/pages.mjs';
 import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
-import { BUILD, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
+import { BUILD, CV_FILES, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, spokenText, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
 import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
@@ -87,7 +87,7 @@ function shippedPageIsStamped(file: string) {
   for (const address of code) if (!address.endsWith(`?v=${stamp}`)) fail(`dist/${file} loads ${address}, not stamped with ?v=${stamp}`);
 }
 const masseurLine = () => {
-  const items = Array.from(new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.querySelectorAll('li'));
+  const items = Array.from(cvDocument().querySelectorAll('li'));
   return items.find((item) => item.textContent?.includes('Masajista profesional')) ?? fail('cv.html has no masseur line');
 };
 // A font property as the cascade gives it to an element: its own declaration or the `font` shorthand of the nearest ancestor that sets either.
@@ -135,7 +135,18 @@ const CV_ENTRIES: Record<string, (title: string) => boolean> = {
   'fan controller': (title) => title.startsWith('Controlador de ventiladores')
 };
 const TITLES = '.entry-title, .mini-title > span:first-child';
-const cvDocument = () => new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document;
+// The rules fix the entries of the CV in Spanish (R6); the English one is held to them, line by line (R63).
+const cvDocument = (file: string = DELIVERY.cvHtml.es) => new JSDOM(readFileSync(file, 'utf8')).window.document;
+const pdfText = (file: string = DELIVERY.cvPdf.es) => words(execFileSync('pdftotext', [file, '-'], { encoding: 'utf8' }));
+// The lines of a CV, in order: its headings, titles, dates, chips and paragraphs, and the addresses some paragraphs end in, which the sheet sets apart.
+const CV_LINES = 'h1, h2, h3, .subtitle, .contact-item, .qr-label, .entry-title, .entry-meta, .date-badge, .mini-title > span, .mini-year, .chip, li, p, p .mono-link, .page-2-head > *, .page-2-footer span';
+const cvLines = (file: string) => Array.from(cvDocument(file).querySelectorAll(CV_LINES)).map((node) => {
+  const line = node.cloneNode(true) as Element;
+  if (node.matches('p')) for (const address of Array.from(line.querySelectorAll('.mono-link'))) address.remove();
+  return words(line.textContent ?? '');
+});
+const figuresIn = (text: string) => (text.match(/\d[\d.,]*\d|\d/g) ?? []).map((figure) => figure.replace(/[.,](?=\d{3}\b)/g, '')).sort();
+const addressesIn = (file: string) => words(cvDocument(file).body.textContent ?? '').match(/[\w.@-]+\.(?:dev|com\.ar|com)\b[\w/-]*/g) ?? [];
 const cvEntry = (name: string) => {
   const matches = CV_ENTRIES[name] ?? fail(`Unknown cv.html entry "${name}"`);
   const title = Array.from(cvDocument().querySelectorAll(TITLES)).find((node) => matches(node.textContent?.trim() ?? ''));
@@ -1342,10 +1353,12 @@ const definitions: StepDefinition[] = [
   { pattern: /^no phone number is in the page DOM$/, run: (w) => {
     if (hasPhoneNumber(root(w).outerHTML) || w.document.querySelector('a[href^="tel:"]')) fail('Phone is in the DOM');
   } },
-  { pattern: /^every technology the page names appears in cv.html$/, run: () => {
-    const cv = (new JSDOM(readFileSync(DELIVERY.cvHtml, 'utf8')).window.document.body.textContent ?? '').toLowerCase();
-    const missing = technologies().filter((name) => !cv.includes((PRINT_ALIASES[name] ?? name).toLowerCase()));
-    if (missing.length) fail(`Not in cv.html: ${missing.join(', ')}`);
+  { pattern: /^every technology the page names appears in (cv(?:-en)?\.html|<cv>)$/, run: (w, file) => {
+    const language = root(w).lang as Language;
+    if (file !== DELIVERY.cvHtml[language]) fail(`${file} is not the CV of a page in "${language}"`);
+    const cv = (cvDocument(file).body.textContent ?? '').toLowerCase();
+    const missing = technologies(language).filter((name) => !cv.includes((PRINT_ALIASES[language][name] ?? name).toLowerCase()));
+    if (missing.length) fail(`Not in ${file}: ${missing.join(', ')}`);
   } },
   { pattern: /^the page shows no excluded fact$/, run: (w) => {
     const html = root(w).outerHTML;
@@ -1387,23 +1400,23 @@ const definitions: StepDefinition[] = [
     }
     if (readFileSync(`${BUILD.outputDir}/CNAME`, 'utf8').trim() !== 'reimon.dev') fail('Bad CNAME');
   } },
-  { pattern: /^dist\/ ships cv.pdf and cv.html unchanged$/, run: () => {
-    for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
-      if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs`);
-    }
+  { pattern: /^dist\/ ships (.+) unchanged$/, run: (_, names) => {
+    const files = names.split(/, | and /);
+    if (JSON.stringify([...files].sort()) !== JSON.stringify([...CV_FILES].sort())) fail(`The CV is ${CV_FILES.join(', ')}`);
+    for (const file of files) if (!readFileSync(`${BUILD.outputDir}/${file}`).equals(readFileSync(file))) fail(`dist/${file} differs`);
   } },
-  { pattern: /^the hero link "(.+)" downloads cv.pdf$/, run: (w, label) => {
+  { pattern: /^the hero link "(.+)" downloads (cv(?:-en)?\.pdf|<cv>)$/, run: (w, label, file) => {
     const download = query(w, '#hero [data-role="cv-download"]');
     // Its name, without the arrow the button shows on phones, which is decoration (R62).
     const name = spokenText(w.sheet, download, w.media);
     if (name !== label) fail(`Download reads "${name}"`);
-    if (download.getAttribute('href') !== `../${DELIVERY.cvPdf}` || !download.hasAttribute('download')) fail('Download does not fetch cv.pdf');
+    if (download.getAttribute('href') !== `../${file}` || !download.hasAttribute('download')) fail(`Download fetches ${download.getAttribute('href')}, not ${file}`);
   } },
-  { pattern: /^the hero and the contact panel save cv\.pdf as "(.+)"$/, run: (w, name) => {
+  { pattern: /^the hero and the contact panel save (cv(?:-en)?\.pdf|<cv>) as "(.+)"$/, run: (w, file, name) => {
     for (const place of ['#hero', '#contacto']) {
-      const links = Array.from(w.document.querySelectorAll(`${place} a[href="../${DELIVERY.cvPdf}"]`));
-      if (links.length !== 1) fail(`${place} has ${links.length} links to cv.pdf`);
-      if (links[0].getAttribute('download') !== name) fail(`${place} saves cv.pdf as "${links[0].getAttribute('download')}"`);
+      const links = Array.from(w.document.querySelectorAll(`${place} a[href="../${file}"]`));
+      if (links.length !== 1) fail(`${place} has ${links.length} links to ${file}`);
+      if (links[0].getAttribute('download') !== name) fail(`${place} saves ${file} as "${links[0].getAttribute('download')}"`);
     }
   } },
   { pattern: /^every image below the hero loads lazily$/, run: (w) => {
@@ -1472,7 +1485,7 @@ const definitions: StepDefinition[] = [
     if (!['on', 'off'].includes(setting)) fail(`Reduced motion is "${setting}", not on or off`);
     w.setMedia({ reducedMotion: setting === 'on' });
   } },
-  { pattern: /^I open the printable CV$/, run: () => { readFileSync(DELIVERY.cvHtml, 'utf8'); } },
+  { pattern: /^I open the printable CV$/, run: () => { for (const file of Object.values(DELIVERY.cvHtml)) readFileSync(file, 'utf8'); } },
   { pattern: /^I print the portfolio$/, run: (w) => print(w) },
 
   // ---------- Moving around ----------
@@ -1699,18 +1712,52 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^cv.pdf says what the (pizza venture|presidency|FAU|Mate, Tinta y Disparate|bdd-pipeline|Tareas Hogar|Menú|Germinator) entry of cv.html says$/, run: (_, name) => {
     const entry = cvEntry(name);
-    const pdf = words(execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }));
+    const pdf = pdfText();
     const mini = entry.classList.contains('mini-card');
     for (const part of [entry.querySelector(TITLES), entry.querySelector('.entry-meta'), ...Array.from(entry.querySelectorAll(mini ? '.mini-year, p' : 'li'))].filter(Boolean)) {
       const text = words(part?.textContent ?? '');
       if (!text || !pdf.includes(text)) fail(`cv.pdf does not say "${text}"`);
     }
   } },
-  { pattern: /^cv.pdf is two A4 pages$/, run: () => {
-    const info = execFileSync('pdfinfo', [DELIVERY.cvPdf], { encoding: 'utf8' });
-    if (Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]) !== 2) fail(`cv.pdf is not two pages: ${/^Pages:.*$/m.exec(info)?.[0]}`);
+  { pattern: /^(cv(?:-en)?\.pdf|<pdf>) is two A4 pages$/, run: (_, file) => {
+    const info = execFileSync('pdfinfo', [file], { encoding: 'utf8' });
+    if (Number(/^Pages:\s+(\d+)/m.exec(info)?.[1]) !== 2) fail(`${file} is not two pages: ${/^Pages:.*$/m.exec(info)?.[0]}`);
     const [width, height] = /^Page size:\s+([\d.]+) x ([\d.]+)/m.exec(info)?.slice(1).map(Number) ?? [0, 0];
-    if (Math.abs(width - 595.28) > 2 || Math.abs(height - 841.89) > 2) fail(`cv.pdf pages are ${width} x ${height} pt, not A4`);
+    if (Math.abs(width - 595.28) > 2 || Math.abs(height - 841.89) > 2) fail(`${file} pages are ${width} x ${height} pt, not A4`);
+  } },
+
+  // ---------- The CV in English (R63) ----------
+
+  { pattern: /^cv-en\.html has the entries, the lines and the chips of cv\.html, in the same order$/, run: () => {
+    const [spanish, english] = (['es', 'en'] as const).map((language) => Array.from(cvDocument(DELIVERY.cvHtml[language]).body.querySelectorAll('*'))
+      .map((node) => `${node.tagName.toLowerCase()}.${node.getAttribute('class') ?? ''}`));
+    const at = spanish.findIndex((node, index) => node !== english[index]);
+    if (at >= 0 || spanish.length !== english.length) fail(`Element ${at} is ${spanish[at]} in cv.html and ${english[at]} in cv-en.html`);
+  } },
+  { pattern: /^each line of cv-en\.html gives the figures of its line in cv\.html, and only "(.+)" adds one$/, run: (_, scaled) => {
+    const [spanish, english] = [cvLines(DELIVERY.cvHtml.es), cvLines(DELIVERY.cvHtml.en)];
+    const added = spanish.flatMap((line, index) => (JSON.stringify(figuresIn(line)) === JSON.stringify(figuresIn(english[index])) ? [] : [{ line, english: english[index] }]));
+    if (added.length !== 1) fail(`The figures differ in ${added.length} lines: ${added.map((item) => item.english).join(' | ')}`);
+    // Without the scale, the line gives the same figures.
+    const [grade, scale] = scaled.split(' out of ');
+    if (!added[0].english.includes(scaled) || JSON.stringify(figuresIn(added[0].english.replace(scaled, grade))) !== JSON.stringify(figuresIn(added[0].line)) || !scale) fail(`"${added[0].english}" is not the line with its scale`);
+  } },
+  { pattern: /^cv-en\.html shows the addresses of cv\.html, with "(\/en)" after those that lead to the site in English$/, run: (_, folder) => {
+    const [spanish, english] = [addressesIn(DELIVERY.cvHtml.es), addressesIn(DELIVERY.cvHtml.en)];
+    const own = english.filter((address) => address.includes(folder));
+    if (JSON.stringify(own) !== JSON.stringify([`${BUILD.cname}${folder}`, `${BUILD.cname}${folder}/`])) fail(`cv-en.html leads to ${own.join(' and ')}`);
+    if (JSON.stringify(english.map((address) => address.replace(/\/en\/?$/, ''))) !== JSON.stringify(spanish)) fail(`cv-en.html shows ${english.join(', ')}`);
+  } },
+  { pattern: /^cv\.html and cv-en\.html are drawn by (.+) alone$/, run: (_, stylesheet) => {
+    for (const file of Object.values(DELIVERY.cvHtml)) {
+      const drawn = Array.from(cvDocument(file).querySelectorAll('link[rel="stylesheet"], style')).map((node) => node.getAttribute('href') ?? 'a style of its own');
+      if (JSON.stringify(drawn) !== JSON.stringify([stylesheet])) fail(`${file} is drawn by ${drawn.join(' and ')}`);
+    }
+  } },
+  { pattern: /^(cv(?:-en)?\.pdf|<pdf>) says every line of (cv(?:-en)?\.html|<page>)$/, run: (_, pdf, page) => {
+    // Lower case: the sheet draws its headings in capitals.
+    const printed = pdfText(pdf).toLowerCase();
+    for (const line of cvLines(page)) if (!line || !printed.includes(line.toLowerCase())) fail(`${pdf} does not say "${line}"`);
   } },
 
   { pattern: /^nothing that drops on phones is hidden$/, run: (w) => {
@@ -1996,7 +2043,7 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^the masseur line of cv.html has no link$/, run: () => { if (masseurLine().querySelector('a')) fail('The masseur line has a link'); } },
   { pattern: /^cv.pdf names Aguas Grandes in its masseur line$/, run: () => {
-    const text = execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }).replace(/\s+/g, ' ');
+    const text = pdfText();
     const at = text.indexOf('Masajista profesional');
     if (at < 0 || !text.slice(at, at + 160).includes('Aguas Grandes')) fail('cv.pdf does not name Aguas Grandes in the masseur line');
   } },
@@ -2976,7 +3023,7 @@ const definitions: StepDefinition[] = [
     if (document.body.textContent?.includes(word)) fail(`cv.html names "${word}" outside its skills section`);
   } },
   { pattern: /^cv.pdf names "(.+)" once$/, run: (_, word) => {
-    const found = execFileSync('pdftotext', [DELIVERY.cvPdf, '-'], { encoding: 'utf8' }).split(word).length - 1;
+    const found = pdfText().split(word).length - 1;
     if (found !== 1) fail(`cv.pdf names "${word}" ${found} times`);
   } },
 

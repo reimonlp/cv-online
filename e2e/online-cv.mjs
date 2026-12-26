@@ -10,7 +10,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { PANELS, PROFILE, UI, panel } from '../src/core/panels.mjs';
 import { PAGES, pageStrings, projectPage, sectionName } from '../src/core/pages.mjs';
 import { caseRows } from '../src/core/pipeline.mjs';
-import { BUILD, DELIVERY, FIT_SIZES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText } from '../src/core/rules.mjs';
+import { BUILD, CV_FILES, DELIVERY, FIT_SIZES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText } from '../src/core/rules.mjs';
 import { FIT_MEASURE, SETTLE, fitProblems, serve, startChromium } from '../scripts/browser.mjs';
 import { assertFreshDist } from '../scripts/fresh-dist.mjs';
 import { within } from './within.mjs';
@@ -411,7 +411,7 @@ async function heroSaysAndShows() {
       assert.deepEqual([found.lines, found.facts], [LINES[language], FACTS[language]], at);
       assert.deepEqual(found.buttons, (phone ? PHONE_BUTTONS : WIDE_BUTTONS)[language], `${at}: the buttons as seen`);
       assert.deepEqual([found.fills, found.outlined], [[LIME, NO_FILL, NO_FILL], [false, true, true]], `${at}: the first one filled, the others outlined`);
-      assert.deepEqual(found.hrefs, ['mailto:contacto@reimon.dev', '#bdd-pipeline', CV_ADDRESS], `${at}: where the buttons lead`);
+      assert.deepEqual(found.hrefs, ['mailto:contacto@reimon.dev', '#bdd-pipeline', CV_ADDRESS[language]], `${at}: where the buttons lead`);
       // Steps 6 and 7: lines or columns, and the width "Contactame" takes on phones.
       assert.deepEqual([found.rows, found.beside, found.columns, found.over], [phone, phone, !phone, !phone], `${at}: the facts ${phone ? 'are lines, each beside its label' : 'are columns, each over its label'}`);
       assert.deepEqual([found.hairlines, found.boxes], [phone ? [0, 0, 0] : [0, 1, 1], 0], `${at}: ${phone ? 'no border' : 'hairlines between the columns'}, never boxes`);
@@ -449,6 +449,16 @@ flow('Flow 1 — First visit', async () => {
   // Steps 4 and 6 to 8, at every size, in both languages.
   await heroSaysAndShows();
   await viewport('1440x900');
+  // Step 5: the CV button downloads the CV in the language of the page. The download is announced and then refused: nothing is left on the machine.
+  const downloadsTheCv = async (language) => {
+    await send('Page.setDownloadBehavior', { behavior: 'deny' });
+    const downloading = once('Page.downloadWillBegin');
+    await clickOn('[data-role="cv-download"]');
+    const { url, suggestedFilename } = await downloading;
+    assert.deepEqual([suggestedFilename, new URL(url).pathname], ['Ramon-Ligorria-CV.pdf', `/${DELIVERY.cvPdf[language]}`], `${language}: the CV button downloads ${DELIVERY.cvPdf[language]} under the name of its owner`);
+    await send('Page.setDownloadBehavior', { behavior: 'default' });
+  };
+  await downloadsTheCv('en');
   await clickOn('[data-role="language-toggle"]');
   // Step 5: the contact button gains a ring under the pointer.
   const contactShadow = () => evaluate(`getComputedStyle(document.querySelector('[data-role="hero-email"]')).boxShadow`);
@@ -464,13 +474,7 @@ flow('Flow 1 — First visit', async () => {
   assert.equal((await asked).url, 'mailto:contacto@reimon.dev', 'the contact button opens the email');
   await sleep(700);
   assert.deepEqual(await evaluate('[scrollY, location.hash]'), [0, ''], 'the page did not move to the contact panel');
-  // The download is announced and then refused: nothing is left on the machine.
-  await send('Page.setDownloadBehavior', { behavior: 'deny' });
-  const downloading = once('Page.downloadWillBegin');
-  await clickOn('[data-role="cv-download"]');
-  const { url, suggestedFilename } = await downloading;
-  assert.deepEqual([suggestedFilename, new URL(url).pathname], ['Ramon-Ligorria-CV.pdf', `/${DELIVERY.cvPdf}`], 'the CV button downloads cv.pdf under the name of its owner');
-  await send('Page.setDownloadBehavior', { behavior: 'default' });
+  await downloadsTheCv('es');
   await clickOn('[data-role="jump-projects"]');
   await sleep(700);
   assert.equal(await evaluate(`Math.abs(document.getElementById('bdd-pipeline').getBoundingClientRect().top) < 2`), true, '"Ver proyectos" moves to the bdd-pipeline panel');
@@ -478,10 +482,12 @@ flow('Flow 1 — First visit', async () => {
   assert.equal(await seen('#hero .portrait'), true, 'the 3D figure shows');
   const download = await evaluate(`(() => { const link = document.querySelector('#hero [data-role="cv-download"]');
     return { text: link.innerText.trim(), href: link.getAttribute('href'), download: link.hasAttribute('download') }; })()`);
-  assert.deepEqual(download, { text: 'Descargar CV', href: CV_ADDRESS, download: true });
-  const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
-  assert.equal(pdf.status, 200);
-  assert.ok(Buffer.from(await pdf.arrayBuffer()).equals(readFileSync(DELIVERY.cvPdf)), 'served cv.pdf differs from the source');
+  assert.deepEqual(download, { text: 'Descargar CV', href: CV_ADDRESS.es, download: true });
+  for (const file of Object.values(DELIVERY.cvPdf)) {
+    const pdf = await fetch(`${ORIGIN}/${file}`);
+    assert.equal(pdf.status, 200);
+    assert.ok(Buffer.from(await pdf.arrayBuffer()).equals(readFileSync(file)), `served ${file} differs from the source`);
+  }
   const broken = await evaluate(`[...document.images].filter((image) => !image.naturalWidth).map((image) => image.src)`);
   assert.deepEqual(broken, []);
 });
@@ -963,7 +969,7 @@ flow('Flow 9 — Browser print', async () => {
   const sizes = new Set([...pdf.matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/g)].map(([, width, height]) => `${Math.round(width)}x${Math.round(height)}`));
   assert.deepEqual([...sizes], ['595x842'], 'pages are not A4 portrait');
   // Printing is not the distributed CV: the download link is.
-  assert.equal(await evaluate(`document.querySelector('[data-role="cv-download"]').getAttribute('href')`), CV_ADDRESS);
+  assert.equal(await evaluate(`document.querySelector('[data-role="cv-download"]').getAttribute('href')`), CV_ADDRESS.es);
 });
 
 flow('Flow 10 — Contact, facts and links', async () => {
@@ -972,8 +978,9 @@ flow('Flow 10 — Contact, facts and links', async () => {
     if (language === 'en') await clickOn('[data-role="language-toggle"]');
     const contact = await evaluate(`(() => { const section = document.querySelector('#contacto');
       return { lead: section.querySelector('.lead').textContent, mail: section.querySelector('[data-role="contact-email"]').getAttribute('href'),
-        location: section.querySelector('.location').textContent, github: [...section.querySelectorAll('a[href*="github"]')].map((link) => link.getAttribute('href')) }; })()`);
-    assert.deepEqual(contact, { lead: panel('contacto').lead[language], mail: `mailto:${PROFILE.email}`, location: panel('contacto').location[language], github: [PROFILE.github] });
+        location: section.querySelector('.location').textContent, github: [...section.querySelectorAll('a[href*="github"]')].map((link) => link.getAttribute('href')),
+        cv: ['href', 'download'].map((name) => section.querySelector('[data-role="contact-cv"]').getAttribute(name)) }; })()`);
+    assert.deepEqual(contact, { lead: panel('contacto').lead[language], mail: `mailto:${PROFILE.email}`, location: panel('contacto').location[language], github: [PROFILE.github], cv: [CV_ADDRESS[language], 'Ramon-Ligorria-CV.pdf'] });
     assert.equal(hasForbiddenText(await evaluate('document.documentElement.outerHTML')), false, `forbidden fact in ${language}`);
     assert.doesNotMatch(await evaluate('document.body.innerText'), /\bPHP\b|Clojure|27[- ](celdas|cell)|licenciado/i);
     const links = await evaluate(`[...document.querySelectorAll('a[href^="http"]')].map((link) => [link.getAttribute('href'), link.target, link.rel])`);
@@ -987,12 +994,9 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await clickOn('[data-role="language-toggle"]');
   const channels = await evaluate(`(() => { const section = document.querySelector('#contacto');
-    return { mail: section.querySelector('[data-role="contact-email"]').textContent, cv: section.querySelector('[data-role="contact-cv"]').getAttribute('href'),
-      download: section.querySelector('[data-role="contact-cv"]').getAttribute('download'), github: section.querySelector('[data-role="contact-github"]').textContent }; })()`);
+    return { mail: section.querySelector('[data-role="contact-email"]').textContent, github: section.querySelector('[data-role="contact-github"]').textContent }; })()`);
   assert.equal(channels.mail.includes(PROFILE.email), true);
   assert.equal(PROFILE.email, 'contacto@reimon.dev');
-  assert.equal(channels.cv, CV_ADDRESS);
-  assert.equal(channels.download, 'Ramon-Ligorria-CV.pdf');
   assert.ok(channels.github.includes('github.com/reimonlp'));
   // Each outside link opens a new tab that cannot reach back to the portfolio.
   // Only tabs: a site may start a service worker, and the browser would announce it as one more target.
@@ -1035,9 +1039,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.deepEqual(foldersOf(''), [...PROJECTS, 'assets', 'en', 'es', 'src'].sort());
   for (const language of ['es', 'en']) assert.deepEqual(foldersOf(language), PROJECTS, `the pages in ${language}`);
   for (const folder of ['', 'es', 'en']) assert.deepEqual(readdirSync(join(DIST, folder, 'bdd-pipeline')), ['index.html']);
-  for (const file of [DELIVERY.cvPdf, DELIVERY.cvHtml]) {
-    assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
-  }
+  for (const file of CV_FILES) assert.ok(readFileSync(join(DIST, file)).equals(readFileSync(file)), `dist/${file} differs from the source`);
   // Opened here, so the flow also checks something when it runs alone.
   await open({ fresh: true });
   await evaluate('document.fonts.ready.then(() => true)');
@@ -1705,12 +1707,14 @@ const PYZZA_EXAMPLES = ['Margarita', '165,76', '165.76', '500,46', '67,92', '74,
 
 flow('Flow 19 — Printable CV', async () => {
   const line = 'credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)';
-  const html = await fetch(`${ORIGIN}/${DELIVERY.cvHtml}`);
-  assert.equal(html.status, 200);
   await open({ fresh: true });
-  const loaded = once('Page.loadEventFired');
-  await send('Page.navigate', { url: `${ORIGIN}/${DELIVERY.cvHtml}` });
-  await loaded;
+  const openSheet = async (language) => {
+    assert.equal((await fetch(`${ORIGIN}/${DELIVERY.cvHtml[language]}`)).status, 200);
+    const loaded = once('Page.loadEventFired');
+    await send('Page.navigate', { url: `${ORIGIN}/${DELIVERY.cvHtml[language]}` });
+    await loaded;
+  };
+  await openSheet('es');
   const cv = await evaluate(`({ text: document.body.innerText.replace(/\\s+/g, ' '), links: [...document.querySelectorAll('a')].map((link) => link.textContent + ' ' + link.href),
     presidency: [...document.querySelectorAll('.mini-card')].filter((card) => card.querySelector('.mini-title').textContent.includes('Presidente — Centro de Estudiantes'))
       .map((card) => ({ text: card.innerText.replace(/\\s+/g, ' '), links: card.querySelectorAll('a').length, lines: card.querySelectorAll('p').length })) })`);
@@ -1734,7 +1738,7 @@ flow('Flow 19 — Printable CV', async () => {
   assert.deepEqual(CLAIMS.filter((claim) => !entry.text.includes(claim)), [], 'cv.html: the bdd-pipeline entry claims');
   assert.ok(!entry.text.includes('integrada en Tareas Hogar'), 'cv.html: no longer "integrada en Tareas Hogar"');
   assert.deepEqual([entry.links, entry.mono], [0, ['github.com/reimonlp/bdd-pipeline']], 'cv.html: the repository in the unlinked monospaced style');
-  const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`);
+  const pdf = await fetch(`${ORIGIN}/${DELIVERY.cvPdf.es}`);
   assert.equal(pdf.status, 200);
   assert.equal(pdf.headers.get('content-type'), 'application/pdf');
   const bytes = Buffer.from(await pdf.arrayBuffer());
@@ -1753,6 +1757,25 @@ flow('Flow 19 — Printable CV', async () => {
     assert.ok(!flat.includes('integrada en Tareas Hogar'), 'cv.pdf: no longer "integrada en Tareas Hogar"');
     assert.equal(converted.stdout.split('\f').filter((page) => page.trim()).length, 2, 'cv.pdf is still two pages');
     for (const kept of [PROFILE.email, 'Ligorria']) assert.ok(converted.stdout.includes(kept), `the CV still reads ${kept}`);
+  }
+  // Step 6: the same CV in English, entry by entry, drawn by the same stylesheet.
+  const readSheet = () => evaluate(`(() => { const texts = (selector) => [...document.querySelectorAll(selector)].map((node) => node.innerText.replace(/\\s+/g, ' ').trim());
+    return { styles: [...document.styleSheets].map((sheet) => [new URL(sheet.href).pathname, sheet.cssRules.length > 20]), dates: texts('.date-badge, .mini-year'), addresses: texts('.mono-link'),
+      entries: [...document.querySelectorAll('.card, .mini-card')].map((card) => [card.className, getComputedStyle(card).borderTopWidth, card.querySelectorAll('li, p, .chip').length]) }; })()`);
+  const spanish = await readSheet();
+  assert.deepEqual(spanish.styles, [['/cv.css', true]], 'cv.html is drawn by cv.css');
+  await openSheet('en');
+  assert.deepEqual(await readSheet(), spanish, 'cv-en.html has the entries, the dates, the addresses and the style of cv.html');
+  const english = await evaluate(`({ lang: document.documentElement.lang, text: document.body.innerText.replace(/\\s+/g, ' ') })`);
+  assert.equal(english.lang, 'en');
+  const ENGLISH = ['IT Consultant · Web Development, Linux Systems & IoT', 'Degree studies in Computer Science — UNLP', '9 courses passed', '9 out of 10 (2022)', 'https://reimon.dev/en/'];
+  assert.deepEqual(ENGLISH.filter((claim) => !english.text.includes(claim)), [], 'cv-en.html says of its own');
+  const englishPdf = join(profile, 'cv-en.pdf');
+  writeFileSync(englishPdf, Buffer.from(await (await fetch(`${ORIGIN}/${DELIVERY.cvPdf.en}`)).arrayBuffer()));
+  const printed = spawnSync('pdftotext', [englishPdf, '-'], { encoding: 'utf8' });
+  if (printed.status === 0) {
+    assert.deepEqual(ENGLISH.filter((claim) => !printed.stdout.replace(/\s+/g, ' ').includes(claim)), [], 'cv-en.pdf says the same');
+    assert.equal(printed.stdout.split('\f').filter((page) => page.trim()).length, 2, 'cv-en.pdf is two pages');
   }
 });
 
@@ -2431,8 +2454,8 @@ async function follow(selector) {
 // The real width of the file the browser picked for an image, which naturalWidth hides behind the srcset density.
 // The address of a file both languages share, as the portfolio writes it.
 const onSite = (src) => `../${src}`;
-// The CV's link in the built site: its address changes with the file, so no browser keeps an old one.
-const CV_ADDRESS = `../${DELIVERY.cvPdf}?v=${createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10)}`;
+// The CV's link in the built site, in each language: its address changes with the file, so no browser keeps an old one.
+const CV_ADDRESS = Object.fromEntries(Object.entries(DELIVERY.cvPdf).map(([language, file]) => [language, `../${file}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}`]));
 const fileWidth = (url) => evaluate(`fetch(${JSON.stringify(url)}).then((reply) => reply.blob()).then(createImageBitmap).then((bitmap) => bitmap.width)`);
 const focusRingNow = () => evaluate(`(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0; })()`);
 
@@ -2529,7 +2552,7 @@ flow('Flow 23 — FAU technical support panel', async () => {
     assert.ok(!/finanzas|personal finance/i.test(rest), `${language}: the personal finance app is named nowhere`);
     assert.ok((await evaluate(`document.querySelector('#conocimientos').textContent`)).includes('Samba'), `${language}: Samba stays in the skills list`);
   }
-  const cvHtml = await (await fetch(`${ORIGIN}/${DELIVERY.cvHtml}`)).text();
+  const cvHtml = await (await fetch(`${ORIGIN}/${DELIVERY.cvHtml.es}`)).text();
   assert.ok(!/finanzas-personales/i.test(cvHtml), 'cv.html names no personal finance app');
   assert.equal((cvHtml.match(/samba/gi) ?? []).length, 1, 'cv.html names Samba once, in the skills chip only');
   assert.ok(/<span class="chip">Samba<\/span>/.test(cvHtml), 'and that is the general skills chip');
@@ -5670,7 +5693,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
   assert.ok(cv.indexOf('Mate, Tinta y Disparate — sitio') < cv.indexOf('Menú — recetas'), 'the Menú entry follows Mate, Tinta y Disparate');
   // cv.pdf says the same, on two A4 pages.
   const pdf = join(profile, 'cv-menu.pdf');
-  writeFileSync(pdf, Buffer.from(await (await fetch(`${ORIGIN}/${DELIVERY.cvPdf}`)).arrayBuffer()));
+  writeFileSync(pdf, Buffer.from(await (await fetch(`${ORIGIN}/${DELIVERY.cvPdf.es}`)).arrayBuffer()));
   // By lines of the sheet: the plain order may put the year, at the end of the title's line, before the title.
   const converted = spawnSync('pdftotext', ['-layout', pdf, '-'], { encoding: 'utf8' });
   if (converted.status === 0) {

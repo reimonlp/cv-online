@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/contact-and-facts.feature",
   "ir_path": "acceptance/generated/ir/contact-and-facts.json",
-  "implementation_hash": "sha256:2758cae542e90473640ef9fb54b345ab858ddb6e20960ac78d53d7bd4dd21985",
+  "implementation_hash": "sha256:42755dfb5d458ced206c6731ad1c3442ef1557b99a97bf59fcbdc7323915a541",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/contact-and-facts.acceptance.test.ts"

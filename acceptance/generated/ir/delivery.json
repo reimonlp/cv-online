@@ -68,22 +68,33 @@
       "text" : "dist/ contains the static site and a CNAME for reimon.dev"
     }, {
       "keyword" : "And",
-      "text" : "dist/ ships cv.pdf and cv.html unchanged"
+      "text" : "dist/ ships cv.pdf, cv.html, cv-en.pdf, cv-en.html and cv.css unchanged"
     } ],
     "examples" : [ ]
   }, {
     "name" : "Delivery 5",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the hero link \"Descargar CV\" downloads cv.pdf"
+      "text" : "the hero link \"<button>\" downloads <cv>",
+      "parameters" : [ "button", "cv" ]
     }, {
       "keyword" : "And",
-      "text" : "the hero and the contact panel save cv.pdf as \"Ramon-Ligorria-CV.pdf\""
+      "text" : "the hero and the contact panel save <cv> as \"Ramon-Ligorria-CV.pdf\"",
+      "parameters" : [ "cv" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "language" : "Spanish",
+      "button" : "Descargar CV",
+      "cv" : "cv.pdf"
+    }, {
+      "language" : "English",
+      "button" : "Download CV",
+      "cv" : "cv-en.pdf"
+    } ]
   }, {
     "name" : "Delivery 6",
     "steps" : [ {

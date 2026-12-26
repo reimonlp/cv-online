@@ -1,0 +1,427 @@
+/* The printed CV, in both languages: cv.html and cv-en.html link it. The PDFs are printed from them (npm run build:cv). */
+
+@page {
+  size: A4 portrait;
+  margin: 6mm;
+}
+
+:root {
+  --ink: #0f172a;
+  --ink-soft: #334155;
+  --muted: #475569;
+  --accent: #0f766e;
+  --accent-soft: #f0fdfa;
+  --accent-border: #99f6e4;
+  --surface: #f8fafc;
+  --border: #cbd5e1;
+  --sans: "Carlito", "Liberation Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Liberation Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 9.1pt;
+  line-height: 1.25;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.page {
+  width: 100%;
+}
+
+.page-break {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* Header */
+.cv-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+  padding-bottom: 2.8mm;
+  border-bottom: 1.5pt solid var(--accent);
+  margin-bottom: 2.8mm;
+}
+
+.header-main {
+  flex: 1;
+  min-width: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 19pt;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 1mm 0 2mm;
+  font-size: 10.2pt;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.contact-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2mm 4mm;
+  font-size: 8.4pt;
+  color: var(--ink-soft);
+}
+
+.contact-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1mm;
+  white-space: nowrap;
+}
+
+.contact-item.mono {
+  font-family: var(--mono);
+  font-size: 7.9pt;
+}
+
+.icon {
+  width: 3mm;
+  height: 3mm;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.4mm;
+  border: 0.6pt solid var(--border);
+  border-radius: 1.8mm;
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.qr-box svg {
+  width: 16.5mm;
+  height: 16.5mm;
+  display: block;
+}
+
+.qr-label {
+  margin-top: 0.8mm;
+  font-family: var(--mono);
+  font-size: 6.6pt;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+/* Running header on page 2 */
+.page-2-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6mm;
+  padding-bottom: 1.8mm;
+  margin-bottom: 3mm;
+  border-bottom: 0.8pt solid var(--border);
+  font-size: 8.2pt;
+  color: var(--muted);
+}
+
+.page-2-head strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Section Headings */
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin: 3mm 0 1.6mm;
+  font-size: 9.2pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h2::after {
+  content: "";
+  flex: 1;
+  height: 0.6pt;
+  background: var(--border);
+}
+
+.page-2-head + h2,
+.cv-header + .profile-box + h2 {
+  margin-top: 2.5mm;
+}
+
+/* Profile */
+.profile-box {
+  background: var(--surface);
+  border-left: 2.2pt solid var(--accent);
+  padding: 2mm 3mm;
+  border-radius: 0 1.5mm 1.5mm 0;
+  margin-bottom: 2.2mm;
+  font-size: 8.9pt;
+  color: var(--ink-soft);
+}
+
+.profile-box p {
+  margin: 0;
+}
+
+.profile-box strong {
+  color: var(--ink);
+}
+
+/* Entries & Cards */
+.entry {
+  margin-bottom: 2.2mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.card {
+  border: 0.6pt solid var(--border);
+  border-radius: 1.6mm;
+  padding: 1.5mm 2.6mm;
+  background: #ffffff;
+  margin-bottom: 1.8mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+}
+
+.entry-title {
+  font-weight: 700;
+  font-size: 9.3pt;
+  color: var(--ink);
+}
+
+.date-badge {
+  font-family: var(--mono);
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 0.5pt solid var(--accent-border);
+  padding: 0.3mm 1.6mm;
+  border-radius: 1mm;
+  white-space: nowrap;
+}
+
+.entry-meta {
+  margin-top: 0.4mm;
+  font-size: 8.1pt;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.entry-meta .mono-link {
+  font-family: var(--mono);
+  font-size: 7.7pt;
+  color: var(--accent);
+}
+
+ul {
+  margin: 1mm 0 0;
+  padding-left: 4mm;
+}
+
+li {
+  margin-bottom: 0.6mm;
+  color: var(--ink-soft);
+}
+
+li strong {
+  color: var(--ink);
+}
+
+/* Chips */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm;
+  margin-top: 1.2mm;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 7.1pt;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0.5pt solid var(--border);
+  padding: 0.4mm 1.3mm;
+  border-radius: 0.8mm;
+}
+
+/* Two-column grids */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.2mm;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2mm;
+}
+
+.skill-group {
+  border: 0.6pt solid var(--border);
+  border-radius: 1.5mm;
+  padding: 2mm 2.4mm;
+  background: var(--surface);
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.skill-group h3 {
+  margin: 0 0 1.2mm;
+  font-size: 8.1pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.mini-card {
+  border: 0.6pt solid var(--border);
+  border-radius: 1.5mm;
+  padding: 2mm 2.4mm;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.page-2 h2 {
+  margin: 2.4mm 0 1.4mm;
+}
+
+.page-2 .skill-group,
+.page-2 .mini-card {
+  padding: 1.6mm 3mm;
+}
+
+.page-2 .mini-card p {
+  line-height: 1.25;
+}
+
+.page-2 .grid-2,
+.page-2 .grid-3 {
+  gap: 1.6mm;
+}
+
+.mini-card.span-2 {
+  grid-column: span 2;
+}
+
+.page-2-footer {
+  margin-top: 2.4mm;
+  padding-top: 2.4mm;
+  border-top: 0.6pt solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.9pt;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+.mini-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2mm;
+  font-weight: 700;
+  font-size: 8.9pt;
+  color: var(--ink);
+  margin-bottom: 0.8mm;
+}
+
+.mini-year {
+  font-family: var(--mono);
+  font-size: 7.6pt;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.mini-card p {
+  margin: 0;
+  font-size: 8.5pt;
+  color: var(--ink-soft);
+  line-height: 1.34;
+}
+
+.mini-card .mono-link {
+  display: inline-block;
+  margin-top: 0.8mm;
+  font-family: var(--mono);
+  font-size: 7.6pt;
+  color: var(--accent);
+}
+
+.compact-list {
+  margin: 0;
+  padding-left: 3.8mm;
+  font-size: 8.5pt;
+  color: var(--ink-soft);
+}
+
+.compact-list li {
+  margin-bottom: 0.8mm;
+}
+
+@media screen {
+  body {
+    background: #e2e8f0;
+    padding: 10mm 0;
+  }
+  .sheet {
+    width: 210mm;
+    margin: 0 auto;
+    background: #ffffff;
+    padding: 12mm 14mm;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.14);
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+  .sheet {
+    width: 100%;
+    padding: 0;
+    box-shadow: none;
+    /* The room the narrow margins give goes to larger type; 1.06 spills onto more pages. */
+    zoom: 1.05;
+  }
+}

@@ -420,11 +420,13 @@ test('an unknown stored language falls back to Spanish', () => {
   assert.equal(document.documentElement.lang, 'es');
 });
 
-test('the hero downloads the printable CV', () => {
-  const { document } = setup();
-  const download = document.querySelector('#hero [data-role="cv-download"]');
-  assert.equal(download.getAttribute('href'), '../cv.pdf');
-  assert.equal(download.getAttribute('download'), 'Ramon-Ligorria-CV.pdf');
+test('the hero downloads the printable CV in the language of the page (R9, R63)', () => {
+  for (const [language, file] of [['es', '../cv.pdf'], ['en', '../cv-en.pdf']]) {
+    const { document } = setup({ language });
+    const download = document.querySelector('#hero [data-role="cv-download"]');
+    assert.equal(download.getAttribute('href'), file);
+    assert.equal(download.getAttribute('download'), 'Ramon-Ligorria-CV.pdf');
+  }
 });
 
 test('the hero states three facts and jumps to the projects and to email', () => {
@@ -500,7 +502,7 @@ test('contact shows the email, location, GitHub and the CV download, with no pho
     assert.ok(github.textContent.includes(contact.channels.github.label[language]));
     assert.ok(github.textContent.includes('github.com/reimonlp'));
     const cv = contacto.querySelector('[data-role="contact-cv"]');
-    assert.equal(cv.getAttribute('href'), '../cv.pdf');
+    assert.equal(cv.getAttribute('href'), language === 'en' ? '../cv-en.pdf' : '../cv.pdf');
     assert.equal(cv.getAttribute('download'), 'Ramon-Ligorria-CV.pdf');
     assert.ok(cv.textContent.includes(contact.channels.cv.label[language]));
     assert.equal(contacto.querySelectorAll('a[href*="github"]').length, 1);

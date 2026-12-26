@@ -39,12 +39,20 @@
     "name" : "Contact and facts 3",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the portfolio with no stored language"
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "every technology the page names appears in cv.html"
+      "text" : "every technology the page names appears in <cv>",
+      "parameters" : [ "cv" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "language" : "Spanish",
+      "cv" : "cv.html"
+    }, {
+      "language" : "English",
+      "cv" : "cv-en.html"
+    } ]
   }, {
     "name" : "Contact and facts 4",
     "steps" : [ {
@@ -77,5 +85,64 @@
       "text" : "cv.pdf names Aguas Grandes in its masseur line"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Contact and facts 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv-en.html has the entries, the lines and the chips of cv.html, in the same order"
+    }, {
+      "keyword" : "And",
+      "text" : "each line of cv-en.html gives the figures of its line in cv.html, and only \"9 out of 10\" adds one"
+    }, {
+      "keyword" : "And",
+      "text" : "cv-en.html shows the addresses of cv.html, with \"/en\" after those that lead to the site in English"
+    }, {
+      "keyword" : "And",
+      "text" : "cv.html and cv-en.html are drawn by cv.css alone"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Contact and facts 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "cv-en.html states \"<claim>\"",
+      "parameters" : [ "claim" ]
+    } ],
+    "examples" : [ {
+      "claim" : "IT Consultant · Web Development, Linux Systems & IoT"
+    }, {
+      "claim" : "Degree studies in Computer Science — UNLP"
+    }, {
+      "claim" : "9 courses passed"
+    }, {
+      "claim" : "9 out of 10 (2022)"
+    } ]
+  }, {
+    "name" : "Contact and facts 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the printable CV"
+    }, {
+      "keyword" : "Then",
+      "text" : "<pdf> says every line of <page>",
+      "parameters" : [ "pdf", "page" ]
+    }, {
+      "keyword" : "And",
+      "text" : "<pdf> is two A4 pages",
+      "parameters" : [ "pdf" ]
+    } ],
+    "examples" : [ {
+      "pdf" : "cv.pdf",
+      "page" : "cv.html"
+    }, {
+      "pdf" : "cv-en.pdf",
+      "page" : "cv-en.html"
+    } ]
   } ]
 }

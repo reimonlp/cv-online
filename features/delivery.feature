@@ -37,20 +37,25 @@ Feature: Delivery
     Then the page loads only its own module script and stylesheet
     And Space Grotesk, Inter and JetBrains Mono are served from assets/fonts
 
-  # The static build carries the CNAME and the unchanged CV files (R9).
+  # The static build carries the CNAME and, unchanged, the CV of both languages with the stylesheet they share (R9, R63).
   # Delivery 4
   Scenario: Delivery 4
     Given I build the portfolio
     Then dist/ contains the static site and a CNAME for reimon.dev
-    And dist/ ships cv.pdf and cv.html unchanged
+    And dist/ ships cv.pdf, cv.html, cv-en.pdf, cv-en.html and cv.css unchanged
 
-  # The hero downloads the printable CV; the arrow the button shows on phones is not part of its name. The hero and the contact panel save it under the name of its owner (R9, R62, R3).
+  # The hero downloads the printable CV in the language of the page; the arrow the button shows on phones is not part of its name. The hero and the contact panel save it under the name of its owner (R9, R62, R3, R63).
   @s26
   # Delivery 5
   Scenario: Delivery 5
-    Given I open the portfolio with no stored language
-    Then the hero link "Descargar CV" downloads cv.pdf
-    And the hero and the contact panel save cv.pdf as "Ramon-Ligorria-CV.pdf"
+    Given I open the portfolio in <language>
+    Then the hero link "<button>" downloads <cv>
+    And the hero and the contact panel save <cv> as "Ramon-Ligorria-CV.pdf"
+
+    Examples:
+      | language | button       | cv        |
+      | Spanish  | Descargar CV | cv.pdf    |
+      | English  | Download CV  | cv-en.pdf |
 
   # Images below the hero load lazily and the faculty logo swaps on small screens (R15).
   # Delivery 6

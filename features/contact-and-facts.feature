@@ -22,12 +22,17 @@ Feature: Contact and facts
     When I activate the language toggle
     Then no phone number is in the page DOM
 
-  # Every technology the page names is in the printable CV (R6, §3).
+  # Every technology the page names is in the printable CV of its language (R6, R63, §3).
   @s15
   # Contact and facts 3
   Scenario: Contact and facts 3
-    Given I open the portfolio with no stored language
-    Then every technology the page names appears in cv.html
+    Given I open the portfolio in <language>
+    Then every technology the page names appears in <cv>
+
+    Examples:
+      | language | cv         |
+      | Spanish  | cv.html    |
+      | English  | cv-en.html |
 
   # Excluded facts never appear in either language (R6).
   # Contact and facts 4
@@ -45,3 +50,37 @@ Feature: Contact and facts
     Then the masseur line of cv.html reads "credencial obtenida en Aguas Grandes en 2018 (terapéutico y relajante)"
     And the masseur line of cv.html has no link
     And cv.pdf names Aguas Grandes in its masseur line
+
+  # The CV in English is the same document as the one in Spanish: the same entries, lines, chips, figures and addresses, drawn by one stylesheet (R63).
+  # Contact and facts 6
+  Scenario: Contact and facts 6
+    Given I open the printable CV
+    Then cv-en.html has the entries, the lines and the chips of cv.html, in the same order
+    And each line of cv-en.html gives the figures of its line in cv.html, and only "9 out of 10" adds one
+    And cv-en.html shows the addresses of cv.html, with "/en" after those that lead to the site in English
+    And cv.html and cv-en.html are drawn by cv.css alone
+
+  # What the CV in English says of its own: the role of the hero, the degree as studies that were not finished, the grade with its scale (R63, R62).
+  # Contact and facts 7
+  Scenario: Contact and facts 7
+    Given I open the printable CV
+    Then cv-en.html states "<claim>"
+
+    Examples:
+      | claim                                                |
+      | IT Consultant · Web Development, Linux Systems & IoT |
+      | Degree studies in Computer Science — UNLP            |
+      | 9 courses passed                                     |
+      | 9 out of 10 (2022)                                   |
+
+  # Each PDF is printed from its page: it says every line of it, on two A4 pages (R63, R9).
+  # Contact and facts 8
+  Scenario: Contact and facts 8
+    Given I open the printable CV
+    Then <pdf> says every line of <page>
+    And <pdf> is two A4 pages
+
+    Examples:
+      | pdf       | page       |
+      | cv.pdf    | cv.html    |
+      | cv-en.pdf | cv-en.html |

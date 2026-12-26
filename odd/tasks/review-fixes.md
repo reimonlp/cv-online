@@ -1,25 +1,25 @@
 # review-fixes
 
 What the user picked from the read-only UI/UX review of 2026-12-25 (site at `51d4dac`).
-Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3). Each reaches master by fast-forward; the push waits for the user's word.
+Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3), `feat/review-visuals` (T4). Each reaches master by fast-forward; the push waits for the user's word.
 Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on this machine).
 
 ## Specs
 
 - **S1** The CV downloads with a name of its own, `Ramon-Ligorria-CV.pdf`, from the hero and from the contact panel. The address stays `cv.pdf` with its version.
 - **S2** No title parts a word at its hyphen and no text parts a name that goes on with a capital or a number (narrowed, see L4 and L5): seen in "From the line-up to the podium" (1440, 1280, 390 and 360), "The team edits the line-up, the site updates itself" (820, 390, 360) "(AGPL-3.0)" in the Tareas Hogar panel (390, 360) and "Wi-Fi" in the Germinator panel (360, English). The text stays as written, so it is copied and found as one word.
-- **S3** The English site downloads an English CV. The user reviews its text before it is linked. Until then the review proposed «Download CV (Spanish)» (see L3).
-- **S4** A sample, for the user's approval, of four visual changes:
+- **S3** The English site downloads an English CV, `cv-en.pdf`, whose text the user approved (L7). It says what the Spanish one says, with the same entries, figures, links and technologies. The NAS entry of both names Jellyfin and Nginx Proxy Manager, and no other program.
+- **S4** Four visual changes, first as a sample, which the user approved (L7):
   - the shadows of phones, windows and photos stay behind the neighbouring text: "Clima · en vivo" in the Germinator panel reads at 2.56 to 1 at 1440x900, 3.21 at 820x1180 and 4.23 at 390x844, and R11 asks for 4.5; the same shadow dims, above 4.5, texts of the FAU and the Mate, Tinta y Disparate panels;
-  - the title of Mate, Tinta y Disparate stops asking for "Playfair Display", which the site does not host (R8, R13), so each system draws another serif;
+  - the title of Mate, Tinta y Disparate is drawn in Playfair Display, the serif of that site's own logo, hosted by the site (R8, R13); until now the page asked for it without hosting it, so each system drew another serif;
   - the six programming languages show their names on phones (R39 says nothing drops there; R24 does not list it);
   - the six captures that enlarge show a mark that says so, at every size.
 
 ## Tasks
 
 - [x] **T1** (S1, S2) inline: rule, tests, browser flow, fix. Observed on 2026-12-25: `npm test` exit 0 (374 unit, acceptance, hardening, CV and dist checks), `npm run fit` 176 OK, `npm run qa` exit 0 with its 50 flows; Flow 50 fails against the older rule ("Wi-Fi" at 360x640).
-- [ ] **T2** (S4) inline: the sample and its before and after, then stop for the approval.
-- [ ] **T3** (S3) inline: the English CV as HTML and PDF, for the user's review, then its links, build and checks.
+- [x] **T2** (S4) inline: the sample and its before and after, then stop for the approval. Approved on 2026-12-26 with Mate's title in Playfair Display (L7).
+- [x] **T3** (S3) inline: the English CV as HTML and PDF, for the user's review (approved, L7), then its links, build and checks. Observed on 2026-12-26: the tests red before the code; `npm test` exit 0 (381 unit, acceptance, hardening, CV and dist checks); browser flows 1, 10, 11, 19, 44 and 45 OK; the Spanish PDF differs from the former one only in the NAS entry, compared page by page. The full QA runs once, with T4.
 - [ ] **T4** (S4) the approved sample becomes rules, scenarios and code.
 
 ## Log
@@ -35,3 +35,4 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - languages on phones: a 24px logo with its name beside it, in the same three columns as the tools under them; nothing changes from 720px up;
   - the mark: a dark circle with two arrows on the lower left corner of the frame, part of the button that opens the viewer, taking the panel's accent on hover and focus. On a phone's frame it hangs further out, clear of the first tab's name.
   T4 will touch R11, R13, R17, R24, R27, R35, R39 and R43 with their scenarios, tests and flows.
+- **L7** (2026-12-26) The user, verbatim: "1 quiero playfair, te doy permiso / 2 si / 3 si / 4 no". The questions: "¿Aprobás la muestra con Space Grotesk? Si preferís Playfair, necesito tu permiso para bajar dos archivos de Google Fonts."; "¿Está bien el texto del CV en inglés? Con tu OK, el sitio en inglés pasa a descargar ese."; the third, whether the NAS entry of both CVs drops two of its programs; "¿Hago push de los arreglos?". So the sample is approved with Playfair Display, and only its two font files may be downloaded; the English CV is linked; the NAS entry loses the two programs; nothing is pushed.

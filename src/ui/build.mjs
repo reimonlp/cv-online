@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { ROOT, pagePath } from '../core/addresses.mjs';
-import { BUILD, DEFAULT_LANGUAGE, DELIVERY, LANGUAGES } from '../core/rules.mjs';
+import { BUILD, CV_FILES, DEFAULT_LANGUAGE, DELIVERY, LANGUAGES } from '../core/rules.mjs';
 import { JSDOM } from 'jsdom';
 import { PAGES, projectPage } from '../core/pages.mjs';
 import { entrancePage } from './entrance.mjs';
@@ -22,8 +22,7 @@ mkdirSync(`${staging}/src`, { recursive: true });
 // The project pages (R48): one folder per page, and none for any other project.
 const pages = PAGES.map((page) => `${page.id}/index.html`);
 cpSync('src', `${staging}/src`, { recursive: true });
-cpSync(DELIVERY.cvPdf, `${staging}/${DELIVERY.cvPdf}`);
-cpSync(DELIVERY.cvHtml, `${staging}/${DELIVERY.cvHtml}`);
+for (const file of CV_FILES) cpSync(file, `${staging}/${file}`);
 // Served by GitHub Pages at every address that does not exist.
 cpSync('404.html', `${staging}/404.html`);
 cpSync('assets', `${staging}/assets`, { recursive: true });
@@ -41,15 +40,15 @@ for (const file of files(`${staging}/src`).filter((name) => name.endsWith('.mjs'
   rewrite(file, /(from '\.{1,2}\/[^'?]+\.mjs)(')/g);
 }
 
-// The CDN also lets browsers keep cv.pdf for hours: its link carries a version of its own, so an updated CV is a new address.
-const cvVersion = createHash('sha256').update(readFileSync(DELIVERY.cvPdf)).digest('hex').slice(0, 10);
-const cvAddress = `${DELIVERY.cvPdf}?v=${cvVersion}`;
-const versionCv = (source, before, after) => {
-  if (!source.includes(before)) throw new Error(`no ${before} to version`);
-  return source.replaceAll(before, after);
+// The CDN also lets browsers keep a PDF for hours: the link to the CV carries a version of its own, so an updated CV is a new address.
+const versionCv = (source, language, before, after) => {
+  const file = DELIVERY.cvPdf[language];
+  const link = `${before}${file}${after}`;
+  if (!source.includes(link)) throw new Error(`no ${link} to version`);
+  return source.replaceAll(link, `${before}${file}?v=${createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10)}${after}`);
 };
 const rules = `${staging}/src/core/rules.mjs`;
-writeFileSync(rules, versionCv(readFileSync(rules, 'utf8'), `cvPdf: '${DELIVERY.cvPdf}'`, `cvPdf: '${cvAddress}'`));
+writeFileSync(rules, LANGUAGES.reduce((source, language) => versionCv(source, language, `${language}: '`, "'"), readFileSync(rules, 'utf8')));
 
 // Every module the entry reaches through its imports, as addresses from `base`, each with its version.
 const modulesFrom = (base, entry) => {
@@ -98,7 +97,7 @@ const prerender = (language, page) => {
   addShareCard(document, language, page);
   mkdirSync(folder, { recursive: true });
   const html = dom.serialize();
-  writeFileSync(join(folder, 'index.html'), page ? html : versionCv(html, `href="${ROOT.portfolio}${DELIVERY.cvPdf}"`, `href="${ROOT.portfolio}${cvAddress}"`));
+  writeFileSync(join(folder, 'index.html'), page ? html : versionCv(html, language, `href="${ROOT.portfolio}`, '"'));
 };
 // The address without a language sends to one of them (ui/entrance).
 const entrance = (page) => {

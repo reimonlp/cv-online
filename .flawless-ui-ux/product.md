@@ -31,7 +31,7 @@ The English version matters as much as the Spanish one.
 - Spanish by default and English, each with its own addresses (`/es/`, `/en/`); every visible text exists in both (R1, R2, R18).
 - The only ways to make contact are the email address and the public links. There is no form, and no phone number is ever shown (R3).
 - WCAG 2.2 AA contrast, full keyboard access and touch targets of at least 44 by 44 pixels (R10, R11).
-- Every claim traces to the user's own words and to the printed CV; every technology named also appears in `cv.html` and `cv.pdf` (`CODING_STANDARDS.md`).
+- Every claim traces to the user's own words and to the printed CV; every technology named also appears in the CV of its language, `cv.html` or `cv-en.html` (`CODING_STANDARDS.md`).
 - No details of the infrastructure of past workplaces, and only public projects are linked (R5).
 - Prefer content that does not go stale: no data that has to be kept up to date by hand. The scenario counts on the bdd-pipeline badges are the accepted exception.
 - Visual features go through `docs/pipeline/design-gate.md`: a rendered sample and the user's approval before implementation.

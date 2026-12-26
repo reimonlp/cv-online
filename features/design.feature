@@ -222,7 +222,7 @@ Feature: Design
       | Spanish  | 3        | Descargar CV  | outlined                    | the download of cv.pdf     |
       | English  | 1        | Get in touch  | filled with the lime accent | mailto:contacto@reimon.dev |
       | English  | 2        | See projects  | outlined                    | #bdd-pipeline              |
-      | English  | 3        | Download CV   | outlined                    | the download of cv.pdf     |
+      | English  | 3        | Download CV   | outlined                    | the download of cv-en.pdf  |
 
   # Below 720px wide the CV button shows "CV ↓" and the projects one no arrow; from 720px the arrow is on the projects and not on the CV. Screen readers get the full names, with no arrow, at every size (R62, R25, R24).
   @s6 @s8 @s28

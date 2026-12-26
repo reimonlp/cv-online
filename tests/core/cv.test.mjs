@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { panel } from '../../src/core/panels.mjs';
 
 const cvHtml = readFileSync(new URL('../../cv.html', import.meta.url), 'utf8');
+const englishHtml = readFileSync(new URL('../../cv-en.html', import.meta.url), 'utf8');
 
 // The list item of cv.html whose label is «Masajista profesional».
 function masseurLine() {
@@ -59,10 +60,10 @@ test('R30 (S17): the presidency entry links nowhere', () => {
   assert.doesNotMatch(presidencyEntry(), /<a\b/);
 });
 
-// The text of the cv.html card or mini-card whose title starts with `title`, up to the next card.
-function entryText(title) {
-  const entry = cvHtml.match(new RegExp(`<span(?: class="entry-title")?>${title}(.*?)<div class="(?:mini-)?card`, 's'));
-  assert.ok(entry, `cv.html has the ${title} entry`);
+// The text of the card or mini-card of a CV whose title starts with `title`, up to the next card.
+function entryText(title, html = cvHtml) {
+  const entry = html.match(new RegExp(`<span(?: class="entry-title")?>${title}(.*?)<div class="(?:mini-)?card`, 's'));
+  assert.ok(entry, `the CV has the ${title} entry`);
   return entry[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 }
 
@@ -113,4 +114,60 @@ test('R62, R6: cv.html backs the three facts of the hero, with an entry for each
     assert.ok(entry.includes('UNLP'), `${title}: UNLP`);
   }
   assert.equal(panel('hero').facts[1].value.es, `${Object.keys(systems).length} sistemas`);
+});
+
+test('the NAS entry names the two services it runs, in both CVs', () => {
+  assert.ok(entryText('archnas').includes('; Jellyfin y Nginx Proxy Manager en Docker con HTTPS,'));
+  assert.ok(entryText('archnas', englishHtml).includes('; Jellyfin and Nginx Proxy Manager in Docker with HTTPS,'));
+});
+
+// ---------- The CV in English (R63) ----------
+
+const body = (html) => html.slice(html.indexOf('<body>')).replace(/<!--.*?-->/gs, '');
+const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
+// Every element with its class, in order: what a CV is made of once its texts are taken out.
+const markup = (html) => [...body(html).matchAll(/<(\/?[a-z]+\d?)\b(?:[^>]*? class="([^"]*)")?/g)].map(([, tag, name]) => (name ? `${tag}.${name}` : tag));
+// Its texts in order, one for each line, title, date or chip.
+const lines = (html) => body(html).split(/<\/(?:li|p|h[1-3]|span|div)>/).map(textOf);
+// The figures of a text, whatever mark splits the thousands and in the order of either language.
+const figures = (text) => (text.match(/\d[\d.,]*\d|\d/g) ?? []).map((figure) => figure.replace(/[.,](?=\d{3}\b)/g, '')).sort();
+
+test('R63: both CVs have the same entries, lines and chips in the same order, and one stylesheet', () => {
+  assert.deepEqual(markup(englishHtml), markup(cvHtml));
+  for (const html of [cvHtml, englishHtml]) {
+    assert.deepEqual([...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(([, href]) => href), ['cv.css']);
+    assert.doesNotMatch(html, /<style\b/);
+  }
+  assert.match(cvHtml, /<html lang="es">/);
+  assert.match(englishHtml, /<html lang="en">/);
+});
+
+test('R63: each line of the English CV gives the figures of its line in the Spanish one; only the grade adds its scale', () => {
+  const [spanish, english] = [lines(cvHtml), lines(englishHtml)];
+  const scaled = english.filter((line) => line.includes('9 out of 10'));
+  assert.equal(scaled.length, 1);
+  english[english.indexOf(scaled[0])] = scaled[0].replace(' out of 10', '');
+  assert.deepEqual(english.map(figures), spanish.map(figures));
+});
+
+test('R63: the English CV shows the addresses of the Spanish one, and its own page of the site', () => {
+  const addresses = (html) => textOf(body(html)).match(/[\w.@-]+\.(?:dev|com\.ar|com)\b[\w/-]*/g);
+  const english = addresses(englishHtml);
+  assert.deepEqual(english.filter((address) => /\/en\b/.test(address)), ['reimon.dev/en', 'reimon.dev/en/']);
+  assert.deepEqual(english.map((address) => address.replace(/\/en\/?$/, '')), addresses(cvHtml));
+});
+
+test('R63: the English CV names the role and the specialization of the hero, and the degree as studies', () => {
+  const { role, subtitle } = panel('hero');
+  const text = textOf(body(englishHtml));
+  assert.equal(textOf(englishHtml.match(/<p class="subtitle">(.*?)<\/p>/s)[1]), `${role.en} · ${subtitle.en}`);
+  for (const claim of ['Degree studies in Computer Science — UNLP', '9 courses passed', 'more than two decades of self-taught programming',
+    'an open-source organization that builds evidence-based tools for neurodivergent homes']) assert.ok(text.includes(claim), claim);
+  assert.doesNotMatch(text, /bachelor|licentiate|graduated?\b/i);
+});
+
+test('R63: nothing of the English CV is left in Spanish but the names of people, places and projects', () => {
+  const names = ['Ramón Ligorria', 'La Plata', 'Mate, Tinta y Disparate', 'Franja Morada Informática'];
+  const text = names.reduce((rest, name) => rest.replaceAll(name, ''), textOf(body(englishHtml)));
+  assert.deepEqual(text.match(/(?<![\p{L}\d])(?:de|del|la|el|los|las|con|para|por|una?|y|sin|cada|que|su|más)(?![\p{L}\d])/giu) ?? [], []);
 });

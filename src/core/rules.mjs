@@ -31,12 +31,15 @@ export const BUILD = {
   externalFonts: false
 };
 
+// R9, R63: the printable CV of each language: the PDF its pages download, and the page and the stylesheet it is printed from.
 export const DELIVERY = {
-  cvPdf: 'cv.pdf',
-  cvHtml: 'cv.html',
-  // R9: what the download is saved as: whose CV it is, in letters every file system takes.
+  cvPdf: { es: 'cv.pdf', en: 'cv-en.pdf' },
+  cvHtml: { es: 'cv.html', en: 'cv-en.html' },
+  cvStyle: 'cv.css',
+  // What the download is saved as: whose CV it is, in letters every file system takes.
   cvName: `${PROFILE.name.normalize('NFD').replace(/\p{M}/gu, '').replaceAll(' ', '-')}-CV.pdf`
 };
+export const CV_FILES = [...Object.values(DELIVERY.cvPdf), ...Object.values(DELIVERY.cvHtml), DELIVERY.cvStyle];
 
 // Large images in assets/site/ with narrower copies saved next to them as `<name>-<width>.webp`
 // by `npm run images`. `width` and `height` are the largest file's pixels; `sizes` is how wide
