@@ -309,7 +309,7 @@ export const PANELS = [
     stack: tech('React', 'MySQL', 'Docker', 'Java'),
     // R41, R51: the panel's one link, to its project page.
     page: { href: 'turnero/', label: t('Ver las pantallas →', 'See the screens →') },
-    photos: [site('turnero-ced.webp')]
+    photos: [site('turnero-kiosk.webp')]
   },
   {
     id: 'reibot',

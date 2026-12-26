@@ -54,8 +54,8 @@ export const IMAGES = {
   'centro-estudiantes.webp': { width: 1200, height: 849, variants: [800], sizes: PANEL_PHOTO },
   'fau-photocopy.webp': { width: 1280, height: 720, variants: [800], sizes: PANEL_PHOTO },
   'friends-dance.webp': { width: 1400, height: 1050, variants: [800], sizes: PANEL_PHOTO },
-  // The kiosk photo spans the screen, enlarged from a 720px original: phones take the copy at that size at any density.
-  'turnero-ced.webp': { width: 1440, height: 2560, variants: [720], sizes: '(max-width: 719px) 240px, 100vw' },
+  // The kiosk seen from the front: the photo, enlarged from a 720px original, with its tilt and its perspective straightened.
+  'turnero-kiosk.webp': { width: 1560, height: 1350, variants: [1000], sizes: '(max-width: 719px) 132vw, (max-width: 959px) 108vw, 83vw' },
   'turnero-monitor.webp': { width: 2880, height: 1620, variants: [640], sizes: SHOT_STRIP },
   ...named(['turnero-puesto', 'turnero-config'], { width: 2560, height: 1440, variants: [640], sizes: SHOT_STRIP }),
   ...named(['th-pending', 'th-panel', 'th-history'], { ...PHONE, sizes: '(max-width: 959px) 130px, 220px' }),

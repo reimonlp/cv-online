@@ -838,11 +838,9 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
    room's monitor (white tile, red number), and the printer's path is the ticket it prints. */
 .room-page { --wine: #6b1530; --gold: #f5c04a; }
 .tn-hero { position: relative; display: grid; margin: 0 calc(50% - 50vw); }
-.tn-photo { position: relative; height: calc(clamp(300px, 62vh, 640px) + 60px); margin-top: -60px; overflow: hidden; mask: linear-gradient(#000 55%, transparent); }
-.tn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 64% 58%; filter: saturate(.92) contrast(1.04); }
-/* The photo travels as its image alone, without its frame's fade: while it does, the image fades its own foot. */
-:root:active-view-transition .tn-photo img { mask: linear-gradient(#000 55%, transparent); }
-.tn-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(38deg, #0b0710e6 0%, #0b071099 34%, transparent 70%); }
+/* The photo shows its six queues as on the panel (styles.css): above the card on phones, beside it from 960px. */
+.tn-photo { --card: calc(max(20px, 50vw - 560px) + 560px); position: relative; height: calc(clamp(300px, 62vh, 640px) + 60px); margin-top: -60px; overflow: hidden; container-type: size; }
+.tn-photo img { position: absolute; inset: min(0px, 50cqh - 30px - 63.2cqw) 0 auto; filter: saturate(.96) contrast(1.03); }
 .tn-card { position: relative; z-index: 1; width: min(560px, calc(100% - 40px)); margin: -120px auto 0 max(20px, calc(50vw - 560px)); padding: 26px 26px 28px; border-left: 5px solid var(--c); border-radius: 0 16px 16px 0; background: #1a0f20e6; backdrop-filter: blur(14px); box-shadow: 0 32px 64px #000b; }
 .tn-card h1 { margin: 0 0 14px; font-size: clamp(42px, 6vw, 68px); line-height: .98; letter-spacing: -.05em; }
 .tn-card .pitch { font-size: 17px; line-height: 1.55; color: #e4dfe6; }
@@ -870,10 +868,15 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 .tn-receipt p { margin: 0; color: #3a2c33 !important; font-size: 13.5px !important; line-height: 1.5; }
 .tn-receipt::after { content: "F13" / ""; display: block; margin-top: 14px; padding-top: 14px; border-top: 2px solid #1d1418; color: #1d1418; font: 800 56px/1 var(--font-mono); text-align: center; letter-spacing: .04em; }
 @media (min-width: 960px) {
+  .tn-photo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(58% 90% at 58% 60%, #3b1438 0, #1c0b20 46%, #0b0710 82%); mask: linear-gradient(#000 82%, #0000); }
+  .tn-photo img { inset: auto 0 0 auto; width: 134cqh; mask: linear-gradient(90deg, #0000, #000 11%), linear-gradient(#000 84%, #0000); mask-composite: intersect; }
   .tn-card { margin-top: -220px; padding: 32px 34px 34px; }
   .tn-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
   .tn-how .still.wide.tn-monitor { margin: 0; }
   .tn-ticket { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 48px; }
+}
+@media (min-width: 960px) and (max-width: 1279px) {
+  .tn-photo img { width: min(1.58 * (100cqw - var(--card) - 24px), 106.5cqh); }
 }
 
 /* Tareas Hogar (R50): the page is the app's calm pending list, over the panel's stones; its ground and accent are its palette's, above. */

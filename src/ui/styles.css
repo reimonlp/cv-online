@@ -392,7 +392,28 @@ a { color: inherit; }
   .work .lead { font-size: 17px; }
 }
 
-#turnero .work-photo img { object-position: center 67%; }
+/* The kiosk's photo shows the six queues of its screen at every width (R51), here and on the project page: it is sized and
+   placed by where they are in it, from 29 % to 90 % of its width. Where it has no room for the whole of it, aspect-ratio
+   is the part it shows, the same on both, so the photo keeps its shape when it travels from one to the other. */
+:is(#turnero .work-photo, .tn-photo) img { height: auto; object-fit: cover; }
+@media (max-width: 959px) {
+  :is(#turnero .work-photo, .tn-photo) img { width: 100%; aspect-ratio: 1219 / 1350; object-position: 95.7% 0; mask: linear-gradient(#000 84%, #0000); }
+}
+/* Up to the end of the kiosk's title: what is at its right would make the queues smaller. */
+@media (min-width: 960px) and (max-width: 1279px) {
+  :is(#turnero .work-photo, .tn-photo) img { aspect-ratio: 1240 / 1350; object-position: 0 0; }
+}
+/* Under 960px the photo takes the room the copy leaves above it, whatever it is. The kiosk's screen stands in the middle,
+   or lower where the language button would cover it, and always with its last queue above the card. */
+@media (max-width: 959px) {
+  #turnero.work { padding-top: 0; background: #120a16; }
+  #turnero .work-photo { position: relative; inset: auto; flex: 1 1 auto; width: auto; height: auto; min-height: 48px; margin: 0 -20px -20px; container-type: inline-size; }
+  #turnero .work-photo img { inset: min(max(50%, 70px + 28cqw), 100% - 28px - 28cqw, 63cqw) 0 auto; translate: 0 -57.1%; }
+  #turnero .work-photo::after { background: none; }
+}
+@media (min-width: 720px) and (max-width: 959px) {
+  #turnero .work-photo { margin-inline: 0; }
+}
 #turnero .chips li:last-child { border-color: #806639; background: #302614; color: #e2b457; }
 /* The way into the project's own page (R41, R51), filled in the panel's orchid. */
 #turnero .to-page { margin: 14px 0 0; }
@@ -422,10 +443,6 @@ a { color: inherit; }
   #centro-estudiantes .lead { margin-top: 8px; }
   #centro-estudiantes .to-page { margin-top: 8px; }
   #centro-estudiantes .lead { font-size: 13px; line-height: 1.45; }
-}
-
-@media (min-width: 960px) {
-  #turnero .work-photo { width: 50%; }
 }
 
 /* ---------- Feature panels: Tareas Hogar, Menú ---------- */
@@ -2074,11 +2091,16 @@ html:has(.viewer[open]) { overflow: hidden; }
     align-items: flex-start;
     padding: 64px clamp(32px, 6vw, 80px) 48px;
   }
-  #turnero .work-photo { inset: 0; width: 100%; height: 100%; }
-  #turnero .work-photo img { object-position: 64% 58%; filter: saturate(.92) contrast(1.04); }
-  #turnero .work-photo::after {
-    background: linear-gradient(38deg, #0b0710f2 0%, #0b0710cc 34%, #0b071033 66%, transparent 100%);
+  /* The kiosk stands at the right, on the panel's foot, and its queues start clear of the card (--card is where it ends). */
+  #turnero .work-photo { --card: calc(clamp(32px, 6vw, 80px) + min(500px, 46vw)); inset: 0; width: 100%; height: 100%; container-type: size; background: radial-gradient(58% 76% at 58% 66%, #3b1438 0, #1c0b20 46%, #0b0710 82%); }
+  #turnero .work-photo img {
+    inset: auto 0 0 auto;
+    width: min(1.41 * (100cqw - var(--card) - 24px), 132cqh);
+    filter: saturate(.96) contrast(1.03);
+    mask: linear-gradient(90deg, #0000, #000 11%), linear-gradient(#0000, #000 12%);
+    mask-composite: intersect;
   }
+  #turnero .work-photo::after { background: none; }
   #turnero .work-copy {
     width: min(500px, 46vw);
     padding: 28px 32px;
@@ -2091,6 +2113,10 @@ html:has(.viewer[open]) { overflow: hidden; }
   #turnero .lead { font-size: 16.5px; }
   #turnero .chips { margin-top: 18px; }
   #turnero .to-page { margin-top: 20px; }
+}
+
+@media (min-width: 960px) and (max-width: 1279px) {
+  #turnero .work-photo img { width: min(1.58 * (100cqw - var(--card) - 24px), 119cqh); }
 }
 
 /* ---------- 8. reiBOT (#reibot): Reversed Spotlight (Glowing Eye + WhatsApp Phone Left / Minimal Copy Right) ---------- */
