@@ -1,7 +1,7 @@
 # review-fixes
 
 What the user picked from the read-only UI/UX review of 2026-12-25 (site at `51d4dac`).
-Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3), `feat/review-visuals` (T4). Each reaches master by fast-forward; the push waits for the user's word.
+Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3), `feat/review-visuals` (T4). T1, T3 and T4 reached master by fast-forward and are live since 2026-12-26; the four branches are deleted (L9).
 Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on this machine).
 
 ## Specs
@@ -41,3 +41,4 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - the mark: its accent is the panel's own, it changes at once, with no fade, and its strokes take the text colour, which high contrast modes keep;
   - languages: one rule holds the columns of the logos and of the tools, so they stay aligned on short phones too;
   - Mate's title: it takes the two lines of the logo at every size; the picture of the sample showed three on phones. The two files hold only its letters, about 2 KB each.
+- **L9** (2026-12-26) The user, verbatim: "si", to the two questions of the final report: "¿Hago push de los 10 commits? Eso publica todo en reimon.dev."; "¿Borro la copia de trabajo de la muestra y las cuatro ramas de estos arreglos? La de la muestra no está en `master`, pero todo lo que aprobaste sí." Pushed `d2799ca..6190d64`; CI run 51966745552 green, with its deploy. The live site serves the tested build: 75 of 75 pages, styles, modules, fonts and CVs, byte by byte. The sample worktree and the four branches are deleted; the sample was `2eec92c`.
