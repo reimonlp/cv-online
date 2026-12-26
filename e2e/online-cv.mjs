@@ -6202,6 +6202,48 @@ flow('Flow 49 — Addresses with no language', async () => {
   assert.deepEqual(entries.slice(currentIndex - 1).map(({ url }) => url), ['about:blank', `${ORIGIN}/en/`]);
 });
 
+// The words with a hyphen that must stay whole, and whether the end of a line cuts them in two, among the texts that show: any word
+// of a title, and in the other texts the names that go on with a capital or a number (R14).
+const HYPHENATED = '[\\p{L}\\d][\\p{L}\\d.]*(?:-[\\p{L}\\d.]*[\\p{L}\\d])+';
+const WHOLE_WORDS = `(() => {
+  const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  const words = [];
+  while (walk.nextNode()) {
+    const text = walk.currentNode;
+    if (text.parentElement.closest('.sr-only')) continue;
+    const title = text.parentElement.closest('h1, h2, h3, h4');
+    for (const { index, 0: word } of text.data.matchAll(/${HYPHENATED}/gu)) {
+      if (!title && !/-[\\p{Lu}\\d]/u.test(word)) continue;
+      const range = document.createRange();
+      range.setStart(text, index);
+      range.setEnd(text, index + word.length);
+      const lines = new Set([...range.getClientRects()].filter((box) => box.width > 1).map((box) => Math.round(box.top)));
+      if (lines.size) words.push({ word, cut: lines.size > 1 });
+    }
+  }
+  return words;
+})()`;
+
+flow('Flow 50 — Words with a hyphen', async () => {
+  await open({ fresh: true });
+  for (const language of ['es', 'en']) {
+    if (language === 'en') await clickOn('[data-role="language-toggle"]');
+    for (const path of ['', ...PAGES.map(({ id }) => `${id}/`)]) {
+      await open({ path });
+      for (const size of ['360x640', '390x844', '820x1180', '1280x720', '1440x900']) {
+        await viewport(size);
+        const words = await evaluate(WHOLE_WORDS);
+        if (!path) assert.ok(words.length >= 3, `${size} ${language}: the portfolio shows ${words.length} words that stay whole`);
+        assert.deepEqual(words.filter(({ cut }) => cut).map(({ word }) => word), [], `${size} ${language}/${path}: words cut at the hyphen`);
+      }
+    }
+  }
+  // Step 2: the word is copied as it is written.
+  await open({ path: 'cinema/' });
+  const copied = await evaluate(`(() => { const title = document.querySelector('#advisor-title'); getSelection().selectAllChildren(title); return getSelection().toString(); })()`);
+  assert.equal(copied, 'From the line-up to the podium');
+});
+
 // ---------- Run ----------
 
 let passed = false;

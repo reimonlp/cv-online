@@ -8,7 +8,17 @@ import { CASE_FRAMES, CASE_ROWS, narrationNodes } from './case.mjs';
 
 // A number and its unit never part at the end of a line.
 const UNIT = /(\d) (?=(?:°C|W|mm|kHz|rpm|s|%)(?![\p{L}\d]))/gu;
-const bound = (child) => (typeof child === 'string' ? child.replace(UNIT, '$1\u00a0') : child);
+const bound = (text) => text.replace(UNIT, '$1\u00a0');
+
+// Nor does a word part at its hyphen in a title, or a name that goes on with a capital or a number ("Wi-Fi", "AGPL-3.0") in a
+// text. An element holds it, so the text is copied and found as it is written. Some screen readers stop at each element, so the
+// other words of a text break at their hyphen; and in a flex box, a button's for example, the pieces would lose their spaces.
+const hyphenated = (next) => new RegExp(`([\\p{L}\\d][\\p{L}\\d.]*(?:-(?=${next})[\\p{L}\\d.]*[\\p{L}\\d])+)`, 'u');
+const IN_A_TITLE = hyphenated('[\\p{L}\\d]');
+const IN_A_TEXT = hyphenated('[\\p{Lu}\\d]');
+const HELD = { h1: IN_A_TITLE, h2: IN_A_TITLE, h3: IN_A_TITLE, h4: IN_A_TITLE, p: IN_A_TEXT, li: IN_A_TEXT, dd: IN_A_TEXT, b: IN_A_TEXT };
+const whole = (document, text, held) => text.split(held)
+  .map((part, index) => (index % 2 ? h(document, 'span', { class: 'whole' }, part) : part)).filter(Boolean);
 
 export function h(document, tag, attributes = {}, ...children) {
   const node = document.createElement(tag);
@@ -16,7 +26,8 @@ export function h(document, tag, attributes = {}, ...children) {
     if (value === undefined || value === false) continue;
     node.setAttribute(name, value === true ? '' : String(value));
   }
-  node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false).map(bound));
+  const written = (child) => (typeof child !== 'string' ? child : HELD[tag] ? whole(document, bound(child), HELD[tag]) : bound(child));
+  node.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false).flatMap(written));
   return node;
 }
 

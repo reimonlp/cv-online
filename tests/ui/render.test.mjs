@@ -1168,6 +1168,31 @@ test('a number stays with its unit at the end of a line, and other words after a
   assert.equal(copy('4 sistemas, 25 años y 2 Webex'), '4 sistemas, 25 años y 2 Webex');
 });
 
+// An element holds the word, so the text is copied and found as it is written. Some screen readers stop at each element, so
+// the other words of a text break at their hyphen and the text stays in one piece; in a flex box, a button's for example,
+// the pieces would lose the spaces between them.
+test('a title never parts a word at its hyphen, nor does a text a name that goes on with a capital or a number, and the text does not change (R14, R25)', () => {
+  const { document } = setup();
+  const held = (tag, text) => {
+    const node = h(document, tag, {}, text);
+    assert.equal(node.textContent, text);
+    if (!node.children.length) assert.equal(node.childNodes.length, 1, `"${text}" is one text`);
+    return [...node.children].map((word) => [word.className, word.textContent]);
+  };
+  const whole = (...words) => words.map((word) => ['whole', word]);
+  assert.deepEqual(held('h2', 'From the line-up to the podium'), whole('line-up'));
+  assert.deepEqual(held('h3', 'ESP32-C3'), whole('ESP32-C3'));
+  assert.deepEqual(held('p', 'PWA offline-first de código abierto (AGPL-3.0), con whatsapp-web.js.'), whole('AGPL-3.0'));
+  assert.deepEqual(held('dd', 'ESP32-C3 · firmware C++'), whole('ESP32-C3'));
+  assert.deepEqual(held('li', 'Cada orden viaja firmada con HMAC-SHA256'), whole('HMAC-SHA256'));
+  assert.deepEqual(held('p', 'Without depending on Wi-Fi, with a Gemini advisor.'), whole('Wi-Fi'));
+  assert.deepEqual(held('li', 'Ethernet cabling and network tidy-up'), []);
+  assert.deepEqual(held('p', 'KiCad-designed, with AI-assisted parts and a 3-pin plug'), []);
+  assert.deepEqual(held('p', 'De 2014–2016, a -5 grados: «init --preset» - y nada más'), []);
+  assert.deepEqual(held('a', 'Ver la licencia AGPL-3.0 →'), []);
+  assert.match(STYLES(), /^\.whole \{ white-space: nowrap; \}$/m);
+});
+
 // A slow network brings the module late: what the reader is doing by then goes on (R60).
 test('a page that arrived in the stored language is kept as it stands, and its toggle works; any other is rendered', () => {
   const page = PAGES.find(({ id }) => id === 'pyzza');

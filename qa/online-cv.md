@@ -549,3 +549,7 @@ Against `dist/` the site's own small page makes these redirects; on reimon.dev t
 1. With a clean profile, open `/`, then `/menu/` and the other nine project pages with no language: each lands on the same page under `/es/`. `/?from=card#germinator` lands on `/es/?from=card#germinator`, on the Germinator panel.
 2. Switch to English with the toggle and open them again: each lands under `/en/`. `/es/menu/` opened directly stays in Spanish, and `/` still goes to `/en/` after it: only the toggle changes the choice.
 3. After opening `/`, Back leaves the site at once: it does not return to `/` and get sent on again.
+
+## Flow 50 — Words with a hyphen
+1. At 360x640, 390x844, 820x1180, 1280x720 and 1440x900, in both languages, in every panel and project page, no title cuts a word in two at its hyphen, and no text cuts a name that goes on with a capital or a number, such as "Wi-Fi", "AGPL-3.0" or "HMAC-SHA256". Look first at "From the line-up to the podium" and "The team edits the line-up, the site updates itself" on `en/cinema/`, at "(AGPL-3.0)" in the Tareas Hogar panel in Spanish on phones, and at "Wi-Fi" in the Germinator panel in English at 360x640. The other words of a paragraph may break at their hyphen.
+2. Select "line-up" in one of those headings and copy it: what is pasted is `line-up`, with a plain hyphen.

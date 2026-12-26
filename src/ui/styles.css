@@ -45,6 +45,8 @@ h1, h2, h3 { font-family: var(--font-display); }
 h1, h2 { letter-spacing: -.025em; text-wrap: balance; }
 p { text-wrap: pretty; }
 a { color: inherit; }
+/* A hyphenated word is not cut at the end of a line (R14). */
+.whole { white-space: nowrap; }
 
 /* Two rings, dark inside and lime outside, stay visible on any panel. */
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; box-shadow: 0 0 0 2px var(--accent-ink); }
