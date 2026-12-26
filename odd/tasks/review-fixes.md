@@ -52,3 +52,4 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - the page: the same photo, placed as on the panel, so it keeps its shape when it travels (R59);
   - a phone on its side keeps a strip of the photo, as on the live site: the card takes the screen.
 - **L11** (2026-12-26) The user, verbatim: "si, aprobado, seguí con el pipeline", to "¿Aprobás la muestra?". The sample is approved as L10 lists it, and T6 goes through the pipeline's roles instead of inline.
+- **L12** (2026-12-26) The user, verbatim: "si, apruebo los escenarios, seguí con el pipeline", to "¿Aprobás los escenarios y el procedimiento de QA?" (`e7d5c16`). The message told them of the four defects of the sample that the implementation corrects (D11 of the package) and of the two screens where the queues are not asked for: a phone on its side and a window under 480px tall. The implementation roles start.
