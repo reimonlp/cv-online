@@ -22,8 +22,8 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
 - [x] **T2** (S4) inline: the sample and its before and after, then stop for the approval. Approved on 2026-12-26 with Mate's title in Playfair Display (L7).
 - [x] **T3** (S3) inline: the English CV as HTML and PDF, for the user's review (approved, L7), then its links, build and checks. Observed on 2026-12-26: the tests red before the code; `npm test` exit 0 (381 unit, acceptance, hardening, CV and dist checks); browser flows 1, 10, 11, 19, 44 and 45 OK; the Spanish PDF differs from the former one only in the NAS entry, compared page by page. The full QA runs once, with T4.
 - [x] **T4** (S4) inline: the approved sample as rules, scenarios and code, one commit for each change (L8). Observed on 2026-12-26: every new check red before its code; `npm test` exit 0 (383 unit, 3141 acceptance and hardening, CV and dist checks), `npm run fit` exit 0, `npm run qa` exit 0 (50 flows), with T3 in it; the captures of the changed panels looked at on desktop and phone.
-- [ ] **T5** (S5) inline: the sample on `feat/turnero-photo-flow` (`bfd479b`), then stop for the approval. Observed on 2026-12-26: the six queues in sight at 16 sizes, on the panel and on the page, in both languages (64 of 64; 8 of 64 on the live site); `npm run fit` 176 OK; 383 unit tests; the captures from 320x568 to 2560x1440 and the frames of the transition looked at.
-- [ ] **T6** (S5) inline, after the approval: R51 and the lines of R58 on this photo, with their scenarios, tests and browser flows; the two share cards; the former photo, its variant and the CSS that only it used leave the repo.
+- [x] **T5** (S5) inline: the sample on `feat/turnero-photo-flow` (`bfd479b`), then stop for the approval. Approved on 2026-12-26 (L11). Observed on 2026-12-26: the six queues in sight at 16 sizes, on the panel and on the page, in both languages (64 of 64; 8 of 64 on the live site); `npm run fit` 176 OK; 383 unit tests; the captures from 320x568 to 2560x1440 and the frames of the transition looked at.
+- [ ] **T6** (S5) through the BDD pipeline, as the user asked (L11), with the package `docs/pipeline/paquetes/turnero-photo-flow.md` and a stop for the approval of the scenarios: R51 and the lines of R58 on this photo, with their scenarios, tests and browser flows; the two share cards; the former photo, its variant and the CSS that only it used leave the repo.
 
 ## Log
 
@@ -51,3 +51,4 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - below 960px: the photo fills the room the card leaves above it, where phones had an empty band;
   - the page: the same photo, placed as on the panel, so it keeps its shape when it travels (R59);
   - a phone on its side keeps a strip of the photo, as on the live site: the card takes the screen.
+- **L11** (2026-12-26) The user, verbatim: "si, aprobado, seguí con el pipeline", to "¿Aprobás la muestra?". The sample is approved as L10 lists it, and T6 goes through the pipeline's roles instead of inline.
