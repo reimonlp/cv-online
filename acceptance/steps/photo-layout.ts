@@ -89,7 +89,7 @@ export interface Photo {
   down: { from: number; to: number };
 }
 
-export const fileOf = (img: Element) => join('assets/site', (img.getAttribute('src') ?? '').replace(/\?.*$/, '').split('/').pop()!);
+const fileOf = (img: Element) => join('assets/site', (img.getAttribute('src') ?? '').replace(/\?.*$/, '').split('/').pop()!);
 
 // The proportions a declaration or the markup give the image before its file arrives, width over height.
 export function declaredShape(w: World, img: Element): number | undefined {

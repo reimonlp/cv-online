@@ -5,6 +5,7 @@ import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/co
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice, splitLastWord } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
+import { webpSize } from '../../acceptance/steps/photo-files.ts';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -738,6 +739,18 @@ test('property: the hero has three facts, each a fact and its label in both lang
         assert.equal(hasForbiddenText(text), false, text);
       }
       assert.equal(new Set(texts).size, texts.length, `${language} ${part}`);
+    }
+  }
+});
+
+test("property: an image's copies are listed narrowest first, each narrower than the original and on disk as the same picture at its width (R15)", () => {
+  for (const [file, { width, height, variants }] of Object.entries(IMAGES)) {
+    assert.deepEqual(variants, [...new Set(variants)].sort((a, b) => a - b), file);
+    for (const copy of variants) {
+      assert.ok(copy < width, `${file}: the ${copy}px copy`);
+      const found = webpSize(`assets/site/${file.replace(/\.webp$/, `-${copy}.webp`)}`);
+      assert.equal(found.width, copy, `${file}: the ${copy}px copy`);
+      assert.ok(Math.abs(found.height - (copy * height) / width) <= 1, `${file}: the ${copy}px copy is ${found.width} by ${found.height}`);
     }
   }
 });

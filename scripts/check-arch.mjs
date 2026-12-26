@@ -36,6 +36,16 @@ for (const file of [...uiFiles, ...coreFiles]) {
 }
 if (!uiImportsCore) throw new Error('UI does not consume core');
 
+// The core names the pictures (IMAGES, and the data of panels and pages); the UI draws the ones it is handed. A module
+// or a stylesheet of the UI that names one would keep drawing it after the core had moved to another file.
+const { IMAGES } = await import('../src/core/rules.mjs');
+for (const file of files(uiDir)) {
+  const source = readFileSync(file, 'utf8');
+  for (const picture of Object.keys(IMAGES)) {
+    if (new RegExp(`(?<![\\w-])${picture.replace(/\.webp$/, '')}(-\\d+)?\\.webp`).test(source)) throw new Error(`${file} names ${picture}: the core names the pictures`);
+  }
+}
+
 // Every project page the core declares has a layout in the UI, and the UI draws no other: a page without one
 // could not be rendered, and a layout without a page would be dead code.
 const { PAGES } = await import('../src/core/pages.mjs');
