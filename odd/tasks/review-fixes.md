@@ -1,0 +1,37 @@
+# review-fixes
+
+What the user picked from the read-only UI/UX review of 2026-12-25 (site at `51d4dac`).
+Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3). Each reaches master by fast-forward; the push waits for the user's word.
+Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on this machine).
+
+## Specs
+
+- **S1** The CV downloads with a name of its own, `Ramon-Ligorria-CV.pdf`, from the hero and from the contact panel. The address stays `cv.pdf` with its version.
+- **S2** No title parts a word at its hyphen and no text parts a name that goes on with a capital or a number (narrowed, see L4 and L5): seen in "From the line-up to the podium" (1440, 1280, 390 and 360), "The team edits the line-up, the site updates itself" (820, 390, 360) "(AGPL-3.0)" in the Tareas Hogar panel (390, 360) and "Wi-Fi" in the Germinator panel (360, English). The text stays as written, so it is copied and found as one word.
+- **S3** The English site downloads an English CV. The user reviews its text before it is linked. Until then the review proposed «Download CV (Spanish)» (see L3).
+- **S4** A sample, for the user's approval, of four visual changes:
+  - the shadows of phones, windows and photos stay behind the neighbouring text: "Clima · en vivo" in the Germinator panel reads at 2.56 to 1 at 1440x900, 3.21 at 820x1180 and 4.23 at 390x844, and R11 asks for 4.5; the same shadow dims, above 4.5, texts of the FAU and the Mate, Tinta y Disparate panels;
+  - the title of Mate, Tinta y Disparate stops asking for "Playfair Display", which the site does not host (R8, R13), so each system draws another serif;
+  - the six programming languages show their names on phones (R39 says nothing drops there; R24 does not list it);
+  - the six captures that enlarge show a mark that says so, at every size.
+
+## Tasks
+
+- [x] **T1** (S1, S2) inline: rule, tests, browser flow, fix. Observed on 2026-12-25: `npm test` exit 0 (374 unit, acceptance, hardening, CV and dist checks), `npm run fit` 176 OK, `npm run qa` exit 0 with its 50 flows; Flow 50 fails against the older rule ("Wi-Fi" at 360x640).
+- [ ] **T2** (S4) inline: the sample and its before and after, then stop for the approval.
+- [ ] **T3** (S3) inline: the English CV as HTML and PDF, for the user's review, then its links, build and checks.
+- [ ] **T4** (S4) the approved sample becomes rules, scenarios and code.
+
+## Log
+
+- **L1** (2026-12-25) The user, verbatim: `/flawless-ui-ux review`. Then, on the three numbered questions of the report, verbatim: "1 si / 2 si / 3 no, no quiero usarlo". The questions, verbatim: "¿Arranco con el nombre del CV, el aviso «(Spanish)» y los guiones? No necesitan muestra. Después armaría una muestra con sombras, tipografía de Mate, nombres de lenguajes y marca de ampliar, para que la apruebes."; "¿Preparo el CV en inglés para que lo revises?"; the third offered one more contact link: none is added.
+- **L2** (2026-12-25) Open, reported and not picked: the kiosk photo of the Turnero panel hides its six queues from 960px; captures of the project pages do not enlarge (R17, R49, R58); on the bdd-pipeline page the filled button is GitHub (R48); the hero does not show the address behind "Contactame" (R62); the education cards state unfinished studies only in small text; the order of the projects; a way to reach skills and contact from the first screens; Pyzza!'s crop on phones leaves out cost and price (R27); and the small points of copy and spacing.
+- **L3** (2026-12-25) "(Spanish)" on the hero's CV button does not fit phones: measured in English, the three buttons need 370px and have 316 at 360 wide and 346 at 390, and R62 keeps them on one row. The English CV (S3) makes the notice unnecessary, so it is made first and the notice is left out.
+- **L4** (2026-12-25) The first version of S2 held every word with a hyphen in an element. Flows 15, 23 and 37 failed: the accessibility tree got "Ethernet cabling and network " and "tidy-up" as two texts, and some screen readers (VoiceOver on phones) stop at each. S2 now covers titles, five of them, and the names with a number ("AGPL-3.0", "ESP32-C3", "HMAC-SHA256", "SHA-256"); the other words of a text break at their hyphen, as in print. The flows were right and did not change.
+- **L5** (2026-12-25) With L4's rule the English Germinator panel still cut "Wi-/Fi" at 360x640. A name now is a word that goes on with a capital or a number after its hyphen, which takes in "Wi-Fi" and leaves out "KiCad-designed", "AI-assisted" and "offline-first".
+- **L6** (2026-12-25) What the sample decides, for the user to approve on `feat/review-fixes-flow`:
+  - shadows: a panel paints its words over its figures, with `z-index` alone on the grid items, because `position` on a copy would move the BDD badge placed by its panel;
+  - Mate's title: Space Grotesk, like every other title (R13). It adds no file and does not repeat the logo that the window beside it already shows. The other option is Playfair Display, hosted as an exception: two more font files, whose download needs the user's permission;
+  - languages on phones: a 24px logo with its name beside it, in the same three columns as the tools under them; nothing changes from 720px up;
+  - the mark: a dark circle with two arrows on the lower left corner of the frame, part of the button that opens the viewer, taking the panel's accent on hover and focus. On a phone's frame it hangs further out, clear of the first tab's name.
+  T4 will touch R11, R13, R17, R24, R27, R35, R39 and R43 with their scenarios, tests and flows.
