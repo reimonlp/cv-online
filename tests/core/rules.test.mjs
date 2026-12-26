@@ -117,6 +117,23 @@ test('R17 (S6): the Margarita costing capture is the cropped one; the uncropped 
   assert.equal(existsSync('assets/site/pyzza-margarita-1000.webp'), true);
 });
 
+test('R51 (S3): the kiosk photo is one picture of 1560 by 1350 with a 1000px copy on disk; the former photo is no longer registered', () => {
+  const { width, height, variants } = IMAGES['turnero-kiosk.webp'];
+  assert.deepEqual({ width, height, variants }, { width: 1560, height: 1350, variants: [1000] });
+  assert.equal(webpSize('assets/site/turnero-kiosk-1000.webp').width, 1000);
+  assert.deepEqual(Object.keys(IMAGES).filter((file) => file.startsWith('turnero-ced')), []);
+  assert.equal(fullSize('assets/site/turnero-ced.webp'), null);
+});
+
+test('R51 (S4): screens under 720px wide ask for the 1000px copy of the kiosk photo, up to three pixels per point', () => {
+  const { sizes, variants } = IMAGES['turnero-kiosk.webp'];
+  const [phones, ...wider] = sizes.split(', ');
+  const [, promised] = phones.match(/^\(max-width: 719px\) (\d+)px$/) ?? assert.fail(`a fixed width for phones, not "${phones}"`);
+  assert.ok(promised * 3 <= variants[0], `${promised}px at three pixels per point is more than ${variants[0]}px`);
+  assert.equal(promised, '333');
+  assert.deepEqual(wider, ['(max-width: 959px) 108vw', '83vw']);
+});
+
 test('R29 (S15): the nine class frames are listed, each with its 640 copy on disk', () => {
   const frames = ['git-ramas', 'git-flujo', 'css-cajas', 'websocket', 'socketio', 'binario', 'compuertas', 'nand', 'memoria'];
   for (const frame of frames) {

@@ -419,6 +419,7 @@ test('R51 (S19, S20): every section is called as a ticket, "Turno" / "Ticket" fr
 
 test('R51 (S5, S11–S14, S64): four steps, the kiosk photo of the panel described for the hero, the desk and settings in windows, and four ticket steps', () => {
   const { photos } = panel('turnero');
+  assert.deepEqual(photos, ['assets/site/turnero-kiosk.webp'], 'one photo of the kiosk, the same on the panel and on the page');
   assert.deepEqual(turneroPart('advisor').steps.map((step) => step.lead.es), ['Sacar turno.', 'Esperar sentado.', 'Llamar.', 'Ajustar.']);
   assert.deepEqual(turneroPart('advisor').capture, { src: photos[0], alt: both('El tótem de la fotocopiadora con las seis colas para elegir', 'The copy centre kiosk with its six queues to choose from'), frame: 'photo' });
   assert.deepEqual(turneroPart('app').screens.map(({ src, frame, caption }) => [src, frame, caption]), [
