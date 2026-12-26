@@ -315,6 +315,8 @@ const kioskIn = (place) => evaluate(`(() => {
   };
   return { box: plain(box), card: plain(document.querySelector('${KIOSK_IN[place].card}').getBoundingClientRect()), areas, part: [(box.left - left) / x, (box.right - left) / x].map(Math.round),
     hidden: Object.fromEntries(Object.entries(areas).map(([name, area]) => [name, hidden(area)])), scrolled: scrollY }; })()`);
+// What the computed style of the plum ground behind the photo holds, from 960px.
+const PLUM_GROUND = ['radial-gradient', 'rgb(59, 20, 56)', 'rgb(28, 11, 32)', 'rgb(11, 7, 16)'];
 // The part of the picture that shows at each width, and its proportion.
 const kioskPart = (width) => (width < 960 ? [326, 1545] : width < 1280 ? [0, 1240] : [0, 1560]);
 const kioskShape = (width) => { const [from, to] = kioskPart(width); return (to - from) / KIOSK_FILE[1]; };
@@ -4640,7 +4642,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
           flat: [Math.abs(screen.width / screen.height - 16 / 9) < 0.02, tv.transform, tv.rotate],
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = node.getBoundingClientRect(); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
           photo: [Math.abs(photo.left) <= 1, Math.abs(photo.right - innerWidth) <= 1], fades: foot.test(getComputedStyle(document.querySelector('.tn-photo img')).maskImage),
-          ground: ground.content === 'none' ? null : [Math.abs(parseFloat(ground.width) - innerWidth) <= 1, ['radial-gradient', 'rgb(59, 20, 56)', 'rgb(28, 11, 32)', 'rgb(11, 7, 16)'].every((piece) => ground.backgroundImage.includes(piece)), foot.test(ground.maskImage)],
+          ground: ground.content === 'none' ? null : [Math.abs(parseFloat(ground.width) - innerWidth) <= 1, ${JSON.stringify(PLUM_GROUND)}.every((piece) => ground.backgroundImage.includes(piece)), foot.test(ground.maskImage)],
           card: [card.top > hero.top && card.top < hero.bottom, card.bottom > hero.bottom, card.left > 0 && card.left < innerWidth - card.right + 1],
           facts: inFirstRow('.tn-facts > li'), views: inFirstRow('.views > li'), receiptWidth: box('.tn-receipt').width,
           tv: [beside('.tn-how .stages', '.tn-monitor .tv'), under('.tn-how .stages', '.tn-monitor .tv')], receipt: [beside('.tn-ticket > div > p:last-child', '.tn-receipt'), under('.tn-ticket > div', '.tn-receipt')] };
@@ -5988,7 +5990,7 @@ flow('Flow 46 — Panels variety', async () => {
       const { photo } = m.turnero;
       assert.deepEqual([m.turnero.card, photo.left, photo.right, photo.foot, photo.washed], [[true, true], false, true, true, false], `${at}: the Turnero card at the bottom left, the photo at the right, on the panel's foot, with no wash`);
       assert.match(photo.fades, /^linear-gradient\(90deg, rgba\(0, 0, 0, 0\), rgb\(0, 0, 0\) \d+%\), linear-gradient\(rgba\(0, 0, 0, 0\), rgb\(0, 0, 0\) \d+%\)$/, `${at}: the Turnero photo fades at its left and at its top`);
-      assert.ok(['radial-gradient', 'rgb(59, 20, 56)', 'rgb(28, 11, 32)', 'rgb(11, 7, 16)'].every((piece) => photo.ground.includes(piece)), `${at}: the Turnero's plum ground: ${photo.ground}`);
+      assert.ok(PLUM_GROUND.every((piece) => photo.ground.includes(piece)), `${at}: the Turnero's plum ground: ${photo.ground}`);
       const { areas, card } = await kioskIn('panel');
       assert.ok(areas.queues.left >= card.right, `${at}: the queues at the right of the Turnero's card`);
       assert.deepEqual([m.cinema.above, m.cinema.button[0]], [true, true], `${at}: the Cinema CEFI screen on top, the button at the right of the lead`);

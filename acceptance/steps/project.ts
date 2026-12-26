@@ -3,14 +3,14 @@
 // the ones of `src/core/pages.mjs`, the spec's data, and bdd-pipeline's case is compared with the panel's.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { JSDOM } from 'jsdom';
 import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { AGING_FIGURES, COUNT_KEYS, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET, CALENDAR_SHAPE, MARKED_DAY_END, MERGE_MARKS, facing, promisesEnough, sumOf, isLevel, keepsItsHeight, touches, writtenCounts } from '../oracle';
 import { mediaMatches, parseStylesheet } from './css';
-import { boxIn, column, pixels, sidesIn, turnsOf, windowIn } from './layout';
-import { heroPhotoInScreen, webpSize } from './photo';
+import { boxIn, column, pixels, promisedBy, sidesIn, turnsOf, windowIn } from './layout';
+import { webpSize } from './photo-files';
+import { heroPhotoInScreen } from './photo-layout';
 import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
 import type * as Index from './index';
@@ -2997,15 +2997,6 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     }
     return { window: { left: frameOf.box.left, width: frameOf.box.width, height, header: frameOf.top + frameOf.header, image: frameOf.image, imageLeft: frameOf.imageLeft, picture }, phone: { left: x, right: x + wide, top: y, bottom: y + tall }, held };
   };
-  // The width an image's `sizes` promise on this screen: the first of its lengths whose condition holds.
-  const promisedBy = (w: World, sizes: string) => {
-    for (const item of splitList(sizes)) {
-      const [, condition, length] = /^((?:\([^()]*\)(?:\s+and\s+)?)*)\s*(.+)$/.exec(item)!;
-      if (!condition.trim() || mediaMatches(condition.trim(), w.media)) return pixels(w, length, w.media.width);
-    }
-    return fail(`No length of "${sizes}" holds on this screen`);
-  };
-
   // ---------- The shopping list and the merge ----------
 
   const shoppingItems = (w: World) => Array.from(mn(w, 'main .mn-list').children);

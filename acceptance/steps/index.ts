@@ -12,7 +12,8 @@ import { projectSteps } from './project';
 import { flowSteps } from './flow';
 import { heroSteps } from './hero';
 import { lookSteps } from './look';
-import { kioskAtTheRight, photoSteps } from './photo';
+import { photoSteps } from './photo';
+import { kioskAtTheRight } from './photo-layout';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 

@@ -156,9 +156,16 @@ function selectorMatches(element: Element, selector: string, state?: State) {
   try { return element.matches((state ? plain.replace(STATES[state], '') : plain) || '*'); } catch { return false; }
 }
 
+/** `true` reads the rules of any pseudo-element; a name, only those of that one. */
+export type Pseudo = boolean | 'before' | 'after';
+const targets = (selector: string, pseudo: Pseudo) => {
+  const drawn = PSEUDO_ELEMENT.exec(selector)?.[1];
+  return typeof pseudo === 'string' ? drawn === pseudo : (drawn !== undefined) === pseudo;
+};
+
 export interface Stylesheet {
   /** The value the cascade gives a property on an element, or undefined when no rule sets it. */
-  value(element: Element, property: string, media: Media, { pseudo, state }?: { pseudo?: boolean; state?: State }): string | undefined;
+  value(element: Element, property: string, media: Media, { pseudo, state }?: { pseudo?: Pseudo; state?: State }): string | undefined;
   /** The same, taking the nearest ancestor that sets it for inherited properties. */
   inherited(element: Element, property: string, media: Media): string | undefined;
   /** A value with its var(--name) references replaced by what the element inherits. */
@@ -188,16 +195,15 @@ function readStylesheet(source: string): Stylesheet {
     for (const rule of rulesFor(property, media)) {
       const declaration = rule.declarations.get(property)!;
       for (const selector of rule.selectors) {
-        const isPseudo = PSEUDO_ELEMENT.test(selector);
-        if (isPseudo !== pseudo || !selectorMatches(element, selector, state)) continue;
+        if (!targets(selector, pseudo) || !selectorMatches(element, selector, state)) continue;
         const weight = [declaration.important ? 1 : 0, specificity(selector), rule.order];
         if (!best || weight[0] > best.weight[0] || (weight[0] === best.weight[0] && (weight[1] > best.weight[1] || (weight[1] === best.weight[1] && weight[2] > best.weight[2])))) {
           best = { declaration, weight };
         }
       }
     }
-    // The element's own style attribute wins over every rule that is not important.
-    const inline = (element as HTMLElement).style?.getPropertyValue(property);
+    // The element's own style attribute wins over every rule that is not important; no layer of it has one.
+    const inline = typeof pseudo === 'string' ? undefined : (element as HTMLElement).style?.getPropertyValue(property);
     if (inline && !(best && best.weight[0] === 1)) return inline;
     return best?.declaration.value;
   };

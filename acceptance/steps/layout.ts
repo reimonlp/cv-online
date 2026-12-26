@@ -57,6 +57,15 @@ export function pixels(w: World, value: string, whole: number, em?: number): num
   return lengthOf(text === '0' ? '0px' : text, w.media) ?? fail(`The length "${value}" cannot be decided`);
 }
 
+/** The width an image's `sizes` promise on this screen: the first of its lengths whose condition holds. */
+export const promisedBy = (w: World, sizes: string) => {
+  for (const item of splitList(sizes)) {
+    const [, condition, length] = /^((?:\([^()]*\)(?:\s+and\s+)?)*)\s*(.+)$/.exec(item)!;
+    if (!condition.trim() || mediaMatches(condition.trim(), w.media)) return pixels(w, length, w.media.width);
+  }
+  return fail(`No length of "${sizes}" holds on this screen`);
+};
+
 /** A box's border box: its left edge from the screen's, and its widths. */
 export interface Box { left: number; width: number; content: number; contentLeft: number }
 
