@@ -341,5 +341,132 @@
       "position" : "6",
       "control" : "the bdd-pipeline panel's detail link"
     } ]
+  }, {
+    "name" : "Navigation 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the <place> is painted over the shadow of its <figure>",
+      "parameters" : [ "place", "figure" ]
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "place" : "hero's quality seal",
+      "figure" : "logo"
+    }, {
+      "size" : "1440x900",
+      "place" : "bdd-pipeline panel",
+      "figure" : "logo"
+    }, {
+      "size" : "1440x900",
+      "place" : "Tareas Hogar panel",
+      "figure" : "phone"
+    }, {
+      "size" : "1440x900",
+      "place" : "Menú panel",
+      "figure" : "phone"
+    }, {
+      "size" : "1440x900",
+      "place" : "Mate, Tinta y Disparate panel",
+      "figure" : "window"
+    }, {
+      "size" : "1440x900",
+      "place" : "Germinator panel",
+      "figure" : "phone"
+    }, {
+      "size" : "1440x900",
+      "place" : "reiBOT panel",
+      "figure" : "phone"
+    }, {
+      "size" : "1440x900",
+      "place" : "Cinema CEFI panel",
+      "figure" : "screen"
+    }, {
+      "size" : "1440x900",
+      "place" : "Curso Inicial 2022 panel",
+      "figure" : "window"
+    }, {
+      "size" : "1440x900",
+      "place" : "Curso Inicial 2022 panel",
+      "figure" : "seal"
+    }, {
+      "size" : "1440x900",
+      "place" : "Centro de Estudiantes panel",
+      "figure" : "photo"
+    }, {
+      "size" : "1440x900",
+      "place" : "FAU technical support panel",
+      "figure" : "photo"
+    }, {
+      "size" : "1440x900",
+      "place" : "Restobar Friends panel",
+      "figure" : "photo"
+    }, {
+      "size" : "1440x900",
+      "place" : "vegan pizza venture panel",
+      "figure" : "window"
+    }, {
+      "size" : "390x844",
+      "place" : "hero's quality seal",
+      "figure" : "logo"
+    }, {
+      "size" : "390x844",
+      "place" : "bdd-pipeline panel",
+      "figure" : "logo"
+    }, {
+      "size" : "390x844",
+      "place" : "Tareas Hogar panel",
+      "figure" : "phone"
+    }, {
+      "size" : "390x844",
+      "place" : "Menú panel",
+      "figure" : "phone"
+    }, {
+      "size" : "390x844",
+      "place" : "Mate, Tinta y Disparate panel",
+      "figure" : "window"
+    }, {
+      "size" : "390x844",
+      "place" : "Germinator panel",
+      "figure" : "phone"
+    }, {
+      "size" : "390x844",
+      "place" : "reiBOT panel",
+      "figure" : "phone"
+    }, {
+      "size" : "390x844",
+      "place" : "Cinema CEFI panel",
+      "figure" : "screen"
+    }, {
+      "size" : "390x844",
+      "place" : "Curso Inicial 2022 panel",
+      "figure" : "window"
+    }, {
+      "size" : "390x844",
+      "place" : "Curso Inicial 2022 panel",
+      "figure" : "seal"
+    }, {
+      "size" : "390x844",
+      "place" : "Centro de Estudiantes panel",
+      "figure" : "photo"
+    }, {
+      "size" : "390x844",
+      "place" : "FAU technical support panel",
+      "figure" : "photo"
+    }, {
+      "size" : "390x844",
+      "place" : "Restobar Friends panel",
+      "figure" : "photo"
+    }, {
+      "size" : "390x844",
+      "place" : "vegan pizza venture panel",
+      "figure" : "window"
+    } ]
   } ]
 }

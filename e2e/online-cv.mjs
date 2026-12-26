@@ -790,15 +790,17 @@ const COLOUR_TOOLS = `
       return layers.reverse().reduce((under, layer) => blend(layer, under), { r: 255, g: 255, b: 255, a: 1 });
     };
 `;
-// Every text under `root` that has less than 4.5 to 1 against what is painted behind it.
-// `hidden` also audits the aria-hidden drawing, except the decorative outlined ghost.
+// Letters that are drawing, exempt from contrast: the Pyzza! wordmark, on its panel and as its page's title, a logotype in
+// its own colours (R11, R27, R55), and what stands behind a panel or a page as decoration hidden from assistive technology:
+// the ghosts (the panels' own, Curso Inicial's "16", bdd-pipeline's "Given / When / Then") and the contact watermark.
+const DRAWN = '#pyzza h2.wordmark, .pizza-page h1.wordmark, .ghost, .ci-ghost, .bd-ghost, .contact .mark';
+// Every text under `root` that has less than 4.5 to 1 against the colour declared behind it.
+// `hidden` also audits what is hidden from assistive technology.
 const contrastAudit = (root, { hidden = false } = {}) => `(() => {
     ${COLOUR_TOOLS}
     return [...document.querySelectorAll(${JSON.stringify(root)})]
       .filter((element) => [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim()))
-      // The Pyzza! wordmark, on its panel and as its page's title, is a logotype in its own colours, exempt from contrast (R11, R27, R55).
-      // A ghost number (the panels', Curso Inicial's "16" and bdd-pipeline's "Given / When / Then") is decoration hidden from assistive technology, exempt as well.
-      .filter((element) => !element.closest(${hidden ? "'#pyzza h2.wordmark, .pizza-page h1.wordmark, .ghost, .ci-ghost, .bd-ghost'" : `'[aria-hidden="true"], #pyzza h2.wordmark, .pizza-page h1.wordmark'`}) && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
+      .filter((element) => !element.closest('${hidden ? DRAWN : `[aria-hidden="true"], ${DRAWN}`}') && element.getClientRects().length && getComputedStyle(element).visibility !== 'hidden' && !element.matches('.skip-link'))
       .map((element) => {
         const under = backdrop(element);
         const style = getComputedStyle(element);
@@ -812,15 +814,19 @@ const contrastAudit = (root, { hidden = false } = {}) => `(() => {
       .map(({ text, ratio }) => text + ' ' + ratio.toFixed(2));
   })()`;
 
-// The same on the painted pixels of the whole page: photos, gradients and shadows count as they are drawn, whether
-// they lie under a text or over it. One capture with the letters gone gives what is behind each text, another with
-// each text's box filled in its ink gives the ink; every text whose worst pixel is under 4.5 to 1 is returned.
-// It repaints the page: open it again afterwards. The captures' own text, inside the phones, is left out.
-async function paintedContrast() {
+// The same on the painted pixels: drawings, photos, gradients and shadows count as they are drawn, whether they lie under a
+// text or over it. One capture with the letters gone gives what is behind each text, another with each text's box filled in
+// its ink gives the ink; every text whose worst pixel is under 4.5 to 1 is returned, but the captures' own text, inside the
+// phones. It reads the whole page, or the panel of the portfolio in view (its eighteen screens are too tall for one
+// capture). What it reads has to stand still: what moves is opened with reduced motion.
+async function paintedContrast(panel) {
+  const root = panel ? `document.getElementById('${panel}')` : 'document.body';
+  if (!panel) await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
+  const [left, top, width, height] = await evaluate(panel ? `(() => { const box = ${root}.getBoundingClientRect(); return [box.left, box.top, box.width, Math.min(box.height, innerHeight - box.top)]; })()` : '[0, 0, innerWidth, document.documentElement.scrollHeight]');
+  const scrolled = await evaluate('scrollY');
   const capture = async () => {
     await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))');
-    const [width, height] = await evaluate('[innerWidth, document.documentElement.scrollHeight]');
-    return (await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } })).data;
+    return (await send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, captureBeyondViewport: !panel, clip: { x: left, y: top + scrolled, width, height, scale: 1 } })).data;
   };
   // The browser may still hand over the frame before the change: ask again until it differs.
   const changed = async (previous) => {
@@ -831,32 +837,41 @@ async function paintedContrast() {
     }
     return assert.fail('the repainted page was never drawn');
   };
-  await evaluate(`scrollTo({ top: 0, behavior: 'instant' })`);
-  const page = await capture();
+  const lettered = await capture();
   await evaluate(`(() => {
     const written = (node) => [...node.childNodes].filter((child) => child.nodeType === 3 && child.textContent.trim());
-    window.__texts = [...document.querySelectorAll('body *')].filter((node) => !node.closest('.android, .sr-only, script, style, svg') && written(node).length && node.getClientRects().length).map((node) => {
+    // Whether the node or a box it is in is squeezed for screen readers only.
+    const squeezed = (node) => node !== null && (getComputedStyle(node).clipPath === 'inset(50%)' || squeezed(node.parentElement));
+    window.__texts = [...${root}.querySelectorAll('*')].filter((node) => !node.closest('.android, .sr-only, script, style, svg, ${DRAWN}') && written(node).length && ${SEEN}(node) && !squeezed(node)).map((node) => {
       // A line's letters may stand taller than a block's own box, which is what gets filled.
       const own = getComputedStyle(node).display === 'inline' ? { left: 0, top: 0, right: Infinity, bottom: Infinity } : node.getBoundingClientRect();
       const boxes = written(node).flatMap((child) => { const range = document.createRange(); range.selectNodeContents(child); return [...range.getClientRects()]; })
-        .map((box) => [Math.max(box.left, own.left), Math.max(box.top, own.top), Math.min(box.right, own.right), Math.min(box.bottom, own.bottom)]);
-      return { node, boxes, ink: getComputedStyle(node).color, text: node.textContent.trim().slice(0, 40) };
+        .map((box) => [Math.max(box.left, own.left) - ${left}, Math.max(box.top, own.top) - ${top}, Math.min(box.right, own.right) - ${left}, Math.min(box.bottom, own.bottom) - ${top}]);
+      // A text painted by a gradient clipped to its letters (the badge count) has the gradient for ink.
+      const { color, backgroundImage, backgroundClip } = getComputedStyle(node);
+      return { node, boxes, ink: backgroundClip === 'text' ? backgroundImage : color, text: node.textContent.trim().slice(0, 40) };
     });
-    const style = document.createElement('style');
-    style.textContent = '*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; }';
-    document.head.append(style);
+    document.head.append(Object.assign(document.createElement('style'), { id: 'no-letters',
+      textContent: '*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-decoration-color: transparent !important; transition: none !important; }' }));
+    window.__texts.filter(({ ink }) => ink.includes('gradient')).forEach(({ node }) => node.style.setProperty('background', 'none', 'important'));
   })()`);
-  const behind = await changed(page);
+  const behind = await changed(lettered);
   await evaluate(`window.__texts.forEach(({ node, ink }) => node.style.setProperty('background', ink, 'important'))`);
   const inks = await changed(behind);
+  // The page goes back to what it was.
+  await evaluate(`(() => { document.getElementById('no-letters').remove(); window.__texts.forEach(({ node }) => node.style.removeProperty('background')); })()`);
   return evaluate(`(async () => {
     ${COLOUR_TOOLS}
     const pixels = async (data) => { const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + data)).blob()); const context = new OffscreenCanvas(image.width, image.height).getContext('2d'); context.drawImage(image, 0, 0); return context.getImageData(0, 0, image.width, image.height); };
     const [behind, inks] = [await pixels('${behind}'), await pixels('${inks}')];
     const light = ({ data }, at) => luminance({ r: data[at], g: data[at + 1], b: data[at + 2] });
+    // A card that stands turned fills less than the upright box of its text, and the rim of what it fills is half ink:
+    // a pixel counts when the ink reaches it and the four around it.
+    const inked = (x, y) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].every(([right, down]) => { const at = 4 * ((y + down) * behind.width + x + right); return [0, 1, 2].some((part) => behind.data[at + part] !== inks.data[at + part]); });
     return window.__texts.map(({ text, boxes }) => {
       let worst = Infinity;
-      for (const [left, top, right, bottom] of boxes) for (let y = Math.ceil(top) + 1; y < Math.floor(bottom) - 1; y += 2) for (let x = Math.ceil(left) + 1; x < Math.floor(right) - 1; x += 2) {
+      for (const [left, top, right, bottom] of boxes) for (let y = Math.max(1, Math.ceil(top) + 1); y < Math.min(behind.height, Math.floor(bottom)) - 1; y += 2) for (let x = Math.max(1, Math.ceil(left) + 1); x < Math.min(behind.width, Math.floor(right)) - 1; x += 2) {
+        if (!inked(x, y)) continue;
         const [a, b] = [light(behind, 4 * (y * behind.width + x)), light(inks, 4 * (y * behind.width + x))];
         worst = Math.min(worst, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05));
       }
@@ -897,6 +912,40 @@ flow('Flow 8 — Contrast', async () => {
   await open();
   await clickOn('[data-role="language-toggle"]');
 });
+
+// Step 3: every text of every panel and of every project page as it is painted, with whatever is drawn under it or over it.
+// One flow for the panels and one for the pages in each language, so that none of them holds the suite up.
+const PAINTED_SIZES = ['1440x900', '820x1180', '390x844'];
+for (const language of ['es', 'en']) {
+  flow(`Flow 8 — Contrast as it is painted: the panels, ${language}`, async () => {
+    const dim = [];
+    await reduceMotion(true);
+    await openIn(language);
+    for (const size of PAINTED_SIZES) {
+      await viewport(size);
+      await settle();
+      for (const [index, { id }] of PANELS.entries()) {
+        await scrollToPanel(index);
+        dim.push(...(await paintedContrast(id)).map((text) => `${size} ${id}: ${text}`));
+      }
+    }
+    await openIn('es');
+    await reduceMotion(false);
+    assert.deepEqual(dim, [], 'every text of the panels reaches 4.5 to 1 as it is painted');
+  }, { slow: true });
+  flow(`Flow 8 — Contrast as it is painted: the project pages, ${language}`, async () => {
+    const dim = [];
+    await reduceMotion(true);
+    await openIn(language);
+    for (const { id } of PAGES) for (const size of PAINTED_SIZES) {
+      await open({ path: `${id}/`, size });
+      dim.push(...(await paintedContrast()).map((text) => `${size} ${id}: ${text}`));
+    }
+    await openIn('es');
+    await reduceMotion(false);
+    assert.deepEqual(dim, [], 'every text of the project pages reaches 4.5 to 1 as it is painted');
+  }, { slow: true });
+}
 
 flow('Flow 9 — Browser print', async () => {
   const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.enlarge', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];

@@ -58,6 +58,7 @@ Screen sizes are the browser's device emulation: phones 360x640 and 390x844, tab
 ## Flow 8 — Contrast
 1. In both languages, every text has a contrast of at least 4.5 to 1 against the colour behind it. The one exception is the Pyzza! wordmark, a logotype that keeps the app's colours (Flow 21).
 2. The code on the language button is a text too: it reaches 4.5 to 1 over the hero and over every other panel as the page scrolls under it, and on the ten project pages. So do the seal's two lines.
+3. As it is painted: at 1440x900, 820x1180 and 390x844, in both languages and with reduced motion, take from the screen the colour of each text of each panel and of each project page, and of whatever is drawn behind it or over it: drawings, photos, gradients and shadows included. Every text reaches 4.5 to 1; only the Pyzza! wordmark and the decoration behind a panel or a page (the ghosts and the contact watermark) are left out. The shadow a phone, a window, a photo, a seal or a logo casts falls behind the words beside it, never over them: look at "Clima · en vivo" under the Germinator phone, at the first tile of the FAU panel beside its photo and at the label of Mate, Tinta y Disparate beside its window.
 
 ## Flow 9 — Browser print
 1. Open the print preview with Ctrl+P, from a 1440x900 window and again from a 390x844 one: the result is the same.

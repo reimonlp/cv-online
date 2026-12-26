@@ -32,6 +32,8 @@ body.project {
 .project .kicker { margin: 0 0 18px; color: #94a3b8; font: 12px var(--font-mono); letter-spacing: .2em; text-transform: uppercase; }
 .pitch { max-width: 36ch; margin: 18px 0 24px; font-size: clamp(18px, 4.6vw, 24px); line-height: 1.4; color: #e2e8f0; }
 .project .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+/* The words stand over the shadows of the figures beside them, which would darken them (R11). */
+.project :is(.actions, .tag, .rb-from, .rb-facts, .pz-screens h3, .pz-screens p) { position: relative; z-index: 2; }
 .project .btn { padding: 0 18px; border: 1px solid var(--c); background: var(--c); color: #022c22; font: 600 14px var(--font); }
 .project .btn.outline { background: transparent; color: var(--c); box-shadow: none; }
 .project .btn.outline:hover { background: #34d3991a; }
@@ -333,6 +335,8 @@ body.menu {
   mask-image: radial-gradient(circle 660px at 100% 24%, #000 55%, transparent);
   pointer-events: none;
 }
+/* On a phone they would cross the words in the page's red, which need the ground plain (R11): they fade before them. */
+@media (max-width: 719px) { .rb-rings { mask-image: radial-gradient(circle 300px at 100% 24%, #000 55%, transparent); } }
 .rb-flow { display: contents; }
 .rb-hero { order: 0; padding: 28px 0 8px; }
 .rb-eye { width: 88px; aspect-ratio: 1; margin: 0 0 22px; border-radius: 50%; box-shadow: 0 0 40px #ff3b2699, 0 0 110px #ff3b2655; }

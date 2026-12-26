@@ -1676,7 +1676,9 @@ html:has(.viewer[open]) { overflow: hidden; }
 
 /* ---------- Mate, Tinta y Disparate: a writing workshop's site in production (R35) ---------- */
 
-.mtd { --c: #f0ebd8; --m: #c9922a; background: radial-gradient(90% 80% at 85% 40%, #3b5d3b 0, #1a2e1a 70%); color: var(--c); }
+/* The light of the ground falls behind the window: under the words, the title's gold would not reach its contrast (R11). */
+.mtd { --c: #f0ebd8; --m: #c9922a; background: radial-gradient(110% 60% at 50% 24%, #3b5d3b 0, #1a2e1a 70%); color: var(--c); }
+@media (min-width: 960px) { .mtd { background: radial-gradient(60% 80% at 24% 40%, #3b5d3b 0, #1a2e1a 70%); } }
 .mtd h2 { font: 700 clamp(36px, 10vw, 62px)/.98 "Playfair Display", Georgia, serif; letter-spacing: -.02em; color: var(--c); }
 .mtd h2 em { display: block; font-style: italic; color: var(--m); }
 .mtd .lead { max-width: 54ch; color: #e8e0c8; }
@@ -1876,6 +1878,13 @@ html:has(.viewer[open]) { overflow: hidden; }
    Varied panel layouts: one capture per panel, no two neighbours alike
    ========================================================================== */
 
+/* A figure's shadow falls on the ground, never over the words beside it (R11): a panel paints its words over its figures.
+   As grid and flex items they need no position, so the badge inside a copy is still placed by its panel. */
+:is(.art-copy, .spot-copy, .bp-copy, .bench-copy, .mtd-copy, .rb-copy, .scope, .seal-text, .hero-phone figcaption) { z-index: 2; }
+.mtd-flow { position: relative; z-index: 2; }
+/* The insignia stands among the words of its panel. */
+#bdd-pipeline .bdd-mark.insignia { position: relative; z-index: -1; }
+
 /* Shared single hero phone presentation (#tareas-hogar, #germinator) */
 .hero-phone { display: grid; justify-items: center; gap: 8px; width: 100%; margin: 0; }
 .hero-phone .droid { width: min(36vw, 140px); }
@@ -2023,7 +2032,8 @@ html:has(.viewer[open]) { overflow: hidden; }
     gap: clamp(36px, 5vw, 80px);
     padding: 56px clamp(40px, 6vw, 88px);
   }
-  #germinator::after { background-position: 86% 100%; background-size: auto 96%; opacity: .72; }
+  /* The drawing is quieter under the copy, so its traces keep the contrast of the words they cross (R11). */
+  #germinator::after { background-position: 86% 100%; background-size: auto 96%; opacity: .72; mask-image: linear-gradient(90deg, #0009 0 46%, #000 60%); }
   #germinator h2 { font-size: clamp(48px, 5vw, 68px); margin-bottom: 14px; }
   #germinator .lead { font-size: 18px; }
   #germinator .specs { margin-top: 22px; max-width: 480px; }

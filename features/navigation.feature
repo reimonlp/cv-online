@@ -181,3 +181,42 @@ Feature: Navigation
       | 4        | the hero link "Descargar CV"         |
       | 5        | the hero's quality seal              |
       | 6        | the bdd-pipeline panel's detail link |
+
+  # The shadow a figure casts falls behind the words beside it, never over them, wherever the figure stands (R11).
+  @s8
+  # Navigation 15
+  Scenario: Navigation 15
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then every text of the <place> is painted over the shadow of its <figure>
+
+    Examples:
+      | size     | place                         | figure |
+      | 1440x900 | hero's quality seal           | logo   |
+      | 1440x900 | bdd-pipeline panel            | logo   |
+      | 1440x900 | Tareas Hogar panel            | phone  |
+      | 1440x900 | Menú panel                    | phone  |
+      | 1440x900 | Mate, Tinta y Disparate panel | window |
+      | 1440x900 | Germinator panel              | phone  |
+      | 1440x900 | reiBOT panel                  | phone  |
+      | 1440x900 | Cinema CEFI panel             | screen |
+      | 1440x900 | Curso Inicial 2022 panel      | window |
+      | 1440x900 | Curso Inicial 2022 panel      | seal   |
+      | 1440x900 | Centro de Estudiantes panel   | photo  |
+      | 1440x900 | FAU technical support panel   | photo  |
+      | 1440x900 | Restobar Friends panel        | photo  |
+      | 1440x900 | vegan pizza venture panel     | window |
+      | 390x844  | hero's quality seal           | logo   |
+      | 390x844  | bdd-pipeline panel            | logo   |
+      | 390x844  | Tareas Hogar panel            | phone  |
+      | 390x844  | Menú panel                    | phone  |
+      | 390x844  | Mate, Tinta y Disparate panel | window |
+      | 390x844  | Germinator panel              | phone  |
+      | 390x844  | reiBOT panel                  | phone  |
+      | 390x844  | Cinema CEFI panel             | screen |
+      | 390x844  | Curso Inicial 2022 panel      | window |
+      | 390x844  | Curso Inicial 2022 panel      | seal   |
+      | 390x844  | Centro de Estudiantes panel   | photo  |
+      | 390x844  | FAU technical support panel   | photo  |
+      | 390x844  | Restobar Friends panel        | photo  |
+      | 390x844  | vegan pizza venture panel     | window |

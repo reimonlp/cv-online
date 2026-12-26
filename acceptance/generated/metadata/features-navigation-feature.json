@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/navigation.feature",
   "ir_path": "acceptance/generated/ir/navigation.json",
-  "implementation_hash": "sha256:ea476765a0805630c19ab8005300c3717c462b7ea63608cd4abee81f08993716",
+  "implementation_hash": "sha256:04c1fdafde308cff9a46420ad492619dda9e05105f0c81b28f8eb15058c25fd5",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/navigation.acceptance.test.ts"

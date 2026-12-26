@@ -1,7 +1,9 @@
-// The steps of what tells the reader how to look at a panel: the mark of the captures that enlarge (R17). jsdom lays nothing
-// out: where a thing stands is read from what the stylesheet declares, and the browser QA measures the pixels.
+// The steps of how a panel reads: the mark of the captures that enlarge (R17) and the words over the shadows of the figures
+// (R11). jsdom lays nothing out: where a thing stands, and what is painted over what, is read from what the stylesheet
+// declares, and the browser QA measures the pixels.
 import { coloursIn, hexOf, ratio, type Rgba } from '../oracle';
 import type { State } from './css';
+import { paintedOver } from './paint';
 import { shownElement } from './pieces';
 import type { Helpers } from './project';
 import type { PortfolioWorld as World } from './world';
@@ -46,6 +48,14 @@ export function lookSteps(h: Helpers): StepDefinition[] {
     if (got < 3) fail(`The arrows of the mark reach ${got.toFixed(2)} to 1 on their circle`);
   };
 
+  // ---------- The words over the shadows of the figures (R11) ----------
+
+  // What casts a shadow beside the words, by the name the features give it.
+  const FIGURES: Record<string, string> = { logo: '.bdd-mark.insignia, .bdd-mark.mini', phone: '.droid, .rb-phone', window: '.mtd-desk, .browser', screen: '.screen', seal: '.seal', photo: '.bench-photo, .rb-frame, .poster-photo' };
+  const placeNamed = (w: World, name: string) => query(w, name === "hero's quality seal" ? '#hero [data-role="site-seal"]' : `#${panelId(name.replace(/ panel$/, ''))}`);
+  const castsShadow = (w: World, node: Element) => /drop-shadow\(/.test(declared(w, node, 'filter') ?? '') || !['none', undefined].includes(declared(w, node, 'box-shadow'));
+  const holdsText = (node: Element) => Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? ''));
+
   // What the reader does to a capture, and the colour its mark had before.
   const acts = new WeakMap<World, { state: State; rest: string }>();
 
@@ -82,6 +92,15 @@ export function lookSteps(h: Helpers): StepDefinition[] {
       const lit = hexOf(ground(w, mark, state));
       if (lit !== colour || rest === colour) fail(`The mark goes from ${rest} to ${lit}, not to ${colour}`);
       drawn(w, mark, state);
+    } },
+    { pattern: /^every text of the (.+) is painted over the shadow of its (.+)$/, run: (w, name, kind) => {
+      const place = placeNamed(w, name);
+      const figure = place.querySelector(FIGURES[kind] ?? fail(`Unknown figure "${kind}"`)) ?? fail(`The ${name} has no ${kind}`);
+      if (!shownElement(w.sheet, figure, w.media) || !castsShadow(w, figure)) fail(`The ${kind} of the ${name} casts no shadow`);
+      const texts = all(place, '*').filter((node) => holdsText(node) && !figure.contains(node) && !node.closest('[aria-hidden="true"]') && shownElement(w.sheet, node, w.media));
+      if (!texts.length) fail(`The ${name} shows no text`);
+      const under = texts.filter((node) => !paintedOver(w, node, figure, place));
+      if (under.length) fail(`The shadow of the ${kind} falls over ${under.map((node) => `"${words(node.textContent ?? '').slice(0, 30)}"`).join(', ')}`);
     } }
   ];
 }
