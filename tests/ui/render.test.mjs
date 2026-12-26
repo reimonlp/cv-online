@@ -302,8 +302,8 @@ test('R23, R41 (S9, S49): Germinator shows one still phone capture, a screenshot
   assert.equal(phone.querySelector(':scope > figcaption').textContent.trim(), 'Clima · en vivo');
   assert.deepEqual([...document.querySelectorAll('#germinator .specs dt')].map((key) => key.textContent), ['Control', 'Central', 'Acceso']);
   assert.equal(document.querySelector('#germinator .bullets, #germinator .chips'), null, 'no bullets and no chips');
-  // Only the phone's bars and the badge's logo are decoration.
-  assert.deepEqual([...new Set([...document.querySelectorAll('#germinator [aria-hidden="true"]')].map((node) => node.className))], ['badge-logo', 'status', 'gesture']);
+  // Only the phone's bars, the mark that the capture enlarges and the badge's logo are decoration.
+  assert.deepEqual([...new Set([...document.querySelectorAll('#germinator [aria-hidden="true"]')].map((node) => node.getAttribute('class')))], ['badge-logo', 'status', 'enlarge', 'gesture']);
 });
 
 // R45: one Android phone for every phone capture on the site, with an address pill only for a website.
@@ -677,6 +677,20 @@ test('app screenshots are buttons that name what they enlarge, and photos are no
       assert.equal(button.getAttribute('type'), 'button');
       assert.equal(button.getAttribute('aria-label'), `${UI.viewer.open[language]}: ${button.querySelector('img').alt}`);
     }
+  }
+});
+
+test('R17, R25: every screenshot button, and nothing else, carries the mark that says it enlarges, which screen readers pass over', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = setup({ language, theme: 'dark', panel: 0 });
+    const buttons = [...document.querySelectorAll('[data-role="zoom"]')];
+    assert.equal(buttons.length, 6);
+    for (const button of buttons) {
+      assert.deepEqual([...button.children].map((child) => child.localName), ['img', 'svg'], `${button.closest('section').id} ${language}`);
+      const mark = button.lastElementChild;
+      assert.deepEqual(['class', 'aria-hidden'].map((name) => mark.getAttribute(name)), ['enlarge', 'true']);
+    }
+    assert.equal(document.querySelectorAll('.enlarge').length, buttons.length, 'nothing else carries it');
   }
 });
 

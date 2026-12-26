@@ -11,6 +11,7 @@ import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
 import { heroSteps } from './hero';
+import { lookSteps } from './look';
 
 export { createWorld, type PortfolioWorld as World } from './world';
 
@@ -675,6 +676,13 @@ const radiusOf = (w: PortfolioWorld, node: Element): string | undefined => {
   return value === 'inherit' && node.parentElement ? radiusOf(w, node.parentElement) : value;
 };
 const isRounded = (value: string | undefined) => value !== undefined && !isZeroLength(value) && value !== 'none';
+// Which corners of an element are rounded: 'top' and 'bottom' stand for both corners of that side.
+const cornersOf = (w: PortfolioWorld, node: Element) => {
+  const [a = '0', b = a, c = a, d = b] = splitSpaces((radiusOf(w, node) ?? '0').split('/')[0]);
+  const [topLeft, topRight, bottomRight, bottomLeft] = [a, b, c, d].map(isRounded);
+  if (topLeft !== topRight || bottomLeft !== bottomRight) return 'some';
+  return topLeft && bottomLeft ? 'top and bottom' : topLeft ? 'top' : bottomLeft ? 'bottom' : 'none';
+};
 // The Mate, Tinta y Disparate figure: the desktop window with the phone over it, and the block that holds them in the panel.
 const mateFigure = (w: PortfolioWorld) => query(w, '#disparate .mtd-tiles');
 const mateBlocks = (w: PortfolioWorld) => {
@@ -724,6 +732,7 @@ const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInR
 const project = projectSteps(helpers);
 const flow = flowSteps(helpers);
 const hero = heroSteps(helpers);
+const look = lookSteps(helpers);
 
 // ---------- Panels variety (R58): less content, one capture per panel, layouts, page buttons ----------
 
@@ -1202,6 +1211,7 @@ const definitions: StepDefinition[] = [
   ...project.steps,
   ...flow,
   ...hero,
+  ...look,
   ...varietyDefinitions,
   { pattern: /^I open the portfolio with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.open(); } },
   { pattern: /^I reload the portfolio$/, run: (w) => w.open(w.dom.window.location.href, 'reload') },
@@ -2670,13 +2680,14 @@ const definitions: StepDefinition[] = [
   } },
   { pattern: /^only the outer corners of the (.+) are rounded$/, run: (w, name) => {
     const frame = frameOf(w, name);
-    if (!isRounded(declared(w, frame, 'border-radius'))) fail(`The ${name} has no rounded corners`);
-    if (!['hidden', 'clip'].includes(declared(w, frame, 'overflow') ?? '')) fail(`The ${name} does not clip what is inside to its corners`);
+    if (cornersOf(w, frame) !== 'top and bottom') fail(`The ${name} has no rounded corners`);
+    // A window cuts what it holds to its corners. One that lets the mark of its capture out (R17) cannot: there its header rounds the top ones and its capture the bottom ones.
+    const cuts = ['hidden', 'clip'].includes(declared(w, frame, 'overflow') ?? '');
     const bar = barOf(w, name);
-    const inside = [bar, ...Array.from(bar.querySelectorAll('*')), ...Array.from(frame.querySelectorAll('[data-role="zoom"], .zoom, img'))];
-    for (const node of inside) {
-      const radius = radiusOf(w, node);
-      if (isRounded(radius)) fail(`Inside the ${name}, ${node.className || node.tagName} is rounded (${radius})`);
+    const captures = Array.from(frame.querySelectorAll('[data-role="zoom"], .zoom, img'));
+    for (const node of [bar, ...Array.from(bar.querySelectorAll('*')), ...captures]) {
+      const wanted = cuts ? 'none' : node === bar ? 'top' : captures.includes(node) ? 'bottom' : 'none';
+      if (cornersOf(w, node) !== wanted) fail(`Inside the ${name}, ${node.className || node.tagName} rounds these corners: ${cornersOf(w, node)}, not ${wanted}`);
     }
   } },
   { pattern: /^the Mate, Tinta y Disparate figure sits (beside|at the left of|on top of|<[A-Za-z0-9_]+>) the copy$/, run: (w, where) => {

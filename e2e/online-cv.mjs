@@ -899,7 +899,7 @@ flow('Flow 8 — Contrast', async () => {
 });
 
 flow('Flow 9 — Browser print', async () => {
-  const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];
+  const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.enlarge', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];
   // What prints (R7, R58): the ten page buttons, one capture per panel and the pieces each panel keeps.
   const printed = ['#ventiladores .board', ...PAGE_BUTTON_PANELS.map((id) => `#${id} .to-page a`),
     '#tareas-hogar .callout', '#tareas-hogar .android', '#menu .android', '#germinator .specs > div', '#germinator .hero-phone [data-role="zoom"]', '#germinator .hero-phone figcaption',
@@ -1120,6 +1120,28 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
   }
 });
 
+// The mark on the capture of a panel in view (R17). On the screen as it is: whether its circle is whole, with nothing over it, and the texts of the
+// panel it touches. With its figure set straight, where a frame's corner is the corner of its box: whether it hangs on the bottom left one and
+// whether it takes under 2 % of the capture.
+const ENLARGE_MARK = `((panel) => {
+  const [mark, ...others] = panel.querySelectorAll('.enlarge'); const button = mark.closest('[data-role="zoom"]'); const holder = button.closest('.droid, .browser, .screen');
+  const boxes = () => [mark, holder, button.querySelector('img')].map((node) => node.getBoundingClientRect());
+  const [{ left, top, right, bottom, width, height }] = boxes(); const [x, y] = [left + width / 2, top + height / 2];
+  const points = [0, 1, 2, 3, 4, 5, 6, 7].map((step) => step * Math.PI / 4).map((turn) => [x + .45 * width * Math.cos(turn), y + .45 * height * Math.sin(turn)]).concat([[x, y]]);
+  const touches = (line) => Math.hypot(Math.max(line.left - x, 0, x - line.right) / width, Math.max(line.top - y, 0, y - line.bottom) / height) < .5;
+  const texts = []; const walker = document.createTreeWalker(panel, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const { textContent, parentElement } = walker.currentNode; const range = document.createRange(); range.selectNodeContents(walker.currentNode);
+    if (textContent.trim() && !parentElement.closest('[aria-hidden="true"]') && ${SEEN}(parentElement) && [...range.getClientRects()].some(touches)) texts.push(textContent.trim());
+  }
+  const whole = points.every(([a, b]) => mark.contains(document.elementFromPoint(a, b))) && left >= 0 && right <= innerWidth && top >= 0 && bottom <= innerHeight;
+  holder.style.transform = 'none'; const [circle, frame, capture] = boxes(); holder.style.transform = '';
+  const shared = (from, to) => Math.max(0, Math.min(circle[to], capture[to]) - Math.max(circle[from], capture[from]));
+  return { others: others.length, whole, texts, circle: getComputedStyle(mark).borderRadius === '50%' && Math.abs(circle.width - circle.height) < 1,
+    onCorner: circle.left < frame.left && circle.right > frame.left && circle.top < frame.bottom && circle.bottom > frame.bottom,
+    little: shared('left', 'right') * shared('top', 'bottom') < .02 * capture.width * capture.height };
+})`;
+
 flow('Flow 13 — Screenshot viewer', async () => {
   // Read once the zoom's transition is over: on a loaded machine a fixed wait can land in the middle of it.
   const viewer = () => evaluate(`(async () => { const dialog = document.querySelector('[data-role="viewer"]'); const image = dialog?.querySelector('.viewer-image');
@@ -1281,6 +1303,52 @@ flow('Flow 13 — Screenshot viewer', async () => {
   await sleep(600);
   assert.equal((await viewer()).open, false, 'a tap beside the screenshot closes the viewer');
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+
+  // Step 8: the mark that says a capture enlarges, on the corner of the six and nowhere else.
+  for (const language of ['es', 'en']) {
+    await openIn(language);
+    for (const size of ['1440x900', '820x1180', '390x844', '360x640']) {
+      await viewport(size);
+      await settle();
+      for (const id of openers) {
+        await scrollToPanel(panelAt(id));
+        assert.deepEqual(await evaluate(`${ENLARGE_MARK}(document.getElementById('${id}'))`), { others: 0, circle: true, onCorner: true, whole: true, texts: [], little: true }, `${size} ${language}: the mark of ${id}`);
+      }
+      assert.equal(await count('.enlarge'), openers.length, `${size} ${language}: only the six captures carry it`);
+    }
+  }
+  // Pointed at, or reached with Tab, the circle takes the accent of the panel, which fills the button to its page.
+  const painted = async (selector) => { await evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))'); return evaluate(`getComputedStyle(document.querySelector('${selector}')).backgroundColor`); };
+  await openIn('es');
+  for (const id of openers) {
+    await scrollToPanel(panelAt(id));
+    const accent = await painted(`#${id} .to-page a`);
+    const point = await evaluate(`(() => { const { x, y, width, height } = document.querySelector('#${id} [data-role="zoom"]').getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2 }; })()`);
+    const rest = await painted(`#${id} .enlarge`);
+    await mouse('mouseMoved', point.x, point.y, { button: 'none' });
+    assert.notEqual(rest, accent, `${id}: the mark at rest`);
+    assert.equal(await painted(`#${id} .enlarge`), accent, `${id}: the mark of the capture pointed at`);
+    await mouse('mouseMoved', 1, 1, { button: 'none' });
+    assert.equal(await painted(`#${id} .enlarge`), rest, `${id}: the mark once the pointer leaves`);
+    await evaluate(`(() => { const stops = [...document.querySelectorAll('a[href], button')].filter((stop) => stop.getClientRects().length); stops[stops.indexOf(document.querySelector('#${id} [data-role="zoom"]')) - 1].focus({ preventScroll: true }); })()`);
+    await press('Tab');
+    assert.equal(await evaluate(`document.activeElement === document.querySelector('#${id} [data-role="zoom"]')`), true, `${id}: Tab reaches the capture`);
+    assert.equal(await painted(`#${id} .enlarge`), accent, `${id}: the mark of the capture reached with Tab`);
+    await scrollToPanel(panelAt(id));
+    await clickOn(`#${id} .enlarge`);
+    await sleep(250);
+    const { open: opened, alt } = await viewerNow();
+    assert.deepEqual([opened, alt], [true, (panel(id).app ?? panel(id).shots[0]).alt.es], `${id}: a click on the mark opens its capture`);
+    await press('Escape');
+    await sleep(150);
+    assert.equal(await roleOf(`#${id} .enlarge`), 'ignored', `${id}: the mark is not read`);
+  }
+  assert.deepEqual((await readerTree()).filter(({ role, name }) => role === 'button' && name.startsWith(UI.viewer.open.es)).map(({ name }) => name),
+    openers.map((id) => `${UI.viewer.open.es}: ${(panel(id).app ?? panel(id).shots[0]).alt.es}`), 'each button keeps its name');
+  for (const { id } of PAGES) {
+    await open({ path: `${id}/` });
+    assert.equal(await count('.enlarge, [data-role="zoom"]'), 0, `${id}/: its captures do not enlarge and do not say so`);
+  }
 });
 
 flow('Flow 14 — Germinator captures', async () => {
@@ -3301,7 +3369,12 @@ flow('Flow 31 — Window frames', async () => {
       return { id: bar.closest('section').id, title: bar.querySelector('.addr').textContent, controls: [...bar.querySelectorAll('.ctl i')].map((glyph) => glyph.className),
         dots: [...bar.querySelectorAll('i')].filter((glyph) => getComputedStyle(glyph).borderRadius === '50%').length, paint: style.backgroundColor + ' ' + style.color,
         height: bar.getBoundingClientRect().height, frameWidth: frame.getBoundingClientRect().width, frameRadius: radius(frame),
-        inner: [radius(bar.querySelector('.ctl i')), radius(frame.querySelector('img')), radius(frame.querySelector('[data-role="zoom"]'))] }; });
+        inner: ['.ctl i', '.addr'].map((selector) => radius(bar.querySelector(selector))),
+        // What the header and the capture round is the window's own corner, whether the window cuts them to it or they follow it.
+        ends: [bar, ...frame.querySelectorAll('[data-role="zoom"], img')].map((node) => { const style = getComputedStyle(node); const top = node === bar;
+          const own = ['TopLeft', 'TopRight'].map((side) => parseFloat(style['border' + side + 'Radius'])); const other = ['BottomLeft', 'BottomRight'].map((side) => parseFloat(style['border' + side + 'Radius']));
+          const [outer, inner] = top ? [own, other] : [other, own]; const cut = getComputedStyle(frame).overflow === 'hidden';
+          return inner.every((value) => value === 0) && outer.every((value) => cut ? value === 0 : value > 0 && value <= radius(frame)); }) }; });
   })()`);
   for (const language of ['es', 'en']) {
     await openIn(language);
@@ -3317,7 +3390,7 @@ flow('Flow 31 — Window frames', async () => {
       for (const bar of bars) {
         assert.equal(bar.title, titles[bar.id], `${at}: ${bar.id} header`);
         assert.deepEqual([bar.controls, bar.dots], [['min', 'max', 'cls'], 0], `${at}: ${bar.id} glyphs, no dots`);
-        assert.ok(bar.frameRadius > 0 && bar.inner.every((radius) => radius === 0), `${at}: ${bar.id} only the outer corners are rounded`);
+        assert.ok(bar.frameRadius > 0 && bar.inner.every((radius) => radius === 0) && bar.ends.every(Boolean), `${at}: ${bar.id} only the outer corners are rounded`);
         heights[`${bar.id} ${size}`] = [bar.height, bar.frameWidth];
       }
       assert.equal(new Set(bars.map((bar) => bar.paint)).size, 1, `${at}: one header style`);

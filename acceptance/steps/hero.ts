@@ -8,7 +8,6 @@ import {
   buttonStyle, coloursIn, drawsBorder, drawsNothing, firstColumn, isDarkInk, isFocusRing, isHairline, lengthOf,
   movesOffTheStart, ringsInside, sealBox, splitSpaces
 } from '../oracle';
-import { mediaMatches, parseStylesheet, specificity } from './css';
 import { reachableByTab, shownElement, shownText, spokenText } from './pieces';
 import type { Helpers } from './project';
 import type { PortfolioWorld as World } from './world';
@@ -224,14 +223,7 @@ export function heroSteps(h: Helpers): StepDefinition[] {
   const hovered = new WeakMap<World, Element>();
   // What the cascade gives an element, at rest or with the pointer over it.
   const under = (w: World, node: Element, property: string, pointed: boolean) => {
-    const found = parseStylesheet(w.cssSource)
-      .filter((rule) => rule.declarations.has(property) && rule.conditions.every((condition) => mediaMatches(condition, w.media)))
-      .flatMap((rule) => rule.selectors.filter((selector) => {
-        if (/:(focus|active)|::/.test(selector) || (!pointed && /:hover\b/.test(selector))) return false;
-        try { return node.matches(selector.replace(/:hover\b/g, '') || '*'); } catch { return false; }
-      }).map((selector) => ({ declaration: rule.declarations.get(property)!, weight: specificity(selector), order: rule.order })));
-    found.sort((a, b) => Number(a.declaration.important) - Number(b.declaration.important) || a.weight - b.weight || a.order - b.order);
-    const value = found.at(-1)?.declaration.value;
+    const value = w.sheet.value(node, property, w.media, pointed ? { state: 'hover' } : {});
     return value === undefined ? undefined : words(w.sheet.resolve(node, value, w.media));
   };
   const ringed = (w: World, node: Element, pointed: boolean) => isFocusRing(under(w, node, 'outline', pointed), under(w, node, 'box-shadow', pointed));

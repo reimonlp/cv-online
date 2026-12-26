@@ -51,11 +51,14 @@ function responsive(src, site) {
 export const image = (document, src, alt = '', extra = {}, site = ROOT.portfolio) =>
   h(document, 'img', { src: `${site}${src}`, alt, loading: 'lazy', decoding: 'async', ...responsive(src, site), ...(site === ROOT.page ? fullSize(src) : {}), ...extra });
 
+// The mark on the corner of a capture's frame that says it enlarges (R17). Screen readers get that from the button's name.
+const ENLARGE = '<svg class="enlarge" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+
 // A screenshot the viewer can enlarge: activating it opens the full file in ui/viewer.
 // `extra` reaches the image, e.g. the width and height that reserve the box of a capture shown whole.
 const zoomable = (document, language, shot, extra = {}) =>
   h(document, 'button', { type: 'button', class: 'zoom', 'data-role': 'zoom', 'aria-label': `${UI.viewer.open[language]}: ${shot.alt[language]}` },
-    image(document, shot.src, shot.alt[language], extra));
+    image(document, shot.src, shot.alt[language], extra), svg(document, ENLARGE));
 
 // A title with one emphasised fragment, e.g. "bdd-" + <em>pipeline</em>.
 export function emphasised(document, title, highlight) {

@@ -571,7 +571,7 @@ a { color: inherit; }
    Every measure is in em of one font size that follows the width of the figure or phone (container query
    units, clamped), so on a phone the controls stay smaller than the capture's text. Neither is macOS. */
 
-/* A window: only its outer corners are rounded; the header, the address and the capture inside are square. */
+/* A window: only its outer corners are rounded; the address and the controls are square, and so are the header and the capture inside. */
 .mtd-tiles, #curso-inicial .art-figure, #pyzza .art-figure { container-type: inline-size; }
 :is(.mtd-desk, .browser) {
   --chrome: clamp(5px, 1.6cqi, 11px);
@@ -1502,6 +1502,42 @@ a { color: inherit; }
 .zoom { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: inherit; background: none; font: inherit; color: inherit; cursor: zoom-in; }
 .zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
 
+/* The mark that says a capture enlarges, over the corner of its frame, where it covers next to nothing of the capture (R17).
+   It belongs to the button, so it opens the viewer too; the frame's box places it. */
+.enlarge {
+  position: absolute;
+  bottom: -10px;
+  left: -10px;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border: 1px solid #ffffff66;
+  border-radius: 50%;
+  background: #0b0d10;
+  color: #fff;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  box-shadow: 0 6px 16px #0009;
+}
+:is(.zoom:hover, .zoom:focus-visible) .enlarge { border-color: transparent; background: var(--c, var(--accent)); color: #0b0d10; }
+:is(.hero-phone .droid, #cinema .screen, .browser:has(.zoom)) { position: relative; }
+/* The tabs of a phone's app start right at that corner: its mark hangs further out, clear of the first one's name. */
+.hero-phone .enlarge { left: -20px; }
+/* A window that lets its mark out cannot cut what it holds: its header and its capture round its corners (R43). */
+.browser:has(.zoom) { overflow: visible; }
+.browser:has(.zoom) .bar { border-radius: .6em .6em 0 0; }
+.browser:has(.zoom) :is(.zoom, .zoom img) { border-radius: 0 0 .6em .6em; }
+@media (max-width: 719px) {
+  /* Clear of the caption or the label right under the frame. */
+  .enlarge { bottom: -2px; left: -13px; width: 32px; height: 32px; padding: 7px; }
+  .hero-phone .enlarge { left: -24px; }
+}
+
 html:has(.viewer[open]) { overflow: hidden; }
 .viewer { width: 100vw; max-width: none; height: 100svh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #fff; overflow: hidden; }
 .viewer::backdrop { background: #07080bf2; }
@@ -1537,7 +1573,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   :root { color-scheme: light; }
   html { scroll-snap-type: none; }
   body { background: #fff; color: #111; }
-  .corner-controls, .progress, .controls, .art-bg, .ghost, .hero .portrait, .contact .mark { display: none; }
+  .corner-controls, .progress, .controls, .art-bg, .ghost, .hero .portrait, .contact .mark, .enlarge { display: none; }
   .panel::before, .panel::after { display: none; }
 
   /* Panels hard-code their screen palettes; on paper every panel turns into ink on white. A window frame

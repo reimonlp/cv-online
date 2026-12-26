@@ -135,23 +135,29 @@ export function mediaMatches(query: string, media: Media): boolean {
 const PSEUDO_ELEMENT = /::?(before|after|first-line|first-letter|marker|placeholder|backdrop)\s*$/;
 
 export function specificity(selector: string): number {
-  // :is() and :not() weigh as their most specific argument, as the browser counts them; :where() weighs nothing.
+  // :is(), :not() and :has() weigh as their most specific argument, as the browser counts them; :where() weighs nothing.
   const flat = selector.replace(PSEUDO_ELEMENT, '').replace(/:where\([^)]*\)/g, '');
-  const text = flat.replace(/:(?:is|not)\(([^()]*)\)/g, (_, list: string) =>
+  const text = flat.replace(/:(?:is|not|has)\(([^()]*)\)/g, (_, list: string) =>
     ' ' + list.split(',').map((part) => part.trim()).reduce((best, part) => (specificity(part) > specificity(best) ? part : best), ''));
   const ids = (text.match(/#[\w-]+/g) ?? []).length;
-  const classes = (text.match(/\.[\w-]+|\[[^\]]*\]|:(?!is\b|not\b|where\b)[\w-]+/g) ?? []).length;
+  const classes = (text.match(/\.[\w-]+|\[[^\]]*\]|:(?!is\b|not\b|has\b|where\b)[\w-]+/g) ?? []).length;
   const types = (text.replace(/\[[^\]]*\]|\([^)]*\)/g, '').match(/(^|[\s>+~(])[a-z][\w-]*/gi) ?? []).length;
   return ids * 10000 + classes * 100 + types;
 }
 
-function selectorMatches(element: Element, selector: string) {
-  try { return element.matches(selector.replace(PSEUDO_ELEMENT, '') || '*'); } catch { return false; }
+/** What the reader does to an element, or to the control that holds it: points at it, or reaches it with the keyboard. */
+export type State = 'hover' | 'focus';
+const STATES: Record<State, RegExp> = { hover: /:hover\b/g, focus: /:focus(-visible)?(?![\w-])/g };
+
+// jsdom has no pointer: a rule for a state applies as if its element were in it, when the step says so.
+function selectorMatches(element: Element, selector: string, state?: State) {
+  const plain = selector.replace(PSEUDO_ELEMENT, '');
+  try { return element.matches((state ? plain.replace(STATES[state], '') : plain) || '*'); } catch { return false; }
 }
 
 export interface Stylesheet {
   /** The value the cascade gives a property on an element, or undefined when no rule sets it. */
-  value(element: Element, property: string, media: Media, { pseudo }?: { pseudo?: boolean }): string | undefined;
+  value(element: Element, property: string, media: Media, { pseudo, state }?: { pseudo?: boolean; state?: State }): string | undefined;
   /** The same, taking the nearest ancestor that sets it for inherited properties. */
   inherited(element: Element, property: string, media: Media): string | undefined;
   /** A value with its var(--name) references replaced by what the element inherits. */
@@ -176,13 +182,13 @@ function readStylesheet(source: string): Stylesheet {
     if (!applying.has(key)) applying.set(key, rules.filter((rule) => rule.declarations.has(property) && rule.conditions.every((condition) => mediaMatches(condition, media))));
     return applying.get(key)!;
   };
-  const value: Stylesheet['value'] = (element, property, media, { pseudo = false } = {}) => {
+  const value: Stylesheet['value'] = (element, property, media, { pseudo = false, state } = {}) => {
     let best: { declaration: Declaration; weight: number[] } | undefined;
     for (const rule of rulesFor(property, media)) {
       const declaration = rule.declarations.get(property)!;
       for (const selector of rule.selectors) {
         const isPseudo = PSEUDO_ELEMENT.test(selector);
-        if (isPseudo !== pseudo || !selectorMatches(element, selector)) continue;
+        if (isPseudo !== pseudo || !selectorMatches(element, selector, state)) continue;
         const weight = [declaration.important ? 1 : 0, specificity(selector), rule.order];
         if (!best || weight[0] > best.weight[0] || (weight[0] === best.weight[0] && (weight[1] > best.weight[1] || (weight[1] === best.weight[1] && weight[2] > best.weight[2])))) {
           best = { declaration, weight };

@@ -77,7 +77,7 @@ Feature: Window frames
       | 390x844 | Mate, Tinta y Disparate desktop window |
       | 360x640 | Curso Inicial window                   |
 
-  # Only the window's outer corners are rounded: the address field, the controls and the capture inside are square (R43).
+  # Only the window's outer corners are rounded: the address field and the controls are square, and so is the capture but where its corners are the window's own (R43).
   @s67
   # Window frames 6
   Scenario: Window frames 6

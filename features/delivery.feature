@@ -105,7 +105,7 @@ Feature: Delivery
       | IGA           | https://igalaplata.com.ar/              | Sitio de IGA La Plata      |
       | Aguas Grandes | https://www.instagram.com/aguasgrandes/ | Aguas Grandes en Instagram |
 
-  # Print hides the controls, the hero buttons and portrait, and decorative artwork (R7).
+  # Print hides the controls, the hero buttons and portrait, the mark of the captures that enlarge, and decorative artwork (R7, R17).
   @s55
   # Delivery 10
   Scenario: Delivery 10
@@ -114,16 +114,17 @@ Feature: Delivery
     Then the <piece> is not printed
 
     Examples:
-      | piece                 |
-      | corner controls       |
-      | progress bar          |
-      | hero buttons          |
-      | hero portrait         |
-      | background artwork    |
-      | Given/When/Then ghost |
-      | fan                   |
-      | golden diagonal       |
-      | contact watermark     |
+      | piece                             |
+      | corner controls                   |
+      | progress bar                      |
+      | hero buttons                      |
+      | hero portrait                     |
+      | mark of the captures that enlarge |
+      | background artwork                |
+      | Given/When/Then ghost             |
+      | fan                               |
+      | golden diagonal                   |
+      | contact watermark                 |
 
   # Print is not a screen size: the board render, every text and link a screen size trims, and every caption print; every project panel with a link to its project page prints it; Pyzza! prints its costing capture in its window with its header; the Student Union panel prints its photo, lead and two figures; the FAU panel prints its checklist, tiles and the photo; Mate, Tinta y Disparate prints its flow and its desktop window with its header; Curso Inicial prints its capture of the timetable in its window with its header and its seal; reiBOT prints its chips and its sample chat, the quoted messages included (R7, R29, R32, R35, R37, R43, R46, R58).
   @s5 @s6 @s55 @s83

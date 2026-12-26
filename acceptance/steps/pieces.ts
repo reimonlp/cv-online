@@ -40,6 +40,8 @@ const SELECTORS: Record<string, string> = {
   // The costing capture's own thumbnail (the fourth) is drawn only below 960px, where the browser window is not; the other three always show.
   'captions under the Germinator screenshots': '#germinator figcaption',
   'Germinator capture': '#germinator [data-role="zoom"]',
+  // The two arrows on the corner of every capture the viewer enlarges (R17).
+  'mark of the captures that enlarge': '.enlarge',
   // The panels' captures keep their caption in the markup for the viewer; the panel neither shows nor reads it (R25, R58).
   'caption of the Tareas Hogar capture': '#tareas-hogar figcaption',
   'caption of the Menú capture': '#menu figcaption',

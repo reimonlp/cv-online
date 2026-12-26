@@ -265,3 +265,48 @@ Feature: Design
     Given I open the portfolio with no stored language
     When I hover over the contact button of the hero
     Then a ring shows around the contact button of the hero
+
+  # A capture that enlarges says so at every size: two arrows in a dark circle on the bottom left corner of its frame. The mark belongs to the button that opens the viewer, and nothing else carries it (R17).
+  # Design 19
+  Scenario: Design 19
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the capture of the <panel> panel carries, on the bottom left corner of its frame, the mark that says it enlarges
+    And the page has 6 of those marks, each in a screenshot button of its own
+
+    Examples:
+      | size     | panel               |
+      | 1440x900 | Tareas Hogar        |
+      | 1440x900 | Menú                |
+      | 1440x900 | Germinator          |
+      | 1440x900 | Cinema CEFI         |
+      | 1440x900 | Curso Inicial 2022  |
+      | 1440x900 | vegan pizza venture |
+      | 360x640  | Tareas Hogar        |
+      | 360x640  | Menú                |
+      | 360x640  | Germinator          |
+      | 360x640  | Cinema CEFI         |
+      | 360x640  | Curso Inicial 2022  |
+      | 360x640  | vegan pizza venture |
+
+  # The mark takes the accent of its panel while the button of its capture is pointed at or focused (R17).
+  # Design 20
+  Scenario: Design 20
+    Given I open the portfolio with no stored language
+    When I <action> the capture of the <panel> panel
+    Then the mark on the capture of the <panel> panel takes <accent>
+
+    Examples:
+      | action                  | panel               | accent                 |
+      | hover over              | Tareas Hogar        | the sage #9ed0b4       |
+      | hover over              | Menú                | the terracotta #f58e5b |
+      | hover over              | Germinator          | the green #00d97a      |
+      | hover over              | Cinema CEFI         | the amber #ffc65c      |
+      | hover over              | Curso Inicial 2022  | the gold #ffc50f       |
+      | hover over              | vegan pizza venture | the light blue #8bbce8 |
+      | focus with the keyboard | Tareas Hogar        | the sage #9ed0b4       |
+      | focus with the keyboard | Menú                | the terracotta #f58e5b |
+      | focus with the keyboard | Germinator          | the green #00d97a      |
+      | focus with the keyboard | Cinema CEFI         | the amber #ffc65c      |
+      | focus with the keyboard | Curso Inicial 2022  | the gold #ffc50f       |
+      | focus with the keyboard | vegan pizza venture | the light blue #8bbce8 |

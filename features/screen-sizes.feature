@@ -118,7 +118,7 @@ Feature: Screen sizes
       | reiBOT's chips                            |
       | fan controller's board render description |
 
-  # Pieces that repeat or decorate content read elsewhere stay hidden from screen readers: reiBOT's phone header and input bar, the Curso Inicial window header and the ghost (R25, R43, R46).
+  # Pieces that repeat or decorate content read elsewhere stay hidden from screen readers: reiBOT's phone header and input bar, the Curso Inicial window header, the mark of the captures that enlarge and the ghost (R25, R43, R46, R17).
   @s13 @s28 @s68 @s81
   # Screen sizes 8
   Scenario: Screen sizes 8
@@ -126,11 +126,12 @@ Feature: Screen sizes
     Then the <piece> is hidden from screen readers
 
     Examples:
-      | piece                       |
-      | reiBOT's phone header       |
-      | reiBOT's phone input bar    |
-      | Curso Inicial window header |
-      | Given/When/Then ghost       |
+      | piece                             |
+      | reiBOT's phone header             |
+      | reiBOT's phone input bar          |
+      | Curso Inicial window header       |
+      | mark of the captures that enlarge |
+      | Given/When/Then ghost             |
 
   # Screen readers get the line saying what each bdd-pipeline role does at every screen size (R25).
   @s13

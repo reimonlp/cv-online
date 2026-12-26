@@ -578,5 +578,122 @@
       "text" : "a ring shows around the contact button of the hero"
     } ],
     "examples" : [ ]
+  }, {
+    "name" : "Design 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the capture of the <panel> panel carries, on the bottom left corner of its frame, the mark that says it enlarges",
+      "parameters" : [ "panel" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the page has 6 of those marks, each in a screenshot button of its own"
+    } ],
+    "examples" : [ {
+      "size" : "1440x900",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Menú"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Germinator"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Cinema CEFI"
+    }, {
+      "size" : "1440x900",
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "size" : "1440x900",
+      "panel" : "vegan pizza venture"
+    }, {
+      "size" : "360x640",
+      "panel" : "Tareas Hogar"
+    }, {
+      "size" : "360x640",
+      "panel" : "Menú"
+    }, {
+      "size" : "360x640",
+      "panel" : "Germinator"
+    }, {
+      "size" : "360x640",
+      "panel" : "Cinema CEFI"
+    }, {
+      "size" : "360x640",
+      "panel" : "Curso Inicial 2022"
+    }, {
+      "size" : "360x640",
+      "panel" : "vegan pizza venture"
+    } ]
+  }, {
+    "name" : "Design 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the portfolio with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <action> the capture of the <panel> panel",
+      "parameters" : [ "action", "panel" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the mark on the capture of the <panel> panel takes <accent>",
+      "parameters" : [ "panel", "accent" ]
+    } ],
+    "examples" : [ {
+      "action" : "hover over",
+      "panel" : "Tareas Hogar",
+      "accent" : "the sage #9ed0b4"
+    }, {
+      "action" : "hover over",
+      "panel" : "Menú",
+      "accent" : "the terracotta #f58e5b"
+    }, {
+      "action" : "hover over",
+      "panel" : "Germinator",
+      "accent" : "the green #00d97a"
+    }, {
+      "action" : "hover over",
+      "panel" : "Cinema CEFI",
+      "accent" : "the amber #ffc65c"
+    }, {
+      "action" : "hover over",
+      "panel" : "Curso Inicial 2022",
+      "accent" : "the gold #ffc50f"
+    }, {
+      "action" : "hover over",
+      "panel" : "vegan pizza venture",
+      "accent" : "the light blue #8bbce8"
+    }, {
+      "action" : "focus with the keyboard",
+      "panel" : "Tareas Hogar",
+      "accent" : "the sage #9ed0b4"
+    }, {
+      "action" : "focus with the keyboard",
+      "panel" : "Menú",
+      "accent" : "the terracotta #f58e5b"
+    }, {
+      "action" : "focus with the keyboard",
+      "panel" : "Germinator",
+      "accent" : "the green #00d97a"
+    }, {
+      "action" : "focus with the keyboard",
+      "panel" : "Cinema CEFI",
+      "accent" : "the amber #ffc65c"
+    }, {
+      "action" : "focus with the keyboard",
+      "panel" : "Curso Inicial 2022",
+      "accent" : "the gold #ffc50f"
+    }, {
+      "action" : "focus with the keyboard",
+      "panel" : "vegan pizza venture",
+      "accent" : "the light blue #8bbce8"
+    } ]
   } ]
 }

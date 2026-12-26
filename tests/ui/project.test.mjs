@@ -33,6 +33,7 @@ test('every page renders its data in either language, with a layout of its own a
     assert.ok(document.querySelector('main').classList.length > 0, `${page.id}: a layout of its own names its main`);
     assert.equal(document.querySelectorAll('main .num').length, 0, page.id);
     assert.deepEqual([...document.querySelectorAll('.tag')].map((node) => node.textContent), page.sections.map((section) => sectionName(section)[language]));
+    assert.equal(document.querySelectorAll('[data-role="zoom"], .enlarge').length, 0, `${page.id}: its captures do not enlarge and do not say so (R17, R58)`);
     assert.equal(document.querySelectorAll('main section:not(section section)').length, page.sections.length + 2);
   }
 });
