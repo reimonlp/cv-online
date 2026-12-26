@@ -4522,12 +4522,14 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
 
-  // Step 2: the panel's orchid button in the card over the kiosk photo, at every size, with no screenshot; it opens the page in the stored language; the toggle and the way back.
+  // Step 2: the panel's orchid button in the card beside the kiosk photo from 960px and under it below, at every size, with no screenshot; it opens the page in the stored language; the toggle and the way back.
   for (const size of FIT_SIZES) {
     await openIn('en', '#turnero', size);
     const shown = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
       return [${SEEN}(link), style.backgroundColor, style.color, document.querySelectorAll('#turnero [data-role="zoom"]').length, [...document.querySelectorAll('#turnero .chips li')].map((node) => node.textContent)]; })()`);
     assert.deepEqual(shown, [true, ORCHID, 'rgb(26, 11, 25)', 0, ['React', 'MySQL', 'Docker', 'Java']], `${size}: the orchid detail button shows, with the chips and no screenshot`);
+    const { areas, card } = await kioskIn('panel');
+    assert.ok(widthOf(size) >= 960 ? card.right <= areas.queues.left : card.top >= areas.queues.bottom, `${size}: the card ${widthOf(size) >= 960 ? 'beside' : 'under'} the kiosk photo`);
   }
   await openIn('en', '#turnero');
   const button = await evaluate(`(() => { const link = document.querySelector('#turnero .to-page a'); const style = getComputedStyle(link);
@@ -6156,15 +6158,18 @@ const TRANSITIONS = `(() => {
     const loaded = () => Boolean(entry) && performance.getEntriesByName(new URL(entry, location.href).href).length > 0;
     const chain = () => [...document.querySelectorAll('.bd-case [data-row]')].map((row) => row.dataset.state);
     // The kiosk photo as it travels (step 3f), at the start, the middle and the end: the size of its group and of the two pictures of it that
-    // cross inside, as pictures of their own proportion. Read by moving its clock and putting it back, with no frame drawn in between.
+    // cross inside, as pictures of their own proportion, and where the group stands. Read by moving its clock and putting it back, with no frame
+    // drawn in between.
     const kiosk = () => {
       const moving = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement === '::view-transition-group(tn-photo)');
       const clocks = moving.map((animation) => animation.currentTime);
+      const places = [];
       const sizes = moving.length ? [0, 300, 599].map((time) => { moving.forEach((animation) => { animation.currentTime = time; });
+        const { e, f } = new DOMMatrix(getComputedStyle(document.documentElement, '::view-transition-group(tn-photo)').transform); places.push([e, f]);
         return ['group', 'old', 'new'].map((piece) => { const { width, height } = getComputedStyle(document.documentElement, '::view-transition-' + piece + '(tn-photo)'); return [parseFloat(width), parseFloat(height)]; }); }) : [];
       moving.forEach((animation, index) => { animation.currentTime = clocks[index]; });
       const photo = document.querySelector(':is(#turnero .work-photo, .tn-photo) img')?.getBoundingClientRect();
-      return { sizes, end: photo && [photo.width, photo.height] };
+      return { sizes, places, end: photo && [photo.width, photo.height], stands: photo && [photo.left, photo.top] };
     };
     const record = { at: Date.now(), from: navigation.activation?.from?.url ?? null, transition: Boolean(transition), animations: [], flowing: [], done: !transition };
     window.__reveals.push(record);
@@ -6220,11 +6225,12 @@ const transitions = async (languages, sizes, half) => {
     for (const name of names) assert.equal(timing[`::view-transition-group(${name})`], 600, `${how}: ${name} travels in 0.6 s`);
   };
   // Step 3f: the kiosk photo shows the same part on both sides, so it only moves and scales, and it ends as the page has it.
-  const keepsItsShape = ({ kiosk: { sizes, end } }, size, how) => {
+  const keepsItsShape = ({ kiosk: { sizes, places, end, stands } }, size, how) => {
     const shape = kioskShape(widthOf(size));
     assert.equal(sizes.length, 3, `${how}: the kiosk photo travels`);
     for (const [width, height] of [...sizes.flat(), end]) assert.ok(Math.abs(width / height - shape) < 0.01, `${how}: the kiosk photo at ${width}x${height} keeps its proportion, ${shape.toFixed(3)}`);
     for (const [width] of sizes.at(-1)) assert.ok(Math.abs(width - end[0]) < 2, `${how}: the kiosk photo ends ${width}px wide, and the page has it at ${end[0]}px`);
+    assert.ok(stands.every((at, axis) => Math.abs(places.at(-1)[axis] - at) < 2), `${how}: the kiosk photo ends at ${places.at(-1)}, and the page has it at ${stands}: no jump`);
   };
   const via = async (how, go) => { const since = await evaluate('Date.now()'); await go(); return arrival(since, how); };
   const history = (step) => via(step < 0 ? 'back' : 'forward', () => evaluate(`history.go(${step})`));
