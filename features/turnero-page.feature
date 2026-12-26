@@ -110,25 +110,29 @@ Feature: Turnero page
       | Spanish  | Turnero del CED  | La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había. |
       | English  | CED queue system | The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.                  |
 
-  # The hero is the panel's: its kiosk photo spans the screen edge to edge at every width, fading into the page at its foot, a still image that is not enlarged; over the photo's foot, at its bottom left at every width, floats the card with the orchid rule at its left, holding the label, the title, the pitch, the facts and the buttons; neither causes sideways scroll (R51, R17, R14).
-  @s6 @s10 @s11 @s12
+  # The hero is the panel's: the photo of the kiosk heads it, a still image that is not enlarged, edge to edge of the screen below 960px and at the right, beside the card, from 960px, fading into the page at its foot; over that foot, at the bottom left at every width, floats the card with the orchid rule at its left, holding the label, the title, the pitch, the facts and the buttons; neither causes sideways scroll (R51, R17, R14).
+  @s3 @s7
   # Turnero page 10
   Scenario: Turnero page 10
     Given the screen is <size>
     And I open the Turnero project page in <language>
-    Then the hero of the Turnero project page shows the panel's kiosk photo described as "<photo>", edge to edge of the screen, fading into the page at its foot
+    Then the hero of the Turnero project page shows the panel's kiosk photo described as "<photo>"
+    And the kiosk photo of the Turnero project page's hero stands <place>
+    And the kiosk photo of the Turnero project page's hero fades into the page at its foot
     And the kiosk photo of the Turnero project page's hero is not a button
     And the card of the Turnero project page floats over the foot of the photo at its bottom left, with an orchid rule at its left
     And the card of the Turnero project page holds, in order, the label, the title, the pitch, the facts and the buttons
     And neither the photo nor the card of the Turnero project page reaches past the screen's width
 
     Examples:
-      | size      | language | photo                                                       |
-      | 360x640   | Spanish  | El tótem de la fotocopiadora con las seis colas para elegir |
-      | 390x844   | English  | The copy centre kiosk with its six queues to choose from    |
-      | 768x1024  | Spanish  | El tótem de la fotocopiadora con las seis colas para elegir |
-      | 1440x900  | English  | The copy centre kiosk with its six queues to choose from    |
-      | 1920x1080 | Spanish  | El tótem de la fotocopiadora con las seis colas para elegir |
+      | size      | language | place                         | photo                                                       |
+      | 360x640   | Spanish  | edge to edge of the screen    | El tótem de la fotocopiadora con las seis colas para elegir |
+      | 390x844   | English  | edge to edge of the screen    | The copy centre kiosk with its six queues to choose from    |
+      | 768x1024  | Spanish  | edge to edge of the screen    | El tótem de la fotocopiadora con las seis colas para elegir |
+      | 959x900   | English  | edge to edge of the screen    | The copy centre kiosk with its six queues to choose from    |
+      | 960x900   | Spanish  | at the right, beside the card | El tótem de la fotocopiadora con las seis colas para elegir |
+      | 1440x900  | English  | at the right, beside the card | The copy centre kiosk with its six queues to choose from    |
+      | 1920x1080 | Spanish  | at the right, beside the card | El tótem de la fotocopiadora con las seis colas para elegir |
 
   # The header's two buttons: the jump to the contact and the jump to the screens (R51).
   @s6 @s17
@@ -387,8 +391,8 @@ Feature: Turnero page
     Then the Turnero project page is open in the same tab
     And the Turnero project page is in English
 
-  # The Turnero panel: a full-bleed photo of the kiosk behind the copy, decorative and not enlarged; its lead, four chips and its one link; the monitor, desk and settings captures left it (R51, R17, R58).
-  @s64 @s81
+  # The Turnero panel: the photo of the kiosk, decorative and not enlarged, and the copy on a card, with its lead, four chips and its one link; the monitor, desk and settings captures left it (R51, R17, R58).
+  @s1 @s11
   # Turnero page 29
   Scenario: Turnero page 29
     Given I open the portfolio in <language>
@@ -484,3 +488,170 @@ Feature: Turnero page
       | English  | 2        | 02 ·   | The database numbers it | #c8102e |
       | Spanish  | 3        | 03 ·   | El puente lo imprime    | #c8102e |
       | English  | 4        | 04 ·   | The ticket comes out    | #c8102e |
+
+  # At each width the panel and the page show the same part of the photo across: from the kiosk's title to the logo below 960px, up to the end of the title from 960 to 1279px, all of it from 1280px; so the photo does not change its shape when it travels from one to the other, and on the panel it has that shape before its file has loaded (R51, R59).
+  @s4 @s9 @s10
+  # Turnero page 35
+  Scenario: Turnero page 35
+    Given the screen is <size>
+    And I build the portfolio
+    Then the Turnero del CED panel and the Turnero project page show the same part of the kiosk photo across, from x <from> to x <to> of the picture
+    And the kiosk photo of the Turnero del CED panel has the shape of that part before its file has loaded
+
+    Examples:
+      | size      | from | to   |
+      | 360x640   | 326  | 1545 |
+      | 390x844   | 326  | 1545 |
+      | 768x1024  | 326  | 1545 |
+      | 959x900   | 326  | 1545 |
+      | 960x900   | 0    | 1240 |
+      | 1024x768  | 0    | 1240 |
+      | 1279x720  | 0    | 1240 |
+      | 1280x720  | 0    | 1560 |
+      | 1920x1080 | 0    | 1560 |
+
+  # The part of the photo that shows, at each of its three stretches of width, holds the icons and the names of the six queues and the kiosk's title above them, by where they are in the pixels of the picture (R51).
+  @s4 @s5
+  # Turnero page 36
+  Scenario: Turnero page 36
+    Given the screen is <size>
+    And I build the portfolio
+    Then the part of the kiosk photo that the Turnero del CED panel and the Turnero project page show holds the <piece>, at x <left> to <right> and y <top> to <bottom> of the picture
+
+    Examples:
+      | size     | piece                             | left | right | top | bottom |
+      | 390x844  | icons and names of the six queues | 500  | 1200  | 608 | 1112   |
+      | 390x844  | kiosk's title                     | 372  | 1212  | 424 | 494    |
+      | 1024x768 | icons and names of the six queues | 500  | 1200  | 608 | 1112   |
+      | 1024x768 | kiosk's title                     | 372  | 1212  | 424 | 494    |
+      | 1440x900 | icons and names of the six queues | 500  | 1200  | 608 | 1112   |
+      | 1440x900 | kiosk's title                     | 372  | 1212  | 424 | 494    |
+
+  # One picture of the kiosk on the whole site, the same file on the panel and on the page, with a narrower copy (R51, R15).
+  @s3
+  # Turnero page 37
+  Scenario: Turnero page 37
+    Given I build the portfolio
+    Then the Turnero del CED panel and the Turnero project page show the kiosk photo <file>, and no other photo of the kiosk
+    And <file> is <width> by <height> pixels, with a copy <copy> pixels wide
+
+    Examples:
+      | file                           | width | height | copy |
+      | assets/site/turnero-kiosk.webp | 1560  | 1350   | 1000 |
+
+  # The former photo, tilted and with the laptop beside the kiosk, left the site with its copy (R51).
+  @s3
+  # Turnero page 38
+  Scenario: Turnero page 38
+    Given I build the portfolio
+    Then dist/ does not ship <file>
+
+    Examples:
+      | file                             |
+      | assets/site/turnero-ced.webp     |
+      | assets/site/turnero-ced-720.webp |
+
+  # Screens under 720px wide download the 1000px copy, up to three pixels per point; a desktop, which draws the photo wider than that copy, downloads the whole picture (R51, R15).
+  @s4
+  # Turnero page 39
+  Scenario: Turnero page 39
+    Given the screen is <size> with <density> pixels per point
+    And I build the portfolio
+    Then the Turnero del CED panel and the Turnero project page download the kiosk photo <width> pixels wide
+
+    Examples:
+      | size     | density | width |
+      | 320x568  | 3       | 1000  |
+      | 390x844  | 3       | 1000  |
+      | 430x932  | 3       | 1000  |
+      | 719x900  | 3       | 1000  |
+      | 390x844  | 1       | 1000  |
+      | 1440x900 | 1       | 1560  |
+
+  # Where the stylesheet alone places the photo and the card, the six queues are clear of the card: at its right from 960px, on the panel and on the page, and above it on the page below 960px, on upright tablets too; what depends on how tall the text is, as the panel below 960px, is measured in a browser (R51).
+  @s5 @s6 @s7 @s10
+  # Turnero page 40
+  Scenario: Turnero page 40
+    Given the screen is <size>
+    And I build the portfolio
+    Then the six queues of the kiosk photo of the <place> stand <where> its card
+
+    Examples:
+      | place                 | size      | where           |
+      | Turnero del CED panel | 960x900   | at the right of |
+      | Turnero del CED panel | 1024x768  | at the right of |
+      | Turnero del CED panel | 1280x720  | at the right of |
+      | Turnero del CED panel | 1920x1080 | at the right of |
+      | Turnero project page  | 960x900   | at the right of |
+      | Turnero project page  | 1024x768  | at the right of |
+      | Turnero project page  | 1440x900  | at the right of |
+      | Turnero project page  | 360x640   | above           |
+      | Turnero project page  | 390x844   | above           |
+      | Turnero project page  | 768x768   | above           |
+      | Turnero project page  | 768x1024  | above           |
+      | Turnero project page  | 800x900   | above           |
+      | Turnero project page  | 900x1000  | above           |
+      | Turnero project page  | 959x1280  | above           |
+
+  # From 960px the kiosk stands at the right of the panel, on its foot; the photo does not cover the whole panel: it fades at its left and at its top into the dark plum ground, a radial gradient, with no wash over it (R51, R58).
+  @s10 @s12 @s13
+  # Turnero page 41
+  Scenario: Turnero page 41
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the Turnero del CED photo stands at the right of its panel, on its foot, and does not cover the whole panel
+    And the Turnero del CED photo fades at its left and at its top
+    And the ground behind the Turnero del CED photo is a radial gradient of <inner>, <middle> and <outer>
+    And nothing washes the Turnero del CED photo
+
+    Examples:
+      | size      | inner   | middle  | outer   |
+      | 960x900   | #3b1438 | #1c0b20 | #0b0710 |
+      | 1024x768  | #3b1438 | #1c0b20 | #0b0710 |
+      | 1440x900  | #3b1438 | #1c0b20 | #0b0710 |
+      | 1920x1080 | #3b1438 | #1c0b20 | #0b0710 |
+
+  # Below 960px the photo of the panel fills the room the card leaves above it, edge to edge, and fades at its foot into the panel's ground, with no empty band between the two (R51, R58).
+  @s10 @s12
+  # Turnero page 42
+  Scenario: Turnero page 42
+    Given the screen is <size>
+    And I open the portfolio with no stored language
+    Then the Turnero del CED photo stands above the card of its panel, edge to edge of the screen
+    And the Turnero del CED photo fills the room its card leaves above it, with no empty band between the two
+    And the Turnero del CED photo fades at its foot into the panel's ground <ground>
+
+    Examples:
+      | size     | ground  |
+      | 360x640  | #120a16 |
+      | 390x844  | #120a16 |
+      | 768x1024 | #120a16 |
+      | 959x900  | #120a16 |
+
+  # From 960px the photo of the page's hero stands over the panel's dark plum ground, which spans the screen edge to edge and fades into the page at its foot, as the photo does (R51).
+  @s7
+  # Turnero page 43
+  Scenario: Turnero page 43
+    Given the screen is <size>
+    And I open the Turnero project page with no stored language
+    Then the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of <inner>, <middle> and <outer>
+    And that ground spans the screen edge to edge and fades into the page at its foot
+
+    Examples:
+      | size      | inner   | middle  | outer   |
+      | 960x900   | #3b1438 | #1c0b20 | #0b0710 |
+      | 1440x900  | #3b1438 | #1c0b20 | #0b0710 |
+      | 1920x1080 | #3b1438 | #1c0b20 | #0b0710 |
+
+  # The page's share card, in each language, is a picture of its own, 1200 by 630, taken of its header; that it shows the header with this photo is looked at in QA (R51, R16).
+  @s8
+  # Turnero page 44
+  Scenario: Turnero page 44
+    Given I build the portfolio
+    Then the Turnero project page in <language> names <file> as its share card
+    And the share card <file> is a picture of <width> by <height> pixels
+
+    Examples:
+      | language | file                     | width | height |
+      | Spanish  | assets/og/turnero.jpg    | 1200  | 630    |
+      | English  | assets/og/en/turnero.jpg | 1200  | 630    |

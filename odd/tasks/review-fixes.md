@@ -1,7 +1,7 @@
 # review-fixes
 
 What the user picked from the read-only UI/UX review of 2026-12-25 (site at `51d4dac`).
-Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3), `feat/review-visuals` (T4). T1, T3 and T4 reached master by fast-forward and are live since 2026-12-26; the four branches are deleted (L9).
+Branches: `fix/review-fixes` (T1), `feat/review-fixes-flow` (T2, the sample), `feat/cv-en` (T3), `feat/review-visuals` (T4). T1, T3 and T4 reached master by fast-forward and are live since 2026-12-26; the four branches are deleted (L9). The Turnero photo (S5) is on `feat/turnero-photo-flow`.
 Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on this machine).
 
 ## Specs
@@ -14,6 +14,7 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - the title of Mate, Tinta y Disparate is drawn in Playfair Display, the serif of that site's own logo, hosted by the site (R8, R13); until now the page asked for it without hosting it, so each system drew another serif;
   - the six programming languages show their names on phones (R39 says nothing drops there; R24 does not list it);
   - the six captures that enlarge show a mark that says so, at every size.
+- **S5** The Turnero photo shows the kiosk's six queues whole, clear of the card and of the language button, on the panel and on its page; a phone on its side is the one exception (L10). The copy does not change.
 
 ## Tasks
 
@@ -21,6 +22,8 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
 - [x] **T2** (S4) inline: the sample and its before and after, then stop for the approval. Approved on 2026-12-26 with Mate's title in Playfair Display (L7).
 - [x] **T3** (S3) inline: the English CV as HTML and PDF, for the user's review (approved, L7), then its links, build and checks. Observed on 2026-12-26: the tests red before the code; `npm test` exit 0 (381 unit, acceptance, hardening, CV and dist checks); browser flows 1, 10, 11, 19, 44 and 45 OK; the Spanish PDF differs from the former one only in the NAS entry, compared page by page. The full QA runs once, with T4.
 - [x] **T4** (S4) inline: the approved sample as rules, scenarios and code, one commit for each change (L8). Observed on 2026-12-26: every new check red before its code; `npm test` exit 0 (383 unit, 3141 acceptance and hardening, CV and dist checks), `npm run fit` exit 0, `npm run qa` exit 0 (50 flows), with T3 in it; the captures of the changed panels looked at on desktop and phone.
+- [x] **T5** (S5) inline: the sample on `feat/turnero-photo-flow` (`bfd479b`), then stop for the approval. Approved on 2026-12-26 (L11). Observed on 2026-12-26: the six queues in sight at 16 sizes, on the panel and on the page, in both languages (64 of 64; 8 of 64 on the live site); `npm run fit` 176 OK; 383 unit tests; the captures from 320x568 to 2560x1440 and the frames of the transition looked at.
+- [ ] **T6** (S5) through the BDD pipeline, as the user asked (L11), with the package `docs/pipeline/paquetes/turnero-photo-flow.md` and a stop for the approval of the scenarios: R51 and the lines of R58 on this photo, with their scenarios, tests and browser flows; the two share cards; the former photo, its variant and the CSS that only it used leave the repo.
 
 ## Log
 
@@ -42,3 +45,11 @@ Tests: `npm test`, `npm run fit`, `npm run qa` (on a loopback-only network on th
   - languages: one rule holds the columns of the logos and of the tools, so they stay aligned on short phones too;
   - Mate's title: it takes the two lines of the logo at every size; the picture of the sample showed three on phones. The two files hold only its letters, about 2 KB each.
 - **L9** (2026-12-26) The user, verbatim: "si", to the two questions of the final report: "¿Hago push de los 10 commits? Eso publica todo en reimon.dev."; "¿Borro la copia de trabajo de la muestra y las cuatro ramas de estos arreglos? La de la muestra no está en `master`, pero todo lo que aprobaste sí." Pushed `d2799ca..6190d64`; CI run 51966745552 green, with its deploy. The live site serves the tested build: 75 of 75 pages, styles, modules, fonts and CVs, byte by byte. The sample worktree and the four branches are deleted; the sample was `2eec92c`.
+- **L10** (2026-12-26) The user, verbatim: "si", to "¿Armo una muestra de ese arreglo para que la apruebes?", about the first finding of L2. The finding is wider than L2 says: the project page hides the queues too, at every size. What the sample decides, for the user to approve:
+  - the photo: the same shot, straightened until the box of the queues is a rectangle, takes the place of the tilted one at every size. The shot does not reach a sliver at its right, 8 % of the width at the top and nothing by the middle, nor two corners at its foot: the tones and lines beside them carry on there. The laptop with the blurred screen is out of the frame;
+  - from 960px: the kiosk stands at the right, clear of the card, over a plum ground, so the photo no longer covers the whole panel (R51, R58). From 960 to 1279px the kiosk ends after its title, without the logo, so the queues stay large;
+  - below 960px: the photo fills the room the card leaves above it, where phones had an empty band;
+  - the page: the same photo, placed as on the panel, so it keeps its shape when it travels (R59);
+  - a phone on its side keeps a strip of the photo, as on the live site: the card takes the screen.
+- **L11** (2026-12-26) The user, verbatim: "si, aprobado, seguí con el pipeline", to "¿Aprobás la muestra?". The sample is approved as L10 lists it, and T6 goes through the pipeline's roles instead of inline.
+- **L12** (2026-12-26) The user, verbatim: "si, apruebo los escenarios, seguí con el pipeline", to "¿Aprobás los escenarios y el procedimiento de QA?" (`e7d5c16`). The message told them of the four defects of the sample that the implementation corrects (D11 of the package) and of the two screens where the queues are not asked for: a phone on its side and a window under 480px tall. The implementation roles start.
