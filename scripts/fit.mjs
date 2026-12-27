@@ -11,12 +11,19 @@ import { FIT_MEASURE, fitProblems, launch, serve } from './browser.mjs';
 import { assertFreshDist } from './fresh-dist.mjs';
 
 // What a project page shows past the sides of the screen. The page clips the bleed of its background,
-// so the scroll width alone would hide content cut at the edge: each element is measured.
+// so the scroll width alone would hide content cut at the edge: each element is measured, except what sits
+// in a strip that scrolls sideways, which the visitor reaches; the strip itself is measured.
 const PAGE_OVERFLOW = `(() => {
+  const inStrip = (element) => {
+    for (let up = element.parentElement; up && up !== document.body; up = up.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(up).overflowX)) return true;
+    }
+    return false;
+  };
   const past = [...document.body.querySelectorAll('*')].filter((element) => {
     if (element.closest('.sr-only')) return false;
     const box = element.getBoundingClientRect();
-    return box.width && (box.right > innerWidth + 1 || box.left < -1);
+    return box.width && (box.right > innerWidth + 1 || box.left < -1) && !inStrip(element);
   });
   const wide = document.documentElement.scrollWidth > innerWidth ? ['horizontal scroll'] : [];
   return wide.concat(past.slice(0, 3).map((element) => element.tagName.toLowerCase() + '.' + (element.getAttribute('class') ?? '') + ' is past the screen'));

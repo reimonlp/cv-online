@@ -245,7 +245,8 @@ export const PANELS = [
     ),
     // How a change reaches the live site, step by step.
     flow: [t('Edita en Decap', 'Edits in Decap'), t('Commit'), t('GitHub Actions'), t('Publicado', 'Live')],
-    // R35 (S74): the panel's only link, to the live site; the repository is not linked.
+    page: { href: 'disparate/', label: t('Ver el tendal →', 'To the clothesline →') },
+    // R35 (S74): the live site; the repository is not linked.
     live: { href: 'https://disparate.com.ar/', label: t('Visitar disparate.com.ar ↗', 'Visit disparate.com.ar ↗') },
     captures: { desktop: site('mtd-desktop.webp') }
   },

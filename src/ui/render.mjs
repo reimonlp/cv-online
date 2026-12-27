@@ -356,6 +356,7 @@ function disparate(document, panel, language) {
       label(document, panel, language, 'eyebrow'),
       heading(document, panel, language),
       h(document, 'p', { class: 'lead' }, panel.lead[language]),
+      pageLink(document, panel, language),
       h(document, 'a', { class: 'mtd-live', href: panel.live.href, target: '_blank', rel: 'noopener noreferrer' },
         h(document, 'span', { class: 'mtd-pulse', 'aria-hidden': 'true' }), panel.live.label[language])),
     h(document, 'div', { class: 'mtd-figure' },
