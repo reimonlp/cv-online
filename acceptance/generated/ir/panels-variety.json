@@ -556,6 +556,16 @@
       "page" : "menu/"
     }, {
       "language" : "Spanish",
+      "panel" : "Mate, Tinta y Disparate",
+      "label" : "Ver el tendal →",
+      "page" : "disparate/"
+    }, {
+      "language" : "English",
+      "panel" : "Mate, Tinta y Disparate",
+      "label" : "To the clothesline →",
+      "page" : "disparate/"
+    }, {
+      "language" : "Spanish",
       "panel" : "Germinator",
       "label" : "Ver arquitectura →",
       "page" : "germinator/"
@@ -633,7 +643,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the labels of the 10 page buttons all differ"
+      "text" : "the labels of the 11 page buttons all differ"
     }, {
       "keyword" : "And",
       "text" : "no page button reads \"<old>\"",

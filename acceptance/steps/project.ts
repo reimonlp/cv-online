@@ -7,12 +7,14 @@ import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { AGING_FIGURES, COUNT_KEYS, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET, CALENDAR_SHAPE, MARKED_DAY_END, MERGE_MARKS, facing, promisesEnough, sumOf, isLevel, keepsItsHeight, touches, writtenCounts } from '../oracle';
-import { mediaMatches, parseStylesheet } from './css';
+import { createStylesheet, mediaMatches, parseStylesheet } from './css';
 import { boxIn, column, pixels, promisedBy, sidesIn, turnsOf, windowIn } from './layout';
 import { webpSize } from './photo-files';
 import { heroPhotoInScreen } from './photo-layout';
 import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
-import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
+import { readsOnRuledPage } from './tendal';
+import { PROJECT_PAGES, SITE_ADDRESS, createWorld, linkedStyles, pageAddress, placeOf, type PortfolioWorld } from './world';
+import { builtFile, openBuilt } from './built';
 import type * as Index from './index';
 
 type World = PortfolioWorld;
@@ -37,7 +39,9 @@ export const SUBJECTS = [
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food". Its title is the wordmark, in its own lettering (R13).
   { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', mono: 'main .tag', controls: 6, display: 'main h2' },
   { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'centro-estudiantes', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
-  { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .tag', controls: 8 }
+  { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .tag', controls: 8 },
+  // R64's page has its own typefaces and palette; its steps of its own are tendal.ts's.
+  { name: 'Mate, Tinta y Disparate', id: 'disparate', panel: 'disparate', chapter: 'Software', mono: 'main code', controls: 8 }
 ];
 // Where the pages built on a panel's captures (R49, R50, R57) keep what they share: the section of their app screens and how many,
 // the section of their areas, which links bdd-pipeline, and how many areas it lists.
@@ -61,7 +65,7 @@ const FIGURE_LINES: Record<string, string> = {
 
 const SHARES = { half: 0.5, 'a tenth': 0.1 } as Record<string, number>;
 
-export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage: (w: World) => void } {
+export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage: (w: World) => void; hasFocusRing: (w: World, node: Element) => boolean } {
   const { query, words, fail, declared, lengthDeclared, laysInRow, readText, languageCode } = h;
   const idOf = (w: World) => (w.kind === 'page' && placeOf(w.dom.window.location.href).id) || fail('No project page is open');
   // Where the open page is served from, below the site's root: its own files are named from there.
@@ -87,7 +91,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
   const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
   const onCoursePage = (w: World) => idOf(w) === 'curso-inicial';
   const onCinemaPage = (w: World) => idOf(w) === 'cinema';
-  const header = (w: World) => query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero, main .tn-hero, main .th-hero, main .mn-hero');
+  const header = (w: World) => query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero, main .tn-hero, main .th-hero, main .mn-hero, main .md-hero');
   const sections = (w: World) => Array.from(main(w).querySelectorAll('section'));
   // A section is found by its place among the parts.
   const section = (w: World, number: string) => parts(w)[position(number)] ?? fail(`The page has no section ${number}`);
@@ -285,10 +289,20 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     }
   };
 
+  const openStill = (w: World, id: string, language: Language) => {
+    const built = openBuilt(w, { id, address: `${SITE_ADDRESS}${language}/${id}/`, from: null, transition: false });
+    const cssSource = linkedStyles(built.document, builtFile(id, language)).map((file) => readFileSync(file, 'utf8')).join('\n');
+    Object.assign(w, { dom: built.dom, document: built.document, cssSource, sheet: createStylesheet(cssSource), kind: 'page' });
+  };
+
   const entrances = (page: Subject): StepDefinition[] => [
     { pattern: /^I open the <page> project page$/, run: (w) => w.openPage(page.id) },
     { pattern: /^I open the <page> project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.openPage(page.id); } },
-    { pattern: /^I open the <page> project page in (.+)$/, run: (w, name) => { w.storage.set(STORAGE_KEYS.language, languageCode(name)); w.openPage(page.id); } },
+    { pattern: /^I open the <page> project page in (.+)$/, run: (w, name) => {
+      w.storage.set(STORAGE_KEYS.language, languageCode(name));
+      if (w.scriptsOff) openStill(w, page.id, languageCode(name));
+      else w.openPage(page.id);
+    } },
     { pattern: /^I activate the back link of the <page> project page$/, run: (w) => h.activate(w, query(w, '.topbar a')) },
     { pattern: /^the <page> project page is open in the same tab$/, run: (w) => {
       if (w.kind !== 'page' || idOf(w) !== page.id) fail(`This tab is at ${w.dom.window.location.href}`);
@@ -305,10 +319,16 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     const document = open(w);
     const allowed = [...allowedTexts(w, language)];
     // The layout writes one text of its own: how many gates passed out of how many, counted from the gates (R61).
-    const gates = data(w).sections.find((item: { cards?: unknown[] }) => item.cards)?.cards.length;
+    const sections = data(w).sections ?? [];
+    const gates = sections.find((item: { cards?: unknown[] }) => item.cards)?.cards.length;
     const written = new Set(gates ? [passedOf(gates)] : []);
     // Menú's shopping list writes each item's name and its total as one line (R57): both are data.
-    for (const need of data(w).sections.flatMap((section: { needs?: unknown[] }) => section.needs ?? []) as { name: Record<Language, string>; amount: string }[]) written.add(`${need.name[language]} ${need.amount}`);
+    for (const need of sections.flatMap((section: { needs?: unknown[] }) => section.needs ?? []) as { name: Record<Language, string>; amount: string }[]) written.add(`${need.name[language]} ${need.amount}`);
+    // The repository's file of R64 writes its front matter around the question, lines of the layout, and the colophon its technologies in one line.
+    if (idOf(w) === 'disparate') {
+      written.add(`--- pregunta: ${data(w).moments.production.question[language]} orden: 4 ---`);
+      written.add(data(w).colophon.chips.map((chip: Record<Language, string>) => chip[language]).join(' · '));
+    }
     // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
     const walker = document.createTreeWalker(document.body, 4);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -417,7 +437,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (h.chapterColour(w, mark) !== h.chapterColour(home, panelMark)) fail(`The page's ${chapter} is ${h.chapterColour(w, mark)}, the panel's ${h.chapterColour(home, panelMark)}`);
     } },
     { pattern: /^the pitch of the <page> project page reads "(.+)"$/, run: (w, pitch) => same(text(query(w, '.pitch')), pitch, 'The pitch') },
-    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title|advisor-title|election-title) of the <page> project page$/, run: (w, label, target) => {
+    { pattern: /^the header button "(.+)" jumps to #(contacto|app-title|advisor-title|election-title|produccion) of the <page> project page$/, run: (w, label, target) => {
       const button = Array.from(header(w).querySelectorAll('.actions a')).find((link) => text(link) === label) ?? fail(`No header button "${label}"`);
       same(button.getAttribute('href') ?? '', `#${target}`, `The button "${label}" leads to`);
       if (button.hasAttribute('target') || !open(w).getElementById(target)) fail(`The jump does not land on #${target} in this tab`);
@@ -539,7 +559,9 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       open(w);
       // The Curso Inicial ghost "16" is decorative and hidden from assistive technology (R53), exempt as the panels' ghosts are (R11).
       h.inBothLanguages(w, () => {
-        h.textsReachContrast(w, w.document.body, 'The page', '.ci-ghost');
+        // The corrected paragraph of R64 is written over ruled lines, read by their own check.
+        h.textsReachContrast(w, w.document.body, 'The page', page.id === 'disparate' ? '.md-draft' : '.ci-ghost');
+        if (page.id === 'disparate') readsOnRuledPage(w, h);
         // Those layers are drawn by a pseudo-element, which the reading of each text's ancestors does not reach.
         if (page.id === 'tareas-hogar') textsReachContrastOverBand(w, thHero(w), 'the stones');
         if (page.id === 'menu') textsReachContrastOverBand(w, query(w, 'main .mn-hero'), 'the band');
@@ -585,7 +607,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     { pattern: /^I open the portfolio keeping what is stored$/, run: (w) => w.open() },
     { pattern: /^I activate the bdd-pipeline panel's detail link$/, run: (w) => h.activate(w, query(w, '#bdd-pipeline a[href="bdd-pipeline/"]')) },
     // ---------- The document: title, description, favicon, nothing from outside, fonts ----------
-    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/, centro-estudiantes\/ and menu\/$/, run: () => {
+    { pattern: /^dist\/ ships no project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/, centro-estudiantes\/, menu\/ and disparate\/$/, run: () => {
       if (unknownPageIds().length) fail(`The data has pages for ${unknownPageIds()}`);
       const found: string[] = [];
       const walk = (directory: string) => {
@@ -597,7 +619,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       walk(BUILD.outputDir);
       if (JSON.stringify(found.sort()) !== JSON.stringify(['', 'es/', 'en/'].flatMap((folder) => [`${folder}index.html`, ...PROJECT_PAGES.map((id) => `${folder}${id}/index.html`)]).sort())) fail(`dist/ ships the pages ${found}`);
     } },
-    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/, centro-estudiantes\/ and menu\/$/, run: (w, where) => {
+    { pattern: /^no link of the (portfolio|bdd-pipeline project page) leads to a project page other than bdd-pipeline\/, germinator\/, tareas-hogar\/, turnero\/, reibot\/, curso-inicial\/, cinema\/, pyzza\/, centro-estudiantes\/, menu\/ and disparate\/$/, run: (w, where) => {
       if (where === 'portfolio' ? w.kind !== 'portfolio' : idOf(w) !== 'bdd-pipeline') fail(`The ${where} is not open`);
       for (const link of Array.from(w.document.querySelectorAll('a[href]'))) {
         if (leadsToOtherPage(link.getAttribute('href')!, w.dom.window.location.href)) fail(`A link leads to ${link.getAttribute('href')}`);
@@ -896,7 +918,7 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     } },
     { pattern: /^the Germinator project page's ground is the near-black green #070b08 with a #12301f glow$/, run: (w) => groundNames(w, ['#070b08', '#12301f']) },
     { pattern: /^the accent of the Germinator project page is the green #38e28d$/, run: (w) => accentIs(w, accentNodes(w), '#38e28d') },
-    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
+    { pattern: /^the title of the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú|Mate, Tinta y Disparate) project page is a first-level heading reading "(.+)"$/, run: (w, name, title) => {
       onApp(w, name);
       const headings = all(w, 'h1');
       if (headings.length !== 1) fail(`${headings.length} first-level headings`);
@@ -963,20 +985,20 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
       if (!(areasOf(w, name).at(-1)!.compareDocumentPosition(links[0]) & 4)) fail('The link is not under the areas');
     } },
 
-    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
-      // The Student Union panel keeps its course playlists beside its detail link (R29, R56).
-      const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`)).filter((link) => !link.closest('.taught-head'));
+    { pattern: /^I activate the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú|Mate, Tinta y Disparate) panel's detail link$/, run: (w, name) => h.activate(w, detailLink(w, name)) },
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú|Mate, Tinta y Disparate) panel's detail link reads "(.+)" and leads to (\S+) in the same tab$/, run: (w, name, label, address) => {
+      // The Student Union panel keeps its course playlists beside its detail link (R29, R56), and the workshop's its live link (R35).
+      const links = Array.from(w.document.querySelectorAll(`#${subjectOf(name).panel} a[href]`)).filter((link) => !link.closest('.taught-head') && !link.matches('.mtd-live'));
       if (links.length !== 1) fail(`The panel has ${links.length} links`);
       same(text(links[0]), label, 'The detail link');
       same(links[0].getAttribute('href')!, address, 'The detail link leads to');
       if (links[0].hasAttribute('target') || links[0].hasAttribute('download')) fail('The detail link does not open in the same tab');
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) panel's detail link is a button filled with the (?:green|sage|orchid|red|gold|amber|light blue|lilac|terracotta) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú|Mate, Tinta y Disparate) panel's detail link is a button filled with the (?:green|sage|orchid|red|gold|amber|light blue|lilac|terracotta|mustard) (#[0-9a-f]{6}), with dark text that reaches 4\.5 to 1$/, run: (w, name, colour) => {
       filledButton(w, detailLink(w, name), colour);
       darkOnFill(w, detailLink(w, name));
     } },
-    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
+    { pattern: /^the (Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú|Mate, Tinta y Disparate) detail link has a touch target of at least 44 by 44 pixels$/, run: (w, name) => touchTarget(w, detailLink(w, name), 'The detail link') }
   ];
 
   // ---------- The steps of Tareas Hogar's own content and layout, the app's pending list (R50) ----------
@@ -4852,5 +4874,5 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
     ...pipeline, ...bddLayoutSteps, ...germinator, ...tareasHogar, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...tapAndChipSteps, ...botSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
-  return { steps, printedPage };
+  return { steps, printedPage, hasFocusRing };
 }

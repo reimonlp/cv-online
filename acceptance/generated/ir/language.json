@@ -203,6 +203,10 @@
       "address" : "/menu/",
       "opened" : "/en/menu/"
     }, {
+      "picked" : "English",
+      "address" : "/disparate/",
+      "opened" : "/en/disparate/"
+    }, {
       "picked" : "Spanish",
       "address" : "/pyzza/",
       "opened" : "/es/pyzza/"

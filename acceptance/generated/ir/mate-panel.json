@@ -62,18 +62,23 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Mate, Tinta y Disparate panel's only link reads \"<text>\"",
-      "parameters" : [ "text" ]
+      "text" : "the links of the Mate, Tinta y Disparate panel are, in order and only, \"<page>\" and \"<live>\"",
+      "parameters" : [ "page", "live" ]
     }, {
       "keyword" : "And",
       "text" : "the Mate, Tinta y Disparate panel links to https://disparate.com.ar/ in a new tab without access to the opener"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate live link is outlined and not filled"
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "text" : "Visitar disparate.com.ar ↗"
+      "page" : "Ver el tendal →",
+      "live" : "Visitar disparate.com.ar ↗"
     }, {
       "language" : "English",
-      "text" : "Visit disparate.com.ar ↗"
+      "page" : "To the clothesline →",
+      "live" : "Visit disparate.com.ar ↗"
     } ]
   }, {
     "name" : "Mate panel 5",
@@ -217,5 +222,58 @@
       "style" : "italic",
       "weight" : "700"
     } ]
+  }, {
+    "name" : "Mate panel 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the portfolio in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate panel's detail link reads \"<text>\" and leads to disparate/ in the same tab",
+      "parameters" : [ "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate panel's detail link is a button filled with the mustard #c9922a, with dark text that reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate detail link is shown"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate detail link has a touch target of at least 44 by 44 pixels"
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "text" : "Ver el tendal →"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "text" : "To the clothesline →"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "text" : "Ver el tendal →"
+    } ]
+  }, {
+    "name" : "Mate panel 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the Mate, Tinta y Disparate panel's detail link"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page is open in the same tab"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page is in English"
+    } ],
+    "examples" : [ ]
   } ]
 }

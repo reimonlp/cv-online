@@ -89,6 +89,11 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     phone: { panel: '.hero-phone .droid', page: '.mn-phone .droid' },
     title: { panel: 'h2', page: 'h1' },
     label: { panel: '.kicker', page: '.mn-copy .kicker' }
+  },
+  'Mate, Tinta y Disparate': {
+    window: { panel: '.mtd-desk', page: '.md-window .browser' },
+    title: { panel: 'h2', page: 'h1' },
+    label: { panel: '.eyebrow', page: '.md-copy .kicker' }
   }
 };
 
@@ -429,7 +434,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|stones|checkbox|phone of a section|band|month window|shopping list|merge|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|stones|checkbox|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -442,7 +447,8 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         // The stones are drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
         'Tareas Hogar': { pitch: 'main .th-copy .pitch', figure: 'main .th-facts li', 'header button': 'main .th-copy .actions a, main .th-copy .actions button', stones: 'main .th-hero', checkbox: 'main .th-box', section: 'main .th-task', 'phone of a section': 'main .th-side, main .th-screens figure' },
         // The band is drawn by the hero's ::before, as the stones are.
-        'Menú': { pitch: 'main .mn-copy .pitch', figure: 'main .mn-facts li', 'header button': 'main .mn-copy .actions a, main .mn-copy .actions button', band: 'main .mn-hero', section: 'main .part', 'month window': 'main .mn-window', 'phone of a section': 'main .mn-tilt, main .mn-day', 'shopping list': 'main .mn-list', merge: 'main .mn-merge' }
+        'Menú': { pitch: 'main .mn-copy .pitch', figure: 'main .mn-facts li', 'header button': 'main .mn-copy .actions a, main .mn-copy .actions button', band: 'main .mn-hero', section: 'main .part', 'month window': 'main .mn-window', 'phone of a section': 'main .mn-tilt, main .mn-day', 'shopping list': 'main .mn-list', merge: 'main .mn-merge' },
+        'Mate, Tinta y Disparate': { pitch: 'main .md-copy .pitch', 'header button': 'main .md-copy .actions a', rope: 'main .md-rope', 'hung flyer': 'main .md-flyer', 'hung card': 'main .md-card', sheet: 'main .md-sheet', 'piece on the clothesline': 'main .md-line li', 'moment after the first': 'main .md-moment' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
       const found = Array.from(page.document.querySelectorAll(selector));

@@ -1,4 +1,5 @@
 // Mutations that change no observable behaviour of the page, skipped before they run.
+import { MATE_ANSWER_LIMIT } from './oracle';
 
 type Step = { text: string };
 type Feature = { scenarios: Array<{ steps: Step[]; examples: Array<Record<string, string>> }> };
@@ -16,6 +17,9 @@ export function isEquivalent(feature: Feature, candidate: Candidate): boolean {
   if (candidate.key === 'height' && uses('pixels high') && Number.isFinite(to) && to < from) return true;
   // "no text is under Npx" is a floor too: a lower N asks less of every text.
   if (candidate.key === 'minimum' && uses('under <minimum>px') && Number.isFinite(to) && to < from) return true;
+  // R64: the answer field takes at most 140 characters and what is typed past them does not enter, so any count from there on
+  // leaves what 140 leaves.
+  if (candidate.key === 'typed' && uses('characters in the empty answer field') && Number(original) > MATE_ANSWER_LIMIT && Number.isInteger(to) && to >= MATE_ANSWER_LIMIT) return true;
   // Every usage row's arrow behaves the same on hover and on focus, so any row of the list serves.
   if (candidate.key === 'position' && uses('<position> of the bdd-pipeline project page is green and')
     && Number.isInteger(to) && to >= 1 && to <= USAGE_ROWS) return true;

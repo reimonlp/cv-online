@@ -33,6 +33,8 @@
       "page" : "Tareas Hogar project page"
     }, {
       "page" : "Menú project page"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page"
     } ]
   }, {
     "name" : "View transition 2",
@@ -177,6 +179,15 @@
     }, {
       "project" : "Menú",
       "element" : "label"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "element" : "window"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "element" : "title"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "element" : "label"
     } ]
   }, {
     "name" : "View transition 3",
@@ -219,6 +230,9 @@
     }, {
       "project" : "Menú",
       "elements" : "phone, title, label"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "elements" : "window, title, label"
     } ]
   }, {
     "name" : "View transition 4",
@@ -261,6 +275,8 @@
       "project" : "Tareas Hogar"
     }, {
       "project" : "Menú"
+    }, {
+      "project" : "Mate, Tinta y Disparate"
     } ]
   }, {
     "name" : "View transition 5",
@@ -408,6 +424,18 @@
       "project" : "Menú",
       "hash" : "#menu",
       "way" : "the browser's back button"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "hash" : "#disparate",
+      "way" : "the back link of the Mate, Tinta y Disparate project page"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "hash" : "#disparate",
+      "way" : "the contact's way back button of the Mate, Tinta y Disparate project page"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "hash" : "#disparate",
+      "way" : "the browser's back button"
     } ]
   }, {
     "name" : "View transition 6",
@@ -464,6 +492,9 @@
     }, {
       "project" : "Menú",
       "hash" : "#menu"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "hash" : "#disparate"
     } ]
   }, {
     "name" : "View transition 7",
@@ -518,6 +549,10 @@
       "rest" : "0.35"
     }, {
       "page" : "Menú project page",
+      "shared" : "0.6",
+      "rest" : "0.35"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page",
       "shared" : "0.6",
       "rest" : "0.35"
     } ]
@@ -584,6 +619,9 @@
     }, {
       "project" : "Menú",
       "hash" : "#menu"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "hash" : "#disparate"
     } ]
   }, {
     "name" : "View transition 9",
@@ -652,6 +690,9 @@
     }, {
       "project" : "Menú",
       "hash" : "#menu"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "hash" : "#disparate"
     } ]
   }, {
     "name" : "View transition 10",
@@ -730,6 +771,12 @@
       "arrival" : "a direct visit"
     }, {
       "project" : "Menú",
+      "arrival" : "a new tab"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "arrival" : "a direct visit"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
       "arrival" : "a new tab"
     } ]
   }, {
@@ -898,6 +945,30 @@
     }, {
       "project" : "Menú",
       "piece" : "merge"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "pitch"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "header button"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "rope"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "hung flyer"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "hung card"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "sheet"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "piece on the clothesline"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "piece" : "moment after the first"
     } ]
   }, {
     "name" : "View transition 14",

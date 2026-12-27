@@ -466,3 +466,43 @@ export function fadesOf(layer: string): { edge: Edge; share: number }[] | undefi
   if (stops[stops.length - 1].alpha === 0) fades.push({ edge: ends[1], share: 1 - solid[solid.length - 1].at });
   return fades;
 }
+
+// ---------- The Mate, Tinta y Disparate project page (R64), written from the spec ----------
+
+/** R64 (Mate look): the closed palette of the workshop's style guide, which the page shows. */
+export const MATE_PALETTE = { cream: '#f0ebd8', creamDark: '#e8e0c8', mate: '#2d4a2d', mustard: '#c9922a' };
+/** R64 (Order): the mark each of the five moments opens on. */
+export const MATE_MARKS = {
+  es: ['Momento 1 · Apertura', 'Momento 2 · Lectura en voz alta', 'Momento 3 · Desarme y debate', 'Momento 4 · Producción', 'Momento 5 · Tendal'],
+  en: ['Moment 1 · Opening', 'Moment 2 · Reading aloud', 'Moment 3 · Taking it apart', 'Moment 4 · Production', 'Moment 5 · Clothesline']
+};
+/** R64 (Colophon): its heading. */
+export const MATE_COLOPHON = { es: 'Colofón', en: 'Colophon' };
+/** R64 (Moment 5): what hangs on the clothesline, in order. */
+export const MATE_CLOTHESLINE = ['visitor\'s piece', 'drawing', 'card "No entiendo nada"', 'fanzine', 'card "La corrección gramatical"', 'card "No hay respuesta correcta"'];
+/** R64 (Pieces): words only the description of that piece of the clothesline holds, in either language. */
+export const MATE_PIECE_WORDS: Record<string, RegExp> = {
+  drawing: /Dibujo con marcadores|Marker drawing/,
+  'card "No entiendo nada"': /No entiendo nada|I don’t get any of it/,
+  fanzine: /fanzine de papel|paper fanzine/,
+  'card "La corrección gramatical"': /corrección gramatical|Punitive grammar correction/,
+  'card "No hay respuesta correcta"': /No hay respuesta correcta|There is no right answer/
+};
+/** R64 (Moment 4): the former answer of the question, which every visit opens on. */
+export const MATE_FORMER_ANSWER = {
+  es: 'Dos horas reloj. Apertura, lectura, debate, producción y tendal.',
+  en: 'Two hours by the clock. Opening, reading, debate, production and clothesline.'
+};
+/** R64 (Live answer): the most characters the answer field takes. */
+export const MATE_ANSWER_LIMIT = 140;
+/** R8, R64: the three files of the page's two typefaces, which no other page is set in. */
+export const MATE_TYPEFACE_FILES = ['assets/fonts/playfair.woff2', 'assets/fonts/playfair-italic.woff2', 'assets/fonts/dm-sans.woff2'];
+
+const hueOf = ([r, g, b]: Rgba) => {
+  const [high, low] = [Math.max(r, g, b), Math.min(r, g, b)];
+  if (high === low) return Number.NaN;
+  const sector = high === r ? (g - b) / (high - low) : high === g ? 2 + (b - r) / (high - low) : 4 + (r - g) / (high - low);
+  return (sector * 60 + 360) % 360;
+};
+/** R64: a lighter mustard is the same hue, more luminous. */
+export const isLighterShade = (colour: Rgba, base: Rgba) => Math.abs(hueOf(colour) - hueOf(base)) <= 10 && luminance(colour) > luminance(base);

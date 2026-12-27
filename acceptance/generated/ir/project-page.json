@@ -10,7 +10,7 @@
       "text" : "dist/ ships es/bdd-pipeline/index.html"
     }, {
       "keyword" : "And",
-      "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
+      "text" : "dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/"
     } ],
     "examples" : [ ]
   }, {
@@ -20,13 +20,13 @@
       "text" : "I open the portfolio with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
+      "text" : "no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/"
     }, {
       "keyword" : "When",
       "text" : "I open the bdd-pipeline project page"
     }, {
       "keyword" : "Then",
-      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/"
+      "text" : "no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/"
     } ],
     "examples" : [ ]
   }, {
@@ -1438,6 +1438,10 @@
       "project" : "Menú",
       "language" : "Spanish",
       "layout" : "its own layout, with no row of figures and no section numbers"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "language" : "English",
+      "layout" : "its own layout, with no row of figures and no section numbers"
     } ]
   }, {
     "name" : "Project page 52",
@@ -1869,6 +1873,14 @@
       "code" : "EN"
     }, {
       "project" : "Menú",
+      "language" : "English",
+      "code" : "ES"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
+      "language" : "Spanish",
+      "code" : "EN"
+    }, {
+      "project" : "Mate, Tinta y Disparate",
       "language" : "English",
       "code" : "ES"
     } ]

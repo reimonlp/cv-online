@@ -33,6 +33,8 @@
     }, {
       "file" : "es/menu/index.html"
     }, {
+      "file" : "es/disparate/index.html"
+    }, {
       "file" : "en/index.html"
     }, {
       "file" : "en/bdd-pipeline/index.html"
@@ -54,6 +56,8 @@
       "file" : "en/centro-estudiantes/index.html"
     }, {
       "file" : "en/menu/index.html"
+    }, {
+      "file" : "en/disparate/index.html"
     } ]
   }, {
     "name" : "First frame 2",
@@ -121,6 +125,12 @@
     }, {
       "page" : "Menú project page",
       "arrival" : "the Menú panel's detail link"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page",
+      "arrival" : "the Mate, Tinta y Disparate panel's detail link"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page",
+      "arrival" : "a reload"
     } ]
   }, {
     "name" : "First frame 3",
@@ -246,6 +256,8 @@
       "page" : "Pyzza! project page"
     }, {
       "page" : "bdd-pipeline project page"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page"
     } ]
   }, {
     "name" : "First frame 7",

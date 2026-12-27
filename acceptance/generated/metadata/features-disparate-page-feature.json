@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "feature_path": "features/disparate-page.feature",
+  "ir_path": "acceptance/generated/ir/disparate-page.json",
+  "implementation_hash": "sha256:cea280c75a80cd38b446733136dcd35ca56b7aea318d28fa559c67fafa04243a",
+  "hash_scope": "generated_files",
+  "generated_files": [
+    "acceptance/generated/disparate-page.acceptance.test.ts"
+  ]
+}

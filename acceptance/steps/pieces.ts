@@ -68,6 +68,7 @@ const SELECTORS: Record<string, string> = {
   // Tareas Hogar's bullets are "Head: detail": the head in bold, the detail after the colon (R41).
   // Menú's panel is laid out as Tareas Hogar's (R57): "Head: detail" bullets, its chips and its detail button.
   'Menú detail link': '#menu a[href="menu/"]',
+  'Mate, Tinta y Disparate detail link': '#disparate a[href="disparate/"]',
   // The FAU work order: lead, checklist, chips, framed photo with no callout, four icon tiles.
   'FAU lead': '#fau .lead',
   'FAU checklist': '#fau .order',

@@ -1,0 +1,1589 @@
+{
+  "name" : "Disparate page",
+  "scenarios" : [ {
+    "name" : "Disparate page 1",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ ships <file>",
+      "parameters" : [ "file" ]
+    } ],
+    "examples" : [ {
+      "file" : "es/disparate/index.html"
+    }, {
+      "file" : "en/disparate/index.html"
+    } ]
+  }, {
+    "name" : "Disparate page 2",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the Mate, Tinta y Disparate project page is the <language> text of its page data in src/core",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Disparate page 3",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page data of the Mate, Tinta y Disparate project page in src/core holds <moments> moments and a colophon, and neither sections nor figures",
+      "parameters" : [ "moments" ]
+    } ],
+    "examples" : [ {
+      "moments" : "5"
+    } ]
+  }, {
+    "name" : "Disparate page 4",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page loads nothing from outside the site"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page has a single main landmark"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page scrolls with no panel snapping"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 5",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I have switched the portfolio to English"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Mate, Tinta y Disparate project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page is in English"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the language toggle"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page is in Spanish"
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the language toggle"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the portfolio keeping what is stored"
+    }, {
+      "keyword" : "Then",
+      "text" : "the visible language is Spanish"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 6",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page is titled \"Mate, Tinta y Disparate — reimon.dev\""
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page has the description \"<description>\"",
+      "parameters" : [ "description" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page has the site's favicon"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "description" : "Mate, Tinta y Disparate: la identidad, los impresos y el sitio de un taller de lectura y escritura, que su coordinadora edita sin tocar código."
+    }, {
+      "language" : "English",
+      "description" : "Mate, Tinta y Disparate: the identity, the printed pieces and the site of a reading and writing workshop, edited by its coordinator without touching code."
+    } ]
+  }, {
+    "name" : "Disparate page 7",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page in <language> names <file> as its share card",
+      "parameters" : [ "language", "file" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the share card <file> is a picture of <width> by <height> pixels",
+      "parameters" : [ "file", "width", "height" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "file" : "assets/og/disparate.jpg",
+      "width" : "1200",
+      "height" : "630"
+    }, {
+      "language" : "English",
+      "file" : "assets/og/en/disparate.jpg",
+      "width" : "1200",
+      "height" : "630"
+    } ]
+  }, {
+    "name" : "Disparate page 8",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the top bar of the Mate, Tinta y Disparate project page stays in view at the top while the page scrolls"
+    }, {
+      "keyword" : "And",
+      "text" : "the top bar of the Mate, Tinta y Disparate project page holds, in order, the back link and the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the back link of the Mate, Tinta y Disparate project page reads \"<back>\" and leads to ../#disparate",
+      "parameters" : [ "back" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "back" : "← Volver al portfolio"
+    }, {
+      "language" : "English",
+      "back" : "← Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Disparate page 9",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I activate the back link of the Mate, Tinta y Disparate project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate panel is in view and the address ends in #disparate"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 10",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <part> of the Mate, Tinta y Disparate project page stands on <ground>, <rings>",
+      "parameters" : [ "part", "ground", "rings" ]
+    } ],
+    "examples" : [ {
+      "part" : "top bar",
+      "ground" : "#2d4a2d",
+      "rings" : "with no rings"
+    }, {
+      "part" : "first moment",
+      "ground" : "#2d4a2d",
+      "rings" : "with the rings of the workshop's site"
+    }, {
+      "part" : "second moment",
+      "ground" : "#f0ebd8",
+      "rings" : "with no rings"
+    }, {
+      "part" : "third moment",
+      "ground" : "#e8e0c8",
+      "rings" : "with no rings"
+    }, {
+      "part" : "fourth moment",
+      "ground" : "#2d4a2d",
+      "rings" : "with the rings of the workshop's site"
+    }, {
+      "part" : "fifth moment",
+      "ground" : "#f0ebd8",
+      "rings" : "with no rings"
+    }, {
+      "part" : "colophon",
+      "ground" : "#f0ebd8",
+      "rings" : "with no rings"
+    }, {
+      "part" : "contact",
+      "ground" : "#2d4a2d",
+      "rings" : "with the rings of the workshop's site"
+    } ]
+  }, {
+    "name" : "Disparate page 11",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page sets its <piece> in <typeface>, served from assets/fonts",
+      "parameters" : [ "piece", "typeface" ]
+    } ],
+    "examples" : [ {
+      "piece" : "title",
+      "typeface" : "Playfair Display"
+    }, {
+      "piece" : "headings of the moments",
+      "typeface" : "Playfair Display"
+    }, {
+      "piece" : "sentence the workshop writes",
+      "typeface" : "Playfair Display"
+    }, {
+      "piece" : "pitch",
+      "typeface" : "DM Sans"
+    }, {
+      "piece" : "leads of the moments",
+      "typeface" : "DM Sans"
+    }, {
+      "piece" : "answer field",
+      "typeface" : "DM Sans"
+    }, {
+      "piece" : "repository's file",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "commit message",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "path of the repository's file",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "hexadecimal codes",
+      "typeface" : "JetBrains Mono"
+    } ]
+  }, {
+    "name" : "Disparate page 12",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page takes <face> from assets/fonts/<file>",
+      "parameters" : [ "face", "file" ]
+    } ],
+    "examples" : [ {
+      "face" : "Playfair Display, upright",
+      "file" : "playfair.woff2"
+    }, {
+      "face" : "Playfair Display, italic",
+      "file" : "playfair-italic.woff2"
+    }, {
+      "face" : "DM Sans",
+      "file" : "dm-sans.woff2"
+    } ]
+  }, {
+    "name" : "Disparate page 13",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the <page> is set in the typeface files of the Mate, Tinta y Disparate project page",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "bdd-pipeline project page"
+    }, {
+      "page" : "Germinator project page"
+    }, {
+      "page" : "Tareas Hogar project page"
+    }, {
+      "page" : "Turnero project page"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Curso Inicial project page"
+    }, {
+      "page" : "Cinema CEFI project page"
+    }, {
+      "page" : "Pyzza! project page"
+    }, {
+      "page" : "Centro de Estudiantes project page"
+    }, {
+      "page" : "Menú project page"
+    } ]
+  }, {
+    "name" : "Disparate page 14",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <decoration> of the Mate, Tinta y Disparate project page are hidden from assistive technology",
+      "parameters" : [ "decoration" ]
+    } ],
+    "examples" : [ {
+      "decoration" : "ropes"
+    }, {
+      "decoration" : "pegs"
+    }, {
+      "decoration" : "rings"
+    } ]
+  }, {
+    "name" : "Disparate page 15",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page holds, in order and only, the five moments, the colophon and the contact"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the Mate, Tinta y Disparate project page, with no number and name line"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 16",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "moment <moment> of the Mate, Tinta y Disparate project page opens on its mark \"<mark>\"",
+      "parameters" : [ "moment", "mark" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "moment" : "1",
+      "mark" : "Momento 1 · Apertura"
+    }, {
+      "language" : "English",
+      "moment" : "1",
+      "mark" : "Moment 1 · Opening"
+    }, {
+      "language" : "Spanish",
+      "moment" : "2",
+      "mark" : "Momento 2 · Lectura en voz alta"
+    }, {
+      "language" : "English",
+      "moment" : "2",
+      "mark" : "Moment 2 · Reading aloud"
+    }, {
+      "language" : "Spanish",
+      "moment" : "3",
+      "mark" : "Momento 3 · Desarme y debate"
+    }, {
+      "language" : "English",
+      "moment" : "3",
+      "mark" : "Moment 3 · Taking it apart"
+    }, {
+      "language" : "Spanish",
+      "moment" : "4",
+      "mark" : "Momento 4 · Producción"
+    }, {
+      "language" : "English",
+      "moment" : "4",
+      "mark" : "Moment 4 · Production"
+    }, {
+      "language" : "Spanish",
+      "moment" : "5",
+      "mark" : "Momento 5 · Tendal"
+    }, {
+      "language" : "English",
+      "moment" : "5",
+      "mark" : "Moment 5 · Clothesline"
+    } ]
+  }, {
+    "name" : "Disparate page 17",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the label of the Mate, Tinta y Disparate project page reads \"<label>\"",
+      "parameters" : [ "label" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the label of the Mate, Tinta y Disparate project page is in one colour, with no chapter colour"
+    }, {
+      "keyword" : "And",
+      "text" : "the title of the Mate, Tinta y Disparate project page is a first-level heading reading \"Mate, Tinta y Disparate\""
+    }, {
+      "keyword" : "And",
+      "text" : "the pitch of the Mate, Tinta y Disparate project page reads \"<pitch>\"",
+      "parameters" : [ "pitch" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Software · Taller literario · 2026",
+      "pitch" : "Los encuentros de este taller de lectura y escritura tienen cinco momentos y terminan en un tendal: lo que se produjo, colgado y a la vista. Esta página es un encuentro más, con lo que hice yo: la identidad, los impresos y el sitio."
+    }, {
+      "language" : "English",
+      "label" : "Software · Writing workshop · 2026",
+      "pitch" : "The meetings of this reading and writing workshop have five moments and end at a clothesline: whatever was made, hung up in plain sight. This page is one more meeting, with what I made: the identity, the printed pieces and the site."
+    } ]
+  }, {
+    "name" : "Disparate page 18",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "\"<words>\" in the title of the Mate, Tinta y Disparate project page is in italic, on a line of its own, in a mustard lighter than <mustard>",
+      "parameters" : [ "words", "mustard" ]
+    } ],
+    "examples" : [ {
+      "words" : "y Disparate",
+      "mustard" : "#c9922a"
+    } ]
+  }, {
+    "name" : "Disparate page 19",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the first moment of the Mate, Tinta y Disparate project page holds, in order, the hung pieces, the mark, the label, the title, the pitch and the buttons"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 20",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the header button \"<talk>\" jumps to #contacto of the Mate, Tinta y Disparate project page",
+      "parameters" : [ "talk" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header button \"<live>\" links to https://disparate.com.ar/ in a new tab without access to the opener",
+      "parameters" : [ "live" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the header button \"<hang>\" jumps to #produccion of the Mate, Tinta y Disparate project page",
+      "parameters" : [ "hang" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "talk" : "Hablemos",
+      "live" : "Visitar disparate.com.ar ↗",
+      "hang" : "Colgar algo tuyo ↓"
+    }, {
+      "language" : "English",
+      "talk" : "Let's talk",
+      "live" : "Visit disparate.com.ar ↗",
+      "hang" : "Hang something of yours ↓"
+    } ]
+  }, {
+    "name" : "Disparate page 21",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "one rope across the first moment of the Mate, Tinta y Disparate project page holds, from left to right, <pieces>",
+      "parameters" : [ "pieces" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the description of every piece hung in the first moment of the Mate, Tinta y Disparate project page is read by screen readers, the card's included"
+    }, {
+      "keyword" : "And",
+      "text" : "what drops from view on the Mate, Tinta y Disparate project page is <dropped>",
+      "parameters" : [ "dropped" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "pieces" : "the window and the flyer",
+      "dropped" : "the card of the first screen"
+    }, {
+      "size" : "390x844",
+      "pieces" : "the window and the flyer",
+      "dropped" : "the card of the first screen"
+    }, {
+      "size" : "719x900",
+      "pieces" : "the window and the flyer",
+      "dropped" : "the card of the first screen"
+    }, {
+      "size" : "720x900",
+      "pieces" : "the flyer, the window and the card",
+      "dropped" : "nothing"
+    }, {
+      "size" : "960x900",
+      "pieces" : "the flyer, the window and the card",
+      "dropped" : "nothing"
+    }, {
+      "size" : "1440x900",
+      "pieces" : "the flyer, the window and the card",
+      "dropped" : "nothing"
+    } ]
+  }, {
+    "name" : "Disparate page 22",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the window of the live site of the Mate, Tinta y Disparate project page has the shared dark window header with \"disparate.com.ar\" on the left"
+    }, {
+      "keyword" : "And",
+      "text" : "the header of the window of the live site of the Mate, Tinta y Disparate project page is read by screen readers"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Disparate page 23",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the heading of moment <moment> of the Mate, Tinta y Disparate project page reads \"<heading>\"",
+      "parameters" : [ "moment", "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the lead of moment <moment> of the Mate, Tinta y Disparate project page reads \"<lead>\"",
+      "parameters" : [ "moment", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "moment" : "2",
+      "heading" : "Primero, la voz",
+      "lead" : "La guía de estilo dice cómo habla el taller antes de decir de qué color. Un ejemplo de lo que no se escribe, y de lo que sí:"
+    }, {
+      "language" : "English",
+      "moment" : "2",
+      "heading" : "First, the voice",
+      "lead" : "The style guide says how the workshop speaks before it says in what colour. One example of what it never writes, and of what it does:"
+    }, {
+      "language" : "Spanish",
+      "moment" : "3",
+      "heading" : "Lo que taché",
+      "lead" : "En el taller nadie corrige con lápiz rojo. En mi código, sí. La primera versión andaba, pero pedía un servidor siempre encendido, así que la reescribí:"
+    }, {
+      "language" : "English",
+      "moment" : "3",
+      "heading" : "What I crossed out",
+      "lead" : "At the workshop nobody corrects with a red pencil. In my code, I do. The first version worked, but it needed a server that was always on, so I rewrote it:"
+    }, {
+      "language" : "Spanish",
+      "moment" : "4",
+      "heading" : "Ahora escribí vos",
+      "lead" : "Así publica la coordinadora: escribe, y listo. Cambiá la respuesta y mirá los otros dos papeles. Es el mismo texto: como lo guarda el repositorio y como lo lee quien entra al sitio."
+    }, {
+      "language" : "English",
+      "moment" : "4",
+      "heading" : "Now you write",
+      "lead" : "This is how the coordinator publishes: she writes, and that’s it. Change the answer and watch the other two sheets. It is the same text: as the repository keeps it, and as whoever visits the site reads it."
+    }, {
+      "language" : "Spanish",
+      "moment" : "5",
+      "heading" : "Efímero, visible, colectivo",
+      "lead" : "Así define el taller a su tendal. Acá cuelgan un dibujo, un fanzine a medio hacer, las placas de Instagram y lo que acabás de escribir, que se va cuando cierres la página."
+    }, {
+      "language" : "English",
+      "moment" : "5",
+      "heading" : "Ephemeral, visible, collective",
+      "lead" : "That is how the workshop defines its clothesline. Here hang a drawing, a half-made fanzine, the Instagram cards and what you just wrote, which will be gone when you close the page."
+    } ]
+  }, {
+    "name" : "Disparate page 24",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the second moment of the Mate, Tinta y Disparate project page shows \"<never>\" struck through and, after it, \"<always>\"",
+      "parameters" : [ "never", "always" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"<always>\" is the largest text of the second moment of the Mate, Tinta y Disparate project page",
+      "parameters" : [ "always" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "never" : "Un espacio mágico para despertar el escritor que llevás dentro.",
+      "always" : "No hace falta saber de literatura. Hace falta tener ganas."
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "never" : "A magical space to awaken the writer inside you.",
+      "always" : "You don’t need to know about literature. You need to feel like it."
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "never" : "Un espacio mágico para despertar el escritor que llevás dentro.",
+      "always" : "No hace falta saber de literatura. Hace falta tener ganas."
+    }, {
+      "size" : "1920x1080",
+      "language" : "English",
+      "never" : "A magical space to awaken the writer inside you.",
+      "always" : "You don’t need to know about literature. You need to feel like it."
+    } ]
+  }, {
+    "name" : "Disparate page 25",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "after its voice the second moment of the Mate, Tinta y Disparate project page holds, in order, the logo, \"<closed>\", three colours and two typefaces",
+      "parameters" : [ "closed" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "closed" : "La paleta es cerrada: tres colores y dos letras. Esta página también la cumple."
+    }, {
+      "language" : "English",
+      "closed" : "The palette is closed: three colours and two typefaces. This page keeps to it too."
+    } ]
+  }, {
+    "name" : "Disparate page 26",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "colour <position> of the Mate, Tinta y Disparate project page is a drop of <code> with its name \"<name>\", its code and its use, \"<use>\"",
+      "parameters" : [ "position", "code", "name", "use" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "name" : "Crema",
+      "code" : "#F0EBD8",
+      "use" : "el papel"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "name" : "Cream",
+      "code" : "#F0EBD8",
+      "use" : "the paper"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "name" : "Verde mate",
+      "code" : "#2D4A2D",
+      "use" : "la voz"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "name" : "Mate green",
+      "code" : "#2D4A2D",
+      "use" : "the voice"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "name" : "Mostaza",
+      "code" : "#C9922A",
+      "use" : "la tinta que salpica"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "name" : "Mustard",
+      "code" : "#C9922A",
+      "use" : "the ink that splashes"
+    } ]
+  }, {
+    "name" : "Disparate page 27",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "typeface <position> of the Mate, Tinta y Disparate project page reads \"<typeface>\" with \"<use>\"",
+      "parameters" : [ "position", "typeface", "use" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "typeface" : "Playfair Display",
+      "use" : "para decir"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "typeface" : "Playfair Display",
+      "use" : "to say it"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "typeface" : "DM Sans",
+      "use" : "para explicar"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "typeface" : "DM Sans",
+      "use" : "to explain it"
+    } ]
+  }, {
+    "name" : "Disparate page 28",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the corrected paragraph of the Mate, Tinta y Disparate project page has four sentences"
+    }, {
+      "keyword" : "And",
+      "text" : "sentence <position> of the corrected paragraph of the Mate, Tinta y Disparate project page reads \"<sentence>\", then \"<struck>\" as deleted text, then \"<replacement>\" as inserted text",
+      "parameters" : [ "position", "sentence", "struck", "replacement" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "sentence" : "El sitio vive en",
+      "struck" : "un servidor con Docker",
+      "replacement" : "GitHub Pages."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "sentence" : "The site lives on",
+      "struck" : "a server with Docker",
+      "replacement" : "GitHub Pages."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "sentence" : "Se edita desde",
+      "struck" : "un panel hecho a mano",
+      "replacement" : "Decap CMS."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "sentence" : "It is edited from",
+      "struck" : "a hand-made panel",
+      "replacement" : "Decap CMS."
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "sentence" : "Se entra con",
+      "struck" : "usuario, clave y JWT",
+      "replacement" : "la cuenta de GitHub."
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "sentence" : "You sign in with",
+      "struck" : "a user, a password and a JWT",
+      "replacement" : "a GitHub account."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "sentence" : "Y cada cambio lo publica",
+      "struck" : "una cola y un webhook",
+      "replacement" : "un commit."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "sentence" : "And each change goes live through",
+      "struck" : "a queue and a webhook",
+      "replacement" : "a commit."
+    } ]
+  }, {
+    "name" : "Disparate page 29",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "under the corrected paragraph the Mate, Tinta y Disparate project page reads \"<tally>\"",
+      "parameters" : [ "tally" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the postscript of the Mate, Tinta y Disparate project page reads \"<mark>\" and \"<postscript>\"",
+      "parameters" : [ "mark", "postscript" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "tally" : "Fue un solo commit: 126 líneas nuevas, 1.766 borradas.",
+      "mark" : "P. D.",
+      "postscript" : "Quedó una sola pieza de servidor. Para dejar entrar, GitHub pide un secreto, y un secreto no puede vivir en el navegador. Lo guarda un Cloudflare Worker que hace ese intercambio y nada más: comprueba que quien vuelve es quien salió, con un código que vence a los diez minutos."
+    }, {
+      "language" : "English",
+      "tally" : "It was a single commit: 126 lines added, 1,766 deleted.",
+      "mark" : "P.S.",
+      "postscript" : "One piece of server was left. To let someone in, GitHub asks for a secret, and a secret cannot live in the browser. A Cloudflare Worker keeps it, makes that one exchange and nothing else: it checks that whoever comes back is whoever left, with a code that expires in ten minutes."
+    } ]
+  }, {
+    "name" : "Disparate page 30",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "sheet <position> of the Mate, Tinta y Disparate project page is headed \"<where>\"",
+      "parameters" : [ "position", "where" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "where" : "En el panel"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "where" : "In the panel"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "where" : "En el repositorio"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "where" : "In the repository"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "where" : "En el sitio"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "where" : "On the site"
+    } ]
+  }, {
+    "name" : "Disparate page 31",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the panel's sheet of the Mate, Tinta y Disparate project page reads \"<kind>\"",
+      "parameters" : [ "kind" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the panel's sheet of the Mate, Tinta y Disparate project page shows \"<question>\" under \"<question_label>\"",
+      "parameters" : [ "question", "question_label" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the answer field of the Mate, Tinta y Disparate project page holds \"<answer>\", under \"<answer_label>\" and the hint \"<hint>\"",
+      "parameters" : [ "answer", "answer_label", "hint" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "kind" : "Editar duda",
+      "question_label" : "Pregunta",
+      "question" : "¿Cuánto dura cada encuentro?",
+      "answer_label" : "Respuesta",
+      "hint" : "Escribí acá",
+      "answer" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "kind" : "Edit question",
+      "question_label" : "Question",
+      "question" : "How long is each meeting?",
+      "answer_label" : "Answer",
+      "hint" : "Write here",
+      "answer" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    } ]
+  }, {
+    "name" : "Disparate page 32",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the repository's sheet of the Mate, Tinta y Disparate project page shows the commit message \"CMS: editar Duda \"duracion\"\" and the path \"src/content/dudas/duracion.md\""
+    }, {
+      "keyword" : "And",
+      "text" : "line <line> of the repository's file of the Mate, Tinta y Disparate project page reads \"<text>\"",
+      "parameters" : [ "line", "text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "line" : "1",
+      "text" : "---"
+    }, {
+      "language" : "Spanish",
+      "line" : "2",
+      "text" : "pregunta: ¿Cuánto dura cada encuentro?"
+    }, {
+      "language" : "Spanish",
+      "line" : "3",
+      "text" : "orden: 4"
+    }, {
+      "language" : "Spanish",
+      "line" : "4",
+      "text" : "---"
+    }, {
+      "language" : "Spanish",
+      "line" : "5",
+      "text" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "line" : "1",
+      "text" : "---"
+    }, {
+      "language" : "English",
+      "line" : "2",
+      "text" : "pregunta: How long is each meeting?"
+    }, {
+      "language" : "English",
+      "line" : "3",
+      "text" : "orden: 4"
+    }, {
+      "language" : "English",
+      "line" : "4",
+      "text" : "---"
+    }, {
+      "language" : "English",
+      "line" : "5",
+      "text" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    } ]
+  }, {
+    "name" : "Disparate page 33",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the site's sheet of the Mate, Tinta y Disparate project page reads \"<question>\" with \"<answer>\"",
+      "parameters" : [ "question", "answer" ]
+    }, {
+      "keyword" : "And",
+      "text" : "under the sheets the Mate, Tinta y Disparate project page reads \"<note>\"",
+      "parameters" : [ "note" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "question" : "¿Cuánto dura cada encuentro?",
+      "answer" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal.",
+      "note" : "En el sitio real, GitHub Actions compila y publica solo. Acá, lo que escribas no sale de tu navegador."
+    }, {
+      "language" : "English",
+      "question" : "How long is each meeting?",
+      "answer" : "Two hours by the clock. Opening, reading, debate, production and clothesline.",
+      "note" : "On the real site, GitHub Actions builds and publishes on its own. Here, what you write never leaves your browser."
+    } ]
+  }, {
+    "name" : "Disparate page 34",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the three sheets of the Mate, Tinta y Disparate project page hang <layout>",
+      "parameters" : [ "layout" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "layout" : "one under the other, each from its own stretch of rope"
+    }, {
+      "size" : "768x1024",
+      "layout" : "one under the other, each from its own stretch of rope"
+    }, {
+      "size" : "959x900",
+      "layout" : "one under the other, each from its own stretch of rope"
+    }, {
+      "size" : "960x900",
+      "layout" : "side by side from one rope"
+    }, {
+      "size" : "1440x900",
+      "layout" : "side by side from one rope"
+    } ]
+  }, {
+    "name" : "Disparate page 35",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I replace the answer of the Mate, Tinta y Disparate project page with <typed>",
+      "parameters" : [ "typed" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the repository's file of the Mate, Tinta y Disparate project page shows the former answer struck, marked \"-\", and then \"<shown>\" highlighted, marked \"+\"",
+      "parameters" : [ "shown" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the site's sheet of the Mate, Tinta y Disparate project page shows the answer \"<shown>\"",
+      "parameters" : [ "shown" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the visitor's piece on the clothesline of the Mate, Tinta y Disparate project page shows the answer \"<shown>\"",
+      "parameters" : [ "shown" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "typed" : "\"Tres horas.\"",
+      "shown" : "Tres horas."
+    }, {
+      "language" : "English",
+      "typed" : "\"Three hours.\"",
+      "shown" : "Three hours."
+    }, {
+      "language" : "Spanish",
+      "typed" : "\"  Tres   horas,\", Enter, \"con mate.  \"",
+      "shown" : "Tres horas, con mate."
+    }, {
+      "language" : "English",
+      "typed" : "Enter, \"As long\", Enter, Enter, \"  as it takes.\"",
+      "shown" : "As long as it takes."
+    }, {
+      "language" : "Spanish",
+      "typed" : "\"Dos horas reloj.\"",
+      "shown" : "Dos horas reloj."
+    } ]
+  }, {
+    "name" : "Disparate page 36",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I replace the answer of the Mate, Tinta y Disparate project page with \"Tres horas.\""
+    }, {
+      "keyword" : "When",
+      "text" : "I replace the answer of the Mate, Tinta y Disparate project page with <typed>",
+      "parameters" : [ "typed" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the repository's file of the Mate, Tinta y Disparate project page shows the former answer with no mark and nothing struck"
+    }, {
+      "keyword" : "And",
+      "text" : "the site's sheet of the Mate, Tinta y Disparate project page shows the answer \"<former>\"",
+      "parameters" : [ "former" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the visitor's piece on the clothesline of the Mate, Tinta y Disparate project page shows the answer \"<former>\"",
+      "parameters" : [ "former" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "typed" : "\"\"",
+      "former" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "typed" : "\"\"",
+      "former" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    }, {
+      "language" : "Spanish",
+      "typed" : "\"   \"",
+      "former" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "typed" : "Enter, \"  \", Enter",
+      "former" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    }, {
+      "language" : "Spanish",
+      "typed" : "\"Dos horas reloj. Apertura, lectura, debate, producción y tendal.\"",
+      "former" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "typed" : "\"  Two hours by the clock. Opening, reading, debate,\", Enter, \"production and clothesline. \"",
+      "former" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    } ]
+  }, {
+    "name" : "Disparate page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type an answer of <typed> characters in the empty answer field of the Mate, Tinta y Disparate project page",
+      "parameters" : [ "typed" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the answer field of the Mate, Tinta y Disparate project page holds <kept> characters",
+      "parameters" : [ "kept" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the site's sheet of the Mate, Tinta y Disparate project page shows an answer of <kept> characters",
+      "parameters" : [ "kept" ]
+    } ],
+    "examples" : [ {
+      "typed" : "1",
+      "kept" : "1"
+    }, {
+      "typed" : "139",
+      "kept" : "139"
+    }, {
+      "typed" : "140",
+      "kept" : "140"
+    }, {
+      "typed" : "141",
+      "kept" : "140"
+    }, {
+      "typed" : "400",
+      "kept" : "140"
+    } ]
+  }, {
+    "name" : "Disparate page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I replace the answer of the Mate, Tinta y Disparate project page with \"<typed>\"",
+      "parameters" : [ "typed" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the repository's file, the site's sheet and the visitor's piece of the Mate, Tinta y Disparate project page show the characters \"<typed>\"",
+      "parameters" : [ "typed" ]
+    }, {
+      "keyword" : "And",
+      "text" : "what I typed adds no element to the Mate, Tinta y Disparate project page"
+    } ],
+    "examples" : [ {
+      "typed" : "<b>Hola</b>"
+    }, {
+      "typed" : "<img src=x onerror=alert(1)>"
+    }, {
+      "typed" : "Mate &amp; tinta"
+    } ]
+  }, {
+    "name" : "Disparate page 39",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I replace the answer of the Mate, Tinta y Disparate project page with \"Tres horas.\""
+    }, {
+      "keyword" : "Then",
+      "text" : "no part of the Mate, Tinta y Disparate project page is a live region"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 40",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "scripts are off"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I replace the answer of the Mate, Tinta y Disparate project page with \"Tres horas.\""
+    }, {
+      "keyword" : "Then",
+      "text" : "the repository's file of the Mate, Tinta y Disparate project page shows the former answer with no mark and nothing struck"
+    }, {
+      "keyword" : "And",
+      "text" : "the site's sheet of the Mate, Tinta y Disparate project page shows the answer \"<former>\"",
+      "parameters" : [ "former" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the visitor's piece on the clothesline of the Mate, Tinta y Disparate project page shows the answer \"<former>\"",
+      "parameters" : [ "former" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "former" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "former" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    } ]
+  }, {
+    "name" : "Disparate page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the visitor's piece on the clothesline of the Mate, Tinta y Disparate project page reads \"<yours>\" with \"<answer>\"",
+      "parameters" : [ "yours", "answer" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "yours" : "Lo tuyo",
+      "answer" : "Dos horas reloj. Apertura, lectura, debate, producción y tendal."
+    }, {
+      "language" : "English",
+      "yours" : "Yours",
+      "answer" : "Two hours by the clock. Opening, reading, debate, production and clothesline."
+    } ]
+  }, {
+    "name" : "Disparate page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the clothesline of the Mate, Tinta y Disparate project page holds six pieces"
+    }, {
+      "keyword" : "And",
+      "text" : "piece <position> on the clothesline of the Mate, Tinta y Disparate project page is the <piece>",
+      "parameters" : [ "position", "piece" ]
+    } ],
+    "examples" : [ {
+      "position" : "1",
+      "piece" : "visitor's piece"
+    }, {
+      "position" : "2",
+      "piece" : "drawing"
+    }, {
+      "position" : "3",
+      "piece" : "card \"No entiendo nada\""
+    }, {
+      "position" : "4",
+      "piece" : "fanzine"
+    }, {
+      "position" : "5",
+      "piece" : "card \"La corrección gramatical\""
+    }, {
+      "position" : "6",
+      "piece" : "card \"No hay respuesta correcta\""
+    } ]
+  }, {
+    "name" : "Disparate page 43",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the clothesline of the Mate, Tinta y Disparate project page spans the screen from side to side and slides sideways inside it"
+    }, {
+      "keyword" : "And",
+      "text" : "the clothesline of the Mate, Tinta y Disparate project page is a region named \"<name>\", reached with Tab",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "language" : "Spanish",
+      "name" : "El tendal, se desliza hacia los costados"
+    }, {
+      "size" : "768x1024",
+      "language" : "English",
+      "name" : "The clothesline, scrolls sideways"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "name" : "El tendal, se desliza hacia los costados"
+    } ]
+  }, {
+    "name" : "Disparate page 44",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> in the <place> of the Mate, Tinta y Disparate project page is described as \"<description>\"",
+      "parameters" : [ "piece", "place", "description" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "piece" : "window of the live site",
+      "place" : "first moment",
+      "description" : "El sitio en vivo: el logo del mate, el nombre en crema y mostaza sobre verde y la presentación de la coordinadora"
+    }, {
+      "language" : "English",
+      "piece" : "window of the live site",
+      "place" : "first moment",
+      "description" : "The live site: the mate logo, the name in cream and mustard on green, and the coordinator’s introduction"
+    }, {
+      "language" : "Spanish",
+      "piece" : "flyer",
+      "place" : "first moment",
+      "description" : "Panfleto en blanco y negro: «Vení a probar, vení a inventar, vení a desordenar», con el logo como sello y un código QR"
+    }, {
+      "language" : "English",
+      "piece" : "flyer",
+      "place" : "first moment",
+      "description" : "Black and white flyer: “Come and try, come and invent, come and make a mess”, with the logo as a stamp and a QR code"
+    }, {
+      "language" : "Spanish",
+      "piece" : "card of the first screen",
+      "place" : "first moment",
+      "description" : "Placa de Instagram: «No venimos a escribir bien. Venimos a animarnos.»"
+    }, {
+      "language" : "English",
+      "piece" : "card of the first screen",
+      "place" : "first moment",
+      "description" : "Instagram card: “We don’t come to write well. We come to dare.”"
+    }, {
+      "language" : "Spanish",
+      "piece" : "logo",
+      "place" : "second moment",
+      "description" : "Logo de Mate, Tinta y Disparate: un mate verde cuya bombilla es la letra I de TINTA, escrita en gotas mostaza"
+    }, {
+      "language" : "English",
+      "piece" : "logo",
+      "place" : "second moment",
+      "description" : "Mate, Tinta y Disparate logo: a green mate gourd whose straw is the letter I of TINTA (“ink”), written in mustard drops"
+    }, {
+      "language" : "Spanish",
+      "piece" : "drawing",
+      "place" : "clothesline",
+      "description" : "Dibujo con marcadores de un árbol de círculos de colores y un sol, con un texto a mano: «Es una tarde gris, pero pinté un árbol de colores y salió el sol para alumbrar esta bella reunión, con sonidos de colores»"
+    }, {
+      "language" : "English",
+      "piece" : "drawing",
+      "place" : "clothesline",
+      "description" : "Marker drawing of a tree of coloured circles and a sun, with a handwritten text: “It is a grey afternoon, but I painted a tree of colours and the sun came out to light up this lovely gathering, with sounds of colours”"
+    }, {
+      "language" : "Spanish",
+      "piece" : "card \"No entiendo nada\"",
+      "place" : "clothesline",
+      "description" : "Placa de Instagram: «No entiendo nada pero me gustó. Eso también es una respuesta lectora.»"
+    }, {
+      "language" : "English",
+      "piece" : "card \"No entiendo nada\"",
+      "place" : "clothesline",
+      "description" : "Instagram card: “I don’t get any of it, but I liked it. That is a reader’s answer too.”"
+    }, {
+      "language" : "Spanish",
+      "piece" : "fanzine",
+      "place" : "clothesline",
+      "description" : "Manos con un marcador negro sobre la tapa de un fanzine de papel doblado"
+    }, {
+      "language" : "English",
+      "piece" : "fanzine",
+      "place" : "clothesline",
+      "description" : "Hands holding a black marker over the cover of a folded paper fanzine"
+    }, {
+      "language" : "Spanish",
+      "piece" : "card \"La corrección gramatical\"",
+      "place" : "clothesline",
+      "description" : "Placa de Instagram: «La corrección gramatical punitiva mata más escritores que la hoja en blanco.»"
+    }, {
+      "language" : "English",
+      "piece" : "card \"La corrección gramatical\"",
+      "place" : "clothesline",
+      "description" : "Instagram card: “Punitive grammar correction kills more writers than the blank page.”"
+    }, {
+      "language" : "Spanish",
+      "piece" : "card \"No hay respuesta correcta\"",
+      "place" : "clothesline",
+      "description" : "Placa de Instagram: «No hay respuesta correcta. Hay muchas lecturas.»"
+    }, {
+      "language" : "English",
+      "piece" : "card \"No hay respuesta correcta\"",
+      "place" : "clothesline",
+      "description" : "Instagram card: “There is no right answer. There are many readings.”"
+    } ]
+  }, {
+    "name" : "Disparate page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the pieces of the Mate, Tinta y Disparate project page are the same pictures in both languages"
+    }, {
+      "keyword" : "And",
+      "text" : "no piece of the Mate, Tinta y Disparate project page is a button"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the colophon of the Mate, Tinta y Disparate project page is headed \"<heading>\" and reads \"<text>\"",
+      "parameters" : [ "heading", "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the colophon of the Mate, Tinta y Disparate project page names in one line \"Astro · TypeScript · Decap CMS · Cloudflare Workers · GitHub Actions · GitHub Pages · Vitest · fast-check · Playwright\""
+    }, {
+      "keyword" : "And",
+      "text" : "the link of the colophon of the Mate, Tinta y Disparate project page reads \"<link>\" and leads to ../bdd-pipeline/",
+      "parameters" : [ "link" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "Colofón",
+      "text" : "Compuesto en Playfair Display y DM Sans. Los panfletos salen de a cuatro por hoja A4, con línea de corte. El sitio, el panel y el Worker tienen cada regla escrita en Gherkin, y el código pasa por pruebas de propiedades y de mutación.",
+      "link" : "Ver cómo funciona bdd-pipeline →"
+    }, {
+      "language" : "English",
+      "heading" : "Colophon",
+      "text" : "Set in Playfair Display and DM Sans. The flyers print four to an A4 sheet, with cutting lines. The site, the panel and the Worker have every rule written in Gherkin, and the code goes through property and mutation tests.",
+      "link" : "See how bdd-pipeline works →"
+    } ]
+  }, {
+    "name" : "Disparate page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the contact call to action of the Mate, Tinta y Disparate project page has the address #contacto"
+    }, {
+      "keyword" : "And",
+      "text" : "the heading of the contact call to action of the Mate, Tinta y Disparate project page reads \"<heading>\"",
+      "parameters" : [ "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Mate, Tinta y Disparate project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Mate, Tinta y Disparate project page has a button \"contacto@reimon.dev\" to mailto:contacto@reimon.dev"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action of the Mate, Tinta y Disparate project page has a button \"<back>\" to ../#disparate",
+      "parameters" : [ "back" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no phone number is in the Mate, Tinta y Disparate project page's DOM"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "heading" : "¿Tenés algo para colgar?",
+      "line" : "Puedo hacer la identidad, el sitio y la manera de que lo mantengas sin depender de mí.",
+      "back" : "Volver al portfolio"
+    }, {
+      "language" : "English",
+      "heading" : "Got something to hang up?",
+      "line" : "I can make the identity, the site and the way for you to keep it going without depending on me.",
+      "back" : "Back to the portfolio"
+    } ]
+  }, {
+    "name" : "Disparate page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page has 7 anchors besides the language toggle"
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page has <count> anchors to <address> that open in the same tab",
+      "parameters" : [ "count", "address" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Mate, Tinta y Disparate project page has 1 anchor to https://disparate.com.ar/ that opens in a new tab without access to the opener"
+    } ],
+    "examples" : [ {
+      "count" : "2",
+      "address" : "../#disparate"
+    }, {
+      "count" : "1",
+      "address" : "#contacto"
+    }, {
+      "count" : "1",
+      "address" : "#produccion"
+    }, {
+      "count" : "1",
+      "address" : "../bdd-pipeline/"
+    }, {
+      "count" : "1",
+      "address" : "mailto:contacto@reimon.dev"
+    } ]
+  }, {
+    "name" : "Disparate page 49",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Mate, Tinta y Disparate project page names no endpoint"
+    }, {
+      "keyword" : "And",
+      "text" : "no text, title, description or image alternative of the Mate, Tinta y Disparate project page names \"<name>\"",
+      "parameters" : [ "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "Ramón"
+    }, {
+      "language" : "English",
+      "name" : "Ligorria"
+    } ]
+  }, {
+    "name" : "Disparate page 50",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "text contrast of the Mate, Tinta y Disparate project page is at least 4.5 to 1 in both languages"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Mate, Tinta y Disparate project page has a touch target of at least 44 by 44 pixels"
+    }, {
+      "keyword" : "And",
+      "text" : "every control and link of the Mate, Tinta y Disparate project page shows a visible focus ring when focused"
+    }, {
+      "keyword" : "And",
+      "text" : "the answer field and the clothesline of the Mate, Tinta y Disparate project page are reached with Tab and show a visible focus ring when focused"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Disparate page 51",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Mate, Tinta y Disparate project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I hover over the <piece> of the Mate, Tinta y Disparate project page",
+      "parameters" : [ "piece" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> under the pointer <motion>",
+      "parameters" : [ "piece", "motion" ]
+    } ],
+    "examples" : [ {
+      "reduced_motion" : "off",
+      "piece" : "flyer",
+      "motion" : "sways once"
+    }, {
+      "reduced_motion" : "off",
+      "piece" : "visitor's piece",
+      "motion" : "sways once"
+    }, {
+      "reduced_motion" : "off",
+      "piece" : "repository's sheet",
+      "motion" : "sways once"
+    }, {
+      "reduced_motion" : "on",
+      "piece" : "flyer",
+      "motion" : "stays still"
+    }, {
+      "reduced_motion" : "on",
+      "piece" : "visitor's piece",
+      "motion" : "stays still"
+    }, {
+      "reduced_motion" : "on",
+      "piece" : "repository's sheet",
+      "motion" : "stays still"
+    } ]
+  } ]
+}

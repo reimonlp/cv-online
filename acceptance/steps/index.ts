@@ -6,10 +6,11 @@ import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, CV_FILES, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, spokenText, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
-import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT, coloursIn, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
+import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT, coloursIn, drawsBorder, ringsInside, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
+import { tendalSteps } from './tendal';
 import { heroSteps } from './hero';
 import { lookSteps } from './look';
 import { photoSteps } from './photo';
@@ -738,6 +739,7 @@ export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ances
 
 const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record, sharedHeader, panelId };
 const project = projectSteps(helpers);
+const tendal = tendalSteps(helpers, project.hasFocusRing);
 const flow = flowSteps(helpers);
 const hero = heroSteps(helpers);
 const look = lookSteps(helpers);
@@ -1051,9 +1053,9 @@ const varietyDefinitions: StepDefinition[] = [
     const text = words(pageButton(w, name).textContent ?? '');
     if (text.length > 20) fail(`"${text}" has ${text.length} characters`);
   } },
-  { pattern: /^the labels of the 10 page buttons all differ$/, run: (w) => {
+  { pattern: /^the labels of the 11 page buttons all differ$/, run: (w) => {
     const labels = Array.from(w.document.querySelectorAll('.to-page a')).map((link) => words(link.textContent ?? ''));
-    if (labels.length !== 10 || new Set(labels).size !== 10) fail(`The page has ${labels.length} page buttons: ${JSON.stringify(labels)}`);
+    if (labels.length !== 11 || new Set(labels).size !== 11) fail(`The page has ${labels.length} page buttons: ${JSON.stringify(labels)}`);
   } },
   { pattern: /^no page button reads "(.+)"$/, run: (w, old) => {
     if (!OLD_PAGE_BUTTONS.includes(old)) fail(`"${old}" is not a label the page buttons wore before`);
@@ -1209,6 +1211,7 @@ const varietyDefinitions: StepDefinition[] = [
 const definitions: StepDefinition[] = [
   ...photoSteps({ arrange }),
   ...project.steps,
+  ...tendal,
   ...flow,
   ...hero,
   ...look,
@@ -2228,10 +2231,19 @@ const definitions: StepDefinition[] = [
     const ink = words(w.sheet.resolve(node, w.sheet.inherited(node, 'color', w.media) ?? '', w.media)).toLowerCase();
     if (ink !== colour) fail(`"${text}" is ${ink}, not ${colour}`);
   } },
-  { pattern: /^the Mate, Tinta y Disparate panel's only link reads "(.+)"$/, run: (w, text) => {
+  { pattern: /^the links of the Mate, Tinta y Disparate panel are, in order and only, "(.+)" and "(.+)"$/, run: (w, page, live) => {
     const links = Array.from(query(w, '#disparate').querySelectorAll('a'));
-    if (links.length !== 1) fail(`The panel has ${links.length} links`);
-    if (words(links[0].textContent ?? '') !== text) fail(`The link reads "${words(links[0].textContent ?? '')}"`);
+    const read = links.map((link) => words(link.textContent ?? ''));
+    if (JSON.stringify(read) !== JSON.stringify([page, live])) fail(`The links read ${JSON.stringify(read)}`);
+    const addresses = links.map((link) => link.getAttribute('href'));
+    if (JSON.stringify(addresses) !== JSON.stringify(['disparate/', 'https://disparate.com.ar/'])) fail(`The links lead to ${JSON.stringify(addresses)}`);
+  } },
+  { pattern: /^the Mate, Tinta y Disparate live link is outlined and not filled$/, run: (w) => {
+    const link = query(w, '#disparate a[href="https://disparate.com.ar/"]');
+    // An outline is a border, or a line ringed inside the box.
+    if (!drawsBorder(declared(w, link, 'border')) && !ringsInside(declared(w, link, 'box-shadow'))) fail('The live link has no outline');
+    const fill = ['background', 'background-color', 'background-image'].map((property) => declared(w, link, property) ?? '').join(' ');
+    if (coloursIn(fill).some((colour) => colour[3] > 0) || /gradient|url\(/.test(fill)) fail(`The live link is filled with ${fill}`);
   } },
   { pattern: /^no capture of the Mate, Tinta y Disparate panel is a button that enlarges it$/, run: (w) => {
     if (query(w, '#disparate').querySelector('button, [data-role="zoom"]')) fail('The panel has a button');
