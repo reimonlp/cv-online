@@ -1786,22 +1786,38 @@ flow('Flow 16 — Reduced motion', async () => {
   await press('Escape');
 
   // Step 3: on the way to and from the project pages nothing travels or fades: the page is in place at once.
+  const faded = [];
   for (const [home, id] of [['reibot', 'reibot'], ['pyzza', 'pyzza'], ['germinator', 'germinator'], ['centro-estudiantes', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline'], ['turnero', 'turnero'], ['tareas-hogar', 'tareas-hogar'], ['menu', 'menu'], ['disparate', 'disparate']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
+    await until(() => evaluate('window.__fading !== null'), `${id}/: the frames after the arrival`);
+    faded.push(...(await evaluate('window.__fading')).map((what) => `${id}/: ${what}`));
     await follow('.topbar .back');
     assert.deepEqual(await evaluate('window.__still'), { path: '/', animations: 0 }, `${id}/: nothing animates on the way back`);
   }
   await reduceMotion(false);
+  assert.deepEqual(faded, [], 'nothing fades in once a page is there');
 });
 
-// How a page arrives with reduced motion: the view-transition animations it runs, none expected.
+// How a page arrives with reduced motion: the view-transition animations it runs, and whatever fades or moves by itself
+// once the transition is over (seen on the frames that follow it). None expected of either.
 const STILL_ARRIVAL = `addEventListener('pagereveal', (event) => {
   window.__still = { path: ${PATH_NAME}, animations: 0 };
+  window.__fading = null;
   event.viewTransition?.ready.then(() => {
     window.__still.animations = document.documentElement.getAnimations({ subtree: true }).filter((animation) => animation.effect?.pseudoElement && animation.effect.getComputedTiming().duration > 0).length;
   }, () => {});
+  Promise.resolve(event.viewTransition?.finished).catch(() => {}).then(() => {
+    const found = new Set();
+    let frames = 0;
+    const look = () => {
+      for (const animation of document.getAnimations()) if (animation instanceof CSSTransition && animation.effect.getComputedTiming().duration > 0 && animation.effect.target.closest('main'))
+        found.add(animation.effect.target.className + (animation.effect.pseudoElement ?? '') + ' ' + animation.transitionProperty);
+      if (++frames < 5) requestAnimationFrame(look); else window.__fading = [...found].sort();
+    };
+    requestAnimationFrame(look);
+  });
 })`;
 
 flow('Flow 17 — What drops by screen size', async () => {
@@ -2999,6 +3015,17 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     await clickOn('#disparate .mtd-desk img');
     assert.equal((await viewerNow()).open, false, `${language}: the capture opens nothing`);
   }
+  // Steps 2 and 5: the four steps stand in one row at the sizes of steps 1 and 5.
+  const wrapped = [];
+  for (const language of ['es', 'en']) {
+    await openIn(language, '#disparate');
+    for (const size of ['1440x900', '1024x768', '1280x720', '1366x768', '1920x1080']) {
+      await viewport(size);
+      await settle();
+      const rows = await evaluate(`new Set([...document.querySelectorAll('#disparate .mtd-flow li')].map((step) => Math.round(step.getBoundingClientRect().top))).size`);
+      if (rows !== 1) wrapped.push(`${size} ${language}: ${rows} rows`);
+    }
+  }
   // Step 9: what screen readers get at the phones: the flow steps; the capture has no name.
   for (const language of ['es', 'en']) {
     await openIn(language, '#disparate');
@@ -3019,6 +3046,7 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     await send('Emulation.setEmulatedMedia', { media: '' });
     assert.deepEqual(cut, [], `${size}: the flow and the desktop capture in its window print`);
   }
+  assert.deepEqual(wrapped, [], 'the publish flow is four steps in a row');
 });
 
 flow('Flow 26 — Curso Inicial panel', async () => {
@@ -6668,14 +6696,47 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
   };
   const write = (text) => send('Input.insertText', { text });
 
+  // Where each piece and sheet hangs: how far the rope passes from the paper's top edge at the middle of the piece
+  // (negative above it), and whether its peg is there to hold both.
+  const HANGS = `((piece, rope) => { const held = rope.getBoundingClientRect(); const { top } = piece.offsetParent.getBoundingClientRect(); const box = piece.getBoundingClientRect();
+    const share = (box.left + box.width / 2 - held.left) / held.width; const peg = getComputedStyle(piece, '::before');
+    return { from: held.top + held.height * 4 * share * (1 - share) - (top + piece.offsetTop), peg: [parseFloat(peg.top), parseFloat(peg.height)] }; })`;
+  // The rope crosses the peg, above the paper's edge or a few pixels into it: no gap between them.
+  const loose = (hung) => hung.filter(({ from, peg: [top, height] }) => !(top < 0 && from >= top && from <= Math.min(3, top + height))).map(({ what, from }) => `${what} ${from.toFixed(1)}px`);
+  // Every text on screen is drawn by the site's own files. The typefaces hold no arrows nor the mark's star: those few
+  // glyphs, and no letter, may come from the system.
+  const systemGlyphs = async () => {
+    const total = await evaluate(`(() => { let next = 0; for (const node of document.querySelectorAll('body *:not(script, style, textarea)')) if ([...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && !node.closest('svg')) node.dataset.qaText = next++; return next; })()`);
+    for (const domain of ['DOM', 'CSS']) await send(`${domain}.enable`);
+    const { root } = await send('DOM.getDocument', { depth: 0 });
+    const found = [];
+    for (let index = 0; index < total; index++) {
+      const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-qa-text="${index}"]` });
+      const system = (await send('CSS.getPlatformFontsForNode', { nodeId })).fonts.filter(({ isCustomFont }) => !isCustomFont).reduce((sum, { glyphCount }) => sum + glyphCount, 0);
+      if (!system) continue;
+      const [symbols, text] = await evaluate(`((node) => [(node.textContent.match(/[←→↗]/g) ?? []).length + (node.matches('.md-mark') ? 1 : 0), node.textContent.slice(0, 40)])(document.querySelector('[data-qa-text="${index}"]'))`);
+      if (system > symbols) found.push(`${text}: ${system} glyphs`);
+    }
+    for (const domain of ['CSS', 'DOM']) await send(`${domain}.disable`);
+    return found;
+  };
+
   // Steps 1 and 2: from a clean profile, in Spanish and light; from the portfolio in English, the toggle and the way back.
   await openPage('es');
+  assert.deepEqual(await evaluate(`[document.querySelector('.topbar .back').textContent.trim(), document.querySelector('.topbar [data-role="language-toggle"]').textContent.trim()]`), [data.back.label.es, 'EN']);
+  await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+  assert.deepEqual(await evaluate(`(() => { const box = document.querySelector('.topbar').getBoundingClientRect(); const toggle = document.querySelector('[data-role="language-toggle"]').getBoundingClientRect(); return [Math.round(box.top), toggle.top >= 0 && toggle.bottom <= innerHeight]; })()`), [0, true], 'the top bar is always in view');
+  // All the words and descriptions of the page, to compare what the toggle leaves with a visit in that language.
+  const everything = () => evaluate(`[document.title, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt), ...[...document.querySelectorAll('[aria-label]')].map((node) => node.getAttribute('aria-label'))].join('|')`);
+  const spanish = await everything();
   assert.deepEqual([await evaluate('document.title'), await evaluate(`document.querySelector('link[rel="icon"]').getAttribute('href').split('/').pop()`)], [data.documentTitle.es, 'icon.svg']);
   await openIn('en', '#disparate');
+  assert.equal(await evaluate(`document.querySelector('#disparate .to-page a').textContent.trim()`), 'To the clothesline →');
   await follow('#disparate .to-page a');
   assert.deepEqual([await evaluate(PATH_NAME), await page.language(), await evaluate('document.title')], [`/${PATH}`, 'en', data.documentTitle.en]);
   await clickOn('[data-role="language-toggle"]');
   assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  assert.equal(await everything(), spanish, 'the toggle switches every string');
   await follow('.topbar .back');
   assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#disparate', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('disparate').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
@@ -6698,6 +6759,13 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     const look = await evaluate(`(() => { const of = (selector) => { const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector(selector)); return [backgroundColor, backgroundImage.includes('repeating-radial-gradient')]; };
       return [['body'], ['.topbar'], ['.md-hero'], ['.md-debate'], ['.md-production'], ['.cta']].map(([selector]) => of(selector)); })()`);
     assert.deepEqual(look, [[CREAM, false], [MATE, false], [MATE, true], [CREAM_DARK, false], [MATE, true], [MATE, true]], `${language}: the grounds`);
+    assert.deepEqual(await evaluate(`['.md-reading', '.md-tendal', '.md-colophon'].map((part) => { const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector(part)); return backgroundColor + ' ' + backgroundImage; })`), Array(3).fill(`${NO_FILL} none`), `${language}: the rest is on the cream`);
+    assert.deepEqual(await systemGlyphs(), [], `${language}: no text falls back to another typeface`);
+    // Step 5: the sentence struck stands over the other; the round logo, the closed palette, its colours and typefaces, in that order.
+    assert.deepEqual(await evaluate(`(() => { const box = (node) => document.querySelector(node).getBoundingClientRect(); const logo = box('.md-logo img');
+      const parts = ['.md-never', '.md-always', '.md-logo', '.md-closed', '.md-colours', '.md-letters'].map((part) => document.querySelector(part));
+      return [parts.every((part, at) => !at || parts[at - 1].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING), box('.md-never').bottom <= box('.md-always').top, Math.abs(logo.width - logo.height) < 1, getComputedStyle(document.querySelector('.md-logo img')).borderRadius]; })()`),
+      [true, true, true, '50%'], `${language}: reading aloud`);
     for (const [selector, face] of [['.md-hero h1', /^PlayfairDisplay/], ['#lectura-title', /^PlayfairDisplay/], ['.md-always', /^PlayfairDisplay/], ['.md-draft', /^PlayfairDisplay/], ['.md-hero .pitch', /^DMSans/], ['.md-lead', /^DMSans/], ['.md-file pre code', /^JetBrainsMono/], ['.md-commit', /^JetBrainsMono/], ['.md-path', /^JetBrainsMono/], ['.md-colours code', /^JetBrainsMono/]]) {
       const drawn = await facesDrawn(selector);
       assert.ok(drawn.length && drawn.every(([name, served]) => served && face.test(name)), `${language}: ${selector} is drawn with ${JSON.stringify(drawn)}`);
@@ -6760,7 +6828,20 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
           strip: [of(strip).left, of(strip).right - innerWidth, strip.scrollWidth > strip.clientWidth],
           sheets: [sheets.every((box, index) => !index || box.left >= sheets[index - 1].right - 2), sheets.every((box, index) => !index || box.top >= sheets[index - 1].bottom)],
           row: ((node) => parseFloat(getComputedStyle(node).lineHeight) / parseFloat(getComputedStyle(node).fontSize))(document.querySelector('.md-draft')),
-          small: [...document.querySelectorAll('a, button, textarea')].filter((node) => of(node).width < 44 || of(node).height < 44).map((node) => node.outerHTML.slice(0, 60)) }; })()`);
+          small: [...document.querySelectorAll('a, button, textarea')].filter((node) => of(node).width < 44 || of(node).height < 44).map((node) => node.outerHTML.slice(0, 60)),
+          // Step 3: the first rope runs from side to side, and the words go under what hangs from it, "y Disparate" on its own line.
+          rope: [of('.md-hung .md-rope').left <= 1, of('.md-hung .md-rope').right >= document.documentElement.clientWidth - 1],
+          under: pieces.every((piece) => of(piece).bottom <= of('.md-copy .md-mark').top + 1), line: of('.md-hero h1 em').top >= of('.md-hero h1').top + of('.md-hero h1').height / 3,
+          // Step 4: what hangs on the sheets and on the clothesline; the title of the site inside the capture ends at
+          // seven tenths of its width.
+          hung: [...[...document.querySelectorAll('.md-line li')].map((piece, at) => ({ what: 'piece ' + (at + 1), ...${HANGS}(piece, document.querySelector('.md-line .md-rope')) })),
+            ...(innerWidth >= 960 ? [...document.querySelectorAll('.md-sheet')].map((sheet, at) => ({ what: 'sheet ' + (at + 1), ...${HANGS}(sheet, document.querySelector('.md-production .md-rope')) })) : [])],
+          ropes: [getComputedStyle(document.querySelector('.md-production .md-rope')).display !== 'none',
+            [...document.querySelectorAll('.md-sheet')].map((sheet) => { const own = getComputedStyle(sheet, '::after'); return own.display !== 'none' && own.content !== 'none' && parseFloat(own.top) === 0 && parseFloat(own.borderTopWidth) > 0; }),
+            [...document.querySelectorAll('.md-sheet')].every((sheet) => parseFloat(getComputedStyle(sheet, '::before').top) < 0)],
+          lineOverlaps: [...document.querySelectorAll('.md-line li')].filter((piece, at, all) => at && over(of(all[at - 1]), of(piece))).length,
+          cut: [strip.scrollHeight - strip.clientHeight, [...document.querySelectorAll('.md-line li img, .md-flyer img, .md-card img')].filter((image) => ${SEEN}(image.closest('figure, li'))).filter((image) => Math.abs(image.clientWidth / image.clientHeight / (image.naturalWidth / image.naturalHeight) - 1) > 0.02).map((image) => image.alt.slice(0, 30))],
+          title: of('.md-flyer').left >= of('.md-window .browser img').left + of('.md-window .browser img').width * 0.7 || !over(of('.md-flyer'), of('.md-window')) }; })()`);
       assert.deepEqual(m.pieces, width >= 720 ? ['.md-flyer', '.md-window', '.md-card'] : ['.md-window', '.md-flyer'], `${at}: what hangs, from left to right`);
       assert.ok(m.gaps.every((gap) => gap < 2), `${at}: each piece on its rope (${m.gaps})`);
       assert.deepEqual([m.overlaps, m.address], [width >= 720 ? [] : ['.md-window .md-flyer'], []], `${at}: the flyer laps the window on phones only, never its address`);
@@ -6769,6 +6850,10 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       assert.ok(Math.abs(m.strip[0]) <= 1 && Math.abs(m.strip[1]) <= 1 && m.strip[2] === width < 1890, `${at}: the clothesline from side to side, sliding where it does not fit (${m.strip})`);
       assert.deepEqual(m.sheets, [width >= 960, width < 960], `${at}: the sheets side by side or one under the other`);
       assert.ok(m.row >= 1.3, `${at}: the lines of the corrected paragraph stay apart`);
+      assert.deepEqual([m.rope, m.under, m.line], [[true, true], true, true], `${at}: the rope from side to side, the words under it, "y Disparate" on its own line`);
+      assert.deepEqual(loose(m.hung), [], `${at}: each piece and sheet on its rope by its peg`);
+      assert.deepEqual(m.ropes, [width >= 960, Array(3).fill(width < 960), true], `${at}: one rope for the three sheets, or a stretch for each`);
+      assert.deepEqual([m.lineOverlaps, m.cut, m.title], [0, [0, []], true], `${at}: no piece over another on the clothesline, none cut, the flyer clear of the site's title`);
       if (size === '390x844') assert.deepEqual(m.small, [], `${at}: every target takes a finger`);
       assert.deepEqual(await evaluate(contrastAudit('main *')), [], `${at}: contrast`);
     }
@@ -6779,6 +6864,10 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     assert.deepEqual(await places(), formerly(language), `${language}: it opens on the former answer`);
     const asked = requests.length;
     await emptied();
+    // Where the rest stands: what is over the sheets does not move, and the note stays at the same distance under them.
+    const stands = () => evaluate(`(() => { const top = (part) => document.querySelector(part).getBoundingClientRect().top + scrollY; const sheets = document.querySelector('.md-sheets').getBoundingClientRect();
+      return [...['#produccion-title', '.md-production .md-lead', '[data-role="answer"]', '.md-sheet'].map((part) => Math.round(top(part))), ...[...document.querySelectorAll('.md-sheet')].map((sheet) => Math.round(sheet.offsetLeft) + ' ' + Math.round(sheet.offsetWidth)), Math.round(top('.md-note') - (sheets.bottom + scrollY))]; })()`);
+    const still = await stands();
     let soFar = '';
     for (const letter of 'Tres horas.') {
       await send('Input.dispatchKeyEvent', { type: 'char', text: letter });
@@ -6796,18 +6885,30 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       if (what === 'spaces') await press('Enter');
       assert.deepEqual(await whatShows(), besidesField(formerly(language)), `${language}, ${what}: the former answer, nothing struck`);
     }
+    for (const size of ['1440x900', '390x844', '360x640']) {
+      await viewport(size);
+      await settle();
+      for (const letter of ['a', 'W']) {
+        await emptied();
+        await write(letter.repeat(200));
+        // Every line of what was typed stays inside its paper, and nothing widens the page.
+        const long = await evaluate(`({ kept: document.querySelector('[data-role="answer"]').value.length, wide: document.documentElement.scrollWidth - innerWidth, out: ['.md-file .added', '.md-reply', '.md-yours p'].filter((place) => { const node = document.querySelector(place); const range = document.createRange(); range.selectNodeContents(node);
+          const paper = node.closest('.md-sheet, .md-piece').getBoundingClientRect(); return [...range.getClientRects()].some((line) => line.left < paper.left - 1 || line.right > paper.right + 1 || line.bottom > paper.bottom + 1); }) })`);
+        assert.deepEqual(long, { kept: 140, wide: 0, out: [] }, `${size} ${language}: 140 letters at most, inside every sheet`);
+      }
+    }
+    await viewport('1440x900');
+    await settle();
     await emptied();
-    await write('a'.repeat(200));
-    const long = await evaluate(`({ kept: document.querySelector('[data-role="answer"]').value.length, out: ['.md-file .added', '.md-reply', '.md-yours p'].filter((place) => { const node = document.querySelector(place); const range = document.createRange(); range.selectNodeContents(node);
-      const paper = node.closest('.md-sheet, .md-piece'); const [own, held] = [paper.scrollWidth, paper.clientWidth]; return own > held + 1; }) })`);
-    assert.deepEqual(long, { kept: 140, out: [] }, `${language}: 140 letters at most, inside every sheet`);
+    await write('Depende del grupo: a veces dos horas, a veces tres, y si el mate está bueno nadie mira el reloj.');
+    assert.deepEqual(await stands(), still, `${language}: nothing moves but what the sheets grow`);
     await emptied();
     await write('<b>Hola</b>');
     assert.deepEqual([await whatShows(), await count('.md-production b, .md-yours b')], [published(language, '<b>Hola</b>'), 0], `${language}: typed characters, never HTML`);
 
     // Step 9: neither kept nor sent. Back is asked of the browser's own cache of whole pages, and a page it restores says so.
     assert.deepEqual(requests.slice(asked).filter((url) => !url.startsWith('data:')), [], `${language}: typing asks for nothing`);
-    assert.doesNotMatch(await evaluate(`JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href])`), /Hola/, `${language}: typing stores nothing`);
+    assert.doesNotMatch(await evaluate(`JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href])`), /Hola|Depende/, `${language}: typing stores nothing`);
     const typeAgain = async () => { await emptied(); await write('Tres horas.'); assert.deepEqual(await whatShows(), published(await page.language(), 'Tres horas.')); };
     await typeAgain();
     await reload();
@@ -6821,6 +6922,8 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       await typeAgain();
       await evaluate(`addEventListener('pageshow', ({ persisted }) => { window.__restored = persisted; })`);
       await follow(way);
+      // Step 11: the colophon's link opens the page of bdd-pipeline.
+      assert.equal(await evaluate(PATH_NAME), way === '.topbar .back' ? '/' : '/bdd-pipeline/', `${language}: where ${way} leads`);
       await evaluate('history.back()');
       await until(async () => (await evaluate(PATH_NAME).catch(() => '')) === `/${PATH}`, `${language}: Back from ${way}`);
       await settle();
@@ -6841,6 +6944,48 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     assert.deepEqual([there.whole, there.left > 0, there.page], [true, true, 0], `${language}: the last piece whole in view, the page still`);
     for (let presses = 0; presses < 60 && (await strip()).left > 0; presses++) { await press('ArrowLeft'); await sleep(60); }
     assert.equal((await strip()).left, 0, `${language}: and back`);
+    // The wheel and a finger slide it too, and the page does not move sideways.
+    const overStrip = () => evaluate(`(() => { const node = document.querySelector('.md-line'); node.scrollLeft = 0; node.scrollIntoView({ block: 'center', behavior: 'instant' }); const box = node.getBoundingClientRect(); return { x: Math.round(box.width * 0.75), y: Math.round(box.top + box.height / 2) }; })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseWheel', ...await overStrip(), deltaX: 500, deltaY: 0 });
+    await until(async () => (await strip()).left > 100, `${language}: the wheel slides the clothesline`);
+    assert.equal((await strip()).page, 0, `${language}: the wheel leaves the page still`);
+    await viewport('390x844');
+    await settle();
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+    try {
+      const { y } = await overStrip();
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints([320, y]) });
+      for (let x = 300; x >= 40; x -= 20) {
+        await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchPoints([x, y]) });
+        await sleep(16);
+      }
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await until(async () => (await strip()).left > 100, `${language}: a finger slides the clothesline`);
+      assert.equal((await strip()).page, 0, `${language}: a finger leaves the page still`);
+    } finally {
+      await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    }
+
+    // Step 11: the contact's two buttons.
+    await openPage(language);
+    await evaluate(`document.querySelector('.cta a[href^="mailto:"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    const mail = once('Page.frameRequestedNavigation');
+    await clickOn('.cta a[href^="mailto:"]');
+    assert.equal((await mail).url, `mailto:${PROFILE.email}`, `${language}: the button opens the email`);
+    await follow('.cta a[href="../#disparate"]');
+    assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#disparate', language]);
+
+    // Step 13: the contrast as painted once something is typed, with the struck line and the highlighted one of the file.
+    // Flow 8 measures the page as it opens.
+    await reduceMotion(true);
+    for (const size of PAINTED_SIZES) {
+      await open({ path: PATH, size });
+      await emptied();
+      await write('Tres horas.');
+      await evaluate('document.activeElement.blur()');
+      assert.deepEqual(await paintedContrast(), [], `${size} ${language}: contrast as painted, the answer changed`);
+    }
+    await reduceMotion(false);
 
     // Step 14: the order of Tab, each with its ring, and what is read at the phone.
     await openPage(language);
@@ -6849,6 +6994,8 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     for (let step = 0; step < 10; step++) {
       await press('Tab');
       assert.equal(await focusRingNow(), true, `${language}: a visible focus ring, stop ${step + 1}`);
+      // Mustard on the green grounds, the deep green on the cream ones (the clothesline and the colophon).
+      assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineColor'), step === 6 || step === 7 ? 'rgb(26, 46, 26)' : MUSTARD, `${language}: the ring stands on its ground, stop ${step + 1}`);
       visited.push(await evaluate(`(({ dataset, className, textContent }) => dataset.role ?? (className === 'md-line' ? className : textContent))(document.activeElement)`));
     }
     assert.deepEqual(visited, [data.back.label[language], 'language-toggle', ...data.actions.map(({ label }) => label[language]), 'answer', 'md-line', data.colophon.more.label[language], PROFILE.email, language === 'es' ? 'Volver al portfolio' : 'Back to the portfolio'], `${language}: the order of Tab`);
@@ -6866,22 +7013,42 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
   for (const still of [false, true]) {
     await reduceMotion(still);
     await openPage('es');
-    for (const selector of ['.md-flyer', '.md-file']) {
+    for (const selector of ['.md-flyer', '.md-window', '.md-card', '.md-editor', '.md-file', '.md-published', '.md-line li:nth-of-type(1)', '.md-line li:nth-of-type(3)']) {
       const { x, y } = await evaluate(`(() => { const node = document.querySelector('${selector}'); node.scrollIntoView({ block: 'center', behavior: 'instant' }); const box = node.getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
       await sleep(100);
       assert.deepEqual(await evaluate(`document.querySelector('${selector}').getAnimations().map((animation) => animation.effect.getTiming().iterations)`), still ? [] : [1], `${selector} ${still ? 'stays still with reduced motion' : 'sways once'}`);
+      // Once: it is over by itself, with the pointer still on it.
+      await until(() => evaluate(`document.querySelector('${selector}').getAnimations().every((animation) => animation.playState === 'finished')`), `${selector} stops`);
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
     }
   }
   await reduceMotion(false);
+  await openPage('es');
+  await emptied();
+  const sheet = await evaluate(`(() => { const box = document.querySelector('.md-editor .md-where').getBoundingClientRect(); return { x: box.x + 10, y: box.y + box.height / 2 }; })()`);
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...sheet });
+  await sleep(100);
+  assert.equal(await evaluate(`document.querySelector('.md-editor').getAnimations().some((animation) => animation.playState === 'running')`), true, 'the sheet sways');
+  await write('Tres horas.');
+  assert.deepEqual(await places(), { field: 'Tres horas.', ...published('es', 'Tres horas.') }, 'its field can be typed in while it sways');
 
   // Steps 3 and 11: the links lead where they say; a piece opens nothing.
   await openPage('es');
   const tab = await clickOpensTab(`.md-copy a[href="${data.actions[1].href}"]`);
   assert.equal(tab.canAccessOpener, false, 'the live site cannot reach back');
-  await clickOn('.md-window img');
-  assert.deepEqual([await evaluate(ADDRESS), await count('dialog[open]')], [`/${PATH}`, 0], 'a piece opens nothing');
+  assert.ok(tab.url === '' || tab.url === 'about:blank' || tab.url.startsWith('https://disparate.com.ar'), `it goes to disparate.com.ar (${tab.url})`);
+  await openPage('es');
+  await clickOn('.md-copy a[href="#produccion"]');
+  await until(() => evaluate(`Math.abs(document.querySelector('#produccion').getBoundingClientRect().top) < 80`), '"Colgar algo tuyo" goes to the fourth moment');
+  await openPage('es');
+  const visits = await evaluate('history.length');
+  for (const piece of ['.md-flyer', '.md-window', '.md-card', '.md-logo', '.md-yours', ...[2, 3, 4, 5, 6].map((at) => `.md-line li:nth-of-type(${at})`)]) {
+    await evaluate(`document.querySelector('${piece}').scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })`);
+    await clickOn(piece);
+    assert.deepEqual([await evaluate(ADDRESS), await count('dialog[open]'), await evaluate('history.length'), await evaluate(`document.querySelector('${piece}').closest('a, button')`)], [`/${PATH}`, 0, visits, null], `${piece} opens nothing`);
+  }
+  await openPage('es');
   await clickOn('.md-copy a[href="#contacto"]');
   await sleep(300);
   assert.ok(await evaluate(`document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight`), '"Hablemos" goes to the contact');
@@ -6895,14 +7062,32 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       await loaded;
       await sleep(300);
       assert.deepEqual(await places(), formerly(language), `${language}: scripts off`);
+      const shown = (await evaluate('document.body.textContent')).replace(/\s+/g, ' ');
+      const texts = await evaluate(`[...document.querySelectorAll('main :is(h1, h2, p, li, a, small, b, code, del, ins)')].filter((node) => !node.closest('.sr-only, .md-card') && node.textContent.trim() && !(${SEEN})(node)).map((node) => node.textContent.slice(0, 30))`);
+      assert.deepEqual(texts, [], `${language}: scripts off, every text shows`);
+      for (const part of [data.pitch, reading.lead, debate.lead, production.note, line.lead, data.colophon.text, data.contact.title]) assert.ok(shown.includes(part[language]), `${language}: scripts off, "${part[language].slice(0, 30)}"`);
       await emptied();
       await write('Tres horas.');
       assert.deepEqual(await places(), { ...formerly(language), field: 'Tres horas.' }, `${language}: scripts off, typing changes the field alone`);
+      const go = async (selector) => {
+        await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+        const arrived = once('Page.loadEventFired');
+        await clickOn(selector);
+        await arrived;
+        // The transition takes the clicks until it is over.
+        await until(() => evaluate(`!document.documentElement.matches(':active-view-transition')`), `${language}: scripts off, the transition ends`);
+        await sleep(300);
+      };
+      const other = language === 'es' ? 'en' : 'es';
+      await go('[data-role="language-toggle"]');
+      assert.deepEqual([await evaluate(PATH_NAME), await page.language()], [`/${PATH}`, other], `${language}: scripts off, the language button`);
+      await go('.topbar .back');
+      assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#disparate', other], `${language}: scripts off, the way back`);
     }
   } finally {
     await send('Emulation.setScriptExecutionDisabled', { value: false });
   }
-});
+}, { slow: true });
 
 // ---------- Run ----------
 
