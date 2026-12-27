@@ -9,9 +9,10 @@ A project page for Mate, Tinta y Disparate. Package: `docs/pipeline/paquetes/mat
 
 ## Tasks
 
-- [ ] **T1** (S1, S2) the sample, by `docs/pipeline/design-gate.md`: page and panel button, both languages, captures at desktop and phone; stop for the approval.
+- [x] **T1** (S1, S2) the sample, by `docs/pipeline/design-gate.md`: page and panel button, both languages, captures at desktop and phone; stop for the approval.
 - [ ] **T2** (S1, S2) the BDD pipeline, from spec-writer to qa, once T1 is approved.
 
 ## Log
 
 - **L1** (2026-12-26) The request, verbatim in the package (L1 to L4).
+- **L2** (2026-12-26) The sample approved (package, L5): on to T2.
