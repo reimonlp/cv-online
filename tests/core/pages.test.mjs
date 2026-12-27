@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
+import { ANSWER_LIMIT, publishAnswer } from '../../src/core/page-disparate.mjs';
 
 const both = (es, en = es) => ({ es, en });
 const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
@@ -10,11 +11,13 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 // R58: every image any portfolio panel shows, so a page can prove a capture left the panels.
 const portfolioImages = PANELS.flatMap((item) => [...(item.shots ?? []), item.app, ...Object.values(item.captures ?? {}), ...(item.photos ?? [])].filter(Boolean).map((image) => image.src ?? image));
+// R64: Mate, Tinta y Disparate is the one page with no sections: it has moments and a colophon.
+const sectionsOf = (item) => (item.id === 'disparate' ? [] : item.sections);
 const onlyOnThePage = (src) => !portfolioImages.includes(src);
 
-test('R48, R49 (S2, S3): bdd-pipeline and Germinator have a project page, and each panel links to its own', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['tareas-hogar', 'tareas-hogar/'], ['menu', 'menu/'], ['germinator', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['centro-estudiantes', 'centro-estudiantes/'], ['pyzza', 'pyzza/']]);
+test('R48, R49, R64 (S2, S3): each project with a page has a panel that links to it, and no other panel links to one', () => {
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu', 'disparate']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => [item.id, item.page.href]), [['bdd-pipeline', 'bdd-pipeline/'], ['tareas-hogar', 'tareas-hogar/'], ['menu', 'menu/'], ['disparate', 'disparate/'], ['germinator', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['centro-estudiantes', 'centro-estudiantes/'], ['pyzza', 'pyzza/']]);
   assert.equal(projectPage('neurohogar'), undefined);
 });
 
@@ -414,7 +417,7 @@ test('R51 (S19, S20): every section is called as a ticket, "Turno" / "Ticket" fr
   assert.deepEqual(turnero.call, both('Turno', 'Ticket'));
   assert.deepEqual(turnero.sections.map((item) => sectionCall(turnero, item)), ['T01', 'T02', 'T03', 'T04', 'T05'].map((number) => ({ word: both('Turno', 'Ticket'), number })));
   assert.equal(sectionCall(turnero, { id: 'contact' }), undefined, 'the contact is no section and has no call');
-  for (const item of PAGES.filter((one) => one.id !== 'turnero')) assert.equal(sectionCall(item, item.sections[0]), undefined, item.id);
+  for (const item of PAGES.filter((one) => one.id !== 'turnero')) assert.equal(sectionCall(item, sectionsOf(item)[0]), undefined, item.id);
 });
 
 test('R51 (S5, S11–S14, S64): four steps, the kiosk photo of the panel described for the hero, the desk and settings in windows, and four ticket steps', () => {
@@ -854,8 +857,8 @@ test('R52 (S8): the phone with the sample chat is the only capture of the reiBOT
   assert.equal(reibotPart('advisor').capture, undefined);
 });
 
-test('R48 (S1): there are ten project pages, Menú included', () => {
-  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu']);
+test('R48, R64 (S1): there are eleven project pages, Mate, Tinta y Disparate included', () => {
+  assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu', 'disparate']);
 });
 
 test('R48 (S4), R49, R52, R53, R54, R55, R56, R57, R61: every page names its sections without the number their data carries', () => {
@@ -888,7 +891,7 @@ test('R48 (S4), R49, R52, R53, R54, R55, R56, R57, R61: every page names its sec
     both('En tiempo real', 'In real time'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
   ]);
   for (const item of PAGES) {
-    for (const part of item.sections) for (const text of Object.values(sectionName(part))) assert.doesNotMatch(text, /\d\s*·/, text);
+    for (const part of sectionsOf(item)) for (const text of Object.values(sectionName(part))) assert.doesNotMatch(text, /\d\s*·/, text);
   }
 });
 
@@ -902,5 +905,115 @@ test('R53 (S10, S11): each Curso Inicial section carries its week label, the cou
     { label: both('SEM 4', 'WK 4'), date: both('21/2') },
     { label: both('SEM 5', 'WK 5'), date: both('28/2') }
   ]);
-  for (const item of PAGES.filter((one) => one.id !== 'curso-inicial')) assert.ok(item.sections.every((part) => !part.week), item.id);
+  for (const item of PAGES.filter((one) => one.id !== 'curso-inicial')) assert.ok(sectionsOf(item).every((part) => !part.week), item.id);
+});
+
+// ---------- Mate, Tinta y Disparate (R64) ----------
+
+const disparate = projectPage('disparate');
+const FORMER = 'Dos horas reloj. Apertura, lectura, debate, producción y tendal.';
+const { opening, reading, debate, production, line } = disparate.moments;
+const PIECE = (name) => `assets/site/mtd-${name}.webp`;
+
+test('R64 (S1, S39, S41): the page is five moments, a colophon and the contact, with neither sections nor figures', () => {
+  assert.deepEqual(Object.keys(disparate.moments), ['opening', 'reading', 'debate', 'production', 'line']);
+  assert.deepEqual(Object.values(disparate.moments).map(({ mark }) => mark), [
+    both('Momento 1 · Apertura', 'Moment 1 · Opening'), both('Momento 2 · Lectura en voz alta', 'Moment 2 · Reading aloud'),
+    both('Momento 3 · Desarme y debate', 'Moment 3 · Taking it apart'), both('Momento 4 · Producción', 'Moment 4 · Production'),
+    both('Momento 5 · Tendal', 'Moment 5 · Clothesline')
+  ]);
+  assert.deepEqual([opening.id, reading.id, debate.id, production.id, line.id, disparate.colophon.id, disparate.contact.id], [undefined, 'lectura', 'debate', 'produccion', 'tendal', 'colofon', 'contacto']);
+  assert.deepEqual([disparate.sections, disparate.figures], [undefined, undefined]);
+  for (const moment of [reading, debate, production, line]) assert.ok(moment.title.es && moment.title.en && moment.lead.es && moment.lead.en, moment.id);
+});
+
+test('R64 (S2, S3, S6): its title, back link, label and three buttons, with "y Disparate" apart in the title', () => {
+  assert.deepEqual(disparate.documentTitle, both('Mate, Tinta y Disparate — reimon.dev'));
+  assert.deepEqual(disparate.description, both(
+    'Mate, Tinta y Disparate: la identidad, los impresos y el sitio de un taller de lectura y escritura, que su coordinadora edita sin tocar código.',
+    'Mate, Tinta y Disparate: the identity, the printed pieces and the site of a reading and writing workshop, edited by its coordinator without touching code.'
+  ));
+  assert.deepEqual(disparate.back, { href: '../#disparate', label: both('← Volver al portfolio', '← Back to the portfolio') });
+  assert.deepEqual([disparate.eyebrow, disparate.title, disparate.highlight], [both('Software · Taller literario · 2026', 'Software · Writing workshop · 2026'), both('Mate, Tinta y Disparate'), both('y Disparate')]);
+  assert.deepEqual(disparate.actions, [
+    { href: '#contacto', label: both('Hablemos', "Let's talk") },
+    { href: 'https://disparate.com.ar/', label: both('Visitar disparate.com.ar ↗', 'Visit disparate.com.ar ↗') },
+    { href: '#produccion', label: both('Colgar algo tuyo ↓', 'Hang something of yours ↓') }
+  ]);
+});
+
+test('R64 (S7): the workshop\'s voice, and its closed palette of three colours and two typefaces', () => {
+  assert.deepEqual([reading.never.es, reading.always.es], ['Un espacio mágico para despertar el escritor que llevás dentro.', 'No hace falta saber de literatura. Hace falta tener ganas.']);
+  assert.deepEqual(reading.colours, [
+    { name: both('Crema', 'Cream'), hex: '#F0EBD8', use: both('el papel', 'the paper') },
+    { name: both('Verde mate', 'Mate green'), hex: '#2D4A2D', use: both('la voz', 'the voice') },
+    { name: both('Mostaza', 'Mustard'), hex: '#C9922A', use: both('la tinta que salpica', 'the ink that splashes') }
+  ]);
+  assert.deepEqual(reading.letters, [
+    { name: both('Playfair Display'), use: both('para decir', 'to say it') }, { name: both('DM Sans'), use: both('para explicar', 'to explain it') }
+  ]);
+});
+
+test('R64 (S8): the architecture is four corrected sentences, each struck part with what replaced it', () => {
+  assert.deepEqual(debate.draft, [
+    { text: both('El sitio vive en', 'The site lives on'), struck: both('un servidor con Docker', 'a server with Docker'), now: both('GitHub Pages.') },
+    { text: both('Se edita desde', 'It is edited from'), struck: both('un panel hecho a mano', 'a hand-made panel'), now: both('Decap CMS.') },
+    { text: both('Se entra con', 'You sign in with'), struck: both('usuario, clave y JWT', 'a user, a password and a JWT'), now: both('la cuenta de GitHub.', 'a GitHub account.') },
+    { text: both('Y cada cambio lo publica', 'And each change goes live through'), struck: both('una cola y un webhook', 'a queue and a webhook'), now: both('un commit.', 'a commit.') }
+  ]);
+  assert.deepEqual(debate.tally, both('Fue un solo commit: 126 líneas nuevas, 1.766 borradas.', 'It was a single commit: 126 lines added, 1,766 deleted.'));
+});
+
+test('R64 (S9, S10): the production moment asks one question, holds the former answer and its limit, and names the file and its commit alike in both languages', () => {
+  assert.deepEqual(production.question, both('¿Cuánto dura cada encuentro?', 'How long is each meeting?'));
+  assert.deepEqual(production.answer, both(FORMER, 'Two hours by the clock. Opening, reading, debate, production and clothesline.'));
+  assert.equal(production.limit, ANSWER_LIMIT);
+  assert.deepEqual([production.file.commit, production.file.path], [both('CMS: editar Duda "duracion"'), both('src/content/dudas/duracion.md')]);
+  for (const answer of Object.values(production.answer)) assert.equal(publishAnswer('', answer).answer, answer, 'the former answer is already as an answer is published');
+});
+
+test('R64 (S6, S11, S12): the pieces of the first screen and of the clothesline, in order, each a registered image but the panel\'s own window', () => {
+  const { window: site, flyer, card } = disparate.hung;
+  assert.deepEqual([site.src, site.frame, site.caption], [panel('disparate').captures.desktop, 'window', both('disparate.com.ar')]);
+  assert.deepEqual([flyer.src, card.src, reading.logo.src], [PIECE('panfleto'), PIECE('placa-animarnos'), PIECE('logo')]);
+  assert.deepEqual(line.pieces.map(({ src }) => src), ['dibujo', 'placa-entender', 'fanzine', 'placa-correccion', 'placa-lecturas'].map(PIECE));
+  for (const { src, alt } of [flyer, card, reading.logo, ...line.pieces]) {
+    assert.ok(imageEntry(src)?.variants.length, `${src} is registered with a narrower copy`);
+    assert.ok(onlyOnThePage(src) && alt.es && alt.en && alt.es !== alt.en, `${src} is described in each language`);
+  }
+});
+
+test('R64 (S1, S13, S14, S15): its links are the back link, three buttons, the bdd-pipeline page, the mail and the portfolio; the repository is not linked', () => {
+  const links = (node) => (node && typeof node === 'object' ? [...(typeof node.href === 'string' ? [node.href] : []), ...Object.values(node).flatMap(links)] : []);
+  assert.deepEqual(links(disparate), ['../#disparate', '#contacto', 'https://disparate.com.ar/', '#produccion', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#disparate']);
+  assert.deepEqual(disparate.colophon.chips.map(({ es }) => es), ['Astro', 'TypeScript', 'Decap CMS', 'Cloudflare Workers', 'GitHub Actions', 'GitHub Pages', 'Vitest', 'fast-check', 'Playwright']);
+  assert.doesNotMatch(JSON.stringify(disparate), /github\.com|https?:\/\/(?!disparate\.com\.ar\/")/i);
+});
+
+test('R51, R64: a moment is no section, so it has no call', () => {
+  for (const moment of Object.values(disparate.moments)) assert.equal(sectionCall(disparate, moment), undefined);
+});
+
+const unchanged = { answer: FORMER, changed: false, lines: [{ mark: ' ', text: FORMER }] };
+const changedTo = (answer) => ({ answer, changed: true, lines: [{ mark: '-', text: FORMER }, { mark: '+', text: answer }] });
+
+test('R64 (S10): a new answer strikes the former line and adds its own, with runs of spaces, tabs and line breaks as one space and its ends trimmed', () => {
+  assert.deepEqual(publishAnswer(FORMER, 'Tres horas, con mate.'), changedTo('Tres horas, con mate.'));
+  assert.deepEqual(publishAnswer(FORMER, '  Tres   horas,\ncon mate.  '), changedTo('Tres horas, con mate.'));
+  assert.deepEqual(publishAnswer(FORMER, '\tTres \r\n\n\t horas'), changedTo('Tres horas'));
+  assert.deepEqual(publishAnswer(FORMER, '<b>Hola</b>'), changedTo('<b>Hola</b>'), 'the characters stay as they were typed');
+});
+
+test('R64 (S10): an answer left empty, blank or equal to the former one is the former one, with no mark and nothing struck', () => {
+  for (const written of ['', '   ', '\n \t\r\n', undefined, null, FORMER, `  ${FORMER}\n`, FORMER.replaceAll(' ', '  ')]) {
+    assert.deepEqual(publishAnswer(FORMER, written), unchanged, JSON.stringify(written));
+  }
+});
+
+test('R64 (S10): an answer keeps at most 140 characters, counted once its spaces are joined, and never ends in a space', () => {
+  assert.equal(ANSWER_LIMIT, 140);
+  assert.equal(publishAnswer(FORMER, 'a'.repeat(140)).answer, 'a'.repeat(140));
+  assert.equal(publishAnswer(FORMER, `${'a'.repeat(140)}b`).answer, 'a'.repeat(140));
+  assert.equal(publishAnswer(FORMER, `  a${' '.repeat(200)}${'b'.repeat(138)}`).answer, `a ${'b'.repeat(138)}`);
+  assert.deepEqual(publishAnswer(FORMER, `${'a'.repeat(139)} b`), changedTo('a'.repeat(139)), 'character 140 is the space before another word');
 });

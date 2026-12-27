@@ -868,7 +868,7 @@ test('the FAU panel is a work order beside the photo that proves it, with four i
   }
 });
 
-test('R35, R58 (S40–S43): the Mate, Tinta y Disparate panel: the flow, one live link and the desktop capture alone, decorative, with no bullets and no chips', () => {
+test('R35, R58 (S40–S43): the Mate, Tinta y Disparate panel: the flow, the page button and then the live link, and the desktop capture alone, decorative, with no bullets and no chips', () => {
   const mtd = panelData('disparate');
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark' });
@@ -877,10 +877,11 @@ test('R35, R58 (S40–S43): the Mate, Tinta y Disparate panel: the flow, one liv
     assert.equal(panel.querySelector('.gains, .chips'), null, 'no bullets and no chips');
     assert.deepEqual([...panel.querySelectorAll('.mtd-flow li')].map(textOf), mtd.flow.map((step) => step[language]));
     const links = [...panel.querySelectorAll('a')];
-    assert.equal(links.length, 1);
-    assert.equal(textOf(links[0]), mtd.live.label[language]);
-    assert.deepEqual([links[0].getAttribute('href'), links[0].target, links[0].rel], [mtd.live.href, '_blank', 'noopener noreferrer']);
-    assert.equal(links[0].querySelector('.dot'), null, 'the live indicator is not a progress dot');
+    assert.deepEqual(links.map((link) => [textOf(link), link.getAttribute('href'), link.target, link.rel]), [
+      [mtd.page.label[language], mtd.page.href, '', ''],
+      [mtd.live.label[language], mtd.live.href, '_blank', 'noopener noreferrer']
+    ]);
+    assert.equal(links[1].querySelector('.dot'), null, 'the live indicator is not a progress dot');
     const captures = [...panel.querySelectorAll('img')].filter((img) => !img.closest('.bdd-mark, .built-badge'));
     assert.deepEqual(captures.map((img) => [img.getAttribute('src'), img.getAttribute('alt')]), [[`../${mtd.captures.desktop}`, '']]);
     assert.equal(panel.querySelector('.android'), null, 'its phone version left the site');

@@ -25,16 +25,18 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('every page renders its data in either language, with a layout of its own and unnumbered name lines; any other language falls back to Spanish', () => {
+test('every page renders its data in either language, with a layout of its own and unnumbered name lines, or the marks of its moments (R64); any other language falls back to Spanish', () => {
+  // The name line of each part, and how many parts stand beside them: the header and the contact, or the colophon and the contact.
+  const namesOf = (page) => (page.id === 'disparate' ? Object.values(page.moments).map(({ mark }) => mark) : page.sections.map(sectionName));
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
     assert.equal(document.querySelector('.pitch').textContent, page.pitch[language]);
     assert.ok(document.querySelector('main').classList.length > 0, `${page.id}: a layout of its own names its main`);
     assert.equal(document.querySelectorAll('main .num').length, 0, page.id);
-    assert.deepEqual([...document.querySelectorAll('.tag')].map((node) => node.textContent), page.sections.map((section) => sectionName(section)[language]));
+    assert.deepEqual([...document.querySelectorAll('.tag')].map((node) => node.textContent), namesOf(page).map((name) => name[language]));
     assert.equal(document.querySelectorAll('[data-role="zoom"], .enlarge').length, 0, `${page.id}: its captures do not enlarge and do not say so (R17, R58)`);
-    assert.equal(document.querySelectorAll('main section:not(section section)').length, page.sections.length + 2);
+    assert.equal(document.querySelectorAll('main section:not(section section)').length, namesOf(page).length + 2);
   }
 });
 
@@ -136,13 +138,13 @@ test('the case plays from about a third on screen, and stops for reduced motion 
   }
 });
 
-test('R58 (S83): the panels of the projects with a page link only to it, drawn as a button; no panel links a playlist', () => {
+test('R58 (S83): the panels of the projects with a page link to it, drawn as a button, and to nothing else but the live site of Mate, Tinta y Disparate (R35); no panel links a playlist', () => {
   const { document } = new JSDOM('<div id="app"></div>', { url: 'https://reimon.dev/' }).window;
   for (const language of ['es', 'en']) {
     renderPage(document, { language, panel: 0 });
-    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'tareas-hogar', 'menu', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza']);
-    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['tareas-hogar', 'tareas-hogar/'], ['menu', 'menu/'], ['germinator', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['centro-estudiantes', 'centro-estudiantes/'], ['pyzza', 'pyzza/']]) {
-      const links = [...document.querySelectorAll(`#${id} a`)];
+    assert.deepEqual([...document.querySelectorAll('.to-page a')].map((link) => link.closest('section').id), ['bdd-pipeline', 'tareas-hogar', 'menu', 'disparate', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza']);
+    for (const [id, href] of [['bdd-pipeline', 'bdd-pipeline/'], ['tareas-hogar', 'tareas-hogar/'], ['menu', 'menu/'], ['disparate', 'disparate/'], ['germinator', 'germinator/'], ['turnero', 'turnero/'], ['reibot', 'reibot/'], ['cinema', 'cinema/'], ['curso-inicial', 'curso-inicial/'], ['centro-estudiantes', 'centro-estudiantes/'], ['pyzza', 'pyzza/']]) {
+      const links = [...document.querySelectorAll(`#${id} a`)].filter((link) => id !== 'disparate' || link.getAttribute('href') !== panel(id).live.href);
       assert.deepEqual(links.map((link) => link.outerHTML), [`<a class="btn" href="${href}">${panel(id).page.label[language]}</a>`]);
     }
   }

@@ -15,6 +15,8 @@ function random(seed) {
     return state / 4294967296;
   };
 }
+// R64: Mate, Tinta y Disparate is the one page with no sections: it has moments and a colophon.
+const sectionsOf = (page) => (page.id === 'disparate' ? [] : page.sections);
 const between = (next, low, high) => low + next() * (high - low);
 
 test('property: resolving a language is idempotent and always yields a supported value', () => {
@@ -208,7 +210,7 @@ test('property: an amount in pesos differs between languages only in the decimal
 });
 
 test('property: every course taught links once, from its project page, to a public playlist the portfolio does not link, and each of its frames is a registered image with text in both languages (R5, R29, R56)', () => {
-  const courses = PAGES.flatMap((page) => page.sections.flatMap((section) => section.courses ?? []));
+  const courses = PAGES.flatMap((page) => sectionsOf(page).flatMap((section) => section.courses ?? []));
   assert.ok(courses.length > 0);
   assert.equal(PANELS.some((item) => item.lessons), false, 'no panel carries a course');
   const pageLinks = PAGES.flatMap((page) => JSON.stringify(page).match(/https:\/\/www\.youtube\.com\/[^"]+/g) ?? []);
@@ -310,7 +312,7 @@ test('property: every project page has both languages in every text and, when it
       assert.equal(hasForbiddenText(pair.es) || hasForbiddenText(pair.en), false);
     }
     assert.equal(projectPage(page.id), page);
-    const used = page.sections.find((section) => section.uses);
+    const used = sectionsOf(page).find((section) => section.uses);
     if (used && page.id !== 'germinator') {
       const figure = page.figures[page.id === 'menu' ? 1 : 0];
       assert.equal(figure.value.en, String(used.uses.length), page.id);
@@ -332,7 +334,7 @@ test('property: a bdd-pipeline usage row that points at a portfolio panel carrie
   assert.deepEqual(badged.filter((href) => !linked.some((use) => use.href === href)), [], 'every badged panel has its usage row');
 });
 
-test('property: every image of a project page is its panel\'s (described as there), or one that left the panels (registered and described in both languages, on no panel), a registered crop of one that names it (R55), a described photo or the seal of its panel or a registered, described figure its sections declare, and every link stays relative to its folder (R48, R58)', () => {
+test('property: every image of a project page is its panel\'s (described as there), or one that left the panels (registered and described in both languages, on no panel), a registered crop of one that names it (R55), a described photo or the seal of its panel, the window its panel hides as decoration, described here (R64), or a registered, described figure its sections declare, and every link stays relative to its folder (R48, R58)', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -347,7 +349,7 @@ test('property: every image of a project page is its panel\'s (described as ther
   for (const page of PAGES) {
     const panelOf = PANELS.find((item) => item.page?.href === `${page.id}/`);
     assert.ok(panelOf, `${page.id} has a panel that links to it`);
-    const figures = page.sections.map((section) => section.figure).filter(Boolean);
+    const figures = sectionsOf(page).map((section) => section.figure).filter(Boolean);
     for (const item of walk(page)) {
       if (figures.includes(item)) {
         assert.ok(item.alt.es && item.alt.en && item.caption.es && item.caption.en, `${page.id}: ${item.src} is a described, captioned figure`);
@@ -355,6 +357,9 @@ test('property: every image of a project page is its panel\'s (described as ther
       }
       else if (item.src && item.src === panelOf.seal?.src) {
         assert.deepEqual(item.alt, panelOf.seal.alt, `${page.id}: ${item.src} is its panel's seal, described as there`);
+      }
+      else if (item.src && page.id === 'disparate' && item.src === panelOf.captures.desktop) {
+        assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src}, decorative on its panel, is described here`);
       }
       else if (item.src && (panelOf.photos ?? []).includes(item.src)) {
         assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described photo of its panel`);
@@ -377,7 +382,7 @@ test('property: every image of a project page is its panel\'s (described as ther
 });
 
 test('property: a section that draws its parts over a figure has one marker per part, each inside the image and in a place of its own', () => {
-  const drawn = PAGES.flatMap((page) => page.sections.filter((section) => section.figure && section.parts).map((section) => [page.id, section]));
+  const drawn = PAGES.flatMap((page) => sectionsOf(page).filter((section) => section.figure && section.parts).map((section) => [page.id, section]));
   assert.ok(drawn.length >= 1, 'some section draws its parts');
   for (const [id, { parts }] of drawn) {
     const markers = parts.map((part) => part.marker);
@@ -521,7 +526,7 @@ test('property: the arrival language is what resolving the stored value gives, a
 
 test('property: a section name loses its number on every page, and never changes the text beyond it (R48, R49, R52, R55, R56, R57)', () => {
   for (const page of PAGES) {
-    for (const section of page.sections) {
+    for (const section of sectionsOf(page)) {
       const name = sectionName(section);
       assert.deepEqual(Object.keys(name), Object.keys(section.name));
       for (const language of LANGUAGES) {
@@ -562,7 +567,7 @@ test('property: every image the Cinema CEFI page names is a registered one, and 
 
 test('property: a step mark is human or loop, at most one of each, only on the bdd-pipeline how section, and its gates summary types no number (R48, R61)', () => {
   for (const page of PAGES) {
-    const marks = page.sections.flatMap((section) => (section.steps ?? []).map((step) => step.gate).filter(Boolean));
+    const marks = sectionsOf(page).flatMap((section) => (section.steps ?? []).map((step) => step.gate).filter(Boolean));
     if (page.id !== 'bdd-pipeline') {
       assert.deepEqual(marks, [], page.id);
       continue;
@@ -577,7 +582,7 @@ test('property: a step mark is human or loop, at most one of each, only on the b
 
 test('property: a section has a call exactly when its page has call data, numbered by its place, unique and in section order; nothing else has one (R51)', () => {
   for (const page of PAGES) {
-    const calls = page.sections.map((section) => sectionCall(page, section));
+    const calls = sectionsOf(page).map((section) => sectionCall(page, section));
     if (!page.call) {
       assert.ok(calls.every((call) => call === undefined), page.id);
       continue;
@@ -601,7 +606,7 @@ test('property: a section has a call exactly when its page has call data, number
   }
 });
 
-test("property: every image a project page names is a registered one, save its panel's own photo or seal (R48, R51)", () => {
+test("property: every image a project page names is a registered one, save its panel's own photo, seal or, on Mate, Tinta y Disparate, window (R48, R51, R64)", () => {
   const sources = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => sources(item, found));
     else if (node && typeof node === 'object') {
@@ -614,6 +619,7 @@ test("property: every image a project page names is a registered one, save its p
     const home = PANELS.find((item) => item.page?.href === `${page.id}/`);
     for (const src of sources(page)) {
       if (home.photos?.includes(src) || src === home.seal?.src) continue;
+      if (page.id === 'disparate' && src === home.captures.desktop) continue;
       assert.ok(fullSize(src), `${page.id}: ${src} is not in IMAGES`);
     }
   }
@@ -637,7 +643,7 @@ test('property: a capture shown as a bare photo is described in both languages a
 const nodes = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodes)] : []);
 
 test('property: every section is named in the data with its place number, the same in both languages (R48, R50, R57)', () => {
-  for (const page of PAGES) page.sections.forEach((section, index) => {
+  for (const page of PAGES) sectionsOf(page).forEach((section, index) => {
     for (const language of LANGUAGES) assert.ok(section.name[language].startsWith(`0${index + 1} · `), `${page.id}: ${section.name[language]}`);
   });
 });
@@ -649,7 +655,7 @@ test("property: a callout of a project page is its panel's own record, never an 
 });
 
 test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R49, R50, R57)', () => {
-  const byName = PAGES.filter((page) => page.sections.some((section) => section.uses?.every((use) => use.count === undefined)));
+  const byName = PAGES.filter((page) => sectionsOf(page).some((section) => section.uses?.every((use) => use.count === undefined)));
   for (const id of ['germinator', 'tareas-hogar', 'menu']) assert.ok(byName.some((page) => page.id === id), id);
   for (const page of byName) {
     for (const node of nodes(page)) for (const key of ['count', 'share', 'scenarios']) assert.equal(node[key], undefined, `${page.id}: ${key}`);
@@ -678,7 +684,7 @@ test('property: a shopping item totals its meals, whatever their amounts, in the
 });
 
 test("property: the form of a merge marks exactly each side's own rows that did not lose, and never holds a row that lost (R57)", () => {
-  const merges = PAGES.flatMap((page) => page.sections.filter((section) => section.merge).map((section) => section.merge));
+  const merges = PAGES.flatMap((page) => sectionsOf(page).filter((section) => section.merge).map((section) => section.merge));
   assert.ok(merges.length > 0);
   for (const { yours, theirs, result } of merges) {
     for (const [side, { rows }] of Object.entries({ yours, theirs })) {

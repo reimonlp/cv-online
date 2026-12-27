@@ -91,7 +91,7 @@ export const IMAGES = {
   'clase-memoria.webp': { width: 1270, height: 600, variants: [640], sizes: CLASS_FRAME },
   // R49 (S28): the 3D render of Germinator's cabinet, above its list on phones and beside it from 960px.
   'germinator-gabinete.webp': { width: 1200, height: 1354, variants: [600], sizes: '(max-width: 959px) 92vw, 520px' },
-  // Mate, Tinta y Disparate: what hangs on its page's lines, and the workshop's logo.
+  // R64: what hangs on the lines of Mate, Tinta y Disparate's page, and the workshop's logo.
   'mtd-panfleto.webp': { width: 898, height: 1268, variants: [480], sizes: '(max-width: 719px) 40vw, 260px' },
   ...named(['animarnos', 'entender', 'correccion', 'lecturas'].map((card) => `mtd-placa-${card}`), { width: 900, height: 900, variants: [480], sizes: '(max-width: 719px) 60vw, 280px' }),
   'mtd-dibujo.webp': { width: 700, height: 1100, variants: [400], sizes: '(max-width: 719px) 60vw, 270px' },

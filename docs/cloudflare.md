@@ -6,7 +6,7 @@ rules 2 and 3 (small pages in `dist/` do the same with a script, `src/ui/entranc
 `<paths>` is this list, and it must never hold an address under `/es/` or `/en/`, or the site redirects to itself forever:
 
 ```
-{"/" "/bdd-pipeline" "/bdd-pipeline/" "/germinator" "/germinator/" "/tareas-hogar" "/tareas-hogar/" "/turnero" "/turnero/" "/reibot" "/reibot/" "/curso-inicial" "/curso-inicial/" "/cinema" "/cinema/" "/pyzza" "/pyzza/" "/centro-estudiantes" "/centro-estudiantes/" "/menu" "/menu/"}
+{"/" "/bdd-pipeline" "/bdd-pipeline/" "/germinator" "/germinator/" "/tareas-hogar" "/tareas-hogar/" "/turnero" "/turnero/" "/reibot" "/reibot/" "/curso-inicial" "/curso-inicial/" "/cinema" "/cinema/" "/pyzza" "/pyzza/" "/centro-estudiantes" "/centro-estudiantes/" "/menu" "/menu/" "/disparate" "/disparate/"}
 ```
 
 | # | Name | When (custom filter expression) | URL (dynamic) | Status |

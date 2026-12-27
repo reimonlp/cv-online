@@ -182,7 +182,7 @@ test('R57, R58 (S39, S76–S78): the Menú panel: its label, short lead, one pho
 
 test('R18: a panel with a project page has the name of its page, and the replaced names are gone', () => {
   const paged = PANELS.filter((item) => item.page);
-  assert.equal(paged.length, 10);
+  assert.equal(paged.length, 11);
   for (const item of paged) assert.equal(item.page.href, `${item.id}/`);
   for (const old of ['proyectos', 'neurohogar', 'leadership', 'pizzas']) assert.ok(!PANELS.some(({ id }) => id === old), old);
 });

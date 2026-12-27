@@ -1,7 +1,7 @@
-// Copy of the project pages (R48, R49), one entry per project, each text in both languages side by side.
+// Copy of the project pages (R48 to R57, R64), one entry per project, each text in both languages side by side.
 // Another project can get a page: it needs its data here, in both languages, and a layout of its own in the UI.
 // Addresses are relative to the page, which lives one level below the portfolio.
-// Each page is a module of its own, so the browser never loads the ten: this list is for the build, the checks and the tests.
+// Each page is a module of its own, so the browser never loads the eleven: this list is for the build, the checks and the tests.
 import { page as bddPipeline } from './page-bdd-pipeline.mjs';
 import { page as germinator } from './page-germinator.mjs';
 import { page as tareasHogar } from './page-tareas-hogar.mjs';

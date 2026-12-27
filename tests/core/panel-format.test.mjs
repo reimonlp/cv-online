@@ -187,13 +187,14 @@ test('R32 (S32): the FAU panel names no server software and states no count outs
   assert.doesNotMatch(text, /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|two|three|four|five|six|seven|eight|nine|ten)\b/i);
 });
 
-test('R35, R47, R58 (S40, S41, S42): Mate, Tinta y Disparate: title, flow with no endpoint, its only link, and no bullets or chips', () => {
+test('R35, R47, R58 (S40, S41, S42): Mate, Tinta y Disparate: title, flow with no endpoint, its two links, and no bullets or chips', () => {
   const mate = panel('disparate');
   assert.equal(mate.chapter, 'software');
   assert.deepEqual(mate.title, both('Mate, Tinta y Disparate'));
   assert.deepEqual(mate.flow, [both('Edita en Decap', 'Edits in Decap'), both('Commit'), both('GitHub Actions'), both('Publicado', 'Live')]);
   assert.deepEqual(mate.live, { href: 'https://disparate.com.ar/', label: both('Visitar disparate.com.ar ↗', 'Visit disparate.com.ar ↗') });
-  for (const gone of ['bullets', 'stack', 'tags', 'link', 'page']) assert.equal(mate[gone], undefined, gone);
+  assert.deepEqual(mate.page, { href: 'disparate/', label: both('Ver el tendal →', 'To the clothesline →') });
+  for (const gone of ['bullets', 'stack', 'tags', 'link']) assert.equal(mate[gone], undefined, gone);
 });
 
 test('R35, R58 (S43): the desktop capture of the live site stands alone, self-hosted; its phone version left the panel', () => {
@@ -319,9 +320,9 @@ test('R41, R58 (S49, S52, S53): Tareas Hogar has a callout, one phone capture, i
   for (const gone of ['bullets', 'stack', 'tags', 'link']) assert.equal(hogar[gone], undefined, gone);
 });
 
-test('R44, R48 (S56): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Menú, Turnero, reiBOT, Cinema CEFI, Curso Inicial, Centro de Estudiantes and Pyzza! ones do, and no other', () => {
+test('R44, R48 (S56): the bdd-pipeline panel links to its detail page inside the site, as the Germinator, Tareas Hogar, Menú, Mate, Tinta y Disparate, Turnero, reiBOT, Cinema CEFI, Curso Inicial, Centro de Estudiantes and Pyzza! ones do, and no other', () => {
   assert.deepEqual(panel('bdd-pipeline').page, { href: 'bdd-pipeline/', label: both('Ver los gates →', 'See the gates →') });
-  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'tareas-hogar', 'menu', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza']);
+  assert.deepEqual(PANELS.filter((item) => item.page).map((item) => item.id), ['bdd-pipeline', 'tareas-hogar', 'menu', 'disparate', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza']);
   assert.ok(!externalLinks().includes('bdd-pipeline/'));
 });
 
@@ -415,6 +416,7 @@ test('R58 (S83): every page button has its own label of at most 20 characters wi
     ['bdd-pipeline', 'bdd-pipeline/', 'Ver los gates →', 'See the gates →'],
     ['tareas-hogar', 'tareas-hogar/', 'Ver más detalles →', 'See more details →'],
     ['menu', 'menu/', 'Explorar la app →', 'Explore the app →'],
+    ['disparate', 'disparate/', 'Ver el tendal →', 'To the clothesline →'],
     ['germinator', 'germinator/', 'Ver arquitectura →', 'See architecture →'],
     ['turnero', 'turnero/', 'Ver las pantallas →', 'See the screens →'],
     ['reibot', 'reibot/', 'Ver comandos →', 'See commands →'],
