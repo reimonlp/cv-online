@@ -102,7 +102,7 @@ function disparatePage() {
         question: t('¿Cuánto dura cada encuentro?', 'How long is each meeting?'),
         answer,
         limit: ANSWER_LIMIT,
-        editor: { where: t('En el panel', 'In the panel'), kind: t('Editar duda', 'Edit question'), question: t('Pregunta', 'Question'), order: t('Orden', 'Order'), answer: t('Respuesta', 'Answer'), hint: t('Escribí acá', 'Write here') },
+        editor: { where: t('En el panel', 'In the panel'), kind: t('Editar duda', 'Edit question'), question: t('Pregunta', 'Question'), answer: t('Respuesta', 'Answer'), hint: t('Escribí acá', 'Write here') },
         file: { where: t('En el repositorio', 'In the repository'), path: t('src/content/dudas/duracion.md'), commit: t('CMS: editar Duda "duracion"') },
         site: { where: t('En el sitio', 'On the site') },
         note: t('En el sitio real, GitHub Actions compila y publica solo. Acá, lo que escribas no sale de tu navegador.', 'On the real site, GitHub Actions builds and publishes on its own. Here, what you write never leaves your browser.')
