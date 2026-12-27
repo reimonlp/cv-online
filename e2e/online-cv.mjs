@@ -276,8 +276,8 @@ const FIGURE_LINES = `((list) => { const bare = (node) => { const style = getCom
       colour: getComputedStyle(number).color, larger: parseFloat(getComputedStyle(number).fontSize) > parseFloat(getComputedStyle(line).fontSize), oneLine: number.getClientRects().length === 1 }; }) }; })`;
 const SEEN = `((element) => { if (!element) return false; const box = element.getBoundingClientRect(); const style = getComputedStyle(element);
   return style.display !== 'none' && style.visibility !== 'hidden' && box.width > 2 && box.height > 2 && style.clipPath !== 'inset(50%)' && !element.closest('[hidden]'); })`;
-// The ten panels with a button to their project page, in page order (R58).
-const PAGE_BUTTON_PANELS = ['bdd-pipeline', 'tareas-hogar', 'menu', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza'];
+// The eleven panels with a button to their project page, in page order (R58).
+const PAGE_BUTTON_PANELS = ['bdd-pipeline', 'tareas-hogar', 'menu', 'disparate', 'germinator', 'turnero', 'reibot', 'cinema', 'curso-inicial', 'centro-estudiantes', 'pyzza'];
 const seen = (selector, index = 0) => evaluate(`${SEEN}(document.querySelectorAll(${JSON.stringify(selector)})[${index}])`);
 const seenAll = (selector) => evaluate(`[...document.querySelectorAll(${JSON.stringify(selector)})].map(${SEEN})`);
 const count = (selector) => evaluate(`document.querySelectorAll(${JSON.stringify(selector)}).length`);
@@ -587,7 +587,7 @@ flow('Flow 2 — Language toggle', async () => {
   assert.equal(await label(), 'Switch language to English');
   await reload();
   assert.equal(await page.language(), 'es', 'Spanish was not restored');
-  // Step 6: the same button on the ten project pages: a link with its label, whose code is not read.
+  // Step 6: the same button on the eleven project pages: a link with its label, whose code is not read.
   for (const [language, code] of [['es', 'EN'], ['en', 'ES']]) {
     if (language === 'en') { await open(); await clickOn('[data-role="language-toggle"]'); }
     for (const { id } of PAGES) {
@@ -622,6 +622,17 @@ flow('Flow 3 — One theme, dark', async () => {
   assert.deepEqual(await look(), before, 'the page opens dark, as before');
   assert.deepEqual(await chapters(), chapterColours, 'each chapter keeps its colour');
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#hero .bdd-mark img')].filter((image) => image.getClientRects().length).map((image) => image.getAttribute('src').split('/').pop())`), ['bdd-logo-light.svg'], 'the hero seal keeps its light plate');
+  // Step 4: the one light page (R64) is no theme: no button, and the same with that entry stored or with the browser asking for dark.
+  const paper = async () => evaluate(`[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color, getComputedStyle(document.documentElement).colorScheme, getComputedStyle(document.body).colorScheme, document.documentElement.dataset.theme ?? null, document.querySelectorAll('[data-role="theme-toggle"]').length]`);
+  await open({ path: 'disparate/' });
+  const stored = await paper();
+  assert.deepEqual([stored[0], ...stored.slice(3)], ['rgb(240, 235, 216)', 'light', null, 0], 'disparate/ is light, with no theme button');
+  await open({ fresh: true, path: 'disparate/' });
+  assert.deepEqual(await paper(), stored, 'the same with no theme stored');
+  await send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
+  await open({ path: 'disparate/' });
+  assert.deepEqual(await paper(), stored, 'the same when the browser prefers dark');
+  await send('Emulation.setEmulatedMedia', { media: '', features: [] });
 });
 
 flow('Flow 4 — Address follows the panel in view', async () => {
@@ -885,7 +896,8 @@ async function paintedContrast(panel) {
     window.__texts = [...${root}.querySelectorAll('*')].filter((node) => !node.closest('.android, .sr-only, script, style, svg, ${DRAWN}') && written(node).length && ${SEEN}(node) && !squeezed(node)).map((node) => {
       // A line's letters may stand taller than a block's own box, which is what gets filled.
       const own = getComputedStyle(node).display === 'inline' ? { left: 0, top: 0, right: Infinity, bottom: Infinity } : node.getBoundingClientRect();
-      const boxes = written(node).flatMap((child) => { const range = document.createRange(); range.selectNodeContents(child); return [...range.getClientRects()]; })
+      // What a text field holds has no boxes to ask for: its lines may stand anywhere inside its padding.
+      const boxes = node.localName === 'textarea' ? [[own.left + 12 - ${left}, own.top + 10 - ${top}, own.right - 12 - ${left}, own.bottom - 10 - ${top}]] : written(node).flatMap((child) => { const range = document.createRange(); range.selectNodeContents(child); return [...range.getClientRects()]; })
         .map((box) => [Math.max(box.left, own.left) - ${left}, Math.max(box.top, own.top) - ${top}, Math.min(box.right, own.right) - ${left}, Math.min(box.bottom, own.bottom) - ${top}]);
       // A text painted by a gradient clipped to its letters (the badge count) has the gradient for ink.
       const { color, backgroundImage, backgroundClip } = getComputedStyle(node);
@@ -989,7 +1001,7 @@ for (const language of ['es', 'en']) {
 
 flow('Flow 9 — Browser print', async () => {
   const notPrinted = ['.corner-controls', '[data-role="progress"]', '.hero .controls', '.hero .portrait', '.enlarge', '.art-bg', '.ghost', '.fan', '.seam', '.contact .mark', '#reibot .eye', '#reibot .wa-head', '#reibot .wa-input'];
-  // What prints (R7, R58): the ten page buttons, one capture per panel and the pieces each panel keeps.
+  // What prints (R7, R58): the eleven page buttons, one capture per panel and the pieces each panel keeps.
   const printed = ['#ventiladores .board', ...PAGE_BUTTON_PANELS.map((id) => `#${id} .to-page a`),
     '#tareas-hogar .callout', '#tareas-hogar .android', '#menu .android', '#germinator .specs > div', '#germinator .hero-phone [data-role="zoom"]', '#germinator .hero-phone figcaption',
     '#fau .order li', '#fau .scope li', '#fau .bench-photo img',
@@ -1043,7 +1055,7 @@ flow('Flow 9 — Browser print', async () => {
     assert.equal(result.costingWhole, true, `${size}: the costing capture prints whole, uncropped and without the tilt`);
     assert.deepEqual(result.badgesLast, [], `${size}: each badge prints at the end of its panel`);
     assert.deepEqual(await evaluate(`${JSON.stringify(PAGE_BUTTON_PANELS)}.map((id) => document.querySelector('#' + id + ' .to-page a').textContent)`),
-      PAGE_BUTTON_PANELS.map((id) => panel(id).page.label.es), `${size}: the ten page buttons print with their labels`);
+      PAGE_BUTTON_PANELS.map((id) => panel(id).page.label.es), `${size}: the eleven page buttons print with their labels`);
     assert.equal(result.rowsGreen, true, `${size}: the printed case is the finished one, every row green`);
     assert.equal(result.callouts, 0, `${size}: the FAU photo prints with no callout`);
     assert.equal(result.terminal, false, `${size}: nothing printed in the bdd-pipeline panel names a terminal`);
@@ -1133,8 +1145,8 @@ flow('Flow 10 — Contact, facts and links', async () => {
   }
   await send('Target.setDiscoverTargets', { discover: false });
   // The detail links lead inside the site, in the same tab.
-  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#germinator', '#tareas-hogar', '#menu', '#turnero', '#reibot', '#curso-inicial', '#cinema', '#pyzza', '#centro-estudiantes'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
-    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['menu/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false], ['cinema/', false], ['pyzza/', false], ['centro-estudiantes/', false]]);
+  assert.deepEqual(await evaluate(`['#bdd-pipeline', '#germinator', '#tareas-hogar', '#menu', '#disparate', '#turnero', '#reibot', '#curso-inicial', '#cinema', '#pyzza', '#centro-estudiantes'].map((id) => { const link = document.querySelector(id + ' .to-page a'); return [link.getAttribute('href'), link.hasAttribute('target')]; })`),
+    [['bdd-pipeline/', false], ['germinator/', false], ['tareas-hogar/', false], ['menu/', false], ['disparate/', false], ['turnero/', false], ['reibot/', false], ['curso-inicial/', false], ['cinema/', false], ['pyzza/', false], ['centro-estudiantes/', false]]);
   assert.equal(panel('contacto').lead.es, '25 años en el mundo de las PC. Integro hardware, software e IA, del cliente a la solución.');
 });
 
@@ -1147,7 +1159,7 @@ flow('Flow 11 — Static delivery', async () => {
   assert.equal(readFileSync(join(DIST, 'CNAME'), 'utf8').trim(), BUILD.cname);
   assert.ok(!existsSync(join(DIST, 'server.mjs')));
   // The project pages and no other, in each language and at the address with no language: besides them, the code and the assets.
-  const PROJECTS = ['bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'germinator', 'menu', 'pyzza', 'reibot', 'tareas-hogar', 'turnero'];
+  const PROJECTS = ['bdd-pipeline', 'centro-estudiantes', 'cinema', 'curso-inicial', 'disparate', 'germinator', 'menu', 'pyzza', 'reibot', 'tareas-hogar', 'turnero'];
   const foldersOf = (folder) => readdirSync(join(DIST, folder), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
   assert.deepEqual(foldersOf(''), [...PROJECTS, 'assets', 'en', 'es', 'src'].sort());
   for (const language of ['es', 'en']) assert.deepEqual(foldersOf(language), PROJECTS, `the pages in ${language}`);
@@ -1159,6 +1171,24 @@ flow('Flow 11 — Static delivery', async () => {
   assert.deepEqual(foreignRequests(), [], 'the page fetched something outside the site');
   const fonts = await evaluate(`[...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))].sort()`);
   assert.deepEqual(fonts, ['Inter', 'JetBrains Mono', 'Playfair Display', 'Space Grotesk']);
+  // Step 2: the three files of disparate/ (R64) are served, and asked for on that page alone, in either language.
+  const OWN = ['dm-sans.woff2', 'playfair-italic.woff2', 'playfair.woff2'];
+  for (const file of OWN) assert.ok(existsSync(join(DIST, 'assets/fonts', file)), `dist/assets/fonts/${file} missing`);
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  try {
+    for (const language of ['es', 'en']) for (const id of [null, ...PROJECTS]) {
+      const from = requests.length;
+      const loaded = once('Page.loadEventFired');
+      await send('Page.navigate', { url: `${ORIGIN}/${language}/${id ? `${id}/` : ''}` });
+      await loaded;
+      await settle();
+      if (!id) await scrollToPanel(panelAt('disparate'));
+      const asked = [...new Set(requests.slice(from).map((url) => url.split(/[?#]/)[0].split('/').pop()).filter((file) => OWN.includes(file)))].sort();
+      assert.deepEqual(asked, id === 'disparate' ? OWN : [], `/${language}/${id ?? ''}: the typefaces of disparate/`);
+    }
+  } finally {
+    await send('Network.setCacheDisabled', { cacheDisabled: false });
+  }
 });
 
 flow('Flow 12 — Title, link preview and favicon', async () => {
@@ -1198,9 +1228,9 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
   }
   assert.equal(images.size, 2 * (PAGES.length + 1), 'one share image per page and language');
 
-  // Steps 2b and 2c: the portfolio's two pictures show the hero as it is now, whole, and the Turnero page's two its header, with no language
+  // Steps 2b to 2d: the portfolio's two pictures show the hero as it is now, whole, and the two of the Turnero page and of Mate, Tinta y Disparate's their first screen, with no language
   // button: the site drawn at their size and the picture show the same, and where the button stands the picture is the site without it.
-  for (const [language, file, path] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg'], ['es', 'og/turnero.jpg', 'turnero/'], ['en', 'og/en/turnero.jpg', 'turnero/']]) {
+  for (const [language, file, path] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg'], ['es', 'og/turnero.jpg', 'turnero/'], ['en', 'og/en/turnero.jpg', 'turnero/'], ['es', 'og/disparate.jpg', 'disparate/'], ['en', 'og/en/disparate.jpg', 'disparate/']]) {
     if (path) await projectPageAt(path)(language, { size: '1200x630' });
     else await openIn(language, '', '1200x630');
     await evaluate('document.activeElement.blur()');
@@ -1756,7 +1786,7 @@ flow('Flow 16 — Reduced motion', async () => {
   await press('Escape');
 
   // Step 3: on the way to and from the project pages nothing travels or fades: the page is in place at once.
-  for (const [home, id] of [['reibot', 'reibot'], ['pyzza', 'pyzza'], ['germinator', 'germinator'], ['centro-estudiantes', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline'], ['turnero', 'turnero'], ['tareas-hogar', 'tareas-hogar'], ['menu', 'menu']]) {
+  for (const [home, id] of [['reibot', 'reibot'], ['pyzza', 'pyzza'], ['germinator', 'germinator'], ['centro-estudiantes', 'centro-estudiantes'], ['curso-inicial', 'curso-inicial'], ['cinema', 'cinema'], ['bdd-pipeline', 'bdd-pipeline'], ['turnero', 'turnero'], ['tareas-hogar', 'tareas-hogar'], ['menu', 'menu'], ['disparate', 'disparate']]) {
     await open({ hash: `#${home}`, scripts: [STILL_ARRIVAL] });
     await follow(`#${home} .to-page a`);
     assert.deepEqual(await evaluate('window.__still'), { path: `/${id}/`, animations: 0 }, `${id}/: nothing animates on the way there`);
@@ -2888,7 +2918,9 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
       phones: root.querySelectorAll('.mtd-phone, .android, .droid').length, lead: root.querySelector('.lead').textContent,
       gone: root.querySelectorAll('.gains, .chips, li.bullet').length,
       flow: text('.mtd-flow li'), flowShown: shown(root.querySelector('.mtd-flow')),
-      live: live.textContent.trim(), href: live.getAttribute('href'), target: live.target, rel: live.rel, liveShown: shown(live), links: root.querySelectorAll('a').length,
+      live: live.textContent.trim(), href: live.getAttribute('href'), target: live.target, rel: live.rel, liveShown: shown(live), links: [...root.querySelectorAll('a')].map((link) => link.getAttribute('href')),
+      page: (({ textContent, target }, link, style) => ({ text: textContent, target, shown: shown(link), fill: style.backgroundColor, ink: style.color, box: box(link) }))(root.querySelector('.to-page a'), root.querySelector('.to-page a'), getComputedStyle(root.querySelector('.to-page a'))),
+      liveLook: [getComputedStyle(live).backgroundColor, /inset/.test(getComputedStyle(live).boxShadow)], liveBox: box(live),
       captures: [...root.querySelectorAll('img')].filter((image) => !image.closest('.built-badge')).map((image) => [String(image.closest('[aria-hidden="true"]') !== null || image.alt === ''), image.alt, image.complete && image.naturalWidth > 0]),
       zoomers: root.querySelectorAll('button, [data-role="zoom"]').length, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
       figureBox: box(figure), copyBox: box(copy), leadBox: box(root.querySelector('.lead')) };
@@ -2921,8 +2953,14 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     assert.equal(m.href, 'https://disparate.com.ar/');
     assert.equal(m.target, '_blank');
     assert.ok(/\bnoopener\b/.test(m.rel), `${at}: no opener`);
-    assert.equal(m.links, 1, `${at}: it is the panel's only link`);
     assert.equal(m.liveShown, true, `${at}: the live link shows`);
+    // Step 3b: before it the page button, filled in mustard; the live link outlined, beside it or, on both phones, under it.
+    assert.deepEqual(m.links, ['disparate/', 'https://disparate.com.ar/'], `${at}: the panel's two links, in order`);
+    assert.deepEqual([m.page.text, m.page.target, m.page.shown, m.page.fill, m.page.ink], [mate.page.label[language], '', true, 'rgb(201, 146, 42)', 'rgb(26, 46, 26)'], `${at}: the page button`);
+    assert.deepEqual(m.liveLook, [NO_FILL, true], `${at}: the live link outlined, not filled`);
+    for (const [what, link] of [['page button', m.page.box], ['live link', m.liveBox]]) assert.ok(link.width >= 44 && link.height >= 44, `${at}: the ${what} is ${link.width}x${link.height}`);
+    if (phone) assert.ok(m.liveBox.top >= m.page.box.bottom && Math.abs(m.liveBox.left - m.page.box.left) < 1, `${at}: the live link under the page button`);
+    else assert.ok(m.liveBox.left >= m.page.box.right && Math.abs(m.liveBox.top - m.page.box.top) < 1, `${at}: the live link beside the page button`);
     // Step 4: the desktop capture alone, decorative, in its window; no phone; nothing enlarges.
     assert.deepEqual(m.captures, [['true', '', true]], `${at}: one decorative capture`);
     assert.equal(m.phones, 0, `${at}: no phone over the window`);
@@ -2948,6 +2986,11 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
     await viewport('1440x900');
     await settle();
     await scrollToPanel(panelAt('disparate'));
+    // Step 3b: Tab goes to the page button and then to the live link, and the button opens the page in this tab, in this language.
+    assert.deepEqual((await tabThrough('disparate')).slice(0, 2), [mate.page.label[language], mate.live.label[language]], `${language}: the order of Tab`);
+    await follow('#disparate .to-page a');
+    assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/disparate/', language]);
+    await openIn(language, '#disparate');
     // Step 3: the click opens the live site in a tab that cannot reach back.
     const tab = await clickOpensTab('#disparate .mtd-live');
     assert.equal(tab.canAccessOpener, false, `${language}: the live site cannot reach back`);
@@ -5582,24 +5625,26 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
 
 flow('Flow 44 — Section jumps clear the top bar', async () => {
   // Every in-page jump to a section lands with its name line, with no number, and its title whole below the sticky top bar.
-  const jumps = PAGES.flatMap((page) => page.actions.filter(({ href }) => /^#.+-title$/.test(href)).map(({ href }) => [page.id, href]));
-  assert.ok(jumps.length >= 6, 'every page with a section jump');
+  const jumps = PAGES.flatMap((page) => page.actions.filter(({ href }) => /^#.+-title$/.test(href) || href === '#produccion').map(({ href }) => [page.id, href]));
+  assert.ok(jumps.length >= 7, 'every page with a section jump');
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       await open({ size, path: `${id}/` });
-      // The hero of each page that jumps to a section (R51 to R56).
-      const jump = `:is(.rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero, .tn-hero) .actions a[href="${href}"]`;
+      // The hero of each page that jumps to a section (R51 to R56, R64).
+      const jump = `:is(.rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero, .tn-hero, .md-hero) .actions a[href="${href}"]`;
       // On a phone the Turnero's card is taller than the screen: its button is reached by scrolling.
       await evaluate(`document.querySelector(${JSON.stringify(jump)}).scrollIntoView({ block: 'nearest', behavior: 'instant' })`);
       await clickOn(jump);
       await sleep(300);
-      const place = await evaluate(`(() => { const title = document.querySelector('${href}'); const label = title.closest('section').querySelector('.tag');
+      const place = await evaluate(`(() => { const section = document.querySelector('${href}').closest('section'); const title = section.querySelector('h2'); const label = section.querySelector('.tag');
         return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), name: label.textContent,
           label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top),
           whole: title.getBoundingClientRect().bottom <= innerHeight }; })()`);
       assert.equal(place.hash, href, `${size} ${id}: the jump`);
       assert.ok(place.label >= place.bar && place.title > place.label && place.whole, `${size} ${id}: the name line at ${place.label}px and its title show whole below the top bar at ${place.bar}px`);
-      assert.doesNotMatch(place.name, /\d+\s*·/, `${size} ${id}: the name line carries no number`);
+      // The mark of a moment is its number in the meeting (R64), not a section's.
+      if (id === 'disparate') assert.equal(place.name, projectPage(id).moments.production.mark.es);
+      else assert.doesNotMatch(place.name, /\d+\s*·/, `${size} ${id}: the name line carries no number`);
     }
   }
 });
@@ -6041,7 +6086,7 @@ flow('Flow 46 — Panels variety', async () => {
     // Step 7: one short page button per panel, each its own words, in this tab.
     const buttons = await evaluate(`${JSON.stringify(PAGE_BUTTON_PANELS)}.map((id) => { const link = document.querySelector('#' + id + ' .to-page a'); return [link.textContent, link.getAttribute('href'), link.target, link.classList.contains('btn')]; })`);
     assert.deepEqual(buttons, PAGE_BUTTON_PANELS.map((id) => [panel(id).page.label[language], panel(id).page.href, '', true]), `${language}: the page buttons`);
-    assert.deepEqual(PAGE_BUTTON_PANELS.map((id) => panel(id).page.href), ['bdd-pipeline/', 'tareas-hogar/', 'menu/', 'germinator/', 'turnero/', 'reibot/', 'cinema/', 'curso-inicial/', 'centro-estudiantes/', 'pyzza/']);
+    assert.deepEqual(PAGE_BUTTON_PANELS.map((id) => panel(id).page.href), ['bdd-pipeline/', 'tareas-hogar/', 'menu/', 'disparate/', 'germinator/', 'turnero/', 'reibot/', 'cinema/', 'curso-inicial/', 'centro-estudiantes/', 'pyzza/']);
     for (const [text] of buttons) {
       assert.ok([...text].length <= 20 && text.endsWith('→'), `${language}: "${text}" is at most 20 characters with its arrow`);
       assert.doesNotMatch(text, /Ver el proyecto en detalle|See the project in detail/, `${language}: no generic label`);
@@ -6055,7 +6100,7 @@ flow('Flow 46 — Panels variety', async () => {
   const portfolio = await evaluate(`Object.fromEntries([...document.querySelectorAll('section[id]')].map((section) => [section.id, [...section.querySelectorAll('img')].map((image) => new URL(image.src).pathname)]))`);
   const anywhere = Object.values(portfolio).flat();
   assert.doesNotMatch(await evaluate('document.documentElement.outerHTML'), GONE, 'the portfolio shows nothing that left the site');
-  for (const [path, home] of [['tareas-hogar/', 'tareas-hogar'], ['menu/', 'menu'], ['germinator/', 'germinator'], ['turnero/', 'turnero'], ['cinema/', 'cinema'], ['pyzza/', 'pyzza'], ['centro-estudiantes/', 'centro-estudiantes'], ['reibot/', 'reibot'], ['curso-inicial/', 'curso-inicial'], ['bdd-pipeline/', 'bdd-pipeline']]) {
+  for (const [path, home] of [['tareas-hogar/', 'tareas-hogar'], ['menu/', 'menu'], ['disparate/', 'disparate'], ['germinator/', 'germinator'], ['turnero/', 'turnero'], ['cinema/', 'cinema'], ['pyzza/', 'pyzza'], ['centro-estudiantes/', 'centro-estudiantes'], ['reibot/', 'reibot'], ['curso-inicial/', 'curso-inicial'], ['bdd-pipeline/', 'bdd-pipeline']]) {
     await open({ path });
     const own = await evaluate(`({ images: [...document.querySelectorAll('main img')].map((image) => new URL(image.src).pathname), zoom: document.querySelectorAll('[data-role="zoom"], main button').length,
       html: document.documentElement.outerHTML })`);
@@ -6204,7 +6249,8 @@ const transitions = async (languages, sizes, half) => {
     'bdd-pipeline': ['bd-ghost', 'bd-kicker', 'bd-logo', 'bd-loop', 'bd-title'],
     turnero: ['tn-card', 'tn-kicker', 'tn-photo', 'tn-title'],
     'tareas-hogar': ['th-callout', 'th-kicker', 'th-phone', 'th-title'],
-    menu: ['mn-kicker', 'mn-phone', 'mn-title']
+    menu: ['mn-kicker', 'mn-phone', 'mn-title'],
+    disparate: ['md-kicker', 'md-title', 'md-window']
   };
   // The arrival after `since`, once its transition is over.
   const arrival = async (since, how) => {
@@ -6469,7 +6515,7 @@ flow('Flow 48 — Language from the first frame', async () => {
   await openIn('en');
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   try {
-    for (const [language, id] of ['es', 'en'].flatMap((each) => [null, 'reibot', 'pyzza', 'bdd-pipeline'].map((id) => [each, id]))) {
+    for (const [language, id] of ['es', 'en'].flatMap((each) => [null, 'reibot', 'pyzza', 'bdd-pipeline', 'disparate'].map((id) => [each, id]))) {
       // Not open(): its settling waits on the page's own scripts and frames, which never come with scripts off.
       const loaded = once('Page.loadEventFired');
       await send('Page.navigate', { url: `${ORIGIN}/${language}/${pathOf(id)}` });
@@ -6594,6 +6640,268 @@ flow('Flow 50 — Words with a hyphen', async () => {
   await open({ path: 'cinema/' });
   const copied = await evaluate(`(() => { const title = document.querySelector('#advisor-title'); getSelection().selectAllChildren(title); return getSelection().toString(); })()`);
   assert.equal(copied, 'From the line-up to the podium');
+});
+
+// The Mate, Tinta y Disparate page (R64): one of the workshop's meetings, on paper, whose fourth moment the visitor writes.
+flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
+  const PATH = 'disparate/';
+  const data = projectPage('disparate');
+  const { reading, debate, production, line } = data.moments;
+  const FORMER = production.answer;
+  const [CREAM, CREAM_DARK, MATE, MUSTARD] = ['rgb(240, 235, 216)', 'rgb(232, 224, 200)', 'rgb(45, 74, 45)', 'rgb(201, 146, 42)'];
+  const openPage = projectPageAt(PATH);
+  const EDGES = ['719x900', '720x900', '959x900', '960x900'];
+  // The four places of the answer: the field, the lines of the file with their class, the site's sheet and "Lo tuyo".
+  const places = () => evaluate(`({ field: document.querySelector('[data-role="answer"]').value,
+    file: [...document.querySelectorAll('[data-role="answer-file"] > span')].map((line) => [line.className, line.textContent, getComputedStyle(line).textDecorationLine === 'line-through']),
+    shown: ['.md-reply', '.md-yours p'].map((place) => document.querySelector(place).textContent) })`);
+  const formerly = (language) => ({ field: FORMER[language], file: [['kept', FORMER[language], false]], shown: [FORMER[language], FORMER[language]] });
+  const published = (language, answer) => ({ file: [['removed', `- ${FORMER[language]}`, true], ['added', `+ ${answer}`, false]], shown: [answer, answer] });
+  const whatShows = async () => { const { field, ...others } = await places(); return others; };
+  const emptied = async () => {
+    await evaluate(`(() => { const field = document.querySelector('[data-role="answer"]'); field.scrollIntoView({ block: 'center', behavior: 'instant' }); field.focus(); field.select(); })()`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
+    assert.equal(await evaluate(`document.querySelector('[data-role="answer"]').value`), '', 'the field is empty');
+  };
+  const write = (text) => send('Input.insertText', { text });
+
+  // Steps 1 and 2: from a clean profile, in Spanish and light; from the portfolio in English, the toggle and the way back.
+  await openPage('es');
+  assert.deepEqual([await evaluate('document.title'), await evaluate(`document.querySelector('link[rel="icon"]').getAttribute('href').split('/').pop()`)], [data.documentTitle.es, 'icon.svg']);
+  await openIn('en', '#disparate');
+  await follow('#disparate .to-page a');
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language(), await evaluate('document.title')], [`/${PATH}`, 'en', data.documentTitle.en]);
+  await clickOn('[data-role="language-toggle"]');
+  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  await follow('.topbar .back');
+  assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#disparate', 'es']);
+  assert.ok(await evaluate(`Math.abs(document.getElementById('disparate').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
+
+  for (const language of ['es', 'en']) {
+    await openPage(language);
+    const other = language === 'es' ? 'en' : 'es';
+    // Every text of the data in this language, none of the other; no author, phone, endpoint or repository.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
+    const own = pageStrings(data).filter((pair) => !pair.es.startsWith('El tendal, se desliza'));
+    for (const pair of own) {
+      assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
+      if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
+    }
+    const source = await evaluate('document.documentElement.outerHTML');
+    assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:|github\.com|\/admin|\/login/i, `${language}: no author, phone, endpoint or repository`);
+    assert.equal(hasForbiddenText(source), false);
+
+    // Step 1: the grounds, the rings and the typefaces, drawn by the site's own files.
+    const look = await evaluate(`(() => { const of = (selector) => { const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector(selector)); return [backgroundColor, backgroundImage.includes('repeating-radial-gradient')]; };
+      return [['body'], ['.topbar'], ['.md-hero'], ['.md-debate'], ['.md-production'], ['.cta']].map(([selector]) => of(selector)); })()`);
+    assert.deepEqual(look, [[CREAM, false], [MATE, false], [MATE, true], [CREAM_DARK, false], [MATE, true], [MATE, true]], `${language}: the grounds`);
+    for (const [selector, face] of [['.md-hero h1', /^PlayfairDisplay/], ['#lectura-title', /^PlayfairDisplay/], ['.md-always', /^PlayfairDisplay/], ['.md-draft', /^PlayfairDisplay/], ['.md-hero .pitch', /^DMSans/], ['.md-lead', /^DMSans/], ['.md-file pre code', /^JetBrainsMono/], ['.md-commit', /^JetBrainsMono/], ['.md-path', /^JetBrainsMono/], ['.md-colours code', /^JetBrainsMono/]]) {
+      const drawn = await facesDrawn(selector);
+      assert.ok(drawn.length && drawn.every(([name, served]) => served && face.test(name)), `${language}: ${selector} is drawn with ${JSON.stringify(drawn)}`);
+    }
+
+    // Steps 3 and 5 to 11: what each moment holds, in order.
+    const content = await evaluate(`(() => { const text = (selector) => [...document.querySelectorAll(selector)].map((node) => node.textContent.trim());
+      const size = (node) => parseFloat(getComputedStyle(node).fontSize); const always = document.querySelector('.md-always');
+      return { marks: text('.md-mark'), titles: text('main h2'), copy: [...document.querySelector('.md-copy').children].map((node) => node.localName + '.' + (node.classList[0] ?? '')),
+        label: [...document.querySelectorAll('.md-copy .kicker, .md-copy .kicker *')].map((node) => getComputedStyle(node).color), em: [document.querySelector('h1 em').textContent, getComputedStyle(document.querySelector('h1 em')).fontStyle],
+        struck: getComputedStyle(document.querySelector('.md-never s')).textDecorationLine, largest: [...document.querySelectorAll('.md-reading *')].every((node) => node === always || size(node) < size(always)),
+        colours: [...document.querySelectorAll('.md-colours li')].map((item) => [...item.children].map((part) => part.textContent || getComputedStyle(part).backgroundColor)), letters: text('.md-letters li'),
+        draft: [...document.querySelector('.md-draft').children].map((node) => [node.localName, node.textContent]),
+        tally: text('.md-tally'), sheets: text('.md-where'), commit: text('.md-commit, .md-path'), file: document.querySelector('.md-file pre').textContent, note: text('.md-note'),
+        yours: text('.md-yours small'), pieces: [...document.querySelectorAll('.md-line li img')].map((image) => image.alt), made: text('.md-made'), region: document.querySelector('.md-line').getAttribute('aria-label'),
+        broken: [...document.images].filter((image) => !image.naturalWidth).length,
+        anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), controls: document.querySelectorAll('main :is(button, input, textarea, [tabindex])').length,
+        hidden: [...document.querySelectorAll('.md-rope')].every((rope) => rope.getAttribute('aria-hidden') === 'true'), live: document.querySelectorAll('[aria-live], [role="status"], [role="alert"], [role="log"], output').length }; })()`);
+    assert.deepEqual(content.marks, Object.values(data.moments).map(({ mark }) => mark[language]), `${language}: the five marks`);
+    assert.deepEqual(content.titles, [reading, debate, production, line, data.colophon, data.contact].map(({ title }) => title[language]), `${language}: the headings`);
+    assert.deepEqual(content.copy, ['p.tag', 'p.kicker', 'h1.', 'p.pitch', 'p.actions'], `${language}: the first moment in order`);
+    assert.equal(new Set(content.label).size, 1, `${language}: the label in one colour`);
+    assert.deepEqual(content.em, ['y Disparate', 'italic']);
+    assert.deepEqual([content.struck, content.largest], ['line-through', true], `${language}: the sentence struck, the other the largest`);
+    assert.deepEqual(content.colours, reading.colours.map(({ name, hex, use }, at) => [[CREAM, MATE, MUSTARD][at], name[language], hex, use[language]]), `${language}: the three drops`);
+    assert.deepEqual(content.letters, reading.letters.map(({ name, use }) => `${name[language]} ${use[language]}`), `${language}: the two typefaces`);
+    assert.deepEqual(content.draft, debate.draft.flatMap(({ struck, now }) => [['del', struck[language]], ['ins', now[language]]]), `${language}: each struck part before what replaced it`);
+    assert.deepEqual(content.tally, [language === 'es' ? 'Fue un solo commit: 126 líneas nuevas, 1.766 borradas.' : 'It was a single commit: 126 lines added, 1,766 deleted.']);
+    assert.deepEqual(content.sheets, language === 'es' ? ['En el panel', 'En el repositorio', 'En el sitio'] : ['In the panel', 'In the repository', 'On the site']);
+    assert.deepEqual(content.commit, ['CMS: editar Duda "duracion"', 'src/content/dudas/duracion.md'], `${language}: the commit and the path, the same in both`);
+    assert.equal(content.file, `---\npregunta: ${production.question[language]}\norden: 4\n---\n${FORMER[language]}`, `${language}: the file`);
+    assert.deepEqual([content.note, content.yours, content.region], [[production.note[language]], [line.yours[language]], line.region[language]]);
+    assert.deepEqual(content.pieces, line.pieces.map(({ alt }) => alt[language]), `${language}: the clothesline in order`);
+    assert.deepEqual(content.made, ['Astro · TypeScript · Decap CMS · Cloudflare Workers · GitHub Actions · GitHub Pages · Vitest · fast-check · Playwright']);
+    assert.deepEqual([content.broken, content.controls, content.hidden, content.live], [0, 2, true, 0], `${language}: every image loads; the field and the clothesline are the only controls besides the links; the ropes are hidden, and nothing is a live region`);
+    assert.deepEqual(content.anchors, ['../#disparate', '#contacto', 'https://disparate.com.ar/ _blank noopener noreferrer', '#produccion', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#disparate'], `${language}: seven links, one in a new tab`);
+
+    // Steps 3, 4, 6, 7, 10 and 15: the layout at every size.
+    for (const size of [...ALL_SIZES, ...EDGES]) {
+      await viewport(size);
+      await settle();
+      const at = `${size} ${language}`;
+      const width = widthOf(size);
+      const m = await evaluate(`(() => { scrollTo({ top: 0, behavior: 'instant' });
+        const of = (node) => (typeof node === 'string' ? document.querySelector(node) : node).getBoundingClientRect();
+        const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+        const lines = (node) => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter((box) => box.width > 1); };
+        const pieces = ['.md-flyer', '.md-window', '.md-card'].filter((piece) => ${SEEN}(document.querySelector(piece)));
+        const texts = [...document.querySelectorAll('main *')].filter((node) => !node.closest('.sr-only, .md-hung, svg') && ${SEEN}(node) && [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()));
+        // How far the middle of a piece's top is from the rope above it: the curve hangs 4x(1 − x) of its sag.
+        const gap = (piece, rope) => { const [own, held] = [document.querySelector(piece), of(rope)]; const x = parseFloat(getComputedStyle(own).getPropertyValue('--x')); const { top, height } = own.offsetParent.getBoundingClientRect();
+          return Math.abs(top + own.offsetTop - (held.top + held.height * 4 * x * (1 - x))); };
+        const strip = document.querySelector('.md-line'); const sheets = [...document.querySelectorAll('.md-sheet')].map(of);
+        return { pieces: pieces.sort((a, b) => of(a).left + of(a).width / 2 - of(b).left - of(b).width / 2), gaps: pieces.map((piece) => gap(piece, '.md-hung .md-rope')),
+          overlaps: pieces.flatMap((one, index) => pieces.slice(index + 1).filter((two) => over(of(one), of(two))).map((two) => one + ' ' + two)),
+          address: pieces.filter((piece) => piece !== '.md-window' && over(of(piece), lines(document.querySelector('.md-window .addr'))[0])),
+          covered: texts.filter((node) => pieces.some((piece) => lines(node).some((box) => over(box, of(piece))))).map((node) => node.textContent.slice(0, 30)), bar: pieces.every((piece) => of(piece).top >= of('.topbar').bottom - 1),
+          wide: document.documentElement.scrollWidth - innerWidth,
+          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = of(node); return own.width > 1 && !node.closest('.sr-only') && !node.parentElement.closest('.md-line') && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          strip: [of(strip).left, of(strip).right - innerWidth, strip.scrollWidth > strip.clientWidth],
+          sheets: [sheets.every((box, index) => !index || box.left >= sheets[index - 1].right - 2), sheets.every((box, index) => !index || box.top >= sheets[index - 1].bottom)],
+          row: ((node) => parseFloat(getComputedStyle(node).lineHeight) / parseFloat(getComputedStyle(node).fontSize))(document.querySelector('.md-draft')),
+          small: [...document.querySelectorAll('a, button, textarea')].filter((node) => of(node).width < 44 || of(node).height < 44).map((node) => node.outerHTML.slice(0, 60)) }; })()`);
+      assert.deepEqual(m.pieces, width >= 720 ? ['.md-flyer', '.md-window', '.md-card'] : ['.md-window', '.md-flyer'], `${at}: what hangs, from left to right`);
+      assert.ok(m.gaps.every((gap) => gap < 2), `${at}: each piece on its rope (${m.gaps})`);
+      assert.deepEqual([m.overlaps, m.address], [width >= 720 ? [] : ['.md-window .md-flyer'], []], `${at}: the flyer laps the window on phones only, never its address`);
+      assert.deepEqual([m.covered, m.bar], [[], true], `${at}: no piece over a text or under the top bar`);
+      assert.deepEqual([m.wide, m.past], [0, []], `${at}: no sideways scroll, nothing past the sides but what slides in the clothesline`);
+      assert.ok(Math.abs(m.strip[0]) <= 1 && Math.abs(m.strip[1]) <= 1 && m.strip[2] === width < 1890, `${at}: the clothesline from side to side, sliding where it does not fit (${m.strip})`);
+      assert.deepEqual(m.sheets, [width >= 960, width < 960], `${at}: the sheets side by side or one under the other`);
+      assert.ok(m.row >= 1.3, `${at}: the lines of the corrected paragraph stay apart`);
+      if (size === '390x844') assert.deepEqual(m.small, [], `${at}: every target takes a finger`);
+      assert.deepEqual(await evaluate(contrastAudit('main *')), [], `${at}: contrast`);
+    }
+
+    // Step 8: the live answer, with the keyboard.
+    await viewport('1440x900');
+    await settle();
+    assert.deepEqual(await places(), formerly(language), `${language}: it opens on the former answer`);
+    const asked = requests.length;
+    await emptied();
+    let soFar = '';
+    for (const letter of 'Tres horas.') {
+      await send('Input.dispatchKeyEvent', { type: 'char', text: letter });
+      soFar += letter;
+      assert.deepEqual(await whatShows(), published(language, soFar.trim()), `${language}: "${soFar}"`);
+    }
+    await emptied();
+    await write('  Tres   horas,');
+    await press('Enter');
+    await write('con mate.  ');
+    assert.deepEqual(await whatShows(), published(language, 'Tres horas, con mate.'), `${language}: line breaks and spaces joined`);
+    for (const [what, text] of [['empty', ''], ['spaces', '   '], ['the former answer', FORMER[language]]]) {
+      await emptied();
+      if (text) await write(text);
+      if (what === 'spaces') await press('Enter');
+      const { field, ...others } = formerly(language);
+      assert.deepEqual(await whatShows(), others, `${language}, ${what}: the former answer, nothing struck`);
+    }
+    await emptied();
+    await write('a'.repeat(200));
+    const long = await evaluate(`({ kept: document.querySelector('[data-role="answer"]').value.length, out: ['.md-file .added', '.md-reply', '.md-yours p'].filter((place) => { const node = document.querySelector(place); const range = document.createRange(); range.selectNodeContents(node);
+      const paper = node.closest('.md-sheet, .md-piece'); const [own, held] = [paper.scrollWidth, paper.clientWidth]; return own > held + 1; }) })`);
+    assert.deepEqual(long, { kept: 140, out: [] }, `${language}: 140 letters at most, inside every sheet`);
+    await emptied();
+    await write('<b>Hola</b>');
+    assert.deepEqual([await whatShows(), await count('.md-production b, .md-yours b')], [published(language, '<b>Hola</b>'), 0], `${language}: typed characters, never HTML`);
+
+    // Step 9: neither kept nor sent. Back is asked of the browser's own cache of whole pages, and a page it restores says so.
+    assert.deepEqual(requests.slice(asked).filter((url) => !url.startsWith('data:')), [], `${language}: typing asks for nothing`);
+    assert.doesNotMatch(await evaluate(`JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href])`), /Hola/, `${language}: typing stores nothing`);
+    const typeAgain = async () => { await emptied(); await write('Tres horas.'); assert.deepEqual(await whatShows(), published(await page.language(), 'Tres horas.')); };
+    await typeAgain();
+    await reload();
+    assert.deepEqual(await places(), formerly(language), `${language}: after a reload`);
+    await typeAgain();
+    await clickOn('[data-role="language-toggle"]');
+    assert.deepEqual([await page.language(), await places()], [other, formerly(other)], `${language}: after a change of language`);
+    await clickOn('[data-role="language-toggle"]');
+    assert.deepEqual([await page.language(), await places()], [language, formerly(language)]);
+    for (const way of ['.topbar .back', '.md-colophon .more']) {
+      await typeAgain();
+      await evaluate(`addEventListener('pageshow', ({ persisted }) => { window.__restored = persisted; })`);
+      await follow(way);
+      await evaluate('history.back()');
+      await until(async () => (await evaluate(PATH_NAME).catch(() => '')) === `/${PATH}`, `${language}: Back from ${way}`);
+      await settle();
+      // The transition takes the clicks until it is over.
+      await until(() => evaluate(`!document.documentElement.matches(':active-view-transition')`), `${language}: the transition back from ${way} ends`);
+      assert.equal(await evaluate('window.__restored'), true, `${language}: Back from ${way} brings the page whole from the browser's cache`);
+      assert.deepEqual(await places(), formerly(language), `${language}: after Back from ${way}`);
+    }
+
+    // Step 10: the clothesline with the keyboard: the page stays still.
+    const strip = () => evaluate(`(() => { const strip = document.querySelector('.md-line'); const last = strip.querySelector('li:last-child').getBoundingClientRect(); return { left: strip.scrollLeft, whole: last.left >= 0 && last.right <= innerWidth, page: scrollX, ring: document.activeElement === strip }; })()`);
+    await evaluate(`document.querySelector('[data-role="answer"]').focus()`);
+    await press('Tab');
+    assert.deepEqual([(await strip()).ring, await focusRingNow()], [true, true], `${language}: Tab reaches the clothesline`);
+    for (let presses = 0; presses < 60 && !(await strip()).whole; presses++) { await press('ArrowRight'); await sleep(60); }
+    await sleep(400);
+    const there = await strip();
+    assert.deepEqual([there.whole, there.left > 0, there.page], [true, true, 0], `${language}: the last piece whole in view, the page still`);
+    for (let presses = 0; presses < 60 && (await strip()).left > 0; presses++) { await press('ArrowLeft'); await sleep(60); }
+    assert.equal((await strip()).left, 0, `${language}: and back`);
+
+    // Step 14: the order of Tab, each with its ring, and what is read at the phone.
+    await openPage(language);
+    await open({ path: PATH, size: '390x844' });
+    const visited = [];
+    for (let step = 0; step < 10; step++) {
+      await press('Tab');
+      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring, stop ${step + 1}`);
+      visited.push(await evaluate(`(({ dataset, className, textContent }) => dataset.role ?? (className === 'md-line' ? className : textContent))(document.activeElement)`));
+    }
+    assert.deepEqual(visited, [data.back.label[language], 'language-toggle', ...data.actions.map(({ label }) => label[language]), 'answer', 'md-line', data.colophon.more.label[language], PROFILE.email, language === 'es' ? 'Volver al portfolio' : 'Back to the portfolio'], `${language}: the order of Tab`);
+    const tree = await readerTree();
+    const read = (role) => tree.filter((node) => node.role === role).map(({ name }) => name);
+    assert.deepEqual([read('main').length, read('heading').length, await count('h1')], [1, 7, 1], `${language}: one main, a heading of the first level and one per part after it`);
+    assert.ok(read('textbox').some((name) => name.startsWith(production.editor.answer[language])), `${language}: the field is named by its label`);
+    assert.ok(read('region').includes(line.region[language]), `${language}: the clothesline is a region with a name`);
+    for (const piece of [...Object.values(data.hung), reading.logo, ...line.pieces]) assert.ok(read('image').includes(piece.alt[language]), `${language}: "${piece.alt[language]}" is read, out of view or not`);
+    assert.ok(tree.some(({ name }) => name === 'disparate.com.ar'), `${language}: the header of the window is read`);
+    assert.deepEqual([read('deletion').length, read('insertion').length], [5, 4], `${language}: the struck sentence, the struck words and what replaced them`);
+  }
+
+  // Step 12: a piece and a sheet sway once under the pointer; with reduced motion they do not.
+  for (const still of [false, true]) {
+    await reduceMotion(still);
+    await openPage('es');
+    for (const selector of ['.md-flyer', '.md-file']) {
+      const { x, y } = await evaluate(`(() => { const node = document.querySelector('${selector}'); node.scrollIntoView({ block: 'center', behavior: 'instant' }); const box = node.getBoundingClientRect(); return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+      await sleep(100);
+      assert.deepEqual(await evaluate(`document.querySelector('${selector}').getAnimations().map((animation) => animation.effect.getTiming().iterations)`), still ? [] : [1], `${selector} ${still ? 'stays still with reduced motion' : 'sways once'}`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+    }
+  }
+  await reduceMotion(false);
+
+  // Steps 3 and 11: the links lead where they say; a piece opens nothing.
+  await openPage('es');
+  const tab = await clickOpensTab(`.md-copy a[href="${data.actions[1].href}"]`);
+  assert.equal(tab.canAccessOpener, false, 'the live site cannot reach back');
+  await clickOn('.md-window img');
+  assert.deepEqual([await evaluate(ADDRESS), await count('dialog[open]')], [`/${PATH}`, 0], 'a piece opens nothing');
+  await clickOn('.md-copy a[href="#contacto"]');
+  await sleep(300);
+  assert.ok(await evaluate(`document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight`), '"Hablemos" goes to the contact');
+
+  // Step 16: with scripts off the former answer stands, and typing changes nothing else.
+  await send('Emulation.setScriptExecutionDisabled', { value: true });
+  try {
+    for (const language of ['es', 'en']) {
+      const loaded = once('Page.loadEventFired');
+      await send('Page.navigate', { url: `${ORIGIN}/${language}/${PATH}` });
+      await loaded;
+      await sleep(300);
+      assert.deepEqual(await places(), formerly(language), `${language}: scripts off`);
+      await emptied();
+      await write('Tres horas.');
+      const { field, ...others } = formerly(language);
+      assert.deepEqual(await places(), { field: 'Tres horas.', ...others }, `${language}: scripts off, typing changes the field alone`);
+    }
+  } finally {
+    await send('Emulation.setScriptExecutionDisabled', { value: false });
+  }
 });
 
 // ---------- Run ----------

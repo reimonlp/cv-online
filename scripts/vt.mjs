@@ -81,7 +81,8 @@ try {
         if (values.back) {
           await tab.open(index);
           await tab.evaluate(`location.href = ${JSON.stringify(target)}`);
-          await arrival(there, 300);
+          // The page at rest: what shows after the transition that brought it (Mate's peg and flyer) takes 400ms more.
+          await arrival(there, 1300);
           await tab.evaluate(`sessionStorage.setItem('vt-at', '${fraction}'); sessionStorage.removeItem('vt'); history.back()`);
           state = await arrival(home, 0);
         } else {

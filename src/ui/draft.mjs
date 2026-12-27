@@ -20,7 +20,11 @@ export function enableDraft(document, before) {
     file.replaceChildren(...lines.map((line) => fileLine(document, line)));
     for (const place of shown) place.textContent = answer;
   };
-  field.addEventListener('input', show);
-  // A reload may bring back what was typed.
-  show();
+  const startOver = () => { field.value = before; show(); };
+  let typed = false;
+  field.addEventListener('input', () => { typed = true; show(); });
+  // Nothing typed outlives the visit (R64): a reload may bring the field back filled, and Back the whole page as it was
+  // left. What is typed while the page is still loading stays.
+  startOver();
+  document.defaultView.addEventListener('pageshow', ({ persisted }) => { if (persisted || !typed) startOver(); });
 }
