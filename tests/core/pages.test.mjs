@@ -4,6 +4,7 @@ import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/page-disparate.mjs';
+import { sectionsOf } from './sections.mjs';
 
 const both = (es, en = es) => ({ es, en });
 const REPOSITORY = 'https://github.com/reimonlp/bdd-pipeline';
@@ -11,8 +12,6 @@ const page = projectPage('bdd-pipeline');
 const section = (id) => page.sections.find((item) => item.id === id);
 // R58: every image any portfolio panel shows, so a page can prove a capture left the panels.
 const portfolioImages = PANELS.flatMap((item) => [...(item.shots ?? []), item.app, ...Object.values(item.captures ?? {}), ...(item.photos ?? [])].filter(Boolean).map((image) => image.src ?? image));
-// R64: Mate, Tinta y Disparate is the one page with no sections: it has moments and a colophon.
-const sectionsOf = (item) => (item.id === 'disparate' ? [] : item.sections);
 const onlyOnThePage = (src) => !portfolioImages.includes(src);
 
 test('R48, R49, R64 (S2, S3): each project with a page has a panel that links to it, and no other panel links to one', () => {

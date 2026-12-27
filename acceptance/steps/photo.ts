@@ -5,26 +5,18 @@ import { dirname, join, normalize } from 'node:path';
 import { projectPage } from '../../src/core/pages.mjs';
 import { BUILD } from '../../src/core/rules.mjs';
 import { FORMER_KIOSK_PHOTOS, KIOSK_AREAS, KIOSK_GROUNDS, KIOSK_PHOTO, PRINTED_PHOTO_MM, coloursIn, hexOf, kioskPart, mmToPx, splitSpaces, widthDownloaded, withinAPixel } from '../oracle';
-import { builtFile, openBuilt } from './built';
-import { createStylesheet } from './css';
+import { builtFile, builtView } from './built';
 import { declaredOn, promisedBy, sidesIn } from './layout';
 import { jpegSize, webpSize } from './photo-files';
 import { atTheRight, declaredShape, edgeToEdge, kioskAtTheRight, margins, measure, near, outOfFlow, pageCard, pagePhoto, panelCard, panelOf, panelPhoto, screenX, screenY, set } from './photo-layout';
 import { fadesAt, fadesIn, fills, groundOf, layerDrawn, layerValue, maskOf, radialOf } from './photo-paint';
-import { SITE_ADDRESS, linkedStyles, type PortfolioWorld as World } from './world';
+import { SITE_ADDRESS, type PortfolioWorld as World } from './world';
 
 const fail = (message: string): never => { throw new Error(message); };
 const PANEL = 'Turnero del CED panel';
 const PAGE = 'Turnero project page';
 
 // ---------- The built site ----------
-
-/** A page of the built site on the scenario's screen, read with the stylesheets it links. */
-function builtView(w: World, id: 'turnero' | 'disparate' | null, language: 'es' | 'en' = 'es'): World {
-  const page = openBuilt(w, { id, address: `${SITE_ADDRESS}${language}/${id ? `${id}/` : ''}`, from: null, transition: false });
-  const cssSource = linkedStyles(page.document, builtFile(id, language)).map((file) => readFileSync(file, 'utf8')).join('\n');
-  return { ...w, dom: page.dom, document: page.document, cssSource, sheet: createStylesheet(cssSource), kind: id ? 'page' : 'portfolio' };
-}
 
 /** The kiosk photo of the built panel and of the built project page, with the view each was read in. */
 const bothPhotos = (w: World) => [

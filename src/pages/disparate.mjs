@@ -4,6 +4,6 @@ import { openProjectPage } from '../project.mjs';
 import { enableDraft } from '../ui/draft.mjs';
 
 openProjectPage(page);
-const write = () => enableDraft(document, page.moments.production.answer[document.documentElement.lang]);
-write();
-document.addEventListener('project:change', write);
+const startDraft = () => enableDraft(document, page.moments.production.answer[document.documentElement.lang]);
+startDraft();
+document.addEventListener('project:change', startDraft);

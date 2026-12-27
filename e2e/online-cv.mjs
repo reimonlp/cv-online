@@ -2919,7 +2919,7 @@ flow('Flow 25 — Mate, Tinta y Disparate panel', async () => {
       gone: root.querySelectorAll('.gains, .chips, li.bullet').length,
       flow: text('.mtd-flow li'), flowShown: shown(root.querySelector('.mtd-flow')),
       live: live.textContent.trim(), href: live.getAttribute('href'), target: live.target, rel: live.rel, liveShown: shown(live), links: [...root.querySelectorAll('a')].map((link) => link.getAttribute('href')),
-      page: (({ textContent, target }, link, style) => ({ text: textContent, target, shown: shown(link), fill: style.backgroundColor, ink: style.color, box: box(link) }))(root.querySelector('.to-page a'), root.querySelector('.to-page a'), getComputedStyle(root.querySelector('.to-page a'))),
+      page: ((link) => { const { backgroundColor, color } = getComputedStyle(link); return { text: link.textContent, target: link.target, shown: shown(link), fill: backgroundColor, ink: color, box: box(link) }; })(root.querySelector('.to-page a')),
       liveLook: [getComputedStyle(live).backgroundColor, /inset/.test(getComputedStyle(live).boxShadow)], liveBox: box(live),
       captures: [...root.querySelectorAll('img')].filter((image) => !image.closest('.built-badge')).map((image) => [String(image.closest('[aria-hidden="true"]') !== null || image.alt === ''), image.alt, image.complete && image.naturalWidth > 0]),
       zoomers: root.querySelectorAll('button, [data-role="zoom"]').length, background: getComputedStyle(root).backgroundColor + ' ' + getComputedStyle(root).backgroundImage,
@@ -6657,7 +6657,9 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     shown: ['.md-reply', '.md-yours p'].map((place) => document.querySelector(place).textContent) })`);
   const formerly = (language) => ({ field: FORMER[language], file: [['kept', FORMER[language], false]], shown: [FORMER[language], FORMER[language]] });
   const published = (language, answer) => ({ file: [['removed', `- ${FORMER[language]}`, true], ['added', `+ ${answer}`, false]], shown: [answer, answer] });
-  const whatShows = async () => { const { field, ...others } = await places(); return others; };
+  // The three places that show the answer, without the field.
+  const besidesField = ({ field, ...others }) => others;
+  const whatShows = async () => besidesField(await places());
   const emptied = async () => {
     await evaluate(`(() => { const field = document.querySelector('[data-role="answer"]'); field.scrollIntoView({ block: 'center', behavior: 'instant' }); field.focus(); field.select(); })()`);
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Backspace', code: 'Backspace', windowsVirtualKeyCode: 8 });
@@ -6792,8 +6794,7 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       await emptied();
       if (text) await write(text);
       if (what === 'spaces') await press('Enter');
-      const { field, ...others } = formerly(language);
-      assert.deepEqual(await whatShows(), others, `${language}, ${what}: the former answer, nothing struck`);
+      assert.deepEqual(await whatShows(), besidesField(formerly(language)), `${language}, ${what}: the former answer, nothing struck`);
     }
     await emptied();
     await write('a'.repeat(200));
@@ -6896,8 +6897,7 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       assert.deepEqual(await places(), formerly(language), `${language}: scripts off`);
       await emptied();
       await write('Tres horas.');
-      const { field, ...others } = formerly(language);
-      assert.deepEqual(await places(), { field: 'Tres horas.', ...others }, `${language}: scripts off, typing changes the field alone`);
+      assert.deepEqual(await places(), { ...formerly(language), field: 'Tres horas.' }, `${language}: scripts off, typing changes the field alone`);
     }
   } finally {
     await send('Emulation.setScriptExecutionDisabled', { value: false });

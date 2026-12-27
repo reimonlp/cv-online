@@ -6,8 +6,8 @@ import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import { staleFiles } from '../../scripts/fresh-dist.mjs';
 import { BUILD } from '../../src/core/rules.mjs';
-import { mediaMatches } from './css';
-import { cookieJar, placePanels, placeOf, type PortfolioWorld } from './world';
+import { createStylesheet, mediaMatches } from './css';
+import { SITE_ADDRESS, cookieJar, linkedStyles, placePanels, placeOf, type PortfolioWorld } from './world';
 
 /** A page of the built site, first frame on screen. */
 export interface BuiltPage {
@@ -84,4 +84,11 @@ export function openBuilt(w: PortfolioWorld, { id, address, from, transition, re
     dom.window.dispatchEvent(event);
   }
   return page;
+}
+
+/** A page of the built site on the scenario's screen, read with the stylesheets it links. */
+export function builtView(w: PortfolioWorld, id: string | null, language: 'es' | 'en' = 'es'): PortfolioWorld {
+  const page = openBuilt(w, { id, address: `${SITE_ADDRESS}${language}/${id ? `${id}/` : ''}`, from: null, transition: false });
+  const cssSource = linkedStyles(page.document, builtFile(id, language)).map((file) => readFileSync(file, 'utf8')).join('\n');
+  return { ...w, dom: page.dom, document: page.document, cssSource, sheet: createStylesheet(cssSource), kind: id ? 'page' : 'portfolio' };
 }

@@ -7,14 +7,14 @@ import { PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, projectPage, pageStrings } from '../../src/core/pages.mjs';
 import { BUILD, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
 import { AGING_FIGURES, COUNT_KEYS, PHONE_PROPORTIONS, SCENARIO_COUNT, SPEED_ROWS, TAREAS_SAGE, isAbout, isPill, isRoundedSquare, over, ratio, barPercent, drawsNothing, isPositional, isSlate, lightFamily, passedOf, withoutNumber, coloursIn, rgbaOf, shadowBlur, splitList, columnsOf, hexOf, githubAddresses, isDarkInk, isFocusRing, isLightGround, isPublicAddress, lengthOf, namesEndpoint, splitSpaces, TOUCH_TARGET, CALENDAR_SHAPE, MARKED_DAY_END, MERGE_MARKS, facing, promisesEnough, sumOf, isLevel, keepsItsHeight, touches, writtenCounts } from '../oracle';
-import { createStylesheet, mediaMatches, parseStylesheet } from './css';
+import { mediaMatches, parseStylesheet } from './css';
 import { boxIn, column, pixels, promisedBy, sidesIn, turnsOf, windowIn } from './layout';
 import { webpSize } from './photo-files';
 import { heroPhotoInScreen } from './photo-layout';
 import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { readsOnRuledPage } from './tendal';
-import { PROJECT_PAGES, SITE_ADDRESS, createWorld, linkedStyles, pageAddress, placeOf, type PortfolioWorld } from './world';
-import { builtFile, openBuilt } from './built';
+import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
+import { builtView } from './built';
 import type * as Index from './index';
 
 type World = PortfolioWorld;
@@ -289,18 +289,12 @@ export function projectSteps(h: Helpers): { steps: StepDefinition[]; printedPage
     }
   };
 
-  const openStill = (w: World, id: string, language: Language) => {
-    const built = openBuilt(w, { id, address: `${SITE_ADDRESS}${language}/${id}/`, from: null, transition: false });
-    const cssSource = linkedStyles(built.document, builtFile(id, language)).map((file) => readFileSync(file, 'utf8')).join('\n');
-    Object.assign(w, { dom: built.dom, document: built.document, cssSource, sheet: createStylesheet(cssSource), kind: 'page' });
-  };
-
   const entrances = (page: Subject): StepDefinition[] => [
     { pattern: /^I open the <page> project page$/, run: (w) => w.openPage(page.id) },
     { pattern: /^I open the <page> project page with no stored language$/, run: (w) => { w.storage.delete(STORAGE_KEYS.language); w.openPage(page.id); } },
     { pattern: /^I open the <page> project page in (.+)$/, run: (w, name) => {
       w.storage.set(STORAGE_KEYS.language, languageCode(name));
-      if (w.scriptsOff) openStill(w, page.id, languageCode(name));
+      if (w.scriptsOff) Object.assign(w, builtView(w, page.id, languageCode(name)));
       else w.openPage(page.id);
     } },
     { pattern: /^I activate the back link of the <page> project page$/, run: (w) => h.activate(w, query(w, '.topbar a')) },

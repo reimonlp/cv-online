@@ -6,6 +6,7 @@ import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrin
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 import { webpSize } from '../../acceptance/steps/photo-files.ts';
+import { sectionsOf } from './sections.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -15,8 +16,8 @@ function random(seed) {
     return state / 4294967296;
   };
 }
-// R64: Mate, Tinta y Disparate is the one page with no sections: it has moments and a colophon.
-const sectionsOf = (page) => (page.id === 'disparate' ? [] : page.sections);
+// R64: the window Mate's panel hides as decoration, which its page describes.
+const isHiddenWindow = (page, home, src) => page.id === 'disparate' && src === home.captures.desktop;
 const between = (next, low, high) => low + next() * (high - low);
 
 test('property: resolving a language is idempotent and always yields a supported value', () => {
@@ -358,7 +359,7 @@ test('property: every image of a project page is its panel\'s (described as ther
       else if (item.src && item.src === panelOf.seal?.src) {
         assert.deepEqual(item.alt, panelOf.seal.alt, `${page.id}: ${item.src} is its panel's seal, described as there`);
       }
-      else if (item.src && page.id === 'disparate' && item.src === panelOf.captures.desktop) {
+      else if (item.src && isHiddenWindow(page, panelOf, item.src)) {
         assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src}, decorative on its panel, is described here`);
       }
       else if (item.src && (panelOf.photos ?? []).includes(item.src)) {
@@ -619,7 +620,7 @@ test("property: every image a project page names is a registered one, save its p
     const home = PANELS.find((item) => item.page?.href === `${page.id}/`);
     for (const src of sources(page)) {
       if (home.photos?.includes(src) || src === home.seal?.src) continue;
-      if (page.id === 'disparate' && src === home.captures.desktop) continue;
+      if (isHiddenWindow(page, home, src)) continue;
       assert.ok(fullSize(src), `${page.id}: ${src} is not in IMAGES`);
     }
   }

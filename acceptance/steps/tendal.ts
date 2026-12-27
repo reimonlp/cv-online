@@ -21,7 +21,12 @@ const ID = 'disparate';
 const P = 'Mate, Tinta y Disparate project page';
 // The elements that are not set in the family of what holds them unless a stylesheet says so.
 const OWN_FONT = /^(TEXTAREA|INPUT|SELECT|BUTTON|CODE|PRE)$/;
-const FIRST_SCREEN_PIECES = { 'md-window': 'window', 'md-flyer': 'flyer', 'md-card': 'card' } as Record<string, string>;
+// What hangs in the first screen, by its class, with the name a scenario calls it by.
+const FIRST_SCREEN = [
+  { key: 'window', className: 'md-window', spoken: 'window of the live site' },
+  { key: 'flyer', className: 'md-flyer', spoken: 'flyer' },
+  { key: 'card', className: 'md-card', spoken: 'card of the first screen' }
+];
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth'];
 
 /** R11 on the corrected paragraph of R64, written on the ruled lines of a notebook. A line is one pixel at the foot of each row, under
@@ -71,14 +76,16 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
   };
   const nth = <T,>(items: T[], at: string | number, what: string) => items[Number(at) - 1] ?? fail(`The page has no ${what} ${at}`);
   const blocks = (w: World) => Array.from(open(w).querySelector('main')!.children);
-  const moment = (w: World, number: string | number) => nth(blocks(w).slice(0, 5), number, 'moment');
+  const moments = (w: World) => blocks(w).slice(0, 5);
+  const moment = (w: World, number: string | number) => nth(moments(w), number, 'moment');
   const colophon = (w: World) => blocks(w)[5] ?? fail('The page has no colophon');
   const contact = (w: World) => query(w, '#contacto');
+  const corrected = (w: World) => one(moment(w, 3), 'p:has(> del)');
   const after = (first: Node, second: Node) => !!(first.compareDocumentPosition(second) & 4) && !first.contains(second);
   const inOrder = (nodes: Element[], what: string) => nodes.slice(1).forEach((node, index) => { if (!after(nodes[index], node)) fail(`${what} are not in that order`); });
   const shown = (w: World, node: Element) => shownElement(w.sheet, node, w.media);
-  const value = (w: World, node: Element, property: string, pseudo?: 'before' | 'after') => {
-    const found = w.sheet.value(node, property, w.media, pseudo ? { pseudo } : {});
+  const value = (w: World, node: Element, property: string, options: { pseudo?: 'before' | 'after'; state?: 'hover' } = {}) => {
+    const found = w.sheet.value(node, property, w.media, options);
     return found === undefined ? undefined : words(w.sheet.resolve(node, found, w.media));
   };
   const inherited = (w: World, node: Element, property: string) => words(w.sheet.resolve(node, w.sheet.inherited(node, property, w.media) ?? '', w.media));
@@ -142,10 +149,10 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
 
   const typedPieces: Record<string, { count: number; find: (w: World) => Element[] }> = {
     title: { count: 2, find: (w) => all(open(w), 'main h1, main h1 em') },
-    'headings of the moments': { count: 4, find: (w) => blocks(w).slice(1, 5).flatMap((block) => all(block, 'h2')) },
+    'headings of the moments': { count: 4, find: (w) => moments(w).slice(1).flatMap((block) => all(block, 'h2')) },
     'sentence the workshop writes': { count: 1, find: (w) => all(moment(w, 2), '.md-always') },
     pitch: { count: 1, find: (w) => all(open(w), '.pitch') },
-    'leads of the moments': { count: 4, find: (w) => blocks(w).slice(1, 5).flatMap((block) => all(block, 'h2 + p')) },
+    'leads of the moments': { count: 4, find: (w) => moments(w).slice(1).flatMap((block) => all(block, 'h2 + p')) },
     'answer field': { count: 1, find: (w) => [field(w)] },
     'repository\'s file': { count: 2, find: (w) => [fileCode(w), ...textHolders(fileCode(w))] },
     'commit message': { count: 1, find: (w) => all(sheet(w, 2), '.md-commit') },
@@ -157,7 +164,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
 
   const hungBox = (w: World) => one(moment(w, 1), '.md-hung');
   const hungPieces = (w: World) => Array.from(hungBox(w).children).filter((node) => node.matches('figure'))
-    .map((node) => ({ node, name: Object.entries(FIRST_SCREEN_PIECES).find(([className]) => node.classList.contains(className))?.[1] ?? fail(`Something unknown hangs: ${node.className}`) }));
+    .map((node) => ({ node, name: FIRST_SCREEN.find(({ className }) => node.classList.contains(className))?.key ?? fail(`Something unknown hangs: ${node.className}`) }));
   const windowOf = (w: World) => one(hungBox(w), '.browser');
   const barOf = (w: World) => windowOf(w).querySelector(':scope > .bar') ?? fail('The window of the live site has no header');
 
@@ -204,7 +211,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
   const replyOf = (w: World) => one(sheet(w, 3), '[data-role="answer-shown"]');
   const line = (w: World) => one(moment(w, 5), '[role="region"]');
   const hungOnLine = (w: World) => all(line(w), 'ul > li');
-  const yoursText = (w: World) => text(one(nth(hungOnLine(w), 1, 'piece'), 'p'));
+  const yours = (w: World) => one(nth(hungOnLine(w), 1, 'piece'), 'p');
   const nothingStruck = (w: World) => {
     const lines = answerLines(w);
     if (lines.length !== 1) fail(`The answer takes ${lines.length} lines of the file: ${lines.map((item) => item.text).join(' / ')}`);
@@ -242,10 +249,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
   // ---------- Motion ----------
 
   const hovered = new WeakMap<World, Element>();
-  const onHover = (w: World, node: Element, property: string) => {
-    const found = w.sheet.value(node, property, w.media, { state: 'hover' });
-    return found === undefined ? undefined : words(w.sheet.resolve(node, found, w.media));
-  };
+  const onHover = (w: World, node: Element, property: string) => value(w, node, property, { state: 'hover' });
   const swaying: Record<string, (w: World) => Element> = {
     flyer: (w) => one(hungBox(w), '.md-flyer'),
     'visitor\'s piece': (w) => nth(hungOnLine(w), 1, 'piece'),
@@ -374,7 +378,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
         // A peg is drawn by the stylesheet, with nothing to say.
         const held = [...all(hungBox(w), 'figure'), ...sheets(w), ...hungOnLine(w)];
         if (held.length !== 12) fail(`${held.length} things hang, not three, three and six`);
-        for (const node of held) if (value(w, node, 'content', 'before') !== '""') fail(`The peg of ${node.className} is ${value(w, node, 'content', 'before') ?? 'not drawn'}`);
+        for (const node of held) if (value(w, node, 'content', { pseudo: 'before' }) !== '""') fail(`The peg of ${node.className} is ${value(w, node, 'content', { pseudo: 'before' }) ?? 'not drawn'}`);
       } else if (decoration === 'rings') {
         // The rings are a background: no element stands for them, and what wears them is named by its own words alone.
         const ringed = [moment(w, 1), moment(w, 4), contact(w)];
@@ -408,7 +412,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       const parts = [label, ...all(label, '*')];
       const colours = new Set(parts.map((node) => inherited(w, node, 'color')));
       if (colours.size !== 1) fail(`The label is in ${[...colours].join(' and ')}`);
-      for (const node of parts) for (const pseudo of ['before', 'after'] as const) if (![undefined, 'none'].includes(value(w, node, 'content', pseudo))) fail('The label draws a mark of its own');
+      for (const node of parts) for (const pseudo of ['before', 'after'] as const) if (![undefined, 'none'].includes(value(w, node, 'content', { pseudo }))) fail('The label draws a mark of its own');
       const home = createWorld();
       home.open();
       const chapter = h.chapterColour(home, home.document.querySelector(`#${ID} .chapter`) ?? fail('The panel marks no chapter'));
@@ -522,13 +526,13 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       same(text(item), `${typeface} ${use}`, 'The typeface and its use');
     }),
     step(`the corrected paragraph of the ${P} has four sentences`, (w) => {
-      const paragraph = one(moment(w, 3), 'p:has(> del)');
+      const paragraph = corrected(w);
       const marks = all(paragraph, 'del, ins').map((node) => node.tagName);
       if (marks.join() !== Array(4).fill('DEL,INS').join()) fail(`The paragraph is marked ${marks.join(' ')}`);
       if (words(paragraph.lastChild?.textContent ?? '') && paragraph.lastElementChild !== paragraph.lastChild) fail('The paragraph goes on after its fourth sentence');
     }),
     step(`sentence (\\S+) of the corrected paragraph of the ${P} reads "(.+)", then "(.+)" as deleted text, then "(.+)" as inserted text`, (w, position, sentence, gone, replacement) => {
-      const paragraph = one(moment(w, 3), 'p:has(> del)');
+      const paragraph = corrected(w);
       const deleted = nth(all(paragraph, 'del'), position, 'deletion');
       const inserted = deleted.nextElementSibling;
       const between = (from: Node, to: Node) => {
@@ -544,7 +548,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       same(text(inserted), replacement, `What replaced it in sentence ${position}`);
       if (!struck(w, deleted) || struck(w, inserted!)) fail('Only what was crossed out is drawn struck');
     }),
-    step(`under the corrected paragraph the ${P} reads "(.+)"`, (w, tally) => same(text(one(moment(w, 3), 'p:has(> del)').nextElementSibling), tally, 'The tally')),
+    step(`under the corrected paragraph the ${P} reads "(.+)"`, (w, tally) => same(text(corrected(w).nextElementSibling), tally, 'The tally')),
     step(`the postscript of the ${P} reads "(.+)" and "(.+)"`, (w, mark, postscript) => {
       const found = one(moment(w, 3), 'p:has(> del) + p + p');
       same(text(found.querySelector('b')), mark, 'The mark of the postscript');
@@ -587,8 +591,8 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       const list = one(moment(w, 4), 'ol');
       const columns = /grid$/.test(value(w, list, 'display') ?? '') ? Math.max(1, columnsOf(value(w, list, 'grid-template-columns') ?? '')) : 1;
       const rope = one(moment(w, 4), '.md-rope');
-      const stretch = (node: Element) => value(w, node, 'content', 'after') === '""' && value(w, node, 'display', 'after') !== 'none'
-        && value(w, node, 'position', 'after') === 'absolute' && /\b(solid|dashed|dotted)\b/.test(value(w, node, 'border-top', 'after') ?? '');
+      const stretch = (node: Element) => value(w, node, 'content', { pseudo: 'after' }) === '""' && value(w, node, 'display', { pseudo: 'after' }) !== 'none'
+        && value(w, node, 'position', { pseudo: 'after' }) === 'absolute' && /\b(solid|dashed|dotted)\b/.test(value(w, node, 'border-top', { pseudo: 'after' }) ?? '');
       if (sheets(w).length !== 3 || sheets(w).some((node) => !shown(w, node))) fail('Three sheets do not hang');
       if (layout === 'side by side from one rope') {
         if (columns !== 3 || !shown(w, rope) || sheets(w).some(stretch)) fail(`${columns} columns, the one rope ${shown(w, rope) ? 'shown' : 'not shown'}, ${sheets(w).filter(stretch).length} stretches of their own`);
@@ -625,11 +629,11 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
     }),
     step(`the repository's file of the ${P} shows the former answer with no mark and nothing struck`, nothingStruck),
     step(`the site's sheet of the ${P} shows the answer "(.+)"`, (w, answer) => same(text(replyOf(w)), answer, 'The answer on the site')),
-    step(`the visitor's piece on the clothesline of the ${P} shows the answer "(.+)"`, (w, answer) => same(yoursText(w), answer, 'The visitor\'s piece')),
+    step(`the visitor's piece on the clothesline of the ${P} shows the answer "(.+)"`, (w, answer) => same(text(yours(w)), answer, 'The visitor\'s piece')),
     step(`the repository's file, the site's sheet and the visitor's piece of the ${P} show the characters "(.+)"`, (w, typed) => {
       same(answerLines(w).at(-1)?.text ?? '', `+ ${typed}`, 'The file');
       same(replyOf(w).textContent ?? '', typed, 'The answer on the site');
-      same(one(nth(hungOnLine(w), 1, 'piece'), 'p').textContent ?? '', typed, 'The visitor\'s piece');
+      same(yours(w).textContent ?? '', typed, 'The visitor\'s piece');
     }),
     step(`what I typed adds no element to the ${P}`, (w) => {
       const before = beforeTyping.get(w) ?? fail('Nothing was typed');
@@ -672,8 +676,8 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       if (region.getAttribute('tabindex') !== '0' || !reachableByTab(w.sheet, region, w.media)) fail('Tab does not reach the line');
     }),
     step(`the (.+) in the (first moment|second moment|clothesline|<place>) of the ${P} is described as "(.+)"`, (w, piece, place, description) => {
-      const first: Record<string, string> = { 'window of the live site': '.md-window', flyer: '.md-flyer', 'card of the first screen': '.md-card' };
-      const image = place === 'first moment' ? one(one(hungBox(w), first[piece] ?? fail(`Unknown piece "${piece}"`)), 'img')
+      const firstScreen = () => FIRST_SCREEN.find(({ spoken }) => spoken === piece) ?? fail(`Unknown piece "${piece}"`);
+      const image = place === 'first moment' ? one(one(hungBox(w), `.${firstScreen().className}`), 'img')
         : place === 'second moment' && piece === 'logo' ? one(moment(w, 2), 'img')
           : place === 'clothesline' ? one(nth(hungOnLine(w), MATE_CLOTHESLINE.indexOf(piece) + 1, 'piece'), 'img') : fail(`The ${place} holds no ${piece}`);
       same(image.getAttribute('alt') ?? '', description, `The description of the ${piece}`);

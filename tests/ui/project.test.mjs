@@ -7,6 +7,7 @@ import { panel } from '../../src/core/panels.mjs';
 import { createCasePlayer, watchCase } from '../../src/ui/case.mjs';
 import { CASE_FRAME, renderProjectPage } from '../../src/ui/project.mjs';
 import { renderPage } from '../../src/ui/render.mjs';
+import { hasSections } from '../core/sections.mjs';
 
 const setup = (language = 'es', page = projectPage('bdd-pipeline')) => {
   const { document } = new JSDOM(readFileSync(`${page.id}/index.html`, 'utf8'), { url: `https://reimon.dev/es/${page.id}/` }).window;
@@ -27,7 +28,7 @@ test('every project page has a shell that names its project and starts with its 
 
 test('every page renders its data in either language, with a layout of its own and unnumbered name lines, or the marks of its moments (R64); any other language falls back to Spanish', () => {
   // The name line of each part, and how many parts stand beside them: the header and the contact, or the colophon and the contact.
-  const namesOf = (page) => (page.id === 'disparate' ? Object.values(page.moments).map(({ mark }) => mark) : page.sections.map(sectionName));
+  const namesOf = (page) => (hasSections(page) ? page.sections.map(sectionName) : Object.values(page.moments).map(({ mark }) => mark));
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
