@@ -25,6 +25,7 @@ Feature: First frame
       | es/pyzza/index.html              |
       | es/centro-estudiantes/index.html |
       | es/menu/index.html               |
+      | es/disparate/index.html          |
       | en/index.html                    |
       | en/bdd-pipeline/index.html       |
       | en/germinator/index.html         |
@@ -36,6 +37,7 @@ Feature: First frame
       | en/pyzza/index.html              |
       | en/centro-estudiantes/index.html |
       | en/menu/index.html               |
+      | en/disparate/index.html          |
 
   # With English picked before, every page asked for with no language in its address arrives in English from its first frame, its lang, tab title and description included, on a direct visit, a reload and a transition, and the language never flips in view (R60, R48).
   @s2 @s21
@@ -47,23 +49,25 @@ Feature: First frame
     And the language of the <page> never changes in view
 
     Examples:
-      | page                               | arrival                                  |
-      | portfolio                          | a direct visit                           |
-      | portfolio                          | a reload                                 |
-      | portfolio                          | the back link of the reiBOT project page |
-      | portfolio                          | the back link of the Pyzza! project page |
-      | reiBOT project page                | the reiBOT panel's detail link           |
-      | reiBOT project page                | a reload                                 |
-      | Pyzza! project page                | the Pyzza! panel's detail link           |
-      | Pyzza! project page                | a direct visit                           |
-      | bdd-pipeline project page          | a direct visit                           |
-      | Germinator project page            | the Germinator panel's detail link       |
-      | Tareas Hogar project page          | a reload                                 |
-      | Turnero project page               | a direct visit                           |
-      | Curso Inicial project page         | the Curso Inicial panel's detail link    |
-      | Cinema CEFI project page           | a reload                                 |
-      | Centro de Estudiantes project page | a direct visit                           |
-      | Menú project page                  | the Menú panel's detail link             |
+      | page                                 | arrival                                         |
+      | portfolio                            | a direct visit                                  |
+      | portfolio                            | a reload                                        |
+      | portfolio                            | the back link of the reiBOT project page        |
+      | portfolio                            | the back link of the Pyzza! project page        |
+      | reiBOT project page                  | the reiBOT panel's detail link                  |
+      | reiBOT project page                  | a reload                                        |
+      | Pyzza! project page                  | the Pyzza! panel's detail link                  |
+      | Pyzza! project page                  | a direct visit                                  |
+      | bdd-pipeline project page            | a direct visit                                  |
+      | Germinator project page              | the Germinator panel's detail link              |
+      | Tareas Hogar project page            | a reload                                        |
+      | Turnero project page                 | a direct visit                                  |
+      | Curso Inicial project page           | the Curso Inicial panel's detail link           |
+      | Cinema CEFI project page             | a reload                                        |
+      | Centro de Estudiantes project page   | a direct visit                                  |
+      | Menú project page                    | the Menú panel's detail link                    |
+      | Mate, Tinta y Disparate project page | the Mate, Tinta y Disparate panel's detail link |
+      | Mate, Tinta y Disparate project page | a reload                                        |
 
   # Switching the language on a project page keeps it on the way back to the portfolio, which arrives in the new language from its first frame (R60, R48).
   @s21
@@ -127,11 +131,12 @@ Feature: First frame
     And the language toggle of the <page> is a link to its English address
 
     Examples:
-      | page                      |
-      | portfolio                 |
-      | reiBOT project page       |
-      | Pyzza! project page       |
-      | bdd-pipeline project page |
+      | page                                 |
+      | portfolio                            |
+      | reiBOT project page                  |
+      | Pyzza! project page                  |
+      | bdd-pipeline project page            |
+      | Mate, Tinta y Disparate project page |
 
   # With scripts off the bdd-pipeline case does not play (R60, R22).
   @s22

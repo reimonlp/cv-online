@@ -5,22 +5,22 @@
 
 Feature: Project page
 
-  # The build ships the bdd-pipeline project page at bdd-pipeline/index.html, the address /bdd-pipeline/, the Germinator one at germinator/index.html, the Tareas Hogar one at tareas-hogar/index.html, the Turnero one at turnero/index.html, the reiBOT one at reibot/index.html, the Curso Inicial one at curso-inicial/index.html, the Cinema CEFI one at cinema/index.html, the Pyzza! one at pyzza/index.html, the Centro de Estudiantes one at centro-estudiantes/index.html, the Menú one at menu/index.html, and no page for any other project (R48, R49, R50, R51, R52, R53, R54, R55, R56, R57, R18, §7).
+  # The build ships the bdd-pipeline project page at bdd-pipeline/index.html, the address /bdd-pipeline/, the Germinator one at germinator/index.html, the Tareas Hogar one at tareas-hogar/index.html, the Turnero one at turnero/index.html, the reiBOT one at reibot/index.html, the Curso Inicial one at curso-inicial/index.html, the Cinema CEFI one at cinema/index.html, the Pyzza! one at pyzza/index.html, the Centro de Estudiantes one at centro-estudiantes/index.html, the Menú one at menu/index.html, the Mate, Tinta y Disparate one at disparate/index.html, and no page for any other project (R48, R49, R50, R51, R52, R53, R54, R55, R56, R57, R64, R18, §7).
   @s1 @s2 @s6 @s16 @s34 @s35 @s36
   # Project page 1
   Scenario: Project page 1
     Given I build the portfolio
     Then dist/ ships es/bdd-pipeline/index.html
-    And dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/
+    And dist/ ships no project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/
 
-  # No page links to or announces a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/ (R48, R49, R50, R51, R52, R53, R54, R55, R56, R57).
+  # No page links to or announces a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/ (R48, R49, R50, R51, R52, R53, R54, R55, R56, R57, R64).
   @s16
   # Project page 2
   Scenario: Project page 2
     Given I open the portfolio with no stored language
-    Then no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/
+    Then no link of the portfolio leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/
     When I open the bdd-pipeline project page
-    Then no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/ and menu/
+    Then no link of the bdd-pipeline project page leads to a project page other than bdd-pipeline/, germinator/, tareas-hogar/, turnero/, reibot/, curso-inicial/, cinema/, pyzza/, centro-estudiantes/, menu/ and disparate/
 
   # Every text the project page shows comes from the bdd-pipeline page data in src/core, in the page language, rendered by the page's own layout (R61, R48).
   @s3 @s16
@@ -654,7 +654,7 @@ Feature: Project page
       | Spanish  | Ramón Ligorria |
       | English  | Ramón Ligorria |
 
-  # Each of the ten project pages (bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes, Turnero del CED, Tareas Hogar and Menú) has a layout of its own, with no forced row of figures and no section number shown, though its data may carry one; the content of all ten is data of src/core in both languages (R48, R61, R49, R52, R53, R54, R55, R56, R51, R50, R57, §2, §6).
+  # Each of the eleven project pages (bdd-pipeline, Germinator, reiBOT, Curso Inicial, Cinema CEFI, Pyzza!, Centro de Estudiantes, Turnero del CED, Tareas Hogar, Menú and Mate, Tinta y Disparate) has a layout of its own, with no forced row of figures and no section number shown, though its data may carry one; the content of all eleven is data of src/core in both languages (R48, R61, R49, R52, R53, R54, R55, R56, R51, R50, R57, R64, §2, §6).
   @s1 @s3 @s4 @s6 @s7 @s11 @s12 @s13 @s14 @s15 @s16 @s17 @s18 @s19 @s20 @s22 @s25 @s46 @s47
   # Project page 51
   Scenario: Project page 51
@@ -663,17 +663,18 @@ Feature: Project page
     And every text of the <project> project page is the <language> text of its page data in src/core
 
     Examples:
-      | project               | language | layout                                                        |
-      | reiBOT                | Spanish  | its own layout, with no row of figures and no section numbers |
-      | Pyzza!                | English  | its own layout, with no row of figures and no section numbers |
-      | bdd-pipeline          | English  | its own layout, with no row of figures and no section numbers |
-      | Germinator            | Spanish  | its own layout, with no row of figures and no section numbers |
-      | Tareas Hogar          | English  | its own layout, with no row of figures and no section numbers |
-      | Turnero               | Spanish  | its own layout, with no row of figures and no section numbers |
-      | Curso Inicial         | English  | its own layout, with no row of figures and no section numbers |
-      | Cinema CEFI           | Spanish  | its own layout, with no row of figures and no section numbers |
-      | Centro de Estudiantes | English  | its own layout, with no row of figures and no section numbers |
-      | Menú                  | Spanish  | its own layout, with no row of figures and no section numbers |
+      | project                 | language | layout                                                        |
+      | reiBOT                  | Spanish  | its own layout, with no row of figures and no section numbers |
+      | Pyzza!                  | English  | its own layout, with no row of figures and no section numbers |
+      | bdd-pipeline            | English  | its own layout, with no row of figures and no section numbers |
+      | Germinator              | Spanish  | its own layout, with no row of figures and no section numbers |
+      | Tareas Hogar            | English  | its own layout, with no row of figures and no section numbers |
+      | Turnero                 | Spanish  | its own layout, with no row of figures and no section numbers |
+      | Curso Inicial           | English  | its own layout, with no row of figures and no section numbers |
+      | Cinema CEFI             | Spanish  | its own layout, with no row of figures and no section numbers |
+      | Centro de Estudiantes   | English  | its own layout, with no row of figures and no section numbers |
+      | Menú                    | Spanish  | its own layout, with no row of figures and no section numbers |
+      | Mate, Tinta y Disparate | English  | its own layout, with no row of figures and no section numbers |
 
   # Behind the hero, the panel's slate grid of 36px squares, edge to edge of the screen and fading out under the hero, painted on the page's own background and not as an element; and the panel's outlined ghost "Given / When / Then" in three lines; both decoration, the ghost hidden from assistive technology (R61).
   @s19
@@ -842,7 +843,7 @@ Feature: Project page
       | 1        | hover over              | 3     |
       | 6        | focus with the keyboard | 3     |
 
-  # On the ten project pages the language toggle shows the code of the language it leads to, as on the portfolio (R19, R48).
+  # On the eleven project pages the language toggle shows the code of the language it leads to, as on the portfolio (R19, R48).
   @s5
   # Project page 63
   Scenario: Project page 63
@@ -851,24 +852,26 @@ Feature: Project page
     And the code of the language toggle is hidden from screen readers
 
     Examples:
-      | project               | language | code |
-      | bdd-pipeline          | Spanish  | EN   |
-      | bdd-pipeline          | English  | ES   |
-      | Germinator            | Spanish  | EN   |
-      | Germinator            | English  | ES   |
-      | Tareas Hogar          | Spanish  | EN   |
-      | Tareas Hogar          | English  | ES   |
-      | Turnero               | Spanish  | EN   |
-      | Turnero               | English  | ES   |
-      | reiBOT                | Spanish  | EN   |
-      | reiBOT                | English  | ES   |
-      | Curso Inicial         | Spanish  | EN   |
-      | Curso Inicial         | English  | ES   |
-      | Cinema CEFI           | Spanish  | EN   |
-      | Cinema CEFI           | English  | ES   |
-      | Pyzza!                | Spanish  | EN   |
-      | Pyzza!                | English  | ES   |
-      | Centro de Estudiantes | Spanish  | EN   |
-      | Centro de Estudiantes | English  | ES   |
-      | Menú                  | Spanish  | EN   |
-      | Menú                  | English  | ES   |
+      | project                 | language | code |
+      | bdd-pipeline            | Spanish  | EN   |
+      | bdd-pipeline            | English  | ES   |
+      | Germinator              | Spanish  | EN   |
+      | Germinator              | English  | ES   |
+      | Tareas Hogar            | Spanish  | EN   |
+      | Tareas Hogar            | English  | ES   |
+      | Turnero                 | Spanish  | EN   |
+      | Turnero                 | English  | ES   |
+      | reiBOT                  | Spanish  | EN   |
+      | reiBOT                  | English  | ES   |
+      | Curso Inicial           | Spanish  | EN   |
+      | Curso Inicial           | English  | ES   |
+      | Cinema CEFI             | Spanish  | EN   |
+      | Cinema CEFI             | English  | ES   |
+      | Pyzza!                  | Spanish  | EN   |
+      | Pyzza!                  | English  | ES   |
+      | Centro de Estudiantes   | Spanish  | EN   |
+      | Centro de Estudiantes   | English  | ES   |
+      | Menú                    | Spanish  | EN   |
+      | Menú                    | English  | ES   |
+      | Mate, Tinta y Disparate | Spanish  | EN   |
+      | Mate, Tinta y Disparate | English  | ES   |

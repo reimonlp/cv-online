@@ -13,18 +13,19 @@ Feature: View transition
     Then the <page> takes part in cross-document view transitions between pages of the site
 
     Examples:
-      | page                               |
-      | portfolio                          |
-      | Germinator project page            |
-      | reiBOT project page                |
-      | Pyzza! project page                |
-      | Centro de Estudiantes project page |
-      | Curso Inicial project page         |
-      | Cinema CEFI project page           |
-      | bdd-pipeline project page          |
-      | Turnero project page               |
-      | Tareas Hogar project page          |
-      | Menú project page                  |
+      | page                                 |
+      | portfolio                            |
+      | Germinator project page              |
+      | reiBOT project page                  |
+      | Pyzza! project page                  |
+      | Centro de Estudiantes project page   |
+      | Curso Inicial project page           |
+      | Cinema CEFI project page             |
+      | bdd-pipeline project page            |
+      | Turnero project page                 |
+      | Tareas Hogar project page            |
+      | Menú project page                    |
+      | Mate, Tinta y Disparate project page |
 
   # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61, R51, R50, R57).
   @s39 @s44
@@ -35,50 +36,53 @@ Feature: View transition
     Then the <element> of the <project> panel and the <element> of the <project> project page carry the same transition name
 
     Examples:
-      | project               | element                     |
-      | Germinator            | title                       |
-      | Germinator            | label                       |
-      | Germinator            | spec rows                   |
-      | Germinator            | phone                       |
-      | Germinator            | caption                     |
-      | reiBOT                | rings                       |
-      | reiBOT                | eye                         |
-      | reiBOT                | phone                       |
-      | reiBOT                | title                       |
-      | reiBOT                | label                       |
-      | Pyzza!                | costing window              |
-      | Pyzza!                | title                       |
-      | Pyzza!                | label                       |
-      | Centro de Estudiantes | photo                       |
-      | Centro de Estudiantes | title                       |
-      | Centro de Estudiantes | label                       |
-      | Centro de Estudiantes | figure lines                |
-      | Curso Inicial         | window                      |
-      | Curso Inicial         | seal                        |
-      | Curso Inicial         | title                       |
-      | Curso Inicial         | label                       |
-      | Curso Inicial         | ghost "16"                  |
-      | Cinema CEFI           | screen                      |
-      | Cinema CEFI           | title                       |
-      | Cinema CEFI           | label                       |
-      | Cinema CEFI           | left curtain                |
-      | Cinema CEFI           | right curtain               |
-      | bdd-pipeline          | logo                        |
-      | bdd-pipeline          | title                       |
-      | bdd-pipeline          | label                       |
-      | bdd-pipeline          | role chain                  |
-      | bdd-pipeline          | ghost "Given / When / Then" |
-      | Turnero               | photo                       |
-      | Turnero               | card                        |
-      | Turnero               | title                       |
-      | Turnero               | label                       |
-      | Tareas Hogar          | phone                       |
-      | Tareas Hogar          | title                       |
-      | Tareas Hogar          | label                       |
-      | Tareas Hogar          | callout                     |
-      | Menú                  | phone                       |
-      | Menú                  | title                       |
-      | Menú                  | label                       |
+      | project                 | element                     |
+      | Germinator              | title                       |
+      | Germinator              | label                       |
+      | Germinator              | spec rows                   |
+      | Germinator              | phone                       |
+      | Germinator              | caption                     |
+      | reiBOT                  | rings                       |
+      | reiBOT                  | eye                         |
+      | reiBOT                  | phone                       |
+      | reiBOT                  | title                       |
+      | reiBOT                  | label                       |
+      | Pyzza!                  | costing window              |
+      | Pyzza!                  | title                       |
+      | Pyzza!                  | label                       |
+      | Centro de Estudiantes   | photo                       |
+      | Centro de Estudiantes   | title                       |
+      | Centro de Estudiantes   | label                       |
+      | Centro de Estudiantes   | figure lines                |
+      | Curso Inicial           | window                      |
+      | Curso Inicial           | seal                        |
+      | Curso Inicial           | title                       |
+      | Curso Inicial           | label                       |
+      | Curso Inicial           | ghost "16"                  |
+      | Cinema CEFI             | screen                      |
+      | Cinema CEFI             | title                       |
+      | Cinema CEFI             | label                       |
+      | Cinema CEFI             | left curtain                |
+      | Cinema CEFI             | right curtain               |
+      | bdd-pipeline            | logo                        |
+      | bdd-pipeline            | title                       |
+      | bdd-pipeline            | label                       |
+      | bdd-pipeline            | role chain                  |
+      | bdd-pipeline            | ghost "Given / When / Then" |
+      | Turnero                 | photo                       |
+      | Turnero                 | card                        |
+      | Turnero                 | title                       |
+      | Turnero                 | label                       |
+      | Tareas Hogar            | phone                       |
+      | Tareas Hogar            | title                       |
+      | Tareas Hogar            | label                       |
+      | Tareas Hogar            | callout                     |
+      | Menú                    | phone                       |
+      | Menú                    | title                       |
+      | Menú                    | label                       |
+      | Mate, Tinta y Disparate | window                      |
+      | Mate, Tinta y Disparate | title                       |
+      | Mate, Tinta y Disparate | label                       |
 
   # The shared elements are these and no others; everything else of the page crosses with a fade (R59, R61).
   @s39 @s44
@@ -88,19 +92,20 @@ Feature: View transition
     Then the elements of the <project> project page that carry a transition name are, and are only, "<elements>"
 
     Examples:
-      | project               | elements                                                    |
-      | Germinator            | title, label, spec rows, phone, caption                     |
-      | reiBOT                | rings, eye, phone, title, label                             |
-      | Pyzza!                | costing window, title, label                                |
-      | Centro de Estudiantes | photo, title, label, figure lines                           |
-      | Curso Inicial         | window, seal, title, label, ghost "16"                      |
-      | Cinema CEFI           | screen, title, label, left curtain, right curtain           |
-      | bdd-pipeline          | logo, title, label, role chain, ghost "Given / When / Then" |
-      | Turnero               | photo, card, title, label                                   |
-      | Tareas Hogar          | phone, title, label, callout                                |
-      | Menú                  | phone, title, label                                         |
+      | project                 | elements                                                    |
+      | Germinator              | title, label, spec rows, phone, caption                     |
+      | reiBOT                  | rings, eye, phone, title, label                             |
+      | Pyzza!                  | costing window, title, label                                |
+      | Centro de Estudiantes   | photo, title, label, figure lines                           |
+      | Curso Inicial           | window, seal, title, label, ghost "16"                      |
+      | Cinema CEFI             | screen, title, label, left curtain, right curtain           |
+      | bdd-pipeline            | logo, title, label, role chain, ghost "Given / When / Then" |
+      | Turnero                 | photo, card, title, label                                   |
+      | Tareas Hogar            | phone, title, label, callout                                |
+      | Menú                    | phone, title, label                                         |
+      | Mate, Tinta y Disparate | window, title, label                                        |
 
-  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's and Menú's lead and badge carry none; at rest, none does (R59).
+  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge; at rest, none does (R59).
   @s17
   # View transition 4
   Scenario: View transition 4
@@ -111,17 +116,18 @@ Feature: View transition
     And no panel of the portfolio other than the <project> panel carries a transition name
 
     Examples:
-      | project               |
-      | Germinator            |
-      | reiBOT                |
-      | Pyzza!                |
-      | Centro de Estudiantes |
-      | Curso Inicial         |
-      | Cinema CEFI           |
-      | bdd-pipeline          |
-      | Turnero               |
-      | Tareas Hogar          |
-      | Menú                  |
+      | project                 |
+      | Germinator              |
+      | reiBOT                  |
+      | Pyzza!                  |
+      | Centro de Estudiantes   |
+      | Curso Inicial           |
+      | Cinema CEFI             |
+      | bdd-pipeline            |
+      | Turnero                 |
+      | Tareas Hogar            |
+      | Menú                    |
+      | Mate, Tinta y Disparate |
 
   # Every way back animates the shared elements into their panel, with the portfolio placed on that panel; once the transition is over, no panel keeps the names (R59, R18).
   @s43
@@ -135,37 +141,40 @@ Feature: View transition
     And once the transition is over no element of the portfolio carries a transition name
 
     Examples:
-      | project               | hash                | way                                                                     |
-      | Germinator            | #germinator         | the back link of the Germinator project page                            |
-      | Germinator            | #germinator         | the contact's way back button of the Germinator project page            |
-      | Germinator            | #germinator         | the browser's back button                                               |
-      | reiBOT                | #reibot             | the back link of the reiBOT project page                                |
-      | reiBOT                | #reibot             | the contact's way back button of the reiBOT project page                |
-      | reiBOT                | #reibot             | the browser's back button                                               |
-      | Pyzza!                | #pyzza              | the back link of the Pyzza! project page                                |
-      | Pyzza!                | #pyzza              | the contact's way back button of the Pyzza! project page                |
-      | Pyzza!                | #pyzza              | the browser's back button                                               |
-      | Centro de Estudiantes | #centro-estudiantes | the back link of the Centro de Estudiantes project page                 |
-      | Centro de Estudiantes | #centro-estudiantes | the contact's way back button of the Centro de Estudiantes project page |
-      | Centro de Estudiantes | #centro-estudiantes | the browser's back button                                               |
-      | Curso Inicial         | #curso-inicial      | the back link of the Curso Inicial project page                         |
-      | Curso Inicial         | #curso-inicial      | the contact's way back button of the Curso Inicial project page         |
-      | Curso Inicial         | #curso-inicial      | the browser's back button                                               |
-      | Cinema CEFI           | #cinema             | the back link of the Cinema CEFI project page                           |
-      | Cinema CEFI           | #cinema             | the contact's way back button of the Cinema CEFI project page           |
-      | Cinema CEFI           | #cinema             | the browser's back button                                               |
-      | bdd-pipeline          | #bdd-pipeline       | the back link of the bdd-pipeline project page                          |
-      | bdd-pipeline          | #bdd-pipeline       | the contact's way back button of the bdd-pipeline project page          |
-      | bdd-pipeline          | #bdd-pipeline       | the browser's back button                                               |
-      | Turnero               | #turnero            | the back link of the Turnero project page                               |
-      | Turnero               | #turnero            | the contact's way back button of the Turnero project page               |
-      | Turnero               | #turnero            | the browser's back button                                               |
-      | Tareas Hogar          | #tareas-hogar       | the back link of the Tareas Hogar project page                          |
-      | Tareas Hogar          | #tareas-hogar       | the contact's way back button of the Tareas Hogar project page          |
-      | Tareas Hogar          | #tareas-hogar       | the browser's back button                                               |
-      | Menú                  | #menu               | the back link of the Menú project page                                  |
-      | Menú                  | #menu               | the contact's way back button of the Menú project page                  |
-      | Menú                  | #menu               | the browser's back button                                               |
+      | project                 | hash                | way                                                                       |
+      | Germinator              | #germinator         | the back link of the Germinator project page                              |
+      | Germinator              | #germinator         | the contact's way back button of the Germinator project page              |
+      | Germinator              | #germinator         | the browser's back button                                                 |
+      | reiBOT                  | #reibot             | the back link of the reiBOT project page                                  |
+      | reiBOT                  | #reibot             | the contact's way back button of the reiBOT project page                  |
+      | reiBOT                  | #reibot             | the browser's back button                                                 |
+      | Pyzza!                  | #pyzza              | the back link of the Pyzza! project page                                  |
+      | Pyzza!                  | #pyzza              | the contact's way back button of the Pyzza! project page                  |
+      | Pyzza!                  | #pyzza              | the browser's back button                                                 |
+      | Centro de Estudiantes   | #centro-estudiantes | the back link of the Centro de Estudiantes project page                   |
+      | Centro de Estudiantes   | #centro-estudiantes | the contact's way back button of the Centro de Estudiantes project page   |
+      | Centro de Estudiantes   | #centro-estudiantes | the browser's back button                                                 |
+      | Curso Inicial           | #curso-inicial      | the back link of the Curso Inicial project page                           |
+      | Curso Inicial           | #curso-inicial      | the contact's way back button of the Curso Inicial project page           |
+      | Curso Inicial           | #curso-inicial      | the browser's back button                                                 |
+      | Cinema CEFI             | #cinema             | the back link of the Cinema CEFI project page                             |
+      | Cinema CEFI             | #cinema             | the contact's way back button of the Cinema CEFI project page             |
+      | Cinema CEFI             | #cinema             | the browser's back button                                                 |
+      | bdd-pipeline            | #bdd-pipeline       | the back link of the bdd-pipeline project page                            |
+      | bdd-pipeline            | #bdd-pipeline       | the contact's way back button of the bdd-pipeline project page            |
+      | bdd-pipeline            | #bdd-pipeline       | the browser's back button                                                 |
+      | Turnero                 | #turnero            | the back link of the Turnero project page                                 |
+      | Turnero                 | #turnero            | the contact's way back button of the Turnero project page                 |
+      | Turnero                 | #turnero            | the browser's back button                                                 |
+      | Tareas Hogar            | #tareas-hogar       | the back link of the Tareas Hogar project page                            |
+      | Tareas Hogar            | #tareas-hogar       | the contact's way back button of the Tareas Hogar project page            |
+      | Tareas Hogar            | #tareas-hogar       | the browser's back button                                                 |
+      | Menú                    | #menu               | the back link of the Menú project page                                    |
+      | Menú                    | #menu               | the contact's way back button of the Menú project page                    |
+      | Menú                    | #menu               | the browser's back button                                                 |
+      | Mate, Tinta y Disparate | #disparate          | the back link of the Mate, Tinta y Disparate project page                 |
+      | Mate, Tinta y Disparate | #disparate          | the contact's way back button of the Mate, Tinta y Disparate project page |
+      | Mate, Tinta y Disparate | #disparate          | the browser's back button                                                 |
 
   # The browser's forward button animates as well: the panel and the page carry the same names again (R59).
   @s43
@@ -179,17 +188,18 @@ Feature: View transition
     And the <project> project page is open in the same tab
 
     Examples:
-      | project               | hash                |
-      | Germinator            | #germinator         |
-      | reiBOT                | #reibot             |
-      | Pyzza!                | #pyzza              |
-      | Centro de Estudiantes | #centro-estudiantes |
-      | Curso Inicial         | #curso-inicial      |
-      | Cinema CEFI           | #cinema             |
-      | bdd-pipeline          | #bdd-pipeline       |
-      | Turnero               | #turnero            |
-      | Tareas Hogar          | #tareas-hogar       |
-      | Menú                  | #menu               |
+      | project                 | hash                |
+      | Germinator              | #germinator         |
+      | reiBOT                  | #reibot             |
+      | Pyzza!                  | #pyzza              |
+      | Centro de Estudiantes   | #centro-estudiantes |
+      | Curso Inicial           | #curso-inicial      |
+      | Cinema CEFI             | #cinema             |
+      | bdd-pipeline            | #bdd-pipeline       |
+      | Turnero                 | #turnero            |
+      | Tareas Hogar            | #tareas-hogar       |
+      | Menú                    | #menu               |
+      | Mate, Tinta y Disparate | #disparate          |
 
   # The shared elements travel in 0.6 s and the rest crosses in 0.35 s (R59).
   @s43
@@ -199,18 +209,19 @@ Feature: View transition
     Then on the <page> the shared elements travel in <shared> seconds and the rest crosses in <rest> seconds
 
     Examples:
-      | page                               | shared | rest |
-      | portfolio                          | 0.6    | 0.35 |
-      | Germinator project page            | 0.6    | 0.35 |
-      | reiBOT project page                | 0.6    | 0.35 |
-      | Pyzza! project page                | 0.6    | 0.35 |
-      | Centro de Estudiantes project page | 0.6    | 0.35 |
-      | Curso Inicial project page         | 0.6    | 0.35 |
-      | Cinema CEFI project page           | 0.6    | 0.35 |
-      | bdd-pipeline project page          | 0.6    | 0.35 |
-      | Turnero project page               | 0.6    | 0.35 |
-      | Tareas Hogar project page          | 0.6    | 0.35 |
-      | Menú project page                  | 0.6    | 0.35 |
+      | page                                 | shared | rest |
+      | portfolio                            | 0.6    | 0.35 |
+      | Germinator project page              | 0.6    | 0.35 |
+      | reiBOT project page                  | 0.6    | 0.35 |
+      | Pyzza! project page                  | 0.6    | 0.35 |
+      | Centro de Estudiantes project page   | 0.6    | 0.35 |
+      | Curso Inicial project page           | 0.6    | 0.35 |
+      | Cinema CEFI project page             | 0.6    | 0.35 |
+      | bdd-pipeline project page            | 0.6    | 0.35 |
+      | Turnero project page                 | 0.6    | 0.35 |
+      | Tareas Hogar project page            | 0.6    | 0.35 |
+      | Menú project page                    | 0.6    | 0.35 |
+      | Mate, Tinta y Disparate project page | 0.6    | 0.35 |
 
   # With reduced motion nothing animates: the page appears in place, whole and usable, both ways (R59, R21).
   @s43
@@ -226,17 +237,18 @@ Feature: View transition
     And the <project> panel is in view and the address ends in <hash>
 
     Examples:
-      | project               | hash                |
-      | Germinator            | #germinator         |
-      | reiBOT                | #reibot             |
-      | Pyzza!                | #pyzza              |
-      | Centro de Estudiantes | #centro-estudiantes |
-      | Curso Inicial         | #curso-inicial      |
-      | Cinema CEFI           | #cinema             |
-      | bdd-pipeline          | #bdd-pipeline       |
-      | Turnero               | #turnero            |
-      | Tareas Hogar          | #tareas-hogar       |
-      | Menú                  | #menu               |
+      | project                 | hash                |
+      | Germinator              | #germinator         |
+      | reiBOT                  | #reibot             |
+      | Pyzza!                  | #pyzza              |
+      | Centro de Estudiantes   | #centro-estudiantes |
+      | Curso Inicial           | #curso-inicial      |
+      | Cinema CEFI             | #cinema             |
+      | bdd-pipeline            | #bdd-pipeline       |
+      | Turnero                 | #turnero            |
+      | Tareas Hogar            | #tareas-hogar       |
+      | Menú                    | #menu               |
+      | Mate, Tinta y Disparate | #disparate          |
 
   # A browser without cross-document view transitions navigates plainly: the page opens whole and usable, its module loading at once (R59).
   @s43
@@ -253,17 +265,18 @@ Feature: View transition
     Then the <project> panel is in view and the address ends in <hash>
 
     Examples:
-      | project               | hash                |
-      | Germinator            | #germinator         |
-      | reiBOT                | #reibot             |
-      | Pyzza!                | #pyzza              |
-      | Centro de Estudiantes | #centro-estudiantes |
-      | Curso Inicial         | #curso-inicial      |
-      | Cinema CEFI           | #cinema             |
-      | bdd-pipeline          | #bdd-pipeline       |
-      | Turnero               | #turnero            |
-      | Tareas Hogar          | #tareas-hogar       |
-      | Menú                  | #menu               |
+      | project                 | hash                |
+      | Germinator              | #germinator         |
+      | reiBOT                  | #reibot             |
+      | Pyzza!                  | #pyzza              |
+      | Centro de Estudiantes   | #centro-estudiantes |
+      | Curso Inicial           | #curso-inicial      |
+      | Cinema CEFI             | #cinema             |
+      | bdd-pipeline            | #bdd-pipeline       |
+      | Turnero                 | #turnero            |
+      | Tareas Hogar            | #tareas-hogar       |
+      | Menú                    | #menu               |
+      | Mate, Tinta y Disparate | #disparate          |
 
   # On a direct visit and when the page opens in a new tab nothing animates, and the module loads at once (R59).
   @s43
@@ -275,27 +288,29 @@ Feature: View transition
     And the <project> project page is in place, whole and usable
 
     Examples:
-      | project               | arrival        |
-      | Germinator            | a direct visit |
-      | Germinator            | a new tab      |
-      | reiBOT                | a direct visit |
-      | reiBOT                | a new tab      |
-      | Pyzza!                | a direct visit |
-      | Pyzza!                | a new tab      |
-      | Centro de Estudiantes | a direct visit |
-      | Centro de Estudiantes | a new tab      |
-      | Curso Inicial         | a direct visit |
-      | Curso Inicial         | a new tab      |
-      | Cinema CEFI           | a direct visit |
-      | Cinema CEFI           | a new tab      |
-      | bdd-pipeline          | a direct visit |
-      | bdd-pipeline          | a new tab      |
-      | Turnero               | a direct visit |
-      | Turnero               | a new tab      |
-      | Tareas Hogar          | a direct visit |
-      | Tareas Hogar          | a new tab      |
-      | Menú                  | a direct visit |
-      | Menú                  | a new tab      |
+      | project                 | arrival        |
+      | Germinator              | a direct visit |
+      | Germinator              | a new tab      |
+      | reiBOT                  | a direct visit |
+      | reiBOT                  | a new tab      |
+      | Pyzza!                  | a direct visit |
+      | Pyzza!                  | a new tab      |
+      | Centro de Estudiantes   | a direct visit |
+      | Centro de Estudiantes   | a new tab      |
+      | Curso Inicial           | a direct visit |
+      | Curso Inicial           | a new tab      |
+      | Cinema CEFI             | a direct visit |
+      | Cinema CEFI             | a new tab      |
+      | bdd-pipeline            | a direct visit |
+      | bdd-pipeline            | a new tab      |
+      | Turnero                 | a direct visit |
+      | Turnero                 | a new tab      |
+      | Tareas Hogar            | a direct visit |
+      | Tareas Hogar            | a new tab      |
+      | Menú                    | a direct visit |
+      | Menú                    | a new tab      |
+      | Mate, Tinta y Disparate | a direct visit |
+      | Mate, Tinta y Disparate | a new tab      |
 
   # The arriving page's module loads only once the transition is over, so the page is whole in its first frame and the transition is not dropped (R59, §7).
   @s23
@@ -315,7 +330,7 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its facts, its buttons, its stones, its checkboxes, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge: they cross with the fade (R59, R61, R51, R50, R57).
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its facts, its buttons, its stones, its checkboxes, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments: they cross with the fade (R59, R61, R51, R50, R57, R64).
   @s39 @s45
   # View transition 13
   Scenario: View transition 13
@@ -324,46 +339,54 @@ Feature: View transition
     Then no <piece> of the <project> project page carries a transition name
 
     Examples:
-      | project               | piece                       |
-      | Germinator            | leaf of traces              |
-      | Germinator            | figure                      |
-      | Germinator            | section                     |
-      | Centro de Estudiantes | section                     |
-      | Centro de Estudiantes | election row                |
-      | Centro de Estudiantes | margin note of the election |
-      | Curso Inicial         | figures band                |
-      | Curso Inicial         | week row                    |
-      | Cinema CEFI           | letter board                |
-      | Cinema CEFI           | ticket                      |
-      | Cinema CEFI           | film strip                  |
-      | Cinema CEFI           | billboard                   |
-      | Cinema CEFI           | projector's beam            |
-      | bdd-pipeline          | summary of the run          |
-      | bdd-pipeline          | rail                        |
-      | bdd-pipeline          | section                     |
-      | Turnero               | call                        |
-      | Turnero               | section                     |
-      | Turnero               | monitor                     |
-      | Turnero               | receipt                     |
-      | Turnero               | figure                      |
-      | Turnero               | pitch                       |
-      | Turnero               | header button               |
-      | Tareas Hogar          | pitch                       |
-      | Tareas Hogar          | figure                      |
-      | Tareas Hogar          | header button               |
-      | Tareas Hogar          | stones                      |
-      | Tareas Hogar          | checkbox                    |
-      | Tareas Hogar          | section                     |
-      | Tareas Hogar          | phone of a section          |
-      | Menú                  | pitch                       |
-      | Menú                  | figure                      |
-      | Menú                  | header button               |
-      | Menú                  | band                        |
-      | Menú                  | section                     |
-      | Menú                  | month window                |
-      | Menú                  | phone of a section          |
-      | Menú                  | shopping list               |
-      | Menú                  | merge                       |
+      | project                 | piece                       |
+      | Germinator              | leaf of traces              |
+      | Germinator              | figure                      |
+      | Germinator              | section                     |
+      | Centro de Estudiantes   | section                     |
+      | Centro de Estudiantes   | election row                |
+      | Centro de Estudiantes   | margin note of the election |
+      | Curso Inicial           | figures band                |
+      | Curso Inicial           | week row                    |
+      | Cinema CEFI             | letter board                |
+      | Cinema CEFI             | ticket                      |
+      | Cinema CEFI             | film strip                  |
+      | Cinema CEFI             | billboard                   |
+      | Cinema CEFI             | projector's beam            |
+      | bdd-pipeline            | summary of the run          |
+      | bdd-pipeline            | rail                        |
+      | bdd-pipeline            | section                     |
+      | Turnero                 | call                        |
+      | Turnero                 | section                     |
+      | Turnero                 | monitor                     |
+      | Turnero                 | receipt                     |
+      | Turnero                 | figure                      |
+      | Turnero                 | pitch                       |
+      | Turnero                 | header button               |
+      | Tareas Hogar            | pitch                       |
+      | Tareas Hogar            | figure                      |
+      | Tareas Hogar            | header button               |
+      | Tareas Hogar            | stones                      |
+      | Tareas Hogar            | checkbox                    |
+      | Tareas Hogar            | section                     |
+      | Tareas Hogar            | phone of a section          |
+      | Menú                    | pitch                       |
+      | Menú                    | figure                      |
+      | Menú                    | header button               |
+      | Menú                    | band                        |
+      | Menú                    | section                     |
+      | Menú                    | month window                |
+      | Menú                    | phone of a section          |
+      | Menú                    | shopping list               |
+      | Menú                    | merge                       |
+      | Mate, Tinta y Disparate | pitch                       |
+      | Mate, Tinta y Disparate | header button               |
+      | Mate, Tinta y Disparate | rope                        |
+      | Mate, Tinta y Disparate | hung flyer                  |
+      | Mate, Tinta y Disparate | hung card                   |
+      | Mate, Tinta y Disparate | sheet                       |
+      | Mate, Tinta y Disparate | piece on the clothesline    |
+      | Mate, Tinta y Disparate | moment after the first      |
 
   # On arrival through the transition the role chain travels into the page's chain as the page first paints it, and only then plays, as R61 says (R59, R61).
   @s23

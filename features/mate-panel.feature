@@ -42,18 +42,19 @@ Feature: Mate panel
       | Spanish  | Edita en Decap, Commit, GitHub Actions, Publicado |
       | English  | Edits in Decap, Commit, GitHub Actions, Live      |
 
-  # The live link is the panel's only link: it opens disparate.com.ar in a new tab without the opener; the repository is not linked (R35, R5).
+  # The panel has two links, the button to its project page first and then the live link, outlined and not filled, which opens disparate.com.ar in a new tab without the opener; the repository is not linked (R35, R5, R58).
   @s42
   # Mate panel 4
   Scenario: Mate panel 4
     Given I open the portfolio in <language>
-    Then the Mate, Tinta y Disparate panel's only link reads "<text>"
+    Then the links of the Mate, Tinta y Disparate panel are, in order and only, "<page>" and "<live>"
     And the Mate, Tinta y Disparate panel links to https://disparate.com.ar/ in a new tab without access to the opener
+    And the Mate, Tinta y Disparate live link is outlined and not filled
 
     Examples:
-      | language | text                       |
-      | Spanish  | Visitar disparate.com.ar ↗ |
-      | English  | Visit disparate.com.ar ↗   |
+      | language | page                 | live                       |
+      | Spanish  | Ver el tendal →      | Visitar disparate.com.ar ↗ |
+      | English  | To the clothesline → | Visit disparate.com.ar ↗   |
 
   # One capture of the live site, the desktop window alone, decorative and not enlarged; its phone version left the site (R35, R17, R58).
   @s43
@@ -63,7 +64,7 @@ Feature: Mate panel
     Then the Mate, Tinta y Disparate panel shows one capture of the site, its desktop window, with an empty text alternative
     And no capture of the Mate, Tinta y Disparate panel is a button that enlarges it
 
-  # Phones drop only the flow; the live link stays; tablets and the landscape phone drop nothing (R24, R35).
+  # Phones drop only the flow; the page button and the live link stay; tablets and the landscape phone drop nothing (R24, R35).
   @s41
   # Mate panel 6
   Scenario: Mate panel 6
@@ -143,3 +144,29 @@ Feature: Mate panel
       | words       | style   | weight |
       | Mate, Tinta | upright | 900    |
       | y Disparate | italic  | 700    |
+
+  # The button to the project page is filled with the panel's mustard, with dark text, and shows at every size; that the live link stands beside it, and under it on phones, is looked at in QA (R35, R20, R10, R11, R14, R58).
+  @s34 @s42
+  # Mate panel 12
+  Scenario: Mate panel 12
+    Given the screen is <size>
+    And I open the portfolio in <language>
+    Then the Mate, Tinta y Disparate panel's detail link reads "<text>" and leads to disparate/ in the same tab
+    And the Mate, Tinta y Disparate panel's detail link is a button filled with the mustard #c9922a, with dark text that reaches 4.5 to 1
+    And the Mate, Tinta y Disparate detail link is shown
+    And the Mate, Tinta y Disparate detail link has a touch target of at least 44 by 44 pixels
+
+    Examples:
+      | size     | language | text                 |
+      | 360x640  | Spanish  | Ver el tendal →      |
+      | 390x844  | English  | To the clothesline → |
+      | 1440x900 | Spanish  | Ver el tendal →      |
+
+  # Following it opens the project page in the language of the portfolio (R64, R35).
+  @s34
+  # Mate panel 13
+  Scenario: Mate panel 13
+    Given I have switched the portfolio to English
+    When I activate the Mate, Tinta y Disparate panel's detail link
+    Then the Mate, Tinta y Disparate project page is open in the same tab
+    And the Mate, Tinta y Disparate project page is in English

@@ -111,6 +111,7 @@ Feature: Language
       | Spanish | /            | /es/            |
       | English | /#germinator | /en/#germinator |
       | English | /menu/       | /en/menu/       |
+      | English | /disparate/  | /en/disparate/  |
       | Spanish | /pyzza/      | /es/pyzza/      |
 
   # The toggle moves the address to the other language, on the same panel (R18, R19).

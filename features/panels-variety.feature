@@ -228,7 +228,7 @@ Feature: Panels variety
       | 390x844   | Menú         |
       | 1920x1080 | Menú         |
 
-  # Page buttons: each panel's one link to its project page has its own short label, at most 20 characters with its arrow, leads inside the site and opens in the same tab (R58, R5).
+  # Page buttons: each panel has one link to its project page, with its own short label, at most 20 characters with its arrow, leads inside the site and opens in the same tab (R58, R5).
   @s21 @s27 @s51 @s53 @s56 @s59 @s66 @s69 @s77 @s83
   # Panels variety 12
   Scenario: Panels variety 12
@@ -237,34 +237,36 @@ Feature: Panels variety
     And the <panel> panel's detail link has at most 20 characters
 
     Examples:
-      | language | panel                 | label               | page                |
-      | Spanish  | bdd-pipeline          | Ver los gates →     | bdd-pipeline/       |
-      | English  | bdd-pipeline          | See the gates →     | bdd-pipeline/       |
-      | Spanish  | Tareas Hogar          | Ver más detalles →  | tareas-hogar/       |
-      | English  | Tareas Hogar          | See more details →  | tareas-hogar/       |
-      | Spanish  | Menú                  | Explorar la app →   | menu/               |
-      | English  | Menú                  | Explore the app →   | menu/               |
-      | Spanish  | Germinator            | Ver arquitectura →  | germinator/         |
-      | English  | Germinator            | See architecture →  | germinator/         |
-      | Spanish  | Turnero               | Ver las pantallas → | turnero/            |
-      | English  | Turnero               | See the screens →   | turnero/            |
-      | Spanish  | reiBOT                | Ver comandos →      | reibot/             |
-      | English  | reiBOT                | See commands →      | reibot/             |
-      | Spanish  | Cinema CEFI           | Seguir leyendo →    | cinema/             |
-      | English  | Cinema CEFI           | Keep reading →      | cinema/             |
-      | Spanish  | Curso Inicial         | Ver cómo funcionó → | curso-inicial/      |
-      | English  | Curso Inicial         | See how it worked → | curso-inicial/      |
-      | Spanish  | Centro de Estudiantes | Ver la historia →   | centro-estudiantes/ |
-      | English  | Centro de Estudiantes | Read the story →    | centro-estudiantes/ |
-      | Spanish  | Pyzza!                | Continuar leyendo → | pyzza/              |
-      | English  | Pyzza!                | Continue reading →  | pyzza/              |
+      | language | panel                   | label                | page                |
+      | Spanish  | bdd-pipeline            | Ver los gates →      | bdd-pipeline/       |
+      | English  | bdd-pipeline            | See the gates →      | bdd-pipeline/       |
+      | Spanish  | Tareas Hogar            | Ver más detalles →   | tareas-hogar/       |
+      | English  | Tareas Hogar            | See more details →   | tareas-hogar/       |
+      | Spanish  | Menú                    | Explorar la app →    | menu/               |
+      | English  | Menú                    | Explore the app →    | menu/               |
+      | Spanish  | Mate, Tinta y Disparate | Ver el tendal →      | disparate/          |
+      | English  | Mate, Tinta y Disparate | To the clothesline → | disparate/          |
+      | Spanish  | Germinator              | Ver arquitectura →   | germinator/         |
+      | English  | Germinator              | See architecture →   | germinator/         |
+      | Spanish  | Turnero                 | Ver las pantallas →  | turnero/            |
+      | English  | Turnero                 | See the screens →    | turnero/            |
+      | Spanish  | reiBOT                  | Ver comandos →       | reibot/             |
+      | English  | reiBOT                  | See commands →       | reibot/             |
+      | Spanish  | Cinema CEFI             | Seguir leyendo →     | cinema/             |
+      | English  | Cinema CEFI             | Keep reading →       | cinema/             |
+      | Spanish  | Curso Inicial           | Ver cómo funcionó →  | curso-inicial/      |
+      | English  | Curso Inicial           | See how it worked →  | curso-inicial/      |
+      | Spanish  | Centro de Estudiantes   | Ver la historia →    | centro-estudiantes/ |
+      | English  | Centro de Estudiantes   | Read the story →     | centro-estudiantes/ |
+      | Spanish  | Pyzza!                  | Continuar leyendo →  | pyzza/              |
+      | English  | Pyzza!                  | Continue reading →   | pyzza/              |
 
   # No two page buttons read the same, and none reads "Ver el proyecto en detalle →" / "See the project in detail →" any more (R58).
   @s83
   # Panels variety 13
   Scenario: Panels variety 13
     Given I open the portfolio in <language>
-    Then the labels of the 10 page buttons all differ
+    Then the labels of the 11 page buttons all differ
     And no page button reads "<old>"
 
     Examples:

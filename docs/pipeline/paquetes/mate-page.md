@@ -119,29 +119,145 @@ None.
 
 ## Artifacts
 
+- Gherkin: `features/disparate-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S24, S25, S26, S27, S28, S29, S30, S31, S36, S37, S38, S39, S40, S41, S49), new, 51 scenarios, "Disparate page 1" to "Disparate page 51". Changed, by rows or by a count: `features/mate-panel.feature` (S22, S23, S24, S33, S34, S35, S43): 4 reads the panel's two links in order, instead of "only link"; new: 12, the page button, and 13, where it leads. `features/project-page.feature` (S20, S21, S27, S28, S32, S40, S48, S49): 1, 2, 51 and 63, eleven pages. `features/panels-variety.feature` (S34, S42, S43): 12, two rows; 13, 11 page buttons. `features/view-transition.feature` (S3, S19, S21, S44, S45, S46, S47, S50): 1 to 10 and 13, this page's rows; 12 stays with its three pages. `features/first-frame.feature` (S18, S20, S26, S32, S47): 1, 2 and 6. `features/language.feature` (S27): 10, `/disparate/`. No scenario is retired or renumbered. Nothing on print (D21).
+- QA: `qa/online-cv.md`, Flow 51 (new, the page) and Flow 2 step 6, Flow 3 step 4 (new), Flow 6 step 1, Flow 8 step 2, Flow 9 step 4 (only the count of the page buttons and the new label), Flow 10 step 5, Flow 11 steps 1 and 2, Flow 12 step 2d (new), Flow 16 step 3, Flow 25 steps 3, 3b (new) and 6, Flow 31 step 1, Flow 44, Flow 46 step 7, Flow 47 steps 3l (new) and 6, Flow 48 steps 2 and 5, Flow 49 step 1.
+- Pending: `disparate-page`, `first-frame`, `language`, `mate-panel`, `panels-variety`, `project-page`, `view-transition`. The whole acceptance suite was run on the sample before these changes: only `mate-panel`, `panels-variety` and `project-page` were red, for the counts that change here.
+
 ### Traceability (@s ↔ test)
 
+- S1: disparate-page «Disparate page 1», «Disparate page 2», «Disparate page 3», «Disparate page 4», «Disparate page 5», «Disparate page 48», «Disparate page 49», «Disparate page 50»; QA Flow 51 (steps 9 to 11: nothing sent, no person named)
+- S2: disparate-page «Disparate page 6», «Disparate page 7»; QA Flow 12 step 2d
+- S3: disparate-page «Disparate page 8», «Disparate page 9»; view-transition «View transition 5»; QA Flow 51 step 2
+- S4: disparate-page «Disparate page 10», «Disparate page 11», «Disparate page 14», «Disparate page 50»; QA Flow 51 steps 1 and 13 (the contrast painted over the rings)
+- S5: disparate-page «Disparate page 15», «Disparate page 16»; QA Flow 51 steps 3 to 10
+- S6: disparate-page «Disparate page 17», «Disparate page 18», «Disparate page 19», «Disparate page 20», «Disparate page 21», «Disparate page 22»; QA Flow 51 step 3; QA Flow 44
+- S7: disparate-page «Disparate page 23», «Disparate page 24», «Disparate page 25», «Disparate page 26», «Disparate page 27»; QA Flow 51 step 5
+- S8: disparate-page «Disparate page 23», «Disparate page 28», «Disparate page 29»; QA Flow 51 step 6
+- S9: disparate-page «Disparate page 23», «Disparate page 30», «Disparate page 31», «Disparate page 32», «Disparate page 33»; QA Flow 51 step 7
+- S10: disparate-page «Disparate page 35», «Disparate page 36», «Disparate page 37», «Disparate page 38», «Disparate page 39»; QA Flow 51 steps 8 and 9 (the reload, the change of language and Back are only there)
+- S11: disparate-page «Disparate page 23», «Disparate page 41», «Disparate page 42», «Disparate page 43»; QA Flow 51 step 10
+- S12: disparate-page «Disparate page 44», «Disparate page 45»; QA Flow 51 steps 4 and 14
+- S13: disparate-page «Disparate page 46»; QA Flow 51 step 11
+- S14: disparate-page «Disparate page 47»; QA Flow 51 step 11
+- S15: disparate-page «Disparate page 20», «Disparate page 48»; QA Flow 51 step 11
+- S16: disparate-page «Disparate page 21», «Disparate page 34»; QA Flow 51 steps 3, 4, 7 and 15
+- S17: disparate-page «Disparate page 51»; QA Flow 51 step 12
+- S18: disparate-page «Disparate page 40»; first-frame «First frame 6»; QA Flow 48 step 5; QA Flow 51 step 16
+- S19: view-transition «View transition 2», «View transition 3»; QA Flow 47 step 3l
+- S20: project-page «Project page 1», «Project page 51»; first-frame «First frame 1»
+- S21: project-page «Project page 51»; view-transition «View transition 1», «View transition 5», «View transition 6»
+- S22: mate-panel «Mate panel 3», «Mate panel 4», «Mate panel 5», «Mate panel 12» (3 and 5 unchanged); QA Flow 25
+- S23: mate-panel «Mate panel 12», «Mate panel 13»; delivery «Delivery 8» (unchanged); QA Flow 10 step 5
+- S24: disparate-page «Disparate page 11», «Disparate page 12», «Disparate page 13»; mate-panel «Mate panel 11» (unchanged, the panel's own subset); QA Flow 11 step 2 (what each page requests)
+- S25: disparate-page «Disparate page 10», «Disparate page 11»; QA Flow 51 step 1
+- S26: disparate-page «Disparate page 7»; first-frame «First frame 1»; QA Flow 12 step 3
+- S27: disparate-page «Disparate page 1»; project-page «Project page 1», «Project page 2»; language «Language 10»; QA Flow 49
+- S28: disparate-page «Disparate page 5»; project-page «Project page 63»; QA Flow 2 step 6
+- S29: disparate-page «Disparate page 8», «Disparate page 10»; design «Design 2» (unchanged); QA Flow 3 step 4
+- S30: disparate-page «Disparate page 8», «Disparate page 10»; QA Flow 3 step 4
+- S31: disparate-page «Disparate page 31», «Disparate page 32», «Disparate page 33», «Disparate page 35», «Disparate page 36», «Disparate page 41»; QA Flow 51 step 8
+- S32: project-page «Project page 1»; first-frame «First frame 1»
+- S33: mate-panel «Mate panel 1» (unchanged: the lead stays short); the facts are in disparate-page «Disparate page 23», «Disparate page 28», «Disparate page 46»
+- S34: mate-panel «Mate panel 4», «Mate panel 12», «Mate panel 13»; panels-variety «Panels variety 12»; QA Flow 25 step 3b
+- S35: mate-panel «Mate panel 4», «Mate panel 6»; delivery «Delivery 1» (unchanged); QA Flow 25 steps 3 and 3b (beside the button, under it on phones)
+- S36: disparate-page «Disparate page 22»; window-frames «Window frames 1» (unchanged, the panel's window); QA Flow 31
+- S37: disparate-page «Disparate page 22»; window-frames «Window frames 1» (unchanged, the panel's window)
+- S38: disparate-page «Disparate page 22»; window-frames «Window frames 9» (unchanged, the panel's figure is hidden); QA Flow 51 step 14
+- S39: disparate-page «Disparate page 3»; QA Flow 51 steps 1 and 15
+- S40: disparate-page «Disparate page 2», «Disparate page 15»; project-page «Project page 51»
+- S41: disparate-page «Disparate page 3»
+- S42: panels-variety «Panels variety 12», «Panels variety 13»; QA Flow 46 step 7
+- S43: disparate-page «Disparate page 46»; mate-panel «Mate panel 2» (unchanged); panels-variety «Panels variety 4», «Panels variety 15» (unchanged)
+- S44: view-transition «View transition 1», «View transition 4» to «View transition 10»; QA Flow 47 step 3l
+- S45: view-transition «View transition 2», «View transition 3»; QA Flow 47 step 3l
+- S46: view-transition «View transition 4», «View transition 13»; QA Flow 47 step 3l
+- S47: first-frame «First frame 1», «First frame 2», «First frame 6»; view-transition «View transition 10»; QA Flow 48 step 2
+- S48: project-page «Project page 51»
+- S49: disparate-page «Disparate page 15»; project-page «Project page 51»
+- S50: view-transition «View transition 2», «View transition 5»; disparate-page «Disparate page 16»; QA Flow 47 step 3l
+
 ## core
-Allowed edits (add `acceptance/oracle.ts` when a list it mirrors from `src/core/` changes):
+**Allowed edits**: `src/core/page-disparate.mjs`, `src/core/pages.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `acceptance/oracle.ts`, `docs/cloudflare.md`, `assets/og/disparate.jpg`, `assets/og/en/disparate.jpg`
+**Rules**: S1 to S18 (the data), S31, S34, S35, S40, S41.
+- The sample comes merged into the branch (the package's introduction): do not rewrite it. Its data was compared with the tables of the scenarios, which are the spec's words.
+- `publishAnswer` is the rule of S10. Its edges: a run of spaces, tabs and line breaks is one space; an answer that is the former one once trimmed has no mark; at most 140 characters, and it never ends in a space, also when character 140 of a longer text is one (today it trims before it cuts). The limit is `ANSWER_LIMIT`, once.
+- The gate of this role runs `tests/ui/` too, so all of D22's 25 tests have to be green here, one by one, each named in the commit with its kind. Two of them, in `tests/ui/build.test.mjs`, ask for what D20 gives to ui: the two addresses in the rules of `docs/cloudflare.md` (`"/disparate" "/disparate/"`) and the two share cards. That is why both are in this surface: write the addresses, and take a first pair of cards (`npm run build`, `npm run og -- disparate`, `npm run build`). ui takes the cards again when the page is final.
+- Tests on every page that read `sections`: they cover the pages that have them, and this page gets its own (five moments, a colophon, neither sections nor figures).
+- Comments that count the pages or call the live link the panel's only one (`pages.mjs`, `panels.mjs`) say what is now true.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The page's name in the steps is `Mate, Tinta y Disparate`, as the panel's: `SUBJECTS` of `project.ts` (id and panel `disparate`, chapter Software, whose colour the label does not take), `PROJECT_PAGES` of `world.ts`, `SHARED` and the pieces of `flow.ts`, the lists of names in the patterns of `project.ts` and `index.ts` (the title of a page, the detail link and its fill, which gains the word `mustard`, the negative lookaheads) and `pieces.ts` (`Mate, Tinta y Disparate detail link`). The name has commas: a step that splits a list by commas must not split it.
+- Shared steps that read `sections` of the data (`everyText`, the contact, the names of the usage rows) have to work on a page that has none. `everyText` also meets the lines of the repository's file, whose `pregunta: `, `orden: 4` and `---` are of the layout and not of the data (R64 gives them).
+- Shared steps with a longer list in their pattern: `dist/ ships no project page other than …, menu/ and disparate/`; `no link of … leads to a project page other than …, menu/ and disparate/`; `the header button "…" jumps to #produccion of …`; `the labels of the 11 page buttons all differ`; `no <piece> of the <project> project page carries a transition name`, with `rope`, `hung flyer`, `hung card`, `sheet`, `piece on the clothesline`, `moment after the first`; the share card's step, of the Turnero until now.
+- Typing: `I replace the answer of <page> with <typed>` empties the field, puts what the text says and fires `input`, as a visitor does. `<typed>` is a list of quoted texts and `Enter`, separated by commas outside the quotes: `"  Tres   horas,", Enter, "con mate.  "` is one text with a line break inside. jsdom does not hold a script to `maxlength`: `I type an answer of <typed> characters …` types letter by letter and stops at the field's limit, as a browser does, and fails if the field declares none.
+- New forms of `disparate-page` (P is "Mate, Tinta y Disparate project page"):
+  - `the page data of the P in src/core holds <moments> moments and a colophon, and neither sections nor figures`
+  - `the <part> of the P stands on <ground>, <rings>` (top bar, first to fifth moment, colophon, contact)
+  - `the P sets its <piece> in <typeface>, served from assets/fonts`; `the P takes <face> from assets/fonts/<file>`; `no text of the <page> is set in the typeface files of the P`
+  - `the <decoration> of the P are hidden from assistive technology` (ropes, pegs, rings)
+  - `the P holds, in order and only, the five moments, the colophon and the contact`; `moment <moment> of the P opens on its mark "<mark>"`; `the heading of moment <moment> of the P reads "<heading>"`; `the lead of moment <moment> of the P reads "<lead>"`
+  - `the label of the P is in one colour, with no chapter colour`; `"<words>" in the title of the P is in italic, on a line of its own, in a mustard lighter than <mustard>`
+  - `the first moment of the P holds, in order, the hung pieces, the mark, the label, the title, the pitch and the buttons`
+  - `one rope across the first moment of the P holds, from left to right, <pieces>` (by where the stylesheet places each at that width, not by the order of the DOM)
+  - `the description of every piece hung in the first moment of the P is read by screen readers, the card's included`; `what drops from view on the P is <dropped>` (`nothing`; `the card of the first screen`)
+  - `the window of the live site of the P has the shared dark window header with "disparate.com.ar" on the left`; `the header of the window of the live site of the P is read by screen readers`
+  - `the second moment of the P shows "<never>" struck through and, after it, "<always>"`; `"<always>" is the largest text of the second moment of the P`; `after its voice the second moment of the P holds, in order, the logo, "<closed>", three colours and two typefaces`
+  - `colour <position> of the P is a drop of <code> with its name "<name>", its code and its use, "<use>"`; `typeface <position> of the P reads "<typeface>" with "<use>"`
+  - `the corrected paragraph of the P has four sentences`; `sentence <position> of the corrected paragraph of the P reads "<sentence>", then "<struck>" as deleted text, then "<replacement>" as inserted text`; `under the corrected paragraph the P reads "<tally>"`; `the postscript of the P reads "<mark>" and "<postscript>"`
+  - `sheet <position> of the P is headed "<where>"`; `the panel's sheet of the P reads "<kind>"`; `the panel's sheet of the P shows "<question>" under "<question_label>"`; `the answer field of the P holds "<answer>", under "<answer_label>" and the hint "<hint>"` (its label names it)
+  - `the repository's sheet of the P shows the commit message "…" and the path "…"`; `line <line> of the repository's file of the P reads "<text>"`; `the site's sheet of the P reads "<question>" with "<answer>"`; `under the sheets the P reads "<note>"`; `the three sheets of the P hang <layout>`
+  - `the repository's file of the P shows the former answer struck, marked "-", and then "<shown>" highlighted, marked "+"`; `the repository's file of the P shows the former answer with no mark and nothing struck`; `the site's sheet of the P shows the answer "…"`; `the visitor's piece on the clothesline of the P shows the answer "…"`
+  - `the answer field of the P holds <kept> characters`; `the site's sheet of the P shows an answer of <kept> characters`; `the repository's file, the site's sheet and the visitor's piece of the P show the characters "<typed>"`; `what I typed adds no element to the P`; `no part of the P is a live region` (`aria-live`, and the roles that imply it: status, alert, log, timer, and `output`)
+  - `the visitor's piece on the clothesline of the P reads "<yours>" with "<answer>"`; `the clothesline of the P holds six pieces`; `piece <position> on the clothesline of the P is the <piece>`; `the clothesline of the P spans the screen from side to side and slides sideways inside it`; `the clothesline of the P is a region named "<name>", reached with Tab`
+  - `the <piece> in the <place> of the P is described as "<description>"`; `the pieces of the P are the same pictures in both languages`; `no piece of the P is a button`
+  - `the colophon of the P is headed "<heading>" and reads "<text>"`; `the colophon of the P names in one line "…"`; `the link of the colophon of the P reads "<link>" and leads to ../bdd-pipeline/`
+  - `the answer field and the clothesline of the P are reached with Tab and show a visible focus ring when focused`
+  - `I hover over the <piece> of the P`; `the <piece> under the pointer <motion>` (`sways once`, one iteration; `stays still`)
+- New forms of `mate-panel`: `the links of the Mate, Tinta y Disparate panel are, in order and only, "<page>" and "<live>"`; `the Mate, Tinta y Disparate live link is outlined and not filled`. Retired, nothing calls it: `the Mate, Tinta y Disparate panel's only link reads "…"`.
+- In `acceptance/oracle.ts`, from the spec and not from the page: the palette, the moments' marks, the order of the clothesline, the former answer in both languages and the 140 characters.
+- `pendientes.txt`: what is green leaves it here. `disparate-page` stays until ui, red on the sample at 21 (below 720px the card is not read). Any other red is of the step, or a finding for ui.
 
 ## ui
-Allowed edits:
-QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts):
+**Allowed edits**: `src/ui/draft.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/render.mjs`, `src/ui/styles.css`, `src/pages/disparate.mjs`, `disparate/index.html`, `scripts/fit.mjs`, `scripts/vt.mjs`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/cloudflare.md`, `assets/og/disparate.jpg`, `assets/og/en/disparate.jpg`, `docs/pipeline/pendientes.txt`
+**Rules**: S1 to S19, S24, S34, S35, S45, S46.
+- What the user saw stays as approved (D5). What is missing, seen by reading the sample:
+  - S16: below 720px `.md-card` is `display: none`, so its description is not read. It has to leave the view and stay in the accessibility tree, as the pieces the panels drop (R25).
+  - S10: the browser's Back can bring the page back whole, with what was typed (the back/forward cache), and a reload can restore the field; `draft.mjs` keeps what a reload brings. The page has to open on the former answer in the four places each time it is shown.
+  - S35: the live link beside the button, and under it on both phones, in both languages: look at it at every size.
+  - D16: the frames of the transition were not looked at. `node scripts/vt.mjs` freezes them, both ways, on desktop and phone.
+- `e2e/online-cv.mjs`: Flow 51 and the steps the Artifacts list; `PAGE_BUTTON_PANELS`, `PROJECTS` of Flow 11 and the other lists of pages gain `disparate`; the check of R48 that nothing goes past the sides measures the clothesline and not what slides inside it, as `scripts/fit.mjs` (D12).
+- D20: the two share cards again, once the page is final: `npm run build`, `npm run og -- disparate`, `npm run build`. Look at both. No other card changes.
+- `pendientes.txt` is empty when this role ends.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): `npm run qa -- 2 3 6 7 8 9 10 11 12 16 17 25 29 31 44 46 47 48 49 50 51`
 
 ## cleaner
-Files to clean (the ones this feature changes):
+Files to clean (the ones this feature changes): `src/core/page-disparate.mjs`, `src/core/pages.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`, `src/ui/draft.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/render.mjs`, `src/ui/styles.css`, `src/pages/disparate.mjs`, `scripts/fit.mjs`, `scripts/vt.mjs`, `acceptance/steps/project.ts`, `acceptance/steps/flow.ts`, `acceptance/steps/index.ts`, `acceptance/steps/pieces.ts`, `acceptance/steps/world.ts`, `acceptance/oracle.ts`, `acceptance/equivalence.ts`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`.
+- `acceptance/steps/project.ts` is past 4,800 lines: the steps of this page belong in a module of their own, as `photo.ts` is.
 
 ## architect
 Boundaries to check, and the invariants worth a property test:
+- `publishAnswer`, over any text: the answer shown has no line break, no two spaces together and none at its ends, and at most 140 characters; publishing it again changes nothing; it is changed exactly when it is not the former answer; the lines are the former one alone, or the former one with "-" and the new one with "+".
+- Whatever is typed, `src/ui/draft.mjs` adds no element but the lines of the file, and the three places show the same answer.
+- The rule of the answer lives in `src/core`, and `src/ui/draft.mjs` neither stores nor sends: no storage, cookie, address or request.
+- Only `src/pages/disparate.mjs` loads this page's data and `draft.mjs`; the portfolio does not.
+- A page has either `sections` or `moments`, never both; every image it names is a registered one with its description in both languages.
 
 ## hardener
-Core files and features to mutate:
+Core files and features to mutate: `src/core/page-disparate.mjs`, `src/core/pages.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`; `features/disparate-page.feature`, `features/mate-panel.feature`, `features/project-page.feature`, `features/panels-variety.feature`, `features/view-transition.feature`, `features/first-frame.feature`, `features/language.feature`.
 
 ## qa
-New or changed flows, and what only QA covers:
+New or changed flows, and what only QA covers: `npm run qa -- 2 3 6 7 8 9 10 11 12 16 17 25 29 31 44 46 47 48 49 50 51`
+- Flow 51 step 9: the former answer after a reload, a change of language and Back. Only a browser has the back/forward cache and restores fields: it is the rule most likely to break.
+- Flow 51 step 13: the contrast as painted, with a ring under the text.
+- Flow 51 step 4: nothing covers the pieces, and each hangs from its rope. Look at the pictures at 360x640, 719x900, 720x900, 960x900 and 1920x1080, at least.
+- Flow 51 step 10: the strip moved with the arrow keys, and the page still.
+- Flow 47 step 3l: the frames both ways, on desktop and on a phone (D16).
+- Flow 11 step 2: the three font files are requested on this page and on no other.
+- Flow 12 step 2d: the two share cards, looked at.
+- Flow 25 step 3b: the two links of the panel at every size.
+- That no text or picture of the page names a person (Flow 51 step 11).
 
 ## Log
 
