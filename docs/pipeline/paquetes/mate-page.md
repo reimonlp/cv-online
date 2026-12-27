@@ -112,6 +112,7 @@ The task it belongs to: `odd/tasks/mate-page.md`.
 - D22 (2026-12-26, orchestrator): the unit tests the sample turns red, 25 in all, are of three kinds: those that list or count the pages and the panels with one (they gain this page); those that read `sections` on every page (they cover the pages that have them, and this page gets checks of its own); and those that ask for what D20 adds. None says the sample is wrong but one, already mended: a text of the data the page did not show. **core** and **ui** go through the 25 one by one and say in their commit what each was.
 - D23 (2026-12-26, orchestrator): the CV does not change.
 - D24 (2026-12-26, orchestrator): the sample stays on its branch until the scenarios are approved; the specification roles read it there and commit no `src/` change on master.
+- D25 (2026-12-26, user): the scenarios and the QA flow are approved. The capture of the live site stays as the panel shows it, with what the public site says inside it; the rule on names is about the page's own texts and descriptions.
 
 ## Open questions
 
