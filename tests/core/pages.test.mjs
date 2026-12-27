@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PANELS, PROFILE, panel } from '../../src/core/panels.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, projectPage, sectionCall, sectionName } from '../../src/core/pages.mjs';
 import { IMAGES, hasForbiddenText, imageEntry } from '../../src/core/rules.mjs';
-import { ANSWER_LIMIT, publishAnswer } from '../../src/core/page-disparate.mjs';
+import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
 import { sectionsOf } from './sections.mjs';
 
 const both = (es, en = es) => ({ es, en });

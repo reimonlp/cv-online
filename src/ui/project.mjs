@@ -699,6 +699,10 @@ function tendalDebate(document, debate, language) {
     h(document, 'p', { class: 'md-postscript' }, h(document, 'b', {}, say(debate.postscript.mark)), ' ', say(debate.postscript.text)));
 }
 
+// One line of the repository's file, with its mark: the answer as the page is built, and as the visitor rewrites it.
+export const fileLine = (document, { mark, text }) =>
+  h(document, 'span', { class: { '+': 'added', '-': 'removed' }[mark] ?? 'kept' }, mark.trim() ? `${mark} ${text}` : text);
+
 // The same answer on three sheets: the panel's field, the repository's file and the site.
 function tendalProduction(document, production, language) {
   const say = (text) => text[language];
@@ -714,7 +718,7 @@ function tendalProduction(document, production, language) {
       sheet(file, 'md-file',
         h(document, 'p', { class: 'md-commit' }, say(file.commit)),
         h(document, 'p', { class: 'md-path' }, say(file.path)),
-        h(document, 'pre', {}, h(document, 'code', {}, `---\npregunta: ${say(production.question)}\norden: 4\n---\n`, h(document, 'span', { 'data-role': 'answer-file' }, h(document, 'span', { class: 'kept' }, say(production.answer)))))),
+        h(document, 'pre', {}, h(document, 'code', {}, `---\npregunta: ${say(production.question)}\norden: 4\n---\n`, h(document, 'span', { 'data-role': 'answer-file' }, fileLine(document, { mark: ' ', text: say(production.answer) }))))),
       sheet(site, 'md-published',
         h(document, 'p', { class: 'md-question' }, say(production.question)),
         h(document, 'p', { class: 'md-reply', 'data-role': 'answer-shown' }, say(production.answer))))),

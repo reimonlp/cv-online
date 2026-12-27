@@ -5,8 +5,9 @@ import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/co
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice, splitLastWord } from '../../src/core/panels.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
+import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
 import { webpSize } from '../../acceptance/steps/photo-files.ts';
-import { sectionsOf } from './sections.mjs';
+import { hasSections, sectionsOf } from './sections.mjs';
 
 // Small deterministic generator, so a failing run can be replayed.
 function random(seed) {
@@ -760,4 +761,37 @@ test("property: an image's copies are listed narrowest first, each narrower than
       assert.ok(Math.abs(found.height - (copy * height) / width) <= 1, `${file}: the ${copy}px copy is ${found.width} by ${found.height}`);
     }
   }
+});
+
+// Every kind of space a field or a paste can hold, and what sits between them: letters, marks, markup and accents.
+const SPACES = [' ', '  ', '\n', '\r\n', '\t', '\u00a0', '\u2003'];
+const PARTS = [...'abñé.,¿?<>&\"\'-+', '<b>', '- ', 'con mate'];
+
+test('property: whatever is written, the published answer is one trimmed line of at most its limit, publishing it again changes nothing, and it is marked exactly when it is not the former one (R64)', () => {
+  const next = random(43);
+  const pick = (list) => list[Math.floor(next() * list.length)];
+  const former = projectPage('disparate').moments.production.answer;
+  for (let i = 0; i < 2000; i += 1) {
+    const before = former[LANGUAGES[i % 2]];
+    const gap = 0.05 + next() * 0.9;
+    const written = i % 17 === 0 ? `${pick(SPACES)}${before.replaceAll(' ', pick(SPACES))}${pick(SPACES)}`
+      : Array.from({ length: Math.floor(next() ** 2 * 320) }, () => pick(next() < gap ? SPACES : PARTS)).join('');
+    const result = publishAnswer(before, written);
+    const { answer, changed, lines } = result;
+    assert.ok(answer.length > 0 && answer.length <= ANSWER_LIMIT, written);
+    assert.equal(answer, answer.trim(), 'no space at its ends, also where the limit cuts it');
+    assert.doesNotMatch(answer, /\s\s|[^\S ]/, 'no line break, tab or run of spaces');
+    assert.equal(changed, answer !== before);
+    assert.deepEqual(lines, changed ? [{ mark: '-', text: before }, { mark: '+', text: answer }] : [{ mark: ' ', text: before }]);
+    assert.deepEqual(publishAnswer(before, answer), result, 'idempotent');
+    const words = written.split(/\s+/).filter(Boolean);
+    if (words.length) assert.ok(words.join(' ').startsWith(answer), 'what was written, in its order, cut only at its end');
+    else assert.equal(answer, before, 'nothing written');
+    // How the words are spaced changes nothing.
+    assert.deepEqual(publishAnswer(before, `${pick(SPACES)}${words.map((word) => `${word}${pick(SPACES)}`).join('')}`), result);
+  }
+});
+
+test('property: a project page holds sections or moments, never both, and only Mate, Tinta y Disparate holds moments (R48, R64)', () => {
+  for (const page of PAGES) assert.deepEqual([Boolean(page.sections), Boolean(page.moments)], [hasSections(page), !hasSections(page)], page.id);
 });

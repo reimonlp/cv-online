@@ -36,6 +36,25 @@ for (const file of [...uiFiles, ...coreFiles]) {
 }
 if (!uiImportsCore) throw new Error('UI does not consume core');
 
+// A page's data enters the browser only through its own entry point (R48): src/pages/<id>.mjs imports page-<id>.mjs, and no
+// module of the UI, no other entry point and no script of the portfolio imports a page's data or the list of them all.
+// ui/build.mjs runs on Node, where it prerenders every page.
+const browserFiles = [...uiFiles.filter((file) => file !== `${uiDir}/build.mjs`), ...entryPoints.map((name) => `src/${name}`), ...files('src/pages')];
+for (const file of browserFiles) {
+  const own = /^src\/pages\/([\w-]+)\.mjs$/.exec(file)?.[1];
+  for (const [, data] of readFileSync(file, 'utf8').matchAll(/from '[^']*\/core\/(pages|page-(?!parts\b)[\w-]+)\.mjs'/g)) {
+    if (data !== `page-${own}`) throw new Error(`${file} imports ${data}.mjs: a page's data is loaded by its own entry point only`);
+  }
+}
+
+// R64: the live answer is the Mate, Tinta y Disparate page's alone, and it neither stores nor sends what is typed.
+const DRAFT = `${uiDir}/draft.mjs`;
+for (const file of browserFiles) {
+  if (file !== 'src/pages/disparate.mjs' && /from '[^']*\/draft\.mjs'/.test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports ${DRAFT}: only its page loads the live answer`);
+}
+const keeps = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|location|history|storage\.mjs)\b/.exec(readFileSync(DRAFT, 'utf8'));
+if (keeps) throw new Error(`${DRAFT} uses ${keeps[1]}: what the visitor types is neither stored nor sent`);
+
 // The core names the pictures (IMAGES, and the data of panels and pages); the UI draws the ones it is handed. A module
 // or a stylesheet of the UI that names one would keep drawing it after the core had moved to another file.
 const { IMAGES } = await import('../src/core/rules.mjs');
