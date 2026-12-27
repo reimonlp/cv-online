@@ -6679,6 +6679,8 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
   const [CREAM, CREAM_DARK, MATE, MUSTARD] = ['rgb(240, 235, 216)', 'rgb(232, 224, 200)', 'rgb(45, 74, 45)', 'rgb(201, 146, 42)'];
   const openPage = projectPageAt(PATH);
   const EDGES = ['719x900', '720x900', '959x900', '960x900'];
+  // Wider than the pieces of the clothesline take: its rope still reaches both sides.
+  const WIDE = '2560x1440';
   // The four places of the answer: the field, the lines of the file with their class, the site's sheet and "Lo tuyo".
   const places = () => evaluate(`({ field: document.querySelector('[data-role="answer"]').value,
     file: [...document.querySelectorAll('[data-role="answer-file"] > span')].map((line) => [line.className, line.textContent, getComputedStyle(line).textDecorationLine === 'line-through']),
@@ -6804,7 +6806,7 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     assert.deepEqual(content.anchors, ['../#disparate', '#contacto', 'https://disparate.com.ar/ _blank noopener noreferrer', '#produccion', '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#disparate'], `${language}: seven links, one in a new tab`);
 
     // Steps 3, 4, 6, 7, 10 and 15: the layout at every size.
-    for (const size of [...ALL_SIZES, ...EDGES]) {
+    for (const size of [...ALL_SIZES, ...EDGES, WIDE]) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
@@ -6826,6 +6828,7 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
           wide: document.documentElement.scrollWidth - innerWidth,
           past: [...document.body.querySelectorAll('*')].filter((node) => { const own = of(node); return own.width > 1 && !node.closest('.sr-only') && !node.parentElement.closest('.md-line') && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
           strip: [of(strip).left, of(strip).right - innerWidth, strip.scrollWidth > strip.clientWidth],
+          strung: ((held) => [held.left - of(strip).left + strip.scrollLeft, held.width - strip.scrollWidth])(of('.md-line .md-rope')),
           sheets: [sheets.every((box, index) => !index || box.left >= sheets[index - 1].right - 2), sheets.every((box, index) => !index || box.top >= sheets[index - 1].bottom)],
           row: ((node) => parseFloat(getComputedStyle(node).lineHeight) / parseFloat(getComputedStyle(node).fontSize))(document.querySelector('.md-draft')),
           small: [...document.querySelectorAll('a, button, textarea')].filter((node) => of(node).width < 44 || of(node).height < 44).map((node) => node.outerHTML.slice(0, 60)),
@@ -6848,6 +6851,7 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       assert.deepEqual([m.covered, m.bar], [[], true], `${at}: no piece over a text or under the top bar`);
       assert.deepEqual([m.wide, m.past], [0, []], `${at}: no sideways scroll, nothing past the sides but what slides in the clothesline`);
       assert.ok(Math.abs(m.strip[0]) <= 1 && Math.abs(m.strip[1]) <= 1 && m.strip[2] === width < 1890, `${at}: the clothesline from side to side, sliding where it does not fit (${m.strip})`);
+      assert.ok(m.strung.every((short) => Math.abs(short) <= 1), `${at}: the rope of the clothesline from one end of it to the other (${m.strung})`);
       assert.deepEqual(m.sheets, [width >= 960, width < 960], `${at}: the sheets side by side or one under the other`);
       assert.ok(m.row >= 1.3, `${at}: the lines of the corrected paragraph stay apart`);
       assert.deepEqual([m.rope, m.under, m.line], [[true, true], true, true], `${at}: the rope from side to side, the words under it, "y Disparate" on its own line`);

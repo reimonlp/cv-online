@@ -1985,6 +1985,14 @@ html:has(.viewer[open]) { overflow: hidden; }
   #disparate h2 { font-size: clamp(44px, 4.5vw, 66px); }
   #disparate .lead { font-size: 17px; margin-top: 16px; }
 }
+/* Here the flow in one row and the two links side by side leave each other no room: the space around them tightens (R35). */
+@media (min-width: 960px) and (max-width: 1059px) {
+  #disparate.mtd { grid-template-columns: minmax(0, 1.18fr) minmax(384px, .82fr); gap: 36px; }
+  #disparate .to-page .btn { padding-inline: 14px; }
+  #disparate .mtd-live { padding-inline: 12px; }
+  #disparate .mtd-flow { gap: 5px; }
+  #disparate .mtd-flow li { padding-inline: 7px; }
+}
 @media (max-width: 719px) {
   #disparate .mtd-figure { width: 100%; margin-bottom: 0; }
 }

@@ -427,10 +427,13 @@ body.disparate {
 /* Moment 5: the clothesline, from one side of the screen to the other; it slides where it does not fit. */
 .md-tendal { padding-bottom: clamp(32px, 5vw, 64px); overflow: clip; }
 .md-line { --sag: 54px; margin: 40px calc(50% - 50vw) 0; overflow-x: auto; overscroll-behavior-x: contain; color: var(--mate); scrollbar-width: thin; scrollbar-color: #2d4a2d66 transparent; }
-.md-line .md-strung { position: relative; width: 1890px; margin: 0 auto; }
+/* 1890px is the room its pieces take; on a wider screen the rope still reaches both sides. */
+.md-line .md-strung { position: relative; width: 1890px; min-width: 100%; }
 .md-line ul { display: flex; align-items: flex-start; gap: 36px; min-height: 440px; margin: 0; padding: 24px 60px 44px; list-style: none; }
 .md-line .md-rope { top: 24px; }
-.md-line .md-piece { position: relative; flex: none; width: 260px; margin-top: var(--drop); }
+/* Each piece takes its share --x of what the rope grows, so it stays at --x of it, where --drop meets the curve. The 100% is
+   the list without its 60px sides. */
+.md-line .md-piece { position: relative; left: calc(var(--x) * (100% + 120px - 1890px)); flex: none; width: 260px; margin-top: var(--drop); }
 .md-line li:nth-of-type(1) { --x: .10; --lean: -1.4deg; }
 .md-line li:nth-of-type(2) { --x: .249; --lean: 1.2deg; width: 230px; }
 .md-line li:nth-of-type(3) { --x: .398; --lean: -1deg; }
@@ -455,13 +458,17 @@ body.disparate {
 /* On a phone the card leaves the view and its description stays, in the same box as .sr-only (R25). */
 @media (max-width: 719px) {
   .md-hung .md-card { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* The window travels over the page (R59): what stands on it, its peg and on a phone the flyer, shows once it has landed
+   and does not jump in front of it. With reduced motion nothing travels, so nothing waits nor fades (R21). */
+@media (prefers-reduced-motion: no-preference) {
+  .md-window::before { transition: opacity .3s .1s; }
+  :active-view-transition .md-window::before { opacity: 0; }
+}
+@media (max-width: 719px) and (prefers-reduced-motion: no-preference) {
   .md-flyer { transition: opacity .3s .1s; }
   :active-view-transition .md-flyer { opacity: 0; }
 }
-/* The window travels over the page (R59): what stands on it, its peg and on a phone the flyer, shows once it has landed
-   and does not jump in front of it. */
-.md-window::before { transition: opacity .3s .1s; }
-:active-view-transition .md-window::before { opacity: 0; }
 @media (min-width: 720px) {
   .md-inner, .md-copy { padding-inline: 40px; }
   .md-identity { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 56px; }
