@@ -16,3 +16,4 @@ A project page for Mate, Tinta y Disparate. Package: `docs/pipeline/paquetes/mat
 
 - **L1** (2026-12-26) The request, verbatim in the package (L1 to L4).
 - **L2** (2026-12-26) The sample approved (package, L5): on to T2.
+- **L3** (2026-12-26) The scenarios and the QA flow approved ("si"): on to core.
