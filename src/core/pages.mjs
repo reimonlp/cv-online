@@ -12,13 +12,14 @@ import { page as cinema } from './page-cinema.mjs';
 import { page as pyzza } from './page-pyzza.mjs';
 import { page as centro } from './page-centro-estudiantes.mjs';
 import { page as menu } from './page-menu.mjs';
+import { page as disparate } from './page-disparate.mjs';
 import { textPairs } from './panels.mjs';
 
 export { codeParts, groupedNumber, sectionCall, sectionName } from './page-parts.mjs';
 export { shoppingNeed } from './page-menu.mjs';
 
 // R48 (S2, S16): the projects with a page of their own; each is served at `<id>/`.
-export const PAGES = [bddPipeline, germinator, tareasHogar, turnero, reibot, cursoInicial, cinema, pyzza, centro, menu];
+export const PAGES = [bddPipeline, germinator, tareasHogar, turnero, reibot, cursoInicial, cinema, pyzza, centro, menu, disparate];
 
 // R48 (S16): the page of a project by its address; undefined when it has none.
 export const projectPage = (id) => PAGES.find((page) => page.id === id);

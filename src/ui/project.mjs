@@ -5,7 +5,7 @@ import { ROOT } from '../core/addresses.mjs';
 import { codeParts, sectionCall, sectionName } from '../core/page-parts.mjs';
 import { panel } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
+import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, svg, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -643,6 +643,79 @@ function menuLayout(document, page, language) {
   ];
 }
 
+// Mate, Tinta y Disparate: the page is one of the workshop's meetings, moment by moment, and everything made hangs from a
+// line, as the workshop does with what is written there. It keeps to the identity it shows: three colours, two typefaces.
+const ROPE = '<svg class="md-rope" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 200 100 0" vector-effect="non-scaling-stroke"/></svg>';
+const rope = (document) => svg(document, ROPE);
+
+function disparateLayout(document, page, language) {
+  const { opening, reading, debate, production, line } = page.moments;
+  const { hung, colophon } = page;
+  const say = (text) => text[language];
+  const mark = ({ mark: text }) => h(document, 'p', { class: 'tag md-mark' }, say(text));
+  const picture = ({ src, alt }, extra) => image(document, src, say(alt), extra, SITE);
+  const moment = (item, className, ...children) =>
+    h(document, 'section', { class: `md-moment ${className}`, id: item.id, 'aria-labelledby': `${item.id}-title` }, h(document, 'div', { class: 'md-inner' }, ...children));
+  const head = (item) => [mark(item), h(document, 'h2', { id: `${item.id}-title` }, say(item.title))];
+  const sheet = (part, className, ...children) => h(document, 'li', { class: `md-sheet ${className}` }, h(document, 'p', { class: 'md-where' }, say(part.where)), ...children);
+  const { editor, file, site } = production;
+  return [
+    h(document, 'section', { class: 'md-hero', 'aria-labelledby': `${page.id}-title` },
+      h(document, 'div', { class: 'md-hung' }, rope(document),
+        h(document, 'figure', { class: 'md-piece md-flyer' }, picture(hung.flyer, { loading: 'eager' })),
+        h(document, 'figure', { class: 'md-piece md-window' }, still(document, hung.window, language, { loading: 'eager', sizes: undefined })),
+        h(document, 'figure', { class: 'md-piece md-card' }, picture(hung.card, { loading: 'eager' }))),
+      h(document, 'div', { class: 'md-copy' },
+        mark(opening),
+        label(document, page, language, 'kicker'),
+        headline(document, page, language),
+        pitch(document, page, language),
+        actions(document, page.actions, language))),
+    moment(reading, 'md-reading', head(reading), h(document, 'p', { class: 'md-lead' }, say(reading.lead)),
+      h(document, 'div', { class: 'md-voice' },
+        h(document, 'p', { class: 'md-never' }, h(document, 's', {}, say(reading.never))),
+        h(document, 'p', { class: 'md-always' }, say(reading.always))),
+      h(document, 'div', { class: 'md-identity' },
+        h(document, 'figure', { class: 'md-logo' }, picture(reading.logo)),
+        h(document, 'div', {},
+          h(document, 'p', { class: 'md-closed' }, say(reading.closed)),
+          h(document, 'ul', { class: 'md-colours' }, reading.colours.map((colour) => h(document, 'li', { style: `--ink:${colour.hex}` },
+            h(document, 'i', { 'aria-hidden': 'true' }), h(document, 'b', {}, say(colour.name)), h(document, 'code', {}, colour.hex), h(document, 'span', {}, say(colour.use))))),
+          h(document, 'ul', { class: 'md-letters' }, reading.letters.map((letter) => h(document, 'li', {}, h(document, 'b', {}, say(letter.name)), ' ', say(letter.use))))))),
+    moment(debate, 'md-debate', head(debate), h(document, 'p', { class: 'md-lead' }, say(debate.lead)),
+      h(document, 'p', { class: 'md-draft' }, debate.draft.flatMap(({ text, struck, now }) =>
+        [say(text), ' ', h(document, 'del', {}, say(struck)), ' ', h(document, 'ins', {}, say(now)), ' '])),
+      h(document, 'p', { class: 'md-tally' }, say(debate.tally)),
+      h(document, 'p', { class: 'md-postscript' }, h(document, 'b', {}, say(debate.postscript.mark)), ' ', say(debate.postscript.text))),
+    moment(production, 'md-production', head(production), h(document, 'p', { class: 'md-lead' }, say(production.lead)),
+      h(document, 'div', { class: 'md-strung' }, rope(document), h(document, 'ol', { class: 'md-sheets' },
+        sheet(editor, 'md-editor',
+          h(document, 'p', { class: 'md-kind' }, say(editor.kind)),
+          h(document, 'p', { class: 'md-field' }, h(document, 'small', {}, say(editor.question)), h(document, 'span', {}, say(production.question))),
+          h(document, 'label', { class: 'md-field md-answer' }, h(document, 'small', {}, say(editor.answer), h(document, 'em', {}, say(editor.hint))),
+            h(document, 'textarea', { 'data-role': 'answer', rows: 4, maxlength: production.limit, spellcheck: 'false', autocomplete: 'off' }, say(production.answer)))),
+        sheet(file, 'md-file',
+          h(document, 'p', { class: 'md-commit' }, say(file.commit)),
+          h(document, 'p', { class: 'md-path' }, say(file.path)),
+          h(document, 'pre', {}, h(document, 'code', {}, `---\npregunta: ${say(production.question)}\norden: 4\n---\n`, h(document, 'span', { 'data-role': 'answer-file' }, h(document, 'span', { class: 'kept' }, say(production.answer)))))),
+        sheet(site, 'md-published',
+          h(document, 'p', { class: 'md-question' }, say(production.question)),
+          h(document, 'p', { class: 'md-reply', 'data-role': 'answer-shown' }, say(production.answer))))),
+      h(document, 'p', { class: 'md-note' }, say(production.note))),
+    moment(line, 'md-tendal', head(line), h(document, 'p', { class: 'md-lead' }, say(line.lead)),
+      h(document, 'div', { class: 'md-line', role: 'region', 'aria-label': say(line.region), tabindex: 0 },
+        h(document, 'div', { class: 'md-strung' }, rope(document), h(document, 'ul', {},
+          h(document, 'li', { class: 'md-piece md-yours' }, h(document, 'small', {}, say(line.yours)), h(document, 'p', { 'data-role': 'answer-shown' }, say(production.answer))),
+          line.pieces.map((piece) => h(document, 'li', { class: 'md-piece' }, picture(piece))))))),
+    h(document, 'section', { class: 'md-colophon', 'aria-labelledby': `${colophon.id}-title` },
+      h(document, 'h2', { id: `${colophon.id}-title` }, say(colophon.title)),
+      h(document, 'p', {}, say(colophon.text)),
+      h(document, 'p', { class: 'md-made' }, colophon.chips.map(say).join(' · ')),
+      link(document, colophon.more, language, { class: 'more' })),
+    contact(document, page.contact, language)
+  ];
+}
+
 const LAYOUTS = {
   germinator: { name: 'board-page', render: germinatorLayout },
   reibot: { name: 'bot-page', render: reibotLayout },
@@ -653,5 +726,6 @@ const LAYOUTS = {
   'bdd-pipeline': { name: 'pipeline-page', render: bddLayout },
   turnero: { name: 'room-page', render: turneroLayout },
   'tareas-hogar': { name: 'list-page', render: tareasLayout },
-  menu: { name: 'recipe-page', render: menuLayout }
+  menu: { name: 'recipe-page', render: menuLayout },
+  disparate: { name: 'tendal-page', render: disparateLayout }
 };

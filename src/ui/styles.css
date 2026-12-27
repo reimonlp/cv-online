@@ -1677,9 +1677,12 @@ html:has(.viewer[open]) { overflow: hidden; }
 .mtd h2 { font: 900 min(10vw, 62px, (100vw - 192px) / 5.2)/.98 "Playfair Display", Georgia, serif; letter-spacing: -.02em; color: var(--c); }
 .mtd h2 em { display: block; font-weight: 700; font-style: italic; color: var(--m); }
 .mtd .lead { max-width: 54ch; color: #e8e0c8; }
-.mtd-live { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; background: var(--m); color: #1a2e1a; font-size: 14px; font-weight: 600; text-decoration: none; }
+#disparate .to-page { display: inline-block; vertical-align: top; margin: 16px 10px 0 0; line-height: 1; }
+#disparate .to-page .btn { min-height: 44px; padding-inline: 18px; border-radius: 999px; background: #c9922a; color: #1a2e1a; font-size: 14px; font-weight: 600; box-shadow: none; }
+#disparate .to-page .btn:hover { box-shadow: 0 0 0 4px #c9922a33; }
+.mtd-live { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 16px; padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px #f0ebd866; color: var(--c); font-size: 14px; font-weight: 600; text-decoration: none; }
 .mtd-live:focus-visible { outline-color: var(--c); }
-.mtd-pulse { width: 9px; height: 9px; border-radius: 50%; background: #1a2e1a; box-shadow: 0 0 0 3px #1a2e1a33; }
+.mtd-pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--m); box-shadow: 0 0 0 3px #c9922a33; }
 .mtd-figure { position: relative; }
 /* The desktop window of the live site, alone (R35). */
 .mtd-tiles { position: relative; }
@@ -2479,6 +2482,9 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#menu.flowing .hero-phone .droid, .mn-phone .droid) { view-transition-name: mn-phone; }
 :is(#menu.flowing h2, .recipe-page h1) { view-transition-name: mn-title; }
 :is(#menu.flowing .kicker, .mn-copy .kicker) { view-transition-name: mn-kicker; }
+:is(#disparate.flowing .mtd-desk, .md-window .browser) { view-transition-name: md-window; }
+:is(#disparate.flowing h2, .tendal-page h1) { view-transition-name: md-title; }
+:is(#disparate.flowing .eyebrow, .md-copy .kicker) { view-transition-name: md-kicker; }
 /* A shared title or label is measured on its text, as on the page, so it travels without stretching. */
 .flowing :is(h2, .kicker, .eyebrow) { width: fit-content; }
 
