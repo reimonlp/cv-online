@@ -16,3 +16,4 @@ The Pyzza! page redesigned from its content. Package: `docs/pipeline/paquetes/py
 
 - **L1** (2026-12-30) The request, verbatim in the package (L1, L2).
 - **L2** (2026-12-30) The sample built in `b61e2c7`. Checked: the costing against the app's algorithm (4400 costings, no different price), 320 to 1920px without horizontal scroll, contrast 4.89:1 or more but the wordmark (3.19, R11's exception), targets of 44px or more, slider by keyboard, reset, language toggle, reduced motion, no scripts, `check:arch`, `check:dist`. Not run: acceptance, browser QA, the Back button, the view transition, screen reader, real devices. The unit tests written for the old page (six sections, receipt, cards) are red on the branch, as the design gate allows.
+- **L3** (2026-12-30) The sample approved, and the recipe's amounts published (package, L3): on to T2.
