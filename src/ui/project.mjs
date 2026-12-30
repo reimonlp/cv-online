@@ -535,44 +535,79 @@ function turneroLayout(document, page, language) {
   ];
 }
 
-// Tareas Hogar: the app's calm pending list. The panel's tilted phone stands beside the copy over its stones,
-// the callout is the panel's and the facts are quiet lines of text; every section is a row of the list with its
-// empty checkbox, the rules are callouts like the hero's and the evolution is the app's history of done tasks.
+// Tareas Hogar: the page behaves as one of the app's tasks. It opens on its minimum version and its first step, then the
+// visitor does a chore in a row of the app, and the rest keeps the app's rules: its paper, its typeface, one thing at a time.
+const choreButton = (document, role, text, attributes = {}) =>
+  h(document, 'button', { type: 'button', class: 'th-button', 'data-role': role, disabled: true, ...attributes }, text);
+
+// The row as the app draws it: the box, the name, the step in view and the minimum version. Without scripts its controls
+// stay off, as nothing would answer them.
+function choreRow(document, chore, language) {
+  const say = (text) => text[language];
+  return h(document, 'div', { class: 'th-chore', 'data-role': 'chore' },
+    h(document, 'label', { class: 'th-check' }, h(document, 'input', { type: 'checkbox', 'data-role': 'chore-check', 'aria-label': say(chore.check), autocomplete: 'off', disabled: true })),
+    h(document, 'div', { class: 'th-content' },
+      h(document, 'p', { class: 'th-name' }, say(chore.name)),
+      h(document, 'div', { class: 'th-line', 'data-when': 'open' },
+        h(document, 'p', { 'data-role': 'chore-step', 'aria-live': 'polite' }, `${say(chore.stepLead)} ${say(chore.steps[0])}`),
+        choreButton(document, 'chore-previous', say(chore.previous), { hidden: true }),
+        choreButton(document, 'chore-done', say(chore.done))),
+      h(document, 'div', { class: 'th-line', 'data-when': 'open' },
+        h(document, 'p', {}, `${say(chore.minimum.lead)} ${say(chore.minimum.text)}`),
+        choreButton(document, 'chore-minimum', say(chore.minimum.action))),
+      h(document, 'div', { class: 'th-line', 'data-when': 'done', hidden: true },
+        h(document, 'p', { 'data-role': 'chore-back' }),
+        choreButton(document, 'chore-undo', say(chore.undo))),
+      h(document, 'span', { class: 'th-wait', 'data-when': 'done', hidden: true, 'aria-hidden': 'true' })),
+    // Why the row is as it is, and the history it writes in.
+    h(document, 'div', { class: 'th-aside' },
+      h(document, 'p', { class: 'th-reason', role: 'status', 'data-role': 'chore-reason' }, say(chore.reasons.steps[0])),
+      h(document, 'div', { class: 'th-log' },
+        h(document, 'h3', {}, say(chore.history.title)),
+        h(document, 'p', { 'data-role': 'history-empty' }, say(chore.history.empty)),
+        h(document, 'div', { 'data-role': 'history-entry', hidden: true },
+          h(document, 'p', { class: 'th-day' }, say(chore.history.today)),
+          h(document, 'p', { class: 'th-entry' }, h(document, 'span', {}, say(chore.name)), h(document, 'span', { 'data-role': 'history-hour' }))))));
+}
+
 function tareasLayout(document, page, language) {
-  const problem = sectionOf(page, 'problem');
-  const rules = sectionOf(page, 'safety');
-  const how = sectionOf(page, 'advisor');
-  const screens = sectionOf(page, 'app');
-  const history = sectionOf(page, 'speed');
-  const tested = sectionOf(page, 'tested');
-  const stack = sectionOf(page, 'stack');
-  // Each section is a row of the app's pending list: an empty checkbox, decoration, then the section.
-  const task = (section, ...body) => part(document, section, `th-task th-${section.id}`,
-    h(document, 'span', { class: 'th-box', 'aria-hidden': 'true' }),
-    h(document, 'div', { class: 'th-row' }, heading(document, section, language), ...body));
+  const say = (text) => text[language];
+  const { start, chore, late, rules, screens, removed, made } = page;
+  const block = (item, className, ...children) => h(document, 'section', { class: `th-block ${className}`, id: item.id, 'aria-labelledby': `${item.id}-title` },
+    h(document, 'div', { class: 'th-inner' }, ...children));
+  const title = (item) => h(document, 'h2', { id: `${item.id}-title` }, say(item.title));
+  const text = (item, className = 'th-lead') => h(document, 'p', { class: className }, say(item));
+  const startLine = ({ lead, text: line, action }, className) => h(document, 'li', { class: 'th-line' },
+    h(document, 'p', {}, h(document, 'b', {}, say(lead)), ' ', say(line)), link(document, action, language, { class: className }));
   return [
-    h(document, 'section', { class: 'th-hero', 'aria-labelledby': `${page.id}-title` },
-      h(document, 'figure', { class: 'th-phone' }, phone(document, page.capture, language, { loading: 'eager' })),
+    h(document, 'section', { class: 'th-hero th-inner', 'aria-labelledby': `${page.id}-title` },
       h(document, 'div', { class: 'th-copy' },
         label(document, page, language, 'kicker'),
         headline(document, page, language),
         pitch(document, page, language),
-        h(document, 'blockquote', { class: 'th-callout' }, page.callout[language]),
-        // The facts as the app writes an overdue task: plain data on one quiet line, no boxes of figures.
-        facts(document, 'th-facts', page.figures, language),
-        actions(document, page.actions, language))),
-    h(document, 'div', { class: 'th-list' },
-      task(problem, body(document, problem, language)),
-      task(rules, lead(document, rules, language), titledList(document, 'ol', 'th-rules', rules.cuts, language)),
-      task(how, h(document, 'div', { class: 'th-how' },
-        stages(document, how.steps, language),
-        h(document, 'figure', { class: 'th-side' }, phone(document, how.capture, language)))),
-      task(screens, screenList(document, 'th-screens', screens.screens, language, phone)),
-      // How it evolves, as the app's history: each change a done row under its day, which has no year, so it is text and not a <time>.
-      task(history, h(document, 'ol', { class: 'th-history' }, history.rows.map((row) =>
-        h(document, 'li', {}, h(document, 'span', { class: 'th-day' }, row.tag[language]), h(document, 'p', {}, row.text[language]))))),
-      task(tested, lead(document, tested, language), ...areaNames(document, 'th-areas', tested, language)),
-      task(stack, ...builtWith(document, stack, language))),
+        h(document, 'ul', { class: 'th-start' }, startLine(start.minimum, 'btn'), startLine(start.first, 'btn outline'))),
+      h(document, 'figure', { class: 'th-phone' }, phone(document, page.capture, language, { loading: 'eager' }))),
+    block(chore, 'th-try', h(document, 'div', { class: 'th-head' }, title(chore), text(chore.lead)),
+      choreRow(document, chore, language)),
+    block(late, 'th-late', title(late),
+      h(document, 'p', { class: 'th-due' }, say(late.line.due), ' ', h(document, 'span', {}, say(late.line.ago))),
+      text(late.text)),
+    block(rules, 'th-rules', h(document, 'div', { class: 'th-head' }, title(rules), text(rules.lead)),
+      h(document, 'ul', {}, rules.items.map((rule) => h(document, 'li', {},
+        h(document, 'h3', {}, say(rule.title)),
+        h(document, 'p', {}, h(document, 'b', {}, say(rule.strength)), ' ', say(rule.text))))),
+      text(rules.unknown, 'th-unknown')),
+    block(screens, 'th-screens', title(screens),
+      h(document, 'ul', {}, screens.items.map((screen) => h(document, 'li', {},
+        h(document, 'figure', {}, phone(document, screen, language)),
+        h(document, 'div', {}, titled(document, screen, language)))))),
+    block(removed, 'th-removed', h(document, 'div', { class: 'th-head' }, title(removed), text(removed.lead)),
+      h(document, 'ul', {}, removed.items.map((item) => h(document, 'li', {},
+        h(document, 'i', { 'aria-hidden': 'true' }, '✓'), h(document, 'h3', {}, h(document, 's', {}, say(item.name))), text(item.why, 'th-why'))))),
+    block(made, 'th-made', title(made),
+      h(document, 'div', {}, made.texts.map((item) => text(item)),
+        h(document, 'p', { class: 'th-with' }, made.chips.map(say).join(' · ')),
+        h(document, 'p', { class: 'th-links' }, made.links.map((item) => link(document, item, language, { class: 'more' }))))),
     contact(document, page.contact, language)
   ];
 }

@@ -1,29 +1,19 @@
 // The data of the project page served at `tareas-hogar/`, in both languages. The browser loads this module on that page only.
-import { captureFrom, contactCall, fromPanel, groupedNumber, pipelinePageLink, talkButton } from './page-parts.mjs';
+// The page behaves as one of the app's tasks: it has a minimum version and a first step, the visitor does a chore in a row
+// of the app, and what comes after keeps the app's own rules: one thing at a time, facts and no noise.
+import { captureFrom, contactCall, fromPanel, pipelinePageLink, talkButton } from './page-parts.mjs';
 import { panel, shot, t, tech } from './panels.mjs';
 
-// R50: Tareas Hogar's page, in the palette of its panel; only this page links the repository (R5).
+// R50: only this page links the repository (R5).
 const TAREAS_HOGAR_REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
 
 function tareasHogarPage() {
   const project = panel('tareas-hogar');
-  const shots = [
+  const capture = captureFrom([
     ...project.shots,
     shot('th-panel.webp', t('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), t('Panel · pasos y mínima', 'Panel · steps and minimum')),
     shot('th-history.webp', t('Historial agrupado por día con una mínima marcada', 'History grouped by day with one minimum marked'), t('Historial · agrupado por día', 'History · grouped by day'))
-  ];
-  const capture = captureFrom(shots);
-  // R50 (S26, S27): by name only, in an order written here and not sorted by any number; a count per area would go stale with every release.
-  const areas = [
-    { name: t('Estado y textos sin culpa', 'Guilt-free status and texts') },
-    { name: t('Primer paso y pasos', 'First step and steps') },
-    { name: t('Versión mínima', 'Minimum version') },
-    { name: t('Horarios, recurrencia y orden', 'Schedules, recurrence and order') },
-    { name: t('Posponer, pausar y reprogramar', 'Snooze, pause and reschedule') },
-    { name: t('Edición y cambios sin guardar', 'Editing and unsaved changes') },
-    { name: t('Historial, avisos y deshacer', 'History, notices and undo') },
-    { name: t('Carga y actualizaciones', 'Loading and updates') }
-  ];
+  ]);
 
   return {
     id: 'tareas-hogar',
@@ -34,105 +24,102 @@ function tareasHogarPage() {
     ),
     ...fromPanel(project),
     pitch: t(
-      'Una lista de tareas del hogar tranquila, para cabezas que olvidan, se traban o se saturan. Cada decisión de diseño sale de la investigación sobre TDAH, autismo y altas capacidades.',
-      'A calm household task list for minds that forget, freeze or get overwhelmed. Every design decision comes from research on ADHD, autism and giftedness.'
+      'Una lista de tareas del hogar para cabezas que olvidan, se traban o se saturan. La diseñé desde la investigación sobre TDAH, autismo y altas capacidades, y la desarrollé de punta a punta.',
+      'A household task list for minds that forget, freeze or get overwhelmed. I designed it from research on ADHD, autism and giftedness, and built it end to end.'
     ),
-    // R50, R41 (S10): the panel's own callout, never a second copy of its text.
-    callout: project.callout,
     capture: capture('th-pending'),
-    actions: [
-      talkButton(),
-      { href: TAREAS_HOGAR_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }
-    ],
-    // R50 (S13, S14, S15): the first is counted from the areas above; none is kept up to date with the app.
-    figures: [
-      { value: groupedNumber(areas.length), label: t('áreas de la app con escenarios Gherkin, cada uno probado por mutación', 'areas of the app with Gherkin scenarios, each one tested by mutation') },
-      { value: t('4'), label: t('informes de investigación detrás del diseño', 'research reports behind the design') },
-      { value: t('0'), label: t('rachas, puntos o contadores de atrasadas', 'streaks, points or overdue counters') },
-      { value: t('3'), label: t('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
-    ],
-    sections: [
-      {
-        id: 'problem',
-        name: t('01 · El problema', '01 · The problem'),
-        title: t('Lo difícil no es acordarse: es empezar', 'The hard part is not remembering: it is starting'),
-        body: t(
-          'Casi todas las apps de tareas dan por hecho que el problema es la memoria. Para muchas personas con TDAH, autismo o altas capacidades, lo difícil es arrancar, y lo segundo es no sentirse mal por lo que quedó atrás. Tareas Hogar está diseñada alrededor de esas dos cosas, para una persona sola o para quienes comparten la casa.',
-          'Nearly every task app assumes the problem is memory. For many people with ADHD, autism or giftedness, the hard part is getting started, and the second hardest is not feeling bad about what slipped. Tareas Hogar is designed around both, for one person or for people who share a home.'
-        )
-      },
-      {
-        id: 'safety',
-        name: t('02 · Diseño basado en evidencia', '02 · Evidence-based design'),
-        title: t('Cuatro reglas que salen de la investigación', 'Four rules that come from the research'),
-        lead: t(
-          'Antes de escribir código reuní cuatro informes sobre investigación publicada: TDAH, autismo, altas capacidades y doble excepcionalidad, y hogares compartidos. Cada hallazgo lleva sus fuentes y la solidez de su evidencia. Toda función respeta estas reglas:',
-          'Before writing code I put together four reports on published research: ADHD, autism, giftedness and twice-exceptionality, and shared homes. Every finding carries its sources and the strength of its evidence. Every feature follows these rules:'
-        ),
-        cuts: [
-          { title: t('Empezar cuesta menos', 'Starting costs less'), text: t('Un primer paso concreto y una tarea por vez.', 'A concrete first step, and one task at a time.') },
-          { title: t('Cero culpa', 'Zero guilt'), text: t('Sin rachas que se rompen ni contadores de atrasadas que crecen.', 'No streaks to break and no overdue counters that keep growing.') },
-          { title: t('Invitar, no ordenar', 'Invite, do not order'), text: t('La persona decide de qué se entera y cuándo; la app no cambia nada por su cuenta.', 'The person decides what they hear about and when; the app changes nothing on its own.') },
-          { title: t('Tono adulto', 'Adult tone'), text: t('Sin puntos, medallas ni mascotas: describe hechos, no felicita ni reta.', 'No points, badges or mascots: it states facts, and neither praises nor scolds.') }
-        ]
-      },
-      {
-        id: 'advisor',
-        name: t('03 · Cómo se usa', '03 · How it works'),
-        title: t('Cada tarea dice por dónde empezar', 'Every task says where to start'),
+    // The page as one of the app's tasks: what is enough, and where to start.
+    start: {
+      minimum: { lead: t('Mínima:', 'Minimum:'), text: t('quedarte con esas dos frases.', 'keep those two sentences.'), action: talkButton() },
+      first: { lead: t('Primer paso:', 'First step:'), text: t('lavar la ropa, acá abajo.', 'do the laundry, right below.'), action: { href: '#tarea', label: t('Empezar ↓', 'Start ↓') } }
+    },
+    chore: {
+      id: 'tarea',
+      title: t('Lo difícil no es acordarse: es empezar', 'The hard part is not remembering: it is starting'),
+      lead: t(
+        'Casi todas las apps de tareas dan por hecho que el problema es la memoria. Para muchas personas, lo que cuesta es arrancar. Esta es una fila de la app. Probala.',
+        'Nearly every task app assumes the problem is memory. For many people, the hard part is getting started. This is a row of the app. Try it.'
+      ),
+      name: t('Lavar la ropa', 'Do the laundry'),
+      check: t('Completar Lavar la ropa', 'Complete Do the laundry'),
+      stepLead: t('Primer paso:', 'First step:'),
+      laterLead: t('Paso:', 'Step:'),
+      steps: [t('Separar la ropa blanca', 'Set the whites apart'), t('Poner el lavarropas', 'Start the washing machine'), t('Colgar la ropa', 'Hang the clothes')],
+      done: t('Hecho', 'Done'),
+      previous: t('Paso anterior', 'Previous step'),
+      minimum: { lead: t('Mínima:', 'Minimum:'), text: t('Solo una carga', 'Just one load'), action: t('Hice la mínima', 'I did the minimum') },
+      back: { lead: t('Vuelve el', 'Back on'), distance: t('en 7 días', 'in 7 days') },
+      undo: t('Deshacer', 'Undo'),
+      // Why the row is as it is, said beside it at each moment.
+      reasons: {
         steps: [
-          { lead: t('Primer paso.', 'First step.'), text: t('La fila muestra el primer paso concreto, y las tareas largas avanzan de a un paso con «Hecho».', 'The row shows the first concrete step, and long tasks move forward one step at a time with "Done".') },
-          { lead: t('Versión mínima.', 'Minimum version.'), text: t('«Solo el inodoro» también cuenta: «Hice la mínima» la marca como hecha y el historial lo recuerda.', '"Just the toilet" counts too: "I did the minimum" marks it done, and the history remembers it.') },
-          { lead: t('Sin culpa.', 'No guilt.'), text: t('Lo atrasado se lee «Tocaba el lunes 13 20:00 · hace 2 días»: un dato, no una advertencia.', 'An overdue task reads "Was due Monday 13 20:00 · 2 days ago": a fact, not a warning.') },
-          { lead: t('Vuelve sola.', 'It comes back.'), text: t('Las recurrentes vuelven cada tantos días u horas, o ciertos días de la semana o del mes, con franja horaria si hace falta.', 'Recurring tasks come back every so many days or hours, or on chosen days of the week or month, with a time window when needed.') }
+          t('Un solo paso a la vista, el más chico. Verlos todos juntos devuelve el agobio.', 'Only one step in view, the smallest. Seeing them all at once brings the overwhelm back.'),
+          t('El siguiente aparece recién cuando hace falta.', 'The next one shows up only when it is needed.'),
+          t('Queda el último. Y si hoy no da para más, la mínima también cuenta.', 'One left. And if that is all you have today, the minimum counts too.')
         ],
-        capture: capture('th-panel')
+        whole: t('Sin confeti ni puntos. La app dice qué pasó y cuándo vuelve.', 'No confetti, no points. The app says what happened and when it comes back.'),
+        minimum: t('Una carga también es lavar la ropa. Queda anotada como mínima, no como un fracaso.', 'One load is doing the laundry too. It is logged as a minimum, not as a failure.')
       },
-      {
-        id: 'app',
-        name: t('04 · La app', '04 · The app'),
-        title: t('Tres pantallas, nada de ruido', 'Three screens, no noise'),
-        screens: [
-          { ...capture('th-pending'), title: t('Pendientes', 'Pending'), text: t('Lo que toca ahora, con su primer paso y su versión mínima a mano.', 'What is due now, with its first step and its minimum version at hand.') },
-          { ...capture('th-panel'), title: t('Panel de tarea', 'Task panel'), text: t('El primer paso, los pasos siguientes y la versión mínima de cada tarea.', 'The first step, the next steps and the minimum version of each task.') },
-          { ...capture('th-history'), title: t('Historial', 'History'), text: t('Lo hecho, agrupado por día, con las mínimas marcadas y la opción de deshacer.', 'What was done, grouped by day, with the minimum ones marked and the option to undo.') }
-        ]
-      },
-      {
-        id: 'speed',
-        name: t('05 · Cómo evoluciona', '05 · How it evolves'),
-        title: t('Lo que no se usa, se saca', 'What nobody uses comes out'),
-        rows: [
-          { tag: t('12 nov', '12 Nov'), text: t('Publicación con licencia AGPL-3.0 y un plan de doce épicas ordenadas a partir de la investigación.', 'Public release under AGPL-3.0, and a plan of twelve epics ordered from the research.') },
-          { tag: t('13 nov', '13 Nov'), text: t('Estado sin culpa y primer paso: lo atrasado deja de decir «Atrasada».', 'Guilt-free status and first step: overdue tasks stop saying "Overdue".') },
-          { tag: t('15 nov', '15 Nov'), text: t('Versión mínima, que queda marcada en el historial.', 'Minimum version, marked as such in the history.') },
-          { tag: t('17 nov', '17 Nov'), text: t('Etiquetas y esfuerzo, fuera: nadie los usaba. Se borraron del código, de los tests y de los datos guardados.', 'Labels and effort removed: nobody used them. They are gone from the code, the tests and the stored data.') },
-          { tag: t('20 nov', '20 Nov'), text: t('Las anotaciones, fuera: cada función se evalúa por lo que cuentan quienes la usan y por los datos que ya guarda.', 'Annotations removed: every feature is judged by what its users report and by the data it already stores.') },
-          { tag: t('24 nov', '24 Nov'), text: t('Reprogramar en bloque: todas las recurrentes vencidas de una vez, con vista previa y 5 segundos para deshacer.', 'Block rescheduling: every overdue recurring task at once, with a preview and 5 seconds to undo.') }
-        ]
-      },
-      {
-        id: 'tested',
-        name: t('06 · Cómo está probado', '06 · How it is tested'),
-        title: t('Todo probado, de la fila al historial', 'Everything tested, from the row to the history'),
-        lead: t(
-          'Cada regla está escrita en Gherkin y desarrollada con bdd-pipeline: mutación del código y del Gherkin, complejidad, duplicación y una suite de Playwright contra los emuladores de Firebase.',
-          'Every rule is written in Gherkin and developed with bdd-pipeline: code and Gherkin mutation, complexity, duplication, and a Playwright suite against the Firebase emulators.'
-        ),
-        uses: areas,
-        more: pipelinePageLink()
-      },
-      {
-        id: 'stack',
-        name: t('07 · Con qué está hecho', '07 · What it is built with'),
-        title: t('Funciona sin conexión, en cualquier teléfono', 'It works offline, on any phone'),
-        chips: tech('SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0'),
-        body: t(
-          'Funciona sin conexión y sincroniza entre dispositivos cuando vuelve. Trae su propia tipografía, Atkinson Hyperlegible, y sus emoji, así se ve igual en cualquier teléfono. Es software libre: cualquiera puede publicar su propia copia con un proyecto gratuito de Firebase.',
-          'It works offline and syncs across devices when the connection comes back. It bundles its own typeface, Atkinson Hyperlegible, and its emoji, so it looks the same on every phone. It is free software: anyone can publish their own copy with a free Firebase project.'
-        )
-      }
-    ],
+      history: { title: t('Historial', 'History'), empty: t('Todavía no completaste nada', 'You haven’t completed anything yet'), today: t('Hoy', 'Today'), minimum: t('Mínima', 'Minimum') }
+    },
+    late: {
+      id: 'atraso',
+      title: t('¿Y si se pasó la fecha?', 'And when the date slips by?'),
+      line: { due: t('Tocaba el lunes 13 20:00', 'Was due Monday 13 20:00'), ago: t('hace 2 días', '2 days ago') },
+      text: t(
+        'Un dato, no una advertencia. Sin rojo y sin un contador que crece. Antes decía «Atrasada»: fue lo primero que la investigación me hizo cambiar.',
+        'A fact, not a warning. No red, and no counter that keeps growing. It used to say “Overdue”: that was the first thing the research made me change.'
+      )
+    },
+    rules: {
+      id: 'evidencia',
+      title: t('Cuatro reglas, con su evidencia a la vista', 'Four rules, with their evidence in plain sight'),
+      lead: t(
+        'Antes de diseñar esta versión reuní cuatro informes con más de cien fuentes, sobre TDAH, autismo, altas capacidades y hogares compartidos. Cada hallazgo dice qué tan firme es.',
+        'Before designing this version I put together four reports with over a hundred sources, on ADHD, autism, giftedness and shared homes. Every finding says how solid it is.'
+      ),
+      items: [
+        { title: t('Ni puntos ni premios', 'No points, no prizes'), strength: t('Evidencia fuerte.', 'Strong evidence.'), text: t('En 128 experimentos, los premios prometidos bajaron la motivación propia. La app describe lo que hiciste y nada más.', 'Across 128 experiments, promised rewards lowered people’s own motivation. The app states what you did and nothing else.') },
+        { title: t('Hacer menos también cuenta', 'Doing less counts too'), strength: t('Evidencia fuerte.', 'Strong evidence.'), text: t('El miedo a hacerlo mal va de la mano con postergar. Por eso cada tarea puede tener una versión mínima.', 'Fear of doing it badly goes hand in hand with putting it off. That is why every task can have a minimum version.') },
+        { title: t('Ninguna racha', 'No streaks'), strength: t('Evidencia moderada.', 'Moderate evidence.'), text: t('Las rachas motivan hasta que se cortan. Cuando se cortan, la gente tiende a abandonar.', 'Streaks motivate until they break. When they break, people tend to quit.') },
+        { title: t('Un paso por vez', 'One step at a time'), strength: t('Evidencia moderada, indirecta.', 'Moderate, indirect evidence.'), text: t('Planificar en pasos ayuda. Que alcance con mostrar solo el primero no lo probó ningún ensayo que haya encontrado.', 'Planning in steps helps. That showing only the first is enough has not been tested by any trial I found.') }
+      ],
+      unknown: t(
+        'Lo que nadie estudió: las tareas del hogar en adultos con altas capacidades. Ahí la app es una hipótesis, y la pone a prueba el uso.',
+        'What nobody has studied: household chores in gifted adults. There the app is a hypothesis, and daily use puts it to the test.'
+      )
+    },
+    screens: {
+      id: 'pantallas',
+      title: t('Tres pantallas. La primera ya la usaste.', 'Three screens. You have already used the first.'),
+      items: [
+        { ...capture('th-panel'), title: t('Tarea', 'Task'), text: t('Los pasos y la versión mínima los escribe cada persona, con sus palabras.', 'Each person writes the steps and the minimum version, in their own words.') },
+        { ...capture('th-history'), title: t('Historial', 'History'), text: t('Responde «¿cuándo limpié el baño por última vez?». Todo se puede borrar.', 'It answers “when did I last clean the bathroom?”. Everything can be deleted.') }
+      ]
+    },
+    removed: {
+      id: 'fuera',
+      title: t('Lo que no se usa, se saca', 'What nobody uses comes out'),
+      lead: t(
+        'En noviembre saqué tres funciones terminadas y probadas. No quedaron escondidas: se borraron del código, de los tests y de los datos guardados.',
+        'In November I removed three finished, tested features. They were not hidden: they were deleted from the code, the tests and the stored data.'
+      ),
+      items: [
+        { name: t('Etiquetas', 'Labels'), why: t('Nadie las usaba.', 'Nobody used them.') },
+        { name: t('Nivel de esfuerzo', 'Effort level'), why: t('Tampoco.', 'Nobody used it either.') },
+        { name: t('Anotaciones', 'Annotations'), why: t('No ayudaban y se prestaban a confusión.', 'They did not help, and they were ambiguous.') }
+      ]
+    },
+    made: {
+      id: 'hecha',
+      title: t('Cómo está hecha', 'How it is made'),
+      texts: [
+        t('Funciona sin conexión y sincroniza entre dispositivos cuando vuelve. Trae su propia tipografía, Atkinson Hyperlegible, dibujada para que ninguna letra se confunda con otra. Es la que estás leyendo.', 'It works offline and syncs across devices when the connection comes back. It bundles its own typeface, Atkinson Hyperlegible, drawn so that no letter is mistaken for another. It is the one you are reading.'),
+        t('Cada regla está escrita en Gherkin y probada por mutación, con una suite de Playwright contra los emuladores de Firebase. Es software libre: cualquiera puede publicar su propia copia.', 'Every rule is written in Gherkin and tested by mutation, with a Playwright suite against the Firebase emulators. It is free software: anyone can publish their own copy.')
+      ],
+      chips: tech('SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0'),
+      links: [{ href: TAREAS_HOGAR_REPOSITORY, label: t('Ver el código en GitHub ↗', 'View the code on GitHub ↗') }, pipelinePageLink()]
+    },
     contact: contactCall(project,
       t('¿Un producto que tiene que cuidar a quien lo usa?', 'A product that has to look after the people who use it?'),
       t('Puedo diseñarlo desde la evidencia y probarlo regla por regla.', 'I can design it from the evidence and test it rule by rule.'))
