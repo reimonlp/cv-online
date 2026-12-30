@@ -26,9 +26,11 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('every page renders its data in either language, with a layout of its own and unnumbered name lines, or the marks of its moments (R64); any other language falls back to Spanish', () => {
-  // The name line of each part, and how many parts stand beside them: the header and the contact, or the colophon and the contact.
-  const namesOf = (page) => (hasSections(page) ? page.sections.map(sectionName) : Object.values(page.moments).map(({ mark }) => mark));
+test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50); any other language falls back to Spanish', () => {
+  // The name line of each part: on Tareas Hogar none has one (R50).
+  const namesOf = (page) => (hasSections(page) ? page.sections.map(sectionName) : Object.values(page.moments ?? {}).map(({ mark }) => mark));
+  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all eight of Tareas Hogar.
+  const unnamed = (page) => (page.id === 'tareas-hogar' ? 8 : 2);
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
@@ -37,21 +39,21 @@ test('every page renders its data in either language, with a layout of its own a
     assert.equal(document.querySelectorAll('main .num').length, 0, page.id);
     assert.deepEqual([...document.querySelectorAll('.tag')].map((node) => node.textContent), namesOf(page).map((name) => name[language]));
     assert.equal(document.querySelectorAll('[data-role="zoom"], .enlarge').length, 0, `${page.id}: its captures do not enlarge and do not say so (R17, R58)`);
-    assert.equal(document.querySelectorAll('main section:not(section section)').length, namesOf(page).length + 2);
+    assert.equal(document.querySelectorAll('main section:not(section section)').length, namesOf(page).length + unnamed(page), page.id);
   }
 });
 
-test('R50 (S10, S18, S24): the Tareas Hogar page reads its callout from its own data, and its rows and days are plain, valid markup', () => {
-  const page = { ...projectPage('tareas-hogar'), callout: { es: 'Otro texto', en: 'Another text' } };
+test('R50, R41 (S1, S6, S31): the Tareas Hogar page is its parts in order, each named by its heading, and shows no callout or figures even when its data brings them', () => {
+  const page = projectPage('tareas-hogar');
+  const extra = { callout: { es: 'Otro texto', en: 'Another text' }, figures: [{ value: { es: '8', en: '8' }, label: { es: 'Otra cifra', en: 'Another figure' } }] };
   for (const language of ['es', 'en']) {
-    const { document } = setup(language, page);
-    assert.equal(document.querySelector('.th-callout').textContent, page.callout[language]);
-    const rows = [...document.querySelector('.th-list').children];
-    assert.equal(rows.length, page.sections.length);
-    for (const { firstElementChild: box } of rows) assert.deepEqual([box.className, box.getAttribute('aria-hidden'), box.childNodes.length], ['th-box', 'true', 0]);
-    // "12 nov" names no year, so it is no value a <time> can hold.
-    assert.equal(document.querySelectorAll('time').length, 0);
-    assert.deepEqual([...document.querySelectorAll('.th-day')].map((day) => day.textContent), page.sections.find(({ id }) => id === 'speed').rows.map((row) => row.tag[language]));
+    const { document } = setup(language, { ...page, ...extra });
+    const [hero, ...parts] = document.querySelectorAll('main section:not(section section)');
+    assert.equal(document.getElementById(hero.getAttribute('aria-labelledby')).textContent, page.title[language]);
+    assert.deepEqual(parts.map((part) => [part.id, document.getElementById(part.getAttribute('aria-labelledby')).textContent]),
+      [page.chore, page.late, page.rules, page.screens, page.removed, page.made, page.contact].map(({ id, title }) => [id, title[language]]));
+    assert.equal(document.querySelectorAll('.th-callout, .callout, .tag').length, 0);
+    for (const text of [extra.callout, extra.figures[0].label]) assert.ok(!document.body.textContent.includes(text[language]), text[language]);
   }
 });
 

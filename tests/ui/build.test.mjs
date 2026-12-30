@@ -188,20 +188,41 @@ test('a page loads the data of no other page, the portfolio that of none, and as
 });
 
 // What a search engine or a browser without scripts reads: the module adds behaviour, never content.
-test('the HTML of each page carries every text of its data in both languages, with no script run', async () => {
+// The one exception is Tareas Hogar's (§7, R50): the ten texts that only a later moment of its row shows, by name.
+const LATER_MOMENTS = {
+  'tareas-hogar': ({ chore }) => [
+    chore.laterLead, chore.steps[1], chore.steps[2], chore.back.lead, chore.back.distance,
+    chore.reasons.steps[1], chore.reasons.steps[2], chore.reasons.whole, chore.reasons.minimum, chore.history.minimum
+  ]
+};
+
+test('the HTML of each page carries every text of its data in both languages, with no script run, but the ten of the later moments of Tareas Hogar\'s row, which it does not', async () => {
   const { JSDOM } = await import('jsdom');
   const { PAGES, pageStrings } = await import('../../src/core/pages.mjs');
   execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
   const flat = (text) => text.replace(/[`\s\u00a0]+/g, '').toLowerCase();
   for (const page of PAGES) {
+    const later = LATER_MOMENTS[page.id]?.(page) ?? [];
+    assert.ok(later.every((text) => pageStrings(page).includes(text)), `${page.id}: each exception is a text of its data`);
+    assert.equal(new Set(later).size, page.id === 'tareas-hogar' ? 10 : 0, page.id);
     for (const language of ['es', 'en']) {
       const { document } = new JSDOM(readFileSync(`dist/${language}/${page.id}/index.html`, 'utf8')).window;
       const root = document.querySelector('#app');
       const head = [document.title, document.querySelector('meta[name="description"]').content];
       const attributes = [...root.querySelectorAll('*')].flatMap((node) => [...node.attributes].map(({ value }) => value));
       const read = flat([root.textContent, ...attributes, ...head].join('\n'));
-      const missing = pageStrings(page).map((text) => text[language]).filter((text) => !read.includes(flat(text.replace(/^\d+\s*·\s*/, ''))));
+      const missing = pageStrings(page).filter((text) => !later.includes(text)).map((text) => text[language]).filter((text) => !read.includes(flat(text.replace(/^\d+\s*·\s*/, ''))));
       assert.deepEqual(missing, [], `${page.id} ${language}`);
+      // What a person is given to read or to hear: a role named "chore-minimum" is no text.
+      const said = [...root.querySelectorAll('[alt], [aria-label], [title]')].flatMap((node) => ['alt', 'aria-label', 'title'].map((name) => node.getAttribute(name) ?? ''));
+      // Each text is taken out of it, the longest first: "Mínima:" or "Primer paso:" is not one of the ten, "14:05 Mínima" holds one.
+      let left = flat([root.textContent, ...said, ...head].join('\n'));
+      const carried = pageStrings(page).toSorted((a, b) => flat(b[language]).length - flat(a[language]).length).filter((text) => {
+        const found = left.includes(flat(text[language]));
+        left = left.replaceAll(flat(text[language]), '|');
+        return found && later.includes(text);
+      });
+      assert.deepEqual(carried.map((text) => text[language]), [], `${page.id} ${language}: only a later moment shows it`);
     }
   }
 });

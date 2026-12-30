@@ -85,8 +85,8 @@ function tareasHogarPage() {
         { title: t('Un paso por vez', 'One step at a time'), strength: t('Evidencia moderada, indirecta.', 'Moderate, indirect evidence.'), text: t('Planificar en pasos ayuda. Que alcance con mostrar solo el primero no lo probó ningún ensayo que haya encontrado.', 'Planning in steps helps. That showing only the first is enough has not been tested by any trial I found.') }
       ],
       unknown: t(
-        'Lo que nadie estudió: las tareas del hogar en adultos con altas capacidades. Ahí la app es una hipótesis, y la pone a prueba el uso.',
-        'What nobody has studied: household chores in gifted adults. There the app is a hypothesis, and daily use puts it to the test.'
+        'Lo que no encontré estudiado: las tareas del hogar en adultos con altas capacidades. Ahí la app es una hipótesis, y la pone a prueba el uso.',
+        'What I found no study of: household chores in gifted adults. There the app is a hypothesis, and daily use puts it to the test.'
       )
     },
     screens: {

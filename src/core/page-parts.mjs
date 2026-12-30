@@ -29,7 +29,7 @@ export const contactCall = (project, title, text) => ({
 // The header's button that jumps to the call to action.
 export const talkButton = () => ({ href: `#${CONTACT_ID}`, label: t('Hablemos', "Let's talk") });
 
-// The link from a page's tested areas to bdd-pipeline's page.
+// The link to bdd-pipeline's page from what a page tells of how it was made or tested.
 export const pipelinePageLink = () => ({ href: `${PORTFOLIO}bdd-pipeline/`, label: t('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') });
 
 // The capture of the shot whose file is `name`: its image and description.

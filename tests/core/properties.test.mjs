@@ -319,7 +319,10 @@ test('property: every project page has both languages in every text and, when it
       const figure = page.figures[page.id === 'menu' ? 1 : 0];
       assert.equal(figure.value.en, String(used.uses.length), page.id);
     }
-    for (const action of [...page.actions, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
+    // R50: Tareas Hogar's header has its two buttons in the rows of its start.
+    const buttons = page.id === 'tareas-hogar' ? [page.start.minimum.action, page.start.first.action] : page.actions;
+    assert.ok(buttons.length > 0, page.id);
+    for (const action of [...buttons, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
   }
 });
 
@@ -644,21 +647,26 @@ test('property: a capture shown as a bare photo is described in both languages a
 // Every node of a project page's data, the page itself included.
 const nodes = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodes)] : []);
 
-test('property: every section is named in the data with its place number, the same in both languages (R48, R50, R57)', () => {
+test('property: every section is named in the data with its place number, the same in both languages (R48, R57)', () => {
   for (const page of PAGES) sectionsOf(page).forEach((section, index) => {
     for (const language of LANGUAGES) assert.ok(section.name[language].startsWith(`0${index + 1} · `), `${page.id}: ${section.name[language]}`);
   });
 });
 
-test("property: a callout of a project page is its panel's own record, never an equal copy (R41, R50)", () => {
-  const withCallout = PAGES.filter((page) => page.callout);
-  assert.ok(withCallout.some((page) => page.id === 'tareas-hogar'));
-  for (const page of withCallout) assert.equal(page.callout, PANELS.find((item) => item.page?.href === `${page.id}/`).callout, page.id);
+test("property: a callout is its panel's alone: no project page holds one, nor repeats the text of any (R41, R50)", () => {
+  const callouts = PANELS.map((item) => item.callout).filter(Boolean);
+  assert.ok(callouts.includes(panel('tareas-hogar').callout));
+  for (const page of PAGES) {
+    assert.ok(nodes(page).every((node) => !('callout' in node)), page.id);
+    for (const language of LANGUAGES) for (const text of pageStrings(page)) {
+      assert.ok(callouts.every((callout) => !text[language].includes(callout[language])), `${page.id}: ${text[language]}`);
+    }
+  }
 });
 
-test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R49, R50, R57)', () => {
+test('property: a page that lists its areas or uses by name only shows no count of scenarios in either language, and its data holds no count and no share (R48, R49, R57)', () => {
   const byName = PAGES.filter((page) => sectionsOf(page).some((section) => section.uses?.every((use) => use.count === undefined)));
-  for (const id of ['germinator', 'tareas-hogar', 'menu']) assert.ok(byName.some((page) => page.id === id), id);
+  for (const id of ['germinator', 'menu']) assert.ok(byName.some((page) => page.id === id), id);
   for (const page of byName) {
     for (const node of nodes(page)) for (const key of ['count', 'share', 'scenarios']) assert.equal(node[key], undefined, `${page.id}: ${key}`);
     const badge = PANELS.find((item) => item.page?.href === `${page.id}/`).scenarios;
@@ -792,6 +800,13 @@ test('property: whatever is written, the published answer is one trimmed line of
   }
 });
 
-test('property: a project page holds sections or moments, never both, and only Mate, Tinta y Disparate holds moments (R48, R64)', () => {
-  for (const page of PAGES) assert.deepEqual([Boolean(page.sections), Boolean(page.moments)], [hasSections(page), !hasSections(page)], page.id);
+test('property: a project page holds sections, the moments of Mate, Tinta y Disparate or the parts of Tareas Hogar, one and no other (R48, R50, R64)', () => {
+  const KINDS = { sections: ['sections'], moments: ['moments'], parts: ['start', 'chore', 'late', 'rules', 'screens', 'removed', 'made'] };
+  const kindOf = { disparate: 'moments', 'tareas-hogar': 'parts' };
+  for (const page of PAGES) {
+    const kind = kindOf[page.id] ?? 'sections';
+    assert.equal(hasSections(page), kind === 'sections', page.id);
+    for (const [name, keys] of Object.entries(KINDS)) for (const key of keys) assert.equal(Boolean(page[key]), name === kind, `${page.id}: ${key}`);
+    if (kind === 'sections') assert.ok(page.sections.length > 0, page.id);
+  }
 });

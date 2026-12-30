@@ -305,76 +305,121 @@ test('R49, R5 (S26): no text of the page names or links a repository', () => {
 // ---------- R50: the Tareas Hogar page ----------
 
 const hogar = projectPage('tareas-hogar');
-const hogarPart = (id) => hogar.sections.find((item) => item.id === id);
+const HOGAR_REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
+// Every node of the data, itself included.
+const nodesOf = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodesOf)] : []);
 
-test('R50 (S3–S6): the header follows the panel; the repository is the page\'s, the panel links the page and not the repository', () => {
+test('R50 (S2, S3, S7): the header follows the panel and shows its capture; the panel links the page and not the repository', () => {
   const home = panel('tareas-hogar');
   assert.deepEqual([hogar.title, hogar.eyebrow, hogar.chapter], [home.title, home.eyebrow, 'software']);
   assert.deepEqual(hogar.documentTitle, both('Tareas Hogar — reimon.dev'));
-  assert.equal(hogar.back.href, '../#tareas-hogar');
-  assert.deepEqual(hogar.actions.map((action) => action.href), ['#contacto', 'https://github.com/neurohogar/tareas-hogar']);
+  assert.deepEqual(hogar.back, { href: '../#tareas-hogar', label: both('← Volver al portfolio', '← Back to the portfolio') });
   assert.deepEqual(hogar.capture, { src: home.shots[0].src, alt: home.shots[0].alt });
   assert.deepEqual(home.page, { href: 'tareas-hogar/', label: both('Ver más detalles →', 'See more details →') });
   assert.equal(home.link, undefined);
 });
 
-test('R50 (S6, S8, S16, S17): seven sections in order, each named without its number, and a heading of how it is tested with no count', () => {
-  assert.deepEqual(hogar.sections.map((item) => item.id), ['problem', 'safety', 'advisor', 'app', 'speed', 'tested', 'stack']);
-  assert.deepEqual(hogar.sections.map((item) => sectionName(item)), [
-    both('El problema', 'The problem'), both('Diseño basado en evidencia', 'Evidence-based design'), both('Cómo se usa', 'How it works'), both('La app', 'The app'),
-    both('Cómo evoluciona', 'How it evolves'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
-  ]);
-  assert.deepEqual(hogarPart('tested').title, both('Todo probado, de la fila al historial', 'Everything tested, from the row to the history'));
+test('R50 (S7): the page starts as a task of the app: the minimum leads to the contact and the first step to the chore', () => {
+  assert.deepEqual(hogar.start, {
+    minimum: { lead: both('Mínima:', 'Minimum:'), text: both('quedarte con esas dos frases.', 'keep those two sentences.'), action: { href: '#contacto', label: both('Hablemos', "Let's talk") } },
+    first: { lead: both('Primer paso:', 'First step:'), text: both('lavar la ropa, acá abajo.', 'do the laundry, right below.'), action: { href: '#tarea', label: both('Empezar ↓', 'Start ↓') } }
+  });
+  assert.deepEqual([hogar.chore.id, hogar.contact.id], ['tarea', 'contacto'], 'both jumps have where to land');
 });
 
-test('R50, R41 (S10): the callout of the page is the panel\'s own record, not a second copy of it', () => {
-  assert.ok(hogar.callout);
-  assert.equal(hogar.callout, panel('tareas-hogar').callout);
+test('R50 (S1, S6, S33), R41 (S31): the page is its own eight parts, those after the start with their address and heading in order, with no sections, figures or callout', () => {
+  const { start, chore, late, rules, screens, removed, made, contact } = hogar;
+  const parts = [start, chore, late, rules, screens, removed, made, contact];
+  assert.ok(parts.every(Boolean));
+  assert.deepEqual(Object.values(hogar).filter((value) => parts.includes(value)), parts, 'in the order of the page');
+  assert.deepEqual(parts.slice(1).map(({ id, title }) => [id, title]), [
+    ['tarea', both('Lo difícil no es acordarse: es empezar', 'The hard part is not remembering: it is starting')],
+    ['atraso', both('¿Y si se pasó la fecha?', 'And when the date slips by?')],
+    ['evidencia', both('Cuatro reglas, con su evidencia a la vista', 'Four rules, with their evidence in plain sight')],
+    ['pantallas', both('Tres pantallas. La primera ya la usaste.', 'Three screens. You have already used the first.')],
+    ['fuera', both('Lo que no se usa, se saca', 'What nobody uses comes out')],
+    ['hecha', both('Cómo está hecha', 'How it is made')],
+    ['contacto', both('¿Un producto que tiene que cuidar a quien lo usa?', 'A product that has to look after the people who use it?')]
+  ]);
+  for (const key of ['sections', 'moments', 'figures', 'callout']) assert.equal(key in hogar, false, key);
 });
 
-test('R50 (S13, S14, S15): four facts, the first one the number of tested areas and not of scenarios', () => {
-  assert.deepEqual(hogar.figures, [
-    { value: both('8'), label: both('áreas de la app con escenarios Gherkin, cada uno probado por mutación', 'areas of the app with Gherkin scenarios, each one tested by mutation') },
-    { value: both('4'), label: both('informes de investigación detrás del diseño', 'research reports behind the design') },
-    { value: both('0'), label: both('rachas, puntos o contadores de atrasadas', 'streaks, points or overdue counters') },
-    { value: both('3'), label: both('funciones retiradas porque no se usaban', 'features retired because nobody used them') }
-  ]);
-  assert.equal(hogar.figures[0].value.es, String(hogarPart('tested').uses.length));
+test('R50 (S8): the row of the chore says at each moment its step, its reason and what the history holds', () => {
+  const { id, title, lead, ...row } = hogar.chore;
+  assert.deepEqual(row, {
+    name: both('Lavar la ropa', 'Do the laundry'),
+    check: both('Completar Lavar la ropa', 'Complete Do the laundry'),
+    stepLead: both('Primer paso:', 'First step:'),
+    laterLead: both('Paso:', 'Step:'),
+    steps: [both('Separar la ropa blanca', 'Set the whites apart'), both('Poner el lavarropas', 'Start the washing machine'), both('Colgar la ropa', 'Hang the clothes')],
+    done: both('Hecho', 'Done'),
+    previous: both('Paso anterior', 'Previous step'),
+    minimum: { lead: both('Mínima:', 'Minimum:'), text: both('Solo una carga', 'Just one load'), action: both('Hice la mínima', 'I did the minimum') },
+    back: { lead: both('Vuelve el', 'Back on'), distance: both('en 7 días', 'in 7 days') },
+    undo: both('Deshacer', 'Undo'),
+    reasons: {
+      steps: [
+        both('Un solo paso a la vista, el más chico. Verlos todos juntos devuelve el agobio.', 'Only one step in view, the smallest. Seeing them all at once brings the overwhelm back.'),
+        both('El siguiente aparece recién cuando hace falta.', 'The next one shows up only when it is needed.'),
+        both('Queda el último. Y si hoy no da para más, la mínima también cuenta.', 'One left. And if that is all you have today, the minimum counts too.')
+      ],
+      whole: both('Sin confeti ni puntos. La app dice qué pasó y cuándo vuelve.', 'No confetti, no points. The app says what happened and when it comes back.'),
+      minimum: both('Una carga también es lavar la ropa. Queda anotada como mínima, no como un fracaso.', 'One load is doing the laundry too. It is logged as a minimum, not as a failure.')
+    },
+    history: { title: both('Historial', 'History'), empty: both('Todavía no completaste nada', 'You haven’t completed anything yet'), today: both('Hoy', 'Today'), minimum: both('Mínima', 'Minimum') }
+  });
 });
 
-test('R50 (S25, S62): four rules, four steps beside the task panel, three screens of which only the pending list is the panel\'s, and six dated rows', () => {
-  assert.deepEqual(hogarPart('safety').cuts.map((rule) => rule.title.es), ['Empezar cuesta menos', 'Cero culpa', 'Invitar, no ordenar', 'Tono adulto']);
-  assert.deepEqual(hogarPart('advisor').steps.map((step) => step.lead.es), ['Primer paso.', 'Versión mínima.', 'Sin culpa.', 'Vuelve sola.']);
-  const screens = hogarPart('app').screens;
-  assert.deepEqual(screens.map(({ src, title }) => [src, title.es]), [
-    ['assets/site/th-pending.webp', 'Pendientes'], ['assets/site/th-panel.webp', 'Panel de tarea'], ['assets/site/th-history.webp', 'Historial']
+test('R50 (S16, S17): the late date is a fixed example, each rule says how strong its evidence is, and the closing line claims no more than its source', () => {
+  assert.deepEqual(hogar.late.line, { due: both('Tocaba el lunes 13 20:00', 'Was due Monday 13 20:00'), ago: both('hace 2 días', '2 days ago') });
+  assert.deepEqual(hogar.rules.items.map(({ title, strength }) => [title, strength]), [
+    [both('Ni puntos ni premios', 'No points, no prizes'), both('Evidencia fuerte.', 'Strong evidence.')],
+    [both('Hacer menos también cuenta', 'Doing less counts too'), both('Evidencia fuerte.', 'Strong evidence.')],
+    [both('Ninguna racha', 'No streaks'), both('Evidencia moderada.', 'Moderate evidence.')],
+    [both('Un paso por vez', 'One step at a time'), both('Evidencia moderada, indirecta.', 'Moderate, indirect evidence.')]
   ]);
-  assert.deepEqual(screens[0].alt, panel('tareas-hogar').shots[0].alt);
-  assert.equal(hogarPart('advisor').capture.src, 'assets/site/th-panel.webp');
-  for (const { src } of screens.slice(1)) assert.ok(onlyOnThePage(src), `${src} left the panel`);
-  assert.deepEqual(hogarPart('speed').rows.map((row) => row.tag), [
-    both('12 nov', '12 Nov'), both('13 nov', '13 Nov'), both('15 nov', '15 Nov'), both('17 nov', '17 Nov'), both('20 nov', '20 Nov'), both('24 nov', '24 Nov')
+  assert.deepEqual(hogar.rules.unknown, both(
+    'Lo que no encontré estudiado: las tareas del hogar en adultos con altas capacidades. Ahí la app es una hipótesis, y la pone a prueba el uso.',
+    'What I found no study of: household chores in gifted adults. There the app is a hypothesis, and daily use puts it to the test.'
+  ));
+});
+
+test('R50, R58 (S18, S19, S34): two screens that live only on this page, and the three features that were removed', () => {
+  assert.deepEqual(hogar.screens.items.map(({ src, alt, title }) => [src, alt, title]), [
+    ['assets/site/th-panel.webp', both('Panel de tarea con primer paso, otros pasos y versión mínima', 'Task panel with first step, further steps and minimum version'), both('Tarea', 'Task')],
+    ['assets/site/th-history.webp', both('Historial agrupado por día con una mínima marcada', 'History grouped by day with one minimum marked'), both('Historial', 'History')]
+  ]);
+  for (const { src } of hogar.screens.items) assert.ok(onlyOnThePage(src), `${src} left the panel`);
+  assert.deepEqual(hogar.removed.items, [
+    { name: both('Etiquetas', 'Labels'), why: both('Nadie las usaba.', 'Nobody used them.') },
+    { name: both('Nivel de esfuerzo', 'Effort level'), why: both('Tampoco.', 'Nobody used it either.') },
+    { name: both('Anotaciones', 'Annotations'), why: both('No ayudaban y se prestaban a confusión.', 'They did not help, and they were ambiguous.') }
   ]);
 });
 
-test('R50 (S26, S27): eight areas by name only, in their written order; the page data holds no count of scenarios and no share', () => {
-  const { uses, more } = hogarPart('tested');
-  assert.deepEqual(uses, [
-    both('Estado y textos sin culpa', 'Guilt-free status and texts'), both('Primer paso y pasos', 'First step and steps'), both('Versión mínima', 'Minimum version'),
-    both('Horarios, recurrencia y orden', 'Schedules, recurrence and order'), both('Posponer, pausar y reprogramar', 'Snooze, pause and reschedule'),
-    both('Edición y cambios sin guardar', 'Editing and unsaved changes'), both('Historial, avisos y deshacer', 'History, notices and undo'), both('Carga y actualizaciones', 'Loading and updates')
-  ].map((name) => ({ name })));
+test('R50 (S20): the page holds no count of scenarios and no share, though its panel\'s badge has one', () => {
+  for (const node of nodesOf(hogar)) for (const key of ['uses', 'count', 'share', 'scenarios']) assert.equal(key in node, false, key);
   const { scenarios } = panel('tareas-hogar');
+  assert.ok(scenarios > 0);
   for (const text of pageStrings(hogar).flatMap(({ es, en }) => [es, en])) {
     assert.ok(!text.includes(String(scenarios)), text);
-    assert.doesNotMatch(text, /\d\s+(escenarios|scenarios)/i);
+    assert.doesNotMatch(text, /\d\s*(escenarios|scenarios)/i);
   }
-  assert.equal(more.href, '../bdd-pipeline/');
 });
 
-test('R50 (S13–S15): the chips are names, and the contact has the address and the way back', () => {
-  assert.deepEqual(hogarPart('stack').chips.map((chip) => chip.es), ['SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0']);
-  assert.deepEqual(hogar.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#tareas-hogar']);
+test('R50 (S20, S21, S22): the technologies are names, the same in both languages, and the page\'s seven links are these, the repository included', () => {
+  assert.deepEqual(hogar.made.chips, ['SvelteKit', 'TypeScript', 'Vite', 'Firebase Auth', 'Firestore', 'PWA', 'Vitest', 'Playwright', 'AGPL-3.0'].map((name) => both(name)));
+  assert.deepEqual(hogar.made.links, [
+    { href: HOGAR_REPOSITORY, label: both('Ver el código en GitHub ↗', 'View the code on GitHub ↗') },
+    { href: '../bdd-pipeline/', label: both('Ver cómo funciona bdd-pipeline →', 'See how bdd-pipeline works →') }
+  ]);
+  assert.deepEqual(hogar.contact.actions, [
+    { href: `mailto:${PROFILE.email}`, label: both(PROFILE.email) },
+    { href: '../#tareas-hogar', label: both('Volver al portfolio', 'Back to the portfolio') }
+  ]);
+  assert.deepEqual(nodesOf(hogar).map((node) => node.href).filter(Boolean).sort(), [
+    '#contacto', '#tarea', '../#tareas-hogar', '../#tareas-hogar', '../bdd-pipeline/', HOGAR_REPOSITORY, `mailto:${PROFILE.email}`
+  ].sort());
 });
 
 // ---------- R51: the Turnero del CED page ----------
