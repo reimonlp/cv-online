@@ -32,10 +32,22 @@ The task it belongs to: `odd/tasks/tareas-page.md`.
 - D20 (2026-12-30, orchestrator): the unit tests the sample turns red, 25 in all, were listed and not examined. **core** and **ui** go through them one by one and say in their commit what each was: a test of the old R50 (rewritten), a check over every page's sections (it covers the pages that have them, and this page gets checks of its own) or a defect of the sample (mended).
 - D21 (2026-12-30, orchestrator): the CV does not change, and neither does `docs/cloudflare.md`: the address is the same.
 - D22 (2026-12-30, orchestrator): the sample stays on its branch until the scenarios are approved.
+- D23 (2026-12-30, analyst): corrects D10. The browser's Back brings the fresh row too, as R64's live answer does. The sample does not: Chromium restores the page as it was left, with the row completed.
+- D24 (2026-12-30, analyst): corrects D13. From 360px up, 360x640 being one of R14's sizes, no moment of the row (a step, completing, undoing) moves what is under it. In the sample the page moves up to 25px from 360 to 380px and 23px at the last step from 430 to 490px, so **ui** gives the row more room.
+- D25 (2026-12-30, analyst): completes D11. The buttons answer Enter and Space, and the checkbox Space, as native ones do; the checkbox keeps the focus when it is the one pressed. On completing, the day the chore comes back is announced with the reason: in the sample only the reason is. On arrival nothing is announced.
+- D26 (2026-12-30, analyst): completes D12. The exception is ten texts of `chore`, and §7 of the spec says it: `laterLead`, the second and third of `steps`, both texts of `back`, the second and third of `reasons.steps`, `reasons.whole`, `reasons.minimum` and `history.minimum`. A search for the last one finds "Mínima:" and passes, so it is named by hand.
+- D27 (2026-12-30, analyst): a disabled control meets R11 as well, whose only exception is the Pyzza! wordmark. The sample paints the row's disabled buttons at 3.56 to 1, with scripts off and until the module loads. With scripts running nothing changes in the approved design.
+- D28 (2026-12-30, analyst): completes D4. The hero's label is in one colour, the muted #5d655f, as it is written and not in capitals: "Software" does not take the chapter colour of R4, as in R64. The page declares itself light to the browser, with #f7f5f0 as its theme colour.
+- D29 (2026-12-30, analyst): completes D5. The files are the app's own, of Atkinson Hyperlegible Next, and the page's text calls it "Atkinson Hyperlegible", as the app's README does. Everything but the language toggle is set in it, the technologies included, which are one line of names split by "·" and not chips. The files have no arrows and no "✓", which the system's font draws: no other file is loaded for them.
+- D30 (2026-12-30, analyst): completes D17. Besides the language toggle the page has seven anchors: two to `../#tareas-hogar`, the jumps `#tarea` and `#contacto`, the `mailto:`, `../bdd-pipeline/` and the repository, the only one that opens a new tab. The page still shows no count of scenarios.
+- D31 (2026-12-30, analyst): completes D9. The return day, "Hoy" and the hour are those of the moment of completing, and stay so while the row is completed, past midnight included. The late date ("Tocaba el lunes 13 20:00 · hace 2 días") is a fixed example, not reckoned. The row changes at once, with no animation in any mode (R21).
+- D32 (2026-12-30, analyst): completes D3 and D16. These also speak of the old page and change with R50: R48 (its opening sentence and "Content as data", which name `disparate/` as the only page that is light and has no `sections`), R58 (the "Where the rest went" row: both captures are now in the page's screens), R59 (the shared elements and the list of what crosses with the fade), §6 ("Project pages") and §7 (D26). The comment of scenario 10 of `features/disparate-page.feature` calls that page the one light page of the site.
 
 ## Open questions
 
-None.
+- **Q1** (analyst, for the user). "Hecho" moves when it is pressed: "Paso anterior" appears before it, as in the app (its spec, §6.1). Pressing again in the same place lands on "Paso anterior" and goes back to the first step, over and over. Measured on the sample in 11 of 14 cases (seven sizes from 360x640 to 1920x1080, two languages).
+  - **a** (recommended): "Hecho" keeps its place. The step's buttons go on a line of their own under it, at the right, in the app's order. Tried on a copy of the sample: three presses in one place complete the chore in the 14 cases. The row looks different from the approved sample.
+  - **b**: it stays as approved and as in the app. Whoever presses twice without moving goes back a step.
 
 ## Artifacts
 
