@@ -5,7 +5,7 @@
 
 Feature: First frame
 
-  # The build prerenders the portfolio and every project page in each language: each arrives with its content already in the page; Tareas Hogar's keeps ten texts for the later moments of its chore, which Tareas Hogar page 69 names (§7, R60, R50).
+  # The build prerenders the portfolio and every project page in each language: each arrives with its content already in the page; Tareas Hogar's keeps ten texts for the later moments of its chore, which Tareas Hogar page 69 names, and Pyzza!'s keeps six for a moved price or another ingredient, which Pyzza! page 96 names (§7, R60, R50, R55).
   @s23
   # First frame 1
   Scenario: First frame 1

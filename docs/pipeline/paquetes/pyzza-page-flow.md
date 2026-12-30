@@ -223,26 +223,173 @@ Quoted from `docs/spec.md`. D21 and D23 are about how the roles work and add no 
 
 ## Artifacts
 
+- Gherkin: `features/pyzza-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S28, S29, S30, S33, S34, S37, S40, S41, S42), rewritten, 73 scenarios: 1 to 9, 12, 25 to 28, 30 and 32 keep their number and their subject; 40 to 96 are new; 10, 11, 13 to 19, 21 to 24, 29 (how the old page printed, D20) and 33 to 39 are retired with the old page, their numbers not reused. `features/view-transition.feature` (S1, S38, S39, S40): 2, 3 and 13, by rows, and the comment of 4. `features/panels-variety.feature` (S31, S36, S37): 14, two rows less, and 15, where the receipt is nowhere. `features/pyzza-panel.feature` (S25, S27, S31, S32): 13, by rows, and the comment of 3; 15, how the panel prints, is not changed. `features/first-frame.feature` (S23, S41): the comment of 1; 6 has its row for this page already. `features/project-page.feature` (S6, S40): 51, not changed, but red on the sample until its step reads a page with no `sections`. `features/reibot-page.feature` (S26, S35): 26, not changed and green.
+- QA: `qa/online-cv.md`, Flow 42 (rewritten, 23 steps) and Flow 11 steps 1 and 2, Flow 12 step 2f (new), Flow 19 step 2, Flow 21 step 11, Flow 44 step 1, Flow 46 step 8, Flow 47 step 3, Flow 48 step 5.
+- Missed by D39 and changed here: the rows of Pyzza panel 13 and QA Flow 19 step 2 (the worked examples, S32), the comments of First frame 1 and View transition 4, and Project page 51.
+- Every amount and price of the scenarios comes from the tables of S8 and S12 to S15 or from `src/core/costing.mjs` of the sample, run with `node`; the two agree on every row of the spec.
+- Pending: `first-frame`, `panels-variety`, `project-page`, `pyzza-page`, `pyzza-panel`, `view-transition`, and `reibot-page`, which is green and is listed only because the gate asks that every feature named above be pending. The whole acceptance and hardening suites were run on the sample with the old scenarios: only the first six were red, and hardening was green.
+
 ### Traceability (@s ↔ test)
 
+- S1: pyzza-page «Pyzza! page 1», «Pyzza! page 2», «Pyzza! page 3», «Pyzza! page 5», «Pyzza! page 26», «Pyzza! page 27», «Pyzza! page 28», «Pyzza! page 32», «Pyzza! page 40», «Pyzza! page 42»; QA Flow 42 steps 1, 2, 5 and 21
+- S2: pyzza-page «Pyzza! page 6», «Pyzza! page 49»; QA Flow 12 step 2f (what each card shows)
+- S3: pyzza-page «Pyzza! page 7», «Pyzza! page 8»; QA Flow 42 step 2
+- S4: pyzza-page «Pyzza! page 4», «Pyzza! page 7», «Pyzza! page 28», «Pyzza! page 43», «Pyzza! page 44», «Pyzza! page 45», «Pyzza! page 73», «Pyzza! page 84»; QA Flow 3; QA Flow 42 steps 1, 15 and 19
+- S5: pyzza-page «Pyzza! page 46», «Pyzza! page 47», «Pyzza! page 48»; QA Flow 11 step 2 (what each page requests); QA Flow 42 step 1
+- S6: pyzza-page «Pyzza! page 41», «Pyzza! page 42»; QA Flow 42 step 5
+- S7: pyzza-page «Pyzza! page 9», «Pyzza! page 12», «Pyzza! page 42», «Pyzza! page 44», «Pyzza! page 51», «Pyzza! page 52»; QA Flow 42 steps 3 and 4 (that nothing of the copy is over the pizza, only there); QA Flow 44
+- S8: pyzza-page «Pyzza! page 4», «Pyzza! page 41», «Pyzza! page 50», «Pyzza! page 53», «Pyzza! page 54», «Pyzza! page 55», «Pyzza! page 56», «Pyzza! page 57», «Pyzza! page 77»; QA Flow 42 step 6
+- S9: pyzza-page «Pyzza! page 57», «Pyzza! page 58», «Pyzza! page 59», «Pyzza! page 60»; QA Flow 42 step 7
+- S10: pyzza-page «Pyzza! page 61», «Pyzza! page 62»; QA Flow 42 step 8
+- S11: pyzza-page «Pyzza! page 41», «Pyzza! page 50», «Pyzza! page 63», «Pyzza! page 64», «Pyzza! page 65», «Pyzza! page 66»; QA Flow 42 step 9
+- S12: pyzza-page «Pyzza! page 66», «Pyzza! page 69», «Pyzza! page 70», «Pyzza! page 78»; QA Flow 42 steps 9 and 11
+- S13: pyzza-page «Pyzza! page 67», «Pyzza! page 68», «Pyzza! page 79»; QA Flow 42 step 9
+- S14: pyzza-page «Pyzza! page 68», «Pyzza! page 69», «Pyzza! page 70», «Pyzza! page 71»; QA Flow 42 step 10; the unit tests of `src/core/costing.mjs` (the two tables)
+- S15: pyzza-page «Pyzza! page 65», «Pyzza! page 68», «Pyzza! page 69», «Pyzza! page 70», «Pyzza! page 72», «Pyzza! page 73», «Pyzza! page 74», «Pyzza! page 75», «Pyzza! page 76», «Pyzza! page 83»; QA Flow 42 steps 10 and 11
+- S16: pyzza-page «Pyzza! page 28», «Pyzza! page 65», «Pyzza! page 66», «Pyzza! page 74», «Pyzza! page 78», «Pyzza! page 79», «Pyzza! page 80», «Pyzza! page 81», «Pyzza! page 82», «Pyzza! page 83», «Pyzza! page 84», «Pyzza! page 86», «Pyzza! page 94»; QA Flow 42 steps 15, 16 and 17
+- S17: pyzza-page «Pyzza! page 85»; QA Flow 42 steps 12 (that nothing moves, only there) and 13 (that no focused control is covered, only there)
+- S18: pyzza-page «Pyzza! page 65», «Pyzza! page 86», «Pyzza! page 87»; QA Flow 42 step 14 (the real back/forward cache, only there)
+- S19: pyzza-page «Pyzza! page 41», «Pyzza! page 88», «Pyzza! page 89», «Pyzza! page 90», «Pyzza! page 91»; QA Flow 42 step 20
+- S20: pyzza-page «Pyzza! page 25»; QA Flow 42 step 21
+- S21: pyzza-page «Pyzza! page 12», «Pyzza! page 26»; QA Flow 42 step 21; QA Flow 44 step 1
+- S22: pyzza-page «Pyzza! page 92», «Pyzza! page 93»; QA Flow 11 step 1; QA Flow 42 step 23
+- S23: pyzza-page «Pyzza! page 94», «Pyzza! page 95», «Pyzza! page 96»; first-frame «First frame 1», «First frame 6»; QA Flow 42 steps 18 and 19; QA Flow 48 step 5
+- S24: pyzza-page «Pyzza! page 30», «Pyzza! page 32»; pyzza-panel «Pyzza panel 1», «Pyzza panel 2», «Pyzza panel 7», «Pyzza panel 8», «Pyzza panel 9», «Pyzza panel 10» (unchanged); QA Flow 21; QA Flow 42 step 2
+- S25: pyzza-panel «Pyzza panel 12», «Pyzza panel 13»
+- S26: reibot-page «reiBOT page 26» (unchanged; bdd-pipeline has no print scenario)
+- S27: pyzza-panel «Pyzza panel 15» (unchanged); QA Flow 21 step 11
+- S28: pyzza-page «Pyzza! page 47», «Pyzza! page 48»; QA Flow 11 step 2
+- S29: pyzza-page «Pyzza! page 4», «Pyzza! page 46»; QA Flow 42 step 1
+- S30: pyzza-page «Pyzza! page 57»; QA Flow 42 step 17
+- S31: pyzza-panel «Pyzza panel 3»; panels-variety «Panels variety 15»; QA Flow 21
+- S32: pyzza-panel «Pyzza panel 13»; QA Flow 19 step 2
+- S33: pyzza-page «Pyzza! page 2», «Pyzza! page 40»
+- S34: pyzza-page «Pyzza! page 2», «Pyzza! page 40»
+- S35: reibot-page «reiBOT page 26» (unchanged)
+- S36: panels-variety «Panels variety 15»; QA Flow 46 step 8
+- S37: pyzza-page «Pyzza! page 90», «Pyzza! page 92»; panels-variety «Panels variety 14», «Panels variety 15»; QA Flow 46 step 8
+- S38: view-transition «View transition 2», «View transition 3»; QA Flow 47 step 3
+- S39: view-transition «View transition 4», «View transition 13»; QA Flow 47 step 3
+- S40: pyzza-page «Pyzza! page 41», «Pyzza! page 42»; project-page «Project page 51»; view-transition «View transition 1», «View transition 5»
+- S41: pyzza-page «Pyzza! page 96»; first-frame «First frame 1»
+- S42: pyzza-page «Pyzza! page 96»; QA Flow 48 step 5
+
 ## core
-Allowed edits (add `acceptance/oracle.ts` when a list it mirrors from `src/core/` changes):
+**Allowed edits**: `src/core/page-pyzza.mjs`, `src/core/costing.mjs`, `src/core/pages.mjs`, `src/core/page-parts.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `acceptance/oracle.ts`
+**Rules**: S1, S2, S7, S8, S11 to S16 (their data and their sums), S19, S20, S22 (the entries of `IMAGES`), S31, S34, S41, S42.
+- The sample comes merged into the branch (the package's introduction, `docs/pipeline/design-gate.md` step 6), commit `b61e2c7`: do not rewrite it. Compare its data with the tables of the scenarios, which are the spec's words.
+- D40: two toppings of the sample are old. "Choclo y verdeo" ends in ", aceitunas negras" / ", black olives" and "Tomate y ajo" in ", aceitunas verdes" / ", green olives" (Pyzza! page 67).
+- `src/core/costing.mjs` has no tests yet. No scenario reads S14's tables directly, so its unit tests do: the ten preparations (pizzas they make, minutes, what they take, the rest) and the eleven pizzas, at the 2021 prices and with one price moved; the ends of the six ranges (D28); the six at their lowest and at their highest. Three edges that a wrong order of rounding breaks:
+  - The price comes from the sum before it is rounded: with lemon at $398 the Escabeche shows a cost of $225,00 and is $650, at $399 it is $700. With olive oil at $748 "Tomate y ajo" is $650, at $749 it is $700 (Pyzza! page 71).
+  - The bill's $500,46 is the other way round, three times the $166,82 shown (S8): that one is not `costing`'s.
+  - A preparation's minutes are paid whole by each pizza, and once even with two shares ("Morrones asados").
+- `margaritaReceipt` of `src/core/panels.mjs`: the receipt is nowhere on the site (S31), and only two of its amounts are read, by the bill. Its title, its note and its row labels are texts nothing shows. Give the bill its amounts without them and take out what is left with no use, with its test; the comment that sends the captures and the receipt to `/pyzza/` too. `ticket` of `src/ui/render.mjs` and its styles are ui's.
+- D35: in `IMAGES` go `pyzza-recetas`, `pyzza-preparaciones` and `pyzza-ingredientes`. `pyzza-ingredientes-lista.webp` stays. The ten files themselves are ui's.
+- D21: the gate of this role runs `tests/ui/` too, so the 27 tests the sample turns red are green here. Go one by one and say in the commit what each was. As run on `b61e2c7`:
+  - Tests of the old R55, rewritten from the new one, **core**: `tests/core/pages.test.mjs` (5), "the header follows the panel, shows its costing capture…" (S4–S8, S19, S23), "six numbered sections in order…" (S70), "four steps with no code…" (S11–S14, S84), "the rules section prints the Margarita receipt…" (S71, S72) and "the chips are names…" (S3, S15–S17); `tests/core/panels.test.mjs` (1), "the receipt is printed under the cards…" (S22, S72); `tests/ui/render.test.mjs` (1), "the Pyzza! panel: its wordmark and its one link…", of which the panel's half stays.
+  - Checks over every page's sections, **core**. `hasSections` of `tests/core/sections.mjs` names two pages with none: with `pyzza` there, most turn green; none may turn green by covering no page, and this page gets checks of its own. `tests/core/pages.test.mjs` (3): "every section is called as a ticket…" (R51), "every page names its sections without the number…" (R48; it also calls the old helper `pyzzaPart`), "each Curso Inicial section carries its week label…" (R53). `tests/core/properties.test.mjs` (11): "every course taught links once…", "every project page has both languages in every text…", "every image of a project page is its panel's…", "a section that draws its parts over a figure…", "a section name loses its number…", "a step mark is human or loop…", "a section has a call exactly when…", "every section is named in the data…", "a page that lists its areas or uses by name only…", "the form of a merge marks…" and "a project page holds sections, the moments… or the parts of Tareas Hogar…" (this one gains `served`, `bill`, `prices` and `made`, S34). `tests/ui/project.test.mjs` (2): "every page renders its data in either language…" and "the Menú page states the width of its month alone…" (R57), whose last lines read the old `.pz-window img`.
+  - What the sample leaves undone or the new rules change, **core** unless said:
+    - `tests/core/properties.test.mjs`, "every image a project page names is a registered one…": the sample does not register its photos. Register them, and allow an entry with no narrower copies: today `IMAGES` always asks for `srcset` and `sizes`.
+    - `tests/core/properties.test.mjs`, "a crop on a project page is part of the capture it names…", and the end of `tests/ui/render.test.mjs`, "large images offer their narrower copies…": both ask for a crop that names its whole capture, and D35 takes the only one out of the site. The two clauses go; what the second says of `srcset` stays.
+    - `tests/ui/build.test.mjs`, "the HTML of each page carries every text of its data…": six texts are excepted by name (S42), the `pack` of `yeast` and of `olive`, `says.same`, `says.one`, `says.many` and `says.all`, with the count of six for this page beside Tareas Hogar's ten. It fails if the HTML does carry one of them, or lacks any other. The list is written by hand, not worked out from the page. `says.many` holds a `{n}` in the data: no form of it, with any number, is in the HTML.
+    - **ui**, not in these 27: `tests/hardening/` gains the tests of `src/ui/prices.mjs`.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The steps of this page in a module of their own, `acceptance/steps/pyzza.ts`, as `tendal.ts` and `tareas.ts` are; what they share is written once. `tareas.ts` has for its own page, with the same words: the ground of a part, one piece's colour, the colour scheme, the typeface of a piece, the files of the typeface, the label not in capitals, the button that is filled or outlined and jumps, the parts with their address and heading, the lead of a part, the paragraphs and the technologies of how it is made, `scripts are off`, `the scripts of the … are <state>`, `everything outside … is as with scripts`, `I come back to the … by <way>`, storage, `has sent nothing`, `has announced nothing`, and the texts missing from the HTML.
+- Goes, with the old page:
+  - in `project.ts`, the Pyzza! definitions no feature calls: ground with the two glows, light blue accent, the header's window, centred hero, menu lines, cards of section 03, receipt, steps, items of section 04, screens of section 05, window of section 02, the cropped image; Pyzza! leaves the alternations that name the pages with screens or name lines, `ROUND_PAGES`, `figureOf`, and `SUBJECTS` where its `mono` is `main .tag`, which is no more.
+  - in `index.ts`, the steps of the Margarita receipt; in `pieces.ts`, what no scenario names now. The scenario that says the receipt is nowhere needs a piece that means it wherever it might be drawn, not only `main .ticket`.
+- Shared steps that read the old page:
+  - `the <project> project page is laid out in <layout>` (Project page 51) and `everyText` read `sections`; `showsAll` of `flow.ts` (First frame 1 and 6) too, and there the six texts of S42 are not on the page as it arrives. The page writes some texts of its data as one line: the ingredient with its pack ("Harina, el kilo"), "antes $500", the technologies, and the rounding under a label.
+  - `flow.ts`: `SHARED` loses the costing window. The pieces of View transition 13 gain, for Pyzza!, pitch, header button (the two), pizza (the hero's), cut pizza, bill, menu and window (the two of `#app`).
+  - `the <page> <shows> the <piece>` (Panels variety 15) is now `the <page> does not show the <piece>`, with no column.
+  - `the pizza venture entry of cv.html does not name "<example>"` (Pyzza panel 13, `index.ts`): it asks that each example be in the data of the page, and has to go on doing so with "166,82", "500,46" and "95 %", or a mutated cell would pass.
+  - `dist/ does not ship <file>` (`photo.ts`): it accepts the former kiosk photo only. It also takes the ten files of S22, listed in `oracle.ts`, and fails on any other name.
+  - The label, the title, the pitch, the back link, the contact and the anchors: check that they hold with the new markup. `the title … is the Pyzza! panel's wordmark` now quotes "zza!".
+- New forms, P being "Pyzza! project page". The menu part:
+  - `I pick "<ingredient>" on the P`; `I move "<ingredient>" to <price> on the P`: picks it by its radio if it is not the one picked, moves the slider and ends the move, as a visitor does. A name that is none of the six, or a price out of the slider's range, makes the step fail: the browser would clamp it in silence.
+  - `I move the six ingredients of the P to their <end> price` (`lowest`, `highest`); `I drag the slider of the P to <price>` (`input` only) and `I let go of the slider of the P` (`change`); `I press <keys> on the slider of the P` (`the right arrow twice`, `the right arrow five times`, `the right arrow and then the left arrow`, `End and then the left arrow`, `Home`: jsdom does not move a slider with the keys, so the step does what the browser does, an `input` and a `change` at each press that moves it); `I press "<reset>" on the P`, only if the button is in view.
+  - `the ingredients of the P read, in order, "<ingredients>"`; `ingredient <position> of the P is "<ingredient>" at "<price>", the only one picked`; `ingredient <position> of the P is a native radio button of the group "<group>", named "<radio>"`; `the price picked on the P reads "<price>" and "<ingredient>, <pack>"`
+  - `the slider of the P stands at <price> and goes from <lowest> to <highest>`; `the slider of the P is a native one, a peso a step, named "<ingredient>", with its value read "<value>"`; `the slider of the P still answers`
+  - `the three costs of the P read "<base>", "<cheese>" and "<margarita>"`; `the menu of the P reads, in its order, "<menu>"`; `the sentence of the P reads "<sentence>"`; `the price of "<pizza>" on the P reads "<read>"` (what is shown and in the accessibility tree: "antes $600 $650" once it moved, "$600" before); `no ingredient and none of the three costs of the P says what it was`
+  - `the menu part of the P is as on arrival: "<picked>" picked, the 2021 prices, no button and nothing announced`; `the six ingredients, the three costs and the menu of the P are at the 2021 prices, none in the accent` (against `oracle.ts`, not the page's own data); `the ingredients|costs|pizzas … of the P in the accent #f4b73f are, and are only, <list>` (a list of quoted names, or `none`)
+  - `the button "<reset>" of the P is <button>` (`shown`, `hidden`); `the menu part of the P holds, in order and only, …`; `"<costs>" of the P holds, in order and only, "<first>", "<second>" and "<third>"`
+  - `pizza <position> of the menu of the P is "<pizza>", with "<toppings>", at "<price>"`; `every pizza of the menu of the P is a heading, its name, then its toppings and its price`; `the photos of the menu of the P are hidden from assistive technology`; `every photo of the menu of the P is shown <shown> pixels wide, from a file no wider than <file> pixels` (the width of the file itself)
+  - `the P has announced, politely and only, <sentences>` (one or more quoted, joined by `and then`): every time a polite live region that was there before the move is written, a region written again with the same text included, is an announcement. That is what makes 82 red on the sample. `the last thing the P has announced, politely, is "<sentence>"`
+  - `the slider of the P is <where>` (`in view`, `out of view`), `focus is on the slider of the P` and `the P has <scrolled>` (`not scrolled`, `scrolled to the slider`): jsdom has no layout, so the first says where the slider's box is, and the last looks at the scroll the page asked for
+  - `Tab goes through the menu part of the P in this order and no other: <controls>` (of the six radios, only the one picked)
+  - `every text of the menu part of the P reaches 4.5 to 1`; `every control of the menu part of the P has a touch target…` (the target of a radio is its label); `the radio buttons and the slider of the P are disabled`; `pointing at a disabled control of the P shows the ordinary pointer and underlines nothing`; `the button "<reset>" and the "<before>" of each pizza of the P are in the page, hidden from sight and from assistive technology`
+- The rest of the page:
+  - `the page data of the P in src/core has the part "<part>"`; `… holds neither sections, figures nor a callout`; `the P holds, in order and only, the hero, the bill, the menu, how it is made and the contact`; `the hero copy of the P holds, …`; `the P has no section name lines, no figures and no callout`
+  - `the focus ring of the <control> of the P is <colour>`; `the P takes <face> from assets/fonts/<file> alone`; `no text of the <page> is set in the typeface files of the P`
+  - `header button <position> of the P reads "<button>", is <look> and jumps to <address>`; `the hero of the P shows the photo "<photo>", a square file drawn round, as tall as wide` (the file is square: red on the sample, 696 by 700); `the price card on the pizza of the P reads "<name>", "<price>" and "<when>"`; `the pizza of the hero of the P sits <place> the copy`
+  - The bill: `cost <position> of the bill of the P is "<cost>" at "<amount>"`; `under cost <position> …|under total 3 of the bill of the P it reads "<line>"`; `only four costs … have a line under them`; `total <position> of the bill of the P reads "<total>" and "<amount>"`; `total 3 … is in the largest type of the bill`; `the ten costs of the bill of the P add up to "<cost>"` (added in cents); `three times the cost of the bill of the P is "<margin>", which rounded to the nearest $50 is "<price>"`; `screen readers get the bill of the P as label and value pairs`
+  - The cut pizza: `… has ten portions`, `… has six price cards`; `portion <position> of the cut pizza of the P goes from <from> to <to> degrees and shows <look>` (read from the path of the portion, to a tenth of a degree, clockwise from the top); `the price card on portion <position> … reads "<name>" and "<amount>"` (the portion it is on is the one under its place, not the order of the cards); `the cut pizza of the P and its price cards are hidden from assistive technology`; `the cut pizza of the P stands <place> and <moves> while the bill goes by`
+  - `I <action> on the P` (`point at the line "…"`, `point at the portion "…"`, `… and then at the line "…"`, `… and then away from the bill`) and `the portions of the P pulled out, each with its line underlined in #f4b73f, are, and are only, <pulled>`; `the browser <has> scroll-driven animations` (`has`, `has no`: what its `@supports` answers), `the cut pizza of the P is <cut>` and `a portion pointed at on the P comes out <out>`
+  - `the menu of the P stands <place> the rest of its part`; `the <block> of the P <moves> while the menu goes by`: from the declared `position: sticky` under each `@media`, the height of the window included. `390x480` and `390x479` are the two sides of the edge.
+  - `window <position> of how the app of the P is made shows the capture "<capture>", headed "<header>"`; `no capture of the P is a button`; `the two windows … stand <place>`; `the ingredients list of the P is shown from its top`
+  - `no image registered in src/core ships <file>` (the full image and its narrower copies); `the HTML of the P in <language> carries every text of its page data but the six of a moved price or another ingredient`
+- In `acceptance/oracle.ts`, from the spec and not from the page: the six texts of S42 in both languages, the parts and their addresses, the colours, the six ingredients with their ranges, the 2021 menu and the ten files.
+- `pendientes.txt`: what is green leaves it here, `reibot-page` first, which nobody changed. `pyzza-page` stays until ui, red on the sample where the decisions are not met yet: 46 (the code of the language toggle), 51 (the photo is not square), 82 (each press announces), 83 (scrolls only if it has to), 85 (`390x479`, `640x360`, `844x390` and `960x540`), 86 (Back keeps the ingredient and the announcement), 92 (the ten files), 93 (files of 192px), 94 (the value the slider reads is not in the HTML) and 95 (hand and underline). `view-transition` too, if the shared name of the window is still in `src/ui/styles.css`. Any other red is of the step, or a finding for ui.
 
 ## ui
-Allowed edits:
-QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts):
+**Allowed edits**: `src/ui/prices.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/ui/render.mjs`, `src/pages/pyzza.mjs`, `src/core/rules.mjs` (only the size of an image that changes), `pyzza/index.html`, `assets/fonts/archivo.woff2`, `assets/site/` (the `pyzza-` images), `assets/og/pyzza.jpg`, `assets/og/en/pyzza.jpg`, `scripts/fit.mjs`, `scripts/check-arch.mjs`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: S1 to S24, S28 to S31, S38, S39.
+- What the user saw stays as approved (D2). What the sample does not meet, each by its decision, as the analyst measured it:
+  - D25: from 360px up nothing under the slider moves, nor the slider itself. In the sample, picking "Levadura nutricional" moves it and all under it 16px up to 410px wide and "Aceite de oliva" up to 395px (in English, "Nutritional yeast" up to 375px); a yeast price of four digits, 16px from 415 to 440px wide (380 to 405 in English) and, in Spanish, 15px from 960 to 1050px, 1024x768 included; with the six at their highest, prices such as "$1200" wrap the toppings again and the page grows up to 42px in Spanish and 61px in English from 360 to 470px wide. D40 makes two toppings longer: measure with them. Every width from 360 to 480 and from 960 to 1100, in both languages: picking each of the six, one price and the six along their whole range, and the reset.
+  - D26: `.pz-dial` is sticky at any height. Below 960px it stays in view only if the window is at least 480px tall; from 960px, `.pz-bench` only where it fits whole. In the sample bar and slider take 228px, leave 162px of menu at 844x390 and 132px at 640x360 and cover more than half of the focused "Volver a los precios de 2021"; at 960x540 that button is out of sight until the part ends (the column needs 640px). No focused control is covered by the bar or by the slider, at any size, with Tab and Shift+Tab.
+  - D26, on resetting: the sample always focuses the slider with `preventScroll`. The page scrolls if the slider is out of view, and only then.
+  - D24: on `pageshow` with `persisted` the sample brings the 2021 prices but keeps the ingredient picked and the text of the live region. Back to "Harina", with the region empty. "Volver a los precios de 2021" does keep the ingredient.
+  - D27: the announcement is written at each press, also when the sentence is the same: only when it says something new. `aria-valuetext` is set by script only: it is in the HTML too, "$45 el kilo".
+  - D31: with scripts off or not yet run, `.pz-supplies label` keeps its hand and its underline on hover, and the slider its grab: the ordinary pointer and no underline while they are disabled. Their look stays, at 7.79 to 1.
+  - D34: from 960 to about 1015px wide the "!" of the wordmark is up to 35px over the pizza, and at 1024x768 it clears it by about 1px. Nothing of the copy is over the pizza from 960px up, in both languages. `pyzza-pizza.webp` is 696 by 700 and is drawn 3 to 5px taller than wide: make the file square.
+  - D35: the eleven `pyzza-carta-*.webp` are 192px wide and shown at 72: 144px, with the `width` and `height` of the markup.
+  - D6: the sample sets the language toggle in Archivo (`.pyzza .topbar [data-role="language-toggle"]`): JetBrains Mono, as on every page.
+- D35, the images: `git rm` of the ten files of Pyzza! page 92. Look with `grep` that nothing names them, `e2e/`, `scripts/` and the documents included.
+- D15: the panel's window has no pair on the page. Its shared name goes from `src/ui/styles.css`, `:is(#pyzza.flowing .browser, .pz-window .browser) { view-transition-name: pz-window }`; the wordmark and the label keep theirs. Look at the frames, which nobody has: `node scripts/vt.mjs frames pyzza`, with and without `--back`, at 1440x900, 768x1024 and 390x844.
+- What the old page leaves with no use goes: `ticket` of `src/ui/render.mjs`, the `.ticket` rules of `src/ui/styles.css`, the old `pz-` rules of `src/ui/project.css` out of its block (`.pz-hero .actions`) and the helpers of `src/ui/project.mjs` no layout calls, with their comments.
+- `scripts/check-arch.mjs`: `prices` with its page `pyzza` joins `draft` and `chore` in the list of what is loaded by its page alone and neither stores nor sends. `src/core/costing.mjs` is imported by `src/ui/prices.mjs` and the page's data only, as `core/chore.mjs` is.
+- `src/ui/prices.mjs` is outside the mutator: its tests go in `tests/hardening/`, as `draft.test.mjs` and `chore.test.mjs` are. The listener of `pageshow` is let go when the page is drawn in the other language, or each change of language leaves one more.
+- `npm run fit`: the hero's pizza runs off the right edge below 960px on purpose (S7), and `PAGE_OVERFLOW` of `scripts/fit.mjs` counts what passes the side of the screen. By that measure `.pz-served` fails at every width under 960: except that figure and what it holds, by name, and nothing else of the page. The page itself never scrolls sideways. Run it after the build.
+- `e2e/online-cv.mjs`: Flow 42 is written again. Also: Flow 11 gains the one file of this page and the ten images that leave; Flow 12 its two cards; `PYZZA_EXAMPLES` and Flow 19 the new examples; Flow 21 loses the count of receipts; Flow 44 looks for a name line this page does not have, and its jump goes to `#cuenta`; Flow 46 step 8 reads `.pz-screens`, `.pz-table` and the receipt; Flow 47 has `pz-window` in its shared names; Flow 48 reads the page's `sections`. `DRAWN` excepts `.pizza-page h1.wordmark`, which the new page keeps. Look for any other list that reads `sections` or `figures` of every page.
+- D19: the two share cards, once the page is final: `npm run build`, `npm run og -- pyzza`, `npm run build`. Look at both. No other card changes.
+- `pendientes.txt` is empty when this role ends.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, `dist/` contents, counts): `npm run qa -- 2 3 6 8 11 12 16 19 21 42 44 46 47 48 49 50`
 
 ## cleaner
-Files to clean (the ones this feature changes):
+Files to clean (the ones this feature changes): `src/core/page-pyzza.mjs`, `src/core/costing.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`, `src/ui/prices.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/ui/render.mjs`, `src/pages/pyzza.mjs`, `scripts/fit.mjs`, `scripts/check-arch.mjs`, `acceptance/steps/` (the module of this page, `tareas.ts`, `tendal.ts`, `project.ts`, `flow.ts`, `index.ts`, `photo.ts`, `pieces.ts`, `world.ts`), `acceptance/oracle.ts`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`.
+- Look for what the old page left: helpers, styles, steps and oracles with no caller.
+- `cents` and the rounding to $50 are in `src/core/costing.mjs` and, as `salePrice`, in `src/core/panels.mjs`: once, if both are still used.
+- `prices.mjs`, `chore.mjs` and `draft.mjs` of `src/ui` all start over when the page is shown again and let go of their listener on a redraw: once, if it reads better.
 
 ## architect
 Boundaries to check, and the invariants worth a property test:
+- `costing`, over any whole prices within the ranges: every price is a multiple of $50; raising one ingredient lowers no cost and no price; at `PRICES` the eleven are those of S13; the price is within $25 of three times the sum, taken before it is rounded; the cost has two decimals at most.
+- `preparationCost` changes only with the ingredients that preparation takes, and a pizza only with its own and those of its preparations: only flour moves "Choclo y verdeo", which takes no potato cheese, and none of the six moves the tomato sauce.
+- The ten costs of the bill add up to the Margarita's cost at `PRICES`, and the portions' degrees to 360.
+- The rules of the costing live in `src/core/costing.mjs`, which touches no document; `src/ui/prices.mjs` neither stores nor sends: no storage, cookie, address or request.
+- Only `src/pages/pyzza.mjs` loads this page's data, `prices.mjs` and `costing.mjs`; the portfolio does not.
+- A page holds `sections`, `moments` (Mate, Tinta y Disparate), the parts of R50 (Tareas Hogar) or those of S34 (Pyzza!), one and no other.
+- The exception of S42 is six texts, all of `prices`: any other text of the page's data that leaves the HTML turns a test red.
 
 ## hardener
-Core files and features to mutate:
+Core files and features to mutate: `src/core/costing.mjs`, `src/core/page-pyzza.mjs`, `src/core/panels.mjs`, `src/core/rules.mjs`; `features/pyzza-page.feature`, `features/pyzza-panel.feature`, `features/view-transition.feature`, `features/panels-variety.feature`, `features/first-frame.feature`, `features/project-page.feature`.
+- `src/ui/prices.mjs` is outside the mutator: check that `tests/hardening/` holds the ways back (ingredient, prices and live region), one listener after several changes of language, the announcement only when it says something new, the focus on resetting, and nothing announced on arrival.
+- In `costing.mjs`, the survivors to expect are the rounding (a half going up, the sum before it is rounded) and the minutes of a preparation taken twice.
 
 ## qa
-New or changed flows, and what only QA covers:
+New or changed flows, and what only QA covers: `npm run qa -- 2 3 6 8 11 12 16 19 21 42 44 46 47 48 49 50`
+- Flow 42 step 4: the pizza beside the copy with nothing over it from 960px up, the "!" included (D34). No scenario covers it: jsdom has no layout.
+- Flow 42 step 7: the cards of the cut pizza do not cover one another.
+- Flow 42 step 8: the pizza cut as it scrolls into view, a portion pointed at, and both with reduced motion.
+- Flow 42 step 12: nothing under the slider moves (D25), at every width of the step and in both languages. No scenario covers it.
+- Flow 42 step 13: the slider in view, and no focused control covered by the bar or by the slider (D26).
+- Flow 42 step 14: every way back, with the browser's real back/forward cache (D24).
+- Flow 42 steps 15 and 16: the arrows, Home, End, Tab and Enter with real keys, the ring on each ground, and what the live region says, once and only when it is new (D27).
+- Flow 42 steps 18 and 19: without scripts, and the contrast as painted, also while the module is held back (D31).
+- Flow 42 step 22: no sideways scroll with the hero's pizza past the right edge.
+- Flow 47 step 3: the frames of the panel and the page, both ways, on desktop and on a phone (D15): the wordmark and the label travel, and the panel's window fades.
+- Flow 11 steps 1 and 2: `archivo.woff2` is requested on this page and on no other, and the ten images are not in `dist/`.
+- Flow 12 step 2f: the two share cards, looked at (D19).

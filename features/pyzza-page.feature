@@ -1,19 +1,19 @@
-# mutation-stamp: sha256=8a739964c3948b653c85b487ad35bab3cf99701da760f5a90ae90150b7abcf15
-# acceptance-mutation-manifest-begin
-# {"version":1,"tested_at":"2026-12-30T16:06:34.387533320Z","feature_name":"Pyzza! page","feature_path":"features/pyzza-page.feature","background_hash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","implementation_hash":"sha256:943927d2b628633b9fbc37e5569c853327830baa0fbf684174d1a263611fc921","scenarios":[{"index":1,"name":"Pyzza! page 2","scenario_hash":"606cf7070cb431a93605ec0a4142d0d8f4b4976df138b6197a917099ff9cca92","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":5,"name":"Pyzza! page 6","scenario_hash":"f6f33ce3795223b0fee07bc3deaf98acf0cf0f5201c4562e1cf93b311cd4d769","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":6,"name":"Pyzza! page 7","scenario_hash":"2104ab169a49029c5a5e983e94033fdd59e586783d4a76226269bedc0dbd2c85","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":8,"name":"Pyzza! page 9","scenario_hash":"a75e7bc5aadd8305ee49c4937af9dc27f4fcb66ccb87afdbe8e819206a4f2116","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":9,"name":"Pyzza! page 10","scenario_hash":"545f1a77cb28825f854c500704d226e252f53e71aaca89c7ab1051c46e169cac","mutation_count":16,"result":{"Total":16,"Killed":16,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":10,"name":"Pyzza! page 11","scenario_hash":"4723966a8b28e2596e92dbb085b1ae4368eca6649ea81ca19e0d58f75ef608d3","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":11,"name":"Pyzza! page 12","scenario_hash":"9b96e6313a1fb4d5dbadb2338b041031e3328c9068f6ed68813246ffeca257c4","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":12,"name":"Pyzza! page 13","scenario_hash":"527b6113f1232ea98908a10fd5cad9a1d5834c4fd129f5efbf5e1c552de4db4f","mutation_count":32,"result":{"Total":32,"Killed":32,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":13,"name":"Pyzza! page 14","scenario_hash":"1a878f70feb0bb63bfed75d3dacfe1569d57a8462a575c312591958dc58185e7","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":14,"name":"Pyzza! page 15","scenario_hash":"7da15d79fdb0b219a813fc8114c188271aaefab227008556c4cf30bd53796d5e","mutation_count":36,"result":{"Total":36,"Killed":36,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":15,"name":"Pyzza! page 16","scenario_hash":"612a23f82a843e9329d7075a63c62307cc0a1f3a435a68b341e3e49be7bd6a4d","mutation_count":24,"result":{"Total":24,"Killed":24,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":16,"name":"Pyzza! page 17","scenario_hash":"582c885ca389ca12b60466b26c399cf40d666a44e0fe7ee7b902390b373864f9","mutation_count":32,"result":{"Total":32,"Killed":32,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":17,"name":"Pyzza! page 18","scenario_hash":"c9ba9837c753b63e3ac8291148102ef13a272a03160aae1786ed8ae8fee36e3e","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":18,"name":"Pyzza! page 19","scenario_hash":"2280340a1da71ec63a40ccc566b3d10eb761108f316daa68007be428f153ee79","mutation_count":12,"result":{"Total":12,"Killed":12,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":19,"name":"Pyzza! page 21","scenario_hash":"c8d8e61ddda7706c81f08eefedd632991ab567aa1f981f0688a021c5e4f278e5","mutation_count":32,"result":{"Total":32,"Killed":32,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":20,"name":"Pyzza! page 22","scenario_hash":"11a4de484b63936c22e5c009ea8a1eeb761032350ef9d6182e79bcc23990d1cc","mutation_count":15,"result":{"Total":15,"Killed":15,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":21,"name":"Pyzza! page 23","scenario_hash":"cba6ba3515539df17df82e20fe047653ae7f6d327cec97fc0d64c79f40182b25","mutation_count":32,"result":{"Total":32,"Killed":32,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":23,"name":"Pyzza! page 25","scenario_hash":"5ab3bf9013317e235c07d464af273068b967233e545a3b6888385e176f1a5e34","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":24,"name":"Pyzza! page 26","scenario_hash":"f7f5a2a1b440781a02f8b193337b57128ce023f43b2c046535b9279df4269e95","mutation_count":8,"result":{"Total":8,"Killed":8,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":25,"name":"Pyzza! page 27","scenario_hash":"8d71d55e411658d02b982fa3e4389664bedd9c42f1b3b4890830cd268320d0a5","mutation_count":10,"result":{"Total":10,"Killed":10,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":27,"name":"Pyzza! page 29","scenario_hash":"a17e29d7a5be5ad024086dae2fe17800bd6cf3bfc28152145996fc59efba4752","mutation_count":5,"result":{"Total":5,"Killed":5,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":28,"name":"Pyzza! page 30","scenario_hash":"5bc7571439397dd54a06237f84caee98d4b8751dcad023a52b7014a81d9e62ca","mutation_count":18,"result":{"Total":18,"Killed":18,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":30,"name":"Pyzza! page 33","scenario_hash":"c63c9d74694d12abe99e692d848420f5abd3bb308ca44745005fde8dbc3f69b1","mutation_count":24,"result":{"Total":24,"Killed":24,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":32,"name":"Pyzza! page 35","scenario_hash":"64b00d13118280e154d9337628266abee5294348cc4a15b7b347fcbfa1b82c93","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":33,"name":"Pyzza! page 36","scenario_hash":"1e9b0fc5477f313ef8d1ae8f5daf0f18322bf6e4f6b951ea07180eb49beaed7e","mutation_count":56,"result":{"Total":56,"Killed":56,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":34,"name":"Pyzza! page 37","scenario_hash":"bfdea8c72d9b4827855fc4455ef5d3f4788a3508362098ebf8529cd3aced1bc0","mutation_count":2,"result":{"Total":2,"Killed":2,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":35,"name":"Pyzza! page 38","scenario_hash":"022fa9c15711b04575be41a57f975e79a30934c7d07b644f6766227a12926f7a","mutation_count":6,"result":{"Total":6,"Killed":6,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"},{"index":36,"name":"Pyzza! page 39","scenario_hash":"8e633b7bd9df11afd5e8c9278d67854dc5f74a7dd9dd3e544a8c4704b68c99ca","mutation_count":4,"result":{"Total":4,"Killed":4,"Survived":0,"Errors":0},"tested_at":"2026-12-30T16:06:34.387533320Z"}]}
-# acceptance-mutation-manifest-end
-
 Feature: Pyzza! page
 
-  # The build ships the page at pyzza/index.html, the address /pyzza/ (R55, R18, §7).
-  @s1 @s22
+  # The build ships the page at pyzza/, in each language (R55, R18, §7).
+  @s1
   # Pyzza! page 1
   Scenario: Pyzza! page 1
     Given I build the portfolio
-    Then dist/ ships es/pyzza/index.html
+    Then dist/ ships <file>
 
-  # Every text of the page comes from its data in src/core, in the page language (R55, R48).
-  @s1
+    Examples:
+      | file                |
+      | es/pyzza/index.html |
+      | en/pyzza/index.html |
+
+  # Every text of the page comes from its data in src/core, in the page language; the texts that only a moved price or another ingredient shows are there at their moment (R55, R48).
+  @s1 @s33 @s34
   # Pyzza! page 2
   Scenario: Pyzza! page 2
     Given I open the Pyzza! project page in <language>
@@ -24,23 +24,32 @@ Feature: Pyzza! page
       | Spanish  |
       | English  |
 
-  # The page is static: nothing from outside the site, self-hosted fonts and one main landmark (R55, R8, R10, R13).
+  # The page is static and scrolls: nothing from outside the site, one main landmark and no snapping (R55, R8, R10, R14).
   @s1
   # Pyzza! page 3
   Scenario: Pyzza! page 3
     Given I open the Pyzza! project page with no stored language
     Then the Pyzza! project page loads nothing from outside the site
-    And the Pyzza! project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts
     And the Pyzza! project page has a single main landmark
     And the Pyzza! project page scrolls with no panel snapping
 
-  # It is dark in the palette of the Pyzza! panel (R55, R27, R20).
-  @s2
+  # It is dark, on the app's bar: the menu stands on the red of the sauce, the bill is white, and its totals and the contact are on the yellow of the cheese (R55, R20, R13).
+  @s4 @s8 @s29
   # Pyzza! page 4
   Scenario: Pyzza! page 4
     Given I open the Pyzza! project page with no stored language
-    Then the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow
-    And the accent of the Pyzza! project page is the light blue #8bbce8
+    Then the <part> of the Pyzza! project page stands on <ground>
+
+    Examples:
+      | part               | ground  |
+      | top bar            | #212529 |
+      | hero               | #212529 |
+      | cut pizza          | #212529 |
+      | bill               | #ffffff |
+      | totals of the bill | #f4b73f |
+      | menu part          | #8f2019 |
+      | how it is made     | #212529 |
+      | contact            | #f4b73f |
 
   # It opens in the language of the portfolio it is reached from, and its toggle switches the stored choice too (R55, R2, R19).
   @s1
@@ -56,21 +65,21 @@ Feature: Pyzza! page
     Then the visible language is Spanish
 
   # Title and description per language, and the site's favicon (R55, R16).
-  @s4
+  @s2
   # Pyzza! page 6
   Scenario: Pyzza! page 6
     Given I open the Pyzza! project page in <language>
-    Then the Pyzza! project page is titled "<title>"
+    Then the Pyzza! project page is titled "Pyzza! — reimon.dev"
     And the Pyzza! project page has the description "<description>"
     And the Pyzza! project page has the site's favicon
 
     Examples:
-      | language | title               | description                                                                                                                                                                          |
-      | Spanish  | Pyzza! — reimon.dev | Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio. |
-      | English  | Pyzza! — reimon.dev | Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.    |
+      | language | description                                                                                                                                                                           |
+      | Spanish  | Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio.  |
+      | English  | Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price. |
 
-  # The top bar: the back link to the Pyzza! panel and the language toggle, always in view (R55, R18).
-  @s5
+  # The top bar: the back link to the Pyzza! panel and the language toggle, always in view; there is no theme toggle (R55, R18, R20).
+  @s3 @s4
   # Pyzza! page 7
   Scenario: Pyzza! page 7
     Given I open the Pyzza! project page in <language>
@@ -84,263 +93,45 @@ Feature: Pyzza! page
       | English  | ← Back to the portfolio |
 
   # Following the back link opens the portfolio at the Pyzza! panel (R55, R18).
-  @s5
+  @s3
   # Pyzza! page 8
   Scenario: Pyzza! page 8
     Given I open the Pyzza! project page with no stored language
     When I activate the back link of the Pyzza! project page
     Then the Pyzza! panel is in view and the address ends in #pyzza
 
-  # The hero is centred: the label with its chapter in the chapter colour, the title h1, which is the panel's wordmark (the slice, "Py" in the accent and "zza"), and the pitch (R55, R31, R4).
-  @s11
+  # The hero's texts: the label, as it is written and not in capitals; the title, which is the panel's wordmark, read as "Pyzza!"; and the pitch (R55, R31, R27).
+  @s7
   # Pyzza! page 9
   Scenario: Pyzza! page 9
     Given I open the Pyzza! project page in <language>
-    Then the hero of the Pyzza! project page is centred
-    And the label of the Pyzza! project page reads "<label>"
-    And "<chapter>" in the label of the Pyzza! project page has the colour of the food chapter
+    Then the label of the Pyzza! project page reads "<label>"
+    And the label of the Pyzza! project page is shown as it is written, not in capitals
     And the title of the Pyzza! project page is a first-level heading reading "Pyzza!"
-    And the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza"
-    And "Py" in the title of the Pyzza! project page is in the light blue #8bbce8
+    And the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza!"
     And the pitch of the Pyzza! project page reads "<pitch>"
 
     Examples:
-      | language | label                                    | chapter     | pitch                                                                                                                                                                                                                                            |
-      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Gastronomía | Vendía pizzas veganas con quesos vegetales de producción propia y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé Pyzza!, la aplicación que suma ingredientes, preparaciones, merma, caja y gas, y propone el precio de venta. |
-      | English  | Food · My own business · 2018–2022       | Food        | I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built Pyzza!, the app that adds up ingredients, preparations, trim waste, the box and the gas, and proposes the sale price.  |
+      | language | label                                    | pitch                                                                                                                                                                                  |
+      | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Vendía pizzas veganas con quesos vegetales propios y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé la aplicación que hace esa cuenta y propone el precio de venta. |
+      | English  | Food · My own business · 2018–2022       | I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built the app that does that sum and proposes the sale price.      |
 
-  # Under the buttons, the panel's Margarita costing capture in the site's window frame headed with its caption, "Costeo · Margarita" / "Costing · Margarita", centred, straightened (not rotated) and not enlarged, at every size (R55, R17, R43).
-  @s12
-  # Pyzza! page 10
-  Scenario: Pyzza! page 10
-    Given the screen is <size>
-    And I open the Pyzza! project page in <language>
-    Then the header of the Pyzza! project page shows the image "<capture>" in a window frame headed "<header>"
-    And the capture of the Pyzza! project page's header is not a button
-    And the window of the Pyzza! project page's header sits under the buttons, centred
-    And the window of the Pyzza! project page's header is not rotated
-    And the capture of the Pyzza! project page's header is shown no wider than its image
-
-    Examples:
-      | size     | language | header              | capture                                                                    |
-      | 390x844  | Spanish  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
-      | 768x1024 | English  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
-      | 960x900  | Spanish  | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
-      | 1440x900 | English  | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
-
-  # The costing window is as wide as the page's column up to 980px, exact to the pixel, and no wider on larger screens (R55).
-  @s21
-  # Pyzza! page 11
-  Scenario: Pyzza! page 11
-    Given the screen is <size>
-    And I open the Pyzza! project page with no stored language
-    Then the window of the Pyzza! project page's header is <width>px wide
-
-    Examples:
-      | size      | width |
-      | 390x844   | 350   |
-      | 768x1024  | 688   |
-      | 960x900   | 880   |
-      | 1280x720  | 980   |
-      | 1440x900  | 980   |
-      | 1920x1080 | 980   |
-
-  # The header's two buttons: the jump to the contact and the jump to how it is worked out, the second section (R55).
-  @s14
+  # The header's two buttons: the jump to the contact and the jump to the bill (R55).
+  @s7 @s21
   # Pyzza! page 12
   Scenario: Pyzza! page 12
     Given I open the Pyzza! project page in <language>
-    Then the header button "<talk>" jumps to #contacto of the Pyzza! project page
-    And the header button "<how>" jumps to #advisor-title of the Pyzza! project page
-    And #advisor-title of the Pyzza! project page is the heading of its section <section>
+    Then header button <position> of the Pyzza! project page reads "<button>", is <look> and jumps to <address>
 
     Examples:
-      | language | talk       | how                        | section |
-      | Spanish  | Hablemos   | Ver cómo se calcula ↓      | 02      |
-      | English  | Let's talk | See how it is worked out ↓ | 02      |
-
-  # Four figures, each a number and a line, counted in the app's data; no sales or customer figures; laid out as a menu beside the problem (R55).
-  @s10
-  # Pyzza! page 13
-  Scenario: Pyzza! page 13
-    Given I open the Pyzza! project page in <language>
-    Then figure <position> of the Pyzza! project page reads "<number>" with "<line>"
-    And figure <position> of the Pyzza! project page is a menu line: its line, a dotted leader, then "<number>"
-
-    Examples:
-      | language | position | number | line                                          |
-      | Spanish  | 1        | 11     | pizzas en la carta, cada una con su costo     |
-      | English  | 1        | 11     | pizzas on the menu, each with its cost        |
-      | Spanish  | 2        | 12     | preparaciones propias con costo por unidad    |
-      | English  | 2        | 12     | house-made preparations with a cost per unit         |
-      | Spanish  | 3        | 53     | ingredientes con precio fechado y merma       |
-      | English  | 3        | 53     | ingredients with a dated price and trim waste |
-      | Spanish  | 4        | $50    | el redondeo del precio de venta               |
-      | English  | 4        | $50    | the rounding of the sale price                |
-
-  # Six sections in order, each with a name line without its number, then the contact call to action with no name line (R55).
-  @s10 @s13
-  # Pyzza! page 14
-  Scenario: Pyzza! page 14
-    Given I open the Pyzza! project page in <language>
-    Then the name lines of the Pyzza! project page's sections read, in order, "<sections>"
-    And no name line of the Pyzza! project page carries a number
-    And the contact call to action closes the Pyzza! project page, with no number and name line
-
-    Examples:
-      | language | sections                                                                                          |
-      | Spanish  | El problema, Cómo se usa, Las reglas, Un precio cambia, Las pantallas, Con qué está hecho         |
-      | English  | The problem, How it is used, The rules, One price changes, The screens, What it is built with     |
-
-  # Each section has its heading (R55).
-  @s70
-  # Pyzza! page 15
-  Scenario: Pyzza! page 15
-    Given I open the Pyzza! project page in <language>
-    Then the heading of section <section> of the Pyzza! project page reads "<heading>"
-
-    Examples:
-      | language | section | heading                                         |
-      | Spanish  | 01      | Cuánto cuesta una pizza de verdad               |
-      | English  | 01      | What a pizza really costs                       |
-      | Spanish  | 02      | Del precio de la harina al de la pizza          |
-      | English  | 02      | From the price of flour to the price of a pizza |
-      | Spanish  | 03      | Cómo se calcula el costo                        |
-      | English  | 03      | How the cost is worked out                      |
-      | Spanish  | 04      | De un precio nuevo a la carta                   |
-      | English  | 04      | From a new price to the menu                    |
-      | Spanish  | 05      | Recetas y preparaciones                         |
-      | English  | 05      | Recipes and preparations                        |
-      | Spanish  | 06      | Una app a medida, sin planillas                 |
-      | English  | 06      | A tailor-made app, no spreadsheets              |
-
-  # The bodies and leads of the sections that have one; the stack's body is in section 06 (R55).
-  @s70
-  # Pyzza! page 16
-  Scenario: Pyzza! page 16
-    Given I open the Pyzza! project page in <language>
-    Then the body of section <section> of the Pyzza! project page reads "<body>"
-
-    Examples:
-      | language | section | body                                                                                                                                                                                                                                                                                                                            |
-      | Spanish  | 01      | Una pizza vegana casera no es harina más tomate: lleva una prepizza, una salsa y un queso vegetal que son recetas en sí mismas, ingredientes que pierden peso al limpiarlos, una caja y minutos de horno a gas. Los precios de los insumos cambiaban seguido, y recalcular a mano el costo de once pizzas no se podía sostener. |
-      | English  | 01      | A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand was not sustainable.           |
-      | Spanish  | 03      | Pyzza! no guarda ningún costo: lo calcula cada vez, con el último precio de cada ingrediente y estas reglas:                                                                                                                                                                                                                    |
-      | English  | 03      | Pyzza! stores no cost: it works it out every time, from the latest price of each ingredient and these rules:                                                                                                                                                                                                                    |
-      | Spanish  | 04      | Un solo precio cambia y todo se recalcula, en cada página:                                                                                                                                                                                                                                                                      |
-      | English  | 04      | One price changes and everything is worked out again, on every page:                                                                                                                                                                                                                                                            |
-      | Spanish  | 06      | Una aplicación Flask con plantillas Jinja y Bootstrap sobre MySQL. Las consultas calculan el costo de cada ingrediente con su merma, y Python arma el de cada preparación y cada pizza. Las fotos de la carta se suben desde la misma aplicación.                                                                               |
-      | English  | 06      | A Flask app with Jinja templates and Bootstrap on MySQL. The queries work out the cost of each ingredient with its trim waste, and Python builds that of each preparation and each pizza. The menu photos are uploaded from the app itself.                                                                                     |
-
-  # How it is used: four numbered steps, each with its lead in bold (R55).
-  @s11
-  # Pyzza! page 17
-  Scenario: Pyzza! page 17
-    Given I open the Pyzza! project page in <language>
-    Then step <position> of section 02 of the Pyzza! project page reads "<step>", with "<lead>" in bold
-
-    Examples:
-      | language | position | lead        | step                                                                                                                               |
-      | Spanish  | 1        | Cargar.     | Cargar. Cada ingrediente tiene su presentación, su unidad (gramos, mililitros o unidades) y su rendimiento: la cebolla rinde 80 %. |
-      | English  | 1        | Enter.      | Enter. Every ingredient has its pack size, its unit (grams, millilitres or units) and its yield: onion yields 80%.                 |
-      | Spanish  | 2        | Actualizar. | Actualizar. Un precio nuevo se guarda con su fecha; la lista muestra hace cuántos días se cargó cada uno y marca los que faltan.   |
-      | English  | 2        | Update.     | Update. A new price is saved with its date; the list shows how many days ago each one was entered and flags the missing ones.      |
-      | Spanish  | 3        | Armar.      | Armar. Cada receta suma ingredientes y preparaciones, con su cantidad y sus minutos de horno.                                      |
-      | English  | 3        | Build.      | Build. Every recipe adds up ingredients and preparations, with their amounts and its minutes in the oven.                          |
-      | Spanish  | 4        | Vender.     | Vender. La carta pública muestra cada pizza con su foto y su precio; el detalle de costos queda detrás del inicio de sesión.       |
-      | English  | 4        | Sell.       | Sell. The public menu shows every pizza with its photo and price; the cost breakdown stays behind the sign-in.                     |
-
-  # The steps carry no monospace text (R55).
-  @s11
-  # Pyzza! page 18
-  Scenario: Pyzza! page 18
-    Given I open the Pyzza! project page in <language>
-    Then the steps of section 02 of the Pyzza! project page have no monospace text
-
-    Examples:
-      | language |
-      | Spanish  |
-      | English  |
-
-  # Under the steps at every size, the ingredients table cropped from the ingredients capture, which lives only on this page, in the site's window frame headed with its caption (R55, R17, R43, R58).
-  @s10
-  # Pyzza! page 19
-  Scenario: Pyzza! page 19
-    Given the screen is <size>
-    And I open the Pyzza! project page in <language>
-    Then section 02 of the Pyzza! project page shows the image "<table>" in a window frame headed "<header>"
-    And the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture
-    And the portfolio does not show the capture "<table>"
-    And the window of section 02 of the Pyzza! project page sits under the steps
-
-    Examples:
-      | size     | language | header       | table                                           |
-      | 390x844  | Spanish  | Ingredientes | Ingredientes con cantidad, rendimiento y precio |
-      | 768x1024 | English  | Ingredients  | Ingredients with quantity, yield and price      |
-      | 1440x900 | Spanish  | Ingredientes | Ingredientes con cantidad, rendimiento y precio |
-
-  # The rules: four cards, each a title and a line (R55).
-  @s13
-  # Pyzza! page 21
-  Scenario: Pyzza! page 21
-    Given I open the Pyzza! project page in <language>
-    Then card <position> of section 03 of the Pyzza! project page reads "<title>" with "<line>"
-
-    Examples:
-      | language | position | title                      | line                                                                                                                                  |
-      | Spanish  | 1        | La merma también se paga   | Cada ingrediente cuesta según lo que se usa dividido por su rendimiento: si la cebolla rinde 80 %, cada 80 g usados cuestan como 100. |
-      | English  | 1        | Trim waste is paid for too | Each ingredient costs what is used divided by its yield: if onion yields 80%, every 80 g used costs as much as 100.                   |
-      | Spanish  | 2        | Recetas dentro de recetas  | Una preparación tiene su propio rendimiento, como la prepizza, que rinde 4 unidades; cada pizza paga solo la parte que usa.           |
-      | English  | 2        | Recipes inside recipes     | A preparation has its own yield, like the pizza base, which makes 4 units; each pizza pays only for the part it uses.                 |
-      | Spanish  | 3        | El gas por minuto          | Cada receta y cada preparación suman el gas de sus minutos de horno, según el consumo y el precio del gas configurados.               |
-      | English  | 3        | Gas by the minute          | Every recipe and every preparation add the gas of their minutes in the oven, from the configured gas consumption and price.           |
-      | Spanish  | 4        | Margen y redondeo          | Al costo con gas se le suma el margen configurado y el precio se redondea a los $50 más cercanos.                                     |
-      | English  | 4        | Margin and rounding        | The configured margin goes on top of the cost with gas, and the price is rounded to the nearest $50.                                  |
-
-  # The four cards stand on both sides of the receipt from 960px, the receipt in the middle of its section, and below they go one under the other with the receipt under them (R55).
-  @s10
-  # Pyzza! page 22
-  Scenario: Pyzza! page 22
-    Given the screen is <size>
-    And I open the Pyzza! project page with no stored language
-    Then the cards of section 03 of the Pyzza! project page sit <cards>
-    And the receipt of the Pyzza! project page sits <receipt>
-
-    Examples:
-      | size     | cards                                | receipt                                        |
-      | 390x844  | one under the other                  | under the cards                                |
-      | 768x1024 | one under the other                  | under the cards                                |
-      | 959x900  | one under the other                  | under the cards                                |
-      | 960x900  | two at the left and two at the right | in the middle of section 03, between the cards |
-      | 1440x900 | two at the left and two at the right | in the middle of section 03, between the cards |
-
-  # One price changes: four numbered items, each a title and a line; no endpoint is named (R55, R47).
-  @s14
-  # Pyzza! page 23
-  Scenario: Pyzza! page 23
-    Given I open the Pyzza! project page in <language>
-    Then item <position> of section 04 of the Pyzza! project page reads "<title>" with "<line>"
-
-    Examples:
-      | language | position | title                         | line                                                                                                |
-      | Spanish  | 1        | Guarda el precio              | MySQL agrega el precio con su fecha y lo marca como el vigente del ingrediente; el historial queda. |
-      | English  | 1        | Saves the price               | MySQL adds the price with its date and marks it as the ingredient's current one; the history stays. |
-      | Spanish  | 2        | Recalcula las preparaciones   | Cada preparación vuelve a sumar sus ingredientes y su gas, y obtiene su costo por unidad.           |
-      | English  | 2        | Recalculates the preparations | Each preparation adds up its ingredients and its gas again, and gets its cost per unit.             |
-      | Spanish  | 3        | Recalcula las pizzas          | Cada pizza suma sus ingredientes, sus preparaciones, la caja y su gas.                              |
-      | English  | 3        | Recalculates the pizzas       | Each pizza adds up its ingredients, its preparations, the box and its gas.                          |
-      | Spanish  | 4        | Actualiza la carta            | La carta pública muestra los nuevos precios, de la pizza más barata a la más cara.                  |
-      | English  | 4        | Updates the menu              | The public menu shows the new prices, from the cheapest pizza to the dearest.                       |
-
-  # Built with: the chips of section 06, names that are not translated (R55, R1).
-  @s70
-  # Pyzza! page 24
-  Scenario: Pyzza! page 24
-    Given I open the Pyzza! project page with no stored language
-    Then the chips of section 06 of the Pyzza! project page read, in order, "Python, Flask, Jinja, MySQL, Bootstrap, JavaScript"
+      | language | position | button          | look     | address   |
+      | Spanish  | 1        | Hablemos        | filled   | #contacto |
+      | English  | 1        | Let's talk      | filled   | #contacto |
+      | Spanish  | 2        | Ver la cuenta ↓ | outlined | #cuenta   |
+      | English  | 2        | See the sum ↓   | outlined | #cuenta   |
 
   # The contact call to action: heading, line, the address as a mailto link and the way back; no phone number (R55, R3).
-  @s16
+  @s20
   # Pyzza! page 25
   Scenario: Pyzza! page 25
     Given I open the Pyzza! project page in <language>
@@ -354,10 +145,10 @@ Feature: Pyzza! page
     Examples:
       | language | heading                                          | line                                                                                                              | back                  |
       | Spanish  | ¿Sabés cuánto te cuesta de verdad lo que vendés? | Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta. | Volver al portfolio   |
-      | English  | Do you know the real cost of what you sell? | I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.         | Back to the portfolio |
+      | English  | Do you know the real cost of what you sell?      | I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.         | Back to the portfolio |
 
   # The page has exactly these five anchors besides the language toggle, all in the same tab; it links no repository and nothing outside the site (R55, R5).
-  @s3 @s17
+  @s1 @s21
   # Pyzza! page 26
   Scenario: Pyzza! page 26
     Given I open the Pyzza! project page with no stored language
@@ -369,11 +160,11 @@ Feature: Pyzza! page
       | count | address                    |
       | 2     | ../#pyzza                  |
       | 1     | #contacto                  |
-      | 1     | #advisor-title             |
+      | 1     | #cuenta                    |
       | 1     | mailto:contacto@reimon.dev |
 
   # It names no endpoint, not the repository, not the image host and not the author (R55, R47, R48).
-  @s1 @s3
+  @s1
   # Pyzza! page 27
   Scenario: Pyzza! page 27
     Given I open the Pyzza! project page in <language>
@@ -388,8 +179,8 @@ Feature: Pyzza! page
       | English  | reimonlp |
       | Spanish  | imgur    |
 
-  # Contrast, touch targets and focus rings (R55, R10, R11).
-  @s1 @s2
+  # Contrast, touch targets and focus rings, as the page arrives; the wordmark is the one text out of the contrast (R55, R10, R11).
+  @s1 @s4 @s16
   # Pyzza! page 28
   Scenario: Pyzza! page 28
     Given I open the Pyzza! project page with no stored language
@@ -397,31 +188,8 @@ Feature: Pyzza! page
     And every control and link of the Pyzza! project page has a touch target of at least 44 by 44 pixels
     And every control and link of the Pyzza! project page shows a visible focus ring when focused
 
-  # It prints as R48's page: dark ink on a light background, every section whole, the costing, recipes, preparations and ingredients windows with their headers and the receipt, none of them tilted, no controls and no glows (R55, R7, R43).
-  @s15
-  # Pyzza! page 29
-  Scenario: Pyzza! page 29
-    Given I open the Pyzza! project page with no stored language
-    When I print the Pyzza! project page
-    Then the printed page is A4 portrait with dark ink on a light background
-    And every section of the Pyzza! project page is printed whole
-    And the capture of the Pyzza! project page's header is printed inside its window frame, with its header
-    And the capture of section 02 of the Pyzza! project page is printed inside its window frame, with its header
-    And every screen of section 05 of the Pyzza! project page is printed inside its window frame, with its header
-    And the receipt of the Pyzza! project page is printed
-    And no window of the Pyzza! project page is printed tilted
-    And the <piece> of the Pyzza! project page is not printed
-
-    Examples:
-      | piece                                 |
-      | language toggle                       |
-      | header buttons                        |
-      | buttons of the contact call to action |
-      | red glow                              |
-      | Python blue glow                      |
-
   # The panel's one link, "Continuar leyendo →" / "Continue reading →", leads to the project page in the same tab, drawn as a button filled with the panel's light blue, under the lead, shown at every size (R55, R27, R10, R11, R14, R58).
-  @s21 @s83
+  @s24
   # Pyzza! page 30
   Scenario: Pyzza! page 30
     Given the screen is <size>
@@ -443,7 +211,7 @@ Feature: Pyzza! page
       | 1440x900 | Spanish  | Continuar leyendo → |
 
   # Following it opens the Pyzza! project page in the language of the portfolio (R55).
-  @s19
+  @s1 @s24
   # Pyzza! page 32
   Scenario: Pyzza! page 32
     Given I have switched the portfolio to English
@@ -451,104 +219,983 @@ Feature: Pyzza! page
     Then the Pyzza! project page is open in the same tab
     And the Pyzza! project page is in English
 
-  # The screens: the recipes and preparations captures, each in the site's window frame titled by its caption, with a title and a line; they live only on this page, not on the panel (R55, R43, R58).
-  @s8 @s71 @s84
-  # Pyzza! page 33
-  Scenario: Pyzza! page 33
-    Given I open the Pyzza! project page in <language>
-    Then screen <position> of the Pyzza! project page shows the capture "<capture>" in a window titled "<window>"
-    And screen <position> of the Pyzza! project page reads "<title>" with "<line>"
-    And the portfolio does not show the capture "<capture>"
-
-    Examples:
-      | language | position | window        | title         | line                                                            | capture                                             |
-      | Spanish  | 1        | Recetas       | Recetas       | Cada pizza con su foto, sus ingredientes y su precio de venta.  | Recetas con foto, ingredientes y precio de venta    |
-      | English  | 1        | Recipes       | Recipes       | Every pizza with its photo, its ingredients and its sale price. | Recipes with photo, ingredients and sale price      |
-      | Spanish  | 2        | Preparaciones | Preparaciones | Cada preparación con su rendimiento y su costo por unidad.      | Preparaciones con su rendimiento y costo por unidad |
-      | English  | 2        | Preparations  | Preparations  | Every preparation with its yield and its cost per unit.         | Preparations with their yield and cost per unit     |
-
-  # The two screens are slightly tilted on screen (R55).
-  @s10
-  # Pyzza! page 34
-  Scenario: Pyzza! page 34
+  # The page's data has the parts of this page in place of the sections of the others, no figures and no callout (R55, R48).
+  @s1 @s33 @s34
+  # Pyzza! page 40
+  Scenario: Pyzza! page 40
     Given I open the Pyzza! project page with no stored language
-    Then every screen of section 05 of the Pyzza! project page is slightly tilted
-
-  # Among the rules' cards, the Margarita's till receipt, a worked example of the rules, titled after the pizza, with seven rows and a note on the rounding and the prices' year; it moved here from the panel (R55, R27, R58).
-  @s22 @s72 @s84
-  # Pyzza! page 35
-  Scenario: Pyzza! page 35
-    Given I open the Pyzza! project page in <language>
-    Then section 03 of the Pyzza! project page shows the receipt with its cards
-    And the receipt of the Pyzza! project page is titled "<title>"
-    And the receipt of the Pyzza! project page has 7 rows
-    And the receipt's note of the Pyzza! project page reads "<note>"
+    Then the page data of the Pyzza! project page in src/core has the part "<part>"
+    And the page data of the Pyzza! project page in src/core holds neither sections, figures nor a callout
 
     Examples:
-      | language | title                  | note                                          |
-      | Spanish  | Margarita · costo real | Redondeado a $50 · precios de 2021            |
-      | English  | Margarita · real cost  | Rounded to $50 · Argentine pesos, 2021 prices |
+      | part   |
+      | served |
+      | bill   |
+      | prices |
+      | made   |
 
-  # The receipt's rows follow the app's order, with decimal commas in Spanish and decimal points in English; every figure matches the costing capture (R27, R55).
-  @s22 @s72
-  # Pyzza! page 36
-  Scenario: Pyzza! page 36
+  # What follows the hero, in order, each part with its address and its heading; the contact's heading is scenario 25's (R55).
+  @s6 @s8 @s11 @s19 @s40
+  # Pyzza! page 41
+  Scenario: Pyzza! page 41
     Given I open the Pyzza! project page in <language>
-    Then row <position> of the receipt of the Pyzza! project page reads "<label>" and "<amount>"
+    Then part <position> of the Pyzza! project page has the address <address> and the heading "<heading>"
 
     Examples:
-      | language | position | label                 | amount  |
-      | Spanish  | 1        | Ingredientes (5)      | $67,92  |
-      | Spanish  | 2        | Preparaciones (3)     | $74,84  |
-      | Spanish  | 3        | Caja                  | $23,00  |
-      | Spanish  | 4        | Costo                 | $165,76 |
-      | Spanish  | 5        | Gas · 20 min de horno | $1,06   |
-      | Spanish  | 6        | Con margen de 200 %   | $500,46 |
-      | Spanish  | 7        | Precio de venta       | $500    |
-      | English  | 1        | Ingredients (5)       | $67.92  |
-      | English  | 2        | Preparations (3)      | $74.84  |
-      | English  | 3        | Box                   | $23.00  |
-      | English  | 4        | Cost                  | $165.76 |
-      | English  | 5        | Gas · 20 oven minutes | $1.06   |
-      | English  | 6        | With a 200% margin    | $500.46 |
-      | English  | 7        | Sale price            | $500    |
+      | language | position | address  | heading                                       |
+      | Spanish  | 2        | #cuenta  | La misma pizza, cortada por lo que cuesta     |
+      | English  | 2        | #cuenta  | The same pizza, cut by what it costs          |
+      | Spanish  | 3        | #precios | Subí un precio y mirá la carta                |
+      | English  | 3        | #precios | Raise a price and watch the menu              |
+      | Spanish  | 4        | #app     | No guarda ningún costo: lo calcula cada vez   |
+      | English  | 4        | #app     | It stores no cost: it works it out every time |
 
-  # Screen readers get the receipt as label and value pairs in the page language (R25, R55).
-  @s72
-  # Pyzza! page 37
-  Scenario: Pyzza! page 37
+  # Those parts and nothing else: no section name lines, no figures and no callout (R55).
+  @s1 @s6 @s7 @s40
+  # Pyzza! page 42
+  Scenario: Pyzza! page 42
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page holds, in order and only, the hero, the bill, the menu, how it is made and the contact
+    And the hero copy of the Pyzza! project page holds, in order and only, the label, the title, the pitch and the two buttons
+    And the contact call to action closes the Pyzza! project page, with no number and name line
+    And the Pyzza! project page has no section name lines, no figures and no callout
+
+  # It declares itself dark to the browser, with the app's bar as its theme colour (R55, R20).
+  @s4
+  # Pyzza! page 43
+  Scenario: Pyzza! page 43
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page declares only the <scheme> colour scheme to the browser, with <colour> as its theme colour
+
+    Examples:
+      | scheme | colour  |
+      | dark   | #212529 |
+
+  # The label's chapter is in the cheese, not in the site's colour for food, and the wordmark keeps the app's two colours (R55, R27, R4).
+  @s4 @s7
+  # Pyzza! page 44
+  Scenario: Pyzza! page 44
+    Given I open the Pyzza! project page with no stored language
+    Then the <piece> of the Pyzza! project page is <colour>
+
+    Examples:
+      | piece                | colour  |
+      | chapter of the label | #f4b73f |
+      | rest of the label    | #c9ccce |
+      | "Py" of the title    | #3776ab |
+      | "zza!" of the title  | #6c757d |
+
+  # The focus ring is seen on its own ground: the cheese on the dark ground and on the sauce, the dark of the bar on the cheese (R55, R10).
+  @s4
+  # Pyzza! page 45
+  Scenario: Pyzza! page 45
+    Given I open the Pyzza! project page with no stored language
+    Then the focus ring of the <control> of the Pyzza! project page is <colour>
+
+    Examples:
+      | control                       | colour  |
+      | back link                     | #f4b73f |
+      | filled button of the header   | #f4b73f |
+      | ingredient picked             | #f4b73f |
+      | slider                        | #f4b73f |
+      | address button of the contact | #212529 |
+      | way back of the contact       | #212529 |
+
+  # All of it is in Archivo but the wordmark, which keeps the panel's lettering, the code of the language toggle and the headers of the two windows (R55, R8, R13, R43).
+  @s5 @s29
+  # Pyzza! page 46
+  Scenario: Pyzza! page 46
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page sets its <piece> in <typeface>, served from assets/fonts
+
+    Examples:
+      | piece                       | typeface       |
+      | back link                   | Archivo        |
+      | label                       | Archivo        |
+      | pitch                       | Archivo        |
+      | buttons of the header       | Archivo        |
+      | headings of the parts       | Archivo        |
+      | amounts of the bill         | Archivo        |
+      | ingredients                 | Archivo        |
+      | price picked                | Archivo        |
+      | prices of the menu          | Archivo        |
+      | technologies                | Archivo        |
+      | buttons of the contact      | Archivo        |
+      | title                       | Inter          |
+      | headers of the windows      | JetBrains Mono |
+      | code of the language toggle | JetBrains Mono |
+
+  # The typeface is one file, a variable font that serves every weight (R8, R55).
+  @s5 @s28
+  # Pyzza! page 47
+  Scenario: Pyzza! page 47
+    Given I open the Pyzza! project page with no stored language
+    Then the Pyzza! project page takes <face> from assets/fonts/<file> alone
+
+    Examples:
+      | face    | file          |
+      | Archivo | archivo.woff2 |
+
+  # No other page is set in that file, so no other page downloads it; that none does is looked at in QA (R8, R55).
+  @s5 @s28
+  # Pyzza! page 48
+  Scenario: Pyzza! page 48
+    Given I open the <page> with no stored language
+    Then no text of the <page> is set in the typeface files of the Pyzza! project page
+
+    Examples:
+      | page                                 |
+      | portfolio                            |
+      | bdd-pipeline project page            |
+      | Germinator project page              |
+      | Tareas Hogar project page            |
+      | Turnero project page                 |
+      | reiBOT project page                  |
+      | Curso Inicial project page           |
+      | Cinema CEFI project page             |
+      | Centro de Estudiantes project page   |
+      | Menú project page                    |
+      | Mate, Tinta y Disparate project page |
+
+  # The page's share card, in each language, is a picture of its own, 1200 by 630; that it shows this page's header is looked at in QA (R55, R16).
+  @s2
+  # Pyzza! page 49
+  Scenario: Pyzza! page 49
+    Given I build the portfolio
+    Then the Pyzza! project page in <language> names <file> as its share card
+    And the share card <file> is a picture of <width> by <height> pixels
+
+    Examples:
+      | language | file                   | width | height |
+      | Spanish  | assets/og/pyzza.jpg    | 1200  | 630    |
+      | English  | assets/og/en/pyzza.jpg | 1200  | 630    |
+
+  # The leads of the two parts that have one (R55).
+  @s8 @s11
+  # Pyzza! page 50
+  Scenario: Pyzza! page 50
     Given I open the Pyzza! project page in <language>
-    Then screen readers get the receipt of the Pyzza! project page as label and value pairs
+    Then the lead of <address> of the Pyzza! project page reads "<lead>"
+
+    Examples:
+      | language | address  | lead                                                                                                                                                      |
+      | Spanish  | #cuenta  | El cliente ve una Margarita a $500. Pyzza! ve diez costos, y acá cada porción es tan ancha como el suyo.                                                  |
+      | English  | #cuenta  | The customer sees a Margarita for $500. Pyzza! sees ten costs, and here each portion is as wide as its own.                                               |
+      | Spanish  | #precios | Los insumos cambiaban de precio seguido. La app vuelve a calcular las preparaciones, las once pizzas y la carta con cada precio nuevo. Acá hace lo mismo. |
+      | English  | #precios | Supplies changed price often. With every new price the app works out the preparations, the eleven pizzas and the menu again. Here it does the same.       |
+
+  # The hero's pizza, as the customer sees it: a square photo drawn round, as tall as wide, with its price card on it (R55).
+  @s7
+  # Pyzza! page 51
+  Scenario: Pyzza! page 51
+    Given I open the Pyzza! project page in <language>
+    Then the hero of the Pyzza! project page shows the photo "<photo>", a square file drawn round, as tall as wide
+    And the price card on the pizza of the Pyzza! project page reads "<name>", "<price>" and "<when>"
+
+    Examples:
+      | language | photo                                                 | name      | price | when                 |
+      | Spanish  | Pizza Margarita vegana con tomate, albahaca y orégano | Margarita | $500  | precio de 2021       |
+      | English  | Vegan Margarita pizza with tomato, basil and oregano  | Margarita | $500  | 2021 price, in pesos |
+
+  # From 960px wide the pizza stands beside the copy, and below it is under it; that nothing of the copy is over it, the "!" of the wordmark included, is looked at in QA (R55).
+  @s7
+  # Pyzza! page 52
+  Scenario: Pyzza! page 52
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the pizza of the hero of the Pyzza! project page sits <place> the copy
+
+    Examples:
+      | size     | place           |
+      | 360x640  | under           |
+      | 768x1024 | under           |
+      | 959x900  | under           |
+      | 960x900  | at the right of |
+      | 1024x768 | at the right of |
+      | 1440x900 | at the right of |
+
+  # The bill: the ten costs of the Margarita, in order, with decimal commas in Spanish and decimal points in English; every amount matches the costing capture of the panel (R55, R27).
+  @s8
+  # Pyzza! page 53
+  Scenario: Pyzza! page 53
+    Given I open the Pyzza! project page in <language>
+    Then cost <position> of the bill of the Pyzza! project page is "<cost>" at "<amount>"
+
+    Examples:
+      | language | position | cost            | amount |
+      | Spanish  | 1        | Queso de papa   | $41,66 |
+      | English  | 1        | Potato cheese   | $41.66 |
+      | Spanish  | 2        | Tomate          | $41,26 |
+      | English  | 2        | Tomato          | $41.26 |
+      | Spanish  | 3        | Caja            | $23,00 |
+      | English  | 3        | Box             | $23.00 |
+      | Spanish  | 4        | Prepizza        | $21,40 |
+      | English  | 4        | Pizza base      | $21.40 |
+      | Spanish  | 5        | Albahaca        | $17,50 |
+      | English  | 5        | Basil           | $17.50 |
+      | Spanish  | 6        | Salsa de tomate | $11,78 |
+      | English  | 6        | Tomato sauce    | $11.78 |
+      | Spanish  | 7        | Aceite de oliva | $5,80  |
+      | English  | 7        | Olive oil       | $5.80  |
+      | Spanish  | 8        | Orégano         | $2,96  |
+      | English  | 8        | Oregano         | $2.96  |
+      | Spanish  | 9        | Gas             | $1,06  |
+      | English  | 9        | Gas             | $1.06  |
+      | Spanish  | 10       | Sal             | $0,40  |
+      | English  | 10       | Salt            | $0.40  |
+
+  # Under four of the costs, and only under them, the rule of the app that shows there (R55).
+  @s8
+  # Pyzza! page 54
+  Scenario: Pyzza! page 54
+    Given I open the Pyzza! project page in <language>
+    Then under cost <position> of the bill of the Pyzza! project page it reads "<rule>"
+    And only four costs of the bill of the Pyzza! project page have a line under them
+
+    Examples:
+      | language | position | rule                                                                                          |
+      | Spanish  | 1        | Es otra receta. Rinde para cuatro pizzas y cada una paga su parte.                            |
+      | English  | 1        | It is a recipe of its own. It makes enough for four pizzas, and each one pays its share.      |
+      | Spanish  | 2        | Lleva 400 g y se pagan 421: el tomate rinde 95 %, y lo que se descarta también cuesta.        |
+      | English  | 2        | It takes 400 g and pays for 421: tomato yields 95%, and what is trimmed away costs money too. |
+      | Spanish  | 4        | Otra receta dentro de la receta, con su propia hora de horno.                                 |
+      | English  | 4        | Another recipe inside the recipe, with an hour of oven of its own.                            |
+      | Spanish  | 9        | 20 minutos de horno, por lo que consume y lo que vale el gas.                                 |
+      | English  | 9        | 20 minutes in the oven, by what it burns and what gas costs.                                  |
+
+  # The three totals of the bill, the last one in the largest type of the bill (R55).
+  @s8
+  # Pyzza! page 55
+  Scenario: Pyzza! page 55
+    Given I open the Pyzza! project page in <language>
+    Then total <position> of the bill of the Pyzza! project page reads "<total>" and "<amount>"
+    And total 3 of the bill of the Pyzza! project page is in the largest type of the bill
+
+    Examples:
+      | language | position | total                  | amount  |
+      | Spanish  | 1        | Hacerla cuesta         | $166,82 |
+      | English  | 1        | Making it costs        | $166.82 |
+      | Spanish  | 2        | Con un margen de 200 % | $500,46 |
+      | English  | 2        | With a 200% margin     | $500.46 |
+      | Spanish  | 3        | En la carta            | $500    |
+      | English  | 3        | On the menu            | $500    |
+
+  # The bill adds up as it is read: the ten amounts shown are the cost, three times it is the price with its margin, and the nearest $50, as it says under its label, is the price on the menu (R55).
+  @s8
+  # Pyzza! page 56
+  Scenario: Pyzza! page 56
+    Given I open the Pyzza! project page in <language>
+    Then under total 3 of the bill of the Pyzza! project page it reads "<rounding>"
+    And the ten costs of the bill of the Pyzza! project page add up to "<cost>"
+    And three times the cost of the bill of the Pyzza! project page is "<margin>", which rounded to the nearest $50 is "<price>"
+
+    Examples:
+      | language | cost    | margin  | price | rounding                          |
+      | Spanish  | $166,82 | $500,46 | $500  | redondeado a los $50 más cercanos |
+      | English  | $166.82 | $500.46 | $500  | rounded to the nearest $50        |
+
+  # Screen readers get the bill as label and value pairs in the page language, and not the cut pizza nor its price cards (R25, R55).
+  @s8 @s9 @s30
+  # Pyzza! page 57
+  Scenario: Pyzza! page 57
+    Given I open the Pyzza! project page in <language>
+    Then screen readers get the bill of the Pyzza! project page as label and value pairs
+    And the cut pizza of the Pyzza! project page and its price cards are hidden from assistive technology
 
     Examples:
       | language |
       | Spanish  |
       | English  |
 
-  # From 960px the four steps of section 02 run in a row, and the four items of section 04 run as a chain with an arrow between each two (R55).
-  @s10
-  # Pyzza! page 38
-  Scenario: Pyzza! page 38
-    Given the screen is <size>
-    And I open the Pyzza! project page with no stored language
-    Then the steps of section 02 of the Pyzza! project page run in a row of <count>
-    And the items of section 04 of the Pyzza! project page run in a row of <count>, with an arrow between each two
+  # The pizza is cut in ten portions, one for each cost, clockwise from the top in the order of the bill, each as wide as its cost is of the $166,82; five show what they are in a photo and the rest are of one colour (R55).
+  @s9
+  # Pyzza! page 58
+  Scenario: Pyzza! page 58
+    Given I open the Pyzza! project page with no stored language
+    Then the cut pizza of the Pyzza! project page has ten portions
+    And portion <position> of the cut pizza of the Pyzza! project page goes from <from> to <to> degrees and shows <look>
 
     Examples:
-      | size      | count |
-      | 960x900   | 4     |
-      | 1440x900  | 4     |
-      | 1920x1080 | 4     |
+      | position | from  | to    | look       |
+      | 1        | 0.0   | 89.9  | its photo  |
+      | 2        | 89.9  | 178.9 | its photo  |
+      | 3        | 178.9 | 228.6 | one colour |
+      | 4        | 228.6 | 274.8 | its photo  |
+      | 5        | 274.8 | 312.5 | its photo  |
+      | 6        | 312.5 | 337.9 | its photo  |
+      | 7        | 337.9 | 350.5 | one colour |
+      | 8        | 350.5 | 356.8 | one colour |
+      | 9        | 356.8 | 359.1 | one colour |
+      | 10       | 359.1 | 360.0 | one colour |
 
-  # From 960px the figures, laid out as a menu, stand beside the problem (R55).
-  @s10
-  # Pyzza! page 39
-  Scenario: Pyzza! page 39
-    Given the screen is <size>
-    And I open the Pyzza! project page with no stored language
-    Then the figures of the Pyzza! project page sit <place> the body of section 01
+  # Price cards are stuck on the six widest portions, each a short name and the amount (R55).
+  @s9
+  # Pyzza! page 59
+  Scenario: Pyzza! page 59
+    Given I open the Pyzza! project page in <language>
+    Then the cut pizza of the Pyzza! project page has six price cards
+    And the price card on portion <position> of the cut pizza of the Pyzza! project page reads "<name>" and "<amount>"
 
     Examples:
-      | size     | place  |
-      | 960x900  | beside |
-      | 1440x900 | beside |
+      | language | position | name     | amount |
+      | Spanish  | 1        | Queso    | $41,66 |
+      | English  | 1        | Cheese   | $41.66 |
+      | Spanish  | 2        | Tomate   | $41,26 |
+      | English  | 2        | Tomato   | $41.26 |
+      | Spanish  | 3        | Caja     | $23,00 |
+      | English  | 3        | Box      | $23.00 |
+      | Spanish  | 4        | Prepizza | $21,40 |
+      | English  | 4        | Base     | $21.40 |
+      | Spanish  | 5        | Albahaca | $17,50 |
+      | English  | 5        | Basil    | $17.50 |
+      | Spanish  | 6        | Salsa    | $11,78 |
+      | English  | 6        | Sauce    | $11.78 |
+
+  # From 960px wide the cut pizza is beside the bill and stays in view while the bill goes by; below it is between the lead and the bill (R55).
+  @s9
+  # Pyzza! page 60
+  Scenario: Pyzza! page 60
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the cut pizza of the Pyzza! project page stands <place> and <moves> while the bill goes by
+
+    Examples:
+      | size     | place                         | moves                 |
+      | 390x844  | between the lead and the bill | scrolls with the page |
+      | 959x900  | between the lead and the bill | scrolls with the page |
+      | 960x900  | beside the bill               | stays in view         |
+      | 1440x900 | beside the bill               | stays in view         |
+
+  # Pointing at a line of the bill or at a portion pulls that portion out and underlines its line in the cheese, until the pointer leaves or points at another (R55).
+  @s10
+  # Pyzza! page 61
+  Scenario: Pyzza! page 61
+    Given I open the Pyzza! project page with no stored language
+    When I <action> on the Pyzza! project page
+    Then the portions of the Pyzza! project page pulled out, each with its line underlined in #f4b73f, are, and are only, <pulled>
+
+    Examples:
+      | action                                                               | pulled          |
+      | point at the line "Tomate"                                           | "Tomate"        |
+      | point at the portion "Caja"                                          | "Caja"          |
+      | point at the line "Gas" and then at the line "Sal"                   | "Sal"           |
+      | point at the portion "Prepizza" and then at the line "Queso de papa" | "Queso de papa" |
+      | point at the line "Tomate" and then away from the bill               | none            |
+
+  # The pizza is cut as it scrolls into view. With reduced motion, or in a browser with no scroll-driven animations, it is shown already cut; with reduced motion a portion pointed at comes out at once (R55, R21).
+  @s10
+  # Pyzza! page 62
+  Scenario: Pyzza! page 62
+    Given reduced motion is <reduced_motion>
+    And the browser <has> scroll-driven animations
+    And I open the Pyzza! project page with no stored language
+    Then the cut pizza of the Pyzza! project page is <cut>
+    And a portion pointed at on the Pyzza! project page comes out <out>
+
+    Examples:
+      | reduced_motion | has    | cut                         | out         |
+      | off            | has    | cut as it scrolls into view | in a moment |
+      | off            | has no | already cut                 | in a moment |
+      | on             | has    | already cut                 | at once     |
+      | on             | has no | already cut                 | at once     |
+
+  # The menu part, in order: the ingredients, the price of the one picked with its slider and its sentence, the three costs, the button and the menu (R55).
+  @s11
+  # Pyzza! page 63
+  Scenario: Pyzza! page 63
+    Given I open the Pyzza! project page in <language>
+    Then the menu part of the Pyzza! project page holds, in order and only, its heading, its lead, the six ingredients, the price picked, the slider, the sentence, "<costs>", the button "<reset>" and "<menu>"
+    And "<costs>" of the Pyzza! project page holds, in order and only, "<first>", "<second>" and "<third>"
+
+    Examples:
+      | language | costs                 | reset                        | menu     | first      | second        | third         |
+      | Spanish  | Lo que cuesta hacer   | Volver a los precios de 2021 | La carta | Prepizza   | Queso de papa | Una Margarita |
+      | English  | What it costs to make | Back to the 2021 prices      | The menu | Pizza base | Potato cheese | One Margarita |
+
+  # From 960px wide the menu stands at the right of the rest of its part; below, all of it is one column (R55).
+  @s11
+  # Pyzza! page 64
+  Scenario: Pyzza! page 64
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the menu of the Pyzza! project page stands <place> the rest of its part
+
+    Examples:
+      | size     | place           |
+      | 360x640  | under           |
+      | 959x900  | under           |
+      | 960x900  | at the right of |
+      | 1440x900 | at the right of |
+
+  # It arrives with the first ingredient picked and the 2021 prices, with no price in the accent, no button and nothing announced (R55).
+  @s11 @s15 @s16 @s18
+  # Pyzza! page 65
+  Scenario: Pyzza! page 65
+    Given I open the Pyzza! project page in <language>
+    Then the menu part of the Pyzza! project page is as on arrival: "<picked>" picked, the 2021 prices, no button and nothing announced
+    And the three costs of the Pyzza! project page read "<base>", "<cheese>" and "<margarita>"
+    And the sentence of the Pyzza! project page reads "<sentence>"
+
+    Examples:
+      | language | picked | base   | cheese | margarita | sentence                                       |
+      | Spanish  | Harina | $21,40 | $41,66 | $166,82   | Estos son los precios de 2021, en pesos.       |
+      | English  | Flour  | $21.40 | $41.66 | $166.82   | These are the 2021 prices, in Argentine pesos. |
+
+  # The six ingredients, one picked at a time: its price, large, with its name and its pack, and a slider that goes from half its 2021 price, rounded up, to three times it; picking announces nothing (R55).
+  @s11 @s12 @s16
+  # Pyzza! page 66
+  Scenario: Pyzza! page 66
+    Given I open the Pyzza! project page in <language>
+    When I pick "<ingredient>" on the Pyzza! project page
+    Then ingredient <position> of the Pyzza! project page is "<ingredient>" at "<price>", the only one picked
+    And the price picked on the Pyzza! project page reads "<price>" and "<ingredient>, <pack>"
+    And the slider of the Pyzza! project page stands at <price> and goes from <lowest> to <highest>
+    And the Pyzza! project page has announced nothing
+
+    Examples:
+      | language | position | ingredient           | pack           | price | lowest | highest |
+      | Spanish  | 1        | Harina               | el kilo        | $45   | $23    | $135    |
+      | English  | 1        | Flour                | a kilo         | $45   | $23    | $135    |
+      | Spanish  | 2        | Papa                 | el kilo        | $48   | $24    | $144    |
+      | English  | 2        | Potato               | a kilo         | $48   | $24    | $144    |
+      | Spanish  | 3        | Tomate               | el kilo        | $98   | $49    | $294    |
+      | English  | 3        | Tomato               | a kilo         | $98   | $49    | $294    |
+      | Spanish  | 4        | Limón                | el kilo        | $150  | $75    | $450    |
+      | English  | 4        | Lemon                | a kilo         | $150  | $75    | $450    |
+      | Spanish  | 5        | Levadura nutricional | los 200 g      | $385  | $193   | $1155   |
+      | English  | 5        | Nutritional yeast    | for 200 g      | $385  | $193   | $1155   |
+      | Spanish  | 6        | Aceite de oliva      | el medio litro | $290  | $145   | $870    |
+      | English  | 6        | Olive oil            | a half litre   | $290  | $145   | $870    |
+
+  # The eleven pizzas, always in this order, each with its toppings as the app's own menu says them and its 2021 price (R55).
+  @s13
+  # Pyzza! page 67
+  Scenario: Pyzza! page 67
+    Given I open the Pyzza! project page in <language>
+    Then pizza <position> of the menu of the Pyzza! project page is "<pizza>", with "<toppings>", at "<price>"
+
+    Examples:
+      | language | position | pizza                     | toppings                                                         | price |
+      | Spanish  | 1        | Margarita                 | Tomate, albahaca, orégano, oliva                                 | $500  |
+      | English  | 1        | Margarita                 | Tomato, basil, oregano, olive oil                                | $500  |
+      | Spanish  | 2        | Fugazza                   | Cebolla rehogada, orégano, aceitunas verdes                      | $550  |
+      | English  | 2        | Fugazza                   | Softened onion, oregano, green olives                            | $550  |
+      | Spanish  | 3        | Ratatouille               | Confit de tomate, zucchini, cebolla y berenjena                  | $550  |
+      | English  | 3        | Ratatouille               | Confit of tomato, courgette, onion and aubergine                 | $550  |
+      | Spanish  | 4        | Espinaca y cherry         | Espinaca, nuez moscada, cherrys salteados                        | $550  |
+      | English  | 4        | Spinach and cherry tomato | Spinach, nutmeg, sautéed cherry tomatoes                         | $550  |
+      | Spanish  | 5        | Napolitana                | Tomate, orégano, alcaparras, aceitunas verdes                    | $550  |
+      | English  | 5        | Napolitana                | Tomato, oregano, capers, green olives                            | $550  |
+      | Spanish  | 6        | Choclo y verdeo           | Salsa blanca vegana, choclo, cebolla de verdeo, aceitunas negras | $600  |
+      | English  | 6        | Corn and spring onion     | Vegan white sauce, corn, spring onion, black olives              | $600  |
+      | Spanish  | 7        | Funghi                    | Champiñones, rúcula, aceitunas negras                            | $600  |
+      | English  | 7        | Funghi                    | Mushrooms, rocket, black olives                                  | $600  |
+      | Spanish  | 8        | Tomate y ajo              | Tomate, ajo, orégano, perejil, aceitunas verdes                  | $600  |
+      | English  | 8        | Tomato and garlic         | Tomato, garlic, oregano, parsley, green olives                   | $600  |
+      | Spanish  | 9        | Morrones asados           | Conserva de morrón asado y ajo en aceite                         | $600  |
+      | English  | 9        | Roasted peppers           | Preserved roasted pepper and garlic in oil                       | $600  |
+      | Spanish  | 10       | Escabeche                 | Berenjena, zanahoria, cebolla y ajo en escabeche                 | $600  |
+      | English  | 10       | Escabeche                 | Pickled aubergine, carrot, onion and garlic                      | $600  |
+      | Spanish  | 11       | Brócoli y morrón          | Brócoli, morrón asado, ajo, aceitunas negras                     | $650  |
+      | English  | 11       | Broccoli and red pepper   | Broccoli, roasted pepper, garlic, black olives                   | $650  |
+
+  # As one price moves the preparations, the Margarita, the eleven prices and the sentence follow at once, with the menu in its order: a move that no price of the menu shows, one that a single pizza shows, a price that goes down, all but one, and the eleven (R55).
+  @s13 @s14 @s15
+  # Pyzza! page 68
+  Scenario: Pyzza! page 68
+    Given I open the Pyzza! project page in <language>
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the three costs of the Pyzza! project page read "<base>", "<cheese>" and "<margarita>"
+    And the menu of the Pyzza! project page reads, in its order, "<menu>"
+    And the sentence of the Pyzza! project page reads "<sentence>"
+
+    Examples:
+      | language | ingredient | price | base   | cheese | margarita | menu                                                             | sentence                                                                       |
+      | Spanish  | Harina     | $46   | $21,65 | $41,66 | $167,07   | $500, $550, $550, $550, $550, $600, $600, $600, $600, $600, $650 | Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe. |
+      | English  | Tomato     | $104  | $21.40 | $41.66 | $169.35   | $500, $550, $550, $550, $550, $600, $600, $600, $600, $600, $650 | The cost changed, but no price on the menu did: rounding to $50 absorbs it.    |
+      | Spanish  | Tomate     | $105  | $21,40 | $41,66 | $169,77   | $500, $550, $550, $550, $550, $600, $600, $650, $600, $600, $650 | Cambia 1 de las 11 pizzas.                                                     |
+      | English  | Potato     | $24   | $21.40 | $38.33 | $163.49   | $500, $500, $550, $550, $550, $600, $600, $600, $600, $600, $600 | 2 of the 11 pizzas change.                                                     |
+      | Spanish  | Harina     | $108  | $37,15 | $41,66 | $182,57   | $550, $600, $600, $600, $600, $650, $650, $650, $650, $650, $650 | Cambian 10 de las 11 pizzas.                                                   |
+      | English  | Flour      | $109  | $37.40 | $41.66 | $182.82   | $550, $600, $600, $600, $600, $650, $650, $650, $650, $650, $700 | All 11 pizzas change.                                                          |
+
+  # The two ends of each slider, the other five ingredients at their 2021 prices (R55).
+  @s12 @s14 @s15
+  # Pyzza! page 69
+  Scenario: Pyzza! page 69
+    Given I open the Pyzza! project page in <language>
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the three costs of the Pyzza! project page read "<base>", "<cheese>" and "<margarita>"
+    And the menu of the Pyzza! project page reads, in its order, "<menu>"
+    And the sentence of the Pyzza! project page reads "<sentence>"
+
+    Examples:
+      | language | ingredient           | price | base   | cheese | margarita | menu                                                             | sentence                     |
+      | English  | Flour                | $23   | $15.90 | $41.66 | $161.32   | $500, $500, $500, $550, $550, $550, $600, $600, $600, $600, $600 | 4 of the 11 pizzas change.   |
+      | Spanish  | Harina               | $135  | $43,90 | $41,66 | $189,32   | $550, $600, $600, $600, $600, $650, $650, $700, $700, $700, $700 | Cambian las 11 pizzas.       |
+      | Spanish  | Papa                 | $24   | $21,40 | $38,33 | $163,49   | $500, $500, $550, $550, $550, $600, $600, $600, $600, $600, $600 | Cambian 2 de las 11 pizzas.  |
+      | English  | Potato               | $144  | $21.40 | $54.99 | $180.15   | $550, $550, $600, $600, $600, $600, $650, $650, $650, $650, $650 | 8 of the 11 pizzas change.   |
+      | English  | Tomato               | $49   | $21.40 | $41.66 | $146.19   | $450, $550, $500, $550, $500, $600, $600, $550, $600, $600, $650 | 4 of the 11 pizzas change.   |
+      | Spanish  | Tomate               | $294  | $21,40 | $41,66 | $249,35   | $750, $550, $600, $550, $800, $600, $600, $850, $600, $600, $650 | Cambian 4 de las 11 pizzas.  |
+      | Spanish  | Limón                | $75   | $21,40 | $36,30 | $161,46   | $500, $500, $500, $550, $550, $600, $600, $600, $600, $600, $600 | Cambian 3 de las 11 pizzas.  |
+      | English  | Lemon                | $450  | $21.40 | $63.09 | $188.25   | $550, $600, $600, $600, $600, $600, $650, $700, $700, $700, $700 | 10 of the 11 pizzas change.  |
+      | English  | Nutritional yeast    | $193  | $21.40 | $34.46 | $159.62   | $500, $500, $500, $550, $550, $600, $600, $600, $600, $600, $600 | 3 of the 11 pizzas change.   |
+      | Spanish  | Levadura nutricional | $1155 | $21,40 | $70,54 | $195,70   | $600, $600, $650, $650, $650, $600, $700, $700, $700, $700, $700 | Cambian 10 de las 11 pizzas. |
+      | Spanish  | Aceite de oliva      | $145  | $21,40 | $40,94 | $163,20   | $500, $550, $550, $550, $550, $600, $600, $600, $600, $600, $600 | Cambia 1 de las 11 pizzas.   |
+      | English  | Olive oil            | $870  | $21.40 | $44.56 | $181.32   | $550, $550, $600, $550, $600, $600, $600, $700, $750, $700, $700 | 7 of the 11 pizzas change.   |
+
+  # The six at once at their lowest and at their highest: the eleven change, and prices of four digits are written with no thousands separator in either language, as in the app (R55).
+  @s12 @s14 @s15
+  # Pyzza! page 70
+  Scenario: Pyzza! page 70
+    Given I open the Pyzza! project page in <language>
+    When I move the six ingredients of the Pyzza! project page to their <end> price
+    Then the ingredients of the Pyzza! project page read, in order, "<ingredients>"
+    And the three costs of the Pyzza! project page read "<base>", "<cheese>" and "<margarita>"
+    And the menu of the Pyzza! project page reads, in its order, "<menu>"
+    And the sentence of the Pyzza! project page reads "<sentence>"
+
+    Examples:
+      | language | end     | ingredients                         | base   | cheese  | margarita | menu                                                                  | sentence               |
+      | Spanish  | lowest  | $23, $24, $49, $75, $193, $145      | $15,90 | $25,04  | $121,17   | $350, $450, $450, $500, $400, $550, $550, $450, $550, $550, $550      | Cambian las 11 pizzas. |
+      | English  | lowest  | $23, $24, $49, $75, $193, $145      | $15.90 | $25.04  | $121.17   | $350, $450, $450, $500, $400, $550, $550, $450, $550, $550, $550      | All 11 pizzas change.  |
+      | Spanish  | highest | $135, $144, $294, $450, $1155, $870 | $43,90 | $108,20 | $349,99   | $1050, $800, $950, $800, $1100, $650, $850, $1200, $1000, $950, $1000 | Cambian las 11 pizzas. |
+      | English  | highest | $135, $144, $294, $450, $1155, $870 | $43.90 | $108.20 | $349.99   | $1050, $800, $950, $800, $1100, $650, $850, $1200, $1000, $950, $1000 | All 11 pizzas change.  |
+
+  # The price of a pizza is worked out from its cost before it is rounded to the cent: at the first of each two prices the cost shows as $225,00 but is a little less, three times it rounds to $674,99, and the pizza is $650 and not $700; a peso more and it is $700 (R55).
+  @s14
+  # Pyzza! page 71
+  Scenario: Pyzza! page 71
+    Given I open the Pyzza! project page in <language>
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the price of "<pizza>" on the Pyzza! project page reads "<read>"
+
+    Examples:
+      | language | ingredient      | price | pizza             | read            |
+      | Spanish  | Limón           | $398  | Escabeche         | antes $600 $650 |
+      | English  | Lemon           | $399  | Escabeche         | was $600 $700   |
+      | English  | Olive oil       | $748  | Tomato and garlic | was $600 $650   |
+      | Spanish  | Aceite de oliva | $749  | Tomate y ajo      | antes $600 $700 |
+
+  # Changes stay when another ingredient is picked, so they add up; "Volver a los precios de 2021" / "Back to the 2021 prices" undoes them all and keeps the ingredient picked (R55).
+  @s15
+  # Pyzza! page 72
+  Scenario: Pyzza! page 72
+    Given I open the Pyzza! project page in <language>
+    And I move "<first>" to <to> on the Pyzza! project page
+    When I move "<second>" to <and> on the Pyzza! project page
+    Then the ingredients of the Pyzza! project page read, in order, "<ingredients>"
+    And the three costs of the Pyzza! project page read "<base>", "<cheese>" and "<margarita>"
+    And the menu of the Pyzza! project page reads, in its order, "<menu>"
+    When I press "<reset>" on the Pyzza! project page
+    Then the six ingredients, the three costs and the menu of the Pyzza! project page are at the 2021 prices, none in the accent
+    And the price picked on the Pyzza! project page reads "<price>" and "<second>, <pack>"
+    And the button "<reset>" of the Pyzza! project page is hidden
+
+    Examples:
+      | language | first             | to    | second          | and  | base   | cheese | margarita | menu                                                             | ingredients                       | reset                        | price | pack           |
+      | Spanish  | Harina            | $135  | Tomate          | $294 | $43,90 | $41,66 | $271,85   | $800, $600, $700, $600, $850, $650, $650, $950, $700, $700, $700 | $135, $48, $294, $150, $385, $290 | Volver a los precios de 2021 | $98   | el kilo        |
+      | English  | Tomato            | $294  | Flour           | $135 | $43.90 | $41.66 | $271.85   | $800, $600, $700, $600, $850, $650, $650, $950, $700, $700, $700 | $135, $48, $294, $150, $385, $290 | Back to the 2021 prices      | $45   | a kilo         |
+      | Spanish  | Limón             | $75   | Aceite de oliva | $870 | $21,40 | $39,20 | $175,96   | $550, $500, $600, $550, $550, $600, $600, $650, $700, $700, $700 | $45, $48, $98, $75, $385, $870    | Volver a los precios de 2021 | $290  | el medio litro |
+      | English  | Nutritional yeast | $1155 | Potato          | $24  | $21.40 | $67.20 | $192.36   | $600, $600, $600, $650, $650, $600, $700, $700, $700, $700, $700 | $45, $24, $98, $150, $1155, $290  | Back to the 2021 prices      | $48   | a kilo         |
+
+  # What differs from 2021 takes the accent, and nothing else does (R55).
+  @s4 @s15
+  # Pyzza! page 73
+  Scenario: Pyzza! page 73
+    Given I open the Pyzza! project page with no stored language
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the ingredients of the Pyzza! project page in the accent #f4b73f are, and are only, "<ingredient>"
+    And the costs of the Pyzza! project page in the accent #f4b73f are, and are only, <costs>
+    And the pizzas of the Pyzza! project page with their price in the accent #f4b73f are, and are only, <pizzas>
+
+    Examples:
+      | ingredient      | price | costs                            | pizzas                                       |
+      | Harina          | $46   | "Prepizza", "Una Margarita"      | none                                         |
+      | Tomate          | $105  | "Una Margarita"                  | "Tomate y ajo"                               |
+      | Papa            | $24   | "Queso de papa", "Una Margarita" | "Fugazza", "Brócoli y morrón"                |
+      | Aceite de oliva | $145  | "Queso de papa", "Una Margarita" | "Brócoli y morrón"                           |
+      | Limón           | $75   | "Queso de papa", "Una Margarita" | "Fugazza", "Ratatouille", "Brócoli y morrón" |
+
+  # A pizza that moved says what it was before its new price, in view and read aloud; one that did not says its price alone, and the ingredients and the costs never say what they were (R55).
+  @s15 @s16
+  # Pyzza! page 74
+  Scenario: Pyzza! page 74
+    Given I open the Pyzza! project page in <language>
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the price of "<pizza>" on the Pyzza! project page reads "<read>"
+    And no ingredient and none of the three costs of the Pyzza! project page says what it was
+
+    Examples:
+      | language | ingredient | price | pizza                   | read            |
+      | Spanish  | Tomate     | $105  | Tomate y ajo            | antes $600 $650 |
+      | Spanish  | Tomate     | $105  | Margarita               | $500            |
+      | English  | Potato     | $24   | Fugazza                 | was $550 $500   |
+      | English  | Flour      | $109  | Broccoli and red pepper | was $650 $700   |
+      | English  | Flour      | $46   | Margarita               | $500            |
+      | Spanish  | Tomate     | $49   | Margarita               | antes $500 $450 |
+
+  # A price taken back by hand to its 2021 value has not moved (R55).
+  @s15
+  # Pyzza! page 75
+  Scenario: Pyzza! page 75
+    Given I open the Pyzza! project page in <language>
+    And I move "<ingredient>" to <price> on the Pyzza! project page
+    When I move "<ingredient>" to <was> on the Pyzza! project page
+    Then the six ingredients, the three costs and the menu of the Pyzza! project page are at the 2021 prices, none in the accent
+    And the sentence of the Pyzza! project page reads "<sentence>"
+    And the button "<reset>" of the Pyzza! project page is hidden
+
+    Examples:
+      | language | ingredient | price | was  | sentence                                       | reset                        |
+      | Spanish  | Harina     | $135  | $45  | Estos son los precios de 2021, en pesos.       | Volver a los precios de 2021 |
+      | English  | Olive oil  | $145  | $290 | These are the 2021 prices, in Argentine pesos. | Back to the 2021 prices      |
+
+  # The five things the sentence says, by how many pizzas differ from 2021; the button is there in all but the first (R55).
+  @s15
+  # Pyzza! page 76
+  Scenario: Pyzza! page 76
+    Given I open the Pyzza! project page in <language>
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the sentence of the Pyzza! project page reads "<sentence>"
+    And the button "<reset>" of the Pyzza! project page is <button>
+
+    Examples:
+      | language | ingredient      | price | sentence                                                                       | reset                        | button |
+      | Spanish  | Harina          | $45   | Estos son los precios de 2021, en pesos.                                       | Volver a los precios de 2021 | hidden |
+      | English  | Flour           | $45   | These are the 2021 prices, in Argentine pesos.                                 | Back to the 2021 prices      | hidden |
+      | Spanish  | Harina          | $46   | Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe. | Volver a los precios de 2021 | shown  |
+      | English  | Flour           | $46   | The cost changed, but no price on the menu did: rounding to $50 absorbs it.    | Back to the 2021 prices      | shown  |
+      | Spanish  | Tomate          | $105  | Cambia 1 de las 11 pizzas.                                                     | Volver a los precios de 2021 | shown  |
+      | English  | Tomato          | $105  | 1 of the 11 pizzas changes.                                                    | Back to the 2021 prices      | shown  |
+      | Spanish  | Papa            | $24   | Cambian 2 de las 11 pizzas.                                                    | Volver a los precios de 2021 | shown  |
+      | English  | Potato          | $24   | 2 of the 11 pizzas change.                                                     | Back to the 2021 prices      | shown  |
+      | Spanish  | Aceite de oliva | $870  | Cambian 7 de las 11 pizzas.                                                    | Volver a los precios de 2021 | shown  |
+      | English  | Olive oil       | $870  | 7 of the 11 pizzas change.                                                     | Back to the 2021 prices      | shown  |
+      | Spanish  | Harina          | $108  | Cambian 10 de las 11 pizzas.                                                   | Volver a los precios de 2021 | shown  |
+      | English  | Flour           | $108  | 10 of the 11 pizzas change.                                                    | Back to the 2021 prices      | shown  |
+      | Spanish  | Harina          | $109  | Cambian las 11 pizzas.                                                         | Volver a los precios de 2021 | shown  |
+      | English  | Flour           | $109  | All 11 pizzas change.                                                          | Back to the 2021 prices      | shown  |
+
+  # The bill does not move with the prices of the menu: it is the Margarita at the 2021 prices (R55).
+  @s8
+  # Pyzza! page 77
+  Scenario: Pyzza! page 77
+    Given I open the Pyzza! project page with no stored language
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then total 3 of the bill of the Pyzza! project page reads "En la carta" and "$500"
+    And the ten costs of the bill of the Pyzza! project page add up to "$166,82"
+
+    Examples:
+      | ingredient | price |
+      | Harina     | $135  |
+      | Tomate     | $294  |
+
+  # The controls are native: a group of radio buttons, each named by its ingredient and its price, and a slider, a peso a step, named by the ingredient picked and with its value read with its pack (R55, R10).
+  @s12 @s16
+  # Pyzza! page 78
+  Scenario: Pyzza! page 78
+    Given I open the Pyzza! project page in <language>
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then ingredient <position> of the Pyzza! project page is a native radio button of the group "<group>", named "<radio>"
+    And the slider of the Pyzza! project page is a native one, a peso a step, named "<ingredient>", with its value read "<value>"
+
+    Examples:
+      | language | position | ingredient           | price | group       | radio                      | value               |
+      | Spanish  | 1        | Harina               | $45   | Ingrediente | Harina $45                 | $45 el kilo         |
+      | English  | 1        | Flour                | $45   | Ingredient  | Flour $45                  | $45 a kilo          |
+      | Spanish  | 5        | Levadura nutricional | $1155 | Ingrediente | Levadura nutricional $1155 | $1155 los 200 g     |
+      | English  | 5        | Nutritional yeast    | $193  | Ingredient  | Nutritional yeast $193     | $193 for 200 g      |
+      | Spanish  | 6        | Aceite de oliva      | $290  | Ingrediente | Aceite de oliva $290       | $290 el medio litro |
+      | English  | 6        | Olive oil            | $870  | Ingredient  | Olive oil $870             | $870 a half litre   |
+
+  # In the accessibility tree each pizza is a heading, its name, then its toppings and its price; its photo is decoration (R55, R25).
+  @s13 @s16
+  # Pyzza! page 79
+  Scenario: Pyzza! page 79
+    Given I open the Pyzza! project page in <language>
+    Then every pizza of the menu of the Pyzza! project page is a heading, its name, then its toppings and its price
+    And the photos of the menu of the Pyzza! project page are hidden from assistive technology
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # Tab goes through the menu part in the order it is read, the ingredients being one stop as any group of radio buttons; the button is a stop only while it shows (R55, R10).
+  @s16
+  # Pyzza! page 80
+  Scenario: Pyzza! page 80
+    Given I open the Pyzza! project page with no stored language
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then Tab goes through the menu part of the Pyzza! project page in this order and no other: <controls>
+
+    Examples:
+      | ingredient | price | controls                                             |
+      | Harina     | $45   | "Harina", the slider                                 |
+      | Tomate     | $105  | "Tomate", the slider, "Volver a los precios de 2021" |
+
+  # With the pointer the sentence changes as the slider moves, and it is announced, politely, only on release (R55).
+  @s16
+  # Pyzza! page 81
+  Scenario: Pyzza! page 81
+    Given I open the Pyzza! project page in <language>
+    When I drag the slider of the Pyzza! project page to <price>
+    Then the sentence of the Pyzza! project page reads "<sentence>"
+    And the Pyzza! project page has announced nothing
+    When I let go of the slider of the Pyzza! project page
+    Then the Pyzza! project page has announced, politely and only, "<sentence>"
+
+    Examples:
+      | language | price | sentence                                                                       |
+      | Spanish  | $109  | Cambian las 11 pizzas.                                                         |
+      | English  | $108  | 10 of the 11 pizzas change.                                                    |
+      | Spanish  | $46   | Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe. |
+
+  # With the keys each press is a move, and the sentence is announced only when it says something new; the slider starts at $45 of flour (R55).
+  @s16
+  # Pyzza! page 82
+  Scenario: Pyzza! page 82
+    Given I open the Pyzza! project page in <language>
+    When I press <keys> on the slider of the Pyzza! project page
+    Then the Pyzza! project page has announced, politely and only, <sentences>
+
+    Examples:
+      | language | keys                                    | sentences                                                                                                                               |
+      | Spanish  | the right arrow twice                   | "Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe."                                                        |
+      | English  | the right arrow twice                   | "The cost changed, but no price on the menu did: rounding to $50 absorbs it."                                                           |
+      | Spanish  | the right arrow five times              | "Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe." and then "Cambia 1 de las 11 pizzas."                  |
+      | English  | the right arrow and then the left arrow | "The cost changed, but no price on the menu did: rounding to $50 absorbs it." and then "These are the 2021 prices, in Argentine pesos." |
+      | Spanish  | End and then the left arrow             | "Cambian las 11 pizzas."                                                                                                                |
+      | English  | Home                                    | "4 of the 11 pizzas change."                                                                                                            |
+
+  # "Volver a los precios de 2021" / "Back to the 2021 prices" is a move: its sentence is announced and the focus goes to the slider, and the page scrolls only if the slider is out of view (R55).
+  @s15 @s16
+  # Pyzza! page 83
+  Scenario: Pyzza! page 83
+    Given I open the Pyzza! project page in <language>
+    And I move "<ingredient>" to <price> on the Pyzza! project page
+    And the slider of the Pyzza! project page is <where>
+    When I press "<reset>" on the Pyzza! project page
+    Then the last thing the Pyzza! project page has announced, politely, is "<sentence>"
+    And focus is on the slider of the Pyzza! project page
+    And the Pyzza! project page has <scrolled>
+
+    Examples:
+      | language | ingredient | price | where       | reset                        | sentence                                       | scrolled               |
+      | Spanish  | Harina     | $109  | in view     | Volver a los precios de 2021 | Estos son los precios de 2021, en pesos.       | not scrolled           |
+      | English  | Tomato     | $105  | out of view | Back to the 2021 prices      | These are the 2021 prices, in Argentine pesos. | scrolled to the slider |
+
+  # With prices moved the menu part keeps the contrast, the touch targets and the focus rings of the page, the button included (R55, R10, R11).
+  @s4 @s16
+  # Pyzza! page 84
+  Scenario: Pyzza! page 84
+    Given I open the Pyzza! project page in <language>
+    When I move the six ingredients of the Pyzza! project page to their <end> price
+    Then every text of the menu part of the Pyzza! project page reaches 4.5 to 1
+    And every control of the menu part of the Pyzza! project page has a touch target of at least 44 by 44 pixels and a visible focus ring when focused
+
+    Examples:
+      | language | end     |
+      | Spanish  | highest |
+      | English  | lowest  |
+
+  # Below 960px wide the slider, with its price and its sentence, stays in view under the top bar if the window is at least 480px tall; from 960px the column of the ingredients does, where it fits whole. That nothing under the slider moves and that no focused control is covered are looked at in QA (R55, R10).
+  @s17
+  # Pyzza! page 85
+  Scenario: Pyzza! page 85
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the <block> of the Pyzza! project page <moves> while the menu goes by
+
+    Examples:
+      | size     | block                     | moves                           |
+      | 360x640  | slider                    | stays in view under the top bar |
+      | 390x844  | slider                    | stays in view under the top bar |
+      | 390x480  | slider                    | stays in view under the top bar |
+      | 390x479  | slider                    | scrolls with the page           |
+      | 640x360  | slider                    | scrolls with the page           |
+      | 844x390  | slider                    | scrolls with the page           |
+      | 959x900  | slider                    | stays in view under the top bar |
+      | 960x540  | column of the ingredients | scrolls with the page           |
+      | 1024x768 | column of the ingredients | stays in view under the top bar |
+      | 1440x900 | column of the ingredients | stays in view under the top bar |
+
+  # Every way back to the page opens it as on arrival, the browser's Back with the page kept as it was left included, and the slider still answers (R55).
+  @s16 @s18
+  # Pyzza! page 86
+  Scenario: Pyzza! page 86
+    Given I open the Pyzza! project page with no stored language
+    And I move "<ingredient>" to <price> on the Pyzza! project page
+    When I come back to the Pyzza! project page by <way>
+    Then the menu part of the Pyzza! project page is as on arrival: "<picked>" picked, the 2021 prices, no button and nothing announced
+    And the slider of the Pyzza! project page still answers
+
+    Examples:
+      | ingredient      | price | way                                                   | picked |
+      | Tomate          | $294  | a reload                                              | Harina |
+      | Harina          | $109  | a change of language                                  | Flour  |
+      | Tomate          | $294  | a change of language                                  | Flour  |
+      | Tomate          | $294  | the browser's back button, the page kept as I left it | Harina |
+      | Aceite de oliva | $870  | the browser's back button, the page kept as I left it | Harina |
+      | Harina          | $46   | the browser's back button, the page kept as I left it | Harina |
+
+  # Nothing of the menu is stored or sent (R55, R2, R8).
+  @s18
+  # Pyzza! page 87
+  Scenario: Pyzza! page 87
+    Given I open the Pyzza! project page with no stored language
+    When I move "<ingredient>" to <price> on the Pyzza! project page
+    Then the storage, the cookies, the address and the history of the browser are as they were on arrival
+    And the Pyzza! project page has sent nothing
+
+    Examples:
+      | ingredient           | price |
+      | Harina               | $109  |
+      | Levadura nutricional | $1155 |
+
+  # How it is made, in two paragraphs (R55).
+  @s19
+  # Pyzza! page 88
+  Scenario: Pyzza! page 88
+    Given I open the Pyzza! project page in <language>
+    Then paragraph <position> of how the app of the Pyzza! project page is made reads "<text>"
+
+    Examples:
+      | language | position | text                                                                                                                                                                                             |
+      | Spanish  | 1        | Cambiar un precio no obliga a corregir nada más. Cada costo sale del último precio de cada ingrediente en el momento de abrir la página, y los precios anteriores quedan guardados con su fecha. |
+      | English  | 1        | Changing a price leaves nothing else to correct. Every cost comes from the latest price of each ingredient the moment the page opens, and the former prices are kept with their date.            |
+      | Spanish  | 2        | La carta, con fotos y precios, es pública. El detalle de los costos queda detrás del inicio de sesión.                                                                                           |
+      | English  | 2        | The menu, with photos and prices, is public. The cost breakdown stays behind the sign-in.                                                                                                        |
+
+  # Under them the technologies in one line, the same in both languages (R55, R1).
+  @s19
+  # Pyzza! page 89
+  Scenario: Pyzza! page 89
+    Given I open the Pyzza! project page in <language>
+    Then the technologies of the Pyzza! project page are one line and not chips, "Python · Flask · Jinja · MySQL · Bootstrap · JavaScript"
+
+    Examples:
+      | language |
+      | Spanish  |
+      | English  |
+
+  # The two windows of how it is made, in the site's window frame: the panel's costing and the ingredients list, still images and not buttons (R55, R17, R43, R58).
+  @s19 @s37
+  # Pyzza! page 90
+  Scenario: Pyzza! page 90
+    Given I open the Pyzza! project page in <language>
+    Then window <position> of how the app of the Pyzza! project page is made shows the capture "<capture>", headed "<header>"
+    And no capture of the Pyzza! project page is a button
+
+    Examples:
+      | language | position | header              | capture                                                                    |
+      | Spanish  | 1        | Costeo · Margarita  | Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio |
+      | English  | 1        | Costing · Margarita | Cost of the Margarita pizza: ingredients, preparations, baking and price   |
+      | Spanish  | 2        | Ingredientes        | Ingredientes con cantidad, rendimiento y precio                            |
+      | English  | 2        | Ingredients         | Ingredients with quantity, yield and price                                 |
+
+  # From 960px wide the two windows stand side by side, and below one under the other; the ingredients list is shown from its top (R55).
+  @s19
+  # Pyzza! page 91
+  Scenario: Pyzza! page 91
+    Given the screen is <size>
+    And I open the Pyzza! project page with no stored language
+    Then the two windows of how the app of the Pyzza! project page is made stand <place>
+    And the ingredients list of the Pyzza! project page is shown from its top
+
+    Examples:
+      | size     | place               |
+      | 390x844  | one under the other |
+      | 959x900  | one under the other |
+      | 960x900  | side by side        |
+      | 1440x900 | side by side        |
+
+  # The ten images nothing names any more leave the site (R55, R58, R15).
+  @s22 @s37
+  # Pyzza! page 92
+  Scenario: Pyzza! page 92
+    Given I build the portfolio
+    Then dist/ does not ship <file>
+    And no image registered in src/core ships <file>
+
+    Examples:
+      | file                                      |
+      | assets/site/pyzza-recetas.webp            |
+      | assets/site/pyzza-recetas-640.webp        |
+      | assets/site/pyzza-recetas-1200.webp       |
+      | assets/site/pyzza-preparaciones.webp      |
+      | assets/site/pyzza-preparaciones-640.webp  |
+      | assets/site/pyzza-preparaciones-1200.webp |
+      | assets/site/pyzza-ingredientes.webp       |
+      | assets/site/pyzza-ingredientes-640.webp   |
+      | assets/site/pyzza-ingredientes-1200.webp  |
+      | assets/site/pyzza-pizza-420.webp          |
+
+  # The photos of the menu are files of about twice the width they are shown at, and no more (R55, R15).
+  @s22
+  # Pyzza! page 93
+  Scenario: Pyzza! page 93
+    Given I open the Pyzza! project page with no stored language
+    Then every photo of the menu of the Pyzza! project page is shown <shown> pixels wide, from a file no wider than <file> pixels
+
+    Examples:
+      | shown | file |
+      | 72    | 144  |
+
+  # Without scripts everything reads, with the 2021 prices and the controls disabled, and the jumps work; the button and the former prices are in the HTML, hidden until a price moves (R55, R60).
+  @s16 @s23
+  # Pyzza! page 94
+  Scenario: Pyzza! page 94
+    Given scripts are off
+    When I open the Pyzza! project page in <language>
+    Then the six ingredients, the three costs and the menu of the Pyzza! project page are at the 2021 prices, none in the accent
+    And the sentence of the Pyzza! project page reads "<sentence>"
+    And the slider of the Pyzza! project page is a native one, a peso a step, named "<ingredient>", with its value read "<value>"
+    And the radio buttons and the slider of the Pyzza! project page are disabled
+    And the button "<reset>" and the "<before>" of each pizza of the Pyzza! project page are in the page, hidden from sight and from assistive technology
+    And everything outside the menu part of the Pyzza! project page is as with scripts, its jumps included
+
+    Examples:
+      | language | sentence                                       | ingredient | value       | reset                        | before |
+      | Spanish  | Estos son los precios de 2021, en pesos.       | Harina     | $45 el kilo | Volver a los precios de 2021 | antes  |
+      | English  | These are the 2021 prices, in Argentine pesos. | Flour      | $45 a kilo  | Back to the 2021 prices      | was    |
+
+  # A disabled control keeps its look and its contrast, with the ordinary pointer and nothing underlined, while nothing answers it (R55, R11).
+  @s23
+  # Pyzza! page 95
+  Scenario: Pyzza! page 95
+    Given the scripts of the Pyzza! project page are <state>
+    When I open the Pyzza! project page in <language>
+    Then the radio buttons and the slider of the Pyzza! project page are disabled
+    And every text of the menu part of the Pyzza! project page reaches 4.5 to 1
+    And pointing at a disabled control of the Pyzza! project page shows the ordinary pointer and underlines nothing
+
+    Examples:
+      | language | state         |
+      | Spanish  | off           |
+      | English  | off           |
+      | Spanish  | still loading |
+      | English  | still loading |
+
+  # The HTML of the page carries every text of its data but six, those that only a moved price or another ingredient shows, and no others (§7, R55).
+  @s23 @s41 @s42
+  # Pyzza! page 96
+  Scenario: Pyzza! page 96
+    Given I build the portfolio
+    Then no text of the HTML of the Pyzza! project page in <language> reads "<text>"
+    And the HTML of the Pyzza! project page in <language> carries every text of its page data but the six of a moved price or another ingredient
+
+    Examples:
+      | language | text                                                                           |
+      | Spanish  | los 200 g                                                                      |
+      | Spanish  | el medio litro                                                                 |
+      | Spanish  | Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe. |
+      | Spanish  | Cambia 1 de las 11 pizzas.                                                     |
+      | Spanish  | Cambian 7 de las 11 pizzas.                                                    |
+      | Spanish  | Cambian las 11 pizzas.                                                         |
+      | English  | for 200 g                                                                      |
+      | English  | a half litre                                                                   |
+      | English  | The cost changed, but no price on the menu did: rounding to $50 absorbs it.    |
+      | English  | 1 of the 11 pizzas changes.                                                    |
+      | English  | 7 of the 11 pizzas change.                                                     |
+      | English  | All 11 pizzas change.                                                          |

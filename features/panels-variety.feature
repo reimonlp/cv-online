@@ -296,24 +296,22 @@ Feature: Panels variety
       | Cinema CEFI           | Spanish  | Películas en votación, con sus pósters                                  |
       | Cinema CEFI           | English  | One film: trailer, synopsis and the button to vote for it               |
       | Cinema CEFI           | Spanish  | Votos y participantes de la semana, del mes y en total                  |
-      | Pyzza!                | Spanish  | Recetas con foto, ingredientes y precio de venta                        |
-      | Pyzza!                | English  | Preparations with their yield and cost per unit                         |
       | Pyzza!                | Spanish  | Ingredientes con cantidad, rendimiento y precio                         |
       | Centro de Estudiantes | Spanish  | Ramas de git dibujadas en clase                                         |
       | Centro de Estudiantes | English  | Memory a terminal needs, in bits and bytes                              |
 
-  # The Margarita receipt is on the Pyzza! page; the polaroids, Mate's phone version and the show night prints left the site (R58, R27, R35, R38).
+  # The Margarita receipt, whose amounts are the bill of the Pyzza! page, the polaroids, Mate's phone version and the show night prints left the site (R58, R27, R55, R35, R38).
   @s5 @s22 @s84
   # Panels variety 15
   Scenario: Panels variety 15
     Given I open the <page> in <language>
-    Then the <page> <shows> the <piece>
+    Then the <page> does not show the <piece>
 
     Examples:
-      | page                | language | shows         | piece                                 |
-      | Pyzza! project page | Spanish  | shows         | Margarita receipt                     |
-      | portfolio           | English  | does not show | Margarita receipt                     |
-      | portfolio           | Spanish  | does not show | Pyzza! polaroids                      |
-      | Pyzza! project page | English  | does not show | Pyzza! polaroids                      |
-      | portfolio           | Spanish  | does not show | Mate, Tinta y Disparate phone version |
-      | portfolio           | English  | does not show | Restobar Friends show night prints    |
+      | page                | language | piece                                 |
+      | Pyzza! project page | Spanish  | Margarita receipt                     |
+      | portfolio           | English  | Margarita receipt                     |
+      | portfolio           | Spanish  | Pyzza! polaroids                      |
+      | Pyzza! project page | English  | Pyzza! polaroids                      |
+      | portfolio           | Spanish  | Mate, Tinta y Disparate phone version |
+      | portfolio           | English  | Restobar Friends show night prints    |

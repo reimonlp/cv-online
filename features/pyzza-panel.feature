@@ -32,7 +32,7 @@ Feature: Pyzza panel
       | Spanish  | Gastronomía · Negocio propio · 2018–2022 | Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno. |
       | English  | Food · My own business · 2018–2022       | Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.     |
 
-  # The panel shows one capture of the app, the costing, and nothing else: no bullets, no chips, no receipt, no thumbnails and no polaroids; the receipt moved to the project page and the polaroids left the site (R27, R58).
+  # The panel shows one capture of the app, the costing, and nothing else: no bullets, no chips, no receipt, no thumbnails and no polaroids; the amounts of the receipt are the bill of the project page, and the receipt and the polaroids left the site (R27, R55, R58).
   @s16 @s17 @s80
   # Pyzza panel 3
   Scenario: Pyzza panel 3
@@ -150,7 +150,7 @@ Feature: Pyzza panel
       | foto y precio             |
       | once pizzas               |
 
-  # The worked examples of the Pyzza! page, from the app's data, illustrate the CV line and stay out of the CV (R28, §3).
+  # The worked examples of the Pyzza! page, the amounts of the Margarita's bill and the tomato yielding 95 %, illustrate the CV line and stay out of the CV (R28, R55, §3).
   @s22 @s72
   # Pyzza panel 13
   Scenario: Pyzza panel 13
@@ -161,9 +161,10 @@ Feature: Pyzza panel
       | example   |
       | Margarita |
       | $500      |
-      | 80 %      |
-      | cebolla   |
-      | harina    |
+      | 166,82    |
+      | 500,46    |
+      | 95 %      |
+      | tomate    |
 
   # cv.pdf is regenerated from cv.html: it says the same and stays two A4 pages (R28).
   @s20

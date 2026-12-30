@@ -47,7 +47,6 @@ Feature: View transition
       | reiBOT                  | phone                       |
       | reiBOT                  | title                       |
       | reiBOT                  | label                       |
-      | Pyzza!                  | costing window              |
       | Pyzza!                  | title                       |
       | Pyzza!                  | label                       |
       | Centro de Estudiantes   | photo                       |
@@ -94,7 +93,7 @@ Feature: View transition
       | project                 | elements                                                    |
       | Germinator              | title, label, spec rows, phone, caption                     |
       | reiBOT                  | rings, eye, phone, title, label                             |
-      | Pyzza!                  | costing window, title, label                                |
+      | Pyzza!                  | title, label                                                |
       | Centro de Estudiantes   | photo, title, label, figure lines                           |
       | Curso Inicial           | window, seal, title, label, ghost "16"                      |
       | Cinema CEFI             | screen, title, label, left curtain, right curtain           |
@@ -104,7 +103,7 @@ Feature: View transition
       | Menú                    | phone, title, label                                         |
       | Mate, Tinta y Disparate | window, title, label                                        |
 
-  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's lead, callout and badge and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge; at rest, none does (R59).
+  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's lead, callout and badge and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge, nor Pyzza!'s lead, costing window and button; at rest, none does (R59).
   @s17
   # View transition 4
   Scenario: View transition 4
@@ -329,7 +328,7 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments: they cross with the fade (R59, R61, R51, R50, R57, R64).
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments, nor Pyzza!'s pitch, its buttons, its two pizzas, its bill, its menu and its windows: they cross with the fade (R59, R61, R51, R50, R57, R64, R55).
   @s39 @s45
   # View transition 13
   Scenario: View transition 13
@@ -362,6 +361,13 @@ Feature: View transition
       | Turnero                 | figure                      |
       | Turnero                 | pitch                       |
       | Turnero                 | header button               |
+      | Pyzza!                  | pitch                       |
+      | Pyzza!                  | header button               |
+      | Pyzza!                  | pizza                       |
+      | Pyzza!                  | cut pizza                   |
+      | Pyzza!                  | bill                        |
+      | Pyzza!                  | menu                        |
+      | Pyzza!                  | window                      |
       | Tareas Hogar            | pitch                       |
       | Tareas Hogar            | header button               |
       | Tareas Hogar            | row of the chore            |
