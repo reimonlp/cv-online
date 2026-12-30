@@ -61,14 +61,11 @@ A Margarita with its price; the same Margarita cut by what each part costs, besi
 - D37 (2026-12-30, analyst): completes D14. With reduced motion the pizza is shown already cut and a portion pointed at comes out at once. A browser with no scroll-driven animations shows it cut from the start.
 - D38 (2026-12-30, analyst): completes D4 and D16. These also speak of the old page and change with R55. Rules: R7 (the clause on the receipt, and Pyzza! in the one on the project pages that print), R8, R13, R25 (the bill reads as label and value pairs), R27 (its opening and the "Receipt, on the project page" item), R28 (the worked examples: the onion's 80% and the flour are no longer texts of the page, the tomato's 95% is), R48 (its opening, "Content as data" and "Print"), R58 (the "Where the rest went" row), R59 (the shared elements and the list of what fades), §3 (the receipt as an example), §6 ("Project pages") and §7 (D30). R20, R43 and §2 hold as they are.
 - D39 (2026-12-30, analyst): completes D38. Scenarios: `pyzza-page` whole; `view-transition` 2, 3 and 13; `first-frame` 6; `panels-variety` 14 (the recipes and preparations rows go, the ingredients one stays) and 15 (the receipt is nowhere); the comments of `pyzza-panel` 3 and 13. QA: Flow 42 whole, Flow 11 steps 1 and 2 (the typeface, the images that leave), Flow 12 (a step for the two share cards), Flow 21 step 11, Flow 44 step 1, Flow 46 step 8, Flow 47 step 3 and Flow 48 step 5.
+- D40 (2026-12-30, orchestrator): the eleven lines of the menu say what the app's own menu says. "Choclo y verdeo" gains "aceitunas negras" / "black olives" and "Tomate y ajo" gains "aceitunas verdes" / "green olives", each where the app names it. The sample leaves them out. The user sees it when the scenarios are shown.
 
 ## Open questions
 
-- Q1 (2026-12-30, analyst): two pizzas of the approved menu leave out an ingredient that the app's own menu names: "Choclo y verdeo" ("aceitunas negras") and "Tomate y ajo" ("aceitunas verdes", in sight in its photo). The other nine match. Do the two lines say it?
-  1. Yes, as in the app (recommended): "Salsa blanca vegana, choclo, cebolla de verdeo, aceitunas negras" / "Vegan white sauce, corn, spring onion, black olives" and "Tomate, ajo, orégano, perejil, aceitunas verdes" / "Tomato, garlic, oregano, parsley, green olives". The eleven lines match their source.
-  2. No, they stay as approved. Nothing they say is false, but they are shorter than the app's.
-
-  It does not hold the spec: with no answer, they stay as approved (D2).
+None (Q1, on those two lines, is answered by D40).
 
 ## Artifacts
 
