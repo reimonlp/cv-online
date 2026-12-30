@@ -2,7 +2,7 @@
 // layout of its own. The case diagram is the panel's own markup, so ui/case plays it;
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { ROOT } from '../core/addresses.mjs';
-import { codeParts, sectionCall, sectionName } from '../core/page-parts.mjs';
+import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
 import { panel } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, svg, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
@@ -554,6 +554,7 @@ const choreButton = (document, role, text, attributes = {}) =>
 function choreRow(document, chore, language) {
   const say = (text) => text[language];
   const spoken = (role, text) => h(document, 'p', { 'data-role': role, 'aria-live': 'polite' }, text);
+  const arriving = openRow(chore, 0, language);
   return h(document, 'div', { class: 'th-chore', 'data-role': 'chore' },
     h(document, 'label', { class: 'th-check' }, h(document, 'input', { type: 'checkbox', 'data-role': 'chore-check', 'aria-label': say(chore.check), autocomplete: 'off', disabled: true })),
     h(document, 'div', { class: 'th-content' },
@@ -561,7 +562,7 @@ function choreRow(document, chore, language) {
       h(document, 'div', { class: 'th-moments' },
         h(document, 'div', { class: 'th-open' },
           h(document, 'div', { class: 'th-step' },
-            spoken('chore-step', `${say(chore.stepLead)} ${say(chore.steps[0])}`),
+            spoken('chore-step', arriving.step),
             choreButton(document, 'chore-previous', say(chore.previous), { hidden: true }),
             choreButton(document, 'chore-done', say(chore.done))),
           h(document, 'div', { class: 'th-line' },
@@ -572,7 +573,7 @@ function choreRow(document, chore, language) {
           h(document, 'span', { class: 'th-wait', 'data-role': 'chore-wait', hidden: true, 'aria-hidden': 'true' })))),
     // Why the row is as it is, and the history it writes in.
     h(document, 'div', { class: 'th-aside' },
-      h(document, 'p', { class: 'th-reason', role: 'status', 'data-role': 'chore-reason' }, say(chore.reasons.steps[0])),
+      h(document, 'p', { class: 'th-reason', role: 'status', 'data-role': 'chore-reason' }, arriving.reason),
       h(document, 'div', { class: 'th-log' },
         h(document, 'h3', {}, say(chore.history.title)),
         h(document, 'p', { 'data-role': 'history-empty' }, say(chore.history.empty)),

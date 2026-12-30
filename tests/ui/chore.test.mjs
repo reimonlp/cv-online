@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
+import { FRESH, choreTexts } from '../../src/core/chore.mjs';
 import { projectPage } from '../../src/core/pages.mjs';
 import { enableChore } from '../../src/ui/chore.mjs';
 import { renderProjectPage } from '../../src/ui/project.mjs';
@@ -34,6 +35,16 @@ test('R50 (S12): the row answers from its arrival and announces nothing on it', 
     const visit = open(language);
     assert.deepEqual([visit.read(), visit.said()], [atStep(0, language), []]);
     assert.equal(visit.document.querySelectorAll('#tarea [disabled]').length, 0);
+  }
+});
+
+// The layout writes the arriving row itself: every project page loads it, and only this one loads the rules of the row.
+test('R50 (S12, S15): the row the page is built with says what the core says of a fresh row', () => {
+  for (const language of ['es', 'en']) {
+    const { document } = new JSDOM(readFileSync('tareas-hogar/index.html', 'utf8')).window;
+    renderProjectPage(document, { language }, page);
+    const text = (role) => document.querySelector(`[data-role="${role}"]`).textContent;
+    assert.deepEqual({ step: text('chore-step'), back: text('chore-back'), reason: text('chore-reason'), entry: text('history-hour') }, choreTexts(chore, FRESH, language));
   }
 });
 

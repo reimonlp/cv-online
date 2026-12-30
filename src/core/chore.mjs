@@ -2,6 +2,7 @@
 // and §6.1): one step in view at a time, a minimum version that counts as done, and an undo that returns to the step it
 // was on. A state is { step, done }, `done` being undefined, 'whole' or 'minimum'. Nothing here reads the clock: the moment
 // of a completion is given.
+import { openRow } from './page-parts.mjs';
 
 // R50 (S8, S14): the row as it arrives, open at its first step.
 export const FRESH = Object.freeze({ step: 0, done: undefined });
@@ -32,3 +33,16 @@ export function returnDate(now, language) {
 
 // R50 (S8, S11): the hour of a completion, "HH:MM" in 24 hours, as the history shows it.
 export const hourOf = (now) => `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+// R50 (S8, S11): what the row and its history say in a state, the chore having been completed at `at`, which only a
+// completed state reads. The open step and the day it comes back are never said at once: the other is empty.
+export function choreTexts(chore, { step, done }, language, at) {
+  const say = (text) => text[language];
+  if (!done) return { ...openRow(chore, step, language), back: '', entry: '' };
+  return {
+    step: '',
+    back: `${say(chore.back.lead)} ${returnDate(at, language)} · ${say(chore.back.distance)}`,
+    reason: say(chore.reasons[done]),
+    entry: done === 'minimum' ? `${hourOf(at)} ${say(chore.history.minimum)}` : hourOf(at)
+  };
+}

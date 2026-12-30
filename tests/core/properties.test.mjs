@@ -6,6 +6,7 @@ import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrin
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
+import { FRESH, choreTexts, hourOf, nextChore, returnDate } from '../../src/core/chore.mjs';
 import { webpSize } from '../../acceptance/steps/photo-files.ts';
 import { hasSections, sectionsOf } from './sections.mjs';
 
@@ -808,5 +809,148 @@ test('property: a project page holds sections, the moments of Mate, Tinta y Disp
     assert.equal(hasSections(page), kind === 'sections', page.id);
     for (const [name, keys] of Object.entries(KINDS)) for (const key of keys) assert.equal(Boolean(page[key]), name === kind, `${page.id}: ${key}`);
     if (kind === 'sections') assert.ok(page.sections.length > 0, page.id);
+  }
+});
+
+// ---------- R50: the row of Tareas Hogar ----------
+
+const ACTIONS = ['done', 'previous', 'complete', 'minimum', 'undo'];
+// A row left by up to thirty actions, on a chore of that many steps.
+function anyRow(next, steps) {
+  let state = FRESH;
+  for (let left = Math.floor(next() * 30); left > 0; left -= 1) state = nextChore(state, ACTIONS[Math.floor(next() * ACTIONS.length)], steps);
+  return state;
+}
+
+test('property: after any actions the row is on one of its steps, a completed one changes only by undo, which gives back that step, and the whole and the minimum never mix (R50)', () => {
+  const next = random(47);
+  for (let i = 0; i < 3000; i += 1) {
+    const steps = 1 + (i % 5);
+    const state = Object.freeze({ ...anyRow(next, steps) });
+    assert.ok(Number.isInteger(state.step) && state.step >= 0 && state.step < steps, `step ${state.step} of ${steps}`);
+    assert.ok([undefined, 'whole', 'minimum'].includes(state.done), String(state.done));
+    for (const action of ACTIONS) {
+      const after = nextChore(state, action, steps);
+      assert.ok(after.step >= 0 && after.step < steps);
+      if (action === 'undo') assert.deepEqual(after, { step: state.step, done: undefined });
+      else if (state.done) assert.deepEqual(after, state, `${action} on a completed row`);
+      else if (action === 'previous') assert.deepEqual(after, { step: Math.max(0, state.step - 1), done: undefined });
+      else if (action === 'minimum') assert.deepEqual(after, { step: state.step, done: 'minimum' });
+      else if (action === 'complete' || state.step === steps - 1) assert.deepEqual(after, { step: state.step, done: 'whole' });
+      else assert.deepEqual(after, { step: state.step + 1, done: undefined });
+    }
+  }
+});
+
+test('property: from the fresh row, "done" completes the chore whole exactly when pressed once for each of its steps (R50)', () => {
+  for (let steps = 1; steps <= 8; steps += 1) {
+    let state = FRESH;
+    for (let pressed = 1; pressed <= steps; pressed += 1) {
+      state = nextChore(state, 'done', steps);
+      assert.equal(state.done, pressed === steps ? 'whole' : undefined, `${pressed} of ${steps}`);
+    }
+  }
+  assert.deepEqual(FRESH, { step: 0, done: undefined }, 'and the fresh row is still fresh');
+});
+
+// Runs `check` on the clock of each zone, and gives the process back its own.
+function inZones(zones, check) {
+  const before = process.env.TZ;
+  try {
+    for (const zone of zones) {
+      process.env.TZ = zone;
+      check(zone);
+    }
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
+}
+// Both sides of UTC, clocks that change at 2:00 and at midnight, by an hour and by half of one, and offsets that are not whole.
+const CHANGING_ZONES = ['America/New_York', 'Europe/Madrid', 'America/Santiago', 'America/Havana', 'Australia/Lord_Howe'];
+const ZONES = [...CHANGING_ZONES, 'America/Argentina/Buenos_Aires', 'Asia/Tokyo', 'Asia/Kathmandu', 'Pacific/Kiritimati', 'Pacific/Pago_Pago'];
+
+// The days of the month on whose eve the clocks of the current zone change, that year.
+const clockChanges = (year) => Array.from({ length: 366 }, (_, at) => at + 1)
+  .filter((day) => new Date(year, 0, day, 12).getTimezoneOffset() !== new Date(year, 0, day + 1, 12).getTimezoneOffset());
+
+const CALENDAR = {
+  es: {
+    days: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+    months: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    month: (name) => ` de ${name}`, year: (number) => ` de ${number}`
+  },
+  en: {
+    days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    month: (name) => ` ${name}`, year: (number) => ` ${number}`
+  }
+};
+
+test('property: on any day, at any hour and in any zone, changes of clocks included, the chore comes back the days its text says later, on the same weekday, naming the month and the year only when they change and with no comma (R50)', () => {
+  const later = Number(projectPage('tareas-hogar').chore.back.distance.es.match(/\d+/)[0]);
+  const next = random(53);
+  inZones(ZONES, (zone) => {
+    // Completions around every change of clocks of a year, at the end of a year, and on any day of seventy.
+    const changes = clockChanges(2027);
+    assert.equal(changes.length > 0, CHANGING_ZONES.includes(zone), `${zone}: the zone is in force`);
+    const days = [
+      ...changes.flatMap((day) => Array.from({ length: later + 2 }, (_, back) => [2027, 0, day + 1 - back])),
+      ...Array.from({ length: 8 }, (_, back) => [2026, 11, 31 - back]),
+      ...Array.from({ length: 40 }, () => [2026 + Math.floor(next() * 70), Math.floor(next() * 12), 1 + Math.floor(next() * 31)])
+    ];
+    for (const [year, month, day] of days) {
+      // The calendar alone, with no zone: what day it is, and what day it is that many later.
+      const completed = new Date(Date.UTC(year, month, day));
+      const back = new Date(Date.UTC(year, month, day + later));
+      assert.equal(back.getUTCDay(), completed.getUTCDay(), 'the weekday of the completion');
+      for (const [language, names] of Object.entries(CALENDAR)) {
+        let expected = `${names.days[completed.getUTCDay()]} ${back.getUTCDate()}`;
+        if (back.getUTCMonth() !== completed.getUTCMonth()) expected += names.month(names.months[back.getUTCMonth()]);
+        if (back.getUTCFullYear() !== completed.getUTCFullYear()) expected += names.year(back.getUTCFullYear());
+        for (const [hour, minute] of [[0, 0], [0, 30], [23, 59], [Math.floor(next() * 24), Math.floor(next() * 60)]]) {
+          const at = new Date(completed.getUTCFullYear(), completed.getUTCMonth(), completed.getUTCDate(), hour, minute);
+          assert.equal(returnDate(at, language), expected, `${zone}: ${at.toString()}`);
+        }
+      }
+    }
+  });
+});
+
+test('property: the hour of a completion is "HH:MM", from "00:00" to "23:59", one for each minute of the day and in their order, on the clock of the place (R50)', () => {
+  inZones(['America/Argentina/Buenos_Aires', 'Asia/Kathmandu', 'Australia/Lord_Howe'], (zone) => {
+    const hours = Array.from({ length: 24 * 60 }, (_, minute) => hourOf(new Date(2027, 5, 15, 0, minute, 59, 999)));
+    for (const [minute, hour] of hours.entries()) {
+      assert.match(hour, /^([01]\d|2[0-3]):[0-5]\d$/);
+      assert.equal(Number(hour.slice(0, 2)) * 60 + Number(hour.slice(3)), minute, `${zone}: ${hour}`);
+    }
+    assert.deepEqual([hours[0], hours.at(-1), new Set(hours).size], ['00:00', '23:59', 24 * 60]);
+  });
+});
+
+test('property: in any state of the row exactly one of the open step and the day it comes back speaks, a reason always does, and the history has an entry, marked when it is the minimum, only for a completed chore (R50)', () => {
+  const { chore } = projectPage('tareas-hogar');
+  const next = random(59);
+  for (let i = 0; i < 1000; i += 1) {
+    const language = LANGUAGES[i % 2];
+    const state = anyRow(next, chore.steps.length);
+    const at = new Date(Math.floor(between(next, Date.UTC(2026, 0, 1), Date.UTC(2096, 0, 1))));
+    const texts = choreTexts(chore, state, language, at);
+    assert.equal(Boolean(texts.step), !state.done, 'the step');
+    assert.equal(Boolean(texts.back), Boolean(state.done), 'the day');
+    assert.ok(texts.reason);
+    assert.doesNotMatch(Object.values(texts).join('\n'), /undefined|NaN|Invalid/);
+    if (state.done) {
+      assert.ok(texts.back.includes(returnDate(at, language)));
+      assert.equal(texts.reason, chore.reasons[state.done][language]);
+      assert.equal(texts.entry, [hourOf(at), ...(state.done === 'minimum' ? [chore.history.minimum[language]] : [])].join(' '));
+    } else {
+      const [lead, other] = state.step ? [chore.laterLead, chore.stepLead] : [chore.stepLead, chore.laterLead];
+      assert.ok(texts.step.startsWith(lead[language]) && !texts.step.startsWith(other[language]), texts.step);
+      assert.ok(texts.step.endsWith(chore.steps[state.step][language]), texts.step);
+      assert.equal(texts.reason, chore.reasons.steps[state.step][language]);
+      assert.equal(texts.entry, '');
+      assert.deepEqual(choreTexts(chore, state, language), texts, 'an open row reads no moment');
+    }
   }
 });

@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 const coreDir = 'src/core';
 const uiDir = 'src/ui';
@@ -12,6 +13,8 @@ for (const file of coreFiles) {
   for (const token of forbidden) {
     if (source.includes(token)) throw new Error(`${file} contains ${token}: core must stay free of IO`);
   }
+  // A rule that depends on the moment is given it (R50): the caller reads the clock.
+  if (/\bnew Date\(\s*\)|\bDate\.now\b|\bperformance\.now\b/.test(source)) throw new Error(`${file} reads the clock: core takes the moment it is given`);
   if (source.includes('../ui/') || source.includes('../../acceptance/')) {
     throw new Error(`${file} imports from outside core`);
   }
@@ -36,6 +39,17 @@ for (const file of [...uiFiles, ...coreFiles]) {
 }
 if (!uiImportsCore) throw new Error('UI does not consume core');
 
+// No module reaches itself through its imports: each layer can be read, and loaded, without what sits above it.
+const importsOf = (file) => [...readFileSync(file, 'utf8').matchAll(/^(?:import|export)\b[^;']*?from '(\.[^']+)'/gm)].map(([, specifier]) => join(file, '..', specifier));
+const acyclic = new Set();
+function follow(file, path = []) {
+  if (path.includes(file)) throw new Error(`import cycle: ${[...path.slice(path.indexOf(file)), file].join(' -> ')}`);
+  if (acyclic.has(file)) return;
+  for (const next of importsOf(file)) follow(next, [...path, file]);
+  acyclic.add(file);
+}
+for (const file of [...coreFiles, ...uiFiles, ...entryPoints.map((name) => `src/${name}`), ...files('src/pages')]) follow(file);
+
 // A page's data enters the browser only through its own entry point (R48): src/pages/<id>.mjs imports page-<id>.mjs, and no
 // module of the UI, no other entry point and no script of the portfolio imports a page's data or the list of them all.
 // ui/build.mjs runs on Node, where it prerenders every page.
@@ -54,10 +68,15 @@ for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar']]) 
   for (const file of browserFiles) {
     if (file !== `src/pages/${page}.mjs` && new RegExp(`from '[^']*(?<!/core)/${name}\\.mjs'`).test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports ${own}: only its page loads it`);
   }
-  // The row's own history is a list on the page: `chore.history` is its text and `history-…` its pieces.
+  // The row's own history is a list on the page, its pieces named `history-…`; the browser's is never touched.
   const code = readFileSync(own, 'utf8').replace(/^\s*\/\/.*$/gm, '');
-  const keeps = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|location|(?<!chore\.)history(?!-)|storage\.mjs)\b/.exec(code);
+  const keeps = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|location|history(?!-)|storage\.mjs)\b/.exec(code);
   if (keeps) throw new Error(`${own} uses ${keeps[1]}: what the visitor does there is neither stored nor sent`);
+}
+
+// The rules of the row reach the browser with it: the layouts, which every project page loads, do not import them.
+for (const file of browserFiles.filter((name) => name !== `${uiDir}/chore.mjs`)) {
+  if (/from '[^']*\/core\/chore\.mjs'/.test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports core/chore.mjs: the rules of the row load with the row`);
 }
 
 // The core names the pictures (IMAGES, and the data of panels and pages); the UI draws the ones it is handed. A module

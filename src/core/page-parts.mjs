@@ -66,3 +66,10 @@ export function sectionCall(page, section) {
   if (place < 0) return undefined;
   return { word: page.call, number: `T${String(place + 1).padStart(2, '0')}` };
 }
+
+// R50 (S8, S9): what Tareas Hogar's open row says at a step: the step in view and why it is alone. Here, and not with the
+// rules of the row, because the layout that writes the arriving row is loaded by every project page.
+export const openRow = (chore, step, language) => ({
+  step: `${(step ? chore.laterLead : chore.stepLead)[language]} ${chore.steps[step][language]}`,
+  reason: chore.reasons.steps[step][language]
+});
