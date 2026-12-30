@@ -4482,6 +4482,12 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     assert.deepEqual(await evaluate(`[...['body', '.topbar', '#atraso', '#contacto', '#contacto .btn:not(.outline)', '.th-start .btn:not(.outline)', '.th-start .outline'].map((part) => getComputedStyle(document.querySelector(part)).backgroundColor), getComputedStyle(document.body).color]`),
       [PAPER, PAPER, GREEN, NIGHT, DAWN, GREEN, NO_FILL, TEXT], `${language}: the grounds`);
     assert.deepEqual(await systemGlyphs('(node.textContent.match(/[←→↗↓✓]/g) ?? []).length'), [], `${language}: no text falls back to another typeface`);
+    assert.deepEqual(await evaluate(`(() => { const family = (node) => getComputedStyle(node).fontFamily.split(',')[0].replaceAll('"', '');
+      const texts = [...document.querySelectorAll('body *:not(script, style)')].filter((node) => [...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()));
+      return { others: texts.filter((node) => !node.matches('.lang-code') && family(node) !== 'Atkinson').map((node) => node.textContent.slice(0, 30) + ': ' + family(node)),
+        code: family(document.querySelector('.lang-code')), logo: document.querySelectorAll('h1 img, h1 svg').length,
+        loaded: [...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '') + ' ' + face.weight))].filter((face) => !face.startsWith('JetBrains Mono')).sort() }; })()`),
+      { others: [], code: 'JetBrains Mono', logo: 0, loaded: ['Atkinson 400', 'Atkinson 600', 'Atkinson 700'] }, `${language}: everything in the app's typeface, in its three weights, but the language code`);
     for (const [selector, face] of [['h1', /^AtkinsonHyperlegible/], ['.pitch', /^AtkinsonHyperlegible/], ['.topbar .back', /^AtkinsonHyperlegible/], ['.th-with', /^AtkinsonHyperlegible/], [chorePart('done'), /^AtkinsonHyperlegible/], ['.lang-code', /^JetBrainsMono/]]) {
       const drawn = (await facesDrawn(selector)).filter(([, served]) => served);
       assert.ok(drawn.length && drawn.every(([name]) => face.test(name)), `${language}: ${selector} is drawn with ${JSON.stringify(drawn)}`);
@@ -4608,14 +4614,21 @@ flow('Flow 37 — Tareas Hogar project page: "Done" stays still and nothing move
       assert.deepEqual(await choreNow(), openRow(language, 0), `${at}: the row is as it arrived`);
     }
   }
-  // Step 6 with a finger.
-  await openChore('es', { size: '390x844' });
+  // Step 6 with a finger, on every phone, upright and on its side.
   await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
   try {
-    await evaluate(`document.querySelector('.th-moments').scrollIntoView({ block: 'center', behavior: 'instant' })`);
-    const { x, y, width, height } = await spot();
-    for (let taps = 1; taps <= 3; taps++) { await tap(x + width / 2, y + height / 2); await sleep(100); }
-    assert.deepEqual(await choreNow(), completedRow('es', 'whole', 'martes 17', '14:05'), 'three taps complete the row');
+    for (const language of ['es', 'en']) {
+      await openChore(language, { size: '390x844' });
+      for (const size of CHORE_SIZES.filter((each) => widthOf(each) < 720 || each === '844x390')) {
+        await viewport(size);
+        await settle();
+        await evaluate(`document.querySelector('.th-moments').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+        const { x, y, width, height } = await spot();
+        for (let taps = 1; taps <= 3; taps++) { await tap(x + width / 2, y + height / 2); await sleep(100); }
+        assert.deepEqual(await choreNow(), completedRow(language, 'whole', language === 'es' ? 'martes 17' : 'Tuesday 17', '14:05'), `${size} ${language}: three taps complete the row`);
+        await evaluate(`(() => { const press = (role) => document.querySelector('[data-role="chore-' + role + '"]').click(); press('undo'); press('previous'); press('previous'); document.activeElement.blur(); })()`);
+      }
+    }
   } finally {
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
@@ -4630,6 +4643,9 @@ flow('Flow 37 — Tareas Hogar project page: what the row does and forgets', asy
       const reads = async (row, how) => assert.deepEqual(await choreNow(), row, `${language}: ${how}`);
       const whole = completedRow(language, 'whole', tuesday, '14:05');
       await reads(openRow(language, 0), 'on arrival');
+      await pressChore('check');
+      assert.equal(await evaluate(`document.querySelector('.th-wait').getBoundingClientRect().top >= document.querySelector('.th-done .th-line').getBoundingClientRect().bottom`), true, `${language}: the day and "Undo" stand over the thin bar`);
+      await pressChore('check');
       for (const [role, row, how] of [['done', openRow(language, 1), 'the second step'], ['done', openRow(language, 2), 'the third step'], ['done', whole, 'completed'], ['undo', openRow(language, 2), 'undone, at the third step'],
         ['previous', openRow(language, 1), 'back at the second'], ['minimum', completedRow(language, 'minimum', tuesday, '14:05'), 'completed as a minimum'], ['undo', openRow(language, 1), 'undone, at the second step'], ['previous', openRow(language, 0), 'back at the first']]) {
         await pressChore(role);
@@ -4692,7 +4708,7 @@ flow('Flow 37 — Tareas Hogar project page: what the row does and forgets', asy
     for (const still of [false, true]) {
       await reduceMotion(still);
       await openChore('es');
-      for (const role of ['done', 'done', 'done', 'undo', 'minimum', 'undo']) {
+      for (const role of ['done', 'previous', 'done', 'done', 'done', 'undo', 'minimum', 'undo', 'check', 'check']) {
         assert.deepEqual(await evaluate(`(() => { document.querySelector('${chorePart(role)}').click(); return document.getAnimations().filter((animation) => animation.effect.target.closest('#tarea')).length; })()`), 0, `"${role}" animates nothing`);
       }
     }
@@ -4717,9 +4733,9 @@ flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast 
       const order = [data.back.label[language], 'language-toggle', data.start.minimum.action.label[language], data.start.first.action.label[language], 'the box', ...row, ...data.made.links.map(({ label }) => label[language]), ...contactButtons];
       // A key comes first: after the mouse a focus shows no ring.
       await press('Escape');
-      await evaluate(`(() => { scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus(); })()`);
+      await evaluate(`(() => { scrollTo({ top: 0, behavior: 'instant' }); document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute('tabindex'); })()`);
       for (let step = 0; step < order.length; step++) {
-        if (step) await press('Tab');
+        await press('Tab');
         assert.equal(await focusRingNow(), true, `${language}: a visible focus ring, stop ${step + 1}`);
         assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineColor'), step >= order.length - 2 ? DAWN : GREEN, `${language}: the ring stands on its ground, stop ${step + 1}`);
         visited.push(await focusedText());
@@ -4746,7 +4762,7 @@ flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast 
     for (const [start, key, focus, line, reason] of [
       ['done', 'Enter', done, steps[1], reasons[1]], [null, 'Space', done, steps[2], reasons[2]], [null, 'Enter', undo, tuesday, whole], [null, 'Enter', done, steps[2], reasons[2]],
       ['previous', 'Space', previous, steps[1], reasons[1]], [null, 'Enter', done, steps[0], reasons[0]], ['minimum', 'Space', undo, tuesday, less], [null, 'Space', done, steps[0], reasons[0]],
-      ['check', 'Space', 'the box', tuesday, whole], [null, 'Space', 'the box', steps[0], reasons[0]]
+      ['check', 'Space', 'the box', tuesday, whole], [null, 'Space', 'the box', steps[0], reasons[0]], ['minimum', 'Enter', undo, tuesday, less], [null, 'Enter', done, steps[0], reasons[0]]
     ]) {
       if (start) await evaluate(`document.querySelector('${chorePart(start)}').focus({ preventScroll: true })`);
       const from = await evaluate('scrollY');
@@ -4757,7 +4773,13 @@ flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast 
     // Step 12: what a screen reader finds, open and completed.
     const tree = await readerTree();
     const read = (role) => tree.filter((node) => node.role === role).map(({ name }) => name);
-    assert.deepEqual([read('main').length, await count('h1'), await count('main h2'), read('alert').length], [1, 1, 7, 0], `${language}: one main, one heading of the first level and one for each part`);
+    assert.deepEqual([read('main').length, read('alert').length], [1, 0], `${language}: one main and nothing that interrupts`);
+    const titles = [data.chore, data.late, data.rules, data.screens, data.removed, data.made, data.contact].map(({ title }) => title[language]);
+    const exposed = async () => (await send('Accessibility.getFullAXTree')).nodes.filter((node) => !node.ignored).map((node) => ({ role: node.role?.value, name: plain(String(node.name?.value ?? '')), ...Object.fromEntries((node.properties ?? []).map(({ name, value }) => [name, value.value])) }));
+    const headings = (await exposed()).filter(({ role }) => role === 'heading');
+    assert.deepEqual([1, 2].map((level) => headings.filter((heading) => heading.level === level).map(({ name }) => name)), [['Tareas Hogar'], titles], `${language}: the headings of the first and second level`);
+    const boxState = async () => (await exposed()).filter(({ role }) => role === 'checkbox').map(({ name, checked }) => [name, String(checked)]);
+    assert.deepEqual(await boxState(), [[CHORE.check[language], 'false']], `${language}: the box says it is not checked`);
     assert.deepEqual([read('checkbox'), read('image').sort()], [[CHORE.check[language]], [data.capture, ...data.screens.items].map(({ alt }) => alt[language]).sort()], `${language}: the box and the captures`);
     for (const list of ['.th-start', '.th-rules ul', '.th-screens ul', '.th-removed ul']) assert.equal(await roleOf(list), 'list', `${language}: ${list} reads as a list`);
     const heard = () => readerText();
@@ -4765,7 +4787,8 @@ flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast 
     assert.ok(!opened.includes('✓') && ![undo, CHORE.history.today[language], CHORE.back.lead[language], previous].some((text) => opened.split('\n').includes(text)), `${language}: an open row reads nothing of the completed one`);
     await evaluate(`document.querySelector('${chorePart('minimum')}').click()`);
     const closed = await heard();
-    assert.ok(closed.includes(tuesday) && ![done, minimum, previous, steps[0], CHORE.history.empty[language]].some((text) => closed.split('\n').includes(text)), `${language}: a completed row reads nothing of the open one`);
+    assert.ok(closed.includes(tuesday) && ![done, minimum, previous, steps[0], choreWords(language).minimum, CHORE.history.empty[language]].some((text) => closed.split('\n').includes(text)), `${language}: a completed row reads nothing of the open one`);
+    assert.deepEqual(await boxState(), [[CHORE.check[language], 'true']], `${language}: the box says it is checked`);
     assert.equal(await roleOf('.th-wait'), 'ignored', `${language}: the thin bar is not read`);
 
     // Step 16: as painted, at the third step and completed. Flow 8 reads the page as it opens.
@@ -4823,7 +4846,7 @@ flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast 
       assert.deepEqual([await evaluate(contrastAudit('main *')), await evaluate(`[...document.querySelectorAll('#tarea, #tarea *')].filter((node) => getComputedStyle(node).opacity !== '1').length`)], [[], 0], `${language}: scripts off, contrast`);
       const other = language === 'es' ? 'en' : 'es';
       const here = `/${language}/${TAREAS}`;
-      for (const [selector, address] of [['.th-start li:first-child a', `${here}#contacto`], ['.th-start li:last-child a', `${here}#tarea`], ['.th-links a:last-child', `/${language}/bdd-pipeline/`], ['.topbar .back', `/${language}/#tareas-hogar`], ['[data-role="language-toggle"]', `/${other}/${TAREAS}`]]) await go(selector, address);
+      for (const [selector, address] of [['.th-start li:first-child a', `${here}#contacto`], ['.th-start li:last-child a', `${here}#tarea`], ['.th-links a:last-child', `/${language}/bdd-pipeline/`], ['.topbar .back', `/${language}/#tareas-hogar`], ['.cta .actions a:last-child', `/${language}/#tareas-hogar`], ['[data-role="language-toggle"]', `/${other}/${TAREAS}`]]) await go(selector, address);
     } finally {
       await send('Emulation.setScriptExecutionDisabled', { value: false });
     }
