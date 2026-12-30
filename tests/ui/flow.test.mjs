@@ -82,6 +82,18 @@ const loader = () => {
 };
 const later = () => new Promise((done) => setTimeout(done, 0));
 
+// R59: a page brought back from the back/forward cache reveals itself again, with a transition of its own that the browser may
+// cut too (the window changes size, another navigation). A promise nobody catches would fail this test as unhandled.
+test('a transition the browser cuts is no error, on the first reveal nor on the ones after the back/forward cache, and the module is asked for once', async () => {
+  const cut = () => ({ ready: Promise.reject(new Error('cut')), updateCallbackDone: Promise.reject(new Error('cut')), finished: Promise.reject(new Error('cut')) });
+  const { reveal, asked } = loader();
+  for (const time of ['first', 'second', 'third']) {
+    reveal(cut());
+    await later();
+    assert.equal(asked(), 1, `${time} reveal`);
+  }
+});
+
 // The built portfolio before its module is there, revealed by a transition from the pyzza page that ends when `finished` does.
 const builtPortfolio = (ids, hash, loaded) => {
   const html = ids.map((id) => `<section id="${id}"></section>`).join('');

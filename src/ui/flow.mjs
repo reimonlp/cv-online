@@ -68,13 +68,13 @@ export function loaderScript(entry, panelOf = null, modules = []) {
   // A transition the browser skips (a navigation before it ends, a back swipe it animates itself) rejects its
   // promises; that is no error of the page, in either direction, even before the module is there to listen.
   const quiet = (transition) => { for (const settled of [transition.ready, transition.updateCallbackDone, transition.finished]) if (settled) settled.catch(() => {}); };
-  addEventListener('pageswap', (event) => { if (event.viewTransition) quiet(event.viewTransition); });
+  // Neither listener is \`once\`: a page brought back from the back/forward cache leaves and arrives again.
+  for (const way of ['pageswap', 'pagereveal']) addEventListener(way, (event) => { if (event.viewTransition) quiet(event.viewTransition); });
   let revealed = false;
   const reveal = (event) => {
     revealed = true;
     const transition = event.viewTransition;
     if (!transition) return void go();
-    quiet(transition);
     const from = panels && navigation.activation && navigation.activation.from && navigation.activation.from.url;
     const id = from && new URL(from).pathname.split('/').filter(Boolean).pop();
     const section = id && panels[id] && document.getElementById(panels[id]);
