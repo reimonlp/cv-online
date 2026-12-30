@@ -61,7 +61,6 @@ The task it belongs to: `odd/tasks/tareas-page.md`.
 - **S22** (R50 Tareas links, D17, D30): «**Tareas links**: besides the language toggle, seven anchors: two to `../#tareas-hogar` (the back link and the contact's "Volver al portfolio"), the jumps `#tarea` and `#contacto`, the `mailto:`, `../bdd-pipeline/` and the repository, the only one that opens a new tab, without access to the opener.»
 - **S23** (R50 Tareas phones, D15): «**Tareas phones**: the three phones of the page are still images, not buttons and not enlarged (R17, R58). Their captures are in Spanish in both languages, and their descriptions are in both.»
 - **S24** (R50 Tareas shared names, D16): «**Tareas shared names** (R59): the phone, the title and the label, and no others; everything else crosses with the fade.»
-- **S25** (R50 Tareas print, D19): «**Tareas print**: the page has no print rule of its own and no print check: nothing is designed or checked for printing it.»
 - **S26** (R8, D5, D29): «The project page `tareas-hogar/` (R50), and no other page, loads Atkinson Hyperlegible in 400, 600 and 700: three self-hosted files in `assets/fonts/` (SIL Open Font License).»
 - **S27** (R13, D4, D5, D29, D32): «Two pages are neither dark nor set like the rest. `disparate/` (R64) is light, in the workshop's own colours, with its headings in Playfair Display and its running text in DM Sans (R8); the repository's file, its commit message and path and the hexadecimal codes stay in JetBrains Mono. `tareas-hogar/` (R50) is light, in the colours of the app it presents, and all of it but the language toggle is set in Atkinson Hyperlegible (R8), the technologies included; its toggle stays in JetBrains Mono.»
 - **S28** (R20, D4): «Two pages are light: `disparate/` (R64), because its matter is paper, and `tareas-hogar/` (R50), in the light theme of the app it presents. Neither is a theme and neither has a toggle.»
@@ -120,8 +119,8 @@ None (Q1, on whether "Hecho" stays still, is answered by D33).
 
 ## Artifacts
 
-- Gherkin: `features/tareas-hogar-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S37, S38, S39), rewritten, 57 scenarios: 1 to 11, 23, 26 to 29 and 37 keep their number and their subject; 38 to 77 are new; 12 to 22, 24, 25 and 31 to 36 are retired with the old page, their numbers not reused. `features/view-transition.feature` (S3, S24, S35, S36, S38): 2, 3 and 13, by rows, and the comment of 4. `features/first-frame.feature` (S15, S39): 6, one row, and the comment of 1. `features/project-page.feature` (S20, S38): 51, not changed, but red on the sample until its step reads a page with no `sections`.
-- Changed without a rule to run again: `features/disparate-page.feature`, the comment of 10 (one of the two light pages). `features/tareas-hogar-panel.feature` is not touched. S25 has no scenario (D19): it is listed with the page because no scenario of it prints anything.
+- Gherkin: `features/tareas-hogar-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S26, S27, S28, S29, S30, S31, S32, S33, S34, S37, S38, S39), rewritten, 57 scenarios: 1 to 11, 23, 26 to 29 and 37 keep their number and their subject; 38 to 77 are new; 12 to 22, 24, 25 and 31 to 36 are retired with the old page, their numbers not reused. `features/view-transition.feature` (S3, S24, S35, S36, S38): 2, 3 and 13, by rows, and the comment of 4. `features/first-frame.feature` (S15, S39): 6, one row, and the comment of 1. `features/project-page.feature` (S20, S38): 51, not changed, but red on the sample until its step reads a page with no `sections`.
+- Changed without a rule to run again: `features/disparate-page.feature`, the comment of 10 (one of the two light pages). `features/tareas-hogar-panel.feature` is not touched.
 - QA: `qa/online-cv.md`, Flow 37 (rewritten) and Flow 3 step 4, Flow 11 steps 1 and 2, Flow 12 step 2e (new), Flow 44, Flow 47 step 3g, Flow 48 steps 2 and 5.
 - Pending: `first-frame`, `project-page`, `tareas-hogar-page`, `view-transition`. The whole acceptance and hardening suites were run on the sample with the old scenarios: only these four features were red.
 
@@ -151,7 +150,6 @@ None (Q1, on whether "Hecho" stays still, is answered by D33).
 - S22: tareas-hogar-page «Tareas Hogar page 11», «Tareas Hogar page 27», «Tareas Hogar page 77»; QA Flow 37 step 14
 - S23: tareas-hogar-page «Tareas Hogar page 10», «Tareas Hogar page 37», «Tareas Hogar page 73»; QA Flow 37 steps 3, 12 and 14
 - S24: view-transition «View transition 2», «View transition 3», «View transition 13»; QA Flow 47 step 3g
-- S25: by absence, D19: no scenario and no QA step of this page prints it; tareas-hogar-page prints nothing
 - S26: tareas-hogar-page «Tareas Hogar page 43», «Tareas Hogar page 44», «Tareas Hogar page 45»; QA Flow 11 steps 1 and 2
 - S27: tareas-hogar-page «Tareas Hogar page 4», «Tareas Hogar page 43»; disparate-page «Disparate page 10», «Disparate page 11» (the other light page); QA Flow 37 step 1
 - S28: tareas-hogar-page «Tareas Hogar page 4», «Tareas Hogar page 7», «Tareas Hogar page 42»; disparate-page «Disparate page 10»; QA Flow 3 step 4
@@ -184,7 +182,7 @@ None (Q1, on whether "Hecho" stays still, is answered by D33).
 
 ## acceptance
 **Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
-**Rules**: every S but S25.
+**Rules**: every S.
 - The steps of this page in a module of their own, as `acceptance/steps/tendal.ts` is; what both share (the typeface of a piece, its files, the ground of a part, one colour in the label, the share card) is written once.
 - Goes, with the old page: the `tareasHogar` definitions of `project.ts` that no feature calls (stones, sage accent, callout, checkboxes, rows, research rules, evolution, tested areas, tilts), `TAREAS_SAGE` of `oracle.ts`, the 'Tareas Hogar' entry of `APPS`, `FIGURE_LINES` and the quiet facts, and `textsReachContrastOverBand` on the stones. What Germinator and Menú share stays.
 - Shared steps that read the old page:
