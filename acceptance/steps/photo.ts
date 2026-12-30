@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { projectPage } from '../../src/core/pages.mjs';
 import { BUILD } from '../../src/core/rules.mjs';
-import { FORMER_KIOSK_PHOTOS, KIOSK_AREAS, KIOSK_GROUNDS, KIOSK_PHOTO, PRINTED_PHOTO_MM, coloursIn, hexOf, kioskPart, mmToPx, splitSpaces, widthDownloaded, withinAPixel } from '../oracle';
+import { FORMER_KIOSK_PHOTOS, KIOSK_AREAS, KIOSK_GROUNDS, KIOSK_PHOTO, PRINTED_PHOTO_MM, coloursIn, hexOf, kioskPart, mmToPx, splitSpaces, widthDownloaded, withinAPixel, PYZZA_GONE } from '../oracle';
 import { builtFile, builtView } from './built';
 import { declaredOn, promisedBy, sidesIn } from './layout';
 import { jpegSize, webpSize } from './photo-files';
@@ -209,8 +209,9 @@ export function photoSteps({ arrange }: { arrange: (w: World, first: Element, se
     { pattern: /^the Turnero del CED panel and the Turnero project page show the kiosk photo (.+), and no other photo of the kiosk$/, run: showOnlyThePhoto },
     { pattern: /^(\S+) is (.+) by (.+) pixels, with a copy (.+) pixels wide$/, run: holdOnePictureAndItsCopy },
     { pattern: /^dist\/ does not ship (.+)$/, run: (_: World, file: string) => {
-      if (!FORMER_KIOSK_PHOTOS.includes(file)) fail(`${file} is no file of the former photo`);
-      if (!existsSync(join(BUILD.outputDir, KIOSK_PHOTO.file))) fail('dist/ does not ship the photo either: is it built?');
+      // The files that left the site, each with one that stayed beside it, which dist/ does ship once built.
+      const stayed = FORMER_KIOSK_PHOTOS.includes(file) ? KIOSK_PHOTO.file : PYZZA_GONE.includes(file) ? 'assets/site/pyzza-ingredientes-lista.webp' : fail(`${file} is no file that left the site`);
+      if (!existsSync(join(BUILD.outputDir, stayed))) fail(`dist/ does not ship ${stayed} either: is it built?`);
       if (existsSync(join(BUILD.outputDir, file))) fail(`dist/ ships ${file}`);
     } },
     { pattern: /^the Turnero del CED panel and the Turnero project page download the kiosk photo (.+) pixels wide$/, run: downloadTheFile },
@@ -240,9 +241,10 @@ export function photoSteps({ arrange }: { arrange: (w: World, first: Element, se
     { pattern: /^the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of (.+), (.+) and (.+)$/, run: (w: World, inner: string, middle: string, outer: string) => radialOf(w, pagePhoto(w), [inner, middle, outer]) },
     { pattern: /^that ground spans the screen edge to edge and fades into the page at its foot$/, run: groundSpansAndFades },
 
-    { pattern: /^the (Turnero|Mate, Tinta y Disparate|Tareas Hogar) project page in (.+) names (\S+) as its share card$/, run: (w: World, name: string, language: string, file: string) => {
+    { pattern: /^the (Turnero|Mate, Tinta y Disparate|Tareas Hogar|Pyzza!) project page in (.+) names (\S+) as its share card$/, run: (w: World, name: string, language: string, file: string) => {
       const code = language === 'Spanish' ? 'es' : language === 'English' ? 'en' : fail(`Unknown language "${language}"`);
-      const named = builtView(w, ({ Turnero: 'turnero', 'Tareas Hogar': 'tareas-hogar' } as Record<string, string>)[name] ?? 'disparate', code).document.querySelector('meta[property="og:image"]')?.getAttribute('content');
+      const id = ({ Turnero: 'turnero', 'Tareas Hogar': 'tareas-hogar', 'Mate, Tinta y Disparate': 'disparate', 'Pyzza!': 'pyzza' } as Record<string, string>)[name] ?? fail(`Unknown page "${name}"`);
+      const named = builtView(w, id, code).document.querySelector('meta[property="og:image"]')?.getAttribute('content');
       if (named !== `${SITE_ADDRESS}${file}`) fail(`The page's share card is ${named}, not ${file}`);
       if (!existsSync(join(BUILD.outputDir, file))) fail(`dist/ does not ship ${file}`);
     } },

@@ -722,14 +722,6 @@
     }, {
       "page" : "Pyzza!",
       "language" : "Spanish",
-      "capture" : "Recetas con foto, ingredientes y precio de venta"
-    }, {
-      "page" : "Pyzza!",
-      "language" : "English",
-      "capture" : "Preparations with their yield and cost per unit"
-    }, {
-      "page" : "Pyzza!",
-      "language" : "Spanish",
       "capture" : "Ingredientes con cantidad, rendimiento y precio"
     }, {
       "page" : "Centro de Estudiantes",
@@ -748,38 +740,32 @@
       "parameters" : [ "page", "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the <page> <shows> the <piece>",
-      "parameters" : [ "page", "shows", "piece" ]
+      "text" : "the <page> does not show the <piece>",
+      "parameters" : [ "page", "piece" ]
     } ],
     "examples" : [ {
       "page" : "Pyzza! project page",
       "language" : "Spanish",
-      "shows" : "shows",
       "piece" : "Margarita receipt"
     }, {
       "page" : "portfolio",
       "language" : "English",
-      "shows" : "does not show",
       "piece" : "Margarita receipt"
     }, {
       "page" : "portfolio",
       "language" : "Spanish",
-      "shows" : "does not show",
       "piece" : "Pyzza! polaroids"
     }, {
       "page" : "Pyzza! project page",
       "language" : "English",
-      "shows" : "does not show",
       "piece" : "Pyzza! polaroids"
     }, {
       "page" : "portfolio",
       "language" : "Spanish",
-      "shows" : "does not show",
       "piece" : "Mate, Tinta y Disparate phone version"
     }, {
       "page" : "portfolio",
       "language" : "English",
-      "shows" : "does not show",
       "piece" : "Restobar Friends show night prints"
     } ]
   } ]

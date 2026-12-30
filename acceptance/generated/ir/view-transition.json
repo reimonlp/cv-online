@@ -82,9 +82,6 @@
       "element" : "label"
     }, {
       "project" : "Pyzza!",
-      "element" : "costing window"
-    }, {
-      "project" : "Pyzza!",
       "element" : "title"
     }, {
       "project" : "Pyzza!",
@@ -205,7 +202,7 @@
       "elements" : "rings, eye, phone, title, label"
     }, {
       "project" : "Pyzza!",
-      "elements" : "costing window, title, label"
+      "elements" : "title, label"
     }, {
       "project" : "Centro de Estudiantes",
       "elements" : "photo, title, label, figure lines"
@@ -894,6 +891,27 @@
     }, {
       "project" : "Turnero",
       "piece" : "header button"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "pitch"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "header button"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "pizza"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "cut pizza"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "bill"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "menu"
+    }, {
+      "project" : "Pyzza!",
+      "piece" : "window"
     }, {
       "project" : "Tareas Hogar",
       "piece" : "pitch"

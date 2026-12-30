@@ -3,14 +3,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { projectPage } from '../../src/core/pages.mjs';
 import { staleFiles } from '../../scripts/fresh-dist.mjs';
-import { PANELS, PRINT_ALIASES, PROFILE, UI, margaritaReceipt, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
+import { PANELS, PRINT_ALIASES, PROFILE, UI, panel, panelStrings, technologies } from '../../src/core/panels.mjs';
 import { BUILD, CV_FILES, DELIVERY, IMAGES, PUBLIC_LINKS, STORAGE_KEYS, hasForbiddenText, hasPhoneNumber } from '../../src/core/rules.mjs';
-import { animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, spokenText, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
+import { retiredReceipt, animates, badge, inAccessibilityTree, isHidden, isShown, logo, piece, pieceInAccessibilityTree, reachableByTab, shownElement, spokenText, transitions, ITEMS, LOGO_ID, PHONE_DROPS, SHORT_PHONE_DROPS } from './pieces';
 import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT, coloursIn, drawsBorder, ringsInside, columnsOf, facing, firstColumn, hasPx, hexOf, isZeroLength, lengthOf, lightFamily, over, ratio, rgbaOf, sentencesOf, shadowBlur, splitList, splitSpaces, type Rgba } from '../oracle';
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
+import { browserSteps } from './own-page';
 import { tareasSteps } from './tareas';
+import { pyzzaSteps } from './pyzza';
 import { tendalSteps } from './tendal';
 import { heroSteps } from './hero';
 import { lookSteps } from './look';
@@ -116,21 +118,6 @@ const titlePart = (w: PortfolioWorld, text: string) => {
   const title = query(w, '#disparate-title');
   const own = (node: Element) => words(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent ?? '').join(''));
   return [title, ...Array.from(title.children)].find((node) => own(node) === text) ?? fail(`The title has no "${text}" of its own`);
-};
-// The Pyzza! receipt: its figure, and its rows as the label and value pairs a reader gets (a description list, or a table with row headers).
-const receipt = (w: PortfolioWorld) => query(w, '.ticket');
-const receiptRows = (w: PortfolioWorld) => {
-  const ticket = receipt(w);
-  const cells = ticket.querySelector('dl')
-    ? Array.from(ticket.querySelectorAll('dt, dd')).reduce<Element[][]>((pairs, node) => {
-      if (node.tagName === 'DT') pairs.push([node]); else (pairs.at(-1) ?? fail('A value comes before its label')).push(node);
-      return pairs;
-    }, [])
-    : Array.from(ticket.querySelectorAll('tr')).map((row) => Array.from(row.querySelectorAll('th, td')));
-  return cells.map(([label, value, ...extra]) => {
-    if (!label || !value || extra.length) fail('A receipt row is not a label and a value');
-    return { label: words(label.textContent ?? ''), value: words(value.textContent ?? ''), nodes: [label, value] };
-  });
 };
 // The entries of cv.html the features name, each the card titled by its heading (a project card or a mini card).
 const CV_ENTRIES: Record<string, (title: string) => boolean> = {
@@ -742,6 +729,7 @@ const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInR
 const project = projectSteps(helpers);
 const tendal = tendalSteps(helpers, project.hasFocusRing);
 const tareas = tareasSteps(helpers, { hasFocusRing: project.hasFocusRing, touchTarget: project.touchTarget });
+const pyzza = pyzzaSteps(helpers, { touchTarget: project.touchTarget });
 const flow = flowSteps(helpers);
 const hero = heroSteps(helpers);
 const look = lookSteps(helpers);
@@ -766,7 +754,7 @@ const CONTENT: Record<string, string> = {
 };
 const noContent = (w: PortfolioWorld, name: string, content: string) => {
   const found = panelOf(w, name).querySelectorAll(CONTENT[content] ?? fail(`Unknown content "${content}"`));
-  if (found.length) fail(`The ${name} panel still has ${content}: ${found.length}`);
+  if (found.length || (content === 'receipt' && retiredReceipt(panelOf(w, name)).length)) fail(`The ${name} panel still has ${content}`);
 };
 
 // The protagonist of each project panel, and the copy beside it: the element each is found by, and the file its image is (R58).
@@ -1215,6 +1203,8 @@ const definitions: StepDefinition[] = [
   ...project.steps,
   ...tendal,
   ...tareas,
+  ...pyzza,
+  ...browserSteps,
   ...flow,
   ...hero,
   ...look,
@@ -1684,34 +1674,6 @@ const definitions: StepDefinition[] = [
     const read = words((panelNode(w, name).querySelector(selector) ?? fail(`${name} has no ${part}`)).textContent ?? '');
     if (read !== text) fail(`The ${part} reads "${read}"`);
   } },
-  { pattern: /^the receipt of the Pyzza! project page is titled "(.+)"$/, run: (w, title) => {
-    const read = words(receipt(w).querySelector('figcaption, caption, h3, h4')?.textContent ?? '');
-    if (read !== title) fail(`The receipt is titled "${read}"`);
-  } },
-  { pattern: /^the receipt of the Pyzza! project page has (.+) rows$/, run: (w, count) => {
-    if (receiptRows(w).length !== Number(count)) fail(`${receiptRows(w).length} rows`);
-  } },
-  { pattern: /^row (.+) of the receipt of the Pyzza! project page reads "(.+)" and "(.+)"$/, run: (w, position, label, amount) => {
-    const row = receiptRows(w)[Number(position) - 1] ?? fail(`No row ${position}`);
-    if (row.label !== label || row.value !== amount) fail(`Row ${position} reads "${row.label}" and "${row.value}"`);
-  } },
-  { pattern: /^the receipt's note of the Pyzza! project page reads "(.+)"$/, run: (w, note) => {
-    const read = words(receipt(w).querySelector(':scope > p, .note')?.textContent ?? '');
-    if (read !== note) fail(`The note reads "${read}"`);
-  } },
-  { pattern: /^screen readers get the receipt of the Pyzza! project page as label and value pairs$/, run: (w) => {
-    const ticket = receipt(w);
-    const language = root(w).lang;
-    if (language !== 'es' && language !== 'en') fail(`The page language is "${language}"`);
-    if (!inAccessibilityTree(w.sheet, ticket, w.media)) fail('The receipt is hidden from screen readers');
-    const expected = margaritaReceipt().rows as { label: Record<Language, string>; value: Record<Language, string> }[];
-    const rows = receiptRows(w);
-    if (rows.length !== expected.length) fail(`${rows.length} pairs`);
-    rows.forEach((row, index) => {
-      if (row.label !== expected[index].label[language] || row.value !== expected[index].value[language]) fail(`Pair ${index + 1} reads "${row.label}" and "${row.value}" in ${language}`);
-      if (!row.nodes.every((node) => inAccessibilityTree(w.sheet, node, w.media))) fail(`Pair ${index + 1} is hidden from screen readers`);
-    });
-  } },
 
   { pattern: /^the Pyzza! costing capture is announced once by screen readers$/, run: (w) => {
     const found = piece(w.document, 'Pyzza! costing capture').elements!.filter((button) => inAccessibilityTree(w.sheet, button, w.media));
@@ -2147,7 +2109,7 @@ const definitions: StepDefinition[] = [
 
   // ---------- Generic panel steps ----------
 
-  { pattern: /^the (?!.+ panel's chips read, in order|meals under shopping item |name lines of the .+ project page's sections|chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
+  { pattern: /^the (?!.+ panel's chips read, in order|meals under shopping item |name lines of the .+ project page's sections|ingredients of the Pyzza! project page |chips of section \d+ of the (?:bdd-pipeline|Germinator|Tareas Hogar|Turnero|reiBOT|Curso Inicial|Cinema CEFI|Pyzza!|Centro de Estudiantes|Menú) project page)(.+) read, in order, "(.+)"$/, run: (w, name, items) => {
     const selector = ITEMS[name] ?? fail(`Unknown piece "${name}"`);
     const read = Array.from(w.document.querySelectorAll(selector)).map((node) => words(node.textContent ?? ''));
     if (JSON.stringify(read) !== JSON.stringify(items.split(', '))) fail(`The ${name} read ${JSON.stringify(read)}`);

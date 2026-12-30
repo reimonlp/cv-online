@@ -530,3 +530,80 @@ const hueOf = ([r, g, b]: Rgba) => {
 };
 /** R64: a lighter mustard is the same hue, more luminous. */
 export const isLighterShade = (colour: Rgba, base: Rgba) => Math.abs(hueOf(colour) - hueOf(base)) <= 10 && luminance(colour) > luminance(base);
+
+// ---------- The Pyzza! project page (R55), written from the spec ----------
+
+/** R55 (Pyzza! order): what the page holds, in order, each part with its address; the hero has none. */
+export const PYZZA_PARTS = [
+  { name: 'hero', address: '' }, { name: 'bill', address: '#cuenta' }, { name: 'menu', address: '#precios' },
+  { name: 'how it is made', address: '#app' }, { name: 'contact', address: '#contacto' }
+];
+/** R55 (Pyzza! look): the app's bar, the red of the sauce, the yellow of the cheese, the bill's white, the label's grey and the wordmark's two colours. */
+export const PYZZA_COLOURS = ['#212529', '#8f2019', '#f4b73f', '#ffffff', '#c9ccce', '#3776ab', '#6c757d'];
+export const PYZZA_ACCENT = '#f4b73f';
+/** R8, R55: the one file of the page's typeface. */
+export const PYZZA_TYPEFACE_FILE = 'assets/fonts/archivo.woff2';
+/** R55 (Pyzza! ingredients): the six, each with its pack, its 2021 price and the two ends of its slider. */
+export const PYZZA_SUPPLIES = [
+  { es: 'Harina', en: 'Flour', pack: { es: 'el kilo', en: 'a kilo' }, price: 45, lowest: 23, highest: 135 },
+  { es: 'Papa', en: 'Potato', pack: { es: 'el kilo', en: 'a kilo' }, price: 48, lowest: 24, highest: 144 },
+  { es: 'Tomate', en: 'Tomato', pack: { es: 'el kilo', en: 'a kilo' }, price: 98, lowest: 49, highest: 294 },
+  { es: 'Limón', en: 'Lemon', pack: { es: 'el kilo', en: 'a kilo' }, price: 150, lowest: 75, highest: 450 },
+  { es: 'Levadura nutricional', en: 'Nutritional yeast', pack: { es: 'los 200 g', en: 'for 200 g' }, price: 385, lowest: 193, highest: 1155 },
+  { es: 'Aceite de oliva', en: 'Olive oil', pack: { es: 'el medio litro', en: 'a half litre' }, price: 290, lowest: 145, highest: 870 }
+];
+/** R55 (Pyzza! pizzas): the eleven, in the order the menu keeps, with their toppings and 2021 price. */
+export const PYZZA_MENU = [
+  { es: 'Margarita', en: 'Margarita', toppings: { es: 'Tomate, albahaca, orégano, oliva', en: 'Tomato, basil, oregano, olive oil' }, price: 500 },
+  { es: 'Fugazza', en: 'Fugazza', toppings: { es: 'Cebolla rehogada, orégano, aceitunas verdes', en: 'Softened onion, oregano, green olives' }, price: 550 },
+  { es: 'Ratatouille', en: 'Ratatouille', toppings: { es: 'Confit de tomate, zucchini, cebolla y berenjena', en: 'Confit of tomato, courgette, onion and aubergine' }, price: 550 },
+  { es: 'Espinaca y cherry', en: 'Spinach and cherry tomato', toppings: { es: 'Espinaca, nuez moscada, cherrys salteados', en: 'Spinach, nutmeg, sautéed cherry tomatoes' }, price: 550 },
+  { es: 'Napolitana', en: 'Napolitana', toppings: { es: 'Tomate, orégano, alcaparras, aceitunas verdes', en: 'Tomato, oregano, capers, green olives' }, price: 550 },
+  { es: 'Choclo y verdeo', en: 'Corn and spring onion', toppings: { es: 'Salsa blanca vegana, choclo, cebolla de verdeo, aceitunas negras', en: 'Vegan white sauce, corn, spring onion, black olives' }, price: 600 },
+  { es: 'Funghi', en: 'Funghi', toppings: { es: 'Champiñones, rúcula, aceitunas negras', en: 'Mushrooms, rocket, black olives' }, price: 600 },
+  { es: 'Tomate y ajo', en: 'Tomato and garlic', toppings: { es: 'Tomate, ajo, orégano, perejil, aceitunas verdes', en: 'Tomato, garlic, oregano, parsley, green olives' }, price: 600 },
+  { es: 'Morrones asados', en: 'Roasted peppers', toppings: { es: 'Conserva de morrón asado y ajo en aceite', en: 'Preserved roasted pepper and garlic in oil' }, price: 600 },
+  { es: 'Escabeche', en: 'Escabeche', toppings: { es: 'Berenjena, zanahoria, cebolla y ajo en escabeche', en: 'Pickled aubergine, carrot, onion and garlic' }, price: 600 },
+  { es: 'Brócoli y morrón', en: 'Broccoli and red pepper', toppings: { es: 'Brócoli, morrón asado, ajo, aceitunas negras', en: 'Broccoli, roasted pepper, garlic, black olives' }, price: 650 }
+];
+/** R55 (Pyzza! menu part): the three costs, at the 2021 prices. */
+export const PYZZA_COSTS = [
+  { es: 'Prepizza', en: 'Pizza base', cents: 2140 }, { es: 'Queso de papa', en: 'Potato cheese', cents: 4166 }, { es: 'Una Margarita', en: 'One Margarita', cents: 16682 }
+];
+/** R55 (Pyzza! bill): the ten costs of the Margarita, in the order of the bill. */
+export const PYZZA_BILL = [
+  { es: 'Queso de papa', en: 'Potato cheese', cents: 4166 }, { es: 'Tomate', en: 'Tomato', cents: 4126 }, { es: 'Caja', en: 'Box', cents: 2300 },
+  { es: 'Prepizza', en: 'Pizza base', cents: 2140 }, { es: 'Albahaca', en: 'Basil', cents: 1750 }, { es: 'Salsa de tomate', en: 'Tomato sauce', cents: 1178 },
+  { es: 'Aceite de oliva', en: 'Olive oil', cents: 580 }, { es: 'Orégano', en: 'Oregano', cents: 296 }, { es: 'Gas', en: 'Gas', cents: 106 }, { es: 'Sal', en: 'Salt', cents: 40 }
+];
+/** R55 (Pyzza! recalculation): the five things the sentence says, by the pizzas whose price differs from 2021. */
+export const PYZZA_SAYS = {
+  es: {
+    start: 'Estos son los precios de 2021, en pesos.', same: 'Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe.',
+    one: 'Cambia 1 de las 11 pizzas.', many: (count: number) => `Cambian ${count} de las 11 pizzas.`, all: 'Cambian las 11 pizzas.'
+  },
+  en: {
+    start: 'These are the 2021 prices, in Argentine pesos.', same: 'The cost changed, but no price on the menu did: rounding to $50 absorbs it.',
+    one: '1 of the 11 pizzas changes.', many: (count: number) => `${count} of the 11 pizzas change.`, all: 'All 11 pizzas change.'
+  }
+};
+/** R55 (Pyzza! recalculation): what a pizza that moved says before its new price. */
+export const PYZZA_BEFORE = { es: 'antes', en: 'was' };
+/** §7 (R55): the six texts that only a moved price or another ingredient shows, the only ones the HTML does not carry; that of several pizzas with seven. */
+export const PYZZA_LATER_TEXTS = {
+  es: [PYZZA_SUPPLIES[4].pack.es, PYZZA_SUPPLIES[5].pack.es, PYZZA_SAYS.es.same, PYZZA_SAYS.es.one, PYZZA_SAYS.es.many(7), PYZZA_SAYS.es.all],
+  en: [PYZZA_SUPPLIES[4].pack.en, PYZZA_SUPPLIES[5].pack.en, PYZZA_SAYS.en.same, PYZZA_SAYS.en.one, PYZZA_SAYS.en.many(7), PYZZA_SAYS.en.all]
+};
+/** R55 (Pyzza! costing): a price is rounded to the nearest $50, a half going up; in cents. */
+export const nearestFifty = (cents: number) => Math.round(cents / 5000) * 5000;
+/** R55 (Pyzza! images), D35: the ten files that leave the site. */
+export const PYZZA_GONE = [
+  ...['pyzza-recetas', 'pyzza-preparaciones', 'pyzza-ingredientes'].flatMap((stem) => ['', '-640', '-1200'].map((width) => `assets/site/${stem}${width}.webp`)),
+  'assets/site/pyzza-pizza-420.webp'
+];
+/** R27, R58: what only the retired till receipt of the Margarita read, its title, note and rows that the bill has not. The receipt is nowhere. */
+export const RETIRED_RECEIPT = [
+  'Margarita · costo real', 'Margarita · real cost', 'Redondeado a $50 · precios de 2021', 'Rounded to $50 · Argentine pesos, 2021 prices',
+  'Ingredientes (5)', 'Ingredients (5)', 'Preparaciones (3)', 'Preparations (3)', 'Gas · 20 min de horno', 'Gas · 20 oven minutes',
+  '$67,92', '$67.92', '$74,84', '$74.84', '$165,76', '$165.76'
+];

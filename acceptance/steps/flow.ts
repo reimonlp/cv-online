@@ -7,7 +7,7 @@ import { dirname, join, normalize } from 'node:path';
 import { UI, panel, panelStrings } from '../../src/core/panels.mjs';
 import { pageStrings, projectPage } from '../../src/core/pages.mjs';
 import { PUBLIC_LINKS, STORAGE_KEYS } from '../../src/core/rules.mjs';
-import { TAREAS_LATER_TEXTS, TRANSITION_SECONDS, arrivalLanguage, withoutNumber } from '../oracle';
+import { PYZZA_LATER_TEXTS, TAREAS_LATER_TEXTS, TRANSITION_SECONDS, arrivalLanguage, withoutNumber } from '../oracle';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { createStylesheet, mediaMatches, parseStylesheet, type Stylesheet } from './css';
 import { animates, shownElement, shownText } from './pieces';
@@ -49,7 +49,6 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     label: { panel: '.kicker', page: '.kicker' }
   },
   'Pyzza!': {
-    'costing window': { panel: '.browser', page: '.pz-window .browser' },
     title: { panel: 'h2.wordmark', page: 'h1.wordmark' },
     label: { panel: '.kicker', page: '.kicker' }
   },
@@ -232,8 +231,10 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     const running = ref.id ? '' : shownByRunning(language);
     for (const pair of pairsOf(ref).filter((item) => ref.id || running.includes(clean(item[language])))) {
       const wanted = clean(pair[language]);
-      // Tareas Hogar's ten texts of a later moment are no part of the page as it arrives (R50).
-      const later = ref.id === 'tareas-hogar' && TAREAS_LATER_TEXTS[language].includes(wanted);
+      // Tareas Hogar's ten texts of a later moment are no part of the page as it arrives (R50), nor are Pyzza!'s six (R55); the
+      // data holds the one of several pizzas with a mark where the number goes.
+      const later = (ref.id === 'tareas-hogar' && TAREAS_LATER_TEXTS[language].includes(wanted))
+        || (ref.id === 'pyzza' && PYZZA_LATER_TEXTS[language].includes(wanted.replace('{n}', '7')));
       if (wanted.length >= 8 && !later && !read.includes(wanted)) fail(`The page does not hold "${wanted}"`);
     }
   };
@@ -436,7 +437,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|pizza|cut pizza|bill|menu|window|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|Pyzza!|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -449,6 +450,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         'Tareas Hogar': { pitch: 'main .th-copy .pitch', 'header button': 'main .th-start a', 'row of the chore': '#tarea .th-chore', section: 'main > section:not(.th-hero)', 'phone of a section': '#pantallas figure' },
         // The band is drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
         'Menú': { pitch: 'main .mn-copy .pitch', figure: 'main .mn-facts li', 'header button': 'main .mn-copy .actions a, main .mn-copy .actions button', band: 'main .mn-hero', section: 'main .part', 'month window': 'main .mn-window', 'phone of a section': 'main .mn-tilt, main .mn-day', 'shopping list': 'main .mn-list', merge: 'main .mn-merge' },
+        'Pyzza!': { pitch: 'main .pz-copy .pitch', 'header button': 'main .pz-copy .actions a', pizza: 'main .pz-served', 'cut pizza': 'main .pz-cut', bill: 'main .pz-slip', menu: 'main .pz-menu', window: 'main .pz-made figure, main .pz-made .browser' },
         'Mate, Tinta y Disparate': { pitch: 'main .md-copy .pitch', 'header button': 'main .md-copy .actions a', rope: 'main .md-rope', 'hung flyer': 'main .md-flyer', 'hung card': 'main .md-card', sheet: 'main .md-sheet', 'piece on the clothesline': 'main .md-line li', 'moment after the first': 'main .md-moment' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
