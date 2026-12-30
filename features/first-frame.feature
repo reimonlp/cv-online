@@ -5,7 +5,7 @@
 
 Feature: First frame
 
-  # The build prerenders the portfolio and every project page in each language: each arrives with its content already in the page (§7, R60).
+  # The build prerenders the portfolio and every project page in each language: each arrives with its content already in the page; Tareas Hogar's keeps ten texts for the later moments of its chore, which Tareas Hogar page 69 names (§7, R60, R50).
   @s23
   # First frame 1
   Scenario: First frame 1
@@ -137,6 +137,7 @@ Feature: First frame
       | Pyzza! project page                  |
       | bdd-pipeline project page            |
       | Mate, Tinta y Disparate project page |
+      | Tareas Hogar project page            |
 
   # With scripts off the bdd-pipeline case does not play (R60, R22).
   @s22

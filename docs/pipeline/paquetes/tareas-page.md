@@ -120,29 +120,161 @@ None (Q1, on whether "Hecho" stays still, is answered by D33).
 
 ## Artifacts
 
+- Gherkin: `features/tareas-hogar-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S37, S38, S39), rewritten, 57 scenarios: 1 to 11, 23, 26 to 29 and 37 keep their number and their subject; 38 to 77 are new; 12 to 22, 24, 25 and 31 to 36 are retired with the old page, their numbers not reused. `features/view-transition.feature` (S3, S24, S35, S36, S38): 2, 3 and 13, by rows, and the comment of 4. `features/first-frame.feature` (S15, S39): 6, one row, and the comment of 1. `features/project-page.feature` (S20, S38): 51, not changed, but red on the sample until its step reads a page with no `sections`.
+- Changed without a rule to run again: `features/disparate-page.feature`, the comment of 10 (one of the two light pages). `features/tareas-hogar-panel.feature` is not touched. S25 has no scenario (D19): it is listed with the page because no scenario of it prints anything.
+- QA: `qa/online-cv.md`, Flow 37 (rewritten) and Flow 3 step 4, Flow 11 steps 1 and 2, Flow 12 step 2e (new), Flow 44, Flow 47 step 3g, Flow 48 steps 2 and 5.
+- Pending: `first-frame`, `project-page`, `tareas-hogar-page`, `view-transition`. The whole acceptance and hardening suites were run on the sample with the old scenarios: only these four features were red.
+
 ### Traceability (@s ↔ test)
 
+- S1: tareas-hogar-page «Tareas Hogar page 1», «Tareas Hogar page 2», «Tareas Hogar page 3», «Tareas Hogar page 5», «Tareas Hogar page 28», «Tareas Hogar page 29», «Tareas Hogar page 38», «Tareas Hogar page 40», «Tareas Hogar page 64»; QA Flow 37 steps 1, 14 and 18
+- S2: tareas-hogar-page «Tareas Hogar page 6», «Tareas Hogar page 46»; QA Flow 12 step 2e (what each card shows)
+- S3: tareas-hogar-page «Tareas Hogar page 7», «Tareas Hogar page 8»; view-transition «View transition 5» (unchanged text); QA Flow 37 step 2
+- S4: tareas-hogar-page «Tareas Hogar page 4», «Tareas Hogar page 7», «Tareas Hogar page 29», «Tareas Hogar page 41», «Tareas Hogar page 42», «Tareas Hogar page 64»; QA Flow 3 step 4; QA Flow 37 steps 1 and 16
+- S5: tareas-hogar-page «Tareas Hogar page 43», «Tareas Hogar page 44», «Tareas Hogar page 45»; QA Flow 11 steps 1 and 2 (what each page requests); QA Flow 37 step 1
+- S6: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 40»; QA Flow 37 step 4
+- S7: tareas-hogar-page «Tareas Hogar page 9», «Tareas Hogar page 10», «Tareas Hogar page 11», «Tareas Hogar page 40», «Tareas Hogar page 41»; QA Flow 37 step 3; QA Flow 44
+- S8: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 47», «Tareas Hogar page 48», «Tareas Hogar page 49», «Tareas Hogar page 50», «Tareas Hogar page 52», «Tareas Hogar page 53», «Tareas Hogar page 56», «Tareas Hogar page 60»; QA Flow 37 steps 5 and 8
+- S9: tareas-hogar-page «Tareas Hogar page 49», «Tareas Hogar page 51», «Tareas Hogar page 52», «Tareas Hogar page 54», «Tareas Hogar page 55», «Tareas Hogar page 58»; QA Flow 37 steps 5 and 8
+- S10: tareas-hogar-page «Tareas Hogar page 49», «Tareas Hogar page 59»; QA Flow 37 step 6 (three presses on the same spot, only there)
+- S11: tareas-hogar-page «Tareas Hogar page 55», «Tareas Hogar page 56», «Tareas Hogar page 57»; QA Flow 37 step 9
+- S12: tareas-hogar-page «Tareas Hogar page 48», «Tareas Hogar page 61», «Tareas Hogar page 62», «Tareas Hogar page 63», «Tareas Hogar page 64»; QA Flow 37 steps 11 and 12 (Enter and Space, the ring, what a screen reader says)
+- S13: tareas-hogar-page «Tareas Hogar page 60»; QA Flow 37 step 7 (that nothing moves under the row, only there)
+- S14: tareas-hogar-page «Tareas Hogar page 65», «Tareas Hogar page 66»; QA Flow 37 step 10 (the real back/forward cache, only there)
+- S15: tareas-hogar-page «Tareas Hogar page 67», «Tareas Hogar page 68», «Tareas Hogar page 69»; first-frame «First frame 1», «First frame 6»; QA Flow 37 steps 15 and 16; QA Flow 48 step 5
+- S16: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 70»; QA Flow 37 step 13
+- S17: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 47», «Tareas Hogar page 71», «Tareas Hogar page 72»; QA Flow 37 step 13
+- S18: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 73», «Tareas Hogar page 74»; QA Flow 37 step 13
+- S19: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 47», «Tareas Hogar page 75»; QA Flow 37 step 13
+- S20: tareas-hogar-page «Tareas Hogar page 23», «Tareas Hogar page 39», «Tareas Hogar page 76», «Tareas Hogar page 77»; project-page «Project page 58» (unchanged, the panels' counts); QA Flow 37 steps 4 and 14
+- S21: tareas-hogar-page «Tareas Hogar page 26»; QA Flow 37 step 14
+- S22: tareas-hogar-page «Tareas Hogar page 11», «Tareas Hogar page 27», «Tareas Hogar page 77»; QA Flow 37 step 14
+- S23: tareas-hogar-page «Tareas Hogar page 10», «Tareas Hogar page 37», «Tareas Hogar page 73»; QA Flow 37 steps 3, 12 and 14
+- S24: view-transition «View transition 2», «View transition 3», «View transition 13»; QA Flow 47 step 3g
+- S25: by absence, D19: no scenario and no QA step of this page prints it; tareas-hogar-page prints nothing
+- S26: tareas-hogar-page «Tareas Hogar page 43», «Tareas Hogar page 44», «Tareas Hogar page 45»; QA Flow 11 steps 1 and 2
+- S27: tareas-hogar-page «Tareas Hogar page 4», «Tareas Hogar page 43»; disparate-page «Disparate page 10», «Disparate page 11» (the other light page); QA Flow 37 step 1
+- S28: tareas-hogar-page «Tareas Hogar page 4», «Tareas Hogar page 7», «Tareas Hogar page 42»; disparate-page «Disparate page 10»; QA Flow 3 step 4
+- S29: tareas-hogar-page «Tareas Hogar page 4»; QA Flow 3 step 4
+- S30: tareas-hogar-page «Tareas Hogar page 48», «Tareas Hogar page 49», «Tareas Hogar page 52», «Tareas Hogar page 54», «Tareas Hogar page 65»; QA Flow 37 step 10
+- S31: tareas-hogar-page «Tareas Hogar page 38», «Tareas Hogar page 40»; tareas-hogar-panel «Tareas Hogar panel 1», «Tareas Hogar panel 2», «Tareas Hogar panel 8» (unchanged); QA Flow 32 (unchanged)
+- S32: tareas-hogar-page «Tareas Hogar page 4», «Tareas Hogar page 38»; disparate-page «Disparate page 3»
+- S33: tareas-hogar-page «Tareas Hogar page 38»
+- S34: tareas-hogar-page «Tareas Hogar page 73»; panels-variety «Panels variety 14» (unchanged); QA Flow 46 step 8 (unchanged)
+- S35: view-transition «View transition 2», «View transition 3»; QA Flow 47 step 3g
+- S36: view-transition «View transition 4», «View transition 13»; QA Flow 47 step 3g
+- S37: tareas-hogar-page «Tareas Hogar page 4»; disparate-page «Disparate page 10» (its comment)
+- S38: tareas-hogar-page «Tareas Hogar page 39», «Tareas Hogar page 40»; project-page «Project page 51»; view-transition «View transition 1», «View transition 5»
+- S39: tareas-hogar-page «Tareas Hogar page 2», «Tareas Hogar page 69»; first-frame «First frame 1»
+
 ## core
-Allowed edits (add `acceptance/oracle.ts` when a list it mirrors from `src/core/` changes):
+**Allowed edits**: `src/core/page-tareas-hogar.mjs`, `src/core/chore.mjs`, `src/core/pages.mjs`, `src/core/page-parts.mjs`, `src/core/rules.mjs`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `acceptance/oracle.ts`
+**Rules**: S1, S2, S7 to S12, S16 to S22, S33, S39 (the data and the rules of the row).
+- The sample comes merged into the branch (the package's introduction), commit `739ecc9`: do not rewrite it. Compare its data with the tables of the scenarios, which are the spec's words.
+- D34: `rules.unknown` of the sample is the old line. The new one is in Tareas Hogar page 72.
+- `src/core/chore.mjs` has no tests yet. `nextChore`: the three steps, "Hecho" on the last completing whole, back never under the first, the box and the minimum at any step, undo to the step it was on; a completed row answers only to undo. `returnDate`: seven days by the visitor's calendar and not 168 hours (a change of clocks between the two moves nothing), the month and the year against those of the completion, no commas. `hourOf`: "00:00" and not "24:00". Its edges are the rows of Tareas Hogar page 56.
+- D20: the gate of this role runs `tests/ui/` too, so the 25 tests the sample turns red are green here. Go one by one and say in the commit what each was: a test of the old R50 (rewritten), a check over every page's sections (it covers the pages that have them, and this page gets its own) or a defect of the sample (mended). They are, as run on `739ecc9`:
+  - `tests/core/pages.test.mjs`, of the old R50 (7): "the header follows the panel…" (S3–S6), "seven sections in order…" (S6, S8, S16, S17), "the callout of the page is the panel's own record…" (S10), "four facts…" (S13–S15), "four rules, four steps…" (S25, S62), "eight areas by name only…" (S26, S27), "the chips are names…" (S13–S15).
+  - `tests/core/pages.test.mjs`, over every page (3): "every page names its sections without the number…" (R48), "every section is called as a ticket…" (R51), "each Curso Inicial section carries its week label…" (R53).
+  - `tests/core/properties.test.mjs` (12): "every course taught links once…", "every project page has both languages in every text…", "every image of a project page is its panel's…", "a section that draws its parts over a figure…", "a section name loses its number…", "a step mark is human or loop…", "a section has a call exactly when…", "every section is named in the data…", "a callout of a project page is its panel's own record…", "a page that lists its areas or uses by name only…", "the form of a merge marks…", "a project page holds sections or moments, never both…".
+  - `tests/ui/project.test.mjs` (2): "every page renders its data in either language…" and "the Tareas Hogar page reads its callout from its own data…".
+  - `tests/ui/build.test.mjs` (1): "the HTML of each page carries every text of its data in both languages, with no script run".
+- `hasSections` of `tests/core/sections.mjs` names one page, `disparate`: now two have none. Most of the property tests above turn green there; none may turn green by covering no page.
+- D26: that last test excepts ten texts by name, `laterLead`, `steps[1]`, `steps[2]`, both of `back`, `reasons.steps[1]`, `reasons.steps[2]`, `reasons.whole`, `reasons.minimum` and `history.minimum`, and it fails if the HTML does carry one of them. The list is written by hand: a search for "Mínima" finds "Mínima:" and passes.
 
 ## acceptance
-Allowed edits:
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S but S25.
+- The steps of this page in a module of their own, as `acceptance/steps/tendal.ts` is; what both share (the typeface of a piece, its files, the ground of a part, one colour in the label, the share card) is written once.
+- Goes, with the old page: the `tareasHogar` definitions of `project.ts` that no feature calls (stones, sage accent, callout, checkboxes, rows, research rules, evolution, tested areas, tilts), `TAREAS_SAGE` of `oracle.ts`, the 'Tareas Hogar' entry of `APPS`, `FIGURE_LINES` and the quiet facts, and `textsReachContrastOverBand` on the stones. What Germinator and Menú share stays.
+- Shared steps that read the old page:
+  - `SUBJECTS`: its `mono` is `main .tag`, which is no more, and it has more controls (7 anchors, the toggle, the box and the buttons).
+  - `everyText` and the reading of the first frame (`showsAll` of `flow.ts`): the page writes a lead and its text as one line ("Primer paso: Separar la ropa blanca", "Mínima: Solo una carga") and the technologies as one; and the ten texts of S39, by name, are not on the page as it arrives. `everyText` goes through the later moments too, and finds them there.
+  - `the <project> project page is laid out in <layout>` (Project page 51): it reads `sections`.
+  - `app screen <position> …` and `the app screens … are in <columns> columns`: the two screens are in `#pantallas`, not in a section 04.
+  - `the title … first-level heading`, `the header of … shows the capture …` and the contact's: check that they hold with the new markup.
+  - `flow.ts`: `SHARED` loses the callout; the pieces of View transition 13 are pitch, header button (the two of the start), row of the chore (new), section (each part after the hero) and phone of a section (the two of `#pantallas`).
+- The clock: `it is <now> where I am`, `it is <now> in <zone>, where I am` and `the clock reaches <later>` set the date, the hour and the time zone the page's `Date` reads, and are undone after the scenario, also when it fails: the mutation runs every scenario in one process. The dates are read on the clock of the place, not in UTC. A day that does not exist or an unknown zone makes the step fail, so that a mutated cell is not read as UTC.
+- The chore, P being "Tareas Hogar project page" (each is new):
+  - `I leave the chore of the P <moment>`: `open at its first|second|third step`, `completed at its … step` (by the box) and `completed as a minimum at its … step`. Always from the fresh row, by its own controls.
+  - `I <action> in the chore of the P`: `press "<button>"`, by its text in the page's language and only if it is in view and enabled; `check the box`; `uncheck the box`. As a visitor does it: the focus goes to the control first.
+  - `the chore of the P is the one task "<name>", with its checkbox named "<checkbox>"`; `the chore of the P is fresh: unchecked, at its first step and with the history empty`; `the chore of the P still answers` ("Hecho" leads to the second step).
+  - `the chore of the P is open and shows the one step "<line>"` (no other step's text is in view); `the buttons of the step of the P are, in order and only, <buttons>` (a list of quoted texts joined by "and"); `under the step of the P the minimum reads "<minimum>", with the button "<button>"`; `the reason beside the chore of the P reads "<reason>"`.
+  - `the chore of the P is completed: its box checked, its name struck through, and neither step nor minimum in view`; `the completed chore of the P reads "<back>"` and `…, with the button "<undo>"` (two forms: the first must not swallow the second); `the thin bar of the completed chore of the P is hidden from assistive technology`.
+  - `the history of the P, headed "<history>", reads "<empty>"`; `the history of the P holds one completion, "<entry>"` (all it says after the task's name, so "14:05" fails on "14:05 Mínima"); `the history of the P holds "<name>" under "<day>"`; `the history of the P holds no completion`.
+  - `nothing in the chore of the P is animated` (no transition, no animation, on it or inside); `the buttons of the step of the P stand on a line of their own, under the step's text and at its right end, "<last>" the last`; `the reason and the history of the P stand <place> the row` (`beside`, `under`).
+  - `Tab goes through the chore of the P in this order and no other: <controls>` and `every control of the chore of the P is a native button or checkbox` (jsdom does not turn Enter into a click: that is QA's); `focus is on <focus> in the chore of the P`; `the P has not scrolled` (the focus is asked not to scroll).
+  - `the P has announced nothing`; `the P announces, politely, "<line>" and "<reason>"`: a polite live region that was there, and in the tree, before the change, and whose text the change wrote; none is assertive. A region that is written again with the same text on arrival has announced.
+  - `every text of the chore of the P reaches 4.5 to 1`; `every control of the chore of the P has a touch target of at least 44 by 44 pixels and a visible focus ring when focused` (the target of the box is its label).
+  - `I come back to the P by <way>`: `a reload`, `a change of language`, `the browser's back button, the page kept as I left it` (the same document, with a `pageshow` that says `persisted`).
+  - `the storage, the cookies, the address and the history of the browser are as they were on arrival`; `the P has sent nothing`.
+  - `the box and every button of the chore of the P are disabled`; `everything outside the chore of the P is as with scripts, its jumps included`; `the scripts of the P are <state>` (`off`; `still loading`: the page as built, its styles in, its module not run).
+  - `no text of the HTML of the P in <language> reads "<text>"`: no text node or attribute is that text and nothing else, and no line opens with "Paso:" or "Step:"; the text has to be one of the ten of `oracle.ts`, or a mutated cell would pass. `the HTML of the P in <language> carries every text of its page data but the ten of the later moments of the chore`.
+- The rest of the page (each is new unless `disparate-page` has it with its own name):
+  - `the <part> of the P stands on <ground>`; `the <piece> of the P is <colour>`; `the P declares only the <scheme> colour scheme to the browser, with <colour> as its theme colour` (its `color-scheme` meta and style and its `theme-color`)
+  - `the P sets its <piece> in <typeface>, served from assets/fonts` (the files name themselves "Atkinson Hyperlegible Next": a name that starts with the typeface's holds); `the P takes Atkinson Hyperlegible in <weight> from assets/fonts/<file>`; `no text of the <page> is set in the typeface files of the P`
+  - `the label of the P is in one colour, with no chapter colour`; `the label of the P is shown as it is written, not in capitals`; `the title of the P carries no logo`
+  - `the header phone of the P sits <place> the copy` (`under`, new); `no phone of the P is tilted`; `the captures of the P are the same pictures in both languages`
+  - `row <position> of the start of the P reads "<lead>" in bold and then "<text>"`; `the button of row <position> of the start of the P reads "<button>", is <look> and jumps to <address>` (the target exists)
+  - `the page data of the P in src/core has the part "<part>"`; `the page data of the P in src/core holds neither sections, figures nor a callout`
+  - `part <position> of the P has the address <address> and the heading "<heading>"` (the hero is part 1); `the lead of <address> of the P reads "<lead>"`; `the P holds, in order and only, the hero, the chore, …`; `the hero copy of the P holds, in order and only, the label, the title, the pitch and the two rows of the start`; `the P has no section name lines, no figures and no callout`
+  - `the late date of the P reads "<due>" and, on the line under it, "<ago>", in the largest type of its part`; `under the late date the P reads "<text>"`
+  - `the rules of the P are a list of four`; `rule <position> of the P reads "<rule>", then "<strength>" and then "<text>"`; `under the rules the P reads "<closing>"`
+  - `the title and line of every app screen of the P stand <place> its phone` (`beside`, `under`)
+  - `the removed features of the P are a list of three`; `removed feature <position> of the P is "<name>", struck through, with "<why>"`; `the check of removed feature <position> of the P is hidden from assistive technology`
+  - `paragraph <position> of how the app of the P is made reads "<text>"`; `the technologies of the P are one line and not chips, "…"`; `the links of how the app of the P is made are, in order and only, "<code>" to … and "<pipeline>" to …`
+- In `acceptance/oracle.ts`, from the spec and not from the page: the ten texts of S39 in both languages, the parts and their addresses, and the four colours.
+- `pendientes.txt`: what is green leaves it here. `tareas-hogar-page` stays until ui, red on the sample where D23 to D25, D27 and D33 are not met yet: 59 (the buttons on their own line), 63 (the day is not announced), 65 (Back brings the row as it was left), 68 (the disabled buttons at 3.56 to 1) and 48 (the live regions are written again on arrival). Any other red is of the step, or a finding for ui.
 
 ## ui
-Allowed edits:
-QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts):
+**Allowed edits**: `src/ui/chore.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/pages/tareas-hogar.mjs`, `tareas-hogar/index.html`, `assets/fonts/atkinson-400.woff2`, `assets/fonts/atkinson-600.woff2`, `assets/fonts/atkinson-700.woff2`, `assets/og/tareas-hogar.jpg`, `assets/og/en/tareas-hogar.jpg`, `scripts/fit.mjs`, `scripts/check-arch.mjs`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: S1 to S24, S26 to S28, S35, S36, S39.
+- What the user saw stays as approved (D2). What the sample does not meet, each by its decision:
+  - D33: `choreRow` puts the step's text and its buttons in one `.th-line` that wraps. The buttons go on a line of their own, at the right, "Paso anterior" and then "Hecho"; the box of "Hecho" is the same at the three steps, also where the text of a step takes two lines (look at 360x640 in both languages).
+  - D24: nothing under the row moves, from 360px up. In the sample the page moves up to 25px from 360 to 380px and 23px at the last step from 430 to 490px: `.th-content`, `.th-reason` and `.th-log` need more room, and D33 adds a line to the row. Measure it at every width from 360 to 1920, in both languages, completed on 30 December 2026 too (the longest day).
+  - D23: Back brings the page from the back/forward cache with the row as it was left. On `pageshow` with `persisted`, back to `FRESH`, as `src/ui/draft.mjs` does with its answer. That listener is let go when the page is drawn in the other language, or each change of language leaves one more.
+  - D25: on completing, the day it comes back is announced with the reason; in the sample `chore-back` is in no live region and is hidden until then. And `enableChore` calls `show()` as it starts, which writes the live regions again: on arrival, and after a change of language, nothing is announced.
+  - D27: `.th-button:disabled { opacity: .55 }` paints the text at 3.56 to 1. Disabled, it still has to be told from enabled, and to reach 4.5 to 1.
+  - D34 is core's (the text of `rules.unknown`): only check that it fits.
+- D16: `.th-callout` leaves the shared names of `src/ui/styles.css`; the panel keeps its callout and is not touched. Look at the frames, which nobody has: `node scripts/vt.mjs frames tareas-hogar`, with and without `--back`, at 1440x900, 768x1024 and 390x844.
+- What the old page leaves with no use goes: rules of `project.css`, helpers of `project.mjs` that no layout calls and their comments. The comment of `project.css` that calls `disparate/` the one light page too.
+- `scripts/check-arch.mjs` holds that `draft.mjs` is loaded by its page alone and neither stores nor sends: the same for `chore.mjs`.
+- `e2e/online-cv.mjs`: Flow 37 is written again; it needs the browser's date and time zone, not only its timers. Flow 11 gains the three files of this page; Flow 44 takes its jumps from `page.actions`, which this page does not have, and looks for a name line; Flow 47 has `th-callout` in its shared names; Flow 48 reads the callout in the first frame and gains this page in step 5. Look for any other list that reads `actions`, `sections` or `figures` of every page.
+- D18: the two share cards, once the page is final: `npm run build`, `npm run og -- tareas-hogar`, `npm run build`. Look at both. No other card changes.
+- `pendientes.txt` is empty when this role ends.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts): `npm run qa -- 2 3 6 8 9 11 12 16 32 33 35 37 44 46 47 48 49 50 51`
 
 ## cleaner
-Files to clean (the ones this feature changes):
+Files to clean (the ones this feature changes): `src/core/page-tareas-hogar.mjs`, `src/core/chore.mjs`, `src/core/page-parts.mjs`, `src/core/pages.mjs`, `src/ui/chore.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/pages/tareas-hogar.mjs`, `scripts/fit.mjs`, `scripts/check-arch.mjs`, `acceptance/steps/` (the module of this page, `project.ts`, `flow.ts`, `tendal.ts`, `index.ts`, `world.ts`), `acceptance/oracle.ts`, `acceptance/equivalence.ts`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`.
+- Look for what the old page left: helpers, styles, steps and oracles with no caller.
+- `chore.mjs` and `draft.mjs` of `src/ui` both start over when the page is shown again and let go of their listener on a redraw: once, if it reads better.
 
 ## architect
 Boundaries to check, and the invariants worth a property test:
+- `nextChore`, over any list of actions: the step is always one of the three; a completed row changes only by undo; undo gives back the step it was on; the minimum and the whole never mix; three "done" from the fresh row complete it whole.
+- `returnDate`, over any date and zone: the weekday is that of the completion; the month is written exactly when it differs from that of the completion and the year exactly when it does; no comma; the same day for any hour of the day, on days when the clocks change too.
+- `hourOf`: always "HH:MM", from "00:00" to "23:59".
+- The rules of the row live in `src/core/chore.mjs`, which reads no clock of its own; `src/ui/chore.mjs` neither stores nor sends: no storage, cookie, address or request.
+- Only `src/pages/tareas-hogar.mjs` loads this page's data and `chore.mjs`; the portfolio does not.
+- A page holds `sections`, `moments` (Mate, Tinta y Disparate) or the parts of S33 (Tareas Hogar), one and no other; only the panel has the callout.
+- The exception of S39 is ten texts, all of `chore`: any other text of the page's data that leaves the HTML turns a test red.
 
 ## hardener
-Core files and features to mutate:
+Core files and features to mutate: `src/core/chore.mjs`, `src/core/page-tareas-hogar.mjs`, `src/core/page-parts.mjs`, `src/core/pages.mjs`; `features/tareas-hogar-page.feature`, `features/view-transition.feature`, `features/first-frame.feature`, `features/project-page.feature`.
+- `src/ui/chore.mjs` is outside the mutator: a test in `tests/hardening/`, as `draft.test.mjs` is for the live answer (the fresh row on `pageshow`, one listener after several changes of language, the focus, nothing announced on arrival).
 
 ## qa
-New or changed flows, and what only QA covers:
+New or changed flows, and what only QA covers: `npm run qa -- 2 3 6 8 9 11 12 16 32 33 35 37 44 46 47 48 49 50 51`
+- Flow 37 step 6: three presses on the same spot complete the chore (D33), at every size and in both languages.
+- Flow 37 step 7: nothing moves under the row (D24), at every size and in both languages.
+- Flow 37 step 10: the fresh row after Back, with the browser's real back/forward cache (D23).
+- Flow 37 steps 11 and 12: Enter, Space and Tab with real keys, the ring on each ground, and what the live regions say, once and only on a change (D25).
+- Flow 37 steps 15 and 16: without scripts, and the contrast as painted of the disabled buttons (D27), also while the module is held back.
+- Flow 37 step 9: the time zone set in the browser.
+- Flow 47 step 3g: the frames from the dark panel to the light page and back, on desktop and on a phone (D16).
+- Flow 11 step 2: the three font files are requested on this page and on no other.
+- Flow 12 step 2e: the two share cards, looked at (D18).
+- Nothing on how the page prints (D19). Flow 9 is only there because `styles.css` changes.
 
 ## Log
 

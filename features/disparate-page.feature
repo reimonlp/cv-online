@@ -111,7 +111,7 @@ Feature: Disparate page
     When I activate the back link of the Mate, Tinta y Disparate project page
     Then the Mate, Tinta y Disparate panel is in view and the address ends in #disparate
 
-  # It is the one light page of the site, in the closed palette of the workshop's style guide: the top bar, the first and the fourth moment and the contact are mate green, the last three with the rings of the workshop's site; the third moment is on the darker cream and the rest on the cream (R64, R20, R13).
+  # It is one of the two light pages of the site, in the closed palette of the workshop's style guide: the top bar, the first and the fourth moment and the contact are mate green, the last three with the rings of the workshop's site; the third moment is on the darker cream and the rest on the cream (R64, R20, R13).
   @s4 @s25 @s29 @s30
   # Disparate page 10
   Scenario: Disparate page 10

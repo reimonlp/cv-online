@@ -76,7 +76,6 @@ Feature: View transition
       | Tareas Hogar            | phone                       |
       | Tareas Hogar            | title                       |
       | Tareas Hogar            | label                       |
-      | Tareas Hogar            | callout                     |
       | Menú                    | phone                       |
       | Menú                    | title                       |
       | Menú                    | label                       |
@@ -101,11 +100,11 @@ Feature: View transition
       | Cinema CEFI             | screen, title, label, left curtain, right curtain           |
       | bdd-pipeline            | logo, title, label, role chain, ghost "Given / When / Then" |
       | Turnero                 | photo, card, title, label                                   |
-      | Tareas Hogar            | phone, title, label, callout                                |
+      | Tareas Hogar            | phone, title, label                                         |
       | Menú                    | phone, title, label                                         |
       | Mate, Tinta y Disparate | window, title, label                                        |
 
-  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge; at rest, none does (R59).
+  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's lead, callout and badge and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge; at rest, none does (R59).
   @s17
   # View transition 4
   Scenario: View transition 4
@@ -330,7 +329,7 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its facts, its buttons, its stones, its checkboxes, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments: they cross with the fade (R59, R61, R51, R50, R57, R64).
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments: they cross with the fade (R59, R61, R51, R50, R57, R64).
   @s39 @s45
   # View transition 13
   Scenario: View transition 13
@@ -364,10 +363,8 @@ Feature: View transition
       | Turnero                 | pitch                       |
       | Turnero                 | header button               |
       | Tareas Hogar            | pitch                       |
-      | Tareas Hogar            | figure                      |
       | Tareas Hogar            | header button               |
-      | Tareas Hogar            | stones                      |
-      | Tareas Hogar            | checkbox                    |
+      | Tareas Hogar            | row of the chore            |
       | Tareas Hogar            | section                     |
       | Tareas Hogar            | phone of a section          |
       | Menú                    | pitch                       |
