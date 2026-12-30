@@ -1,0 +1,68 @@
+// How Pyzza! works out what a pizza costs, with the prices, recipes and settings of its last database (July 2021).
+// Pure rules: the page draws them and its island works them out again with the prices the visitor sets.
+const cents = (amount) => Math.round((amount + Number.EPSILON) * 100) / 100;
+
+// Gas is what the oven burns in an hour by its price.
+const SETTINGS = { box: 23, margin: 200, step: 50, gasPerHour: 0.32 * 9.97 };
+
+// The ingredients whose price the page lets move: the price of a pack, what it holds and the share left once trimmed.
+export const INGREDIENTS = {
+  flour: { price: 45, pack: 1000, yield: 100 },
+  potato: { price: 48, pack: 1000, yield: 90 },
+  tomato: { price: 98, pack: 1000, yield: 95 },
+  lemon: { price: 150, pack: 1000, yield: 70 },
+  yeast: { price: 385, pack: 200, yield: 100 },
+  olive: { price: 290, pack: 500, yield: 100 }
+};
+
+// Recipes inside recipes: how many pizzas each preparation makes for, its minutes of heat, how much it takes of the
+// ingredients above, and what the rest of them cost.
+const PREPARATIONS = {
+  base: { makes: 4, minutes: 60, uses: { flour: 1000 }, rest: 27.83 },
+  sauce: { makes: 4, minutes: 0, uses: {}, rest: 47.13 },
+  paparella: { makes: 4, minutes: 15, uses: { potato: 500, olive: 10, yeast: 30, lemon: 200 }, rest: 30.37 },
+  peppers: { makes: 10, minutes: 20, uses: { olive: 50 }, rest: 325.9 },
+  ratatouille: { makes: 4, minutes: 60, uses: { tomato: 500, olive: 50 }, rest: 230.63 },
+  escabeche: { makes: 3, minutes: 30, uses: {}, rest: 204.19 },
+  onion: { makes: 1, minutes: 20, uses: {}, rest: 60.03 },
+  garlic: { makes: 8, minutes: 0, uses: { olive: 150 }, rest: 177.59 },
+  bechamel: { makes: 6, minutes: 5, uses: { flour: 90 }, rest: 287.54 },
+  cherry: { makes: 1, minutes: 10, uses: {}, rest: 20.48 }
+};
+
+// The menu, from the cheapest to make to the dearest, as the app lists it.
+const usual = { base: 1, sauce: 1, paparella: 1 };
+const PIZZAS = {
+  margarita: { minutes: 20, uses: { olive: 10, tomato: 400 }, rest: 20.86, takes: usual },
+  fugazza: { minutes: 15, uses: {}, rest: 28, takes: { base: 1, paparella: 1, onion: 1 } },
+  ratatouille: { minutes: 20, uses: {}, rest: 0, takes: { ...usual, ratatouille: 1 } },
+  espinaca: { minutes: 15, uses: {}, rest: 64.2, takes: { ...usual, cherry: 1 } },
+  napolitana: { minutes: 15, uses: { olive: 5, tomato: 400 }, rest: 41.96, takes: usual },
+  choclo: { minutes: 15, uses: {}, rest: 86, takes: { base: 1, sauce: 1, bechamel: 1 } },
+  funghi: { minutes: 15, uses: {}, rest: 100.87, takes: usual },
+  'tomate-ajo': { minutes: 15, uses: { tomato: 400 }, rest: 32.56, takes: { ...usual, garlic: 1 } },
+  morrones: { minutes: 15, uses: {}, rest: 2.96, takes: { ...usual, garlic: 1, peppers: 2 } },
+  escabeche: { minutes: 15, uses: {}, rest: 5.92, takes: { ...usual, escabeche: 1, garlic: 1 } },
+  brocoli: { minutes: 15, uses: {}, rest: 40.96, takes: { ...usual, peppers: 1, garlic: 1 } }
+};
+
+export const MENU = Object.keys(PIZZAS);
+export const PRICES = Object.fromEntries(Object.entries(INGREDIENTS).map(([id, { price }]) => [id, price]));
+
+const gas = (minutes) => SETTINGS.gasPerHour * minutes / 60;
+// What is used is paid with what is trimmed away.
+const ingredientCost = (id, amount, prices) => cents(prices[id] / INGREDIENTS[id].pack * (amount * 100 / INGREDIENTS[id].yield));
+const ingredientsCost = ({ uses, rest }, prices) => Object.entries(uses).reduce((sum, [id, amount]) => sum + ingredientCost(id, amount, prices), rest);
+
+export function preparationCost(id, prices, amount = 1) {
+  const preparation = PREPARATIONS[id];
+  return cents(ingredientsCost(preparation, prices) / preparation.makes * amount + gas(preparation.minutes));
+}
+
+// What a pizza costs to make, its oven included, and the price the app proposes for it.
+export function costing(id, prices = PRICES) {
+  const pizza = PIZZAS[id];
+  const taken = Object.entries(pizza.takes).reduce((sum, [preparation, amount]) => sum + preparationCost(preparation, prices, amount), 0);
+  const cost = ingredientsCost(pizza, prices) + taken + SETTINGS.box + gas(pizza.minutes);
+  return { cost: cents(cost), price: Math.round(cents(cost * (100 + SETTINGS.margin) / 100) / SETTINGS.step) * SETTINGS.step };
+}

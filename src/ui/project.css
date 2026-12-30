@@ -33,7 +33,7 @@ body.project {
 .pitch { max-width: 36ch; margin: 18px 0 24px; font-size: clamp(18px, 4.6vw, 24px); line-height: 1.4; color: #e2e8f0; }
 .project .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 /* The words stand over the shadows of the figures beside them, which would darken them (R11). */
-.project :is(.actions, .tag, .rb-from, .rb-facts, .pz-screens h3, .pz-screens p) { position: relative; z-index: 2; }
+.project :is(.actions, .tag, .rb-from, .rb-facts) { position: relative; z-index: 2; }
 .project .btn { padding: 0 18px; border: 1px solid var(--c); background: var(--c); color: #022c22; font: 600 14px var(--font); }
 .project .btn.outline { background: transparent; color: var(--c); box-shadow: none; }
 .project .btn.outline:hover { background: #34d3991a; }
@@ -163,20 +163,8 @@ body.cinema {
 .cinema .btn.outline { color: var(--c); }
 .cinema .btn.outline:hover { background: #ffc65c1a; }
 .cinema h1 em { font-style: normal; color: var(--c); }
-/* Pyzza!: the panel's charcoal with its tomato-red and Python-blue glows and its sky-blue accent. */
-body.pyzza {
-  --c: #8bbce8;
-  --warn: #c7def3;
-  --edge: #353b41;
-  --text: #e2e6ea;
-  --soft: #c3cad1;
-  background: radial-gradient(circle at 82% 0, #dc354540 0, transparent 48%) no-repeat, radial-gradient(circle at 0 60%, #3776ab33 0, transparent 40%) no-repeat, #141719;
-}
-.pyzza .topbar { background: linear-gradient(#141719 70%, #14171900); }
-.pyzza .btn { color: #0f1a24; }
-.pyzza .btn.outline:hover { background: #8bbce81a; }
 /* The outlined button, and Centro de Estudiantes' word of the title, in the accent. */
-:is(.pyzza, .centro-estudiantes, .menu) .btn.outline { color: var(--c); }
+:is(.centro-estudiantes, .menu) .btn.outline { color: var(--c); }
 .centro-estudiantes h1 em { font-style: normal; color: var(--c); }
 /* Centro de Estudiantes: the panel's night violet with a violet and a gold glow, and its lilac accent. */
 body.centro-estudiantes {
@@ -605,60 +593,7 @@ body.disparate {
   .rb-notices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Pyzza!: the wordmark on top and the costing window straightened under it. */
-body.pyzza { --py: #3776ab; --zza: #6c757d; }
-.pz-hero { display: grid; justify-items: center; padding: 28px 0 0; text-align: center; }
-.pizza-page h1.wordmark { display: flex; align-items: center; gap: .18em; width: fit-content; margin: 0; font: italic 700 clamp(56px, 15vw, 132px) / 1 var(--font); letter-spacing: -.03em; color: var(--zza); }
-.pizza-page h1 .py { color: var(--c); }
-.pizza-page h1 .zza { color: var(--zza); }
-.pizza-page h1 .slice { flex: none; width: .82em; height: .82em; }
-.pizza-page .kicker { width: fit-content; }
-.pizza-page .pitch { max-width: 46ch; margin-inline: auto; }
-.pz-hero .actions { justify-content: center; }
-.pz-window { width: 100%; max-width: 980px; margin: 44px 0 0; }
-.pz-window .browser { box-shadow: 0 40px 90px #000b, 0 0 0 1px #ffffff14; }
-.pz-window img, .pz-table img, .pz-screens img { display: block; width: 100%; height: auto; }
-/* The figures as the menu: label, dotted leader, value, as on the receipt. */
-.pz-problem { display: grid; gap: 28px; }
-.pz-menu { margin: 0; padding: 18px 22px; border: 1px solid var(--edge); border-radius: 14px; background: #1b1f22; }
-.pz-menu div { display: flex; align-items: end; gap: 10px; padding: 9px 0; }
-.pz-menu div + div { border-top: 1px solid #ffffff0d; }
-.pz-menu dt { display: flex; flex: 1; align-items: end; gap: 8px; font-size: 14.5px; line-height: 1.4; color: var(--soft); }
-.pz-menu dt::after { content: ""; flex: 1 0 24px; margin-bottom: .35em; border-bottom: 2px dotted #4b545c; }
-.pz-menu dd { margin: 0; font: 700 28px / 1 var(--font-display); color: var(--c); }
-.pz-steps { display: grid; gap: 18px; margin: 12px 0 32px; padding: 0; list-style: none; counter-reset: step; }
-.pz-steps li { padding-top: 12px; border-top: 2px solid var(--c); font-size: 15px; line-height: 1.55; color: var(--text); counter-increment: step; }
-.pz-steps li::before { content: counter(step); display: block; margin-bottom: 6px; font: 700 34px / 1 var(--font-display); color: var(--c); }
-.pz-steps b { color: #fff; }
-.pz-table { max-width: 900px; margin: 0; }
-/* The rules around the receipt they print. */
-.pz-rules { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 22px; }
-.pz-rules ul, .pz-chain, .pz-screens { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.pz-rules li, .pz-chain li { padding: 16px 18px; border: 1px solid var(--edge); border-radius: 14px; background: linear-gradient(#22272b, #16191c); }
-/* Below 960px the receipt closes the rules, under every card. */
-.pz-rules .ticket { order: 1; justify-self: center; width: calc(100% - 24px); rotate: 1.2deg; }
-.pz-chain { gap: 30px; margin-top: 22px; }
-.pz-chain li { position: relative; }
-.pz-chain li + li::before { content: "↓" / ""; position: absolute; top: -27px; left: 50%; translate: -50% 0; color: var(--c); font-size: 20px; }
-.pz-screens { gap: 32px; margin-top: 22px; }
-.pz-screens figure { margin: 0 0 14px; }
-.pz-screens li:nth-child(odd) figure { rotate: -1deg; }
-.pz-screens li:nth-child(even) figure { rotate: 1deg; }
-
-@media (min-width: 720px) {
-  .pz-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pz-screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 960px) {
-  .pz-problem { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 56px; }
-  .pz-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-  .pz-rules { grid-template-columns: minmax(0, 1fr) 320px minmax(0, 1fr); align-items: center; gap: 24px; }
-  .pz-rules .ticket { order: 0; width: 100%; }
-  .pz-chain { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; }
-  .pz-chain li + li::before { content: "→" / ""; top: 50%; left: -26px; translate: 0 -50%; }
-}
 .part h2 { scroll-margin-top: 40px; }
-.pizza-page .pz-window { text-align: start; }
 
 /* Germinator: the panel's board. The leaf of traces stays behind the page; a copper trace runs down it
    and every section hangs from that trace on a pad, as a part on the board. */
@@ -953,7 +888,6 @@ body.cinema { overflow-x: clip; }
 /* On paper reiBOT and Pyzza! print under the rules above (R48): no buttons, nothing tilted. */
 @media print {
   .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
-  .pz-rules .ticket, .pz-screens li figure { rotate: none !important; transform: none !important; }
 }
 
 /* bdd-pipeline: the panel's slate grid and outlined ghost behind the hero, the logo over the title and the
@@ -1348,4 +1282,176 @@ body.tareas-hogar {
 /* High contrast repaints the near-transparent ornaments in the system's text colour, over the content. */
 @media (forced-colors: active) {
   :is(.bd-ghost, .ci-ghost) { display: none; }
+}
+
+/* ---------- Pyzza! (R55): the app's dark bar, and the colours of its own slice ----------
+   The page asks what a pizza costs and answers with the pizza: whole and with its price card, as the customer sees it; cut
+   by what each part costs, beside the bill; and the menu, on the red of the sauce, that moves with a price. */
+
+@font-face { font-family: "Archivo"; font-weight: 400 900; font-stretch: 62% 125%; font-display: swap; src: url("../../assets/fonts/archivo.woff2") format("woff2"); }
+
+body.pyzza {
+  --py: #3776ab;
+  --zza: #6c757d;
+  --c: #f4b73f;
+  --dark: #212529;
+  --sauce: #8f2019;
+  --text: #f4f1ea;
+  --soft: #c9ccce;
+  --line: #ffffff2b;
+  --font: "Archivo", system-ui, sans-serif;
+  --font-display: var(--font);
+  background: var(--dark);
+  color: var(--text);
+}
+.pyzza :focus-visible, .pyzza .btn:focus-visible { box-shadow: 0 0 0 3px var(--dark); }
+.pyzza .topbar { padding-inline: 20px; background: var(--dark); }
+.pyzza .topbar .back { color: var(--text); font: 500 16px var(--font); }
+.pyzza .topbar .back:hover { color: var(--c); }
+.pyzza .topbar [data-role="language-toggle"] { border-color: #ffffff80; background: none; color: var(--text); font-family: var(--font); }
+.pyzza main { max-width: none; padding: 0; }
+.pyzza :is(h2, h3, h4) { margin: 0; color: inherit; font-family: var(--font); }
+.pyzza h2 { font-size: clamp(36px, 5.4vw, 72px); font-weight: 800; font-stretch: 88%; line-height: 1; letter-spacing: -.02em; }
+.pyzza .btn { min-height: 48px; padding: 0 22px; color: var(--dark); font: 700 17px var(--font); }
+.pyzza .btn.outline { border-color: #ffffff80; color: var(--text); }
+.pyzza .btn.outline:hover { border-color: #fff; background: #ffffff14; }
+.pz-inner { max-width: 1200px; margin: 0 auto; padding-inline: 20px; }
+.pz-lead { max-width: 32em; margin: 18px 0 0; font-size: clamp(18px, 1.5vw, 20px); line-height: 1.5; }
+.pz-words { max-width: 760px; }
+
+/* A price card, as the ones stuck on what a counter sells. */
+.pz-card { display: grid; padding: .5em .75em .55em; border-radius: 4px; background: #fff; box-shadow: 0 3px 10px #0007; color: var(--dark); font-size: 14px; font-weight: 500; line-height: 1.15; }
+.pz-card b { font-size: 1.25em; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* The customer's pizza, larger than the screen has room for. */
+.pz-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; overflow: clip; padding: 20px 20px 72px; }
+.pizza-page h1.wordmark { display: flex; align-items: center; gap: .16em; width: fit-content; margin: 0; font: italic 700 clamp(60px, 17.5vw, 124px) / 1 "Inter", sans-serif; letter-spacing: -.03em; color: var(--zza); }
+.pizza-page h1 .py { color: var(--py); }
+.pizza-page h1 .zza { color: var(--zza); }
+.pizza-page h1 .slice { flex: none; width: .82em; height: .82em; }
+.pyzza .kicker { width: fit-content; margin: 0 0 14px; color: var(--soft); font: 500 16px/1.4 var(--font); letter-spacing: 0; text-transform: none; }
+.pyzza .kicker .chapter { color: var(--c); }
+.project.pyzza .pitch { max-width: 27em; margin: 20px 0 28px; color: var(--text); font-size: clamp(19px, 1.65vw, 23px); line-height: 1.45; }
+.pz-served { position: relative; width: 122vw; margin: 0 0 0 4vw; }
+.pz-served img { display: block; width: 100%; height: auto; box-sizing: border-box; border: clamp(16px, 2.6vw, 34px) solid #c57a2e; border-radius: 50%; background: #c57a2e; box-shadow: 0 30px 70px #000a, inset 0 0 0 2px #7d4413; }
+.pz-served .pz-card { position: absolute; left: 0; top: 14%; padding: .6em 1em .7em; font-size: 18px; }
+.pz-served .pz-card b { font-size: 3.1em; line-height: .95; letter-spacing: -.03em; }
+.pz-served .pz-card small { margin-top: .5em; color: #5c636a; font-size: .82em; }
+
+/* The same pizza as the app sees it, and the bill. */
+.pz-bill { padding-block: 48px clamp(72px, 9vw, 128px); }
+.pz-bill .pz-inner { display: grid; gap: 40px; }
+.pz-cut { position: relative; width: 100%; max-width: 560px; margin-inline: auto; }
+.pz-cut svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 18px 30px #0009); }
+.pz-portion { transform: translate(calc(var(--x) * var(--out, 7px)), calc(var(--y) * var(--out, 7px))); transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+.pz-portion.pointed { --out: 26px; }
+.pz-portion .crust { fill: none; stroke: #c57a2e; stroke-width: 17; }
+.pz-portion .plain { fill: #c79a63; }
+.pz-portion.oil .plain { fill: #d9ac25; }
+.pz-portion.herb .plain { fill: #6f8238; }
+.pz-portion.gas .plain { fill: #4d9be8; }
+.pz-portion.salt .plain { fill: #fff; }
+.pz-cut .pz-card { position: absolute; translate: -50% -50%; font-size: clamp(12px, 3.3vw, 15px); pointer-events: none; }
+/* On a phone the two narrowest portions with a card would have one over the other. */
+@media (max-width: 599px) { .pz-cut .pz-card:nth-last-child(2) { translate: -58% -28%; } .pz-cut .pz-card:last-child { translate: -44% -78%; } }
+.pz-slip { background: #fff; color: var(--dark); font-variant-numeric: tabular-nums; }
+.pz-slip dl { margin: 0; padding: 10px clamp(18px, 3vw, 32px); }
+.pz-slip dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 20px; padding: 11px 0; }
+.pz-slip dl div + div { border-top: 1px solid #dfe2e5; }
+.pz-slip dt { font-size: 18px; font-weight: 700; }
+.pz-slip dd { margin: 0; font-size: 18px; font-weight: 500; }
+.pz-slip .pz-note { grid-column: 1 / -1; max-width: 34em; padding-top: 2px; color: #50575e; font-size: 16px; font-weight: 400; line-height: 1.4; }
+.pz-slip div.pointed dt { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 4px; text-underline-offset: 4px; }
+.pz-slip .pz-totals { padding-block: 14px 20px; background: var(--c); }
+.pz-slip .pz-totals div { align-items: baseline; padding: 6px 0; border: 0; }
+.pz-totals small { display: block; font-size: 15px; font-weight: 400; }
+.pz-totals div:last-child dd { font-size: clamp(48px, 6vw, 72px); font-weight: 800; font-stretch: 88%; line-height: 1; letter-spacing: -.03em; }
+
+/* The menu: one price moves and the rest follow. */
+.pz-prices { padding-block: clamp(72px, 9vw, 120px); background: var(--sauce); }
+.pz-prices .pz-inner { display: grid; gap: 28px; }
+.pz-bench { display: contents; }
+.pz-supplies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.pz-supplies label { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.15; cursor: pointer; }
+@media (max-width: 349px) { .pz-supplies { grid-template-columns: minmax(0, 1fr); } }
+.pz-supplies input { position: absolute; opacity: 0; }
+.pz-supplies label:hover span:first-of-type { text-decoration: underline; text-underline-offset: 4px; }
+.pz-supplies label:has(:checked) { border-bottom: 3px solid var(--c); padding-top: 2px; font-weight: 700; }
+.pz-supplies label:has(:focus-visible) { outline: 3px solid var(--c); outline-offset: 2px; }
+.pz-supplies [data-supply] { font-variant-numeric: tabular-nums; }
+.pz-prices .moved { color: var(--c); }
+.pz-dial { position: sticky; top: 60px; z-index: 3; margin-inline: -20px; padding: 10px 20px 12px; background: var(--sauce); }
+.pz-now { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 19px; }
+.pz-now b { font-size: clamp(52px, 6vw, 84px); font-weight: 800; font-stretch: 88%; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pz-dial input { appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: linear-gradient(90deg, var(--c) var(--at), #ffffff59 var(--at)) center / 100% 6px no-repeat; cursor: grab; }
+.pz-dial input:active { cursor: grabbing; }
+.pz-dial input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; border: 6px solid #c57a2e; border-radius: 50%; background: var(--c); box-shadow: 0 2px 8px #0008; }
+.pz-dial input::-moz-range-thumb { box-sizing: border-box; width: 34px; height: 34px; border: 6px solid #c57a2e; border-radius: 50%; background: var(--c); box-shadow: 0 2px 8px #0008; }
+.pz-says { min-height: 2.7em; margin: 0; font-size: 17px; line-height: 1.35; }
+.pz-costs h3, .pz-menu h3 { font-size: 22px; font-weight: 700; }
+.pz-costs dl { margin: 8px 0 0; }
+.pz-costs dl div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
+.pz-costs dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pz-reset { min-height: 48px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text); font: 500 17px var(--font); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.pz-costs { min-height: 226px; }
+.pz-menu ul { margin: 12px 0 0; padding: 0; list-style: none; }
+.pz-menu li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pz-menu img { grid-row: 1 / 3; width: 72px; height: 72px; border: 4px solid #c57a2e; border-radius: 50%; }
+.pz-menu h4 { align-self: end; font-size: 21px; font-weight: 700; line-height: 1.15; }
+.pz-menu li > p:not(.pz-price) { grid-area: 2 / 2; align-self: start; margin: 0; color: #f6dcd6; font-size: 16px; line-height: 1.3; }
+.pz-menu .pz-price { grid-area: 1 / 3 / 3; display: grid; justify-items: end; margin: 0; font-variant-numeric: tabular-nums; }
+.pz-price b { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.pz-price small { visibility: hidden; color: #f6dcd6; font-size: 15px; }
+.moved .pz-price small { visibility: visible; }
+.pz-menu .moved { color: inherit; }
+.pz-menu .moved .pz-price b { color: var(--c); }
+
+.pz-made { padding-block: clamp(72px, 9vw, 120px); }
+.pz-made .pz-inner { display: grid; gap: 40px; }
+.pz-made figure { min-width: 0; margin: 0; }
+.pz-made .browser { box-shadow: 0 24px 50px #0008; }
+.pz-made .browser img { display: block; width: 100%; height: auto; }
+/* The list goes on: it is shown as tall as the costing beside it. */
+.pz-made figure + figure .browser img { aspect-ratio: 1.32; object-fit: cover; object-position: top; }
+.pz-with { margin: 24px 0 0; color: var(--soft); font-size: 17px; }
+
+/* The contact, on the yellow of the cheese. */
+.pyzza .cta { --c: var(--dark); padding: clamp(72px, 9vw, 120px) 20px; border: 0; background: #f4b73f; color: #212529; }
+.pyzza .cta h2 { max-width: 15em; margin-inline: auto; }
+.pyzza .cta > p { margin-top: 20px; color: inherit; font-size: 20px; }
+.pyzza .cta .btn { color: #fff; }
+.pyzza .cta .btn.outline { border-color: #212529; color: #212529; }
+.pyzza .cta .btn.outline:hover { background: #21252914; }
+.pyzza .cta .btn:focus-visible { box-shadow: 0 0 0 3px #f4b73f; }
+
+@media (min-width: 720px) {
+  .pz-inner { padding-inline: 40px; }
+  .pyzza .topbar { padding-inline: max(40px, 50% - 560px); }
+  .pz-hero { padding-inline: 40px; }
+  .pz-served { width: 88vw; margin-left: 18vw; }
+  .pz-dial { margin-inline: -40px; padding-inline: 40px; }
+}
+@media (min-width: 960px) {
+  .pz-hero { align-items: center; min-height: calc(100svh - 60px); padding: 0 max(40px, 50% - 560px) 32px; }
+  .pz-copy { position: relative; z-index: 1; width: min(46vw, 560px); }
+  .pz-served { position: absolute; top: 50%; left: max(53vw, 50% + 20px); width: clamp(480px, 100svh - 92px, 60vw); margin: 0; translate: 0 -50%; }
+  .pz-served .pz-card { top: auto; bottom: 21%; left: 3%; }
+  .pz-bill { padding-top: clamp(80px, 9vw, 128px); }
+  .pz-bill .pz-inner { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 56px clamp(48px, 6vw, 88px); align-items: start; }
+  .pz-bill .pz-words { grid-column: 1 / -1; }
+  .pz-cut { position: sticky; top: 84px; max-width: min(100%, 100svh - 120px); }
+  .pz-prices .pz-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px clamp(48px, 6vw, 88px); align-items: start; }
+  .pz-prices .pz-words { grid-column: 1 / -1; }
+  .pz-bench { position: sticky; top: 76px; display: grid; gap: 18px; }
+  .pz-dial { position: static; margin: 0; padding: 0; }
+  .pz-made .pz-inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 56px; }
+  .pz-made .pz-words { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .pz-portion { transition: none; } }
+/* The pizza is cut as it comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .pz-portion:not(.pointed) { animation: pz-cut linear both; animation-timeline: view(); animation-range: entry 60% cover 45%; }
+    @keyframes pz-cut { from { transform: none; } }
+  }
 }
