@@ -277,7 +277,7 @@ body.menu {
 
 /* ---------- Mate, Tinta y Disparate: a meeting of the workshop, moment by moment, on paper ----------
    The page keeps to the workshop's style guide, which it shows: cream, mate green and mustard, Playfair Display to say
-   things and DM Sans to explain them. It is the one light page of the site, because its matter is paper. */
+   things and DM Sans to explain them. It is light because its matter is paper. */
 
 @font-face { font-family: "Playfair Page"; font-weight: 400 900; font-display: swap; src: url("../../assets/fonts/playfair.woff2") format("woff2"); }
 @font-face { font-family: "Playfair Page"; font-style: italic; font-weight: 400 900; font-display: swap; src: url("../../assets/fonts/playfair-italic.woff2") format("woff2"); }
@@ -1097,6 +1097,7 @@ body.project:has(.pipeline-page) { background: linear-gradient(transparent 520px
 @font-face { font-family: "Atkinson"; font-weight: 600; font-display: swap; src: url("../../assets/fonts/atkinson-600.woff2") format("woff2"); }
 @font-face { font-family: "Atkinson"; font-weight: 700; font-display: swap; src: url("../../assets/fonts/atkinson-700.woff2") format("woff2"); }
 
+[data-project="tareas-hogar"] { color-scheme: light; }
 body.tareas-hogar {
   --paper: #f7f5f0;
   --text: #1f2421;
@@ -1106,12 +1107,13 @@ body.tareas-hogar {
   --c: #3f6f5a;
   --font: "Atkinson", system-ui, sans-serif;
   --font-display: var(--font);
-  color-scheme: light;
   background: var(--paper);
   color: var(--text);
 }
 .tareas-hogar :focus-visible, .tareas-hogar .btn:focus-visible { outline-color: var(--c); box-shadow: 0 0 0 3px var(--paper); }
-.tareas-hogar .topbar { border-bottom: 1px solid var(--rule); background: var(--paper); }
+.tareas-hogar .topbar { border-bottom: 1px solid transparent; background: var(--paper); }
+/* The rule under the bar belongs to what the bar holds: in the share card, taken without it, no line is left. */
+@media screen { .tareas-hogar .topbar .back::before { content: ""; position: absolute; inset: auto 0 -1px; height: 1px; background: var(--rule); pointer-events: none; } }
 .tareas-hogar .topbar .back { color: var(--text); font: 16px var(--font); }
 .tareas-hogar .topbar .back:hover { color: var(--c); text-decoration: underline; text-underline-offset: 5px; }
 .tareas-hogar .topbar [data-role="language-toggle"] { border-color: var(--edge); background: none; color: var(--text); font-family: var(--font); }
@@ -1152,14 +1154,25 @@ body.tareas-hogar {
 .th-check input { appearance: none; display: grid; place-items: center; width: clamp(34px, 4.6vw, 58px); height: clamp(34px, 4.6vw, 58px); margin: 0; border: 2px solid #6f746f; border-radius: clamp(6px, .7vw, 9px); background: #fff; cursor: pointer; }
 .th-check input:checked { border-color: var(--c); background: var(--c); }
 .th-check input:checked::after { content: ""; width: 26%; height: 52%; margin-top: -12%; border: solid #fff; border-width: 0 .28em .28em 0; font-size: clamp(16px, 1.8vw, 22px); rotate: 45deg; }
-.th-content { display: grid; align-content: start; gap: 14px; min-height: 232px; }
+.th-content, .th-open, .th-done { display: grid; align-content: start; gap: 14px; }
+.th-content { min-height: 232px; }
 .th-name { margin: 0; font-size: clamp(36px, 5.6vw, 74px); font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
 .is-done .th-name { color: var(--muted); font-weight: 400; text-decoration: line-through; text-decoration-thickness: .05em; }
-.th-content .th-line { justify-content: flex-start; font-size: clamp(18px, 1.75vw, 23px); line-height: 1.4; }
-.th-content .th-line[hidden] { display: none; }
+/* Open and completed stand in one place, as tall as the open row, so no moment moves what is under them. */
+.th-moments { display: grid; align-items: start; font-size: clamp(18px, 1.75vw, 23px); line-height: 1.4; }
+.th-moments > * { grid-area: 1 / 1; }
+.is-done .th-open :is(.th-button, .th-line) { visibility: hidden; }
+.th-content .th-line { justify-content: flex-start; }
+/* The step's buttons take a line of their own and "Done" its right end, over the end of the minimum's button: the minimum's
+   line, the same at every step, gives both their width, so "Done" stays still from one step to the next. */
+.th-open { width: fit-content; }
+.th-step { width: 0; min-width: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px 20px; }
+.th-step > p { flex-basis: 100%; min-height: 1.4em; margin: 0; }
+/* The first step in Spanish takes two lines on the narrowest phones: the others keep them, next to their buttons. */
+@media (max-width: 389px) { [lang="es"] .th-step > p { display: grid; align-content: end; min-height: 2.8em; } }
 .th-button { min-height: 48px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 8px; background: none; color: var(--text); font: 600 17px var(--font); cursor: pointer; }
 .th-button:hover { border-color: var(--c); background: #3f6f5a12; }
-.th-button:disabled { opacity: .55; cursor: default; }
+.th-button:disabled { border-color: var(--rule); background: none; color: var(--muted); cursor: default; }
 .th-button[hidden] { display: none; }
 /* The app's thin bar, with the whole wait ahead. */
 .th-wait { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--c) 1.5%, var(--rule) 1.5%); }
@@ -1240,6 +1253,11 @@ body.tareas-hogar {
   .th-screens ul { margin: 0; }
   .th-made .th-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 64px; }
   .th-made .th-lead:first-child { margin-top: 0; }
+}
+
+/* On a low window, and in the share card, which is this screen at 1200x630, the phone fits whole under the bar. */
+@media (min-width: 960px) and (max-height: 640px) {
+  .th-phone { width: calc((100svh - 126px) / 2.21); }
 }
 
 /* Menú (R57): the page is the app's open recipe, on its warm dark ground; yours is terracotta, the other person's the app's pale gold. */

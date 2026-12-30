@@ -622,16 +622,25 @@ flow('Flow 3 — One theme, dark', async () => {
   assert.deepEqual(await look(), before, 'the page opens dark, as before');
   assert.deepEqual(await chapters(), chapterColours, 'each chapter keeps its colour');
   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#hero .bdd-mark img')].filter((image) => image.getClientRects().length).map((image) => image.getAttribute('src').split('/').pop())`), ['bdd-logo-light.svg'], 'the hero seal keeps its light plate');
-  // Step 4: the one light page (R64) is no theme: no button, and the same with that entry stored or with the browser asking for dark.
+  // Step 4: the two light pages (R50, R64) are no theme: no button, and the same with that entry stored or with the browser asking for dark.
   const paper = async () => evaluate(`[getComputedStyle(document.body).backgroundColor, getComputedStyle(document.body).color, getComputedStyle(document.documentElement).colorScheme, getComputedStyle(document.body).colorScheme, document.documentElement.dataset.theme ?? null, document.querySelectorAll('[data-role="theme-toggle"]').length]`);
-  await open({ path: 'disparate/' });
-  const stored = await paper();
-  assert.deepEqual([stored[0], ...stored.slice(3)], ['rgb(240, 235, 216)', 'light', null, 0], 'disparate/ is light, with no theme button');
-  await open({ fresh: true, path: 'disparate/' });
-  assert.deepEqual(await paper(), stored, 'the same with no theme stored');
+  const LIGHT = [['disparate/', 'rgb(240, 235, 216)'], ['tareas-hogar/', 'rgb(247, 245, 240)']];
+  const stored = {};
+  for (const [path, ground] of LIGHT) {
+    await open({ path });
+    stored[path] = await paper();
+    assert.deepEqual([stored[path][0], ...stored[path].slice(3)], [ground, 'light', null, 0], `${path} is light, with no theme button`);
+  }
+  await open({ fresh: true });
+  for (const [path] of LIGHT) {
+    await open({ path });
+    assert.deepEqual(await paper(), stored[path], `${path}: the same with no theme stored`);
+  }
   await send('Emulation.setEmulatedMedia', { media: '', features: [{ name: 'prefers-color-scheme', value: 'dark' }] });
-  await open({ path: 'disparate/' });
-  assert.deepEqual(await paper(), stored, 'the same when the browser prefers dark');
+  for (const [path] of LIGHT) {
+    await open({ path });
+    assert.deepEqual(await paper(), stored[path], `${path}: the same when the browser prefers dark`);
+  }
   await send('Emulation.setEmulatedMedia', { media: '', features: [] });
 });
 
@@ -1171,9 +1180,10 @@ flow('Flow 11 — Static delivery', async () => {
   assert.deepEqual(foreignRequests(), [], 'the page fetched something outside the site');
   const fonts = await evaluate(`[...new Set([...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family.replaceAll('"', '')))].sort()`);
   assert.deepEqual(fonts, ['Inter', 'JetBrains Mono', 'Playfair Display', 'Space Grotesk']);
-  // Step 2: the three files of disparate/ (R64) are served, and asked for on that page alone, in either language.
-  const OWN = ['dm-sans.woff2', 'playfair-italic.woff2', 'playfair.woff2'];
-  for (const file of OWN) assert.ok(existsSync(join(DIST, 'assets/fonts', file)), `dist/assets/fonts/${file} missing`);
+  // Step 2: the three files of disparate/ (R64) and the three of tareas-hogar/ (R50) are served, and asked for on their page alone, in either language.
+  const OWN = { disparate: ['dm-sans.woff2', 'playfair-italic.woff2', 'playfair.woff2'], 'tareas-hogar': ['atkinson-400.woff2', 'atkinson-600.woff2', 'atkinson-700.woff2'] };
+  const owned = Object.values(OWN).flat();
+  for (const file of owned) assert.ok(existsSync(join(DIST, 'assets/fonts', file)), `dist/assets/fonts/${file} missing`);
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   try {
     for (const language of ['es', 'en']) for (const id of [null, ...PROJECTS]) {
@@ -1182,9 +1192,9 @@ flow('Flow 11 — Static delivery', async () => {
       await send('Page.navigate', { url: `${ORIGIN}/${language}/${id ? `${id}/` : ''}` });
       await loaded;
       await settle();
-      if (!id) await scrollToPanel(panelAt('disparate'));
-      const asked = [...new Set(requests.slice(from).map((url) => url.split(/[?#]/)[0].split('/').pop()).filter((file) => OWN.includes(file)))].sort();
-      assert.deepEqual(asked, id === 'disparate' ? OWN : [], `/${language}/${id ?? ''}: the typefaces of disparate/`);
+      if (!id) for (const home of Object.keys(OWN)) await scrollToPanel(panelAt(home));
+      const asked = [...new Set(requests.slice(from).map((url) => url.split(/[?#]/)[0].split('/').pop()).filter((file) => owned.includes(file)))].sort();
+      assert.deepEqual(asked, OWN[id] ?? [], `/${language}/${id ?? ''}: the typefaces of one page`);
     }
   } finally {
     await send('Network.setCacheDisabled', { cacheDisabled: false });
@@ -1228,9 +1238,9 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
   }
   assert.equal(images.size, 2 * (PAGES.length + 1), 'one share image per page and language');
 
-  // Steps 2b to 2d: the portfolio's two pictures show the hero as it is now, whole, and the two of the Turnero page and of Mate, Tinta y Disparate's their first screen, with no language
+  // Steps 2b to 2e: the portfolio's two pictures show the hero as it is now, whole, and the two of Turnero's, Mate, Tinta y Disparate's and Tareas Hogar's page their first screen, with no language
   // button: the site drawn at their size and the picture show the same, and where the button stands the picture is the site without it.
-  for (const [language, file, path] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg'], ['es', 'og/turnero.jpg', 'turnero/'], ['en', 'og/en/turnero.jpg', 'turnero/'], ['es', 'og/disparate.jpg', 'disparate/'], ['en', 'og/en/disparate.jpg', 'disparate/']]) {
+  for (const [language, file, path] of [['es', 'og-image.jpg'], ['en', 'og/en/portfolio.jpg'], ['es', 'og/turnero.jpg', 'turnero/'], ['en', 'og/en/turnero.jpg', 'turnero/'], ['es', 'og/disparate.jpg', 'disparate/'], ['en', 'og/en/disparate.jpg', 'disparate/'], ['es', 'og/tareas-hogar.jpg', 'tareas-hogar/'], ['en', 'og/en/tareas-hogar.jpg', 'tareas-hogar/']]) {
     if (path) await projectPageAt(path)(language, { size: '1200x630' });
     else await openIn(language, '', '1200x630');
     await evaluate('document.activeElement.blur()');
@@ -2903,6 +2913,24 @@ flow('Flow 24 — Panel labels', async () => {
 });
 
 
+// The texts of a page that a typeface of the system draws, beyond the glyphs its own files do not hold: `symbols` counts, in the
+// page, how many of those a `node` has.
+const systemGlyphs = async (symbols) => {
+  const total = await evaluate(`(() => { let next = 0; for (const node of document.querySelectorAll('body *:not(script, style, textarea)')) if ([...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && !node.closest('svg')) node.dataset.qaText = next++; return next; })()`);
+  for (const domain of ['DOM', 'CSS']) await send(`${domain}.enable`);
+  const { root } = await send('DOM.getDocument', { depth: 0 });
+  const found = [];
+  for (let index = 0; index < total; index++) {
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-qa-text="${index}"]` });
+    const system = (await send('CSS.getPlatformFontsForNode', { nodeId })).fonts.filter(({ isCustomFont }) => !isCustomFont).reduce((sum, { glyphCount }) => sum + glyphCount, 0);
+    if (!system) continue;
+    const [expected, text] = await evaluate(`((node) => [${symbols}, node.textContent.slice(0, 40)])(document.querySelector('[data-qa-text="${index}"]'))`);
+    if (system > expected) found.push(`${text}: ${system} glyphs`);
+  }
+  for (const domain of ['CSS', 'DOM']) await send(`${domain}.disable`);
+  return found;
+};
+
 // The fonts the browser draws the text of an element with: the name inside each file, and whether the site serves it.
 const facesDrawn = async (selector) => {
   const reported = problems.length;
@@ -4351,228 +4379,456 @@ flow('Flow 36 — Germinator project page', async () => {
   // No print step: the Germinator page has no print rule of its own (D6).
 });
 
-flow('Flow 37 — Tareas Hogar project page', async () => {
-  const PATH = 'tareas-hogar/';
-  const data = projectPage('tareas-hogar');
-  const part = (id) => data.sections.find((section) => section.id === id);
-  const openPage = projectPageAt(PATH);
-  const REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
-  const [SAGE, GROUND, GLOW, RULE] = ['rgb(158, 208, 180)', 'rgb(11, 34, 26)', 'rgb(38, 84, 62)', 'rgb(58, 102, 81)'];
-  const CALLOUT = 'rgba(6, 22, 16, 0.65)';
+// ---------- Flow 37: Tareas Hogar's page and the chore the visitor does in it ----------
 
-  // Steps 1 and 14: first visit in Spanish, deep green with its glow at the top right and its sage accent, its title and favicon; nothing from outside the site.
-  await open({ fresh: true, path: PATH });
-  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname,
-    ground: getComputedStyle(document.body).backgroundColor, glow: getComputedStyle(document.body).backgroundImage, accent: getComputedStyle(document.querySelector('main .tag')).color })`);
-  assert.deepEqual([first.lang, first.title, first.icon], ['es', 'Tareas Hogar — reimon.dev', '/assets/icon.svg']);
-  assert.deepEqual([first.ground, first.accent], [GROUND, SAGE]);
-  assert.ok(first.glow.includes(`at 80% 0px, ${GLOW}`), `the green glow at the top right: ${first.glow}`);
+const TAREAS = 'tareas-hogar/';
+// Flow 37's "every size": those of Flow 7 and the edges of the layout.
+const CHORE_SIZES = [...new Set([...ALL_SIZES, '375x667', '412x915', '480x900', '719x900', '720x900', '959x900', '960x900'])];
+// The page's clock stands at one moment, a date and hour of the place it is opened in or an instant with its zone, until the
+// flow moves it with `__at`.
+const standingAt = (moment) => `(() => { const Real = Date; let at = new Real('${moment}').getTime(); window.__at = (next) => { at = new Real(next).getTime(); };
+  window.Date = class extends Real { constructor(...given) { given.length ? super(...given) : super(at); } static now() { return at; } }; })()`;
+const [A_TUESDAY, YEAR_END] = ['2026-11-10T14:05', '2026-12-30T23:50'];
+// What the page's scripts write in a live region, one entry for each write that says something: the HTML as it arrives says nothing.
+const ANNOUNCED = `(() => { window.__said = [];
+  new MutationObserver((records) => { if (document.readyState !== 'loading') for (const { target } of records) {
+    const region = (target.nodeType === 3 ? target.parentElement : target)?.closest?.('[aria-live], [role="status"], [role="alert"], [role="log"], output');
+    if (region && region.textContent.trim()) window.__said.push(region.textContent);
+  } }).observe(document, { subtree: true, childList: true, characterData: true }); })()`;
+const chorePart = (role) => `[data-role="chore-${role}"]`;
+// The row as it is seen: its box, its name, its lines and its buttons, the reason beside it and the history.
+const choreNow = () => evaluate(`(() => { const shown = (selector) => [...document.querySelectorAll('#tarea ' + selector)].filter(${SEEN}).map((node) => node.textContent).filter(Boolean);
+  const name = document.querySelector('#tarea .th-name'); const { textDecorationLine, color } = getComputedStyle(name);
+  return { checked: document.querySelector('${chorePart('check')}').checked, name: [name.textContent, textDecorationLine, color], lines: shown('.th-moments p'), buttons: shown('button'),
+    bar: [...document.querySelectorAll('#tarea .th-wait')].filter((node) => node.getClientRects().length).length, reason: shown('.th-reason'), history: shown('.th-log :is(h3, p:not(.th-entry), .th-entry span)') }; })()`);
+const { chore: CHORE } = projectPage('tareas-hogar');
+const choreWords = (language) => ({
+  steps: CHORE.steps.map((step, at) => `${(at ? CHORE.laterLead : CHORE.stepLead)[language]} ${step[language]}`),
+  minimum: `${CHORE.minimum.lead[language]} ${CHORE.minimum.text[language]}`,
+  back: (day) => `${CHORE.back.lead[language]} ${day} · ${CHORE.back.distance[language]}`
+});
+const openRow = (language, step) => ({
+  checked: false, name: [CHORE.name[language], 'none', 'rgb(31, 36, 33)'], lines: [choreWords(language).steps[step], choreWords(language).minimum],
+  buttons: [...(step ? [CHORE.previous[language]] : []), CHORE.done[language], CHORE.minimum.action[language]], bar: 0,
+  reason: [CHORE.reasons.steps[step][language]], history: [CHORE.history.title[language], CHORE.history.empty[language]]
+});
+const completedRow = (language, how, day, hour) => ({
+  checked: true, name: [CHORE.name[language], 'line-through', 'rgb(93, 101, 95)'], lines: [choreWords(language).back(day)], buttons: [CHORE.undo[language]], bar: 1, reason: [CHORE.reasons[how][language]],
+  history: [CHORE.history.title[language], CHORE.history.today[language], CHORE.name[language], how === 'minimum' ? `${hour} ${CHORE.history.minimum[language]}` : hour]
+});
+// One control of the row, brought to the middle of the screen and pressed there.
+const pressChore = async (role) => {
+  await evaluate(`document.querySelector('${chorePart(role)}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  await clickOn(chorePart(role));
+};
+// The page with its clock standing at a moment, in a language, as a visitor opens it.
+const openChore = async (language, { at = A_TUESDAY, size = '1440x900', zone = '' } = {}) => {
+  await send('Emulation.setTimezoneOverride', { timezoneId: zone });
+  await openIn(language);
+  await open({ path: TAREAS, size, scripts: [standingAt(at), ANNOUNCED] });
+};
+
+flow('Flow 37 — Tareas Hogar project page', async () => {
+  const data = projectPage('tareas-hogar');
+  const { start, late, rules: evidence, screens, removed, made, contact } = data;
+  const REPOSITORY = 'https://github.com/neurohogar/tareas-hogar';
+  const [PAPER, TEXT, MUTED, GREEN, NIGHT, DAWN] = ['rgb(247, 245, 240)', 'rgb(31, 36, 33)', 'rgb(93, 101, 95)', 'rgb(63, 111, 90)', 'rgb(22, 25, 23)', 'rgb(127, 183, 156)'];
+  const openPage = projectPageAt(TAREAS);
+  const later = [CHORE.laterLead, ...CHORE.steps.slice(1), ...Object.values(CHORE.back), ...CHORE.reasons.steps.slice(1), CHORE.reasons.whole, CHORE.reasons.minimum, CHORE.history.minimum].map(({ es }) => es);
+
+  // Step 1: a first visit, in Spanish and light, the bar always in view; nothing from outside the site.
+  await openPage('es');
+  const first = await evaluate(`({ lang: document.documentElement.lang, title: document.title, icon: new URL(document.querySelector('link[rel="icon"]').href).pathname, bar: [...document.querySelector('.topbar').children].map((node) => node.textContent.trim()) })`);
+  assert.deepEqual(first, { lang: 'es', title: 'Tareas Hogar — reimon.dev', icon: '/assets/icon.svg', bar: [data.back.label.es, 'EN'] });
   await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
   await sleep(300);
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
+  assert.deepEqual(await evaluate(`(() => { const [bar, toggle] = ['.topbar', '[data-role="language-toggle"]'].map((node) => document.querySelector(node).getBoundingClientRect()); return [Math.round(bar.top), toggle.top >= 0 && toggle.bottom <= innerHeight]; })()`), [0, true], 'the top bar is always in view');
+  const everything = () => evaluate(`[document.title, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt), ...[...document.querySelectorAll('[aria-label]')].map((node) => node.getAttribute('aria-label'))].join('|')`);
+  const spanish = await everything();
 
-  // Step 2: the panel's sage button, with no repository address, opens the page in the stored language; the toggle and the way back.
+  // Step 2: from the panel, dark as it was, in the stored language; the toggle and the way back.
   await openIn('en', '#tareas-hogar');
-  const button = await evaluate(`(() => { const link = document.querySelector('#tareas-hogar .to-page a'); const style = getComputedStyle(link);
-    return { text: link.textContent, fill: style.backgroundColor, ink: style.color, repository: document.getElementById('tareas-hogar').innerHTML.includes('github.com/neurohogar') }; })()`);
-  assert.deepEqual(button, { text: panel('tareas-hogar').page.label.en, fill: SAGE, ink: GROUND, repository: false });
+  const own = await evaluate(`(() => { const panel = document.getElementById('tareas-hogar'); const link = panel.querySelector('.to-page a');
+    return { button: link.textContent, callout: panel.querySelector('.callout').textContent, badge: Boolean(panel.querySelector('.built-badge')), repository: panel.innerHTML.includes('github.com'), ground: getComputedStyle(panel).backgroundColor + getComputedStyle(panel).backgroundImage }; })()`);
+  assert.deepEqual([own.button, own.callout, own.badge, own.repository, paintsDark(own.ground)], [panel('tareas-hogar').page.label.en, panel('tareas-hogar').callout.en, true, false, true]);
   await follow('#tareas-hogar .to-page a');
-  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], ['/tareas-hogar/', 'en']);
+  assert.deepEqual([await evaluate(PATH_NAME), await page.language()], [`/${TAREAS}`, 'en']);
   await clickOn('[data-role="language-toggle"]');
-  assert.deepEqual([await page.language(), await page.focused()], ['es', 'language-toggle']);
+  assert.deepEqual([await page.language(), await page.focused(), await everything()], ['es', 'language-toggle', spanish], 'the toggle switches every string and keeps the focus');
   await follow('.topbar .back');
   assert.deepEqual([await evaluate(ADDRESS), await page.language()], ['/#tareas-hogar', 'es']);
   assert.ok(await evaluate(`Math.abs(document.getElementById('tareas-hogar').getBoundingClientRect().top) < 2`), 'the way back lands on the panel');
-  const home = await evaluate(`({ software: getComputedStyle(document.querySelector('#tareas-hogar .chapter')).color, callout: document.querySelector('#tareas-hogar .callout').textContent,
-    panelImages: [...document.querySelectorAll('#tareas-hogar img')].map((image) => new URL(image.getAttribute('src'), location.href).pathname),
-    images: [...document.images].map((image) => new URL(image.getAttribute('src'), location.href).pathname) })`);
+  const portfolioImages = await evaluate(`[...document.images].map((image) => new URL(image.getAttribute('src'), location.href).pathname)`);
 
   for (const language of ['es', 'en']) {
     await openPage(language);
     const other = language === 'es' ? 'en' : 'es';
-    // Steps 3 to 11: every text of the data in this language, none of the other; no name, phone or endpoint, and the one repository.
-    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.body.textContent, ...[...document.images].map((image) => image.alt)].join(' ')`)).replace(/\s+/g, ' ');
-    for (const pair of shownStrings(data)) {
-      assert.ok(body.includes(pair[language]), `${language}: shows "${pair[language]}"`);
-      if (pair[other].length > 20 && pair[other] !== pair[language]) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
+    const say = (text) => text[language];
+    // Every text of the data in this language but those of a later moment of the row, none of the other; no name, phone, endpoint or count of scenarios.
+    const body = (await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt), ...[...document.querySelectorAll('[aria-label]')].map((node) => node.getAttribute('aria-label'))].join(' ')`)).replace(/\s+/g, ' ');
+    for (const pair of pageStrings(data).filter(({ es }) => !later.includes(es))) {
+      assert.ok(body.includes(say(pair)), `${language}: shows "${say(pair)}"`);
+      if (pair[other].length > 20 && pair[other] !== say(pair)) assert.ok(!body.includes(pair[other]), `${language}: "${pair[other]}" is translated`);
     }
     const source = await evaluate('document.documentElement.outerHTML');
     assert.doesNotMatch(source, /Ram[oó]n|Ligorria|tel:/i, `${language}: no author's name or phone`);
     assert.deepEqual([...new Set(source.match(/github\.com\/[\w.\/-]+/g))], ['github.com/neurohogar/tareas-hogar'], `${language}: the one repository`);
     assert.equal(hasForbiddenText(source), false);
-    // Step 10: no number of scenarios anywhere on the page, the panel's count included.
-    // Without the page's scripts: the build's version in their addresses may hold any digits.
-    const read = await evaluate(`[document.title, document.querySelector('meta[name="description"]').content, document.querySelector('#app').textContent, ...[...document.images].map((image) => image.alt), ...[...document.querySelectorAll('[title], [aria-label]')].map((node) => (node.getAttribute('title') ?? '') + ' ' + (node.getAttribute('aria-label') ?? ''))].join(' ').replace(/\\s+/g, ' ')`);
-    assert.ok(!read.includes(String(panel('tareas-hogar').scenarios)), `${language}: the panel's count is not on the page`);
-    assert.doesNotMatch(read, /\d[\d.,]*\s+(?:\S+\s+)?(?:escenarios?|scenarios?)\b/i, `${language}: no count of scenarios`);
+    assert.doesNotMatch(body, /\d[\d.,]*\s+(?:\S+\s+)?(?:escenarios?|scenarios?)\b/i, `${language}: no count of scenarios`);
+    assert.ok(!body.includes(String(panel('tareas-hogar').scenarios)), `${language}: the panel's count is not on the page`);
 
-    // Step 5: seven rows of the pending list, each opening on its empty checkbox, then its name with no number, its heading and its body; the contact has none.
-    const rows = await evaluate(`[...document.querySelector('.th-list').children].map((row) => { const [box, name, heading] = [row.firstElementChild, row.querySelector('.tag'), row.querySelector('h2')]; const [own, a, b] = [box, name, heading].map((node) => node.getBoundingClientRect());
-      const [square, rule] = [getComputedStyle(box), getComputedStyle(row)];
-      return [name.textContent, heading.textContent, box.matches('.th-box') && !box.childNodes.length && box.getAttribute('aria-hidden') === 'true', own.width === own.height && parseFloat(square.borderTopWidth) > 0 && square.backgroundColor === 'rgba(0, 0, 0, 0)',
-        a.bottom <= b.top, rule.borderBottomWidth + ' ' + rule.borderBottomStyle + ' ' + rule.borderBottomColor]; })`);
-    assert.deepEqual(rows, data.sections.map((section) => [sectionName(section)[language], section.title[language], true, true, true, `1px solid ${RULE}`]), `${language}: the seven rows`);
-    assert.equal(rows.length, 7);
-    assert.equal(await evaluate(`(({ borderTopStyle, borderTopColor }) => borderTopStyle + ' ' + borderTopColor)(getComputedStyle(document.querySelector('.th-list')))`), `solid ${RULE}`, `${language}: a rule over the first row`);
-    assert.doesNotMatch(await evaluate('document.body.textContent'), /0[1-7] ·/, `${language}: no section number`);
-    assert.deepEqual(await evaluate(`[document.querySelector('main').lastElementChild.id, document.querySelectorAll('#contacto :is(.th-box, .tag)').length]`), ['contacto', 0], `${language}: the contact closes the page, with no checkbox and no number`);
+    // Step 1: the grounds and the typeface, the site's own files; only the arrows and the check are the system's.
+    assert.deepEqual(await evaluate(`[...['body', '.topbar', '#atraso', '#contacto', '#contacto .btn:not(.outline)', '.th-start .btn:not(.outline)', '.th-start .outline'].map((part) => getComputedStyle(document.querySelector(part)).backgroundColor), getComputedStyle(document.body).color]`),
+      [PAPER, PAPER, GREEN, NIGHT, DAWN, GREEN, NO_FILL, TEXT], `${language}: the grounds`);
+    assert.deepEqual(await systemGlyphs('(node.textContent.match(/[←→↗↓✓]/g) ?? []).length'), [], `${language}: no text falls back to another typeface`);
+    for (const [selector, face] of [['h1', /^AtkinsonHyperlegible/], ['.pitch', /^AtkinsonHyperlegible/], ['.topbar .back', /^AtkinsonHyperlegible/], ['.th-with', /^AtkinsonHyperlegible/], [chorePart('done'), /^AtkinsonHyperlegible/], ['.lang-code', /^JetBrainsMono/]]) {
+      const drawn = (await facesDrawn(selector)).filter(([, served]) => served);
+      assert.ok(drawn.length && drawn.every(([name]) => face.test(name)), `${language}: ${selector} is drawn with ${JSON.stringify(drawn)}`);
+    }
 
-    const content = await evaluate(`(() => { const plain = (node) => { const style = getComputedStyle(node); return style.backgroundColor === 'rgba(0, 0, 0, 0)' && style.backgroundImage === 'none' && style.boxShadow === 'none' && ['Top', 'Right', 'Bottom', 'Left'].every((side) => !parseFloat(style['border' + side + 'Width']))
-        && ['::before', '::after'].every((mark) => ['none', 'normal'].includes(getComputedStyle(node, mark).content)); };
-      const callout = (node) => (({ borderLeftStyle, borderLeftColor, backgroundColor }) => [borderLeftStyle, borderLeftColor, backgroundColor])(getComputedStyle(node));
-      return { software: getComputedStyle(document.querySelector('.kicker .chapter')).color, logo: document.querySelectorAll('.bdd-mark').length,
-        copy: [...document.querySelector('.th-copy').children].map((node) => node.classList[0] ?? node.localName), callout: [document.querySelector('.th-callout').textContent, ...callout(document.querySelector('.th-callout'))],
-        stones: ((style) => [/stones-bg\\.webp/.test(style.backgroundImage), /^linear-gradient\\(.*rgba\\(0, 0, 0, 0\\)\\)$/.test(style.maskImage)])(getComputedStyle(document.querySelector('.th-hero'), '::before')),
-        figures: document.querySelectorAll('.figures, main dl').length, list: [document.querySelector('.th-facts').localName, plain(document.querySelector('.th-facts'))],
-        facts: [...document.querySelectorAll('.th-facts > li')].map((line) => { const number = line.querySelector('b'); const bold = getComputedStyle(number);
-          return [number.textContent, line.textContent, line.firstChild === number, getComputedStyle(line).fontFamily.includes('JetBrains Mono'), Number(bold.fontWeight) >= 600, bold.color, plain(line) && plain(number) && getComputedStyle(line).listStyleType === 'none']; }),
-        counters: [['.th-rules', 'rule'], ['.th-how .stages', 'stage']].map(([list]) => { const node = document.querySelector(list);
-          return [getComputedStyle(node).counterReset, [...node.children].map((item) => getComputedStyle(item).counterIncrement)]; }),
-        rules: [...document.querySelectorAll('ol.th-rules > li')].map((item) => { const number = getComputedStyle(item.querySelector('h3'), '::before'); return [item.querySelector('h3').textContent, number.content, number.color, ...callout(item)]; }),
-        steps: [...document.querySelectorAll('.th-how ol.stages > li')].map((step) => { const square = getComputedStyle(step, '::before'); return [step.querySelector('b').textContent, Number(getComputedStyle(step.querySelector('b')).fontWeight) >= 600, square.content, square.borderTopColor, square.width === square.height && parseFloat(square.borderTopLeftRadius) > 0 && parseFloat(square.borderTopLeftRadius) < parseFloat(square.width) / 2]; }),
-        screens: [...document.querySelectorAll('.th-screens h3')].map((node) => node.textContent),
-        phones: ['.th-phone', '.th-side', '.th-screens figure'].map((holder) => document.querySelectorAll(holder + ' .android img').length),
-        captures: ['.th-phone img', '.th-screens img', '.th-side img'].flatMap((selector) => [...document.querySelectorAll(selector)].map((image) => new URL(image.getAttribute('src'), location.href).pathname)),
-        words: [document.querySelector('.th-copy h1').textContent, ...[...document.querySelectorAll('.th-copy .actions a, #contacto .actions a')].map((link) => link.textContent)],
-        history: [...document.querySelectorAll('ol.th-history > li')].map((row) => { const [day, line] = row.children; const [check, own, rule] = [getComputedStyle(row, '::before'), getComputedStyle(day), getComputedStyle(row)];
-          return [day.innerText, line.textContent, check.content, check.backgroundColor, own.fontFamily.includes('JetBrains Mono'), own.color, rule.borderBottomStyle]; }),
-        areas: [...document.querySelectorAll('ul.th-areas > li')].map((node) => { const style = getComputedStyle(node); return [node.textContent, node.children.length, parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle, style.backgroundColor, parseFloat(style.borderTopLeftRadius) >= node.offsetHeight / 2]; }),
-        tested: [document.querySelector('.th-tested').textContent, document.querySelectorAll('.th-tested :is(.track, .bars, progress, meter)').length],
-        chips: [...document.querySelectorAll('.th-stack .chips li')].map((node) => node.textContent),
-        email: (({ backgroundColor, color }) => [backgroundColor, color])(getComputedStyle(document.querySelector('#contacto a[href^="mailto:"]'))),
-        anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)), buttons: document.querySelectorAll('main :is(button, input, [role="checkbox"], [tabindex])').length };
-    })()`);
-    // Step 3: the copy in order, the panel's callout, the stones fading at their foot.
-    assert.deepEqual([content.software, content.logo, content.buttons], [home.software, 0, 0], `${language}: "Software" in its colour, no logo, no control but the links`);
-    assert.deepEqual(content.copy, ['kicker', 'h1', 'pitch', 'th-callout', 'th-facts', 'actions'], `${language}: the copy in order`);
-    assert.deepEqual(content.callout, [data.callout[language], 'solid', SAGE, CALLOUT], `${language}: the callout`);
-    if (language === 'es') assert.equal(content.callout[0], home.callout, 'the callout is the panel\'s');
-    assert.deepEqual(content.stones, [true, true], `${language}: the panel's stones, fading into the page at their foot`);
-    assert.deepEqual(content.words, language === 'es' ? ['Tareas Hogar', 'Hablemos', 'Ver el código en GitHub ↗', PROFILE.email, 'Volver al portfolio']
-      : ['Tareas Hogar', "Let's talk", 'View the code on GitHub ↗', PROFILE.email, 'Back to the portfolio'], `${language}: the title and the buttons`);
-    // Step 4: one list of quiet lines, no box of figures; the first is the number of areas of step 10.
-    assert.deepEqual([content.figures, content.list], [0, ['ul', true]], `${language}: no row of figures`);
-    assert.deepEqual(content.facts, data.figures.map((figure) => [figure.value[language], `${figure.value[language]} ${figure.label[language]}`, true, true, true, SAGE, true]), `${language}: each fact a line, its number in bold sage`);
-    assert.deepEqual(content.facts.map(([number]) => number), ['8', '4', '0', '3']);
-    assert.equal(content.facts[0][0], String(content.areas.length), `${language}: the first fact counts the areas`);
-    // Steps 6 to 9: the rules, the steps, the screens and the history.
-    assert.deepEqual(content.rules, part('safety').cuts.map((cut) => [cut.title[language], 'counter(rule) " · " / ""', SAGE, 'solid', SAGE, CALLOUT]), `${language}: the four rules as callouts`);
-    assert.deepEqual(content.steps, part('advisor').steps.map((step) => [step.lead[language], true, 'counter(stage)', SAGE, true]), `${language}: the four steps in rounded sage squares`);
-    assert.deepEqual(content.screens, part('app').screens.map((screen) => screen.title[language]), `${language}: the three screens`);
-    assert.deepEqual(content.history, part('speed').rows.map((row, at, all) => [row.tag[language].toUpperCase(), row.text[language], '"✓" / ""', SAGE, true, SAGE, at < all.length - 1 ? 'solid' : 'none']), `${language}: the app's history`);
-    assert.equal(content.history.length, 6);
-    assert.deepEqual([content.history[0][0], content.history[5][0]], ['12 NOV', '24 NOV'], `${language}: from 12 to 24 November`);
-    assert.deepEqual(content.counters, [['rule 0', Array(4).fill('rule 1')], ['stage 0', Array(4).fill('stage 1')]], `${language}: the rules and the steps are numbered 1 to 4`);
-    // Steps 3, 7 and 8: five captures in phones; the hero's and the first screen are the panel's, the other three are only here.
-    const [hero, pending, ...own] = content.captures;
-    assert.deepEqual(content.phones, [1, 1, 3], `${language}: the captures in Android phones`);
-    assert.deepEqual([hero, pending].map((path) => home.panelImages.includes(path)), [true, true], `${language}: the pending list is the panel's capture`);
-    assert.deepEqual([own.length, own.filter((path) => home.images.includes(path))], [3, []], `${language}: the other captures are only on this page`);
-    // Step 10: the areas by name only, no figure of any kind in the section.
-    assert.deepEqual([content.areas[0][0], content.areas.at(-1)[0]], language === 'es' ? ['Estado y textos sin culpa', 'Carga y actualizaciones'] : ['Guilt-free status and texts', 'Loading and updates'], `${language}: the first and last areas`);
-    assert.deepEqual(content.areas, part('tested').uses.map((area) => [area.name[language], 0, 'solid', 'rgba(0, 0, 0, 0)', true]), `${language}: the eight areas as outlined pills`);
-    assert.deepEqual([/\d/.test(content.tested[0]), content.tested[1]], [false, 0], `${language}: no count, bar, percentage or total`);
-    // Step 11.
-    assert.deepEqual(content.chips, part('stack').chips.map((chip) => chip[language]));
-    assert.deepEqual(content.email, [SAGE, GROUND], `${language}: the contact button's sage`);
-    assert.deepEqual(content.anchors, ['../#tareas-hogar', '#contacto', `${REPOSITORY} _blank noopener noreferrer`, '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#tareas-hogar'], `${language}: six links, only the repository in a new tab`);
+    // Steps 3, 4, 13 and 14: what each part holds, in order.
+    const content = await evaluate(`(() => { const text = (selector) => [...document.querySelectorAll(selector)].map((node) => node.textContent); const style = (node) => getComputedStyle(typeof node === 'string' ? document.querySelector(node) : node); const size = (node) => parseFloat(style(node).fontSize);
+      return { copy: [...document.querySelector('.th-copy').children].map((node) => node.classList[0] ?? node.localName), label: [...new Set([...document.querySelectorAll('.th-copy .kicker, .th-copy .kicker *')].map((node) => style(node).color + ' ' + style(node).textTransform))],
+        start: [...document.querySelectorAll('.th-start li')].map((row) => [row.querySelector('p').textContent, row.querySelector('p').firstChild.textContent, Number(style(row.querySelector('b')).fontWeight) >= 600, row.querySelector('a').textContent]),
+        parts: [...document.querySelectorAll('main > section')].slice(1).map((part) => [part.id, part.querySelector('h2').textContent]), gone: document.querySelectorAll('main :is(.tag, .figures, dl, .callout, .chips, .bdd-mark)').length,
+        late: [document.querySelector('.th-due').textContent, size('.th-due') > Math.max(size('#atraso h2'), size('#atraso .th-lead')), document.querySelector('.th-due span').getBoundingClientRect().top >= document.querySelector('.th-due').getBoundingClientRect().top + size('.th-due') * .9],
+        rules: [...document.querySelectorAll('.th-rules li')].map((rule) => [rule.querySelector('h3').textContent, rule.querySelector('b').textContent, rule.querySelector('p').textContent]), unknown: text('.th-unknown'),
+        screens: [...document.querySelectorAll('.th-screens li')].map((screen) => [screen.querySelector('h3').textContent, screen.querySelector('p').textContent, screen.querySelectorAll('.android img').length]),
+        removed: [...document.querySelectorAll('.th-removed li')].map((row) => [row.querySelector('i').textContent, row.querySelector('i').getAttribute('aria-hidden'), row.querySelector('s').textContent, style(row.querySelector('s')).textDecorationLine, row.querySelector('.th-why').textContent]),
+        made: text('.th-made .th-lead'), with: text('.th-with'), broken: [...document.images].filter((image) => !image.naturalWidth).length, captures: [...document.querySelectorAll('main .android img')].map((image) => new URL(image.getAttribute('src'), location.href).pathname),
+        turned: [...document.querySelectorAll('.th-phone, .th-screens figure')].flatMap((figure) => [figure, ...figure.querySelectorAll('*')]).filter((node) => style(node).transform !== 'none' || style(node).rotate !== 'none').length,
+        anchors: [...document.querySelectorAll('a:not([data-role="language-toggle"])')].map((link) => link.getAttribute('href') + (link.target && ' ' + link.target + ' ' + link.rel)) }; })()`);
+    assert.deepEqual([content.copy, content.label], [['kicker', 'h1', 'pitch', 'th-start'], [`${MUTED} none`]], `${language}: the copy in order, the label in one colour and as written`);
+    assert.deepEqual(content.start, [start.minimum, start.first].map((row) => [`${say(row.lead)} ${say(row.text)}`, say(row.lead), true, say(row.action.label)]), `${language}: the two rows of the start`);
+    assert.deepEqual(content.parts, [CHORE, late, evidence, screens, removed, made, contact].map((part) => [part.id, say(part.title)]), `${language}: the parts in order`);
+    assert.deepEqual([content.gone, content.broken, content.turned], [0, 0, 0], `${language}: no name line, figure, callout, chip or logo; every image loads and no phone is tilted`);
+    assert.deepEqual(content.late, [`${say(late.line.due)} ${say(late.line.ago)}`, true, true], `${language}: the late date, the largest text of its band, on two lines`);
+    assert.deepEqual([content.rules, content.unknown], [evidence.items.map((rule) => [say(rule.title), say(rule.strength), `${say(rule.strength)} ${say(rule.text)}`]), [say(evidence.unknown)]], `${language}: the four rules with their evidence`);
+    assert.deepEqual(content.screens, screens.items.map((screen) => [say(screen.title), say(screen.text), 1]), `${language}: the two screens`);
+    assert.deepEqual(content.removed, removed.items.map((item) => ['✓', 'true', say(item.name), 'line-through', say(item.why)]), `${language}: what was removed`);
+    assert.deepEqual([content.made, content.with], [made.texts.map(say), ['SvelteKit · TypeScript · Vite · Firebase Auth · Firestore · PWA · Vitest · Playwright · AGPL-3.0']], `${language}: how it is made`);
+    assert.deepEqual(content.captures.map((path) => portfolioImages.includes(path)), [true, false, false], `${language}: the hero's capture is the panel's, the other two are only here`);
+    assert.deepEqual(content.anchors, ['../#tareas-hogar', '#contacto', '#tarea', `${REPOSITORY} _blank noopener noreferrer`, '../bdd-pipeline/', `mailto:${PROFILE.email}`, '../#tareas-hogar'], `${language}: seven links, only the repository in a new tab`);
 
-    // Steps 3 to 9, 12 and 13: the layout by width, nothing past the sides, targets and contrast.
-    for (const size of [...FIT_SIZES, '719x900', '720x900', '959x900', '960x900']) {
+    // Steps 3, 5, 13 and 17: the layout by width.
+    for (const size of CHORE_SIZES) {
       await viewport(size);
       await settle();
       const at = `${size} ${language}`;
       const width = widthOf(size);
-      const m = await evaluate(`(() => {
-        const of = (node) => node.getBoundingClientRect();
-        const box = (selector) => of(document.querySelector(selector));
-        const beside = (left, right) => box(left).right <= box(right).left && box(left).bottom > box(right).top;
-        const under = (above, below) => box(below).top >= box(above).bottom;
-        const inFirstRow = (selector) => { const tops = [...document.querySelectorAll(selector)].map((node) => Math.round(of(node).top)); return tops.filter((top) => top === tops[0]).length; };
-        const middle = (rect) => (rect.left + rect.right) / 2;
-        const tilt = (node) => { const { a, b } = new DOMMatrix(getComputedStyle(node).transform); return Math.round(Math.atan2(b, a) * 1800 / Math.PI) / 10; };
-        const stacked = (selector) => { const all = [...document.querySelectorAll(selector)].map(of); return all.every((own, index) => !index || (own.left === all[0].left && own.top >= all[index - 1].bottom)); };
-        const stones = getComputedStyle(document.querySelector('.th-hero'), '::before');
-        const left = box('.th-hero').left + parseFloat(stones.left);
-        return { wide: document.documentElement.scrollWidth - innerWidth,
-          past: [...document.body.querySelectorAll('*')].filter((node) => { const own = of(node); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
-          stones: [Math.abs(left) <= 1, Math.abs(left + parseFloat(stones.width) - innerWidth) <= 1],
-          tilts: [tilt(document.querySelector('.th-phone')), tilt(document.querySelector('.th-side')), ...[...document.querySelectorAll('.th-screens figure')].map(tilt)],
-          phone: [beside('.th-phone', '.th-copy'), under('.th-phone', '.th-copy')], side: [beside('.th-how .stages', '.th-side'), under('.th-how .stages', '.th-side') && Math.abs(middle(box('.th-side')) - middle(box('.th-how'))) <= 1],
-          stacked: [stacked('.th-facts > li'), stacked('.th-list > section'), stacked('.th-history > li')],
-          gutter: [...document.querySelectorAll('.th-task')].every((row) => of(row.firstElementChild).right <= of(row.querySelector('.tag')).left && of(row.firstElementChild).width > 0),
-          rules: inFirstRow('.th-rules > li'), screens: inFirstRow('.th-screens > li'),
-          titles: [...document.querySelectorAll('.th-screens > li')].every((item) => { const [figure, title, line] = [item.querySelector('figure'), item.querySelector('h3'), item.querySelector('p')];
-            return of(title).top >= of(figure).bottom && of(line).top >= of(title).bottom && [title, line].every((node) => getComputedStyle(node).textAlign === 'center' && Math.abs(middle(of(node)) - middle(of(figure))) <= 1); }),
-          days: [...document.querySelectorAll('.th-history > li')].every((row) => of(row.children[1]).top >= of(row.children[0]).bottom && of(row.children[1]).left === of(row.children[0]).left) };
-      })()`);
+      const m = await evaluate(`(() => { const of = (node) => (typeof node === 'string' ? document.querySelector(node) : node).getBoundingClientRect();
+        const beside = (left, right) => of(left).right <= of(right).left && of(left).bottom > of(right).top; const under = (above, below) => of(below).top >= of(above).bottom;
+        const items = [...document.querySelectorAll('.th-screens li')].map((item) => [item.querySelector('figure'), item.querySelector('div:not(figure *)')]);
+        return { wide: document.documentElement.scrollWidth - innerWidth, past: [...document.body.querySelectorAll('*')].filter((node) => { const own = of(node); return own.width && (own.right > innerWidth + 1 || own.left < -1); }).map((node) => node.className || node.tagName),
+          phone: [beside('.th-copy', '.th-phone'), under('.th-copy', '.th-phone')], aside: [beside('.th-content', '.th-aside'), under('.th-content', '.th-aside')],
+          screens: [of(items[0][0]).top === of(items[1][0]).top, under(items[0][0], items[1][0])], words: [items.every(([phone, words]) => under(phone, words)), items.every(([phone, words]) => beside(phone, words))],
+          bands: ['#atraso', '#contacto'].every((band) => of(band).left <= 0 && of(band).right >= document.documentElement.clientWidth) }; })()`);
       const [wide, tablet] = [width >= 960, width >= 720];
-      assert.deepEqual([m.wide, m.past, m.stones], [0, [], [true, true]], `${at}: the stones edge to edge, no sideways scroll, nothing past the sides`);
-      assert.deepEqual(m.tilts, [-4, 3, -2.5, 2.5, -2.5], `${at}: the turned phones`);
-      assert.deepEqual([m.phone, m.side], [[wide, !wide], [wide, !wide]], `${at}: the phones beside the copy and the steps, or on top of the one and centred under the other`);
-      assert.deepEqual([m.stacked, m.gutter], [[true, true, true], true], `${at}: the facts, the rows and the history in one column, the checkboxes in the gutter`);
-      assert.deepEqual([m.rules, m.screens, m.titles, m.days], [tablet ? 2 : 1, tablet ? 3 : 1, true, true], `${at}: the rules, the screens with their text centred under them, the days over their lines`);
-      if (size === '390x844') {
-        assert.deepEqual(await evaluate(`[...document.querySelectorAll('a, button')].filter((node) => { const own = node.getBoundingClientRect(); return own.width < 44 || own.height < 44; }).map((node) => node.textContent)`), [], `${at}: 44px targets`);
-      }
-      if (['390x844', '1440x900'].includes(size)) assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${at}: contrast`);
-      // Step 13: the audit above reads the declared colours; over the stones, the callouts and the phones' shadows the pixels themselves are read.
-      if (['360x640', '390x844', '720x900', '960x900', '1366x768'].includes(size)) {
-        assert.deepEqual(await paintedContrast(), [], `${at}: contrast on the painted pixels`);
-        await openPage(language, { size });
-      }
+      assert.deepEqual([m.wide, m.past, m.bands], [0, [], true], `${at}: no sideways scroll, nothing past the sides, the bands from side to side`);
+      assert.deepEqual([m.phone, m.aside], [[wide, !wide], [wide, !wide]], `${at}: the phone and the reason, beside or under`);
+      assert.deepEqual([m.screens, m.words], [[tablet, !tablet], [tablet, !tablet]], `${at}: the two screens and their words`);
     }
-
-    // Step 13: what the stylesheet draws: the rules' and the steps' numbers over the lightest green of the ground, and the checks.
-    assert.deepEqual(await evaluate(`(() => { ${COLOUR_TOOLS}
-      const ratio = (ink, under) => { const [a, b] = [luminance(parse(ink)), luminance(parse(under))]; return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
-      const drawn = (selector) => getComputedStyle(document.querySelector(selector), '::before');
-      return [ratio(drawn('.th-rules h3').color, '${GLOW}'), ratio(drawn('.th-how .stages > li').color, '${GLOW}'), ratio(drawn('.th-history > li').color, drawn('.th-history > li').backgroundColor)].map((value) => value >= 4.5); })()`), [true, true, true], `${language}: contrast of the drawn numbers and checks`);
-
-    // Steps 5 and 8: a click on a checkbox or a capture does nothing.
-    await viewport('1440x900');
-    await settle();
-    const before = await evaluate(`document.querySelector('main').outerHTML`);
-    for (const [selector, count] of [['.th-box', 7], ['.th-phone img', 1], ['.th-side img', 1], ['.th-screens img', 3]]) {
-      assert.equal(await evaluate(`document.querySelectorAll('${selector}').length`), count, `${language}: ${selector}`);
-      for (let index = 0; index < count; index++) {
-        await evaluate(`document.querySelectorAll('[data-qa]').forEach((node) => node.removeAttribute('data-qa')); document.querySelectorAll('${selector}')[${index}].setAttribute('data-qa', ''); document.querySelector('[data-qa]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
-        await clickOn('[data-qa]');
-        assert.deepEqual(await evaluate(`(() => { document.querySelector('[data-qa]').removeAttribute('data-qa'); return [${ADDRESS}, document.querySelectorAll('dialog[open], .viewer:not([hidden])').length, document.querySelector('main').contains(document.activeElement)]; })()`), ['/tareas-hogar/', 0, false], `${language}: clicking ${selector} ${index + 1} opens nothing`);
-      }
-    }
-    assert.ok(before === await evaluate(`document.querySelector('main').outerHTML`), `${language}: the checkboxes stay empty`);
-
-    // Step 13: one main landmark, the captures described, the lists read as lists, the decorations out of the tree, and every control by keyboard.
-    const tree = await readerTree();
-    assert.equal(tree.filter(({ role }) => role === 'main').length, 1);
-    assert.deepEqual(tree.filter(({ role }) => role === 'image' || role === 'img').map(({ name }) => name).sort(), [data.capture, part('advisor').capture, ...part('app').screens].map((shot) => shot.alt[language]).sort(), `${language}: the captures`);
-    assert.deepEqual(tree.filter(({ role, name }) => role === 'checkbox' || /^(✓|\d ·)/.test(name.trim())), [], `${language}: the checkboxes, the checks and the rules' numbers are not read`);
-    for (const [list, tag, items] of [['.th-facts', 'UL', 4], ['.th-areas', 'UL', 8], ['.th-rules', 'OL', 4], ['.th-how .stages', 'OL', 4], ['.th-history', 'OL', 6]]) {
-      assert.deepEqual([await evaluate(`[document.querySelector('${list}').tagName, document.querySelector('${list}').children.length]`), await roleOf(list), await roleOf(`${list} > li:last-child`)], [[tag, items], 'list', 'listitem'], `${language}: ${list} reads as a list`);
-    }
-    await press('Escape');
-    await evaluate(`scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus()`);
-    const reached = [];
-    for (let step = 0; step < 7; step++) {
-      if (step) await press('Tab');
-      assert.equal(await focusRingNow(), true, `${language}: a visible focus ring`);
-      reached.push(await evaluate(`[...document.querySelectorAll('a, button')].indexOf(document.activeElement)`));
-    }
-    assert.deepEqual([...reached].sort((a, b) => a - b), [...Array(7).keys()], `${language}: Tab reaches every control and nothing else`);
+    // Step 13: the late date is a fixed example.
+    await openChore(language, { at: '2027-03-05T09:00' });
+    assert.equal(await evaluate(`document.querySelector('.th-due').textContent`), content.late[0], `${language}: the late date is not reckoned from today`);
+    assert.deepEqual(await evaluate(contrastAudit('body *', { hidden: true })), [], `${language}: contrast`);
   }
 
-  // Steps 3, 10 and 11: the jump stays here, and the bdd-pipeline link and the last button lead inside the site.
-  await open({ fresh: true, path: PATH });
-  await clickOn('.th-copy .actions a:first-child');
-  await sleep(200);
-  assert.deepEqual(await evaluate(`[${PATH_NAME}, location.hash, document.querySelector('#contacto h2').getBoundingClientRect().top < innerHeight]`), ['/tareas-hogar/', '#contacto', true]);
-  for (const [selector, address] of [['.th-tested .more', '/bdd-pipeline/'], ['#contacto .actions a:last-child', '/#tareas-hogar']]) {
-    await open({ path: PATH });
+  // Steps 3 and 14: the links lead where they say, and a phone opens nothing.
+  for (const [selector, hash] of [['.th-start li:first-child a', '#contacto'], ['.th-start li:last-child a', '#tarea']]) {
+    await openPage('es');
+    await clickOn(selector);
+    await until(() => evaluate(`location.hash === '${hash}' && Math.abs(document.querySelector('${hash}').getBoundingClientRect().top) < innerHeight / 2`), `the jump to ${hash}`);
+  }
+  await openPage('es');
+  for (const phone of ['.th-phone', '.th-screens li:first-child figure', '.th-screens li:last-child figure']) {
+    await evaluate(`document.querySelector('${phone}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    await clickOn(phone);
+    assert.deepEqual([await evaluate(ADDRESS), await count('dialog[open], .viewer:not([hidden])'), await evaluate(`document.querySelector('${phone} img').closest('a, button')`)], [`/${TAREAS}`, 0, null], `${phone} opens nothing`);
+  }
+  await evaluate(`document.querySelector('.th-links').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  const tab = await clickOpensTab('.th-links a:first-child');
+  assert.equal(tab.canAccessOpener, false, 'the repository cannot reach back');
+  assert.ok(tab.url === '' || tab.url === 'about:blank' || tab.url.startsWith(REPOSITORY), `it goes to the repository (${tab.url})`);
+  await evaluate(`document.querySelector('.cta a[href^="mailto:"]').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+  const mail = once('Page.frameRequestedNavigation');
+  await clickOn('.cta a[href^="mailto:"]');
+  assert.equal((await mail).url, `mailto:${PROFILE.email}`, 'the button opens the email');
+  for (const [selector, address] of [['.th-links a:last-child', '/bdd-pipeline/'], ['.cta .actions a:last-child', '/#tareas-hogar']]) {
+    await openPage('es');
     await follow(selector);
     assert.equal(await evaluate(ADDRESS), address, `${selector} leads to ${address}`);
   }
-});
+}, { slow: true });
+
+flow('Flow 37 — Tareas Hogar project page: "Done" stays still and nothing moves under the row', async () => {
+  // Where "Done" is, in the page's pixels, and where what is under the row starts, how tall the page is and how far it has scrolled.
+  const spot = () => evaluate(`(() => { const { x, y, width, height } = document.querySelector('${chorePart('done')}').getBoundingClientRect(); return { x, y, width, height }; })()`);
+  const below = () => evaluate(`[document.querySelector('#atraso').getBoundingClientRect().top + scrollY, document.documentElement.scrollHeight, scrollY]`);
+  // Texts and buttons of the row that run into one another, past its sides or under a finger's size, and the line of the step's buttons.
+  const drawn = () => evaluate(`(() => { const seen = [...document.querySelectorAll('#tarea .th-chore :is(p, h3, button, .th-entry span)')].filter((node) => ${SEEN}(node) && node.textContent && !node.matches('.th-entry'));
+    const lines = (node) => { if (node.localName === 'button') return [node.getBoundingClientRect()]; const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter((box) => box.width > 1); };
+    const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+    const row = document.querySelector('.th-chore').getBoundingClientRect(); const boxes = seen.map((node) => [node.textContent, lines(node)]);
+    const [step, previous, done] = ['step', 'previous', 'done'].map((role) => document.querySelector('[data-role="chore-' + role + '"]'));
+    return { wide: document.documentElement.scrollWidth - innerWidth,
+      out: boxes.filter(([, own]) => own.some((box) => box.left < row.left - 1 || box.right > row.right + 1 || box.bottom > row.bottom + 1)).map(([text]) => text),
+      clash: boxes.flatMap(([text, own], at) => boxes.slice(at + 1).filter(([, others]) => own.some((box) => others.some((one) => over(box, one)))).map(([one]) => text + ' / ' + one)),
+      small: [...document.querySelectorAll('a, button, .th-check')].filter((node) => ${SEEN}(node)).filter((node) => { const { width, height } = node.getBoundingClientRect(); return width < 44 || height < 44; }).map((node) => node.textContent),
+      ownLine: !${SEEN}(done) || (done.getBoundingClientRect().top >= Math.max(...lines(step).map(({ bottom }) => bottom)) && Math.abs(done.getBoundingClientRect().right - step.getBoundingClientRect().right) < 1
+        && (previous.hidden || (previous.getBoundingClientRect().top === done.getBoundingClientRect().top && previous.getBoundingClientRect().right < done.getBoundingClientRect().left))) }; })()`);
+  for (const language of ['es', 'en']) {
+    await openChore(language, { at: YEAR_END });
+    for (const size of CHORE_SIZES) {
+      const at = `${size} ${language}`;
+      await viewport(size);
+      await settle();
+      await evaluate(`document.querySelector('.th-moments').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+      // Step 6: three presses on one spot, the middle and near each corner, complete the row; "Done" does not move.
+      const still = await spot();
+      const { x, y, width, height } = still;
+      for (const [across, down] of [[width / 2, height / 2], [4, 4], [width - 4, 4], [4, height - 4], [width - 4, height - 4]]) {
+        for (let presses = 1; presses <= 3; presses++) {
+          assert.deepEqual(await spot(), still, `${at}: "Done" stays still, press ${presses}`);
+          await clickAt({ x: x + across, y: y + down });
+        }
+        assert.equal(await evaluate(`document.querySelector('${chorePart('check')}').checked`), true, `${at}: three presses at ${across},${down} complete the row`);
+        await evaluate(`(() => { const press = (role) => document.querySelector('[data-role="chore-' + role + '"]').click(); press('undo'); press('previous'); press('previous'); document.activeElement.blur(); })()`);
+      }
+      // Step 7: nothing under the row moves in any of its moments, and nothing in it is cut or runs into another.
+      const fresh = await below();
+      for (const [action, what] of [['done', 'the second step'], ['done', 'the third step'], ['previous', 'one back'], ['done', 'the third step again'], ['done', 'completed'], ['undo', 'undone'], ['minimum', 'completed as a minimum'], ['check', 'unchecked'], ['previous', 'the second step'], ['check', 'checked at the second step'], ['check', 'unchecked'], ['previous', 'the first step']]) {
+        await clickOn(chorePart(action));
+        assert.deepEqual(await below(), fresh, `${at}, ${what}: nothing moves under the row`);
+        const { small, ...rest } = await drawn();
+        assert.deepEqual(rest, { wide: 0, out: [], clash: [], ownLine: true }, `${at}, ${what}: whole, each text in its place`);
+        if (size === '390x844') assert.deepEqual(small, [], `${at}, ${what}: 44px targets`);
+      }
+      assert.deepEqual(await choreNow(), openRow(language, 0), `${at}: the row is as it arrived`);
+    }
+  }
+  // Step 6 with a finger.
+  await openChore('es', { size: '390x844' });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+  try {
+    await evaluate(`document.querySelector('.th-moments').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    const { x, y, width, height } = await spot();
+    for (let taps = 1; taps <= 3; taps++) { await tap(x + width / 2, y + height / 2); await sleep(100); }
+    assert.deepEqual(await choreNow(), completedRow('es', 'whole', 'martes 17', '14:05'), 'three taps complete the row');
+  } finally {
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  }
+}, { slow: true });
+
+flow('Flow 37 — Tareas Hogar project page: what the row does and forgets', async () => {
+  try {
+    for (const language of ['es', 'en']) {
+      // Steps 5 and 8: the steps, completing and undoing, whole and as a minimum, with the clock on 10 November 2026.
+      const tuesday = language === 'es' ? 'martes 17' : 'Tuesday 17';
+      await openChore(language);
+      const reads = async (row, how) => assert.deepEqual(await choreNow(), row, `${language}: ${how}`);
+      const whole = completedRow(language, 'whole', tuesday, '14:05');
+      await reads(openRow(language, 0), 'on arrival');
+      for (const [role, row, how] of [['done', openRow(language, 1), 'the second step'], ['done', openRow(language, 2), 'the third step'], ['done', whole, 'completed'], ['undo', openRow(language, 2), 'undone, at the third step'],
+        ['previous', openRow(language, 1), 'back at the second'], ['minimum', completedRow(language, 'minimum', tuesday, '14:05'), 'completed as a minimum'], ['undo', openRow(language, 1), 'undone, at the second step'], ['previous', openRow(language, 0), 'back at the first']]) {
+        await pressChore(role);
+        await reads(row, how);
+      }
+      for (const step of [0, 1, 2]) {
+        if (step) await pressChore('done');
+        await pressChore('check');
+        await reads(whole, `the box at step ${step + 1}`);
+        await pressChore('check');
+        await reads(openRow(language, step), `the box again at step ${step + 1}`);
+      }
+
+      // Step 9: the day it comes back.
+      for (const [at, day, hour] of [['2026-10-26T09:00', { es: 'lunes 2 de noviembre', en: 'Monday 2 November' }, '09:00'], [YEAR_END, { es: 'miércoles 6 de enero de 2027', en: 'Wednesday 6 January 2027' }, '23:50']]) {
+        await openChore(language, { at });
+        await pressChore('check');
+        await reads(completedRow(language, 'whole', day[language], hour), `completed on ${at}`);
+      }
+      await evaluate(`window.__at('2026-12-31T00:10')`);
+      await evaluate(`(document.dispatchEvent(new Event('visibilitychange')), dispatchEvent(new Event('focus')))`);
+      await reads(completedRow(language, 'whole', language === 'es' ? 'miércoles 6 de enero de 2027' : 'Wednesday 6 January 2027', '23:50'), 'past midnight');
+      for (const [zone, day, hour] of [['Asia/Tokyo', { es: 'miércoles 18', en: 'Wednesday 18' }, '02:05'], ['America/New_York', { es: 'martes 17', en: 'Tuesday 17' }, '12:05']]) {
+        await openChore(language, { at: '2026-11-10T17:05Z', zone });
+        await pressChore('check');
+        await reads(completedRow(language, 'whole', day[language], hour), `in ${zone}`);
+      }
+
+      // Step 10: nothing is kept or sent, and every way back brings the fresh row, which answers.
+      const other = language === 'es' ? 'en' : 'es';
+      await openChore(language);
+      const kept = () => evaluate(`JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, location.href, history.length])`);
+      const [before, asked] = [await kept(), requests.length];
+      for (const role of ['done', 'done', 'previous', 'minimum', 'undo', 'check']) await pressChore(role);
+      assert.deepEqual([await kept(), requests.slice(asked)], [before, []], `${language}: nothing stored, nothing sent`);
+      const back = (way) => async () => {
+        await evaluate(`addEventListener('pageshow', ({ persisted }) => { window.__restored = persisted; })`);
+        await follow(way);
+        assert.notEqual(await evaluate(PATH_NAME), `/${TAREAS}`, `${language}: ${way} leaves the page`);
+        await evaluate('history.back()');
+        await until(async () => (await evaluate(PATH_NAME).catch(() => '')) === `/${TAREAS}`, `${language}: Back from ${way}`);
+        await settle();
+        // The transition takes the clicks until it is over.
+        await until(() => evaluate(`!document.documentElement.matches(':active-view-transition')`), `${language}: the transition back from ${way} ends`);
+        assert.equal(await evaluate('window.__restored'), true, `${language}: Back from ${way} brings the page whole from the browser's cache`);
+      };
+      const toggle = () => clickOn('[data-role="language-toggle"]');
+      for (const [leave, how] of [[async () => pressChore('minimum'), 'completed'], [async () => { await pressChore('done'); await pressChore('done'); }, 'at its third step']]) {
+        for (const [way, go, now] of [['a reload', reload, language], ['the toggle', toggle, other], ['the toggle back', toggle, language], ['the portfolio', back('.topbar .back'), language], ['bdd-pipeline', back('.th-links a:last-child'), language]]) {
+          await leave();
+          await go();
+          assert.deepEqual(await choreNow(), openRow(now, 0), `${language}, left ${how}: fresh after ${way}`);
+          await pressChore('done');
+          assert.deepEqual(await choreNow(), openRow(now, 1), `${language}, left ${how}: it answers after ${way}`);
+          await pressChore('previous');
+        }
+      }
+    }
+    // Step 8: the row changes at once, with reduced motion off and on.
+    for (const still of [false, true]) {
+      await reduceMotion(still);
+      await openChore('es');
+      for (const role of ['done', 'done', 'done', 'undo', 'minimum', 'undo']) {
+        assert.deepEqual(await evaluate(`(() => { document.querySelector('${chorePart(role)}').click(); return document.getAnimations().filter((animation) => animation.effect.target.closest('#tarea')).length; })()`), 0, `"${role}" animates nothing`);
+      }
+    }
+  } finally {
+    await reduceMotion(false);
+    await send('Emulation.setTimezoneOverride', { timezoneId: '' });
+  }
+}, { slow: true });
+
+flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast and no scripts', async () => {
+  const data = projectPage('tareas-hogar');
+  const [GREEN, DAWN] = ['rgb(63, 111, 90)', 'rgb(127, 183, 156)'];
+  const focusedText = () => evaluate(`document.activeElement.matches('${chorePart('check')}') ? 'the box' : document.activeElement.dataset.role === 'language-toggle' ? 'language-toggle' : document.activeElement.textContent`);
+  for (const language of ['es', 'en']) {
+    const { steps, back } = choreWords(language);
+    const said = async () => evaluate('window.__said.splice(0)');
+    const contactButtons = data.contact.actions.map(({ label }) => label[language]);
+    // Step 11: the order of Tab, each with its ring on its ground.
+    await openChore(language, { size: '1440x900' });
+    const goes = async (row) => {
+      const visited = [];
+      const order = [data.back.label[language], 'language-toggle', data.start.minimum.action.label[language], data.start.first.action.label[language], 'the box', ...row, ...data.made.links.map(({ label }) => label[language]), ...contactButtons];
+      // A key comes first: after the mouse a focus shows no ring.
+      await press('Escape');
+      await evaluate(`(() => { scrollTo({ top: 0, behavior: 'instant' }); document.querySelector('.topbar .back').focus(); })()`);
+      for (let step = 0; step < order.length; step++) {
+        if (step) await press('Tab');
+        assert.equal(await focusRingNow(), true, `${language}: a visible focus ring, stop ${step + 1}`);
+        assert.equal(await evaluate('getComputedStyle(document.activeElement).outlineColor'), step >= order.length - 2 ? DAWN : GREEN, `${language}: the ring stands on its ground, stop ${step + 1}`);
+        visited.push(await focusedText());
+      }
+      assert.deepEqual(visited, order, `${language}: the order of Tab`);
+    };
+    const [done, previous, minimum, undo] = [CHORE.done, CHORE.previous, CHORE.minimum.action, CHORE.undo].map((text) => text[language]);
+    await goes([done, minimum]);
+    await pressChore('done');
+    await goes([previous, done, minimum]);
+
+    // Steps 11 and 12: with the keyboard alone, where the focus goes, what is said, once each, and the page still.
+    await openChore(language);
+    assert.deepEqual(await said(), [], `${language}: nothing is announced on arrival`);
+    await clickOn('[data-role="language-toggle"]');
+    await clickOn('[data-role="language-toggle"]');
+    assert.deepEqual(await said(), [], `${language}: nor after a change of language`);
+    await evaluate(`document.querySelector('.th-chore').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+    const tuesday = back(language === 'es' ? 'martes 17' : 'Tuesday 17');
+    const { steps: reasons, whole, minimum: less } = CHORE.reasons;
+    // The regions are there, in the tree, before they speak, and none interrupts.
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('[aria-live], [role="status"], [role="alert"], [role="log"], output')].map((node) => [node.dataset.role, node.getAttribute('aria-live') ?? node.getAttribute('role'), getComputedStyle(node).display !== 'none' && getComputedStyle(node).visibility === 'visible'])`),
+      [['chore-step', 'polite', true], ['chore-back', 'polite', true], ['chore-reason', 'status', true]], `${language}: the live regions`);
+    for (const [start, key, focus, line, reason] of [
+      ['done', 'Enter', done, steps[1], reasons[1]], [null, 'Space', done, steps[2], reasons[2]], [null, 'Enter', undo, tuesday, whole], [null, 'Enter', done, steps[2], reasons[2]],
+      ['previous', 'Space', previous, steps[1], reasons[1]], [null, 'Enter', done, steps[0], reasons[0]], ['minimum', 'Space', undo, tuesday, less], [null, 'Space', done, steps[0], reasons[0]],
+      ['check', 'Space', 'the box', tuesday, whole], [null, 'Space', 'the box', steps[0], reasons[0]]
+    ]) {
+      if (start) await evaluate(`document.querySelector('${chorePart(start)}').focus({ preventScroll: true })`);
+      const from = await evaluate('scrollY');
+      await press(key);
+      assert.deepEqual([await focusedText(), await evaluate('scrollY'), await said()], [focus, from, [line, reason[language]]], `${language}, ${key} on ${start ?? 'the same'}: the focus, the page still, what is said`);
+    }
+
+    // Step 12: what a screen reader finds, open and completed.
+    const tree = await readerTree();
+    const read = (role) => tree.filter((node) => node.role === role).map(({ name }) => name);
+    assert.deepEqual([read('main').length, await count('h1'), await count('main h2'), read('alert').length], [1, 1, 7, 0], `${language}: one main, one heading of the first level and one for each part`);
+    assert.deepEqual([read('checkbox'), read('image').sort()], [[CHORE.check[language]], [data.capture, ...data.screens.items].map(({ alt }) => alt[language]).sort()], `${language}: the box and the captures`);
+    for (const list of ['.th-start', '.th-rules ul', '.th-screens ul', '.th-removed ul']) assert.equal(await roleOf(list), 'list', `${language}: ${list} reads as a list`);
+    const heard = () => readerText();
+    const opened = await heard();
+    assert.ok(!opened.includes('✓') && ![undo, CHORE.history.today[language], CHORE.back.lead[language], previous].some((text) => opened.split('\n').includes(text)), `${language}: an open row reads nothing of the completed one`);
+    await evaluate(`document.querySelector('${chorePart('minimum')}').click()`);
+    const closed = await heard();
+    assert.ok(closed.includes(tuesday) && ![done, minimum, previous, steps[0], CHORE.history.empty[language]].some((text) => closed.split('\n').includes(text)), `${language}: a completed row reads nothing of the open one`);
+    assert.equal(await roleOf('.th-wait'), 'ignored', `${language}: the thin bar is not read`);
+
+    // Step 16: as painted, at the third step and completed. Flow 8 reads the page as it opens.
+    await reduceMotion(true);
+    for (const size of PAINTED_SIZES) {
+      await openChore(language, { size });
+      for (const role of ['done', 'done']) await pressChore(role);
+      await evaluate('document.activeElement.blur()');
+      assert.deepEqual(await paintedContrast(), [], `${size} ${language}: contrast as painted at the third step`);
+      await pressChore('minimum');
+      await evaluate('document.activeElement.blur()');
+      assert.deepEqual(await paintedContrast(), [], `${size} ${language}: contrast as painted, completed`);
+    }
+    // Until the module arrives the controls are off and still read; then they answer, and nothing moves.
+    const module = /\/pages\/tareas-hogar\.mjs$/;
+    const places = () => evaluate(`[...document.querySelectorAll('main *')].map((node) => { const { x, y, width, height } = node.getBoundingClientRect(); return [x, y + scrollY, width, height].join(); }).join('|')`);
+    const off = () => evaluate(`[...document.querySelectorAll('#tarea :is(input, button)')].map((node) => node.disabled)`);
+    for (const size of PAINTED_SIZES) {
+      await viewport(size);
+      await network(true, '*tareas-hogar.mjs*');
+      try {
+        hold(module);
+        const loaded = once('Page.loadEventFired');
+        await send('Page.navigate', { url: `${ORIGIN}/${language}/${TAREAS}` });
+        await loaded;
+        await requested(module);
+        await evaluate(SETTLE);
+        assert.deepEqual([...new Set(await off())], [true], `${size} ${language}: the controls are off while the module is held`);
+        assert.deepEqual(await choreNow(), openRow(language, 0), `${size} ${language}: the row whole while the module is held`);
+        assert.deepEqual(await paintedContrast(), [], `${size} ${language}: contrast as painted, the controls off`);
+        const before = await places();
+        await arrive(module);
+        await settle();
+        assert.deepEqual([[...new Set(await off())], before === await places()], [[false], true], `${size} ${language}: the module arrives, the controls answer and nothing moves`);
+      } finally {
+        await network(false);
+      }
+    }
+    await reduceMotion(false);
+
+    // Step 15: with scripts off the row reads whole, its controls are off, and the rest works.
+    await send('Emulation.setScriptExecutionDisabled', { value: true });
+    try {
+      const visit = async () => { const loaded = once('Page.loadEventFired'); await send('Page.navigate', { url: `${ORIGIN}/${language}/${TAREAS}` }); await loaded; await sleep(400); };
+      const go = async (selector, address) => {
+        await visit();
+        await evaluate(`document.querySelector('${selector}').scrollIntoView({ block: 'center', behavior: 'instant' })`);
+        await clickOn(selector);
+        await until(async () => (await evaluate('location.pathname + location.hash').catch(() => '')) === address, `${language}: scripts off, ${selector} leads to ${address}`);
+      };
+      await visit();
+      assert.deepEqual([[...new Set(await off())], await choreNow()], [[true], openRow(language, 0)], `${language}: scripts off, the row whole and its controls off`);
+      for (const role of ['done', 'minimum', 'check']) await pressChore(role);
+      assert.deepEqual(await choreNow(), openRow(language, 0), `${language}: scripts off, pressing does nothing`);
+      assert.deepEqual([await evaluate(contrastAudit('main *')), await evaluate(`[...document.querySelectorAll('#tarea, #tarea *')].filter((node) => getComputedStyle(node).opacity !== '1').length`)], [[], 0], `${language}: scripts off, contrast`);
+      const other = language === 'es' ? 'en' : 'es';
+      const here = `/${language}/${TAREAS}`;
+      for (const [selector, address] of [['.th-start li:first-child a', `${here}#contacto`], ['.th-start li:last-child a', `${here}#tarea`], ['.th-links a:last-child', `/${language}/bdd-pipeline/`], ['.topbar .back', `/${language}/#tareas-hogar`], ['[data-role="language-toggle"]', `/${other}/${TAREAS}`]]) await go(selector, address);
+    } finally {
+      await send('Emulation.setScriptExecutionDisabled', { value: false });
+    }
+  }
+}, { slow: true });
 
 flow('Flow 38 — Turnero del CED project page', async () => {
   const PATH = 'turnero/';
@@ -5651,24 +5907,32 @@ flow('Flow 43 — Centro de Estudiantes project page', async () => {
   for (const text of ['1.670', '1,670', '61,92', '61.92', 'La Fuente', '+888']) assert.ok(!cv.includes(text), `cv.html gives "${text}"`);
 });
 
+// The buttons of a page's header: its `actions` or, on Tareas Hogar's, those of the two rows of its start.
+const headerButtons = ({ actions, start }) => actions ?? [start.minimum.action, start.first.action];
+
 flow('Flow 44 — Section jumps clear the top bar', async () => {
-  // Every in-page jump to a section lands with its name line, with no number, and its title whole below the sticky top bar.
-  const jumps = PAGES.flatMap((page) => page.actions.filter(({ href }) => /^#.+-title$/.test(href) || href === '#produccion').map(({ href }) => [page.id, href]));
-  assert.ok(jumps.length >= 7, 'every page with a section jump');
+  // Every in-page jump to a section lands with its name line, with no number, if it has one, and its title whole below the sticky top bar.
+  const jumps = PAGES.flatMap((page) => headerButtons(page).filter(({ href }) => /^#.+-title$/.test(href) || ['#produccion', '#tarea'].includes(href)).map(({ href }) => [page.id, href]));
+  assert.ok(jumps.length >= 8, 'every page with a section jump');
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       await open({ size, path: `${id}/` });
-      // The hero of each page that jumps to a section (R51 to R56, R64).
-      const jump = `:is(.rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero, .tn-hero, .md-hero) .actions a[href="${href}"]`;
+      // The hero of each page that jumps to a section (R50 to R56, R64).
+      const jump = `:is(.rb-hero, .pz-hero, .cs-hero, .ci-hero, .cn-hero, .tn-hero, .md-hero, .th-hero) :is(.actions, .th-start) a[href="${href}"]`;
       // On a phone the Turnero's card is taller than the screen: its button is reached by scrolling.
       await evaluate(`document.querySelector(${JSON.stringify(jump)}).scrollIntoView({ block: 'nearest', behavior: 'instant' })`);
       await clickOn(jump);
       await sleep(300);
       const place = await evaluate(`(() => { const section = document.querySelector('${href}').closest('section'); const title = section.querySelector('h2'); const label = section.querySelector('.tag');
-        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), name: label.textContent,
-          label: Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top),
+        return { hash: location.hash, bar: Math.round(document.querySelector('.topbar').getBoundingClientRect().bottom), name: label?.textContent ?? null,
+          label: label && Math.round(label.getBoundingClientRect().top), title: Math.round(title.getBoundingClientRect().top),
           whole: title.getBoundingClientRect().bottom <= innerHeight }; })()`);
       assert.equal(place.hash, href, `${size} ${id}: the jump`);
+      // Tareas Hogar's parts have no name line (R50).
+      if (id === 'tareas-hogar') {
+        assert.deepEqual([place.name, place.title >= place.bar, place.whole], [null, true, true], `${size} ${id}: the title at ${place.title}px shows whole below the top bar at ${place.bar}px`);
+        continue;
+      }
       assert.ok(place.label >= place.bar && place.title > place.label && place.whole, `${size} ${id}: the name line at ${place.label}px and its title show whole below the top bar at ${place.bar}px`);
       // The mark of a moment is its number in the meeting (R64), not a section's.
       if (id === 'disparate') assert.equal(place.name, projectPage(id).moments.production.mark.es);
@@ -6130,7 +6394,7 @@ flow('Flow 46 — Panels variety', async () => {
   assert.doesNotMatch(await evaluate('document.documentElement.outerHTML'), GONE, 'the portfolio shows nothing that left the site');
   for (const [path, home] of [['tareas-hogar/', 'tareas-hogar'], ['menu/', 'menu'], ['disparate/', 'disparate'], ['germinator/', 'germinator'], ['turnero/', 'turnero'], ['cinema/', 'cinema'], ['pyzza/', 'pyzza'], ['centro-estudiantes/', 'centro-estudiantes'], ['reibot/', 'reibot'], ['curso-inicial/', 'curso-inicial'], ['bdd-pipeline/', 'bdd-pipeline']]) {
     await open({ path });
-    const own = await evaluate(`({ images: [...document.querySelectorAll('main img')].map((image) => new URL(image.src).pathname), zoom: document.querySelectorAll('[data-role="zoom"], main button').length,
+    const own = await evaluate(`({ images: [...document.querySelectorAll('main img')].map((image) => new URL(image.src).pathname), zoom: document.querySelectorAll('[data-role="zoom"], main button:not([data-role="chore"] button)').length,
       html: document.documentElement.outerHTML })`);
     // Only the panel's own capture may show again on its page.
     const shared = own.images.filter((src) => anywhere.includes(src) && !portfolio[home].includes(src));
@@ -6276,7 +6540,7 @@ const transitions = async (languages, sizes, half) => {
     cinema: ['cn-curtain-left', 'cn-curtain-right', 'cn-kicker', 'cn-screen', 'cn-title'],
     'bdd-pipeline': ['bd-ghost', 'bd-kicker', 'bd-logo', 'bd-loop', 'bd-title'],
     turnero: ['tn-card', 'tn-kicker', 'tn-photo', 'tn-title'],
-    'tareas-hogar': ['th-callout', 'th-kicker', 'th-phone', 'th-title'],
+    'tareas-hogar': ['th-kicker', 'th-phone', 'th-title'],
     menu: ['mn-kicker', 'mn-phone', 'mn-title'],
     disparate: ['md-kicker', 'md-title', 'md-window']
   };
@@ -6428,8 +6692,8 @@ const transitions = async (languages, sizes, half) => {
         // Step 8: right after the transition, the toggle and the page's own jumps work (its links are the ways back above).
         await clickOn('[data-role="language-toggle"]');
         assert.notEqual(await page.language(), language, `${at}: the toggle works after the transition`);
-        for (const { href } of projectPage(id).actions.filter((action) => action.href.startsWith('#'))) {
-          const jump = `main .actions a[href="${href}"]`;
+        for (const { href } of headerButtons(projectPage(id)).filter((action) => action.href.startsWith('#'))) {
+          const jump = `main :is(.actions, .th-start) a[href="${href}"]`;
           await evaluate(`document.querySelector(${JSON.stringify(jump)}).scrollIntoView({ block: 'center', behavior: 'instant' })`);
           await clickOn(jump);
           await until(async () => (await evaluate('location.hash')) === href, `${at}: the jump to ${href} works after the transition`);
@@ -6474,7 +6738,7 @@ flow('Flow 47 — Transitions between a panel and its page: a direct visit and a
 // What a page shows in its first frame (R60): read in the last callback before the first paint, before any module runs.
 const FIRST_FRAME = `(() => {
   requestAnimationFrame(() => {
-    window.__first = { lang: document.documentElement.lang, title: document.title, toggle: Boolean(document.querySelector('[data-role="language-toggle"]:not([hidden])')), callout: document.querySelector('.th-callout')?.textContent };
+    window.__first = { lang: document.documentElement.lang, title: document.title, toggle: Boolean(document.querySelector('[data-role="language-toggle"]:not([hidden])')), step: document.querySelector('[data-role="chore-step"]')?.textContent };
   });
 })()`;
 
@@ -6487,8 +6751,8 @@ flow('Flow 48 — Language from the first frame', async () => {
     assert.ok(first, `${how}: the first frame was read`);
     assert.deepEqual([first.lang, first.title, first.toggle], [language, titleOf(id, language), true], `${how}: the first frame`);
     assert.deepEqual([now.lang, now.title], [language, titleOf(id, language)], `${how}: the language never changes in view`);
-    // Step 2: the Tareas Hogar callout travels already in the language of the page.
-    if (id === 'tareas-hogar') assert.equal(first.callout, projectPage(id).callout[language], `${how}: the callout in the first frame`);
+    // Step 2: the row of Tareas Hogar arrives at its first step, already in the language of the page.
+    if (id === 'tareas-hogar') assert.equal(first.step, choreWords(language).steps[0], `${how}: the row in the first frame`);
   };
 
   for (const size of ['1440x900', '390x844']) {
@@ -6543,7 +6807,7 @@ flow('Flow 48 — Language from the first frame', async () => {
   await openIn('en');
   await send('Emulation.setScriptExecutionDisabled', { value: true });
   try {
-    for (const [language, id] of ['es', 'en'].flatMap((each) => [null, 'reibot', 'pyzza', 'bdd-pipeline', 'disparate'].map((id) => [each, id]))) {
+    for (const [language, id] of ['es', 'en'].flatMap((each) => [null, 'reibot', 'pyzza', 'bdd-pipeline', 'disparate', 'tareas-hogar'].map((id) => [each, id]))) {
       // Not open(): its settling waits on the page's own scripts and frames, which never come with scripts off.
       const loaded = once('Page.loadEventFired');
       await send('Page.navigate', { url: `${ORIGIN}/${language}/${pathOf(id)}` });
@@ -6554,6 +6818,7 @@ flow('Flow 48 — Language from the first frame', async () => {
         case: [...document.querySelectorAll('[data-row]')].every((row) => row.dataset.state && row.dataset.state !== 'working') })`);
       assert.deepEqual([still.lang, still.title, still.toggles, still.content > 3, still.case], [language, titleOf(id, language), 1, true, true], `${language} ${id ?? 'portfolio'}: scripts off`);
       if (id) assert.ok(still.images > 0, `${language} ${id}: its images`);
+      if (id === 'tareas-hogar') assert.deepEqual(await choreNow(), openRow(language, 0), `${language} ${id}: the row at its first step`);
       // The case's own rows read as on the live page before any script: the approval in its dashed pill, no empty item left between rows.
       if (!id || id === 'bdd-pipeline') {
         assert.deepEqual(await evaluate(`[getComputedStyle(document.querySelector('.loop [data-row="approval"] span')).borderTopStyle, [...document.querySelectorAll('.loop > li')].filter((item) => !item.textContent.trim() && item.getClientRects().length).length]`),
@@ -6705,23 +6970,6 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
     return { from: held.top + held.height * 4 * share * (1 - share) - (top + piece.offsetTop), peg: [parseFloat(peg.top), parseFloat(peg.height)] }; })`;
   // The rope crosses the peg, above the paper's edge or a few pixels into it: no gap between them.
   const loose = (hung) => hung.filter(({ from, peg: [top, height] }) => !(top < 0 && from >= top && from <= Math.min(3, top + height))).map(({ what, from }) => `${what} ${from.toFixed(1)}px`);
-  // Every text on screen is drawn by the site's own files. The typefaces hold no arrows nor the mark's star: those few
-  // glyphs, and no letter, may come from the system.
-  const systemGlyphs = async () => {
-    const total = await evaluate(`(() => { let next = 0; for (const node of document.querySelectorAll('body *:not(script, style, textarea)')) if ([...node.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim()) && !node.closest('svg')) node.dataset.qaText = next++; return next; })()`);
-    for (const domain of ['DOM', 'CSS']) await send(`${domain}.enable`);
-    const { root } = await send('DOM.getDocument', { depth: 0 });
-    const found = [];
-    for (let index = 0; index < total; index++) {
-      const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-qa-text="${index}"]` });
-      const system = (await send('CSS.getPlatformFontsForNode', { nodeId })).fonts.filter(({ isCustomFont }) => !isCustomFont).reduce((sum, { glyphCount }) => sum + glyphCount, 0);
-      if (!system) continue;
-      const [symbols, text] = await evaluate(`((node) => [(node.textContent.match(/[←→↗]/g) ?? []).length + (node.matches('.md-mark') ? 1 : 0), node.textContent.slice(0, 40)])(document.querySelector('[data-qa-text="${index}"]'))`);
-      if (system > symbols) found.push(`${text}: ${system} glyphs`);
-    }
-    for (const domain of ['CSS', 'DOM']) await send(`${domain}.disable`);
-    return found;
-  };
 
   // Steps 1 and 2: from a clean profile, in Spanish and light; from the portfolio in English, the toggle and the way back.
   await openPage('es');
@@ -6762,7 +7010,8 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
       return [['body'], ['.topbar'], ['.md-hero'], ['.md-debate'], ['.md-production'], ['.cta']].map(([selector]) => of(selector)); })()`);
     assert.deepEqual(look, [[CREAM, false], [MATE, false], [MATE, true], [CREAM_DARK, false], [MATE, true], [MATE, true]], `${language}: the grounds`);
     assert.deepEqual(await evaluate(`['.md-reading', '.md-tendal', '.md-colophon'].map((part) => { const { backgroundColor, backgroundImage } = getComputedStyle(document.querySelector(part)); return backgroundColor + ' ' + backgroundImage; })`), Array(3).fill(`${NO_FILL} none`), `${language}: the rest is on the cream`);
-    assert.deepEqual(await systemGlyphs(), [], `${language}: no text falls back to another typeface`);
+    // The typefaces hold no arrows nor the star of a mark: those few glyphs, and no letter, may come from the system.
+    assert.deepEqual(await systemGlyphs(`(node.textContent.match(/[←→↗]/g) ?? []).length + (node.matches('.md-mark') ? 1 : 0)`), [], `${language}: no text falls back to another typeface`);
     // Step 5: the sentence struck stands over the other; the round logo, the closed palette, its colours and typefaces, in that order.
     assert.deepEqual(await evaluate(`(() => { const box = (node) => document.querySelector(node).getBoundingClientRect(); const logo = box('.md-logo img');
       const parts = ['.md-never', '.md-always', '.md-logo', '.md-closed', '.md-colours', '.md-letters'].map((part) => document.querySelector(part));

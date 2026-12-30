@@ -2487,7 +2487,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#tareas-hogar.flowing .hero-phone .droid, .th-phone .droid) { view-transition-name: th-phone; }
 :is(#tareas-hogar.flowing h2, .list-page h1) { view-transition-name: th-title; }
 :is(#tareas-hogar.flowing .kicker, .th-copy .kicker) { view-transition-name: th-kicker; }
-:is(#tareas-hogar.flowing .callout, .th-callout) { view-transition-name: th-callout; }
 :is(#menu.flowing .hero-phone .droid, .mn-phone .droid) { view-transition-name: mn-phone; }
 :is(#menu.flowing h2, .recipe-page h1) { view-transition-name: mn-title; }
 :is(#menu.flowing .kicker, .mn-copy .kicker) { view-transition-name: mn-kicker; }

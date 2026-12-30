@@ -540,25 +540,28 @@ function turneroLayout(document, page, language) {
 const choreButton = (document, role, text, attributes = {}) =>
   h(document, 'button', { type: 'button', class: 'th-button', 'data-role': role, disabled: true, ...attributes }, text);
 
-// The row as the app draws it: the box, the name, the step in view and the minimum version. Without scripts its controls
-// stay off, as nothing would answer them.
+// The row as the app draws it: the box, the name, the step in view and the minimum version. What it says once completed
+// stands in the same place, so completing it moves nothing. The step and the day the chore comes back are live regions,
+// each empty while the other speaks. Without scripts its controls stay off, as nothing would answer them.
 function choreRow(document, chore, language) {
   const say = (text) => text[language];
+  const spoken = (role, text) => h(document, 'p', { 'data-role': role, 'aria-live': 'polite' }, text);
   return h(document, 'div', { class: 'th-chore', 'data-role': 'chore' },
     h(document, 'label', { class: 'th-check' }, h(document, 'input', { type: 'checkbox', 'data-role': 'chore-check', 'aria-label': say(chore.check), autocomplete: 'off', disabled: true })),
     h(document, 'div', { class: 'th-content' },
       h(document, 'p', { class: 'th-name' }, say(chore.name)),
-      h(document, 'div', { class: 'th-line', 'data-when': 'open' },
-        h(document, 'p', { 'data-role': 'chore-step', 'aria-live': 'polite' }, `${say(chore.stepLead)} ${say(chore.steps[0])}`),
-        choreButton(document, 'chore-previous', say(chore.previous), { hidden: true }),
-        choreButton(document, 'chore-done', say(chore.done))),
-      h(document, 'div', { class: 'th-line', 'data-when': 'open' },
-        h(document, 'p', {}, `${say(chore.minimum.lead)} ${say(chore.minimum.text)}`),
-        choreButton(document, 'chore-minimum', say(chore.minimum.action))),
-      h(document, 'div', { class: 'th-line', 'data-when': 'done', hidden: true },
-        h(document, 'p', { 'data-role': 'chore-back' }),
-        choreButton(document, 'chore-undo', say(chore.undo))),
-      h(document, 'span', { class: 'th-wait', 'data-when': 'done', hidden: true, 'aria-hidden': 'true' })),
+      h(document, 'div', { class: 'th-moments' },
+        h(document, 'div', { class: 'th-open' },
+          h(document, 'div', { class: 'th-step' },
+            spoken('chore-step', `${say(chore.stepLead)} ${say(chore.steps[0])}`),
+            choreButton(document, 'chore-previous', say(chore.previous), { hidden: true }),
+            choreButton(document, 'chore-done', say(chore.done))),
+          h(document, 'div', { class: 'th-line' },
+            h(document, 'p', {}, `${say(chore.minimum.lead)} ${say(chore.minimum.text)}`),
+            choreButton(document, 'chore-minimum', say(chore.minimum.action)))),
+        h(document, 'div', { class: 'th-done' },
+          h(document, 'div', { class: 'th-line' }, spoken('chore-back'), choreButton(document, 'chore-undo', say(chore.undo), { hidden: true })),
+          h(document, 'span', { class: 'th-wait', 'data-role': 'chore-wait', hidden: true, 'aria-hidden': 'true' })))),
     // Why the row is as it is, and the history it writes in.
     h(document, 'div', { class: 'th-aside' },
       h(document, 'p', { class: 'th-reason', role: 'status', 'data-role': 'chore-reason' }, say(chore.reasons.steps[0])),

@@ -2,6 +2,9 @@
 // is written whole by the page; this shows the part each moment needs. Nothing is stored, and nothing leaves the browser.
 import { FRESH, hourOf, nextChore, returnDate } from '../core/chore.mjs';
 
+// A live region is written only when what it says changes, so nothing is announced on arrival.
+const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+
 export function enableChore(document, chore, language) {
   const row = document.querySelector('[data-role="chore"]');
   if (!row) return;
@@ -12,18 +15,16 @@ export function enableChore(document, chore, language) {
 
   const show = () => {
     const { step, done } = state;
+    const now = new Date();
     row.classList.toggle('is-done', Boolean(done));
     check.checked = Boolean(done);
-    find('chore-step').replaceChildren(`${say(step ? chore.laterLead : chore.stepLead)} ${say(chore.steps[step])}`);
+    write(find('chore-step'), done ? '' : `${say(step ? chore.laterLead : chore.stepLead)} ${say(chore.steps[step])}`);
+    write(find('chore-back'), done ? `${say(chore.back.lead)} ${returnDate(now, language)} · ${say(chore.back.distance)}` : '');
+    write(find('chore-reason'), say(done ? chore.reasons[done] : chore.reasons.steps[step]));
     find('chore-previous').hidden = !step;
-    for (const line of row.querySelectorAll('[data-when]')) line.hidden = (line.dataset.when === 'done') !== Boolean(done);
-    find('chore-reason').textContent = say(done ? chore.reasons[done] : chore.reasons.steps[step]);
+    for (const role of ['chore-undo', 'chore-wait', 'history-entry']) find(role).hidden = !done;
     find('history-empty').hidden = Boolean(done);
-    find('history-entry').hidden = !done;
-    if (!done) return;
-    const now = new Date();
-    find('chore-back').textContent = `${say(chore.back.lead)} ${returnDate(now, language)} · ${say(chore.back.distance)}`;
-    find('history-hour').textContent = hourOf(now) + (done === 'minimum' ? ` ${say(chore.history.minimum)}` : '');
+    find('history-hour').textContent = done ? hourOf(now) + (done === 'minimum' ? ` ${say(chore.history.minimum)}` : '') : '';
   };
   const act = (action, focus) => () => {
     const before = state;
@@ -44,4 +45,11 @@ export function enableChore(document, chore, language) {
   });
   for (const control of row.querySelectorAll('[disabled]')) control.disabled = false;
   show();
+
+  // Nothing of the row outlives the visit (R50): Back brings the whole page as it was left.
+  const view = document.defaultView;
+  const onShow = ({ persisted }) => { if (persisted) { state = FRESH; show(); } };
+  view.addEventListener('pageshow', onShow);
+  // A redraw in the other language brings a row of its own: this one is let go.
+  document.addEventListener('project:change', () => view.removeEventListener('pageshow', onShow), { once: true });
 }

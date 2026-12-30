@@ -1,2 +1,0 @@
-tareas-hogar-page
-view-transition

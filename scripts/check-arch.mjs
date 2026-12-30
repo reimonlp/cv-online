@@ -47,13 +47,18 @@ for (const file of browserFiles) {
   }
 }
 
-// R64: the live answer is the Mate, Tinta y Disparate page's alone, and it neither stores nor sends what is typed.
-const DRAFT = `${uiDir}/draft.mjs`;
-for (const file of browserFiles) {
-  if (file !== 'src/pages/disparate.mjs' && /from '[^']*\/draft\.mjs'/.test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports ${DRAFT}: only its page loads the live answer`);
+// What the visitor types in Mate, Tinta y Disparate's live answer (R64) or does in Tareas Hogar's chore (R50) belongs to that
+// page alone, and is neither stored nor sent.
+for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar']]) {
+  const own = `${uiDir}/${name}.mjs`;
+  for (const file of browserFiles) {
+    if (file !== `src/pages/${page}.mjs` && new RegExp(`from '[^']*(?<!/core)/${name}\\.mjs'`).test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports ${own}: only its page loads it`);
+  }
+  // The row's own history is a list on the page: `chore.history` is its text and `history-…` its pieces.
+  const code = readFileSync(own, 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  const keeps = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|location|(?<!chore\.)history(?!-)|storage\.mjs)\b/.exec(code);
+  if (keeps) throw new Error(`${own} uses ${keeps[1]}: what the visitor does there is neither stored nor sent`);
 }
-const keeps = /\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|localStorage|sessionStorage|indexedDB|cookie|location|history|storage\.mjs)\b/.exec(readFileSync(DRAFT, 'utf8'));
-if (keeps) throw new Error(`${DRAFT} uses ${keeps[1]}: what the visitor types is neither stored nor sent`);
 
 // The core names the pictures (IMAGES, and the data of panels and pages); the UI draws the ones it is handed. A module
 // or a stylesheet of the UI that names one would keep drawing it after the core had moved to another file.
