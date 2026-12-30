@@ -1,4 +1,2 @@
-first-frame
-project-page
 tareas-hogar-page
 view-transition

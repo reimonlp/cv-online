@@ -240,9 +240,9 @@ export function photoSteps({ arrange }: { arrange: (w: World, first: Element, se
     { pattern: /^the ground behind the kiosk photo of the Turnero project page's hero is a radial gradient of (.+), (.+) and (.+)$/, run: (w: World, inner: string, middle: string, outer: string) => radialOf(w, pagePhoto(w), [inner, middle, outer]) },
     { pattern: /^that ground spans the screen edge to edge and fades into the page at its foot$/, run: groundSpansAndFades },
 
-    { pattern: /^the (Turnero|Mate, Tinta y Disparate) project page in (.+) names (\S+) as its share card$/, run: (w: World, name: string, language: string, file: string) => {
+    { pattern: /^the (Turnero|Mate, Tinta y Disparate|Tareas Hogar) project page in (.+) names (\S+) as its share card$/, run: (w: World, name: string, language: string, file: string) => {
       const code = language === 'Spanish' ? 'es' : language === 'English' ? 'en' : fail(`Unknown language "${language}"`);
-      const named = builtView(w, name === 'Turnero' ? 'turnero' : 'disparate', code).document.querySelector('meta[property="og:image"]')?.getAttribute('content');
+      const named = builtView(w, ({ Turnero: 'turnero', 'Tareas Hogar': 'tareas-hogar' } as Record<string, string>)[name] ?? 'disparate', code).document.querySelector('meta[property="og:image"]')?.getAttribute('content');
       if (named !== `${SITE_ADDRESS}${file}`) fail(`The page's share card is ${named}, not ${file}`);
       if (!existsSync(join(BUILD.outputDir, file))) fail(`dist/ does not ship ${file}`);
     } },

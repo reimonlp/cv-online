@@ -328,10 +328,35 @@ export const drawsNothing = (value: string | undefined) => value === undefined
   || /^(none|0|0px|transparent|initial|unset|inherit)?(\s+(none|solid|0|0px|transparent))*$/.test(value.trim())
   || !/\d*[1-9]\d*px|#|rgb|[a-z]{3,}\(/.test(value.replace(/\bnone\b|\btransparent\b/g, ''));
 
-// ---------- The Tareas Hogar page's own layout, the app's pending list (R50), written from the spec ----------
+// ---------- The Tareas Hogar project page (R50), written from the spec ----------
 
-/** R50: the sage accent of the page, of its callouts' rules, its pills' text, its rules' numbers and its steps' squares. */
-export const TAREAS_SAGE = '#9ed0b4';
+/** R50 (Tareas order): what the page holds, in order, each part with its address; the hero has none. */
+export const TAREAS_PARTS = [
+  { name: 'hero', address: '' }, { name: 'chore', address: '#tarea' }, { name: 'late date', address: '#atraso' },
+  { name: 'four rules', address: '#evidencia' }, { name: 'screens', address: '#pantallas' }, { name: 'removed features', address: '#fuera' },
+  { name: 'how it is made', address: '#hecha' }, { name: 'contact', address: '#contacto' }
+];
+/** R50 (Tareas look): the app's light theme, its paper, text, muted text and green, and its dark theme's ground and green, on the contact. */
+export const TAREAS_COLOURS = ['#f7f5f0', '#1f2421', '#5d655f', '#3f6f5a', '#161917', '#7fb79c'];
+/** §7 (R50): the ten texts of the chore that only a later moment of its row shows, the only ones the HTML of the page does not carry. */
+export const TAREAS_LATER_TEXTS = {
+  es: ['Paso:', 'Poner el lavarropas', 'Colgar la ropa', 'Vuelve el', 'en 7 días', 'El siguiente aparece recién cuando hace falta.',
+    'Queda el último. Y si hoy no da para más, la mínima también cuenta.', 'Sin confeti ni puntos. La app dice qué pasó y cuándo vuelve.',
+    'Una carga también es lavar la ropa. Queda anotada como mínima, no como un fracaso.', 'Mínima'],
+  en: ['Step:', 'Start the washing machine', 'Hang the clothes', 'Back on', 'in 7 days', 'The next one shows up only when it is needed.',
+    'One left. And if that is all you have today, the minimum counts too.', 'No confetti, no points. The app says what happened and when it comes back.',
+    'One load is doing the laundry too. It is logged as a minimum, not as a failure.', 'Minimum']
+};
+/** R50 (Tareas return day): what the row completed on Tuesday 10 November 2026 at 14:05 reads, the first example of its table. */
+export const TAREAS_COMPLETION = { now: '2026-11-10 14:05', back: { es: 'Vuelve el martes 17 · en 7 días', en: 'Back on Tuesday 17 · in 7 days' }, hour: '14:05' };
+/** R8, R50: the three files of the page's typeface, by weight, which no other page is set in. */
+export const TAREAS_TYPEFACE_FILES: Record<string, string> = { '400': 'assets/fonts/atkinson-400.woff2', '600': 'assets/fonts/atkinson-600.woff2', '700': 'assets/fonts/atkinson-700.woff2' };
+/** The time zones the scenarios name: any other, a misspelt one included, is unknown. */
+export const CLOCK_ZONES = ['America/Argentina/Buenos_Aires', 'America/New_York', 'Europe/Madrid', 'Asia/Tokyo'];
+/** Where a scenario that names no zone is: one whose dates differ from UTC's around midnight. */
+export const HOME_ZONE = 'America/Argentina/Buenos_Aires';
+/** R11: a colour drawn inside a box of an opacity, as it shows over what is around the box. */
+export const faded = (colour: Rgba, around: Rgba, opacity: number) => over([colour[0], colour[1], colour[2], colour[3] * opacity], around);
 
 /** R50: a phone tilted "about" an angle is within half a degree of it. */
 export const isAbout = (angle: number, wanted: number) => Math.abs(angle - wanted) < 0.5;

@@ -1,15 +1,14 @@
 // The steps of the Mate, Tinta y Disparate project page (R64): a meeting of the workshop in five moments, the clotheslines, the live
 // answer and the page's own typefaces. The page is read through its DOM and the stylesheets it links; its data is src/core's, the
 // spec's words, and what a sentence does not say comes from oracle.ts. The steps every project page shares are project.ts's.
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join, normalize } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join, normalize } from 'node:path';
 import { projectPage } from '../../src/core/pages.mjs';
 import { MATE_ANSWER_LIMIT, MATE_CLOTHESLINE, MATE_COLOPHON, MATE_FORMER_ANSWER, MATE_MARKS, MATE_PALETTE, MATE_PIECE_WORDS, MATE_TYPEFACE_FILES, coloursIn, columnsOf, hexOf, isLighterShade, over, ratio, rgbaOf, splitList, splitSpaces } from '../oracle';
-import { parseStylesheet } from './css';
-import { faceOf } from './font-files';
 import { pixels, sidesIn } from './layout';
 import { inAccessibilityTree, reachableByTab, shownElement } from './pieces';
-import { createWorld, linkedStyles, placeOf, type PortfolioWorld } from './world';
+import { typesetting } from './typeset';
+import { placeOf, type PortfolioWorld } from './world';
 import type * as Index from './index';
 
 type World = PortfolioWorld;
@@ -19,8 +18,6 @@ type Helpers = Pick<typeof Index, 'query' | 'words' | 'fail' | 'declared' | 'len
 
 const ID = 'disparate';
 const P = 'Mate, Tinta y Disparate project page';
-// The elements that are not set in the family of what holds them unless a stylesheet says so.
-const OWN_FONT = /^(TEXTAREA|INPUT|SELECT|BUTTON|CODE|PRE)$/;
 // What hangs in the first screen, by its class, with the name a scenario calls it by.
 const FIRST_SCREEN = [
   { key: 'window', className: 'md-window', spoken: 'window of the live site' },
@@ -94,58 +91,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
 
   // ---------- Type ----------
 
-  const documentFile = (w: World) => (w.kind === 'portfolio' ? 'index.html' : `${placeOf(w.dom.window.location.href).id}/index.html`);
-  // Every face the open document's stylesheets declare, with the file each loads.
-  const facesOf = (w: World) => linkedStyles(w.document, documentFile(w)).flatMap((sheet) => Array.from(readFileSync(sheet, 'utf8').matchAll(/@font-face\s*\{([^}]*)\}/g), ([, body]) => ({
-    family: /font-family:\s*"([^"]+)"/.exec(body)?.[1] ?? '',
-    italic: /font-style:\s*italic/.test(body),
-    file: normalize(join(dirname(sheet), /url\("([^"]+)"\)/.exec(body)?.[1] ?? fail(`A face of ${sheet} loads no file`))),
-    partial: /unicode-range/.test(body)
-  })));
-  const familyOf = (w: World, node: Element) => {
-    for (let at: Element | null = node; at; at = at.parentElement) {
-      if (w.sheet.value(at, 'font', w.media) === 'inherit') continue;
-      const found = w.sheet.value(at, 'font-family', w.media);
-      if (found !== undefined && found !== 'inherit') return w.sheet.resolve(at, found, w.media).split(',')[0].trim().replace(/^["']|["']$/g, '');
-      if (OWN_FONT.test(at.tagName)) break;
-    }
-    return 'the browser\'s own';
-  };
-  const italic = (w: World, node: Element) => {
-    for (let at: Element | null = node; at; at = at.parentElement) {
-      const style = w.sheet.value(at, 'font-style', w.media);
-      if (style !== undefined && style !== 'inherit') return style === 'italic';
-      const shorthand = w.sheet.value(at, 'font', w.media);
-      if (shorthand !== undefined && shorthand !== 'inherit') return /(^|\s)italic\s/.test(shorthand);
-    }
-    return false;
-  };
-  const sizeOf = (w: World, node: Element | null): number => {
-    if (!node) return 16;
-    const found = value(w, node, 'font-size');
-    if (found === undefined || found === 'inherit') return sizeOf(w, node.parentElement);
-    const relative = /^(\d*\.?\d+)(r?em)$/.exec(found);
-    if (relative) return Number(relative[1]) * (relative[2] === 'em' ? sizeOf(w, node.parentElement) : 16);
-    return lengthDeclared(w, node, 'font-size') ?? fail(`The size of text "${found}" cannot be decided`);
-  };
-  // The face of a typeface a node is set in: a file of the site that names that typeface, in the node's style, whole.
-  const faceFor = (w: World, node: Element, typeface: string) => {
-    const family = familyOf(w, node);
-    const slanted = italic(w, node);
-    const faces = facesOf(w).filter((face) => face.family === family && face.italic === slanted);
-    const what = `"${text(node).slice(0, 30)}" (${node.className || node.tagName})`;
-    if (!faces.length) fail(`${what} is set in ${family}${slanted ? ', italic' : ''}, which no face of the page declares`);
-    for (const face of faces) {
-      if (!face.file.startsWith('assets/fonts/') || !existsSync(face.file)) fail(`${family} is served from ${face.file}`);
-      const named = faceOf(face.file);
-      // A file may name its optical size after the family ("DM Sans 9pt").
-      if (named.family !== typeface && !named.family.startsWith(`${typeface} `)) fail(`${what} is set in ${named.family} (${face.file}), not ${typeface}`);
-      if (/italic/i.test(named.style) !== face.italic || face.partial) fail(`${face.file} is not the whole ${slanted ? 'italic' : 'upright'} face`);
-    }
-    return faces;
-  };
-  const textHolders = (root: ParentNode) => all(root, '*').filter((node) => !node.closest('script, style')
-    && Array.from(node.childNodes).some((child) => child.nodeType === 3 && words(child.textContent ?? '')));
+  const { facesOf, familyOf, italic, sizeOf, faceFor, textHolders, takesNone, groundOf, oneColourLabel } = typesetting(h);
 
   const typedPieces: Record<string, { count: number; find: (w: World) => Element[] }> = {
     title: { count: 2, find: (w) => all(open(w), 'main h1, main h1 em') },
@@ -315,13 +261,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
     step(`the (.+) of the ${P} stands on (#[0-9a-f]{6}|<ground>), (with no rings|with the rings of the workshop's site|<rings>)`, (w, part, ground, rings) => {
       const node = part === 'top bar' ? query(w, '.topbar') : part === 'colophon' ? colophon(w) : part === 'contact' ? contact(w)
         : moment(w, ORDINALS.indexOf(part.replace(/ moment$/, '')) + 1);
-      const chain: Element[] = [];
-      for (let at: Element | null = node; at && at !== w.document.documentElement; at = at.parentElement) chain.push(at);
-      const layersOf = (item: Element) => splitList(declared(w, item, 'background') ?? declared(w, item, 'background-color') ?? '');
-      const painted = chain.find((item) => coloursIn(layersOf(item).at(-1) ?? '').some((colour) => colour[3] === 1)) ?? fail(`Nothing paints under the ${part}`);
-      const last = layersOf(painted).at(-1)!;
-      if (/gradient\(/.test(last)) fail(`The ${part} stands on a gradient: ${last}`);
-      const found = hexOf(coloursIn(last)[0]);
+      const { found, chain, layersOf } = groundOf(w, node, part);
       if (!Object.values(MATE_PALETTE).includes(ground)) fail(`${ground} is no colour of the palette`);
       if (found !== ground) fail(`The ${part} stands on ${found}, not ${ground}`);
       const circles = chain.flatMap(layersOf).filter((layer) => /radial-gradient\(/.test(layer));
@@ -350,24 +290,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       const files = faceFor(w, user, typeface).map((item) => item.file);
       if (files.join() !== path) fail(`${face} comes from ${files.join(' and ')}, not ${path}`);
     }),
-    step(`no text of the (.+) is set in the typeface files of the ${P}`, (w, page) => {
-      const where = w.kind === 'portfolio' ? 'portfolio' : `${placeOf(w.dom.window.location.href).id} page`;
-      if ((page === 'portfolio') !== (w.kind === 'portfolio') || where === `${ID} page`) fail(`The ${page} is not open: this is the ${where}`);
-      const banned = new Set(facesOf(w).filter((face) => MATE_TYPEFACE_FILES.includes(face.file)).map((face) => face.family));
-      // A rule, or a custom property, that names one of those families must reach nothing of the page.
-      for (const rule of parseStylesheet(w.cssSource)) {
-        const names = [...rule.declarations].filter(([property]) => /^(font|font-family|--.*)$/.test(property))
-          .filter(([, { value: written }]) => [...banned].some((family) => written.includes(`"${family}"`)));
-        if (!names.length) continue;
-        for (const selector of rule.selectors) {
-          const plain = selector.replace(/::?(before|after|placeholder|marker)\s*$/, '').replace(/:(hover|focus-visible|focus)\b/g, '') || '*';
-          if (w.document.querySelector(plain)) fail(`"${selector}" sets ${names[0][0]} to one of the page's typefaces`);
-        }
-      }
-      const holders = textHolders(w.document.body);
-      if (!holders.length) fail(`The ${page} has no text`);
-      for (const node of holders) if (banned.has(familyOf(w, node))) fail(`"${text(node).slice(0, 30)}" is set in ${familyOf(w, node)}`);
-    }),
+    step(`no text of the (.+) is set in the typeface files of the ${P}`, (w, page) => takesNone(w, page, ID, MATE_TYPEFACE_FILES)),
     step(`the (ropes|pegs|rings|<decoration>) of the ${P} are hidden from assistive technology`, (w, decoration) => {
       const hidden = (node: Element) => !inAccessibilityTree(w.sheet, node, w.media);
       if (decoration === 'ropes') {
@@ -407,17 +330,7 @@ export function tendalSteps(h: Helpers, hasFocusRing: (w: World, node: Element) 
       same(text(first), mark, `What moment ${number} opens on`);
       same(mark, MATE_MARKS[code(w)][Number(number) - 1], `R64's mark of moment ${number}`);
     }),
-    step(`the label of the ${P} is in one colour, with no chapter colour`, (w) => {
-      const label = one(moment(w, 1), '.kicker');
-      const parts = [label, ...all(label, '*')];
-      const colours = new Set(parts.map((node) => inherited(w, node, 'color')));
-      if (colours.size !== 1) fail(`The label is in ${[...colours].join(' and ')}`);
-      for (const node of parts) for (const pseudo of ['before', 'after'] as const) if (![undefined, 'none'].includes(value(w, node, 'content', { pseudo }))) fail('The label draws a mark of its own');
-      const home = createWorld();
-      home.open();
-      const chapter = h.chapterColour(home, home.document.querySelector(`#${ID} .chapter`) ?? fail('The panel marks no chapter'));
-      if ([...colours].map((colour) => colour.toLowerCase()).includes(chapter)) fail(`The label is in the chapter's colour, ${chapter}`);
-    }),
+    step(`the label of the ${P} is in one colour, with no chapter colour`, (w) => oneColourLabel(w, one(moment(w, 1), '.kicker'), ID)),
     step(`"(.+)" in the title of the ${P} is in italic, on a line of its own, in a mustard lighter than (#[0-9a-f]{6}|<mustard>)`, (w, shownWords, mustard) => {
       const part = one(moment(w, 1), 'h1 em');
       same(text(part), shownWords, 'The words set apart');

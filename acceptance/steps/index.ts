@@ -10,6 +10,7 @@ import { PANEL_GLOWS, PHONE_PROPORTIONS, RETIRED_MENU_CV_FIGURES, MENU_CV_COUNT,
 import { SIZES, createWorld, type PortfolioWorld } from './world';
 import { projectSteps } from './project';
 import { flowSteps } from './flow';
+import { tareasSteps } from './tareas';
 import { tendalSteps } from './tendal';
 import { heroSteps } from './hero';
 import { lookSteps } from './look';
@@ -740,6 +741,7 @@ export { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ances
 const helpers = { query, words, fail, declared, lengthDeclared, sidesOf, laysInRow, ancestorsUntil, readText, languageCode, inBothLanguages, textsReachContrast, chapterColour, logoSize, hexes, inkOf, backdropsOf, print, activate, record, sharedHeader, panelId };
 const project = projectSteps(helpers);
 const tendal = tendalSteps(helpers, project.hasFocusRing);
+const tareas = tareasSteps(helpers, { hasFocusRing: project.hasFocusRing, touchTarget: project.touchTarget });
 const flow = flowSteps(helpers);
 const hero = heroSteps(helpers);
 const look = lookSteps(helpers);
@@ -1212,6 +1214,7 @@ const definitions: StepDefinition[] = [
   ...photoSteps({ arrange }),
   ...project.steps,
   ...tendal,
+  ...tareas,
   ...flow,
   ...hero,
   ...look,

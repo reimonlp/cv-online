@@ -4,6 +4,7 @@ import { dirname, join, normalize } from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 import { entrancePage } from '../../src/ui/entrance.mjs';
+import { withClock, type Clock } from './clock';
 import { createNetwork, type Network } from './network';
 import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './css';
 
@@ -108,6 +109,16 @@ export interface PortfolioWorld {
   scriptsOff: boolean;
   /** The document the tab left by the last navigation, as the old page keeps it while its transition runs. */
   leaving: Left | null;
+  /** The date, the hour and the time zone the page's code reads; the real ones when the scenario sets none. */
+  clock?: Clock;
+  /** Scripts on, but the page's module has not run yet. */
+  moduleHeld?: boolean;
+  /** What the open project page has written in its document since before its module ran, oldest first: what it announces. */
+  writes: () => MutationRecord[];
+  /** The requests the open page's code has made of the network. */
+  sent: string[];
+  /** What the browser kept when the open project page was reached, before its module ran. */
+  arrived: string;
   /** How the open page was reached: what the built page's first frame and its loader are judged against. */
   nav: Navigation | null;
   withTimers: <T>(run: () => T) => T;
@@ -138,6 +149,13 @@ export const cookieJar = (world: PortfolioWorld) => ({
     if (!world.storageRefused && name) world.storage.set(name, value);
   }
 });
+
+/** The cookies and the storage the browser keeps, the address and the tab's history entry. */
+export const keptByBrowser = (world: PortfolioWorld) => {
+  const { window } = world.dom;
+  const entries = (storage: Storage) => Array.from({ length: storage.length }, (_, at) => [storage.key(at), storage.getItem(storage.key(at)!)]);
+  return JSON.stringify({ cookies: [...world.storage], local: entries(window.localStorage), session: entries(window.sessionStorage), address: window.location.href, history: [window.history.length, window.history.state] });
+};
 
 export function createWorld(): PortfolioWorld {
   const world = {
@@ -188,6 +206,33 @@ export function createWorld(): PortfolioWorld {
     for (const watcher of [...watchers]) for (const target of [...watcher.targets]) report(watcher, target);
   };
 
+  // What a page's code reaches for besides its document: the browser's storage, address and history, and the network, which
+  // only records what it is asked for.
+  const standIns = () => {
+    const { window } = world.dom;
+    const asks = (kind: string) => function ask(...values: unknown[]) {
+      world.sent.push(`${kind} ${String(values[0] ?? '')}`);
+      return { open() {}, send() {}, close() {}, addEventListener() {}, setRequestHeader() {}, then() {} };
+    };
+    const given: Record<string, unknown> = {
+      localStorage: window.localStorage, sessionStorage: window.sessionStorage, history: window.history, location: window.location,
+      fetch: asks('fetch'), XMLHttpRequest: asks('XMLHttpRequest'), WebSocket: asks('WebSocket'), EventSource: asks('EventSource'),
+      navigator: { language: world.state.language, sendBeacon: asks('sendBeacon') },
+      // A picture made by code asks for a file with no element of the page.
+      Image: function picture() { asks('Image')(); return window.document.createElement('img'); }
+    };
+    const before = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    Object.assign(window, { fetch: given.fetch, XMLHttpRequest: given.XMLHttpRequest, WebSocket: given.WebSocket, EventSource: given.EventSource });
+    Object.defineProperty(window.navigator, 'sendBeacon', { value: asks('sendBeacon'), configurable: true });
+    return () => {
+      for (const [name, descriptor] of before) {
+        if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+        else delete (globalThis as Record<string, unknown>)[name];
+      }
+    };
+  };
+
   world.withTimers = (run) => {
     const real = { setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
     Object.assign(globalThis, {
@@ -198,7 +243,11 @@ export function createWorld(): PortfolioWorld {
       },
       clearTimeout: (id: number) => { world.timers.queue = world.timers.queue.filter((timer) => timer.id !== id); }
     });
-    try { return run(); } finally { Object.assign(globalThis, real); }
+    const restore = world.kind === 'page' ? standIns() : undefined;
+    try { return world.clock ? withClock(world.clock, run) : run(); } finally {
+      restore?.();
+      Object.assign(globalThis, real);
+    }
   };
   world.runTimer = () => {
     const [next] = [...world.timers.queue].sort((a, b) => a.at - b.at || a.id - b.id);
@@ -327,6 +376,15 @@ export function createWorld(): PortfolioWorld {
       }
     };
     Object.assign(globalThis, globals);
+    world.sent = [];
+    const records: MutationRecord[] = [];
+    const observer = kind === 'page' ? new window.MutationObserver((found) => records.push(...found)) : undefined;
+    observer?.observe(world.document.documentElement, { subtree: true, childList: true, characterData: true });
+    world.writes = () => {
+      records.push(...(observer?.takeRecords() ?? []));
+      return records;
+    };
+    world.arrived = kind === 'page' ? keptByBrowser(world) : '';
     // A fresh run of the page's own entry point for every visit.
     const script = kind === 'portfolio' ? 'src/main.mjs' : world.document.querySelector('script[type="module"][src]')?.getAttribute('src');
     if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, '')))));

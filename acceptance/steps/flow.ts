@@ -7,7 +7,7 @@ import { dirname, join, normalize } from 'node:path';
 import { UI, panel, panelStrings } from '../../src/core/panels.mjs';
 import { pageStrings, projectPage } from '../../src/core/pages.mjs';
 import { PUBLIC_LINKS, STORAGE_KEYS } from '../../src/core/rules.mjs';
-import { TRANSITION_SECONDS, arrivalLanguage, withoutNumber } from '../oracle';
+import { TAREAS_LATER_TEXTS, TRANSITION_SECONDS, arrivalLanguage, withoutNumber } from '../oracle';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { createStylesheet, mediaMatches, parseStylesheet, type Stylesheet } from './css';
 import { animates, shownElement, shownText } from './pieces';
@@ -82,8 +82,7 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
   'Tareas Hogar': {
     phone: { panel: '.hero-phone .droid', page: '.th-phone .droid' },
     title: { panel: 'h2', page: 'h1' },
-    label: { panel: '.kicker', page: '.th-copy .kicker' },
-    callout: { panel: '.callout', page: '.th-callout' }
+    label: { panel: '.kicker', page: '.th-copy .kicker' }
   },
   'Menú': {
     phone: { panel: '.hero-phone .droid', page: '.mn-phone .droid' },
@@ -233,7 +232,9 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     const running = ref.id ? '' : shownByRunning(language);
     for (const pair of pairsOf(ref).filter((item) => ref.id || running.includes(clean(item[language])))) {
       const wanted = clean(pair[language]);
-      if (wanted.length >= 8 && !read.includes(wanted)) fail(`The page does not hold "${wanted}"`);
+      // Tareas Hogar's ten texts of a later moment are no part of the page as it arrives (R50).
+      const later = ref.id === 'tareas-hogar' && TAREAS_LATER_TEXTS[language].includes(wanted);
+      if (wanted.length >= 8 && !later && !read.includes(wanted)) fail(`The page does not hold "${wanted}"`);
     }
   };
 
@@ -369,7 +370,8 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (openId(w) !== page.id) fail(`The ${project} project page is not open`);
       if (layout !== 'its own layout, with no row of figures and no section numbers') fail(`Unknown layout "${layout}"`);
       const names = Array.from(w.document.querySelectorAll('main .tag'));
-      if (w.document.querySelector('main .figures') || !names.length || names.some((node) => /^\d+\s*·/.test(words(node.textContent ?? '')))) fail('The page has a row of figures or numbered sections');
+      // A page whose data has no sections has parts of its own, with no name lines (Tareas Hogar).
+      if (w.document.querySelector('main .figures') || (projectPage(page.id)?.sections && !names.length) || names.some((node) => /^\d+\s*·/.test(words(node.textContent ?? '')))) fail('The page has a row of figures or numbered sections');
     } },
 
     // ---------- The shared elements ----------
@@ -434,7 +436,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|stones|checkbox|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
@@ -444,16 +446,15 @@ export function flowSteps(h: Helpers): StepDefinition[] {
         'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' },
         'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
         Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' },
-        // The stones are drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
-        'Tareas Hogar': { pitch: 'main .th-copy .pitch', figure: 'main .th-facts li', 'header button': 'main .th-copy .actions a, main .th-copy .actions button', stones: 'main .th-hero', checkbox: 'main .th-box', section: 'main .th-task', 'phone of a section': 'main .th-side, main .th-screens figure' },
-        // The band is drawn by the hero's ::before, as the stones are.
+        'Tareas Hogar': { pitch: 'main .th-copy .pitch', 'header button': 'main .th-start a', 'row of the chore': '#tarea .th-chore', section: 'main > section:not(.th-hero)', 'phone of a section': '#pantallas figure' },
+        // The band is drawn by the hero's ::before: the hero holds the shared elements, so only itself and that layer are read.
         'Menú': { pitch: 'main .mn-copy .pitch', figure: 'main .mn-facts li', 'header button': 'main .mn-copy .actions a, main .mn-copy .actions button', band: 'main .mn-hero', section: 'main .part', 'month window': 'main .mn-window', 'phone of a section': 'main .mn-tilt, main .mn-day', 'shopping list': 'main .mn-list', merge: 'main .mn-merge' },
         'Mate, Tinta y Disparate': { pitch: 'main .md-copy .pitch', 'header button': 'main .md-copy .actions a', rope: 'main .md-rope', 'hung flyer': 'main .md-flyer', 'hung card': 'main .md-card', sheet: 'main .md-sheet', 'piece on the clothesline': 'main .md-line li', 'moment after the first': 'main .md-moment' }
       };
       const selector = pieces[project][piece] ?? fail(`The ${project} page has no piece "${piece}"`);
       const found = Array.from(page.document.querySelectorAll(selector));
       if (!found.length) fail(`The page has no ${piece}`);
-      if (piece === 'stones' || piece === 'band') {
+      if (piece === 'band') {
         for (const node of found) if (nameOf(page, node, w) || page.sheet.value(node, 'view-transition-name', w.media, { pseudo: true })) fail(`The ${piece} carry a name`);
         return;
       }

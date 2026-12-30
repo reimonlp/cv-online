@@ -9,7 +9,7 @@ const FAMILY = 1;
 const STYLE = 2;
 const TYPOGRAPHIC_FAMILY = 16;
 
-/** The family and the style (Regular, Italic…) a WOFF2 file names. */
+/** The family and the style (Regular, Italic…) a WOFF2 file names, and the weight its outlines are drawn in. */
 export function faceOf(file: string) {
   const data = readFileSync(file);
   if (data.toString('ascii', 0, 4) !== 'wOF2') fail(`${file} is no WOFF2 font`);
@@ -33,13 +33,16 @@ export function faceOf(file: string) {
     return { tag, length: transformed ? number() : original };
   });
   const body = brotliDecompressSync(data.subarray(at, at + data.readUInt32BE(20)));
-  const start = tables.slice(0, tables.findIndex((table) => table.tag === 'name')).reduce((sum, table) => sum + table.length, 0);
-  const name = body.subarray(start, start + (tables.find((table) => table.tag === 'name')?.length ?? fail(`${file} has no name table`)));
+  const tableOf = (tag: string) => {
+    const start = tables.slice(0, tables.findIndex((table) => table.tag === tag)).reduce((sum, table) => sum + table.length, 0);
+    return body.subarray(start, start + (tables.find((table) => table.tag === tag)?.length ?? fail(`${file} has no ${tag} table`)));
+  };
+  const name = tableOf('name');
   const names = new Map<number, string>();
   for (let index = 0; index < name.readUInt16BE(2); index += 1) {
     const [platform, , , id, length, offset] = [0, 2, 4, 6, 8, 10].map((field) => name.readUInt16BE(6 + index * 12 + field));
     const raw = name.subarray(name.readUInt16BE(4) + offset, name.readUInt16BE(4) + offset + length);
     names.set(id, platform === 1 ? raw.toString('latin1') : Buffer.from(raw).swap16().toString('utf16le'));
   }
-  return { family: names.get(TYPOGRAPHIC_FAMILY) ?? names.get(FAMILY) ?? fail(`${file} names no family`), style: names.get(STYLE) ?? '' };
+  return { family: names.get(TYPOGRAPHIC_FAMILY) ?? names.get(FAMILY) ?? fail(`${file} names no family`), style: names.get(STYLE) ?? '', weight: tableOf('OS/2').readUInt16BE(4) };
 }

@@ -168,9 +168,6 @@
       "project" : "Tareas Hogar",
       "element" : "label"
     }, {
-      "project" : "Tareas Hogar",
-      "element" : "callout"
-    }, {
       "project" : "Menú",
       "element" : "phone"
     }, {
@@ -226,7 +223,7 @@
       "elements" : "photo, card, title, label"
     }, {
       "project" : "Tareas Hogar",
-      "elements" : "phone, title, label, callout"
+      "elements" : "phone, title, label"
     }, {
       "project" : "Menú",
       "elements" : "phone, title, label"
@@ -902,16 +899,10 @@
       "piece" : "pitch"
     }, {
       "project" : "Tareas Hogar",
-      "piece" : "figure"
-    }, {
-      "project" : "Tareas Hogar",
       "piece" : "header button"
     }, {
       "project" : "Tareas Hogar",
-      "piece" : "stones"
-    }, {
-      "project" : "Tareas Hogar",
-      "piece" : "checkbox"
+      "piece" : "row of the chore"
     }, {
       "project" : "Tareas Hogar",
       "piece" : "section"
