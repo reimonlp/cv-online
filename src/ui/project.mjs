@@ -5,7 +5,7 @@ import { ROOT } from '../core/addresses.mjs';
 import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
 import { panel } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, svg, whatsapp, windowBar, wordmark } from './render.mjs';
+import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -159,7 +159,7 @@ export function renderProjectPage(document, state, page) {
   document.querySelector('meta[name="description"]')?.setAttribute('content', page.description[language]);
 
   const { name, render } = LAYOUTS[page.id];
-  (document.querySelector('#app') ?? document.body).replaceChildren(
+  rootOf(document).replaceChildren(
     h(document, 'header', { class: 'topbar' }, link(document, page.back, language, { class: 'back' }), languageToggle(document, language, page.id)),
     h(document, 'main', { class: name }, render(document, page, language)));
   enablePageToggle(document, state, page);
@@ -292,10 +292,20 @@ function pyzzaBill(document, bill, language) {
           h(document, 'dt', {}, say(row.label), row.note && ' ', row.note && h(document, 'small', {}, say(row.note))), h(document, 'dd', {}, say(row.value))))))));
 }
 
+const whole = (amount) => `$${amount}`;
+// How an ingredient at a price is shown and read, and how far along its slider the price stands. The page is drawn with the
+// first one, and ui/prices writes whichever the visitor picks and moves.
+export const priceShown = ({ name, pack, lowest, highest }, price, language) => ({
+  price: whole(price),
+  pack: `${name[language]}, ${pack[language]}`,
+  read: `${whole(price)} ${pack[language]}`,
+  at: `${(price - lowest) / (highest - lowest) * 100}%`
+});
+
 function pyzzaPrices(document, prices, language) {
   const say = (text) => text[language];
   const [first] = prices.supplies;
-  const whole = (amount) => `$${amount}`;
+  const shown = priceShown(first, first.price, language);
   return h(document, 'section', { class: 'pz-prices', id: prices.id, 'aria-labelledby': `${prices.id}-title` },
     h(document, 'div', { class: 'pz-inner', 'data-role': 'prices' },
       h(document, 'div', { class: 'pz-words' },
@@ -308,8 +318,8 @@ function pyzzaPrices(document, prices, language) {
             h(document, 'input', { type: 'radio', name: 'supply', value: supply.id, checked: supply === first, disabled: true, autocomplete: 'off' }),
             h(document, 'span', {}, say(supply.name)), h(document, 'span', { 'data-supply': supply.id }, whole(supply.price))))),
         h(document, 'div', { class: 'pz-dial' },
-          h(document, 'p', { class: 'pz-now' }, h(document, 'b', { 'data-role': 'price-now' }, whole(first.price)), ' ', h(document, 'span', { 'data-role': 'price-pack' }, `${say(first.name)}, ${say(first.pack)}`)),
-          h(document, 'input', { type: 'range', 'data-role': 'price', min: Math.round(first.price / 2), max: first.price * 3, value: first.price, 'aria-label': say(first.name), disabled: true, autocomplete: 'off', style: '--at:20%' }),
+          h(document, 'p', { class: 'pz-now' }, h(document, 'b', { 'data-role': 'price-now' }, shown.price), ' ', h(document, 'span', { 'data-role': 'price-pack' }, shown.pack)),
+          h(document, 'input', { type: 'range', 'data-role': 'price', min: first.lowest, max: first.highest, value: first.price, 'aria-label': say(first.name), 'aria-valuetext': shown.read, disabled: true, autocomplete: 'off', style: `--at:${shown.at}` }),
           h(document, 'p', { class: 'pz-says', 'data-role': 'summary' }, say(prices.says.start))),
         h(document, 'div', { class: 'pz-costs' },
           h(document, 'h3', {}, say(prices.costsTitle)),
@@ -318,7 +328,7 @@ function pyzzaPrices(document, prices, language) {
       h(document, 'div', { class: 'pz-menu' },
         h(document, 'h3', {}, say(prices.menuTitle)),
         h(document, 'ul', {}, prices.menu.map((dish) => h(document, 'li', { 'data-dish': dish.id },
-          image(document, dish.src, '', { width: 192, height: 192 }, SITE),
+          image(document, dish.src, '', {}, SITE),
           h(document, 'h4', {}, say(dish.name)), h(document, 'p', {}, say(dish.toppings)),
           h(document, 'p', { class: 'pz-price' }, h(document, 'small', {}, `${say(prices.before)} ${whole(dish.price)}`), h(document, 'b', {}, whole(dish.price))))))),
       h(document, 'p', { class: 'sr-only', role: 'status', 'data-role': 'announced' })));
@@ -335,7 +345,7 @@ function pyzzaLayout(document, page, language) {
         pitch(document, page, language),
         actions(document, page.actions, language)),
       h(document, 'figure', { class: 'pz-served' },
-        image(document, served.src, say(served.alt), { width: 696, height: 696, loading: 'eager', fetchpriority: 'high' }, SITE),
+        image(document, served.src, say(served.alt), { loading: 'eager', fetchpriority: 'high' }, SITE),
         h(document, 'figcaption', { class: 'pz-card' }, say(served.name), h(document, 'b', {}, say(served.price)), h(document, 'small', {}, say(served.when))))),
     pyzzaBill(document, page.bill, language),
     pyzzaPrices(document, page.prices, language),

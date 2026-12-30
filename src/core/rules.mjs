@@ -70,11 +70,11 @@ export const IMAGES = {
   'pyzza-margarita.webp': { width: 2276, height: 1150, variants: [1000, 1600], sizes: '(max-width: 959px) 30vw, 640px' },
   'pyzza-ingredientes-lista.webp': { width: 1118, height: 1214, variants: [560], sizes: '(max-width: 959px) 90vw, 420px' },
   // R55: the pizza of Pyzza!'s page, the photos its portions are cut from, drawn in an SVG, and those of its menu
-  'pyzza-pizza.webp': { width: 696, height: 700, variants: [], sizes: '(max-width: 719px) 122vw, (max-width: 959px) 88vw, 60vw' },
+  'pyzza-pizza.webp': { width: 696, height: 696, variants: [], sizes: '(max-width: 719px) 122vw, (max-width: 959px) 88vw, 60vw' },
   ...named(['paparella', 'tomate', 'prepizza', 'salsa'].map((portion) => `pyzza-porcion-${portion}`), { width: 480, height: 480, variants: [] }),
   'pyzza-porcion-albahaca.webp': { width: 420, height: 420, variants: [] },
   ...named(['margarita', 'fugazza', 'ratatouille', 'espinaca', 'napolitana', 'choclo', 'funghi', 'tomate-ajo', 'morrones', 'escabeche', 'brocoli'].map((pizza) => `pyzza-carta-${pizza}`),
-    { width: 192, height: 192, variants: [], sizes: '72px' }),
+    { width: 144, height: 144, variants: [], sizes: '72px' }),
   'cine-resultados.webp': { width: 2880, height: 1800, variants: [1000, 1800], sizes: '(max-width: 959px) 90vw, 600px' },
   ...named(['cine-peliculas', 'cine-pelicula', 'cine-estadisticas'], { width: 2880, height: 1800, variants: [640, 1200], sizes: SHOT_STRIP }),
   // The 2022 screening flyers (frames of the Student Union's reels) and the card that sent students to the vote

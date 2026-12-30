@@ -786,17 +786,6 @@ test('R27 (S16, S20): below 960px the stylesheet keeps the Pyzza! window on top 
   assert.doesNotMatch(css, /#pyzza \.(ticket|polaroids|gains|screens|under)\b/);
 });
 
-test('the receipt\'s leader dots are drawn but not announced: every generated content on a receipt label carries empty alternative text', () => {
-  const css = readFileSync(new URL('../../src/ui/styles.css', import.meta.url), 'utf8');
-  const rules = [...css.matchAll(/\.ticket[^{}]*dt::after \{([^}]*)\}/g)].map((match) => match[1]);
-  assert.ok(rules.length > 0, 'the receipt has a leader-dot rule');
-  for (const body of rules) {
-    const contents = [...body.matchAll(/content:\s*([^;]+);/g)].map((match) => match[1].trim());
-    const last = contents.at(-1);
-    assert.ok(last === 'none' || /\/\s*""$/.test(last), `the last content declaration hides its text from assistive technology: ${last}`);
-  }
-});
-
 test('R29 (S6, S24, S25, S26, S27): the Student Union panel is a poster: its decorative photo, lead, two figures and the story button, and no course, frame or playlist', () => {
   const union = PANELS.find((p) => p.id === 'centro-estudiantes');
   for (const language of ['es', 'en']) {

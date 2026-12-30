@@ -1,8 +1,8 @@
 // The menu of Pyzza!'s page: the visitor moves the price of an ingredient, and the preparations, the Margarita and the
 // eleven prices are worked out again (core/costing). Nothing is stored, and nothing leaves the browser.
-import { INGREDIENTS, PRICES, costing, preparationCost } from '../core/costing.mjs';
+import { PRICES, costing, preparationCost } from '../core/costing.mjs';
 import { pesos } from '../core/panels.mjs';
-import { onPageShow } from './project.mjs';
+import { onPageShow, priceShown } from './project.mjs';
 
 const costOf = (id, prices) => (id === 'margarita' ? costing(id, prices).cost : preparationCost(id, prices));
 
@@ -22,11 +22,12 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
   };
   const show = () => {
     const supply = picked();
-    find('price-now').textContent = amount(prices[supply.id], 0);
-    find('price-pack').textContent = `${supply.name[language]}, ${supply.pack[language]}`;
+    const { price, pack, read, at } = priceShown(supply, prices[supply.id], language);
+    find('price-now').textContent = price;
+    find('price-pack').textContent = pack;
     slider.setAttribute('aria-label', supply.name[language]);
-    slider.setAttribute('aria-valuetext', `${amount(prices[supply.id], 0)} ${supply.pack[language]}`);
-    slider.style.setProperty('--at', `${(slider.value - slider.min) / (slider.max - slider.min) * 100}%`);
+    slider.setAttribute('aria-valuetext', read);
+    slider.style.setProperty('--at', at);
     for (const { id } of supplies) {
       const shown = board.querySelector(`[data-supply="${id}"]`);
       shown.textContent = amount(prices[id], 0);
@@ -46,24 +47,31 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
     find('summary').textContent = summary();
     find('reset').hidden = supplies.every(({ id }) => prices[id] === PRICES[id]);
   };
-  // The slider goes from half the 2021 price to three times it.
   const pick = () => {
-    const { id } = picked();
-    slider.min = Math.round(INGREDIENTS[id].price / 2);
-    slider.max = INGREDIENTS[id].price * 3;
+    const { id, lowest, highest } = picked();
+    slider.min = lowest;
+    slider.max = highest;
     slider.value = prices[id];
     show();
   };
-  const say = () => { find('announced').textContent = summary(); };
+  // A live region is written only when it says something new: with the keys each press ends a move.
+  const announced = find('announced');
+  const say = () => { if (announced.textContent !== summary()) announced.textContent = summary(); };
   const reset = () => { prices = { ...PRICES }; pick(); };
 
   slider.addEventListener('input', () => { prices[picked().id] = Number(slider.value); show(); });
   slider.addEventListener('change', say);
   for (const option of board.querySelectorAll('[name="supply"]')) option.addEventListener('change', pick);
-  find('reset').addEventListener('click', () => { reset(); say(); slider.focus({ preventScroll: true }); });
+  find('reset').addEventListener('click', () => { reset(); say(); slider.focus(); });
   for (const control of board.querySelectorAll('[disabled]')) control.disabled = false;
   pick();
-  onPageShow(document, ({ persisted }) => { if (persisted) reset(); });
+  // Nothing of the menu outlives the visit (R55): Back brings the whole page as it was left.
+  onPageShow(document, ({ persisted }) => {
+    if (!persisted) return;
+    board.querySelector('[name="supply"]').checked = true;
+    announced.textContent = '';
+    reset();
+  });
 }
 
 // Pointing at a line of the bill pulls its portion out of the pizza, and the other way round.

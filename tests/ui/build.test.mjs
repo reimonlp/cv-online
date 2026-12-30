@@ -87,7 +87,7 @@ test('each page is built in each language, with a link to the same page in the o
     const address = `https://reimon.dev/${language}/${id}`;
     const { document } = new JSDOM(readFileSync(`dist/${language}/${id}index.html`, 'utf8'), { url: address }).window;
     assert.equal(document.documentElement.lang, language);
-    assert.equal(document.querySelector('#app [data-role="language-toggle"]').href, `https://reimon.dev/${other}/${id}`);
+    assert.equal(document.querySelector(':is(#page, #app) [data-role="language-toggle"]').href, `https://reimon.dev/${other}/${id}`);
     assert.equal(document.querySelectorAll('template:not(#arrived)').length, 0, 'the other language is not in the file');
   }
 });
@@ -213,7 +213,7 @@ test('the HTML of each page carries every text of its data in both languages, wi
     assert.equal(new Set(later).size, LATER_COUNT[page.id] ?? 0, page.id);
     for (const language of ['es', 'en']) {
       const { document } = new JSDOM(readFileSync(`dist/${language}/${page.id}/index.html`, 'utf8')).window;
-      const root = document.querySelector('#app');
+      const root = document.querySelector('#page, #app');
       const head = [document.title, document.querySelector('meta[name="description"]').content];
       const attributes = [...root.querySelectorAll('*')].flatMap((node) => [...node.attributes].map(({ value }) => value));
       const read = flat([root.textContent, ...attributes, ...head].join('\n'));

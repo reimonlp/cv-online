@@ -885,9 +885,9 @@ body.cinema { overflow-x: clip; }
   .cn-strip li + li { margin-top: 0; }
 }
 
-/* On paper reiBOT and Pyzza! print under the rules above (R48): no buttons, nothing tilted. */
+/* On paper reiBOT prints under the rules above (R48): no buttons, nothing tilted. */
 @media print {
-  .rb-hero .actions, .pz-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
+  .rb-hero .actions, .gm-hero .actions, .rb-rings, .gm-leaf { display: none; }
 }
 
 /* bdd-pipeline: the panel's slate grid and outlined ghost behind the hero, the logo over the title and the
@@ -1308,7 +1308,7 @@ body.pyzza {
 .pyzza .topbar { padding-inline: 20px; background: var(--dark); }
 .pyzza .topbar .back { color: var(--text); font: 500 16px var(--font); }
 .pyzza .topbar .back:hover { color: var(--c); }
-.pyzza .topbar [data-role="language-toggle"] { border-color: #ffffff80; background: none; color: var(--text); font-family: var(--font); }
+.pyzza .topbar [data-role="language-toggle"] { border-color: #ffffff80; background: none; color: var(--text); }
 .pyzza main { max-width: none; padding: 0; }
 .pyzza :is(h2, h3, h4) { margin: 0; color: inherit; font-family: var(--font); }
 .pyzza h2 { font-size: clamp(36px, 5.4vw, 72px); font-weight: 800; font-stretch: 88%; line-height: 1; letter-spacing: -.02em; }
@@ -1372,19 +1372,25 @@ body.pyzza {
 .pz-prices .pz-inner { display: grid; gap: 28px; }
 .pz-bench { display: contents; }
 .pz-supplies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.pz-supplies label { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.15; cursor: pointer; }
+.pz-supplies label { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.15; cursor: default; }
 @media (max-width: 349px) { .pz-supplies { grid-template-columns: minmax(0, 1fr); } }
-.pz-supplies input { position: absolute; opacity: 0; }
-.pz-supplies label:hover span:first-of-type { text-decoration: underline; text-underline-offset: 4px; }
+/* The focus of a radio is its whole line's, and the bar covers none of it. */
+.pz-supplies input { position: absolute; opacity: 0; scroll-margin-block: 32px; }
+/* A control nothing answers, while the page loads or without scripts, keeps its look and does not say it can be used. */
+.pz-supplies label:has(:enabled) { cursor: pointer; }
+.pz-supplies label:has(:enabled):hover span:first-of-type { text-decoration: underline; text-underline-offset: 4px; }
 .pz-supplies label:has(:checked) { border-bottom: 3px solid var(--c); padding-top: 2px; font-weight: 700; }
 .pz-supplies label:has(:focus-visible) { outline: 3px solid var(--c); outline-offset: 2px; }
 .pz-supplies [data-supply] { font-variant-numeric: tabular-nums; }
 .pz-prices .moved { color: var(--c); }
-.pz-dial { position: sticky; top: 60px; z-index: 3; margin-inline: -20px; padding: 10px 20px 12px; background: var(--sauce); }
-.pz-now { display: flex; align-items: baseline; gap: 10px; margin: 0; font-size: 19px; }
+/* From here down everything keeps its room, so that nothing moves under the slider: a pack on two lines ends where the price
+   does and grows upwards, and the sentence, the button and each price have the most they take. */
+.pz-dial { margin-inline: -20px; padding: 10px 20px 12px; background: var(--sauce); }
+.pz-now { display: flex; align-items: baseline; align-items: last baseline; gap: 10px; margin: 0; font-size: 19px; line-height: 1.15; }
 .pz-now b { font-size: clamp(52px, 6vw, 84px); font-weight: 800; font-stretch: 88%; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.pz-dial input { appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: linear-gradient(90deg, var(--c) var(--at), #ffffff59 var(--at)) center / 100% 6px no-repeat; cursor: grab; }
-.pz-dial input:active { cursor: grabbing; }
+.pz-dial input { appearance: none; display: block; width: 100%; height: 48px; margin: 0; background: linear-gradient(90deg, var(--c) var(--at), #ffffff59 var(--at)) center / 100% 6px no-repeat; }
+.pz-dial input:enabled { cursor: grab; }
+.pz-dial input:enabled:active { cursor: grabbing; }
 .pz-dial input::-webkit-slider-thumb { appearance: none; width: 34px; height: 34px; border: 6px solid #c57a2e; border-radius: 50%; background: var(--c); box-shadow: 0 2px 8px #0008; }
 .pz-dial input::-moz-range-thumb { box-sizing: border-box; width: 34px; height: 34px; border: 6px solid #c57a2e; border-radius: 50%; background: var(--c); box-shadow: 0 2px 8px #0008; }
 .pz-says { min-height: 2.7em; margin: 0; font-size: 17px; line-height: 1.35; }
@@ -1392,7 +1398,8 @@ body.pyzza {
 .pz-costs dl { margin: 8px 0 0; }
 .pz-costs dl div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
 .pz-costs dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pz-reset { min-height: 48px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text); font: 500 17px var(--font); text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+/* When the keyboard comes back to it, it stands under the slider that stays in view, not behind it. */
+.pz-reset { min-height: 48px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--text); font: 500 17px var(--font); text-decoration: underline; text-underline-offset: 5px; scroll-margin-top: 180px; cursor: pointer; }
 .pz-costs { min-height: 226px; }
 .pz-menu ul { margin: 12px 0 0; padding: 0; list-style: none; }
 .pz-menu li { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -1400,7 +1407,7 @@ body.pyzza {
 .pz-menu h4 { align-self: end; font-size: 21px; font-weight: 700; line-height: 1.15; }
 .pz-menu li > p:not(.pz-price) { grid-area: 2 / 2; align-self: start; margin: 0; color: #f6dcd6; font-size: 16px; line-height: 1.3; }
 .pz-menu .pz-price { grid-area: 1 / 3 / 3; display: grid; justify-items: end; margin: 0; font-variant-numeric: tabular-nums; }
-.pz-price b { font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.pz-price b { min-width: 5ch; text-align: right; font-size: 30px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
 .pz-price small { visibility: hidden; color: #f6dcd6; font-size: 15px; }
 .moved .pz-price small { visibility: visible; }
 .pz-menu .moved { color: inherit; }
@@ -1434,6 +1441,8 @@ body.pyzza {
 @media (min-width: 960px) {
   .pz-hero { align-items: center; min-height: calc(100svh - 60px); padding: 0 max(40px, 50% - 560px) 32px; }
   .pz-copy { position: relative; z-index: 1; width: min(46vw, 560px); }
+  /* The mark ends before the pizza starts. */
+  .pizza-page h1.wordmark { font-size: min(11.7vw, 124px); }
   .pz-served { position: absolute; top: 50%; left: max(53vw, 50% + 20px); width: clamp(480px, 100svh - 92px, 60vw); margin: 0; translate: 0 -50%; }
   .pz-served .pz-card { top: auto; bottom: 21%; left: 3%; }
   .pz-bill { padding-top: clamp(80px, 9vw, 128px); }
@@ -1442,11 +1451,15 @@ body.pyzza {
   .pz-cut { position: sticky; top: 84px; max-width: min(100%, 100svh - 120px); }
   .pz-prices .pz-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px clamp(48px, 6vw, 88px); align-items: start; }
   .pz-prices .pz-words { grid-column: 1 / -1; }
-  .pz-bench { position: sticky; top: 76px; display: grid; gap: 18px; }
-  .pz-dial { position: static; margin: 0; padding: 0; }
+  .pz-bench { display: grid; gap: 18px; }
+  .pz-dial { margin: 0; padding: 0; }
   .pz-made .pz-inner { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 56px; }
   .pz-made .pz-words { grid-column: 1 / -1; }
 }
+/* What moves the price stays in view while the menu goes by, only where it leaves room for it: the slider in one column, and
+   the whole column of the ingredients, 590px at its tallest, beside the menu. */
+@media (max-width: 959px) and (min-height: 480px) { .pz-dial { position: sticky; top: 60px; z-index: 3; } }
+@media (min-width: 960px) and (min-height: 670px) { .pz-bench { position: sticky; top: 76px; } }
 @media (prefers-reduced-motion: reduce) { .pz-portion { transition: none; } }
 /* The pizza is cut as it comes into view. */
 @media (prefers-reduced-motion: no-preference) {
