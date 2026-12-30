@@ -1,7 +1,7 @@
 // The data of the project page served at `pyzza/`, in both languages. The browser loads this module on that page only.
-import { MENU, PRICES, costing, preparationCost } from './costing.mjs';
+import { MENU, PRICES, costing, preparationCost, priceRange, salePrice } from './costing.mjs';
 import { contactCall, fromPanel, talkButton, windowCapture } from './page-parts.mjs';
-import { margaritaReceipt, panel, pesos, shot, site, t, tech } from './panels.mjs';
+import { panel, pesos, shot, site, t, tech } from './panels.mjs';
 
 // What each pizza of the menu carries: its name and its toppings.
 const DISHES = {
@@ -10,9 +10,9 @@ const DISHES = {
   ratatouille: [t('Ratatouille'), t('Confit de tomate, zucchini, cebolla y berenjena', 'Confit of tomato, courgette, onion and aubergine')],
   espinaca: [t('Espinaca y cherry', 'Spinach and cherry tomato'), t('Espinaca, nuez moscada, cherrys salteados', 'Spinach, nutmeg, sautéed cherry tomatoes')],
   napolitana: [t('Napolitana'), t('Tomate, orégano, alcaparras, aceitunas verdes', 'Tomato, oregano, capers, green olives')],
-  choclo: [t('Choclo y verdeo', 'Corn and spring onion'), t('Salsa blanca vegana, choclo, cebolla de verdeo', 'Vegan white sauce, corn, spring onion')],
+  choclo: [t('Choclo y verdeo', 'Corn and spring onion'), t('Salsa blanca vegana, choclo, cebolla de verdeo, aceitunas negras', 'Vegan white sauce, corn, spring onion, black olives')],
   funghi: [t('Funghi'), t('Champiñones, rúcula, aceitunas negras', 'Mushrooms, rocket, black olives')],
-  'tomate-ajo': [t('Tomate y ajo', 'Tomato and garlic'), t('Tomate, ajo, orégano, perejil', 'Tomato, garlic, oregano, parsley')],
+  'tomate-ajo': [t('Tomate y ajo', 'Tomato and garlic'), t('Tomate, ajo, orégano, perejil, aceitunas verdes', 'Tomato, garlic, oregano, parsley, green olives')],
   morrones: [t('Morrones asados', 'Roasted peppers'), t('Conserva de morrón asado y ajo en aceite', 'Preserved roasted pepper and garlic in oil')],
   escabeche: [t('Escabeche'), t('Berenjena, zanahoria, cebolla y ajo en escabeche', 'Pickled aubergine, carrot, onion and garlic')],
   brocoli: [t('Brócoli y morrón', 'Broccoli and red pepper'), t('Brócoli, morrón asado, ajo, aceitunas negras', 'Broccoli, roasted pepper, garlic, black olives')]
@@ -27,8 +27,6 @@ const portion = (id, name, amount, { src, tone, note, tag } = {}) => ({ id, name
 // Its facts and figures come from the app's code and data; it gives no sales figures and does not link its private repository.
 function pyzzaPage() {
   const project = panel('pyzza');
-  const receipt = margaritaReceipt();
-  const amountOf = (kind) => receipt.rows.find((row) => row.kind === kind);
   const margarita = costing('margarita');
   const ingredients = shot('pyzza-ingredientes-lista.webp', t('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), t('Ingredientes', 'Ingredients'));
 
@@ -73,8 +71,9 @@ function pyzzaPage() {
       ],
       totals: [
         { label: t('Hacerla cuesta', 'Making it costs'), value: pesos(margarita.cost) },
-        { label: t('Con un margen de 200 %', 'With a 200% margin'), value: receipt.rows.at(-2).value },
-        { label: t('En la carta', 'On the menu'), value: amountOf('total').value, note: t('redondeado a los $50 más cercanos', 'rounded to the nearest $50') }
+        // As the app's costing shows it: from the cost to the cent, not from the sum the prices of the menu come from.
+        { label: t('Con un margen de 200 %', 'With a 200% margin'), value: pesos(salePrice(margarita.cost).withMargin) },
+        { label: t('En la carta', 'On the menu'), value: pesos(margarita.price, 0), note: t('redondeado a los $50 más cercanos', 'rounded to the nearest $50') }
       ]
     },
     prices: {
@@ -92,7 +91,7 @@ function pyzzaPage() {
         { id: 'lemon', name: t('Limón', 'Lemon'), pack: t('el kilo', 'a kilo') },
         { id: 'yeast', name: t('Levadura nutricional', 'Nutritional yeast'), pack: t('los 200 g', 'for 200 g') },
         { id: 'olive', name: t('Aceite de oliva', 'Olive oil'), pack: t('el medio litro', 'a half litre') }
-      ].map((supply) => ({ ...supply, price: PRICES[supply.id] })),
+      ].map((supply) => ({ ...supply, price: PRICES[supply.id], ...priceRange(supply.id) })),
       costs: [
         { id: 'base', name: t('Prepizza', 'Pizza base'), value: pesos(preparationCost('base', PRICES)) },
         { id: 'paparella', name: t('Queso de papa', 'Potato cheese'), value: pesos(preparationCost('paparella', PRICES)) },

@@ -584,9 +584,11 @@ test('large images offer their narrower copies and say how wide they are shown',
     if (ownWidth(img)) assert.ok(img.getAttribute('sizes'), src);
     else assert.equal(img.getAttribute('sizes'), entry.sizes, src);
   }
-  // A capture shown only as a crop (R55) is registered so the crop can name it, and is not drawn whole.
-  const cropSources = JSON.stringify(PAGES).match(/"from":"[^"]+"/g).map((match) => match.slice(8, -1).split('/').pop());
-  assert.deepEqual([...files, ...cropSources].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
+  // The portions of Pyzza!'s cut pizza are drawn inside an SVG (R55), which offers no copies: their files have none.
+  const drawn = [document, ...pages].flatMap((each) => [...each.querySelectorAll('svg image')]).map((picture) => picture.getAttribute('href').split('/').pop());
+  assert.equal(drawn.length, 5);
+  for (const file of drawn) assert.deepEqual(IMAGES[file]?.variants, [], file);
+  assert.deepEqual([...files, ...drawn].sort(), Object.keys(IMAGES).sort(), 'every registered image is rendered');
 });
 
 test('the 3D figure of Ramón appears once on the page, in the hero, not in the skills panel', () => {
@@ -757,8 +759,7 @@ test('Cinema CEFI follows reiBOT and projects the week\'s results, its one captu
   }
 });
 
-test('the Pyzza! panel: its wordmark and its one link, with no bullets and no receipt; the project page prints the receipt as label and value pairs (R27, R55)', () => {
-  const receipt = PAGES.find((page) => page.id === 'pyzza').sections.find((section) => section.receipt).receipt;
+test('the Pyzza! panel: its wordmark and its one link, with no bullets and no receipt (R27)', () => {
   for (const language of ['es', 'en']) {
     const { document } = setup({ language, theme: 'dark', panel: 0 });
     const panel = document.getElementById('pyzza');
@@ -771,15 +772,6 @@ test('the Pyzza! panel: its wordmark and its one link, with no bullets and no re
     assert.equal(title.textContent, 'Pyzza!');
     assert.deepEqual([...panel.querySelectorAll('a')].map((link) => link.getAttribute('href')), ['pyzza/'], 'its one link is its detail page, none to the app (R5, R55)');
     assert.equal(panel.querySelector('.gains, figure.ticket'), null, 'no bullets and no receipt on the panel');
-
-    const { document: own } = new JSDOM(readFileSync('pyzza/index.html', 'utf8'), { url: 'https://reimon.dev/pyzza/' }).window;
-    renderProjectPage(own, { language }, PAGES.find((page) => page.id === 'pyzza'));
-    const ticket = own.querySelector('section.part-gates figure.ticket');
-    assert.equal(ticket.getAttribute('aria-hidden'), null);
-    assert.equal(ticket.querySelector('figcaption').textContent, receipt.title[language]);
-    assert.deepEqual([...ticket.querySelectorAll('dl > div')].map((row) => [row.querySelector('dt').textContent.replaceAll('\u00a0', ' '), row.querySelector('dd').textContent, row.className]),
-      receipt.rows.map((row) => [row.label[language], row.value[language], row.kind ?? '']));
-    assert.equal(ticket.querySelector(':scope > p').textContent, receipt.note[language]);
   }
 });
 

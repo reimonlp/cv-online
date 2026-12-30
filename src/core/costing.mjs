@@ -1,6 +1,8 @@
 // How Pyzza! works out what a pizza costs, with the prices, recipes and settings of its last database (July 2021).
 // Pure rules: the page draws them and its island works them out again with the prices the visitor sets.
-const cents = (amount) => Math.round((amount + Number.EPSILON) * 100) / 100;
+
+// To the cent, a half going up, also one that a float holds a little under it ($2,175 is 217.49999999999997 cents).
+const cents = (amount) => Math.round(Number((amount * 100).toFixed(6))) / 100;
 
 // Gas is what the oven burns in an hour by its price.
 const SETTINGS = { box: 23, margin: 200, step: 50, gasPerHour: 0.32 * 9.97 };
@@ -47,22 +49,35 @@ const PIZZAS = {
 };
 
 export const MENU = Object.keys(PIZZAS);
+// What each ingredient cost in 2021.
 export const PRICES = Object.fromEntries(Object.entries(INGREDIENTS).map(([id, { price }]) => [id, price]));
 
+// The price of an ingredient moves from half its 2021 price, rounded up, to three times it, in whole pesos.
+export const priceRange = (id) => ({ lowest: Math.ceil(PRICES[id] / 2), highest: PRICES[id] * 3 });
+
+// What some minutes of oven burn.
 const gas = (minutes) => SETTINGS.gasPerHour * minutes / 60;
 // What is used is paid with what is trimmed away.
 const ingredientCost = (id, amount, prices) => cents(prices[id] / INGREDIENTS[id].pack * (amount * 100 / INGREDIENTS[id].yield));
 const ingredientsCost = ({ uses, rest }, prices) => Object.entries(uses).reduce((sum, [id, amount]) => sum + ingredientCost(id, amount, prices), rest);
 
+// What a pizza pays for the shares it takes of a preparation: its part of what the preparation takes, and its minutes whole
+// and once, however many shares it takes.
 export function preparationCost(id, prices, amount = 1) {
   const preparation = PREPARATIONS[id];
   return cents(ingredientsCost(preparation, prices) / preparation.makes * amount + gas(preparation.minutes));
 }
 
-// What a pizza costs to make, its oven included, and the price the app proposes for it.
+// The price the app proposes for a cost: with the margin, to the cent, and then to the nearest $50, a half going up.
+export function salePrice(cost) {
+  const withMargin = cents(cost * (100 + SETTINGS.margin) / 100);
+  return { withMargin, price: Math.round(withMargin / SETTINGS.step) * SETTINGS.step };
+}
+
+// What a pizza costs to make, its box and its oven included, and its price, which comes from the sum before it is rounded.
 export function costing(id, prices = PRICES) {
   const pizza = PIZZAS[id];
   const taken = Object.entries(pizza.takes).reduce((sum, [preparation, amount]) => sum + preparationCost(preparation, prices, amount), 0);
   const cost = ingredientsCost(pizza, prices) + taken + SETTINGS.box + gas(pizza.minutes);
-  return { cost: cents(cost), price: Math.round(cents(cost * (100 + SETTINGS.margin) / 100) / SETTINGS.step) * SETTINGS.step };
+  return { cost: cents(cost), price: salePrice(cost).price };
 }

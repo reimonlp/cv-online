@@ -104,6 +104,20 @@ test('R58 (S47, S84): the images that left the site are no longer registered: th
   }
 });
 
+test('R55 (S22): the recipes, preparations and whole ingredients captures of Pyzza! are no longer registered; the crop of the ingredients is', () => {
+  for (const gone of ['pyzza-recetas.webp', 'pyzza-preparaciones.webp', 'pyzza-ingredientes.webp']) assert.equal(fullSize(`assets/site/${gone}`), null, gone);
+  assert.deepEqual(IMAGES['pyzza-ingredientes-lista.webp'].variants, [560]);
+});
+
+test('R55 (S22): the photos of the Pyzza! page are registered, as small as they are shown and with no narrower copy', () => {
+  const photos = Object.entries(IMAGES).filter(([file]) => /^pyzza-(pizza|porcion|carta)/.test(file));
+  assert.deepEqual(photos.map(([file]) => file), [
+    'pyzza-pizza.webp', ...['paparella', 'tomate', 'prepizza', 'salsa', 'albahaca'].map((portion) => `pyzza-porcion-${portion}.webp`),
+    ...['margarita', 'fugazza', 'ratatouille', 'espinaca', 'napolitana', 'choclo', 'funghi', 'tomate-ajo', 'morrones', 'escabeche', 'brocoli'].map((pizza) => `pyzza-carta-${pizza}.webp`)
+  ]);
+  for (const [file, { variants }] of photos) assert.deepEqual(variants, [], file);
+});
+
 test('an image not listed has no known full size', () => {
   assert.equal(fullSize('assets/site/curso-sello.webp'), null);
   assert.equal(fullSize('assets/site/turnero-monitor-640.webp'), null);

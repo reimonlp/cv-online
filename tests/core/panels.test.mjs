@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PANELS, PROFILE, externalLinks, margaritaReceipt, panel, panelStrings, pesos, salePrice, technologies } from '../../src/core/panels.mjs';
-import { projectPage } from '../../src/core/pages.mjs';
+import { PANELS, PROFILE, externalLinks, panel, panelStrings, pesos, technologies } from '../../src/core/panels.mjs';
+import { PAGES, projectPage } from '../../src/core/pages.mjs';
 import { hasForbiddenText } from '../../src/core/rules.mjs';
 
 test('every string is translated and none states a forbidden or dropped fact', () => {
@@ -85,34 +85,13 @@ test('R27 (S16): an amount in pesos has a decimal comma in Spanish and a decimal
   assert.deepEqual(pesos(500, 0), { es: '$500', en: '$500' });
 });
 
-test('R27 (S16): the sale price adds the gas to the cost, applies the margin and rounds to the nearest $50', () => {
-  assert.deepEqual(salePrice({ cost: 165.76, gas: 1.06, margin: 200 }), { withMargin: 500.46, price: 500 });
-  assert.deepEqual(salePrice({ cost: 100, gas: 0, margin: 26 }), { withMargin: 126, price: 150 });
-  assert.deepEqual(salePrice({ cost: 100, gas: 0, margin: 24 }), { withMargin: 124, price: 100 });
-});
-
-test('R27, R55 (S22, S72): the Margarita receipt follows the app order and its figures close as the app costed them', () => {
-  const receipt = margaritaReceipt();
-  assert.deepEqual(receipt.title, { es: 'Margarita · costo real', en: 'Margarita · real cost' });
-  assert.deepEqual(receipt.note, { es: 'Redondeado a $50 · precios de 2021', en: 'Rounded to $50 · Argentine pesos, 2021 prices' });
-  assert.deepEqual(receipt.rows.map((row) => [row.label.es, row.value.es]), [
-    ['Ingredientes (5)', '$67,92'], ['Preparaciones (3)', '$74,84'], ['Caja', '$23,00'], ['Costo', '$165,76'],
-    ['Gas · 20 min de horno', '$1,06'], ['Con margen de 200 %', '$500,46'], ['Precio de venta', '$500']
-  ]);
-  assert.deepEqual(receipt.rows.map((row) => [row.label.en, row.value.en]), [
-    ['Ingredients (5)', '$67.92'], ['Preparations (3)', '$74.84'], ['Box', '$23.00'], ['Cost', '$165.76'],
-    ['Gas · 20 oven minutes', '$1.06'], ['With a 200% margin', '$500.46'], ['Sale price', '$500']
-  ]);
-  const [ingredients, preparations, box, cost, gas, withMargin, price] = receipt.rows.map((row) => row.amount);
-  assert.equal(Math.round((ingredients + preparations + box) * 100) / 100, cost);
-  assert.deepEqual(salePrice({ cost, gas, margin: 200 }), { withMargin, price });
-  assert.deepEqual(receipt.rows.map((row) => row.kind), [undefined, undefined, undefined, 'subtotal', undefined, undefined, 'total']);
-});
-
-test('R27, R55 (S22, S72): the receipt is printed under the cards of the Pyzza! page\'s rules section, not on the panel', () => {
-  const rules = projectPage('pyzza').sections.find((section) => section.id === 'gates');
-  assert.deepEqual(rules.receipt, margaritaReceipt());
-  assert.equal(panel('pyzza').receipt, undefined);
+test('R27, R55 (S31): the Margarita receipt is nowhere: no panel and no project page has one, nor its title, its note or its rows', () => {
+  const nodes = (value) => (value && typeof value === 'object' ? [value, ...Object.values(value).flatMap(nodes)] : []);
+  for (const item of [...PANELS, ...PAGES]) assert.ok(nodes(item).every((node) => !('receipt' in node)), item.id);
+  const texts = JSON.stringify([PANELS, PAGES]);
+  for (const gone of ['Margarita · costo real', 'Margarita · real cost', 'Redondeado a $50', 'Rounded to $50', 'Ingredientes (5)', 'Preparaciones (3)', '20 min de horno', 'Precio de venta']) {
+    assert.ok(!texts.includes(gone), gone);
+  }
 });
 
 const WORKSHOP = 'https://www.youtube.com/playlist?list=PLLuqkgNymP2MELoC_qBfZJiS0UElaGcym';

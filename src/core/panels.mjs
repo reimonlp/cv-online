@@ -6,44 +6,11 @@ export const shot = (file, alt, caption) => ({ src: site(file), alt, caption });
 export const tech = (...names) => names.map((name) => t(name));
 const role = (id, does) => ({ id, does });
 const step = (row, state, es, en) => (es ? { row, state, say: t(es, en) } : { row, state });
-const cents = (amount) => Math.round(amount * 100) / 100;
 
 // R27 (S16): an amount in pesos, with a decimal comma in Spanish and a decimal point in English.
 export function pesos(amount, decimals = 2) {
   const en = `$${amount.toFixed(decimals)}`;
   return t(en.replace('.', ','), en);
-}
-
-// R27 (S16): the app's sale price: cost plus oven gas, times the margin, rounded to the nearest $50.
-export function salePrice({ cost, gas, margin }) {
-  const withMargin = cents((cost + gas) * (100 + margin) / 100);
-  return { withMargin, price: Math.round(withMargin / 50) * 50 };
-}
-
-// R27 (S16): the Margarita as the app costed it with 2021 prices, its rows in the app's order.
-// Shown on the Pyzza! project page (src/core/pages.mjs).
-export function margaritaReceipt() {
-  const ingredients = 67.92;
-  const preparations = 74.84;
-  const box = 23;
-  const gas = 1.06;
-  const margin = 200;
-  const cost = cents(ingredients + preparations + box);
-  const { withMargin, price } = salePrice({ cost, gas, margin });
-  const row = (label, amount, kind, decimals) => ({ label, amount, value: pesos(amount, decimals), ...(kind && { kind }) });
-  return {
-    title: t('Margarita · costo real', 'Margarita · real cost'),
-    rows: [
-      row(t('Ingredientes (5)', 'Ingredients (5)'), ingredients),
-      row(t('Preparaciones (3)', 'Preparations (3)'), preparations),
-      row(t('Caja', 'Box'), box),
-      row(t('Costo', 'Cost'), cost, 'subtotal'),
-      row(t('Gas · 20 min de horno', 'Gas · 20 oven minutes'), gas),
-      row(t(`Con margen de ${margin} %`, `With a ${margin}% margin`), withMargin),
-      row(t('Precio de venta', 'Sale price'), price, 'total', 0)
-    ],
-    note: t('Redondeado a $50 · precios de 2021', 'Rounded to $50 · Argentine pesos, 2021 prices')
-  };
 }
 
 export const PROFILE = {
@@ -451,7 +418,7 @@ export const PANELS = [
       'Pizzas veganas con quesos vegetales propios en La Plata. Para fijar precios reales creé Pyzza!, mi app de costeo con mermas, sub-recetas y gas de horno.',
       'Vegan pizzas with house-made plant cheeses in La Plata. To set real prices I built Pyzza!, my costing app with trim waste, sub-recipes and oven gas.'
     ),
-    // R27, R58: the costing is the panel's one capture; the receipt and the other screens live on /pyzza/ (R55).
+    // R27, R58: the costing is the panel's one capture.
     app: shot('pyzza-margarita.webp', t('Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio', 'Cost of the Margarita pizza: ingredients, preparations, baking and price'), t('Costeo · Margarita', 'Costing · Margarita')),
     page: { href: 'pyzza/', label: t('Continuar leyendo →', 'Continue reading →') }
   },

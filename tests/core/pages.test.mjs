@@ -655,59 +655,155 @@ test('R54 (S3, S15–S17): the chips are names; the contact has the address and 
 // ---------- R55: the Pyzza! page ----------
 
 const pyzza = projectPage('pyzza');
-const pyzzaPart = (id) => pyzza.sections.find((item) => item.id === id);
 
-test('R55 (S4–S8, S19, S23): the header follows the panel, shows its costing capture in a window and jumps to the cost rules; the panel links the page', () => {
+test('R55 (S1, S2, S3, S7): the Pyzza! page: its label and title are the panel\'s, its title, description, back link, pitch and two jumps, and the panel links to it', () => {
   const home = panel('pyzza');
   assert.deepEqual([pyzza.title, pyzza.eyebrow, pyzza.chapter], [home.title, home.eyebrow, 'food']);
-  assert.deepEqual(pyzza.highlight, both('Py'));
+  assert.deepEqual([pyzza.title, pyzza.eyebrow], [both('Pyzza!'), both('Gastronomía · Negocio propio · 2018–2022', 'Food · My own business · 2018–2022')]);
   assert.deepEqual(pyzza.documentTitle, both('Pyzza! — reimon.dev'));
-  assert.equal(pyzza.back.href, '../#pyzza');
-  assert.deepEqual(pyzza.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
-  assert.deepEqual(pyzza.actions[1].label, both('Ver cómo se calcula ↓', 'See how it is worked out ↓'));
-  assert.deepEqual(pyzza.capture, { src: home.app.src, alt: home.app.alt, caption: both('Costeo · Margarita', 'Costing · Margarita'), frame: 'window' });
-  assert.deepEqual(pyzza.figures.map((figure) => figure.value.es), ['11', '12', '53', '$50']);
+  assert.deepEqual(pyzza.description, both(
+    'Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio.',
+    'Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price.'
+  ));
+  assert.deepEqual(pyzza.back, { href: '../#pyzza', label: both('← Volver al portfolio', '← Back to the portfolio') });
+  assert.deepEqual(pyzza.pitch, both(
+    'Vendía pizzas veganas con quesos vegetales propios y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé la aplicación que hace esa cuenta y propone el precio de venta.',
+    'I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built the app that does that sum and proposes the sale price.'
+  ));
+  assert.deepEqual(pyzza.actions, [
+    { href: '#contacto', label: both('Hablemos', "Let's talk") },
+    { href: '#cuenta', label: both('Ver la cuenta ↓', 'See the sum ↓') }
+  ]);
   assert.deepEqual(home.page, { href: 'pyzza/', label: both('Continuar leyendo →', 'Continue reading →') });
 });
 
-test('R55 (S70): six numbered sections in order, the screens fifth', () => {
-  assert.deepEqual(pyzza.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'app', 'stack']);
-  pyzza.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
-  assert.deepEqual([pyzzaPart('app').name, pyzzaPart('app').title], [both('05 · Las pantallas', '05 · The screens'), both('Recetas y preparaciones', 'Recipes and preparations')]);
-});
-
-test('R55 (S11–S14, S84): four steps with no code beside the cropped ingredients window; four rule cards and four recalculation items', () => {
-  const steps = pyzzaPart('advisor').steps;
-  assert.deepEqual(steps.map((step) => step.lead.es), ['Cargar.', 'Actualizar.', 'Armar.', 'Vender.']);
-  assert.deepEqual(steps.map((step) => step.lead.en), ['Enter.', 'Update.', 'Build.', 'Sell.']);
-  assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code)), []);
-  assert.deepEqual(pyzzaPart('advisor').capture, {
-    src: 'assets/site/pyzza-ingredientes-lista.webp',
-    from: 'assets/site/pyzza-ingredientes.webp',
-    alt: both('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'),
-    caption: both('Ingredientes', 'Ingredients'),
-    frame: 'window'
+test('R55 (S7): the Margarita is served whole, described and with its price of 2021', () => {
+  assert.deepEqual(pyzza.served, {
+    src: 'assets/site/pyzza-pizza.webp',
+    alt: both('Pizza Margarita vegana con tomate, albahaca y orégano', 'Vegan Margarita pizza with tomato, basil and oregano'),
+    name: both('Margarita'),
+    price: both('$500'),
+    when: both('precio de 2021', '2021 price, in pesos')
   });
-  assert.ok(onlyOnThePage(pyzzaPart('advisor').capture.from), 'the ingredients capture left the panel');
-  assert.deepEqual(pyzzaPart('gates').cards.map((card) => card.title.es), ['La merma también se paga', 'Recetas dentro de recetas', 'El gas por minuto', 'Margen y redondeo']);
-  assert.deepEqual(pyzzaPart('safety').cuts.map((cut) => cut.title.es), ['Guarda el precio', 'Recalcula las preparaciones', 'Recalcula las pizzas', 'Actualiza la carta']);
 });
 
-test('R55, R58 (S71, S72): the rules section prints the Margarita receipt with its cards, and the recipes and preparations screens live only on this page', () => {
-  assert.deepEqual(pyzzaPart('gates').receipt.title, both('Margarita · costo real', 'Margarita · real cost'));
-  assert.equal(pyzzaPart('gates').receipt.rows.length, 7);
-  assert.deepEqual(pyzzaPart('app').screens.map(({ src, alt, caption, frame, title, text }) => [src, alt.es, caption, frame, title, text]), [
-    ['assets/site/pyzza-recetas.webp', 'Recetas con foto, ingredientes y precio de venta', both('Recetas', 'Recipes'), 'window',
-      both('Recetas', 'Recipes'), both('Cada pizza con su foto, sus ingredientes y su precio de venta.', 'Every pizza with its photo, its ingredients and its sale price.')],
-    ['assets/site/pyzza-preparaciones.webp', 'Preparaciones con su rendimiento y costo por unidad', both('Preparaciones', 'Preparations'), 'window',
-      both('Preparaciones', 'Preparations'), both('Cada preparación con su rendimiento y su costo por unidad.', 'Every preparation with its yield and its cost per unit.')]
+test('R55 (S6, S8, S11, S19, S20): the parts after the hero, each with its address, its heading and its lead', () => {
+  assert.deepEqual([pyzza.bill, pyzza.prices, pyzza.made, pyzza.contact].map(({ id, title }) => [id, title]), [
+    ['cuenta', both('La misma pizza, cortada por lo que cuesta', 'The same pizza, cut by what it costs')],
+    ['precios', both('Subí un precio y mirá la carta', 'Raise a price and watch the menu')],
+    ['app', both('No guarda ningún costo: lo calcula cada vez', 'It stores no cost: it works it out every time')],
+    ['contacto', both('¿Sabés cuánto te cuesta de verdad lo que vendés?', 'Do you know the real cost of what you sell?')]
   ]);
-  for (const { src } of pyzzaPart('app').screens) assert.ok(onlyOnThePage(src), `${src} left the panel`);
+  assert.deepEqual([pyzza.bill.lead, pyzza.prices.lead, ...pyzza.made.texts, pyzza.contact.text], [
+    both('El cliente ve una Margarita a $500. Pyzza! ve diez costos, y acá cada porción es tan ancha como el suyo.', 'The customer sees a Margarita for $500. Pyzza! sees ten costs, and here each portion is as wide as its own.'),
+    both('Los insumos cambiaban de precio seguido. La app vuelve a calcular las preparaciones, las once pizzas y la carta con cada precio nuevo. Acá hace lo mismo.', 'Supplies changed price often. With every new price the app works out the preparations, the eleven pizzas and the menu again. Here it does the same.'),
+    both('Cambiar un precio no obliga a corregir nada más. Cada costo sale del último precio de cada ingrediente en el momento de abrir la página, y los precios anteriores quedan guardados con su fecha.', 'Changing a price leaves nothing else to correct. Every cost comes from the latest price of each ingredient the moment the page opens, and the former prices are kept with their date.'),
+    both('La carta, con fotos y precios, es pública. El detalle de los costos queda detrás del inicio de sesión.', 'The menu, with photos and prices, is public. The cost breakdown stays behind the sign-in.'),
+    both('Puedo convertir tus recetas, insumos y precios en una herramienta que calcule el costo real y el precio de venta.', 'I can turn your recipes, supplies and prices into a tool that works out the real cost and the sale price.')
+  ]);
 });
 
-test('R55 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository or the image host', () => {
-  assert.deepEqual(pyzzaPart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript']);
-  assert.deepEqual(pyzza.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#pyzza']);
+test('R55 (S8): the bill has the ten costs of the Margarita in order, four of them with the rule of the app that shows there', () => {
+  assert.deepEqual(pyzza.bill.portions.map(({ name, value, note }) => [name.es, name.en, value.es, value.en, note?.es, note?.en]), [
+    ['Queso de papa', 'Potato cheese', '$41,66', '$41.66', 'Es otra receta. Rinde para cuatro pizzas y cada una paga su parte.', 'It is a recipe of its own. It makes enough for four pizzas, and each one pays its share.'],
+    ['Tomate', 'Tomato', '$41,26', '$41.26', 'Lleva 400 g y se pagan 421: el tomate rinde 95 %, y lo que se descarta también cuesta.', 'It takes 400 g and pays for 421: tomato yields 95%, and what is trimmed away costs money too.'],
+    ['Caja', 'Box', '$23,00', '$23.00', undefined, undefined],
+    ['Prepizza', 'Pizza base', '$21,40', '$21.40', 'Otra receta dentro de la receta, con su propia hora de horno.', 'Another recipe inside the recipe, with an hour of oven of its own.'],
+    ['Albahaca', 'Basil', '$17,50', '$17.50', undefined, undefined],
+    ['Salsa de tomate', 'Tomato sauce', '$11,78', '$11.78', undefined, undefined],
+    ['Aceite de oliva', 'Olive oil', '$5,80', '$5.80', undefined, undefined],
+    ['Orégano', 'Oregano', '$2,96', '$2.96', undefined, undefined],
+    ['Gas', 'Gas', '$1,06', '$1.06', '20 minutos de horno, por lo que consume y lo que vale el gas.', '20 minutes in the oven, by what it burns and what gas costs.'],
+    ['Sal', 'Salt', '$0,40', '$0.40', undefined, undefined]
+  ]);
+});
+
+test('R55 (S8): the ten costs add up to what making it costs, three times the cost shown is the margin, and that rounds to the menu\'s price', () => {
+  assert.deepEqual(pyzza.bill.totals, [
+    { label: both('Hacerla cuesta', 'Making it costs'), value: both('$166,82', '$166.82') },
+    { label: both('Con un margen de 200 %', 'With a 200% margin'), value: both('$500,46', '$500.46') },
+    { label: both('En la carta', 'On the menu'), value: both('$500'), note: both('redondeado a los $50 más cercanos', 'rounded to the nearest $50') }
+  ]);
+  const centsOf = (text) => Math.round(Number(text.en.slice(1)) * 100);
+  const [cost, margin] = pyzza.bill.totals.map(({ value }) => centsOf(value));
+  assert.equal(pyzza.bill.portions.reduce((sum, { value }) => sum + centsOf(value), 0), cost);
+  assert.equal(margin, 3 * cost);
+});
+
+test('R55 (S9): a price card on each of the six widest portions, a photo in five of them and one colour in the other five', () => {
+  assert.deepEqual(pyzza.bill.portions.map(({ src, tone, tag }) => [src ?? tone, tag?.es, tag?.en]), [
+    ['assets/site/pyzza-porcion-paparella.webp', 'Queso', 'Cheese'],
+    ['assets/site/pyzza-porcion-tomate.webp', 'Tomate', 'Tomato'],
+    ['box', 'Caja', 'Box'],
+    ['assets/site/pyzza-porcion-prepizza.webp', 'Prepizza', 'Base'],
+    ['assets/site/pyzza-porcion-albahaca.webp', 'Albahaca', 'Basil'],
+    ['assets/site/pyzza-porcion-salsa.webp', 'Salsa', 'Sauce'],
+    ['oil', undefined, undefined], ['herb', undefined, undefined], ['gas', undefined, undefined], ['salt', undefined, undefined]
+  ]);
+});
+
+test('R55 (S11, S12): six ingredients in order, each with its pack, its 2021 price and the ends of its slider; the three costs and the texts of the part', () => {
+  const { supplies, costs, pick, costsTitle, reset, menuTitle, before } = pyzza.prices;
+  assert.deepEqual(supplies.map(({ name, pack, price, lowest, highest }) => [name.es, name.en, pack.es, pack.en, price, lowest, highest]), [
+    ['Harina', 'Flour', 'el kilo', 'a kilo', 45, 23, 135],
+    ['Papa', 'Potato', 'el kilo', 'a kilo', 48, 24, 144],
+    ['Tomate', 'Tomato', 'el kilo', 'a kilo', 98, 49, 294],
+    ['Limón', 'Lemon', 'el kilo', 'a kilo', 150, 75, 450],
+    ['Levadura nutricional', 'Nutritional yeast', 'los 200 g', 'for 200 g', 385, 193, 1155],
+    ['Aceite de oliva', 'Olive oil', 'el medio litro', 'a half litre', 290, 145, 870]
+  ]);
+  assert.deepEqual(costs.map(({ name, value }) => [name, value]), [
+    [both('Prepizza', 'Pizza base'), both('$21,40', '$21.40')],
+    [both('Queso de papa', 'Potato cheese'), both('$41,66', '$41.66')],
+    [both('Una Margarita', 'One Margarita'), both('$166,82', '$166.82')]
+  ]);
+  assert.deepEqual([pick, costsTitle, reset, menuTitle, before], [
+    both('Ingrediente', 'Ingredient'), both('Lo que cuesta hacer', 'What it costs to make'), both('Volver a los precios de 2021', 'Back to the 2021 prices'),
+    both('La carta', 'The menu'), both('antes', 'was')
+  ]);
+});
+
+test('R55 (S15): what the menu says, in five sentences', () => {
+  assert.deepEqual(pyzza.prices.says, {
+    start: both('Estos son los precios de 2021, en pesos.', 'These are the 2021 prices, in Argentine pesos.'),
+    same: both('Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe.', 'The cost changed, but no price on the menu did: rounding to $50 absorbs it.'),
+    one: both('Cambia 1 de las 11 pizzas.', '1 of the 11 pizzas changes.'),
+    many: both('Cambian {n} de las 11 pizzas.', '{n} of the 11 pizzas change.'),
+    all: both('Cambian las 11 pizzas.', 'All 11 pizzas change.')
+  });
+});
+
+test('R55 (S13): the eleven pizzas in the order of the app, each with the toppings its menu says, its price of 2021 and a photo of its own', () => {
+  const { menu } = pyzza.prices;
+  assert.deepEqual(menu.map(({ name, toppings, price }) => [name.es, name.en, toppings.es, toppings.en, price]), [
+    ['Margarita', 'Margarita', 'Tomate, albahaca, orégano, oliva', 'Tomato, basil, oregano, olive oil', 500],
+    ['Fugazza', 'Fugazza', 'Cebolla rehogada, orégano, aceitunas verdes', 'Softened onion, oregano, green olives', 550],
+    ['Ratatouille', 'Ratatouille', 'Confit de tomate, zucchini, cebolla y berenjena', 'Confit of tomato, courgette, onion and aubergine', 550],
+    ['Espinaca y cherry', 'Spinach and cherry tomato', 'Espinaca, nuez moscada, cherrys salteados', 'Spinach, nutmeg, sautéed cherry tomatoes', 550],
+    ['Napolitana', 'Napolitana', 'Tomate, orégano, alcaparras, aceitunas verdes', 'Tomato, oregano, capers, green olives', 550],
+    ['Choclo y verdeo', 'Corn and spring onion', 'Salsa blanca vegana, choclo, cebolla de verdeo, aceitunas negras', 'Vegan white sauce, corn, spring onion, black olives', 600],
+    ['Funghi', 'Funghi', 'Champiñones, rúcula, aceitunas negras', 'Mushrooms, rocket, black olives', 600],
+    ['Tomate y ajo', 'Tomato and garlic', 'Tomate, ajo, orégano, perejil, aceitunas verdes', 'Tomato, garlic, oregano, parsley, green olives', 600],
+    ['Morrones asados', 'Roasted peppers', 'Conserva de morrón asado y ajo en aceite', 'Preserved roasted pepper and garlic in oil', 600],
+    ['Escabeche', 'Escabeche', 'Berenjena, zanahoria, cebolla y ajo en escabeche', 'Pickled aubergine, carrot, onion and garlic', 600],
+    ['Brócoli y morrón', 'Broccoli and red pepper', 'Brócoli, morrón asado, ajo, aceitunas negras', 'Broccoli, roasted pepper, garlic, black olives', 650]
+  ]);
+  assert.deepEqual(menu.map(({ src }) => src), ['margarita', 'fugazza', 'ratatouille', 'espinaca', 'napolitana', 'choclo', 'funghi', 'tomate-ajo', 'morrones', 'escabeche', 'brocoli'].map((id) => `assets/site/pyzza-carta-${id}.webp`));
+});
+
+test('R55 (S19): how it is made has its technologies and two windows, the panel\'s costing and the ingredients list, which is on no panel', () => {
+  assert.deepEqual(pyzza.made.chips, ['Python', 'Flask', 'Jinja', 'MySQL', 'Bootstrap', 'JavaScript'].map((name) => both(name)));
+  assert.deepEqual(pyzza.made.windows, [
+    { src: 'assets/site/pyzza-margarita.webp', alt: panel('pyzza').app.alt, caption: both('Costeo · Margarita', 'Costing · Margarita'), frame: 'window' },
+    { src: 'assets/site/pyzza-ingredientes-lista.webp', alt: both('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), caption: both('Ingredientes', 'Ingredients'), frame: 'window' }
+  ]);
+  assert.ok(onlyOnThePage('assets/site/pyzza-ingredientes-lista.webp'));
+});
+
+test('R55 (S1, S20, S21): its links are the way back, the two jumps, the mail and the portfolio; nothing names or links the repository or the image host', () => {
+  const links = (node) => (node && typeof node === 'object' ? [...(typeof node.href === 'string' ? [node.href] : []), ...Object.values(node).flatMap(links)] : []);
+  assert.deepEqual(links(pyzza), ['../#pyzza', '#contacto', '#cuenta', `mailto:${PROFILE.email}`, '../#pyzza']);
+  assert.deepEqual(pyzza.contact.actions.map(({ label }) => label), [both(PROFILE.email), both('Volver al portfolio', 'Back to the portfolio')]);
   assert.doesNotMatch(JSON.stringify(pyzza), /github|reimonlp|imgur|https?:/i);
 });
 
@@ -905,7 +1001,7 @@ test('R48, R64 (S1): there are eleven project pages, Mate, Tinta y Disparate inc
   assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu', 'disparate']);
 });
 
-test('R48 (S4), R49, R52, R53, R54, R55, R56, R57, R61: every page names its sections without the number their data carries', () => {
+test('R48 (S4), R49, R52, R53, R54, R56, R57, R61: every page with sections names its sections without the number their data carries', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -914,7 +1010,6 @@ test('R48 (S4), R49, R52, R53, R54, R55, R56, R57, R61: every page names its sec
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Moderación', 'Moderation'),
     both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')
   ]);
-  assert.deepEqual(sectionName(pyzzaPart('problem')), both('El problema', 'The problem'));
   assert.deepEqual(curso.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Las reglas', 'The rules'),
     both('Del código al calendario', 'From the code to the calendar'), both('Con qué está hecho', 'What it is built with')
