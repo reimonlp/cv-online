@@ -469,8 +469,9 @@ async function heroSaysAndShows() {
 // ---------- Flows ----------
 
 const flows = [];
-// `slow` flows go first, so that none is left running alone at the end.
-const flow = (name, check, { slow = false } = {}) => flows.push({ name, check, slow });
+// `seconds` is about how long a flow takes in CI, given for the long ones: they go first, and the shards share them out by it.
+// `pdf` marks the flows that read a PDF with poppler or zbar, tools CI installs in the first shard alone.
+const flow = (name, check, { seconds, pdf } = {}) => flows.push({ name, check, seconds, pdf });
 
 flow('Flow 1 — First visit', async () => {
   await open({ fresh: true });
@@ -692,7 +693,7 @@ flow('Flow 4 — Address follows the panel in view', async () => {
   await sleep(700);
   assert.equal(await evaluate(`Math.abs(document.getElementById('bdd-pipeline').getBoundingClientRect().top) < 2`), true, 'the page moved to the bdd-pipeline panel');
   assert.equal(await evaluate('location.hash'), '#bdd-pipeline');
-});
+}, { seconds: 30 });
 
 flow('Flow 5 — Keyboard', async () => {
   await open({ fresh: true });
@@ -972,7 +973,7 @@ flow('Flow 8 — Contrast', async () => {
   // The language kept goes back to Spanish.
   await open();
   await clickOn('[data-role="language-toggle"]');
-});
+}, { seconds: 55 });
 
 // Step 3: every text of every panel and of every project page as it is painted, with whatever is drawn under it or over it.
 // One flow for the panels and one for the pages in each language, so that none of them holds the suite up.
@@ -993,7 +994,7 @@ for (const language of ['es', 'en']) {
     await openIn('es');
     await reduceMotion(false);
     assert.deepEqual(dim, [], 'every text of the panels reaches 4.5 to 1 as it is painted');
-  }, { slow: true });
+  }, { seconds: 80 });
   flow(`Flow 8 — Contrast as it is painted: the project pages, ${language}`, async () => {
     const dim = [];
     await reduceMotion(true);
@@ -1005,7 +1006,7 @@ for (const language of ['es', 'en']) {
     await openIn('es');
     await reduceMotion(false);
     assert.deepEqual(dim, [], 'every text of the project pages reaches 4.5 to 1 as it is painted');
-  }, { slow: true });
+  }, { seconds: 95 });
 }
 
 flow('Flow 9 — Browser print', async () => {
@@ -1503,7 +1504,7 @@ flow('Flow 13 — Screenshot viewer', async () => {
     await open({ path: `${id}/` });
     assert.equal(await count('.enlarge, [data-role="zoom"]'), 0, `${id}/: its captures do not enlarge and do not say so`);
   }
-});
+}, { seconds: 40 });
 
 flow('Flow 14 — Germinator captures', async () => {
   const [capture] = panel('germinator').shots;
@@ -1808,7 +1809,7 @@ flow('Flow 16 — Reduced motion', async () => {
   }
   await reduceMotion(false);
   assert.deepEqual(faded, [], 'nothing fades in once a page is there');
-});
+}, { seconds: 35 });
 
 // How a page arrives with reduced motion: the view-transition animations it runs, and whatever fades or moves by itself
 // once the transition is over (seen on the frames that follow it). None expected of either.
@@ -2015,7 +2016,7 @@ flow('Flow 19 — Printable CV', async () => {
     assert.deepEqual(ENGLISH.filter((claim) => !printed.stdout.replace(/\s+/g, ' ').includes(claim)), [], 'cv-en.pdf says the same');
     assert.equal(printed.stdout.split('\f').filter((page) => page.trim()).length, 2, 'cv-en.pdf is two pages');
   }
-});
+}, { pdf: true });
 
 // What the network does to the image files: DevTools' Fetch domain pauses each request until the flow lets it go or fails it.
 const rules = [];
@@ -3543,7 +3544,7 @@ flow('Flow 29 — bdd-pipeline logo', async () => {
   const loaded = await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name)`);
   for (const file of [LIGHT_PLATE, PLATINUM_PLATE]) assert.ok(loaded.some((url) => url === `${ORIGIN}/assets/site/${file}`), `${file} loads from the site`);
   assert.deepEqual(loaded.filter((url) => !url.startsWith(ORIGIN)), [], 'no request leaves the site');
-});
+}, { seconds: 30 });
 
 flow('Flow 30 — bdd-pipeline panel: the detail button, no repository link, no terminal', async () => {
   const REPO = 'github.com/reimonlp/bdd-pipeline';
@@ -4133,7 +4134,7 @@ flow('Flow 35 — bdd-pipeline project page', async () => {
 
   // Step 17: nothing from outside the site.
   assert.deepEqual(await evaluate(`performance.getEntriesByType('resource').map((entry) => entry.name).filter((name) => !name.startsWith(location.origin))`), []);
-});
+}, { seconds: 40 });
 
 flow('Flow 36 — Germinator project page', async () => {
   const PATH = 'germinator/';
@@ -4566,7 +4567,7 @@ flow('Flow 37 — Tareas Hogar project page', async () => {
     await follow(selector);
     assert.equal(await evaluate(ADDRESS), address, `${selector} leads to ${address}`);
   }
-}, { slow: true });
+}, { seconds: 60 });
 
 flow('Flow 37 — Tareas Hogar project page: "Done" stays still and nothing moves under the row', async () => {
   // Where "Done" is, in the page's pixels, and where what is under the row starts, how tall the page is and how far it has scrolled.
@@ -4632,7 +4633,7 @@ flow('Flow 37 — Tareas Hogar project page: "Done" stays still and nothing move
   } finally {
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   }
-}, { slow: true });
+}, { seconds: 60 });
 
 flow('Flow 37 — Tareas Hogar project page: what the row does and forgets', async () => {
   try {
@@ -4716,7 +4717,7 @@ flow('Flow 37 — Tareas Hogar project page: what the row does and forgets', asy
     await reduceMotion(false);
     await send('Emulation.setTimezoneOverride', { timezoneId: '' });
   }
-}, { slow: true });
+}, { seconds: 60 });
 
 flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast and no scripts', async () => {
   const data = projectPage('tareas-hogar');
@@ -4851,7 +4852,7 @@ flow('Flow 37 — Tareas Hogar project page: keyboard, screen readers, contrast 
       await send('Emulation.setScriptExecutionDisabled', { value: false });
     }
   }
-}, { slow: true });
+}, { seconds: 60 });
 
 flow('Flow 38 — Turnero del CED project page', async () => {
   const PATH = 'turnero/';
@@ -5053,7 +5054,7 @@ flow('Flow 38 — Turnero del CED project page', async () => {
   await open({ path: PATH });
   await follow('#contacto .actions a:last-child');
   assert.equal(await evaluate(ADDRESS), '/#turnero');
-});
+}, { seconds: 25 });
 
 flow('Flow 39 — reiBOT project page', async () => {
   const PATH = 'reibot/';
@@ -5742,7 +5743,7 @@ flow('Flow 42 — Pyzza! project page', async () => {
       assert.deepEqual(paper, { ground: 'rgb(255, 255, 255)', glow: 'none', controls: 0, sections: 8, frames: 4, header: 4, images: 4, tilted: 0, ink: ['rgb(17, 17, 17)'], receipt: true }, `${size} ${language}: the printed page`);
     }
   }
-});
+}, { seconds: 25 });
 
 flow('Flow 43 — Centro de Estudiantes project page', async () => {
   const PATH = 'centro-estudiantes/';
@@ -6289,7 +6290,7 @@ flow('Flow 45 — Menú panel and project page', async () => {
   // `npm run check:cv`: two A4 sheets, the contact data and the QR.
   const checked = spawnSync(process.execPath, ['scripts/check-cv.mjs'], { encoding: 'utf8' });
   assert.equal(checked.status, 0, `check:cv: ${checked.stdout}${checked.stderr}`);
-});
+}, { seconds: 60, pdf: true });
 
 flow('Flow 46 — Panels variety', async () => {
   // Each project panel's protagonist, and the copy it is set against.
@@ -6751,9 +6752,9 @@ const transitions = async (languages, sizes, half) => {
 for (const language of ['es', 'en']) {
   for (const size of ['1440x900', '768x1024', '390x844']) {
     for (const half of HALVES) {
-      flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${half} of ${HALVES.length}`, () => transitions([language], [size], half), { slow: true });
+      flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${half} of ${HALVES.length}`, () => transitions([language], [size], half), { seconds: 150 });
     }
-    flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${BY_THE_SEAL}`, () => transitions([language], [size], BY_THE_SEAL), { slow: true });
+    flow(`Flow 47 — Transitions between a panel and its page: ${language} ${size}, ${BY_THE_SEAL}`, () => transitions([language], [size], BY_THE_SEAL), { seconds: 45 });
   }
 }
 flow('Flow 47 — Transitions between a panel and its page: a direct visit and a new tab', () => transitions([], []));
@@ -6885,7 +6886,7 @@ flow('Flow 48 — Language from the first frame', async () => {
   } finally {
     await network(false);
   }
-});
+}, { seconds: 70 });
 
 flow('Flow 49 — Addresses with no language', async () => {
   // Opens an address as typed and waits for the page it sends to; what it asked for comes from the browser's own history.
@@ -7363,7 +7364,7 @@ flow('Flow 51 — Mate, Tinta y Disparate project page', async () => {
   } finally {
     await send('Emulation.setScriptExecutionDisabled', { value: false });
   }
-}, { slow: true });
+}, { seconds: 75 });
 
 // ---------- Run ----------
 

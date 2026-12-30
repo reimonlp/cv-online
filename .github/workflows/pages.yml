@@ -41,15 +41,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: npm ci
-      # Flow 45 runs check:cv, which needs the same tools as in `build`.
-      - run: sudo apt-get update && sudo apt-get install -y poppler-utils zbar-tools ghostscript
+      # The flows that read a PDF need the same tools as `build`, and e2e/workers.mjs puts them all in the first shard.
+      - if: matrix.shard == 1
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils zbar-tools ghostscript
       - run: npm run build
       - run: npm run qa -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 

@@ -10,12 +10,27 @@ export const isWorker = () => process.argv.includes(WORKER);
 // QA_BROWSERS sets how many run at once. Six on a machine with 4 cores and 16 GB left it almost without memory.
 const browsers = () => Number(process.env.QA_BROWSERS) || Math.max(1, Math.min(3, availableParallelism() - 1));
 
-// `--shard=2/4` runs the second of the four parts CI splits the suite into, each on a machine of its own.
+// `--shard=2/8` runs the second of eight parts: CI runs each on a machine of its own.
 function shardOf(args) {
   const given = args.find((arg) => arg.startsWith('--shard'));
   if (given === undefined) return { shard: 1, shards: 1 };
   const [, shard, shards] = (/^--shard=(\d+)\/(\d+)$/.exec(given) ?? []).map(Number);
   return shard >= 1 && shard <= shards ? { shard, shards } : null;
+}
+
+// About how long a flow takes when it does not say, in seconds.
+const SHORT = 12;
+
+// The flows of one shard, the longest first so that none is left running alone at the end. Each goes to the shard with
+// the least to do, so the shards end at about the same time; those that read a PDF go all to the first, the only one
+// where CI installs the tools for it.
+function dealt(flows, { shard, shards }) {
+  const loads = Array(shards).fill(0);
+  return flows.toSorted((a, b) => b.seconds - a.seconds).filter(({ seconds, pdf }) => {
+    const at = pdf ? 0 : loads.indexOf(Math.min(...loads));
+    loads[at] += seconds;
+    return at === shard - 1;
+  });
 }
 
 /**
@@ -25,7 +40,7 @@ function shardOf(args) {
 export async function shareFlows(script, args) {
   const part = shardOf(args);
   if (!part) {
-    console.error('--shard takes a part and how many there are: --shard=2/4');
+    console.error('--shard takes a part and how many there are: --shard=2/8');
     return 1;
   }
   const numbers = args.filter((arg) => !arg.startsWith('--'));
@@ -41,8 +56,7 @@ export async function shareFlows(script, args) {
     let current;
     worker.on('message', ({ flows, ok }) => {
       if (flows) {
-        // Dealt out after the sort, so that every shard gets its share of the slow ones.
-        queue ??= flows.filter(wanted).sort((a, b) => b.slow - a.slow).filter((_, at) => at % part.shards === part.shard - 1);
+        queue ??= dealt(flows.filter(wanted), part);
         known.resolve();
       } else {
         ran.push(current.name);
@@ -78,7 +92,7 @@ export async function workFlows(flows) {
   process.once('disconnect', () => process.exit(1));
   const next = (message) => new Promise((done) => { process.once('message', ({ run }) => done(run)); process.send(message); });
   let passed = true;
-  let index = await next({ flows: flows.map(({ name, slow = false }, at) => ({ index: at, name, slow })) });
+  let index = await next({ flows: flows.map(({ name, seconds = SHORT, pdf = false }, at) => ({ index: at, name, seconds, pdf })) });
   while (index !== null) {
     const { name, check } = flows[index];
     let ok = true;

@@ -43,7 +43,7 @@ function suite(flows, { teardown = '' } = {}) {
 
 const numbered = (count) => `for (let n = 1; n <= ${count}; n++) flow('Flow ' + n + ' — a', ran('Flow ' + n));`;
 
-const withSlowOnes = `${numbered(8)} flow('Flow 9 — b, es', ran('9 es'), { slow: true }); flow('Flow 9 — b, en', ran('9 en'), { slow: true });`;
+const withSlowOnes = `${numbered(8)} flow('Flow 9 — b, es', ran('9 es'), { seconds: 60 }); flow('Flow 9 — b, en', ran('9 en'), { seconds: 60 });`;
 
 test('every flow runs once, shared out among the browsers', (t) => {
   const site = suite(withSlowOnes);
@@ -56,11 +56,17 @@ test('every flow runs once, shared out among the browsers', (t) => {
   assert.equal(out.at(-1), 'QA: 9 flujos corridos en el navegador', 'the parts of a flow count as one');
 });
 
-test('the slow flows are handed out first', (t) => {
+test('the longest flows are handed out first', (t) => {
   const site = suite(withSlowOnes);
   t.after(site.remove);
   // One browser: several write down what they run in any order.
   assert.deepEqual(site.run(1).ran, ['9 es', '9 en', ...Array.from({ length: 8 }, (_, n) => `Flow ${n + 1}`)]);
+});
+
+test('a flow with no length given goes after the ones known to be longer, and before the ones known to be shorter', (t) => {
+  const site = suite(`flow('Flow 1 — a', ran('5'), { seconds: 5 }); flow('Flow 2 — a', ran('none')); flow('Flow 3 — a', ran('40'), { seconds: 40 }); flow('Flow 4 — a', ran('90'), { seconds: 90 });`);
+  t.after(site.remove);
+  assert.deepEqual(site.run(1).ran, ['90', '40', 'none', '5']);
 });
 
 test('numbers pick their flows, with no more browsers than flows to run', (t) => {
@@ -81,6 +87,25 @@ test('the shards of a run take every flow once between them, the slow ones share
   });
   assert.deepEqual(ran.flat().sort(), ['9 en', '9 es', ...Array.from({ length: 8 }, (_, n) => `Flow ${n + 1}`)]);
   assert.deepEqual(ran.map((names) => names.filter((name) => name.startsWith('9')).length), [1, 1, 0]);
+});
+
+// What each of the shards of a run of `flows` ran.
+const shared = (t, flows, shards) => Array.from({ length: shards }, (_, at) => {
+  const site = suite(flows);
+  t.after(site.remove);
+  return site.run(1, `--shard=${at + 1}/${shards}`).ran;
+});
+
+test('each shard gets about the same length of flows, and not the same number', (t) => {
+  const lengths = [100, 60, 50, 40, 30, 20];
+  const flows = lengths.map((seconds, at) => `flow('Flow ${at} — a', ran('${seconds}'), { seconds: ${seconds} });`).join(' ');
+  assert.deepEqual(shared(t, flows, 3), [['100'], ['60', '30', '20'], ['50', '40']]);
+});
+
+test('the flows that read a PDF are all in the first shard, which gets less of the rest', (t) => {
+  const flows = `flow('Flow 1 — a', ran('long'), { seconds: 90 }); ${[2, 3].map((n) => `flow('Flow ${n} — a', ran('pdf ${n}'), { seconds: 50, pdf: true });`).join(' ')} flow('Flow 4 — a', ran('short'), { seconds: 40 });`;
+  assert.deepEqual(shared(t, flows, 2), [['long', 'pdf 2', 'pdf 3'], ['short']]);
+  assert.deepEqual(shared(t, flows, 1), [['long', 'pdf 2', 'pdf 3', 'short']], 'a run in one part takes them all');
 });
 
 test('a shard that is not one of the run is an error, not a green run', (t) => {
