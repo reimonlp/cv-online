@@ -1,10 +1,12 @@
-# Package: tareas-page
+# tareas-page
 
 The Tareas Hogar project page (R50) is redesigned from its content: it behaves like the app it presents and leaves the shared skeleton of sections, figures and callout.
 
 The implementation is the approved design gate sample, commit `739ecc9` of branch `feat/tareas-page-flow` (worktree `../cv-worktrees/tareas-page`), not on master: read it there. It is merged into the roles' branch after the scenarios are approved and before core (`docs/pipeline/design-gate.md` step 6). Its texts are in `src/core/page-tareas-hogar.mjs`, the rules of the row in `src/core/chore.mjs`, its behaviour in `src/ui/chore.mjs`, its layout in `tareasLayout` of `src/ui/project.mjs` and its styles in the `th-` block of `src/ui/project.css`.
 
 The task it belongs to: `odd/tasks/tareas-page.md`.
+
+## Specs
 
 ## Decisions
 
@@ -34,6 +36,32 @@ The task it belongs to: `odd/tasks/tareas-page.md`.
 ## Open questions
 
 None.
+
+## Artifacts
+
+### Traceability (@s ↔ test)
+
+## core
+Allowed edits (add `acceptance/oracle.ts` when a list it mirrors from `src/core/` changes):
+
+## acceptance
+Allowed edits:
+
+## ui
+Allowed edits:
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, print, `dist/` contents, counts):
+
+## cleaner
+Files to clean (the ones this feature changes):
+
+## architect
+Boundaries to check, and the invariants worth a property test:
+
+## hardener
+Core files and features to mutate:
+
+## qa
+New or changed flows, and what only QA covers:
 
 ## Log
 
