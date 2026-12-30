@@ -47,9 +47,7 @@ The task it belongs to: `odd/tasks/tareas-page.md`.
 
 ## Open questions
 
-- **Q1** (analyst, for the user). "Hecho" moves when it is pressed: "Paso anterior" appears before it, as in the app (its spec, §6.1). Pressing again in the same place lands on "Paso anterior" and goes back to the first step, over and over. Measured on the sample in 11 of 14 cases (seven sizes from 360x640 to 1920x1080, two languages).
-  - **a** (recommended): "Hecho" keeps its place. The step's buttons go on a line of their own under it, at the right, in the app's order. Tried on a copy of the sample: three presses in one place complete the chore in the 14 cases. The row looks different from the approved sample.
-  - **b**: it stays as approved and as in the app. Whoever presses twice without moving goes back a step.
+None (Q1, on whether "Hecho" stays still, is answered by D33).
 
 ## Artifacts
 
