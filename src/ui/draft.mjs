@@ -1,7 +1,7 @@
 // The visitor's answer on the workshop's page: what is typed in the panel's sheet shows, as it is typed, in the
 // repository's file, on the site's sheet and on the clothesline that closes the page. Nothing leaves the browser.
 import { publishAnswer } from '../core/answer.mjs';
-import { fileLine } from './project.mjs';
+import { fileLine, onPageShow } from './project.mjs';
 
 export function enableDraft(document, before) {
   const field = document.querySelector('[data-role="answer"]');
@@ -19,9 +19,5 @@ export function enableDraft(document, before) {
   // Nothing typed outlives the visit (R64): a reload may bring the field back filled, and Back the whole page as it was
   // left. What is typed while the page is still loading stays.
   startOver();
-  const view = document.defaultView;
-  const onShow = ({ persisted }) => { if (persisted || !typed) startOver(); };
-  view.addEventListener('pageshow', onShow);
-  // A redraw in the other language brings a field of its own: this one, with what was typed in it, is let go.
-  document.addEventListener('project:change', () => view.removeEventListener('pageshow', onShow), { once: true });
+  onPageShow(document, ({ persisted }) => { if (persisted || !typed) startOver(); });
 }

@@ -1,6 +1,7 @@
 // The chore of Tareas Hogar's page: the row, the reason beside it and the history follow what the visitor does. The row
 // is written whole by the page; this shows the part each moment needs. Nothing is stored, and nothing leaves the browser.
 import { FRESH, hourOf, nextChore, returnDate } from '../core/chore.mjs';
+import { onPageShow } from './project.mjs';
 
 // A live region is written only when what it says changes, so nothing is announced on arrival.
 const write = (node, text) => { if (node.textContent !== text) node.textContent = text; };
@@ -26,10 +27,13 @@ export function enableChore(document, chore, language) {
     find('history-empty').hidden = Boolean(done);
     find('history-hour').textContent = done ? hourOf(now) + (done === 'minimum' ? ` ${say(chore.history.minimum)}` : '') : '';
   };
-  const act = (action, focus) => () => {
-    const before = state;
+  const apply = (action) => {
     state = nextChore(state, action, chore.steps.length);
     show();
+  };
+  const act = (action, focus) => () => {
+    const before = state;
+    apply(action);
     // The button just pressed is gone: the keyboard goes on from what took its place.
     if (Boolean(before.done) !== Boolean(state.done)) find(state.done ? 'chore-undo' : 'chore-done').focus({ preventScroll: true });
     else if (focus && find('chore-previous').hidden) find(focus).focus({ preventScroll: true });
@@ -39,17 +43,10 @@ export function enableChore(document, chore, language) {
   find('chore-previous').addEventListener('click', act('previous', 'chore-done'));
   find('chore-minimum').addEventListener('click', act('minimum'));
   find('chore-undo').addEventListener('click', act('undo'));
-  check.addEventListener('change', () => {
-    state = nextChore(state, state.done ? 'undo' : 'complete', chore.steps.length);
-    show();
-  });
+  check.addEventListener('change', () => apply(state.done ? 'undo' : 'complete'));
   for (const control of row.querySelectorAll('[disabled]')) control.disabled = false;
   show();
 
   // Nothing of the row outlives the visit (R50): Back brings the whole page as it was left.
-  const view = document.defaultView;
-  const onShow = ({ persisted }) => { if (persisted) { state = FRESH; show(); } };
-  view.addEventListener('pageshow', onShow);
-  // A redraw in the other language brings a row of its own: this one is let go.
-  document.addEventListener('project:change', () => view.removeEventListener('pageshow', onShow), { once: true });
+  onPageShow(document, ({ persisted }) => { if (persisted) { state = FRESH; show(); } });
 }

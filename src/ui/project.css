@@ -1195,9 +1195,9 @@ body.tareas-hogar {
 .th-late .th-lead { margin-top: 32px; }
 
 /* The rules, each beside how solid what holds it is. */
-.th-rules ul { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+:is(.th-rules, .th-removed) ul { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .th-rules li { display: grid; gap: 8px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
-.th-rules h3 { margin: 0; font-size: clamp(24px, 2.7vw, 34px); line-height: 1.15; letter-spacing: -.015em; }
+:is(.th-rules, .th-screens, .th-removed) h3 { margin: 0; font-size: clamp(24px, 2.7vw, 34px); line-height: 1.15; letter-spacing: -.015em; }
 .th-rules li p { max-width: 34em; margin: 0; font-size: 18px; line-height: 1.55; }
 .th-rules b { color: var(--c); }
 .th-unknown { max-width: 27em; margin: 36px 0 0; font-size: clamp(20px, 2vw, 25px); line-height: 1.45; }
@@ -1207,12 +1207,10 @@ body.tareas-hogar {
 .th-screens ul { display: grid; gap: 56px; margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; }
 .th-screens li { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 24px; align-items: center; }
 .th-screens figure { margin: 0; }
-.th-screens h3, .th-removed h3 { margin: 0; font-size: clamp(24px, 2.7vw, 34px); line-height: 1.15; letter-spacing: -.015em; }
 .th-screens li p { max-width: 24em; margin: 8px 0 0; font-size: 18px; line-height: 1.55; }
 
 /* What came out, as the app leaves a finished task: checked, struck and dimmed. */
 .th-removed { padding-top: 0; }
-.th-removed ul { margin: clamp(36px, 5vw, 64px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
 .th-removed li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 18px; padding: 20px 0; border-bottom: 1px solid var(--rule); }
 .th-removed i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 5px; background: var(--c); color: #fff; font: 700 18px/1 var(--font); }
 .tareas-hogar .th-removed h3 { color: var(--muted); font-weight: 400; }

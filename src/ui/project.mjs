@@ -236,6 +236,14 @@ function reibotLayout(document, page, language) {
   ];
 }
 
+// Calls `listener` each time the page is shown, a return from the back/forward cache included, until the page is drawn in
+// the other language: what is drawn then is new, and sets a listener of its own.
+export function onPageShow(document, listener) {
+  const view = document.defaultView;
+  view.addEventListener('pageshow', listener);
+  document.addEventListener('project:change', () => view.removeEventListener('pageshow', listener), { once: true });
+}
+
 // Pyzza!: the panel's charcoal with its tomato and Python glows. The wordmark takes the top and the
 // costing window straightens under it; the figures read as the menu, the rules surround the receipt
 // they produce, and the chain of a price change runs left to right.

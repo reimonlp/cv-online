@@ -364,8 +364,7 @@ export const isAbout = (angle: number, wanted: number) => Math.abs(angle - wante
 /** R50: the page shows no count of scenarios: a figure before the word, with at most one word between ("850 Gherkin scenarios"), in either language. */
 export const SCENARIO_COUNT = /\d[\d.,]*\s*(?:\S+\s+)?(escenarios?|scenarios?)\b/i;
 
-/** R50: a pill has its ends fully round (a radius of at least half its height); a rounded square has soft corners short of that, so it is no ring. */
-export const isPill = (radius: number, height: number) => radius >= height / 2;
+/** A rounded square has soft corners, short of the fully round ones of a ring. */
 export const isRoundedSquare = (radius: number, width: number, height: number) => width === height && radius > 0 && radius < width / 2;
 
 // ---------- The Menú page's own layout, the app's open recipe (R57), written from the spec ----------
