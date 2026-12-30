@@ -10,7 +10,7 @@ The Tareas Hogar page redesigned from its content. Package: `docs/pipeline/paque
 ## Tasks
 
 - [x] **T1** (S1, S2) the sample, by `docs/pipeline/design-gate.md`: both languages, captures at desktop and phone; stop for the approval.
-- [ ] **T2** (S1) the BDD pipeline, from spec-writer to qa.
+- [x] **T2** (S1) the BDD pipeline, from spec-writer to qa.
 
 ## Log
 
@@ -19,3 +19,5 @@ The Tareas Hogar page redesigned from its content. Package: `docs/pipeline/paque
 - **L3** (2026-12-30) The sample approved (package, L3): on to T2.
 - **L4** (2026-12-30) The analyst's two findings answered by the user (package, L4). Rules (R50), 57 scenarios and QA Flow 37 written; they wait for the user's approval before core.
 - **L5** (2026-12-30) The scenarios and the QA flow approved (package, L5): on to core.
+- **L6** (2026-12-30) Implementation done, from core (`b2e8dff`) to QA (`4d5c93b`), every gate green, and synced to the local `master`; not pushed. QA ran the whole suite and Flow 37 in a loopback-only network. Not checked: a real screen reader, Firefox, Safari, real phones.
+- **L7** (2026-12-30) Open, older than this feature: a page restored from the back/forward cache does not catch the promises of its arriving transition (`pagereveal` with `once` in `src/ui/flow.mjs`), so resizing the window during that transition leaves an uncaught `InvalidStateError` in the console (6 of 20 on `master`); the page stays right. A second `pagereveal` listener that calls `quiet` brought it to 0 of 20 in a copy. Hiding the tab during a transition gives the same error even so.
