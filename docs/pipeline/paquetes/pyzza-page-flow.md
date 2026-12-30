@@ -19,6 +19,7 @@ A Margarita with its price; the same Margarita cut by what each part costs, besi
 - L1 (2026-12-30): the user, on the pages to redesign from their content: «me encanto lo q hiciste con la pagina de mate tinta disparate, justamente lo q te venia pidiendo q el diseño se adaptara al contenido y no al reves». Pyzza! was second in the order proposed, after Tareas Hogar.
 - L2 (2026-12-30): «mientras sigamos con la muestra de pyzza!»
 - L3 (2026-12-30): the sample was shown on desktop and phone, told what was not run, that the unit tests of the old page are red on the branch and that the page's script carries the amounts of the potato cheese recipe; asked whether to approve the design and whether to publish the amounts, the user answered, verbatim: «si, aprobado, publicá las cantidades y seguí con el pipeline».
+- L4 (2026-12-30): shown the rules of the menu with examples, the 73 scenarios, what changes from the sample and the two menu lines of D40; asked «¿Aprobás los escenarios, con esas dos líneas de la carta, y sigo con la implementación?», the user answered, verbatim: «si, aprobado, seguí con la implementación».
 
 ## Decisions
 
