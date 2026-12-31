@@ -13,6 +13,7 @@ import { flowSteps } from './flow';
 import { browserSteps } from './own-page';
 import { tareasSteps } from './tareas';
 import { pyzzaSteps } from './pyzza';
+import { cursoSteps } from './curso';
 import { tendalSteps } from './tendal';
 import { heroSteps } from './hero';
 import { lookSteps } from './look';
@@ -730,6 +731,7 @@ const project = projectSteps(helpers);
 const tendal = tendalSteps(helpers, project.hasFocusRing);
 const tareas = tareasSteps(helpers, { hasFocusRing: project.hasFocusRing, touchTarget: project.touchTarget });
 const pyzza = pyzzaSteps(helpers, { touchTarget: project.touchTarget });
+const curso = cursoSteps(helpers);
 const flow = flowSteps(helpers);
 const hero = heroSteps(helpers);
 const look = lookSteps(helpers);
@@ -1204,6 +1206,7 @@ const definitions: StepDefinition[] = [
   ...tendal,
   ...tareas,
   ...pyzza,
+  ...curso,
   ...browserSteps,
   ...flow,
   ...hero,
@@ -3092,7 +3095,7 @@ const definitions: StepDefinition[] = [
     if (names[0] !== from || !names.includes(to)) fail(`The gradient names ${JSON.stringify(names)}`);
   } },
   // An outline step whose state is an example value: the piece is shown or hidden.
-  { pattern: /^the (?!bdd-pipeline )(.+) is (<state>)$/, run: (w, name, state) => {
+  { pattern: /^the (?!bdd-pipeline |field of the )(.+) is (<state>)$/, run: (w, name, state) => {
     const found = piece(w.document, name);
     if (state === 'shown' ? !isShown(w.sheet, found, w.media) : state === 'hidden' ? !isHidden(w.sheet, found, w.media) : fail(`Unknown state "${state}"`)) fail(`${name} is not ${state}`);
   } },

@@ -12,6 +12,7 @@ import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { createStylesheet, mediaMatches, parseStylesheet, type Stylesheet } from './css';
 import { animates, shownElement, shownText } from './pieces';
 import { builtFile, openBuilt, type BuiltPage } from './built';
+import { cursoTexts } from './curso';
 import { SUBJECTS, type Helpers } from './project';
 import { SITE_ADDRESS, createWorld, pageAddress, placeOf, type Navigation, type PortfolioWorld } from './world';
 
@@ -59,11 +60,11 @@ const SHARED: Record<string, Record<string, { panel: string; page: string }>> = 
     'figure lines': { panel: '.poster-stats', page: '.cs-stats' }
   },
   'Curso Inicial': {
-    window: { panel: '.browser', page: '.ci-window .browser' },
+    // The window of the panel becomes the page's month, its title included.
+    window: { panel: '.browser', page: '.ci-sheet' },
     seal: { panel: '.seal', page: '.ci-seal' },
     title: { panel: 'h2', page: 'h1' },
-    label: { panel: '.kicker', page: '.ci-hero .kicker' },
-    'ghost "16"': { panel: '.ghost', page: '.ci-ghost' }
+    label: { panel: '.kicker', page: '.ci-hero .kicker' }
   },
   'Cinema CEFI': {
     screen: { panel: '.cinema-screen .screen', page: '.cn-screen .screen' },
@@ -209,7 +210,7 @@ export function flowSteps(h: Helpers): StepDefinition[] {
     if (description !== head.description) problems.push(`its description is "${description}"`);
     const other: Language = language === 'es' ? 'en' : 'es';
     const pairs = pairsOf(ref).map((pair) => ({ es: clean(pair.es), en: clean(pair.en) }));
-    const visible = visibleText(w, view);
+    const visible = view.sheet.still(() => visibleText(w, view));
     const left = pairs.find((pair) => pair.es !== pair.en && pair[other].length >= 8 && visible.includes(pair[other]) && !pairs.some((item) => item[language].includes(pair[other])));
     if (left) problems.push(`it shows "${left[other]}"`);
     return problems;
@@ -229,8 +230,12 @@ export function flowSteps(h: Helpers): StepDefinition[] {
   const showsAll = (view: View, ref: Ref, language: Language) => {
     const read = readable(view);
     const running = ref.id ? '' : shownByRunning(language);
+    // Curso Inicial fills the gaps of its texts with the group it arrives at, and says of a name that does not exist only when one is typed (R53).
+    const course = ref.id === 'curso-inicial' ? cursoTexts(language) : undefined;
     for (const pair of pairsOf(ref).filter((item) => ref.id || running.includes(clean(item[language])))) {
-      const wanted = clean(pair[language]);
+      const own = course ? course.filled(pair[language]) : pair[language];
+      if (own === null) continue;
+      const wanted = clean(own);
       // Tareas Hogar's ten texts of a later moment are no part of the page as it arrives (R50), nor are Pyzza!'s six (R55); the
       // data holds the one of several pizzas with a mark where the number goes.
       const later = (ref.id === 'tareas-hogar' && TAREAS_LATER_TEXTS[language].includes(wanted))
@@ -437,14 +442,14 @@ export function flowSteps(h: Helpers): StepDefinition[] {
       if (strays.length) fail(`${strays.length} elements outside the panel carry a name`);
     } },
     // The pieces of the pages that cross with the fade: none of them, nor anything inside, carries a name (R59).
-    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|figures band|week row|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|pizza|cut pizza|bill|menu|window|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|Pyzza!|<project>) project page carries a transition name$/, run: (w, piece, project) => {
+    { pattern: /^no (leaf of traces|figure|section|summary of the run|rail|election row|margin note of the election|field|button of the division|classroom|grid|four bits|app's window|letter board|ticket|film strip|billboard|projector's beam|call|monitor|receipt|pitch|header button|row of the chore|phone of a section|band|month window|shopping list|merge|rope|hung flyer|hung card|sheet|piece on the clothesline|moment after the first|pizza|cut pizza|bill|menu|window|<piece>) of the (bdd-pipeline|Germinator|Centro de Estudiantes|Curso Inicial|Cinema CEFI|Turnero|Tareas Hogar|Menú|Mate, Tinta y Disparate|Pyzza!|<project>) project page carries a transition name$/, run: (w, piece, project) => {
       if (piece === '<piece>' || project === '<project>') return;
       const page = pageView(w, subjectOf(project).id);
       const pieces: Record<string, Record<string, string>> = {
         'bdd-pipeline': { 'summary of the run': 'main .bd-checks', rail: 'main .bd-rail', section: 'main .bd-rail > .part' },
         Germinator: { 'leaf of traces': 'main .gm-leaf', figure: 'main .gm-taps > li', section: 'main .gm-bus > section' },
         'Centro de Estudiantes': { section: 'main section.part', 'election row': 'main .cs-count > li', 'margin note of the election': 'main .cs-tally' },
-        'Curso Inicial': { 'figures band': 'main .ci-header', 'week row': 'main .ci-week' },
+        'Curso Inicial': { pitch: 'main .ci-copy .pitch', field: 'main .ci-ask input', 'button of the division': 'main .ci-ask button', classroom: '#aula', grid: '#grilla', 'four bits': '#codigo', "app's window": '#original .browser' },
         'Cinema CEFI': { 'letter board': 'main .cn-marquee', ticket: 'main .cn-programme > .part > .tag, main .cn-tickets > li', 'film strip': 'main .cn-strip', billboard: 'main .cn-billboard', "projector's beam": 'main .cn-beam' },
         Turnero: { call: 'main .tn-call', section: 'main .tn-room > .part', monitor: 'main .tn-monitor', receipt: 'main .tn-receipt', figure: 'main .tn-facts li', pitch: 'main .tn-card .pitch', 'header button': 'main .tn-card .actions a, main .tn-card .actions button' },
         'Tareas Hogar': { pitch: 'main .th-copy .pitch', 'header button': 'main .th-start a', 'row of the chore': '#tarea .th-chore', section: 'main > section:not(.th-hero)', 'phone of a section': '#pantallas figure' },

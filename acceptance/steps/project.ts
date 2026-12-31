@@ -13,6 +13,7 @@ import { webpSize } from './photo-files';
 import { heroPhotoInScreen } from './photo-layout';
 import { retiredReceipt, animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
 import { pyzzaMoments, pyzzaWritten } from './pyzza';
+import { courseContrast, cursoTexts } from './curso';
 import { laterMoments } from './tareas';
 import { readsOnRuledPage } from './tendal';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
@@ -36,7 +37,7 @@ export const SUBJECTS = [
   { name: 'Turnero', id: 'turnero', panel: 'turnero', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // reiBOT's title is set in mono, as its panel's (R46); its section headings carry Space Grotesk.
   { name: 'reiBOT', id: 'reibot', panel: 'reibot', chapter: 'UNLP', mono: 'main .tag', controls: 6, display: 'main h2' },
-  { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
+  { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', controls: 6 },
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food". Its title is the wordmark, in its own lettering (R13).
   { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', controls: 6 },
@@ -61,7 +62,7 @@ const PAGE_MARK = '<page>';
 
 // Where each page that prints its figures as lines of text keeps them (a number in bold, then its words).
 const FIGURE_LINES: Record<string, string> = {
-  'bdd-pipeline': 'main .bd-checks > li', 'curso-inicial': 'main .ci-header > li', cinema: 'main .cn-marquee > li',
+  'bdd-pipeline': 'main .bd-checks > li', cinema: 'main .cn-marquee > li',
   'centro-estudiantes': 'main .cs-stats > li', turnero: 'main .tn-facts > li', menu: 'main .mn-facts > li',
   germinator: 'main .gm-taps > li', reibot: 'main .rb-facts > li'
 };
@@ -94,7 +95,6 @@ export function projectSteps(h: Helpers): {
   const onGerminator = (w: World) => idOf(w) === 'germinator';
   const onBddPage = (w: World) => idOf(w) === 'bdd-pipeline';
   const onCentroPage = (w: World) => idOf(w) === 'centro-estudiantes';
-  const onCoursePage = (w: World) => idOf(w) === 'curso-inicial';
   const onCinemaPage = (w: World) => idOf(w) === 'cinema';
   const header = (w: World) => query(w, 'main .rb-hero, main .pz-hero, main .gm-hero, main .cs-hero, main .ci-hero, main .cn-hero, main .bd-hero, main .tn-hero, main .th-hero, main .mn-hero, main .md-hero');
   const sections = (w: World) => Array.from(main(w).querySelectorAll('section'));
@@ -104,7 +104,7 @@ export function projectSteps(h: Helpers): {
   const lastSection = (w: World) => Array.from(main(w).querySelectorAll('section')).at(-1) ?? fail('The page has no section');
   // What a figure of the header says: a line of text.
   const figureOf = (w: World, at: string) => {
-    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts, Tareas Hogar's and Menú's quiet lines, the taps of Germinator's trace and the facts of reiBOT's message).
+    // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts, Tareas Hogar's and Menú's quiet lines, the taps of Germinator's trace and the facts of reiBOT's message).
     const bold = FIGURE_LINES[idOf(w)];
     if (bold) {
       const item = nth(all(w, bold), at, 'figure');
@@ -114,10 +114,10 @@ export function projectSteps(h: Helpers): {
     return fail('The page has no figures');
   };
   // The accent shows on the numbers of the figures, or on the sender of reiBOT's message, and on the name lines.
-  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [...all(w, 'main .gm-taps > li > b'), query(w, 'main .gm-taps b'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : [query(w, 'main .rb-reply > .rb-from'), query(w, 'main .tag')]);
+  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [...all(w, 'main .gm-taps > li > b'), query(w, 'main .gm-taps b'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : [query(w, 'main .rb-reply > .rb-from'), query(w, 'main .tag')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
-    const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('ci-day') && !item.classList.contains('mn-note') && !item.closest('li, figure, .actions, .bd-suite, .mn-merge'));
+    const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('mn-note') && !item.closest('li, figure, .actions, .bd-suite, .mn-merge'));
     return found.length === 1 ? found[0] : fail(`Section "${text(node.querySelector('h2'))}" has ${found.length} paragraphs of its own`);
   };
   // A step as it reads: the sent bubble that repeats its command (reiBOT) is a piece of its own.
@@ -345,6 +345,10 @@ export function projectSteps(h: Helpers): {
     // Pyzza! writes an ingredient with its pack, its prices with their sign and what they were, its technologies in one line and the
     // number of pizzas in its sentence (R55).
     if (idOf(w) === 'pyzza') for (const own of pyzzaWritten(language)) written.add(own);
+    // Curso Inicial writes the course of the group in view, and fills the gaps of its texts with that group (R53). The message for a
+    // name that does not exist is not on the page as it arrives.
+    const course = idOf(w) === 'curso-inicial' ? cursoTexts(language) : undefined;
+    for (const own of course?.written ?? []) written.add(own);
     const reads: string[] = [];
     const collect = () => {
       reads.push(document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
@@ -369,7 +373,10 @@ export function projectSteps(h: Helpers): {
     // Pyzza!'s are shown by another ingredient or a moved price: what a moved price makes of the others is worked out, not data.
     if (idOf(w) === 'pyzza') pyzzaMoments(w, collect);
     const read = reads.join('\n');
-    for (const [pair, wanted] of ownPairs(idOf(w)).map((item) => [item, words(item[language].replaceAll('`', '').replace('{n}', '7'))] as const)) {
+    for (const pair of ownPairs(idOf(w))) {
+      const own = course ? course.filled(pair[language]) : pair[language].replace('{n}', '7');
+      if (own === null) continue;
+      const wanted = words(own.replaceAll('`', ''));
       if (!read.includes(wanted)) fail(`The page does not show "${wanted}"`);
       const left = words(pair[other].replaceAll('`', ''));
       if (left !== wanted && left.length >= 8 && read.includes(left) && !allowed.some((item) => item.includes(left))) fail(`Untranslated: "${left}"`);
@@ -556,9 +563,9 @@ export function projectSteps(h: Helpers): {
       // repository of a page that links none (R53, R54).
       // The reel's host and the blank votes the Centro de Estudiantes page leaves out (R56).
       // The design notes' people and service key that the Menú page leaves out, and the figures that age and the words of what was
-      // in progress that it no longer says (R57).
+      // in progress that it no longer says (R57). The names the Curso Inicial page leaves out of its count (R53).
       if (!['github', 'ingreso_info_unlp', 'cine_cefi', 'reimonlp', 'imgur', 'instagram', 'blanco', 'Agus', 'service_role',
-        '92', '145', 'casos de edición', 'simultaneous-editing', 'Cómo avanza', 'How it is going', '18 dic', '18 Dec', 'en desarrollo', 'pronto', 'soon'].includes(name)) knowsName(name);
+        '92', '145', 'casos de edición', 'simultaneous-editing', 'Cómo avanza', 'How it is going', '18 dic', '18 Dec', 'en desarrollo', 'pronto', 'soon', '80'].includes(name)) knowsName(name);
       const document = open(w);
       const seen = [document.title, document.body.textContent ?? '', ...Array.from(document.querySelectorAll('meta[name="description"], [alt], [aria-label], [title]'))
         .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? ''))].join('\n');
@@ -585,10 +592,11 @@ export function projectSteps(h: Helpers): {
     } },
     { pattern: /^text contrast of the <page> project page is at least 4.5 to 1 in both languages$/, run: (w) => {
       open(w);
-      // The Curso Inicial ghost "16" is decorative and hidden from assistive technology (R53), exempt as the panels' ghosts are (R11).
       h.inBothLanguages(w, () => {
+        // Curso Inicial's classroom and field stand on layers their pseudo-elements draw (R53).
+        if (page.id === 'curso-inicial') { courseContrast(h)(w, w.document.body); return; }
         // The corrected paragraph of R64 is written over ruled lines, read by their own check.
-        h.textsReachContrast(w, w.document.body, 'The page', page.id === 'disparate' ? '.md-draft' : '.ci-ghost');
+        h.textsReachContrast(w, w.document.body, 'The page', page.id === 'disparate' ? '.md-draft' : undefined);
         if (page.id === 'disparate') readsOnRuledPage(w, h);
         // Those layers are drawn by a pseudo-element, which the reading of each text's ancestors does not reach.
         if (page.id === 'menu') textsReachContrastOverBand(w, query(w, 'main .mn-hero'), 'the band');
@@ -1729,7 +1737,7 @@ export function projectSteps(h: Helpers): {
 
   // The page the step names must be the open one.
   const onNamed = (w: World, name: string) => { if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`); };
-  const ROUND_PAGES = '(reiBOT|Curso Inicial|Cinema CEFI)';
+  const ROUND_PAGES = '(reiBOT|Cinema CEFI)';
   // Beside the title the header lays two columns: the frame's track is capped, and the frame's figure fills no more than it (R53, R54).
   const cappedBeside = (w: World, frameEl: Element, most: string, what: string) => {
     const tracks = words(declared(w, header(w), 'grid-template-columns') ?? '');
@@ -1776,219 +1784,12 @@ export function projectSteps(h: Helpers): {
       const found = columns(w, titledItems(w, '03', 'cards')[0].parentElement!);
       if (found !== Number(count)) fail(`The cards are in ${found} columns, not ${count}`);
     } },
-    // reiBOT's API items and the Curso Inicial's pass: four titled items in a numbered list.
+    // reiBOT's API items: four titled items in a numbered list.
     { pattern: new RegExp(`^item (.+) of section 04 of the ${ROUND_PAGES} project page reads "(.+)" with "(.+)"$`), run: (w, at, name, title, line) => {
       onNamed(w, name);
       const items = titledItems(w, '04', 'items');
       if (items.some((item) => item.parentElement!.tagName !== 'OL')) fail('The items are not a numbered list');
       readsTitled(nth(items, at, 'item'), title, line, `Item ${at}`);
-    } }
-  ];
-
-  // ---------- The steps of the Curso Inicial's own content (R53) ----------
-
-  const onCourse = (w: World) => { if (idOf(w) !== 'curso-inicial') fail('The Curso Inicial project page is not open'); };
-  // The header's window: the site's window frame holding the panel's capture of the original app.
-  const courseWindow = (w: World) => onlyWindow(header(w), 'The header');
-  // A week label's text is its week and its date; how they are separated on the page is the layout's.
-  const squash = (value: string) => value.replace(/[\s·]/g, '');
-  // The width of the gutter: the first track of the week row's grid.
-  const gutterOf = (w: World, row: Element) => {
-    const first = /^(\d+(?:\.\d+)?)px\b/.exec(words(declared(w, row, 'grid-template-columns') ?? ''));
-    return first ? Number(first[1]) : undefined;
-  };
-
-  const courseSteps: StepDefinition[] = [
-    { pattern: /^"2022" in the title of the Curso Inicial project page stands on a line of its own$/, run: (w) => {
-      onCourse(w);
-      const [mark] = Array.from(query(w, 'h1').querySelectorAll('em, mark, span'));
-      if (!mark || text(mark) !== '2022') fail('The title does not mark "2022"');
-      if (!/^(block|flex|grid|list-item)$/.test(declared(w, mark, 'display') ?? '')) fail(`"2022" is ${declared(w, mark, 'display') ?? 'inline'}, so it shares a line with the title`);
-      if (!text(query(w, 'h1')).replace(text(mark), '').trim()) fail('"2022" is all the title says');
-    } },
-    { pattern: /^the Curso Inicial project page's ground is the deep violet #16021f with a #6a1a86 glow$/, run: (w) => { onCourse(w); groundNames(w, ['#16021f', '#6a1a86']); } },
-    { pattern: /^the accent of the Curso Inicial project page is the gold #ffc50f$/, run: (w) => { onCourse(w); accentIs(w, accentNodes(w), '#ffc50f'); } },
-    { pattern: /^"2022" in the title of the Curso Inicial project page is in the gold (#[0-9a-f]{6})$/, run: (w, colour) => {
-      onCourse(w);
-      titleMarks(w, '2022', colour);
-    } },
-    { pattern: /^the header of the Curso Inicial project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
-      onCourse(w);
-      const frameEl = courseWindow(w);
-      same(text(frameEl.querySelector('.bar .addr')), title, 'The window\'s header');
-      panelImage(w, frameEl, alt, 'the header window');
-      if (header(w).querySelector('.android, .tv')) fail('The header has a phone or a television too');
-    } },
-    { pattern: /^the capture of the Curso Inicial project page's header is not a button$/, run: (w) => {
-      onCourse(w);
-      stillCapture(courseWindow(w));
-    } },
-    { pattern: /^the only monospace text of the steps of section 02 of the Curso Inicial project page is "(.+)"$/, run: (w, only) => {
-      onCourse(w);
-      const codes = stepsOf(w, '02').flatMap((step) => Array.from(step.querySelectorAll('code, kbd, samp')));
-      same(codes.map(text).join(', '), only, 'The monospace text of the steps');
-      for (const node of codes) if (!monoFamily(w, node).includes('JetBrains Mono')) fail(`"${text(node)}" is set in ${monoFamily(w, node)}`);
-    } },
-    // The window and the copy: the hero lays two columns from 960px, the window at the right; below, one column with the window first (R53).
-    { pattern: /^the header window of the Curso Inicial project page sits (on top of|at the right of|<place>) the copy$/, run: (w, place) => {
-      onCourse(w);
-      const [copy, holder] = [query(w, '.ci-copy'), courseWindow(w).closest('figure') ?? fail('The window stands in no figure')];
-      const order = (node: Element) => Number(declared(w, node, 'order') ?? 0);
-      const tracks = columns(w, header(w));
-      if (place !== 'at the right of' && place !== 'on top of') fail(`Unknown place "${place}"`);
-      if (place === 'at the right of') {
-        if (tracks < 2) fail(`The header has ${tracks} columns, so the window is not at the right of the copy`);
-        if (!(copy.compareDocumentPosition(holder) & 4) || order(holder) < order(copy)) fail('The window does not come after the copy');
-      } else {
-        if (tracks >= 2) fail(`The header has ${tracks} columns, so the window is beside the copy`);
-        if (!(order(holder) < order(copy))) fail('The window does not come before the copy');
-      }
-    } },
-    { pattern: /^the header window of the Curso Inicial project page carries the panel's seal "(.+)" over its corner$/, run: (w, alt) => {
-      onCourse(w);
-      const holder = courseWindow(w).closest('figure') ?? fail('The window stands in no figure');
-      const seal = holder.querySelector('img.ci-seal') ?? fail('The window carries no seal');
-      same(seal.getAttribute('alt') ?? '', alt, 'The seal\'s text alternative');
-      if (normalize(join(folderOf(w), seal.getAttribute('src') ?? '')) !== normalize(panel('curso-inicial').seal.src)) fail('The seal is not the panel\'s image');
-      if (courseWindow(w).contains(seal)) fail('The seal is inside the window');
-      if (declared(w, seal, 'position') !== 'absolute') fail('The seal is not placed over the window');
-      if (!['relative', 'absolute'].includes(declared(w, holder, 'position') ?? '')) fail('The seal does not share a containing block with the window');
-      const [a, b] = [['right', 'left'], ['bottom', 'top']].map((sides) => sides.map((side) => lengthDeclared(w, seal, side)).find((value) => value !== undefined));
-      if (a === undefined || b === undefined) fail('The seal is not pinned to a corner');
-      if (Math.abs(a) > 80 || Math.abs(b) > 80) fail(`The seal is ${a}px and ${b}px from the corner`);
-      if (Number(declared(w, seal, 'z-index') ?? 0) <= 0) fail('The seal is not painted over the window');
-      if (!/^50%$/.test(declared(w, seal, 'border-radius') ?? '')) fail('The seal is not round');
-    } },
-    { pattern: /^the header window and the seal of the Curso Inicial project page stand over the ghost "16" in the gold (#[0-9a-f]{6})$/, run: (w, colour) => {
-      onCourse(w);
-      const ghost = query(w, '.ci-ghost');
-      same(text(ghost), '16', 'The ghost');
-      const ink = w.sheet.inherited(ghost, 'color', w.media) ?? '';
-      if (!coloursIn(w.sheet.resolve(ghost, ink, w.media)).map(hexOf).includes(colour)) fail(`The ghost is in ${ink}, not the gold ${colour}`);
-      const [holder, seal] = [courseWindow(w).closest('figure')!, query(w, '.ci-seal')];
-      if (declared(w, ghost, 'position') !== 'absolute') fail('The ghost is not placed behind the page');
-      const under = Number(declared(w, ghost, 'z-index') ?? NaN);
-      if (!(under < 0)) fail(`The ghost's z-index is ${declared(w, ghost, 'z-index')}, not below the window`);
-      if (!(Number(declared(w, seal, 'z-index') ?? 0) > under) || !(Number(declared(w, holder, 'z-index') ?? 0) > under)) fail('The window or the seal is not over the ghost');
-    } },
-    { pattern: /^the ghost "16" of the Curso Inicial project page is hidden from assistive technology$/, run: (w) => {
-      onCourse(w);
-      const ghost = query(w, '.ci-ghost');
-      if (ghost.closest('[aria-hidden="true"]') === null || inAccessibilityTree(w.sheet, ghost, w.media)) fail('The ghost is read by screen readers');
-    } },
-    { pattern: /^section 02 of the Curso Inicial project page shows no seal$/, run: (w) => {
-      onCourse(w);
-      const seals = Array.from(section(w, '02').querySelectorAll('img, .seal, .ci-seal'));
-      if (seals.length) fail(`Section 02 shows ${seals.length} images or seals`);
-    } },
-    { pattern: /^the figures of the Curso Inicial project page stand on a tilted band in the crimson (#[0-9a-f]{6}), painted edge to edge under the hero$/, run: (w, colour) => {
-      onCourse(w);
-      const band = query(w, '.ci-header');
-      if (!(header(w).compareDocumentPosition(band) & 4)) fail('The band does not come under the hero');
-      if (pseudoOf(w, band, 'before', 'content') === undefined) fail('The band draws no ::before');
-      const paint = ['background', 'background-color'].map((property) => pseudoOf(w, band, 'before', property) ?? '').join(' ');
-      if (!h.hexes(coloursIn(paint)).includes(colour)) fail(`The band is painted ${paint.trim() || 'with nothing'}, not ${colour}`);
-      const tilt = `${pseudoOf(w, band, 'before', 'transform') ?? ''} ${pseudoOf(w, band, 'before', 'rotate') ?? ''}`;
-      const angle = Number(/(-?\d+(?:\.\d+)?)deg/.exec(tilt)?.[1] ?? 0);
-      if (!angle) fail(`The band is not tilted (${tilt.trim() || 'no transform'})`);
-      // Edge to edge: the colour is also cast sideways past the box, a spread as wide as the screen.
-      const shadow = splitSpaces(pseudoOf(w, band, 'before', 'box-shadow') ?? '');
-      const spread = /^(-?\d+(?:\.\d+)?)(px|vmax|vw)$/.exec(shadow[3] ?? '');
-      const reach = spread ? Number(spread[1]) * (spread[2] === 'px' ? 1 : w.media.width / 100) : 0;
-      if (!h.hexes(coloursIn(shadow.join(' '))).includes(colour) || reach < w.media.width) fail(`The band does not reach the screen's edges (${shadow.join(' ') || 'no spread'})`);
-    } },
-    { pattern: /^the figures of the Curso Inicial project page run as text, each number in the gold (#[0-9a-f]{6}) before its words$/, run: (w, colour) => {
-      onCourse(w);
-      const items = all(w, 'main .ci-header > li');
-      if (items.length !== data(w).figures.length) fail(`The band holds ${items.length} figures`);
-      const band = query(w, '.ci-header');
-      if (/grid$/.test(declared(w, band, 'display') ?? '') || declared(w, band, 'grid-template-columns') !== undefined) fail('The figures are laid in a grid');
-      for (const item of items) {
-        const number = item.firstElementChild;
-        if (!number || number.tagName !== 'B' || !text(item).startsWith(text(number)) || text(item) === text(number)) fail(`"${text(item)}" does not read as a number before its words`);
-        accentIs(w, [number], colour);
-      }
-    } },
-    { pattern: /^no figure of the Curso Inicial project page sits in a box of its own$/, run: (w) => {
-      onCourse(w);
-      const nothing = (value: string | undefined) => value === undefined || /^(none|0|0px|transparent|initial|unset|inherit)?(\s+(none|solid|0|0px|transparent))*$/.test(value) || !/\d*[1-9]\d*px|#|rgb|[a-z]{3,}\(/.test(value.replace(/\bnone\b|\btransparent\b/g, ''));
-      const items = all(w, 'main .ci-header > li');
-      if (!items.length) fail('The band holds no figures');
-      for (const item of items) for (const node of [item, ...Array.from(item.querySelectorAll('*'))]) {
-        for (const property of ['border', 'border-width', 'border-top', 'border-right', 'border-bottom', 'border-left', 'background', 'background-color', 'background-image', 'box-shadow', 'outline']) {
-          if (!nothing(declared(w, node, property))) fail(`A figure sits in a box: ${node.tagName.toLowerCase()} declares ${property}: ${declared(w, node, property)}`);
-        }
-      }
-    } },
-    { pattern: /^section (.+) of the Curso Inicial project page is a week row, with its name line and its heading in its cell$/, run: (w, number) => {
-      onCourse(w);
-      const row = section(w, number);
-      if (!row.classList.contains('ci-week') || !/grid$/.test(declared(w, row, 'display') ?? '') || columns(w, row) !== 2) fail(`Section ${number} is not a two-column row`);
-      const cell = row.querySelector('.ci-cell') ?? fail(`Section ${number} has no cell`);
-      if (cell.parentElement !== row || !cell.querySelector('p.tag') || !cell.querySelector('h2')) fail(`Section ${number}'s cell lacks its name line or its heading`);
-    } },
-    { pattern: /^the week label of section (.+) of the Curso Inicial project page reads "(.+)" in monospace, in the gutter at the left of its cell$/, run: (w, number, week) => {
-      onCourse(w);
-      const row = section(w, number);
-      const label = row.querySelector('.ci-day') ?? fail(`Section ${number} has no week label`);
-      if (squash(text(label)) !== squash(week)) fail(`The week label reads "${text(label)}", not "${week}"`);
-      if (!monoOf(w, label)) fail(`The week label is set in ${monoFamily(w, label)}`);
-      const cell = row.querySelector('.ci-cell')!;
-      if (label.parentElement !== row || !(label.compareDocumentPosition(cell) & 4)) fail('The week label is not in the gutter before the cell');
-      if (Number(declared(w, label, 'order') ?? 0) > Number(declared(w, cell, 'order') ?? 0)) fail('The week label is ordered after the cell');
-      if (!gutterOf(w, row)) fail('The row has no gutter track at the left');
-    } },
-    { pattern: /^the week label of section (.+) of the Curso Inicial project page is the (Spanish|English|<language>) week label of its page data in src\/core$/, run: (w, number, name) => {
-      onCourse(w);
-      const language = LANGUAGE_NAMES[name];
-      if (code(w) !== language) fail(`The page is not in ${name}`);
-      const part = section(w, number);
-      const entry = data(w).sections.find((item: { id: string }) => part.classList.contains(`part-${item.id}`)) ?? fail(`Section ${number} is of no section of the page data`);
-      if (!entry.week) fail(`The page data gives section ${number} no week label`);
-      const expected = `${entry.week.label[language]} ${entry.week.date[language]}`;
-      if (squash(text(part.querySelector('.ci-day'))) !== squash(expected)) fail(`The week label reads "${text(part.querySelector('.ci-day'))}", not the data's "${expected}"`);
-    } },
-    { pattern: /^the week label of section (.+) of the Curso Inicial project page is hidden from assistive technology$/, run: (w, number) => {
-      onCourse(w);
-      const label = section(w, number).querySelector('.ci-day') ?? fail(`Section ${number} has no week label`);
-      if (label.closest('[aria-hidden="true"]') === null || inAccessibilityTree(w.sheet, label, w.media)) fail('The week label is read by screen readers');
-    } },
-    { pattern: /^a grid line of the month runs between each week row of the Curso Inicial project page and the next$/, run: (w) => {
-      onCourse(w);
-      const rows = all(w, 'main .ci-week');
-      if (rows.length !== 5) fail(`The month has ${rows.length} rows`);
-      const line = (node: Element, side: string) => { const value = declared(w, node, `border-${side}`) ?? declared(w, node, `border-${side}-width`); return value !== undefined && !/^(none|0|0px)\b/.test(value) && !/\bnone\b/.test(value); };
-      rows.slice(0, -1).forEach((row, at) => { if (!line(row, 'bottom') && !line(rows[at + 1], 'top')) fail(`No grid line between rows ${at + 1} and ${at + 2}`); });
-    } },
-    { pattern: /^the gutter of the Curso Inicial project page is (.+) pixels wide$/, run: (w, width) => {
-      onCourse(w);
-      for (const row of all(w, 'main .ci-week')) if (gutterOf(w, row) !== Number(width)) fail(`The gutter is ${gutterOf(w, row)}px wide, not ${width}px`);
-    } },
-    { pattern: /^every step of section 02 of the Curso Inicial project page is a block in the blue (#[0-9a-f]{6}) with white text$/, run: (w, blue) => {
-      onCourse(w);
-      const steps = stepsOf(w, '02');
-      if (steps.length !== 4) fail(`Section 02 has ${steps.length} steps`);
-      for (const step of steps) {
-        const plate = ['background', 'background-color'].map((property) => declared(w, step, property) ?? '').join(' ');
-        if (!h.hexes(coloursIn(plate)).includes(blue)) fail(`A step is painted ${plate.trim() || 'with nothing'}, not ${blue}`);
-        if (!h.hexes(coloursIn(w.sheet.resolve(step, w.sheet.inherited(step, 'color', w.media) ?? '', w.media))).includes('#ffffff')) fail('A step has no white text');
-      }
-    } },
-    { pattern: /^the steps of section 02 of the Curso Inicial project page are in (.+) columns$/, run: (w, count) => {
-      onCourse(w);
-      const found = columns(w, stepsOf(w, '02')[0].parentElement!);
-      if (found !== Number(count)) fail(`The steps are in ${found} columns, not ${count}`);
-    } },
-    { pattern: /^the items of section 04 of the (Curso Inicial|Cinema CEFI) project page are in (.+) columns$/, run: (w, name, count) => {
-      onNamed(w, name);
-      const found = columns(w, titledItems(w, '04', 'items')[0].parentElement!);
-      if (found !== Number(count)) fail(`The items are in ${found} columns, not ${count}`);
-    } },
-    { pattern: /^(.+) arrows show between the items of section 04 of the Curso Inicial project page$/, run: (w, count) => {
-      onCourse(w);
-      const arrows = titledItems(w, '04', 'items').filter((item) => /→/.test(pseudoOf(w, item, 'after', 'content') ?? ''));
-      if (arrows.length !== Number(count)) fail(`${arrows.length} arrows show, not ${count}`);
-      if (arrows.includes(titledItems(w, '04', 'items')[0])) fail('An arrow shows before the first item');
     } }
   ];
 
@@ -2007,6 +1808,11 @@ export function projectSteps(h: Helpers): {
   const filmsWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
 
   const cinemaSteps: StepDefinition[] = [
+    { pattern: /^the items of section 04 of the (Cinema CEFI) project page are in (.+) columns$/, run: (w, name, count) => {
+      onNamed(w, name);
+      const found = columns(w, titledItems(w, '04', 'items')[0].parentElement!);
+      if (found !== Number(count)) fail(`The items are in ${found} columns, not ${count}`);
+    } },
     { pattern: /^the Cinema CEFI project page's ground is the midnight blue #050915 with a #14244f glow$/, run: (w) => { onCinema(w); groundNames(w, ['#050915', '#14244f']); } },
     { pattern: /^the accent of the Cinema CEFI project page is the amber #ffc65c$/, run: (w) => { onCinema(w); accentIs(w, accentNodes(w), '#ffc65c'); } },
     { pattern: /^"CEFI" in the title of the Cinema CEFI project page is in the amber (#[0-9a-f]{6})$/, run: (w, colour) => {
@@ -4331,7 +4137,7 @@ export function projectSteps(h: Helpers): {
   const steps = [
     ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...bddLayoutSteps, ...germinator, ...namedSteps, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...germinatorLayoutSteps, ...tapAndChipSteps, ...botSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
+    ...pipeline, ...bddLayoutSteps, ...germinator, ...namedSteps, ...turneroSteps, ...reibotSteps, ...cinemaSteps, ...germinatorLayoutSteps, ...tapAndChipSteps, ...botSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage, hasFocusRing, touchTarget };
 }

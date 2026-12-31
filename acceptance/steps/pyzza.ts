@@ -8,14 +8,14 @@ import { panel } from '../../src/core/panels.mjs';
 import { IMAGES, STORAGE_KEYS } from '../../src/core/rules.mjs';
 import {
   PYZZA_ACCENT, PYZZA_BEFORE, PYZZA_BILL, PYZZA_COLOURS, PYZZA_COSTS, PYZZA_LATER_TEXTS, PYZZA_MENU, PYZZA_PARTS, PYZZA_SAYS, PYZZA_SUPPLIES,
-  PYZZA_TYPEFACE_FILE, coloursIn, columnsOf, hexOf, isFocusRing, nearestFifty, splitList, splitSpaces
+  PYZZA_TYPEFACE_FILE, coloursIn, columnsOf, hexOf, nearestFifty, splitList, splitSpaces
 } from '../oracle';
 import { createStylesheet, type Stylesheet } from './css';
 import { faceOf } from './font-files';
 import { pixels, sidesIn } from './layout';
 import {
-  after, all, announcedSinceBack, announcements, code, fail, holding, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
-  pageKit, perform, same, seen, shown, text, words, type Helpers, type Language, type StepDefinition, type World
+  after, all, announcedSinceBack, announcements, code, fail, fire, holding, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
+  pageKit, perform, quoted, ringOf, same, seen, shown, text, textPieces, words, type Helpers, type Language, type StepDefinition, type World
 } from './own-page';
 import { webpSize } from './photo-files';
 import { reachableByTab } from './pieces';
@@ -32,28 +32,12 @@ const { P, open, data, main, part, hero, copyOf } = kit;
 // ---------- Small readings ----------
 
 // What a node gives a reader: the texts of the pieces that are both shown and in the accessibility tree, one space apart.
-const pieces = (w: World, node: Element, keep: (holder: Element) => boolean) => {
-  const found: string[] = [];
-  const walker = node.ownerDocument.createTreeWalker(node, 4);
-  for (let item = walker.nextNode(); item; item = walker.nextNode()) {
-    const value = words(item.textContent ?? '');
-    if (value && keep(item.parentElement!)) found.push(value);
-  }
-  return found;
-};
-const shownPieces = (w: World, node: Element) => pieces(w, node, (holder) => shown(w, holder));
-const spoken = (w: World, node: Element) => pieces(w, node, (holder) => shown(w, holder) && inTree(w, holder)).join(' ');
+const shownPieces = (w: World, node: Element) => textPieces(node, (holder) => shown(w, holder));
+const spoken = (w: World, node: Element) => textPieces(node, (holder) => shown(w, holder) && inTree(w, holder)).join(' ');
 // The smallest of the elements that pass.
 const smallest = (nodes: Element[], what: string) => {
   const found = nodes.filter((node) => !nodes.some((other) => other !== node && node.contains(other)));
   return found.length === 1 ? found[0] : fail(`${found.length} elements are ${what}`);
-};
-// The quoted names of a list, "a", "b" and "c", or none.
-const quoted = (list: string, joint: RegExp = /, | and then | and /) => {
-  if (list === 'none') return [] as string[];
-  const found = Array.from(list.matchAll(/"([^"]+)"/g), ([, name]) => name);
-  if (list.replace(/"[^"]+"/g, '').split(joint).join('') !== '' || !found.length) fail(`"${list}" is no list of quoted names`);
-  return found;
 };
 const money = (cents: number, language: Language) => `$${Math.floor(cents / 100)}${language === 'es' ? ',' : '.'}${String(cents % 100).padStart(2, '0')}`;
 const centsOf = (value: string, language: Language) => {
@@ -127,7 +111,6 @@ const resetButton = (w: World, name: string) => all(menuPart(w), 'button').find(
 
 // ---------- What the visitor does in the menu part ----------
 
-const event = (w: World, node: Element, type: string, extra: object = {}) => node.dispatchEvent(Object.assign(new w.dom.window.Event(type, { bubbles: true, cancelable: true }), extra));
 
 function pick(w: World, name: string) {
   const { radio, label } = supplyNamed(w, name);
@@ -152,10 +135,10 @@ function drag(w: World, price: number) {
   perform(w, () => {
     slider.value = String(price);
     if (slider.value !== String(price)) fail(`The slider stops at ${slider.value}, not $${price}`);
-    event(w, slider, 'input');
+    fire(w, slider, 'input');
   });
 }
-const release = (w: World) => perform(w, () => { event(w, sliderOf(w), 'change'); });
+const release = (w: World) => perform(w, () => { fire(w, sliderOf(w), 'change'); });
 function move(w: World, name: string, price: number) {
   if (!supplyNamed(w, name).radio.checked) pick(w, name);
   drag(w, price);
@@ -180,15 +163,15 @@ function press(w: World, keys: string) {
   slider.focus();
   for (const { key, to } of presses) {
     perform(w, () => {
-      if (event(w, slider, 'keydown', { key })) {
+      if (fire(w, slider, 'keydown', { key })) {
         const next = String(to(Number(slider.value), Number(slider.min), Number(slider.max)));
         if (next !== slider.value) {
           slider.value = next;
-          event(w, slider, 'input');
-          event(w, slider, 'change');
+          fire(w, slider, 'input');
+          fire(w, slider, 'change');
         }
       }
-      event(w, slider, 'keyup', { key });
+      fire(w, slider, 'keyup', { key });
     });
   }
 }
@@ -490,27 +473,8 @@ export function pyzzaSteps(h: Helpers, shared: Shared): StepDefinition[] {
 
   // ---------- Focus rings ----------
 
-  // The ring a control shows with the focus of the keyboard: its own, or its label's where the control is not drawn.
-  const ringOf = (w: World, control: Element) => {
-    const sheet = createStylesheet(w.cssSource.replace(/:focus-visible|:focus(?![-\w])/g, '[data-acc-focus]'));
-    const drawn = control.matches('input[type="radio"]') && !shown(w, control) ? labelOf(control as HTMLInputElement) : control;
-    control.setAttribute('data-acc-focus', '');
-    try {
-      const read = (property: string) => {
-        const found = sheet.value(drawn, property, w.media);
-        return found === undefined ? undefined : words(sheet.resolve(drawn, found, w.media));
-      };
-      const [outline, outlineColour, shadow] = [read('outline'), read('outline-color'), read('box-shadow')];
-      const what = `"${text(drawn).slice(0, 30) || control.tagName}"`;
-      if (isFocusRing(outline, undefined)) {
-        return hexOf(coloursIn(outlineColour ?? outline!).filter((colour) => colour[3] > 0)[0] ?? fail(`The outline of ${what} takes the text's colour`));
-      }
-      if (isFocusRing(undefined, shadow)) return hexOf(coloursIn(shadow!).filter((colour) => colour[3] > 0)[0]);
-      return fail(`${what} shows no focus ring: outline ${outline}, box-shadow ${shadow}`);
-    } finally {
-      control.removeAttribute('data-acc-focus');
-    }
-  };
+  // The ring of a control, drawn on its label where the radio is not drawn.
+  const ringFor = (w: World, control: Element) => ringOf(w, control, control.matches('input[type="radio"]') && !shown(w, control) ? labelOf(control as HTMLInputElement) : control);
   const RINGED: Record<string, (w: World) => Element[]> = {
     'back link': (w) => all(open(w), '.topbar a:not([data-role])'),
     'filled button of the header': (w) => all(copyOf(w), 'a').filter((link) => coloursIn(declared(w, link, 'background-color') ?? declared(w, link, 'background') ?? '').some((colour) => colour[3] === 1)),
@@ -582,18 +546,11 @@ export function pyzzaSteps(h: Helpers, shared: Shared): StepDefinition[] {
     if (declared(w, slider, 'width') !== '100%' && (lengthDeclared(w, slider, 'width') ?? 0) < 44) fail('The slider is not 44px wide for sure');
     for (const button of buttons) shared.touchTarget(w, button, `"${text(button)}"`);
     for (const control of [...radiosOf(w), slider, ...buttons]) {
-      ringOf(w, control);
+      ringFor(w, control);
       const picked = !control.matches('input[type="radio"]') || (control as HTMLInputElement).checked;
       if (picked && !reachableByTab(w.sheet, control, w.media)) fail(`"${text(control) || control.tagName}" cannot be reached with Tab`);
     }
     if (radiosOf(w).filter((radio) => radio.checked).length !== 1) fail('No ingredient is picked');
-  };
-
-  const announcedOnly = (w: World, wanted: string[]) => {
-    noAssertiveRegion(w);
-    const found = announcements(w);
-    if (found.some((item) => item.politeness !== 'polite')) fail('Something is not announced politely');
-    same(found.map((item) => item.said).join(' | '), wanted.join(' | '), 'What is announced');
   };
 
   const own = ownPageSteps(h, kit, {
@@ -650,6 +607,10 @@ export function pyzzaSteps(h: Helpers, shared: Shared): StepDefinition[] {
       if (!faces.length || faces.some((face) => !faceOf(face.file).family.startsWith('Inter') || face.partial)) fail(`"${text(node)}" is set in ${family}, not Inter`);
     },
     made: '#app',
+    rings: RINGED,
+    oneFile: true,
+    said: announcements,
+    captures: { count: 2, of: (w) => all(part(w, '#app'), 'img') },
     outside: { name: 'menu part', node: menuPart },
     later: PYZZA_LATER_TEXTS,
     carried: 'the six of a moved price or another ingredient',
@@ -749,22 +710,6 @@ export function pyzzaSteps(h: Helpers, shared: Shared): StepDefinition[] {
         const first = textHolders(found).find((node) => shown(w, node)) ?? fail(`${found.id} says nothing`);
         if (!first.closest('h2')) fail(`#${found.id} opens on "${text(first)}", above its heading`);
       }
-    }),
-    step(`the focus ring of the (.+) of the ${P} is (#[0-9a-f]{6}|<colour>)`, (w, control, colour) => {
-      const found = (RINGED[control] ?? fail(`Unknown control "${control}"`))(w);
-      if (found.length !== 1) fail(`The page has ${found.length} of the ${control}`);
-      same(ringOf(w, found[0]), colour, `The focus ring of the ${control}`);
-    }),
-    step(`the ${P} takes (.+) from assets/fonts/(\\S+) alone`, (w, face, file) => {
-      open(w);
-      const path = `assets/fonts/${file}`;
-      if (path !== PYZZA_TYPEFACE_FILE) fail(`${path} is not the file of the page's typeface`);
-      const named = facesOf(w).filter((item) => faceOf(item.file).family.split(' ')[0] === face || item.family === face);
-      if (named.length !== 1 || named[0].file !== path) fail(`${face} comes from ${named.map((item) => item.file).join(' and ') || 'no file'}`);
-      const [found] = named;
-      if (faceOf(path).family.split(' ')[0] !== face) fail(`${path} is ${faceOf(path).family}`);
-      if (!/^\d{3} \d{3}$/.test(found.weight) || found.italic || found.partial) fail(`${path} is declared as ${found.weight}, not as a variable font that serves every weight`);
-      if (!textHolders(main(w)).some((node) => shown(w, node) && familyOf(w, node) === found.family)) fail(`No text of the page is set in ${face}`);
     }),
 
     // ---------- The bill ----------
@@ -1093,8 +1038,6 @@ export function pyzzaSteps(h: Helpers, shared: Shared): StepDefinition[] {
     }),
 
     // ---------- What is announced, focus and scroll ----------
-    step(`the ${P} has announced, politely and only, "([^"]+)"`, (w, wanted) => announcedOnly(w, [wanted])),
-    step(`the ${P} has announced, politely and only, (<sentences>|"[^"]+"(?: and then "[^"]+")+)`, (w, list) => announcedOnly(w, quoted(list, / and then /))),
     step(`the last thing the ${P} has announced, politely, is "(.+)"`, (w, wanted) => {
       noAssertiveRegion(w);
       const last = announcements(w).at(-1) ?? fail('Nothing was announced');
@@ -1214,15 +1157,6 @@ export function pyzzaSteps(h: Helpers, shared: Shared): StepDefinition[] {
       same(source, wanted, `The picture of window ${position}`);
       if (!existsSync(source)) fail(`${source} is no file of the site`);
       h.sharedHeader(w, one(frame, '.bar'), 'window');
-    }),
-    step(`no capture of the ${P} is a button`, (w) => {
-      const captures = all(part(w, '#app'), 'img');
-      if (captures.length !== 2) fail(`How it is made has ${captures.length} captures`);
-      for (const image of captures) {
-        if (image.closest('a, button, [role="button"], [role="link"], [tabindex], [onclick], [data-zoom], summary')) fail('A capture is a button');
-        perform(w, () => (image as HTMLElement).click());
-        if (w.document.querySelector('dialog[open], [role="dialog"]')) fail('A click on a capture opens something');
-      }
     }),
     step(`the two windows of how the app of the ${P} is made stand (side by side|one under the other|<place>)`, (w, place) => {
       if (place !== 'side by side' && place !== 'one under the other') fail(`Unknown place "${place}"`);

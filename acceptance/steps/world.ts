@@ -11,12 +11,16 @@ import { createStylesheet, mediaMatches, type Media, type Stylesheet } from './c
 const require = createRequire(import.meta.url);
 
 // A page's own entry point, run afresh for every visit: modules are evaluated once per file, so each
-// visit runs a copy of the entry script whose relative imports point back at the real modules.
-function runEntry(file: string) {
+// visit runs a copy of the entry script whose relative imports point back at the real modules. A project page's module in
+// src/ui can keep what the visitor did (Curso Inicial's group), which a browser forgets with the document: each visit to a
+// project page imports those it names as modules of its own.
+let visits = 0;
+function runEntry(file: string, fresh: boolean) {
+  visits += 1;
   const folder = mkdtempSync(join(tmpdir(), 'acceptance-main-'));
   const copy = join(folder, 'entry.mjs');
   const home = new URL(file, `file://${process.cwd()}/`);
-  const absolute = (source: string) => source.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+)\2/g, (_, lead, quote, path) => `${lead}${quote}${new URL(path, home).href}${quote}`);
+  const absolute = (source: string) => source.replace(/(\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+)\2/g, (_, lead, quote, path) => `${lead}${quote}${new URL(path, home).href}${fresh && path.startsWith('../ui/') ? `?visit=${visits}` : ''}${quote}`);
   writeFileSync(copy, absolute(readFileSync(file, 'utf8')));
   try { require(copy); } finally { rmSync(folder, { recursive: true }); }
 }
@@ -387,7 +391,7 @@ export function createWorld(): PortfolioWorld {
     world.arrived = kind === 'page' ? keptByBrowser(world) : '';
     // A fresh run of the page's own entry point for every visit.
     const script = kind === 'portfolio' ? 'src/main.mjs' : world.document.querySelector('script[type="module"][src]')?.getAttribute('src');
-    if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, '')))));
+    if (script) world.withTimers(() => runEntry(kind === 'portfolio' ? script : normalize(join(dirname(file), script.replace(/\?.*$/, ''))), kind === 'page'));
   };
   const visit = (address: string) => {
     const target = new URL(address);

@@ -1,11 +1,27 @@
 // Mutations that change no observable behaviour of the page, skipped before they run.
-import { MATE_ANSWER_LIMIT } from './oracle';
+import { MATE_ANSWER_LIMIT, cursoGroup, cursoName } from './oracle';
 
 type Step = { text: string };
 type Feature = { scenarios: Array<{ steps: Step[]; examples: Array<Record<string, string>> }> };
 type Candidate = { scenario: number; example: number; key: string; mutated: string };
 
 const USAGE_ROWS = 6;
+// R53: the five weeks of the course.
+const CURSO_WEEK = /^[1-5]$/;
+// From this width the capture of Curso Inicial's app is drawn at the same size.
+const CURSO_WIDEST = 1320;
+
+const nameOf = (text: string) => { const group = cursoGroup(text); return group && cursoName(group); };
+// A text none of whose beginnings is a name: typed, it never shows another month, and it is said not to exist.
+const neverNames = (text: string) => text.trim() !== '' && Array.from(text, (_, at) => text.slice(0, at + 1)).every((start) => !cursoGroup(start));
+const TYPED = /"([^"]*)"/g;
+// R53: two lists of the visitor's acts ask the same of the page when they differ only in the capitals of what is typed, or in
+// which name that does not exist is typed where no step reads it back.
+function sameActs(original: string, mutated: string, readBack: boolean) {
+  if (original.replace(TYPED, '""') !== mutated.replace(TYPED, '""')) return false;
+  const [from, to] = [original, mutated].map((list) => Array.from(list.matchAll(TYPED), ([, text]) => text));
+  return from.every((text, at) => text.toUpperCase() === to[at].toUpperCase() || (!readBack && neverNames(text) && neverNames(to[at])));
+}
 
 export function isEquivalent(feature: Feature, candidate: Candidate): boolean {
   const scenario = feature.scenarios[candidate.scenario];
@@ -13,6 +29,16 @@ export function isEquivalent(feature: Feature, candidate: Candidate): boolean {
   if (!scenario || original === undefined) return false;
   const uses = (fragment: string) => scenario.steps.some((step) => step.text.includes(fragment));
   const [from, to] = [Number(original), Number(candidate.mutated)];
+  if (uses('the Curso Inicial project page')) {
+    // R53: a name is read in capitals or not and with a leading zero or not, so where the cell is only typed any way of writing
+    // the same group asks the same of the page.
+    const onlyTyped = scenario.steps.filter((step) => step.text.includes('<group>')).every((step) => step.text.startsWith('I type "<group>"'));
+    if (candidate.key === 'group' && onlyTyped) return nameOf(original) !== undefined && nameOf(candidate.mutated) === nameOf(original);
+    if (candidate.key === 'acts') return sameActs(original, candidate.mutated, ['<message>', '<line>', '<sentences>'].some(uses));
+    // Every week of the course has the classes of week 2, COC's practice aside: any of the five asks what another does.
+    if (candidate.key === 'week' && uses('has the classes of the same day of week 2')) return CURSO_WEEK.test(candidate.mutated);
+    if (candidate.key === 'window' && uses('the sizes of the capture')) return from >= CURSO_WIDEST && to >= CURSO_WIDEST;
+  }
   // "at least N pixels high" is a floor: a lower N asks less of every row, so it can only pass more.
   if (candidate.key === 'height' && uses('pixels high') && Number.isFinite(to) && to < from) return true;
   // "from a file no wider than N pixels" is a ceiling: a higher N allows more, so it can only pass more.

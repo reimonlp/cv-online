@@ -188,36 +188,61 @@ test('a page loads the data of no other page, the portfolio that of none, and as
 });
 
 // What a search engine or a browser without scripts reads: the module adds behaviour, never content.
-// The two exceptions, by name (§7): the ten texts that only a later moment of Tareas Hogar's row shows (R50), and the six
-// that only a moved price or another ingredient shows on Pyzza!'s menu (R55).
+// The three exceptions, by name (§7): the ten texts that only a later moment of Tareas Hogar's row shows (R50), the six
+// that only a moved price or another ingredient shows on Pyzza!'s menu (R55), and the one that only a name that does not exist
+// shows on Curso Inicial (R53).
 const packOf = (prices, supply) => prices.supplies.find(({ id }) => id === supply).pack;
-const LATER_COUNT = { 'tareas-hogar': 10, pyzza: 6 };
+const LATER_COUNT = { 'tareas-hogar': 10, pyzza: 6, 'curso-inicial': 1 };
 const LATER_MOMENTS = {
   'tareas-hogar': ({ chore }) => [
     chore.laterLead, chore.steps[1], chore.steps[2], chore.back.lead, chore.back.distance,
     chore.reasons.steps[1], chore.reasons.steps[2], chore.reasons.whole, chore.reasons.minimum, chore.history.minimum
   ],
-  pyzza: ({ prices }) => [packOf(prices, 'yeast'), packOf(prices, 'olive'), prices.says.same, prices.says.one, prices.says.many, prices.says.all]
+  pyzza: ({ prices }) => [packOf(prices, 'yeast'), packOf(prices, 'olive'), prices.says.same, prices.says.one, prices.says.many, prices.says.all],
+  'curso-inicial': ({ ask }) => [ask.wrong]
+};
+// The other texts of Curso Inicial with a gap to fill are carried with the values of M7A, its group on arrival (§7, R53).
+const both = (es, en) => ({ es, en });
+const FILLED = {
+  'curso-inicial': ({ ask, month, room, grid, code }) => new Map([
+    [ask.swap, [both('Ver la división B', 'See division B')]],
+    [month.title, [both('El mes de M7A', "M7A's month")]],
+    [month.shared, [both('El mismo que de M6A a M10A, del 1 de febrero al 4 de marzo.', 'The same from M6A to M10A, 1 February to 4 March.')]],
+    [room.caption, [both('Las prácticas de M7A: quién iba al aula cada día', "M7A's practice classes: who went to the classroom each day")]],
+    [room.week, [1, 2, 3, 4, 5].map((week) => both(`Semana ${week}`, `Week ${week}`))],
+    [room.home, [both('A por Webex', 'A on Webex'), both('B por Webex', 'B on Webex')]],
+    [grid.lead, [both(
+      'De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a M7A; la aplicación hacía esa lectura por cada ingresante.',
+      'This one week holds the timetables of all 16 groups. What belongs to M7A is highlighted; the app did that reading for every incoming student.')]],
+    [code.parts.shift, [both('turno M', 'shift M')]],
+    [code.parts.division, [both('división A', 'division A')]],
+    [code.parts.numbers, [both('del 6 al 10', '6 to 10')]],
+    [code.texts[1], [both(
+      'El código era también la dirección de cada horario, /c/0001: un solo enlace le servía a todo el grupo.',
+      'The code was also the address of each timetable, /c/0001: one link was enough for the whole group.')]]
+  ])
 };
 
-test('the HTML of each page carries every text of its data in both languages, with no script run, but the ten of the later moments of Tareas Hogar\'s row and the six of a moved price or another ingredient of Pyzza!, which it does not', async () => {
+test('the HTML of each page carries every text of its data in both languages, with no script run, but the ten of the later moments of Tareas Hogar\'s row, the six of a moved price or another ingredient of Pyzza! and the one for a name that does not exist of Curso Inicial, which it does not', async () => {
   const { JSDOM } = await import('jsdom');
   const { PAGES, pageStrings } = await import('../../src/core/pages.mjs');
   execFileSync('node', ['src/ui/build.mjs'], { stdio: 'ignore' });
-  // A text with a number to fill in ("Cambian {n} de las 11 pizzas.") is carried with any number in its place.
-  const written = (text) => new RegExp(text.split('{n}').map((part) => part.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('(?:\\d+|\\{n\\})'), 'g');
+  // A text with a gap to fill in is carried with whatever stands in it: any number in "Cambian {n} de las 11 pizzas.", any name in "{group} no existe."
+  const gap = (part) => (part === '{n}' ? '(?:\\d+|\\{n\\})' : '[^|]{0,12}?');
+  const written = (text) => new RegExp(text.split(/(\{\w+\})/).map((part, index) => (index % 2 ? gap(part) : part.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&'))).join(''), 'g');
   const flat = (text) => text.replace(/[`\s\u00a0]+/g, '').toLowerCase();
   for (const page of PAGES) {
     const later = LATER_MOMENTS[page.id]?.(page) ?? [];
     assert.ok(later.every((text) => pageStrings(page).includes(text)), `${page.id}: each exception is a text of its data`);
     assert.equal(new Set(later).size, LATER_COUNT[page.id] ?? 0, page.id);
+    const filled = FILLED[page.id]?.(page);
     for (const language of ['es', 'en']) {
       const { document } = new JSDOM(readFileSync(`dist/${language}/${page.id}/index.html`, 'utf8')).window;
       const root = document.querySelector('#page, #app');
       const head = [document.title, document.querySelector('meta[name="description"]').content];
       const attributes = [...root.querySelectorAll('*')].flatMap((node) => [...node.attributes].map(({ value }) => value));
       const read = flat([root.textContent, ...attributes, ...head].join('\n'));
-      const missing = pageStrings(page).filter((text) => !later.includes(text)).map((text) => text[language]).filter((text) => !read.includes(flat(text.replace(/^\d+\s*·\s*/, ''))));
+      const missing = pageStrings(page).filter((text) => !later.includes(text)).flatMap((text) => filled?.get(text) ?? [text]).map((text) => text[language]).filter((text) => !read.includes(flat(text.replace(/^\d+\s*·\s*/, ''))));
       assert.deepEqual(missing, [], `${page.id} ${language}`);
       // What a person is given to read or to hear: a role named "chore-minimum" is no text.
       const said = [...root.querySelectorAll('[alt], [aria-label], [aria-valuetext], [title]')].flatMap((node) => ['alt', 'aria-label', 'aria-valuetext', 'title'].map((name) => node.getAttribute(name) ?? ''));

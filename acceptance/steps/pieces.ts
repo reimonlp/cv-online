@@ -190,6 +190,23 @@ export function shownElement(sheet: Stylesheet, element: Element, media: Media):
   for (let node: Element | null = element; node; node = node.parentElement) {
     if (offScreen(sheet, node, media)) return false;
   }
+  return drawnIfOnScreen(sheet, element, media);
+}
+
+/** The shown among many elements: what takes one off the page is read once for each, however many it holds. */
+export function shownElements(sheet: Stylesheet, elements: Element[], media: Media) {
+  const known = new Map<Element, boolean>();
+  const on = (node: Element | null): boolean => {
+    if (!node) return true;
+    let found = known.get(node);
+    if (found === undefined) known.set(node, found = on(node.parentElement) && !offScreen(sheet, node, media));
+    return found;
+  };
+  return elements.filter((element) => on(element) && drawnIfOnScreen(sheet, element, media));
+}
+
+// What is left to hide an element that nothing takes off the page: its visibility and the size of its text.
+function drawnIfOnScreen(sheet: Stylesheet, element: Element, media: Media) {
   if (['hidden', 'collapse'].includes(sheet.inherited(element, 'visibility', media) ?? 'visible')) return false;
   if (!element.querySelector('img, svg') && (element.textContent ?? '').trim() && zero(sheet.inherited(element, 'font-size', media))) return false;
   return true;
