@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/curso-inicial-page.feature",
   "ir_path": "acceptance/generated/ir/curso-inicial-page.json",
-  "implementation_hash": "sha256:9bd832998e68d308eb256a88870220375130b94b71b78a41a826cb388cbb912f",
+  "implementation_hash": "sha256:8309cf860c516cda071627d15d49b02236a7b6b3e5b152447a289ad49c7a5b8a",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/curso-inicial-page.acceptance.test.ts"

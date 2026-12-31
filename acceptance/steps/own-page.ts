@@ -1,4 +1,4 @@
-// What the two pages that behave as their app share, Tareas Hogar's (R50, tareas.ts) and Pyzza!'s (R55, pyzza.ts): how their
+// What the pages that behave as their app share, Tareas Hogar's (R50, tareas.ts), Pyzza!'s (R55, pyzza.ts) and Curso Inicial's (R53, curso.ts): how their
 // pieces are read, what a visitor's act writes and moves, and the steps both say in the same words. What each page has of its
 // own it hands over: its parts, its colours, its typefaces and the texts only a later moment shows.
 import { readFileSync } from 'node:fs';
@@ -6,9 +6,11 @@ import { JSDOM } from 'jsdom';
 import { panel } from '../../src/core/panels.mjs';
 import { pageStrings, projectPage } from '../../src/core/pages.mjs';
 import { STORAGE_KEYS } from '../../src/core/rules.mjs';
-import { coloursIn, faded, hexOf, over, ratio } from '../oracle';
+import { coloursIn, faded, hexOf, isFocusRing, over, ratio } from '../oracle';
 import { builtFile } from './built';
-import { inAccessibilityTree, shownElement, spokenText } from './pieces';
+import { createStylesheet } from './css';
+import { faceOf } from './font-files';
+import { inAccessibilityTree, shownElement, shownElements, spokenText } from './pieces';
 import { typesetting } from './typeset';
 import { createWorld, keptByBrowser, placeOf, type PortfolioWorld } from './world';
 import type * as Index from './index';
@@ -16,7 +18,7 @@ import type * as Index from './index';
 export type World = PortfolioWorld;
 export type Language = 'es' | 'en';
 export type StepDefinition = { pattern: RegExp; run: (world: World, ...values: string[]) => void };
-export type Helpers = Pick<typeof Index, 'words' | 'fail' | 'declared' | 'lengthDeclared' | 'laysInRow' | 'inBothLanguages' | 'chapterColour' | 'textsReachContrast' | 'inkOf' | 'backdropsOf'>;
+export type Helpers = Pick<typeof Index, 'words' | 'fail' | 'declared' | 'lengthDeclared' | 'laysInRow' | 'inBothLanguages' | 'chapterColour' | 'textsReachContrast' | 'inkOf' | 'backdropsOf' | 'sharedHeader'>;
 
 export const fail = (message: string): never => { throw new Error(message); };
 export const words = (value: string) => value.replace(/\s+/g, ' ').trim();
@@ -49,6 +51,40 @@ export const seen = (w: World, node: Element): string => {
   const read = (item: Node): string => (item.nodeType === 3 ? item.textContent ?? '' : shown(w, item as Element) ? Array.from(item.childNodes).map(read).join('') : '');
   return words(read(node));
 };
+
+// The quoted names of a list, "a", "b" and "c", or none.
+export const quoted = (list: string, joint: RegExp = /, | and then | and /) => {
+  if (list === 'none') return [] as string[];
+  const found = Array.from(list.matchAll(/"([^"]+)"/g), ([, name]) => name);
+  if (list.replace(/"[^"]+"/g, '').split(joint).join('') !== '' || !found.length) fail(`"${list}" is no list of quoted names`);
+  return found;
+};
+
+// The ring a control shows with the focus of the keyboard, drawn on it or, where the control is not drawn, on what stands for it.
+export const ringOf = (w: World, control: Element, drawn: Element = control) => {
+  const sheet = createStylesheet(w.cssSource.replace(/:focus-visible|:focus(?![-\w])/g, '[data-acc-focus]'));
+  control.setAttribute('data-acc-focus', '');
+  try {
+    const read = (property: string) => {
+      const found = sheet.value(drawn, property, w.media);
+      return found === undefined ? undefined : words(sheet.resolve(drawn, found, w.media));
+    };
+    const [outline, outlineColour, shadow] = [read('outline'), read('outline-color'), read('box-shadow')];
+    const what = `"${text(drawn).slice(0, 30) || control.tagName}"`;
+    if (isFocusRing(outline, undefined)) {
+      return hexOf(coloursIn(outlineColour ?? outline!).filter((colour) => colour[3] > 0)[0] ?? fail(`The outline of ${what} takes the text's colour`));
+    }
+    if (isFocusRing(undefined, shadow)) return hexOf(coloursIn(shadow!).filter((colour) => colour[3] > 0)[0]);
+    return fail(`${what} shows no focus ring: outline ${outline}, box-shadow ${shadow}`);
+  } finally {
+    control.removeAttribute('data-acc-focus');
+  }
+};
+
+// What a visitor gets of the page outside a node: each shown piece with its own text, address and description.
+export const outsideOf = (w: World, excluded?: Element) => shownElements(w.sheet, all(w.document.body, '.topbar, .topbar *, main, main *').filter((node) => !excluded?.contains(node)), w.media)
+  .map((node) => [node.tagName, words(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent).join('')),
+    node.getAttribute('href') ?? '', node.getAttribute('alt') ?? '', node.getAttribute('aria-label') ?? ''].join('|'));
 
 // ---------- What the visitor does, and what the page does about it ----------
 
@@ -223,6 +259,18 @@ export interface OwnSpec {
   /** The data's texts those are, and what else the HTML must not read. */
   exceptions: (language: Language) => string[];
   htmlMayRead: (found: string, language: Language) => void;
+  /** §7: how the HTML carries a text of the data with a gap to fill; the text itself where the page has none. */
+  filled?: (wanted: string, language: Language) => string[];
+  /** The controls whose ring a sentence names the colour of. */
+  rings?: Record<string, (w: World) => Element[]>;
+  /** Whether a sentence asks for the page's typeface to come from its one file. */
+  oneFile?: boolean;
+  /** What the page has announced, for the sentences that say all of it. */
+  said?: (w: World) => { said: string; politeness: string }[];
+  /** The captures of the page, none of them a button. */
+  captures?: { count: number; of: (w: World) => Element[] };
+  /** The page asks what it needs in a form of its own, which sends nothing: it names no address. */
+  forms?: boolean;
 }
 
 export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinition[] {
@@ -250,10 +298,6 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
     return [...texts, ...whole, ...attributes].filter(Boolean);
   };
 
-  // What a visitor gets of the page outside what they act on: each shown piece with its own text, address and description.
-  const outsideOf = (w: World) => all(open(w).body, '.topbar, .topbar *, main, main *').filter((node) => !spec.outside.node(w).contains(node) && shown(w, node))
-    .map((node) => [node.tagName, words(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent).join('')),
-      node.getAttribute('href') ?? '', node.getAttribute('alt') ?? '', node.getAttribute('aria-label') ?? ''].join('|'));
   const jumps = (w: World) => {
     const found = all(open(w), 'main a[href^="#"]').map((link) => link.getAttribute('href')!);
     for (const address of found) if (!open(w).getElementById(address.slice(1))) fail(`The jump to ${address} leads nowhere`);
@@ -279,7 +323,47 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
     }
   };
 
+  const announcedOnly = (w: World, wanted: string[]) => {
+    noAssertiveRegion(w);
+    const found = spec.said!(w);
+    if (found.some((item) => item.politeness !== 'polite')) fail('Something is not announced politely');
+    same(found.map((item) => item.said).join(' | '), wanted.join(' | '), 'What is announced');
+  };
+  const rings = spec.rings;
+  const captures = spec.captures;
+
   return [
+    ...(rings ? [step(`the focus ring of the (.+) of the ${P} is (#[0-9a-f]{6}|<colour>)`, (w, control, colour) => {
+      open(w);
+      const found = (rings[control] ?? fail(`Unknown control "${control}"`))(w);
+      if (found.length !== 1) fail(`The page has ${found.length} of the ${control}`);
+      same(ringOf(w, found[0]), colour, `The focus ring of the ${control}`);
+    })] : []),
+    ...(spec.oneFile ? [step(`the ${P} takes (.+) from assets/fonts/(\\S+) alone`, (w, face, file) => {
+      open(w);
+      const path = `assets/fonts/${file}`;
+      if (!spec.typefaceFiles.includes(path)) fail(`${path} is not the file of the page's typeface`);
+      const named = typeset.facesOf(w).filter((item) => faceOf(item.file).family.split(' ')[0] === face || item.family === face);
+      if (named.length !== 1 || named[0].file !== path) fail(`${face} comes from ${named.map((item) => item.file).join(' and ') || 'no file'}`);
+      const [found] = named;
+      if (faceOf(path).family.split(' ')[0] !== face) fail(`${path} is ${faceOf(path).family}`);
+      if (!/^\d{3} \d{3}$/.test(found.weight) || found.italic || found.partial) fail(`${path} is declared as ${found.weight}, not as a variable font that serves every weight`);
+      if (!textHolders(main(w)).some((node) => shown(w, node) && typeset.familyOf(w, node) === found.family)) fail(`No text of the page is set in ${face}`);
+    })] : []),
+    ...(spec.said ? [
+      step(`the ${P} has announced, politely and only, "([^"]+)"`, (w, wanted) => announcedOnly(w, [wanted])),
+      step(`the ${P} has announced, politely and only, (<sentences>|"[^"]+"(?: and then "[^"]+")+)`, (w, list) => announcedOnly(w, quoted(list, / and then /)))
+    ] : []),
+    ...(captures ? [step(`no capture of the ${P} is a button`, (w) => {
+      const found = captures.of(w);
+      if (found.length !== captures.count) fail(`The page has ${found.length} captures`);
+      for (const image of found) {
+        if (image.closest('a, button, [role="button"], [role="link"], [tabindex], [onclick], [data-zoom], summary')) fail('A capture is a button');
+        perform(w, () => (image as HTMLElement).click());
+        if (w.document.querySelector('dialog[open], [role="dialog"]')) fail('A click on a capture opens something');
+      }
+    })] : []),
+
     // ---------- Scripts ----------
     step(`the scripts of the ${P} are (<state>|off|still loading)`, (w, state) => {
       if (state === 'off') w.scriptsOff = true;
@@ -291,7 +375,7 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
       running.storage.set(STORAGE_KEYS.language, code(w));
       running.media = { ...w.media };
       running.openPage(id);
-      const [still, live] = [outsideOf(w), outsideOf(running)];
+      const [still, live] = [outsideOf(w, spec.outside.node(w)), outsideOf(running, spec.outside.node(running))];
       const at = live.findIndex((item, index) => item !== still[index]);
       if (at >= 0 || still.length !== live.length) fail(`Without scripts the page differs: "${still[at]}" instead of "${live[at]}" (${still.length} pieces, ${live.length} with scripts)`);
       if (jumps(w).join() !== jumps(running).join() || !jumps(w).length) fail(`The jumps are ${jumps(w)}, with scripts ${jumps(running)}`);
@@ -313,7 +397,7 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
       open(w);
       runTimers(w);
       if (w.sent.length) fail(`The page sent ${w.sent.join(', ')}`);
-      const outside = all(open(w), '[src], [srcset], form, link[href]').filter((node) => node.tagName === 'FORM' || /(^|[\s,])(https?:)?\/\//.test(`${node.getAttribute('src') ?? ''} ${node.getAttribute('srcset') ?? ''} ${node.matches('link') ? node.getAttribute('href') : ''}`));
+      const outside = all(open(w), '[src], [srcset], form, link[href]').filter((node) => (node.tagName === 'FORM' && !(spec.forms && !node.hasAttribute('action'))) || /(^|[\s,])(https?:)?\/\//.test(`${node.getAttribute('src') ?? ''} ${node.getAttribute('srcset') ?? ''} ${node.matches('link') ? node.getAttribute('href') : ''}`));
       if (outside.length) fail(`The page holds ${outside[0].outerHTML.slice(0, 80)}`);
     }),
 
@@ -414,7 +498,8 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
       const read = builtHtml(own).join('\n');
       for (const pair of pageStrings(data()) as Record<Language, string>[]) {
         const wanted = words(pair[own].replaceAll('`', ''));
-        if (!excepted.includes(wanted) && !read.includes(wanted)) fail(`The HTML does not carry "${wanted}"`);
+        if (excepted.includes(wanted)) continue;
+        for (const found of spec.filled?.(wanted, own) ?? [wanted]) if (!read.includes(found)) fail(`The HTML does not carry "${found}"`);
       }
     })
   ];

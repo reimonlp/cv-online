@@ -1,4 +1,1 @@
 curso-inicial-page
-first-frame
-project-page
-view-transition

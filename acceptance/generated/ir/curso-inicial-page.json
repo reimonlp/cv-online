@@ -7,9 +7,14 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships es/curso-inicial/index.html"
+      "text" : "dist/ ships <file>",
+      "parameters" : [ "file" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "file" : "es/curso-inicial/index.html"
+    }, {
+      "file" : "en/curso-inicial/index.html"
+    } ]
   }, {
     "name" : "Curso Inicial page 2",
     "steps" : [ {
@@ -36,9 +41,6 @@
       "text" : "the Curso Inicial project page loads nothing from outside the site"
     }, {
       "keyword" : "And",
-      "text" : "the Curso Inicial project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
-    }, {
-      "keyword" : "And",
       "text" : "the Curso Inicial project page has a single main landmark"
     }, {
       "keyword" : "And",
@@ -52,12 +54,28 @@
       "text" : "I open the Curso Inicial project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Curso Inicial project page's ground is the deep violet #16021f with a #6a1a86 glow"
-    }, {
-      "keyword" : "And",
-      "text" : "the accent of the Curso Inicial project page is the gold #ffc50f"
+      "text" : "the <part> of the Curso Inicial project page stands on <ground>",
+      "parameters" : [ "part", "ground" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "part" : "top bar",
+      "ground" : "#16021f"
+    }, {
+      "part" : "hero",
+      "ground" : "#16021f"
+    }, {
+      "part" : "grid",
+      "ground" : "#f4efe6"
+    }, {
+      "part" : "four bits",
+      "ground" : "#8d1230"
+    }, {
+      "part" : "app",
+      "ground" : "#16021f"
+    }, {
+      "part" : "contact",
+      "ground" : "#16021f"
+    } ]
   }, {
     "name" : "Curso Inicial page 5",
     "steps" : [ {
@@ -161,17 +179,18 @@
       "text" : "the label of the Curso Inicial project page reads \"UNLP · CEFI · 2022\""
     }, {
       "keyword" : "And",
-      "text" : "\"UNLP\" in the label of the Curso Inicial project page has the colour of the UNLP chapter"
+      "text" : "the label of the Curso Inicial project page is shown as it is written, not in capitals"
     }, {
       "keyword" : "And",
       "text" : "the title of the Curso Inicial project page is a first-level heading reading \"<title>\"",
       "parameters" : [ "title" ]
     }, {
       "keyword" : "And",
-      "text" : "\"2022\" in the title of the Curso Inicial project page is in the gold #ffc50f"
+      "text" : "\"2022\" in the title of the Curso Inicial project page stands on a line of its own"
     }, {
       "keyword" : "And",
-      "text" : "\"2022\" in the title of the Curso Inicial project page stands on a line of its own"
+      "text" : "the title of the Curso Inicial project page has the panel's round seal \"<seal>\" beside it, and no logo",
+      "parameters" : [ "seal" ]
     }, {
       "keyword" : "And",
       "text" : "the pitch of the Curso Inicial project page reads \"<pitch>\"",
@@ -180,470 +199,14 @@
     "examples" : [ {
       "language" : "Spanish",
       "title" : "Curso Inicial 2022",
-      "pitch" : "Tras la pandemia, el ingreso a la Facultad de Informática volvió al aula a medias: cada clase podía ser presencial o por Webex según la división, el día y la semana. Desarrollé la aplicación que le mostraba a cada ingresante su mes completo con solo escribir su comisión."
+      "seal" : "Ingreso 2022",
+      "pitch" : "En 2022, el ingreso a la Facultad de Informática volvió al aula a medias: la otra mitad seguía por Webex. Hice la aplicación que le mostraba a cada ingresante su mes con solo escribir su comisión."
     }, {
       "language" : "English",
       "title" : "Intro Course 2022",
-      "pitch" : "After the pandemic, the School of Computer Science's intake went back to the classroom only halfway: each class could be in person or on Webex depending on the division, the day and the week. I built the app that showed every incoming student their whole month from nothing but their group."
+      "seal" : "2022 intake",
+      "pitch" : "In 2022, the School of Computer Science's intake went back to the classroom only halfway: the other half followed on Webex. I built the app that showed every incoming student their month from nothing but their group."
     } ]
-  }, {
-    "name" : "Curso Inicial page 10",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the header of the Curso Inicial project page shows the image \"<capture>\" in a window frame headed \"Curso Inicial 2022 - UNLP Informática\"",
-      "parameters" : [ "capture" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of the Curso Inicial project page's header is not a button"
-    }, {
-      "keyword" : "And",
-      "text" : "the header window of the Curso Inicial project page sits <place> the copy",
-      "parameters" : [ "place" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "place" : "on top of",
-      "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
-    }, {
-      "size" : "768x1024",
-      "language" : "English",
-      "place" : "on top of",
-      "capture" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
-    }, {
-      "size" : "959x900",
-      "language" : "Spanish",
-      "place" : "on top of",
-      "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
-    }, {
-      "size" : "960x900",
-      "language" : "English",
-      "place" : "at the right of",
-      "capture" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
-    }, {
-      "size" : "1440x900",
-      "language" : "Spanish",
-      "place" : "at the right of",
-      "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 12",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the header button \"<talk>\" jumps to #contacto of the Curso Inicial project page",
-      "parameters" : [ "talk" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the header button \"<usage>\" jumps to #advisor-title of the Curso Inicial project page",
-      "parameters" : [ "usage" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "talk" : "Hablemos",
-      "usage" : "Ver cómo se usa ↓"
-    }, {
-      "language" : "English",
-      "talk" : "Let's talk",
-      "usage" : "See how it works ↓"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 13",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "figure <position> of the Curso Inicial project page reads \"<number>\" with \"<line>\"",
-      "parameters" : [ "position", "number", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "number" : "16",
-      "line" : "comisiones, cada una con su propio horario"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "number" : "16",
-      "line" : "groups, each with its own timetable"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "number" : "5",
-      "line" : "semanas de cursada, del 1/2 al 4/3"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "number" : "5",
-      "line" : "weeks of classes, from 1 Feb to 4 Mar"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "number" : "3",
-      "line" : "materias: MAT0, EPA y COC"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "number" : "3",
-      "line" : "subjects: MAT0, EPA and COC"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "number" : "2",
-      "line" : "modalidades: el aula y Webex"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "number" : "2",
-      "line" : "modes: the classroom and Webex"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 14",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the name lines of the Curso Inicial project page's sections read, in order, \"<sections>\"",
-      "parameters" : [ "sections" ]
-    }, {
-      "keyword" : "And",
-      "text" : "no name line of the Curso Inicial project page carries a number"
-    }, {
-      "keyword" : "And",
-      "text" : "the contact call to action closes the Curso Inicial project page, with no number and name line"
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "sections" : "El problema, Cómo se usa, Las reglas, Del código al calendario, Con qué está hecho"
-    }, {
-      "language" : "English",
-      "sections" : "The problem, How it is used, The rules, From the code to the calendar, What it is built with"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 15",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the heading of section <section> of the Curso Inicial project page reads \"<heading>\"",
-      "parameters" : [ "section", "heading" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "heading" : "Un horario distinto para cada comisión"
-    }, {
-      "language" : "English",
-      "section" : "01",
-      "heading" : "A different timetable for every group"
-    }, {
-      "language" : "Spanish",
-      "section" : "02",
-      "heading" : "Tu comisión, tu mes"
-    }, {
-      "language" : "English",
-      "section" : "02",
-      "heading" : "Your group, your month"
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "heading" : "La alternancia, calculada"
-    }, {
-      "language" : "English",
-      "section" : "03",
-      "heading" : "The rotation, worked out"
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "heading" : "Un mes armado en una sola pasada"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "heading" : "A month built in a single pass"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "heading" : "Sin base de datos ni cuentas"
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "heading" : "No database, no accounts"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 16",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the body of section <section> of the Curso Inicial project page reads \"<body>\"",
-      "parameters" : [ "section", "body" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "body" : "Tres materias, prácticas y teorías, mañana y tarde, y dos divisiones que se turnaban el aula: ninguna comisión cursaba igual que otra y ninguna semana se repetía del todo. Cada ingresante necesitaba ver su propio mes, con el día, la hora y si cada clase era en el aula o por Webex, sin descifrar la grilla de todo el curso."
-    }, {
-      "language" : "English",
-      "section" : "01",
-      "body" : "Three subjects, practice classes and lectures, morning and afternoon, and two divisions taking turns in the classroom: no group had the same schedule as another and no week quite repeated. Every incoming student needed their own month, with the day, the time and whether each class was in the classroom or on Webex, without decoding the grid of the whole course."
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "body" : "La app no guarda ningún horario: arma el de cada comisión a partir de una sola grilla semanal y de estas reglas:"
-    }, {
-      "language" : "English",
-      "section" : "03",
-      "body" : "The app stores no timetable: it builds each group's from a single weekly grid and these rules:"
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "body" : "Todo pasa en el servidor, cada vez que alguien busca su comisión:"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "body" : "It all happens on the server, every time someone looks up their group:"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "body" : "Una aplicación Flask con plantillas Jinja: la grilla de la semana vive en el código, el servidor arma los eventos de cada comisión y FullCalendar los muestra con Bootstrap. No hay base de datos ni usuarios: escribir la comisión alcanza."
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "body" : "A Flask app with Jinja templates: the weekly grid lives in the code, the server builds each group's events and FullCalendar shows them with Bootstrap. There is no database and no sign-in: typing the group is enough."
-    } ]
-  }, {
-    "name" : "Curso Inicial page 17",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "step <position> of section 02 of the Curso Inicial project page reads \"<step>\", with \"<lead>\" in bold",
-      "parameters" : [ "position", "step", "lead" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "lead" : "Escribir.",
-      "step" : "Escribir. El ingresante escribe su comisión, M7A por ejemplo; la app la pasa a mayúsculas y, si no existe, vuelve al inicio."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "lead" : "Type.",
-      "step" : "Type. The incoming student types their group, M7A for instance; the app turns it to capitals and, if it does not exist, goes back to the start."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "lead" : "Ver el mes.",
-      "step" : "Ver el mes. El calendario muestra del 1/2 al 4/3 cada clase con su materia, su horario y un ícono: un edificio para el aula, una cámara para Webex, un diagrama para la teoría."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "lead" : "See the month.",
-      "step" : "See the month. The calendar shows every class from 1 Feb to 4 Mar with its subject, its time and an icon: a building for the classroom, a camera for Webex, a diagram for lectures."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "lead" : "Compartir.",
-      "step" : "Compartir. Cada horario tiene su propia dirección, así el mismo enlace sirve para todo el grupo."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "lead" : "Share.",
-      "step" : "Share. Every timetable has an address of its own, so one link serves the whole group."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "lead" : "Imprimir.",
-      "step" : "Imprimir. Al imprimir, el mes sale sobre fondo blanco y sin el botón de búsqueda."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "lead" : "Print.",
-      "step" : "Print. Printed, the month comes out on a white background, without the search button."
-    } ]
-  }, {
-    "name" : "Curso Inicial page 18",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the only monospace text of the steps of section 02 of the Curso Inicial project page is \"M7A\""
-    } ],
-    "examples" : [ {
-      "language" : "Spanish"
-    }, {
-      "language" : "English"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 20",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "card <position> of section 03 of the Curso Inicial project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "title" : "Turno y división",
-      "line" : "Mañana o tarde, A o B: la comisión elige su fila de la grilla y sus horarios."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "title" : "Shift and division",
-      "line" : "Morning or afternoon, A or B: the group picks its row of the grid and its times."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "title" : "Dos divisiones, un aula",
-      "line" : "A y B comparten horario: mientras una cursa en el aula, la otra sigue por Webex, y otro día de la semana se invierten."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "title" : "Two divisions, one classroom",
-      "line" : "A and B share a time slot: while one is in the classroom the other follows on Webex, and another day of the week they swap."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "title" : "Teoría por Webex",
-      "line" : "Las clases de teoría van siempre por Webex, para todas las comisiones."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "title" : "Lectures on Webex",
-      "line" : "Lectures are always on Webex, for every group."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "title" : "COC semana por medio",
-      "line" : "Los miércoles de COC alternan aula y Webex cada semana y terminan después de la cuarta."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "title" : "COC every other week",
-      "line" : "The Wednesday COC classes switch between classroom and Webex every week and end after the fourth."
-    } ]
-  }, {
-    "name" : "Curso Inicial page 21",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Curso Inicial project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the cards of section 03 of the Curso Inicial project page are in <columns> columns",
-      "parameters" : [ "columns" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "columns" : "1"
-    }, {
-      "size" : "599x900",
-      "columns" : "1"
-    }, {
-      "size" : "600x900",
-      "columns" : "2"
-    }, {
-      "size" : "959x900",
-      "columns" : "2"
-    }, {
-      "size" : "960x900",
-      "columns" : "4"
-    }, {
-      "size" : "1440x900",
-      "columns" : "4"
-    } ]
-  }, {
-    "name" : "Curso Inicial page 22",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "item <position> of section 04 of the Curso Inicial project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "title" : "Lee la comisión",
-      "line" : "Flask valida el código y lo traduce a su horario."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "title" : "Reads the group",
-      "line" : "Flask validates the code and maps it to its timetable."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "title" : "Recorre el curso",
-      "line" : "Día por día, del 1/2 al 4/3, toma de la grilla las clases que le tocan."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "title" : "Walks the course",
-      "line" : "Day by day, from 1 Feb to 4 Mar, it takes the classes that belong to it from the grid."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "title" : "Decide la modalidad",
-      "line" : "Aula o Webex, según la división, el día y la semana."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "title" : "Decides the mode",
-      "line" : "Classroom or Webex, by division, day and week."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "title" : "Entrega el mes",
-      "line" : "FullCalendar dibuja cada clase con su ícono y su horario, en español."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "title" : "Hands over the month",
-      "line" : "FullCalendar draws each class with its icon and time, in Spanish."
-    } ]
-  }, {
-    "name" : "Curso Inicial page 23",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Curso Inicial project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the chips of section 05 of the Curso Inicial project page read, in order, \"Python, Flask, Jinja, FullCalendar, JavaScript, Bootstrap, jQuery\""
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Curso Inicial page 24",
     "steps" : [ {
@@ -690,7 +253,7 @@
       "text" : "I open the Curso Inicial project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Curso Inicial project page has 5 anchors besides the language toggle"
+      "text" : "the Curso Inicial project page has 3 anchors besides the language toggle"
     }, {
       "keyword" : "And",
       "text" : "the Curso Inicial project page has <count> anchors to <address> that open in the same tab",
@@ -702,12 +265,6 @@
     "examples" : [ {
       "count" : "2",
       "address" : "../#curso-inicial"
-    }, {
-      "count" : "1",
-      "address" : "#contacto"
-    }, {
-      "count" : "1",
-      "address" : "#advisor-title"
     }, {
       "count" : "1",
       "address" : "mailto:contacto@reimon.dev"
@@ -737,7 +294,16 @@
       "name" : "github"
     }, {
       "language" : "English",
+      "name" : "reimonlp"
+    }, {
+      "language" : "Spanish",
       "name" : "ingreso_info_unlp"
+    }, {
+      "language" : "Spanish",
+      "name" : "80"
+    }, {
+      "language" : "English",
+      "name" : "80"
     } ]
   }, {
     "name" : "Curso Inicial page 27",
@@ -813,7 +379,1740 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Curso Inicial page 31",
+    "name" : "Curso Inicial page 37",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the page data of the Curso Inicial project page in src/core has the part \"<part>\"",
+      "parameters" : [ "part" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Curso Inicial project page in src/core holds neither sections, figures nor actions"
+    }, {
+      "keyword" : "And",
+      "text" : "the part \"room\" of the page data of the Curso Inicial project page in src/core has no \"division\""
+    } ],
+    "examples" : [ {
+      "part" : "pitch"
+    }, {
+      "part" : "first"
+    }, {
+      "part" : "weekdays"
+    }, {
+      "part" : "months"
+    }, {
+      "part" : "modes"
+    }, {
+      "part" : "lecture"
+    }, {
+      "part" : "until"
+    }, {
+      "part" : "ask"
+    }, {
+      "part" : "month"
+    }, {
+      "part" : "subjects"
+    }, {
+      "part" : "room"
+    }, {
+      "part" : "grid"
+    }, {
+      "part" : "code"
+    }, {
+      "part" : "original"
+    }, {
+      "part" : "capture"
+    }, {
+      "part" : "contact"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 38",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "part <position> of the Curso Inicial project page has the address <address> and the heading \"<heading>\"",
+      "parameters" : [ "position", "address", "heading" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the headings of the Curso Inicial project page are drawn in capitals, and not written in them"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "2",
+      "address" : "#aula",
+      "heading" : "Dos divisiones, un aula"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "address" : "#aula",
+      "heading" : "Two divisions, one classroom"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "address" : "#grilla",
+      "heading" : "Todo el ingreso, en una sola grilla"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "address" : "#grilla",
+      "heading" : "The whole intake, in a single grid"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "address" : "#codigo",
+      "heading" : "Cuatro bits por comisión"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "address" : "#codigo",
+      "heading" : "Four bits per group"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "address" : "#original",
+      "heading" : "Así lo veía cada ingresante"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "address" : "#original",
+      "heading" : "What every incoming student saw"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 39",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page holds, in order and only, the hero, the classroom, the grid, the four bits, the app and the contact"
+    }, {
+      "keyword" : "And",
+      "text" : "the hero of the Curso Inicial project page holds, in order and only, the label, the title with its seal, the pitch, the field, the line under it, the button of the division and the month"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the Curso Inicial project page, with no number and name line"
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial project page has no section name lines, no figures, no numbered steps and no cards"
+    } ],
+    "examples" : [ ]
+  }, {
+    "name" : "Curso Inicial page 40",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> of the Curso Inicial project page is <colour>",
+      "parameters" : [ "piece", "colour" ]
+    } ],
+    "examples" : [ {
+      "piece" : "chapter of the label",
+      "colour" : "#ffc50f"
+    }, {
+      "piece" : "rest of the label",
+      "colour" : "#d5c4e2"
+    }, {
+      "piece" : "\"2022\" of the title",
+      "colour" : "#ffc50f"
+    }, {
+      "piece" : "group in the field",
+      "colour" : "#ffc50f"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the focus ring of the <control> of the Curso Inicial project page is <colour>",
+      "parameters" : [ "control", "colour" ]
+    } ],
+    "examples" : [ {
+      "control" : "back link",
+      "colour" : "#ffc50f"
+    }, {
+      "control" : "field",
+      "colour" : "#ffffff"
+    }, {
+      "control" : "button of the division",
+      "colour" : "#ffc50f"
+    }, {
+      "control" : "address button of the contact",
+      "colour" : "#ffc50f"
+    }, {
+      "control" : "way back of the contact",
+      "colour" : "#ffc50f"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page sets its <piece> in <typeface>, served from assets/fonts",
+      "parameters" : [ "piece", "typeface" ]
+    } ],
+    "examples" : [ {
+      "piece" : "back link",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "label",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "title",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "pitch",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "field",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "line under the field",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "button of the division",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "headings of the parts",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "classes of the month",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "days of the classroom",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "lines of the grid",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "four bits",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "technologies",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "buttons of the contact",
+      "typeface" : "Saira"
+    }, {
+      "piece" : "address of the timetable",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "header of the app's window",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "code of the language toggle",
+      "typeface" : "JetBrains Mono"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 43",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page takes <face> from assets/fonts/<file> alone",
+      "parameters" : [ "face", "file" ]
+    } ],
+    "examples" : [ {
+      "face" : "Saira",
+      "file" : "saira.woff2"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 44",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the <page> is set in the typeface files of the Curso Inicial project page",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "bdd-pipeline project page"
+    }, {
+      "page" : "Germinator project page"
+    }, {
+      "page" : "Tareas Hogar project page"
+    }, {
+      "page" : "Turnero project page"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Cinema CEFI project page"
+    }, {
+      "page" : "Pyzza! project page"
+    }, {
+      "page" : "Centro de Estudiantes project page"
+    }, {
+      "page" : "Menú project page"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page in <language> names <file> as its share card",
+      "parameters" : [ "language", "file" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the share card <file> is a picture of <width> by <height> pixels",
+      "parameters" : [ "file", "width", "height" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "file" : "assets/og/curso-inicial.jpg",
+      "width" : "1200",
+      "height" : "630"
+    }, {
+      "language" : "English",
+      "file" : "assets/og/en/curso-inicial.jpg",
+      "width" : "1200",
+      "height" : "630"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lead of <address> of the Curso Inicial project page reads \"<lead>\"",
+      "parameters" : [ "address", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "address" : "#aula",
+      "lead" : "Cuando la división A tenía práctica en el aula, la B la seguía desde su casa. En MAT0 y EPA cada división tenía su día de aula; en COC se turnaban semana por medio, hasta la cuarta. Las teorías fueron siempre por Webex, para todos."
+    }, {
+      "language" : "English",
+      "address" : "#aula",
+      "lead" : "While division A had its practice in the classroom, B followed it from home. In MAT0 and EPA each division had its classroom day; in COC they took turns every other week, up to the fourth. Lectures were always on Webex, for everyone."
+    }, {
+      "language" : "Spanish",
+      "address" : "#grilla",
+      "lead" : "De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a M7A; la aplicación hacía esa lectura por cada ingresante."
+    }, {
+      "language" : "English",
+      "address" : "#grilla",
+      "lead" : "This one week holds the timetables of all 16 groups. What belongs to M7A is highlighted; the app did that reading for every incoming student."
+    }, {
+      "language" : "Spanish",
+      "address" : "#original",
+      "lead" : "Un mes por pantalla, con la materia, la hora y un ícono para el aula, la cámara o la teoría; también se podía imprimir. Sin cuentas ni base de datos: la comisión alcanzaba."
+    }, {
+      "language" : "English",
+      "address" : "#original",
+      "lead" : "One month per screen, with the subject, the time and an icon for the classroom, the camera or the lecture; it could be printed too. No accounts and no database: the group was enough."
+    } ]
+  }, {
+    "name" : "Curso Inicial page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the month of the Curso Inicial project page stands <place>",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "place" : "under the button of the division"
+    }, {
+      "size" : "768x1024",
+      "place" : "under the button of the division"
+    }, {
+      "size" : "959x900",
+      "place" : "under the button of the division"
+    }, {
+      "size" : "960x900",
+      "place" : "at the right of the rest of the hero"
+    }, {
+      "size" : "1440x900",
+      "place" : "at the right of the rest of the hero"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the field of the Curso Inicial project page, labelled \"<label>\", holds \"<group>\"",
+      "parameters" : [ "label", "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line under the field of the Curso Inicial project page reads \"<help>\"",
+      "parameters" : [ "help" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button of the division of the Curso Inicial project page reads \"<button>\"",
+      "parameters" : [ "button" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the title of the month of the Curso Inicial project page reads \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial project page is as on arrival: M7A in the field and in every part, nothing wrong and nothing announced"
+    }, {
+      "keyword" : "And",
+      "text" : "no day of the month of the Curso Inicial project page moves"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "label" : "Escribí tu comisión",
+      "help" : "Mañana o tarde (M o T), 1 a 20, división A o B.",
+      "button" : "Ver la división B",
+      "title" : "El mes de M7A"
+    }, {
+      "language" : "English",
+      "group" : "M7A",
+      "label" : "Type your group",
+      "help" : "Morning or afternoon (M or T), 1 to 20, division A or B.",
+      "button" : "See division B",
+      "title" : "M7A's month"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 49",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "nothing is wrong with the field of the Curso Inicial project page"
+    }, {
+      "keyword" : "When",
+      "text" : "I <finish> on the Curso Inicial project page",
+      "parameters" : [ "finish" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the field of the Curso Inicial project page holds \"<group>\"",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    } ],
+    "examples" : [ {
+      "acts" : "type \"T18B\"",
+      "finish" : "press Enter",
+      "group" : "T18B"
+    }, {
+      "acts" : "type \"m7b\"",
+      "finish" : "leave the field",
+      "group" : "M7B"
+    }, {
+      "acts" : "type \"t05b\"",
+      "finish" : "press Enter",
+      "group" : "T5B"
+    }, {
+      "acts" : "type \" m12a \"",
+      "finish" : "leave the field",
+      "group" : "M12A"
+    }, {
+      "acts" : "type \"M07A\"",
+      "finish" : "press Enter",
+      "group" : "M7A"
+    }, {
+      "acts" : "type \"m1a\"",
+      "finish" : "press Enter",
+      "group" : "M1A"
+    }, {
+      "acts" : "type \"T20B\"",
+      "finish" : "leave the field",
+      "group" : "T20B"
+    }, {
+      "acts" : "type \"m16b\"",
+      "finish" : "press Enter",
+      "group" : "M16B"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 50",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <finish> on the Curso Inicial project page",
+      "parameters" : [ "finish" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the field of the Curso Inicial project page holds \"<group>\"",
+      "parameters" : [ "group" ]
+    } ],
+    "examples" : [ {
+      "acts" : "paste \" M20B \"",
+      "finish" : "press Enter",
+      "group" : "M20B"
+    }, {
+      "acts" : "paste \"   t18a  \"",
+      "finish" : "leave the field",
+      "group" : "T18A"
+    }, {
+      "acts" : "type \"  M11B\"",
+      "finish" : "press Enter",
+      "group" : "M11B"
+    }, {
+      "acts" : "type \"M12AB\"",
+      "finish" : "leave the field",
+      "group" : "M12A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 51",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "nothing is wrong with the field of the Curso Inicial project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial project page has announced nothing"
+    }, {
+      "keyword" : "When",
+      "text" : "I <finish> on the Curso Inicial project page",
+      "parameters" : [ "finish" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the line under the field of the Curso Inicial project page reads \"<message>\"",
+      "parameters" : [ "message" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the field of the Curso Inicial project page is marked invalid, and described by that line"
+    }, {
+      "keyword" : "And",
+      "text" : "the group in view on the Curso Inicial project page is M7A"
+    }, {
+      "keyword" : "And",
+      "text" : "nothing has been added to the hero of the Curso Inicial project page or taken from it"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "type \"m0a\"",
+      "finish" : "press Enter",
+      "message" : "M0A no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    }, {
+      "language" : "English",
+      "acts" : "type \"M21A\"",
+      "finish" : "leave the field",
+      "message" : "M21A does not exist. Try M or T, a number from 1 to 20 and A or B."
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"x1a\"",
+      "finish" : "press Enter",
+      "message" : "X1A no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    }, {
+      "language" : "English",
+      "acts" : "type \"M7C\"",
+      "finish" : "leave the field",
+      "message" : "M7C does not exist. Try M or T, a number from 1 to 20 and A or B."
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"M7\"",
+      "finish" : "press Enter",
+      "message" : "M7 no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    }, {
+      "language" : "English",
+      "acts" : "type \"M 7A\"",
+      "finish" : "leave the field",
+      "message" : "M 7A does not exist. Try M or T, a number from 1 to 20 and A or B."
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \" m9x \"",
+      "finish" : "press Enter",
+      "message" : "M9X no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    }, {
+      "language" : "English",
+      "acts" : "type \"t0b\"",
+      "finish" : "leave the field",
+      "message" : "T0B does not exist. Try M or T, a number from 1 to 20 and A or B."
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"<b>\"",
+      "finish" : "press Enter",
+      "message" : "<B> no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    } ]
+  }, {
+    "name" : "Curso Inicial page 52",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the line under the field of the Curso Inicial project page reads \"<line>\"",
+      "parameters" : [ "line" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the field of the Curso Inicial project page is <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter, type \"T3\"",
+      "line" : "M9X no existe. Probá con M o T, un número del 1 al 20 y A o B.",
+      "state" : "marked invalid",
+      "group" : "M7A"
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter, type \"T3B\"",
+      "line" : "Mañana o tarde (M o T), 1 a 20, división A o B.",
+      "state" : "not marked invalid",
+      "group" : "T3B"
+    }, {
+      "language" : "English",
+      "acts" : "type \"M9X\", press Enter, type \"T21A\", leave the field",
+      "line" : "T21A does not exist. Try M or T, a number from 1 to 20 and A or B.",
+      "state" : "marked invalid",
+      "group" : "M7A"
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter, clear the field, press Enter",
+      "line" : "Mañana o tarde (M o T), 1 a 20, división A o B.",
+      "state" : "not marked invalid",
+      "group" : "M7A"
+    }, {
+      "language" : "English",
+      "acts" : "type \"T18B\", type \"M9X\", press Enter, type \"   \", leave the field",
+      "line" : "Morning or afternoon (M or T), 1 to 20, division A or B.",
+      "state" : "not marked invalid",
+      "group" : "T18B"
+    }, {
+      "language" : "English",
+      "acts" : "type \"M9X\", press Enter, press the button of the division",
+      "line" : "Morning or afternoon (M or T), 1 to 20, division A or B.",
+      "state" : "not marked invalid",
+      "group" : "M7B"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 53",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <finish> on the Curso Inicial project page",
+      "parameters" : [ "finish" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the field of the Curso Inicial project page holds \"<group>\"",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "nothing is wrong with the field of the Curso Inicial project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    } ],
+    "examples" : [ {
+      "acts" : "clear the field",
+      "finish" : "press Enter",
+      "group" : "M7A"
+    }, {
+      "acts" : "type \"   \"",
+      "finish" : "leave the field",
+      "group" : "M7A"
+    }, {
+      "acts" : "type \"T18B\", clear the field",
+      "finish" : "leave the field",
+      "group" : "T18B"
+    }, {
+      "acts" : "type \"M12A\", type \"  \"",
+      "finish" : "press Enter",
+      "group" : "M12A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 54",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "all that the field of the Curso Inicial project page holds, \"<held>\", is selected",
+      "parameters" : [ "held" ]
+    } ],
+    "examples" : [ {
+      "acts" : "go to the field",
+      "held" : "M7A"
+    }, {
+      "acts" : "type \"T18B\", leave the field, go to the field",
+      "held" : "T18B"
+    }, {
+      "acts" : "type \"M9X\", press Enter, leave the field, go to the field",
+      "held" : "M9X"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 55",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the field of the Curso Inicial project page is a native text field named \"<label>\" and described by \"<help>\"",
+      "parameters" : [ "label", "help" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button of the division of the Curso Inicial project page is a native button named \"<button>\"",
+      "parameters" : [ "button" ]
+    }, {
+      "keyword" : "And",
+      "text" : "Tab goes through the Curso Inicial project page in this order and no other: the back link, the language toggle, the field, the button of the division, the address button, the way back"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "label" : "Escribí tu comisión",
+      "help" : "Mañana o tarde (M o T), 1 a 20, división A o B.",
+      "button" : "Ver la división B"
+    }, {
+      "language" : "English",
+      "label" : "Type your group",
+      "help" : "Morning or afternoon (M or T), 1 to 20, division A or B.",
+      "button" : "See division B"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 56",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the field of the Curso Inicial project page holds \"<group>\"",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button of the division of the Curso Inicial project page reads \"<button>\"",
+      "parameters" : [ "button" ]
+    }, {
+      "keyword" : "And",
+      "text" : "nothing is wrong with the field of the Curso Inicial project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial project page has not scrolled"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "acts" : "press the button of the division",
+      "group" : "M7B",
+      "button" : "Ver la división A"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "acts" : "press the button of the division, press the button of the division",
+      "group" : "M7A",
+      "button" : "See division B"
+    }, {
+      "size" : "1440x900",
+      "language" : "Spanish",
+      "acts" : "type \"T18B\", press the button of the division",
+      "group" : "T18A",
+      "button" : "Ver la división B"
+    }, {
+      "size" : "390x844",
+      "language" : "English",
+      "acts" : "type \"m12a\", press the button of the division",
+      "group" : "M12B",
+      "button" : "See division A"
+    }, {
+      "size" : "390x844",
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter, press the button of the division",
+      "group" : "M7B",
+      "button" : "Ver la división A"
+    }, {
+      "size" : "1440x900",
+      "language" : "English",
+      "acts" : "type \"T4A\", type \"T4\", press the button of the division",
+      "group" : "T4B",
+      "button" : "See division A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 57",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the focus of the Curso Inicial project page is <focus>",
+      "parameters" : [ "focus" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial project page has <scrolled>",
+      "parameters" : [ "scrolled" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "acts" : "type \"T18B\"",
+      "focus" : "in the field",
+      "scrolled" : "not scrolled"
+    }, {
+      "size" : "390x844",
+      "acts" : "type \"T18B\", press Enter",
+      "focus" : "out of the field",
+      "scrolled" : "brought the title of the month under the top bar"
+    }, {
+      "size" : "360x640",
+      "acts" : "go to the field, press Enter",
+      "focus" : "out of the field",
+      "scrolled" : "brought the title of the month under the top bar"
+    }, {
+      "size" : "959x900",
+      "acts" : "clear the field, press Enter",
+      "focus" : "out of the field",
+      "scrolled" : "brought the title of the month under the top bar"
+    }, {
+      "size" : "390x844",
+      "acts" : "type \"   \", press Enter",
+      "focus" : "out of the field",
+      "scrolled" : "brought the title of the month under the top bar"
+    }, {
+      "size" : "390x844",
+      "acts" : "type \"M9X\", press Enter",
+      "focus" : "in the field",
+      "scrolled" : "not scrolled"
+    }, {
+      "size" : "390x844",
+      "acts" : "type \"T18B\", leave the field",
+      "focus" : "out of the field",
+      "scrolled" : "not scrolled"
+    }, {
+      "size" : "960x900",
+      "acts" : "type \"T18B\", press Enter",
+      "focus" : "in the field",
+      "scrolled" : "not scrolled"
+    }, {
+      "size" : "1440x900",
+      "acts" : "clear the field, press Enter",
+      "focus" : "in the field",
+      "scrolled" : "not scrolled"
+    }, {
+      "size" : "1440x900",
+      "acts" : "type \"M9X\", press Enter",
+      "focus" : "in the field",
+      "scrolled" : "not scrolled"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 58",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is on"
+    }, {
+      "keyword" : "And",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page has brought the title of the month under the top bar at once"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "acts" : "type \"T18B\", press Enter"
+    }, {
+      "size" : "768x1024",
+      "acts" : "clear the field, press Enter"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 59",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page has announced, politely and only, <sentences>",
+      "parameters" : [ "sentences" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "type \"T18B\"",
+      "sentences" : "\"El mes de T18B\""
+    }, {
+      "language" : "English",
+      "acts" : "type \"t18b\", press Enter",
+      "sentences" : "\"T18B's month\""
+    }, {
+      "language" : "English",
+      "acts" : "type \"M8A\"",
+      "sentences" : "\"M8A's month\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "press the button of the division",
+      "sentences" : "\"El mes de M7B\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter",
+      "sentences" : "\"M9X no existe. Probá con M o T, un número del 1 al 20 y A o B.\""
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter, type \"M7A\"",
+      "sentences" : "\"M9X no existe. Probá con M o T, un número del 1 al 20 y A o B.\" and then \"El mes de M7A\""
+    }, {
+      "language" : "English",
+      "acts" : "type \"M9X\", leave the field, clear the field, leave the field",
+      "sentences" : "\"M9X does not exist. Try M or T, a number from 1 to 20 and A or B.\" and then \"M7A's month\""
+    }, {
+      "language" : "English",
+      "acts" : "type \"T12A\", type \"T0A\", press Enter, type \"  \", press Enter",
+      "sentences" : "\"T12A's month\" and then \"T0A does not exist. Try M or T, a number from 1 to 20 and A or B.\" and then \"T12A's month\""
+    } ]
+  }, {
+    "name" : "Curso Inicial page 60",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the title of the month of the Curso Inicial project page reads \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button of the division of the Curso Inicial project page reads \"<button>\"",
+      "parameters" : [ "button" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the days of the classroom of the Curso Inicial project page are headed \"<caption>\"",
+      "parameters" : [ "caption" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the lead of #grilla of the Curso Inicial project page reads \"<lead>\"",
+      "parameters" : [ "lead" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the address of the timetable of the Curso Inicial project page reads \"<address>\"",
+      "parameters" : [ "address" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no text of the Curso Inicial project page names M7A any more"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "T18B",
+      "title" : "El mes de T18B",
+      "button" : "Ver la división A",
+      "caption" : "Las prácticas de T18B: quién iba al aula cada día",
+      "lead" : "De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a T18B; la aplicación hacía esa lectura por cada ingresante.",
+      "address" : "/c/1111"
+    }, {
+      "language" : "English",
+      "group" : "M12A",
+      "title" : "M12A's month",
+      "button" : "See division B",
+      "caption" : "M12A's practice classes: who went to the classroom each day",
+      "lead" : "This one week holds the timetables of all 16 groups. What belongs to M12A is highlighted; the app did that reading for every incoming student.",
+      "address" : "/c/0010"
+    }, {
+      "language" : "Spanish",
+      "group" : "M4B",
+      "title" : "El mes de M4B",
+      "button" : "Ver la división A",
+      "caption" : "Las prácticas de M4B: quién iba al aula cada día",
+      "lead" : "De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a M4B; la aplicación hacía esa lectura por cada ingresante.",
+      "address" : "/c/0100"
+    }, {
+      "language" : "English",
+      "group" : "T9A",
+      "title" : "T9A's month",
+      "button" : "See division B",
+      "caption" : "T9A's practice classes: who went to the classroom each day",
+      "lead" : "This one week holds the timetables of all 16 groups. What belongs to T9A is highlighted; the app did that reading for every incoming student.",
+      "address" : "/c/1001"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 61",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the line beside the title of the month of the Curso Inicial project page reads \"<shared>\"",
+      "parameters" : [ "shared" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M1A",
+      "shared" : "El mismo que de M1A a M5A, del 1 de febrero al 4 de marzo."
+    }, {
+      "language" : "English",
+      "group" : "M5B",
+      "shared" : "The same from M1B to M5B, 1 February to 4 March."
+    }, {
+      "language" : "Spanish",
+      "group" : "M6A",
+      "shared" : "El mismo que de M6A a M10A, del 1 de febrero al 4 de marzo."
+    }, {
+      "language" : "English",
+      "group" : "T10B",
+      "shared" : "The same from T6B to T10B, 1 February to 4 March."
+    }, {
+      "language" : "Spanish",
+      "group" : "T11A",
+      "shared" : "El mismo que de T11A a T15A, del 1 de febrero al 4 de marzo."
+    }, {
+      "language" : "English",
+      "group" : "M15B",
+      "shared" : "The same from M11B to M15B, 1 February to 4 March."
+    }, {
+      "language" : "Spanish",
+      "group" : "T16B",
+      "shared" : "El mismo que de T16B a T20B, del 1 de febrero al 4 de marzo."
+    }, {
+      "language" : "English",
+      "group" : "M20A",
+      "shared" : "The same from M16A to M20A, 1 February to 4 March."
+    } ]
+  }, {
+    "name" : "Curso Inicial page 62",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the month of the Curso Inicial project page is a table of five weeks, named by its title \"<title>\"",
+      "parameters" : [ "title" ]
+    }, {
+      "keyword" : "And",
+      "text" : "its weekdays read, in order and only, \"<weekdays>\"",
+      "parameters" : [ "weekdays" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "title" : "El mes de M7A",
+      "weekdays" : "Lunes, Martes, Miércoles, Jueves, Viernes"
+    }, {
+      "language" : "English",
+      "title" : "M7A's month",
+      "weekdays" : "Monday, Tuesday, Wednesday, Thursday, Friday"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 63",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "<weekday> of week <week> of the month of the Curso Inicial project page is the day \"<date>\", with its classes",
+      "parameters" : [ "weekday", "week", "date" ]
+    }, {
+      "keyword" : "And",
+      "text" : "Monday of week 1 of the month of the Curso Inicial project page is an empty cell, and no other is"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "week" : "1",
+      "weekday" : "Martes",
+      "date" : "1 feb"
+    }, {
+      "language" : "English",
+      "week" : "1",
+      "weekday" : "Tuesday",
+      "date" : "1 Feb"
+    }, {
+      "language" : "Spanish",
+      "week" : "1",
+      "weekday" : "Viernes",
+      "date" : "4"
+    }, {
+      "language" : "Spanish",
+      "week" : "2",
+      "weekday" : "Lunes",
+      "date" : "7"
+    }, {
+      "language" : "English",
+      "week" : "3",
+      "weekday" : "Wednesday",
+      "date" : "16"
+    }, {
+      "language" : "Spanish",
+      "week" : "4",
+      "weekday" : "Viernes",
+      "date" : "25"
+    }, {
+      "language" : "English",
+      "week" : "5",
+      "weekday" : "Monday",
+      "date" : "28"
+    }, {
+      "language" : "Spanish",
+      "week" : "5",
+      "weekday" : "Martes",
+      "date" : "1 mar"
+    }, {
+      "language" : "English",
+      "week" : "5",
+      "weekday" : "Tuesday",
+      "date" : "1 Mar"
+    }, {
+      "language" : "Spanish",
+      "week" : "5",
+      "weekday" : "Viernes",
+      "date" : "4 mar"
+    }, {
+      "language" : "English",
+      "week" : "5",
+      "weekday" : "Friday",
+      "date" : "4 Mar"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 64",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the classes of <weekday> of week 1 of the month of the Curso Inicial project page read, in order and only, \"<classes>\"",
+      "parameters" : [ "weekday", "classes" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "weekday" : "Martes",
+      "classes" : "COC teoría 8:00 a 10:00 por Webex, MAT0 teoría 12:00 a 14:00 por Webex"
+    }, {
+      "language" : "Spanish",
+      "weekday" : "Miércoles",
+      "classes" : "COC 8:30 a 10:30 en el aula, EPA teoría 12:00 a 14:00 por Webex"
+    }, {
+      "language" : "Spanish",
+      "weekday" : "Jueves",
+      "classes" : "EPA 8:30 a 10:30 por Webex, MAT0 11:30 a 13:30 por Webex"
+    }, {
+      "language" : "Spanish",
+      "weekday" : "Viernes",
+      "classes" : "MAT0 teoría 8:00 a 10:00 por Webex, EPA teoría 12:00 a 14:00 por Webex"
+    }, {
+      "language" : "English",
+      "weekday" : "Tuesday",
+      "classes" : "COC lecture 8:00 to 10:00 on Webex, MAT0 lecture 12:00 to 14:00 on Webex"
+    }, {
+      "language" : "English",
+      "weekday" : "Wednesday",
+      "classes" : "COC 8:30 to 10:30 in the classroom, EPA lecture 12:00 to 14:00 on Webex"
+    }, {
+      "language" : "English",
+      "weekday" : "Thursday",
+      "classes" : "EPA 8:30 to 10:30 on Webex, MAT0 11:30 to 13:30 on Webex"
+    }, {
+      "language" : "English",
+      "weekday" : "Friday",
+      "classes" : "MAT0 lecture 8:00 to 10:00 on Webex, EPA lecture 12:00 to 14:00 on Webex"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 65",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "class <position> of <weekday> of week 2 of the month of the Curso Inicial project page reads \"<class>\"",
+      "parameters" : [ "position", "weekday", "class" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M3A",
+      "weekday" : "Lunes",
+      "position" : "1",
+      "class" : "MAT0 8:30 a 10:30 en el aula"
+    }, {
+      "language" : "English",
+      "group" : "M3A",
+      "weekday" : "Monday",
+      "position" : "2",
+      "class" : "EPA 11:30 to 13:30 in the classroom"
+    }, {
+      "language" : "Spanish",
+      "group" : "M3A",
+      "weekday" : "Martes",
+      "position" : "1",
+      "class" : "COC teoría 8:00 a 10:00 por Webex"
+    }, {
+      "language" : "English",
+      "group" : "M3A",
+      "weekday" : "Tuesday",
+      "position" : "2",
+      "class" : "MAT0 lecture 12:00 to 14:00 on Webex"
+    }, {
+      "language" : "Spanish",
+      "group" : "T13B",
+      "weekday" : "Martes",
+      "position" : "1",
+      "class" : "MAT0 14:30 a 16:30 por Webex"
+    }, {
+      "language" : "English",
+      "group" : "T13B",
+      "weekday" : "Tuesday",
+      "position" : "2",
+      "class" : "EPA 17:30 to 19:30 on Webex"
+    }, {
+      "language" : "Spanish",
+      "group" : "T13B",
+      "weekday" : "Jueves",
+      "position" : "1",
+      "class" : "EPA teoría 14:00 a 16:00 por Webex"
+    }, {
+      "language" : "English",
+      "group" : "T13B",
+      "weekday" : "Thursday",
+      "position" : "2",
+      "class" : "MAT0 lecture 18:30 to 20:30 on Webex"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 66",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "Monday of week 2 of the month of the Curso Inicial project page holds, in order and only, <monday>",
+      "parameters" : [ "monday" ]
+    }, {
+      "keyword" : "And",
+      "text" : "Tuesday of week 2 of the month of the Curso Inicial project page holds, in order and only, <tuesday>",
+      "parameters" : [ "tuesday" ]
+    }, {
+      "keyword" : "And",
+      "text" : "Wednesday of week 2 of the month of the Curso Inicial project page holds, in order and only, <wednesday>",
+      "parameters" : [ "wednesday" ]
+    }, {
+      "keyword" : "And",
+      "text" : "Thursday of week 2 of the month of the Curso Inicial project page holds, in order and only, <thursday>",
+      "parameters" : [ "thursday" ]
+    }, {
+      "keyword" : "And",
+      "text" : "Friday of week 2 of the month of the Curso Inicial project page holds, in order and only, <friday>",
+      "parameters" : [ "friday" ]
+    } ],
+    "examples" : [ {
+      "group" : "M1A",
+      "monday" : "MAT0 8:30 classroom + EPA 11:30 classroom",
+      "tuesday" : "COC lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "wednesday" : "COC 8:30 Webex + EPA lecture 12:00 Webex",
+      "thursday" : "MAT0 8:30 Webex + EPA 11:30 Webex",
+      "friday" : "MAT0 lecture 8:00 Webex + EPA lecture 12:00 Webex"
+    }, {
+      "group" : "M5B",
+      "monday" : "MAT0 8:30 Webex + EPA 11:30 Webex",
+      "tuesday" : "COC lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "wednesday" : "COC 8:30 classroom + EPA lecture 12:00 Webex",
+      "thursday" : "MAT0 8:30 classroom + EPA 11:30 classroom",
+      "friday" : "MAT0 lecture 8:00 Webex + EPA lecture 12:00 Webex"
+    }, {
+      "group" : "M6A",
+      "monday" : "EPA 8:30 classroom + MAT0 11:30 classroom",
+      "tuesday" : "COC lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "wednesday" : "COC 8:30 Webex + EPA lecture 12:00 Webex",
+      "thursday" : "EPA 8:30 Webex + MAT0 11:30 Webex",
+      "friday" : "MAT0 lecture 8:00 Webex + EPA lecture 12:00 Webex"
+    }, {
+      "group" : "M10B",
+      "monday" : "EPA 8:30 Webex + MAT0 11:30 Webex",
+      "tuesday" : "COC lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "wednesday" : "COC 8:30 classroom + EPA lecture 12:00 Webex",
+      "thursday" : "EPA 8:30 classroom + MAT0 11:30 classroom",
+      "friday" : "MAT0 lecture 8:00 Webex + EPA lecture 12:00 Webex"
+    }, {
+      "group" : "M11A",
+      "monday" : "EPA lecture 8:00 Webex + COC lecture 12:00 Webex",
+      "tuesday" : "MAT0 8:30 classroom + EPA 11:30 classroom",
+      "wednesday" : "MAT0 lecture 8:00 Webex + COC 11:30 Webex",
+      "thursday" : "EPA lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "friday" : "MAT0 8:30 Webex + EPA 11:30 Webex"
+    }, {
+      "group" : "M15B",
+      "monday" : "EPA lecture 8:00 Webex + COC lecture 12:00 Webex",
+      "tuesday" : "MAT0 8:30 Webex + EPA 11:30 Webex",
+      "wednesday" : "MAT0 lecture 8:00 Webex + COC 11:30 classroom",
+      "thursday" : "EPA lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "friday" : "MAT0 8:30 classroom + EPA 11:30 classroom"
+    }, {
+      "group" : "M16A",
+      "monday" : "EPA lecture 8:00 Webex + COC lecture 12:00 Webex",
+      "tuesday" : "EPA 8:30 classroom + MAT0 11:30 classroom",
+      "wednesday" : "MAT0 lecture 8:00 Webex + COC 11:30 Webex",
+      "thursday" : "EPA lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "friday" : "EPA 8:30 Webex + MAT0 11:30 Webex"
+    }, {
+      "group" : "M20B",
+      "monday" : "EPA lecture 8:00 Webex + COC lecture 12:00 Webex",
+      "tuesday" : "EPA 8:30 Webex + MAT0 11:30 Webex",
+      "wednesday" : "MAT0 lecture 8:00 Webex + COC 11:30 classroom",
+      "thursday" : "EPA lecture 8:00 Webex + MAT0 lecture 12:00 Webex",
+      "friday" : "EPA 8:30 classroom + MAT0 11:30 classroom"
+    }, {
+      "group" : "T2A",
+      "monday" : "MAT0 14:30 classroom + EPA 17:30 classroom",
+      "tuesday" : "COC lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "wednesday" : "COC 14:30 Webex + EPA lecture 18:30 Webex",
+      "thursday" : "MAT0 14:30 Webex + EPA 17:30 Webex",
+      "friday" : "MAT0 lecture 14:00 Webex + EPA lecture 18:30 Webex"
+    }, {
+      "group" : "T4B",
+      "monday" : "MAT0 14:30 Webex + EPA 17:30 Webex",
+      "tuesday" : "COC lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "wednesday" : "COC 14:30 classroom + EPA lecture 18:30 Webex",
+      "thursday" : "MAT0 14:30 classroom + EPA 17:30 classroom",
+      "friday" : "MAT0 lecture 14:00 Webex + EPA lecture 18:30 Webex"
+    }, {
+      "group" : "T7A",
+      "monday" : "EPA 14:30 classroom + MAT0 17:30 classroom",
+      "tuesday" : "COC lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "wednesday" : "COC 14:30 Webex + EPA lecture 18:30 Webex",
+      "thursday" : "EPA 14:30 Webex + MAT0 17:30 Webex",
+      "friday" : "MAT0 lecture 14:00 Webex + EPA lecture 18:30 Webex"
+    }, {
+      "group" : "T9B",
+      "monday" : "EPA 14:30 Webex + MAT0 17:30 Webex",
+      "tuesday" : "COC lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "wednesday" : "COC 14:30 classroom + EPA lecture 18:30 Webex",
+      "thursday" : "EPA 14:30 classroom + MAT0 17:30 classroom",
+      "friday" : "MAT0 lecture 14:00 Webex + EPA lecture 18:30 Webex"
+    }, {
+      "group" : "T12A",
+      "monday" : "EPA lecture 14:00 Webex + COC lecture 18:30 Webex",
+      "tuesday" : "MAT0 14:30 classroom + EPA 17:30 classroom",
+      "wednesday" : "MAT0 lecture 14:00 Webex + COC 17:30 Webex",
+      "thursday" : "EPA lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "friday" : "MAT0 14:30 Webex + EPA 17:30 Webex"
+    }, {
+      "group" : "T14B",
+      "monday" : "EPA lecture 14:00 Webex + COC lecture 18:30 Webex",
+      "tuesday" : "MAT0 14:30 Webex + EPA 17:30 Webex",
+      "wednesday" : "MAT0 lecture 14:00 Webex + COC 17:30 classroom",
+      "thursday" : "EPA lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "friday" : "MAT0 14:30 classroom + EPA 17:30 classroom"
+    }, {
+      "group" : "T17A",
+      "monday" : "EPA lecture 14:00 Webex + COC lecture 18:30 Webex",
+      "tuesday" : "EPA 14:30 classroom + MAT0 17:30 classroom",
+      "wednesday" : "MAT0 lecture 14:00 Webex + COC 17:30 Webex",
+      "thursday" : "EPA lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "friday" : "EPA 14:30 Webex + MAT0 17:30 Webex"
+    }, {
+      "group" : "T19B",
+      "monday" : "EPA lecture 14:00 Webex + COC lecture 18:30 Webex",
+      "tuesday" : "EPA 14:30 Webex + MAT0 17:30 Webex",
+      "wednesday" : "MAT0 lecture 14:00 Webex + COC 17:30 classroom",
+      "thursday" : "EPA lecture 14:00 Webex + MAT0 lecture 18:30 Webex",
+      "friday" : "EPA 14:30 classroom + MAT0 17:30 classroom"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 67",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "COC's practice in the month of the Curso Inicial project page is, week by week, <first>, <second>, <third>, <fourth> and <fifth>",
+      "parameters" : [ "first", "second", "third", "fourth", "fifth" ]
+    } ],
+    "examples" : [ {
+      "group" : "M7A",
+      "first" : "8:30 classroom",
+      "second" : "8:30 Webex",
+      "third" : "8:30 classroom",
+      "fourth" : "8:30 Webex",
+      "fifth" : "none"
+    }, {
+      "group" : "M2B",
+      "first" : "8:30 Webex",
+      "second" : "8:30 classroom",
+      "third" : "8:30 Webex",
+      "fourth" : "8:30 classroom",
+      "fifth" : "none"
+    }, {
+      "group" : "M13A",
+      "first" : "11:30 classroom",
+      "second" : "11:30 Webex",
+      "third" : "11:30 classroom",
+      "fourth" : "11:30 Webex",
+      "fifth" : "none"
+    }, {
+      "group" : "M18B",
+      "first" : "11:30 Webex",
+      "second" : "11:30 classroom",
+      "third" : "11:30 Webex",
+      "fourth" : "11:30 classroom",
+      "fifth" : "none"
+    }, {
+      "group" : "T4A",
+      "first" : "14:30 classroom",
+      "second" : "14:30 Webex",
+      "third" : "14:30 classroom",
+      "fourth" : "14:30 Webex",
+      "fifth" : "none"
+    }, {
+      "group" : "T9B",
+      "first" : "14:30 Webex",
+      "second" : "14:30 classroom",
+      "third" : "14:30 Webex",
+      "fourth" : "14:30 classroom",
+      "fifth" : "none"
+    }, {
+      "group" : "T11A",
+      "first" : "17:30 classroom",
+      "second" : "17:30 Webex",
+      "third" : "17:30 classroom",
+      "fourth" : "17:30 Webex",
+      "fifth" : "none"
+    }, {
+      "group" : "T20B",
+      "first" : "17:30 Webex",
+      "second" : "17:30 classroom",
+      "third" : "17:30 Webex",
+      "fourth" : "17:30 classroom",
+      "fifth" : "none"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 68",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every day of week <week> of the month of the Curso Inicial project page has the classes of the same day of week 2, COC's practice aside",
+      "parameters" : [ "week" ]
+    } ],
+    "examples" : [ {
+      "group" : "M7A",
+      "week" : "1"
+    }, {
+      "group" : "M20B",
+      "week" : "1"
+    }, {
+      "group" : "T4B",
+      "week" : "3"
+    }, {
+      "group" : "T14A",
+      "week" : "3"
+    }, {
+      "group" : "M16A",
+      "week" : "4"
+    }, {
+      "group" : "T8B",
+      "week" : "4"
+    }, {
+      "group" : "M12B",
+      "week" : "5"
+    }, {
+      "group" : "T1A",
+      "week" : "5"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 69",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the month of the Curso Inicial project page holds <total> classes, <lectures> of them lectures and <room> in the classroom",
+      "parameters" : [ "total", "lectures", "room" ]
+    } ],
+    "examples" : [ {
+      "group" : "M7A",
+      "total" : "47",
+      "lectures" : "25",
+      "room" : "10"
+    }, {
+      "group" : "M7B",
+      "total" : "47",
+      "lectures" : "25",
+      "room" : "12"
+    }, {
+      "group" : "T3A",
+      "total" : "47",
+      "lectures" : "25",
+      "room" : "10"
+    }, {
+      "group" : "T3B",
+      "total" : "47",
+      "lectures" : "25",
+      "room" : "12"
+    }, {
+      "group" : "M12A",
+      "total" : "47",
+      "lectures" : "23",
+      "room" : "12"
+    }, {
+      "group" : "M12B",
+      "total" : "47",
+      "lectures" : "23",
+      "room" : "12"
+    }, {
+      "group" : "T18A",
+      "total" : "47",
+      "lectures" : "23",
+      "room" : "12"
+    }, {
+      "group" : "T18B",
+      "total" : "47",
+      "lectures" : "23",
+      "room" : "12"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 70",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "a class <mode> in the month of the Curso Inicial project page is drawn in <colour>, with its own icon, and says \"<words>\" to assistive technology",
+      "parameters" : [ "mode", "colour", "words" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "mode" : "in the classroom",
+      "colour" : "#ffc50f",
+      "words" : "en el aula"
+    }, {
+      "language" : "Spanish",
+      "mode" : "on Webex",
+      "colour" : "#d3b0ea",
+      "words" : "por Webex"
+    }, {
+      "language" : "English",
+      "mode" : "in the classroom",
+      "colour" : "#ffc50f",
+      "words" : "in the classroom"
+    }, {
+      "language" : "English",
+      "mode" : "on Webex",
+      "colour" : "#d3b0ea",
+      "words" : "on Webex"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 71",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the keys of the <table> of the Curso Inicial project page read, in order and only, \"<keys>\"",
+      "parameters" : [ "table", "keys" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "table" : "month",
+      "keys" : "En el aula, Por Webex"
+    }, {
+      "language" : "English",
+      "table" : "month",
+      "keys" : "In the classroom, On Webex"
+    }, {
+      "language" : "Spanish",
+      "table" : "grid",
+      "keys" : "en el aula, por Webex, se turnan cada semana"
+    }, {
+      "language" : "English",
+      "table" : "grid",
+      "keys" : "in the classroom, on Webex, they take turns every week"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 72",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "subject <position> of the Curso Inicial project page is \"<subject>\", \"<name>\"",
+      "parameters" : [ "position", "subject", "name" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "subject" : "MAT0",
+      "name" : "Matemática 0"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "subject" : "MAT0",
+      "name" : "Mathematics 0"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "subject" : "EPA",
+      "name" : "Expresión de Problemas y Algoritmos"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "subject" : "EPA",
+      "name" : "Expressing Problems and Algorithms"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "subject" : "COC",
+      "name" : "Conceptos de Organización de Computadoras"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "subject" : "COC",
+      "name" : "Concepts of Computer Organization"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 73",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the first class of Lunes of week 2 of the month of the Curso Inicial project page shows the hours \"<shown>\", and assistive technology gets \"<read>\"",
+      "parameters" : [ "shown", "read" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "shown" : "8:30",
+      "read" : "8:30 a 10:30"
+    }, {
+      "size" : "719x900",
+      "shown" : "8:30",
+      "read" : "8:30 a 10:30"
+    }, {
+      "size" : "720x900",
+      "shown" : "8:30 a 10:30",
+      "read" : "8:30 a 10:30"
+    }, {
+      "size" : "1440x900",
+      "shown" : "8:30 a 10:30",
+      "read" : "8:30 a 10:30"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 74",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "the screen is <size>",
@@ -824,29 +2123,278 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header window of the Curso Inicial project page carries the panel's seal \"<seal>\" over its corner",
-      "parameters" : [ "seal" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the header window and the seal of the Curso Inicial project page stand over the ghost \"16\" in the gold #ffc50f"
-    }, {
-      "keyword" : "And",
-      "text" : "the ghost \"16\" of the Curso Inicial project page is hidden from assistive technology"
-    }, {
-      "keyword" : "And",
-      "text" : "section 02 of the Curso Inicial project page shows no seal"
+      "text" : "the icon of every class in the month of the Curso Inicial project page has a place of its own, beside its hours or under them"
     } ],
     "examples" : [ {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "seal" : "Ingreso 2022"
+      "size" : "360x640",
+      "language" : "Spanish"
+    }, {
+      "size" : "719x900",
+      "language" : "English"
+    }, {
+      "size" : "1152x800",
+      "language" : "Spanish"
+    }, {
+      "size" : "1200x800",
+      "language" : "English"
     }, {
       "size" : "1440x900",
-      "language" : "English",
-      "seal" : "2022 intake"
+      "language" : "Spanish"
     } ]
   }, {
-    "name" : "Curso Inicial page 32",
+    "name" : "Curso Inicial page 75",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the days that move in the month of the Curso Inicial project page are, one after the other and only, <days>",
+      "parameters" : [ "days" ]
+    } ],
+    "examples" : [ {
+      "acts" : "press the button of the division",
+      "days" : "2, 3, 7, 9, 10, 14, 16, 17, 21, 23, 24, 28, 3 mar"
+    }, {
+      "acts" : "type \"M3A\"",
+      "days" : "3, 7, 10, 14, 17, 21, 24, 28, 3 mar"
+    }, {
+      "acts" : "type \"T7A\"",
+      "days" : "1 feb, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 28, 1 mar, 2 mar, 3 mar, 4 mar"
+    }, {
+      "acts" : "type \"T18A\", type \"T18B\"",
+      "days" : "1 feb, 2, 4, 8, 9, 11, 15, 16, 18, 22, 23, 25, 1 mar, 4 mar"
+    }, {
+      "acts" : "type \"M8A\"",
+      "days" : "none"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 76",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no day of the month of the Curso Inicial project page moves"
+    } ],
+    "examples" : [ {
+      "reduced_motion" : "off",
+      "acts" : "type \"T7A\", change the language"
+    }, {
+      "reduced_motion" : "on",
+      "acts" : "type \"T7A\""
+    }, {
+      "reduced_motion" : "on",
+      "acts" : "press the button of the division"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 77",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the classroom of the Curso Inicial project page shows under \"<week>\", in order and only, \"<days>\"",
+      "parameters" : [ "week", "days" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "week" : "Semana 1",
+      "days" : "Mié 2: A COC, Jue 3: B EPA MAT0"
+    }, {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "week" : "Semana 2",
+      "days" : "Lun 7: A EPA MAT0, Mié 9: B COC, Jue 10: B EPA MAT0"
+    }, {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "week" : "Semana 3",
+      "days" : "Lun 14: A EPA MAT0, Mié 16: A COC, Jue 17: B EPA MAT0"
+    }, {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "week" : "Semana 4",
+      "days" : "Lun 21: A EPA MAT0, Mié 23: B COC, Jue 24: B EPA MAT0"
+    }, {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "week" : "Semana 5",
+      "days" : "Lun 28: A EPA MAT0, Jue 3 mar: B EPA MAT0"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "week" : "Week 1",
+      "days" : "Wed 2: A COC, Thu 3: B MAT0 EPA"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "week" : "Week 2",
+      "days" : "Mon 7: A MAT0 EPA, Wed 9: B COC, Thu 10: B MAT0 EPA"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "week" : "Week 3",
+      "days" : "Mon 14: A MAT0 EPA, Wed 16: A COC, Thu 17: B MAT0 EPA"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "week" : "Week 4",
+      "days" : "Mon 21: A MAT0 EPA, Wed 23: B COC, Thu 24: B MAT0 EPA"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "week" : "Week 5",
+      "days" : "Mon 28: A MAT0 EPA, Thu 3 Mar: B MAT0 EPA"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "week" : "Semana 1",
+      "days" : "Mar 1 feb: A MAT0 EPA, Mié 2: A COC, Vie 4: B MAT0 EPA"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "week" : "Semana 2",
+      "days" : "Mar 8: A MAT0 EPA, Mié 9: B COC, Vie 11: B MAT0 EPA"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "week" : "Semana 3",
+      "days" : "Mar 15: A MAT0 EPA, Mié 16: A COC, Vie 18: B MAT0 EPA"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "week" : "Semana 4",
+      "days" : "Mar 22: A MAT0 EPA, Mié 23: B COC, Vie 25: B MAT0 EPA"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "week" : "Semana 5",
+      "days" : "Mar 1 mar: A MAT0 EPA, Vie 4 mar: B MAT0 EPA"
+    }, {
+      "language" : "English",
+      "group" : "M18B",
+      "week" : "Week 1",
+      "days" : "Tue 1 Feb: A EPA MAT0, Wed 2: A COC, Fri 4: B EPA MAT0"
+    }, {
+      "language" : "English",
+      "group" : "M18B",
+      "week" : "Week 2",
+      "days" : "Tue 8: A EPA MAT0, Wed 9: B COC, Fri 11: B EPA MAT0"
+    }, {
+      "language" : "English",
+      "group" : "M18B",
+      "week" : "Week 3",
+      "days" : "Tue 15: A EPA MAT0, Wed 16: A COC, Fri 18: B EPA MAT0"
+    }, {
+      "language" : "English",
+      "group" : "M18B",
+      "week" : "Week 4",
+      "days" : "Tue 22: A EPA MAT0, Wed 23: B COC, Fri 25: B EPA MAT0"
+    }, {
+      "language" : "English",
+      "group" : "M18B",
+      "week" : "Week 5",
+      "days" : "Tue 1 Mar: A EPA MAT0, Fri 4 Mar: B EPA MAT0"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 78",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "\"<day>\" in the classroom of the Curso Inicial project page reads that <inside> is in the classroom and <away> is on Webex",
+      "parameters" : [ "day", "inside", "away" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M7A",
+      "day" : "Mié 2",
+      "inside" : "A",
+      "away" : "B"
+    }, {
+      "language" : "English",
+      "group" : "M7A",
+      "day" : "Thu 3",
+      "inside" : "B",
+      "away" : "A"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "day" : "Wed 9",
+      "inside" : "B",
+      "away" : "A"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "day" : "Mar 1 feb",
+      "inside" : "A",
+      "away" : "B"
+    }, {
+      "language" : "Spanish",
+      "group" : "M18B",
+      "day" : "Vie 4 mar",
+      "inside" : "B",
+      "away" : "A"
+    }, {
+      "language" : "English",
+      "group" : "T20A",
+      "day" : "Wed 23",
+      "inside" : "B",
+      "away" : "A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 79",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "<mine> stands out from <theirs> in the days of the classroom of the Curso Inicial project page, in the classroom and on Webex",
+      "parameters" : [ "mine", "theirs" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the letter <theirs> on the gold of the classroom of the Curso Inicial project page is #765000 or darker",
+      "parameters" : [ "theirs" ]
+    } ],
+    "examples" : [ {
+      "group" : "M7A",
+      "mine" : "A",
+      "theirs" : "B"
+    }, {
+      "group" : "T18B",
+      "mine" : "B",
+      "theirs" : "A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 80",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "the screen is <size>",
@@ -856,187 +2404,762 @@
       "text" : "I open the Curso Inicial project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the figures of the Curso Inicial project page stand on a tilted band in the crimson #8d1230, painted edge to edge under the hero"
-    }, {
-      "keyword" : "And",
-      "text" : "the figures of the Curso Inicial project page run as text, each number in the gold #ffc50f before its words"
-    }, {
-      "keyword" : "And",
-      "text" : "no figure of the Curso Inicial project page sits in a box of its own"
+      "text" : "the days of the classroom of the Curso Inicial project page go <way>",
+      "parameters" : [ "way" ]
     } ],
     "examples" : [ {
-      "size" : "390x844"
+      "size" : "390x844",
+      "way" : "one under the other, with the labels of the sides in view while they go by"
     }, {
-      "size" : "719x900"
+      "size" : "959x900",
+      "way" : "one under the other, with the labels of the sides in view while they go by"
     }, {
-      "size" : "720x900"
+      "size" : "960x900",
+      "way" : "from left to right, with A above the floor and B below it"
     }, {
-      "size" : "1440x900"
+      "size" : "1440x900",
+      "way" : "from left to right, with A above the floor and B below it"
     } ]
   }, {
-    "name" : "Curso Inicial page 33",
+    "name" : "Curso Inicial page 81",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the Curso Inicial project page in <language>",
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "section <section> of the Curso Inicial project page is a week row, with its name line and its heading in its cell",
-      "parameters" : [ "section" ]
+      "text" : "the days of the classroom of the Curso Inicial project page are headed \"<caption>\"",
+      "parameters" : [ "caption" ]
     }, {
       "keyword" : "And",
-      "text" : "the week label of section <section> of the Curso Inicial project page reads \"<week>\" in monospace, in the gutter at the left of its cell",
-      "parameters" : [ "section", "week" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the week label of section <section> of the Curso Inicial project page is the <language> week label of its page data in src/core",
-      "parameters" : [ "section", "language" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the week label of section <section> of the Curso Inicial project page is hidden from assistive technology",
-      "parameters" : [ "section" ]
+      "text" : "the sides of the classroom of the Curso Inicial project page are labelled \"<a>\", \"<room>\" and \"<b>\"",
+      "parameters" : [ "a", "room", "b" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "section" : "01",
-      "week" : "SEM 1 · 1/2"
+      "caption" : "Las prácticas de M7A: quién iba al aula cada día",
+      "a" : "A por Webex",
+      "room" : "El aula",
+      "b" : "B por Webex"
     }, {
       "language" : "English",
-      "section" : "01",
-      "week" : "WK 1 · 1/2"
-    }, {
-      "language" : "Spanish",
-      "section" : "02",
-      "week" : "SEM 2 · 7/2"
-    }, {
-      "language" : "English",
-      "section" : "02",
-      "week" : "WK 2 · 7/2"
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "week" : "SEM 3 · 14/2"
-    }, {
-      "language" : "English",
-      "section" : "03",
-      "week" : "WK 3 · 14/2"
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "week" : "SEM 4 · 21/2"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "week" : "WK 4 · 21/2"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "week" : "SEM 5 · 28/2"
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "week" : "WK 5 · 28/2"
+      "caption" : "M7A's practice classes: who went to the classroom each day",
+      "a" : "A on Webex",
+      "room" : "The classroom",
+      "b" : "B on Webex"
     } ]
   }, {
-    "name" : "Curso Inicial page 34",
+    "name" : "Curso Inicial page 82",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the grid of the Curso Inicial project page is a table named \"<name>\", with the weekdays \"<weekdays>\" and four bands",
+      "parameters" : [ "name", "weekdays" ]
     }, {
       "keyword" : "And",
+      "text" : "band <position> of the grid of the Curso Inicial project page is headed \"<band>\"",
+      "parameters" : [ "position", "band" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "name" : "La grilla semanal de todas las comisiones",
+      "weekdays" : "Lunes, Martes, Miércoles, Jueves, Viernes",
+      "position" : "1",
+      "band" : "Mañana prácticas 8:30 a 10:30, teorías 8:00 a 10:00"
+    }, {
+      "language" : "English",
+      "name" : "The weekly grid of every group",
+      "weekdays" : "Monday, Tuesday, Wednesday, Thursday, Friday",
+      "position" : "1",
+      "band" : "Morning practice classes 8:30 to 10:30, lectures 8:00 to 10:00"
+    }, {
+      "language" : "Spanish",
+      "name" : "La grilla semanal de todas las comisiones",
+      "weekdays" : "Lunes, Martes, Miércoles, Jueves, Viernes",
+      "position" : "2",
+      "band" : "Mañana prácticas 11:30 a 13:30, teorías 12:00 a 14:00"
+    }, {
+      "language" : "English",
+      "name" : "The weekly grid of every group",
+      "weekdays" : "Monday, Tuesday, Wednesday, Thursday, Friday",
+      "position" : "2",
+      "band" : "Morning practice classes 11:30 to 13:30, lectures 12:00 to 14:00"
+    }, {
+      "language" : "Spanish",
+      "name" : "La grilla semanal de todas las comisiones",
+      "weekdays" : "Lunes, Martes, Miércoles, Jueves, Viernes",
+      "position" : "3",
+      "band" : "Tarde prácticas 14:30 a 16:30, teorías 14:00 a 16:00"
+    }, {
+      "language" : "English",
+      "name" : "The weekly grid of every group",
+      "weekdays" : "Monday, Tuesday, Wednesday, Thursday, Friday",
+      "position" : "3",
+      "band" : "Afternoon practice classes 14:30 to 16:30, lectures 14:00 to 16:00"
+    }, {
+      "language" : "Spanish",
+      "name" : "La grilla semanal de todas las comisiones",
+      "weekdays" : "Lunes, Martes, Miércoles, Jueves, Viernes",
+      "position" : "4",
+      "band" : "Tarde prácticas 17:30 a 19:30, teorías 18:30 a 20:30"
+    }, {
+      "language" : "English",
+      "name" : "The weekly grid of every group",
+      "weekdays" : "Monday, Tuesday, Wednesday, Thursday, Friday",
+      "position" : "4",
+      "band" : "Afternoon practice classes 17:30 to 19:30, lectures 18:30 to 20:30"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 83",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in English"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <time> bands of the morning and of the afternoon of the grid of the Curso Inicial project page hold under <weekday>, in order and only, \"<lines>\"",
+      "parameters" : [ "time", "weekday", "lines" ]
+    } ],
+    "examples" : [ {
+      "time" : "first",
+      "weekday" : "Monday",
+      "lines" : "MAT0 1–5 (A), EPA 6–10 (A), EPA 11–20 lecture"
+    }, {
+      "time" : "first",
+      "weekday" : "Tuesday",
+      "lines" : "COC 1–10 lecture, MAT0 11–15 (A), EPA 16–20 (A)"
+    }, {
+      "time" : "first",
+      "weekday" : "Wednesday",
+      "lines" : "COC 1–10 (turns), MAT0 11–20 lecture"
+    }, {
+      "time" : "first",
+      "weekday" : "Thursday",
+      "lines" : "MAT0 1–5 (B), EPA 6–10 (B), EPA 11–20 lecture"
+    }, {
+      "time" : "first",
+      "weekday" : "Friday",
+      "lines" : "MAT0 1–10 lecture, MAT0 11–15 (B), EPA 16–20 (B)"
+    }, {
+      "time" : "second",
+      "weekday" : "Monday",
+      "lines" : "EPA 1–5 (A), MAT0 6–10 (A), COC 11–20 lecture"
+    }, {
+      "time" : "second",
+      "weekday" : "Tuesday",
+      "lines" : "MAT0 1–10 lecture, EPA 11–15 (A), MAT0 16–20 (A)"
+    }, {
+      "time" : "second",
+      "weekday" : "Wednesday",
+      "lines" : "EPA 1–10 lecture, COC 11–20 (turns)"
+    }, {
+      "time" : "second",
+      "weekday" : "Thursday",
+      "lines" : "EPA 1–5 (B), MAT0 6–10 (B), MAT0 11–20 lecture"
+    }, {
+      "time" : "second",
+      "weekday" : "Friday",
+      "lines" : "EPA 1–10 lecture, EPA 11–15 (B), MAT0 16–20 (B)"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 84",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the marks of <line> of the grid of the Curso Inicial project page say that A is \"<a>\" and that B is \"<b>\"",
+      "parameters" : [ "line", "a", "b" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "line" : "MAT0 1–5 of Monday",
+      "a" : "en el aula",
+      "b" : "por Webex"
+    }, {
+      "language" : "English",
+      "line" : "MAT0 1–5 of Monday",
+      "a" : "in the classroom",
+      "b" : "on Webex"
+    }, {
+      "language" : "Spanish",
+      "line" : "MAT0 1–5 of Thursday",
+      "a" : "por Webex",
+      "b" : "en el aula"
+    }, {
+      "language" : "English",
+      "line" : "MAT0 1–5 of Thursday",
+      "a" : "on Webex",
+      "b" : "in the classroom"
+    }, {
+      "language" : "Spanish",
+      "line" : "COC 11–20 of Wednesday",
+      "a" : "se turnan cada semana",
+      "b" : "se turnan cada semana"
+    }, {
+      "language" : "English",
+      "line" : "COC 11–20 of Wednesday",
+      "a" : "they take turns every week",
+      "b" : "they take turns every week"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 85",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the lines highlighted in the grid of the Curso Inicial project page are all in the bands of the <shift>",
+      "parameters" : [ "shift" ]
+    }, {
+      "keyword" : "And",
+      "text" : "under each weekday they are, in order and only, <monday>; <tuesday>; <wednesday>; <thursday>; and <friday>",
+      "parameters" : [ "monday", "tuesday", "wednesday", "thursday", "friday" ]
+    } ],
+    "examples" : [ {
+      "group" : "M7A",
+      "shift" : "morning",
+      "monday" : "EPA 6–10 + MAT0 6–10",
+      "tuesday" : "COC 1–10 + MAT0 1–10",
+      "wednesday" : "COC 1–10 + EPA 1–10",
+      "thursday" : "EPA 6–10 + MAT0 6–10",
+      "friday" : "MAT0 1–10 + EPA 1–10"
+    }, {
+      "group" : "M7B",
+      "shift" : "morning",
+      "monday" : "EPA 6–10 + MAT0 6–10",
+      "tuesday" : "COC 1–10 + MAT0 1–10",
+      "wednesday" : "COC 1–10 + EPA 1–10",
+      "thursday" : "EPA 6–10 + MAT0 6–10",
+      "friday" : "MAT0 1–10 + EPA 1–10"
+    }, {
+      "group" : "M3B",
+      "shift" : "morning",
+      "monday" : "MAT0 1–5 + EPA 1–5",
+      "tuesday" : "COC 1–10 + MAT0 1–10",
+      "wednesday" : "COC 1–10 + EPA 1–10",
+      "thursday" : "MAT0 1–5 + EPA 1–5",
+      "friday" : "MAT0 1–10 + EPA 1–10"
+    }, {
+      "group" : "M12A",
+      "shift" : "morning",
+      "monday" : "EPA 11–20 + COC 11–20",
+      "tuesday" : "MAT0 11–15 + EPA 11–15",
+      "wednesday" : "MAT0 11–20 + COC 11–20",
+      "thursday" : "EPA 11–20 + MAT0 11–20",
+      "friday" : "MAT0 11–15 + EPA 11–15"
+    }, {
+      "group" : "M18B",
+      "shift" : "morning",
+      "monday" : "EPA 11–20 + COC 11–20",
+      "tuesday" : "EPA 16–20 + MAT0 16–20",
+      "wednesday" : "MAT0 11–20 + COC 11–20",
+      "thursday" : "EPA 11–20 + MAT0 11–20",
+      "friday" : "EPA 16–20 + MAT0 16–20"
+    }, {
+      "group" : "T4A",
+      "shift" : "afternoon",
+      "monday" : "MAT0 1–5 + EPA 1–5",
+      "tuesday" : "COC 1–10 + MAT0 1–10",
+      "wednesday" : "COC 1–10 + EPA 1–10",
+      "thursday" : "MAT0 1–5 + EPA 1–5",
+      "friday" : "MAT0 1–10 + EPA 1–10"
+    }, {
+      "group" : "T9B",
+      "shift" : "afternoon",
+      "monday" : "EPA 6–10 + MAT0 6–10",
+      "tuesday" : "COC 1–10 + MAT0 1–10",
+      "wednesday" : "COC 1–10 + EPA 1–10",
+      "thursday" : "EPA 6–10 + MAT0 6–10",
+      "friday" : "MAT0 1–10 + EPA 1–10"
+    }, {
+      "group" : "T15B",
+      "shift" : "afternoon",
+      "monday" : "EPA 11–20 + COC 11–20",
+      "tuesday" : "MAT0 11–15 + EPA 11–15",
+      "wednesday" : "MAT0 11–20 + COC 11–20",
+      "thursday" : "EPA 11–20 + MAT0 11–20",
+      "friday" : "MAT0 11–15 + EPA 11–15"
+    }, {
+      "group" : "T16A",
+      "shift" : "afternoon",
+      "monday" : "EPA 11–20 + COC 11–20",
+      "tuesday" : "EPA 16–20 + MAT0 16–20",
+      "wednesday" : "MAT0 11–20 + COC 11–20",
+      "thursday" : "EPA 11–20 + MAT0 11–20",
+      "friday" : "EPA 16–20 + MAT0 16–20"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 86",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every line of the grid of the Curso Inicial project page reads as it did with M7A in view"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "T18B"
+    }, {
+      "language" : "English",
+      "group" : "M12A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 87",
+    "steps" : [ {
+      "keyword" : "Given",
       "text" : "I open the Curso Inicial project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "a grid line of the month runs between each week row of the Curso Inicial project page and the next"
-    }, {
-      "keyword" : "And",
-      "text" : "the gutter of the Curso Inicial project page is <gutter> pixels wide",
-      "parameters" : [ "gutter" ]
+      "text" : "the <decoration> of the Curso Inicial project page are hidden from assistive technology",
+      "parameters" : [ "decoration" ]
     } ],
     "examples" : [ {
-      "size" : "390x844",
-      "gutter" : "64"
+      "decoration" : "labels of the sides of the classroom"
     }, {
-      "size" : "719x900",
-      "gutter" : "64"
+      "decoration" : "keys of the month"
     }, {
-      "size" : "720x900",
-      "gutter" : "110"
+      "decoration" : "keys of the grid"
     }, {
-      "size" : "1440x900",
-      "gutter" : "110"
+      "decoration" : "icons of the classes"
     } ]
   }, {
-    "name" : "Curso Inicial page 35",
+    "name" : "Curso Inicial page 88",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I type \"<group>\" on the Curso Inicial project page",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the four bits of the Curso Inicial project page read, in order and only, \"<bits>\"",
+      "parameters" : [ "bits" ]
     }, {
       "keyword" : "And",
+      "text" : "the address of the timetable of the Curso Inicial project page reads \"<address>\"",
+      "parameters" : [ "address" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M1A",
+      "bits" : "0 turno M, 0 división A, 00 del 1 al 5",
+      "address" : "/c/0000"
+    }, {
+      "language" : "English",
+      "group" : "M5B",
+      "bits" : "0 shift M, 1 division B, 00 1 to 5",
+      "address" : "/c/0100"
+    }, {
+      "language" : "Spanish",
+      "group" : "M6A",
+      "bits" : "0 turno M, 0 división A, 01 del 6 al 10",
+      "address" : "/c/0001"
+    }, {
+      "language" : "English",
+      "group" : "M10B",
+      "bits" : "0 shift M, 1 division B, 01 6 to 10",
+      "address" : "/c/0101"
+    }, {
+      "language" : "Spanish",
+      "group" : "M11A",
+      "bits" : "0 turno M, 0 división A, 10 del 11 al 15",
+      "address" : "/c/0010"
+    }, {
+      "language" : "English",
+      "group" : "M15B",
+      "bits" : "0 shift M, 1 division B, 10 11 to 15",
+      "address" : "/c/0110"
+    }, {
+      "language" : "Spanish",
+      "group" : "M16A",
+      "bits" : "0 turno M, 0 división A, 11 del 16 al 20",
+      "address" : "/c/0011"
+    }, {
+      "language" : "English",
+      "group" : "M20B",
+      "bits" : "0 shift M, 1 division B, 11 16 to 20",
+      "address" : "/c/0111"
+    }, {
+      "language" : "Spanish",
+      "group" : "T2A",
+      "bits" : "1 turno T, 0 división A, 00 del 1 al 5",
+      "address" : "/c/1000"
+    }, {
+      "language" : "English",
+      "group" : "T4B",
+      "bits" : "1 shift T, 1 division B, 00 1 to 5",
+      "address" : "/c/1100"
+    }, {
+      "language" : "Spanish",
+      "group" : "T7A",
+      "bits" : "1 turno T, 0 división A, 01 del 6 al 10",
+      "address" : "/c/1001"
+    }, {
+      "language" : "English",
+      "group" : "T9B",
+      "bits" : "1 shift T, 1 division B, 01 6 to 10",
+      "address" : "/c/1101"
+    }, {
+      "language" : "Spanish",
+      "group" : "T12A",
+      "bits" : "1 turno T, 0 división A, 10 del 11 al 15",
+      "address" : "/c/1010"
+    }, {
+      "language" : "English",
+      "group" : "T14B",
+      "bits" : "1 shift T, 1 division B, 10 11 to 15",
+      "address" : "/c/1110"
+    }, {
+      "language" : "Spanish",
+      "group" : "T17A",
+      "bits" : "1 turno T, 0 división A, 11 del 16 al 20",
+      "address" : "/c/1011"
+    }, {
+      "language" : "English",
+      "group" : "T19B",
+      "bits" : "1 shift T, 1 division B, 11 16 to 20",
+      "address" : "/c/1111"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 89",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "paragraph <position> of the four bits of the Curso Inicial project page reads \"<text>\"",
+      "parameters" : [ "position", "text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "text" : "La app no guardaba ningún horario. Traducía la comisión a un código de cuatro bits, lo buscaba en la grilla y recorría el curso día por día para decidir qué clase tocaba y si era en el aula o por Webex."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "text" : "The app stored no timetable. It turned the group into a four-bit code, looked it up in the grid and walked the course day by day to decide which class came next and whether it was in the classroom or on Webex."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "text" : "El código era también la dirección de cada horario, /c/0001: un solo enlace le servía a todo el grupo."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "text" : "The code was also the address of each timetable, /c/0001: one link was enough for the whole group."
+    } ]
+  }, {
+    "name" : "Curso Inicial page 90",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the technologies of the Curso Inicial project page are one line and not chips, \"<technologies>\"",
+      "parameters" : [ "technologies" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "technologies" : "Python · Flask · Jinja · FullCalendar · JavaScript · Bootstrap · jQuery"
+    }, {
+      "language" : "English",
+      "technologies" : "Python · Flask · Jinja · FullCalendar · JavaScript · Bootstrap · jQuery"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 91",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the app of the Curso Inicial project page shows the panel's capture \"<capture>\" in a window frame headed \"Curso Inicial 2022 - UNLP Informática\"",
+      "parameters" : [ "capture" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no capture of the Curso Inicial project page is a button"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "capture" : "Horarios del Curso Inicial 2022: búsqueda de Comisiones M6A a M10A y el mes completo, del 1/2 al 4/3"
+    }, {
+      "language" : "English",
+      "capture" : "Curso Inicial 2022 timetables: search for Groups M6A to M10A and the whole month, from 1 Feb to 4 Mar"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 92",
+    "steps" : [ {
+      "keyword" : "Given",
       "text" : "I open the Curso Inicial project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "every step of section 02 of the Curso Inicial project page is a block in the blue #2f76c2 with white text"
-    }, {
-      "keyword" : "And",
-      "text" : "the steps of section 02 of the Curso Inicial project page are in <columns> columns",
-      "parameters" : [ "columns" ]
+      "text" : "with a window <window> pixels wide the sizes of the capture of the Curso Inicial project page state <drawn> pixels",
+      "parameters" : [ "window", "drawn" ]
     } ],
     "examples" : [ {
-      "size" : "390x844",
-      "columns" : "1"
+      "window" : "960",
+      "drawn" : "533"
     }, {
-      "size" : "719x900",
-      "columns" : "1"
+      "window" : "1320",
+      "drawn" : "762"
     }, {
-      "size" : "720x900",
-      "columns" : "2"
-    }, {
-      "size" : "959x900",
-      "columns" : "2"
-    }, {
-      "size" : "960x900",
-      "columns" : "4"
-    }, {
-      "size" : "1440x900",
-      "columns" : "4"
+      "window" : "1920",
+      "drawn" : "762"
     } ]
   }, {
-    "name" : "Curso Inicial page 36",
+    "name" : "Curso Inicial page 93",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
     }, {
-      "keyword" : "And",
-      "text" : "I open the Curso Inicial project page with no stored language"
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
     }, {
       "keyword" : "Then",
-      "text" : "the items of section 04 of the Curso Inicial project page are in <columns> columns",
-      "parameters" : [ "columns" ]
+      "text" : "the Curso Inicial project page is in <other>",
+      "parameters" : [ "other" ]
     }, {
       "keyword" : "And",
-      "text" : "<arrows> arrows show between the items of section 04 of the Curso Inicial project page",
-      "parameters" : [ "arrows" ]
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the field of the Curso Inicial project page holds \"<group>\"",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the line under the field of the Curso Inicial project page reads \"<help>\"",
+      "parameters" : [ "help" ]
+    }, {
+      "keyword" : "And",
+      "text" : "nothing is wrong with the field of the Curso Inicial project page"
     } ],
     "examples" : [ {
-      "size" : "390x844",
-      "columns" : "1",
-      "arrows" : "0"
+      "language" : "Spanish",
+      "acts" : "type \"T18B\", change the language",
+      "other" : "English",
+      "group" : "T18B",
+      "help" : "Morning or afternoon (M or T), 1 to 20, division A or B."
     }, {
-      "size" : "959x900",
-      "columns" : "1",
-      "arrows" : "0"
+      "language" : "English",
+      "acts" : "press the button of the division, change the language",
+      "other" : "Spanish",
+      "group" : "M7B",
+      "help" : "Mañana o tarde (M o T), 1 a 20, división A o B."
     }, {
-      "size" : "960x900",
-      "columns" : "4",
-      "arrows" : "3"
+      "language" : "Spanish",
+      "acts" : "type \"M12A\", type \"M9X\", press Enter, change the language",
+      "other" : "English",
+      "group" : "M12A",
+      "help" : "Morning or afternoon (M or T), 1 to 20, division A or B."
     }, {
-      "size" : "1440x900",
-      "columns" : "4",
-      "arrows" : "3"
+      "language" : "English",
+      "acts" : "type \"M9X\", press Enter, change the language",
+      "other" : "Spanish",
+      "group" : "M7A",
+      "help" : "Mañana o tarde (M o T), 1 a 20, división A o B."
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"T4B\", change the language, change the language",
+      "other" : "Spanish",
+      "group" : "T4B",
+      "help" : "Mañana o tarde (M o T), 1 a 20, división A o B."
+    } ]
+  }, {
+    "name" : "Curso Inicial page 94",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I come back to the Curso Inicial project page by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Curso Inicial project page is as on arrival: M7A in the field and in every part, nothing wrong and nothing announced"
+    }, {
+      "keyword" : "And",
+      "text" : "the field of the Curso Inicial project page still answers"
+    } ],
+    "examples" : [ {
+      "acts" : "type \"T18B\"",
+      "way" : "a reload"
+    }, {
+      "acts" : "type \"M9X\", press Enter",
+      "way" : "a reload"
+    }, {
+      "acts" : "type \"T18B\"",
+      "way" : "the browser's back button, the page kept as I left it"
+    }, {
+      "acts" : "press the button of the division",
+      "way" : "the browser's back button, the page kept as I left it"
+    }, {
+      "acts" : "type \"M12A\", type \"M9X\", press Enter",
+      "way" : "the browser's back button, the page kept as I left it"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 95",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the storage, the cookies, the address and the history of the browser are as they were on arrival"
+    }, {
+      "keyword" : "And",
+      "text" : "the Curso Inicial project page has sent nothing"
+    } ],
+    "examples" : [ {
+      "acts" : "type \"T18B\", press Enter"
+    }, {
+      "acts" : "type \"M9X\", press Enter"
+    }, {
+      "acts" : "press the button of the division"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 96",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "scripts are off"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the group in view on the Curso Inicial project page is <group>",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the field of the Curso Inicial project page holds \"<group>\"",
+      "parameters" : [ "group" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the field and the button of the Curso Inicial project page are disabled"
+    }, {
+      "keyword" : "And",
+      "text" : "everything else on the Curso Inicial project page is as with scripts"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "group" : "M7A"
+    }, {
+      "language" : "English",
+      "group" : "M7A"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 97",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the scripts of the Curso Inicial project page are <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the field and the button of the Curso Inicial project page are disabled"
+    }, {
+      "keyword" : "And",
+      "text" : "every text of the hero of the Curso Inicial project page reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "pointing at the disabled field or button of the Curso Inicial project page shows the ordinary pointer and lights nothing up"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "state" : "off"
+    }, {
+      "language" : "English",
+      "state" : "off"
+    }, {
+      "language" : "Spanish",
+      "state" : "still loading"
+    }, {
+      "language" : "English",
+      "state" : "still loading"
+    } ]
+  }, {
+    "name" : "Curso Inicial page 98",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the HTML of the Curso Inicial project page in <language> reads \"<text>\"",
+      "parameters" : [ "language", "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the HTML of the Curso Inicial project page in <language> carries every text of its page data but the message for a name that does not exist",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "text" : "{group} no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    }, {
+      "language" : "Spanish",
+      "text" : "M7A no existe. Probá con M o T, un número del 1 al 20 y A o B."
+    }, {
+      "language" : "English",
+      "text" : "{group} does not exist. Try M or T, a number from 1 to 20 and A or B."
+    }, {
+      "language" : "English",
+      "text" : "M7A does not exist. Try M or T, a number from 1 to 20 and A or B."
+    } ]
+  }, {
+    "name" : "Curso Inicial page 99",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Curso Inicial project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I <acts> on the Curso Inicial project page",
+      "parameters" : [ "acts" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the Curso Inicial project page reaches 4.5 to 1"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "acts" : "type \"T18B\""
+    }, {
+      "language" : "English",
+      "acts" : "press the button of the division"
+    }, {
+      "language" : "Spanish",
+      "acts" : "type \"M9X\", press Enter"
+    }, {
+      "language" : "English",
+      "acts" : "type \"M12A\", type \"M9X\", press Enter"
     } ]
   } ]
 }

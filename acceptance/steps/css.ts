@@ -170,6 +170,8 @@ export interface Stylesheet {
   inherited(element: Element, property: string, media: Media): string | undefined;
   /** A value with its var(--name) references replaced by what the element inherits. */
   resolve(element: Element, text: string, media: Media): string;
+  /** Runs a reading that changes nothing of the document: each value of an element is worked out once while it lasts. */
+  still<T>(read: () => T): T;
 }
 
 const known = new Map<string, Stylesheet>();
@@ -190,7 +192,22 @@ function readStylesheet(source: string): Stylesheet {
     if (!applying.has(key)) applying.set(key, rules.filter((rule) => rule.declarations.has(property) && rule.conditions.every((condition) => mediaMatches(condition, media))));
     return applying.get(key)!;
   };
+  // What a reading under way has worked out already; nothing is kept from one to the next.
+  let known: Map<Element, Map<string, string | undefined>> | undefined;
   const value: Stylesheet['value'] = (element, property, media, { pseudo = false, state } = {}) => {
+    if (!known) return cascaded(element, property, media, pseudo, state);
+    const key = `${property}|${pseudo}|${state}|${JSON.stringify(media)}`;
+    let found = known.get(element);
+    if (!found) known.set(element, found = new Map());
+    if (!found.has(key)) found.set(key, cascaded(element, property, media, pseudo, state));
+    return found.get(key);
+  };
+  const still: Stylesheet['still'] = (read) => {
+    if (known) return read();
+    known = new Map();
+    try { return read(); } finally { known = undefined; }
+  };
+  const cascaded = (element: Element, property: string, media: Media, pseudo: Pseudo, state?: State) => {
     let best: { declaration: Declaration; weight: number[] } | undefined;
     for (const rule of rulesFor(property, media)) {
       const declaration = rule.declarations.get(property)!;
@@ -221,5 +238,5 @@ function readStylesheet(source: string): Stylesheet {
     }
     return result;
   };
-  return { value, inherited, resolve };
+  return { value, inherited, resolve, still };
 }

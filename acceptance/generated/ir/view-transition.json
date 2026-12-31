@@ -111,9 +111,6 @@
       "project" : "Curso Inicial",
       "element" : "label"
     }, {
-      "project" : "Curso Inicial",
-      "element" : "ghost \"16\""
-    }, {
       "project" : "Cinema CEFI",
       "element" : "screen"
     }, {
@@ -208,7 +205,7 @@
       "elements" : "photo, title, label, figure lines"
     }, {
       "project" : "Curso Inicial",
-      "elements" : "window, seal, title, label, ghost \"16\""
+      "elements" : "window, seal, title, label"
     }, {
       "project" : "Cinema CEFI",
       "elements" : "screen, title, label, left curtain, right curtain"
@@ -842,10 +839,25 @@
       "piece" : "margin note of the election"
     }, {
       "project" : "Curso Inicial",
-      "piece" : "figures band"
+      "piece" : "pitch"
     }, {
       "project" : "Curso Inicial",
-      "piece" : "week row"
+      "piece" : "field"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "button of the division"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "classroom"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "grid"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "four bits"
+    }, {
+      "project" : "Curso Inicial",
+      "piece" : "app's window"
     }, {
       "project" : "Cinema CEFI",
       "piece" : "letter board"

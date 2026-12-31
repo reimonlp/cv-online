@@ -607,3 +607,167 @@ export const RETIRED_RECEIPT = [
   'Ingredientes (5)', 'Ingredients (5)', 'Preparaciones (3)', 'Preparations (3)', 'Gas · 20 min de horno', 'Gas · 20 oven minutes',
   '$67,92', '$67.92', '$74,84', '$74.84', '$165,76', '$165.76'
 ];
+
+// ---------- The Curso Inicial project page (R53), written from the spec ----------
+
+/** R48, R53: the parts of this page's data, in place of the sections of the others. */
+export const CURSO_DATA_PARTS = ['pitch', 'first', 'weekdays', 'months', 'modes', 'lecture', 'until', 'ask', 'month', 'subjects', 'room', 'grid', 'code', 'original', 'capture', 'contact'];
+/** R53: the hero and the five parts after it, in order, with the address each keeps. */
+export const CURSO_PARTS = [
+  { name: 'hero', address: '' }, { name: 'classroom', address: '#aula' }, { name: 'grid', address: '#grilla' },
+  { name: 'four bits', address: '#codigo' }, { name: 'app', address: '#original' }, { name: 'contact', address: '#contacto' }
+];
+export const CURSO_GOLD = '#ffc50f';
+export const CURSO_LILAC = '#d3b0ea';
+/** R53, R11: the letter of the other division on the gold is this colour or darker. */
+export const CURSO_OTHER_LETTER = '#765000';
+/** R53: night violet, paper, crimson, gold, lilac, the rest of the label and the white of the field's ring. */
+export const CURSO_COLOURS = ['#16021f', '#f4efe6', '#8d1230', CURSO_GOLD, CURSO_LILAC, '#d5c4e2', '#ffffff'];
+export const CURSO_TYPEFACE_FILE = 'assets/fonts/saira.woff2';
+/** R53: the header of the app's window, not translated. */
+export const CURSO_APP_HEADER = 'Curso Inicial 2022 - UNLP Informática';
+
+export interface CursoGroup { shift: 'M' | 'T'; number: number; division: 'A' | 'B' }
+type CursoLanguage = 'es' | 'en';
+
+/** R53 group names: M or T, 1 to 20 with a leading zero or not, A or B, in capitals or not, with spaces around or not. */
+export function cursoGroup(text: string): CursoGroup | undefined {
+  const found = /^([MT])(0?[1-9]|1[0-9]|20)([AB])$/.exec(text.trim().toUpperCase());
+  return found ? { shift: found[1] as 'M' | 'T', number: Number(found[2]), division: found[3] as 'A' | 'B' } : undefined;
+}
+export const cursoName = ({ shift, number, division }: CursoGroup) => `${shift}${number}${division}`;
+export const cursoOther = (division: 'A' | 'B') => (division === 'A' ? 'B' : 'A');
+/** The block of five consecutive numbers a number belongs to: 0 is 1 to 5, 3 is 16 to 20. */
+const cursoBlock = (number: number) => Math.floor((number - 1) / 5);
+/** The first and last of the five names that share the timetable. */
+export const cursoShared = (group: CursoGroup) => [cursoBlock(group.number) * 5 + 1, cursoBlock(group.number) * 5 + 5].map((number) => cursoName({ ...group, number }));
+/** R53 bits: the shift, the division and two for the five numbers. */
+export const cursoBits = (group: CursoGroup) => [group.shift === 'M' ? '0' : '1', group.division === 'A' ? '0' : '1', ['00', '01', '10', '11'][cursoBlock(group.number)]];
+
+/** R53 course: five weeks of Monday to Friday from 31 January 2022; Monday 31 January is no part of it. */
+export const CURSO_WEEKS: ({ day: number; month: 2 | 3 } | null)[][] = [
+  [null, { day: 1, month: 2 }, { day: 2, month: 2 }, { day: 3, month: 2 }, { day: 4, month: 2 }],
+  ...[[7, 8, 9, 10, 11], [14, 15, 16, 17, 18], [21, 22, 23, 24, 25]].map((week) => week.map((day) => ({ day, month: 2 as const }))),
+  [{ day: 28, month: 2 }, { day: 1, month: 3 }, { day: 2, month: 3 }, { day: 3, month: 3 }, { day: 4, month: 3 }]
+];
+export const CURSO_WEEKDAYS = {
+  es: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'],
+  en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+};
+export const CURSO_MONTHS = { es: { 2: 'feb', 3: 'mar' }, en: { 2: 'Feb', 3: 'Mar' } } as const;
+/** R53 month: a day has its number, with the month on 1 February and on every day of March. */
+export const cursoDate = ({ day, month }: { day: number; month: 2 | 3 }, language: CursoLanguage) => (month === 3 || day === 1 ? `${day} ${CURSO_MONTHS[language][month]}` : String(day));
+
+// R53 hours: the two times of each shift, for a practice class and for a lecture.
+const CURSO_HOURS = {
+  M: { practice: [['8:30', '10:30'], ['11:30', '13:30']], lecture: [['8:00', '10:00'], ['12:00', '14:00']] },
+  T: { practice: [['14:30', '16:30'], ['17:30', '19:30']], lecture: [['14:00', '16:00'], ['18:30', '20:30']] }
+};
+export const cursoHours = (shift: 'M' | 'T') => CURSO_HOURS[shift];
+
+// R53 week, by the numbers 1 to 10 and 11 to 20, Monday to Friday: what each day holds in its first and second time. "P" is the practice
+// day of MAT0 and EPA with the division that is in the classroom; "COC" is its practice; the rest are lectures.
+const CURSO_WEEK: { practice?: 'A' | 'B'; first?: string; second?: string }[][] = [
+  [{ practice: 'A' }, { first: 'COC lecture', second: 'MAT0 lecture' }, { first: 'COC practice', second: 'EPA lecture' }, { practice: 'B' }, { first: 'MAT0 lecture', second: 'EPA lecture' }],
+  [{ first: 'EPA lecture', second: 'COC lecture' }, { practice: 'A' }, { first: 'MAT0 lecture', second: 'COC practice' }, { first: 'EPA lecture', second: 'MAT0 lecture' }, { practice: 'B' }]
+];
+
+export interface CursoClass { subject: string; lecture: boolean; from: string; to: string; room: boolean }
+export interface CursoDay { week: number; weekday: number; day: number; month: 2 | 3; classes: CursoClass[]; turn?: { room: 'A' | 'B'; subjects: string[] } }
+
+/** R53: the month of a name, week by week and Monday to Friday; null for 31 January. */
+export function cursoMonth(group: CursoGroup): (CursoDay | null)[][] {
+  const block = cursoBlock(group.number);
+  const half = block < 2 ? 0 : 1;
+  // The numbers 1 to 5 and 11 to 15 have MAT0 first and EPA second; 6 to 10 and 16 to 20 the other way round.
+  const order = block % 2 === 0 ? ['MAT0', 'EPA'] : ['EPA', 'MAT0'];
+  const hours = cursoHours(group.shift);
+  const class_ = (subject: string, lecture: boolean, time: number, room: boolean): CursoClass => {
+    const [from, to] = hours[lecture ? 'lecture' : 'practice'][time];
+    return { subject, lecture, from, to, room };
+  };
+  return CURSO_WEEKS.map((days, week) => days.map((date, weekday) => {
+    if (!date) return null;
+    const plan = CURSO_WEEK[half][weekday];
+    const classes: CursoClass[] = [];
+    let turn: CursoDay['turn'];
+    if (plan.practice) {
+      order.forEach((subject, time) => classes.push(class_(subject, false, time, plan.practice === group.division)));
+      turn = { room: plan.practice, subjects: order };
+    } else {
+      [plan.first, plan.second].forEach((entry, time) => {
+        const [subject, kind] = entry!.split(' ');
+        if (kind === 'lecture') { classes.push(class_(subject, true, time, false)); return; }
+        // COC's practice changes turns every week, A in weeks 1 and 3 and B in weeks 2 and 4, and there is none in week 5.
+        if (week === 4) return;
+        const inRoom = week % 2 === 0 ? 'A' : 'B';
+        classes.push(class_(subject, false, time, inRoom === group.division));
+        turn = { room: inRoom, subjects: [subject] };
+      });
+    }
+    return { week: week + 1, weekday, ...date, classes, turn };
+  }));
+}
+
+// R53 grid: the lines of each time of a shift, Monday to Friday. "(A)" or "(B)" is the division in the classroom and "(turns)" both taking turns.
+export const CURSO_GRID = [
+  ['MAT0 1–5 (A), EPA 6–10 (A), EPA 11–20 lecture', 'COC 1–10 lecture, MAT0 11–15 (A), EPA 16–20 (A)', 'COC 1–10 (turns), MAT0 11–20 lecture', 'MAT0 1–5 (B), EPA 6–10 (B), EPA 11–20 lecture', 'MAT0 1–10 lecture, MAT0 11–15 (B), EPA 16–20 (B)'],
+  ['EPA 1–5 (A), MAT0 6–10 (A), COC 11–20 lecture', 'MAT0 1–10 lecture, EPA 11–15 (A), MAT0 16–20 (A)', 'EPA 1–10 lecture, COC 11–20 (turns)', 'EPA 1–5 (B), MAT0 6–10 (B), MAT0 11–20 lecture', 'EPA 1–10 lecture, EPA 11–15 (B), MAT0 16–20 (B)']
+];
+/** A line of the grid without its marks: "MAT0 1–5". */
+export const cursoLine = (line: string) => line.split(' ').slice(0, 2).join(' ');
+/** R53: the lines of a time and a weekday whose numbers include this one. */
+export const cursoMine = (time: number, weekday: number, number: number) => CURSO_GRID[time][weekday].split(', ').map(cursoLine).filter((line) => {
+  const [first, last] = line.split(' ')[1].split('–').map(Number);
+  return number >= first && number <= last;
+});
+/** R53: a shift's two bands, headed with the shift and its hours. */
+export const cursoBand = (language: CursoLanguage, shift: 'M' | 'T', time: number) => {
+  const { practice, lecture } = cursoHours(shift);
+  const said = language === 'es' ? { shift: { M: 'Mañana', T: 'Tarde' }, practice: 'prácticas', lecture: 'teorías', to: 'a' } : { shift: { M: 'Morning', T: 'Afternoon' }, practice: 'practice classes', lecture: 'lectures', to: 'to' };
+  return `${said.shift[shift]} ${said.practice} ${practice[time].join(` ${said.to} `)}, ${said.lecture} ${lecture[time].join(` ${said.to} `)}`;
+};
+
+/** R53: the words the page says of the group in view, and of how a class is given. */
+export const CURSO_SAYS = {
+  es: {
+    room: 'en el aula', webex: 'por Webex', weekly: 'se turnan cada semana', lecture: 'teoría', until: 'a',
+    title: (group: string) => `El mes de ${group}`,
+    shared: (first: string, last: string) => `El mismo que de ${first} a ${last}, del 1 de febrero al 4 de marzo.`,
+    button: (division: string) => `Ver la división ${division}`,
+    help: 'Mañana o tarde (M o T), 1 a 20, división A o B.',
+    wrong: (typed: string) => `${typed} no existe. Probá con M o T, un número del 1 al 20 y A o B.`,
+    caption: (group: string) => `Las prácticas de ${group}: quién iba al aula cada día`,
+    week: (week: number) => `Semana ${week}`,
+    home: (division: string) => `${division} por Webex`,
+    lead: (group: string) => `De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a ${group}; la aplicación hacía esa lectura por cada ingresante.`,
+    parts: (shift: string, division: string, first: number, last: number) => [`turno ${shift}`, `división ${division}`, `del ${first} al ${last}`],
+    code: (code: string) => `El código era también la dirección de cada horario, /c/${code}: un solo enlace le servía a todo el grupo.`,
+    days: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
+    keys: { month: ['En el aula', 'Por Webex'], grid: ['en el aula', 'por Webex', 'se turnan cada semana'] }
+  },
+  en: {
+    room: 'in the classroom', webex: 'on Webex', weekly: 'they take turns every week', lecture: 'lecture', until: 'to',
+    title: (group: string) => `${group}'s month`,
+    shared: (first: string, last: string) => `The same from ${first} to ${last}, 1 February to 4 March.`,
+    button: (division: string) => `See division ${division}`,
+    help: 'Morning or afternoon (M or T), 1 to 20, division A or B.',
+    wrong: (typed: string) => `${typed} does not exist. Try M or T, a number from 1 to 20 and A or B.`,
+    caption: (group: string) => `${group}'s practice classes: who went to the classroom each day`,
+    week: (week: number) => `Week ${week}`,
+    home: (division: string) => `${division} on Webex`,
+    lead: (group: string) => `This one week holds the timetables of all 16 groups. What belongs to ${group} is highlighted; the app did that reading for every incoming student.`,
+    parts: (shift: string, division: string, first: number, last: number) => [`shift ${shift}`, `division ${division}`, `${first} to ${last}`],
+    code: (code: string) => `The code was also the address of each timetable, /c/${code}: one link was enough for the whole group.`,
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+    keys: { month: ['In the classroom', 'On Webex'], grid: ['in the classroom', 'on Webex', 'they take turns every week'] }
+  }
+};
+
+/** §7: the one message only a name that does not exist shows. */
+export const CURSO_WRONG = { es: CURSO_SAYS.es.wrong('{group}'), en: CURSO_SAYS.en.wrong('{group}') };
+/** §7: the other texts with a gap to fill, as the HTML carries them, with M7A's values. The second of the two paragraphs of the four bits has the code of M7A. */
+export const CURSO_WITH_GAPS = {
+  es: ['Ver la división B', 'El mes de M7A', CURSO_SAYS.es.shared('M6A', 'M10A'), CURSO_SAYS.es.caption('M7A'), 'Semana 1', 'A por Webex', CURSO_SAYS.es.lead('M7A'), 'turno M', 'división A', 'del 6 al 10', CURSO_SAYS.es.code('0001')],
+  en: ['See division B', 'M7A\'s month', CURSO_SAYS.en.shared('M6A', 'M10A'), CURSO_SAYS.en.caption('M7A'), 'Week 1', 'A on Webex', CURSO_SAYS.en.lead('M7A'), 'shift M', 'division A', '6 to 10', CURSO_SAYS.en.code('0001')]
+};
