@@ -544,7 +544,7 @@ export const swapText = (page, { other }, language) => filled(page.ask.swap[lang
 export const wrongGroup = (page, group, language) => filled(page.ask.wrong[language], { group });
 
 // The field answers only once ui/month enables it, as the button does.
-const courseAsk = (document, page, language) => h(document, 'form', { class: 'ci-ask', 'data-role': 'ask', novalidate: true },
+const courseAsk = (document, page, language) => h(document, 'form', { class: 'ci-ask', 'data-role': 'ask' },
   h(document, 'label', { for: 'comision' }, page.ask.label[language]),
   h(document, 'div', { class: 'ci-strip' },
     h(document, 'input', { id: 'comision', name: 'comision', type: 'text', value: page.first.name, size: page.first.longest, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'comision-hint', disabled: true })),

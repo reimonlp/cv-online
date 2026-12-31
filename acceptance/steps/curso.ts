@@ -186,9 +186,10 @@ const addressWanted = (group: CursoGroup) => `/c/${cursoBits(group).join('')}`;
 
 // ---------- The group in view ----------
 
-/** Every part of the page says it of this group. */
+/** Every part of the page says it of this group, written as the page writes it. */
 function groupInView(w: World, name: string) {
   const group = groupOf(name);
+  same(name, cursoName(group), 'The group, as its name is written in full');
   const own = says(w);
   same(seen(w, titleOf(w)), own.title(cursoName(group)), 'The title of the month');
   const [first, last] = cursoShared(group);
@@ -779,7 +780,12 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
 
     // ---------- The visitor's acts, and what they do to the page ----------
     // One act with its group, or a list of acts, which a column of the Examples may give whole.
-    step(`I type "([^"]*)" on the ${P}`, (w, value) => acts(w, `type "${value}"`)),
+    // A name the field does not take fails: one that does not exist, or one it does not keep whole.
+    step(`I type "([^"]*)" on the ${P}`, (w, value) => {
+      groupOf(value);
+      acts(w, `type "${value}"`);
+      same(fieldOf(w).value, value, 'What the field takes');
+    }),
     step(`I (?!type "[^"]*" on )(.+) on the ${P}`, acts),
     step(`the group in view on the ${P} is (\\S+)`, (w, name) => groupInView(w, name)),
     step(`the ${P} is as on arrival: M7A in the field and in every part, nothing wrong and nothing announced`, (w) => {
@@ -983,13 +989,13 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       const list = weeks[0].item.parentElement!;
       const days = weeks[1].days[0].parentElement!;
       const sides = sidesOfPage(w);
-      if (way.startsWith('one under the other')) {
+      if (way === 'one under the other, with the labels of the sides in view while they go by') {
         if (laysInRow(w, list) || laysInRow(w, days)) fail('The days do not go one under the other');
         same(declared(w, sides, 'position') ?? 'static', 'sticky', 'The labels of the sides are');
         const top = pixels(w, declared(w, sides, 'top') ?? fail('The labels stick to no top'), 0);
         if (top < barHeight(w)) fail(`The labels stick at ${top}px, under the top bar`);
         if (!sides.parentElement!.contains(list)) fail('The labels leave before the days go by');
-      } else if (way.startsWith('from left to right')) {
+      } else if (way === 'from left to right, with A above the floor and B below it') {
         if (!laysInRow(w, list) || !laysInRow(w, days)) fail('The days do not run from left to right');
         for (const day of daysOf(w)) {
           const { floor, seats } = seatsOf(w, day.node);
@@ -1110,7 +1116,8 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       w.setMedia({ width: Number(width) });
       const sizes = one(appPart(w), 'img').getAttribute('sizes') ?? fail('The capture has no sizes');
       const found = promisedBy(w, sizes);
-      if (!(Math.abs(found - Number(drawnAt)) <= 4)) fail(`The sizes state ${Math.round(found)}px, not ${drawnAt}px`);
+      // The widths are whole pixels of a share of the window: rounding is all they are off by.
+      if (!(Math.abs(found - Number(drawnAt)) < 1)) fail(`The sizes state ${Math.round(found)}px, not ${drawnAt}px`);
     }),
 
     // ---------- Contrast, scripts off ----------
