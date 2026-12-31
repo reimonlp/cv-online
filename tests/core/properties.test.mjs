@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage, arrivalLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
 import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, splitLastWord } from '../../src/core/panels.mjs';
-import { salePrice } from '../../src/core/costing.mjs';
+import { MENU, PRICES, asIn2021, costToMake, costing, cutByCost, menuNews, preparationCost, priceRange, repriced, salePrice } from '../../src/core/costing.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
@@ -939,4 +939,117 @@ test('property: in any state of the row exactly one of the open step and the day
       assert.deepEqual(choreTexts(chore, state, language), texts, 'an open row reads no moment');
     }
   }
+});
+
+// R55: what each preparation and each pizza takes of the six ingredients, from the spec's tables.
+const PREPARED = {
+  base: ['flour'], sauce: [], paparella: ['potato', 'olive', 'yeast', 'lemon'], peppers: ['olive'], ratatouille: ['tomato', 'olive'],
+  escabeche: [], onion: [], garlic: ['olive'], bechamel: ['flour'], cherry: []
+};
+const CHEESED = ['flour', ...PREPARED.paparella];
+const EVERY = [...CHEESED, 'tomato'];
+const TAKEN = {
+  margarita: EVERY, fugazza: CHEESED, ratatouille: EVERY, espinaca: CHEESED, napolitana: EVERY, choclo: ['flour'],
+  funghi: CHEESED, 'tomate-ajo': EVERY, morrones: CHEESED, escabeche: CHEESED, brocoli: CHEESED
+};
+
+// A whole price within an ingredient's range, and a mix of the six.
+const priceOf = (next, id) => {
+  const { lowest, highest } = priceRange(id);
+  return lowest + Math.floor(next() * (highest - lowest + 1));
+};
+const mix = (next) => Object.freeze(Object.fromEntries(Object.keys(PRICES).map((id) => [id, priceOf(next, id)])));
+const ENDS = ['lowest', 'highest'].map((end) => Object.freeze(Object.fromEntries(Object.keys(PRICES).map((id) => [id, priceRange(id)[end]]))));
+
+test('property: every price of the menu is a multiple of $50 within $25 of three times what the pizza costs, a cost in whole cents, at any whole prices within the ranges (R55)', () => {
+  const next = random(41);
+  for (const prices of [PRICES, ...ENDS, ...Array.from({ length: 500 }, () => mix(next))]) {
+    for (const id of MENU) {
+      const { cost, price } = costing(id, prices);
+      assert.equal(price % 50, 0, `${id}: $${price}`);
+      // The cost is told to the cent and the price comes from the sum before that: half a cent, three times over.
+      assert.ok(Math.abs(price - 3 * cost) <= 25 + 0.015 + 1e-9, `${id}: $${price} for $${cost} at ${JSON.stringify(prices)}`);
+      assert.equal(cost, Number(cost.toFixed(2)), id);
+      assert.deepEqual(costing(id, prices), { cost, price }, 'the same prices give the same figures');
+    }
+  }
+});
+
+test('property: raising the price of an ingredient lowers no cost and no price of the menu (R55)', () => {
+  const next = random(43);
+  for (let i = 0; i < 600; i += 1) {
+    const prices = mix(next);
+    const id = Object.keys(PRICES)[i % 6];
+    const { highest } = priceRange(id);
+    // By a few pesos, and by anything up to the end of the range.
+    const step = 1 + Math.floor(next() * (i % 12 < 6 ? 3 : highest));
+    const dearer = { ...prices, [id]: Math.min(highest, prices[id] + step) };
+    for (const pizza of MENU) {
+      const [was, now] = [costing(pizza, prices), costing(pizza, dearer)];
+      assert.ok(now.cost >= was.cost && now.price >= was.price, `${pizza}: ${id} from $${prices[id]} to $${dearer[id]}`);
+    }
+    for (const preparation of Object.keys(PREPARED)) for (const shares of [1, 2]) {
+      assert.ok(preparationCost(preparation, dearer, shares) >= preparationCost(preparation, prices, shares), `${preparation}: ${id}`);
+    }
+    assert.ok(costToMake('margarita', dearer) >= costToMake('margarita', prices));
+  }
+});
+
+test('property: a pizza and a preparation move with the ingredients they take, and with no other (R55)', () => {
+  const next = random(47);
+  const things = [
+    ...Object.entries(TAKEN).map(([id, takes]) => [id, takes, (prices) => costing(id, prices)]),
+    ...Object.entries(PREPARED).map(([id, takes]) => [id, takes, (prices) => ({ cost: preparationCost(id, prices) })])
+  ];
+  assert.deepEqual(Object.keys(TAKEN), MENU);
+  for (let i = 0; i < 200; i += 1) {
+    const prices = mix(next);
+    for (const [id, takes, work] of things) {
+      const others = Object.fromEntries(Object.keys(PRICES).filter((ingredient) => !takes.includes(ingredient)).map((ingredient) => [ingredient, priceOf(next, ingredient)]));
+      assert.deepEqual(work({ ...prices, ...others }), work(prices), `${id} takes none of ${Object.keys(others)}`);
+      for (const ingredient of takes) {
+        const { lowest, highest } = priceRange(ingredient);
+        assert.ok(work({ ...prices, [ingredient]: highest }).cost > work({ ...prices, [ingredient]: lowest }).cost, `${id} takes ${ingredient}`);
+      }
+    }
+  }
+});
+
+test('property: the portions of a cut pizza follow one another round the whole turn, each as wide as its share of the cost, the bill of the page among them (R55)', () => {
+  const next = random(53);
+  const lists = Array.from({ length: 300 }, () => Array.from({ length: 1 + Math.floor(next() * 20) }, (_, id) => ({ id, amount: between(next, 0.01, 500) })));
+  for (const list of [...lists, projectPage('pyzza').bill.portions]) {
+    const total = list.reduce((sum, { amount }) => sum + amount, 0);
+    const cut = cutByCost(list);
+    assert.deepEqual(cut.map(({ id, amount }) => [id, amount]), list.map(({ id, amount }) => [id, amount]), 'in the order given, nothing lost');
+    assert.equal(cut[0].start, 0);
+    assert.ok(Math.abs(cut.at(-1).end - 1) < 1e-9, `${cut.at(-1).end} turns`);
+    cut.forEach(({ start, end, amount }, at) => {
+      assert.equal(start, at ? cut[at - 1].end : 0, 'no gap and no overlap');
+      assert.ok(Math.abs(end - start - amount / total) < 1e-9, `${amount} of ${total} is ${end - start} of a turn`);
+    });
+    assert.deepEqual(cutByCost(cut), cut);
+  }
+});
+
+test('property: what the menu says of some prices counts the pizzas whose price is not that of 2021 (R55)', () => {
+  const next = random(61);
+  // Mixes of the six, and one ingredient close to its 2021 price, where the rounding absorbs the change or a few pizzas take it.
+  const near = () => {
+    const id = Object.keys(PRICES)[Math.floor(next() * 6)];
+    return { ...PRICES, [id]: PRICES[id] + Math.floor(between(next, -12, 13)) };
+  };
+  const said = new Set();
+  for (const prices of [{ ...PRICES }, ...ENDS, ...Array.from({ length: 300 }, () => mix(next)), ...Array.from({ length: 300 }, near)]) {
+    const moved = MENU.filter((id) => costing(id, prices).price !== costing(id).price);
+    const { says, count } = menuNews(prices);
+    said.add(says);
+    assert.deepEqual(repriced(prices), moved);
+    assert.equal(count, moved.length);
+    const untouched = Object.entries(PRICES).every(([id, price]) => prices[id] === price);
+    assert.equal(asIn2021(prices), untouched);
+    const expected = untouched ? 'start' : count === 0 ? 'same' : count === 1 ? 'one' : count === MENU.length ? 'all' : 'many';
+    assert.equal(says, expected, JSON.stringify(prices));
+  }
+  assert.deepEqual([...said].sort(), Object.keys(projectPage('pyzza').prices.says).sort(), 'every sentence of the page is reached');
 });

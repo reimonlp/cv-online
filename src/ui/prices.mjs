@@ -1,8 +1,8 @@
 // The menu of Pyzza!'s page: the visitor moves the price of an ingredient, and the preparations, the Margarita and the
 // eleven prices are worked out again (core/costing). Nothing is stored, and nothing leaves the browser.
-import { PRICES, costToMake, costing } from '../core/costing.mjs';
+import { PRICES, asIn2021, costToMake, costing, menuNews, repriced } from '../core/costing.mjs';
 import { pesos } from '../core/panels.mjs';
-import { onPageShow, priceShown, whole } from './project.mjs';
+import { onPageShow, priceShown } from './project.mjs';
 
 export function enablePrices(document, { supplies, says, menu, costs }, language) {
   const board = document.querySelector('[data-role="prices"]');
@@ -11,14 +11,13 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
   const slider = find('price');
   let prices = { ...PRICES };
   const picked = () => supplies.find(({ id }) => id === board.querySelector('[name="supply"]:checked').value);
-  const as2021 = () => supplies.every(({ id }) => prices[id] === PRICES[id]);
   // A figure that moved from 2021's stands out in the accent.
   const mark = (node, moved) => node.classList.toggle('moved', moved);
 
+  const whole = (amount) => pesos(amount, 0)[language];
   const summary = () => {
-    if (as2021()) return says.start[language];
-    const moved = menu.filter(({ id, price }) => costing(id, prices).price !== price).length;
-    return (moved === 0 ? says.same : moved === 1 ? says.one : moved === menu.length ? says.all : says.many)[language].replace('{n}', moved);
+    const news = menuNews(prices);
+    return says[news.says][language].replace('{n}', news.count);
   };
   // The price of the ingredient picked, large, and its slider.
   const showDial = () => {
@@ -46,11 +45,11 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
     }
   };
   const showMenu = () => {
-    for (const { id, price } of menu) {
-      const now = costing(id, prices).price;
+    const changed = repriced(prices);
+    for (const { id } of menu) {
       const dish = board.querySelector(`[data-dish="${id}"]`);
-      dish.querySelector('b').textContent = whole(now);
-      mark(dish, now !== price);
+      dish.querySelector('b').textContent = whole(costing(id, prices).price);
+      mark(dish, changed.includes(id));
     }
   };
   const show = () => {
@@ -59,7 +58,7 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
     showCosts();
     showMenu();
     find('summary').textContent = summary();
-    find('reset').hidden = as2021();
+    find('reset').hidden = asIn2021(prices);
   };
   const pick = () => {
     const { id, lowest, highest } = picked();

@@ -3,7 +3,7 @@
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { ROOT } from '../core/addresses.mjs';
 import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
-import { panel } from '../core/panels.mjs';
+import { panel, pesos } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
 import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
 
@@ -245,19 +245,10 @@ export function onPageShow(document, listener) {
 // ---------- Pyzza!: the pizza whole, cut by what it costs, and the menu that a price moves ----------
 
 const polar = (turn, radius) => [300 + radius * Math.sin(turn * 2 * Math.PI), 300 - radius * Math.cos(turn * 2 * Math.PI)].map((value) => value.toFixed(1));
-// Each portion with where it starts, ends and has its middle, in turns of the pizza: it is as wide as its cost.
-const slices = (portions) => {
-  const total = portions.reduce((sum, { amount }) => sum + amount, 0);
-  let from = 0;
-  return portions.map((portion) => {
-    const start = from;
-    from += portion.amount / total;
-    return { ...portion, start, end: from, middle: (start + from) / 2 };
-  });
-};
 // One pizza as a drawing, a portion for each cost. The bill beside it says the same in words.
 function cutPizza(document, portions) {
-  const cuts = slices(portions).map(({ id, src, tone, start, end, middle }) => {
+  const cuts = portions.map(({ id, src, tone, start, end }) => {
+    const middle = (start + end) / 2;
     const wide = end - start > .5 ? 1 : 0;
     const arc = (radius) => `${polar(start, radius).join(' ')} A${radius} ${radius} 0 ${wide} 1 ${polar(end, radius).join(' ')}`;
     const wedge = `M300 300 L${arc(270)} Z`;
@@ -270,8 +261,8 @@ function cutPizza(document, portions) {
   return svg(document, `<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${cuts.join('')}</svg>`);
 }
 // The price cards stuck on the widest portions, decoration too.
-const priceCards = (document, portions, language) => slices(portions).filter(({ tag }) => tag).map(({ middle, tag, value }) => {
-  const [x, y] = polar(middle, 186).map((at) => `${(at / 6).toFixed(1)}%`);
+const priceCards = (document, portions, language) => portions.filter(({ tag }) => tag).map(({ start, end, tag, value }) => {
+  const [x, y] = polar((start + end) / 2, 186).map((at) => `${(at / 6).toFixed(1)}%`);
   return h(document, 'span', { class: 'pz-card', style: `left:${x};top:${y}` }, tag[language], h(document, 'b', {}, value[language]));
 });
 
@@ -291,23 +282,24 @@ function pyzzaBill(document, bill, language) {
           h(document, 'dt', {}, say(row.label), row.note && ' ', row.note && h(document, 'small', {}, say(row.note))), h(document, 'dd', {}, say(row.value))))))));
 }
 
-// A price in whole pesos, written the same in both languages.
-export const whole = (amount) => `$${amount}`;
 // How an ingredient at a price is shown and read, and how far along its slider the price stands. The page is drawn with the
 // first one, and ui/prices writes whichever the visitor picks and moves.
-export const priceShown = ({ name, pack, lowest, highest }, price, language) => ({
-  price: whole(price),
-  pack: `${name[language]}, ${pack[language]}`,
-  read: `${whole(price)} ${pack[language]}`,
-  at: `${(price - lowest) / (highest - lowest) * 100}%`
-});
+export const priceShown = ({ name, pack, lowest, highest }, price, language) => {
+  const shown = pesos(price, 0)[language];
+  return {
+    price: shown,
+    pack: `${name[language]}, ${pack[language]}`,
+    read: `${shown} ${pack[language]}`,
+    at: `${(price - lowest) / (highest - lowest) * 100}%`
+  };
+};
 
 // The six ingredients as radios, the first one picked. They answer only once ui/prices enables them, as the slider does.
 const supplyPicker = (document, prices, language) => h(document, 'fieldset', { class: 'pz-supplies' },
   h(document, 'legend', { class: 'sr-only' }, prices.pick[language]),
   prices.supplies.map((supply, index) => h(document, 'label', {},
     h(document, 'input', { type: 'radio', name: 'supply', value: supply.id, checked: index === 0, disabled: true, autocomplete: 'off' }),
-    h(document, 'span', {}, supply.name[language]), h(document, 'span', { 'data-supply': supply.id }, whole(supply.price)))));
+    h(document, 'span', {}, supply.name[language]), h(document, 'span', { 'data-supply': supply.id }, pesos(supply.price, 0)[language]))));
 
 // The price of the first ingredient, large, over its slider and the sentence on what it does to the menu.
 function priceDial(document, prices, language) {
@@ -331,7 +323,7 @@ const priceMenu = (document, prices, language) => h(document, 'div', { class: 'p
   h(document, 'ul', {}, prices.menu.map((dish) => h(document, 'li', { 'data-dish': dish.id },
     image(document, dish.src, '', {}, SITE),
     h(document, 'h4', {}, dish.name[language]), h(document, 'p', {}, dish.toppings[language]),
-    h(document, 'p', { class: 'pz-price' }, h(document, 'small', {}, `${prices.before[language]} ${whole(dish.price)}`), h(document, 'b', {}, whole(dish.price)))))));
+    h(document, 'p', { class: 'pz-price' }, h(document, 'small', {}, `${prices.before[language]} ${pesos(dish.price, 0)[language]}`), h(document, 'b', {}, pesos(dish.price, 0)[language]))))));
 
 const pyzzaPrices = (document, prices, language) => h(document, 'section', { class: 'pz-prices', id: prices.id, 'aria-labelledby': `${prices.id}-title` },
   h(document, 'div', { class: 'pz-inner', 'data-role': 'prices' },

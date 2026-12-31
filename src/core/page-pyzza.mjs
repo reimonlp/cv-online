@@ -1,5 +1,5 @@
 // The data of the project page served at `pyzza/`, in both languages. The browser loads this module on that page only.
-import { MENU, PRICES, costToMake, costing, priceRange, salePrice } from './costing.mjs';
+import { MENU, PRICES, costToMake, costing, cutByCost, margaritaCosts, priceRange, salePrice } from './costing.mjs';
 import { contactCall, fromPanel, talkButton, windowCapture } from './page-parts.mjs';
 import { panel, pesos, shot, site, t, tech } from './panels.mjs';
 
@@ -28,6 +28,7 @@ const portion = (id, name, amount, { src, tone, note, tag } = {}) => ({ id, name
 function pyzzaPage() {
   const project = panel('pyzza');
   const margarita = costing('margarita');
+  const costs = margaritaCosts();
   const ingredients = shot('pyzza-ingredientes-lista.webp', t('Ingredientes con cantidad, rendimiento y precio', 'Ingredients with quantity, yield and price'), t('Ingredientes', 'Ingredients'));
 
   return {
@@ -57,18 +58,18 @@ function pyzzaPage() {
         'El cliente ve una Margarita a $500. Pyzza! ve diez costos, y acá cada porción es tan ancha como el suyo.',
         'The customer sees a Margarita for $500. Pyzza! sees ten costs, and here each portion is as wide as its own.'
       ),
-      portions: [
-        portion('paparella', t('Queso de papa', 'Potato cheese'), 41.66, { src: photo('paparella'), note: t('Es otra receta. Rinde para cuatro pizzas y cada una paga su parte.', 'It is a recipe of its own. It makes enough for four pizzas, and each one pays its share.'), tag: t('Queso', 'Cheese') }),
-        portion('tomate', t('Tomate', 'Tomato'), 41.26, { src: photo('tomate'), note: t('Lleva 400 g y se pagan 421: el tomate rinde 95 %, y lo que se descarta también cuesta.', 'It takes 400 g and pays for 421: tomato yields 95%, and what is trimmed away costs money too.'), tag: t('Tomate', 'Tomato') }),
-        portion('caja', t('Caja', 'Box'), 23, { tone: 'box', tag: t('Caja', 'Box') }),
-        portion('prepizza', t('Prepizza', 'Pizza base'), 21.4, { src: photo('prepizza'), note: t('Otra receta dentro de la receta, con su propia hora de horno.', 'Another recipe inside the recipe, with an hour of oven of its own.'), tag: t('Prepizza', 'Base') }),
-        portion('albahaca', t('Albahaca', 'Basil'), 17.5, { src: photo('albahaca'), tag: t('Albahaca', 'Basil') }),
-        portion('salsa', t('Salsa de tomate', 'Tomato sauce'), 11.78, { src: photo('salsa'), tag: t('Salsa', 'Sauce') }),
-        portion('oliva', t('Aceite de oliva', 'Olive oil'), 5.8, { tone: 'oil' }),
-        portion('oregano', t('Orégano', 'Oregano'), 2.96, { tone: 'herb' }),
-        portion('gas', t('Gas', 'Gas'), 1.06, { tone: 'gas', note: t('20 minutos de horno, por lo que consume y lo que vale el gas.', '20 minutes in the oven, by what it burns and what gas costs.') }),
-        portion('sal', t('Sal', 'Salt'), 0.4, { tone: 'salt' })
-      ],
+      portions: cutByCost([
+        portion('paparella', t('Queso de papa', 'Potato cheese'), costs.paparella, { src: photo('paparella'), note: t('Es otra receta. Rinde para cuatro pizzas y cada una paga su parte.', 'It is a recipe of its own. It makes enough for four pizzas, and each one pays its share.'), tag: t('Queso', 'Cheese') }),
+        portion('tomate', t('Tomate', 'Tomato'), costs.tomato, { src: photo('tomate'), note: t('Lleva 400 g y se pagan 421: el tomate rinde 95 %, y lo que se descarta también cuesta.', 'It takes 400 g and pays for 421: tomato yields 95%, and what is trimmed away costs money too.'), tag: t('Tomate', 'Tomato') }),
+        portion('caja', t('Caja', 'Box'), costs.box, { tone: 'box', tag: t('Caja', 'Box') }),
+        portion('prepizza', t('Prepizza', 'Pizza base'), costs.base, { src: photo('prepizza'), note: t('Otra receta dentro de la receta, con su propia hora de horno.', 'Another recipe inside the recipe, with an hour of oven of its own.'), tag: t('Prepizza', 'Base') }),
+        portion('albahaca', t('Albahaca', 'Basil'), costs.basil, { src: photo('albahaca'), tag: t('Albahaca', 'Basil') }),
+        portion('salsa', t('Salsa de tomate', 'Tomato sauce'), costs.sauce, { src: photo('salsa'), tag: t('Salsa', 'Sauce') }),
+        portion('oliva', t('Aceite de oliva', 'Olive oil'), costs.olive, { tone: 'oil' }),
+        portion('oregano', t('Orégano', 'Oregano'), costs.oregano, { tone: 'herb' }),
+        portion('gas', t('Gas', 'Gas'), costs.gas, { tone: 'gas', note: t('20 minutos de horno, por lo que consume y lo que vale el gas.', '20 minutes in the oven, by what it burns and what gas costs.') }),
+        portion('sal', t('Sal', 'Salt'), costs.salt, { tone: 'salt' })
+      ]),
       totals: [
         { label: t('Hacerla cuesta', 'Making it costs'), value: pesos(margarita.cost) },
         // As the app's costing shows it: from the cost to the cent, not from the sum the prices of the menu come from.
