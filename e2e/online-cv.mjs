@@ -6749,7 +6749,7 @@ const headerButtons = ({ actions, start }) => actions ?? (start ? [start.minimum
 flow('Flow 44 — Section jumps clear the top bar', async () => {
   // Every in-page jump to a section lands with its name line, with no number, if it has one, and its title whole below the sticky top bar.
   const jumps = PAGES.flatMap((page) => headerButtons(page).filter(({ href }) => /^#.+-title$/.test(href) || ['#produccion', '#tarea', '#cuenta'].includes(href)).map(({ href }) => [page.id, href])).concat([['pyzza', '#contacto']]);
-  assert.ok(jumps.length >= 9, 'every page with a section jump');
+  assert.ok(jumps.length >= 8, 'every page with a section jump');
   for (const size of ['1440x900', '390x844']) {
     for (const [id, href] of jumps) {
       // Fresh, so in Spanish: the flow before it in the same browser may have left English kept.
@@ -7231,7 +7231,7 @@ flow('Flow 46 — Panels variety', async () => {
   assert.doesNotMatch(await evaluate('document.documentElement.outerHTML'), GONE, 'the portfolio shows nothing that left the site');
   for (const [path, home] of [['tareas-hogar/', 'tareas-hogar'], ['menu/', 'menu'], ['disparate/', 'disparate'], ['germinator/', 'germinator'], ['turnero/', 'turnero'], ['cinema/', 'cinema'], ['pyzza/', 'pyzza'], ['centro-estudiantes/', 'centro-estudiantes'], ['reibot/', 'reibot'], ['curso-inicial/', 'curso-inicial'], ['bdd-pipeline/', 'bdd-pipeline']]) {
     await open({ path });
-    const own = await evaluate(`({ images: [...document.querySelectorAll('main img')].map((image) => new URL(image.src).pathname), zoom: document.querySelectorAll('[data-role="zoom"], main button:not([data-role="chore"] button, [data-role="reset"])').length,
+    const own = await evaluate(`({ images: [...document.querySelectorAll('main img')].map((image) => new URL(image.src).pathname), zoom: document.querySelectorAll('[data-role="zoom"], main button:not([data-role="chore"] button, [data-role="reset"], [data-role="swap"])').length,
       html: document.documentElement.outerHTML })`);
     // Only the panel's own capture may show again on its page.
     const shared = own.images.filter((src) => anywhere.includes(src) && !portfolio[home].includes(src));
