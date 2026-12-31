@@ -19,3 +19,4 @@ The Curso Inicial page redesigned from its content. Package: `docs/pipeline/paqu
 - **L3** (2026-12-31) The sample and the names of the subjects approved (package, L3): on to T2.
 - **L4** (2026-12-31) Analyst (`1dea5a9`), rules (`95b6699`) and the 78 scenarios of the page (`1bf1f39`) done, with QA Flow 40 rewritten. The user corrected the number of groups: 16 (package, D41). They wait for the approval before core.
 - **L5** (2026-12-31) The scenarios approved (package, L5): on to core.
+- **L6** (2026-12-31) Core (`221cd0e`), acceptance (`32847b8`) and ui (`df14b68`, `dc2102d`) done on `wt/pipeline`, every gate green. The ui left the design as approved (the first screen at 1366x768 is the sample, pixel by pixel) and mended the defects of D24 to D37.
