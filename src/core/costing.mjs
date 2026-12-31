@@ -81,3 +81,6 @@ export function costing(id, prices = PRICES) {
   const cost = ingredientsCost(pizza, prices) + taken + SETTINGS.box + gas(pizza.minutes);
   return { cost: cents(cost), price: salePrice(cost).price };
 }
+
+// One of the costs the page shows beside the menu: the whole Margarita's, or a preparation's.
+export const costToMake = (id, prices = PRICES) => (id === 'margarita' ? costing(id, prices).cost : preparationCost(id, prices));

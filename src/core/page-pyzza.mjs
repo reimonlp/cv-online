@@ -1,5 +1,5 @@
 // The data of the project page served at `pyzza/`, in both languages. The browser loads this module on that page only.
-import { MENU, PRICES, costing, preparationCost, priceRange, salePrice } from './costing.mjs';
+import { MENU, PRICES, costToMake, costing, priceRange, salePrice } from './costing.mjs';
 import { contactCall, fromPanel, talkButton, windowCapture } from './page-parts.mjs';
 import { panel, pesos, shot, site, t, tech } from './panels.mjs';
 
@@ -93,10 +93,10 @@ function pyzzaPage() {
         { id: 'olive', name: t('Aceite de oliva', 'Olive oil'), pack: t('el medio litro', 'a half litre') }
       ].map((supply) => ({ ...supply, price: PRICES[supply.id], ...priceRange(supply.id) })),
       costs: [
-        { id: 'base', name: t('Prepizza', 'Pizza base'), value: pesos(preparationCost('base', PRICES)) },
-        { id: 'paparella', name: t('Queso de papa', 'Potato cheese'), value: pesos(preparationCost('paparella', PRICES)) },
-        { id: 'margarita', name: t('Una Margarita', 'One Margarita'), value: pesos(margarita.cost) }
-      ],
+        { id: 'base', name: t('Prepizza', 'Pizza base') },
+        { id: 'paparella', name: t('Queso de papa', 'Potato cheese') },
+        { id: 'margarita', name: t('Una Margarita', 'One Margarita') }
+      ].map((cost) => ({ ...cost, value: pesos(costToMake(cost.id)) })),
       costsTitle: t('Lo que cuesta hacer', 'What it costs to make'),
       reset: t('Volver a los precios de 2021', 'Back to the 2021 prices'),
       menuTitle: t('La carta', 'The menu'),

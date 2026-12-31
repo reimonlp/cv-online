@@ -34,7 +34,8 @@ const RECORD = `addEventListener('pagereveal', (event) => {
   transition.ready.then(() => {
     const fraction = sessionStorage.getItem('vt-at');
     if (fraction === null) return;
-    for (const animation of document.documentElement.getAnimations({ subtree: true })) { animation.pause(); animation.currentTime = Number(fraction) * 600; }
+    // Only the animations in time: one driven by the scroll refuses a time in ms.
+    for (const animation of document.documentElement.getAnimations({ subtree: true }).filter((one) => one.timeline === document.timeline)) { animation.pause(); animation.currentTime = Number(fraction) * 600; }
     sessionStorage.setItem('vt', 'frozen');
   }, () => sessionStorage.setItem('vt', 'skipped'));
 });`;

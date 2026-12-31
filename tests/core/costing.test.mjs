@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { INGREDIENTS, MENU, PRICES, costing, preparationCost, priceRange, salePrice } from '../../src/core/costing.mjs';
+import { INGREDIENTS, MENU, PRICES, costToMake, costing, preparationCost, priceRange, salePrice } from '../../src/core/costing.mjs';
 
 // R55 "Pyzza! costing": every number here is the spec's, or worked out by hand from its tables, never read from the code.
 const costs = (prices) => Object.fromEntries(MENU.map((id) => [id, costing(id, prices).cost]));
@@ -59,6 +59,12 @@ test('R55 (S14): an ingredient at its highest price moves the preparations that 
     const changed = preparations.filter((id) => preparationCost(id, prices) !== preparationCost(id, PRICES));
     assert.deepEqual(Object.fromEntries(changed.map((id) => [id, preparationCost(id, prices)])), expected, ingredient);
   }
+});
+
+test('R55 (S14): what the page shows as made is the whole Margarita or a preparation, with the prices given or those of 2021', () => {
+  const read = (prices) => ['base', 'paparella', 'margarita'].map((id) => costToMake(id, prices));
+  assert.deepEqual(read(), [21.4, 41.66, 166.82]);
+  assert.deepEqual(read(at({ flour: 135 })), [43.9, 41.66, 189.32]);
 });
 
 test('R55 (S14): two shares of a preparation double what it takes and pay its minutes once', () => {

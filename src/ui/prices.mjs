@@ -1,10 +1,8 @@
 // The menu of Pyzza!'s page: the visitor moves the price of an ingredient, and the preparations, the Margarita and the
 // eleven prices are worked out again (core/costing). Nothing is stored, and nothing leaves the browser.
-import { PRICES, costing, preparationCost } from '../core/costing.mjs';
+import { PRICES, costToMake, costing } from '../core/costing.mjs';
 import { pesos } from '../core/panels.mjs';
-import { onPageShow, priceShown } from './project.mjs';
-
-const costOf = (id, prices) => (id === 'margarita' ? costing(id, prices).cost : preparationCost(id, prices));
+import { onPageShow, priceShown, whole } from './project.mjs';
 
 export function enablePrices(document, { supplies, says, menu, costs }, language) {
   const board = document.querySelector('[data-role="prices"]');
@@ -13,14 +11,17 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
   const slider = find('price');
   let prices = { ...PRICES };
   const picked = () => supplies.find(({ id }) => id === board.querySelector('[name="supply"]:checked').value);
-  const amount = (value, decimals) => pesos(value, decimals)[language];
+  const as2021 = () => supplies.every(({ id }) => prices[id] === PRICES[id]);
+  // A figure that moved from 2021's stands out in the accent.
+  const mark = (node, moved) => node.classList.toggle('moved', moved);
 
   const summary = () => {
-    if (supplies.every(({ id }) => prices[id] === PRICES[id])) return says.start[language];
+    if (as2021()) return says.start[language];
     const moved = menu.filter(({ id, price }) => costing(id, prices).price !== price).length;
     return (moved === 0 ? says.same : moved === 1 ? says.one : moved === menu.length ? says.all : says.many)[language].replace('{n}', moved);
   };
-  const show = () => {
+  // The price of the ingredient picked, large, and its slider.
+  const showDial = () => {
     const supply = picked();
     const { price, pack, read, at } = priceShown(supply, prices[supply.id], language);
     find('price-now').textContent = price;
@@ -28,24 +29,37 @@ export function enablePrices(document, { supplies, says, menu, costs }, language
     slider.setAttribute('aria-label', supply.name[language]);
     slider.setAttribute('aria-valuetext', read);
     slider.style.setProperty('--at', at);
+  };
+  const showSupplies = () => {
     for (const { id } of supplies) {
       const shown = board.querySelector(`[data-supply="${id}"]`);
-      shown.textContent = amount(prices[id], 0);
-      shown.classList.toggle('moved', prices[id] !== PRICES[id]);
+      shown.textContent = whole(prices[id]);
+      mark(shown, prices[id] !== PRICES[id]);
     }
+  };
+  const showCosts = () => {
     for (const { id } of costs) {
       const shown = board.querySelector(`[data-cost="${id}"]`);
-      shown.textContent = amount(costOf(id, prices));
-      shown.classList.toggle('moved', costOf(id, prices) !== costOf(id, PRICES));
+      const cost = costToMake(id, prices);
+      shown.textContent = pesos(cost)[language];
+      mark(shown, cost !== costToMake(id));
     }
+  };
+  const showMenu = () => {
     for (const { id, price } of menu) {
       const now = costing(id, prices).price;
       const dish = board.querySelector(`[data-dish="${id}"]`);
-      dish.classList.toggle('moved', now !== price);
-      dish.querySelector('b').textContent = amount(now, 0);
+      dish.querySelector('b').textContent = whole(now);
+      mark(dish, now !== price);
     }
+  };
+  const show = () => {
+    showDial();
+    showSupplies();
+    showCosts();
+    showMenu();
     find('summary').textContent = summary();
-    find('reset').hidden = supplies.every(({ id }) => prices[id] === PRICES[id]);
+    find('reset').hidden = as2021();
   };
   const pick = () => {
     const { id, lowest, highest } = picked();
