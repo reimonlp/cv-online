@@ -2446,11 +2446,10 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#centro-estudiantes.flowing h2, .poster-page h1) { view-transition-name: cs-title; }
 :is(#centro-estudiantes.flowing .eyebrow, .cs-hero .kicker) { view-transition-name: cs-kicker; }
 :is(#centro-estudiantes.flowing .poster-stats, .cs-stats) { view-transition-name: cs-stats; }
-:is(#curso-inicial.flowing .browser, .ci-window .browser) { view-transition-name: ci-window; }
+:is(#curso-inicial.flowing .browser, .ci-sheet) { view-transition-name: ci-window; }
 :is(#curso-inicial.flowing .seal, .ci-seal) { view-transition-name: ci-seal; }
 :is(#curso-inicial.flowing h2, .month-page h1) { view-transition-name: ci-title; }
 :is(#curso-inicial.flowing .kicker, .ci-hero .kicker) { view-transition-name: ci-kicker; }
-:is(#curso-inicial.flowing .ghost, .ci-ghost) { view-transition-name: ci-ghost; }
 :is(#cinema.flowing .cinema-screen .screen, .cn-screen .screen) { view-transition-name: cn-screen; }
 :is(#cinema.flowing h2, .theatre-page h1) { view-transition-name: cn-title; }
 :is(#cinema.flowing .kicker, .cn-bar .kicker) { view-transition-name: cn-kicker; }
