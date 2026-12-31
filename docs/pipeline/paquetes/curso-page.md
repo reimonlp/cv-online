@@ -20,6 +20,7 @@ The group typed on the crimson strip and its month, gold in the classroom and li
 - L2 (2026-12-31): «si, hacé push, borrá la rama y seguí con curso inicial»
 - L3 (2026-12-31): the sample was shown on desktop and phone, told what was not run and that unit tests of the old page are red on the branch; asked whether to approve the design and go on with the pipeline, and whether the full names of the three subjects are right, the user answered, verbatim: «si, aprobado, los nombres están bien, seguí con el pipeline».
 - L4 (2026-12-31): asked about the 16 or 80 groups (Q2), the user chose «Eran 16 comisiones reales» (D41).
+- L5 (2026-12-31): shown the eight changes from the sample, how the field answers, examples of the timetable and the 78 scenarios; asked «¿Aprobás los escenarios y sigo con la implementación?», the user answered, verbatim: «si, aprobado, seguí con la implementación».
 
 ## Decisions
 
