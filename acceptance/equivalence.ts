@@ -15,6 +15,8 @@ export function isEquivalent(feature: Feature, candidate: Candidate): boolean {
   const [from, to] = [Number(original), Number(candidate.mutated)];
   // "at least N pixels high" is a floor: a lower N asks less of every row, so it can only pass more.
   if (candidate.key === 'height' && uses('pixels high') && Number.isFinite(to) && to < from) return true;
+  // "from a file no wider than N pixels" is a ceiling: a higher N allows more, so it can only pass more.
+  if (candidate.key === 'file' && uses('from a file no wider than <file> pixels') && Number.isFinite(to) && to > from) return true;
   // "no text is under Npx" is a floor too: a lower N asks less of every text.
   if (candidate.key === 'minimum' && uses('under <minimum>px') && Number.isFinite(to) && to < from) return true;
   // R64: the answer field takes at most 140 characters and what is typed past them does not enter, so any count from there on

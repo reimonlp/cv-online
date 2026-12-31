@@ -127,6 +127,13 @@ describe('what the menu of Pyzza! announces', () => {
     expect(visit.said()).toEqual([]);
   });
 
+  test('picking an ingredient is not a move: before any price has moved it says nothing either (R55)', async () => {
+    const visit = await open();
+    for (const { id } of prices.supplies.slice(1)) visit.pick(id);
+    expect(visit.said()).toEqual([]);
+    expect(visit.read().announced).toBe('');
+  });
+
   test('with the keys each press ends a move, and only a new sentence is said (R55)', async () => {
     const visit = await open();
     const said = [46, 47, 48, 49, 50, 49, 48].flatMap((value) => { visit.move('flour', value); return visit.said(); });
