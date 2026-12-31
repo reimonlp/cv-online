@@ -457,9 +457,10 @@ const dayName = ({ day, month }, page, language) => (month === 3 || day === 1 ? 
 
 const monthLesson = (document, page, lesson, language) => h(document, 'p', { class: `ci-class ${modeOf(lesson)}` },
   h(document, 'b', {}, lesson.subject), lesson.lecture && [' ', h(document, 'small', {}, page.lecture[language])],
-  h(document, 'span', { class: 'ci-time' }, ' ', lesson.from, h(document, 'span', { class: 'ci-until' }, ` ${page.until[language]} ${lesson.to}`)),
-  svg(document, MODE_ICONS[modeOf(lesson)]),
-  h(document, 'span', { class: 'sr-only' }, ` ${page.modes[modeOf(lesson)][language].toLowerCase()}`));
+  h(document, 'span', { class: 'ci-time' },
+    h(document, 'span', {}, ' ', lesson.from, h(document, 'span', { class: 'ci-until' }, ` ${page.until[language]} ${lesson.to}`)),
+    svg(document, MODE_ICONS[modeOf(lesson)])),
+  h(document, 'span', { class: 'sr-only' }, ` ${page.grid.key[modeOf(lesson)][language]}`));
 
 // The month of a group: a table of five weeks by five weekdays, each class with its time and how it is given.
 const courseMonth = (document, page, group, language) => h(document, 'div', { class: 'ci-sheet', 'data-part': 'month' },
@@ -503,7 +504,7 @@ const gridLine = (document, page, line, language) => {
     line.lecture ? h(document, 'small', {}, page.lecture[language])
       : h(document, 'span', { class: 'ci-turn' }, ['A', 'B'].map((division) => {
         const state = turn ? (turn[0] === division ? 'room' : 'webex') : 'weekly';
-        return h(document, 'i', { class: state, title: key[state][language] }, division, h(document, 'span', { class: 'sr-only' }, ` ${key[state][language]} `));
+        return h(document, 'i', { class: state }, division, h(document, 'span', { class: 'sr-only' }, ` ${key[state][language]} `));
       })));
 };
 const hours = ([from, to], page, language) => `${from} ${page.until[language]} ${to}`;
@@ -540,10 +541,13 @@ export const wrongGroup = (page, group, language) => filled(page.ask.wrong[langu
 const courseAsk = (document, page, language) => h(document, 'form', { class: 'ci-ask', 'data-role': 'ask', novalidate: true },
   h(document, 'label', { for: 'comision' }, page.ask.label[language]),
   h(document, 'div', { class: 'ci-strip' },
-    h(document, 'input', { id: 'comision', name: 'comision', type: 'text', value: groupName(page.first), maxlength: 4, size: 4, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'comision-hint', disabled: true })),
+    h(document, 'input', { id: 'comision', name: 'comision', type: 'text', value: groupName(page.first), size: 4, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', enterkeyhint: 'go', 'aria-describedby': 'comision-hint', disabled: true })),
   h(document, 'p', { id: 'comision-hint', 'data-role': 'hint' }, page.ask.hint[language]),
   h(document, 'button', { type: 'button', class: 'btn outline', 'data-role': 'swap', disabled: true }, swapText(page, page.first, language)),
   h(document, 'p', { class: 'sr-only', role: 'status', 'data-role': 'announced' }));
+
+// The capture of the app: 7 of the 11 parts its row leaves beside the text, and the whole column on a phone, inside the window's 1px borders.
+const ORIGINAL_WIDTH = '(min-width: 1320px) 762px, (min-width: 960px) calc((100vw - 120px) * 7 / 11 - 2px), calc(100vw - 42px)';
 
 function cursoLayout(document, page, language) {
   const { seal } = panel('curso-inicial');
@@ -573,7 +577,7 @@ function cursoLayout(document, page, language) {
           h(document, 'h2', { id: `${original.id}-title` }, original.title[language]),
           h(document, 'p', { class: 'ci-lead' }, original.text[language]),
           h(document, 'p', { class: 'ci-with' }, original.chips.map((chip) => chip[language]).join(' · '))),
-        h(document, 'figure', {}, still(document, page.capture, language)))),
+        h(document, 'figure', {}, still(document, page.capture, language, { sizes: ORIGINAL_WIDTH })))),
     contact(document, page.contact, language)
   ];
 }

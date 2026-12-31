@@ -1202,7 +1202,7 @@ body.tareas-hogar {
 
 /* High contrast repaints the near-transparent ornaments in the system's text colour, over the content. */
 @media (forced-colors: active) {
-  :is(.bd-ghost, .ci-ghost) { display: none; }
+  .bd-ghost { display: none; }
 }
 
 /* ---------- Pyzza! (R55): the app's dark bar, and the colours of its own slice ----------
@@ -1423,6 +1423,8 @@ body.curso-inicial {
 .curso-inicial .btn { min-height: 48px; padding: 0 22px; color: #1c0628; font: 700 17px var(--font); }
 .curso-inicial .btn.outline { border-color: #ffffff80; color: var(--text); }
 .curso-inicial .btn.outline:hover { border-color: #fff; background: #ffffff14; }
+/* Until the module loads the button keeps its look, and nothing answers the pointer. */
+.curso-inicial .btn.outline:disabled { border-color: #ffffff80; background: none; cursor: default; }
 .ci-inner { max-width: 1320px; box-sizing: border-box; margin: 0 auto; padding-inline: 20px; }
 .ci-lead { max-width: 36em; margin: 18px 0 0; font-size: clamp(17px, 1.4vw, 19px); line-height: 1.55; }
 .ci-icon { flex: none; width: 13px; height: 13px; fill: currentColor; }
@@ -1441,10 +1443,10 @@ body.curso-inicial {
 /* The seal's brush stroke, and the group on it in gold, as the seal writes its year. */
 .ci-strip { position: relative; isolation: isolate; margin: 6px 0 0 -20px; padding: 6px 14px 6px 20px; }
 .ci-strip::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #6d0c24, #a3173a 60%, #7d0f2a); clip-path: polygon(0 5%, 9% 0, 21% 6%, 38% 1%, 55% 5%, 72% 0, 88% 6%, 98% 2%, 100% 20%, 98.6% 38%, 99.7% 60%, 98.2% 82%, 99.2% 97%, 84% 94%, 66% 100%, 47% 95%, 30% 100%, 13% 95%, 0 99%); }
-.ci-strip input { display: block; width: 100%; height: 92px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--c); caret-color: #fff; font: 800 96px/92px var(--font); font-stretch: 50%; letter-spacing: .02em; text-transform: uppercase; opacity: 1; -webkit-text-fill-color: currentColor; }
+.ci-strip input { display: block; width: 100%; min-width: 44px; height: 92px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--c); caret-color: #fff; font: 800 96px/92px var(--font); font-stretch: 50%; letter-spacing: .02em; text-transform: uppercase; opacity: 1; -webkit-text-fill-color: currentColor; }
 .ci-strip input:focus-visible { outline: 3px solid #fff; outline-offset: -1px; box-shadow: none; }
 .ci-strip input::selection { background: #ffc50f; color: #6d0c24; -webkit-text-fill-color: #6d0c24; }
-.ci-ask [data-role="hint"] { min-height: 3em; margin: 10px 0 12px; color: var(--soft); font-size: 15.5px; line-height: 1.5; text-wrap: balance; }
+.project .ci-ask [data-role="hint"] { min-height: 3em; margin: 10px 0 12px; color: var(--soft); font-size: 15.5px; line-height: 1.5; text-wrap: balance; }
 .ci-strip:has([aria-invalid="true"]) + [data-role="hint"] { color: #fff; font-weight: 600; }
 
 .ci-sheet-head { display: grid; gap: 4px; margin-bottom: 12px; }
@@ -1455,15 +1457,15 @@ body.curso-inicial {
 .ci-month td { height: 92px; padding: 5px 0 5px 4px; border-top: 1px solid var(--edge); vertical-align: top; }
 .ci-month td + td { border-left: 1px solid var(--edge); }
 .ci-date { display: block; font-size: 17px; font-weight: 700; font-stretch: 50%; line-height: 1.1; color: #fff; }
-.ci-classes { display: grid; gap: 3px; margin-top: 3px; padding-right: 3px; }
+.ci-classes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 3px; padding-right: 3px; }
 .ci-class { position: relative; margin: 0; padding: 2px 4px 3px; border: 1px solid transparent; border-radius: 3px; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .ci-class b { font-weight: 700; }
 .ci-class small { font-size: 12px; font-stretch: 50%; }
-.ci-class .ci-icon { position: absolute; right: 4px; bottom: 4px; width: 11px; height: 11px; }
+.ci-class .ci-icon { width: 11px; height: 11px; margin-bottom: 1px; }
 .ci-class.room { background: var(--c); color: #1c0628; }
 .ci-class.webex { border-color: #d3b0ea70; background: #3d15528c; color: #ecd9f8; }
-.ci-time { display: block; }
-.ci-until { display: none; }
+/* The icon stands beside the hours, on their last line. */
+.ci-time { display: flex; align-items: flex-end; justify-content: space-between; }
 .ci-modes { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; font-size: 15px; }
 .ci-modes span { display: inline-flex; align-items: center; gap: 7px; }
 .ci-modes .ci-icon { width: 24px; height: 24px; padding: 5px; box-sizing: border-box; border-radius: 3px; }
@@ -1497,7 +1499,7 @@ body.curso-inicial {
 .ci-seat.in { grid-area: 1 / 3; position: relative; color: #1c0628; }
 .ci-seat.in b { font-size: 32px; }
 /* The visitor's own division stands out from the other, in the classroom and at home. */
-.ci-seat.in:not(.mine) b { color: #7f5600; }
+.ci-seat.in:not(.mine) b { color: #765000; }
 .ci-seat.out.mine b { background: var(--lilac); color: #1c0628; }
 .ci-seat small { font-size: 13px; font-weight: 600; font-stretch: 75%; }
 .ci-seat.out { grid-row: 1; color: var(--lilac); }
@@ -1543,15 +1545,21 @@ body.curso-inicial {
 .month-page .cta .actions { justify-content: flex-start; }
 .month-page .cta > p { margin: 16px 0 0; font-size: clamp(17px, 1.4vw, 19px); }
 
-@media (max-width: 379px) {
+/* Where a day is narrow the class shows the hour it starts, and the one it ends stays for screen readers (R25): the box of .sr-only. */
+@media (max-width: 719px) {
+  .ci-until { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* The month keeps its place with any group: where the longest names take a second line, the shortest leave its room. */
+@media (max-width: 469px) { :lang(es) .ci-sheet-head p { min-height: 2.9em; } }
+@media (max-width: 414px) { :lang(en) .ci-sheet-head p { min-height: 2.9em; } }
+@media (max-width: 389px) {
   :is(.ci-month, .ci-grid) thead th { font-stretch: 50%; }
   .ci-class { padding-inline: 2px; font-stretch: 62%; }
-  .ci-class .ci-icon { right: 2px; width: 10px; height: 10px; }
+  .ci-class .ci-icon { width: 10px; height: 10px; }
 }
 @media (min-width: 720px) {
   .ci-month td { padding: 6px 0 6px 8px; }
   .ci-month th { padding-inline: 8px; }
-  .ci-until { display: inline; }
   .ci-grid td { padding: 6px 8px 16px; }
   .ci-grid :is(thead, tbody) th { padding-inline: 12px; }
   .ci-line { display: flex; align-items: center; gap: 6px; font-size: 15px; }
@@ -1572,6 +1580,7 @@ body.curso-inicial {
   .ci-month td > .ci-date { float: left; width: 46px; }
   .ci-classes { margin-top: 0; }
   .ci-class { padding: 1px 6px 2px; font-size: 13.5px; line-height: 1.25; }
+  .ci-class .ci-icon { margin: 0 -2px 2px 0; }
   /* The days run left to right: A above the floor, B below it. */
   .ci-turns { position: relative; }
   .ci-sides { position: static; display: block; padding: 0; background: none; }
@@ -1595,3 +1604,11 @@ body.curso-inicial {
   .ci-code { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 96px); }
   .ci-original .ci-inner { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 56px; }
 }
+/* Every class says its hours in two lines up to 1135px and in one from there, whatever its group: narrower letters where they would not fit. */
+@media (min-width: 1136px) { .ci-time { white-space: nowrap; } }
+@media (min-width: 960px) and (max-width: 1019px), (min-width: 1136px) and (max-width: 1259px) {
+  .ci-month td > .ci-date { width: 38px; }
+  .ci-time { font-stretch: 62%; }
+}
+/* The names that share the month stay in one line beside its title. */
+@media (min-width: 960px) and (max-width: 999px) { .ci-sheet-head p { font-stretch: 88%; } }

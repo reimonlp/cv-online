@@ -61,9 +61,9 @@ for (const file of browserFiles) {
   }
 }
 
-// What the visitor types in Mate, Tinta y Disparate's live answer (R64), does in Tareas Hogar's chore (R50) or moves in
-// Pyzza!'s menu (R55) belongs to that page alone, and is neither stored nor sent.
-for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar'], ['prices', 'pyzza']]) {
+// What the visitor types in Mate, Tinta y Disparate's live answer (R64) or in Curso Inicial's field (R53), does in Tareas
+// Hogar's chore (R50) or moves in Pyzza!'s menu (R55) belongs to that page alone, and is neither stored nor sent.
+for (const [name, page] of [['draft', 'disparate'], ['chore', 'tareas-hogar'], ['prices', 'pyzza'], ['month', 'curso-inicial']]) {
   const own = `${uiDir}/${name}.mjs`;
   for (const file of browserFiles) {
     if (file !== `src/pages/${page}.mjs` && new RegExp(`from '[^']*(?<!/core)/${name}\\.mjs'`).test(readFileSync(file, 'utf8'))) throw new Error(`${file} imports ${own}: only its page loads it`);
