@@ -1,0 +1,18 @@
+# curso-page
+
+The Curso Inicial page redesigned from its content. Package: `docs/pipeline/paquetes/curso-page.md` (log and decisions, with the user's words). Branch of the sample: `feat/curso-page-flow`.
+
+## Specs
+
+- **S1** "el diseño se adaptara al contenido y no al reves"
+- **S2** "seguí con curso inicial"
+
+## Tasks
+
+- [ ] **T1** (S1, S2) the sample, by `docs/pipeline/design-gate.md`: both languages, captures at desktop and phone; stop for the approval.
+- [ ] **T2** (S1) the BDD pipeline, from spec-writer to qa.
+
+## Log
+
+- **L1** (2026-12-31) The request, verbatim in the package (L1, L2).
+- **L2** (2026-12-31) The sample built in `1d7dc8c`. Checked: the timetable against the app's source (80 groups, no difference), 320 to 1920px in both languages without horizontal scroll, contrast of 4.5:1 or more in the texts (3:1 in the large ones), targets of 44px or more, the field and the button by keyboard, a group that does not exist, an empty field, the change of language, reduced motion, scripts off, the way in from the panel, `check:arch` and `check:dist`. 11 of 459 unit tests are red: they describe the old page or list the pages without sections. Not checked: the browser QA, a real phone, a screen reader, Safari and Firefox. It waits for the approval and for Q1.
