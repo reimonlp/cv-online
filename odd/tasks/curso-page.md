@@ -10,7 +10,7 @@ The Curso Inicial page redesigned from its content. Package: `docs/pipeline/paqu
 ## Tasks
 
 - [x] **T1** (S1, S2) the sample, by `docs/pipeline/design-gate.md`: both languages, captures at desktop and phone; stop for the approval.
-- [ ] **T2** (S1) the BDD pipeline, from spec-writer to qa.
+- [x] **T2** (S1) the BDD pipeline, from spec-writer to qa.
 
 ## Log
 
@@ -21,3 +21,5 @@ The Curso Inicial page redesigned from its content. Package: `docs/pipeline/paqu
 - **L5** (2026-12-31) The scenarios approved (package, L5): on to core.
 - **L6** (2026-12-31) Core (`221cd0e`), acceptance (`32847b8`) and ui (`df14b68`, `dc2102d`) done on `wt/pipeline`, every gate green. The ui left the design as approved (the first screen at 1366x768 is the sample, pixel by pixel) and mended the defects of D24 to D37.
 - **L7** (2026-12-31) Cleaner (`b50ad69`), architect (`716afcf`) and hardener (`b143a1c`) done, every gate green: no mutant shows a defect of the page. Only Curso Inicial loads the timetable. QA is next.
+- **L8** (2026-12-31) QA (`3b57322`) green, synced to the local `master` (`319bf9c`); not pushed. QA mended one defect: the Spanish share card cut the line under the field, which stands 6px higher in windows of 960px or more by 640px or less. One whole run of the browser QA, green, with neither of the known intermittent failures.
+- **L9** (2026-12-31) Open: Saira's zero looks like its O ("MAT0") and the font has no slashed one; the list of subjects says "Matemática 0". Not checked: Safari, Firefox, a real phone, a real screen reader. For another feature: the drawing of the four parts adds about 2.8 KB compressed to every project page.
