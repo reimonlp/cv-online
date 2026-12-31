@@ -1579,7 +1579,7 @@ body.curso-inicial {
   .ci-month td { height: 82px; }
   .ci-month td > .ci-date { float: left; width: 46px; }
   .ci-classes { margin-top: 0; }
-  .ci-class { padding: 1px 6px 2px; font-size: 13.5px; line-height: 1.25; }
+  .ci-class { padding: 1px 6px 2px; font-size: 13.5px; }
   .ci-class .ci-icon { margin: 0 -2px 2px 0; }
   /* The days run left to right: A above the floor, B below it. */
   .ci-turns { position: relative; }
@@ -1592,7 +1592,6 @@ body.curso-inicial {
   .ci-weeks h3 { height: 24px; margin: 0; padding-left: 10px; border-left: 1px solid var(--edge); }
   .ci-weeks li li { grid-template-columns: minmax(0, 1fr); grid-template-rows: 28px 76px 128px 76px; text-align: center; }
   .ci-weeks li li::before { grid-area: 3 / 1; }
-  .ci-when { grid-area: 1 / 1; }
   .ci-weeks li li:first-child { border-left: 1px solid var(--edge); }
   .ci-seat.in { grid-area: 3 / 1; flex-direction: column; align-items: center; gap: 6px; }
   .ci-seat.in b { font-size: 84px; line-height: .8; }

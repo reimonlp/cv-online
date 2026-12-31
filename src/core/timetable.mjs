@@ -19,6 +19,7 @@ export const otherDivision = (group) => ({ ...group, division: group.division ==
 
 // Every five consecutive numbers share a timetable: a block, from 0 to 3, and its first and last number.
 const FIVE = 5;
+const BLOCKS = [0, 1, 2, 3];
 const blockOf = ({ number }) => Math.floor((number - 1) / FIVE);
 const numbersOf = (block) => [block * FIVE + 1, (block + 1) * FIVE];
 // The first and last of the five names that share a group's timetable.
@@ -26,8 +27,9 @@ export const sharedBy = (group) => numbersOf(blockOf(group)).map((number) => gro
 
 // The code the app looked a timetable up by: a bit for the shift, one for the division, two for the block.
 export const codeOf = (group) => {
-  const bits = [group.shift === 'T' ? '1' : '0', group.division === 'B' ? '1' : '0', blockOf(group).toString(2).padStart(2, '0')];
-  return { bits, code: bits.join(''), numbers: numbersOf(blockOf(group)) };
+  const block = blockOf(group);
+  const bits = [group.shift === 'T' ? '1' : '0', group.division === 'B' ? '1' : '0', block.toString(2).padStart(2, '0')];
+  return { bits, code: bits.join(''), numbers: numbersOf(block) };
 };
 
 // The four slots of a day, two in each shift. A lecture keeps hours of its own.
@@ -109,12 +111,15 @@ const joined = (lines, lesson, block) => {
   else lines.push({ subject: lesson.subject, lecture: Boolean(lesson.lecture), turn: lesson.turn, blocks: [block] });
   return lines;
 };
+// What every block is given in a place of a weekday, each class with its block.
+const givenAt = (weekday, place) => BLOCKS.flatMap((block) => weekOf(block)
+  .filter((lesson) => lesson.weekday === weekday && lesson.place === place)
+  .map((lesson) => [lesson, block]));
 export function courseGrid(group) {
   const mine = blockOf(group);
   return SLOTS.map((slot, index) => ({
     ...slot,
-    days: WEEKDAYS.map((weekday) => [0, 1, 2, 3]
-      .flatMap((block) => weekOf(block).filter((lesson) => lesson.weekday === weekday && lesson.place === index % 2).map((lesson) => [lesson, block]))
+    days: WEEKDAYS.map((weekday) => givenAt(weekday, index % 2)
       .reduce((lines, [lesson, block]) => joined(lines, lesson, block), [])
       .map(({ blocks, ...line }) => ({
         ...line,

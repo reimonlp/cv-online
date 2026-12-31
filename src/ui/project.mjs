@@ -455,12 +455,19 @@ const MODE_ICONS = {
 const modeOf = (lesson) => (lesson.inRoom ? 'room' : 'webex');
 const dayName = ({ day, month }, page, language) => (month === 3 || day === 1 ? `${day} ${page.months[month][language]}` : String(day));
 
-const monthLesson = (document, page, lesson, language) => h(document, 'p', { class: `ci-class ${modeOf(lesson)}` },
-  h(document, 'b', {}, lesson.subject), lesson.lecture && [' ', h(document, 'small', {}, page.lecture[language])],
-  h(document, 'span', { class: 'ci-time' },
-    h(document, 'span', {}, ' ', lesson.from, h(document, 'span', { class: 'ci-until' }, ` ${page.until[language]} ${lesson.to}`)),
-    svg(document, MODE_ICONS[modeOf(lesson)])),
-  h(document, 'span', { class: 'sr-only' }, ` ${page.grid.key[modeOf(lesson)][language]}`));
+function monthLesson(document, page, lesson, language) {
+  const mode = modeOf(lesson);
+  return h(document, 'p', { class: `ci-class ${mode}` },
+    h(document, 'b', {}, lesson.subject), lesson.lecture && [' ', h(document, 'small', {}, page.lecture[language])],
+    h(document, 'span', { class: 'ci-time' },
+      h(document, 'span', {}, ' ', lesson.from, h(document, 'span', { class: 'ci-until' }, ` ${page.until[language]} ${lesson.to}`)),
+      svg(document, MODE_ICONS[mode])),
+    h(document, 'span', { class: 'sr-only' }, ` ${page.grid.key[mode][language]}`));
+}
+
+// The head of a table of the course: its five weekdays.
+const weekdayHead = (document, page, language) =>
+  h(document, 'thead', {}, h(document, 'tr', {}, page.weekdays.map((weekday) => h(document, 'th', { scope: 'col' }, weekday[language]))));
 
 // The month of a group: a table of five weeks by five weekdays, each class with its time and how it is given.
 const courseMonth = (document, page, group, language) => h(document, 'div', { class: 'ci-sheet', 'data-part': 'month' },
@@ -468,44 +475,51 @@ const courseMonth = (document, page, group, language) => h(document, 'div', { cl
     h(document, 'h2', { id: 'mes-title' }, filled(page.month.title[language], { group: groupName(group) })),
     h(document, 'p', {}, filled(page.month.shared[language], { first: sharedBy(group)[0], last: sharedBy(group)[1] }))),
   h(document, 'table', { class: 'ci-month', 'aria-labelledby': 'mes-title' },
-    h(document, 'thead', {}, h(document, 'tr', {}, page.weekdays.map((weekday) => h(document, 'th', { scope: 'col' }, weekday[language])))),
+    weekdayHead(document, page, language),
     h(document, 'tbody', {}, monthOf(group).map((days) => h(document, 'tr', {}, days.map((day) => h(document, 'td', {},
       day && [h(document, 'span', { class: 'ci-date' }, dayName(day, page, language)),
         h(document, 'div', { class: 'ci-classes' }, day.lessons.map((lesson) => monthLesson(document, page, lesson, language)))])))))));
 
+// A practice day in the classroom: its date, the division that is there, with the subjects, and the one on Webex.
+function turnDay(document, page, group, day, language) {
+  const seat = (division, place, mode, ...said) => h(document, 'span', { class: `ci-seat ${place} is-${division}${division === group.division ? ' mine' : ''}` },
+    h(document, 'span', { class: 'sr-only' }, `${page.modes[mode][language]}: `),
+    h(document, 'b', {}, division), ...said);
+  return h(document, 'li', {},
+    h(document, 'span', { class: 'ci-when' }, `${page.weekdays[day.weekday][language].slice(0, 3)} ${dayName(day, page, language)}`),
+    seat(day.inRoom, 'in', 'room', ' ', h(document, 'small', {}, day.subjects.join(' '))),
+    seat(day.inRoom === 'A' ? 'B' : 'A', 'out', 'webex'));
+}
+
 // The classroom through the course: one division in it each day, the other on Webex, on its own side.
 const courseTurns = (document, page, group, language) => {
   const { room } = page;
-  const home = (division) => filled(room.home[language], { division });
+  const side = (at, said) => h(document, 'span', { class: `at-${at}` }, said);
+  const home = (division) => side(division, filled(room.home[language], { division }));
   return h(document, 'div', { class: 'ci-turns', 'data-part': 'turns' },
     h(document, 'p', { class: 'ci-caption' }, filled(room.caption[language], { group: groupName(group) })),
-    h(document, 'div', { class: 'ci-sides', 'aria-hidden': 'true' },
-      ['A', 'room', 'B'].map((side) => h(document, 'span', { class: side === 'room' ? 'at-room' : `at-${side}` }, side === 'room' ? room.place[language] : home(side)))),
+    h(document, 'div', { class: 'ci-sides', 'aria-hidden': 'true' }, home('A'), side('room', room.place[language]), home('B')),
     h(document, 'ol', { class: 'ci-weeks' }, turnsOf(group).map((days, index) => h(document, 'li', { style: `--days:${days.length}` },
       h(document, 'h3', {}, filled(room.week[language], { week: index + 1 })),
-      h(document, 'ol', {}, days.map((day) => {
-        const away = day.inRoom === 'A' ? 'B' : 'A';
-        const seat = (division, place) => h(document, 'span', { class: `ci-seat ${place} is-${division}${division === group.division ? ' mine' : ''}` },
-          h(document, 'span', { class: 'sr-only' }, place === 'in' ? `${page.modes.room[language]}: ` : `${page.modes.webex[language]}: `),
-          h(document, 'b', {}, division), place === 'in' && [' ', h(document, 'small', {}, day.subjects.join(' '))]);
-        return h(document, 'li', {},
-          h(document, 'span', { class: 'ci-when' }, `${page.weekdays[day.weekday][language].slice(0, 3)} ${dayName(day, page, language)}`),
-          seat(day.inRoom, 'in'), seat(away, 'out'));
-      }))))));
+      h(document, 'ol', {}, days.map((day) => turnDay(document, page, group, day, language)))))));
 };
 
 // The weekly grid of the whole course, as on paper, with the visitor's classes under a highlighter.
+// Where a division follows a class of the grid: a practice is one's turn in the classroom, or each's every other week.
+const seatOf = (turn, division) => {
+  if (turn === 'weekly') return 'weekly';
+  return turn === division ? 'room' : 'webex';
+};
+// The marks of a practice, one for each division.
+const turnMarks = (document, page, turn, language) => h(document, 'span', { class: 'ci-turn' }, ['A', 'B'].map((division) => {
+  const seat = seatOf(turn, division);
+  return h(document, 'i', { class: seat }, division, h(document, 'span', { class: 'sr-only' }, ` ${page.grid.key[seat][language]} `));
+}));
 const gridLine = (document, page, line, language) => {
-  const { key } = page.grid;
   const [first, last] = line.numbers;
-  const turn = { A: ['A', 'B'], B: ['B', 'A'] }[line.turn];
   return h(document, 'p', { class: line.mine ? 'ci-line mine' : 'ci-line' },
     h(document, 'b', {}, line.subject), ' ', h(document, 'span', {}, `${first}–${last}`), ' ',
-    line.lecture ? h(document, 'small', {}, page.lecture[language])
-      : h(document, 'span', { class: 'ci-turn' }, ['A', 'B'].map((division) => {
-        const state = turn ? (turn[0] === division ? 'room' : 'webex') : 'weekly';
-        return h(document, 'i', { class: state }, division, h(document, 'span', { class: 'sr-only' }, ` ${key[state][language]} `));
-      })));
+    line.lecture ? h(document, 'small', {}, page.lecture[language]) : turnMarks(document, page, line.turn, language));
 };
 const hours = ([from, to], page, language) => `${from} ${page.until[language]} ${to}`;
 const courseTable = (document, page, group, language) => {
@@ -515,7 +529,7 @@ const courseTable = (document, page, group, language) => {
     h(document, 'p', { class: 'ci-key', 'aria-hidden': 'true' },
       ['room', 'webex', 'weekly'].map((state) => h(document, 'span', {}, h(document, 'i', { class: state }, 'A'), ' ', grid.key[state][language]))),
     h(document, 'table', { class: 'ci-grid', 'aria-label': grid.caption[language] },
-      h(document, 'thead', {}, h(document, 'tr', {}, page.weekdays.map((weekday) => h(document, 'th', { scope: 'col' }, weekday[language])))),
+      weekdayHead(document, page, language),
       courseGrid(group).map((slot) => h(document, 'tbody', {},
         h(document, 'tr', {}, h(document, 'th', { colspan: 5, scope: 'rowgroup' },
           h(document, 'b', {}, grid.shifts[slot.shift][language]), ' ',
@@ -553,10 +567,8 @@ function cursoLayout(document, page, language) {
   const { seal } = panel('curso-inicial');
   const { original } = page;
   const drawn = (part) => COURSE_PARTS[part](document, page, page.first, language);
-  const section = ({ id, title, lead: said }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
-    h(document, 'div', { class: 'ci-inner' },
-      h(document, 'h2', { id: `${id}-title` }, title[language]),
-      said && className !== 'ci-all' && h(document, 'p', { class: 'ci-lead' }, said[language]), ...children));
+  const section = ({ id, title }, className, ...children) => h(document, 'section', { class: className, id, 'aria-labelledby': `${id}-title` },
+    h(document, 'div', { class: 'ci-inner' }, h(document, 'h2', { id: `${id}-title` }, title[language]), ...children));
   return [
     h(document, 'section', { class: 'ci-hero', 'aria-labelledby': `${page.id}-title` },
       h(document, 'div', { class: 'ci-copy' },
@@ -568,7 +580,7 @@ function cursoLayout(document, page, language) {
         drawn('month'),
         h(document, 'p', { class: 'ci-modes', 'aria-hidden': 'true' }, ['room', 'webex'].map((mode) => h(document, 'span', { class: mode }, svg(document, MODE_ICONS[mode]), page.modes[mode][language]))),
         h(document, 'dl', { class: 'ci-subjects' }, page.subjects.map((subject) => h(document, 'div', {}, h(document, 'dt', {}, subject.id), ' ', h(document, 'dd', {}, subject.name[language])))))),
-    section(page.room, 'ci-room', drawn('turns')),
+    section(page.room, 'ci-room', h(document, 'p', { class: 'ci-lead' }, page.room.lead[language]), drawn('turns')),
     section(page.grid, 'ci-all', drawn('grid')),
     section(page.code, 'ci-bit', drawn('code')),
     h(document, 'section', { class: 'ci-original', id: original.id, 'aria-labelledby': `${original.id}-title` },

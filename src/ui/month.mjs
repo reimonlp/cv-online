@@ -6,6 +6,25 @@ import { COURSE_PARTS, onPageShow, swapText, wrongGroup } from './project.mjs';
 // The longest name, "M20B": what the field takes, not counting the spaces around it.
 const LONGEST = 4;
 
+// The days that change arrive one after the other, as the app walked the course.
+function markMoved(before, after) {
+  const cells = [...after.querySelectorAll('td')];
+  before.querySelectorAll('td').forEach((cell, index) => {
+    if (cell.innerHTML === cells[index].innerHTML) return;
+    cells[index].classList.add('moved');
+    cells[index].style.setProperty('--turn', index);
+  });
+}
+
+// `maxlength` would count the spaces around a pasted name. As with it, what does not fit is what was just written.
+function cutToLongest(field) {
+  if (field.value.trim().length <= LONGEST) return;
+  const [written, rest] = [field.value.slice(0, field.selectionStart).trimStart(), field.value.slice(field.selectionStart).trimEnd()];
+  const kept = written.slice(0, Math.max(0, LONGEST - rest.length));
+  field.value = (kept + rest).slice(0, LONGEST);
+  field.setSelectionRange(kept.length, kept.length);
+}
+
 // The group in view, kept when the page is drawn again in the other language.
 let group;
 
@@ -16,15 +35,7 @@ export function enableMonth(document, page, language) {
   const field = ask.querySelector('input');
   group ??= page.first;
 
-  // The days that change arrive one after the other, as the app walked the course.
-  const markMoved = (before, after) => {
-    const cells = [...after.querySelectorAll('td')];
-    before.querySelectorAll('td').forEach((cell, index) => {
-      if (cell.innerHTML === cells[index].innerHTML) return;
-      cells[index].classList.add('moved');
-      cells[index].style.setProperty('--turn', index);
-    });
-  };
+  const write = (shown) => { field.value = groupName(shown); };
   const draw = (moving) => {
     for (const [part, drawPart] of Object.entries(COURSE_PARTS)) {
       const before = document.querySelector(`[data-part="${part}"]`);
@@ -52,21 +63,13 @@ export function enableMonth(document, page, language) {
     }
     announce(document.getElementById('mes-title').textContent);
   };
-  // `maxlength` would count the spaces around a pasted name. As with it, what does not fit is what was just written.
-  const cut = () => {
-    if (field.value.trim().length <= LONGEST) return;
-    const [written, rest] = [field.value.slice(0, field.selectionStart).trimStart(), field.value.slice(field.selectionStart).trimEnd()];
-    const kept = written.slice(0, Math.max(0, LONGEST - rest.length));
-    field.value = (kept + rest).slice(0, LONGEST);
-    field.setSelectionRange(kept.length, kept.length);
-  };
   // What was typed is judged when the visitor is done with it; a group that exists shows its month at once.
   // Returns whether the field ends up holding the group in view.
   const judge = () => {
     const typed = field.value.trim().toUpperCase();
     const next = typed ? parseGroup(typed) : group;
     if (next) {
-      field.value = groupName(next);
+      write(next);
       choose(next);
     } else {
       say(wrongGroup(page, typed, language));
@@ -84,12 +87,12 @@ export function enableMonth(document, page, language) {
   const besideField = () => matchMedia('(min-width: 960px)').matches;
 
   field.addEventListener('input', () => {
-    cut();
+    cutToLongest(field);
     const next = parseGroup(field.value);
     if (next) choose(next);
   });
   field.addEventListener('focus', () => field.select());
-  // Not `change`: a browser fires none after the page itself has written in the field, as `cut` does.
+  // Not `change`: a browser fires none after the page itself has written in the field, as `cutToLongest` does.
   field.addEventListener('blur', judge);
   ask.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -97,20 +100,20 @@ export function enableMonth(document, page, language) {
   });
   find('swap').addEventListener('click', () => {
     const next = otherDivision(group);
-    field.value = groupName(next);
+    write(next);
     choose(next);
   });
   // Nothing of the group outlives the visit (R53): Back brings the whole page as it was left.
   onPageShow(document, ({ persisted }) => {
     if (!persisted) return;
     group = page.first;
-    field.value = groupName(group);
+    write(group);
     say('');
     draw(false);
     find('announced').textContent = '';
   });
   if (group !== page.first) {
-    field.value = groupName(group);
+    write(group);
     draw(false);
   }
   field.disabled = false;

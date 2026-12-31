@@ -14,8 +14,8 @@ import { createStylesheet, type Stylesheet } from './css';
 import { faceOf } from './font-files';
 import { pixels, sidesIn } from './layout';
 import {
-  after, all, announcedSinceBack, announcements, code, fail, holding, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
-  pageKit, perform, quoted, ringOf, same, seen, shown, text, words, type Helpers, type Language, type StepDefinition, type World
+  after, all, announcedSinceBack, announcements, code, fail, fire, holding, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
+  pageKit, perform, quoted, ringOf, same, seen, shown, text, textPieces, words, type Helpers, type Language, type StepDefinition, type World
 } from './own-page';
 import { webpSize } from './photo-files';
 import { reachableByTab } from './pieces';
@@ -32,17 +32,8 @@ const { P, open, data, main, part, hero, copyOf } = kit;
 // ---------- Small readings ----------
 
 // What a node gives a reader: the texts of the pieces that are both shown and in the accessibility tree, one space apart.
-const pieces = (w: World, node: Element, keep: (holder: Element) => boolean) => {
-  const found: string[] = [];
-  const walker = node.ownerDocument.createTreeWalker(node, 4);
-  for (let item = walker.nextNode(); item; item = walker.nextNode()) {
-    const value = words(item.textContent ?? '');
-    if (value && keep(item.parentElement!)) found.push(value);
-  }
-  return found;
-};
-const shownPieces = (w: World, node: Element) => pieces(w, node, (holder) => shown(w, holder));
-const spoken = (w: World, node: Element) => pieces(w, node, (holder) => shown(w, holder) && inTree(w, holder)).join(' ');
+const shownPieces = (w: World, node: Element) => textPieces(node, (holder) => shown(w, holder));
+const spoken = (w: World, node: Element) => textPieces(node, (holder) => shown(w, holder) && inTree(w, holder)).join(' ');
 // The smallest of the elements that pass.
 const smallest = (nodes: Element[], what: string) => {
   const found = nodes.filter((node) => !nodes.some((other) => other !== node && node.contains(other)));
@@ -120,7 +111,6 @@ const resetButton = (w: World, name: string) => all(menuPart(w), 'button').find(
 
 // ---------- What the visitor does in the menu part ----------
 
-const event = (w: World, node: Element, type: string, extra: object = {}) => node.dispatchEvent(Object.assign(new w.dom.window.Event(type, { bubbles: true, cancelable: true }), extra));
 
 function pick(w: World, name: string) {
   const { radio, label } = supplyNamed(w, name);
@@ -145,10 +135,10 @@ function drag(w: World, price: number) {
   perform(w, () => {
     slider.value = String(price);
     if (slider.value !== String(price)) fail(`The slider stops at ${slider.value}, not $${price}`);
-    event(w, slider, 'input');
+    fire(w, slider, 'input');
   });
 }
-const release = (w: World) => perform(w, () => { event(w, sliderOf(w), 'change'); });
+const release = (w: World) => perform(w, () => { fire(w, sliderOf(w), 'change'); });
 function move(w: World, name: string, price: number) {
   if (!supplyNamed(w, name).radio.checked) pick(w, name);
   drag(w, price);
@@ -173,15 +163,15 @@ function press(w: World, keys: string) {
   slider.focus();
   for (const { key, to } of presses) {
     perform(w, () => {
-      if (event(w, slider, 'keydown', { key })) {
+      if (fire(w, slider, 'keydown', { key })) {
         const next = String(to(Number(slider.value), Number(slider.min), Number(slider.max)));
         if (next !== slider.value) {
           slider.value = next;
-          event(w, slider, 'input');
-          event(w, slider, 'change');
+          fire(w, slider, 'input');
+          fire(w, slider, 'change');
         }
       }
-      event(w, slider, 'keyup', { key });
+      fire(w, slider, 'keyup', { key });
     });
   }
 }

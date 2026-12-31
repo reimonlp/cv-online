@@ -52,6 +52,17 @@ export const seen = (w: World, node: Element): string => {
   return words(read(node));
 };
 
+// The texts of a node's pieces that pass, in their order: what is drawn on lines of its own reads as words of its own.
+export const textPieces = (node: Element, keep: (holder: Element) => boolean) => {
+  const found: string[] = [];
+  const walker = node.ownerDocument.createTreeWalker(node, 4);
+  for (let item = walker.nextNode(); item; item = walker.nextNode()) {
+    const value = words(item.textContent ?? '');
+    if (value && keep(item.parentElement!)) found.push(value);
+  }
+  return found;
+};
+
 // The quoted names of a list, "a", "b" and "c", or none.
 export const quoted = (list: string, joint: RegExp = /, | and then | and /) => {
   if (list === 'none') return [] as string[];
@@ -86,7 +97,25 @@ export const outsideOf = (w: World, excluded?: Element) => shownElements(w.sheet
   .map((node) => [node.tagName, words(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent).join('')),
     node.getAttribute('href') ?? '', node.getAttribute('alt') ?? '', node.getAttribute('aria-label') ?? ''].join('|'));
 
+// The same page as it is with scripts, in the same language and on the same screen.
+export const withScripts = (w: World, id: string) => {
+  const running = createWorld();
+  running.storage.set(STORAGE_KEYS.language, code(w));
+  running.media = { ...w.media };
+  running.openPage(id, `https://reimon.dev/${code(w)}/${id}/`);
+  return running;
+};
+/** Fails when what a visitor gets of the page without scripts, outside a node, is not what they get with them. */
+export const sameOutside = (w: World, running: World, excluded?: (w: World) => Element) => {
+  const [off, on] = [outsideOf(w, excluded?.(w)), outsideOf(running, excluded?.(running))];
+  const at = on.findIndex((item, index) => item !== off[index]);
+  if (at >= 0 || off.length !== on.length) fail(`Without scripts the page differs: "${off[at]}" instead of "${on[at]}" (${off.length} pieces, ${on.length} with scripts)`);
+};
+
 // ---------- What the visitor does, and what the page does about it ----------
+
+export const fire = (w: World, node: Element, type: string, extra: object = {}) =>
+  node.dispatchEvent(Object.assign(new w.dom.window.Event(type, { bubbles: true, cancelable: true }), extra));
 
 // The live region a node is told through, and how: none when nothing above it is live.
 export const liveOf = (node: Element | null) => {
@@ -371,13 +400,8 @@ export function ownPageSteps(h: Helpers, kit: Kit, spec: OwnSpec): StepDefinitio
       else fail(`Unknown state "${state}"`);
     }),
     step(`everything outside the ${spec.outside.name} of the ${P} is as with scripts, its jumps included`, (w) => {
-      const running = createWorld();
-      running.storage.set(STORAGE_KEYS.language, code(w));
-      running.media = { ...w.media };
-      running.openPage(id);
-      const [still, live] = [outsideOf(w, spec.outside.node(w)), outsideOf(running, spec.outside.node(running))];
-      const at = live.findIndex((item, index) => item !== still[index]);
-      if (at >= 0 || still.length !== live.length) fail(`Without scripts the page differs: "${still[at]}" instead of "${live[at]}" (${still.length} pieces, ${live.length} with scripts)`);
+      const running = withScripts(w, id);
+      sameOutside(w, running, spec.outside.node);
       if (jumps(w).join() !== jumps(running).join() || !jumps(w).length) fail(`The jumps are ${jumps(w)}, with scripts ${jumps(running)}`);
     }),
     step(`I come back to the ${P} by (.+)`, (w, way) => {

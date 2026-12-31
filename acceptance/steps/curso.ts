@@ -15,12 +15,11 @@ import {
 import { parseStylesheet, specificity, mediaMatches } from './css';
 import { pixels, promisedBy, sidesIn } from './layout';
 import {
-  after, all, announcedSinceBack, announcements, code, fail, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
-  outsideOf, pageKit, perform, same, seen, sheetValue, shown, text, words, type Helpers, type Language, type Scroll, type StepDefinition, type World
+  after, all, announcedSinceBack, announcements, code, fail, fire, inTree, lastAct, liveRegions, measures, noAssertiveRegion, nth, one, ownPageSteps,
+  pageKit, perform, same, sameOutside, seen, sheetValue, shown, text, textPieces, withScripts, words, type Helpers, type Language, type Scroll, type StepDefinition, type World
 } from './own-page';
 import { reachableByTab } from './pieces';
 import { typesetting } from './typeset';
-import { createWorld } from './world';
 
 const ID = 'curso-inicial';
 const kit = pageKit(ID, 'Curso Inicial');
@@ -28,16 +27,7 @@ const { P, open, data, main, part, hero } = kit;
 
 // ---------- Small readings ----------
 
-// The texts of a node's pieces that pass, one space apart: what is drawn on lines of its own reads as words of its own.
-const pieces = (node: Element, keep: (holder: Element) => boolean) => {
-  const found: string[] = [];
-  const walker = node.ownerDocument.createTreeWalker(node, 4);
-  for (let item = walker.nextNode(); item; item = walker.nextNode()) {
-    const value = words(item.textContent ?? '');
-    if (value && keep(item.parentElement!)) found.push(value);
-  }
-  return found.join(' ');
-};
+const pieces = (node: Element, keep: (holder: Element) => boolean) => textPieces(node, keep).join(' ');
 const spoken = (w: World, node: Element) => pieces(node, (holder) => inTree(w, holder));
 const drawn = (w: World, node: Element) => pieces(node, (holder) => shown(w, holder));
 const says = (w: World) => CURSO_SAYS[code(w)];
@@ -239,7 +229,7 @@ const moving = (w: World) => [monthOf(w), ...all(monthOf(w), '*')].flatMap((node
   const found = animationOf(w, node);
   return found ? [{ node, ...found }] : [];
 });
-const still = (w: World) => {
+const nothingMoves = (w: World) => {
   const found = moving(w);
   if (found.length) fail(`${found.length} pieces of the month move, "${text(found[0].node).slice(0, 30)}" among them`);
 };
@@ -288,8 +278,6 @@ function session(w: World) {
   return found;
 }
 
-const fire = (w: World, node: Element, type: string, extra: object = {}) =>
-  node.dispatchEvent(Object.assign(new w.dom.window.Event(type, { bubbles: true, cancelable: true }), extra));
 const focused = (w: World) => w.document.activeElement === fieldOf(w);
 
 function goToField(w: World) {
@@ -650,7 +638,7 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
     if (node.matches('a[href^="mailto:"]')) return 'the address button';
     return node.matches('a[href="../#curso-inicial"]') ? 'the way back' : `"${text(node)}"`;
   };
-  const room = (w: World, mode: string) => (mode === 'in the classroom' ? true : mode === 'on Webex' ? false : fail(`Unknown way to give a class "${mode}"`));
+  const isInRoom = (mode: string) => (mode === 'in the classroom' ? true : mode === 'on Webex' ? false : fail(`Unknown way to give a class "${mode}"`));
 
   const steps: StepDefinition[] = [
     // ---------- Data ----------
@@ -874,7 +862,7 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       same(`${found.length}, ${found.filter((item) => item.lecture).length}, ${found.filter((item) => item.room).length}`, `${total}, ${lectures}, ${inRoom}`, 'The classes, the lectures and those in the classroom');
     }),
     step(`a class (in the classroom|on Webex|<mode>) in the month of the ${P} is drawn in (#[0-9a-f]{6}|<colour>), with its own icon, and says "(.+)" to assistive technology`, (w, mode, colour, wanted) => {
-      const inRoom = room(w, mode);
+      const inRoom = isInRoom(mode);
       if (colour !== (inRoom ? CURSO_GOLD : CURSO_LILAC)) fail(`${colour} is not the colour of a class ${mode}`);
       const classes = cellsOf(w).flat().flatMap(classesIn);
       const mine = classes.filter((node) => classOf(w, node).room === inRoom);
@@ -924,11 +912,11 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
           continue;
         }
         const size = (side: string) => pixels(w, declared(w, mark, side) ?? fail(`The icon declares no ${side}`), 0);
-        const room = (side: 'right' | 'bottom' | 'left' | 'top', long: number) => {
+        const keptFor = (side: 'right' | 'bottom' | 'left' | 'top', long: number) => {
           const offset = declared(w, mark, side);
           return offset !== undefined && pixels(w, sidesIn(w, node, 'padding')[side], 0) >= pixels(w, offset, 0) + long;
         };
-        if (!room('right', size('width')) && !room('left', size('width')) && !room('bottom', size('height')) && !room('top', size('height'))) {
+        if (!keptFor('right', size('width')) && !keptFor('left', size('width')) && !keptFor('bottom', size('height')) && !keptFor('top', size('height'))) {
           fail('The icon of a class is laid over it with no room kept for it');
         }
       }
@@ -942,7 +930,7 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       same(listed(found.map((item) => item.date)) || 'none', days, 'The days that move');
       found.forEach((item, at) => { if (at && !(item.delay > found[at - 1].delay)) fail(`${item.date} does not start after ${found[at - 1].date}`); });
     }),
-    step(`no day of the month of the ${P} moves`, still),
+    step(`no day of the month of the ${P} moves`, nothingMoves),
 
     // ---------- The classroom ----------
     step(`the days of the classroom of the ${P} are headed "(.+)"`, (w, caption) => same(seen(w, captionOf(w)), caption, 'The line over the days')),
@@ -1132,13 +1120,7 @@ export function cursoSteps(h: Helpers): StepDefinition[] {
       for (const node of [fieldOf(w), buttonOf(w)]) if (!node.disabled) fail(`The ${node.tagName.toLowerCase()} is not disabled`);
     }),
     step(`everything else on the ${P} is as with scripts`, (w) => {
-      const running = createWorld();
-      running.storage.set('lang', code(w));
-      running.media = { ...w.media };
-      running.openPage(ID, `https://reimon.dev/${code(w)}/${ID}/`);
-      const [off, on] = [outsideOf(w), outsideOf(running)];
-      const at = on.findIndex((item, index) => item !== off[index]);
-      if (at >= 0 || off.length !== on.length) fail(`Without scripts the page differs: "${off[at]}" instead of "${on[at]}" (${off.length} pieces, ${on.length} with scripts)`);
+      sameOutside(w, withScripts(w, ID));
     }),
     step(`pointing at the disabled field or button of the ${P} shows the ordinary pointer and lights nothing up`, (w) => {
       const hovered = (node: Element, property: string) => {
