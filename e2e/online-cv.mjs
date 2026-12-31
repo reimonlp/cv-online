@@ -36,7 +36,8 @@ const { profile, port: devtoolsPort, close: closeBrowser } = await startChromium
 
 const BROWSER_DROPPED = [
   'AbortError: Transition was skipped',
-  'InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled'
+  'InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled',
+  'InvalidStateError: Transition was aborted because of invalid state. Viewport size changed'
 ];
 const problems = [];
 const requests = [];
@@ -85,8 +86,8 @@ async function connect() {
     listeners.get(message.method)?.(message.params);
     listeners.delete(message.method);
     // A view transition the browser skips (the next page took too long to show, a navigation cut it short) or aborts
-    // (CI's Chrome drops the opt-in while it navigates) rejects a promise the page is never handed (R59): the page
-    // arrives without the animation, which is no error of the site.
+    // (CI's Chrome drops the opt-in while it navigates, or a flow resizes the window during it) rejects a promise the
+    // page is never handed (R59): the page arrives without the animation, which is no error of the site.
     const skipped = BROWSER_DROPPED.includes(message.params?.exceptionDetails?.exception?.description);
     if (message.method === 'Runtime.exceptionThrown' && !skipped) problems.push(message.params.exceptionDetails.exception?.description);
     if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') problems.push(JSON.stringify(message.params.args));
