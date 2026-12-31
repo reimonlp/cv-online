@@ -136,3 +136,168 @@ Quoted from `docs/spec.md`. D21 and D23 are about how the roles work and add no 
 - **S39** (§6 Project pages, D7, D39): «in Curso Inicial's, a group's month, the classroom, the course's grid, the four bits and the app, with no name line, R53»
 - **S40** (§7, D15, D32): «The HTML carries every text of the page in its language with no script run, with three exceptions.»
 - **S41** (§7, D15, D32): «On `curso-inicial/` (R53) it is the one text of its `ask` that only a name that does not exist shows, and no other: `ask.wrong` ("{group} no existe. Probá con M o T, un número del 1 al 20 y A o B." / "{group} does not exist. Try M or T, a number from 1 to 20 and A or B."). Its other texts with a gap to fill are in the HTML with M7A's values: `ask.swap`, `month.title`, `month.shared`, `room.caption`, `room.week`, `room.home`, `grid.lead`, the three `code.parts` and the second of `code.texts`; its data has no `room.division`.»
+
+## Artifacts
+
+- Gherkin: `features/curso-inicial-page.feature` (S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31, S32, S33, S34, S38, S39, S40, S41), rewritten, 78 scenarios: 1 to 9, 24 to 27, 29 and 30 keep their number and their subject; 37 to 99 are new; 10, 12 to 18, 20 to 23 and 31 to 36 are retired with the old page, their numbers not reused. `features/view-transition.feature` (S35, S36, S37): 2, 3 and 13, by rows, with their comments, and the comment of 4. `features/first-frame.feature` (S29, S40): 6, a row for this page. `features/project-page.feature` (S32, S39): 51, not changed, but red on the sample until its step reads this page with no `sections`.
+- QA: `qa/online-cv.md`, Flow 40 (rewritten, 25 steps), Flow 11 steps 1 and 2, Flow 12 step 2g (new), Flow 44 (this page leaves its list and step 1), Flow 47 step 3c, Flow 48 step 5.
+- Changed here and not in D40: the comments of View transition 2 and 4.
+- Every month, day of the classroom, line of the grid, highlight and code of the scenarios comes from the words of S8 to S11, S19 and S20, worked out apart from the sample; `src/core/timetable.mjs` of the sample gives the same for the 80 names.
+- The hours: the 16 timetables are in 66 and 88, one name of each, with the edges of the four blocks; the rest take names of every block, shift and division.
+- Pending: `curso-inicial-page`, `view-transition`, `first-frame` and `project-page`. The whole acceptance and hardening suites were run on the sample (`a914e9e`), with the old scenarios of the page and the new rows of the other features: only those four were red, and hardening was green.
+
+### Traceability (@s ↔ test)
+
+- S1: curso-inicial-page «Curso Inicial page 1», «Curso Inicial page 2», «Curso Inicial page 3», «Curso Inicial page 5», «Curso Inicial page 25», «Curso Inicial page 26», «Curso Inicial page 27», «Curso Inicial page 29», «Curso Inicial page 30», «Curso Inicial page 37», «Curso Inicial page 39»; QA Flow 40 steps 1, 2, 24 and 25
+- S2: curso-inicial-page «Curso Inicial page 6», «Curso Inicial page 45»; QA Flow 12 step 2g (what each card shows)
+- S3: curso-inicial-page «Curso Inicial page 7», «Curso Inicial page 8»; QA Flow 40 step 2
+- S4: curso-inicial-page «Curso Inicial page 4», «Curso Inicial page 7», «Curso Inicial page 27», «Curso Inicial page 40», «Curso Inicial page 41», «Curso Inicial page 70», «Curso Inicial page 79», «Curso Inicial page 99»; QA Flow 40 steps 1, 21 and 23
+- S5: curso-inicial-page «Curso Inicial page 38», «Curso Inicial page 42», «Curso Inicial page 43», «Curso Inicial page 44»; QA Flow 11 step 2 (what each page requests); QA Flow 40 step 1
+- S6: curso-inicial-page «Curso Inicial page 38», «Curso Inicial page 39»; QA Flow 40 step 3
+- S7: curso-inicial-page «Curso Inicial page 9», «Curso Inicial page 39», «Curso Inicial page 40», «Curso Inicial page 47»; QA Flow 40 step 3
+- S8: curso-inicial-page «Curso Inicial page 26», «Curso Inicial page 48», «Curso Inicial page 49», «Curso Inicial page 50», «Curso Inicial page 51», «Curso Inicial page 61», «Curso Inicial page 66»; QA Flow 40 steps 6 and 7; the unit tests of `src/core/timetable.mjs`
+- S9: curso-inicial-page «Curso Inicial page 62», «Curso Inicial page 63», «Curso Inicial page 68»; QA Flow 40 step 4; the unit tests of `src/core/timetable.mjs`
+- S10: curso-inicial-page «Curso Inicial page 65», «Curso Inicial page 82»; QA Flow 40 steps 4 and 6; the unit tests of `src/core/timetable.mjs`
+- S11: curso-inicial-page «Curso Inicial page 64», «Curso Inicial page 66», «Curso Inicial page 67», «Curso Inicial page 68», «Curso Inicial page 69», «Curso Inicial page 77», «Curso Inicial page 83»; QA Flow 40 steps 4 to 6; the unit tests of `src/core/timetable.mjs`
+- S12: curso-inicial-page «Curso Inicial page 66», «Curso Inicial page 95»; the unit tests of `src/core/timetable.mjs`
+- S13: curso-inicial-page «Curso Inicial page 40», «Curso Inicial page 48», «Curso Inicial page 49», «Curso Inicial page 50», «Curso Inicial page 51», «Curso Inicial page 52», «Curso Inicial page 53», «Curso Inicial page 54», «Curso Inicial page 55», «Curso Inicial page 59», «Curso Inicial page 99»; QA Flow 40 steps 6, 7 and 20
+- S14: curso-inicial-page «Curso Inicial page 48», «Curso Inicial page 52», «Curso Inicial page 55», «Curso Inicial page 56», «Curso Inicial page 60»; QA Flow 40 step 8
+- S15: curso-inicial-page «Curso Inicial page 56», «Curso Inicial page 57», «Curso Inicial page 58»; QA Flow 40 step 9 (the phone's keyboard, only there)
+- S16: curso-inicial-page «Curso Inicial page 49», «Curso Inicial page 56», «Curso Inicial page 60», «Curso Inicial page 85»; QA Flow 40 step 10
+- S17: curso-inicial-page «Curso Inicial page 48», «Curso Inicial page 60», «Curso Inicial page 61», «Curso Inicial page 62», «Curso Inicial page 63», «Curso Inicial page 64», «Curso Inicial page 70», «Curso Inicial page 71», «Curso Inicial page 72», «Curso Inicial page 87»; QA Flow 40 steps 4 to 6
+- S18: curso-inicial-page «Curso Inicial page 38», «Curso Inicial page 46», «Curso Inicial page 60», «Curso Inicial page 77», «Curso Inicial page 78», «Curso Inicial page 79», «Curso Inicial page 80», «Curso Inicial page 81», «Curso Inicial page 87»; QA Flow 40 step 11
+- S19: curso-inicial-page «Curso Inicial page 38», «Curso Inicial page 46», «Curso Inicial page 60», «Curso Inicial page 71», «Curso Inicial page 82», «Curso Inicial page 83», «Curso Inicial page 84», «Curso Inicial page 85», «Curso Inicial page 87»; QA Flow 40 step 12
+- S20: curso-inicial-page «Curso Inicial page 38», «Curso Inicial page 60», «Curso Inicial page 88», «Curso Inicial page 89»; QA Flow 40 steps 10 and 13
+- S21: curso-inicial-page «Curso Inicial page 9», «Curso Inicial page 38», «Curso Inicial page 46», «Curso Inicial page 90», «Curso Inicial page 91», «Curso Inicial page 92»; QA Flow 40 step 13
+- S22: curso-inicial-page «Curso Inicial page 24»; QA Flow 40 step 24
+- S23: curso-inicial-page «Curso Inicial page 25», «Curso Inicial page 38»; QA Flow 40 step 24; QA Flow 44 (this page leaves it)
+- S24: curso-inicial-page «Curso Inicial page 51»; QA Flow 40 step 14 (that nothing moves, to the pixel, only there)
+- S25: curso-inicial-page «Curso Inicial page 74»; QA Flow 40 step 15 (every width, and the weekdays, only there)
+- S26: curso-inicial-page «Curso Inicial page 48», «Curso Inicial page 59», «Curso Inicial page 64», «Curso Inicial page 70», «Curso Inicial page 73», «Curso Inicial page 78», «Curso Inicial page 84», «Curso Inicial page 86», «Curso Inicial page 87»; QA Flow 40 steps 19 and 20
+- S27: curso-inicial-page «Curso Inicial page 76», «Curso Inicial page 93», «Curso Inicial page 94», «Curso Inicial page 95»; QA Flow 40 steps 17 (the real back/forward cache, only there) and 18
+- S28: curso-inicial-page «Curso Inicial page 48», «Curso Inicial page 75», «Curso Inicial page 76»; QA Flow 40 step 16
+- S29: curso-inicial-page «Curso Inicial page 96», «Curso Inicial page 97», «Curso Inicial page 98»; first-frame «First frame 1», «First frame 6»; QA Flow 40 step 22; QA Flow 48 step 5
+- S30: curso-inicial-page «Curso Inicial page 43», «Curso Inicial page 44»; QA Flow 11 steps 1 and 2
+- S31: curso-inicial-page «Curso Inicial page 42»; QA Flow 40 step 1
+- S32: curso-inicial-page «Curso Inicial page 39»; project-page «Project page 51» (unchanged)
+- S33: curso-inicial-page «Curso Inicial page 2», «Curso Inicial page 37»
+- S34: curso-inicial-page «Curso Inicial page 90»; QA Flow 40 step 13
+- S35: view-transition «View transition 2», «View transition 3»; QA Flow 47 step 3c
+- S36: view-transition «View transition 13»; QA Flow 47 step 3c
+- S37: view-transition «View transition 3», «View transition 4», «View transition 13»; QA Flow 47 step 3c
+- S38: curso-inicial-page «Curso Inicial page 93», «Curso Inicial page 94»; QA Flow 40 steps 17 and 18
+- S39: curso-inicial-page «Curso Inicial page 38», «Curso Inicial page 39»
+- S40: curso-inicial-page «Curso Inicial page 98»; first-frame «First frame 1»
+- S41: curso-inicial-page «Curso Inicial page 37», «Curso Inicial page 98»; QA Flow 48 step 5
+
+## core
+**Allowed edits**: `src/core/page-curso-inicial.mjs`, `src/core/timetable.mjs`, `src/core/pages.mjs`, `src/core/page-parts.mjs`, `src/core/rules.mjs`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `acceptance/oracle.ts`
+**Rules**: S1, S2, S8 to S12 (the rules of the timetable), S13 (what reading a name gives), S17 to S21 (their data), S33, S34, S40, S41.
+- The sample comes merged into the branch (the package's introduction, `docs/pipeline/design-gate.md` step 6), commits `1d7dc8c` and `a914e9e`: do not rewrite it. Compare its data with the tables of the scenarios, which are the spec's words.
+- `src/core/timetable.mjs` has no tests yet. Its unit tests come from S8 to S11, S19 and S20, not from the module (D8), and cover the 16 timetables, the edges of the four blocks (1, 5, 6, 10, 11, 15, 16, 20) and the two shifts and divisions; not only M7A. The names that do not exist: `M0A`, `M21A`, `X1A`, `M7C`, `M7`, `M 7A`, `M00A`, `<b>` and an empty one.
+- `sharedBy`, `codeOf`, `courseGrid` and `turnsOf` too: the first and last name, the bits, the 30 lines of a shift's two bands with ten of them the group's, and the 13 or 14 days.
+- D32: `room.division` leaves the data; nothing shows it.
+- D37: COC is "Concepts of Computer Organization".
+- D41: no text counts 80 groups. In `timetable.mjs`, "groups" in the comments that mean the 80 names is to be read again.
+- D21: the gate of this role runs `tests/ui/` too, so the 11 tests the sample turns red are green here. Go one by one and say in the commit what each was. As run on `a914e9e`:
+  - Tests of the old R53, rewritten from the new one: `tests/core/pages.test.mjs`, "R53 (S4–S8, S19, S22): the header follows the panel…", "R53 (S9): five numbered sections in order", "R53 (S11–S14): four steps with no image…", "R53 (S3, S15–S17): the chips are names…" and "R53 (S10, S11): each Curso Inicial section carries its week label…" (it goes, and its last lines, that no other page has a `week`, stay if they still say something).
+  - Checks over every page's sections: `tests/core/pages.test.mjs`, "every page with sections names its sections without the number…" (its lines on Curso Inicial go); `tests/core/properties.test.mjs`, "every project page has both languages in every text…" and "a project page holds sections, the moments… or those of Pyzza!, one and no other" (it gains the parts of S33), and "every Curso Inicial section carries its week label…", which goes; `tests/ui/project.test.mjs`, "every page renders its data in either language…". `tests/core/sections.mjs` already names this page without sections (its comment still says three pages); no check may turn green by covering no page, and this page gets checks of its own.
+  - §7: `tests/ui/build.test.mjs`, "the HTML of each page carries every text of its data…": one text is excepted by name (S41), `ask.wrong`, and no other. The rest with a gap to fill are looked for with M7A's values. The list is written by hand, not worked out from the page, and fails if the HTML does carry the message, filled in with any name included.
+
+## acceptance
+**Allowed edits**: `acceptance/`, `docs/pipeline/pendientes.txt`
+**Rules**: every S.
+- The steps of this page in a module of their own, `acceptance/steps/curso.ts`, on `own-page.ts` (`pageKit`, `ownPageSteps`), as `tareas.ts` and `pyzza.ts` are. `own-page.ts` already has: the ground of a part, one piece's colour, the typeface of a piece, the files of the typeface, the label not in capitals, the parts with their address and heading, the lead of a part, the technologies, `scripts are off`, `the scripts of the … are <state>`, `I come back to the … by <way>`, storage, `has sent nothing`, `has announced nothing`, the part of the page data and the texts missing from the HTML. `pyzza.ts` has, for its own page, the focus ring of a control, the one file of the typeface, the live region (`has announced, politely and only, …`) and `no capture … is a button`: written once.
+- Goes, with the old page: in `project.ts`, the Curso Inicial definitions no feature calls (ground with the glow, gold accent, header window and its place, ghost, tilted band, figures as text, week rows, gutter, grid lines, calendar events, cards, pass, seal in section 02); Curso Inicial leaves `ROUND_PAGES`, `FIGURE_LINES` and `figureOf`; in `SUBJECTS` its `mono: 'main .tag'` is no more; `.ci-ghost` leaves the exceptions of the contrast. In `flow.ts`, `ghost "16"`, `figures band` and `week row`.
+- Shared steps that read the old page:
+  - `every text of the … is the <language> text of its page data` and `showsAll` of `flow.ts` (First frame 1 and 6): `ask.wrong` is not on the page as it arrives, and the texts with a gap are there with M7A's values (S41). The page writes some of them as one line: the hours with `until`, the bands of the grid, the technologies.
+  - `the <project> project page is laid out in <layout>` (Project page 51): this page has no `sections`.
+  - `SHARED` of `flow.ts`: the page's end of `window` is the month, its title included (S35). The pieces of View transition 13 gain, for Curso Inicial, pitch, field, button of the division, classroom, grid, four bits and app's window.
+  - The label, the title, the pitch, the back link, the contact and the anchors: check that they hold with the new markup. The page has six controls: the back link, the toggle, the field, the button and the contact's two.
+- New forms, P being "Curso Inicial project page". What the visitor does:
+  - `I <acts> on the P` and `I <finish> on the P`: one form, whose cell is a list of acts joined by ", ". The acts: `type "…"` (it takes the place of what the field held, character by character, an `input` for each), `paste "…"` (at once), `clear the field`, `go to the field`, `press Enter`, `leave the field`, `press the button of the division` (which leaves the field first if the focus is in it) and `change the language`. An act it does not know fails. The quotes keep the spaces: `" M20B "`. Do what a browser does: Enter fires `change` if the text changed since the last one, and then `submit`; leaving fires `change`; `maxlength` cuts what is typed and pasted. `press Enter` and `leave the field` need the focus in the field.
+  - `I type "<group>" on the P`: the same `type`, with the name in the cell. A name the field does not take fails.
+- What the page answers:
+  - `the group in view on the P is <group>`: every part says it, against `oracle.ts` and not the page's own code: title, shared names, the 47 classes, the button, the days of the classroom, the lead and the highlight of the grid, the bits and the address.
+  - `the field of the P holds "<group>"`; `the field of the P, labelled "<label>", holds "<group>"`; `the line under the field of the P reads "<line>"`; `nothing is wrong with the field of the P` (the help in its line and no `aria-invalid="true"`); `the field of the P is <state>` (`marked invalid`, `not marked invalid`); `the field of the P is marked invalid, and described by that line`; `nothing has been added to the hero of the P or taken from it` (the same pieces, in the same order and with the same visibility, as on arrival); `all that the field of the P holds, "<held>", is selected`; `the field of the P still answers`
+  - `the field of the P is a native text field named "<label>" and described by "<help>"`; `the button of the division of the P is a native button named "<button>"`; `the button of the division of the P reads "<button>"`; `Tab goes through the P in this order and no other: …`
+  - `the focus of the P is <focus>` (`in the field`, `out of the field`); `the P has <scrolled>` (`not scrolled`, `brought the title of the month under the top bar`) and `the P has brought the title of the month under the top bar at once`: jsdom has no layout, so they look at the scroll the page asked for, at what element, and at what keeps it clear of the bar. Without reduced motion the scroll may glide or not: the spec asks for nothing, and so does the step.
+  - `the P has announced, politely and only, <sentences>` (one or more quoted, joined by `and then`): each sentence once. Two writes of the same text in one act (`change` and then `submit`) are one announcement.
+  - `the P is as on arrival: M7A in the field and in every part, nothing wrong and nothing announced`
+- The month:
+  - `the title of the month of the P reads "<title>"`; `the line beside the title of the month of the P reads "<shared>"`; `the month of the P stands <place>`; `the month of the P is a table of five weeks, named by its title "<title>"` and `its weekdays read, in order and only, "<weekdays>"`
+  - `<weekday> of week <week> of the month of the P is the day "<date>", with its classes`; `Monday of week 1 of the month of the P is an empty cell, and no other is`; `the classes of <weekday> of week 1 of the month of the P read, in order and only, "<classes>"` and `class <position> of <weekday> of week 2 of the month of the P reads "<class>"`: as assistive technology reads them, "COC teoría 8:00 a 10:00 por Webex".
+  - `Monday|Tuesday|Wednesday|Thursday|Friday of week 2 of the month of the P holds, in order and only, <day>`: the classes joined by " + ", each with its subject, "lecture" if it is one, the hour it starts and "classroom" or "Webex"; the same words whatever the language of the page.
+  - `COC's practice in the month of the P is, week by week, <first>, … and <fifth>` (the hour and how it is given, or `none`); `every day of week <week> … has the classes of the same day of week 2, COC's practice aside`; `the month of the P holds <total> classes, <lectures> of them lectures and <room> in the classroom`
+  - `a class <mode> in the month of the P is drawn in <colour>, with its own icon, and says "<words>" to assistive technology`: gold is the fill of the class; lilac is the colour of its edge, or of its fill (see ui). `the icon of every class … has a place of its own, beside its hours or under them`: it is not laid over the class without room kept for it. `the first class of Lunes of week 2 … shows the hours "<shown>", and assistive technology gets "<read>"`
+  - `the keys of the <table> of the P read, in order and only, "<keys>"` (`month`, `grid`); `subject <position> of the P is "<subject>", "<name>"`
+  - `the days that move in the month of the P are, one after the other and only, <days>`: those the last act moved, each starting after the one before it; `none` when no day moves. `no day of the month of the P moves`
+- The classroom, the grid and the bits:
+  - `the days of the classroom of the P are headed "<caption>"`; `the classroom of the P shows under "<week>", in order and only, "<days>"` (each day, a colon, the division in the classroom and its subjects); `"<day>" in the classroom of the P reads that <inside> is in the classroom and <away> is on Webex`; `<mine> stands out from <theirs> in the days of the classroom of the P, in the classroom and on Webex`; `the letter <theirs> on the gold of the classroom of the P is #765000 or darker`; `the days of the classroom of the P go <way>`; `the sides of the classroom of the P are labelled "<a>", "<room>" and "<b>"`
+  - `the grid of the P is a table named "<name>", with the weekdays "<weekdays>" and four bands`; `band <position> of the grid of the P is headed "<band>"`; `the <time> bands of the morning and of the afternoon of the grid of the P hold under <weekday>, in order and only, "<lines>"`; `the marks of <line> of the grid of the P say that A is "<a>" and that B is "<b>"`; `the lines highlighted in the grid of the P are all in the bands of the <shift>` and `under each weekday they are, in order and only, …` (the lines joined by " + ", the first time and then the second); `every line of the grid of the P reads as it did with M7A in view`
+  - `the four bits of the P read, in order and only, "<bits>"` (each bit and then what it stands for, joined by ", "); `the address of the timetable of the P reads "<address>"`; `paragraph <position> of the four bits of the P reads "<text>"`; `the <decoration> of the P are hidden from assistive technology`; `no text of the P names M7A any more`
+- The rest of the page:
+  - `the page data of the P in src/core holds neither sections, figures nor actions` (`own-page.ts` has it with "a callout"); `the part "room" of the page data of the P in src/core has no "division"`; `the headings of the P are drawn in capitals, and not written in them`; `the P holds, in order and only, …`; `the hero of the P holds, in order and only, …`; `the P has no section name lines, no figures, no numbered steps and no cards`; `the title of the P has the panel's round seal "<seal>" beside it, and no logo`
+  - `the app of the P shows the panel's capture "<capture>" in a window frame headed "…"`; `with a window <window> pixels wide the sizes of the capture of the P state <drawn> pixels`: what `sizes` works out to at that width, within 4 pixels.
+  - `the field and the button of the P are disabled`; `everything else on the P is as with scripts` (`own-page.ts` asks for a jump, and this page has none); `every text of the hero of the P reaches 4.5 to 1`; `every text of the P reaches 4.5 to 1`; `pointing at the disabled field or button of the P shows the ordinary pointer and lights nothing up`; `the HTML of the P in <language> carries every text of its page data but the message for a name that does not exist`
+- In `acceptance/oracle.ts`, from the spec and not from the page: the timetable of a name worked out from the tables of S10, S11 and S19, the 16 parts of the data, the parts and their addresses, the colours, and the message.
+- `pendientes.txt`: what is green leaves it here. `curso-inicial-page` stays until ui, red on the sample where the decisions are not met yet: 50 (the spaces cut the name), 57 and 58 (Enter on a phone does nothing), 59 (the announcement contradicts the page), 73 (the end hour is hidden from assistive technology too), 74 (the icons), 79 (#7f5600), 92 (the sizes say 640), 94 (Back keeps the group) and 97 (the disabled button lights up). Any other red is of the step, or a finding for ui.
+
+## ui
+**Allowed edits**: `src/ui/month.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/pages/curso-inicial.mjs`, `src/core/rules.mjs` (only the sizes of an image that changes), `curso-inicial/index.html`, `assets/fonts/saira.woff2`, `assets/og/curso-inicial.jpg`, `assets/og/en/curso-inicial.jpg`, `scripts/fit.mjs`, `scripts/check-arch.mjs`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`, `docs/pipeline/pendientes.txt`
+**Rules**: S1 to S7, S13 to S32, S35 to S39.
+- What the user saw stays as approved (D2). S17 says "on lilac for Webex": the approved class on Webex is dark violet with a lilac edge and pale lilac letters, and it stays so; a solid lilac fill would be a change nobody saw. What the sample does not meet, each by its decision, as the analyst measured it:
+  - D25: `maxlength="4"` counts the spaces, so a pasted " M20B " stays as " M20". Four characters without the spaces around them.
+  - D26: after a name that does not exist, going back to the group in view leaves the message in the live region: `choose` returns before announcing.
+  - D27: below 960px Enter does nothing the visitor sees. It leaves the field and brings the title of the month right under the top bar, at once with reduced motion; not from 960px, nor with a name that does not exist, nor on leaving the field, nor with the button. Tab goes on from the field to the button.
+  - D24: on `pageshow` with `persisted` the sample brings the last group, what was wrong and its announcement. Back to M7A, in the field and in every part, the help, and an empty live region, with nothing moving. `onPageShow` of `src/ui/project.mjs` is the one Tareas Hogar and Pyzza! use, and lets go of its listener on a change of language.
+  - D28: the icons cover the last digit of the hours from 1090 to 1214px in Spanish and from 1118 to 1244 in English, and "Wednesday" loses up to 3px from 380 to 386px. No icon covers its hours and no weekday is cut, at any width and with any name.
+  - D29: from 360px wide another name moves neither the field, the line under it, the button nor the month, which keeps its place and its height. In the sample its two header lines take one more (22px) with the longest names, at 440 to 465 and 960 to 970px in Spanish and at 385 to 410 in English, and its rows add up to 580 or 664px by name, at 1094 to 1142px in Spanish and about 1125 to 1170 in English. Every width from 360 to 480 and from 960 to 1250, in both languages, with the 16 timetables and a message.
+  - D30: `.ci-until { display: none }` below 720px hides the end hour from assistive technology too. Decoration to hide from it: the labels of the sides, the two sets of keys and the icons. The `title` of the marks of the grid repeats their words: read once.
+  - D31: `.ci-seat.in:not(.mine) b`, #7f5600 on the gold, is at 4.10: #765000 (4.54) or darker.
+  - D33: `.curso-inicial .btn.outline:hover` lights the disabled button up. Disabled, the ordinary pointer and nothing on hover; the look stays.
+  - D34: everything in Saira but the language toggle, `/c/0001` and the header of the window, in JetBrains Mono. The label not in capitals. The ring gold, and white around the field.
+  - D35: the `sizes` of the capture: 533 to 762px from 960px wide, and the width it is drawn at below. On the panel its sizes do not change.
+- D17: the shared name `ci-ghost` has left `src/ui/styles.css` in the sample; the panel's window and `.ci-sheet`, the month with its title, share `ci-window`. Look at the frames, which nobody has: `node scripts/vt.mjs frames curso-inicial`, with and without `--back`, at 1440x900, 768x1024 and 390x844. An empty month is not to be stretched into the panel's window.
+- The rules of the timetable reach the browser with what uses them: `scripts/check-arch.mjs` asks that of `chore` and `costing`, and says that the layouts, which every project page loads, do not import them. The sample's `src/ui/project.mjs` imports `src/core/timetable.mjs`, so all eleven pages load it. Take the drawing of this page's four parts where only `src/pages/curso-inicial.mjs`, `src/ui/month.mjs` and the build reach it, if it reads better than leaving it; the architect looks at it.
+- `scripts/check-arch.mjs`: `month` with its page `curso-inicial` joins `draft`, `chore` and `prices` in the list of what is loaded by its page alone and neither stores nor sends.
+- `src/ui/month.mjs` is outside the mutator: its tests go in `tests/hardening/`, as `prices.test.mjs` is. `group` lives in the module, so each test starts from a fresh one.
+- What the old page leaves with no use goes: the old `ci-` rules of `src/ui/project.css` and the helpers of `src/ui/project.mjs` no layout calls (`git grep` each), with their comments.
+- `e2e/online-cv.mjs`: Flow 40 is written again. Also: Flow 11, `OWN` gains `curso-inicial: ['saira.woff2']`; Flow 12 its two cards; Flow 44 leaves this page out (`.ci-hero` in `jump`); Flow 47 loses `ci-ghost` in its shared names; Flow 48 reads its content with scripts off. `.ci-ghost` leaves `DRAWN`. Look for any other list that reads `sections` or `figures` of every page.
+- D19: the two share cards, once the page is final: `npm run build`, `npm run og -- curso-inicial`, `npm run build`. Look at both. No other card changes.
+- `pendientes.txt` is empty when this role ends.
+QA flows to run before the gate (every flow of `qa/online-cv.md` that touches what this feature changes: new or edited flows, tab order, `dist/` contents, counts): `npm run qa -- 2 3 6 8 11 12 16 26 40 44 47 48 49 50`
+
+## cleaner
+Files to clean (the ones this feature changes): `src/core/page-curso-inicial.mjs`, `src/core/timetable.mjs`, `src/ui/month.mjs`, `src/ui/project.mjs`, `src/ui/project.css`, `src/ui/styles.css`, `src/pages/curso-inicial.mjs`, `scripts/check-arch.mjs`, `scripts/fit.mjs`, `acceptance/steps/` (the module of this page, `own-page.ts`, `pyzza.ts`, `tareas.ts`, `project.ts`, `flow.ts`, `index.ts`, `pieces.ts`), `acceptance/oracle.ts`, `tests/core/`, `tests/ui/`, `tests/hardening/`, `e2e/online-cv.mjs`.
+- Look for what the old page left: helpers, styles, steps and oracles with no caller.
+- `month.mjs`, `prices.mjs`, `chore.mjs` and `draft.mjs` of `src/ui` all start over when the page is shown again and announce only what is new: once, if it reads better.
+
+## architect
+Boundaries to check, and the invariants worth a property test:
+- `timetable`, over the 80 names: a name written in small letters, with spaces around it or with a leading zero is the same group; the five names of a block have the same month and no two blocks, shifts or divisions do; 47 classes; the other division has the same subjects at the same hours, and each practice class of MAT0, EPA and COC is in the classroom for one of the two and only one; no lecture is in the classroom; the 16 codes are different.
+- The month and the grid say the same: the ten lines highlighted are the subjects, numbers and days of week 2 of the month, and `turnsOf` the days of the month with practice.
+- The rules of the timetable live in `src/core/timetable.mjs`, which touches no document and reads no clock; `src/ui/month.mjs` neither stores nor sends: no storage, cookie, address or request.
+- Only `src/pages/curso-inicial.mjs` loads this page's data and `month.mjs`; the portfolio loads neither them nor `timetable.mjs`, and whether the other pages do is for this role to settle (see ui).
+- A page holds `sections`, `moments` (Mate, Tinta y Disparate), the parts of R50 (Tareas Hogar), those of R55 (Pyzza!) or those of S33 (Curso Inicial), one and no other.
+- The exception of S41 is one text, `ask.wrong`: any other text of the page's data that leaves the HTML turns a test red.
+
+## hardener
+Core files and features to mutate: `src/core/timetable.mjs`, `src/core/page-curso-inicial.mjs`; `features/curso-inicial-page.feature`, `features/view-transition.feature`, `features/first-frame.feature`, `features/project-page.feature`.
+- `src/ui/month.mjs` is outside the mutator: check that `tests/hardening/` holds the ways back (field, parts, line and live region), one listener after several changes of language, the group kept on a change of language with something wrong in the field, the announcement after going back to the group in view, the scroll on Enter by width and by what was typed, and nothing announced on arrival.
+- In `timetable.mjs`, the survivors to expect are the edges of the blocks (5 and 6, 10 and 11, 15 and 16), COC's fifth week and the first Monday.
+
+## qa
+New or changed flows, and what only QA covers: `npm run qa -- 2 3 6 8 11 12 16 26 40 44 47 48 49 50`
+- Flow 40 step 9: the phone's keyboard, the title of the month under the top bar and not covered by it, and Tab after it (D27).
+- Flow 40 step 14: nothing moves with another name nor with a message (D29), at every width of the step and in both languages. No scenario measures it: jsdom has no layout.
+- Flow 40 step 15: no icon over the hours and no weekday cut (D28), at every width of the step.
+- Flow 40 step 13: the width the capture is drawn at, against its `sizes`, and the copy that is loaded (D35).
+- Flow 40 step 11: the labels of the sides in view while the days go by.
+- Flow 40 step 16: the days arriving one after the other, and nothing with reduced motion.
+- Flow 40 steps 17 and 18: every way back, with the browser's real back/forward cache, and the change of language (D24).
+- Flow 40 steps 19 to 21: what the live region says, the accessibility tree, and Tab and the rings with real keys.
+- Flow 40 steps 22 and 23: without scripts, and the contrast as painted, also while the module is held back (D31, D33).
+- Flow 47 step 3c: the frames of the panel and the page, both ways, on desktop, tablet and phone (D17): the capture becomes the month, the seal, the title and the label travel, and the panel's ghost fades.
+- Flow 11 steps 1 and 2: `saira.woff2` is requested on this page and on no other.
+- Flow 12 step 2g: the two share cards, looked at (D19).

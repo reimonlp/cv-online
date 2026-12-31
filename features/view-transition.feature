@@ -27,7 +27,7 @@ Feature: View transition
       | Menú project page                    |
       | Mate, Tinta y Disparate project page |
 
-  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition (R59, R61, R51, R50, R57).
+  # Leaving by the panel's button, each shared element of the panel and its counterpart on the page carry one transition name, so it travels and resizes into the page's own composition; Curso Inicial's window becomes the page's month, its title included (R59, R61, R51, R50, R57, R53).
   @s39 @s44
   # View transition 2
   Scenario: View transition 2
@@ -57,7 +57,6 @@ Feature: View transition
       | Curso Inicial           | seal                        |
       | Curso Inicial           | title                       |
       | Curso Inicial           | label                       |
-      | Curso Inicial           | ghost "16"                  |
       | Cinema CEFI             | screen                      |
       | Cinema CEFI             | title                       |
       | Cinema CEFI             | label                       |
@@ -95,7 +94,7 @@ Feature: View transition
       | reiBOT                  | rings, eye, phone, title, label                             |
       | Pyzza!                  | title, label                                                |
       | Centro de Estudiantes   | photo, title, label, figure lines                           |
-      | Curso Inicial           | window, seal, title, label, ghost "16"                      |
+      | Curso Inicial           | window, seal, title, label                                  |
       | Cinema CEFI             | screen, title, label, left curtain, right curtain           |
       | bdd-pipeline            | logo, title, label, role chain, ghost "Given / When / Then" |
       | Turnero                 | photo, card, title, label                                   |
@@ -103,7 +102,7 @@ Feature: View transition
       | Menú                    | phone, title, label                                         |
       | Mate, Tinta y Disparate | window, title, label                                        |
 
-  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's lead, callout and badge and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge, nor Pyzza!'s lead, costing window and button; at rest, none does (R59).
+  # On the portfolio only the panel being left carries the shared names, being the panel in view, and only on its shared elements: Tareas Hogar's lead, callout and badge and Menú's lead and badge carry none, nor do Mate, Tinta y Disparate's lead, buttons, flow and badge, nor Pyzza!'s lead, costing window and button, nor Curso Inicial's ghost "16", lead and button; at rest, none does (R59).
   @s17
   # View transition 4
   Scenario: View transition 4
@@ -328,7 +327,7 @@ Feature: View transition
       | Pyzza!  |
       | Menú    |
 
-  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's figures band and its weeks, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments, nor Pyzza!'s pitch, its buttons, its two pizzas, its bill, its menu and its windows: they cross with the fade (R59, R61, R51, R50, R57, R64, R55).
+  # bdd-pipeline's summary of the run, its rail and its sections are not shared, nor are Germinator's leaf of traces, its figures and its sections, nor Curso Inicial's pitch, its field, its button, its classroom, its grid, its four bits and its app's window, nor Centro de Estudiantes' sections and its election, nor Cinema CEFI's letter board, its tickets, its film strip, its billboard and the projector's beam, nor Turnero del CED's calls, its sections, its monitor and its receipt; Turnero del CED's facts, its pitch and its buttons cross inside its card, not as elements of their own; nor are Tareas Hogar's pitch, its buttons, the row of its chore, its sections and its other phones, nor Menú's pitch, its facts, its buttons, its band, its sections, its month window, its other phones, its shopping list and its merge, nor Mate, Tinta y Disparate's pitch, its buttons, its ropes, its hung pieces but the window, its sheets and its moments, nor Pyzza!'s pitch, its buttons, its two pizzas, its bill, its menu and its windows: they cross with the fade (R59, R61, R51, R50, R57, R64, R55).
   @s39 @s45
   # View transition 13
   Scenario: View transition 13
@@ -344,8 +343,13 @@ Feature: View transition
       | Centro de Estudiantes   | section                     |
       | Centro de Estudiantes   | election row                |
       | Centro de Estudiantes   | margin note of the election |
-      | Curso Inicial           | figures band                |
-      | Curso Inicial           | week row                    |
+      | Curso Inicial           | pitch                       |
+      | Curso Inicial           | field                       |
+      | Curso Inicial           | button of the division      |
+      | Curso Inicial           | classroom                   |
+      | Curso Inicial           | grid                        |
+      | Curso Inicial           | four bits                   |
+      | Curso Inicial           | app's window                |
       | Cinema CEFI             | letter board                |
       | Cinema CEFI             | ticket                      |
       | Cinema CEFI             | film strip                  |
