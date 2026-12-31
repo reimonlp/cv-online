@@ -19,3 +19,4 @@ The Pyzza! page redesigned from its content. Package: `docs/pipeline/paquetes/py
 - **L3** (2026-12-30) The sample approved, and the recipe's amounts published (package, L3): on to T2.
 - **L4** (2026-12-30) Analyst, rules (R55) and 73 scenarios of the page done, QA Flow 42 rewritten (`efed7e7`). They wait for the user's approval, with the two menu lines of D40, before core.
 - **L5** (2026-12-30) The scenarios and D40 approved (package, L4): on to core.
+- **L6** (2026-12-31) Core (`36d0afa`), acceptance (`1246ed4`), ui (`18274ad`), cleaner (`076230f`) and architect (`a3fb00f`) done on `wt/pipeline`, every gate green. The session closed at 23:21 on 2026-12-30 in the middle of the hardener's mutation: it left nothing changed, and starts again.
