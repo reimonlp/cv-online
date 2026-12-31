@@ -42,7 +42,7 @@ function cursoInicialPage() {
     subjects: [
       { id: 'MAT0', name: t('Matemática 0', 'Mathematics 0') },
       { id: 'EPA', name: t('Expresión de Problemas y Algoritmos', 'Expressing Problems and Algorithms') },
-      { id: 'COC', name: t('Conceptos de Organización de Computadoras', 'Concepts of Computer Organisation') }
+      { id: 'COC', name: t('Conceptos de Organización de Computadoras', 'Concepts of Computer Organization') }
     ],
     room: {
       id: 'aula',
@@ -61,8 +61,8 @@ function cursoInicialPage() {
       id: 'grilla',
       title: t('Todo el ingreso, en una sola grilla', 'The whole intake, in a single grid'),
       lead: t(
-        'De esta semana salen los 16 horarios de las 80 comisiones. Está resaltado lo que le toca a {group}; la aplicación hacía esa lectura por cada ingresante.',
-        "This one week holds the 16 timetables of all 80 groups. What belongs to {group} is highlighted; the app did that reading for every incoming student."
+        'De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a {group}; la aplicación hacía esa lectura por cada ingresante.',
+        "This one week holds the timetables of all 16 groups. What belongs to {group} is highlighted; the app did that reading for every incoming student."
       ),
       caption: t('La grilla semanal de todas las comisiones', 'The weekly grid of every group'),
       shifts: { M: t('Mañana', 'Morning'), T: t('Tarde', 'Afternoon') },
