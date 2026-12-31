@@ -1,24 +1,14 @@
 // The data of the project page served at `turnero/`, in both languages. The browser loads this module on that page only.
-import { contactCall, fromPanel, talkButton } from './page-parts.mjs';
+import { contactCall, fromPanel, windowCapture } from './page-parts.mjs';
 import { panel, shot, t, tech } from './panels.mjs';
+import { DESK, OPENING, QUEUES, roomOf } from './queue.mjs';
 
+// The Turnero del CED page (R51): it does what the system does. The kiosk of the photo gives a ticket, the desk calls it and the
+// room's monitor shows it, worked out by core/queue. It gives no usage figures, and neither links nor names the repository.
 function turneroPage() {
   const project = panel('turnero');
-  const shots = [
-    shot('turnero-monitor.webp', t('Monitor de la sala con el turno llamado, el puesto y los turnos previos', 'Waiting-room monitor with the called ticket, its desk and the previous tickets'), t('Monitor', 'Monitor')),
-    shot('turnero-puesto.webp', t('Puesto de atención con la cola de turnos en espera', 'Service desk with the queue of waiting tickets'), t('Puesto · cola', 'Desk · queue')),
-    shot('turnero-config.webp', t('Configuración de las colas que ofrece el tótem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'))
-  ];
-  // Only a window shows its caption, as the window's title (R43).
-  const capture = (name, frame) => {
-    const { src, alt, caption } = shots.find((item) => item.src.endsWith(`/turnero-${name}.webp`));
-    return frame === 'window' ? { src, alt, caption, frame } : { src, alt, frame };
-  };
-  const kiosk = {
-    src: project.photos[0],
-    alt: t('El tótem de la fotocopiadora con las seis colas para elegir', 'The copy centre kiosk with its six queues to choose from'),
-    frame: 'photo'
-  };
+  const settings = shot('turnero-config.webp',
+    t('Configuración de las colas que ofrece el tótem', 'Settings for the queues the kiosk offers'), t('Configuración', 'Settings'));
 
   return {
     id: 'turnero',
@@ -28,80 +18,104 @@ function turneroPage() {
       'CED queue system: the ticket system of the copy centre of the Law School Student Union at UNLP. Kiosk, service desks and monitor, from the button to the printed ticket.'
     ),
     ...fromPanel(project),
+    highlight: t('CED'),
     pitch: t(
-      'La fotocopiadora del Centro de Estudiantes de Derecho atendía todos sus trámites con una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
-      'The Law School Student Union copy centre handled every errand through a single line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.'
+      'Fotocopias, librería, programas y encargues compartían una sola fila frente al mostrador. Diseñé el sistema de turnos que la reemplazó y lo dejé andando con el hardware que ya había.',
+      'Copies, books, course programmes and orders all shared one line at the counter. I designed the queue system that replaced it, and got it running on the hardware already there.'
     ),
-    capture: capture('monitor', 'tv'),
-    actions: [
-      talkButton(),
-      { href: '#app-title', label: t('Ver las pantallas ↓', 'See the screens ↓') }
-    ],
-    figures: [
-      { value: t('3'), label: t('aplicaciones: tótem, puesto de atención y monitor', 'apps: kiosk, service desk and monitor') },
-      { value: t('+5', '5+'), label: t('puestos de atención llamando a la vez', 'service desks calling at the same time') },
-      { value: t('6'), label: t('colas en el tótem, una de atención prioritaria', 'queues on the kiosk, one of them for priority service') },
-      { value: t('5 s'), label: t('entre cada actualización del monitor', 'between updates of the monitor') }
-    ],
-    // R51 (S19, S20): the word of the monitor's call that opens every section; its number is the section's place (sectionCall).
-    call: t('Turno', 'Ticket'),
-    sections: [
-      {
-        id: 'problem',
-        name: t('01 · El problema', '01 · The problem'),
-        title: t('Una fila que nadie ordenaba', 'A line nobody kept in order'),
-        body: t(
-          'Fotocopias, librería, programas, encargues y retiro de pedidos compartían una sola fila frente al mostrador. Nadie sabía quién seguía, algunos se colaban y cada puesto atendía al que tenía más cerca. Hacía falta que cada estudiante tuviera su número, que cada puesto llamara al siguiente de lo suyo y que la sala supiera a quién le tocaba.',
-          'Copies, the bookshop, course programmes, orders and pick-ups all shared one line at the counter. Nobody knew who was next, some people cut in, and each desk served whoever stood closest. Every student needed a number, every desk needed to call the next one in its own queues, and the room needed to see whose turn it was.'
-        )
+    // What the page shows on arrival; ui/room works out the rest.
+    first: roomOf(OPENING, 0),
+    desk: DESK,
+    kiosk: {
+      id: 'totem',
+      ask: t('El tótem de la foto funciona: tocá una cola y sacá tu turno.', 'The kiosk in the photo works: touch a queue and take your ticket.'),
+      photo: { src: project.photos[0], alt: t('El tótem de la fotocopiadora del CED, con sus seis colas', 'The CED copy centre kiosk, with its six queues') },
+      take: t('Sacar turno: {queue}', 'Take a ticket: {queue}')
+    },
+    // The queues by letter, in the kiosk's order: as its photo writes them, and in short.
+    queues: Object.fromEntries(QUEUES.map((letter) => [letter, {
+      L: { name: t('Librería', 'Bookshop') },
+      P: { name: t('Programas', 'Programmes') },
+      F: { name: t('Fotocopias', 'Copies') },
+      E: { name: t('Encargues de libros', 'Book orders'), short: t('Encargues', 'Orders') },
+      A: { name: t('Embarazadas, personas con discapacidad y profesores', 'Pregnancy, disability and teaching staff'), short: t('Prioridad', 'Priority') },
+      R: { name: t('Retiro de pedidos', 'Order pick-up'), short: t('Retiros', 'Pick-up') }
+    }[letter]])),
+    ticket: {
+      logo: t('Fotocopiadora del CED', 'CED copy centre'),
+      last: t('El último número que salió', 'The last number issued'),
+      invite: t('El próximo puede ser el tuyo.', 'The next one can be yours.'),
+      mine: t('Tu turno es {ticket}', 'Your ticket is {ticket}'),
+      ahead: {
+        none: t('Sos el próximo en {queue}.', 'You are next in {queue}.'),
+        one: t('Hay 1 persona antes que vos en {queue}.', 'There is 1 person ahead of you in {queue}.'),
+        many: t('Hay {ahead} personas antes que vos en {queue}.', 'There are {ahead} people ahead of you in {queue}.')
       },
-      {
-        id: 'advisor',
-        name: t('02 · Cómo funciona', '02 · How it works'),
-        title: t('Del botón al puesto, sin fila', 'From the button to the desk, with no line'),
-        steps: [
-          { lead: t('Sacar turno.', 'Take a ticket.'), text: t('En el tótem cada estudiante elige su trámite y se lleva un ticket con su número y la hora.', 'At the kiosk each student picks what they came for and takes a ticket with their number and the time.') },
-          { lead: t('Esperar sentado.', 'Wait seated.'), text: t('El monitor de la sala muestra el turno llamado y su puesto, los últimos cinco turnos y la demora promedio, entre avisos que van rotando.', 'The waiting-room monitor shows the called ticket and its desk, the last five tickets and the average wait, between rotating notices.') },
-          { lead: t('Llamar.', 'Call.'), text: t('Cada puesto entra con su usuario, ve cuánto lleva esperando cada turno y llama al siguiente de sus colas, o repite el último.', 'Each desk signs in, sees how long each ticket has been waiting and calls the next one in its queues, or repeats the last call.') },
-          { lead: t('Ajustar.', 'Adjust.'), text: t('Desde la configuración se eligen las colas que ofrece el tótem, su letra y los avisos del monitor, sin tocar código.', 'From the settings the staff choose the queues the kiosk offers, their letter and the monitor notices, without touching code.') }
-        ],
-        capture: kiosk
+      called: t('Te toca: pasá al puesto {desk}.', "It's your turn: go to desk {desk}."),
+      toRoom: { href: '#sala', label: t('Pasar a la sala ↓', 'Go to the waiting room ↓') }
+    },
+    room: {
+      id: 'sala',
+      title: t('Ahora atendé vos', 'Now run the desk'),
+      lead: t(
+        'Elegí qué colas atiende tu puesto y llamá. El sistema trae a quien llegó primero entre esas colas, y la sala se entera por el monitor.',
+        'Choose which queues your desk takes, then call. The system brings whoever arrived first among those queues, and the room finds out from the monitor.'
+      ),
+      monitor: {
+        label: t('Monitor de la sala', 'Waiting-room monitor'),
+        head: t('Fotocopiadora del CED', 'CED copy centre'),
+        desk: t('Puesto', 'Desk'),
+        ticket: t('Turno', 'Ticket'),
+        previous: t('Turnos previos', 'Previous tickets'),
+        average: t('Demora promedio', 'Average wait'),
+        notice: t('Por favor, retire número para su atención', 'Please take a number to be served')
       },
-      {
-        id: 'app',
-        name: t('03 · Las pantallas', '03 · The screens'),
-        title: t('Una pantalla para cada lado del mostrador', 'One screen for each side of the counter'),
-        screens: [
-          { ...capture('puesto', 'window'), title: t('Puesto de atención', 'Service desk'), text: t('La cola en espera con su demora, su letra y su trámite; llamar, repetir o descartar está a un toque.', 'The waiting queue with its wait, its letter and its errand; calling, repeating or dropping a ticket is one tap away.') },
-          { ...capture('config', 'window'), title: t('Configuración', 'Settings'), text: t('Las colas que ofrece el tótem, cuáles se ven y con qué letra, y los avisos que rota el monitor.', 'The queues the kiosk offers, which ones show and with which letter, and the notices the monitor rotates.') }
-        ]
+      none: t('Todavía no sacaste turno.', 'You have no ticket yet.'),
+      toKiosk: { href: '#totem', label: t('Volver al tótem ↑', 'Back to the kiosk ↑') },
+      counter: {
+        title: t('Puesto {desk}', 'Desk {desk}'),
+        attends: t('Colas que atiende', 'Queues it takes'),
+        call: t('Llamar al siguiente', 'Call the next one'),
+        again: t('Repetir', 'Repeat'),
+        next: t('Sigue {ticket}, esperando hace {minutes} min', '{ticket} is next, {minutes} min waiting'),
+        justNow: t('Sigue {ticket}, recién llegado', '{ticket} is next, just arrived'),
+        nobody: t('Nadie espera en estas colas. Sumá otra.', 'Nobody is waiting in these queues. Add another.'),
+        list: t('En espera, por orden de llegada', 'Waiting, in order of arrival'),
+        columns: { ticket: t('Turno', 'Ticket'), queue: t('Cola', 'Queue'), wait: t('Espera', 'Wait') },
+        minutes: t('{minutes} min'),
+        you: t('vos', 'you'),
+        more: t('y {count} más', 'and {count} more'),
+        empty: t('No queda nadie esperando.', 'Nobody is left waiting.')
       },
-      {
-        id: 'safety',
-        name: t('04 · El ticket', '04 · The ticket'),
-        title: t('Una impresora que solo hablaba con un Ubuntu viejo', 'A printer that only spoke to an old Ubuntu'),
-        lead: t(
-          'La impresora térmica de tickets solo tenía driver para una versión antigua de Ubuntu. En lugar de atar el sistema a esa máquina, encapsulé el driver en Docker y lo expuse con un puente en Java:',
-          'The thermal ticket printer only had a driver for an old Ubuntu release. Instead of tying the system to that machine, I wrapped the driver in Docker and exposed it through a Java bridge:'
-        ),
-        cuts: [
-          { title: t('El tótem pide el turno', 'The kiosk asks for a ticket'), text: t('Manda la cola elegida al servidor.', 'It sends the chosen queue to the server.') },
-          { title: t('La base lo numera', 'The database numbers it'), text: t('Un procedimiento de MySQL le suma uno al último número de esa cola: F12, F13.', 'A MySQL procedure adds one to the last number of that queue: F12, F13.') },
-          { title: t('El puente lo imprime', 'The bridge prints it'), text: t('Un servicio en Java, dentro del contenedor con el driver, recibe el número y le habla a la impresora.', 'A Java service, inside the container with the driver, receives the number and talks to the printer.') },
-          { title: t('Sale el ticket', 'The ticket comes out'), text: t('Logo, fecha y hora, el número en grande y el corte del papel.', 'Logo, date and time, the number in large type, and the paper cut.') }
-        ]
-      },
-      {
-        id: 'stack',
-        name: t('05 · Con qué está hecho', '05 · What it is built with'),
-        title: t('Tres aplicaciones web y un puente al hardware', 'Three web apps and a bridge to the hardware'),
-        chips: tech('React', 'Vite', 'JavaScript', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker', 'Ubuntu'),
-        body: t(
-          'El tótem, el puesto y el monitor son aplicaciones React servidas por una API en Node.js con Express sobre MySQL; los puestos entran con usuario y contraseña. La impresora queda detrás de su propio servicio, así el resto del sistema no depende de su driver.',
-          'The kiosk, the desk and the monitor are React apps served by a Node.js and Express API on MySQL; desks sign in with a username and password. The printer sits behind its own service, so the rest of the system does not depend on its driver.'
-        )
+      said: t('Turno {ticket}, puesto {desk}.', 'Ticket {ticket}, desk {desk}.')
+    },
+    print: {
+      id: 'impresora',
+      title: t('Una impresora que solo hablaba con un Ubuntu viejo', 'A printer that only spoke to an old Ubuntu'),
+      lead: t(
+        'La impresora térmica solo tenía driver para una versión antigua de Ubuntu. En lugar de atar todo el sistema a esa máquina, encerré el driver en un contenedor y le puse adelante un puente en Java. Este es el camino de {ticket}:',
+        "The thermal printer only had a driver for an old Ubuntu release. Instead of tying the whole system to that machine, I sealed the driver in a container and put a Java bridge in front of it. This is the way {ticket} went:"
+      ),
+      container: t('Contenedor Docker con el Ubuntu viejo', 'Docker container with the old Ubuntu'),
+      stops: {
+        kiosk: { title: t('El tótem', 'The kiosk'), text: t('Manda la cola elegida.', 'It sends the chosen queue.') },
+        base: { title: t('MySQL', 'MySQL'), text: t('Le suma uno al último número de esa cola.', 'It adds one to the last number of that queue.') },
+        bridge: { title: t('El puente en Java', 'The Java bridge'), text: t('Recibe el número y le habla al driver.', 'It receives the number and talks to the driver.') },
+        paper: { title: t('El papel', 'The paper'), text: t('Logo, fecha, número en grande y corte.', 'Logo, date, the number in large type, and the cut.') }
       }
-    ],
+    },
+    made: {
+      id: 'configuracion',
+      title: t('Las colas las maneja el CED', 'The CED runs its own queues'),
+      texts: [
+        t('Qué colas ofrece el tótem, con qué letra, en qué orden y qué avisos rota el monitor: todo se cambia desde la configuración, sin tocar código.',
+          'Which queues the kiosk offers, with which letter, in which order, and which notices the monitor rotates: all of it changes from the settings, without touching code.'),
+        t('Tótem, puestos y monitor son aplicaciones web sobre una misma API. Cada puesto entra con su usuario, y el monitor pregunta cada cinco segundos a quién se llamó.',
+          'Kiosk, desks and monitor are web apps on one API. Each desk signs in with its own user, and the monitor asks every five seconds who has been called.')
+      ],
+      chips: tech('React', 'Vite', 'Node.js', 'Express', 'MySQL', 'Java', 'Docker')
+    },
+    capture: windowCapture(settings),
     contact: contactCall(project,
       t('¿Tu atención al público todavía depende de una fila?', 'Does your front desk still depend on a line?'),
       t('Puedo diseñar el sistema y dejarlo andando con el hardware que ya tenés.', 'I can design the system and get it running on the hardware you already have.'))
