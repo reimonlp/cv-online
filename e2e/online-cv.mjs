@@ -34,8 +34,11 @@ const ORIGIN = server.origin;
 
 const { profile, port: devtoolsPort, close: closeBrowser } = await startChromium('cv-qa-');
 
+// What the browser says of a transition it dropped with scripts off, when no page is there to hear it. Whole texts and not their
+// beginning: any other reason (two elements with one name) is an error of the site. The one with no reason is Chromium 152's.
 const BROWSER_DROPPED = [
   'AbortError: Transition was skipped',
+  'InvalidStateError: Transition was aborted because of invalid state',
   'InvalidStateError: Transition was aborted because of invalid state. ViewTransition opt-in disabled',
   'InvalidStateError: Transition was aborted because of invalid state. Viewport size changed'
 ];
