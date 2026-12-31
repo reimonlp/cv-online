@@ -526,38 +526,112 @@ test('R52 (S3, S15–S17): the chips are names; the contact has the address and 
 // ---------- R53: the Curso Inicial page ----------
 
 const course = projectPage('curso-inicial');
-const coursePart = (id) => course.sections.find((item) => item.id === id);
 
-test('R53 (S4–S8, S19, S22): the header follows the panel, shows its capture in a window and jumps to the usage; the panel links the page', () => {
+test('R53 (S2, S3, S7): the header follows the panel, with the title, the description and the way back of the page', () => {
   const home = panel('curso-inicial');
-  const [shot] = home.shots;
   assert.deepEqual([course.title, course.eyebrow, course.chapter, course.highlight], [home.title, home.eyebrow, 'unlp', home.highlight]);
+  assert.deepEqual([course.title, course.eyebrow, course.highlight], [both('Curso Inicial 2022', 'Intro Course 2022'), both('UNLP · CEFI · 2022'), both('2022')]);
   assert.deepEqual(course.documentTitle, both('Curso Inicial 2022 — reimon.dev', 'Intro Course 2022 — reimon.dev'));
-  assert.equal(course.back.href, '../#curso-inicial');
-  assert.deepEqual(course.actions.map((action) => action.href), ['#contacto', '#advisor-title']);
-  assert.deepEqual(course.capture, { src: shot.src, alt: shot.alt, caption: both('Curso Inicial 2022 - UNLP Informática'), frame: 'window' });
-  assert.deepEqual(course.figures.map((figure) => figure.value.es), ['16', '5', '3', '2']);
+  assert.deepEqual(course.description, both(
+    'Curso Inicial 2022: la aplicación web que publicó los horarios del ingreso a la Facultad de Informática de la UNLP. Cada ingresante escribía su comisión y veía su mes, en el aula o por Webex.',
+    'Intro Course 2022: the web app that published the timetables of the intake at the School of Computer Science, UNLP. Each incoming student typed their group and saw their month, in the classroom or on Webex.'
+  ));
+  assert.deepEqual(course.back, { href: '../#curso-inicial', label: both('← Volver al portfolio', '← Back to the portfolio') });
+  assert.deepEqual(course.pitch, both(
+    'En 2022, el ingreso a la Facultad de Informática volvió al aula a medias: la otra mitad seguía por Webex. Hice la aplicación que le mostraba a cada ingresante su mes con solo escribir su comisión.',
+    "In 2022, the School of Computer Science's intake went back to the classroom only halfway: the other half followed on Webex. I built the app that showed every incoming student their month from nothing but their group."
+  ));
   assert.deepEqual(home.page, { href: 'curso-inicial/', label: both('Ver cómo funcionó →', 'See how it worked →') });
 });
 
-test('R53 (S9): five numbered sections in order', () => {
-  assert.deepEqual(course.sections.map((item) => item.id), ['problem', 'advisor', 'gates', 'safety', 'stack']);
-  course.sections.forEach(({ name }, index) => { for (const text of [name.es, name.en]) assert.ok(text.startsWith(`0${index + 1} · `), text); });
+test('R53, R48 (S1, S33): its data is what every page takes from its panel and its sixteen parts, with no sections, figures or actions', () => {
+  const HEADER = ['id', 'documentTitle', 'description', 'back', 'chapter', 'eyebrow', 'title', 'highlight'];
+  const PARTS = ['pitch', 'first', 'weekdays', 'months', 'modes', 'lecture', 'until', 'ask', 'month', 'subjects', 'room', 'grid', 'code', 'original', 'capture', 'contact'];
+  assert.deepEqual(Object.keys(course).sort(), [...HEADER, ...PARTS].sort());
 });
 
-test('R53 (S11–S14): four steps with no image of their own, the group code the only code; four rule cards and four pass items', () => {
-  const steps = coursePart('advisor').steps;
-  assert.deepEqual(steps.map((step) => step.lead.es), ['Escribir.', 'Ver el mes.', 'Compartir.', 'Imprimir.']);
-  assert.deepEqual(steps.flatMap((step) => [step.text.es, step.text.en]).flatMap((text) => codeParts(text).filter((part) => part.code).map((part) => part.text)), ['M7A', 'M7A']);
-  assert.equal(coursePart('advisor').capture, undefined);
-  assert.deepEqual(coursePart('gates').cards.map((card) => card.title.es), ['Turno y división', 'Dos divisiones, un aula', 'Teoría por Webex', 'COC semana por medio']);
-  assert.deepEqual(coursePart('safety').cuts.map((cut) => cut.title.es), ['Lee la comisión', 'Recorre el curso', 'Decide la modalidad', 'Entrega el mes']);
+test('R53 (S8, S13, S14): it opens with M7A; the field has its label, its help and the message for a name that does not exist, and the button the other division', () => {
+  assert.deepEqual(course.first, { shift: 'M', number: 7, division: 'A' });
+  assert.deepEqual(course.ask, {
+    label: both('Escribí tu comisión', 'Type your group'),
+    hint: both('Mañana o tarde (M o T), 1 a 20, división A o B.', 'Morning or afternoon (M or T), 1 to 20, division A or B.'),
+    wrong: both('{group} no existe. Probá con M o T, un número del 1 al 20 y A o B.', '{group} does not exist. Try M or T, a number from 1 to 20 and A or B.'),
+    swap: both('Ver la división {division}', 'See division {division}')
+  });
 });
 
-test('R53 (S3, S15–S17): the chips are names; the contact has the address and the way back; nothing names or links the repository', () => {
-  assert.deepEqual(coursePart('stack').chips.map((chip) => chip.es), ['Python', 'Flask', 'Jinja', 'FullCalendar', 'JavaScript', 'Bootstrap', 'jQuery']);
-  assert.deepEqual(course.contact.actions.map((action) => action.href), [`mailto:${PROFILE.email}`, '../#curso-inicial']);
-  assert.doesNotMatch(JSON.stringify(course), /github|ingreso_info_unlp|https?:/i);
+test('R53 (S17): the texts of the month, its weekdays, its two dated months, how a class is given and the names of the subjects', () => {
+  assert.deepEqual(course.month, {
+    title: both('El mes de {group}', "{group}'s month"),
+    shared: both('El mismo que de {first} a {last}, del 1 de febrero al 4 de marzo.', 'The same from {first} to {last}, 1 February to 4 March.')
+  });
+  assert.deepEqual(course.weekdays, [both('Lunes', 'Monday'), both('Martes', 'Tuesday'), both('Miércoles', 'Wednesday'), both('Jueves', 'Thursday'), both('Viernes', 'Friday')]);
+  assert.deepEqual(course.months, { 2: both('feb', 'Feb'), 3: both('mar', 'Mar') });
+  assert.deepEqual(course.modes, { room: both('En el aula', 'In the classroom'), webex: both('Por Webex', 'On Webex') });
+  assert.deepEqual([course.lecture, course.until], [both('teoría', 'lecture'), both('a', 'to')]);
+  assert.deepEqual(course.subjects, [
+    { id: 'MAT0', name: both('Matemática 0', 'Mathematics 0') },
+    { id: 'EPA', name: both('Expresión de Problemas y Algoritmos', 'Expressing Problems and Algorithms') },
+    { id: 'COC', name: both('Conceptos de Organización de Computadoras', 'Concepts of Computer Organization') }
+  ]);
+});
+
+test('R53 (S6, S18–S22): the parts after the hero, with their address, their heading and their texts', () => {
+  assert.deepEqual([course.room, course.grid, course.code, course.original, course.contact].map(({ id, title }) => [id, title]), [
+    ['aula', both('Dos divisiones, un aula', 'Two divisions, one classroom')],
+    ['grilla', both('Todo el ingreso, en una sola grilla', 'The whole intake, in a single grid')],
+    ['codigo', both('Cuatro bits por comisión', 'Four bits per group')],
+    ['original', both('Así lo veía cada ingresante', 'What every incoming student saw')],
+    ['contacto', both('¿Tus horarios cambian según quién los mire?', 'Do your timetables change depending on who reads them?')]
+  ]);
+  assert.deepEqual([course.room.lead, course.grid.lead, ...course.code.texts, course.original.text, course.contact.text], [
+    both('Cuando la división A tenía práctica en el aula, la B la seguía desde su casa. En MAT0 y EPA cada división tenía su día de aula; en COC se turnaban semana por medio, hasta la cuarta. Las teorías fueron siempre por Webex, para todos.',
+      'While division A had its practice in the classroom, B followed it from home. In MAT0 and EPA each division had its classroom day; in COC they took turns every other week, up to the fourth. Lectures were always on Webex, for everyone.'),
+    both('De esta semana salen los horarios de las 16 comisiones. Está resaltado lo que le toca a {group}; la aplicación hacía esa lectura por cada ingresante.',
+      'This one week holds the timetables of all 16 groups. What belongs to {group} is highlighted; the app did that reading for every incoming student.'),
+    both('La app no guardaba ningún horario. Traducía la comisión a un código de cuatro bits, lo buscaba en la grilla y recorría el curso día por día para decidir qué clase tocaba y si era en el aula o por Webex.',
+      'The app stored no timetable. It turned the group into a four-bit code, looked it up in the grid and walked the course day by day to decide which class came next and whether it was in the classroom or on Webex.'),
+    both('El código era también la dirección de cada horario, `/c/{code}`: un solo enlace le servía a todo el grupo.',
+      'The code was also the address of each timetable, `/c/{code}`: one link was enough for the whole group.'),
+    both('Un mes por pantalla, con la materia, la hora y un ícono para el aula, la cámara o la teoría; también se podía imprimir. Sin cuentas ni base de datos: la comisión alcanzaba.',
+      'One month per screen, with the subject, the time and an icon for the classroom, the camera or the lecture; it could be printed too. No accounts and no database: the group was enough.'),
+    both('Puedo convertir una grilla complicada en la vista que cada persona necesita.', 'I can turn a complicated grid into the view each person needs.')
+  ]);
+});
+
+test('R53 (S18–S20): the words of the classroom, of the grid and of the four bits; nothing says a division by itself', () => {
+  const { id, title, lead, ...room } = course.room;
+  assert.deepEqual(room, {
+    caption: both('Las prácticas de {group}: quién iba al aula cada día', "{group}'s practice classes: who went to the classroom each day"),
+    place: both('El aula', 'The classroom'),
+    week: both('Semana {week}', 'Week {week}'),
+    home: both('{division} por Webex', '{division} on Webex')
+  });
+  assert.deepEqual([course.grid.caption, course.grid.shifts, course.grid.practices, course.grid.lectures, course.grid.key], [
+    both('La grilla semanal de todas las comisiones', 'The weekly grid of every group'),
+    { M: both('Mañana', 'Morning'), T: both('Tarde', 'Afternoon') }, both('prácticas', 'practice classes'), both('teorías', 'lectures'),
+    { room: both('en el aula', 'in the classroom'), webex: both('por Webex', 'on Webex'), weekly: both('se turnan cada semana', 'they take turns every week') }
+  ]);
+  assert.deepEqual(course.code.parts, {
+    shift: both('turno {shift}', 'shift {shift}'), division: both('división {division}', 'division {division}'), numbers: both('del {first} al {last}', '{first} to {last}')
+  });
+});
+
+test('R53, R1 (S8, S19): the course had 16 groups: no text of the page counts 80', () => {
+  for (const { es, en } of pageStrings(course)) for (const text of [es, en]) assert.doesNotMatch(text, /\b80\b|ochenta|eighty/i, text);
+});
+
+test('R53, R58 (S21, S34): the app itself, with the technologies that left the panel and its capture in a window, described as there', () => {
+  const [shot] = panel('curso-inicial').shots;
+  assert.deepEqual(course.original.chips, ['Python', 'Flask', 'Jinja', 'FullCalendar', 'JavaScript', 'Bootstrap', 'jQuery'].map((name) => both(name)));
+  assert.deepEqual(course.capture, { src: 'assets/site/curso-original.webp', alt: shot.alt, caption: both('Curso Inicial 2022 - UNLP Informática'), frame: 'window' });
+});
+
+test('R53 (S1, S22, S23): its three links are the two ways back and the mail; nothing names or links the repository', () => {
+  const links = (node) => (node && typeof node === 'object' ? [...(typeof node.href === 'string' ? [node.href] : []), ...Object.values(node).flatMap(links)] : []);
+  assert.deepEqual(links(course), ['../#curso-inicial', `mailto:${PROFILE.email}`, '../#curso-inicial']);
+  assert.deepEqual(course.contact.actions.map(({ label }) => label), [both(PROFILE.email), both('Volver al portfolio', 'Back to the portfolio')]);
+  assert.doesNotMatch(JSON.stringify(course), /github|reimonlp|ingreso_info_unlp|https?:/i);
 });
 
 // ---------- R54: the Cinema CEFI page ----------
@@ -1001,7 +1075,7 @@ test('R48, R64 (S1): there are eleven project pages, Mate, Tinta y Disparate inc
   assert.deepEqual(PAGES.map((item) => item.id), ['bdd-pipeline', 'germinator', 'tareas-hogar', 'turnero', 'reibot', 'curso-inicial', 'cinema', 'pyzza', 'centro-estudiantes', 'menu', 'disparate']);
 });
 
-test('R48 (S4), R49, R52, R53, R54, R56, R57, R61: every page with sections names its sections without the number their data carries', () => {
+test('R48 (S4), R49, R52, R54, R56, R57, R61: every page with sections names its sections without the number their data carries', () => {
   assert.deepEqual(germinator.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('El gabinete', 'The cabinet'), both('Arquitectura', 'Architecture'), both('Seguridad', 'Safety'),
     both('Asesor', 'Advisor'), both('La app', 'The app'), both('Cómo está probado', 'How it is tested'), both('Con qué está hecho', 'What it is built with')
@@ -1009,10 +1083,6 @@ test('R48 (S4), R49, R52, R53, R54, R56, R57, R61: every page with sections name
   assert.deepEqual(reibot.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Moderación', 'Moderation'),
     both('La API', 'The API'), both('Con qué está hecho', 'What it is built with')
-  ]);
-  assert.deepEqual(curso.sections.map((item) => sectionName(item)), [
-    both('El problema', 'The problem'), both('Cómo se usa', 'How it is used'), both('Las reglas', 'The rules'),
-    both('Del código al calendario', 'From the code to the calendar'), both('Con qué está hecho', 'What it is built with')
   ]);
   assert.deepEqual(cinema.sections.map((item) => sectionName(item)), [
     both('El problema', 'The problem'), both('Cómo se vota', 'How the vote works'), both('Las reglas', 'The rules'), both('De Trello a la pantalla', 'From Trello to the screen'),
@@ -1032,19 +1102,6 @@ test('R48 (S4), R49, R52, R53, R54, R56, R57, R61: every page with sections name
   for (const item of PAGES) {
     for (const part of sectionsOf(item)) for (const text of Object.values(sectionName(part))) assert.doesNotMatch(text, /\d\s*·/, text);
   }
-});
-
-const curso = projectPage('curso-inicial');
-
-test('R53 (S10, S11): each Curso Inicial section carries its week label, the course week and its date, in both languages', () => {
-  assert.deepEqual(curso.sections.map((item) => item.week), [
-    { label: both('SEM 1', 'WK 1'), date: both('1/2') },
-    { label: both('SEM 2', 'WK 2'), date: both('7/2') },
-    { label: both('SEM 3', 'WK 3'), date: both('14/2') },
-    { label: both('SEM 4', 'WK 4'), date: both('21/2') },
-    { label: both('SEM 5', 'WK 5'), date: both('28/2') }
-  ]);
-  for (const item of PAGES.filter((one) => one.id !== 'curso-inicial')) assert.ok(sectionsOf(item).every((part) => !part.week), item.id);
 });
 
 // ---------- Mate, Tinta y Disparate (R64) ----------

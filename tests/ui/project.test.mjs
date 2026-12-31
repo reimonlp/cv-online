@@ -26,11 +26,11 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50, R55); any other language falls back to Spanish', () => {
-  // The name line of each part: on Tareas Hogar (R50) and on Pyzza! (R55) none has one.
+test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50, R53, R55); any other language falls back to Spanish', () => {
+  // The name line of each part: on Tareas Hogar (R50), on Pyzza! (R55) and on Curso Inicial (R53) none has one.
   const namesOf = (page) => (hasSections(page) ? page.sections.map(sectionName) : Object.values(page.moments ?? {}).map(({ mark }) => mark));
-  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all of them, eight on Tareas Hogar and five on Pyzza!.
-  const unnamed = (page) => ({ 'tareas-hogar': 8, pyzza: 5 })[page.id] ?? 2;
+  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all of them, eight on Tareas Hogar, five on Pyzza! and six on Curso Inicial.
+  const unnamed = (page) => ({ 'tareas-hogar': 8, pyzza: 5, 'curso-inicial': 6 })[page.id] ?? 2;
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
@@ -67,6 +67,20 @@ test('R55 (S1, S6): the Pyzza! page is its parts in order, each named by its hea
     assert.deepEqual(parts.map((part) => [part.id, document.getElementById(part.getAttribute('aria-labelledby')).textContent]),
       [page.bill, page.prices, page.made, page.contact].map(({ id, title }) => [id, title[language]]));
     assert.equal(document.querySelectorAll('main :is(.callout, .tag, .ticket)').length, 0);
+    for (const text of [extra.callout, extra.figures[0].label]) assert.ok(!document.body.textContent.includes(text[language]), text[language]);
+  }
+});
+
+test('R53 (S1, S6): the Curso Inicial page is its parts in order, each named by its heading, and shows no callout or figures even when its data brings them', () => {
+  const page = projectPage('curso-inicial');
+  const extra = { callout: { es: 'Otro texto', en: 'Another text' }, figures: [{ value: { es: '8', en: '8' }, label: { es: 'Otra cifra', en: 'Another figure' } }] };
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, { ...page, ...extra });
+    const [hero, ...parts] = document.querySelectorAll('main section:not(section section)');
+    assert.equal(document.getElementById(hero.getAttribute('aria-labelledby')).textContent, page.title[language]);
+    assert.deepEqual(parts.map((part) => [part.id, document.getElementById(part.getAttribute('aria-labelledby')).textContent]),
+      [page.room, page.grid, page.code, page.original, page.contact].map(({ id, title }) => [id, title[language]]));
+    assert.equal(document.querySelectorAll('main :is(.callout, .tag, .figures, .cards, .steps)').length, 0);
     for (const text of [extra.callout, extra.figures[0].label]) assert.ok(!document.body.textContent.includes(text[language]), text[language]);
   }
 });

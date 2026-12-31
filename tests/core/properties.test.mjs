@@ -321,9 +321,9 @@ test('property: every project page has both languages in every text and, when it
       const figure = page.figures[page.id === 'menu' ? 1 : 0];
       assert.equal(figure.value.en, String(used.uses.length), page.id);
     }
-    // R50: Tareas Hogar's header has its two buttons in the rows of its start.
-    const buttons = page.id === 'tareas-hogar' ? [page.start.minimum.action, page.start.first.action] : page.actions;
-    assert.ok(buttons.length > 0, page.id);
+    // R50: Tareas Hogar's header has its two buttons in the rows of its start. R53: Curso Inicial's has no link, only the button of the division.
+    const buttons = page.id === 'tareas-hogar' ? [page.start.minimum.action, page.start.first.action] : page.actions ?? [];
+    assert.equal(buttons.length > 0, page.id !== 'curso-inicial', page.id);
     for (const action of [...buttons, ...page.contact.actions, page.back]) assert.ok(action.href && action.label.es && action.label.en);
   }
 });
@@ -523,17 +523,6 @@ test('property: a section name loses its number on every page, and never changes
       }
     }
   }
-});
-
-test('property: every Curso Inicial section carries its week label and date in both languages, numbered in order', () => {
-  const page = PAGES.find((candidate) => candidate.id === 'curso-inicial');
-  const weeks = page.sections.filter((section) => section.week).map((section) => section.week);
-  assert.equal(weeks.length, 5);
-  weeks.forEach((week, index) => {
-    assert.equal(week.label.es, `SEM ${index + 1}`);
-    assert.equal(week.label.en, `WK ${index + 1}`);
-    for (const language of LANGUAGES) assert.ok(week.date[language].length > 0);
-  });
 });
 
 test('property: every image the Cinema CEFI page names is a registered one, and a billboard poster carries its alt, caption and date in both languages (D4, R54)', () => {
@@ -782,12 +771,13 @@ test('property: whatever is written, the published answer is one trimmed line of
   }
 });
 
-test('property: a project page holds sections, the moments of Mate, Tinta y Disparate, the parts of Tareas Hogar or those of Pyzza!, one and no other (R48, R50, R55, R64)', () => {
+test('property: a project page holds sections, the moments of Mate, Tinta y Disparate, the parts of Tareas Hogar, those of Pyzza! or those of Curso Inicial, one and no other (R48, R50, R53, R55, R64)', () => {
   const KINDS = {
     sections: ['sections'], moments: ['moments'],
-    chore: ['start', 'chore', 'late', 'rules', 'screens', 'removed', 'made'], pizza: ['served', 'bill', 'prices', 'made']
+    chore: ['start', 'chore', 'late', 'rules', 'screens', 'removed', 'made'], pizza: ['served', 'bill', 'prices', 'made'],
+    timetable: ['first', 'weekdays', 'months', 'modes', 'lecture', 'until', 'ask', 'month', 'subjects', 'room', 'grid', 'code', 'original']
   };
-  const kindOf = { disparate: 'moments', 'tareas-hogar': 'chore', pyzza: 'pizza' };
+  const kindOf = { disparate: 'moments', 'tareas-hogar': 'chore', pyzza: 'pizza', 'curso-inicial': 'timetable' };
   const parts = [...new Set(Object.values(KINDS).flat())];
   for (const page of PAGES) {
     const kind = kindOf[page.id] ?? 'sections';
@@ -795,7 +785,7 @@ test('property: a project page holds sections, the moments of Mate, Tinta y Disp
     assert.deepEqual(parts.filter((key) => key in page).sort(), KINDS[kind].toSorted(), page.id);
     for (const key of KINDS[kind]) assert.ok(Object.keys(page[key]).length > 0, `${page.id}: ${key}`);
   }
-  assert.ok(!('figures' in projectPage('pyzza')), 'Pyzza! has no figures');
+  for (const id of ['pyzza', 'curso-inicial']) assert.ok(!('figures' in projectPage(id)), `${id} has no figures`);
 });
 
 // ---------- R50: the row of Tareas Hogar ----------

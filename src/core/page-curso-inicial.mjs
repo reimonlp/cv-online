@@ -4,8 +4,8 @@ import { panel, t, tech } from './panels.mjs';
 import { FIRST_GROUP } from './timetable.mjs';
 
 // The Curso Inicial page, the case of the web app that published the 2022 intake timetables.
-// It does what the app did: the visitor types a group and sees
-// its month, worked out by core/timetable. It gives no usage figures and does not link the app's repository.
+// It does what the app did: the visitor types a group and sees its month, worked out by core/timetable. It gives no usage
+// figures and does not link the app's repository.
 function cursoInicialPage() {
   const project = panel('curso-inicial');
   const [timetable] = project.shots;
@@ -54,7 +54,6 @@ function cursoInicialPage() {
       caption: t('Las prácticas de {group}: quién iba al aula cada día', "{group}'s practice classes: who went to the classroom each day"),
       place: t('El aula', 'The classroom'),
       week: t('Semana {week}', 'Week {week}'),
-      division: t('División {division}', 'Division {division}'),
       home: t('{division} por Webex', '{division} on Webex')
     },
     grid: {
