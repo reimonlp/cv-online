@@ -12,7 +12,9 @@ import { assertFreshDist } from './fresh-dist.mjs';
 
 // What a project page shows past the sides of the screen. The page clips the bleed of its background,
 // so the scroll width alone would hide content cut at the edge: each element is measured, except what sits
-// in a strip that scrolls sideways, which the visitor reaches; the strip itself is measured.
+// in a strip that scrolls sideways, which the visitor reaches; the strip itself is measured. Two more of Pyzza! (R55):
+// the hero's pizza runs off the right edge on purpose, and a portion's photo is cut by its wedge, so its box is wider than
+// what shows; the crust over it is measured.
 const PAGE_OVERFLOW = `(() => {
   const inStrip = (element) => {
     for (let up = element.parentElement; up && up !== document.body; up = up.parentElement) {
@@ -21,7 +23,7 @@ const PAGE_OVERFLOW = `(() => {
     return false;
   };
   const past = [...document.body.querySelectorAll('*')].filter((element) => {
-    if (element.closest('.sr-only')) return false;
+    if (element.closest('.sr-only, .pz-served') || element.matches('.pz-portion, .pz-portion image')) return false;
     const box = element.getBoundingClientRect();
     return box.width && (box.right > innerWidth + 1 || box.left < -1) && !inStrip(element);
   });

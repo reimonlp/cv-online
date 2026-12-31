@@ -26,11 +26,11 @@ test('every project page has a shell that names its project and starts with its 
   }
 });
 
-test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50); any other language falls back to Spanish', () => {
-  // The name line of each part: on Tareas Hogar none has one (R50).
+test('every page renders its data in either language, with a layout of its own and unnumbered name lines, the marks of its moments (R64) or none (R50, R55); any other language falls back to Spanish', () => {
+  // The name line of each part: on Tareas Hogar (R50) and on Pyzza! (R55) none has one.
   const namesOf = (page) => (hasSections(page) ? page.sections.map(sectionName) : Object.values(page.moments ?? {}).map(({ mark }) => mark));
-  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all eight of Tareas Hogar.
-  const unnamed = (page) => (page.id === 'tareas-hogar' ? 8 : 2);
+  // The parts with no name line: the header and the contact, the colophon and the contact (R64), or all of them, eight on Tareas Hogar and five on Pyzza!.
+  const unnamed = (page) => ({ 'tareas-hogar': 8, pyzza: 5 })[page.id] ?? 2;
   for (const page of PAGES) for (const [asked, language] of [['es', 'es'], ['en', 'en'], [null, 'es'], ['fr', 'es']]) {
     const { document, state } = setup(asked, page);
     assert.deepEqual([document.documentElement.lang, state.language], [language, language]);
@@ -54,6 +54,37 @@ test('R50, R41 (S1, S6, S31): the Tareas Hogar page is its parts in order, each 
       [page.chore, page.late, page.rules, page.screens, page.removed, page.made, page.contact].map(({ id, title }) => [id, title[language]]));
     assert.equal(document.querySelectorAll('.th-callout, .callout, .tag').length, 0);
     for (const text of [extra.callout, extra.figures[0].label]) assert.ok(!document.body.textContent.includes(text[language]), text[language]);
+  }
+});
+
+test('R55 (S1, S6): the Pyzza! page is its parts in order, each named by its heading, and shows no callout, figures or receipt even when its data brings them', () => {
+  const page = projectPage('pyzza');
+  const extra = { callout: { es: 'Otro texto', en: 'Another text' }, figures: [{ value: { es: '8', en: '8' }, label: { es: 'Otra cifra', en: 'Another figure' } }] };
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, { ...page, ...extra });
+    const [hero, ...parts] = document.querySelectorAll('main section:not(section section)');
+    assert.equal(document.getElementById(hero.getAttribute('aria-labelledby')).textContent, 'Pyzza!');
+    assert.deepEqual(parts.map((part) => [part.id, document.getElementById(part.getAttribute('aria-labelledby')).textContent]),
+      [page.bill, page.prices, page.made, page.contact].map(({ id, title }) => [id, title[language]]));
+    assert.equal(document.querySelectorAll('main :is(.callout, .tag, .ticket)').length, 0);
+    for (const text of [extra.callout, extra.figures[0].label]) assert.ok(!document.body.textContent.includes(text[language]), text[language]);
+  }
+});
+
+test('R55, R25 (S8, S30): the Margarita\'s bill reads as label and value pairs, with the pizza cut beside it hidden from assistive technology', () => {
+  const { bill } = projectPage('pyzza');
+  const words = (node) => node.textContent.replaceAll('\u00a0', ' ');
+  for (const language of ['es', 'en']) {
+    const { document } = setup(language, projectPage('pyzza'));
+    const section = document.getElementById('cuenta');
+    const rows = [...section.querySelectorAll('dl > div')];
+    assert.deepEqual(rows.map((row) => [words(row.querySelector('dt')), ...[...row.querySelectorAll('dd')].map(words)]), [
+      ...bill.portions.map(({ name, value, note }) => [name[language], value[language], ...(note ? [note[language]] : [])]),
+      ...bill.totals.map(({ label, value, note }) => [[label, note].filter(Boolean).map((text) => text[language]).join(' '), value[language]])
+    ]);
+    assert.ok(rows.every((row) => !row.closest('[aria-hidden="true"]')), 'the bill is read');
+    for (const drawn of section.querySelectorAll('svg, .pz-card')) assert.ok(drawn.closest('[aria-hidden="true"]'), 'the pizza and its cards are not');
+    assert.equal(section.querySelectorAll('.pz-card').length, 6);
   }
 });
 
@@ -246,7 +277,7 @@ test('R57 (S32, S33, S35, S37): the Menú page states the width of its month alo
     const { document } = setup(language, page);
     // The month is wider than the other pages' windows, which keep their own width.
     assert.match(sizesOf(document, '.mn-window img'), /918px$/);
-    assert.match(sizesOf(setup(language, projectPage('pyzza')).document, '.pz-window img'), /980px, 100vw$/);
+    assert.match(sizesOf(setup(language, projectPage('pyzza')).document, '.pz-made .browser img'), /640px, 100vw$/);
     assert.equal(document.querySelectorAll('main button, main input, main dl').length, 0, 'still captures, no control and no row of figures');
     const items = [...document.querySelectorAll('.mn-list > li')];
     assert.deepEqual(items.map((item) => [item.querySelector('p').textContent, [...item.querySelectorAll('ul > li')].map((meal) => meal.textContent)]),

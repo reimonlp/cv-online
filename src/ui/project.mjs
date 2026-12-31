@@ -3,9 +3,9 @@
 // a phone capture is the panel's, still, in the site's Android phone (R45, R49).
 import { ROOT } from '../core/addresses.mjs';
 import { codeParts, openRow, sectionCall, sectionName } from '../core/page-parts.mjs';
-import { panel } from '../core/panels.mjs';
+import { panel, pesos } from '../core/panels.mjs';
 import { imageEntry, resolveLanguage } from '../core/rules.mjs';
-import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, svg, ticket, whatsapp, windowBar, wordmark } from './render.mjs';
+import { agentCase, android, arrivedIn, emphasised, enableToggle, h, image, label, languageToggle, rootOf, svg, whatsapp, windowBar, wordmark } from './render.mjs';
 
 // What holds the case on a project page: the player and the observer look it up by this.
 export const CASE_FRAME = 'main figure.case-frame';
@@ -36,8 +36,6 @@ const phone = (document, { src, alt }, language, extra = {}) =>
   android(document, image(document, src, alt[language], { sizes: PHONE_WIDTH, ...extra }, SITE));
 // A desktop capture sits in the site's window frame, titled by its caption (R43), in a television or bare; a photo sits on its own.
 const WINDOW_WIDTH = '(min-width: 960px) 640px, 100vw';
-// The hero's captures span more than the windows beside a text, and the app's screens in a row are smaller than a lone phone.
-const HERO_WINDOW_WIDTH = '(min-width: 1060px) 980px, 100vw';
 const HERO_SCREEN_WIDTH = '(min-width: 960px) 884px, 100vw';
 const VIEW_WIDTH = '(min-width: 960px) 184px, 118px';
 const still = (document, capture, language, extra = {}) => {
@@ -161,7 +159,7 @@ export function renderProjectPage(document, state, page) {
   document.querySelector('meta[name="description"]')?.setAttribute('content', page.description[language]);
 
   const { name, render } = LAYOUTS[page.id];
-  (document.querySelector('#app') ?? document.body).replaceChildren(
+  rootOf(document).replaceChildren(
     h(document, 'header', { class: 'topbar' }, link(document, page.back, language, { class: 'back' }), languageToggle(document, language, page.id)),
     h(document, 'main', { class: name }, render(document, page, language)));
   enablePageToggle(document, state, page);
@@ -244,41 +242,123 @@ export function onPageShow(document, listener) {
   document.addEventListener('project:change', () => view.removeEventListener('pageshow', listener), { once: true });
 }
 
-// Pyzza!: the panel's charcoal with its tomato and Python glows. The wordmark takes the top and the
-// costing window straightens under it; the figures read as the menu, the rules surround the receipt
-// they produce, and the chain of a price change runs left to right.
+// ---------- Pyzza!: the pizza whole, cut by what it costs, and the menu that a price moves ----------
+
+const polar = (turn, radius) => [300 + radius * Math.sin(turn * 2 * Math.PI), 300 - radius * Math.cos(turn * 2 * Math.PI)].map((value) => value.toFixed(1));
+// One pizza as a drawing, a portion for each cost. The bill beside it says the same in words.
+function cutPizza(document, portions) {
+  const cuts = portions.map(({ id, src, tone, start, end }) => {
+    const middle = (start + end) / 2;
+    const wide = end - start > .5 ? 1 : 0;
+    const arc = (radius) => `${polar(start, radius).join(' ')} A${radius} ${radius} 0 ${wide} 1 ${polar(end, radius).join(' ')}`;
+    const wedge = `M300 300 L${arc(270)} Z`;
+    const [x, y] = polar(middle, 155).map((value) => value - 215);
+    const [outX, outY] = polar(middle, 1).map((value) => (value - 300).toFixed(3));
+    return `<g class="pz-portion${tone ? ` ${tone}` : ''}" data-portion="${id}" style="--x:${outX};--y:${outY}">`
+      + (src ? `<clipPath id="cut-${id}"><path d="${wedge}"/></clipPath><image href="${SITE}${src}" x="${x}" y="${y}" width="430" height="430" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut-${id})"/><path class="crust" d="M${arc(262)}"/>`
+        : `<path class="plain" d="${wedge}"/>`) + '</g>';
+  });
+  return svg(document, `<svg viewBox="0 0 600 600" aria-hidden="true" focusable="false">${cuts.join('')}</svg>`);
+}
+// The price cards stuck on the widest portions, decoration too.
+const priceCards = (document, portions, language) => portions.filter(({ tag }) => tag).map(({ start, end, tag, value }) => {
+  const [x, y] = polar((start + end) / 2, 186).map((at) => `${(at / 6).toFixed(1)}%`);
+  return h(document, 'span', { class: 'pz-card', style: `left:${x};top:${y}` }, tag[language], h(document, 'b', {}, value[language]));
+});
+
+function pyzzaBill(document, bill, language) {
+  const say = (text) => text[language];
+  return h(document, 'section', { class: 'pz-bill', id: bill.id, 'aria-labelledby': `${bill.id}-title` },
+    h(document, 'div', { class: 'pz-inner', 'data-role': 'bill' },
+      h(document, 'div', { class: 'pz-words' },
+        h(document, 'h2', { id: `${bill.id}-title` }, say(bill.title)),
+        h(document, 'p', { class: 'pz-lead' }, say(bill.lead))),
+      h(document, 'div', { class: 'pz-cut', 'aria-hidden': 'true' }, cutPizza(document, bill.portions), priceCards(document, bill.portions, language)),
+      h(document, 'div', { class: 'pz-slip' },
+        h(document, 'dl', {}, bill.portions.map((portion) => h(document, 'div', { 'data-portion': portion.id },
+          h(document, 'dt', {}, say(portion.name)), h(document, 'dd', {}, say(portion.value)),
+          portion.note && h(document, 'dd', { class: 'pz-note' }, say(portion.note))))),
+        h(document, 'dl', { class: 'pz-totals' }, bill.totals.map((row) => h(document, 'div', {},
+          h(document, 'dt', {}, say(row.label), row.note && ' ', row.note && h(document, 'small', {}, say(row.note))), h(document, 'dd', {}, say(row.value))))))));
+}
+
+// How an ingredient at a price is shown and read, and how far along its slider the price stands. The page is drawn with the
+// first one, and ui/prices writes whichever the visitor picks and moves.
+export const priceShown = ({ name, pack, lowest, highest }, price, language) => {
+  const shown = pesos(price, 0)[language];
+  return {
+    price: shown,
+    pack: `${name[language]}, ${pack[language]}`,
+    read: `${shown} ${pack[language]}`,
+    at: `${(price - lowest) / (highest - lowest) * 100}%`
+  };
+};
+
+// The six ingredients as radios, the first one picked. They answer only once ui/prices enables them, as the slider does.
+const supplyPicker = (document, prices, language) => h(document, 'fieldset', { class: 'pz-supplies' },
+  h(document, 'legend', { class: 'sr-only' }, prices.pick[language]),
+  prices.supplies.map((supply, index) => h(document, 'label', {},
+    h(document, 'input', { type: 'radio', name: 'supply', value: supply.id, checked: index === 0, disabled: true, autocomplete: 'off' }),
+    h(document, 'span', {}, supply.name[language]), h(document, 'span', { 'data-supply': supply.id }, pesos(supply.price, 0)[language]))));
+
+// The price of the first ingredient, large, over its slider and the sentence on what it does to the menu.
+function priceDial(document, prices, language) {
+  const [first] = prices.supplies;
+  const shown = priceShown(first, first.price, language);
+  return h(document, 'div', { class: 'pz-dial' },
+    h(document, 'p', { class: 'pz-now' }, h(document, 'b', { 'data-role': 'price-now' }, shown.price), ' ', h(document, 'span', { 'data-role': 'price-pack' }, shown.pack)),
+    h(document, 'input', { type: 'range', 'data-role': 'price', min: first.lowest, max: first.highest, value: first.price, 'aria-label': first.name[language], 'aria-valuetext': shown.read, disabled: true, autocomplete: 'off', style: `--at:${shown.at}` }),
+    h(document, 'p', { class: 'pz-says', 'data-role': 'summary' }, prices.says.start[language]));
+}
+
+// What the Margarita and two of its preparations cost to make, and the way back to the 2021 prices.
+const costsBox = (document, prices, language) => h(document, 'div', { class: 'pz-costs' },
+  h(document, 'h3', {}, prices.costsTitle[language]),
+  h(document, 'dl', {}, prices.costs.map((cost) => h(document, 'div', {}, h(document, 'dt', {}, cost.name[language]), h(document, 'dd', { 'data-cost': cost.id }, cost.value[language])))),
+  h(document, 'button', { type: 'button', class: 'pz-reset', 'data-role': 'reset', hidden: true }, prices.reset[language]));
+
+// The eleven pizzas, each with today's price and, shown once it moves, the one of 2021.
+const priceMenu = (document, prices, language) => h(document, 'div', { class: 'pz-menu' },
+  h(document, 'h3', {}, prices.menuTitle[language]),
+  h(document, 'ul', {}, prices.menu.map((dish) => h(document, 'li', { 'data-dish': dish.id },
+    image(document, dish.src, '', {}, SITE),
+    h(document, 'h4', {}, dish.name[language]), h(document, 'p', {}, dish.toppings[language]),
+    h(document, 'p', { class: 'pz-price' }, h(document, 'small', {}, `${prices.before[language]} ${pesos(dish.price, 0)[language]}`), h(document, 'b', {}, pesos(dish.price, 0)[language]))))));
+
+const pyzzaPrices = (document, prices, language) => h(document, 'section', { class: 'pz-prices', id: prices.id, 'aria-labelledby': `${prices.id}-title` },
+  h(document, 'div', { class: 'pz-inner', 'data-role': 'prices' },
+    h(document, 'div', { class: 'pz-words' },
+      h(document, 'h2', { id: `${prices.id}-title` }, prices.title[language]),
+      h(document, 'p', { class: 'pz-lead' }, prices.lead[language])),
+    h(document, 'div', { class: 'pz-bench' },
+      supplyPicker(document, prices, language),
+      priceDial(document, prices, language),
+      costsBox(document, prices, language)),
+    priceMenu(document, prices, language),
+    h(document, 'p', { class: 'sr-only', role: 'status', 'data-role': 'announced' })));
+
 function pyzzaLayout(document, page, language) {
-  const project = panel('pyzza');
-  const problem = sectionOf(page, 'problem');
-  const advisor = sectionOf(page, 'advisor');
-  const gates = sectionOf(page, 'gates');
-  const chain = sectionOf(page, 'safety');
-  const screens = sectionOf(page, 'app');
-  const stack = sectionOf(page, 'stack');
-  const [left, right] = [gates.cards.slice(0, 2), gates.cards.slice(2)];
+  const say = (text) => text[language];
+  const { served, made } = page;
   return [
     h(document, 'section', { class: 'pz-hero', 'aria-labelledby': 'pyzza-title' },
-      label(document, page, language, 'kicker'),
-      wordmark(document, project, language, 'h1'),
-      pitch(document, page, language),
-      actions(document, page.actions, language),
-      h(document, 'figure', { class: 'pz-window' }, still(document, page.capture, language, { loading: 'eager', sizes: HERO_WINDOW_WIDTH }))),
-    part(document, problem, 'pz-problem',
-      h(document, 'div', {}, heading(document, problem, language), body(document, problem, language)),
-      h(document, 'dl', { class: 'pz-menu' }, page.figures.map((figure) =>
-        h(document, 'div', {}, h(document, 'dt', {}, figure.label[language]), h(document, 'dd', {}, figure.value[language]))))),
-    part(document, advisor, '', heading(document, advisor, language),
-      steps(document, 'pz-steps', advisor.steps, language),
-      h(document, 'figure', { class: 'pz-table' }, still(document, advisor.capture, language))),
-    part(document, gates, '', heading(document, gates, language), lead(document, gates, language),
-      h(document, 'div', { class: 'pz-rules' },
-        titledList(document, 'ul', undefined, left, language),
-        ticket(document, gates.receipt, language),
-        titledList(document, 'ul', undefined, right, language))),
-    part(document, chain, '', heading(document, chain, language), lead(document, chain, language),
-      titledList(document, 'ol', 'pz-chain', chain.cuts, language)),
-    part(document, screens, '', heading(document, screens, language), screenList(document, 'pz-screens', screens.screens, language)),
-    part(document, stack, '', heading(document, stack, language), builtWith(document, stack, language)),
+      h(document, 'div', { class: 'pz-copy' },
+        label(document, page, language, 'kicker'),
+        wordmark(document, panel('pyzza'), language, 'h1'),
+        pitch(document, page, language),
+        actions(document, page.actions, language)),
+      h(document, 'figure', { class: 'pz-served' },
+        image(document, served.src, say(served.alt), { loading: 'eager', fetchpriority: 'high' }, SITE),
+        h(document, 'figcaption', { class: 'pz-card' }, say(served.name), h(document, 'b', {}, say(served.price)), h(document, 'small', {}, say(served.when))))),
+    pyzzaBill(document, page.bill, language),
+    pyzzaPrices(document, page.prices, language),
+    h(document, 'section', { class: 'pz-made', id: made.id, 'aria-labelledby': `${made.id}-title` },
+      h(document, 'div', { class: 'pz-inner' },
+        h(document, 'div', { class: 'pz-words' },
+          h(document, 'h2', { id: `${made.id}-title` }, say(made.title)),
+          made.texts.map((text) => h(document, 'p', { class: 'pz-lead' }, say(text))),
+          h(document, 'p', { class: 'pz-with' }, made.chips.map(say).join(' · '))),
+        made.windows.map((capture) => h(document, 'figure', {}, still(document, capture, language))))),
     contact(document, page.contact, language)
   ];
 }

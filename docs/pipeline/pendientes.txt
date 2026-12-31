@@ -1,7 +1,0 @@
-first-frame
-panels-variety
-project-page
-pyzza-page
-pyzza-panel
-reibot-page
-view-transition

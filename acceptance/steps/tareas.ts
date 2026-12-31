@@ -2,70 +2,27 @@
 // does in a row of the app, under the clock and the time zone a scenario sets. The row is found by what it holds and shows,
 // its words are src/core's data and what a sentence does not say comes from oracle.ts. The steps every project page shares
 // are project.ts's.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { normalize } from 'node:path';
-import { JSDOM } from 'jsdom';
 import { panel } from '../../src/core/panels.mjs';
-import { pageStrings, projectPage } from '../../src/core/pages.mjs';
-import { STORAGE_KEYS } from '../../src/core/rules.mjs';
-import { CLOCK_ZONES, HOME_ZONE, TAREAS_COLOURS, TAREAS_COMPLETION, TAREAS_LATER_TEXTS, TAREAS_PARTS, TAREAS_TYPEFACE_FILES, coloursIn, columnsOf, faded, hexOf, over, ratio } from '../oracle';
-import { builtFile } from './built';
+import { pageStrings } from '../../src/core/pages.mjs';
+import { CLOCK_ZONES, HOME_ZONE, TAREAS_COLOURS, TAREAS_COMPLETION, TAREAS_LATER_TEXTS, TAREAS_PARTS, TAREAS_TYPEFACE_FILES, columnsOf } from '../oracle';
 import { momentIn } from './clock';
 import { faceOf } from './font-files';
 import { sidesIn, turnsOf } from './layout';
-import { animates, inAccessibilityTree, reachableByTab, shownElement, spokenText, transitions } from './pieces';
+import { after, all, childOf, code, fail, holding, inTree, lastAct, measures, noAssertiveRegion, nth, one, ownPageSteps, pageKit, perform, runTimers, same, seen, sheetValue, shown, text, words, type Helpers, type Language, type StepDefinition, type World } from './own-page';
+import { animates, reachableByTab, transitions } from './pieces';
 import { typesetting } from './typeset';
-import { createWorld, keptByBrowser, placeOf, type PortfolioWorld } from './world';
-import type * as Index from './index';
 
-type World = PortfolioWorld;
-type Language = 'es' | 'en';
-type StepDefinition = { pattern: RegExp; run: (world: World, ...values: string[]) => void };
-type Helpers = Pick<typeof Index, 'words' | 'fail' | 'declared' | 'lengthDeclared' | 'laysInRow' | 'inBothLanguages' | 'chapterColour' | 'textsReachContrast' | 'inkOf' | 'backdropsOf'>;
 /** What the project pages' steps already measure. */
 interface Shared { hasFocusRing: (w: World, node: Element) => boolean; touchTarget: (w: World, node: Element, what: string) => void }
 
 const ID = 'tareas-hogar';
-const P = 'Tareas Hogar project page';
 const ORDINALS = ['first', 'second', 'third'];
-
-const fail = (message: string): never => { throw new Error(message); };
-const words = (value: string) => value.replace(/\s+/g, ' ').trim();
-const text = (node: Element | null | undefined) => words(node?.textContent ?? '');
-const same = (actual: string, expected: string, what: string) => { if (actual !== expected) fail(`${what} reads "${actual}", not "${expected}"`); };
-const all = (root: ParentNode, selector: string) => Array.from(root.querySelectorAll(selector));
-const one = (root: ParentNode, selector: string) => {
-  const found = all(root, selector);
-  return found.length === 1 ? found[0] : fail(`${found.length} elements match ${selector}`);
-};
-const nth = <T,>(items: T[], at: string | number, what: string) => items[Number(at) - 1] ?? fail(`The page has no ${what} ${at}`);
-const after = (first: Node, second: Node) => !!(first.compareDocumentPosition(second) & 4) && !first.contains(second);
-const shown = (w: World, node: Element) => shownElement(w.sheet, node, w.media);
-const sheetValue = (w: World, node: Element, property: string) => {
-  const found = w.sheet.value(node, property, w.media);
-  return found === undefined ? undefined : words(w.sheet.resolve(node, found, w.media));
-};
-// The nearest element that holds every one of them.
-const holding = (nodes: Element[]) => {
-  let found: Element = nodes[0] ?? fail('Nothing to hold');
-  while (!nodes.every((node) => found.contains(node))) found = found.parentElement!;
-  return found;
-};
-const childOf = (holder: Element, node: Element) => Array.from(holder.children).find((child) => child.contains(node)) ?? fail('A piece is not inside its holder');
+const kit = pageKit(ID, 'Tareas Hogar');
+const { P, open, data, main, part, hero, copyOf } = kit;
 
 // ---------- The page and its data ----------
-
-const open = (w: World) => {
-  if (w.kind !== 'page' || placeOf(w.dom.window.location.href).id !== ID) fail(`The ${P} is not open`);
-  return w.document;
-};
-const data = () => projectPage(ID) ?? fail(`The page data has no ${ID} page`);
-const code = (w: World): Language => (w.document.documentElement.lang === 'en' ? 'en' : 'es');
-const languageOf = (name: string): Language => (name === 'Spanish' ? 'es' : name === 'English' ? 'en' : fail(`Unknown language "${name}"`));
-const main = (w: World) => open(w).querySelector('main') ?? fail('The page has no main');
-const part = (w: World, address: string) => open(w).querySelector(`main > section${address}`) ?? fail(`The page has no part ${address}`);
-const hero = (w: World) => main(w).firstElementChild ?? fail('The page has no hero');
-const copyOf = (w: World) => one(hero(w), 'h1').parentElement!;
 
 // The words of the row in the page's language, from the data.
 const chore = (w: World) => {
@@ -88,11 +45,6 @@ const boxOf = (w: World) => one(choreOf(w), 'input[type="checkbox"]') as HTMLInp
 const historyHeading = (w: World) => one(choreOf(w), 'h3');
 const historyOf = (w: World) => historyHeading(w).parentElement!;
 const rowOf = (w: World) => holding([boxOf(w), historyOf(w)]);
-// What a node shows: its text without what is out of view.
-const seen = (w: World, node: Element): string => {
-  const read = (item: Node): string => (item.nodeType === 3 ? item.textContent ?? '' : shown(w, item as Element) ? Array.from(item.childNodes).map(read).join('') : '');
-  return words(read(node));
-};
 // The deepest elements of the row, out of its history, that show exactly this.
 const reading = (w: World, spoken: string) => {
   const found = all(rowOf(w), '*').filter((node) => !historyOf(w).contains(node) && !node.contains(historyOf(w)) && shown(w, node) && seen(w, node) === spoken);
@@ -133,62 +85,6 @@ const historyTexts = (w: World) => {
 };
 
 // ---------- What the visitor does, and what the page does about it ----------
-
-const inTree = (w: World, node: Element) => node.isConnected && inAccessibilityTree(w.sheet, node, w.media);
-// The live region a node is told through, and how: none when nothing above it is live.
-const liveOf = (node: Element | null) => {
-  for (let at = node; at; at = at.parentElement) {
-    const role = at.getAttribute('role');
-    const live = at.getAttribute('aria-live') ?? (role === 'alert' ? 'assertive' : role === 'status' || role === 'log' || at.tagName === 'OUTPUT' ? 'polite' : null);
-    if (live) return live === 'off' ? undefined : { region: at, politeness: live };
-  }
-  return undefined;
-};
-const liveRegions = (w: World) => all(open(w), '[aria-live], [role="status"], [role="alert"], [role="log"], output').filter((node) => liveOf(node)?.region === node);
-// The live regions those writes changed the text of.
-const writtenRegions = (records: MutationRecord[]) => [...new Set(records.flatMap((record) => {
-  const node = record.target.nodeType === 3 ? record.target.parentElement : (record.target as Element);
-  return liveOf(node)?.region ?? [];
-}))];
-
-interface Act { announced: { said: string; politeness: string }[]; scrolls: string[] }
-const acts = new WeakMap<World, Act>();
-
-// The timers the page has set, run as they fall due.
-const runTimers = (w: World) => {
-  for (let count = 0; count < 50 && w.timers.queue.length; count += 1) w.withTimers(() => w.runTimer());
-};
-
-// One act of the visitor on the page, with what it wrote in a live region and what moved the page. Focus on a piece that is
-// not rendered does not take, and a focused piece that goes out of view loses it, as in a browser.
-function perform(w: World, change: () => void) {
-  const { window } = w.dom;
-  const before = new Set(liveRegions(w).filter((node) => inTree(w, node)));
-  const from = w.writes().length;
-  const scrolls: string[] = [];
-  const element = window.HTMLElement.prototype;
-  const real = { focus: element.focus, into: window.Element.prototype.scrollIntoView, to: window.scrollTo, by: window.scrollBy, scroll: window.scroll };
-  element.focus = function focus(this: HTMLElement, options?: FocusOptions) {
-    if (!shown(w, this)) return;
-    if (!options?.preventScroll) scrolls.push(`focus on "${text(this) || this.tagName}" without preventScroll`);
-    real.focus.call(this, options);
-  };
-  window.Element.prototype.scrollIntoView = function scrollIntoView(this: Element) { scrolls.push(`scrollIntoView of ${this.id || this.tagName}`); };
-  for (const name of ['scrollTo', 'scrollBy', 'scroll'] as const) window[name] = () => { scrolls.push(name); };
-  try {
-    w.withTimers(change);
-    runTimers(w);
-  } finally {
-    element.focus = real.focus;
-    window.Element.prototype.scrollIntoView = real.into;
-    Object.assign(window, { scrollTo: real.to, scrollBy: real.by, scroll: real.scroll });
-  }
-  const active = w.document.activeElement as HTMLElement | null;
-  if (active && active !== w.document.body && !shown(w, active)) active.blur();
-  const announced = writtenRegions(w.writes().slice(from)).filter((node) => before.has(node) && inTree(w, node))
-    .map((node) => ({ said: spokenText(w.sheet, node, w.media), politeness: liveOf(node)!.politeness }));
-  acts.set(w, { announced, scrolls });
-}
 
 /** `press "<button>"`, `check the box` or `uncheck the box`: the focus goes to the control first, then it is activated. */
 function act(w: World, action: string) {
@@ -247,22 +143,14 @@ export function laterMoments(w: World, look: () => void) {
 
 export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
   const { declared, lengthDeclared, laysInRow } = h;
-  const { facesOf, familyOf, weightOf, sizeOf, faceFor, textHolders, takesNone, groundOf, oneColourLabel } = typesetting(h);
+  const { facesOf, familyOf, weightOf, sizeOf, textHolders, oneColourLabel } = typesetting(h);
+  const { inPlace, reversed, filled, fillOf, inkColour, fadedTextsReach, jumpButton } = measures(h);
   const step = (pattern: string, run: StepDefinition['run']): StepDefinition => ({ pattern: new RegExp(`^${pattern}$`), run });
   const zoneOf = (zone: string) => (CLOCK_ZONES.includes(zone) ? zone : fail(`Unknown time zone "${zone}"`));
   const setClock = (w: World, zone: string, now: string) => { w.clock = { zone: zoneOf(zone), now: momentIn(zone, now) }; };
   const columns = (w: World, node: Element) => (/grid$/.test(declared(w, node, 'display') ?? '') ? Math.max(1, columnsOf(declared(w, node, 'grid-template-columns') ?? '')) : 1);
-  const inPlace = (w: World, nodes: Element[]) => {
-    for (const node of nodes) for (const property of ['order', 'grid-area', 'grid-row', 'grid-row-start', 'float']) {
-      if (declared(w, node, property) !== undefined) fail(`${node.className || node.tagName} is moved by ${property}`);
-    }
-  };
   const column = (w: World, node: Element) => /^column/.test(declared(w, node, 'flex-direction') ?? declared(w, node, 'flex-flow') ?? 'row');
-  const reversed = (w: World, node: Element) => /reverse/.test(`${declared(w, node, 'flex-direction') ?? ''} ${declared(w, node, 'flex-flow') ?? ''} ${declared(w, node, 'flex-wrap') ?? ''} ${declared(w, node, 'direction') ?? ''}`);
   const END = /^(flex-end|end|right)$/;
-  const filled = (w: World, node: Element) => coloursIn(declared(w, node, 'background-color') ?? declared(w, node, 'background') ?? '').some((colour) => colour[3] > 0);
-  const fillOf = (w: World, node: Element) => hexOf(coloursIn(declared(w, node, 'background-color') ?? declared(w, node, 'background') ?? '').find((colour) => colour[3] === 1) ?? fail(`"${text(node)}" has no fill`));
-  const inkColour = (w: World, node: Element) => hexOf(h.inkOf(w, node).colours[0]);
 
   // ---------- The step's buttons on a line of their own ----------
 
@@ -320,28 +208,6 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
     if (!atTheEnd) fail('The buttons do not stand at the right end of their line');
   };
 
-  // ---------- The contrast of what is drawn faded ----------
-
-  const fadedTextsReach = (w: World, container: Element) => {
-    for (const node of textHolders(container).filter((item) => shown(w, item))) {
-      let opacity = 1;
-      let box: Element | null = null;
-      for (let at: Element | null = node; at; at = at.parentElement) {
-        if (![undefined, 'none'].includes(declared(w, at, 'filter'))) fail(`"${text(at).slice(0, 30)}" is drawn through a filter`);
-        const own = declared(w, at, 'opacity');
-        if (own === undefined || Number(own) === 1) continue;
-        opacity *= Number(own);
-        box = at;
-      }
-      if (!box) continue;
-      const around = h.backdropsOf(w, box.parentElement!);
-      for (const ink of h.inkOf(w, node).colours) for (const inside of h.backdropsOf(w, node)) for (const under of around) {
-        const got = ratio(faded(over(ink, inside), under, opacity), faded(inside, under, opacity));
-        if (got < 4.5) fail(`"${text(node).slice(0, 40)}" reaches ${got.toFixed(2)} to 1 as painted, at an opacity of ${opacity}`);
-      }
-    }
-  };
-
   const chorePieces: Record<string, (w: World) => Element[]> = {
     'back link': (w) => all(open(w), '.topbar a:not([data-role])'),
     label: (w) => all(hero(w), '.kicker'),
@@ -366,30 +232,6 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
   const screens = (w: World) => Array.from(one(part(w, '#pantallas'), 'ul, ol').children);
   const startRows = (w: World) => Array.from(one(copyOf(w), 'ul').children);
 
-  // ---------- The HTML of the build ----------
-
-  const builtHtml = (language: Language) => {
-    const { document } = new JSDOM(readFileSync(builtFile(ID, language), 'utf8')).window;
-    for (const node of all(document, 'script, style')) node.remove();
-    const texts: string[] = [];
-    const walker = document.createTreeWalker(document.documentElement, 4);
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(words(node.textContent ?? ''));
-    const attributes = all(document, '*').flatMap((node) => Array.from(node.attributes, (attribute) => words(attribute.value)));
-    // A line may hold a word in an element of its own: each element is read whole too.
-    const whole = all(document, '*').map((node) => words(node.textContent ?? ''));
-    return [...texts, ...whole, ...attributes].filter(Boolean);
-  };
-
-  // What a visitor gets of the page outside the row: each shown piece with its own text, address and description.
-  const outsideTheRow = (w: World) => all(open(w).body, '.topbar, .topbar *, main, main *').filter((node) => !rowOf(w).contains(node) && shown(w, node))
-    .map((node) => [node.tagName, words(Array.from(node.childNodes).filter((child) => child.nodeType === 3).map((child) => child.textContent).join('')),
-      node.getAttribute('href') ?? '', node.getAttribute('alt') ?? '', node.getAttribute('aria-label') ?? ''].join('|'));
-  const jumps = (w: World) => {
-    const found = all(open(w), 'main a[href^="#"]').map((link) => link.getAttribute('href')!);
-    for (const address of found) if (!open(w).getElementById(address.slice(1))) fail(`The jump to ${address} leads nowhere`);
-    return found;
-  };
-
   const layoutOf = (w: World) => {
     const reason = chore(w).reasons.flatMap((spoken) => reading(w, spoken))[0] ?? fail('The row shows no reason');
     const aside = holding([reason, historyOf(w)]);
@@ -410,7 +252,45 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
     return at < tracks && at > 0 ? 'beside' : 'under';
   };
 
+  const filledIn = (w: World, nodes: Element[], what: string) => {
+    const found = nodes.filter((node) => filled(w, node));
+    return found.length === 1 ? fillOf(w, found[0]) : fail(`${found.length} filled buttons ${what}`);
+  };
+  const own = ownPageSteps(h, kit, {
+    parts: TAREAS_PARTS,
+    groundOf: (w, name) => {
+      if (name === 'top bar') return one(open(w), '.topbar');
+      const at = TAREAS_PARTS.findIndex((item) => item.name === name);
+      if (at < 0) fail(`Unknown part "${name}"`);
+      return at ? part(w, TAREAS_PARTS[at].address) : hero(w);
+    },
+    colours: TAREAS_COLOURS,
+    pieceColours: {
+      'text of the pitch': (w) => inkColour(w, one(hero(w), '.pitch')),
+      'text of the label': (w) => inkColour(w, one(hero(w), '.kicker')),
+      'fill of the start\'s filled button': (w) => filledIn(w, startRows(w).flatMap((row) => all(row, 'a')), 'in the start'),
+      'fill of the contact\'s filled button': (w) => filledIn(w, all(part(w, '#contacto'), 'a'), 'in the contact')
+    },
+    typefaces: ['Atkinson Hyperlegible', 'JetBrains Mono'],
+    typefaceFiles: Object.values(TAREAS_TYPEFACE_FILES),
+    pieces: chorePieces,
+    pieceCounts,
+    made: '#hecha',
+    outside: { name: 'chore', node: rowOf },
+    later: TAREAS_LATER_TEXTS,
+    carried: 'the ten of the later moments of the chore',
+    exceptions: (language) => {
+      const later = TAREAS_LATER_TEXTS[language];
+      const ofChore = (pageStrings(data().chore) as Record<Language, string>[]).map((pair) => words(pair[language].replaceAll('`', '')));
+      for (const spoken of later) if (!ofChore.includes(spoken)) fail(`"${spoken}" is no text of the chore`);
+      return later;
+    },
+    htmlMayRead: (found) => { if (/^(Paso|Step):/.test(found)) fail(`The HTML opens a line with "${found}"`); }
+  });
+
   return [
+    ...own,
+
     // ---------- The clock ----------
     step('it is (<now>|\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}) where I am', (w, now) => setClock(w, HOME_ZONE, now)),
     step('it is (<now>|\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}) in (\\S+), where I am', (w, now, zone) => setClock(w, zone, now)),
@@ -425,25 +305,10 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
     }),
 
     // ---------- Scripts ----------
-    step(`the scripts of the ${P} are (<state>|off|still loading)`, (w, state) => {
-      if (state === 'off') w.scriptsOff = true;
-      else if (state === 'still loading') w.moduleHeld = true;
-      else fail(`Unknown state "${state}"`);
-    }),
     step(`the box and every button of the chore of the ${P} are disabled`, (w) => {
       const controls = all(choreOf(w), 'input, button') as HTMLInputElement[];
       if (!controls.includes(boxOf(w)) || controls.filter((node) => node.tagName === 'BUTTON' && shown(w, node)).length < 2) fail('The row has not its box and its buttons');
       for (const node of controls) if (!node.disabled) fail(`${text(node) || 'The box'} is not disabled`);
-    }),
-    step(`everything outside the chore of the ${P} is as with scripts, its jumps included`, (w) => {
-      const running = createWorld();
-      running.storage.set(STORAGE_KEYS.language, code(w));
-      running.media = { ...w.media };
-      running.openPage(ID);
-      const [still, live] = [outsideTheRow(w), outsideTheRow(running)];
-      const at = live.findIndex((item, index) => item !== still[index]);
-      if (at >= 0 || still.length !== live.length) fail(`Without scripts the page differs: "${still[at]}" instead of "${live[at]}" (${still.length} pieces, ${live.length} with scripts)`);
-      if (jumps(w).join() !== jumps(running).join() || !jumps(w).length) fail(`The jumps are ${jumps(w)}, with scripts ${jumps(running)}`);
     }),
 
     // ---------- The visitor's acts ----------
@@ -453,20 +318,6 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
     }),
     step(`I leave the chore of the ${P} (open|completed|completed as a minimum) at its (\\S+) step`, leave),
     step(`I (.+) in the chore of the ${P}`, act),
-    step(`I come back to the ${P} by (.+)`, (w, way) => {
-      open(w);
-      if (way === 'a reload') w.openPage(ID, w.dom.window.location.href, 'reload');
-      else if (way === 'a change of language') perform(w, () => (one(open(w), '[data-role="language-toggle"]') as HTMLElement).click());
-      else if (way === "the browser's back button, the page kept as I left it") perform(w, () => {
-        // The same document, hidden and shown again from the browser's cache.
-        for (const type of ['pagehide', 'pageshow']) {
-          const event = new w.dom.window.Event(type);
-          Object.defineProperty(event, 'persisted', { value: true });
-          w.dom.window.dispatchEvent(event);
-        }
-      });
-      else fail(`Unknown way "${way}"`);
-    }),
 
     // ---------- What the row shows ----------
     step(`the chore of the ${P} is the one task "(.+)", with its checkbox named "(.+)"`, (w, name, checkbox) => {
@@ -590,20 +441,14 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
       if (active !== wanted) fail(`Focus is on ${active === w.document.body ? 'the body' : `${active?.tagName} "${text(active)}"`}, not on ${focus}`);
     }),
     step(`the ${P} has not scrolled`, (w) => {
-      const done = acts.get(w) ?? fail('Nothing was done');
-      if (done.scrolls.length || w.scrolled.length) fail(`The page scrolled: ${[...done.scrolls, ...w.scrolled].join(', ')}`);
+      const scrolls = lastAct(w).scrolls.map((item) => `${item.kind === 'window' ? item.name : `${item.kind} of ${text(item.on) || item.on?.tagName}`}`);
+      if (scrolls.length || w.scrolled.length) fail(`The page scrolled: ${[...scrolls, ...w.scrolled].join(', ')}`);
     }),
 
     // ---------- What is announced ----------
-    step(`the ${P} has announced nothing`, (w) => {
-      runTimers(w);
-      const written = writtenRegions(w.writes()).filter((node) => inTree(w, node));
-      if (written.length) fail(`On arrival the page announced ${written.map((node) => `"${spokenText(w.sheet, node, w.media)}"`).join(' and ')}`);
-      if (liveRegions(w).some((node) => liveOf(node)!.politeness === 'assertive')) fail('The page has an assertive live region');
-    }),
     step(`the ${P} announces, politely, "(.+)" and "(.+)"`, (w, line, reason) => {
-      const done = acts.get(w) ?? fail('Nothing was done');
-      if (liveRegions(w).some((node) => liveOf(node)!.politeness === 'assertive')) fail('The page has an assertive live region');
+      const done = lastAct(w);
+      noAssertiveRegion(w);
       const polite = done.announced.filter((item) => item.politeness === 'polite').map((item) => item.said);
       for (const wanted of [line, reason]) if (!polite.some((said) => said.includes(wanted))) fail(`"${wanted}" is not announced: ${polite.map((said) => `"${said}"`).join(', ') || 'nothing is'}`);
     }),
@@ -622,89 +467,7 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
       }
     }),
 
-    // ---------- Nothing kept, nothing sent ----------
-    step(`the storage, the cookies, the address and the history of the browser are as they were on arrival`, (w) => {
-      open(w);
-      same(keptByBrowser(w), w.arrived, 'What the browser keeps');
-    }),
-    step(`the ${P} has sent nothing`, (w) => {
-      runTimers(w);
-      if (w.sent.length) fail(`The page sent ${w.sent.join(', ')}`);
-      const outside = all(open(w), '[src], [srcset], form, link[href]').filter((node) => node.tagName === 'FORM' || /(^|[\s,])(https?:)?\/\//.test(`${node.getAttribute('src') ?? ''} ${node.getAttribute('srcset') ?? ''} ${node.matches('link') ? node.getAttribute('href') : ''}`));
-      if (outside.length) fail(`The page holds ${outside[0].outerHTML.slice(0, 80)}`);
-    }),
-
-    // ---------- The HTML of the build ----------
-    step(`no text of the HTML of the ${P} in (.+) reads "(.+)"`, (w, language, spoken) => {
-      const own = languageOf(language);
-      if (!TAREAS_LATER_TEXTS[own].includes(spoken)) fail(`"${spoken}" is none of the ten texts of a later moment`);
-      for (const found of builtHtml(own)) {
-        if (found === spoken) fail(`The HTML reads "${spoken}"`);
-        if (/^(Paso|Step):/.test(found)) fail(`The HTML opens a line with "${found}"`);
-      }
-    }),
-    step(`the HTML of the ${P} in (.+) carries every text of its page data but the ten of the later moments of the chore`, (w, language) => {
-      const own = languageOf(language);
-      const later = TAREAS_LATER_TEXTS[own];
-      const texts = (node: unknown) => (pageStrings(node) as Record<Language, string>[]).map((pair) => words(pair[own].replaceAll('`', '')));
-      const ofChore = texts(data().chore);
-      for (const spoken of later) if (!ofChore.includes(spoken)) fail(`"${spoken}" is no text of the chore`);
-      const read = builtHtml(own).join('\n');
-      for (const wanted of texts(data())) if (!later.includes(wanted) && !read.includes(wanted)) fail(`The HTML does not carry "${wanted}"`);
-    }),
-
-    // ---------- Data ----------
-    step(`the page data of the ${P} in src/core has the part "(.+)"`, (w, name) => {
-      open(w);
-      const found = (data() as unknown as Record<string, unknown>)[name];
-      if (!found || typeof found !== 'object') fail(`The page data has no ${name}`);
-    }),
-    step(`the page data of the ${P} in src/core holds neither sections, figures nor a callout`, (w) => {
-      open(w);
-      for (const key of ['sections', 'figures', 'callout']) if (key in data()) fail(`The data holds ${key}`);
-      const callout = panel(ID).callout;
-      if ((pageStrings(data()) as Record<Language, string>[]).some((pair) => pair.es === callout.es || pair.en === callout.en)) fail('The data holds the panel\'s callout');
-    }),
-
     // ---------- Grounds, colours and type ----------
-    step(`the (.+) of the ${P} stands on (#[0-9a-f]{6}|<ground>)`, (w, name, ground) => {
-      const node = name === 'top bar' ? one(open(w), '.topbar') : (() => {
-        const at = TAREAS_PARTS.findIndex((item) => item.name === name);
-        if (at < 0) fail(`Unknown part "${name}"`);
-        return at ? part(w, TAREAS_PARTS[at].address) : hero(w);
-      })();
-      if (!TAREAS_COLOURS.includes(ground)) fail(`${ground} is no colour of the page`);
-      same(groundOf(w, node, name).found, ground, `The ground of the ${name}`);
-    }),
-    step(`the (text of the pitch|text of the label|fill of the start's filled button|fill of the contact's filled button|<piece>) of the ${P} is (#[0-9a-f]{6}|<colour>)`, (w, piece, colour) => {
-      const filledIn = (nodes: Element[], what: string) => {
-        const found = nodes.filter((node) => filled(w, node));
-        return found.length === 1 ? fillOf(w, found[0]) : fail(`${found.length} filled buttons ${what}`);
-      };
-      const read: Record<string, () => string> = {
-        'text of the pitch': () => inkColour(w, one(hero(w), '.pitch')),
-        'text of the label': () => inkColour(w, one(hero(w), '.kicker')),
-        'fill of the start\'s filled button': () => filledIn(startRows(w).flatMap((row) => all(row, 'a')), 'in the start'),
-        'fill of the contact\'s filled button': () => filledIn(all(part(w, '#contacto'), 'a'), 'in the contact')
-      };
-      if (!TAREAS_COLOURS.includes(colour)) fail(`${colour} is no colour of the page`);
-      same((read[piece] ?? fail(`Unknown piece "${piece}"`))(), colour, `The ${piece}`);
-    }),
-    step(`the ${P} declares only the (\\S+) colour scheme to the browser, with (\\S+) as its theme colour`, (w, scheme, colour) => {
-      same(one(open(w).head, 'meta[name="color-scheme"]').getAttribute('content') ?? '', scheme, 'The colour scheme it declares');
-      same(one(open(w).head, 'meta[name="theme-color"]').getAttribute('content') ?? '', colour, 'The theme colour');
-      if (one(open(w).head, 'meta[name="theme-color"]').hasAttribute('media')) fail('The theme colour holds for some preferences only');
-      const declaredSchemes = [open(w).documentElement, open(w).body, ...all(open(w), 'main, main *')].flatMap((node) => sheetValue(w, node, 'color-scheme') ?? []);
-      if (!declaredSchemes.length || declaredSchemes.some((found) => found !== scheme)) fail(`The page's styles declare ${[...new Set(declaredSchemes)].join(' and ') || 'no scheme'}`);
-    }),
-    step(`the ${P} sets its (.+) in (Atkinson Hyperlegible|JetBrains Mono|<typeface>), served from assets/fonts`, (w, piece, typeface) => {
-      const nodes = (chorePieces[piece] ?? fail(`Unknown piece "${piece}"`))(w);
-      if (nodes.length < (pieceCounts[piece] ?? 1)) fail(`The page has ${nodes.length} of the ${piece}`);
-      for (const node of nodes) {
-        if (!shown(w, node)) fail(`The ${piece} is not shown`);
-        for (const holder of [node, ...textHolders(node)]) faceFor(w, holder, typeface);
-      }
-    }),
     step(`the ${P} takes Atkinson Hyperlegible in (\\d+|<weight>) from assets/fonts/(\\S+)`, (w, weight, file) => {
       open(w);
       const path = `assets/fonts/${file}`;
@@ -718,19 +481,7 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
       if (!named.family.startsWith('Atkinson Hyperlegible') || named.weight !== Number(weight)) fail(`${path} is ${named.family}, drawn at ${named.weight}`);
       if (!textHolders(main(w)).some((node) => shown(w, node) && familyOf(w, node) === family && weightOf(w, node) === Number(weight))) fail(`No text of the page is set in the weight ${weight}`);
     }),
-    step(`no text of the (.+) is set in the typeface files of the ${P}`, (w, page) => takesNone(w, page, ID, Object.values(TAREAS_TYPEFACE_FILES))),
-
-    // ---------- The hero ----------
     step(`the label of the ${P} is in one colour, with no chapter colour`, (w) => oneColourLabel(w, one(hero(w), '.kicker'), ID)),
-    step(`the label of the ${P} is shown as it is written, not in capitals`, (w) => {
-      const label = one(hero(w), '.kicker');
-      for (const node of [label, ...all(label, '*')]) {
-        for (const property of ['text-transform', 'font-variant', 'font-variant-caps']) {
-          const found = w.sheet.inherited(node, property, w.media);
-          if (found !== undefined && !/^(none|normal)$/.test(found)) fail(`The label is drawn with ${property}: ${found}`);
-        }
-      }
-    }),
     step(`the title of the ${P} carries no logo`, (w) => {
       const title = one(open(w), 'h1');
       if (title.querySelector('img, svg, picture, i') || title.closest('a, figure')) fail('The title carries a picture');
@@ -777,27 +528,11 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
       if (weightOf(w, bold) < 600 || weightOf(w, holder) >= 600) fail(`"${lead}" is not in bold alone`);
     }),
     step(`the button of row (\\S+) of the start of the ${P} reads "(.+)", is (filled|outlined|<look>) and jumps to (\\S+)`, (w, position, label, look, address) => {
-      const link = one(nth(startRows(w), position, 'row of the start'), 'a, button');
-      same(seen(w, link), label, 'The button');
-      same(link.getAttribute('href') ?? '', address, 'The button leads to');
-      if (link.hasAttribute('target') || !open(w).getElementById(address.slice(1))) fail(`The jump does not land on ${address} in this tab`);
-      if (look !== 'filled' && look !== 'outlined') fail(`Unknown look "${look}"`);
-      if (filled(w, link) !== (look === 'filled')) fail(`The button is not ${look}`);
-      const border = `${declared(w, link, 'border') ?? ''} ${declared(w, link, 'border-color') ?? ''}`;
-      if (look === 'outlined' && (!/solid/.test(border) || !coloursIn(declared(w, link, 'border-color') ?? border).some((colour) => colour[3] > 0))) fail('The button has no outline');
+      open(w);
+      jumpButton(w, one(nth(startRows(w), position, 'row of the start'), 'a, button'), label, look, address);
     }),
 
     // ---------- The parts ----------
-    step(`part (\\S+) of the ${P} has the address (\\S+) and the heading "(.+)"`, (w, position, address, heading) => {
-      const found = nth(Array.from(main(w).children), position, 'part');
-      same(`#${found.id}`, address, `Part ${position}'s address`);
-      same(seen(w, one(found, 'h2')), heading, `Part ${position}'s heading`);
-    }),
-    step(`the lead of (\\S+) of the ${P} reads "(.+)"`, (w, address, lead) => {
-      const found = part(w, address);
-      const heading = one(found, 'h2');
-      same(seen(w, all(found, 'p').find((node) => after(heading, node)) ?? fail(`${address} has no paragraph`)), lead, `The lead of ${address}`);
-    }),
     step(`the ${P} holds, in order and only, the hero, the chore, the late date, the four rules, the screens, the removed features, how it is made and the contact`, (w) => {
       const found = Array.from(main(w).children);
       if (found.length !== TAREAS_PARTS.length || found.some((node) => node.tagName !== 'SECTION')) fail(`main holds ${found.map((node) => node.id || node.className || node.tagName).join(', ')}`);
@@ -894,22 +629,6 @@ export function tareasSteps(h: Helpers, shared: Shared): StepDefinition[] {
     }),
 
     // ---------- How it is made ----------
-    step(`paragraph (\\S+) of how the app of the ${P} is made reads "(.+)"`, (w, position, spoken) => {
-      const found = all(made(w), 'p').filter((node) => !node.querySelector('a') && node !== technologiesOf(w));
-      if (found.length !== 2) fail(`${found.length} paragraphs`);
-      same(seen(w, nth(found, position, 'paragraph')), spoken, `Paragraph ${position}`);
-    }),
-    step(`the technologies of the ${P} are one line and not chips, "(.+)"`, (w, list) => {
-      const line = technologiesOf(w);
-      same(seen(w, line), list, 'The line of technologies');
-      // A name may sit in a span of its own, so it does not break, as long as nothing draws it apart from its line.
-      if (line.matches('li')) fail('The technologies are an item of a list');
-      for (const node of [line, ...all(line, '*')]) {
-        if (node !== line && (node.tagName !== 'SPAN' || !['inline', undefined].includes(declared(w, node, 'display')))) fail('A technology is a piece of its own');
-        if (filled(w, node) || /solid|dashed|dotted/.test(declared(w, node, 'border') ?? '')) fail('A technology is drawn as a chip');
-        if (node !== line && ['padding', 'margin', 'border-radius'].some((property) => declared(w, node, property) !== undefined)) fail('A technology stands apart from its line');
-      }
-    }),
     step(`the links of how the app of the ${P} is made are, in order and only, "(.+)" to (\\S+) and "(.+)" to (\\S+)`, (w, repository, address, pipeline, page) => {
       const found = all(made(w), 'a').map((link) => `${seen(w, link)} to ${link.getAttribute('href')}`);
       same(found.join(' | '), `${repository} to ${address} | ${pipeline} to ${page}`, 'The links');

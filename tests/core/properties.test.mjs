@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGES, imageEntry, fullSize, FORBIDDEN_TEXT, LANGUAGES, PUBLIC_LINKS, hasForbiddenText, hasPhoneNumber, nextLanguage, resolveLanguage, arrivalLanguage } from '../../src/core/rules.mjs';
 import { FITTED, ZOOM, clampView, panBy, toggleZoom, zoomAt } from '../../src/core/zoom.mjs';
-import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, salePrice, splitLastWord } from '../../src/core/panels.mjs';
+import { PANELS, UI, panel, badgeParts, externalLinks, logoPlacement, panelStrings, pesos, splitLastWord } from '../../src/core/panels.mjs';
+import { MENU, PRICES, asIn2021, costToMake, costing, cutByCost, menuNews, preparationCost, priceRange, repriced, salePrice } from '../../src/core/costing.mjs';
 import { caseFrames, caseRows } from '../../src/core/pipeline.mjs';
 import { PAGES, codeParts, groupedNumber, pageStrings, sectionCall, sectionName, projectPage, shoppingNeed } from '../../src/core/pages.mjs';
 import { ANSWER_LIMIT, publishAnswer } from '../../src/core/answer.mjs';
@@ -20,6 +21,8 @@ function random(seed) {
 }
 // R64: the window Mate's panel hides as decoration, which its page describes.
 const isHiddenWindow = (page, home, src) => page.id === 'disparate' && src === home.captures.desktop;
+// R55: the photos of the portions of Pyzza!'s cut pizza and of its menu decorate what the bill and the menu say beside them.
+const isDecoration = (page, item) => page.id === 'pyzza' && [...page.bill.portions, ...page.prices.menu].includes(item);
 const between = (next, low, high) => low + next() * (high - low);
 
 test('property: resolving a language is idempotent and always yields a supported value', () => {
@@ -184,19 +187,17 @@ test('property: fullSize gives the largest file of a listed image under any path
   for (const odd of ['', undefined, null, 42, {}, 'constructor', 'assets/__proto__', 'toString']) assert.equal(fullSize(odd), null);
 });
 
-test('property: a sale price is a multiple of $50 within $25 of the margin price, and never falls as the cost rises', () => {
+test('property: a sale price is a multiple of $50 within $25 of three times the cost, and never falls as the cost rises (R55)', () => {
   const next = random(31);
   for (let i = 0; i < 500; i += 1) {
     const cost = Math.round(between(next, 0, 2000) * 100) / 100;
-    const gas = Math.round(between(next, 0, 20) * 100) / 100;
-    const margin = Math.floor(between(next, 0, 400));
-    const { withMargin, price } = salePrice({ cost, gas, margin });
+    const { withMargin, price } = salePrice(cost);
     assert.equal(price % 50, 0);
     assert.ok(Math.abs(price - withMargin) <= 25 + 1e-9);
-    assert.ok(withMargin >= cost + gas - 1e-9);
-    const higher = salePrice({ cost: cost + between(next, 0, 500), gas, margin });
+    assert.ok(Math.abs(withMargin - 3 * cost) < 1e-9);
+    const higher = salePrice(cost + between(next, 0, 500));
     assert.ok(higher.withMargin >= withMargin && higher.price >= price);
-    assert.deepEqual(salePrice({ cost, gas, margin }), { withMargin, price });
+    assert.deepEqual(salePrice(cost), { withMargin, price });
   }
 });
 
@@ -340,7 +341,7 @@ test('property: a bdd-pipeline usage row that points at a portfolio panel carrie
   assert.deepEqual(badged.filter((href) => !linked.some((use) => use.href === href)), [], 'every badged panel has its usage row');
 });
 
-test('property: every image of a project page is its panel\'s (described as there), or one that left the panels (registered and described in both languages, on no panel), a registered crop of one that names it (R55), a described photo or the seal of its panel, the window its panel hides as decoration, described here (R64), or a registered, described figure its sections declare, and every link stays relative to its folder (R48, R58)', () => {
+test('property: every image of a project page is its panel\'s (described as there), or one that left the panels (registered and described in both languages, on no panel), a registered photo that decorates Pyzza!\'s, with no description (R55), a described photo or the seal of its panel, the window its panel hides as decoration, described here (R64), or a registered, described figure its sections declare, and every link stays relative to its folder (R48, R58)', () => {
   const walk = (node, found = []) => {
     if (Array.isArray(node)) node.forEach((item) => walk(item, found));
     else if (node && typeof node === 'object') {
@@ -361,6 +362,9 @@ test('property: every image of a project page is its panel\'s (described as ther
         assert.ok(item.alt.es && item.alt.en && item.caption.es && item.caption.en, `${page.id}: ${item.src} is a described, captioned figure`);
         assert.ok(imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is registered with a narrower copy`);
       }
+      else if (item.src && isDecoration(page, item)) {
+        assert.ok(imageEntry(item.src) && !onAnyPanel(item.src) && !('alt' in item), `${page.id}: ${item.src} is a registered photo, on no panel and with no description`);
+      }
       else if (item.src && item.src === panelOf.seal?.src) {
         assert.deepEqual(item.alt, panelOf.seal.alt, `${page.id}: ${item.src} is its panel's seal, described as there`);
       }
@@ -371,14 +375,11 @@ test('property: every image of a project page is its panel\'s (described as ther
         assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is a described photo of its panel`);
       }
       else if (item.src) {
-        // A crop names the capture it was cut from, and is registered as an image of its own (R55).
-        if (item.from) assert.ok(item.src !== item.from && imageEntry(item.src)?.variants.length, `${page.id}: ${item.src} is a registered crop`);
-        const source = item.from ?? item.src;
-        const own = panelCaptures(panelOf).find((candidate) => candidate.src === source);
+        const own = panelCaptures(panelOf).find((candidate) => candidate.src === item.src);
         if (own) assert.deepEqual(item.alt, own.alt, `${page.id}: ${item.src} is described as on its panel`);
         else {
-          assert.ok(!onAnyPanel(source), `${page.id}: ${source} is another panel's capture`);
-          assert.ok(imageEntry(source), `${page.id}: ${source} is a registered image`);
+          assert.ok(!onAnyPanel(item.src), `${page.id}: ${item.src} is another panel's capture`);
+          assert.ok(imageEntry(item.src), `${page.id}: ${item.src} is a registered image`);
           assert.ok(item.alt.es && item.alt.en, `${page.id}: ${item.src} is described in both languages`);
         }
       }
@@ -436,26 +437,6 @@ test("property: a capture that draws a panel's chat names a panel of the page th
       // A projection screen shows a bare, described capture: no window header and no chat (R54).
       if (capture.frame === 'screen') assert.ok(capture.src && capture.alt?.es && capture.alt?.en && !capture.caption && !capture.of, `${page.id}: the projected ${capture.src} is described and bare`);
     }
-  }
-});
-
-test('property: a crop on a project page is part of the capture it names: no larger in either side, named after it, and described in both languages (R55)', () => {
-  const crops = [];
-  const walk = (node) => {
-    if (Array.isArray(node)) node.forEach(walk);
-    else if (node && typeof node === 'object') {
-      if (typeof node.from === 'string') crops.push(node);
-      Object.values(node).forEach(walk);
-    }
-  };
-  PAGES.forEach(walk);
-  assert.ok(crops.length >= 1, 'some page shows a crop');
-  for (const crop of crops) {
-    const [part, whole] = [imageEntry(crop.src), imageEntry(crop.from)];
-    assert.ok(part && whole, `${crop.src} and ${crop.from} are registered`);
-    assert.ok(part.width <= whole.width && part.height <= whole.height, `${crop.src} fits inside ${crop.from}`);
-    assert.ok(crop.src.replace(/\.webp$/, '').startsWith(crop.from.replace(/\.webp$/, '') + '-'), `${crop.src} is named after ${crop.from}`);
-    assert.ok(crop.alt.es && crop.alt.en, `${crop.src} is described in both languages`);
   }
 });
 
@@ -530,7 +511,7 @@ test('property: the arrival language is what resolving the stored value gives, a
   for (const error of [new Error('refused'), 'refused', null, undefined]) assert.equal(arrivalLanguage(() => { throw error; }), resolveLanguage(undefined));
 });
 
-test('property: a section name loses its number on every page, and never changes the text beyond it (R48, R49, R52, R55, R56, R57)', () => {
+test('property: a section name loses its number on every page, and never changes the text beyond it (R48, R49, R52, R56, R57)', () => {
   for (const page of PAGES) {
     for (const section of sectionsOf(page)) {
       const name = sectionName(section);
@@ -801,15 +782,20 @@ test('property: whatever is written, the published answer is one trimmed line of
   }
 });
 
-test('property: a project page holds sections, the moments of Mate, Tinta y Disparate or the parts of Tareas Hogar, one and no other (R48, R50, R64)', () => {
-  const KINDS = { sections: ['sections'], moments: ['moments'], parts: ['start', 'chore', 'late', 'rules', 'screens', 'removed', 'made'] };
-  const kindOf = { disparate: 'moments', 'tareas-hogar': 'parts' };
+test('property: a project page holds sections, the moments of Mate, Tinta y Disparate, the parts of Tareas Hogar or those of Pyzza!, one and no other (R48, R50, R55, R64)', () => {
+  const KINDS = {
+    sections: ['sections'], moments: ['moments'],
+    chore: ['start', 'chore', 'late', 'rules', 'screens', 'removed', 'made'], pizza: ['served', 'bill', 'prices', 'made']
+  };
+  const kindOf = { disparate: 'moments', 'tareas-hogar': 'chore', pyzza: 'pizza' };
+  const parts = [...new Set(Object.values(KINDS).flat())];
   for (const page of PAGES) {
     const kind = kindOf[page.id] ?? 'sections';
     assert.equal(hasSections(page), kind === 'sections', page.id);
-    for (const [name, keys] of Object.entries(KINDS)) for (const key of keys) assert.equal(Boolean(page[key]), name === kind, `${page.id}: ${key}`);
-    if (kind === 'sections') assert.ok(page.sections.length > 0, page.id);
+    assert.deepEqual(parts.filter((key) => key in page).sort(), KINDS[kind].toSorted(), page.id);
+    for (const key of KINDS[kind]) assert.ok(Object.keys(page[key]).length > 0, `${page.id}: ${key}`);
   }
+  assert.ok(!('figures' in projectPage('pyzza')), 'Pyzza! has no figures');
 });
 
 // ---------- R50: the row of Tareas Hogar ----------
@@ -953,4 +939,117 @@ test('property: in any state of the row exactly one of the open step and the day
       assert.deepEqual(choreTexts(chore, state, language), texts, 'an open row reads no moment');
     }
   }
+});
+
+// R55: what each preparation and each pizza takes of the six ingredients, from the spec's tables.
+const PREPARED = {
+  base: ['flour'], sauce: [], paparella: ['potato', 'olive', 'yeast', 'lemon'], peppers: ['olive'], ratatouille: ['tomato', 'olive'],
+  escabeche: [], onion: [], garlic: ['olive'], bechamel: ['flour'], cherry: []
+};
+const CHEESED = ['flour', ...PREPARED.paparella];
+const EVERY = [...CHEESED, 'tomato'];
+const TAKEN = {
+  margarita: EVERY, fugazza: CHEESED, ratatouille: EVERY, espinaca: CHEESED, napolitana: EVERY, choclo: ['flour'],
+  funghi: CHEESED, 'tomate-ajo': EVERY, morrones: CHEESED, escabeche: CHEESED, brocoli: CHEESED
+};
+
+// A whole price within an ingredient's range, and a mix of the six.
+const priceOf = (next, id) => {
+  const { lowest, highest } = priceRange(id);
+  return lowest + Math.floor(next() * (highest - lowest + 1));
+};
+const mix = (next) => Object.freeze(Object.fromEntries(Object.keys(PRICES).map((id) => [id, priceOf(next, id)])));
+const ENDS = ['lowest', 'highest'].map((end) => Object.freeze(Object.fromEntries(Object.keys(PRICES).map((id) => [id, priceRange(id)[end]]))));
+
+test('property: every price of the menu is a multiple of $50 within $25 of three times what the pizza costs, a cost in whole cents, at any whole prices within the ranges (R55)', () => {
+  const next = random(41);
+  for (const prices of [PRICES, ...ENDS, ...Array.from({ length: 500 }, () => mix(next))]) {
+    for (const id of MENU) {
+      const { cost, price } = costing(id, prices);
+      assert.equal(price % 50, 0, `${id}: $${price}`);
+      // The cost is told to the cent and the price comes from the sum before that: half a cent, three times over.
+      assert.ok(Math.abs(price - 3 * cost) <= 25 + 0.015 + 1e-9, `${id}: $${price} for $${cost} at ${JSON.stringify(prices)}`);
+      assert.equal(cost, Number(cost.toFixed(2)), id);
+      assert.deepEqual(costing(id, prices), { cost, price }, 'the same prices give the same figures');
+    }
+  }
+});
+
+test('property: raising the price of an ingredient lowers no cost and no price of the menu (R55)', () => {
+  const next = random(43);
+  for (let i = 0; i < 600; i += 1) {
+    const prices = mix(next);
+    const id = Object.keys(PRICES)[i % 6];
+    const { highest } = priceRange(id);
+    // By a few pesos, and by anything up to the end of the range.
+    const step = 1 + Math.floor(next() * (i % 12 < 6 ? 3 : highest));
+    const dearer = { ...prices, [id]: Math.min(highest, prices[id] + step) };
+    for (const pizza of MENU) {
+      const [was, now] = [costing(pizza, prices), costing(pizza, dearer)];
+      assert.ok(now.cost >= was.cost && now.price >= was.price, `${pizza}: ${id} from $${prices[id]} to $${dearer[id]}`);
+    }
+    for (const preparation of Object.keys(PREPARED)) for (const shares of [1, 2]) {
+      assert.ok(preparationCost(preparation, dearer, shares) >= preparationCost(preparation, prices, shares), `${preparation}: ${id}`);
+    }
+    assert.ok(costToMake('margarita', dearer) >= costToMake('margarita', prices));
+  }
+});
+
+test('property: a pizza and a preparation move with the ingredients they take, and with no other (R55)', () => {
+  const next = random(47);
+  const things = [
+    ...Object.entries(TAKEN).map(([id, takes]) => [id, takes, (prices) => costing(id, prices)]),
+    ...Object.entries(PREPARED).map(([id, takes]) => [id, takes, (prices) => ({ cost: preparationCost(id, prices) })])
+  ];
+  assert.deepEqual(Object.keys(TAKEN), MENU);
+  for (let i = 0; i < 200; i += 1) {
+    const prices = mix(next);
+    for (const [id, takes, work] of things) {
+      const others = Object.fromEntries(Object.keys(PRICES).filter((ingredient) => !takes.includes(ingredient)).map((ingredient) => [ingredient, priceOf(next, ingredient)]));
+      assert.deepEqual(work({ ...prices, ...others }), work(prices), `${id} takes none of ${Object.keys(others)}`);
+      for (const ingredient of takes) {
+        const { lowest, highest } = priceRange(ingredient);
+        assert.ok(work({ ...prices, [ingredient]: highest }).cost > work({ ...prices, [ingredient]: lowest }).cost, `${id} takes ${ingredient}`);
+      }
+    }
+  }
+});
+
+test('property: the portions of a cut pizza follow one another round the whole turn, each as wide as its share of the cost, the bill of the page among them (R55)', () => {
+  const next = random(53);
+  const lists = Array.from({ length: 300 }, () => Array.from({ length: 1 + Math.floor(next() * 20) }, (_, id) => ({ id, amount: between(next, 0.01, 500) })));
+  for (const list of [...lists, projectPage('pyzza').bill.portions]) {
+    const total = list.reduce((sum, { amount }) => sum + amount, 0);
+    const cut = cutByCost(list);
+    assert.deepEqual(cut.map(({ id, amount }) => [id, amount]), list.map(({ id, amount }) => [id, amount]), 'in the order given, nothing lost');
+    assert.equal(cut[0].start, 0);
+    assert.ok(Math.abs(cut.at(-1).end - 1) < 1e-9, `${cut.at(-1).end} turns`);
+    cut.forEach(({ start, end, amount }, at) => {
+      assert.equal(start, at ? cut[at - 1].end : 0, 'no gap and no overlap');
+      assert.ok(Math.abs(end - start - amount / total) < 1e-9, `${amount} of ${total} is ${end - start} of a turn`);
+    });
+    assert.deepEqual(cutByCost(cut), cut);
+  }
+});
+
+test('property: what the menu says of some prices counts the pizzas whose price is not that of 2021 (R55)', () => {
+  const next = random(61);
+  // Mixes of the six, and one ingredient close to its 2021 price, where the rounding absorbs the change or a few pizzas take it.
+  const near = () => {
+    const id = Object.keys(PRICES)[Math.floor(next() * 6)];
+    return { ...PRICES, [id]: PRICES[id] + Math.floor(between(next, -12, 13)) };
+  };
+  const said = new Set();
+  for (const prices of [{ ...PRICES }, ...ENDS, ...Array.from({ length: 300 }, () => mix(next)), ...Array.from({ length: 300 }, near)]) {
+    const moved = MENU.filter((id) => costing(id, prices).price !== costing(id).price);
+    const { says, count } = menuNews(prices);
+    said.add(says);
+    assert.deepEqual(repriced(prices), moved);
+    assert.equal(count, moved.length);
+    const untouched = Object.entries(PRICES).every(([id, price]) => prices[id] === price);
+    assert.equal(asIn2021(prices), untouched);
+    const expected = untouched ? 'start' : count === 0 ? 'same' : count === 1 ? 'one' : count === MENU.length ? 'all' : 'many';
+    assert.equal(says, expected, JSON.stringify(prices));
+  }
+  assert.deepEqual([...said].sort(), Object.keys(projectPage('pyzza').prices.says).sort(), 'every sentence of the page is reached');
 });

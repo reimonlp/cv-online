@@ -7,9 +7,14 @@
       "text" : "I build the portfolio"
     }, {
       "keyword" : "Then",
-      "text" : "dist/ ships es/pyzza/index.html"
+      "text" : "dist/ ships <file>",
+      "parameters" : [ "file" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "file" : "es/pyzza/index.html"
+    }, {
+      "file" : "en/pyzza/index.html"
+    } ]
   }, {
     "name" : "Pyzza! page 2",
     "steps" : [ {
@@ -36,9 +41,6 @@
       "text" : "the Pyzza! project page loads nothing from outside the site"
     }, {
       "keyword" : "And",
-      "text" : "the Pyzza! project page uses Space Grotesk, Inter and JetBrains Mono served from assets/fonts"
-    }, {
-      "keyword" : "And",
       "text" : "the Pyzza! project page has a single main landmark"
     }, {
       "keyword" : "And",
@@ -52,12 +54,34 @@
       "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow"
-    }, {
-      "keyword" : "And",
-      "text" : "the accent of the Pyzza! project page is the light blue #8bbce8"
+      "text" : "the <part> of the Pyzza! project page stands on <ground>",
+      "parameters" : [ "part", "ground" ]
     } ],
-    "examples" : [ ]
+    "examples" : [ {
+      "part" : "top bar",
+      "ground" : "#212529"
+    }, {
+      "part" : "hero",
+      "ground" : "#212529"
+    }, {
+      "part" : "cut pizza",
+      "ground" : "#212529"
+    }, {
+      "part" : "bill",
+      "ground" : "#ffffff"
+    }, {
+      "part" : "totals of the bill",
+      "ground" : "#f4b73f"
+    }, {
+      "part" : "menu part",
+      "ground" : "#8f2019"
+    }, {
+      "part" : "how it is made",
+      "ground" : "#212529"
+    }, {
+      "part" : "contact",
+      "ground" : "#f4b73f"
+    } ]
   }, {
     "name" : "Pyzza! page 5",
     "steps" : [ {
@@ -94,8 +118,7 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the Pyzza! project page is titled \"<title>\"",
-      "parameters" : [ "title" ]
+      "text" : "the Pyzza! project page is titled \"Pyzza! — reimon.dev\""
     }, {
       "keyword" : "And",
       "text" : "the Pyzza! project page has the description \"<description>\"",
@@ -106,11 +129,9 @@
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "title" : "Pyzza! — reimon.dev",
       "description" : "Pyzza!: la aplicación que calculaba el costo real de cada pizza vegana de un emprendimiento propio en La Plata. Ingredientes, preparaciones, merma, gas y margen, en un solo precio."
     }, {
       "language" : "English",
-      "title" : "Pyzza! — reimon.dev",
       "description" : "Pyzza!: the app that worked out the real cost of every vegan pizza I sold from my own business in La Plata. Ingredients, preparations, trim waste, gas and margin, in a single price."
     } ]
   }, {
@@ -158,24 +179,17 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the hero of the Pyzza! project page is centred"
-    }, {
-      "keyword" : "And",
       "text" : "the label of the Pyzza! project page reads \"<label>\"",
       "parameters" : [ "label" ]
     }, {
       "keyword" : "And",
-      "text" : "\"<chapter>\" in the label of the Pyzza! project page has the colour of the food chapter",
-      "parameters" : [ "chapter" ]
+      "text" : "the label of the Pyzza! project page is shown as it is written, not in capitals"
     }, {
       "keyword" : "And",
       "text" : "the title of the Pyzza! project page is a first-level heading reading \"Pyzza!\""
     }, {
       "keyword" : "And",
-      "text" : "the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, \"Py\" and \"zza\""
-    }, {
-      "keyword" : "And",
-      "text" : "\"Py\" in the title of the Pyzza! project page is in the light blue #8bbce8"
+      "text" : "the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, \"Py\" and \"zza!\""
     }, {
       "keyword" : "And",
       "text" : "the pitch of the Pyzza! project page reads \"<pitch>\"",
@@ -184,94 +198,11 @@
     "examples" : [ {
       "language" : "Spanish",
       "label" : "Gastronomía · Negocio propio · 2018–2022",
-      "chapter" : "Gastronomía",
-      "pitch" : "Vendía pizzas veganas con quesos vegetales de producción propia y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé Pyzza!, la aplicación que suma ingredientes, preparaciones, merma, caja y gas, y propone el precio de venta."
+      "pitch" : "Vendía pizzas veganas con quesos vegetales propios y necesitaba saber cuánto me costaba cada una de verdad. Desarrollé la aplicación que hace esa cuenta y propone el precio de venta."
     }, {
       "language" : "English",
       "label" : "Food · My own business · 2018–2022",
-      "chapter" : "Food",
-      "pitch" : "I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built Pyzza!, the app that adds up ingredients, preparations, trim waste, the box and the gas, and proposes the sale price."
-    } ]
-  }, {
-    "name" : "Pyzza! page 10",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the header of the Pyzza! project page shows the image \"<capture>\" in a window frame headed \"<header>\"",
-      "parameters" : [ "capture", "header" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of the Pyzza! project page's header is not a button"
-    }, {
-      "keyword" : "And",
-      "text" : "the window of the Pyzza! project page's header sits under the buttons, centred"
-    }, {
-      "keyword" : "And",
-      "text" : "the window of the Pyzza! project page's header is not rotated"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of the Pyzza! project page's header is shown no wider than its image"
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "header" : "Costeo · Margarita",
-      "capture" : "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio"
-    }, {
-      "size" : "768x1024",
-      "language" : "English",
-      "header" : "Costing · Margarita",
-      "capture" : "Cost of the Margarita pizza: ingredients, preparations, baking and price"
-    }, {
-      "size" : "960x900",
-      "language" : "Spanish",
-      "header" : "Costeo · Margarita",
-      "capture" : "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio"
-    }, {
-      "size" : "1440x900",
-      "language" : "English",
-      "header" : "Costing · Margarita",
-      "capture" : "Cost of the Margarita pizza: ingredients, preparations, baking and price"
-    } ]
-  }, {
-    "name" : "Pyzza! page 11",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Pyzza! project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the window of the Pyzza! project page's header is <width>px wide",
-      "parameters" : [ "width" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "width" : "350"
-    }, {
-      "size" : "768x1024",
-      "width" : "688"
-    }, {
-      "size" : "960x900",
-      "width" : "880"
-    }, {
-      "size" : "1280x720",
-      "width" : "980"
-    }, {
-      "size" : "1440x900",
-      "width" : "980"
-    }, {
-      "size" : "1920x1080",
-      "width" : "980"
+      "pitch" : "I sold vegan pizzas with plant-based cheeses of my own making, and I needed to know what each one really cost me. I built the app that does that sum and proposes the sale price."
     } ]
   }, {
     "name" : "Pyzza! page 12",
@@ -281,473 +212,34 @@
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "the header button \"<talk>\" jumps to #contacto of the Pyzza! project page",
-      "parameters" : [ "talk" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the header button \"<how>\" jumps to #advisor-title of the Pyzza! project page",
-      "parameters" : [ "how" ]
-    }, {
-      "keyword" : "And",
-      "text" : "#advisor-title of the Pyzza! project page is the heading of its section <section>",
-      "parameters" : [ "section" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "talk" : "Hablemos",
-      "how" : "Ver cómo se calcula ↓",
-      "section" : "02"
-    }, {
-      "language" : "English",
-      "talk" : "Let's talk",
-      "how" : "See how it is worked out ↓",
-      "section" : "02"
-    } ]
-  }, {
-    "name" : "Pyzza! page 13",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "figure <position> of the Pyzza! project page reads \"<number>\" with \"<line>\"",
-      "parameters" : [ "position", "number", "line" ]
-    }, {
-      "keyword" : "And",
-      "text" : "figure <position> of the Pyzza! project page is a menu line: its line, a dotted leader, then \"<number>\"",
-      "parameters" : [ "position", "number" ]
+      "text" : "header button <position> of the Pyzza! project page reads \"<button>\", is <look> and jumps to <address>",
+      "parameters" : [ "position", "button", "look", "address" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "number" : "11",
-      "line" : "pizzas en la carta, cada una con su costo"
+      "button" : "Hablemos",
+      "look" : "filled",
+      "address" : "#contacto"
     }, {
       "language" : "English",
       "position" : "1",
-      "number" : "11",
-      "line" : "pizzas on the menu, each with its cost"
+      "button" : "Let's talk",
+      "look" : "filled",
+      "address" : "#contacto"
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "number" : "12",
-      "line" : "preparaciones propias con costo por unidad"
+      "button" : "Ver la cuenta ↓",
+      "look" : "outlined",
+      "address" : "#cuenta"
     }, {
       "language" : "English",
       "position" : "2",
-      "number" : "12",
-      "line" : "house-made preparations with a cost per unit"
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "number" : "53",
-      "line" : "ingredientes con precio fechado y merma"
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "number" : "53",
-      "line" : "ingredients with a dated price and trim waste"
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "number" : "$50",
-      "line" : "el redondeo del precio de venta"
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "number" : "$50",
-      "line" : "the rounding of the sale price"
+      "button" : "See the sum ↓",
+      "look" : "outlined",
+      "address" : "#cuenta"
     } ]
-  }, {
-    "name" : "Pyzza! page 14",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the name lines of the Pyzza! project page's sections read, in order, \"<sections>\"",
-      "parameters" : [ "sections" ]
-    }, {
-      "keyword" : "And",
-      "text" : "no name line of the Pyzza! project page carries a number"
-    }, {
-      "keyword" : "And",
-      "text" : "the contact call to action closes the Pyzza! project page, with no number and name line"
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "sections" : "El problema, Cómo se usa, Las reglas, Un precio cambia, Las pantallas, Con qué está hecho"
-    }, {
-      "language" : "English",
-      "sections" : "The problem, How it is used, The rules, One price changes, The screens, What it is built with"
-    } ]
-  }, {
-    "name" : "Pyzza! page 15",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the heading of section <section> of the Pyzza! project page reads \"<heading>\"",
-      "parameters" : [ "section", "heading" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "heading" : "Cuánto cuesta una pizza de verdad"
-    }, {
-      "language" : "English",
-      "section" : "01",
-      "heading" : "What a pizza really costs"
-    }, {
-      "language" : "Spanish",
-      "section" : "02",
-      "heading" : "Del precio de la harina al de la pizza"
-    }, {
-      "language" : "English",
-      "section" : "02",
-      "heading" : "From the price of flour to the price of a pizza"
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "heading" : "Cómo se calcula el costo"
-    }, {
-      "language" : "English",
-      "section" : "03",
-      "heading" : "How the cost is worked out"
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "heading" : "De un precio nuevo a la carta"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "heading" : "From a new price to the menu"
-    }, {
-      "language" : "Spanish",
-      "section" : "05",
-      "heading" : "Recetas y preparaciones"
-    }, {
-      "language" : "English",
-      "section" : "05",
-      "heading" : "Recipes and preparations"
-    }, {
-      "language" : "Spanish",
-      "section" : "06",
-      "heading" : "Una app a medida, sin planillas"
-    }, {
-      "language" : "English",
-      "section" : "06",
-      "heading" : "A tailor-made app, no spreadsheets"
-    } ]
-  }, {
-    "name" : "Pyzza! page 16",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the body of section <section> of the Pyzza! project page reads \"<body>\"",
-      "parameters" : [ "section", "body" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "section" : "01",
-      "body" : "Una pizza vegana casera no es harina más tomate: lleva una prepizza, una salsa y un queso vegetal que son recetas en sí mismas, ingredientes que pierden peso al limpiarlos, una caja y minutos de horno a gas. Los precios de los insumos cambiaban seguido, y recalcular a mano el costo de once pizzas no se podía sostener."
-    }, {
-      "language" : "English",
-      "section" : "01",
-      "body" : "A home-made vegan pizza is not flour plus tomato: it takes a pizza base, a sauce and a plant-based cheese that are recipes in their own right, ingredients that lose weight when trimmed, a box and minutes in a gas oven. Supply prices changed often, and recalculating eleven pizzas by hand was not sustainable."
-    }, {
-      "language" : "Spanish",
-      "section" : "03",
-      "body" : "Pyzza! no guarda ningún costo: lo calcula cada vez, con el último precio de cada ingrediente y estas reglas:"
-    }, {
-      "language" : "English",
-      "section" : "03",
-      "body" : "Pyzza! stores no cost: it works it out every time, from the latest price of each ingredient and these rules:"
-    }, {
-      "language" : "Spanish",
-      "section" : "04",
-      "body" : "Un solo precio cambia y todo se recalcula, en cada página:"
-    }, {
-      "language" : "English",
-      "section" : "04",
-      "body" : "One price changes and everything is worked out again, on every page:"
-    }, {
-      "language" : "Spanish",
-      "section" : "06",
-      "body" : "Una aplicación Flask con plantillas Jinja y Bootstrap sobre MySQL. Las consultas calculan el costo de cada ingrediente con su merma, y Python arma el de cada preparación y cada pizza. Las fotos de la carta se suben desde la misma aplicación."
-    }, {
-      "language" : "English",
-      "section" : "06",
-      "body" : "A Flask app with Jinja templates and Bootstrap on MySQL. The queries work out the cost of each ingredient with its trim waste, and Python builds that of each preparation and each pizza. The menu photos are uploaded from the app itself."
-    } ]
-  }, {
-    "name" : "Pyzza! page 17",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "step <position> of section 02 of the Pyzza! project page reads \"<step>\", with \"<lead>\" in bold",
-      "parameters" : [ "position", "step", "lead" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "lead" : "Cargar.",
-      "step" : "Cargar. Cada ingrediente tiene su presentación, su unidad (gramos, mililitros o unidades) y su rendimiento: la cebolla rinde 80 %."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "lead" : "Enter.",
-      "step" : "Enter. Every ingredient has its pack size, its unit (grams, millilitres or units) and its yield: onion yields 80%."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "lead" : "Actualizar.",
-      "step" : "Actualizar. Un precio nuevo se guarda con su fecha; la lista muestra hace cuántos días se cargó cada uno y marca los que faltan."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "lead" : "Update.",
-      "step" : "Update. A new price is saved with its date; the list shows how many days ago each one was entered and flags the missing ones."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "lead" : "Armar.",
-      "step" : "Armar. Cada receta suma ingredientes y preparaciones, con su cantidad y sus minutos de horno."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "lead" : "Build.",
-      "step" : "Build. Every recipe adds up ingredients and preparations, with their amounts and its minutes in the oven."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "lead" : "Vender.",
-      "step" : "Vender. La carta pública muestra cada pizza con su foto y su precio; el detalle de costos queda detrás del inicio de sesión."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "lead" : "Sell.",
-      "step" : "Sell. The public menu shows every pizza with its photo and price; the cost breakdown stays behind the sign-in."
-    } ]
-  }, {
-    "name" : "Pyzza! page 18",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "the steps of section 02 of the Pyzza! project page have no monospace text"
-    } ],
-    "examples" : [ {
-      "language" : "Spanish"
-    }, {
-      "language" : "English"
-    } ]
-  }, {
-    "name" : "Pyzza! page 19",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "section 02 of the Pyzza! project page shows the image \"<table>\" in a window frame headed \"<header>\"",
-      "parameters" : [ "table", "header" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture"
-    }, {
-      "keyword" : "And",
-      "text" : "the portfolio does not show the capture \"<table>\"",
-      "parameters" : [ "table" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the window of section 02 of the Pyzza! project page sits under the steps"
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "language" : "Spanish",
-      "header" : "Ingredientes",
-      "table" : "Ingredientes con cantidad, rendimiento y precio"
-    }, {
-      "size" : "768x1024",
-      "language" : "English",
-      "header" : "Ingredients",
-      "table" : "Ingredients with quantity, yield and price"
-    }, {
-      "size" : "1440x900",
-      "language" : "Spanish",
-      "header" : "Ingredientes",
-      "table" : "Ingredientes con cantidad, rendimiento y precio"
-    } ]
-  }, {
-    "name" : "Pyzza! page 21",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "card <position> of section 03 of the Pyzza! project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "title" : "La merma también se paga",
-      "line" : "Cada ingrediente cuesta según lo que se usa dividido por su rendimiento: si la cebolla rinde 80 %, cada 80 g usados cuestan como 100."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "title" : "Trim waste is paid for too",
-      "line" : "Each ingredient costs what is used divided by its yield: if onion yields 80%, every 80 g used costs as much as 100."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "title" : "Recetas dentro de recetas",
-      "line" : "Una preparación tiene su propio rendimiento, como la prepizza, que rinde 4 unidades; cada pizza paga solo la parte que usa."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "title" : "Recipes inside recipes",
-      "line" : "A preparation has its own yield, like the pizza base, which makes 4 units; each pizza pays only for the part it uses."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "title" : "El gas por minuto",
-      "line" : "Cada receta y cada preparación suman el gas de sus minutos de horno, según el consumo y el precio del gas configurados."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "title" : "Gas by the minute",
-      "line" : "Every recipe and every preparation add the gas of their minutes in the oven, from the configured gas consumption and price."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "title" : "Margen y redondeo",
-      "line" : "Al costo con gas se le suma el margen configurado y el precio se redondea a los $50 más cercanos."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "title" : "Margin and rounding",
-      "line" : "The configured margin goes on top of the cost with gas, and the price is rounded to the nearest $50."
-    } ]
-  }, {
-    "name" : "Pyzza! page 22",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
-      "text" : "I open the Pyzza! project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the cards of section 03 of the Pyzza! project page sit <cards>",
-      "parameters" : [ "cards" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt of the Pyzza! project page sits <receipt>",
-      "parameters" : [ "receipt" ]
-    } ],
-    "examples" : [ {
-      "size" : "390x844",
-      "cards" : "one under the other",
-      "receipt" : "under the cards"
-    }, {
-      "size" : "768x1024",
-      "cards" : "one under the other",
-      "receipt" : "under the cards"
-    }, {
-      "size" : "959x900",
-      "cards" : "one under the other",
-      "receipt" : "under the cards"
-    }, {
-      "size" : "960x900",
-      "cards" : "two at the left and two at the right",
-      "receipt" : "in the middle of section 03, between the cards"
-    }, {
-      "size" : "1440x900",
-      "cards" : "two at the left and two at the right",
-      "receipt" : "in the middle of section 03, between the cards"
-    } ]
-  }, {
-    "name" : "Pyzza! page 23",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "item <position> of section 04 of the Pyzza! project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "title" : "Guarda el precio",
-      "line" : "MySQL agrega el precio con su fecha y lo marca como el vigente del ingrediente; el historial queda."
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "title" : "Saves the price",
-      "line" : "MySQL adds the price with its date and marks it as the ingredient's current one; the history stays."
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "title" : "Recalcula las preparaciones",
-      "line" : "Cada preparación vuelve a sumar sus ingredientes y su gas, y obtiene su costo por unidad."
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "title" : "Recalculates the preparations",
-      "line" : "Each preparation adds up its ingredients and its gas again, and gets its cost per unit."
-    }, {
-      "language" : "Spanish",
-      "position" : "3",
-      "title" : "Recalcula las pizzas",
-      "line" : "Cada pizza suma sus ingredientes, sus preparaciones, la caja y su gas."
-    }, {
-      "language" : "English",
-      "position" : "3",
-      "title" : "Recalculates the pizzas",
-      "line" : "Each pizza adds up its ingredients, its preparations, the box and its gas."
-    }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "title" : "Actualiza la carta",
-      "line" : "La carta pública muestra los nuevos precios, de la pizza más barata a la más cara."
-    }, {
-      "language" : "English",
-      "position" : "4",
-      "title" : "Updates the menu",
-      "line" : "The public menu shows the new prices, from the cheapest pizza to the dearest."
-    } ]
-  }, {
-    "name" : "Pyzza! page 24",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page with no stored language"
-    }, {
-      "keyword" : "Then",
-      "text" : "the chips of section 06 of the Pyzza! project page read, in order, \"Python, Flask, Jinja, MySQL, Bootstrap, JavaScript\""
-    } ],
-    "examples" : [ ]
   }, {
     "name" : "Pyzza! page 25",
     "steps" : [ {
@@ -811,7 +303,7 @@
       "address" : "#contacto"
     }, {
       "count" : "1",
-      "address" : "#advisor-title"
+      "address" : "#cuenta"
     }, {
       "count" : "1",
       "address" : "mailto:contacto@reimon.dev"
@@ -862,51 +354,6 @@
       "text" : "every control and link of the Pyzza! project page shows a visible focus ring when focused"
     } ],
     "examples" : [ ]
-  }, {
-    "name" : "Pyzza! page 29",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page with no stored language"
-    }, {
-      "keyword" : "When",
-      "text" : "I print the Pyzza! project page"
-    }, {
-      "keyword" : "Then",
-      "text" : "the printed page is A4 portrait with dark ink on a light background"
-    }, {
-      "keyword" : "And",
-      "text" : "every section of the Pyzza! project page is printed whole"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of the Pyzza! project page's header is printed inside its window frame, with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "the capture of section 02 of the Pyzza! project page is printed inside its window frame, with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "every screen of section 05 of the Pyzza! project page is printed inside its window frame, with its header"
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt of the Pyzza! project page is printed"
-    }, {
-      "keyword" : "And",
-      "text" : "no window of the Pyzza! project page is printed tilted"
-    }, {
-      "keyword" : "And",
-      "text" : "the <piece> of the Pyzza! project page is not printed",
-      "parameters" : [ "piece" ]
-    } ],
-    "examples" : [ {
-      "piece" : "language toggle"
-    }, {
-      "piece" : "header buttons"
-    }, {
-      "piece" : "buttons of the contact call to action"
-    }, {
-      "piece" : "red glow"
-    }, {
-      "piece" : "Python blue glow"
-    } ]
   }, {
     "name" : "Pyzza! page 30",
     "steps" : [ {
@@ -979,184 +426,617 @@
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Pyzza! page 33",
-    "steps" : [ {
-      "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
-    }, {
-      "keyword" : "Then",
-      "text" : "screen <position> of the Pyzza! project page shows the capture \"<capture>\" in a window titled \"<window>\"",
-      "parameters" : [ "position", "capture", "window" ]
-    }, {
-      "keyword" : "And",
-      "text" : "screen <position> of the Pyzza! project page reads \"<title>\" with \"<line>\"",
-      "parameters" : [ "position", "title", "line" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the portfolio does not show the capture \"<capture>\"",
-      "parameters" : [ "capture" ]
-    } ],
-    "examples" : [ {
-      "language" : "Spanish",
-      "position" : "1",
-      "window" : "Recetas",
-      "title" : "Recetas",
-      "line" : "Cada pizza con su foto, sus ingredientes y su precio de venta.",
-      "capture" : "Recetas con foto, ingredientes y precio de venta"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "window" : "Recipes",
-      "title" : "Recipes",
-      "line" : "Every pizza with its photo, its ingredients and its sale price.",
-      "capture" : "Recipes with photo, ingredients and sale price"
-    }, {
-      "language" : "Spanish",
-      "position" : "2",
-      "window" : "Preparaciones",
-      "title" : "Preparaciones",
-      "line" : "Cada preparación con su rendimiento y su costo por unidad.",
-      "capture" : "Preparaciones con su rendimiento y costo por unidad"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "window" : "Preparations",
-      "title" : "Preparations",
-      "line" : "Every preparation with its yield and its cost per unit.",
-      "capture" : "Preparations with their yield and cost per unit"
-    } ]
-  }, {
-    "name" : "Pyzza! page 34",
+    "name" : "Pyzza! page 40",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "every screen of section 05 of the Pyzza! project page is slightly tilted"
+      "text" : "the page data of the Pyzza! project page in src/core has the part \"<part>\"",
+      "parameters" : [ "part" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the page data of the Pyzza! project page in src/core holds neither sections, figures nor a callout"
+    } ],
+    "examples" : [ {
+      "part" : "served"
+    }, {
+      "part" : "bill"
+    }, {
+      "part" : "prices"
+    }, {
+      "part" : "made"
+    } ]
+  }, {
+    "name" : "Pyzza! page 41",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "part <position> of the Pyzza! project page has the address <address> and the heading \"<heading>\"",
+      "parameters" : [ "position", "address", "heading" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "2",
+      "address" : "#cuenta",
+      "heading" : "La misma pizza, cortada por lo que cuesta"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "address" : "#cuenta",
+      "heading" : "The same pizza, cut by what it costs"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "address" : "#precios",
+      "heading" : "Subí un precio y mirá la carta"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "address" : "#precios",
+      "heading" : "Raise a price and watch the menu"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "address" : "#app",
+      "heading" : "No guarda ningún costo: lo calcula cada vez"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "address" : "#app",
+      "heading" : "It stores no cost: it works it out every time"
+    } ]
+  }, {
+    "name" : "Pyzza! page 42",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! project page holds, in order and only, the hero, the bill, the menu, how it is made and the contact"
+    }, {
+      "keyword" : "And",
+      "text" : "the hero copy of the Pyzza! project page holds, in order and only, the label, the title, the pitch and the two buttons"
+    }, {
+      "keyword" : "And",
+      "text" : "the contact call to action closes the Pyzza! project page, with no number and name line"
+    }, {
+      "keyword" : "And",
+      "text" : "the Pyzza! project page has no section name lines, no figures and no callout"
     } ],
     "examples" : [ ]
   }, {
-    "name" : "Pyzza! page 35",
+    "name" : "Pyzza! page 43",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "I open the Pyzza! project page in <language>",
-      "parameters" : [ "language" ]
+      "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "section 03 of the Pyzza! project page shows the receipt with its cards"
+      "text" : "the Pyzza! project page declares only the <scheme> colour scheme to the browser, with <colour> as its theme colour",
+      "parameters" : [ "scheme", "colour" ]
+    } ],
+    "examples" : [ {
+      "scheme" : "dark",
+      "colour" : "#212529"
+    } ]
+  }, {
+    "name" : "Pyzza! page 44",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <piece> of the Pyzza! project page is <colour>",
+      "parameters" : [ "piece", "colour" ]
+    } ],
+    "examples" : [ {
+      "piece" : "chapter of the label",
+      "colour" : "#f4b73f"
+    }, {
+      "piece" : "rest of the label",
+      "colour" : "#c9ccce"
+    }, {
+      "piece" : "\"Py\" of the title",
+      "colour" : "#3776ab"
+    }, {
+      "piece" : "\"zza!\" of the title",
+      "colour" : "#6c757d"
+    } ]
+  }, {
+    "name" : "Pyzza! page 45",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the focus ring of the <control> of the Pyzza! project page is <colour>",
+      "parameters" : [ "control", "colour" ]
+    } ],
+    "examples" : [ {
+      "control" : "back link",
+      "colour" : "#f4b73f"
+    }, {
+      "control" : "filled button of the header",
+      "colour" : "#f4b73f"
+    }, {
+      "control" : "ingredient picked",
+      "colour" : "#f4b73f"
+    }, {
+      "control" : "slider",
+      "colour" : "#f4b73f"
+    }, {
+      "control" : "address button of the contact",
+      "colour" : "#212529"
+    }, {
+      "control" : "way back of the contact",
+      "colour" : "#212529"
+    } ]
+  }, {
+    "name" : "Pyzza! page 46",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! project page sets its <piece> in <typeface>, served from assets/fonts",
+      "parameters" : [ "piece", "typeface" ]
+    } ],
+    "examples" : [ {
+      "piece" : "back link",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "label",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "pitch",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "buttons of the header",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "headings of the parts",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "amounts of the bill",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "ingredients",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "price picked",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "prices of the menu",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "technologies",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "buttons of the contact",
+      "typeface" : "Archivo"
+    }, {
+      "piece" : "title",
+      "typeface" : "Inter"
+    }, {
+      "piece" : "headers of the windows",
+      "typeface" : "JetBrains Mono"
+    }, {
+      "piece" : "code of the language toggle",
+      "typeface" : "JetBrains Mono"
+    } ]
+  }, {
+    "name" : "Pyzza! page 47",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! project page takes <face> from assets/fonts/<file> alone",
+      "parameters" : [ "face", "file" ]
+    } ],
+    "examples" : [ {
+      "face" : "Archivo",
+      "file" : "archivo.woff2"
+    } ]
+  }, {
+    "name" : "Pyzza! page 48",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the <page> with no stored language",
+      "parameters" : [ "page" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the <page> is set in the typeface files of the Pyzza! project page",
+      "parameters" : [ "page" ]
+    } ],
+    "examples" : [ {
+      "page" : "portfolio"
+    }, {
+      "page" : "bdd-pipeline project page"
+    }, {
+      "page" : "Germinator project page"
+    }, {
+      "page" : "Tareas Hogar project page"
+    }, {
+      "page" : "Turnero project page"
+    }, {
+      "page" : "reiBOT project page"
+    }, {
+      "page" : "Curso Inicial project page"
+    }, {
+      "page" : "Cinema CEFI project page"
+    }, {
+      "page" : "Centro de Estudiantes project page"
+    }, {
+      "page" : "Menú project page"
+    }, {
+      "page" : "Mate, Tinta y Disparate project page"
+    } ]
+  }, {
+    "name" : "Pyzza! page 49",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! project page in <language> names <file> as its share card",
+      "parameters" : [ "language", "file" ]
     }, {
       "keyword" : "And",
-      "text" : "the receipt of the Pyzza! project page is titled \"<title>\"",
-      "parameters" : [ "title" ]
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt of the Pyzza! project page has 7 rows"
-    }, {
-      "keyword" : "And",
-      "text" : "the receipt's note of the Pyzza! project page reads \"<note>\"",
-      "parameters" : [ "note" ]
+      "text" : "the share card <file> is a picture of <width> by <height> pixels",
+      "parameters" : [ "file", "width", "height" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
-      "title" : "Margarita · costo real",
-      "note" : "Redondeado a $50 · precios de 2021"
+      "file" : "assets/og/pyzza.jpg",
+      "width" : "1200",
+      "height" : "630"
     }, {
       "language" : "English",
-      "title" : "Margarita · real cost",
-      "note" : "Rounded to $50 · Argentine pesos, 2021 prices"
+      "file" : "assets/og/en/pyzza.jpg",
+      "width" : "1200",
+      "height" : "630"
     } ]
   }, {
-    "name" : "Pyzza! page 36",
+    "name" : "Pyzza! page 50",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the Pyzza! project page in <language>",
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "row <position> of the receipt of the Pyzza! project page reads \"<label>\" and \"<amount>\"",
-      "parameters" : [ "position", "label", "amount" ]
+      "text" : "the lead of <address> of the Pyzza! project page reads \"<lead>\"",
+      "parameters" : [ "address", "lead" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "address" : "#cuenta",
+      "lead" : "El cliente ve una Margarita a $500. Pyzza! ve diez costos, y acá cada porción es tan ancha como el suyo."
+    }, {
+      "language" : "English",
+      "address" : "#cuenta",
+      "lead" : "The customer sees a Margarita for $500. Pyzza! sees ten costs, and here each portion is as wide as its own."
+    }, {
+      "language" : "Spanish",
+      "address" : "#precios",
+      "lead" : "Los insumos cambiaban de precio seguido. La app vuelve a calcular las preparaciones, las once pizzas y la carta con cada precio nuevo. Acá hace lo mismo."
+    }, {
+      "language" : "English",
+      "address" : "#precios",
+      "lead" : "Supplies changed price often. With every new price the app works out the preparations, the eleven pizzas and the menu again. Here it does the same."
+    } ]
+  }, {
+    "name" : "Pyzza! page 51",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the hero of the Pyzza! project page shows the photo \"<photo>\", a square file drawn round, as tall as wide",
+      "parameters" : [ "photo" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the price card on the pizza of the Pyzza! project page reads \"<name>\", \"<price>\" and \"<when>\"",
+      "parameters" : [ "name", "price", "when" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "photo" : "Pizza Margarita vegana con tomate, albahaca y orégano",
+      "name" : "Margarita",
+      "price" : "$500",
+      "when" : "precio de 2021"
+    }, {
+      "language" : "English",
+      "photo" : "Vegan Margarita pizza with tomato, basil and oregano",
+      "name" : "Margarita",
+      "price" : "$500",
+      "when" : "2021 price, in pesos"
+    } ]
+  }, {
+    "name" : "Pyzza! page 52",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the pizza of the hero of the Pyzza! project page sits <place> the copy",
+      "parameters" : [ "place" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "place" : "under"
+    }, {
+      "size" : "768x1024",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "place" : "under"
+    }, {
+      "size" : "960x900",
+      "place" : "at the right of"
+    }, {
+      "size" : "1024x768",
+      "place" : "at the right of"
+    }, {
+      "size" : "1440x900",
+      "place" : "at the right of"
+    } ]
+  }, {
+    "name" : "Pyzza! page 53",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "cost <position> of the bill of the Pyzza! project page is \"<cost>\" at \"<amount>\"",
+      "parameters" : [ "position", "cost", "amount" ]
     } ],
     "examples" : [ {
       "language" : "Spanish",
       "position" : "1",
-      "label" : "Ingredientes (5)",
-      "amount" : "$67,92"
+      "cost" : "Queso de papa",
+      "amount" : "$41,66"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "cost" : "Potato cheese",
+      "amount" : "$41.66"
     }, {
       "language" : "Spanish",
       "position" : "2",
-      "label" : "Preparaciones (3)",
-      "amount" : "$74,84"
+      "cost" : "Tomate",
+      "amount" : "$41,26"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "cost" : "Tomato",
+      "amount" : "$41.26"
     }, {
       "language" : "Spanish",
       "position" : "3",
-      "label" : "Caja",
+      "cost" : "Caja",
       "amount" : "$23,00"
     }, {
-      "language" : "Spanish",
-      "position" : "4",
-      "label" : "Costo",
-      "amount" : "$165,76"
-    }, {
-      "language" : "Spanish",
-      "position" : "5",
-      "label" : "Gas · 20 min de horno",
-      "amount" : "$1,06"
-    }, {
-      "language" : "Spanish",
-      "position" : "6",
-      "label" : "Con margen de 200 %",
-      "amount" : "$500,46"
-    }, {
-      "language" : "Spanish",
-      "position" : "7",
-      "label" : "Precio de venta",
-      "amount" : "$500"
-    }, {
-      "language" : "English",
-      "position" : "1",
-      "label" : "Ingredients (5)",
-      "amount" : "$67.92"
-    }, {
-      "language" : "English",
-      "position" : "2",
-      "label" : "Preparations (3)",
-      "amount" : "$74.84"
-    }, {
       "language" : "English",
       "position" : "3",
-      "label" : "Box",
+      "cost" : "Box",
       "amount" : "$23.00"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "cost" : "Prepizza",
+      "amount" : "$21,40"
     }, {
       "language" : "English",
       "position" : "4",
-      "label" : "Cost",
-      "amount" : "$165.76"
+      "cost" : "Pizza base",
+      "amount" : "$21.40"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "cost" : "Albahaca",
+      "amount" : "$17,50"
     }, {
       "language" : "English",
       "position" : "5",
-      "label" : "Gas · 20 oven minutes",
-      "amount" : "$1.06"
+      "cost" : "Basil",
+      "amount" : "$17.50"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "cost" : "Salsa de tomate",
+      "amount" : "$11,78"
     }, {
       "language" : "English",
       "position" : "6",
-      "label" : "With a 200% margin",
-      "amount" : "$500.46"
+      "cost" : "Tomato sauce",
+      "amount" : "$11.78"
+    }, {
+      "language" : "Spanish",
+      "position" : "7",
+      "cost" : "Aceite de oliva",
+      "amount" : "$5,80"
     }, {
       "language" : "English",
       "position" : "7",
-      "label" : "Sale price",
-      "amount" : "$500"
+      "cost" : "Olive oil",
+      "amount" : "$5.80"
+    }, {
+      "language" : "Spanish",
+      "position" : "8",
+      "cost" : "Orégano",
+      "amount" : "$2,96"
+    }, {
+      "language" : "English",
+      "position" : "8",
+      "cost" : "Oregano",
+      "amount" : "$2.96"
+    }, {
+      "language" : "Spanish",
+      "position" : "9",
+      "cost" : "Gas",
+      "amount" : "$1,06"
+    }, {
+      "language" : "English",
+      "position" : "9",
+      "cost" : "Gas",
+      "amount" : "$1.06"
+    }, {
+      "language" : "Spanish",
+      "position" : "10",
+      "cost" : "Sal",
+      "amount" : "$0,40"
+    }, {
+      "language" : "English",
+      "position" : "10",
+      "cost" : "Salt",
+      "amount" : "$0.40"
     } ]
   }, {
-    "name" : "Pyzza! page 37",
+    "name" : "Pyzza! page 54",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "I open the Pyzza! project page in <language>",
       "parameters" : [ "language" ]
     }, {
       "keyword" : "Then",
-      "text" : "screen readers get the receipt of the Pyzza! project page as label and value pairs"
+      "text" : "under cost <position> of the bill of the Pyzza! project page it reads \"<rule>\"",
+      "parameters" : [ "position", "rule" ]
+    }, {
+      "keyword" : "And",
+      "text" : "only four costs of the bill of the Pyzza! project page have a line under them"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "rule" : "Es otra receta. Rinde para cuatro pizzas y cada una paga su parte."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "rule" : "It is a recipe of its own. It makes enough for four pizzas, and each one pays its share."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "rule" : "Lleva 400 g y se pagan 421: el tomate rinde 95 %, y lo que se descarta también cuesta."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "rule" : "It takes 400 g and pays for 421: tomato yields 95%, and what is trimmed away costs money too."
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "rule" : "Otra receta dentro de la receta, con su propia hora de horno."
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "rule" : "Another recipe inside the recipe, with an hour of oven of its own."
+    }, {
+      "language" : "Spanish",
+      "position" : "9",
+      "rule" : "20 minutos de horno, por lo que consume y lo que vale el gas."
+    }, {
+      "language" : "English",
+      "position" : "9",
+      "rule" : "20 minutes in the oven, by what it burns and what gas costs."
+    } ]
+  }, {
+    "name" : "Pyzza! page 55",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "total <position> of the bill of the Pyzza! project page reads \"<total>\" and \"<amount>\"",
+      "parameters" : [ "position", "total", "amount" ]
+    }, {
+      "keyword" : "And",
+      "text" : "total 3 of the bill of the Pyzza! project page is in the largest type of the bill"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "total" : "Hacerla cuesta",
+      "amount" : "$166,82"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "total" : "Making it costs",
+      "amount" : "$166.82"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "total" : "Con un margen de 200 %",
+      "amount" : "$500,46"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "total" : "With a 200% margin",
+      "amount" : "$500.46"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "total" : "En la carta",
+      "amount" : "$500"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "total" : "On the menu",
+      "amount" : "$500"
+    } ]
+  }, {
+    "name" : "Pyzza! page 56",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "under total 3 of the bill of the Pyzza! project page it reads \"<rounding>\"",
+      "parameters" : [ "rounding" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the ten costs of the bill of the Pyzza! project page add up to \"<cost>\"",
+      "parameters" : [ "cost" ]
+    }, {
+      "keyword" : "And",
+      "text" : "three times the cost of the bill of the Pyzza! project page is \"<margin>\", which rounded to the nearest $50 is \"<price>\"",
+      "parameters" : [ "margin", "price" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "cost" : "$166,82",
+      "margin" : "$500,46",
+      "price" : "$500",
+      "rounding" : "redondeado a los $50 más cercanos"
+    }, {
+      "language" : "English",
+      "cost" : "$166.82",
+      "margin" : "$500.46",
+      "price" : "$500",
+      "rounding" : "rounded to the nearest $50"
+    } ]
+  }, {
+    "name" : "Pyzza! page 57",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "screen readers get the bill of the Pyzza! project page as label and value pairs"
+    }, {
+      "keyword" : "And",
+      "text" : "the cut pizza of the Pyzza! project page and its price cards are hidden from assistive technology"
     } ],
     "examples" : [ {
       "language" : "Spanish"
@@ -1164,35 +1044,146 @@
       "language" : "English"
     } ]
   }, {
-    "name" : "Pyzza! page 38",
+    "name" : "Pyzza! page 58",
     "steps" : [ {
       "keyword" : "Given",
-      "text" : "the screen is <size>",
-      "parameters" : [ "size" ]
-    }, {
-      "keyword" : "And",
       "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the steps of section 02 of the Pyzza! project page run in a row of <count>",
-      "parameters" : [ "count" ]
+      "text" : "the cut pizza of the Pyzza! project page has ten portions"
     }, {
       "keyword" : "And",
-      "text" : "the items of section 04 of the Pyzza! project page run in a row of <count>, with an arrow between each two",
-      "parameters" : [ "count" ]
+      "text" : "portion <position> of the cut pizza of the Pyzza! project page goes from <from> to <to> degrees and shows <look>",
+      "parameters" : [ "position", "from", "to", "look" ]
     } ],
     "examples" : [ {
-      "size" : "960x900",
-      "count" : "4"
+      "position" : "1",
+      "from" : "0.0",
+      "to" : "89.9",
+      "look" : "its photo"
     }, {
-      "size" : "1440x900",
-      "count" : "4"
+      "position" : "2",
+      "from" : "89.9",
+      "to" : "178.9",
+      "look" : "its photo"
     }, {
-      "size" : "1920x1080",
-      "count" : "4"
+      "position" : "3",
+      "from" : "178.9",
+      "to" : "228.6",
+      "look" : "one colour"
+    }, {
+      "position" : "4",
+      "from" : "228.6",
+      "to" : "274.8",
+      "look" : "its photo"
+    }, {
+      "position" : "5",
+      "from" : "274.8",
+      "to" : "312.5",
+      "look" : "its photo"
+    }, {
+      "position" : "6",
+      "from" : "312.5",
+      "to" : "337.9",
+      "look" : "its photo"
+    }, {
+      "position" : "7",
+      "from" : "337.9",
+      "to" : "350.5",
+      "look" : "one colour"
+    }, {
+      "position" : "8",
+      "from" : "350.5",
+      "to" : "356.8",
+      "look" : "one colour"
+    }, {
+      "position" : "9",
+      "from" : "356.8",
+      "to" : "359.1",
+      "look" : "one colour"
+    }, {
+      "position" : "10",
+      "from" : "359.1",
+      "to" : "360.0",
+      "look" : "one colour"
     } ]
   }, {
-    "name" : "Pyzza! page 39",
+    "name" : "Pyzza! page 59",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the cut pizza of the Pyzza! project page has six price cards"
+    }, {
+      "keyword" : "And",
+      "text" : "the price card on portion <position> of the cut pizza of the Pyzza! project page reads \"<name>\" and \"<amount>\"",
+      "parameters" : [ "position", "name", "amount" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "name" : "Queso",
+      "amount" : "$41,66"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "name" : "Cheese",
+      "amount" : "$41.66"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "name" : "Tomate",
+      "amount" : "$41,26"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "name" : "Tomato",
+      "amount" : "$41.26"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "name" : "Caja",
+      "amount" : "$23,00"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "name" : "Box",
+      "amount" : "$23.00"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "name" : "Prepizza",
+      "amount" : "$21,40"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "name" : "Base",
+      "amount" : "$21.40"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "name" : "Albahaca",
+      "amount" : "$17,50"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "name" : "Basil",
+      "amount" : "$17.50"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "name" : "Salsa",
+      "amount" : "$11,78"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "name" : "Sauce",
+      "amount" : "$11.78"
+    } ]
+  }, {
+    "name" : "Pyzza! page 60",
     "steps" : [ {
       "keyword" : "Given",
       "text" : "the screen is <size>",
@@ -1202,15 +1193,1831 @@
       "text" : "I open the Pyzza! project page with no stored language"
     }, {
       "keyword" : "Then",
-      "text" : "the figures of the Pyzza! project page sit <place> the body of section 01",
+      "text" : "the cut pizza of the Pyzza! project page stands <place> and <moves> while the bill goes by",
+      "parameters" : [ "place", "moves" ]
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "between the lead and the bill",
+      "moves" : "scrolls with the page"
+    }, {
+      "size" : "959x900",
+      "place" : "between the lead and the bill",
+      "moves" : "scrolls with the page"
+    }, {
+      "size" : "960x900",
+      "place" : "beside the bill",
+      "moves" : "stays in view"
+    }, {
+      "size" : "1440x900",
+      "place" : "beside the bill",
+      "moves" : "stays in view"
+    } ]
+  }, {
+    "name" : "Pyzza! page 61",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I <action> on the Pyzza! project page",
+      "parameters" : [ "action" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the portions of the Pyzza! project page pulled out, each with its line underlined in #f4b73f, are, and are only, <pulled>",
+      "parameters" : [ "pulled" ]
+    } ],
+    "examples" : [ {
+      "action" : "point at the line \"Tomate\"",
+      "pulled" : "\"Tomate\""
+    }, {
+      "action" : "point at the portion \"Caja\"",
+      "pulled" : "\"Caja\""
+    }, {
+      "action" : "point at the line \"Gas\" and then at the line \"Sal\"",
+      "pulled" : "\"Sal\""
+    }, {
+      "action" : "point at the portion \"Prepizza\" and then at the line \"Queso de papa\"",
+      "pulled" : "\"Queso de papa\""
+    }, {
+      "action" : "point at the line \"Tomate\" and then away from the bill",
+      "pulled" : "none"
+    } ]
+  }, {
+    "name" : "Pyzza! page 62",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "reduced motion is <reduced_motion>",
+      "parameters" : [ "reduced_motion" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the browser <has> scroll-driven animations",
+      "parameters" : [ "has" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the cut pizza of the Pyzza! project page is <cut>",
+      "parameters" : [ "cut" ]
+    }, {
+      "keyword" : "And",
+      "text" : "a portion pointed at on the Pyzza! project page comes out <out>",
+      "parameters" : [ "out" ]
+    } ],
+    "examples" : [ {
+      "reduced_motion" : "off",
+      "has" : "has",
+      "cut" : "cut as it scrolls into view",
+      "out" : "in a moment"
+    }, {
+      "reduced_motion" : "off",
+      "has" : "has no",
+      "cut" : "already cut",
+      "out" : "in a moment"
+    }, {
+      "reduced_motion" : "on",
+      "has" : "has",
+      "cut" : "already cut",
+      "out" : "at once"
+    }, {
+      "reduced_motion" : "on",
+      "has" : "has no",
+      "cut" : "already cut",
+      "out" : "at once"
+    } ]
+  }, {
+    "name" : "Pyzza! page 63",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the menu part of the Pyzza! project page holds, in order and only, its heading, its lead, the six ingredients, the price picked, the slider, the sentence, \"<costs>\", the button \"<reset>\" and \"<menu>\"",
+      "parameters" : [ "costs", "reset", "menu" ]
+    }, {
+      "keyword" : "And",
+      "text" : "\"<costs>\" of the Pyzza! project page holds, in order and only, \"<first>\", \"<second>\" and \"<third>\"",
+      "parameters" : [ "costs", "first", "second", "third" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "costs" : "Lo que cuesta hacer",
+      "reset" : "Volver a los precios de 2021",
+      "menu" : "La carta",
+      "first" : "Prepizza",
+      "second" : "Queso de papa",
+      "third" : "Una Margarita"
+    }, {
+      "language" : "English",
+      "costs" : "What it costs to make",
+      "reset" : "Back to the 2021 prices",
+      "menu" : "The menu",
+      "first" : "Pizza base",
+      "second" : "Potato cheese",
+      "third" : "One Margarita"
+    } ]
+  }, {
+    "name" : "Pyzza! page 64",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the menu of the Pyzza! project page stands <place> the rest of its part",
       "parameters" : [ "place" ]
     } ],
     "examples" : [ {
+      "size" : "360x640",
+      "place" : "under"
+    }, {
+      "size" : "959x900",
+      "place" : "under"
+    }, {
       "size" : "960x900",
-      "place" : "beside"
+      "place" : "at the right of"
     }, {
       "size" : "1440x900",
-      "place" : "beside"
+      "place" : "at the right of"
+    } ]
+  }, {
+    "name" : "Pyzza! page 65",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the menu part of the Pyzza! project page is as on arrival: \"<picked>\" picked, the 2021 prices, no button and nothing announced",
+      "parameters" : [ "picked" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the three costs of the Pyzza! project page read \"<base>\", \"<cheese>\" and \"<margarita>\"",
+      "parameters" : [ "base", "cheese", "margarita" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "picked" : "Harina",
+      "base" : "$21,40",
+      "cheese" : "$41,66",
+      "margarita" : "$166,82",
+      "sentence" : "Estos son los precios de 2021, en pesos."
+    }, {
+      "language" : "English",
+      "picked" : "Flour",
+      "base" : "$21.40",
+      "cheese" : "$41.66",
+      "margarita" : "$166.82",
+      "sentence" : "These are the 2021 prices, in Argentine pesos."
+    } ]
+  }, {
+    "name" : "Pyzza! page 66",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I pick \"<ingredient>\" on the Pyzza! project page",
+      "parameters" : [ "ingredient" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "ingredient <position> of the Pyzza! project page is \"<ingredient>\" at \"<price>\", the only one picked",
+      "parameters" : [ "position", "ingredient", "price" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the price picked on the Pyzza! project page reads \"<price>\" and \"<ingredient>, <pack>\"",
+      "parameters" : [ "price", "ingredient", "pack" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the slider of the Pyzza! project page stands at <price> and goes from <lowest> to <highest>",
+      "parameters" : [ "price", "lowest", "highest" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Pyzza! project page has announced nothing"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "ingredient" : "Harina",
+      "pack" : "el kilo",
+      "price" : "$45",
+      "lowest" : "$23",
+      "highest" : "$135"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "ingredient" : "Flour",
+      "pack" : "a kilo",
+      "price" : "$45",
+      "lowest" : "$23",
+      "highest" : "$135"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "ingredient" : "Papa",
+      "pack" : "el kilo",
+      "price" : "$48",
+      "lowest" : "$24",
+      "highest" : "$144"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "ingredient" : "Potato",
+      "pack" : "a kilo",
+      "price" : "$48",
+      "lowest" : "$24",
+      "highest" : "$144"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "ingredient" : "Tomate",
+      "pack" : "el kilo",
+      "price" : "$98",
+      "lowest" : "$49",
+      "highest" : "$294"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "ingredient" : "Tomato",
+      "pack" : "a kilo",
+      "price" : "$98",
+      "lowest" : "$49",
+      "highest" : "$294"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "ingredient" : "Limón",
+      "pack" : "el kilo",
+      "price" : "$150",
+      "lowest" : "$75",
+      "highest" : "$450"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "ingredient" : "Lemon",
+      "pack" : "a kilo",
+      "price" : "$150",
+      "lowest" : "$75",
+      "highest" : "$450"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "ingredient" : "Levadura nutricional",
+      "pack" : "los 200 g",
+      "price" : "$385",
+      "lowest" : "$193",
+      "highest" : "$1155"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "ingredient" : "Nutritional yeast",
+      "pack" : "for 200 g",
+      "price" : "$385",
+      "lowest" : "$193",
+      "highest" : "$1155"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "ingredient" : "Aceite de oliva",
+      "pack" : "el medio litro",
+      "price" : "$290",
+      "lowest" : "$145",
+      "highest" : "$870"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "ingredient" : "Olive oil",
+      "pack" : "a half litre",
+      "price" : "$290",
+      "lowest" : "$145",
+      "highest" : "$870"
+    } ]
+  }, {
+    "name" : "Pyzza! page 67",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "pizza <position> of the menu of the Pyzza! project page is \"<pizza>\", with \"<toppings>\", at \"<price>\"",
+      "parameters" : [ "position", "pizza", "toppings", "price" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "pizza" : "Margarita",
+      "toppings" : "Tomate, albahaca, orégano, oliva",
+      "price" : "$500"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "pizza" : "Margarita",
+      "toppings" : "Tomato, basil, oregano, olive oil",
+      "price" : "$500"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "pizza" : "Fugazza",
+      "toppings" : "Cebolla rehogada, orégano, aceitunas verdes",
+      "price" : "$550"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "pizza" : "Fugazza",
+      "toppings" : "Softened onion, oregano, green olives",
+      "price" : "$550"
+    }, {
+      "language" : "Spanish",
+      "position" : "3",
+      "pizza" : "Ratatouille",
+      "toppings" : "Confit de tomate, zucchini, cebolla y berenjena",
+      "price" : "$550"
+    }, {
+      "language" : "English",
+      "position" : "3",
+      "pizza" : "Ratatouille",
+      "toppings" : "Confit of tomato, courgette, onion and aubergine",
+      "price" : "$550"
+    }, {
+      "language" : "Spanish",
+      "position" : "4",
+      "pizza" : "Espinaca y cherry",
+      "toppings" : "Espinaca, nuez moscada, cherrys salteados",
+      "price" : "$550"
+    }, {
+      "language" : "English",
+      "position" : "4",
+      "pizza" : "Spinach and cherry tomato",
+      "toppings" : "Spinach, nutmeg, sautéed cherry tomatoes",
+      "price" : "$550"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "pizza" : "Napolitana",
+      "toppings" : "Tomate, orégano, alcaparras, aceitunas verdes",
+      "price" : "$550"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "pizza" : "Napolitana",
+      "toppings" : "Tomato, oregano, capers, green olives",
+      "price" : "$550"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "pizza" : "Choclo y verdeo",
+      "toppings" : "Salsa blanca vegana, choclo, cebolla de verdeo, aceitunas negras",
+      "price" : "$600"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "pizza" : "Corn and spring onion",
+      "toppings" : "Vegan white sauce, corn, spring onion, black olives",
+      "price" : "$600"
+    }, {
+      "language" : "Spanish",
+      "position" : "7",
+      "pizza" : "Funghi",
+      "toppings" : "Champiñones, rúcula, aceitunas negras",
+      "price" : "$600"
+    }, {
+      "language" : "English",
+      "position" : "7",
+      "pizza" : "Funghi",
+      "toppings" : "Mushrooms, rocket, black olives",
+      "price" : "$600"
+    }, {
+      "language" : "Spanish",
+      "position" : "8",
+      "pizza" : "Tomate y ajo",
+      "toppings" : "Tomate, ajo, orégano, perejil, aceitunas verdes",
+      "price" : "$600"
+    }, {
+      "language" : "English",
+      "position" : "8",
+      "pizza" : "Tomato and garlic",
+      "toppings" : "Tomato, garlic, oregano, parsley, green olives",
+      "price" : "$600"
+    }, {
+      "language" : "Spanish",
+      "position" : "9",
+      "pizza" : "Morrones asados",
+      "toppings" : "Conserva de morrón asado y ajo en aceite",
+      "price" : "$600"
+    }, {
+      "language" : "English",
+      "position" : "9",
+      "pizza" : "Roasted peppers",
+      "toppings" : "Preserved roasted pepper and garlic in oil",
+      "price" : "$600"
+    }, {
+      "language" : "Spanish",
+      "position" : "10",
+      "pizza" : "Escabeche",
+      "toppings" : "Berenjena, zanahoria, cebolla y ajo en escabeche",
+      "price" : "$600"
+    }, {
+      "language" : "English",
+      "position" : "10",
+      "pizza" : "Escabeche",
+      "toppings" : "Pickled aubergine, carrot, onion and garlic",
+      "price" : "$600"
+    }, {
+      "language" : "Spanish",
+      "position" : "11",
+      "pizza" : "Brócoli y morrón",
+      "toppings" : "Brócoli, morrón asado, ajo, aceitunas negras",
+      "price" : "$650"
+    }, {
+      "language" : "English",
+      "position" : "11",
+      "pizza" : "Broccoli and red pepper",
+      "toppings" : "Broccoli, roasted pepper, garlic, black olives",
+      "price" : "$650"
+    } ]
+  }, {
+    "name" : "Pyzza! page 68",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the three costs of the Pyzza! project page read \"<base>\", \"<cheese>\" and \"<margarita>\"",
+      "parameters" : [ "base", "cheese", "margarita" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the menu of the Pyzza! project page reads, in its order, \"<menu>\"",
+      "parameters" : [ "menu" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$46",
+      "base" : "$21,65",
+      "cheese" : "$41,66",
+      "margarita" : "$167,07",
+      "menu" : "$500, $550, $550, $550, $550, $600, $600, $600, $600, $600, $650",
+      "sentence" : "Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe."
+    }, {
+      "language" : "English",
+      "ingredient" : "Tomato",
+      "price" : "$104",
+      "base" : "$21.40",
+      "cheese" : "$41.66",
+      "margarita" : "$169.35",
+      "menu" : "$500, $550, $550, $550, $550, $600, $600, $600, $600, $600, $650",
+      "sentence" : "The cost changed, but no price on the menu did: rounding to $50 absorbs it."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Tomate",
+      "price" : "$105",
+      "base" : "$21,40",
+      "cheese" : "$41,66",
+      "margarita" : "$169,77",
+      "menu" : "$500, $550, $550, $550, $550, $600, $600, $650, $600, $600, $650",
+      "sentence" : "Cambia 1 de las 11 pizzas."
+    }, {
+      "language" : "English",
+      "ingredient" : "Potato",
+      "price" : "$24",
+      "base" : "$21.40",
+      "cheese" : "$38.33",
+      "margarita" : "$163.49",
+      "menu" : "$500, $500, $550, $550, $550, $600, $600, $600, $600, $600, $600",
+      "sentence" : "2 of the 11 pizzas change."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$108",
+      "base" : "$37,15",
+      "cheese" : "$41,66",
+      "margarita" : "$182,57",
+      "menu" : "$550, $600, $600, $600, $600, $650, $650, $650, $650, $650, $650",
+      "sentence" : "Cambian 10 de las 11 pizzas."
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$109",
+      "base" : "$37.40",
+      "cheese" : "$41.66",
+      "margarita" : "$182.82",
+      "menu" : "$550, $600, $600, $600, $600, $650, $650, $650, $650, $650, $700",
+      "sentence" : "All 11 pizzas change."
+    } ]
+  }, {
+    "name" : "Pyzza! page 69",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the three costs of the Pyzza! project page read \"<base>\", \"<cheese>\" and \"<margarita>\"",
+      "parameters" : [ "base", "cheese", "margarita" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the menu of the Pyzza! project page reads, in its order, \"<menu>\"",
+      "parameters" : [ "menu" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    } ],
+    "examples" : [ {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$23",
+      "base" : "$15.90",
+      "cheese" : "$41.66",
+      "margarita" : "$161.32",
+      "menu" : "$500, $500, $500, $550, $550, $550, $600, $600, $600, $600, $600",
+      "sentence" : "4 of the 11 pizzas change."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$135",
+      "base" : "$43,90",
+      "cheese" : "$41,66",
+      "margarita" : "$189,32",
+      "menu" : "$550, $600, $600, $600, $600, $650, $650, $700, $700, $700, $700",
+      "sentence" : "Cambian las 11 pizzas."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Papa",
+      "price" : "$24",
+      "base" : "$21,40",
+      "cheese" : "$38,33",
+      "margarita" : "$163,49",
+      "menu" : "$500, $500, $550, $550, $550, $600, $600, $600, $600, $600, $600",
+      "sentence" : "Cambian 2 de las 11 pizzas."
+    }, {
+      "language" : "English",
+      "ingredient" : "Potato",
+      "price" : "$144",
+      "base" : "$21.40",
+      "cheese" : "$54.99",
+      "margarita" : "$180.15",
+      "menu" : "$550, $550, $600, $600, $600, $600, $650, $650, $650, $650, $650",
+      "sentence" : "8 of the 11 pizzas change."
+    }, {
+      "language" : "English",
+      "ingredient" : "Tomato",
+      "price" : "$49",
+      "base" : "$21.40",
+      "cheese" : "$41.66",
+      "margarita" : "$146.19",
+      "menu" : "$450, $550, $500, $550, $500, $600, $600, $550, $600, $600, $650",
+      "sentence" : "4 of the 11 pizzas change."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Tomate",
+      "price" : "$294",
+      "base" : "$21,40",
+      "cheese" : "$41,66",
+      "margarita" : "$249,35",
+      "menu" : "$750, $550, $600, $550, $800, $600, $600, $850, $600, $600, $650",
+      "sentence" : "Cambian 4 de las 11 pizzas."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Limón",
+      "price" : "$75",
+      "base" : "$21,40",
+      "cheese" : "$36,30",
+      "margarita" : "$161,46",
+      "menu" : "$500, $500, $500, $550, $550, $600, $600, $600, $600, $600, $600",
+      "sentence" : "Cambian 3 de las 11 pizzas."
+    }, {
+      "language" : "English",
+      "ingredient" : "Lemon",
+      "price" : "$450",
+      "base" : "$21.40",
+      "cheese" : "$63.09",
+      "margarita" : "$188.25",
+      "menu" : "$550, $600, $600, $600, $600, $600, $650, $700, $700, $700, $700",
+      "sentence" : "10 of the 11 pizzas change."
+    }, {
+      "language" : "English",
+      "ingredient" : "Nutritional yeast",
+      "price" : "$193",
+      "base" : "$21.40",
+      "cheese" : "$34.46",
+      "margarita" : "$159.62",
+      "menu" : "$500, $500, $500, $550, $550, $600, $600, $600, $600, $600, $600",
+      "sentence" : "3 of the 11 pizzas change."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Levadura nutricional",
+      "price" : "$1155",
+      "base" : "$21,40",
+      "cheese" : "$70,54",
+      "margarita" : "$195,70",
+      "menu" : "$600, $600, $650, $650, $650, $600, $700, $700, $700, $700, $700",
+      "sentence" : "Cambian 10 de las 11 pizzas."
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Aceite de oliva",
+      "price" : "$145",
+      "base" : "$21,40",
+      "cheese" : "$40,94",
+      "margarita" : "$163,20",
+      "menu" : "$500, $550, $550, $550, $550, $600, $600, $600, $600, $600, $600",
+      "sentence" : "Cambia 1 de las 11 pizzas."
+    }, {
+      "language" : "English",
+      "ingredient" : "Olive oil",
+      "price" : "$870",
+      "base" : "$21.40",
+      "cheese" : "$44.56",
+      "margarita" : "$181.32",
+      "menu" : "$550, $550, $600, $550, $600, $600, $600, $700, $750, $700, $700",
+      "sentence" : "7 of the 11 pizzas change."
+    } ]
+  }, {
+    "name" : "Pyzza! page 70",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move the six ingredients of the Pyzza! project page to their <end> price",
+      "parameters" : [ "end" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the ingredients of the Pyzza! project page read, in order, \"<ingredients>\"",
+      "parameters" : [ "ingredients" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the three costs of the Pyzza! project page read \"<base>\", \"<cheese>\" and \"<margarita>\"",
+      "parameters" : [ "base", "cheese", "margarita" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the menu of the Pyzza! project page reads, in its order, \"<menu>\"",
+      "parameters" : [ "menu" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "end" : "lowest",
+      "ingredients" : "$23, $24, $49, $75, $193, $145",
+      "base" : "$15,90",
+      "cheese" : "$25,04",
+      "margarita" : "$121,17",
+      "menu" : "$350, $450, $450, $500, $400, $550, $550, $450, $550, $550, $550",
+      "sentence" : "Cambian las 11 pizzas."
+    }, {
+      "language" : "English",
+      "end" : "lowest",
+      "ingredients" : "$23, $24, $49, $75, $193, $145",
+      "base" : "$15.90",
+      "cheese" : "$25.04",
+      "margarita" : "$121.17",
+      "menu" : "$350, $450, $450, $500, $400, $550, $550, $450, $550, $550, $550",
+      "sentence" : "All 11 pizzas change."
+    }, {
+      "language" : "Spanish",
+      "end" : "highest",
+      "ingredients" : "$135, $144, $294, $450, $1155, $870",
+      "base" : "$43,90",
+      "cheese" : "$108,20",
+      "margarita" : "$349,99",
+      "menu" : "$1050, $800, $950, $800, $1100, $650, $850, $1200, $1000, $950, $1000",
+      "sentence" : "Cambian las 11 pizzas."
+    }, {
+      "language" : "English",
+      "end" : "highest",
+      "ingredients" : "$135, $144, $294, $450, $1155, $870",
+      "base" : "$43.90",
+      "cheese" : "$108.20",
+      "margarita" : "$349.99",
+      "menu" : "$1050, $800, $950, $800, $1100, $650, $850, $1200, $1000, $950, $1000",
+      "sentence" : "All 11 pizzas change."
+    } ]
+  }, {
+    "name" : "Pyzza! page 71",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the price of \"<pizza>\" on the Pyzza! project page reads \"<read>\"",
+      "parameters" : [ "pizza", "read" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ingredient" : "Limón",
+      "price" : "$398",
+      "pizza" : "Escabeche",
+      "read" : "antes $600 $650"
+    }, {
+      "language" : "English",
+      "ingredient" : "Lemon",
+      "price" : "$399",
+      "pizza" : "Escabeche",
+      "read" : "was $600 $700"
+    }, {
+      "language" : "English",
+      "ingredient" : "Olive oil",
+      "price" : "$748",
+      "pizza" : "Tomato and garlic",
+      "read" : "was $600 $650"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Aceite de oliva",
+      "price" : "$749",
+      "pizza" : "Tomate y ajo",
+      "read" : "antes $600 $700"
+    } ]
+  }, {
+    "name" : "Pyzza! page 72",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I move \"<first>\" to <to> on the Pyzza! project page",
+      "parameters" : [ "first", "to" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<second>\" to <and> on the Pyzza! project page",
+      "parameters" : [ "second", "and" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the ingredients of the Pyzza! project page read, in order, \"<ingredients>\"",
+      "parameters" : [ "ingredients" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the three costs of the Pyzza! project page read \"<base>\", \"<cheese>\" and \"<margarita>\"",
+      "parameters" : [ "base", "cheese", "margarita" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the menu of the Pyzza! project page reads, in its order, \"<menu>\"",
+      "parameters" : [ "menu" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I press \"<reset>\" on the Pyzza! project page",
+      "parameters" : [ "reset" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the six ingredients, the three costs and the menu of the Pyzza! project page are at the 2021 prices, none in the accent"
+    }, {
+      "keyword" : "And",
+      "text" : "the price picked on the Pyzza! project page reads \"<price>\" and \"<second>, <pack>\"",
+      "parameters" : [ "price", "second", "pack" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button \"<reset>\" of the Pyzza! project page is hidden",
+      "parameters" : [ "reset" ]
+    } ],
+    "examples" : [ {
+      "margarita" : "$271,85",
+      "menu" : "$800, $600, $700, $600, $850, $650, $650, $950, $700, $700, $700",
+      "pack" : "el kilo",
+      "second" : "Tomate",
+      "reset" : "Volver a los precios de 2021",
+      "base" : "$43,90",
+      "ingredients" : "$135, $48, $294, $150, $385, $290",
+      "cheese" : "$41,66",
+      "and" : "$294",
+      "price" : "$98",
+      "language" : "Spanish",
+      "to" : "$135",
+      "first" : "Harina"
+    }, {
+      "margarita" : "$271.85",
+      "menu" : "$800, $600, $700, $600, $850, $650, $650, $950, $700, $700, $700",
+      "pack" : "a kilo",
+      "second" : "Flour",
+      "reset" : "Back to the 2021 prices",
+      "base" : "$43.90",
+      "ingredients" : "$135, $48, $294, $150, $385, $290",
+      "cheese" : "$41.66",
+      "and" : "$135",
+      "price" : "$45",
+      "language" : "English",
+      "to" : "$294",
+      "first" : "Tomato"
+    }, {
+      "margarita" : "$175,96",
+      "menu" : "$550, $500, $600, $550, $550, $600, $600, $650, $700, $700, $700",
+      "pack" : "el medio litro",
+      "second" : "Aceite de oliva",
+      "reset" : "Volver a los precios de 2021",
+      "base" : "$21,40",
+      "ingredients" : "$45, $48, $98, $75, $385, $870",
+      "cheese" : "$39,20",
+      "and" : "$870",
+      "price" : "$290",
+      "language" : "Spanish",
+      "to" : "$75",
+      "first" : "Limón"
+    }, {
+      "margarita" : "$192.36",
+      "menu" : "$600, $600, $600, $650, $650, $600, $700, $700, $700, $700, $700",
+      "pack" : "a kilo",
+      "second" : "Potato",
+      "reset" : "Back to the 2021 prices",
+      "base" : "$21.40",
+      "ingredients" : "$45, $24, $98, $150, $1155, $290",
+      "cheese" : "$67.20",
+      "and" : "$24",
+      "price" : "$48",
+      "language" : "English",
+      "to" : "$1155",
+      "first" : "Nutritional yeast"
+    } ]
+  }, {
+    "name" : "Pyzza! page 73",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the ingredients of the Pyzza! project page in the accent #f4b73f are, and are only, \"<ingredient>\"",
+      "parameters" : [ "ingredient" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the costs of the Pyzza! project page in the accent #f4b73f are, and are only, <costs>",
+      "parameters" : [ "costs" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the pizzas of the Pyzza! project page with their price in the accent #f4b73f are, and are only, <pizzas>",
+      "parameters" : [ "pizzas" ]
+    } ],
+    "examples" : [ {
+      "ingredient" : "Harina",
+      "price" : "$46",
+      "costs" : "\"Prepizza\", \"Una Margarita\"",
+      "pizzas" : "none"
+    }, {
+      "ingredient" : "Tomate",
+      "price" : "$105",
+      "costs" : "\"Una Margarita\"",
+      "pizzas" : "\"Tomate y ajo\""
+    }, {
+      "ingredient" : "Papa",
+      "price" : "$24",
+      "costs" : "\"Queso de papa\", \"Una Margarita\"",
+      "pizzas" : "\"Fugazza\", \"Brócoli y morrón\""
+    }, {
+      "ingredient" : "Aceite de oliva",
+      "price" : "$145",
+      "costs" : "\"Queso de papa\", \"Una Margarita\"",
+      "pizzas" : "\"Brócoli y morrón\""
+    }, {
+      "ingredient" : "Limón",
+      "price" : "$75",
+      "costs" : "\"Queso de papa\", \"Una Margarita\"",
+      "pizzas" : "\"Fugazza\", \"Ratatouille\", \"Brócoli y morrón\""
+    } ]
+  }, {
+    "name" : "Pyzza! page 74",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the price of \"<pizza>\" on the Pyzza! project page reads \"<read>\"",
+      "parameters" : [ "pizza", "read" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no ingredient and none of the three costs of the Pyzza! project page says what it was"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ingredient" : "Tomate",
+      "price" : "$105",
+      "pizza" : "Tomate y ajo",
+      "read" : "antes $600 $650"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Tomate",
+      "price" : "$105",
+      "pizza" : "Margarita",
+      "read" : "$500"
+    }, {
+      "language" : "English",
+      "ingredient" : "Potato",
+      "price" : "$24",
+      "pizza" : "Fugazza",
+      "read" : "was $550 $500"
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$109",
+      "pizza" : "Broccoli and red pepper",
+      "read" : "was $650 $700"
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$46",
+      "pizza" : "Margarita",
+      "read" : "$500"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Tomate",
+      "price" : "$49",
+      "pizza" : "Margarita",
+      "read" : "antes $500 $450"
+    } ]
+  }, {
+    "name" : "Pyzza! page 75",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <was> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "was" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the six ingredients, the three costs and the menu of the Pyzza! project page are at the 2021 prices, none in the accent"
+    }, {
+      "keyword" : "And",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button \"<reset>\" of the Pyzza! project page is hidden",
+      "parameters" : [ "reset" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$135",
+      "was" : "$45",
+      "sentence" : "Estos son los precios de 2021, en pesos.",
+      "reset" : "Volver a los precios de 2021"
+    }, {
+      "language" : "English",
+      "ingredient" : "Olive oil",
+      "price" : "$145",
+      "was" : "$290",
+      "sentence" : "These are the 2021 prices, in Argentine pesos.",
+      "reset" : "Back to the 2021 prices"
+    } ]
+  }, {
+    "name" : "Pyzza! page 76",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the button \"<reset>\" of the Pyzza! project page is <button>",
+      "parameters" : [ "reset", "button" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$45",
+      "sentence" : "Estos son los precios de 2021, en pesos.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "hidden"
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$45",
+      "sentence" : "These are the 2021 prices, in Argentine pesos.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "hidden"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$46",
+      "sentence" : "Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "shown"
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$46",
+      "sentence" : "The cost changed, but no price on the menu did: rounding to $50 absorbs it.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "shown"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Tomate",
+      "price" : "$105",
+      "sentence" : "Cambia 1 de las 11 pizzas.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "shown"
+    }, {
+      "language" : "English",
+      "ingredient" : "Tomato",
+      "price" : "$105",
+      "sentence" : "1 of the 11 pizzas changes.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "shown"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Papa",
+      "price" : "$24",
+      "sentence" : "Cambian 2 de las 11 pizzas.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "shown"
+    }, {
+      "language" : "English",
+      "ingredient" : "Potato",
+      "price" : "$24",
+      "sentence" : "2 of the 11 pizzas change.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "shown"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Aceite de oliva",
+      "price" : "$870",
+      "sentence" : "Cambian 7 de las 11 pizzas.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "shown"
+    }, {
+      "language" : "English",
+      "ingredient" : "Olive oil",
+      "price" : "$870",
+      "sentence" : "7 of the 11 pizzas change.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "shown"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$108",
+      "sentence" : "Cambian 10 de las 11 pizzas.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "shown"
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$108",
+      "sentence" : "10 of the 11 pizzas change.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "shown"
+    }, {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$109",
+      "sentence" : "Cambian las 11 pizzas.",
+      "reset" : "Volver a los precios de 2021",
+      "button" : "shown"
+    }, {
+      "language" : "English",
+      "ingredient" : "Flour",
+      "price" : "$109",
+      "sentence" : "All 11 pizzas change.",
+      "reset" : "Back to the 2021 prices",
+      "button" : "shown"
+    } ]
+  }, {
+    "name" : "Pyzza! page 77",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "total 3 of the bill of the Pyzza! project page reads \"En la carta\" and \"$500\""
+    }, {
+      "keyword" : "And",
+      "text" : "the ten costs of the bill of the Pyzza! project page add up to \"$166,82\""
+    } ],
+    "examples" : [ {
+      "ingredient" : "Harina",
+      "price" : "$135"
+    }, {
+      "ingredient" : "Tomate",
+      "price" : "$294"
+    } ]
+  }, {
+    "name" : "Pyzza! page 78",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "ingredient <position> of the Pyzza! project page is a native radio button of the group \"<group>\", named \"<radio>\"",
+      "parameters" : [ "position", "group", "radio" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the slider of the Pyzza! project page is a native one, a peso a step, named \"<ingredient>\", with its value read \"<value>\"",
+      "parameters" : [ "ingredient", "value" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "ingredient" : "Harina",
+      "price" : "$45",
+      "group" : "Ingrediente",
+      "radio" : "Harina $45",
+      "value" : "$45 el kilo"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "ingredient" : "Flour",
+      "price" : "$45",
+      "group" : "Ingredient",
+      "radio" : "Flour $45",
+      "value" : "$45 a kilo"
+    }, {
+      "language" : "Spanish",
+      "position" : "5",
+      "ingredient" : "Levadura nutricional",
+      "price" : "$1155",
+      "group" : "Ingrediente",
+      "radio" : "Levadura nutricional $1155",
+      "value" : "$1155 los 200 g"
+    }, {
+      "language" : "English",
+      "position" : "5",
+      "ingredient" : "Nutritional yeast",
+      "price" : "$193",
+      "group" : "Ingredient",
+      "radio" : "Nutritional yeast $193",
+      "value" : "$193 for 200 g"
+    }, {
+      "language" : "Spanish",
+      "position" : "6",
+      "ingredient" : "Aceite de oliva",
+      "price" : "$290",
+      "group" : "Ingrediente",
+      "radio" : "Aceite de oliva $290",
+      "value" : "$290 el medio litro"
+    }, {
+      "language" : "English",
+      "position" : "6",
+      "ingredient" : "Olive oil",
+      "price" : "$870",
+      "group" : "Ingredient",
+      "radio" : "Olive oil $870",
+      "value" : "$870 a half litre"
+    } ]
+  }, {
+    "name" : "Pyzza! page 79",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every pizza of the menu of the Pyzza! project page is a heading, its name, then its toppings and its price"
+    }, {
+      "keyword" : "And",
+      "text" : "the photos of the menu of the Pyzza! project page are hidden from assistive technology"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Pyzza! page 80",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "Tab goes through the menu part of the Pyzza! project page in this order and no other: <controls>",
+      "parameters" : [ "controls" ]
+    } ],
+    "examples" : [ {
+      "ingredient" : "Harina",
+      "price" : "$45",
+      "controls" : "\"Harina\", the slider"
+    }, {
+      "ingredient" : "Tomate",
+      "price" : "$105",
+      "controls" : "\"Tomate\", the slider, \"Volver a los precios de 2021\""
+    } ]
+  }, {
+    "name" : "Pyzza! page 81",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I drag the slider of the Pyzza! project page to <price>",
+      "parameters" : [ "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the Pyzza! project page has announced nothing"
+    }, {
+      "keyword" : "When",
+      "text" : "I let go of the slider of the Pyzza! project page"
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! project page has announced, politely and only, \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "price" : "$109",
+      "sentence" : "Cambian las 11 pizzas."
+    }, {
+      "language" : "English",
+      "price" : "$108",
+      "sentence" : "10 of the 11 pizzas change."
+    }, {
+      "language" : "Spanish",
+      "price" : "$46",
+      "sentence" : "Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe."
+    } ]
+  }, {
+    "name" : "Pyzza! page 82",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I press <keys> on the slider of the Pyzza! project page",
+      "parameters" : [ "keys" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the Pyzza! project page has announced, politely and only, <sentences>",
+      "parameters" : [ "sentences" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "keys" : "the right arrow twice",
+      "sentences" : "\"Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe.\""
+    }, {
+      "language" : "English",
+      "keys" : "the right arrow twice",
+      "sentences" : "\"The cost changed, but no price on the menu did: rounding to $50 absorbs it.\""
+    }, {
+      "language" : "Spanish",
+      "keys" : "the right arrow five times",
+      "sentences" : "\"Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe.\" and then \"Cambia 1 de las 11 pizzas.\""
+    }, {
+      "language" : "English",
+      "keys" : "the right arrow and then the left arrow",
+      "sentences" : "\"The cost changed, but no price on the menu did: rounding to $50 absorbs it.\" and then \"These are the 2021 prices, in Argentine pesos.\""
+    }, {
+      "language" : "Spanish",
+      "keys" : "End and then the left arrow",
+      "sentences" : "\"Cambian las 11 pizzas.\""
+    }, {
+      "language" : "English",
+      "keys" : "Home",
+      "sentences" : "\"4 of the 11 pizzas change.\""
+    } ]
+  }, {
+    "name" : "Pyzza! page 83",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the slider of the Pyzza! project page is <where>",
+      "parameters" : [ "where" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I press \"<reset>\" on the Pyzza! project page",
+      "parameters" : [ "reset" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the last thing the Pyzza! project page has announced, politely, is \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    }, {
+      "keyword" : "And",
+      "text" : "focus is on the slider of the Pyzza! project page"
+    }, {
+      "keyword" : "And",
+      "text" : "the Pyzza! project page has <scrolled>",
+      "parameters" : [ "scrolled" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "ingredient" : "Harina",
+      "price" : "$109",
+      "where" : "in view",
+      "reset" : "Volver a los precios de 2021",
+      "sentence" : "Estos son los precios de 2021, en pesos.",
+      "scrolled" : "not scrolled"
+    }, {
+      "language" : "English",
+      "ingredient" : "Tomato",
+      "price" : "$105",
+      "where" : "out of view",
+      "reset" : "Back to the 2021 prices",
+      "sentence" : "These are the 2021 prices, in Argentine pesos.",
+      "scrolled" : "scrolled to the slider"
+    } ]
+  }, {
+    "name" : "Pyzza! page 84",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I move the six ingredients of the Pyzza! project page to their <end> price",
+      "parameters" : [ "end" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "every text of the menu part of the Pyzza! project page reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "every control of the menu part of the Pyzza! project page has a touch target of at least 44 by 44 pixels and a visible focus ring when focused"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "end" : "highest"
+    }, {
+      "language" : "English",
+      "end" : "lowest"
+    } ]
+  }, {
+    "name" : "Pyzza! page 85",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the <block> of the Pyzza! project page <moves> while the menu goes by",
+      "parameters" : [ "block", "moves" ]
+    } ],
+    "examples" : [ {
+      "size" : "360x640",
+      "block" : "slider",
+      "moves" : "stays in view under the top bar"
+    }, {
+      "size" : "390x844",
+      "block" : "slider",
+      "moves" : "stays in view under the top bar"
+    }, {
+      "size" : "390x480",
+      "block" : "slider",
+      "moves" : "stays in view under the top bar"
+    }, {
+      "size" : "390x479",
+      "block" : "slider",
+      "moves" : "scrolls with the page"
+    }, {
+      "size" : "640x360",
+      "block" : "slider",
+      "moves" : "scrolls with the page"
+    }, {
+      "size" : "844x390",
+      "block" : "slider",
+      "moves" : "scrolls with the page"
+    }, {
+      "size" : "959x900",
+      "block" : "slider",
+      "moves" : "stays in view under the top bar"
+    }, {
+      "size" : "960x540",
+      "block" : "column of the ingredients",
+      "moves" : "scrolls with the page"
+    }, {
+      "size" : "1024x768",
+      "block" : "column of the ingredients",
+      "moves" : "stays in view under the top bar"
+    }, {
+      "size" : "1440x900",
+      "block" : "column of the ingredients",
+      "moves" : "stays in view under the top bar"
+    } ]
+  }, {
+    "name" : "Pyzza! page 86",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "And",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I come back to the Pyzza! project page by <way>",
+      "parameters" : [ "way" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the menu part of the Pyzza! project page is as on arrival: \"<picked>\" picked, the 2021 prices, no button and nothing announced",
+      "parameters" : [ "picked" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the slider of the Pyzza! project page still answers"
+    } ],
+    "examples" : [ {
+      "ingredient" : "Tomate",
+      "price" : "$294",
+      "way" : "a reload",
+      "picked" : "Harina"
+    }, {
+      "ingredient" : "Harina",
+      "price" : "$109",
+      "way" : "a change of language",
+      "picked" : "Flour"
+    }, {
+      "ingredient" : "Tomate",
+      "price" : "$294",
+      "way" : "a change of language",
+      "picked" : "Flour"
+    }, {
+      "ingredient" : "Tomate",
+      "price" : "$294",
+      "way" : "the browser's back button, the page kept as I left it",
+      "picked" : "Harina"
+    }, {
+      "ingredient" : "Aceite de oliva",
+      "price" : "$870",
+      "way" : "the browser's back button, the page kept as I left it",
+      "picked" : "Harina"
+    }, {
+      "ingredient" : "Harina",
+      "price" : "$46",
+      "way" : "the browser's back button, the page kept as I left it",
+      "picked" : "Harina"
+    } ]
+  }, {
+    "name" : "Pyzza! page 87",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "When",
+      "text" : "I move \"<ingredient>\" to <price> on the Pyzza! project page",
+      "parameters" : [ "ingredient", "price" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the storage, the cookies, the address and the history of the browser are as they were on arrival"
+    }, {
+      "keyword" : "And",
+      "text" : "the Pyzza! project page has sent nothing"
+    } ],
+    "examples" : [ {
+      "ingredient" : "Harina",
+      "price" : "$109"
+    }, {
+      "ingredient" : "Levadura nutricional",
+      "price" : "$1155"
+    } ]
+  }, {
+    "name" : "Pyzza! page 88",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "paragraph <position> of how the app of the Pyzza! project page is made reads \"<text>\"",
+      "parameters" : [ "position", "text" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "text" : "Cambiar un precio no obliga a corregir nada más. Cada costo sale del último precio de cada ingrediente en el momento de abrir la página, y los precios anteriores quedan guardados con su fecha."
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "text" : "Changing a price leaves nothing else to correct. Every cost comes from the latest price of each ingredient the moment the page opens, and the former prices are kept with their date."
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "text" : "La carta, con fotos y precios, es pública. El detalle de los costos queda detrás del inicio de sesión."
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "text" : "The menu, with photos and prices, is public. The cost breakdown stays behind the sign-in."
+    } ]
+  }, {
+    "name" : "Pyzza! page 89",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the technologies of the Pyzza! project page are one line and not chips, \"Python · Flask · Jinja · MySQL · Bootstrap · JavaScript\""
+    } ],
+    "examples" : [ {
+      "language" : "Spanish"
+    }, {
+      "language" : "English"
+    } ]
+  }, {
+    "name" : "Pyzza! page 90",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "window <position> of how the app of the Pyzza! project page is made shows the capture \"<capture>\", headed \"<header>\"",
+      "parameters" : [ "position", "capture", "header" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no capture of the Pyzza! project page is a button"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "position" : "1",
+      "header" : "Costeo · Margarita",
+      "capture" : "Costo de la pizza Margarita: ingredientes, preparaciones, cocción y precio"
+    }, {
+      "language" : "English",
+      "position" : "1",
+      "header" : "Costing · Margarita",
+      "capture" : "Cost of the Margarita pizza: ingredients, preparations, baking and price"
+    }, {
+      "language" : "Spanish",
+      "position" : "2",
+      "header" : "Ingredientes",
+      "capture" : "Ingredientes con cantidad, rendimiento y precio"
+    }, {
+      "language" : "English",
+      "position" : "2",
+      "header" : "Ingredients",
+      "capture" : "Ingredients with quantity, yield and price"
+    } ]
+  }, {
+    "name" : "Pyzza! page 91",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the screen is <size>",
+      "parameters" : [ "size" ]
+    }, {
+      "keyword" : "And",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "the two windows of how the app of the Pyzza! project page is made stand <place>",
+      "parameters" : [ "place" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the ingredients list of the Pyzza! project page is shown from its top"
+    } ],
+    "examples" : [ {
+      "size" : "390x844",
+      "place" : "one under the other"
+    }, {
+      "size" : "959x900",
+      "place" : "one under the other"
+    }, {
+      "size" : "960x900",
+      "place" : "side by side"
+    }, {
+      "size" : "1440x900",
+      "place" : "side by side"
+    } ]
+  }, {
+    "name" : "Pyzza! page 92",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "dist/ does not ship <file>",
+      "parameters" : [ "file" ]
+    }, {
+      "keyword" : "And",
+      "text" : "no image registered in src/core ships <file>",
+      "parameters" : [ "file" ]
+    } ],
+    "examples" : [ {
+      "file" : "assets/site/pyzza-recetas.webp"
+    }, {
+      "file" : "assets/site/pyzza-recetas-640.webp"
+    }, {
+      "file" : "assets/site/pyzza-recetas-1200.webp"
+    }, {
+      "file" : "assets/site/pyzza-preparaciones.webp"
+    }, {
+      "file" : "assets/site/pyzza-preparaciones-640.webp"
+    }, {
+      "file" : "assets/site/pyzza-preparaciones-1200.webp"
+    }, {
+      "file" : "assets/site/pyzza-ingredientes.webp"
+    }, {
+      "file" : "assets/site/pyzza-ingredientes-640.webp"
+    }, {
+      "file" : "assets/site/pyzza-ingredientes-1200.webp"
+    }, {
+      "file" : "assets/site/pyzza-pizza-420.webp"
+    } ]
+  }, {
+    "name" : "Pyzza! page 93",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I open the Pyzza! project page with no stored language"
+    }, {
+      "keyword" : "Then",
+      "text" : "every photo of the menu of the Pyzza! project page is shown <shown> pixels wide, from a file no wider than <file> pixels",
+      "parameters" : [ "shown", "file" ]
+    } ],
+    "examples" : [ {
+      "shown" : "72",
+      "file" : "144"
+    } ]
+  }, {
+    "name" : "Pyzza! page 94",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "scripts are off"
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the six ingredients, the three costs and the menu of the Pyzza! project page are at the 2021 prices, none in the accent"
+    }, {
+      "keyword" : "And",
+      "text" : "the sentence of the Pyzza! project page reads \"<sentence>\"",
+      "parameters" : [ "sentence" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the slider of the Pyzza! project page is a native one, a peso a step, named \"<ingredient>\", with its value read \"<value>\"",
+      "parameters" : [ "ingredient", "value" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the radio buttons and the slider of the Pyzza! project page are disabled"
+    }, {
+      "keyword" : "And",
+      "text" : "the button \"<reset>\" and the \"<before>\" of each pizza of the Pyzza! project page are in the page, hidden from sight and from assistive technology",
+      "parameters" : [ "reset", "before" ]
+    }, {
+      "keyword" : "And",
+      "text" : "everything outside the menu part of the Pyzza! project page is as with scripts, its jumps included"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "sentence" : "Estos son los precios de 2021, en pesos.",
+      "ingredient" : "Harina",
+      "value" : "$45 el kilo",
+      "reset" : "Volver a los precios de 2021",
+      "before" : "antes"
+    }, {
+      "language" : "English",
+      "sentence" : "These are the 2021 prices, in Argentine pesos.",
+      "ingredient" : "Flour",
+      "value" : "$45 a kilo",
+      "reset" : "Back to the 2021 prices",
+      "before" : "was"
+    } ]
+  }, {
+    "name" : "Pyzza! page 95",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "the scripts of the Pyzza! project page are <state>",
+      "parameters" : [ "state" ]
+    }, {
+      "keyword" : "When",
+      "text" : "I open the Pyzza! project page in <language>",
+      "parameters" : [ "language" ]
+    }, {
+      "keyword" : "Then",
+      "text" : "the radio buttons and the slider of the Pyzza! project page are disabled"
+    }, {
+      "keyword" : "And",
+      "text" : "every text of the menu part of the Pyzza! project page reaches 4.5 to 1"
+    }, {
+      "keyword" : "And",
+      "text" : "pointing at a disabled control of the Pyzza! project page shows the ordinary pointer and underlines nothing"
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "state" : "off"
+    }, {
+      "language" : "English",
+      "state" : "off"
+    }, {
+      "language" : "Spanish",
+      "state" : "still loading"
+    }, {
+      "language" : "English",
+      "state" : "still loading"
+    } ]
+  }, {
+    "name" : "Pyzza! page 96",
+    "steps" : [ {
+      "keyword" : "Given",
+      "text" : "I build the portfolio"
+    }, {
+      "keyword" : "Then",
+      "text" : "no text of the HTML of the Pyzza! project page in <language> reads \"<text>\"",
+      "parameters" : [ "language", "text" ]
+    }, {
+      "keyword" : "And",
+      "text" : "the HTML of the Pyzza! project page in <language> carries every text of its page data but the six of a moved price or another ingredient",
+      "parameters" : [ "language" ]
+    } ],
+    "examples" : [ {
+      "language" : "Spanish",
+      "text" : "los 200 g"
+    }, {
+      "language" : "Spanish",
+      "text" : "el medio litro"
+    }, {
+      "language" : "Spanish",
+      "text" : "Cambió el costo, pero ningún precio de la carta: el redondeo a $50 lo absorbe."
+    }, {
+      "language" : "Spanish",
+      "text" : "Cambia 1 de las 11 pizzas."
+    }, {
+      "language" : "Spanish",
+      "text" : "Cambian 7 de las 11 pizzas."
+    }, {
+      "language" : "Spanish",
+      "text" : "Cambian las 11 pizzas."
+    }, {
+      "language" : "English",
+      "text" : "for 200 g"
+    }, {
+      "language" : "English",
+      "text" : "a half litre"
+    }, {
+      "language" : "English",
+      "text" : "The cost changed, but no price on the menu did: rounding to $50 absorbs it."
+    }, {
+      "language" : "English",
+      "text" : "1 of the 11 pizzas changes."
+    }, {
+      "language" : "English",
+      "text" : "7 of the 11 pizzas change."
+    }, {
+      "language" : "English",
+      "text" : "All 11 pizzas change."
     } ]
   } ]
 }

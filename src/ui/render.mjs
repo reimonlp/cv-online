@@ -31,6 +31,9 @@ export function h(document, tag, attributes = {}, ...children) {
   return node;
 }
 
+// Where a page is drawn. Pyzza!'s names it otherwise, as `#app` is the address of one of its parts (R55).
+export const rootOf = (document) => document.querySelector('#page, #app') ?? document.body;
+
 export function svg(document, markup) {
   const template = document.createElement('template');
   template.innerHTML = markup;
@@ -414,14 +417,7 @@ export const wordmark = (document, panel, language, tag = 'h2') => {
     svg(document, PIZZA_SLICE), h(document, 'span', {}, h(document, 'span', { class: 'py' }, name.slice(0, 2)), h(document, 'span', { class: 'zza' }, name.slice(2))));
 };
 
-// One recipe's costing as a till receipt: a list of label and value pairs, read as such (R25). The Pyzza! page shows it.
-export const ticket = (document, receipt, language) => h(document, 'figure', { class: 'ticket' },
-  h(document, 'figcaption', {}, receipt.title[language]),
-  h(document, 'dl', {}, receipt.rows.map((row) => h(document, 'div', { class: row.kind },
-    h(document, 'dt', {}, row.label[language]), h(document, 'dd', {}, row.value[language])))),
-  h(document, 'p', {}, receipt.note[language]));
-
-// The Margarita's costing in a browser window beside the wordmark; the receipt and the other screens live on the project page.
+// The Margarita's costing in a browser window beside the wordmark; its amounts are the bill of the project page.
 function pizzaVenture(document, panel, language) {
   const node = art(document, panel, language, {
     modifier: 'art-flip',
@@ -632,7 +628,7 @@ export function renderPage(document, state) {
   document.title = UI.title[language];
   document.querySelector('meta[name="description"]')?.setAttribute('content', UI.description[language]);
 
-  const app = document.querySelector('#app') ?? document.body;
+  const app = rootOf(document);
   const main = h(document, 'main', {},
     PANELS.map((panel) => brand(document, panel, language, RENDERERS[panel.id](document, panel, language))));
   app.replaceChildren(
@@ -652,7 +648,7 @@ const enablePortfolioToggle = (document, state) => enableToggle(document, state,
 
 // Whether the document already shows its content in `language`, as the build prerenders it (R60).
 export const arrivedIn = (document, language) =>
-  document.documentElement.lang === language && Boolean(document.querySelector('#app [data-role="language-toggle"]'));
+  document.documentElement.lang === language && Boolean(rootOf(document).querySelector('[data-role="language-toggle"]'));
 
 // Brings the portfolio to life: one that arrived in the state's language is kept as it stands, with whatever the
 // reader has focused or selected in it; any other is rendered.

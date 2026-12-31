@@ -2,7 +2,7 @@
   "schema_version": 1,
   "feature_path": "features/pyzza-page.feature",
   "ir_path": "acceptance/generated/ir/pyzza-page.json",
-  "implementation_hash": "sha256:943927d2b628633b9fbc37e5569c853327830baa0fbf684174d1a263611fc921",
+  "implementation_hash": "sha256:45bfb5bcee9d9502eece2941ab60018a3d8137d8d9052d0f08f0945b2f2be3e5",
   "hash_scope": "generated_files",
   "generated_files": [
     "acceptance/generated/pyzza-page.acceptance.test.ts"

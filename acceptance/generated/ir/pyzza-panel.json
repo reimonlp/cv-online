@@ -279,11 +279,13 @@
     }, {
       "example" : "$500"
     }, {
-      "example" : "80 %"
+      "example" : "166,82"
     }, {
-      "example" : "cebolla"
+      "example" : "500,46"
     }, {
-      "example" : "harina"
+      "example" : "95 %"
+    }, {
+      "example" : "tomate"
     } ]
   }, {
     "name" : "Pyzza panel 14",

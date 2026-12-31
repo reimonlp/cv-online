@@ -11,7 +11,8 @@ import { mediaMatches, parseStylesheet } from './css';
 import { boxIn, column, pixels, promisedBy, sidesIn, turnsOf, windowIn } from './layout';
 import { webpSize } from './photo-files';
 import { heroPhotoInScreen } from './photo-layout';
-import { animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
+import { retiredReceipt, animates, inAccessibilityTree, reachableByTab, shownElement } from './pieces';
+import { pyzzaMoments, pyzzaWritten } from './pyzza';
 import { laterMoments } from './tareas';
 import { readsOnRuledPage } from './tendal';
 import { PROJECT_PAGES, SITE_ADDRESS, createWorld, pageAddress, placeOf, type PortfolioWorld } from './world';
@@ -38,7 +39,7 @@ export const SUBJECTS = [
   { name: 'Curso Inicial', id: 'curso-inicial', panel: 'curso-inicial', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   { name: 'Cinema CEFI', id: 'cinema', panel: 'cinema', chapter: 'UNLP', mono: 'main .tag', controls: 6 },
   // Pyzza!'s label names its chapter in the page language (R55): "Gastronomía" or "Food". Its title is the wordmark, in its own lettering (R13).
-  { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', mono: 'main .tag', controls: 6, display: 'main h2' },
+  { name: 'Pyzza!', id: 'pyzza', panel: 'pyzza', chapter: 'food', controls: 6 },
   { name: 'Centro de Estudiantes', id: 'centro-estudiantes', panel: 'centro-estudiantes', chapter: 'UNLP', mono: 'main .tag', controls: 10 },
   { name: 'Menú', id: 'menu', panel: 'menu', chapter: 'Software', mono: 'main .tag', controls: 8 },
   // R64's page has its own typefaces and palette; its steps of its own are tendal.ts's.
@@ -101,7 +102,7 @@ export function projectSteps(h: Helpers): {
   const section = (w: World, number: string) => parts(w)[position(number)] ?? fail(`The page has no section ${number}`);
   const nameLines = (w: World) => all(w, 'main .tag');
   const lastSection = (w: World) => Array.from(main(w).querySelectorAll('section')).at(-1) ?? fail('The page has no section');
-  // What a figure of the header says: a line of text, or a line of Pyzza!'s menu.
+  // What a figure of the header says: a line of text.
   const figureOf = (w: World, at: string) => {
     // The pages whose figures run as text: each line a number in bold and its words (bdd-pipeline's run, Curso Inicial's band, Cinema CEFI's board, Centro de Estudiantes' lines, Turnero's printed facts, Tareas Hogar's and Menú's quiet lines, the taps of Germinator's trace and the facts of reiBOT's message).
     const bold = FIGURE_LINES[idOf(w)];
@@ -110,11 +111,10 @@ export function projectSteps(h: Helpers): {
       const number = text(item.querySelector('b'));
       return { node: item, number, line: text(item).slice(number.length).trim() };
     }
-    const dish = nth(all(w, 'main .pz-menu > div'), at, 'figure');
-    return { node: dish, number: text(dish.querySelector('dd')), line: text(dish.querySelector('dt')) };
+    return fail('The page has no figures');
   };
   // The accent shows on the numbers of the figures, or on the sender of reiBOT's message, and on the name lines.
-  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [...all(w, 'main .gm-taps > li > b'), query(w, 'main .gm-taps b'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : [query(w, 'main .rb-reply > .rb-from, main .pz-menu dd'), query(w, 'main .tag')]);
+  const accentNodes = (w: World) => (onBddPage(w) ? [query(w, 'main h1 em'), query(w, 'main .bd-suite-head span')] : onGerminator(w) ? [...all(w, 'main .gm-taps > li > b'), query(w, 'main .gm-taps b'), query(w, 'main .tag')] : onCentroPage(w) ? [query(w, 'main .cs-stats b'), query(w, 'main .tag')] : onCoursePage(w) ? [query(w, 'main .ci-header b'), query(w, 'main .tag')] : onCinemaPage(w) ? [query(w, 'main .cn-strip h3'), query(w, 'main .cn-advisor .stages b')] : [query(w, 'main .rb-reply > .rb-from'), query(w, 'main .tag')]);
   // What a section says beside its heading: the paragraphs that are neither its name line nor part of a list or the figure.
   const paragraph = (node: Element) => {
     const found = Array.from(node.querySelectorAll('p')).filter((item) => !item.classList.contains('num') && !item.classList.contains('tag') && !item.classList.contains('ci-day') && !item.classList.contains('mn-note') && !item.closest('li, figure, .actions, .bd-suite, .mn-merge'));
@@ -198,7 +198,9 @@ export function projectSteps(h: Helpers): {
   // R10: a control's touch target is at least 44 by 44; a text link is wider than that by its words, an icon only by its declared width.
   const touchTarget = (w: World, node: Element, what: string) => {
     if (heightOf(w, node) < TOUCH_TARGET) fail(`${what} is ${Math.round(heightOf(w, node))}px tall at most, under ${TOUCH_TARGET}px`);
-    if (words(node.textContent ?? '').length < 4 && widthOf(w, node) < TOUCH_TARGET) fail(`${what} is ${widthOf(w, node)}px wide, under ${TOUCH_TARGET}px`);
+    // A range that takes the width of what holds it is as wide as that is.
+    const filling = node.matches('input[type="range"]') && declared(w, node, 'width') === '100%';
+    if (!filling && words(node.textContent ?? '').length < 4 && widthOf(w, node) < TOUCH_TARGET) fail(`${what} is ${widthOf(w, node)}px wide, under ${TOUCH_TARGET}px`);
   };
   const controlsOf = (w: World) => all(w, 'a[href], button, input').filter((node) => shownElement(w.sheet, node, w.media));
   const nameOf = (node: Element) => `"${words(node.textContent ?? '') || node.getAttribute('aria-label')}"`;
@@ -340,7 +342,14 @@ export function projectSteps(h: Helpers): {
       allowed.push(made.chips.map(said).join(' · '));
       for (const own of ['✓', TAREAS_COMPLETION.back[language], TAREAS_COMPLETION.hour, `${TAREAS_COMPLETION.hour} ${said(chore.history.minimum)}`]) written.add(own);
     }
+    // Pyzza! writes an ingredient with its pack, its prices with their sign and what they were, its technologies in one line and the
+    // number of pizzas in its sentence (R55).
+    if (idOf(w) === 'pyzza') for (const own of pyzzaWritten(language)) written.add(own);
     const reads: string[] = [];
+    const collect = () => {
+      reads.push(document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
+        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? '')));
+    };
     const look = () => {
       // Every text node on the page, but the case's own and reiBOT's chat, which come from the panel and have their steps, and the clock of a phone's status bar.
       const walker = document.createTreeWalker(document.body, 4);
@@ -352,14 +361,15 @@ export function projectSteps(h: Helpers): {
         if (holder.closest('[data-role="language-toggle"]') && spoken === other.toUpperCase()) continue;
         if (!allowed.some((item) => item.includes(spoken)) && !written.has(spoken)) fail(`"${spoken}" is no text of the page data`);
       }
-      reads.push(document.title, words(document.body.textContent ?? ''), ...Array.from(document.querySelectorAll('[content], [alt], [aria-label], [title]'))
-        .flatMap((node) => ['content', 'alt', 'aria-label', 'title'].map((attribute) => node.getAttribute(attribute) ?? '')));
+      collect();
     };
     look();
     // Its row shows the rest of its texts once the chore is done: they are read on the way, and the row ends as it began.
     if (onTareas) laterMoments(w, look);
+    // Pyzza!'s are shown by another ingredient or a moved price: what a moved price makes of the others is worked out, not data.
+    if (idOf(w) === 'pyzza') pyzzaMoments(w, collect);
     const read = reads.join('\n');
-    for (const [pair, wanted] of ownPairs(idOf(w)).map((item) => [item, words(item[language].replaceAll('`', ''))] as const)) {
+    for (const [pair, wanted] of ownPairs(idOf(w)).map((item) => [item, words(item[language].replaceAll('`', '').replace('{n}', '7'))] as const)) {
       if (!read.includes(wanted)) fail(`The page does not show "${wanted}"`);
       const left = words(pair[other].replaceAll('`', ''));
       if (left !== wanted && left.length >= 8 && read.includes(left) && !allowed.some((item) => item.includes(left))) fail(`Untranslated: "${left}"`);
@@ -1227,7 +1237,7 @@ export function projectSteps(h: Helpers): {
   };
   // The frames a capture can stand in: the site's phone, its window and the television.
   const FRAMES = '.android, .browser, .tv';
-  // The one figure with an image beside a page's steps: reiBOT's avatar, the Curso Inicial seal, the Cinema CEFI and Pyzza! windows.
+  // The one figure with an image beside a page's steps: reiBOT's avatar, the Curso Inicial seal and the Cinema CEFI window.
   const stepsFigure = (w: World) => {
     const found = Array.from(section(w, '02').querySelectorAll('figure img')).map((image) => image.closest('figure')!);
     return found.length === 1 ? found[0] : fail(`Section 02 has ${found.length} figures with an image`);
@@ -1240,7 +1250,7 @@ export function projectSteps(h: Helpers): {
     if (laysInRow(w, common) !== (place === 'beside')) fail(`${what} is not ${place}`);
     if (!(first.compareDocumentPosition(second) & 4)) fail(`${what} comes first in the document`);
   };
-  // The page's screens: Turnero's section 03, Cinema CEFI's and Pyzza!'s section 05.
+  // The page's screens: Turnero's section 03 and Cinema CEFI's section 05.
   const screensOf = (w: World, name: string) => {
     const page = subjectOf(name);
     if (idOf(w) !== page.id) fail(`The ${name} project page is not open`);
@@ -1518,24 +1528,24 @@ export function projectSteps(h: Helpers): {
       const colour = pseudoColour(w, heading, 'before', 'color');
       if (!colour || hexOf(colour) !== red) fail(`The number is ${colour && hexOf(colour)}, not ${red}`);
     } },
-    // The screens of a page whose captures left its panel (R51, R54, R55, R58): two windows, each with its title and line.
-    { pattern: /^screen (.+) of the (Turnero|Cinema CEFI|Pyzza!) project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, name, alt, title) => {
+    // The screens of a page whose captures left its panel (R51, R54, R58): two windows, each with its title and line.
+    { pattern: /^screen (.+) of the (Turnero|Cinema CEFI) project page shows the capture "(.+)" in a window titled "(.+)"$/, run: (w, at, name, alt, title) => {
       const item = nth(screensOf(w, name), at, 'screen');
       const windows = Array.from(item.querySelectorAll('.browser'));
       if (windows.length !== 1) fail(`Screen ${at} has ${windows.length} windows`);
       same(text(windows[0].querySelector('.bar .addr')), title, `The window of screen ${at}`);
       panelImage(w, windows[0], alt, `screen ${at}`);
     } },
-    { pattern: /^screen (.+) of the (Turnero|Cinema CEFI|Pyzza!) project page reads "(.+)" with "(.+)"$/, run: (w, at, name, title, line) => {
+    { pattern: /^screen (.+) of the (Turnero|Cinema CEFI) project page reads "(.+)" with "(.+)"$/, run: (w, at, name, title, line) => {
       const item = nth(screensOf(w, name), at, 'screen');
       same(text(item.querySelector('h3')), title, `Screen ${at}`);
       same(lineOf(item), line, `Screen ${at}'s line`);
     } },
-    { pattern: /^the screens of the (Turnero|Cinema CEFI|Pyzza!) project page are in (.+) columns$/, run: (w, name, count) => {
+    { pattern: /^the screens of the (Turnero|Cinema CEFI) project page are in (.+) columns$/, run: (w, name, count) => {
       const found = columns(w, screensOf(w, name)[0].parentElement!);
       if (found !== Number(count)) fail(`The screens are in ${found} columns, not ${count}`);
     } },
-    { pattern: /^every screen of section 05 of the (Cinema CEFI|Pyzza!) project page is printed inside its window frame, with its header$/, run: (w, name) => {
+    { pattern: /^every screen of section 05 of the (Cinema CEFI) project page is printed inside its window frame, with its header$/, run: (w, name) => {
       for (const item of screensOf(w, name)) printsWhole(w, windowParts(onlyWindow(item, 'A screen')));
     } },
     // The ticket's way (section 04) is a numbered list of titled items, as Germinator's cuts.
@@ -1715,11 +1725,11 @@ export function projectSteps(h: Helpers): {
     } }
   ];
 
-  // ---------- What reiBOT's, the Curso Inicial's, Cinema CEFI's and Pyzza!'s pages share (R52, R53, R54, R55) ----------
+  // ---------- What reiBOT's, the Curso Inicial's and Cinema CEFI's pages share (R52, R53, R54) ----------
 
   // The page the step names must be the open one.
   const onNamed = (w: World, name: string) => { if (idOf(w) !== subjectOf(name).id) fail(`The ${name} project page is not open`); };
-  const ROUND_PAGES = '(reiBOT|Curso Inicial|Cinema CEFI|Pyzza!)';
+  const ROUND_PAGES = '(reiBOT|Curso Inicial|Cinema CEFI)';
   // Beside the title the header lays two columns: the frame's track is capped, and the frame's figure fills no more than it (R53, R54).
   const cappedBeside = (w: World, frameEl: Element, most: string, what: string) => {
     const tracks = words(declared(w, header(w), 'grid-template-columns') ?? '');
@@ -2224,192 +2234,6 @@ export function projectSteps(h: Helpers): {
     { pattern: /^the window of section 02 of the Cinema CEFI project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
       onCinema(w);
       besideSteps(w, place, 'The window');
-    } },
-  ];
-
-  // ---------- The steps of Pyzza!'s own content (R55) ----------
-
-  const onPyzza = (w: World) => { if (idOf(w) !== 'pyzza') fail('The Pyzza! project page is not open'); };
-  const costingWindow = (w: World) => onlyWindow(header(w), 'The header');
-  const receipt = (w: World) => query(w, 'main .ticket');
-  const tableWindow = (w: World) => onlyWindow(section(w, '02'), 'Section 02');
-  const headedWindow = (frameEl: Element, title: string) => same(text(frameEl.querySelector('.bar .addr')), title, 'The window\'s header');
-  const pyzzaSteps: StepDefinition[] = [
-    { pattern: /^the Pyzza! project page's ground is #141719 with a soft red #dc3545 glow and a Python blue #3776ab glow$/, run: (w) => { onPyzza(w); groundNames(w, ['#141719', '#dc3545', '#3776ab']); } },
-    { pattern: /^the accent of the Pyzza! project page is the light blue #8bbce8$/, run: (w) => { onPyzza(w); accentIs(w, accentNodes(w), '#8bbce8'); } },
-    { pattern: /^"Py" in the title of the Pyzza! project page is in the light blue (#[0-9a-f]{6})$/, run: (w, colour) => {
-      onPyzza(w);
-      titleMarks(w, 'Py', colour, '.py');
-    } },
-    { pattern: /^the header of the Pyzza! project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
-      onPyzza(w);
-      headedWindow(costingWindow(w), title);
-      panelImage(w, costingWindow(w), alt, 'the header window');
-      if (header(w).querySelector('.android, .tv, .screen')) fail('The header has a phone, a television or a screen too');
-    } },
-    { pattern: /^the capture of the Pyzza! project page's header is not a button$/, run: (w) => {
-      onPyzza(w);
-      stillCapture(costingWindow(w));
-    } },
-    // The hero is centred: the label, the wordmark, the pitch, the buttons and the window stand on the page's middle line.
-    { pattern: /^the hero of the Pyzza! project page is centred$/, run: (w) => {
-      onPyzza(w);
-      const hero = header(w);
-      if (declared(w, hero, 'text-align') !== 'center') fail(`The hero's text is aligned "${declared(w, hero, 'text-align')}"`);
-      if (!/grid$/.test(declared(w, hero, 'display') ?? '') || declared(w, hero, 'justify-items') !== 'center' || columns(w, hero) !== 1) fail('The hero does not stack its parts on the middle line');
-      if (declared(w, query(w, '.actions'), 'justify-content') !== 'center') fail('The buttons are not centred');
-    } },
-    { pattern: /^the title of the Pyzza! project page is the Pyzza! panel's wordmark: the slice, "Py" and "zza"$/, run: (w) => {
-      onPyzza(w);
-      const [title, mark] = [query(w, 'h1'), panelIn(code(w)).document.querySelector('#pyzza .wordmark') ?? fail('The panel has no wordmark')];
-      const slice = (node: Element) => node.querySelector('svg')?.innerHTML.replace(/\s+/g, ' ') ?? fail('The wordmark draws no slice');
-      same(slice(title), slice(mark), 'The slice');
-      if (title.querySelector('svg')!.getAttribute('aria-hidden') !== 'true') fail('The slice is read by screen readers');
-      same(text(title), text(mark), 'The wordmark');
-      const pieces = Array.from(title.querySelectorAll('span')).map(text);
-      if (!pieces.includes('Py') || !pieces.some((piece) => piece.startsWith('zza'))) fail(`The wordmark's pieces are ${JSON.stringify(pieces)}`);
-    } },
-    { pattern: /^the window of the Pyzza! project page's header sits under the buttons, centred$/, run: (w) => {
-      onPyzza(w);
-      const [hero, frameEl] = [header(w), costingWindow(w).closest('figure') ?? fail('The window stands in no figure')];
-      if (!(query(w, '.actions').compareDocumentPosition(frameEl) & 4)) fail('The window comes before the buttons');
-      if (columns(w, hero) !== 1 || declared(w, hero, 'justify-items') !== 'center') fail('The window is not centred under the buttons');
-      if (declared(w, frameEl, 'margin-left') === '0' || /^0 auto 0 0|^auto 0 0 0/.test(declared(w, frameEl, 'margin') ?? '')) fail('The window is pushed to a side');
-    } },
-    { pattern: /^the window of the Pyzza! project page's header is not rotated$/, run: (w) => {
-      onPyzza(w);
-      for (const node of [costingWindow(w), ...h.ancestorsUntil(costingWindow(w), undefined).filter((item) => main(w).contains(item))]) {
-        for (const property of ['rotate', 'transform']) {
-          const value = declared(w, node, property);
-          if (value !== undefined && !/^(none|0(deg)?)$/.test(value)) fail(`${node.className || node.tagName} has ${property}: ${value}`);
-        }
-      }
-    } },
-    { pattern: /^the capture of the Pyzza! project page's header is shown no wider than its image$/, run: (w) => {
-      onPyzza(w);
-      const image = costingWindow(w).querySelector('img') ?? fail('The window holds no image');
-      const natural = IMAGES[(image.getAttribute('src') ?? '').split('/').pop()!] ?? fail('The capture is not in IMAGES');
-      const frameEl = costingWindow(w).closest('figure')!;
-      const cap = lengthDeclared(w, frameEl, 'max-width');
-      if (cap === undefined || cap > natural.width) fail(`The window may be ${cap}px wide, over the ${natural.width}px of its image`);
-      if (declared(w, frameEl, 'scale') !== undefined && declared(w, frameEl, 'scale') !== 'none') fail('The window is enlarged');
-    } },
-    // The window is as wide as the page's column up to its cap, to the pixel (R55).
-    { pattern: /^the window of the Pyzza! project page's header is (\d+|<width>)px wide$/, run: (w, width) => {
-      onPyzza(w);
-      const found = boxIn(w, costingWindow(w)).width;
-      if (found !== Number(width)) fail(`The window is ${found}px wide, not ${width}px`);
-    } },
-    { pattern: /^figure (.+) of the Pyzza! project page is a menu line: its line, a dotted leader, then "(.+)"$/, run: (w, at, number) => {
-      onPyzza(w);
-      const line = figureOf(w, at).node;
-      const [name, value] = [line.querySelector('dt') ?? fail('The line has no name'), line.querySelector('dd') ?? fail('The line has no value')];
-      if (!(name.compareDocumentPosition(value) & 4)) fail('The value comes before the line');
-      if (!laysInRow(w, line)) fail('The line and its value are not in a row');
-      if (!/dotted/.test(declared(w, name, 'border-bottom') ?? w.sheet.value(name, 'border-bottom', w.media, { pseudo: true }) ?? '')) fail('No dotted leader runs between the line and its value');
-      same(text(value), number, 'The value');
-    } },
-    { pattern: /^the figures of the Pyzza! project page sit (under|beside|<place>) the body of section 01$/, run: (w, place) => {
-      onPyzza(w);
-      const [figures, body] = [query(w, 'main .pz-menu'), paragraph(section(w, '01'))];
-      placed(w, body, figures, place, 'The figures');
-    } },
-    { pattern: /^the cards of section 03 of the Pyzza! project page sit (one under the other|two at the left and two at the right|<cards>)$/, run: (w, layout) => {
-      onPyzza(w);
-      const rules = receipt(w).parentElement!;
-      const lists = Array.from(rules.querySelectorAll(':scope > ul'));
-      if (lists.length !== 2 || lists.some((list) => columns(w, list) !== 1)) fail('The cards are not two single-column lists');
-      if (layout === 'one under the other') { if (columns(w, rules) !== 1) fail(`The cards are in ${columns(w, rules)} columns`); }
-      else if (layout === 'two at the left and two at the right') {
-        if (columns(w, rules) !== 3) fail(`The rules are in ${columns(w, rules)} columns`);
-        if (lists.map((list) => list.querySelectorAll('li').length).join() !== '2,2') fail('The cards are not two and two');
-        if (!(lists[0].compareDocumentPosition(receipt(w)) & 4 && receipt(w).compareDocumentPosition(lists[1]) & 4)) fail('The cards are not on both sides of the receipt');
-      } else fail(`Unknown layout "${layout}"`);
-    } },
-    { pattern: /^the receipt of the Pyzza! project page sits (under the cards|in the middle of section 03, between the cards|<receipt>)$/, run: (w, place) => {
-      onPyzza(w);
-      const [ticket, rules] = [receipt(w), receipt(w).parentElement!];
-      const cards = Array.from(rules.querySelectorAll('li')).filter((item) => item.querySelector('h3'));
-      // Where each piece lands: by its `order`, then by the document.
-      const before = (first: Element, second: Element) => orderOf(w, first) < orderOf(w, second) || (orderOf(w, first) === orderOf(w, second) && !!(first.compareDocumentPosition(second) & 4));
-      const slot = (node: Element) => Array.from(rules.children).find((child) => child.contains(node))!;
-      if (place === 'under the cards') {
-        if (columns(w, rules) !== 1) fail('The receipt is not in a column of its own under the cards');
-        if (!cards.every((card) => before(slot(card), ticket))) fail('The receipt comes before some card');
-      } else if (place === 'in the middle of section 03, between the cards') {
-        if (columns(w, rules) !== 3) fail(`The rules are in ${columns(w, rules)} columns`);
-        const [left, right] = Array.from(rules.querySelectorAll(':scope > ul'));
-        if (!(before(left, ticket) && before(ticket, right))) fail('The receipt is not between the two lists of cards');
-      } else fail(`Unknown place "${place}"`);
-    } },
-    { pattern: /^section 03 of the Pyzza! project page shows the receipt with its cards$/, run: (w) => {
-      onPyzza(w);
-      const rules = section(w, '03');
-      if (!rules.contains(receipt(w))) fail('The receipt is not in section 03');
-      const cards = Array.from(rules.querySelectorAll('li')).filter((item) => item.querySelector('h3'));
-      if (cards.length !== 4 || cards.some((card) => receipt(w).contains(card))) fail(`Section 03 has ${cards.length} cards`);
-      if (!shownElement(w.sheet, receipt(w), w.media)) fail('The receipt is not shown');
-    } },
-    { pattern: /^the steps of section 02 of the Pyzza! project page run in a row of (\d+|<count>)$/, run: (w, count) => {
-      onPyzza(w);
-      const list = stepsOf(w)[0]?.parentElement ?? fail('Section 02 has no steps');
-      if (columns(w, list) !== Number(count) || stepsOf(w).length !== Number(count)) fail(`The steps are in ${columns(w, list)} columns`);
-    } },
-    // The chain of a price change: a row of items, an arrow before each one but the first.
-    { pattern: /^the items of section 04 of the Pyzza! project page run in a row of (\d+|<count>), with an arrow between each two$/, run: (w, count) => {
-      onPyzza(w);
-      const items = cardsOf(w, '04');
-      if (columns(w, items[0].parentElement!) !== Number(count) || items.length !== Number(count)) fail(`The items are in ${columns(w, items[0].parentElement!)} columns`);
-      for (const item of items.slice(1)) if (!/→/.test(w.sheet.value(item, 'content', w.media, { pseudo: true }) ?? '')) fail('No arrow comes before an item');
-    } },
-    { pattern: /^every screen of section 05 of the Pyzza! project page is slightly tilted$/, run: (w) => {
-      onPyzza(w);
-      const screens = cardsOf(w, '05');
-      if (screens.length !== 2) fail(`${screens.length} screens`);
-      for (const item of screens) {
-        const turn = parseFloat(declared(w, item.querySelector('figure')!, 'rotate') ?? '0');
-        if (!(Math.abs(turn) > 0 && Math.abs(turn) <= 3)) fail(`A screen is turned ${turn}deg`);
-      }
-    } },
-    { pattern: /^no window of the Pyzza! project page is printed tilted$/, run: (w) => {
-      onPyzza(w);
-      if (w.media.type !== 'print') fail('The page is not printing');
-      for (const frameEl of all(w, 'main .browser')) {
-        for (const node of [frameEl, ...h.ancestorsUntil(frameEl, undefined).filter((item) => main(w).contains(item))]) {
-          for (const property of ['rotate', 'transform']) {
-            const value = declared(w, node, property);
-            if (value !== undefined && !/^(none|0(deg)?)$/.test(value)) fail(`A window prints with ${property}: ${value}`);
-          }
-        }
-      }
-    } },
-    { pattern: /^the steps of section 02 of the Pyzza! project page have no monospace text$/, run: (w) => {
-      onPyzza(w);
-      noMonospaceSteps(w);
-    } },
-    // The table is a crop of the panel's capture: the page shows the crop, described as the capture is in the panel.
-    { pattern: /^section 02 of the Pyzza! project page shows the image "(.+)" in a window frame headed "(.+)"$/, run: (w, alt, title) => {
-      onPyzza(w);
-      headedWindow(tableWindow(w), title);
-      const images = Array.from(tableWindow(w).querySelectorAll('img'));
-      if (images.length !== 1) fail(`The window has ${images.length} images`);
-      same(images[0].getAttribute('alt') ?? '', alt, 'The image of the ingredients window');
-      if (images[0].closest('button, a')) fail('The image of the ingredients window is a control');
-      if (!shownElement(w.sheet, images[0], w.media)) fail('The image of the ingredients window is not shown');
-      copiesOnDisk(w, images[0]);
-      if (tableWindow(w).closest('figure') !== stepsFigure(w)) fail('The window is not the figure beside the steps');
-    } },
-    { pattern: /^the window of section 02 of the Pyzza! project page sits (under|beside|<place>) the steps$/, run: (w, place) => {
-      onPyzza(w);
-      besideSteps(w, place, 'The window');
-    } },
-    { pattern: /^the capture of the Pyzza! project page's header is printed inside its window frame, with its header$/, run: (w) => {
-      onPyzza(w);
-      printsWhole(w, windowParts(costingWindow(w)));
-    } },
-    { pattern: /^the capture of section 02 of the Pyzza! project page is printed inside its window frame, with its header$/, run: (w) => {
-      onPyzza(w);
-      printsWhole(w, windowParts(tableWindow(w)));
     } },
   ];
 
@@ -3093,17 +2917,6 @@ export function projectSteps(h: Helpers): {
     [node.getAttribute('src'), node.getAttribute('srcset')].filter((value): value is string => !!value));
 
   const varietySteps: StepDefinition[] = [
-    // The table is a crop of the ingredients capture, which lives only on this page (R55, R58): the page shows the crop, described as the capture is.
-    { pattern: /^the image of section 02 of the Pyzza! project page is cropped from the Pyzza! ingredients capture$/, run: (w) => {
-      onPyzza(w);
-      const image = tableWindow(w).querySelector('img') ?? fail('The window holds no image');
-      const file = normalize(join(folderOf(w), image.getAttribute('src') ?? ''));
-      const capture = pageCaptures(w).find((item) => item.src.endsWith('/pyzza-ingredientes.webp')) ?? fail('The page has no ingredients capture');
-      if (file === normalize(capture.src)) fail('The window shows the whole capture, not its table');
-      if (!existsSync(file) || !existsSync(normalize(capture.src))) fail(`${file} or the capture is not on disk`);
-      if (!/^assets\/site\/pyzza-ingredientes-[a-z]+\.webp$/.test(file)) fail(`${file} is not a crop named after the ingredients capture`);
-      if (![capture.alt?.es, capture.alt?.en].includes(image.getAttribute('alt') ?? '')) fail('The crop is not described as the capture');
-    } },
     { pattern: /^I open the (<page>) project page in (.+)$/, run: (w, name, language) => {
       w.storage.set(STORAGE_KEYS.language, languageCode(language));
       w.openPage(subjectOf(name).id);
@@ -3132,21 +2945,20 @@ export function projectSteps(h: Helpers): {
       if (verb === 'shows' && !(named && drawn)) fail(`The portfolio does not show "${alt}"`);
       if (verb === 'does not show' && (named || drawn)) fail(`The portfolio shows "${alt}"`);
     } },
-    // The portfolio or the Pyzza! page, in a language, and what it holds of what left the panels.
+    // The portfolio or the Pyzza! page, in a language, and that it holds nothing of what left the site.
     { pattern: /^I open the (<page>) in (.+)$/, run: (w, page, language) => {
       w.storage.set(STORAGE_KEYS.language, languageCode(language));
       if (page === 'portfolio') w.open();
       else if (page === 'Pyzza! project page') w.openPage('pyzza');
       else fail(`Unknown page "${page}"`);
     } },
-    { pattern: /^the (<page>) (<shows>) the (<piece>)$/, run: (w, page, verb, name) => {
-      const found = name === 'Margarita receipt' ? w.document.querySelectorAll('.ticket').length > 0
+    { pattern: /^the (<page>) does not show the (<piece>)$/, run: (w, page, name) => {
+      const onPage = page === 'portfolio' ? w.kind === 'portfolio' : page === 'Pyzza! project page' ? w.kind === 'page' && idOf(w) === 'pyzza' : fail(`Unknown page "${page}"`);
+      if (!onPage) fail(`The ${page} is not open`);
+      const found = name === 'Margarita receipt' ? retiredReceipt(w.document.body).length > 0
         : (LEFT_THE_SITE[name] ?? fail(`Unknown piece "${name}"`)).some((stem) => fileNames(w.document).some((address) => address.includes(stem)))
           || (name === 'Pyzza! polaroids' && !!w.document.querySelector('.polaroid, .polaroids'));
-      const onPage = page === 'portfolio' ? w.kind === 'portfolio' : w.kind === 'page' && idOf(w) === 'pyzza';
-      if (!onPage) fail(`The ${page} is not open`);
-      if (verb !== 'shows' && verb !== 'does not show') fail(`Unknown verb "${verb}"`);
-      if (found !== (verb === 'shows')) fail(`The ${page} ${found ? 'shows' : 'does not show'} the ${name}`);
+      if (found) fail(`The ${page} shows the ${name}`);
     } }
   ];
 
@@ -4519,7 +4331,7 @@ export function projectSteps(h: Helpers): {
   const steps = [
     ...projectForms,
     ...SUBJECTS.flatMap((page) => [...entrances(page).map((step) => named(page, step)), ...shared(page).map((step) => onItsPage(page, step))]),
-    ...pipeline, ...bddLayoutSteps, ...germinator, ...namedSteps, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...pyzzaSteps, ...germinatorLayoutSteps, ...tapAndChipSteps, ...botSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
+    ...pipeline, ...bddLayoutSteps, ...germinator, ...namedSteps, ...turneroSteps, ...reibotSteps, ...courseSteps, ...cinemaSteps, ...germinatorLayoutSteps, ...tapAndChipSteps, ...botSteps, ...centroSteps, ...centroLayoutSteps, ...figureLineSteps, ...roundSteps, ...menuSteps, ...varietySteps
   ];
   return { steps, printedPage, hasFocusRing, touchTarget };
 }

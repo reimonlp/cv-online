@@ -1135,26 +1135,8 @@ a { color: inherit; }
 /* The costing capture in the site's window, its caption as the header, turned -1deg with nothing over it (R27, R43). */
 #pyzza .browser { display: none; margin: 0; transform: rotate(-1deg); }
 
-/* The Margarita receipt, printed by the Pyzza! project page (R55). */
-.ticket { flex: 1 1 auto; max-width: 340px; margin: 0; padding: 12px 14px 10px; border-radius: 6px; background: #fff; color: #212529; box-shadow: 0 18px 40px #000c; font: 12px / 1.35 var(--font-mono); }
-.ticket figcaption { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 2px solid #212529; font: 700 13px var(--font); }
-.ticket dl { margin: 0; }
-.ticket dl div { display: flex; gap: 6px; padding: 2px 0; }
-.ticket dt { flex: 1; overflow: hidden; white-space: nowrap; }
-.ticket dt::after { content: " ........................................"; content: " ........................................" / ""; color: #adb5bd; }
-.ticket dd { margin: 0; font-variant-numeric: tabular-nums; }
-.ticket .subtotal { margin-top: 4px; padding-top: 5px; border-top: 1px dashed #adb5bd; font-weight: 700; }
-.ticket .total { margin-top: 4px; padding: 6px 8px; border-radius: 4px; background: #198754; color: #fff; font: 700 15px var(--font); }
-.ticket .total dt::after { content: none; }
-.ticket p { margin: 6px 0 0; font-size: 10px; color: #6c757d; text-align: right; }
-
 @media (max-width: 719px) {
   #pyzza .lead { font-size: 13px; line-height: 1.45; }
-}
-
-/* From 720px the receipt keeps a till's width. */
-@media (min-width: 720px) {
-  .ticket { flex: none; width: 250px; transform: rotate(-1.5deg); }
 }
 
 /* 960px or more: the big browser window. */
@@ -2458,7 +2440,6 @@ html:has(.viewer[open]) { overflow: hidden; }
 :is(#germinator.flowing .specs, .gm-specs) { view-transition-name: gm-specs; }
 :is(#germinator.flowing .hero-phone .droid, .gm-phone .droid) { view-transition-name: gm-phone; }
 :is(#germinator.flowing .hero-phone figcaption, .gm-phone figcaption) { view-transition-name: gm-caption; }
-:is(#pyzza.flowing .browser, .pz-window .browser) { view-transition-name: pz-window; }
 :is(#pyzza.flowing h2.wordmark, .pizza-page h1.wordmark) { view-transition-name: pz-title; }
 :is(#pyzza.flowing .kicker, .pz-hero .kicker) { view-transition-name: pz-kicker; }
 :is(#centro-estudiantes.flowing .poster-photo, .cs-photo) { view-transition-name: cs-photo; }

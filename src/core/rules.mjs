@@ -44,6 +44,7 @@ export const CV_FILES = [...Object.values(DELIVERY.cvPdf), ...Object.values(DELI
 // Large images in assets/site/ with narrower copies saved next to them as `<name>-<width>.webp`
 // by `npm run images`. `width` and `height` are the largest file's pixels; `sizes` is how wide
 // each layout shows the image (phones first), so the browser downloads only the copy the screen needs.
+// An image already as small as it is shown has no copies: its `variants` are empty. One drawn inside an SVG asks for no size.
 const PANEL_PHOTO = '(max-width: 719px) 100vw, 75vw';
 const SHOT_STRIP = '(max-width: 959px) 30vw, 170px';
 const PHONE = { width: 1170, height: 2532, variants: [480] };
@@ -67,9 +68,13 @@ export const IMAGES = {
   ...named(['clima', 'plantas', 'energia', 'asesor', 'clima-historial', 'plantas-historial'].map((view) => `${view}-mobile`),
     { ...PHONE, sizes: '(max-width: 719px) 28vw, 150px' }),
   'pyzza-margarita.webp': { width: 2276, height: 1150, variants: [1000, 1600], sizes: '(max-width: 959px) 30vw, 640px' },
-  ...named(['pyzza-recetas', 'pyzza-preparaciones'], { width: 2560, height: 4852, variants: [640, 1200], sizes: SHOT_STRIP }),
-  'pyzza-ingredientes.webp': { width: 2560, height: 3904, variants: [640, 1200], sizes: SHOT_STRIP },
   'pyzza-ingredientes-lista.webp': { width: 1118, height: 1214, variants: [560], sizes: '(max-width: 959px) 90vw, 420px' },
+  // R55: the pizza of Pyzza!'s page, the photos its portions are cut from, drawn in an SVG, and those of its menu
+  'pyzza-pizza.webp': { width: 696, height: 696, variants: [], sizes: '(max-width: 719px) 122vw, (max-width: 959px) 104vw, 60vw' },
+  ...named(['paparella', 'tomate', 'prepizza', 'salsa'].map((portion) => `pyzza-porcion-${portion}`), { width: 480, height: 480, variants: [] }),
+  'pyzza-porcion-albahaca.webp': { width: 420, height: 420, variants: [] },
+  ...named(['margarita', 'fugazza', 'ratatouille', 'espinaca', 'napolitana', 'choclo', 'funghi', 'tomate-ajo', 'morrones', 'escabeche', 'brocoli'].map((pizza) => `pyzza-carta-${pizza}`),
+    { width: 144, height: 144, variants: [], sizes: '72px' }),
   'cine-resultados.webp': { width: 2880, height: 1800, variants: [1000, 1800], sizes: '(max-width: 959px) 90vw, 600px' },
   ...named(['cine-peliculas', 'cine-pelicula', 'cine-estadisticas'], { width: 2880, height: 1800, variants: [640, 1200], sizes: SHOT_STRIP }),
   // The 2022 screening flyers (frames of the Student Union's reels) and the card that sent students to the vote

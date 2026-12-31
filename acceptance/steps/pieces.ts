@@ -1,6 +1,7 @@
 // The closed vocabulary of "pieces" the features name (delivery, screen-sizes, motion), each mapped
 // once to its elements, and what it means for one to be shown, read by screen readers or still.
 import { panel } from '../../src/core/panels.mjs';
+import { RETIRED_RECEIPT } from '../oracle';
 import type { Media, Stylesheet } from './css';
 
 // `any` marks a piece the page may draw in more than one place of which the visitor meets one (the Pyzza! costing capture).
@@ -51,9 +52,7 @@ const SELECTORS: Record<string, string> = {
   'Centro de Estudiantes figures': '#centro-estudiantes .poster-stats',
   'Mate, Tinta y Disparate desktop window': '#disparate .mtd-desk',
   'Pyzza! window header': '#pyzza .browser .bar',
-  'Pyzza! polaroids': '#pyzza .polaroids',
   // The Margarita receipt is printed by the Pyzza! project page (R55, R58).
-  'receipt of the Pyzza! project page': 'main .ticket',
   'Pyzza! browser window': '#pyzza .browser',
   "Pyzza! wordmark's pizza slice": '#pyzza h2 svg',
   // reiBOT's phone: the WhatsApp header and input bar are decoration, the glowing eye is artwork behind the phone (R46).
@@ -157,6 +156,11 @@ export const PHONE_DROPS = [
 export const SHORT_PHONE_DROPS = [
   'captions under the Germinator screenshots', "reiBOT's chips", "fan controller's board render"
 ];
+
+/** The retired till receipt wherever it might be drawn: its old box, or anything that reads one of the texts only it had (R27, R58). */
+export const retiredReceipt = (root: ParentNode) => [root, ...Array.from(root.querySelectorAll('*'))]
+  .filter((node): node is Element => 'matches' in node && !(node as Element).matches('script, style'))
+  .filter((node) => node.matches('.ticket') || RETIRED_RECEIPT.includes((node.textContent ?? '').replace(/\s+/g, ' ').trim()));
 
 // ---------- What the stylesheet makes of an element ----------
 
