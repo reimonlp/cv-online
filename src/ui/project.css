@@ -1603,6 +1603,8 @@ body.curso-inicial {
   .ci-code { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(40px, 6vw, 96px); }
   .ci-original .ci-inner { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); align-items: center; gap: 56px; }
 }
+/* The share card is this screen at 1200x630 (R16): the line under the field stays whole inside it. */
+@media (min-width: 960px) and (max-height: 640px) { .ci-ask { margin-top: 16px; } }
 /* Every class says its hours in two lines up to 1135px and in one from there, whatever its group: narrower letters where they would not fit. */
 @media (min-width: 1136px) { .ci-time { white-space: nowrap; } }
 @media (min-width: 960px) and (max-width: 1019px), (min-width: 1136px) and (max-width: 1259px) {

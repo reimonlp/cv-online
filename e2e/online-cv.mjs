@@ -1207,6 +1207,15 @@ flow('Flow 11 — Static delivery', async () => {
   }
 });
 
+// The lines of `selector` that the foot of the window cuts through their letters. The box of a line is taller than what
+// is drawn in it, so the letters are measured from its baseline.
+const cutAtTheFoot = (selector) => `(() => { const found = []; const pen = document.createElement('canvas').getContext('2d'); const walker = document.createTreeWalker(document.querySelector('${selector}'), NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) { const text = walker.currentNode; const own = getComputedStyle(text.parentElement); if (!text.textContent.trim() || text.parentElement.closest('.sr-only')) continue;
+    pen.font = own.fontWeight + ' ' + own.fontSize + ' ' + own.fontFamily;
+    const range = document.createRange(); range.selectNodeContents(text); const ink = pen.measureText(text.textContent);
+    for (const line of range.getClientRects()) { const baseline = line.top + ink.fontBoundingBoxAscent; if (baseline - ink.actualBoundingBoxAscent < innerHeight && baseline + ink.actualBoundingBoxDescent > innerHeight) found.push(text.textContent.trim().slice(0, 30)); } }
+  return found; })()`;
+
 flow('Flow 12 — Title, link preview and favicon', async () => {
   const site = `https://${BUILD.cname}`;
   // Read from the files as served, as a crawler does: no script runs.
@@ -1251,6 +1260,8 @@ flow('Flow 12 — Title, link preview and favicon', async () => {
     else await openIn(language, '', '1200x630');
     await evaluate('document.activeElement.blur()');
     await sleep(500);
+    // Step 2g: no line of Curso Inicial's copy has its letters on both sides of the foot of the picture.
+    if (path === 'curso-inicial/') assert.deepEqual(await evaluate(cutAtTheFoot('.ci-copy')), [], `${file}: no text of the copy is cut`);
     const capture = async () => (await send('Page.captureScreenshot', { format: 'png' })).data;
     const withButton = await capture();
     const toggle = await evaluate(`(() => { const { x, y, width, height } = document.querySelector('[data-role="language-toggle"]').getBoundingClientRect(); return [x, y, width, height].map(Math.round); })()`);
@@ -5353,12 +5364,12 @@ flow('Flow 40 — Curso Inicial project page', async () => {
       const order = ['.ci-hero .kicker', 'h1', '.ci-hero .pitch', '.ci-ask label', '${groupField}', '[data-role="hint"]', '[data-role="swap"]', '.ci-month'].map((selector) => document.querySelector(selector));
       return { label: [text('.ci-hero .kicker'), style('.ci-hero .kicker .chapter').color, style('.ci-hero .kicker').color, style('.ci-hero .kicker').textTransform], title: [text('h1'), text('h1 em'), style('h1 em').color, style('h1 em').display],
         order: order.every((node, at) => !at || Boolean(order[at - 1].compareDocumentPosition(node) & 4)), seal: [document.querySelectorAll('.ci-seal').length, document.querySelector('.ci-seal').alt, style('.ci-seal').borderRadius],
-        ask: [text('.ci-ask label'), style('${groupField}').color, style('${groupField}').textTransform, style('.ci-strip').isolation], old: document.querySelectorAll('.tag, .ghost, .bdd-mark, .cards, .figures, .ci-hero .actions, main a[href^="#"]').length,
+        ask: [text('.ci-ask label'), style('${groupField}').color, style('${groupField}').textTransform, getComputedStyle(document.querySelector('.ci-strip'), '::before').backgroundImage.includes('rgb(163, 23, 58)')], old: document.querySelectorAll('.tag, .ghost, .bdd-mark, .cards, .figures, .ci-hero .actions, main a[href^="#"]').length,
         parts: [...document.querySelectorAll('main section:not(section section)')].map((part) => [part.id, part.querySelector('h1, h2').textContent]) }; })()`);
     assert.deepEqual(content.label, ['UNLP · CEFI · 2022', GOLD, 'rgb(213, 196, 226)', 'none'], `${language}: the label`);
     assert.deepEqual(content.title, [COURSE.title[language], '2022', GOLD, 'block'], `${language}: the title with its gold "2022" on a line of its own`);
     assert.deepEqual([content.order, content.seal, content.old], [true, [1, panel('curso-inicial').seal.alt[language], '50%'], 0], `${language}: the hero in its order, with the seal and nothing of the old page`);
-    assert.deepEqual(content.ask.slice(0, 3), [ASKED.label[language], GOLD, 'uppercase'], `${language}: the field in gold capitals`);
+    assert.deepEqual(content.ask, [ASKED.label[language], GOLD, 'uppercase', true], `${language}: the field in gold capitals on the crimson brush`);
     assert.deepEqual(content.parts, [['', COURSE.title[language]], ...[COURSE.room, COURSE.grid, COURSE.code, COURSE.original, COURSE.contact].map(({ id, title }) => [id, title[language]])], `${language}: the parts in their order`);
     await inGroup('M7A', language, `${language}: M7A on arrival`);
 
@@ -5371,6 +5382,9 @@ flow('Flow 40 — Curso Inicial project page', async () => {
     const grid = await evaluate(`(() => { const looks = (node) => { const style = getComputedStyle(node); return [style.backgroundColor, style.backgroundImage !== 'none', style.color].join(); };
       return { bands: [...document.querySelectorAll('.ci-grid tbody')].map((band) => band.querySelector('th').textContent), lines: [...document.querySelectorAll('.ci-grid tbody')].map((band) => band.querySelectorAll('.ci-line').length),
         keys: [...document.querySelectorAll('.ci-key > span')].map((key) => [key.querySelector('i').className, looks(key.querySelector('i'))]), marks: Object.fromEntries([...document.querySelectorAll('.ci-line i')].map((mark) => [mark.className, looks(mark)])) }; })()`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.ci-weeks li li')].every((day) => getComputedStyle(day, '::before').backgroundColor === '${GOLD}' && getComputedStyle(day.querySelector('.out')).color === 'rgb(211, 176, 234)')`), true, `${language}: a gold floor, and the other side in lilac`);
+    assert.deepEqual(await textsOf('.ci-grid thead th'), COURSE.weekdays.map((weekday) => weekday[language]), `${language}: the grid from Monday to Friday`);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.ci-bits > div')].every((bit) => { const [value, meaning] = ['dd', 'dt'].map((part) => bit.querySelector(part)); return value.getBoundingClientRect().bottom <= meaning.getBoundingClientRect().top + 1 && parseFloat(getComputedStyle(value).fontSize) > 3 * parseFloat(getComputedStyle(meaning).fontSize); })`), true, `${language}: each bit large over what it stands for`);
     assert.deepEqual([grid.bands[0], grid.lines], [{ es: 'Mañana prácticas 8:30 a 10:30, teorías 8:00 a 10:00', en: 'Morning practice classes 8:30 to 10:30, lectures 8:00 to 10:00' }[language], [14, 14, 14, 14]], `${language}: the bands of the grid`);
     assert.deepEqual([Object.fromEntries(grid.keys), new Set(Object.values(grid.marks)).size], [grid.marks, 3], `${language}: the three marks of the grid are those of its keys, and look apart`);
 
@@ -5497,8 +5511,14 @@ flow('Flow 40 — Curso Inicial project page: the group and its month', async ()
       await inGroup('M7A', language, `${language}: an empty field takes back the group in view`);
     }
 
+    await write('M9X');
+    await press('Enter');
+    await write('M8A');
+    await inGroup('M8A', language, `${language}: a name that exists takes the message away`);
+
     // Step 8: the button, from one division to the other and back, with no scroll.
     await viewport('390x844');
+    await write('M7A');
     await write('M9X');
     await press('Tab');
     const from = await evaluate('scrollY');
@@ -5581,13 +5601,13 @@ flow('Flow 40 — Curso Inicial project page: the group and its month', async ()
 }, { seconds: 60 });
 
 // Steps 14 and 15: what a group may not move, in pixels from the top of the page, and what may not be covered or cut.
-const COURSE_STILL = (names) => `(() => { const found = new Set(); const field = document.querySelector('${groupField}'); let first;
+const COURSE_STILL = `(() => { const found = new Set(); const field = document.querySelector('${groupField}'); let first;
   const at = (selector) => { const { left, top } = document.querySelector(selector).getBoundingClientRect(); return [left, top + scrollY].map(Math.round).join(); };
   const seen = (node) => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].filter((box) => box.width > 1); };
   const judge = () => { field.dispatchEvent(new Event('input', { bubbles: true })); field.dispatchEvent(new Event('blur')); };
   const look = (what) => { const now = { field: at('${groupField}'), line: at('[data-role="hint"]'), button: at('[data-role="swap"]'), month: at('.ci-sheet'), table: at('.ci-month'), tall: Math.round(document.querySelector('.ci-sheet').getBoundingClientRect().height) }; first ??= now;
     for (const part in now) if (now[part] !== first[part]) found.add(what + ' moves the ' + part + ' from ' + first[part] + ' to ' + now[part]); };
-  for (const name of ${JSON.stringify(names)}) { field.value = name; judge(); look(name);
+  for (const name of ${JSON.stringify(ONE_OF_EACH)}) { field.value = name; judge(); look(name);
     for (const lesson of document.querySelectorAll('.ci-month .ci-class')) { const box = lesson.getBoundingClientRect(); const icon = lesson.querySelector('svg').getBoundingClientRect(); const walker = document.createTreeWalker(lesson, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) { const text = walker.currentNode; if (!text.textContent.trim() || text.parentElement.closest('.sr-only') || getComputedStyle(text.parentElement).clipPath !== 'none') continue;
         for (const line of seen(text)) { if (line.right > icon.left && line.left < icon.right && line.bottom > icon.top && line.top < icon.bottom) found.add(name + ': an icon over ' + text.textContent.trim()); if (line.right > box.right || line.left < box.left) found.add(name + ': ' + text.textContent.trim() + ' runs out of its class'); } }
@@ -5603,9 +5623,7 @@ for (const language of ['es', 'en']) for (const [from, to] of [[360, 480], [960,
     const sizes = [...widths.map((width) => `${width}x800`), ...(from === 360 ? COURSE_SIZES : [])];
     for (const size of sizes) {
       await viewport(size);
-      // One name of each timetable at the edges and the sizes of the step; the shortest, the longest and one of each block between them.
-      const names = size === sizes[0] || size.endsWith('0x800') || !size.endsWith('x800') ? ONE_OF_EACH : ['M7A', 'M1A', 'M12A', 'T16B', 'M20B'];
-      assert.deepEqual((await evaluate(COURSE_STILL(names))).filter((what) => widthOf(size) >= 360 || !what.includes(' moves ')), [], `${size} ${language}`);
+      assert.deepEqual((await evaluate(COURSE_STILL)).filter((what) => widthOf(size) >= 360 || !what.includes(' moves ')), [], `${size} ${language}`);
     }
     await reduceMotion(false);
   }, { seconds: 60 });
@@ -5685,6 +5703,18 @@ flow('Flow 40 — Curso Inicial project page: every way back, keyboard, screen r
     assert.ok(together(`COC teoría 8:00 a 10:00 ${ON_WEBEX}`) && together(`COC 8:30 a 10:30 ${IN_ROOM}`), `${language}: a class with both its hours and how it is given`);
     assert.ok(together({ es: 'Mié 2 En el aula: A COC Por Webex: B', en: 'Wed 2 In the classroom: A COC On Webex: B' }[language]), `${language}: who is where each day`);
     assert.ok(together(`MAT0 1–5 A ${IN_ROOM} B ${ON_WEBEX}`) && together({ es: 'COC 1–10 A se turnan cada semana B se turnan cada semana', en: 'COC 1–10 A they take turns every week B they take turns every week' }[language]), `${language}: the marks of the grid, once each`);
+    // What is read in the grid: its texts in order, however the browser splits them, and no role that marks one.
+    const gridRead = async () => {
+      const { nodes: tree } = await send('Accessibility.getFullAXTree');
+      const byId = new Map(tree.map((node) => [node.nodeId, node]));
+      const inside = (node) => [node, ...(node.childIds ?? []).flatMap((id) => (byId.has(id) ? inside(byId.get(id)) : []))];
+      const found = inside(tree.find((node) => node.role?.value === 'table' && node.name?.value === COURSE.grid.caption[language]));
+      return [found.filter((node) => node.role?.value === 'StaticText').map((node) => String(node.name?.value ?? '')).join(' ').replace(/\s+/g, ' '), found.filter((node) => !node.ignored && node.role?.value === 'mark').length];
+    };
+    const [mine, marked] = [await gridRead(), (await courseNow()).marked];
+    await write('T18B');
+    assert.notDeepEqual((await courseNow()).marked, marked, `${language}: T18B highlights other lines`);
+    assert.deepEqual(await gridRead(), mine, `${language}: the highlight of the grid is not read`);
     for (const drawn of ['.ci-modes', '.ci-key', '.ci-sides', '.ci-class svg', '.ci-modes svg']) assert.equal(await roleOf(drawn), 'ignored', `${language}: ${drawn} is not read`);
     await write('M9X');
     await press('Enter');
@@ -5720,6 +5750,7 @@ flow('Flow 40 — Curso Inicial project page: every way back, keyboard, screen r
     for (const size of PAINTED_SIZES) {
       await openCourse(language, { size });
       const alive = await look();
+      assert.deepEqual(await paintedContrast(), [], `${size} ${language}: contrast as painted, on arrival`);
       for (const typed of ['T18B', 'M9X']) {
         await write(typed);
         await press('Enter');
@@ -5749,7 +5780,8 @@ flow('Flow 40 — Curso Inicial project page: every way back, keyboard, screen r
     await reduceMotion(false);
 
     // Step 22: with scripts off the page reads whole, with M7A's month.
-    await viewport('1440x900');
+    await openCourse(language, { size: '1440x900' });
+    const arrived = await look();
     await send('Emulation.setScriptExecutionDisabled', { value: true });
     try {
       const loaded = once('Page.loadEventFired');
@@ -5758,6 +5790,7 @@ flow('Flow 40 — Curso Inicial project page: every way back, keyboard, screen r
       await sleep(400);
       const now = await inGroup('M7A', language, `${language}: scripts off`);
       assert.deepEqual([await off(), now.month.flat().filter(Boolean).length, now.days.length, now.address], [[true, true], 24, 5, '/c/0001'], `${language}: scripts off, the page whole`);
+      assert.deepEqual(await look(), arrived, `${language}: scripts off, the field and the button with the look they have on arrival`);
       await unlit('scripts off');
       // The floor of the classroom is painted by a layer this reading does not see: it is read above, as painted.
       assert.deepEqual(await evaluate(contrastAudit('main :not(.ci-seat.in, .ci-seat.in *)', { hidden: true })), [], `${language}: scripts off, contrast`);
@@ -7509,8 +7542,14 @@ const transitions = async (languages, sizes, half) => {
           await until(() => evaluate(`Boolean(document.querySelector('.bd-case [data-row][data-state="working"]'))`), `${at}: the chain plays after the transition`);
         }
         // Step 2: every way back puts the same elements into their panel; forward travels again.
-        for (const [way, go] of [['back link', () => follow('.topbar .back')], ['contact button', () => follow(`.cta a[href="${back.href}"]`)], ['browser back', () => history(-1)]]) {
-          const returned = await across(`${at} ${way}`, onPage, go);
+        const ways = [['back link', () => follow('.topbar .back')], ['contact button', () => follow(`.cta a[href="${back.href}"]`)], ['browser back', () => history(-1)]].map(([way, go]) => [way, onPage, go]);
+        // Step 3c: and, on Curso Inicial's, the same ways with another group in view.
+        if (id === 'curso-inicial') {
+          const another = async () => { await onPage(); await write('T18B'); await inGroup('T18B', language, `${at}: T18B in view`); };
+          ways.push(...ways.map(([way, , go]) => [`${way} with T18B in view`, another, go]));
+        }
+        for (const [way, start, go] of ways) {
+          const returned = await across(`${at} ${way}`, start, go);
           travels(returned, names, `${at} ${way}`);
           if (id === 'turnero') keepsItsShape(returned, size, `${at} ${way}`);
           assert.deepEqual(returned.flowing, [home], `${at} ${way}: only its panel carries the names`);
