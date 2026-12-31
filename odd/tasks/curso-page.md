@@ -25,3 +25,4 @@ The Curso Inicial page redesigned from its content. Package: `docs/pipeline/paqu
 - **L9** (2026-12-31) Open: Saira's zero looks like its O ("MAT0") and the font has no slashed one; the list of subjects says "Matemática 0". Not checked: Safari, Firefox, a real phone, a real screen reader. For another feature: the drawing of the four parts adds about 2.8 KB compressed to every project page.
 - **L10** (2026-12-31) Pushed on the user's go (`ece623b`); the sample's branch and worktree deleted.
 - **L11** (2026-12-31) Not live: run 53053549296 failed in the browser QA, part 7 of 8, and nothing was published. No flow failed; the console had "InvalidStateError: Transition was aborted because of invalid state. Viewport size changed", the browser's own notice when the window is resized during a transition between pages.
+- **L12** (2026-12-31) On the user's go, the QA takes that notice as the browser's own (`BROWSER_DROPPED`), as it did its two siblings, and it is pushed.
